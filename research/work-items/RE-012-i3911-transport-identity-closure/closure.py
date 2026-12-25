@@ -96,6 +96,11 @@ def text(columns, rows):
     return out.getvalue()
 
 
+# The audit calls 30 operands to the build-mode cell 0x64f01c0 equal because this packet compiled the cell. The build of the transport function
+# still has another initializer behind its own cell, as for the other stand-ins, so they count as different here.
+BORROWED = 'record: RE-006-node115-transport-4of4-dec24-build-mode-initializer'
+
+
 class World:
     """Everything the measurement reads. The controls change one attribute of it."""
 
@@ -122,7 +127,7 @@ class World:
         self.builds = {int(a, 16): r for r in table(HERE / 'builds.tsv') for a in r['windows'].split()}
         self.placements = {r['packet']: r for r in table(HERE / 'placements.tsv')}
         with lzma.open(AUDIT, 'rt') as f:
-            self.audit = {(int(r['window'], 16), int(r['field'])): r['class'] for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
+            self.audit = {(int(r['window'], 16), int(r['field'])): 'differs' if r['basis'] == BORROWED else r['class'] for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE)
                           if r['component'] == COMPONENT}
         for w in json.loads(CONTENTS.read_text())['windows']:
             for x in w['fields']:

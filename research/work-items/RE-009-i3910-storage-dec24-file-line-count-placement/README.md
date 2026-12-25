@@ -31,7 +31,8 @@ blinded, the rules place all 20 fields and all 1,083 bytes equal #115 ([records.
 ## Reproduce
 
     p=research/work-items/RE-009-i3910-storage-dec24-file-line-count-placement
-    python3 -B $p/verify.py --rebuild --self-test   # two builds with an empty CARGO_HOME, 17 rejected corruptions
+    python3 -B $p/verify.py --rebuild --self-test   # two builds with an empty CARGO_HOME, 19 rejected corruptions
     python3 -m unittest tests/test_storage_i3910_dec25_file_line_count_placement_115.py
 
-[offline.log](offline.log) is the output of the first command.
+[offline.log](offline.log) preserves the original run with 16 controls. The current replay also checks the
+joined offset and rejects a change of constant that preserves the address at +0x3c or +0x51.

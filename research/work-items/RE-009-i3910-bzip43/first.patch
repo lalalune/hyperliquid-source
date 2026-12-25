@@ -1,0 +1,76 @@
+--- first.rs
++++ bzip2.rs
+@@ -28,7 +28,7 @@
+     // The native growth step truncates 1.2 * capacity. At 0..=4 that
+     // cannot make progress. Accept those hints only if the stream fits.
+     let ceiling = hint.filter(|&n| n < 5).unwrap_or(u32::MAX as usize);
+-    let mut output = Output {
++    let output = Output {
+         bytes: Vec::new(),
+         limit,
+         ceiling,
+@@ -38,6 +38,10 @@
+         word: 0,
+         left: 0,
+     };
++    read_stream(&mut bits, block_limit, output)
++}
++
++fn read_stream(bits: &mut Bits<'_>, block_limit: usize, mut output: Output) -> Result<Vec<u8>> {
+     let mut column = Vec::new();
+     let mut combined = 0u32;
+     loop {
+@@ -48,7 +52,7 @@
+             (0x314159, 0x265359) => {
+                 let randomized = bits.take(1)? != 0;
+                 let origin = bits.take(24)? as usize;
+-                read_column(&mut bits, &mut column, block_limit)?;
++                read_column(bits, &mut column, block_limit)?;
+                 let crc = output.inverse(&mut column, origin, randomized)?;
+                 if crc != expected {
+                     return Err(InvalidBzip2);
+@@ -116,12 +120,10 @@
+             self.counts[length] += 1;
+         }
+         // Canonical codes are sorted first by width, then by symbol.
+-        let mut free = 1usize;
++        // libbzip2 can accept unused oversubscribed tables. Validate each
++        // selected prefix at symbol lookup instead of imposing a global sum.
+         let mut index = 0;
+         for width in 1..=MAX_BITS {
+-            free = (free * 2)
+-                .checked_sub(usize::from(self.counts[width]))
+-                .ok_or(InvalidBzip2)?;
+             for (symbol, &length) in lengths[..size].iter().enumerate() {
+                 if usize::from(length) == width {
+                     self.order[index] = symbol as u16;
+@@ -412,6 +414,29 @@
+     use super::*;
+ 
+     #[test]
++    fn bzip2_first_stream_stops_before_tail() {
++        // libbzip2 level 1, one X, following the four-byte BZh1 header.
++        let input = [
++            0x31, 0x41, 0x59, 0x26, 0x53, 0x59, 0xef, 0x68, 0x6, 0xf4, 0x0, 0x0, 0x0, 0x2, 0x0,
++            0x0, 0x40, 0x20, 0x0, 0x21, 0x18, 0x46, 0x82, 0xee, 0x48, 0xa7, 0xa, 0x12, 0x1d, 0xed,
++            0x0, 0xde, 0x80, 0x54, 0x41, 0x49, 0x4c,
++        ];
++        let mut bits = Bits {
++            rest: &input,
++            word: 0,
++            left: 0,
++        };
++        let output = Output {
++            bytes: Vec::new(),
++            limit: 1,
++            ceiling: 1,
++        };
++        assert_eq!(read_stream(&mut bits, 100_000, output).unwrap(), b"X");
++        assert_eq!(bits.rest, b"TAIL");
++        assert!(bits.left < 8);
++    }
++
++    #[test]
+     fn bzip2_protocol_constants() {
+         assert_eq!(crc(b"123456789"), 0xfc89_1918);
+         let fingerprint = RANDOM_OFFSETS

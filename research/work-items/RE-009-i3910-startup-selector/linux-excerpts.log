@@ -1,0 +1,84 @@
+# Precondition absent, linux31ckb.log lines 4-17 and 4160-4177
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0a99582f6332871a22da62f6c1101a1671d91435f8263a01b43a857d7ad4ba9b  src/hl-node/Cargo.lock
+6da5a83d2b12ea2a60eec8c5a6ae94467b5a7e0a7b3a1279baf4326d7d132989  src/hl-node/Cargo.toml
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
++ cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --test checkpoint_evm_rocksdb_root_115 --test native_receipt --test checkpoint_kill --test native_gossip_checkpoint -- --test-threads=1
+     Running tests/native_receipt.rs (work/receipt/target/debug/deps/native_receipt-36bddd24c6bb143c)
+
+running 13 tests
+test a_failed_marker_move_is_best_effort_and_keeps_the_staged_file ... ok
+test a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure ... ok
+test admission_and_failures_bound_exactly_which_height_is_removed ... ok
+test an_existing_marker_is_untouched_and_a_blocked_open_reads_no_frames ... ok
+test decoder_budget_and_counted_database_bytes_are_independent ... ok
+test failed_greeting_never_opens_the_height_or_consumes_a_page ... ok
+test framed_receipt_checks_wire_and_lz4_limits_and_stops_at_done ... ok
+test killed_before_done_keeps_complete_pages_private_and_retry_replaces_them ... ok
+test native_receipt_replaces_compacts_stages_restores_and_prunes ... ok
+test paths_are_bound_to_the_admitted_height_and_bad_manifests_prevent_open ... ok
+test receipt_child ... ok
+test state_greeting_uses_its_own_budget_before_switching_to_page_limit ... ok
+test torn_last_wal_fragment_cannot_publish_a_partial_batch ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+# Precondition present, linux32b.log lines 57,59,61,76,81,105,139-153
+source base 86493149fb170fc178b3f1a73e99608c458b777a + Storage changes 55e6c914e837e273f9368d5eaf731c1096efef20 and native marker precondition
+Linux x86_64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+src/hl-node/src/cli/evm_checkpoint.rs: OK
+src/hl-node/src/gossip/checkpoint.rs: OK
+src/hl-node/tests/native_receipt.rs: OK
+df79817cfb987f9eb99edea0d84000799975436f614d4b893eef355f598d03f3  src/node115-db/rocksdb-checkpoint/Cargo.toml
+e1333caedc2dbe104b132728b9ee85f23b6d940f502bf3469163bdd73a4c81f3  src/node115-db/rocksdb-checkpoint/Cargo.lock
+6da5a83d2b12ea2a60eec8c5a6ae94467b5a7e0a7b3a1279baf4326d7d132989  src/hl-node/Cargo.toml
+0a99582f6332871a22da62f6c1101a1671d91435f8263a01b43a857d7ad4ba9b  src/hl-node/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+prlimit from util-linux 2.39.3
+Fri Dec 25 09:14:03 AM UTC 2026
++ cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --test native_receipt --test bootstrap_gossip --test evm_block_seal --test evm_whole_blocks --test evm_rpc_synchronized_ops_w2 --test evm_restart --test evm_blocks_and_rpc --test native_gossip_checkpoint --test checkpoint_kill --test native_rocksdb_store --test gossip_checkpoint --test nonvalidator_startup --test checkpoint_evm_rocksdb_root_115 -- --test-threads=1
+# Native output, native-32b.log lines 4111-4118 and 4214-4233
+    Finished `test` profile [unoptimized] target(s) in 1m 50s
+     Running tests/bootstrap_gossip.rs (work/receipt/target/debug/deps/bootstrap_gossip-bd3b9c72849591ee)
+
+running 2 tests
+test split_roots_receive_state_default_live_and_unauthenticated_replies_never_publish ... ok
+test startup_rejects_mixed_modes_unsigned_policy_and_existing_destinations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+     Running tests/native_receipt.rs (work/receipt/target/debug/deps/native_receipt-36bddd24c6bb143c)
+
+running 15 tests
+test a_failed_marker_move_is_best_effort_and_keeps_the_staged_file ... ok
+test a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure ... ok
+test admission_and_failures_bound_exactly_which_height_is_removed ... ok
+test an_existing_marker_is_untouched_and_a_blocked_open_reads_no_frames ... ok
+test decode_and_height_errors_precede_the_marker_requirement ... ok
+test decoder_budget_and_counted_database_bytes_are_independent ... ok
+test failed_greeting_never_opens_the_height_or_consumes_a_page ... ok
+test framed_receipt_checks_wire_and_lz4_limits_and_stops_at_done ... ok
+test generic_marker_alone_admits_the_requested_height ... ok
+test killed_before_done_keeps_complete_pages_private_and_retry_replaces_them ... ok
+test native_receipt_replaces_compacts_stages_restores_and_prunes ... ok
+test paths_are_bound_to_the_admitted_height_and_bad_manifests_prevent_open ... ok
+test receipt_child ... ok
+test state_greeting_uses_its_own_budget_before_switching_to_page_limit ... ok
+test torn_last_wal_fragment_cannot_publish_a_partial_batch ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.86s

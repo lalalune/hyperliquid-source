@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec25-w2-5b298d0",
+      "label": "node/src/group_and_seq_sampler.rs: step time sampler for the numeric key (0x5b298d0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 95590608,
+      "end": 95592737,
+      "target_body_sha256": "7e6c3dd06f3d404eabe8db3e91c5cba649c56e4bd4bcee52b35435704dba1d3a",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 600089,
+        "length": 2129,
+        "body_sha256": "7e6c3dd06f3d404eabe8db3e91c5cba649c56e4bd4bcee52b35435704dba1d3a"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec25-w2-5b298d0",
+        "label": "node/src/group_and_seq_sampler.rs: step time sampler for the numeric key (0x5b298d0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 95590608,
+        "end": 95592737,
+        "target_body_sha256": "7e6c3dd06f3d404eabe8db3e91c5cba649c56e4bd4bcee52b35435704dba1d3a",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec25-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2129,
+          "body_sha256": "2f271d31016916d8130d1390ce556d220b2d1b131e21ae8758e05ed79cf1568a"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec25-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec25-wave2/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

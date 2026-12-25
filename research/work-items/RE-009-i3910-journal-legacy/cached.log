@@ -1,0 +1,45 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3
+work/normal-contract-decoder/probe/Cargo.lock: OK
+revm-primitives-41.0.0.crate 66f39151a31afe93d97f7ac894dd9dcc989368d5ccba19ce079bfc1d73b77452
+revm-bytecode-41.0.0.crate e33493cf6d996e9242db4f2002caef48ec9aa8c4f3fff3b18aed10ef3942eec7
+bitvec-1.1.1.crate ddcec3d12c579d40898fe0a9a358a803c23e9c52ca3c425707f81c9436211837
+original
+original-threshold
+
+running 5 tests
+test immediate_tails ... ok
+test jump_bits_across_byte_boundaries ... ok
+test push_immediates_and_truncation ... ok
+test reserved_and_unallocated_empty_vectors ... ok
+test zero_and_stop ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+guard
+guard-threshold
+
+running 5 tests
+test immediate_tails ... ok
+test jump_bits_across_byte_boundaries ... ok
+test push_immediates_and_truncation ... ok
+test reserved_and_unallocated_empty_vectors ... ok
+test zero_and_stop ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+original 1346 36 754d29cdb97ef410252cb08f9b2906d21b8afd4f9d07724838b094c92c3d2310
+original-threshold 1346 36 754d29cdb97ef410252cb08f9b2906d21b8afd4f9d07724838b094c92c3d2310
+guard 1346 36 754d29cdb97ef410252cb08f9b2906d21b8afd4f9d07724838b094c92c3d2310
+guard-threshold 1346 36 709b34e0e45bd2687caba97f64b5568f92f26b50bfc676b0d5842075f968bef4
+5624601e1a9a786a4ec1673f1899d6ad250a3bc1fea2a7d25bf7983461753149  work/lg-one/compiler.json
+709b34e0e45bd2687caba97f64b5568f92f26b50bfc676b0d5842075f968bef4  work/lg-one/unlinked.bin

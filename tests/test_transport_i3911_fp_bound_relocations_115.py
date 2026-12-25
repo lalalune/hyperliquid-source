@@ -17,6 +17,7 @@ if str(ROOT / "tools") not in sys.path:
 
 import byte_progress as bp
 from elf_index import sections
+from tests.replaced_rows import ReplacedRows
 
 PACKET = ROOT / "research/work-items/RE-012-i3911-transport-fp-bound-relocations"
 
@@ -148,10 +149,13 @@ class TransportI3911FpBoundRelocationsTest(unittest.TestCase):
             comps = json.loads(
                 (ROOT / "research/components.json").read_text(encoding="utf-8")
             )["components"]
+            # A later packet may replace a row of this one; the replaced row stays as prior_candidate.
+            starts = {rec["start"] for rec in self.comp["records"]}
+            rows = ReplacedRows(ROOT, reg)
             wins = [
-                w
+                rows.pinned(w, lambda row: row.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json")
                 for w in reg["windows"]
-                if w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
+                if w["start"] in starts and w["target"] == "node115"
             ]
             mini = self.mod._mini_registry(ROOT, reg, wins)
             stage_dir = ROOT / "work/i3911"

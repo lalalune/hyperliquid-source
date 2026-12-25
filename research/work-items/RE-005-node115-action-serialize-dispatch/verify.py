@@ -25,11 +25,12 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
-sys.path.insert(0, str(ROOT / 'tools'))
+sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'tests')]
 
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+from replaced_rows import unfilled  # noqa: E402
 
 _SPEC = importlib.util.spec_from_file_location('re005_action_serialize_gen', PACKET / 'gen_source.py')
 gen_source = importlib.util.module_from_spec(_SPEC)
@@ -697,14 +698,14 @@ def insn_multiset(body: bytes) -> dict:
     return out
 
 
-def unfilled(w: dict) -> dict:
-    """The row before a `-relocations-final` packet filled its relocation fields from node #115."""
-    while w['evidence'].endswith('-relocations-final/comparison.json'):
-        prior = w['prior_candidate']
-        require(all(prior[k] == w[k] for k in ('id', 'start', 'end', 'component', 'target', 'target_body_sha256')),
-                f'{w["id"]}: filled row identity')
-        w = prior
-    return w
+class UnfilledRows(dict):
+    """Registry rows by id, each read as it was before packets filled its relocation fields from node #115."""
+
+    def __getitem__(self, key):
+        return unfilled(super().__getitem__(key))
+
+    def get(self, key, default=None):
+        return self[key] if key in self else default
 
 
 def check_reassess_layout(reassess: dict, registry: dict) -> bytes:
@@ -1062,7 +1063,7 @@ def verify(build: Path | None) -> None:
                 for u in doc['unmatched']:
                     fn = pick(funcs, next(x['symbol'] for x in UNMATCHED if hex(x['start']) == u['start_va']))
                     require(sha(fn['body']) == u['compiled_body_sha256'], f'rebuild {rep} unmatched body')
-    registry = {w['id']: unfilled(w) for w in byte_progress.load_registry(ROOT)['windows']}
+    registry = UnfilledRows((w['id'], w) for w in byte_progress.load_registry(ROOT)['windows'])
     # Rebuilds lay out each codegen unit's functions in mangled-name order; node #115 breaks that order between
     # 0x41b1ac0 and the write_str pair (README). Controls: the FDEs on either side of 0x41c5410 are not visit_u8.
     order = doc['cgu_name_order']

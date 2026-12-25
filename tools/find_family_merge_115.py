@@ -2389,26 +2389,43 @@ def stod_parse(text):
     """0x61d1e30 strtod on the data pointer. No digits ->
     invalid_argument("stod"); errno ERANGE ->
     out_of_range("stod"); no suffix handling; trailing
-    content is ignored. Python float() stands in for
-    strtod on ordinary decimal inputs (inf/nan/hex-float
-    edge inputs differ; see the README)."""
+    content is ignored. There is no finite check, so the
+    inf, nan and hex-float spellings of C strtod pass."""
+    import math
     import re
+    from fractions import Fraction
     s = _c_strlen(text).lstrip(" \t\n\v\f\r")
-    m = re.match(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?",
-                 s)
+    m = re.match(r"([+-]?)(?:(inf(?:inity)?)|(nan)|"
+                 r"(0x(?:[0-9a-f]+(?:\.[0-9a-f]*)?|\.[0-9a-f]+)(?:p[+-]?[0-9]+)?)|"
+                 r"((?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?[0-9]+)?))",
+                 s, re.IGNORECASE | re.ASCII)
     if m is None:
         raise InvalidArgument("stod")
-    value = float(m.group(0))
-    if value == float("inf") or value == float("-inf"):
+    sign, inf, nan, hexa, dec = m.groups()
+    if inf or nan:
+        return math.copysign(math.inf if inf else math.nan, -1.0 if sign == "-" else 1.0)
+    try:
+        value = float.fromhex(hexa) if hexa else float(dec)
+    except OverflowError:
+        raise OutOfRange("stod") from None
+    if value == math.inf:
         raise OutOfRange("stod")
     # strtod also sets ERANGE when a nonzero result underflows to
-    # zero or a subnormal, and std::stod throws for that too; a
-    # zero mantissa ("0e-400") is exact and does not.
-    mantissa = re.split(r"[eE]", m.group(0), maxsplit=1)[0]
-    if abs(value) < 2.2250738585072014e-308 and any(
-            "1" <= ch <= "9" for ch in mantissa):
-        raise OutOfRange("stod")
-    return value
+    # zero or an inexact subnormal, and std::stod throws for that
+    # too; a zero mantissa ("0e-400") is exact and does not.
+    if value < 2.2250738585072014e-308:
+        mantissa, _, exp = (hexa[2:].lower().partition("p") if hexa
+                            else dec.lower().partition("e"))
+        if mantissa.strip("0."):
+            exact = False
+            if value:
+                whole, _, part = mantissa.partition(".")
+                base, radix = (16, 2) if hexa else (10, 10)
+                exact = (Fraction(int(whole + part, base), base ** len(part))
+                         * Fraction(radix) ** int(exp or 0)) == Fraction(value)
+            if not exact:
+                raise OutOfRange("stod")
+    return -value if sign == "-" else value
 
 
 def bool_parse(text, message=""):

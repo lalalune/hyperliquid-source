@@ -1,0 +1,92 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+research/work-items/RE-009-i3910-point-placement/objects.json: OK
+research/work-items/RE-009-i3910-point-placement/placed.hex: OK
+research/work-items/RE-009-i3910-shard-placement/compiler.json: OK
+research/work-items/RE-009-i3910-shard-placement/route.py: OK
+research/work-items/RE-009-node115-storage-shard-router-byte-matches/access.rs: OK
+research/work-items/RE-009-node115-storage-shard-router-byte-matches/router.rs: OK
+research/work-items/RE-009-node115-storage-shard-router-byte-matches/Cargo.lock: OK
+research/work-items/RE-009-node115-storage-shard-router-byte-matches/Cargo.toml: OK
+research/work-items/RE-009-node115-db-router-construction/writer.rs: OK
+research/work-items/RE-009-node115-db-router-construction/Cargo.lock: OK
+research/work-items/RE-009-node115-db-router-construction/Cargo.toml: OK
+research/work-items/RE-009-node115-owned-dir-lifetime/Cargo.toml: OK
+research/work-items/RE-009-node115-owned-dir-lifetime/owner.rs: OK
+research/work-items/RE-009-node115-owned-dir-lifetime/registry.rs: OK
+src/node115-db/Cargo.toml: OK
+research/work-items/RE-009-i3910-constructor-order/capture.py: OK
+research/work-items/RE-009-i3910-constructor-order/variants.py: OK
+research/work-items/RE-009-i3910-constructor-order/typed.rs: OK
+research/work-items/RE-009-i3910-constructor-order/model.py: OK
+research/work-items/RE-009-i3910-constructor-order/proof.json: OK
+research/work-items/RE-009-i3910-constructor-order/survey.py: OK
+research/work-items/RE-009-i3910-constructor-order/inferred.hex: OK
+src/node115-db/archive-block/index.rs: OK
+controls/cut/archive_index.rs: OK
+controls/cut/db/src/db_hub.rs: OK
+controls/cut/db/src/lib.rs: OK
+controls/cut/entry.rs: OK
+controls/cut/reverse.rs: OK
+controls/cut/state_tables.rs: OK
+controls/erased/archive_index.rs: OK
+controls/erased/db/src/db_hub.rs: OK
+controls/erased/db/src/lib.rs: OK
+controls/erased/entry.rs: OK
+controls/erased/reverse.rs: OK
+controls/erased/state_tables.rs: OK
+controls/writer-erased/archive_index.rs: OK
+controls/writer-erased/db/src/db_hub.rs: OK
+controls/writer-erased/db/src/lib.rs: OK
+controls/writer-erased/entry.rs: OK
+controls/writer-erased/reverse.rs: OK
+controls/writer-erased/state_tables.rs: OK
+controls/writer/archive_index.rs: OK
+controls/writer/db/src/db_hub.rs: OK
+controls/writer/db/src/lib.rs: OK
+controls/writer/entry.rs: OK
+controls/writer/reverse.rs: OK
+controls/writer/state_tables.rs: OK
+split/archive_index.rs: OK
+split/db/src/db_hub.rs: OK
+split/db/src/lib.rs: OK
+split/entry.rs: OK
+split/reverse.rs: OK
+split/state_tables.rs: OK
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/second/model/src/node115-db/vendor/shlex-1.3.0)
+$WORK/second/model/research/work-items/RE-009-node115-storage-shard-router-byte-matches/Cargo.lock: OK
+    Finished `release` profile [optimized] target(s) in 58.42s
+node115_db metadata=813c51d7ef137c8f extra-filename=-5080d3e86a37a8cf
+{"$message_type":"artifact","artifact":"$WORK/portable/deps/release/deps/node115_db-5080d3e86a37a8cf.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"$WORK/portable/deps/release/deps/libnode115_db-5080d3e86a37a8cf.rmeta","emit":"metadata"}
+{"$message_type":"artifact","artifact":"$WORK/portable/deps/release/deps/libnode115_db-5080d3e86a37a8cf.rlib","emit":"link"}
+db_router metadata=55e94e8c006d443b extra-filename=-071635e00ea5894c
+{"$message_type":"artifact","artifact":"$WORK/portable/deps/release/deps/db_router-071635e00ea5894c.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"$WORK/portable/deps/release/deps/libdb_router-071635e00ea5894c.rmeta","emit":"metadata"}
+{"$message_type":"artifact","artifact":"$WORK/portable/deps/release/deps/libdb_router-071635e00ea5894c.rlib","emit":"link"}
+shard_router metadata=2983df1f18a1d127 extra-filename=-cdbacc869cc97f34
+{"$message_type":"artifact","artifact":"$WORK/portable/deps/release/deps/shard_router-cdbacc869cc97f34.d","emit":"dep-info"}
+{"$message_type":"artifact","artifact":"$WORK/portable/deps/release/deps/libshard_router-cdbacc869cc97f34.rmeta","emit":"metadata"}
+{"$message_type":"artifact","artifact":"$WORK/portable/deps/release/deps/libshard_router-cdbacc869cc97f34.rlib","emit":"link"}
+writer-erased-bin shape and symbol order pass
+TXS 0x49530 0x30a1c 0x1dd00 _ZN10inspection13archive_index6db_hub5route17h07528ab04df053a4E
+NUMBERS 0x49d70 0x30ac4 0x1dd88 _ZN10inspection13archive_index6db_hub5route17hd84112cbe2ee7c54E
+BLOCKS 0x49950 0x30a70 0x1dd44 _ZN10inspection13archive_index6db_hub5route17h8f167e1741dd71d1E
+ACCOUNTS 0x4a620 0x30b6c 0x1de10 _ZN10inspection12state_tables6db_hub5route17h340a3947787568a8E
+CONTRACTS 0x4a200 0x30b18 0x1ddcc _ZN10inspection12state_tables6db_hub5route17h0704dc5064a8a880E
+STORAGE 0x4aa40 0x30bc0 0x1de54 _ZN10inspection12state_tables6db_hub5route17he59bac6fc64938e5E
+writer-bin shape and symbol order pass
+TXS 0x495d0 0x30a74 0x1dd20 _ZN10inspection13archive_index6db_hub5route17h07528ab04df053a4E
+NUMBERS 0x49e10 0x30b1c 0x1dda8 _ZN10inspection13archive_index6db_hub5route17hd84112cbe2ee7c54E
+BLOCKS 0x499f0 0x30ac8 0x1dd64 _ZN10inspection13archive_index6db_hub5route17h8f167e1741dd71d1E
+ACCOUNTS 0x4a6c0 0x30bc4 0x1de30 _ZN10inspection12state_tables6db_hub5route17h340a3947787568a8E
+CONTRACTS 0x4a2a0 0x30b70 0x1ddec _ZN10inspection12state_tables6db_hub5route17h0704dc5064a8a880E
+STORAGE 0x4aae0 0x30c18 0x1de74 _ZN10inspection12state_tables6db_hub5route17he59bac6fc64938e5E
+PASS relocated Cargo command replay, both applications

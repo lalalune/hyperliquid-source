@@ -1,0 +1,569 @@
+{
+  "0x14cd240": {
+    "shard": "research/byte-windows.json",
+    "row": {
+      "id": "node115-error-tail-dispatch-14cd240",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "label": "Rust tail dispatch anyhow ErrorImpl Debug 0x14cd240",
+      "start": 21811776,
+      "end": 21811782,
+      "target_body_sha256": "f8c39541df656cd4ba2f0252cb22d041f8d76bee743302c35436026979607cb6",
+      "source": {
+        "path": "research/work-items/RE-002-node115-hashbrown-error-tail-dispatch/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 6,
+        "body_sha256": "365ca74968b71c0e8eebac7dcaa4c31f2f2d100d636910526a14dcf73ecfe2eb"
+      },
+      "evidence": "research/work-items/RE-002-node115-hashbrown-error-tail-dispatch/records.json",
+      "source_kind": "Rust 1.95.0 ThinLTO release compiler output, unplaced",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-hashbrown-error-tail-dispatch/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .text FDE and compiler STT_FUNC, matched Rust diagnostic table. Unplaced fields."
+    }
+  },
+  "0x152d390": {
+    "shard": "research/byte-windows/dep-rust-core-02.json",
+    "row": {
+      "id": "node115-w20-unattributed-a-152d390",
+      "label": "core (rustc-1.95.0-sysroot) _ZN4core5slice4sort6stable14driftsort_main17he4358c43c5ce56a5E",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 22205328,
+      "end": 22205615,
+      "target_body_sha256": "4a4b1d7448ba782f2a9f06278a3072d5960fbcda97781dde7fff4d3731e83555",
+      "source": {
+        "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 18580,
+        "body_sha256": "96656c415cf1d3c87397cae8596707109365d32b244efbbef0339dc97d5ebd0d"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave-20 unattributed-a rebuild (high_entropy_multi_copy) with PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-001-node115-wave20-unattributed-a-census/windows.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-wave20-unattributed-a-census/windows.json",
+        "pointer": [
+          "records",
+          140,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x21dc080": {
+    "shard": "research/byte-windows/deps-wave-3929.json",
+    "row": {
+      "id": "node115-deps-wave-newtypes-21dc080",
+      "label": "rmp_serde 1.3.0 _ZN4core3ptr97drop_in_place$LT$serde..private..de..content..MapDeserializer$LT$rmp_serde..decode..Error$GT$$GT$17h2bacc09eb5935ce7E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 35504256,
+      "end": 35504330,
+      "target_body_sha256": "467dfbb31d686d19855da70ce4583371f3fe0e1cdb7f1f3891aa44cf42e7f6f7",
+      "source": {
+        "path": "research/work-items/RE-002-node115-deps-wave-newtypes/bodies.bin",
+        "encoding": "binary",
+        "offset": 22444,
+        "length": 74,
+        "body_sha256": "6fc27ddf7177df0a9107892c3f1c549d522d5dc95558847cc5372d07efd5f023"
+      },
+      "source_kind": "rustc 1.95.0 single-crate ThinLTO build of vendored serde crates",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-deps-wave-newtypes/census.json",
+        "pointer": [
+          "records",
+          127,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x2305a10": {
+    "shard": "research/byte-windows/foundation-tagged-stride-change.json",
+    "row": {
+      "id": "node115-tagged-stride-change-2305a10",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "label": "Tagged stride: entry 0x2305a10",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 36723216,
+      "end": 36723415,
+      "target_body_sha256": "490b008e7e0fa3512a235a69d620543e4aae70faaff3ff194cfc98dc751d4c58",
+      "evidence": "research/work-items/RE-001-i3929-tagged-stride-change/records.json",
+      "boundary_basis": "Complete FDE and compiler function, checked caller and nested release",
+      "source": {
+        "path": "research/work-items/RE-001-i3929-tagged-stride-change/bodies.bin",
+        "encoding": "binary",
+        "offset": 190,
+        "length": 199,
+        "body_sha256": "435b6f58d975850075cb03fdb7acd98d647584a7b4695bc8c6202a4607f50420"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3929-tagged-stride-change/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x2632950": {
+    "shard": "research/byte-windows/dep-vendored-crates-05.json",
+    "row": {
+      "id": "node115-ser-w14-2632950",
+      "label": "serde_core (1.0.229) _ZN10serde_core2de5impls62_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$bool$GT$11deserialize17h125a1d176740fd74E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 40053072,
+      "end": 40053167,
+      "target_body_sha256": "d16ee6a56b5ee3f59f424c3a2161e9057461e25ef952fd95847e5a7b24e8e251",
+      "source": {
+        "path": "research/work-items/RE-002-node115-ser-encode-wave14-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 12561,
+        "body_sha256": "e8cebc710128b056d07ce70d3bf47971ec8a57e7adf8f2204ec88ca4a9b5401b"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io rmp-serde/serde_json/serde_core Wave-14 ser/encode monomorphization with PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-node115-ser-encode-wave14-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-ser-encode-wave14-census/census.json",
+        "pointer": [
+          "windows",
+          99,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x2717070": {
+    "shard": "research/byte-windows/deps-wave-3929.json",
+    "row": {
+      "id": "node115-deps-wave-requests-2717070",
+      "label": "serde_core 1.0.229 _ZN10serde_core2de7Visitor14visit_byte_buf17h1f4ab71bf5f78548E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 40988784,
+      "end": 40989311,
+      "target_body_sha256": "8dfe7e1fd9db83c162ed7d7b6b220c26f4987a6884a56cf68fe1c7139a43cd64",
+      "source": {
+        "path": "research/work-items/RE-002-node115-deps-wave-requests/bodies.bin",
+        "encoding": "binary",
+        "offset": 405971,
+        "length": 527,
+        "body_sha256": "c89bf5da3df9d446ba141d2084e9792b864689e84bb3244acbbbbc74e9b33cab"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO build of vendored serde, rmp-serde and serde_json",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-deps-wave-requests/census.json",
+        "pointer": [
+          "records",
+          137,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x2778e10": {
+    "shard": "research/byte-windows/dep-rust-core-drop-glue.json",
+    "row": {
+      "id": "node115-rust-core-drop-glue-2778e10",
+      "label": "core (rustc 1.95.0) drop glue for the in-place collect guard over 0xc8-byte two-variant items (0x2778e10)",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "target": "node115",
+      "start": 41389584,
+      "end": 41389727,
+      "target_body_sha256": "09e9e33d65deb9225ed1414052deff469fd62f6f5a66410f8111c4c318bbce59",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rust-core-drop-glue/bodies.bin",
+        "encoding": "binary",
+        "offset": 258,
+        "length": 143,
+        "body_sha256": "cd840be0463d18d8dbd35d80765d91c0defa67ee105ce9d060bbfc47189c0301"
+      },
+      "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x2b2cf40": {
+    "shard": "research/byte-windows/dep-vendored-crates-06.json",
+    "row": {
+      "id": "node115-i3929-dw2-2b2cf40",
+      "component": "foundation",
+      "target": "node115",
+      "start": 45272896,
+      "end": 45272964,
+      "label": "foundation node115-i3929-dw2-2b2cf40 (0x2b2cf40)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "8938fbc456e99a46c6620a2b8d27177f160d848b9482e6168f28f13697e63215",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by rustc 1.95.0 clean-room rebuild (RE-002-i3929-dep-coverage-wave2)",
+      "evidence": "research/work-items/RE-002-i3929-dep-coverage-wave2/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-dep-coverage-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 26783,
+        "length": 68,
+        "body_sha256": "7af39eccd32e2ae30b4d9e9caea66267847a8cf5095a10480ce673c6da2e0e19"
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:tokio",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-dep-coverage-wave2/census.json",
+        "pointer": [
+          "records",
+          107,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x2b2ea10": {
+    "shard": "research/byte-windows/dep-vendored-crates-06.json",
+    "row": {
+      "id": "node115-i3929-dw2-2b2ea10",
+      "component": "foundation",
+      "target": "node115",
+      "start": 45279760,
+      "end": 45279960,
+      "label": "foundation node115-i3929-dw2-2b2ea10 (0x2b2ea10)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "750caee432c031dd250be08b5eaa05862b9f7207b00697a20624956ca57562a6",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by rustc 1.95.0 clean-room rebuild (RE-002-i3929-dep-coverage-wave2)",
+      "evidence": "research/work-items/RE-002-i3929-dep-coverage-wave2/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-dep-coverage-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 27587,
+        "length": 200,
+        "body_sha256": "d36ea729a2b6e786d85cf3751ea987541bb0ec98fa79c2ee567a6210c9c81d71"
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:tokio",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-dep-coverage-wave2/census.json",
+        "pointer": [
+          "records",
+          121,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x2e4bb60": {
+    "shard": "research/byte-windows.json",
+    "row": {
+      "id": "node115-i3929-hse-2e4bb60",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "Rust LinkedList::drop layout 0x2e4bb60 (payload unknown)",
+      "start": 48544608,
+      "end": 48544849,
+      "target_body_sha256": "c1ccbc2ff0799aa15815fff788bdf8bf112bb4eb6bbade6c69e7ffba47e6d8fd",
+      "source": {
+        "path": "research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/bodies.bin",
+        "encoding": "binary",
+        "offset": 989,
+        "length": 241,
+        "body_sha256": "d77644751f5a78035f9df8d9247146badbc650c9f61b1368de1d317af8cd51ff"
+      },
+      "evidence": "research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json",
+      "source_kind": "Rust 1.95.0 ThinLTO release compiler output, unplaced",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-hashbrown-alloc-list-layouts/records.json",
+        "pointer": [
+          "records",
+          6,
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .text FDE and compiler STT_FUNC, checked allocation and call targets, separate payload mismatches. Unplaced fields.",
+      "prior_candidate": {
+        "id": "node115-i3929-hse-2e4bb60",
+        "label": "alloc unmatched same-extent candidate: _ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..D",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 48544608,
+        "end": 48544849,
+        "target_body_sha256": "c1ccbc2ff0799aa15815fff788bdf8bf112bb4eb6bbade6c69e7ffba47e6d8fd",
+        "source": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 116259,
+          "length": 241,
+          "body_sha256": "b3236908a3094459430fb861e5b6ce1dd72325581a8563e3af57fcc3dd30d52e"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-i3929-tokio-rayon-crossbeam-wave2-census harness rebuild (unmatched same-extent candidate)",
+        "evidence": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+          "pointer": [
+            "records",
+            1296,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  "0x3901200": {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-zforks-w4-rust-alloc-3901200",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17hebaf11f13a0467e8E",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 59773440,
+      "end": 59773858,
+      "target_body_sha256": "6628cdd06d890f5798d1cef60d6e80632ccb7f94b30a84bec389c1e4776d505b",
+      "source": {
+        "path": "research/work-items/RE-002-node115-zforks-wave4-byte-matches/bodies.bin",
+        "encoding": "binary",
+        "offset": 12526,
+        "body_sha256": "dc248f44b3fc91d9ad85925003842f1ccf8d7db00cc7cd05c8fd81423b1c9e15"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator z_forks Wave 4 dependency (unique_fde)",
+      "evidence": "research/work-items/RE-002-node115-zforks-wave4-byte-matches/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-zforks-wave4-byte-matches/records.json",
+        "pointer": [
+          "records",
+          13,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x3f46e70": {
+    "shard": "research/byte-windows.json",
+    "row": {
+      "id": "node115-error-tail-dispatch-3f46e70",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "label": "Rust tail dispatch anyhow ErrorImpl Debug 0x3f46e70",
+      "start": 66350704,
+      "end": 66350710,
+      "target_body_sha256": "d1dbadf80cb7b87e8dc64878125c8e42edb78fcbcccf577622d47947190cb283",
+      "source": {
+        "path": "research/work-items/RE-002-node115-hashbrown-error-tail-dispatch/bodies.bin",
+        "encoding": "binary",
+        "offset": 24,
+        "length": 6,
+        "body_sha256": "365ca74968b71c0e8eebac7dcaa4c31f2f2d100d636910526a14dcf73ecfe2eb"
+      },
+      "evidence": "research/work-items/RE-002-node115-hashbrown-error-tail-dispatch/records.json",
+      "source_kind": "Rust 1.95.0 ThinLTO release compiler output, unplaced",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-hashbrown-error-tail-dispatch/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .text FDE and compiler STT_FUNC, matched Rust diagnostic table. Unplaced fields."
+    }
+  },
+  "0x43c59d0": {
+    "shard": "research/byte-windows/deps-wave-3929.json",
+    "row": {
+      "id": "node115-deps-wave-alloy-serde-43c59d0",
+      "label": "ruint 1.21.1 _ZN5ruint7support5serde82_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$11deserialize17h05633fbbd44357fdE",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 71064016,
+      "end": 71064062,
+      "target_body_sha256": "1a59d0b3c96279da8322b91209226e0bf74a510c68b6865aad3de225426ff9c0",
+      "source": {
+        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "encoding": "binary",
+        "offset": 103690,
+        "length": 46,
+        "body_sha256": "ff4ebdaad2ec81d2ad852c92806b185a347e94ac1e8caeda7907ae2a7bc48245"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "pointer": [
+          "records",
+          325,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x43ccd70": {
+    "shard": "research/byte-windows/dep-vendored-crates-05.json",
+    "row": {
+      "id": "node115-unmined-w19-43ccd70",
+      "label": "once_cell (1.21.4) _ZN9once_cell3imp17OnceCell$LT$T$GT$10initialize17ha646c3e9d29c777eE",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 71093616,
+      "end": 71093687,
+      "target_body_sha256": "5a9f60e2e179a444bc6c5f3a358615319136045b9a12253dbf7853b1a7d03390",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-tokio-rayon-peer-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 815,
+        "length": 71,
+        "body_sha256": "53477ef99523ead69654aa91b6bbe12959fb1105e94dd7ecc4da17355685e2ae"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io unmined crates Wave-19 census with PIE .data.rel.ro Location gate",
+      "evidence": "research/work-items/RE-002-i3929-tokio-rayon-peer-relocations/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-tokio-rayon-peer-relocations/comparison.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-unmined-w19-43ccd70",
+        "label": "once_cell (1.21.4) _ZN9once_cell3imp17OnceCell$LT$T$GT$10initialize17ha646c3e9d29c777eE",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 71093616,
+        "end": 71093687,
+        "target_body_sha256": "5a9f60e2e179a444bc6c5f3a358615319136045b9a12253dbf7853b1a7d03390",
+        "source": {
+          "path": "research/work-items/RE-002-node115-unmined-crates-wave19-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 615,
+          "body_sha256": "0746661615b1660338b048babf312d76383f3cac5e8c9426d964b17c40748d05"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO unmodified crates.io unmined crates Wave-19 census with PIE .data.rel.ro Location gate",
+        "evidence": "research/work-items/RE-002-node115-unmined-crates-wave19-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-unmined-crates-wave19-census/census.json",
+          "pointer": [
+            "windows",
+            19,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  "0x457c3f0": {
+    "shard": "research/byte-windows/foundation-arc-byte-option.json",
+    "row": {
+      "id": "node115-arc-byte-option-457c3f0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "Arc byte buffer: plain",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 72860656,
+      "end": 72860777,
+      "target_body_sha256": "98130b539b311cc1f57350f25f6cbaf34972a308cc93d2f21f06a15b133e4508",
+      "evidence": "research/work-items/RE-001-i3929-arc-byte-option/records.json",
+      "boundary_basis": "Complete FDE and compiler function, dynamic reference and nested release",
+      "source": {
+        "path": "research/work-items/RE-001-i3929-arc-byte-option/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 121,
+        "body_sha256": "5795f303b4bca7df1bc6f191e2871ee9e7e7505679bb5db2c1e2497c14406816"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3929-arc-byte-option/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  },
+  "0x4c225d0": {
+    "shard": "research/byte-windows/dep-vendored-crates-04.json",
+    "row": {
+      "id": "node115-rmp-anynum-4c225d0",
+      "label": "rmp-serde (1.3.0) _ZN9rmp_serde6decode7any_num17h64b5829d42854598E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 79832528,
+      "end": 79833233,
+      "target_body_sha256": "08aec2a9c4fec4b9510a8a1bde8c86a36c386ee991e07b6e9f2f62fc79246d68",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-wave20-serde-peer-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 493689,
+        "length": 705,
+        "body_sha256": "b969401690ac25c19e53133c3937cc679955ff91b016363fa12f3b1e6c67b67a"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO rmp-serde 1.3.0 decode::any_num with dual ELF jump-table+callee proof",
+      "evidence": "research/work-items/RE-002-i3929-wave20-serde-peer-relocations/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-wave20-serde-peer-relocations/comparison.json",
+        "pointer": [
+          "records",
+          1403,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "evidence": "research/work-items/RE-002-node115-rmp-serde-any-num-census/census.json",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rmp-serde-any-num-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 9161,
+          "body_sha256": "b5968627beb85857e04578add2ceb158cf5faa695c84bf304c77c26afb3409a8"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rmp-serde-any-num-census/census.json",
+          "pointer": [
+            "windows",
+            1082,
+            "relocations"
+          ]
+        }
+      }
+    }
+  }
+}

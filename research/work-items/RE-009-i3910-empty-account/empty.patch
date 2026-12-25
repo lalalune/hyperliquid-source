@@ -1,0 +1,50 @@
+--- a/src/evm/src/db_adapter.rs
++++ b/src/evm/src/db_adapter.rs
+@@ -75 +75 @@
+-    /// `None` deletes the account, and all of its storage if `clear_storage` is set.
++    /// `None` and a normalized empty result both erase the account and its storage.
+@@ -81 +81,2 @@
+-    /// Newly deployed runtime code keyed by `info.code_hash`.
++    /// A nonempty deployment uses the supplied hash, deriving it from the code
++    /// only when the hash is zero or `KECCAK_EMPTY`.
+@@ -136 +137 @@
+-            let Some(info) = change.info else {
++            let Some(mut info) = change.info else {
+@@ -140,0 +142,17 @@
++            // 0x38c2a87..0x38c2b5c. Empty code is dropped. A supplied nonempty
++            // key bypasses the lazy hash computation, even for an occupied row.
++            if info.code_hash == [0; 32] {
++                info.code_hash = KECCAK_EMPTY;
++            }
++            if let Some(code) = change.new_code.filter(|code| !code.is_empty()) {
++                if info.code_hash == KECCAK_EMPTY {
++                    info.code_hash = keccak256(&code);
++                }
++                self.insert_code(info.code_hash, code);
++            }
++            // 0x38c2cf0 erases the account and its 20-byte prefix. The caller
++            // branches past slot writes at 0x38c3497 on this same result.
++            if info.is_empty() {
++                self.remove_account_and_storage(&change.address);
++                continue;
++            }
+@@ -144,9 +162 @@
+-            // 0x38c2a40 drops empty code and derives a missing hash from nonempty code.
+-            let mut code_hash = if info.code_hash == KECCAK_EMPTY { [0; 32] } else { info.code_hash };
+-            if let Some(code) = change.new_code.filter(|code| !code.is_empty()) {
+-                if code_hash == [0; 32] {
+-                    code_hash = keccak256(&code);
+-                }
+-                debug_assert_eq!(keccak256(&code), code_hash);
+-                self.insert_code(code_hash, code);
+-            }
++            let code_hash = if info.code_hash == KECCAK_EMPTY { [0; 32] } else { info.code_hash };
+@@ -202 +212 @@
+-        // Re-create: clear storage, then delete.
++        // A nonempty replacement clears old storage before a later deletion.
+@@ -206 +216 @@
+-                info: Some(AccountInfo::empty()),
++                info: Some(AccountInfo { nonce: 1, ..AccountInfo::empty() }),
+@@ -214 +224 @@
+-        assert!(EvmDatabase::basic(&st, &a).unwrap().is_empty());
++        assert_eq!(EvmDatabase::basic(&st, &a).unwrap().nonce, 1);

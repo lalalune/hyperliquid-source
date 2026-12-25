@@ -1,0 +1,96 @@
+{
+  "work_item": "RE-010-node115-l1map-fold-entry-3bee3a0",
+  "issue": "#3924",
+  "related_issues": [
+    "#3919"
+  ],
+  "component": "action-dispatch",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va_start": "0x3bee3a0",
+    "va_end": "0x3bee48d",
+    "file_offset": "0x3bed3a0",
+    "bytes": 237,
+    "body_sha256": "cea66ac8a29006af1d5dd846639b5e280e83c2b05368404660f631909079a3e2",
+    "fde_index": 66447,
+    "fde_va": "0xe4f008",
+    "cie_va": "0xca6ed8",
+    "lsda": null,
+    "got_slot": "0x64e7eb0",
+    "got_callers": [
+      "0x2c70a01",
+      "0x5600521",
+      "0x5601391"
+    ],
+    "got_caller_count": 3
+  },
+  "external_witnesses": [
+    {
+      "offset": 228,
+      "insn_offset": 227,
+      "kind": 4,
+      "kind_name": "R_X86_64_PLT32",
+      "width": 4,
+      "addend": -4,
+      "target_va": "0x37c0340",
+      "target_end": "0x37c0738",
+      "target_fde_index": 55406,
+      "role": "Out-of-line L1Map values fold accumulator loop (24 B value stride, 40 B deque entry stride)"
+    }
+  ],
+  "compiled": {
+    "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "source": "harness/src/lib.rs",
+    "source_sha256": "3d5a7b989cd14aa6fdefdc8e77f1d14f44d6b6a36a61597d628d37635ac2e394",
+    "body_path": "body.bin",
+    "body_sha256": "fb904ef207547b527dbcd20889bdd8d8a15e2331c02e2064a2eb27d365dffd1e",
+    "symbol": "_ZN20hl_action_l1map_fold15map_values_fold17h83244aaadf59196eE",
+    "bytes": 237,
+    "build_command": [
+      "rustc",
+      "+1.95.0",
+      "--crate-type=lib",
+      "--crate-name=hl_action_l1map_fold",
+      "--edition=2021",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=on",
+      "-C",
+      "relocation-model=pic",
+      "--emit=obj",
+      "harness/src/lib.rs"
+    ],
+    "relocations": [
+      {
+        "offset": 228,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "symbol": ".text._ZN20hl_action_l1map_fold20fold_values_boundary17h588df7251f1760b4E"
+      }
+    ]
+  },
+  "comparison": {
+    "bytes": 237,
+    "raw_equal_bytes": 233,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 233,
+    "equal_non_relocation_bytes": 233,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      228,
+      229,
+      230,
+      231
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "relocation_qualified": true,
+  "registered_in_byte_windows": true,
+  "notes": "Exact 237/237 B extent and 233/233 non-relocation byte match (98.31% raw-equal, relocation_qualified=True) across the single 4-byte R_X86_64_PLT32 direct call slot (+228..+232 -> 0x37c0340). Uses #![forbid(unsafe_code)] and zero external crates. The accumulator loop 0x37c0340..0x37c0738 is modeled as an out-of-line boundary; the window is registered in research/byte-windows/pr-triage-a-action-dispatch-l1map-fold-3bee3a0.json."
+}

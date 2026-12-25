@@ -59,13 +59,15 @@ class Placer(deep.Placer):
 
     def joined(self, obj, index, add):
         _, owner, sec, value, _, _ = self.symbol(obj, index)
-        if owner is None or not self.constant(owner, sec):
+        constant = self.constant(owner, sec) if owner is not None else None
+        offset = value + add + 4
+        if not constant or not 0 <= offset < len(constant):
             return None
         for first in (sec, sec - 1):
             pair = [self.constant(owner, first), self.constant(owner, first + 1)]
             va = once(self.node, pair[0] + pair[1]) if all(pair) else None
             if va is not None:
-                return va + (len(pair[0]) if first < sec else 0) + value + add, [p.hex() for p in pair], sec - first, value + add + 4
+                return va + (len(pair[0]) if first < sec else 0) + value + add, [p.hex() for p in pair], sec - first, offset
         return None
 
     def place(self, obj, sec, offset, size, start):
@@ -90,9 +92,12 @@ def verdict(node, row, body):
         if f['rule'] == 'joined':
             where = f"{row['start']}+{f['offset']:#x}"
             first, second, place, offset = f['copies']
-            va = once(node, bytes.fromhex(first + second))
-            require(place in (0, 1) and va is not None, f'{where}: the joined constants do not occur once')
-            require(f['value'] == va + (len(first) // 2 if place else 0) + offset - 4, f'{where}: not the joined constant')
+            pair = bytes.fromhex(first), bytes.fromhex(second)
+            va = once(node, pair[0] + pair[1])
+            require(va is not None, f'{where}: the joined constants do not occur once')
+            require(type(place) is int and place in (0, 1) and type(offset) is int
+                    and 0 <= offset < len(pair[place]), f'{where}: offset outside the selected constant')
+            require(f['value'] == va + (len(pair[0]) if place else 0) + offset - 4, f'{where}: not the joined constant')
             f['rule'], f['copies'] = 'content', []
         elif f['rule'] == 'bracket':
             where, (before, after, *copies) = f"{row['start']}+{f['offset']:#x}", f['copies']
@@ -102,7 +107,7 @@ def verdict(node, row, body):
 
 
 def controls(node, rows, bodies, common=raw_equal.controls):
-    """The ten controls of raw_equal.py and six for the two rules of this packet."""
+    """The ten controls of raw_equal.py and nine for the two rules of this packet."""
     common(node, rows, bodies)
     at = {f['rule']: i for i, f in enumerate(rows[0]['fields'])}
     other = next(va for va in rows[0]['fields'][at['bracket']]['copies'][2:]
@@ -117,6 +122,15 @@ def controls(node, rows, bodies, common=raw_equal.controls):
         row = copy.deepcopy(rows[0])
         change(row['fields'][at[name.split()[0]]])
         raw_equal.reject(name, node, row, bodies[0])
+    # Keep the resolved address unchanged while naming the other constant.
+    for i, field in enumerate(rows[0]['fields']):
+        if field['rule'] != 'joined':
+            continue
+        row = copy.deepcopy(rows[0])
+        copies = row['fields'][i]['copies']
+        copies[3] += len(bytes.fromhex(copies[0])) * (1 if copies[2] else -1)
+        copies[2] = 1 - copies[2]
+        raw_equal.reject(f"joined cross-boundary +{field['offset']:#x}", node, row, bodies[0])
 
 
 spec = importlib.util.spec_from_file_location(

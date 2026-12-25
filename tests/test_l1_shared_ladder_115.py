@@ -8,6 +8,8 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from registry_history import packet_row  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-010-node115-ladder-identity"
 
 
@@ -20,6 +22,7 @@ class LadderIdentity115Tests(unittest.TestCase):
     def test_registry_row(self):
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
         row, = [w for w in reg["windows"] if w["id"] == "node115-i3914-l1-shared-ladder-38bddf0"]
+        row = packet_row(self, row, PACKET.name)
         self.assertEqual((row["start"], row["end"]), (0x38bddf0, 0x38be029))
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(len(records["relocations"]), 14)

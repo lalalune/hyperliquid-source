@@ -1,0 +1,67 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU ar (GNU Binutils for Ubuntu) 2.42
+2f4c8945547a8487dd6a5bf38cd94167a3566876006b9abda7544ba9825b9a95
+   Compiling crossbeam-utils v0.8.23 (./src/net-utils/vendor/crossbeam-utils-0.8.23)
+   Compiling crossbeam-epoch v0.9.21 (./src/net-utils/vendor/crossbeam-epoch-0.9.21)
+   Compiling crossbeam-deque v0.8.8 (./src/net-utils/vendor/crossbeam-deque-0.8.8)
+   Compiling rayon-core v1.12.1 (./src/net-utils/vendor/rayon-core-1.12.1)
+warning: creating a shared reference to mutable static
+   --> ./src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> ./src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling either v1.19.0 (./src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling rayon v1.10.0 (./src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0)
+    Finished `release` profile [optimized] target(s) in 3.90s
+a3c761f919ed4d9f6d0c00463b63075f21211f64028878404835029cb0f34cee  link
+   Compiling crossbeam-utils v0.8.23 (./src/net-utils/vendor/crossbeam-utils-0.8.23)
+   Compiling crossbeam-epoch v0.9.21 (./src/net-utils/vendor/crossbeam-epoch-0.9.21)
+   Compiling crossbeam-deque v0.8.8 (./src/net-utils/vendor/crossbeam-deque-0.8.8)
+   Compiling rayon-core v1.12.1 (./src/net-utils/vendor/rayon-core-1.12.1)
+warning: creating a shared reference to mutable static
+   --> ./src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> ./src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling either v1.19.0 (./src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling rayon v1.10.0 (./src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0)
+    Finished `release` profile [optimized] target(s) in 3.89s
+8b1e0228dec05acc35aceff1421a8fc39cbe5004cee2dbe61b75125f900fbb8a  link

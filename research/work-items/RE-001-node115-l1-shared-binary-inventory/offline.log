@@ -1,15 +1,34 @@
-ok    every condition of decisions.tsv holds in #115: 105 functions, 130 conditions
-ok    inventory.tsv is reproduced: 9499 candidates
-ok    a second reader of .eh_frame gives the same 135313 extents
+$ python3 l1_shared_inventory.py --check
+ok    every condition of decisions.tsv holds in #115: 254 functions, 372 conditions
+ok    inventory.tsv is reproduced: 10243 candidates
+ok    2392 functions that use or stand beside an owned one have a window of another owner and are not in the table (registered-near.tsv)
+ok    135313 function extents equal the independent .eh_frame reader of the fees review
 ok    every candidate is one whole .eh_frame function
-ok    owned.tsv has one row per owned function: 815
-ok    data-objects.tsv holds every referenced address: 1082
-ok    call-targets.tsv holds every reached function: 2874
-ok    proposed-moves.tsv follows from inventory.tsv: 276 rows
-ok    summary.json counts the tables: 815 functions, 1461050 bytes
+ok    every owned function has strong or probable evidence
+ok    moves.tsv, on-hold.tsv, undecided.tsv and open.tsv follow from inventory.tsv
+ok    summary.json counts the tables: 923 functions, 1575754 bytes
+ok    differences.tsv lists all 165 functions on which effects.tsv and this table differ
 ok    the eight files are the l1-shared files among the 77 l1/src files in Locations
+ok    the 9 quorum tests walk two maps like the 21 writers of ValueState; none of the 20 other functions they call does
 ok    control: without its derive text the decision on 0x1eeb790 changes
 ok    control: without the keys qst and vts the decision on 0x28a05e0 changes
 ok    control: without its Location 0x2bb7270 is not owned
 ok    control: without its call to 0x2bb98a0 the decision on 0x2bb68e0 fails
+ok    control: 0x3686d90 and 0x36872c0 do not fit the maps of each other's writer
+ok    control: a function that is no writer of ValueState is refused as the model
+ok    control: a wrong offset, a wrong source of the receiver and a wrong caller are refused
+ok    control: a writer of MainAgent is no writer of ExtraAgent
+ok    control: parts that leave a gap do not make a key
 ok    control: leaving one owned function out changes the summary
+$ python3 measure.py --check
+ok    the two decodes of the 923 owned functions agree on every branch and rip-relative operand
+ok    1179 addresses in .rodata, .data.rel.ro, .data are reproduced
+ok    3072 called or referenced functions are reproduced
+ok    measure.json follows from the four tables and the binary
+ok    operands.tsv follows from the operand audit: 687 functions with an open data operand
+ok    every recorded data window is registered in this checkout and holds its address
+ok    every owned function has an unwind row, and no verdict of this checkout is worse than the recorded one
+ok    control: one missing function changes the call table
+ok    control: one missing data window changes the totals
+ok    control: one changed unwind verdict changes the totals
+ok    control: one dropped operand row changes the totals

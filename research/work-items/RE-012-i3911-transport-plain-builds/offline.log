@@ -1,0 +1,24 @@
+$ ./build.sh collect   (empty target folder)
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s)
+plain {'0x4785a10': 1021, '0x47855c0': 1098, '0x5a5ba50': 123}
+$ ./build.sh again   (empty target folder)
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s)
+plain second build equal to the first: {'0x4785a10': 1021, '0x47855c0': 1098, '0x5a5ba50': 123}
+$ python3 -B verify.py --check --self-test
+0x4785a10 1021 bytes, build plain: 873/873 equal outside 37 fields, 8 call sites, basis {'compiled content equal': 20, 'compiled body equal outside its fields': 12, 'read from #115': 4, 'import name': 1}, problems []
+   +0x308 0x64e01f8 compiled _ZN11parking_lot9raw_mutex8RawMutex9lock_slowE has 1730 bytes, #115 1693
+0x47855c0 1098 bytes, build plain: 914/914 equal outside 46 fields, 9 call sites, basis {'read from #115': 9, 'compiled content equal': 27, 'compiled body equal outside its fields': 7, 'import name': 3}, problems []
+   +0x1ab 0x64df6e8 compiled _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner has 422 bytes, #115 408
+   +0x2f5 0x64976d0 Location get/src/lz4.rs:44:47 against net_utils/src/tcp/lz4_stats.rs:68:18
+   +0x389 0x64e01f8 compiled _ZN11parking_lot9raw_mutex8RawMutex9lock_slowE has 1730 bytes, #115 1693
+   +0x3e2 0x64eb140 compiled _ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehashE has 2811 bytes, #115 2811
+0x5a5ba50 123 bytes, build plain: 87/87 equal outside 9 fields, 5 call sites, basis {'read from #115': 5, 'compiled body equal outside its fields': 3, 'import name': 1}, problems []
+   +0x8 0x5a3b0b0 compiled _ZN4core3ptr95drop_in_place$LT$tokio..sync..mpsc..unbounded. has 459 bytes, #115 482
+   +0x25 0x5a3aaf0 compiled _ZN4core3ptr41drop_in_place$LT$cap..links_up..Links$GT$E has 162 bytes, #115 240
+   +0x38 0x5a56e20 compiled _ZN4core3ptr30drop_in_place$LT$cap..Pair$GT$E has 697 bytes, #115 222
+   +0x5d 0x5a3aaf0 compiled _ZN4core3ptr41drop_in_place$LT$cap..links_up..Links$GT$E has 162 bytes, #115 240
+   +0x69 0x5a56e20 compiled _ZN4core3ptr30drop_in_place$LT$cap..Pair$GT$E has 697 bytes, #115 222
+3 functions, 2242 bytes equal #115 after placement, 92 fields
+self-test: 112 corrupted inputs rejected

@@ -51,13 +51,16 @@ class EndRoot115(unittest.TestCase):
             self.assertEqual(self.image.exact_fde(start), (start, start + 2140))
             self.assertEqual((window["start"], window["end"]), (start, r["end"]))
             self.assertEqual(window["component"], "abci")
-            self.assertEqual(window["relocations"]["pointer"], ["records", index, "relocations"])
-            self.assertEqual(window["source"]["offset"], index * 2140)
-            self.assertEqual(window["source"]["length"], 2140)
+            orig = window
+            while orig.get("relocations") is None and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["relocations"]["pointer"], ["records", index, "relocations"])
+            self.assertEqual(orig["source"]["offset"], index * 2140)
+            self.assertEqual(orig["source"]["length"], 2140)
             body = self.read(start, 2140)
             source = self.source(r)
             self.assertEqual(sha(body), window["target_body_sha256"])
-            self.assertEqual(sha(source), window["source"]["body_sha256"])
+            self.assertEqual(sha(source), orig["source"]["body_sha256"])
             diff = byte_progress.compare(source, body, r["relocations"])
             self.assertEqual(diff, r["comparison"])
             self.assertEqual((diff["raw_equal_bytes"], diff["equal_non_relocation_bytes"]), (1920, 1872))

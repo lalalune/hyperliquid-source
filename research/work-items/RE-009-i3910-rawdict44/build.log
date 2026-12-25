@@ -1,0 +1,33 @@
+Linux x86_64
+Cpus_allowed_list:	13
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+97981d04791a4dbbd8b9f59a0eb92c314ade89218f362f4ed0ffa019cded5b98  ./src/node115-db/src/block_reader/block_contents/zstd.rs
+4ff018b736db76d476980eaea989e91b666346a927d4169bd66cd1e7980e3526  ./src/node115-db/src/block_reader/block_contents/zstd/sequences.rs
+56d35dd773c6938db8089f39c84cd49fc902a61b72612a9e9cbd96926d5b41bc  ./src/node115-db/src/block_reader/block_contents/zstd/literals.rs
+84786c51db7d04a8c976be6f51e221956021d6a402e94a94819417bbebe12457  ./src/node115-db/src/block_reader/block_contents/zstd/fse.rs
+1edf7390cbe51a7fcba2c427fb3eea9b3e3eba0c0b42d726acfb414f4f82a8dd  research/work-items/RE-009-i3910-rawdict44/harness.rs
+83961d70e08595b8af64b8752bedf5385fdc7ebdd63efe9070f0ee686dfba1a8  research/work-items/RE-009-i3910-rawdict44/reference.cc
+0d8f5a6157ff2460f72c9b77e32e045ed1738f12fc5d60833e528d303fe8b40c  libzstd.a
+e13021f285d0aef118e92a4c0782075915b62c69f1923f3a7b2dd54d412a53a7  libzstd.a
+
+running 8 tests
+test zstd::dictionary_tests::dictionary_restarts_after_each_frame ... ok
+test zstd::dictionary_tests::distinguish_full_dictionary_header_from_short_raw_bytes ... ok
+test zstd::dictionary_tests::short_history_repeats_across_the_dictionary_boundary ... ok
+test zstd::sequences::repeat_codes_depend_on_the_literal_run ... ok
+test zstd::tests::capacity_precedes_content_and_only_actual_output_is_reserved ... ok
+test zstd::tests::checksum_and_size_are_per_frame_and_capacity_is_shared ... ok
+test zstd::tests::no_history_before_the_current_frame ... ok
+test zstd::tests::zero_id_assumes_the_standard_initial_distances ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test zstd::sequences::write_generated_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+97cd6dbdf8da40661c57281951b943c8c0e754abfb193dc7af751e49aaf238d3  tables.tsv

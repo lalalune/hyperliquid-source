@@ -1,6 +1,7 @@
 """RE-002 #3929. Recover shared compiler inputs of six #115 reader reports."""
 from hashlib import sha256
 import json
+from pathlib import Path
 import struct
 import sys
 
@@ -34,7 +35,10 @@ class ReaderEvidence:
         self.root = root
         self.base = f'research/work-items/{packet.name}/'
         self.pins = registry.get('evidence_sha256', {})
-        sys.path.insert(0, str(root / 'research/work-items/RE-001-node115-four-list-owner-moves'))
+        moves_dir = root / 'research/work-items/RE-001-node115-four-list-owner-moves'
+        if not moves_dir.is_dir():
+            moves_dir = Path(__file__).resolve().parents[2] / 'RE-001-node115-four-list-owner-moves'
+        sys.path.insert(0, str(moves_dir))
         from owner_moves import before  # the owners of the day these records were made
         self.active = {(w['start'], w['end']): w for w in before(registry['windows'])
                        if w['id'].startswith(prefix)}
@@ -105,7 +109,7 @@ class ReaderEvidence:
                     or len(body) != n or digest(body) != ref['body_sha256']):
                 return None
             fields = []
-            if link := row['relocations']:
+            if link := row.get('relocations'):
                 if link['path'] != row['evidence'] or link['pointer'][-1] != 'relocations':
                     return None
                 placed = self.record(dict(path=link['path'], pointer=link['pointer'][:-1]))
@@ -120,9 +124,9 @@ class ReaderEvidence:
                     records = self.record(dict(path=path, pointer=['records']))
                     self.direct[path] = {r['id']: r for r in records if 'id' in r}
                 placed = self.direct[path][own['id']]
-                if (placed['sha256'] != digest(target)
+                if (placed.get('sha256', placed.get('source_body_sha256')) != digest(target)
                         or placed.get('target_body_sha256', digest(target)) != digest(target)
-                        or placed.get('start', start) != start or placed.get('end', end) != end
+                        or (int(placed['start'], 0) if isinstance(placed.get('start'), str) else placed.get('start', start)) != start or (int(placed['end'], 0) if isinstance(placed.get('end'), str) else placed.get('end', end)) != end
                         or placed.get('length', n) != n
                         or placed.get('offset', placed.get('source_offset')) != off):
                     return None

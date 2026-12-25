@@ -1,0 +1,48 @@
+# snapshot-build.log.gz contains all diagnostic lines, with the scratch prefix replaced.
+# First private copy failed --locked against older cached sources.
+# The current sources passed --locked twice. Compiler progress and warnings omitted here.
+# uncompressed sha256 25ab766e1ebfb70e938fadd39284bd8cf74c6fc0df868fe112f993f7fd2d76b5
+
+# snapshot-locked.log
+fresh output $SCRATCH/confirmation/snapshot.OM1nnojS
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+error: cannot update the lock file $SCRATCH/confirmation/snapshot.OM1nnojS/research/work-items/RE-009-i3910-storage-dec24-unwind-wave2/harness/snapshot/Cargo.lock because --locked was passed to prevent this
+
+# snapshot.log
+fresh output $SCRATCH/confirmation/snapshot.87pl7a8E
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 57.55s
+ET_REL snapshot d6533293cf2b568fe7aefc795ce201a12fc98da9986d7ab5963ee745ba8f841b .text._ZN20current_evm_snapshot7Current4save17h4c485109d0c4dfafE 25
+field 994 .data.rel.ro..Lanon.1b64def670d203885a0c8a550d6d4eb4.118 40 data references 2
+field 1001 .data.rel.ro..Lanon.1b64def670d203885a0c8a550d6d4eb4.120 24 data references 1
+ET_REL snapshot d6533293cf2b568fe7aefc795ce201a12fc98da9986d7ab5963ee745ba8f841b .text._ZN20current_evm_snapshot7Current4save17h4c485109d0c4dfafE 25
+field 994 .data.rel.ro..Lanon.1b64def670d203885a0c8a550d6d4eb4.118 40 data references 2
+field 1001 .data.rel.ro..Lanon.1b64def670d203885a0c8a550d6d4eb4.120 24 data references 1
+
+# snapshot-repeat.log
+fresh output $SCRATCH/confirmation/snapshot.mJROWBcv
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 54.14s
+ET_REL snapshot d6533293cf2b568fe7aefc795ce201a12fc98da9986d7ab5963ee745ba8f841b .text._ZN20current_evm_snapshot7Current4save17hac1e4a8a598fdf2cE 25
+field 994 .data.rel.ro..Lanon.78176861ba479289f5a00bb692f7af66.118 40 data references 2
+field 1001 .data.rel.ro..Lanon.78176861ba479289f5a00bb692f7af66.120 24 data references 1
+PASS snapshot code, fields and separate Once anchors
+
+# snapshot-check.log
+ET_REL snapshot d6533293cf2b568fe7aefc795ce201a12fc98da9986d7ab5963ee745ba8f841b .text._ZN20current_evm_snapshot7Current4save17h4c485109d0c4dfafE 25
+field 994 .data.rel.ro..Lanon.1b64def670d203885a0c8a550d6d4eb4.118 40 data references 2
+field 1001 .data.rel.ro..Lanon.1b64def670d203885a0c8a550d6d4eb4.120 24 data references 1
+PASS snapshot code, fields and separate Once anchors
+ET_REL snapshot d6533293cf2b568fe7aefc795ce201a12fc98da9986d7ab5963ee745ba8f841b .text._ZN20current_evm_snapshot7Current4save17hac1e4a8a598fdf2cE 25
+field 994 .data.rel.ro..Lanon.78176861ba479289f5a00bb692f7af66.118 40 data references 2
+field 1001 .data.rel.ro..Lanon.78176861ba479289f5a00bb692f7af66.120 24 data references 1
+PASS snapshot code, fields and separate Once anchors

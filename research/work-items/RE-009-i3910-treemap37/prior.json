@@ -1,0 +1,118 @@
+[
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-w3-thinlto-rust-alloc-153a130",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h0da49beff77ba20aE",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 22257968,
+      "end": 22258327,
+      "target_body_sha256": "a6a1ef1037846a6f9b9ed912432a1879b40663870a45da059ca7b3f95ebfdef8",
+      "source": {
+        "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 444668,
+        "length": 359,
+        "body_sha256": "4442ddd4c7685807879c1af03bf3c9dcc5273306b627260776e852d511ec6b26"
+      },
+      "source_kind": "Rust ThinLTO external bindings",
+      "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+      "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "pointer": [
+          "records",
+          732,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-w3-thinlto-rust-alloc-153a130",
+        "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert17h0da49beff77ba20aE",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 22257968,
+        "end": 22258327,
+        "target_body_sha256": "a6a1ef1037846a6f9b9ed912432a1879b40663870a45da059ca7b3f95ebfdef8",
+        "source": {
+          "path": "research/work-items/RE-002-node115-thinlto-wave3-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 36737,
+          "body_sha256": "ee3b7963590ea2b8faad96941d5bce94428b8eff5628eb66d267fbabcc9675ff"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator dependency monomorphization; only masked hit",
+        "evidence": "research/work-items/RE-002-node115-thinlto-wave3-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-thinlto-wave3-census/census.json",
+          "pointer": [
+            "records",
+            50,
+            "relocations"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-w3-thinlto-rust-alloc-153aa70",
+      "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17h0f49d41d4fad4c7fE (one of 2 identical bodies)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 22260336,
+      "end": 22260650,
+      "target_body_sha256": "e85b98efd717ba0ab423acca2529c82d336fbeb401ded03bdbc773569757d256",
+      "source": {
+        "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 445027,
+        "length": 314,
+        "body_sha256": "2b7b6c2651a015641e2d5312b391753e567e33c0fc5d4b7874910afb16bab6c3"
+      },
+      "source_kind": "Rust ThinLTO external bindings",
+      "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+      "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "pointer": [
+          "records",
+          733,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-w3-thinlto-rust-alloc-153aa70",
+        "label": "alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17h0f49d41d4fad4c7fE (one of 2 identical bodies)",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 22260336,
+        "end": 22260650,
+        "target_body_sha256": "e85b98efd717ba0ab423acca2529c82d336fbeb401ded03bdbc773569757d256",
+        "source": {
+          "path": "research/work-items/RE-002-node115-thinlto-wave3-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 37096,
+          "body_sha256": "3f2f8ae6f3105bd639a5f95a5f2f6c0d622da4849954c20d9d2cdca4ae6da528"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator dependency monomorphization; only masked hit",
+        "evidence": "research/work-items/RE-002-node115-thinlto-wave3-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-thinlto-wave3-census/census.json",
+          "pointer": [
+            "records",
+            51,
+            "relocations"
+          ]
+        }
+      }
+    }
+  }
+]

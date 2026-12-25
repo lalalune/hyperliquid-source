@@ -1,0 +1,370 @@
+{
+  "layout": {
+    "TYPED": {
+      "size": 336,
+      "align": 8,
+      "equal_offsets": 22,
+      "disagreement": []
+    },
+    "PLAIN": {
+      "size": 336,
+      "align": 8,
+      "equal_offsets": 10,
+      "disagreement": [
+        "pmmt",
+        "pmmu",
+        "pmv",
+        "pma",
+        "p",
+        "n",
+        "bog",
+        "pmdl",
+        "pml",
+        "uobc",
+        "ubgl",
+        "ubul"
+      ]
+    },
+    "RAW_TIME": {
+      "size": 336,
+      "align": 8,
+      "equal_offsets": 15,
+      "disagreement": [
+        "pmmt",
+        "pmmu",
+        "pmv",
+        "pma",
+        "p",
+        "n",
+        "uobc"
+      ]
+    },
+    "TAGGED": {
+      "size": 360,
+      "align": 8,
+      "equal_offsets": 0,
+      "disagreement": [
+        "dp",
+        "du",
+        "o",
+        "os",
+        "pmmt",
+        "pmmu",
+        "e",
+        "pmv",
+        "pma",
+        "r",
+        "p",
+        "n",
+        "b",
+        "bog",
+        "pmdl",
+        "pml",
+        "uobc",
+        "ubgl",
+        "ubul",
+        "bwo",
+        "mbs",
+        "u"
+      ]
+    },
+    "SAME": {
+      "size": 336,
+      "align": 8,
+      "equal_offsets": 22,
+      "disagreement": []
+    },
+    "BYTES": {
+      "size": 336,
+      "align": 8,
+      "equal_offsets": 22,
+      "disagreement": []
+    }
+  },
+  "rejected": [
+    {
+      "test": "change source dp",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key dp",
+      "reason": "('literal', '0x567483f', b'us', 'dp')"
+    },
+    {
+      "test": "change source du",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key du",
+      "reason": "('literal', '0x56748b2', b'us', 'du')"
+    },
+    {
+      "test": "change source o",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key o",
+      "reason": "('literal', '0x567491c', b'u', 'o')"
+    },
+    {
+      "test": "change source os",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key os",
+      "reason": "('literal', '0x5674986', b'us', 'os')"
+    },
+    {
+      "test": "change source pmmt",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key pmmt",
+      "reason": "('literal', '0x56749d8', b'usiz', 'pmmt')"
+    },
+    {
+      "test": "change source pmmu",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key pmmu",
+      "reason": "('literal', '0x5674a1c', b'usiz', 'pmmu')"
+    },
+    {
+      "test": "change source e",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key e",
+      "reason": "('literal', '0x5674a47', b'u', 'e')"
+    },
+    {
+      "test": "change source pmv",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key pmv",
+      "reason": "('literal', '0x567954e', b'usi', 'pmv')"
+    },
+    {
+      "test": "change source pma",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key pma",
+      "reason": "('literal', '0x5674a91', b'usi', 'pma')"
+    },
+    {
+      "test": "change source r",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key r",
+      "reason": "('literal', '0x5678e51', b'u', 'r')"
+    },
+    {
+      "test": "change source p",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key p",
+      "reason": "('literal', '0x5674ada', b'u', 'p')"
+    },
+    {
+      "test": "change source n",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key n",
+      "reason": "('literal', '0x5674b07', b'u', 'n')"
+    },
+    {
+      "test": "change source b",
+      "reason": "('0x5674b33', 'mov rbx, r13', 'mov rdx, r13')"
+    },
+    {
+      "test": "change key b",
+      "reason": "('literal', '0x5678fc1', b'u', 'b')"
+    },
+    {
+      "test": "change source bog",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key bog",
+      "reason": "('literal', '0x5674b4d', b'usi', 'bog')"
+    },
+    {
+      "test": "change source pmdl",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key pmdl",
+      "reason": "('literal', '0x5674b7d', b'usiz', 'pmdl')"
+    },
+    {
+      "test": "change source pml",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key pml",
+      "reason": "('literal', '0x5674bad', b'usi', 'pml')"
+    },
+    {
+      "test": "change source uobc",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key uobc",
+      "reason": "('literal', '0x56771a1', b'usiz', 'uobc')"
+    },
+    {
+      "test": "change source ubgl",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key ubgl",
+      "reason": "('literal', '0x5674c01', b'usiz', 'ubgl')"
+    },
+    {
+      "test": "change source ubul",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key ubul",
+      "reason": "('literal', '0x5674c31', b'usiz', 'ubul')"
+    },
+    {
+      "test": "change source bwo",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key bwo",
+      "reason": "('literal', '0x5674c62', b'usi', 'bwo')"
+    },
+    {
+      "test": "change source mbs",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key mbs",
+      "reason": "('literal', '0x5674c92', b'usi', 'mbs')"
+    },
+    {
+      "test": "change source u",
+      "reason": "displacement disagreement"
+    },
+    {
+      "test": "change key u",
+      "reason": "('literal', '0x5677e4e', b'f', 'u')"
+    },
+    {
+      "test": "swap expecting usize",
+      "reason": "formatter length and tail"
+    },
+    {
+      "test": "swap expecting u64",
+      "reason": "formatter length and tail"
+    },
+    {
+      "test": "swap expecting a nonzero u64",
+      "reason": "formatter length and tail"
+    },
+    {
+      "test": "swap expecting a boolean",
+      "reason": "formatter length and tail"
+    },
+    {
+      "test": "swap expecting f64",
+      "reason": "formatter length and tail"
+    },
+    {
+      "test": "wrong decoder pmmt",
+      "reason": "('edge', '0x330a801', '0x64dfeb0')"
+    },
+    {
+      "test": "wrong decoder pmmu",
+      "reason": "('edge', '0x330a860', '0x64dfeb0')"
+    },
+    {
+      "test": "wrong decoder p",
+      "reason": "('edge', '0x330a8b9', '0x64e2228')"
+    },
+    {
+      "test": "wrong decoder n",
+      "reason": "('edge', '0x330a7a0', '0x64e2228')"
+    },
+    {
+      "test": "wrong decoder mbs",
+      "reason": "('edge', '0x3309fc4', '0x2f59a60')"
+    },
+    {
+      "test": "wrong decoder pma",
+      "reason": "('edge', '0x330a284', '0x2f76320')"
+    },
+    {
+      "test": "wrong decoder bog",
+      "reason": "('edge', '0x330a134', '0x2f413a0')"
+    },
+    {
+      "test": "wrong decoder e",
+      "reason": "('edge', '0x330a189', '0x37ce740')"
+    },
+    {
+      "test": "signed pvs 0x31a14b7",
+      "reason": "('edge', '0x31a14b7', '0x2f59a60')"
+    },
+    {
+      "test": "signed pvs 0x31a1a42",
+      "reason": "('edge', '0x31a1a42', '0x2f59a60')"
+    },
+    {
+      "test": "signed pvs 0x31a1ac0",
+      "reason": "('edge', '0x31a1ac0', '0x2f59a60')"
+    },
+    {
+      "test": "signed pvs 0x31a1af1",
+      "reason": "('edge', '0x31a1af1', '0x2f59a60')"
+    },
+    {
+      "test": "ordinary u64 for pvs",
+      "reason": "first child descriptor"
+    },
+    {
+      "test": "same methods but wrong usize table",
+      "reason": "descriptor pairing"
+    },
+    {
+      "test": "reverse guard dispatch",
+      "reason": "('edge', '0x46f45bf', '0x64df530')"
+    },
+    {
+      "test": "BucketLimits for external BucketGuard",
+      "reason": "('edge', '0x2fd832b', '0x2f413a0')"
+    },
+    {
+      "test": "u64 for external bool",
+      "reason": "('edge', '0x2fda41b', '0x64e2590')"
+    },
+    {
+      "test": "wrong wire tag 0x4e380e9",
+      "reason": "('0x4e380e9', 'mov byte ptr [rax + rsi], 0xcf', 'mov byte ptr [rax + rsi], 0xcb')"
+    },
+    {
+      "test": "wrong wire tag 0x57d090b",
+      "reason": "('0x57d090b', 'mov byte ptr [rcx + rax], 0xcb', 'mov byte ptr [rcx + rax], 0xcf')"
+    },
+    {
+      "test": "wrong wire tag 0x4e38914",
+      "reason": "('0x4e38914', 'mov byte ptr [rax + rsi], 0xcf', 'mov byte ptr [rax + rsi], 0xd3')"
+    },
+    {
+      "test": "wrong wire tag 0x56783ea",
+      "reason": "boolean low byte"
+    },
+    {
+      "test": "subject address access",
+      "reason": "('excluded or absent FDE', '0x37146b0')"
+    }
+  ]
+}

@@ -1,0 +1,399 @@
+{
+ "0x44e5d50": {
+  "shard": "research/byte-windows/exact-copies.json",
+  "row": {
+   "id": "node115-xcopy-44e5d50",
+   "label": "exact copy of node115-revm-static-clone-5c0be50 (0x5c0be50); every callee and data referent is equivalent. Source window: revm-precompile _ZN5bytes5bytes12static_clone17hd783125200f7d249E",
+   "component": "evm",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 72244560,
+   "end": 72244590,
+   "target_body_sha256": "69396c5dab2ab352f9ede0e65bd8080130f1a30690e7d29d88236fa0ba45bc8d",
+   "source": {
+    "path": "research/work-items/RE-002-node115-revm-static-bytes-link/linked-code.bin",
+    "encoding": "binary",
+    "offset": 746,
+    "length": 30,
+    "body_sha256": "8e7523fded77d9eaedc61dc21ad3c88eb75a3cf6300eb300d70296d828a5f925"
+   },
+   "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "pointer": [
+     "records",
+     1364,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x5adfc70": {
+  "shard": "research/byte-windows/exact-copies.json",
+  "row": {
+   "id": "node115-xcopy-5adfc70",
+   "label": "exact copy of node115-evm-envelope-hash-22da790 (0x22da790); every callee and data referent is equivalent. Source window: Alloy EthereumTxEnvelope<TxEip4844> hash accessor (0x22da790)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 95288432,
+   "end": 95288667,
+   "target_body_sha256": "e4498dd9a4a45ab806a0637f154ce8ce164910650a5134ae5aa659dacc46c1c0",
+   "source": {
+    "path": "research/work-items/RE-011-evm-envelope-hash-22da790/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 235,
+    "body_sha256": "2602576babb75e95594652d176137a802f1ea4c1e39bc5fce0ea0792bafa1757"
+   },
+   "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "pointer": [
+     "records",
+     834,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x5b222f0": {
+  "shard": "research/byte-windows/exact-copies-differing-callees.json",
+  "row": {
+   "id": "node115-dcopy-5b222f0",
+   "label": "same compiled body as node115-evm-archive-row-drop-230e6e0 (0x230e6e0), but 6 of 20 callee/data referents differ: +0x29 0x23046c0->0x5b15e20, +0x35 0x2315060->0x5b225a0, +0x44 0x2327e80->0x5b4df60, +0x1ec 0x23046c0->0x5b15e20, +0x1f8 0x2315060->0x5b225a0, +0x204 0x2312560->0x5b267d0. Concrete type not established",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 95560432,
+   "end": 95560987,
+   "target_body_sha256": "b14e032af6b0ea3d3703972607f4b3061f69efb42ab26e5596ce2d2b0d9f5a2e",
+   "source": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+    "encoding": "binary",
+    "offset": 781424,
+    "length": 555,
+    "body_sha256": "c2b5a04c317beb8bc4691bced88202928fe4b2bf8260ea5d651c9fd4d8e917cd"
+   },
+   "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "pointer": [
+     "records",
+     598,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x38ec5b0": {
+  "shard": "research/byte-windows/exact-copies-differing-callees.json",
+  "row": {
+   "id": "node115-dcopy-38ec5b0",
+   "label": "same compiled body as node115-nr-w10-2a9e050 (0x2a9e050), but 4 of 8 callee/data referents differ: +0x3c 0x2ab4880->0x38f9130, +0x55 0x247e4e0->0x3934540, +0x70 0x2ab4880->0x38f9130, +0x87 0x247e4e0->0x3934540. Owner from this copy's own callers. Concrete type not established",
+   "component": "evm",
+   "target": "node115",
+   "start": 59688368,
+   "end": 59688521,
+   "target_body_sha256": "0fcd906b9f15d00feeefb9cbd981618693f25e3f924b3a4c18d6cad3606d7ff3",
+   "source": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+    "encoding": "binary",
+    "offset": 935102,
+    "length": 153,
+    "body_sha256": "5802597df47869db05071cd5d34487c6ef6474d78f72345ae6846c1832b32f36"
+   },
+   "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "pointer": [
+     "records",
+     1181,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x38ec870": {
+  "shard": "research/byte-windows/exact-copies-differing-callees.json",
+  "row": {
+   "id": "node115-dcopy-38ec870",
+   "label": "same compiled body as node115-nr-w9-2c82540 (0x2c82540), but 4 of 8 callee/data referents differ: +0x3c 0x2c9a120->0x38f9130, +0x55 0x246fa80->0x392e6b0, +0x70 0x2c9a120->0x38f9130, +0x87 0x246fa80->0x392e6b0. Owner from this copy's own callers. Concrete type not established",
+   "component": "evm",
+   "target": "node115",
+   "start": 59689072,
+   "end": 59689225,
+   "target_body_sha256": "602635b53ede2ecbd0742971f60bace4f7ec9464eedb3b6727ad04c33c81651f",
+   "source": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+    "encoding": "binary",
+    "offset": 935255,
+    "length": 153,
+    "body_sha256": "40b065b5281f1fd522ae4d39e00a66d2f267da774ce56012376e853c480e06a7"
+   },
+   "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "pointer": [
+     "records",
+     1182,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x38ecfe0": {
+  "shard": "research/byte-windows/exact-copies-differing-callees.json",
+  "row": {
+   "id": "node115-dcopy-38ecfe0",
+   "label": "same compiled body as node115-nr-w9-5a41be0 (0x5a41be0), but 2 of 8 callee/data referents differ: +0x3c 0x5a4d200->0x38f9130, +0x70 0x5a4d200->0x38f9130. Concrete type not established",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 59690976,
+   "end": 59691129,
+   "target_body_sha256": "bb29815d842324ce7c1931d522f581f18f4bcb70500c2d99b3e408ab23eebb6f",
+   "source": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+    "encoding": "binary",
+    "offset": 935408,
+    "length": 153,
+    "body_sha256": "f86910f73aeff6d285b0b5a0a61a1bdaad7f87616be37b1e2b171de8d70207cf"
+   },
+   "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "pointer": [
+     "records",
+     1183,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x4ecdc60": {
+  "shard": "research/byte-windows/exact-copies.json",
+  "row": {
+   "id": "node115-xcopy-4ecdc60",
+   "label": "exact copy of node115-foundation-modified-time-14cb610 (0x14cb610); every callee and data referent is equivalent. Source window: foundation anyhow TryFromIntError object_ref (0x14cb610)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 82631776,
+   "end": 82631788,
+   "target_body_sha256": "bd2b54e919284f1bf2e185e70f7d1c8139bf33afb27731a7581cc18ebd478ad7",
+   "source": {
+    "path": "research/work-items/RE-001-node115-foundation-modified-time/rebuilt.hex",
+    "encoding": "hex",
+    "offset": 1391,
+    "body_sha256": "df91d70944ec52ff50cf312d95c8094763d6cdfe7bf28075f92e333d95d041e9",
+    "length": 12
+   },
+   "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "pointer": [
+     "records",
+     1465,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x4ecdc90": {
+  "shard": "research/byte-windows/exact-copies-differing-callees.json",
+  "row": {
+   "id": "node115-dcopy-4ecdc90",
+   "label": "same compiled body as node115-tcp-4ecdca0 (0x4ecdca0), but 1 of 1 callee/data referents differ: +0x7 0x649e030->0x649dfb8. Concrete type not established",
+   "component": "transport",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 82631824,
+   "end": 82631836,
+   "target_body_sha256": "c7d31a4e2ace4ae2f5ec0580197aa5cd0dcca881fd38e288b914b00e35de7536",
+   "source": {
+    "path": "research/work-items/RE-002-node115-tokio-tcp-anyhow-link/linked-code.bin",
+    "encoding": "binary",
+    "offset": 777,
+    "length": 12,
+    "body_sha256": "58c5a0938488f9e7b869e0094374428cd2de648bda7e366516e4767f4d1ce443"
+   },
+   "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "pointer": [
+     "records",
+     1749,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x4ecdd70": {
+  "shard": "research/byte-windows/exact-copies.json",
+  "row": {
+   "id": "node115-xcopy-4ecdd70",
+   "label": "exact copy of node115-foundation-modified-time-14cbd30 (0x14cbd30); every callee and data referent is equivalent. Source window: foundation anyhow TryFromIntError object_drop_front (0x14cbd30)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 82632048,
+   "end": 82632120,
+   "target_body_sha256": "af7794aaa0d0c96ac8cfe8a675d036b1628c529acd59dfaf4cd997c61cd003d3",
+   "source": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+    "encoding": "binary",
+    "offset": 630702,
+    "length": 72,
+    "body_sha256": "08fcfba79df48adf63b16c0ce70b177ef3b64578bb17c8f512025440111b7845"
+   },
+   "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "pointer": [
+     "records",
+     1219,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x4ece150": {
+  "shard": "research/byte-windows/exact-copies.json",
+  "row": {
+   "id": "node115-xcopy-4ece150",
+   "label": "exact copy of node115-foundation-modified-time-14cbd30 (0x14cbd30); every callee and data referent is equivalent. Source window: foundation anyhow TryFromIntError object_drop_front (0x14cbd30)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 82633040,
+   "end": 82633112,
+   "target_body_sha256": "6dc792e76d5838b123a1ccc42bed6e389d42e194a852e733cbad501f25234368",
+   "source": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+    "encoding": "binary",
+    "offset": 630990,
+    "length": 72,
+    "body_sha256": "e9fc74d825d371fd710f0a53ca2598f02b2e3ac0483496a91dada6bdafcd0d5f"
+   },
+   "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "pointer": [
+     "records",
+     1223,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x51b3580": {
+  "shard": "research/byte-windows/exact-copies-differing-callees.json",
+  "row": {
+   "id": "node115-dcopy-51b3580",
+   "label": "same compiled body as node115-nr-w9-5641b60 (0x5641b60), but 4 of 8 callee/data referents differ: +0x3c 0x5635ef0->0x51c3960, +0x55 0x524a160->0x5242a80, +0x70 0x5635ef0->0x51c3960, +0x87 0x524a160->0x5242a80. Concrete type not established",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 85669248,
+   "end": 85669401,
+   "target_body_sha256": "839bfd628dc65264b567dd66500874cb16ec645a294ddbcac02815a763f0a859",
+   "source": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-differing.bin",
+    "encoding": "binary",
+    "offset": 935561,
+    "length": 153,
+    "body_sha256": "bf16ef4e541c0288ea7a41674130d0916af958968ac36eb89d64ca9c4472fba2"
+   },
+   "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ; operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "pointer": [
+     "records",
+     1184,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x51b5bf0": {
+  "shard": "research/byte-windows/exact-copies.json",
+  "row": {
+   "id": "node115-xcopy-51b5bf0",
+   "label": "exact copy of node115-nr-w9-5a41be0 (0x5a41be0); every callee and data referent is equivalent. Source window: drop_in_place::<S153> (0x5a41be0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 85679088,
+   "end": 85679241,
+   "target_body_sha256": "1639260b52ac837e40c67958af26b995ceb94e4e6c992add01a4fafe09241f55",
+   "source": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/placed-strict.bin",
+    "encoding": "binary",
+    "offset": 612363,
+    "length": 153,
+    "body_sha256": "3e87b38042e289f5fa4928d39288dee762187d6fa4db09b44d7aa6407ea3e772"
+   },
+   "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+    "pointer": [
+     "records",
+     1035,
+     "relocations"
+    ]
+   }
+  }
+ },
+ "0x5c3edf0": {
+  "shard": "research/byte-windows/exact-copies-differing-callees.json",
+  "row": {
+   "id": "node115-dcopy-5c3edf0",
+   "label": "same compiled body as node115-fp-dbg-w1-action-wire-53d6710 (0x53d6710), but 1 of 1 callee/data referents differ: +0xe 0x7daf9c->0x944396. Concrete type not established",
+   "component": "action-wire",
+   "target": "node115",
+   "start": 96726512,
+   "end": 96726537,
+   "target_body_sha256": "56fe1ee2185144c976a20e3a2d7dd9e6f121740040940c3e669ed256fde210ea",
+   "source": {
+    "path": "research/work-items/RE-010-i3912-action-wire-remaining-relocations/placed.bin",
+    "encoding": "binary",
+    "offset": 102214,
+    "length": 25,
+    "body_sha256": "ac34e4da055f8dc7c08f801971a5e4a7c10a833219fa40111a4ee8a5014da31b"
+   },
+   "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+   "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+   "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+    "pointer": [
+     "records",
+     1467,
+     "relocations"
+    ]
+   }
+  }
+ }
+}

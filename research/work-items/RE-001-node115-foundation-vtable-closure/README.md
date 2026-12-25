@@ -14,12 +14,12 @@ ELF, and checks that every slot target is a registered window.
 
 | Measure | Count |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 652 |
-| relocated slots (drop + methods) | 702 (25 drop, 677 method) |
-| distinct slot targets | 189 |
+| vtables listed and re-derived from the ELF | 653 |
+| relocated slots (drop + methods) | 705 (25 drop, 680 method) |
+| distinct slot targets | 194 |
 | slot targets without a registered window | 0 |
 
-Slot targets by registered component: foundation 650, foundation/rust-core 10, foundation/vendored-crates 2,
+Slot targets by registered component: foundation 656, foundation/rust-core 10, foundation/vendored-crates 2,
 foundation/rust-alloc 1, abci 30, abci/rust-core 6. The abci slots sit in vtables that also hold a foundation method.
 
 568 of the vtables are `size 0, align 1` with no drop function and one method. The two most shared targets,
@@ -28,12 +28,11 @@ foundation/rust-alloc 1, abci 30, abci/rust-core 6. The abci slots sit in vtable
 They are the `&dyn Expected` vtables of the zero-sized map visitor of RE-002-node115-elf-json-small-map, one per
 instance.
 
-Negative check: all 149 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
+Negative check: all 151 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
 vtable (none is referenced from `.data.rel.ro` outside one).
 
-Open: one function that RE-001-node115-function-owners leads to foundation is a slot target in `.data.rel.ro` and has
-no window: `0x1565360` (255 B, slots `0x63fe5d8`, `0x63fe5e0`). Its vtables hold no registered foundation window, so they
-are not in the list above. `0x15d5b00` (430 B, `production.rs:125`) is now registered
+No function that RE-001-node115-function-owners leads to foundation is a `.data.rel.ro` slot target without a window.
+`0x15d5b00` (430 B, `production.rs:125`) is now registered
 (node115-foundation-production-periodic-15d5b00), and its vtable 0x64012e8 [drop 0x15e04b0, 160, 8, 0x15d5b00] is listed.
 
 ## What this does not show
@@ -81,3 +80,6 @@ outside a listed vtable, every slot target registered.
 Third reseed the same day, after main registered three `&T` Debug windows (l1map-ref-debug-entries 0x2d49a20,
 0x4d99510, 0x4d9aa20): adds the one-method vtables 0x643ba80, 0x64b6a80 and 0x64bcc60 (size 8, align 8); 652 vtables,
 702 slots, 149 first-party windows, none outside a listed vtable, every slot target registered.
+2026-12-25, after main registered 0x1565360 and 0x1568840 (RE-001-i3906-dec25-production-watched): adds their vtable
+0x63fe5b8 [0, 0, 1, 0x1568840, 0x1565360, 0x1565360]; 653 vtables, 705 slots, 151 first-party windows, none outside a
+listed vtable, every slot target registered. Added by hand, not with `--seed`; the ELF re-derivation accepts it.

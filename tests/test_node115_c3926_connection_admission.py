@@ -48,7 +48,7 @@ class ConnectionAdmission(unittest.TestCase):
         rows = {w["start"]: w for w in shard["windows"]}
         for r in self.packet["records"]:
             row = rows[r["start"]]
-            self.assertEqual((row["end"], row["target_body_sha256"], row["source"]["body_sha256"]),
+            self.assertEqual((row["end"], row["target_body_sha256"], row.get("prior_candidate", row)["source"]["body_sha256"]),
                              (r["end"], r["target_body_sha256"], r["source_body_sha256"]))
 
     def test_sources_and_controls(self):

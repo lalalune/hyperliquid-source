@@ -213,9 +213,40 @@ pub fn build_request(
         return Err(Unsigned::OwnSigner(name));
     }
     let body = unit_body(index).ok_or(Unsigned::NoBody(name))?;
+    Ok(sign_body(secret, chain, index, &body, nonce, now_ms))
+}
+
+/// `build_request` for a parsed action: the unit bodies, or the named
+/// MessagePack of a payload that `crate::l1_action_body` covers.
+pub fn build_request_for(
+    secret: &[u8; 32],
+    chain: ChainSelector,
+    action: &node115_alt_trading_action_deserialize::Action,
+    index: usize,
+    nonce: u64,
+    now_ms: u64,
+) -> Result<SignedRequest, Unsigned> {
+    let name = ACTION_VARIANTS[index].wire_name;
+    if has_own_signer(index) {
+        return Err(Unsigned::OwnSigner(name));
+    }
+    let body = unit_body(index)
+        .or_else(|| crate::l1_action_body::encode(action))
+        .ok_or(Unsigned::NoBody(name))?;
+    Ok(sign_body(secret, chain, index, &body, nonce, now_ms))
+}
+
+fn sign_body(
+    secret: &[u8; 32],
+    chain: ChainSelector,
+    index: usize,
+    body: &[u8],
+    nonce: u64,
+    now_ms: u64,
+) -> SignedRequest {
     let expires_after = expires_after(index, now_ms);
-    let signature = sign_l1(secret, chain, &body, nonce, None, expires_after);
-    Ok(SignedRequest { index, nonce, vault_address: None, expires_after, signature })
+    let signature = sign_l1(secret, chain, body, nonce, None, expires_after);
+    SignedRequest { index, nonce, vault_address: None, expires_after, signature }
 }
 
 /// Format a 32-byte big-endian U256 as `#115` `0x2631490` -> `0x2eabb50` (`r8d = 1`):
@@ -342,11 +373,11 @@ pub fn selector(chain: global_constants::ChainName) -> ChainSelector {
 /// signature was made. Either way nothing is sent.
 pub fn run(key: Option<&str>, action: &str, chain: ChainSelector) -> Result<String, String> {
     let (secret, signer) = crate::wallet::load_signing_key(key);
-    parse_action(action);
+    let parsed = parse_action(action);
     let index = action_index(action).expect("a parsed action has a type");
     let nonce = next_nonce();
     let now = now_ms();
-    match build_request(&secret, chain, index, nonce, now) {
+    match build_request_for(&secret, chain, &parsed, index, nonce, now) {
         Ok(request) => Ok(stop_line(&request, signer)),
         Err(Unsigned::OwnSigner(name)) => Err(format!(
             "hl-node: send-signed-action {name}: its signer arm in 0x36c5350 is not reconstructed; nothing was signed or sent"

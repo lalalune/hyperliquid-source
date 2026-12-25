@@ -1,0 +1,28 @@
+[package]
+name = "agy-assets-b1-fresh-px"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+node115-base = { path = "../../../../../src/node115-base" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+overflow-checks = true
+debug = false
+strip = "none"
+
+[patch.crates-io]
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38" }
+autocfg = { path = "../../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../../src/node-runtime/vendor/num-traits-0.2.19" }

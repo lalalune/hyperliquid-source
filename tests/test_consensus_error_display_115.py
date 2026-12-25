@@ -56,7 +56,10 @@ class ConsensusErrorDisplay(unittest.TestCase):
         windows = json.loads(SHARD.read_text())['windows']
         self.assertEqual([(w['start'], w['end'], w['component']) for w in windows], [(START, END, 'consensus')])
         w, = windows
-        self.assertEqual(w['source']['body_sha256'], sha((PACKET / 'rebuilt.bin').read_bytes()))
+        orig = w
+        while 'prior_candidate' in orig:
+            orig = orig['prior_candidate']
+        self.assertEqual(orig['source']['body_sha256'], sha((PACKET / 'rebuilt.bin').read_bytes()))
         self.assertEqual(w['target_body_sha256'], sha(target_bytes()))
         index = json.loads((ROOT / 'research/byte-windows.json').read_text())
         self.assertIn(SHARD.relative_to(ROOT).as_posix(), index['shards'])

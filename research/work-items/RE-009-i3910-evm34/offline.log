@@ -1,0 +1,65 @@
+Local replay from the repository root using python3 -B "$P/replay.py"
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sealed 0x22dc350 203 6 c8b65df77172eb0ce7582f0badb0c7178a0121bf3b392bb2ca57ab17bf580877
+sealed 0x38c3240 2129 35 da3afcc0d5dd68a09b90a79fe7bf5e80ce4d52171257e59b75361ab4d2a06623
+sealed 0x38c3aa0 974 17 a5ea373c952894fe76aab6c9ccf93a0dae23958a4a6d9ec714e39b6c67ad5505
+sealed 0x38c3e70 631 13 1ffd9e5c97b816202cd6febd4da446f90e1123258a11f725904e21b1035bac44
+private drop 0x38ebf50 external calibration 9
+0x22dc350 prior 188 now 203 other placements rejected 3
+0x38c3240 prior 2123 now 2129 other placements rejected 24
+0x38c3aa0 prior 931 now 974 other placements rejected 31
+0x38c3e70 prior 587 now 631 other placements rejected 3
+records.json c696ffe099c5bbf512c7e13940c80806a3952a4b32eddb99bc6d4534ccf7124a
+placed.bin 6f03c76b288fbd35b6f9dc379820126672ed380a9c953a67bbb6c49a8679468d
+4/4 FDEs, 3937/3937 unmasked bytes, 33 prior open fields, 71 field and 3937 byte controls
+
+Private temporary four-row registry through tools.byte_progress.load_coverage
+0x22dc350 node115-constants-p01-evm-block-version-visit-bytes-22dc350 upstream and tree priors OK
+0x38c3240 node115-storage-3910-dec24-38c3240 upstream and tree priors OK
+0x38c3aa0 node115-residual-evm-empty-38c3aa0 upstream and tree priors OK
+0x38c3e70 node115-residual-evm-account-38c3e70 upstream and tree priors OK
+byte_progress.load_coverage private subset {'node115': {'bytes': 3937, 'raw_equal_bytes': 3937, 'relocation_bytes': 0, 'non_relocation_bytes': 3937, 'equal_non_relocation_bytes': 3937, 'windows': 4, 'raw_equal_windows': 4, 'relocation_qualified_windows': 4}}
+
+Offline Linux x86-64 rebuild using one CPU
+
+CARGO_NET_OFFLINE=true nice -n17 taskset -c 13 python3 -B "$P/replay.py" --fresh
+
+CARGO_NET_OFFLINE=true nice -n17 taskset -c 13 python3 -B "$P/compiler.py"
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+sealed 0x22dc350 203 6 c8b65df77172eb0ce7582f0badb0c7178a0121bf3b392bb2ca57ab17bf580877
+sealed 0x38c3240 2129 35 da3afcc0d5dd68a09b90a79fe7bf5e80ce4d52171257e59b75361ab4d2a06623
+sealed 0x38c3aa0 974 17 a5ea373c952894fe76aab6c9ccf93a0dae23958a4a6d9ec714e39b6c67ad5505
+sealed 0x38c3e70 631 13 1ffd9e5c97b816202cd6febd4da446f90e1123258a11f725904e21b1035bac44
+remove_slot 0x3c27a20 376 bytes {'slot_read': '0x3d48700', 'sdallocx': '0x64df4a0', 'slot_entry': '0x3c29370', 'expand': '0x36c6100', 'erase_slot': '0x3d4c6a0'}
+remove_account 0x3c27ba0 360 bytes {'account_read': '0x3d48970', 'sdallocx': '0x64df4a0', 'account_entry': '0x3c29090', 'expand': '0x36c6100', 'erase_account': '0x3d4c310'}
+remove_batch 0x3c27d10 530 bytes {'scan': '0x3d4a1f0', 'cleanup_table': '0x7b3784', 'sdallocx': '0x64df4a0', 'slot_entry': '0x3c29370', 'expand': '0x36c6100', 'batch': '0x3d4c440', 'drop_rows': '0x3cfb490', '_Unwind_Resume': '0x63f0a50', 'panic_in_cleanup': '0x64df4c0'}
+update 0x3c287d0 689 bytes {'slot_read': '0x3d48700', 'sdallocx': '0x64df4a0', 'slot_entry': '0x3c29370', 'expand': '0x36c6100', 'store': '0x3d49270'}
+independent slot pairs [('0x434d706', '0x3c287d0'), ('0x434d749', '0x3c27a20'), ('0x434d7d8', '0x3c287d0'), ('0x434d7e5', '0x3c27a20'), ('0x434d868', '0x3c287d0'), ('0x434d875', '0x3c27a20')]
+checkpoint cold paths 9 ['0x64f01c0', '0x64f01d8', '0x63fe250', '0x63fe278', '0x64df9f0'] initializer 0x1568de0
+Fresh ThinLTO commit, all 35 fields, four covered intervals da3afcc0d5dd68a09b90a79fe7bf5e80ce4d52171257e59b75361ab4d2a06623
+private drop 0x38ebf50 external calibration 9
+rejected 35 bit flips, 11 alternate cleanup copies, 5 role swaps
+0x22dc350 prior 188 now 203 other placements rejected 3
+0x38c3240 prior 2123 now 2129 other placements rejected 24
+0x38c3aa0 prior 931 now 974 other placements rejected 31
+0x38c3e70 prior 587 now 631 other placements rejected 3
+records.json c696ffe099c5bbf512c7e13940c80806a3952a4b32eddb99bc6d4534ccf7124a
+placed.bin 6f03c76b288fbd35b6f9dc379820126672ed380a9c953a67bbb6c49a8679468d
+4/4 FDEs, 3937/3937 unmasked bytes, 33 prior open fields, 71 field and 3937 byte controls
+commit-8 275283958ca4bcd98d57e8eb03438c9ee7fed6f082e73db428f53adbe436e35f owner section 14 private drop 7
+commit-16 275283958ca4bcd98d57e8eb03438c9ee7fed6f082e73db428f53adbe436e35f owner section 14 private drop 7
+commit-24 275283958ca4bcd98d57e8eb03438c9ee7fed6f082e73db428f53adbe436e35f owner section 14 private drop 7
+hl-16 a3624302582fd7fe002b1f6c4c54e8e58b51a033ccca1a333cb451c6a26b9ab2 owner section 7 private drop 16
+evm-16 c5032c86e6c8e40b38de61c87fde09a4325c99666ea7a008e5d91579ca010cf8 owner section 7 private drop 16
+node-16 b9d04c7ad29a2e0fe1d05e5df792f20e8b1466ae4d7bc548768daf4c71354316 owner section 14 private drop 7
+linker check {'objects': 8, 'frames': 113, 'retained_terminal_markers': 4, 'main_first': False, 'private_pair_same_input': True}
+compiler FDEs 386 extra padding 4 nonterminal extra padding 0
+builds.json 0513e8951c98e49123bec25ddfba6aabfac384b7565999ddb1b68e67716ab11c

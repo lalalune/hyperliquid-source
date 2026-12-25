@@ -57,7 +57,7 @@ class NodeRuntimeMsgReencodeWave25(unittest.TestCase):
             self.assertTrue(w["id"].startswith("node115-nr-reenc25-"))
             self.assertEqual((w["end"], w["component"]), (r["end"], r["component"]))
             self.assertEqual(w.get("dependency"), r.get("dependency"))
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            self.assertEqual((w.get("prior_candidate") or w)["source"]["body_sha256"], r["source_body_sha256"])
 
 
 if __name__ == "__main__":

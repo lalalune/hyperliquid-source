@@ -62,6 +62,13 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         # The foundation relocation waves place references on rows that are checked below. Step back over them.
         registered = []
         for w in self.registry['windows']:
+            # The archive shrink_to now has a fully linked Storage build.
+            # Verify it against #115, then keep checking all seven wave 4 fields.
+            if w['id'] == 'node115-rust-alloc-storage-archive-24d2dd0':
+                self.assertEqual(w['evidence'], 'research/work-items/RE-009-i3910-other-drops/comparison.json')
+                self.assertIsNone(w['relocations'])
+                self.assertEqual(w['source']['body_sha256'], w['target_body_sha256'])
+                w = step_back(w)
             while '-foundation-relocations-wave' in w['evidence'] and 'evidence' in w.get('prior_candidate', {}):
                 w = step_back(w)
             registered.append(w)

@@ -1,0 +1,23 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 Capstone 5.0.7 NumPy 2.3.5
+Two clean Rust rlib builds agree on 46 post-ThinLTO ET_REL objects
+PASS automatic inlining gives 430/315 B vs 431/316 B, 9 CGUs give 251 B local vs 952 B
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS both text bodies, both FDEs and both LSDAs hidden together with fills 00 and a5
+PASS original two unlinked rows and 16-field revision of the second, nine distinct destinations
+2 windows, 3744 B, 50 fields: 28 code, 4 data, 0 table, 14 symbol, 4 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 3744 B
+0x2dc2a60 stride 208 raw 1773/1872 outside 1772/1772 previous 1773 placed 1872/1872 721abf716a1a778acb4e308668e2aa0b3be3ec21dbd842803753e77809b683f3
+0x2dc31b0 stride 200 raw 1773/1872 outside 1772/1772 previous 1837 placed 1872/1872 6d2b68f8c22fc324686e1ffbe72cc29743206149652e85cf88f58c19827935ff
+PASS 4112 single-byte low-bit mutations, truncations and extensions, 4 body shifts, 50 omitted fields, 50 shifted bindings, 102 alternative copies, 2 crossed layouts
+PASS 0x4402cd compiler path 25 B including terminator, 25 mutations
+c924f60f6a2eb0551a2519444a0958cd6aca4d29af567fdeac54af39e33c5452 records.json
+73c115ce4448f1719bc47317acc9b682f864b408990b86e6ee1cc91d0fbaa28a comparison.json
+9bcac3e2de4b781370e49ae7722e9a57b81cdc4bebf90596db06fbb6c5885c5f controls.json
+ec9cb13c0882991925c06cf423f294bdf9b5359fd13ac5292dea8711d0c45044 placed.bin
+26bbdac69b05daee9b317d571f7c70bf91430a8f472542714947e179754f3eda entry.bin

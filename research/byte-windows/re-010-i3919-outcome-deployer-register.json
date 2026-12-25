@@ -3,30 +3,22 @@
   "windows": [
     {
       "id": "node115-fp-exchange-outcome-deployer-register-live-55da6f0",
-      "target": "node115",
-      "component": "exchange",
       "label": "exchange Exchange<LiveAux>::register_outcome_deployer (0x55da6f0, 815 B)",
+      "component": "exchange",
+      "target": "node115",
       "start": 90023664,
       "end": 90024479,
       "target_body_sha256": "359184a248600a64d19deba95189eaecf1366aa0652094c8a47805a2259ed2e7",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 726161,
+        "offset": 2019500,
         "length": 815,
-        "body_sha256": "9feca96386d5f5d18acc0463fd5f678cd02ea429d84243f58b9328d4793272bd"
+        "body_sha256": "359184a248600a64d19deba95189eaecf1366aa0652094c8a47805a2259ed2e7"
       },
       "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build) with strict zero-peeking relocation placement",
       "boundary_basis": "Complete #115 .eh_frame FDE; 9/17 relocations placed + 8 surviving ELF relocations bound (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          205,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-fp-exchange-outcome-deployer-register-live-55da6f0",
         "target": "node115",
@@ -36,51 +28,70 @@
         "end": 90024479,
         "target_body_sha256": "359184a248600a64d19deba95189eaecf1366aa0652094c8a47805a2259ed2e7",
         "source": {
-          "path": "research/work-items/RE-010-i3919-outcome-deployer-register/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 726161,
           "length": 815,
-          "body_sha256": "8c00d154e03b9dee6c9f5ce99bfd7abbc17dfc10cbb260162dc426943e7a6447"
+          "body_sha256": "9feca96386d5f5d18acc0463fd5f678cd02ea429d84243f58b9328d4793272bd"
         },
         "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build) with strict zero-peeking relocation placement",
         "boundary_basis": "Complete #115 .eh_frame FDE; 9/17 relocations placed + 8 surviving ELF relocations bound (0 non-relocation diffs)",
-        "evidence": "research/work-items/RE-010-i3919-outcome-deployer-register/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3919-outcome-deployer-register/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            205,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-exchange-outcome-deployer-register-live-55da6f0",
+          "target": "node115",
+          "component": "exchange",
+          "label": "exchange Exchange<LiveAux>::register_outcome_deployer (0x55da6f0, 815 B)",
+          "start": 90023664,
+          "end": 90024479,
+          "target_body_sha256": "359184a248600a64d19deba95189eaecf1366aa0652094c8a47805a2259ed2e7",
+          "source": {
+            "path": "research/work-items/RE-010-i3919-outcome-deployer-register/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 815,
+            "body_sha256": "8c00d154e03b9dee6c9f5ce99bfd7abbc17dfc10cbb260162dc426943e7a6447"
+          },
+          "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build) with strict zero-peeking relocation placement",
+          "boundary_basis": "Complete #115 .eh_frame FDE; 9/17 relocations placed + 8 surviving ELF relocations bound (0 non-relocation diffs)",
+          "evidence": "research/work-items/RE-010-i3919-outcome-deployer-register/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3919-outcome-deployer-register/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
     {
       "id": "node115-fp-exchange-outcome-deployer-register-sim-55daa20",
-      "target": "node115",
-      "component": "exchange",
       "label": "exchange Exchange<SimAux>::register_outcome_deployer (0x55daa20, 815 B)",
+      "component": "exchange",
+      "target": "node115",
       "start": 90024480,
       "end": 90025295,
       "target_body_sha256": "d41c4d8c1670a23810b410103776450864605dbc1f63b6e97d8abbbc27bd0c91",
       "source": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 726976,
+        "offset": 2020315,
         "length": 815,
-        "body_sha256": "f88445b446c42bf4d13292b065720f75d41f3dca39c6e071caedc6e00a6d6ef8"
+        "body_sha256": "d41c4d8c1670a23810b410103776450864605dbc1f63b6e97d8abbbc27bd0c91"
       },
       "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build) with strict zero-peeking relocation placement",
       "boundary_basis": "Complete #115 .eh_frame FDE; 9/17 relocations placed + 8 surviving ELF relocations bound (0 non-relocation diffs)",
-      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          206,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-fp-exchange-outcome-deployer-register-sim-55daa20",
         "target": "node115",
@@ -90,22 +101,49 @@
         "end": 90025295,
         "target_body_sha256": "d41c4d8c1670a23810b410103776450864605dbc1f63b6e97d8abbbc27bd0c91",
         "source": {
-          "path": "research/work-items/RE-010-i3919-outcome-deployer-register/bodies.bin",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 815,
+          "offset": 726976,
           "length": 815,
-          "body_sha256": "befa9fd04c81c6035a10e534b41e3a203c05a132ac6b6b503f0867432d7602bc"
+          "body_sha256": "f88445b446c42bf4d13292b065720f75d41f3dca39c6e071caedc6e00a6d6ef8"
         },
         "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build) with strict zero-peeking relocation placement",
         "boundary_basis": "Complete #115 .eh_frame FDE; 9/17 relocations placed + 8 surviving ELF relocations bound (0 non-relocation diffs)",
-        "evidence": "research/work-items/RE-010-i3919-outcome-deployer-register/records.json",
+        "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-010-i3919-outcome-deployer-register/records.json",
+          "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            206,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-fp-exchange-outcome-deployer-register-sim-55daa20",
+          "target": "node115",
+          "component": "exchange",
+          "label": "exchange Exchange<SimAux>::register_outcome_deployer (0x55daa20, 815 B)",
+          "start": 90024480,
+          "end": 90025295,
+          "target_body_sha256": "d41c4d8c1670a23810b410103776450864605dbc1f63b6e97d8abbbc27bd0c91",
+          "source": {
+            "path": "research/work-items/RE-010-i3919-outcome-deployer-register/bodies.bin",
+            "encoding": "binary",
+            "offset": 815,
+            "length": 815,
+            "body_sha256": "befa9fd04c81c6035a10e534b41e3a203c05a132ac6b6b503f0867432d7602bc"
+          },
+          "source_kind": "Independent rustc 1.95.0 clean-room rebuild (forbid(unsafe_code), deterministic double-build) with strict zero-peeking relocation placement",
+          "boundary_basis": "Complete #115 .eh_frame FDE; 9/17 relocations placed + 8 surviving ELF relocations bound (0 non-relocation diffs)",
+          "evidence": "research/work-items/RE-010-i3919-outcome-deployer-register/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-010-i3919-outcome-deployer-register/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

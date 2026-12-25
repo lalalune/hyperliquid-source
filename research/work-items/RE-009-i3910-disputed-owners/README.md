@@ -4,6 +4,10 @@
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Parsed and disassembled, never run.
 - Claim: evidence for an owner of each window, and a proposal. This packet changes no registry row, count or gate.
+- Follow-up: 15 of the 16 moves were applied on 2026-12-25, the three rmp ones first in another change. `0x2ddea30` stays under
+  storage: a newer change describes it as the drop of a loaded EVM storage table, so its owner is open. The moves are recorded in
+  `RE-001-node115-function-owners/moved-windows.tsv`. No gate changed. The four file and shell helpers have no first-party panic
+  Location of their own; their owner rests on their callers and place in the base run.
 
 ## Result
 

@@ -1,0 +1,87 @@
+$ python3 -B "$p/verify.py" --historical --deps work/paths41/objects --owners work/paths41/owners --propose work/paths41/replacements.json
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS 120 original post-ThinLTO compiler objects and 29 sections ca43e02eb2a373a6a57409c3af2f479c5de71f055f6a1b5ed4942ac927829656
+PASS 14 post-reveal post-ThinLTO compiler objects and 26 sections 0452893fe0dc36503be6619233424b0f1318dbd53c8fecfc4ba69633541c51a8
+PASS initial redacted 0x0 22 functions cae8ec98bd90b205ba1ed8d3a5504abf272b2869a5fff41b55222f50b74dfe9a ec16a305d905bd714182890696addb94c19fdd75ed8733ae9a4405df28e90ab4
+PASS post-reveal redacted 0x0 3 functions 65e58fd2f9a9d42dcd4460d97a8a2b3b2bcb24785c79b5cac18a335d9dd4429e 4d35bb717084bbdf700d9c04c4a264bff52be384283253c53c08093ac337f297
+PASS initial redacted 0xcc 22 functions cae8ec98bd90b205ba1ed8d3a5504abf272b2869a5fff41b55222f50b74dfe9a ec16a305d905bd714182890696addb94c19fdd75ed8733ae9a4405df28e90ab4
+PASS post-reveal redacted 0xcc 3 functions 65e58fd2f9a9d42dcd4460d97a8a2b3b2bcb24785c79b5cac18a335d9dd4429e 4d35bb717084bbdf700d9c04c4a264bff52be384283253c53c08093ac337f297
+REJECT read hidden body - outside bodies only
+REJECT read hidden operand - outside bodies only
+REJECT wrong linker delta - bad displacement
+REJECT bulk symbol swap - B-tree symbols
+REJECT wrong display indirection - shell reference symbol
+REJECT altered element release - model row symbol
+REJECT wrong 72-byte method - nonunique front method
+PASS a75b51a99d25661bbe74bc854e1bbaf11841283f 8 registry shards 75 pinned packet files 7 historical compiler inputs 13 probe inputs git_checked True
+PASS survey.json ce439d63aea9919ec55d328cfc25afb22fcbcc0b647ff057ea15c354c3bb43f0
+PASS 27 incoming calls or LEAs and 1 data slots
+PASS 0x14cbdd0 110 bytes 4 fields prior 96 first 110 adjustments [] final 110 CFI+LSDA exact 4553de10e3d5c4c772c48f62b6a1441b4e692a8a367b9013392362b18a18be38
+PASS 0x14ce760 120 bytes 5 fields prior 100 first 120 adjustments [] final 120 CFI+LSDA exact bea4a0e7ad053416421c333c8aaa2f1a599db7ffb6396b9c9e24ed0aad7c358d
+PASS 0x14fcb40 20 bytes 1 fields prior 16 first 20 adjustments [] final 20 CFI+LSDA exact d49e46d08fbf855791afbcb2016938c4ed90573017fb1158de5f2dc7a9a6be1c
+PASS 0x1531e10 20 bytes 1 fields prior 16 first 20 adjustments [] final 20 CFI+LSDA exact bb91b15d01bae09e41a31f03d38f13360ad5f3735653b7b694c901ec726e1088
+PASS 0x1539de0 207 bytes 5 fields prior 189 first 207 adjustments [] final 207 CFI+LSDA padding 65f89e998d756e9cdf953f342cfdeb16bbbe815b7e3f61638ff82da412eb2228
+PASS 0x1536620 115 bytes 8 fields prior 97 first 112 adjustments [{'offset': 18, 'initial': '0x1531e10', 'revised': '0x1500960'}] final 115 CFI+LSDA exact 55f9c9d59a729b5df48e0f4e22d7ba997f595d3b3e3cc82b800768095b01cb1f
+PASS 0x15366a0 115 bytes 8 fields prior 97 first 112 adjustments [{'offset': 18, 'initial': '0x1531e10', 'revised': '0x1500960'}] final 115 CFI+LSDA exact b6bc8530aa0ec32ef77c067f80d52036f0e6292e77640d42232696b2ca0c0986
+PASS 0x51c3960 360 bytes 21 fields prior 335 first 360 adjustments [] final 360 CFI+LSDA exact b4aae249ccc08ce5d6344df2e0ca71da2c96ca45130d9dd463d06921ce806340
+PASS 0x14c3950 354 bytes 11 fields prior 348 first 354 adjustments [] final 354 CFI+LSDA exact f26acecc5704cee80cf94324f7e8643f996440ff74e642b6596472f462060e5f
+PASS 0x2009c20 257 bytes 6 fields prior 248 first 257 adjustments [] final 257 CFI+LSDA exact 54c9925ceb415ef3c2028609d2419e88cb3d723a36a55394c618e0f7afccad45
+PASS 0x26b3210 192 bytes 6 fields prior 184 first 192 adjustments [] final 192 CFI+LSDA exact 92a400ee2def00ec45848403e6661f17935bd050a0513243f5d83cd53760c100
+PASS 0x2781b80 192 bytes 6 fields prior 184 first 192 adjustments [] final 192 CFI+LSDA exact 292b5b4e993664f7b56b9710b77611b527db98e7c3b2958bd7ecbef23919361f
+PASS 0x2abb810 192 bytes 6 fields prior 184 first 192 adjustments [] final 192 CFI+LSDA exact 1103808d478a0e14ba8399121e22d801a3cb5fa3f091f5821af6698d0b660a03
+PASS 0x26a7a70 194 bytes 6 fields prior 170 first 186 adjustments [{'offset': 49, 'initial': '0x2781840', 'revised': '0x230e6e0'}, {'offset': 145, 'initial': '0x2781840', 'revised': '0x230e6e0'}] final 194 CFI+LSDA exact f25e0a696eb28fb9b402d3f76a03939ed1892bf367e99b407bf1063219b14cb9
+PASS 0x1769c30 194 bytes 6 fields prior 170 first 194 adjustments [] final 194 CFI+LSDA exact 227139c8ee7b4cb159e5dfe106bbbca71440b49629e59c4273e4fa2776f42f7c
+PASS 0x4e39e40 477 bytes 10 fields prior 474 first 477 adjustments [] final 477 CFI+LSDA exact 0e593e5fa682242de50e2de6845f5e481aab4dfa43e8ced1f43c121e113868bb
+PASS 0x4e3a980 477 bytes 10 fields prior 474 first 477 adjustments [] final 477 CFI+LSDA exact f0063fd5a4d4cba9a0f07a0a91ce6ad5d2ba9bbbbe2fc333053dba4913e67ae7
+PASS 0x4e3ab60 477 bytes 10 fields prior 474 first 477 adjustments [] final 477 CFI+LSDA exact 7397aa370646ec88c0f7a875e4cb465de94dd22cf0458fb095495da9401e04dd
+PASS 0x4e3c1e0 477 bytes 10 fields prior 474 first 477 adjustments [] final 477 CFI+LSDA exact 17db999fa5acd243f5ac0cb20bfbc7f80ca49e6b45b4af573427bf19fbac4211
+PASS 0x14cb740 72 bytes 4 fields prior 57 first 72 adjustments [] final 72 CFI+LSDA exact 0ea6a883218b5350a2de0d45bbcd0f90de5b085eb001fdab3cc5436eea320bf8
+PASS 0x1533e80 346 bytes 12 fields prior 300 first 346 adjustments [] final 346 CFI+LSDA exact fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8
+PASS 0x38f8cd0 965 bytes 9 fields prior 929 first 965 adjustments [] final 965 CFI+LSDA padding a98fc0b23ef31e12263b114b7a1f4c4bc142a2808d492ee5f64e681fc25bce8d
+PASS {"assigned": 165, "byte_flips_rejected": 5933, "changed_fields": 4, "compared_bytes": 5933, "direct_models": 9, "exact_functions": 22, "extra_padding": 2, "field_shifts_rejected": 165, "fields": 165, "first_equal_bytes": 5919, "first_exact_functions": 19, "first_fields": 161, "frames": 22, "historical_rows": 35, "lsda": 19, "lsda_bytes": 470, "masked_bytes": 0, "old_equal_bytes": 5616, "old_mask_bytes": 352, "prior_mask_controls": 88, "raw_equal_bytes": 5933, "substitutions_rejected": 484, "unlinked_equal_bytes": 5312, "windows": 22}
+PASS placed.bin 4d35bb717084bbdf700d9c04c4a264bff52be384283253c53c08093ac337f297
+PASS comparison.json 8f1d40cb569aae57c69914048da2bc2c107b05c909920c435ff2959ceadd5df8
+PASS unchanged identifiers and owners 22 d17878c73732ae9f65a1174b0bf30a20060d201e7133cf1c1609e07da4c43ff6
+$ python3 -B -O "$p/verify.py" --export work/paths41/second --propose work/paths41/second.json
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS initial redacted 0x0 22 functions cae8ec98bd90b205ba1ed8d3a5504abf272b2869a5fff41b55222f50b74dfe9a ec16a305d905bd714182890696addb94c19fdd75ed8733ae9a4405df28e90ab4
+PASS post-reveal redacted 0x0 3 functions 65e58fd2f9a9d42dcd4460d97a8a2b3b2bcb24785c79b5cac18a335d9dd4429e 4d35bb717084bbdf700d9c04c4a264bff52be384283253c53c08093ac337f297
+PASS initial redacted 0xcc 22 functions cae8ec98bd90b205ba1ed8d3a5504abf272b2869a5fff41b55222f50b74dfe9a ec16a305d905bd714182890696addb94c19fdd75ed8733ae9a4405df28e90ab4
+PASS post-reveal redacted 0xcc 3 functions 65e58fd2f9a9d42dcd4460d97a8a2b3b2bcb24785c79b5cac18a335d9dd4429e 4d35bb717084bbdf700d9c04c4a264bff52be384283253c53c08093ac337f297
+REJECT read hidden body - outside bodies only
+REJECT read hidden operand - outside bodies only
+REJECT wrong linker delta - bad displacement
+REJECT bulk symbol swap - B-tree symbols
+REJECT wrong display indirection - shell reference symbol
+REJECT altered element release - model row symbol
+REJECT wrong 72-byte method - nonunique front method
+PASS a75b51a99d25661bbe74bc854e1bbaf11841283f 8 registry shards 75 pinned packet files 7 historical compiler inputs 13 probe inputs git_checked False
+EXPORT survey.json ce439d63aea9919ec55d328cfc25afb22fcbcc0b647ff057ea15c354c3bb43f0
+PASS 27 incoming calls or LEAs and 1 data slots
+PASS 0x14cbdd0 110 bytes 4 fields prior 96 first 110 adjustments [] final 110 CFI+LSDA exact 4553de10e3d5c4c772c48f62b6a1441b4e692a8a367b9013392362b18a18be38
+PASS 0x14ce760 120 bytes 5 fields prior 100 first 120 adjustments [] final 120 CFI+LSDA exact bea4a0e7ad053416421c333c8aaa2f1a599db7ffb6396b9c9e24ed0aad7c358d
+PASS 0x14fcb40 20 bytes 1 fields prior 16 first 20 adjustments [] final 20 CFI+LSDA exact d49e46d08fbf855791afbcb2016938c4ed90573017fb1158de5f2dc7a9a6be1c
+PASS 0x1531e10 20 bytes 1 fields prior 16 first 20 adjustments [] final 20 CFI+LSDA exact bb91b15d01bae09e41a31f03d38f13360ad5f3735653b7b694c901ec726e1088
+PASS 0x1539de0 207 bytes 5 fields prior 189 first 207 adjustments [] final 207 CFI+LSDA padding 65f89e998d756e9cdf953f342cfdeb16bbbe815b7e3f61638ff82da412eb2228
+PASS 0x1536620 115 bytes 8 fields prior 97 first 112 adjustments [{'offset': 18, 'initial': '0x1531e10', 'revised': '0x1500960'}] final 115 CFI+LSDA exact 55f9c9d59a729b5df48e0f4e22d7ba997f595d3b3e3cc82b800768095b01cb1f
+PASS 0x15366a0 115 bytes 8 fields prior 97 first 112 adjustments [{'offset': 18, 'initial': '0x1531e10', 'revised': '0x1500960'}] final 115 CFI+LSDA exact b6bc8530aa0ec32ef77c067f80d52036f0e6292e77640d42232696b2ca0c0986
+PASS 0x51c3960 360 bytes 21 fields prior 335 first 360 adjustments [] final 360 CFI+LSDA exact b4aae249ccc08ce5d6344df2e0ca71da2c96ca45130d9dd463d06921ce806340
+PASS 0x14c3950 354 bytes 11 fields prior 348 first 354 adjustments [] final 354 CFI+LSDA exact f26acecc5704cee80cf94324f7e8643f996440ff74e642b6596472f462060e5f
+PASS 0x2009c20 257 bytes 6 fields prior 248 first 257 adjustments [] final 257 CFI+LSDA exact 54c9925ceb415ef3c2028609d2419e88cb3d723a36a55394c618e0f7afccad45
+PASS 0x26b3210 192 bytes 6 fields prior 184 first 192 adjustments [] final 192 CFI+LSDA exact 92a400ee2def00ec45848403e6661f17935bd050a0513243f5d83cd53760c100
+PASS 0x2781b80 192 bytes 6 fields prior 184 first 192 adjustments [] final 192 CFI+LSDA exact 292b5b4e993664f7b56b9710b77611b527db98e7c3b2958bd7ecbef23919361f
+PASS 0x2abb810 192 bytes 6 fields prior 184 first 192 adjustments [] final 192 CFI+LSDA exact 1103808d478a0e14ba8399121e22d801a3cb5fa3f091f5821af6698d0b660a03
+PASS 0x26a7a70 194 bytes 6 fields prior 170 first 186 adjustments [{'offset': 49, 'initial': '0x2781840', 'revised': '0x230e6e0'}, {'offset': 145, 'initial': '0x2781840', 'revised': '0x230e6e0'}] final 194 CFI+LSDA exact f25e0a696eb28fb9b402d3f76a03939ed1892bf367e99b407bf1063219b14cb9
+PASS 0x1769c30 194 bytes 6 fields prior 170 first 194 adjustments [] final 194 CFI+LSDA exact 227139c8ee7b4cb159e5dfe106bbbca71440b49629e59c4273e4fa2776f42f7c
+PASS 0x4e39e40 477 bytes 10 fields prior 474 first 477 adjustments [] final 477 CFI+LSDA exact 0e593e5fa682242de50e2de6845f5e481aab4dfa43e8ced1f43c121e113868bb
+PASS 0x4e3a980 477 bytes 10 fields prior 474 first 477 adjustments [] final 477 CFI+LSDA exact f0063fd5a4d4cba9a0f07a0a91ce6ad5d2ba9bbbbe2fc333053dba4913e67ae7
+PASS 0x4e3ab60 477 bytes 10 fields prior 474 first 477 adjustments [] final 477 CFI+LSDA exact 7397aa370646ec88c0f7a875e4cb465de94dd22cf0458fb095495da9401e04dd
+PASS 0x4e3c1e0 477 bytes 10 fields prior 474 first 477 adjustments [] final 477 CFI+LSDA exact 17db999fa5acd243f5ac0cb20bfbc7f80ca49e6b45b4af573427bf19fbac4211
+PASS 0x14cb740 72 bytes 4 fields prior 57 first 72 adjustments [] final 72 CFI+LSDA exact 0ea6a883218b5350a2de0d45bbcd0f90de5b085eb001fdab3cc5436eea320bf8
+PASS 0x1533e80 346 bytes 12 fields prior 300 first 346 adjustments [] final 346 CFI+LSDA exact fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8
+PASS 0x38f8cd0 965 bytes 9 fields prior 929 first 965 adjustments [] final 965 CFI+LSDA padding a98fc0b23ef31e12263b114b7a1f4c4bc142a2808d492ee5f64e681fc25bce8d
+PASS {"assigned": 165, "byte_flips_rejected": 5933, "changed_fields": 4, "compared_bytes": 5933, "direct_models": 9, "exact_functions": 22, "extra_padding": 2, "field_shifts_rejected": 165, "fields": 165, "first_equal_bytes": 5919, "first_exact_functions": 19, "first_fields": 161, "frames": 22, "historical_rows": 35, "lsda": 19, "lsda_bytes": 470, "masked_bytes": 0, "old_equal_bytes": 5616, "old_mask_bytes": 352, "prior_mask_controls": 88, "raw_equal_bytes": 5933, "substitutions_rejected": 484, "unlinked_equal_bytes": 5312, "windows": 22}
+EXPORT placed.bin 4d35bb717084bbdf700d9c04c4a264bff52be384283253c53c08093ac337f297
+EXPORT comparison.json 8f1d40cb569aae57c69914048da2bc2c107b05c909920c435ff2959ceadd5df8
+PASS unchanged identifiers and owners 22 d17878c73732ae9f65a1174b0bf30a20060d201e7133cf1c1609e07da4c43ff6
+PASS both proposals, surveys, placed bytes and comparison reports agree

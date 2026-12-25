@@ -1,0 +1,23 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+568061f180b8972ac5ad29dbef49cd9ad2b8b3fc0b5348be7b3becadd12f285a  types.rs
+2ad9d4f419804becd987e70853df2331c9db6d3db09c905637ebf99fb8ddb68e  groups.rs
+7612de5e0e26bf2820eb0090c6cde79626de68f8f70b75762267e6f3fa29922f  amounts.o
+2974cf0789c24c3a2b5e12f64d4a745edf075a874e46c990f2ea943399602d9e  amounts-lib.o
+448687082dedded18a78a63a0c4d8cfb6654cda390707fd7d370f5acc058bd6b  risk.o
+068d678c319961946851ca1cd27452967156235d836310558271f68497fe52fa  risk-lib.o
+amounts parent 94B  RELA +15=usdc_ntl +85=group2   lib control 95B
+amounts reserve 190B  RELA +22=spot +43=ntl +64=float +81=ema +178=group4   lib control 191B
+amounts usdc_ntl 101B  RELA +15=unsigned +36=usdc_tag +92=group2   lib control 102B
+amounts usdc_ntli 101B  RELA +15=signed +36=usdc_tag +92=group2   lib control 102B
+amounts ntl 101B  RELA +15=unsigned +36=plain_tag +92=group2   lib control 102B
+amounts ntli 101B  RELA +15=signed +36=plain_tag +92=group2   lib control 102B
+risk limits 273B  RELA +22=unsigned +81=nonzero +102=count +261=group6   lib control 274B
+risk backstop 190B  RELA +22=mode +39=option +60=float +81=count +178=group4   lib control 191B
+risk state 235B  RELA +22=date +53=count +74=disabled +95=bool +223=group5   lib control 236B
+objects.json 1e6320da9fcc0684caf62c793aec0a5403ab72563a0f94e2b8215b2be4eeecff

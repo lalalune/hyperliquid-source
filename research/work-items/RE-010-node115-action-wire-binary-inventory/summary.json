@@ -2,16 +2,16 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "component": "action-wire",
  "issue": 3912,
- "rows": 21683,
+ "rows": 21676,
  "total_function_windows": {
   "functions": 5919,
   "bytes": 9167688
  },
- "raw_equal_bodies": 5674,
- "normalized_only_bodies": 239,
+ "raw_equal_bodies": 5914,
+ "normalized_only_bodies": 0,
  "not_matched": {
-  "functions": 6,
-  "bytes": 151337
+  "functions": 5,
+  "bytes": 140319
  },
  "counted_by_basis": {
   "anchor": {
@@ -53,18 +53,18 @@
  },
  "counted_by_registry_owner": {
   "action-wire": {
-   "functions": 5913,
-   "bytes": 9016351
+   "functions": 5914,
+   "bytes": 9027369
   },
   "no window": {
-   "functions": 6,
-   "bytes": 151337
+   "functions": 5,
+   "bytes": 140319
   }
  },
  "not_counted_by_decision": {
   "library": {
-   "functions": 13398,
-   "bytes": 5319055
+   "functions": 13391,
+   "bytes": 5314091
   },
   "other:abci": {
    "functions": 161,
@@ -135,8 +135,8 @@
    "bytes": 25558
   },
   "other:storage": {
-   "functions": 5,
-   "bytes": 14857
+   "functions": 4,
+   "bytes": 14531
   },
   "other:transport": {
    "functions": 8,
@@ -147,12 +147,12 @@
    "bytes": 446263
   },
   "other:vaults": {
-   "functions": 10,
-   "bytes": 8443
+   "functions": 13,
+   "bytes": 9442
   },
   "undecided": {
-   "functions": 351,
-   "bytes": 515941
+   "functions": 349,
+   "bytes": 512036
   }
  },
  "undecided_by_registry_owner": {
@@ -185,8 +185,8 @@
    "bytes": 21037
   },
   "no window": {
-   "functions": 115,
-   "bytes": 381145
+   "functions": 108,
+   "bytes": 372949
   },
   "node-runtime": {
    "functions": 6,
@@ -203,11 +203,15 @@
   "staking": {
    "functions": 28,
    "bytes": 10343
+  },
+  "vaults": {
+   "functions": 5,
+   "bytes": 4291
   }
  },
  "registered_here_first_party": {
-  "functions": 5913,
-  "bytes": 9016351
+  "functions": 5914,
+  "bytes": 9027369
  },
  "registered_here_and_belongs_elsewhere": {
   "functions": 0,
@@ -241,12 +245,12 @@
  },
  "undecided_without_a_window": {
   "all": {
-   "functions": 115,
-   "bytes": 381145
+   "functions": 108,
+   "bytes": 372949
   },
   "called_only_by_counted_functions": {
-   "functions": 25,
-   "bytes": 34374
+   "functions": 22,
+   "bytes": 32941
   }
  },
  "types_by_containment": [

@@ -1,0 +1,169 @@
+diff --git a/src/node115-db/Cargo.lock b/src/node115-db/Cargo.lock
+--- a/src/node115-db/Cargo.lock
++++ b/src/node115-db/Cargo.lock
+@@ -13,0 +14,4 @@
++name = "cfg-if"
++version = "1.0.5"
++
++[[package]]
+@@ -18,0 +23,12 @@
++
++[[package]]
++name = "getrandom"
++version = "0.2.17"
++dependencies = [
++ "cfg-if",
++ "libc",
++]
++
++[[package]]
++name = "libc"
++version = "0.2.191"
+@@ -139,0 +156 @@
++ "rand",
+@@ -318,0 +336,31 @@
++name = "ppv-lite86"
++version = "0.2.21"
++dependencies = [
++ "zerocopy",
++]
++
++[[package]]
++name = "rand"
++version = "0.8.5"
++dependencies = [
++ "libc",
++ "rand_chacha",
++ "rand_core",
++]
++
++[[package]]
++name = "rand_chacha"
++version = "0.3.1"
++dependencies = [
++ "ppv-lite86",
++ "rand_core",
++]
++
++[[package]]
++name = "rand_core"
++version = "0.6.4"
++dependencies = [
++ "getrandom",
++]
++
++[[package]]
+@@ -330,0 +379,4 @@
++name = "zerocopy"
++version = "0.8.66"
++
++[[package]]
+diff --git a/src/node115-db/Cargo.toml b/src/node115-db/Cargo.toml
+--- a/src/node115-db/Cargo.toml
++++ b/src/node115-db/Cargo.toml
+@@ -13,0 +14,3 @@
++# The node uses the same rand 0.8.5 thread-local generator for staged writes.
++staging-rng = ["dep:rand"]
++
+@@ -14,0 +18 @@
++rand = { version = "=0.8.5", optional = true }
+@@ -38,0 +43,8 @@
++cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
++libc = { path = "../net-utils/vendor/libc-0.2.191" }
++getrandom = { path = "../net-utils/vendor/getrandom-0.2.17" }
++ppv-lite86 = { path = "../net-utils/vendor/ppv-lite86-0.2.21" }
++rand = { path = "../net-utils/vendor/rand-0.8.5" }
++rand_chacha = { path = "../net-utils/vendor/rand_chacha-0.3.1" }
++rand_core = { path = "../net-utils/vendor/rand_core-0.6.4" }
++zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }
+diff --git a/src/node115-db/src/db_home/publish.rs b/src/node115-db/src/db_home/publish.rs
+--- a/src/node115-db/src/db_home/publish.rs
++++ b/src/node115-db/src/db_home/publish.rs
+@@ -11 +10,0 @@
+-    collections::hash_map::RandomState,
+@@ -13 +11,0 @@
+-    hash::BuildHasher,
+@@ -107,2 +105,21 @@
+-/// Default name source: the system clock and a word from a fresh hasher
+-/// key. The node draws its word separately; this only keeps names apart.
++// 0x1501360 consumes one word before calling the UTC producer at
++// 0x1629690. A failed clock conversion never reaches the formatter.
++fn read_name(draw: impl FnOnce() -> u32, clock: impl FnOnce() -> SystemTime) -> String {
++    let word = draw();
++    let elapsed = clock()
++        .duration_since(UNIX_EPOCH)
++        .expect("system time before Unix epoch");
++    // First second of 262143-01-01, beyond the packed date range.
++    assert!(
++        elapsed.as_secs() < 8_210_266_876_800,
++        "UTC date out of range"
++    );
++    generated_name(elapsed.as_secs() as i64, elapsed.subsec_nanos(), word)
++}
++
++/// Draw one word before reading UTC. The node holds the thread-local
++/// generator through formatting. Isolated builds without the generator
++/// use a fresh standard library hasher key as a substitute.
++///
++/// # Panics
++/// Panics when the clock precedes the Unix epoch or exceeds year 262142.
+@@ -110,3 +127,8 @@
+-    let (seconds, nanos) = match SystemTime::now().duration_since(UNIX_EPOCH) {
+-        Ok(elapsed) => (elapsed.as_secs() as i64, elapsed.subsec_nanos()),
+-        Err(before) => (-(before.duration().as_secs() as i64), 0),
++    #[cfg(feature = "staging-rng")]
++    let mut rng = rand::thread_rng();
++    #[cfg(feature = "staging-rng")]
++    let draw = || rand::RngCore::next_u32(&mut rng);
++    #[cfg(not(feature = "staging-rng"))]
++    let draw = || {
++        use std::{collections::hash_map::RandomState, hash::BuildHasher};
++        RandomState::new().hash_one(()) as u32
+@@ -114 +136 @@
+-    generated_name(seconds, nanos, RandomState::new().hash_one(nanos) as u32)
++    read_name(draw, SystemTime::now)
+@@ -383,0 +406,44 @@
++
++#[cfg(test)]
++mod name_tests {
++    use super::*;
++    use std::cell::Cell;
++    use std::time::Duration;
++
++    #[test]
++    fn word_then_clock_once() {
++        let drawn = Cell::new(false);
++        let name = read_name(
++            || {
++                drawn.set(true);
++                u32::MAX
++            },
++            || {
++                assert!(drawn.get());
++                UNIX_EPOCH + Duration::new(0, 1)
++            },
++        );
++        assert_eq!(name, "1970-01-01_00:00:00.000000001_4294967295");
++    }
++
++    #[test]
++    fn last_packed_clock_instant() {
++        let clock = UNIX_EPOCH + Duration::new(8_210_266_876_799, 999_999_999);
++        assert_eq!(
++            read_name(|| 0, || clock),
++            "+262142-12-31_23:59:59.999999999_0"
++        );
++    }
++
++    #[test]
++    #[should_panic(expected = "system time before Unix epoch")]
++    fn one_nanosecond_before_epoch_is_rejected() {
++        read_name(|| 3, || UNIX_EPOCH - Duration::from_nanos(1));
++    }
++
++    #[test]
++    #[should_panic(expected = "UTC date out of range")]
++    fn first_unrepresentable_clock_second_is_rejected() {
++        read_name(|| 4, || UNIX_EPOCH + Duration::from_secs(8_210_266_876_800));
++    }
++}

@@ -1,0 +1,39 @@
+Linux x86_64
+Cpus_allowed_list:	13
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+7aea6476f73af3a12a78d8c3e13440c3b84742c0fea818d7cd6ad5d98f776b59  ./src/node115-db/src/block_reader/block_contents/zstd.rs
+84786c51db7d04a8c976be6f51e221956021d6a402e94a94819417bbebe12457  ./src/node115-db/src/block_reader/block_contents/zstd/fse.rs
+56d35dd773c6938db8089f39c84cd49fc902a61b72612a9e9cbd96926d5b41bc  ./src/node115-db/src/block_reader/block_contents/zstd/literals.rs
+669b8a66b142a1d925b738bf18c7d1c92e18f56c50a32b05c8cdbe2c8cb6b8f4  ./src/node115-db/src/block_reader/block_contents/zstd/sequences.rs
+77d35c6d5836b57d389628f296c064dc64cfd9ca16c45a6550655235d35eb665  research/work-items/RE-009-i3910-zstd43/cases.txt
+32f5ac5e436d42881825bc7efc0ced89d712813735e32c2b373f55d8d76558c5  research/work-items/RE-009-i3910-zstd43/expected.txt
+017e17925480e7fc36bab235e289efdf492ca0503165184bc4526bae5fa653cc  research/work-items/RE-009-i3910-modern43/harness.rs
+c6c8af11f50851d64918f5fe2089b071079fcdda073c3fa11c7189374e96a68e  research/work-items/RE-009-i3910-modern43/reference.cc
+0d8f5a6157ff2460f72c9b77e32e045ed1738f12fc5d60833e528d303fe8b40c  libzstd.a
+e13021f285d0aef118e92a4c0782075915b62c69f1923f3a7b2dd54d412a53a7  libzstd.a
+
+running 5 tests
+test zstd::sequences::repeat_codes_depend_on_the_literal_run ... ok
+test zstd::tests::capacity_precedes_content_and_only_actual_output_is_reserved ... ok
+test zstd::tests::checksum_and_size_are_per_frame_and_capacity_is_shared ... ok
+test zstd::tests::no_history_before_the_current_frame ... ok
+test zstd::tests::zero_id_assumes_the_standard_initial_distances ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+d0d4b510ab278387c346f9d1f0ae2908dd345cb45d89f63a9d296813b5641389  research/work-items/RE-009-i3910-modern43/dictionary.cc
+1.5.6 ID=0 dictionary=no header=130 offset=1 decoded=XYZZZZ
+1.5.6 ID=0 dictionary=yes header=130 offset=2 decoded=XYZYZY
+1.6.0 ID=0 dictionary=no header=130 offset=1 decoded=XYZZZZ
+1.6.0 ID=0 dictionary=yes header=130 offset=2 decoded=XYZYZY
+
+running 1 test
+test zstd::sequences::write_generated_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+97cd6dbdf8da40661c57281951b943c8c0e754abfb193dc7af751e49aaf238d3  tables.tsv
+710a88d877d5dc5c83a4f839392996f337ec81cf38006c4a5be6042de5b54828  huf_decompress.c
+7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8  LICENSE

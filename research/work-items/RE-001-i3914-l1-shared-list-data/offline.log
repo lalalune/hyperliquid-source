@@ -1,0 +1,7 @@
+$ python3 -B research/work-items/RE-001-i3914-l1-shared-list-data/verify.py
+OK {"objects": 21, "bytes": 895, "slots": 2, "operands": 21, "got": 0, "pointers": 0, "tables": 6, "cells": 166}
+controls refused 7 of 7
+$ python3 -B research/work-items/RE-001-i3914-l1-shared-list-data/unwind/register.py --check
+22 of 23 compiled records equal the node after filling; 2 registered here; files reproduce
+$ python3 -B research/work-items/RE-001-i3914-l1-shared-list-data/unwind/register.py --self-test
+38 changed records refused

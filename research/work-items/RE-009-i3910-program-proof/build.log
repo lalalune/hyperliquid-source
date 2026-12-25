@@ -1,0 +1,36 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+40fede49cfb128524edb6dacb9482a0b75bf6513bcf1456b306d216556acd4a9 research/work-items/RE-009-i3910-static-data/cells.rs
+619664e30c2671ae39e5a42b7fed6b1d016775986b3be8630fa9e61a5828cb83 research/work-items/RE-009-node115-abci-program-label/probe.rs
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44 src/node115-base/src/build_mode.rs
+joint rustc +1.95.0 --edition 2024 -Cllvm-args=-import-instr-limit=100 -O -Clto=thin -Coverflow-checks=yes --emit=link -Csave-temps --crate-type=cdylib -Ccodegen-units=8 -Cllvm-args=-inline-cold-callsite-threshold=100 ../../research/work-items/RE-009-i3910-static-data/cells.rs
+callback 331 231ce7fb34094019617541a03a4c0fd39f28387f169ab8ae08afb6b7bcdc433d FDE 84
+destructor 209 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e FDE 84
+current_exe 220 941e4d9f6ad7de7dca45436e5afaac53a8421b4941bd5b5696cceb494c848b84 FDE 0
+cell 32 58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf FDE 0
+repeat rustc +1.95.0 --edition 2024 -Cllvm-args=-import-instr-limit=100 -O -Clto=thin -Coverflow-checks=yes --emit=link -Csave-temps --crate-type=cdylib -Ccodegen-units=8 -Cllvm-args=-inline-cold-callsite-threshold=100 ../../research/work-items/RE-009-i3910-static-data/cells.rs
+callback 331 231ce7fb34094019617541a03a4c0fd39f28387f169ab8ae08afb6b7bcdc433d FDE 84
+destructor 209 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e FDE 84
+current_exe 220 941e4d9f6ad7de7dca45436e5afaac53a8421b4941bd5b5696cceb494c848b84 FDE 0
+cell 32 58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf FDE 0
+static-data rustc +1.95.0 --edition 2024 -Cllvm-args=-import-instr-limit=100 -O -Clto=thin -Coverflow-checks=yes --emit=link -Csave-temps --crate-type=cdylib -Ccodegen-units=4 ../../research/work-items/RE-009-i3910-static-data/cells.rs
+callback 331 231ce7fb34094019617541a03a4c0fd39f28387f169ab8ae08afb6b7bcdc433d FDE 84
+destructor 173 b447f68fd837790fff207940a0b8fa90c5999696a81b78f34c6fda9ed0061c40 FDE 84
+current_exe 220 941e4d9f6ad7de7dca45436e5afaac53a8421b4941bd5b5696cceb494c848b84 FDE 0
+cell 32 58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf FDE 0
+padding rustc +1.95.0 --edition 2024 -Cllvm-args=-import-instr-limit=100 -O -Clto=thin -Coverflow-checks=yes --emit=link -Csave-temps --crate-type=cdylib -Ccodegen-units=4 -Cllvm-args=-inline-cold-callsite-threshold=100 ../../research/work-items/RE-009-i3910-static-data/cells.rs
+callback 331 231ce7fb34094019617541a03a4c0fd39f28387f169ab8ae08afb6b7bcdc433d FDE 88
+destructor 209 d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e FDE 84
+current_exe 220 941e4d9f6ad7de7dca45436e5afaac53a8421b4941bd5b5696cceb494c848b84 FDE 0
+cell 32 58948594ebfa032b759e342c8a2ce3a5676b94dafc9e105cebbbb46637822aaf FDE 0
+alternate rustc +1.95.0 --edition 2024 -Cllvm-args=-import-instr-limit=100 -O -Clto=thin -Coverflow-checks=yes --emit=link -Csave-temps --crate-type=cdylib -Ccodegen-units=4 probe.rs
+callback 331 8f73bab46d0520ca065d651d5f1b896c3d862b68534686e0a42d9f79964b6c7e FDE 88
+destructor 173 b447f68fd837790fff207940a0b8fa90c5999696a81b78f34c6fda9ed0061c40 FDE 84
+84fe30909ed5158b2ebcb432727dda646ede528a4dd1345ed28cb78be03bf23d compiler.json
+474e9967c8159f96309953e7616774f3ee7a813d5f562ab446eaac2054a565af variants.json
+PASS independent repeat and three competing compiler variants

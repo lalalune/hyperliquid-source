@@ -1,0 +1,41 @@
+0d08f96c0190a2e520c2fb7aadf0ed512f9c25f5d79f9bd001e61a35354a85a2  src/hl-node/tests/checkpoint_kill.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+--- ../kill26x.rs	2026-12-25 00:30:45.595857194 +0000
++++ src/hl-node/tests/checkpoint_kill.rs	2026-12-25 00:30:45.597379252 +0000
+@@ -203,6 +203,7 @@
+             .map(|bytes| u64::from_le_bytes(bytes.try_into().unwrap()))
+             .unwrap_or(0);
+         assert!(replacement >= last_replacement, "attempt {attempt}: replacement regressed");
++        eprintln!("attempt {attempt} acknowledged={after_replacement} previous=({last}, {last_replacement}) current=({height}, {replacement})");
+         assert!(replacement <= height && height - replacement <= 1);
+         if after_replacement {
+             assert!(replacement > last, "attempt {attempt}: lost the acknowledged replacement");
+1
+
+running 1 test
+attempt 0 acknowledged=false previous=(0, 0) current=(0, 0)
+attempt 1 acknowledged=true previous=(0, 0) current=(3, 2)
+attempt 2 acknowledged=true previous=(3, 2) current=(6, 5)
+attempt 3 acknowledged=true previous=(6, 5) current=(8, 8)
+attempt 4 acknowledged=false previous=(8, 8) current=(8, 8)
+attempt 5 acknowledged=true previous=(8, 8) current=(10, 10)
+attempt 6 acknowledged=true previous=(10, 10) current=(12, 12)
+attempt 7 acknowledged=true previous=(12, 12) current=(14, 13)
+attempt 8 acknowledged=false previous=(14, 13) current=(14, 13)
+attempt 9 acknowledged=true previous=(14, 13) current=(16, 16)
+attempt 10 acknowledged=true previous=(16, 16) current=(18, 18)
+attempt 11 acknowledged=true previous=(18, 18) current=(21, 20)
+attempt 12 acknowledged=false previous=(21, 20) current=(22, 20)
+
+thread 'killed_writer_always_reopens_and_never_loses_a_height' (724355) panicked at tests/checkpoint_kill.rs:207:9:
+assertion failed: replacement <= height && height - replacement <= 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test killed_writer_always_reopens_and_never_loses_a_height ... FAILED
+
+failures:
+
+failures:
+    killed_writer_always_reopens_and_never_loses_a_height
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.92s
+

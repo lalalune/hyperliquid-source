@@ -1,31 +1,51 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-node-runtime-signer-filter-map-5a321c0",
-   "label": "node-runtime validator -> staking signer_of filter_map closure (0x5a321c0) [Error is a layout stand-in with the same 0x1a2 Ok niche]",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 94577088,
-   "end": 94577249,
-   "target_body_sha256": "79833d74eb19133bd986d9066d1556ae61aa546a46b60257aded51aa0571c521",
-   "source": {
-    "path": "research/work-items/RE-012-node115-node-runtime-signer-filter-map/body.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 161,
-    "body_sha256": "06c3e1a1682f655b5c8033bb7872a31f74dd37a7391d70b7d9af5a9b908a339d"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node #115 .eh_frame FDE, rustc 1.95.0 object with both relocation destinations checked",
-   "evidence": "research/work-items/RE-012-node115-node-runtime-signer-filter-map/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-node-runtime-signer-filter-map/records.json",
-    "pointer": [
-     "record",
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-node-runtime-signer-filter-map-5a321c0",
+      "label": "node-runtime validator -> staking signer_of filter_map closure (0x5a321c0) [Error is a layout stand-in with the same 0x1a2 Ok niche]",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94577088,
+      "end": 94577249,
+      "target_body_sha256": "79833d74eb19133bd986d9066d1556ae61aa546a46b60257aded51aa0571c521",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 544529,
+        "length": 161,
+        "body_sha256": "79833d74eb19133bd986d9066d1556ae61aa546a46b60257aded51aa0571c521"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node #115 .eh_frame FDE, rustc 1.95.0 object with both relocation destinations checked",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-node-runtime-signer-filter-map-5a321c0",
+        "label": "node-runtime validator -> staking signer_of filter_map closure (0x5a321c0) [Error is a layout stand-in with the same 0x1a2 Ok niche]",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94577088,
+        "end": 94577249,
+        "target_body_sha256": "79833d74eb19133bd986d9066d1556ae61aa546a46b60257aded51aa0571c521",
+        "source": {
+          "path": "research/work-items/RE-012-node115-node-runtime-signer-filter-map/body.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 161,
+          "body_sha256": "06c3e1a1682f655b5c8033bb7872a31f74dd37a7391d70b7d9af5a9b908a339d"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame FDE, rustc 1.95.0 object with both relocation destinations checked",
+        "evidence": "research/work-items/RE-012-node115-node-runtime-signer-filter-map/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-node-runtime-signer-filter-map/records.json",
+          "pointer": [
+            "record",
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

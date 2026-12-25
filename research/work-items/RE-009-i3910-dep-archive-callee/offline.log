@@ -1,0 +1,130 @@
+$ bash packet/build.sh replay
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+baseline uses/src/lib.rs 1926180c28cbc3d63512161542ca8555834e1aea36b12c482e2cfd970063fa4a
+   Compiling typenum v1.20.1
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling zeroize v1.9.2
+   Compiling cfg-if v1.0.5
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.9
+   Compiling subtle v2.6.1
+   Compiling const-oid v0.9.6
+   Compiling libc v0.2.191
+   Compiling syn v2.0.119
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.6
+   Compiling digest v0.10.7
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling der v0.7.10
+   Compiling cpufeatures v0.3.2
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.14.0
+   Compiling ff v0.13.1
+   Compiling hybrid-array v0.4.16
+   Compiling base16ct v0.2.0
+   Compiling sec1 v0.7.3
+   Compiling group v0.13.0
+   Compiling sha3-asm v0.1.9
+   Compiling crypto-bigint v0.5.5
+   Compiling hmac v0.12.1
+   Compiling alloy-rlp-derive v0.3.17
+   Compiling ruint v1.21.1
+   Compiling arrayvec v0.7.9
+   Compiling unicode-segmentation v1.14.0
+   Compiling bytes v1.11.1
+   Compiling alloy-rlp v0.3.17
+   Compiling convert_case v0.10.0
+   Compiling rfc6979 v0.4.0
+   Compiling elliptic-curve v0.13.8
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling spki v0.7.3
+   Compiling signature v2.2.0
+   Compiling unicode-xid v0.2.6
+   Compiling ruint-macro v1.2.1
+   Compiling cpufeatures v0.2.17
+   Compiling paste v1.0.15
+   Compiling sha2 v0.10.9
+   Compiling derive_more-impl v2.1.1
+   Compiling ecdsa v0.16.9
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling syn v3.0.10
+   Compiling foldhash v0.2.0
+   Compiling hashbrown v0.17.2
+   Compiling sha3 v0.11.0
+   Compiling keccak-asm v0.1.6
+   Compiling k256 v0.13.4
+   Compiling derive_more v2.1.1
+   Compiling const-hex v1.20.0
+   Compiling itoa v1.0.19
+   Compiling thiserror v2.0.21
+   Compiling alloy-primitives v1.7.3
+   Compiling thiserror-impl v2.0.21
+   Compiling strsim v0.11.1
+   Compiling ident_case v1.0.1
+   Compiling darling_core v0.23.0
+   Compiling crc-catalog v2.5.0
+   Compiling crc v3.4.0
+   Compiling darling_macro v0.23.0
+   Compiling once_cell v1.21.4
+   Compiling smallvec v1.16.6
+   Compiling tracing-core v0.1.37
+   Compiling pin-project-lite v0.2.19
+   Compiling tracing v0.1.45
+   Compiling nybbles v0.4.9
+   Compiling alloy-eip7928 v0.4.14
+   Compiling darling v0.23.0
+   Compiling alloy-eip2124 v0.2.0
+   Compiling alloy-eip7702 v0.6.4
+   Compiling alloy-eip2930 v0.2.4
+   Compiling auto_impl v1.4.0
+   Compiling either v1.19.0
+   Compiling alloy-eips v2.1.1
+   Compiling alloy-tx-macros v2.6.1
+   Compiling alloy-trie v0.9.5
+   Compiling alloy-consensus v2.1.1
+   Compiling uses v0.0.0 (<scratch>/replay/subject/harness/uses)
+   Compiling jem_abi v0.0.0 (<scratch>/replay/RE-002-node115-deps-wave-join/jem)
+   Compiling evm_wire_tx_signed v0.0.0 (<scratch>/replay/subject/harness)
+    Finished `release` profile [optimized] target(s) in 50.30s
+input uses/src/lib.rs c127fb9d2fea6b361da270e670e83a87fb4fbe772bfdfbbccf3bd774ed6723c1
+   Compiling uses v0.0.0 (<scratch>/replay/subject/harness/uses)
+   Compiling evm_wire_tx_signed v0.0.0 (<scratch>/replay/subject/harness)
+    Finished `release` profile [optimized] target(s) in 6.39s
+pair uses/src/lib.rs 9e65b3d23b56eac55f40e777bc971e88ce1a82ca5dc7367beee701094c3524a6
+   Compiling uses v0.0.0 (<scratch>/replay/subject/harness/uses)
+   Compiling evm_wire_tx_signed v0.0.0 (<scratch>/replay/subject/harness)
+    Finished `release` profile [optimized] target(s) in 6.40s
+$ cmp replay/build.json packet/build.json
+$ cmp capture-check.json packet/build.json
+$ python3 -B packet/verify.py
+static node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+baseline 5781 bytes 938 instructions 65 calls
+input 5588 bytes 927 instructions 65 calls
+  object_comparison 5227 raw equal, 5225 / 5300 outside fields
+  linked_comparison 5265 raw equal, 5225 / 5300 outside fields
+pair 5588 bytes 927 instructions 65 calls
+  object_comparison 5302 raw equal, 5300 / 5300 outside fields
+  linked_comparison 5340 raw equal, 5300 / 5300 outside fields
+two censored predictions agree, 16 resolved helpers
+67 placements, 5 masked setter aliases
+setter permutations 120 => 1 erased candidate
+placed 5568 / 5588 raw equal
+.rodata 0x481548 20 raw equal
+.eh_frame 0x1080c34 84 raw equal
+.eh_frame_hdr 0xbae1c4 8 raw equal
+.gcc_except_table 0x19e66c 189 raw equal
+14 corruptions rejected
+replay OK

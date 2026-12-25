@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/user/storage-1223/position35/matrix.py", line 107, in <module>
+    matrix = {k: row(folder / (k + ".elf"), baseline, v) for k, v in expected().items()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/storage-1223/position35/matrix.py", line 24, in row
+    require(len(image.data) == len(natural), "changed length")
+  File "/home/user/storage-1223/build29/tools/unwind_compare_115.py", line 49, in require
+    raise ValueError(message)
+ValueError: changed length

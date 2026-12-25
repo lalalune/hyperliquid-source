@@ -47,3 +47,21 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B research/work-items/RE-009-node115-agy-stor
 (cd research/work-items/RE-009-node115-agy-storage-relocation-fields && sha256sum -c MANIFEST.sha256)
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_agy_storage_relocation_fields_115 -v
 ```
+
+## Replaying the four moved copy inputs
+
+The registration above describes the original comparison. A later
+exact-copy search rebuilt the concatenated inputs. The original offsets
+at 0x277fc00, 0x2c7f720, 0x422ebf0 and 0x51b2d90 now select different
+bodies. The last two relocation records also changed. This blocked the
+77-function replay on node #115 with a source digest mismatch.
+
+[The four archived inputs](prior-copies.json) retain the 874 compiled
+bytes and their 41 original operand records from
+`c43c8543ddba0bb49ef7e5e83d7ea45300b5247d`. For each ID use
+`git show <revision>:<path>` at the source and relocation paths in
+[pre_promotion.json](pre_promotion.json), verify the whole-file hashes,
+slice by source offset and length, and follow the recorded JSON pointer.
+The verifier checks both coordinates and each original body digest.
+The other 73 inputs and the earlier comparison outputs are unchanged.
+These slices carry no additional coverage.

@@ -1,0 +1,2701 @@
+[
+  {
+    "address": "0x17a58c",
+    "size": 15,
+    "sha256": "accbcc596c8ae52260624fb75ae140d60d24a25e6a2f54e91ddd1fec85b1bdd6",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        null
+      ],
+      [
+        "foundation",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-foundation-cleanup-lsda-17a58c",
+      "component": "foundation",
+      "target": "node115",
+      "section": ".gcc_except_table",
+      "address": 1549708,
+      "size": 15,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-retries34/gate-unwind.bin",
+        "encoding": "binary",
+        "offset": 64,
+        "length": 15,
+        "body_sha256": "accbcc596c8ae52260624fb75ae140d60d24a25e6a2f54e91ddd1fec85b1bdd6"
+      },
+      "label": "AwsName directory gate exception table without padding (0x17a58c)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Compiler object lengths and neighboring unmeasured unwind rows. Gate FDE, LSDA and index row withheld together.",
+      "target_body_sha256": "accbcc596c8ae52260624fb75ae140d60d24a25e6a2f54e91ddd1fec85b1bdd6",
+      "evidence": "research/work-items/RE-009-i3910-retries34/comparison.json",
+      "relocations": null
+    },
+    "kept": "node115-unwind-w4-lsda-17a58c",
+    "kept_offset": 0,
+    "kept_size": 16
+  },
+  {
+    "address": "0xba40c4",
+    "size": 8,
+    "sha256": "2e399102d3d47cd51fedb637e3d9c44ea56eaf195e9ce8f91173d7f58447879c",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        null
+      ],
+      [
+        "foundation",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-foundation-cleanup-index-ba40c4",
+      "component": "foundation",
+      "target": "node115",
+      "section": ".eh_frame_hdr",
+      "address": 12206276,
+      "size": 8,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-retries34/gate-unwind.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 8,
+        "body_sha256": "2e399102d3d47cd51fedb637e3d9c44ea56eaf195e9ce8f91173d7f58447879c"
+      },
+      "label": "AwsName directory gate unwind search row (0xba40c4)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Compiler object lengths and neighboring unmeasured unwind rows. Gate FDE, LSDA and index row withheld together.",
+      "target_body_sha256": "2e399102d3d47cd51fedb637e3d9c44ea56eaf195e9ce8f91173d7f58447879c",
+      "evidence": "research/work-items/RE-009-i3910-retries34/comparison.json",
+      "relocations": null
+    },
+    "kept": "node115-elf-layout-w6-hdr-ba40c4",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0x1051528",
+    "size": 56,
+    "sha256": "3d627305cc4ecc22eb9e2cb80e9a77d87db302ae2883f860820b368574bb3249",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        null
+      ],
+      [
+        "foundation",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-foundation-cleanup-fde-1051528",
+      "component": "foundation",
+      "target": "node115",
+      "section": ".eh_frame",
+      "address": 17110312,
+      "size": 56,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-retries34/gate-unwind.bin",
+        "encoding": "binary",
+        "offset": 8,
+        "length": 56,
+        "body_sha256": "3d627305cc4ecc22eb9e2cb80e9a77d87db302ae2883f860820b368574bb3249"
+      },
+      "label": "AwsName directory gate frame description entry (0x1051528)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Compiler object lengths and neighboring unmeasured unwind rows. Gate FDE, LSDA and index row withheld together.",
+      "target_body_sha256": "3d627305cc4ecc22eb9e2cb80e9a77d87db302ae2883f860820b368574bb3249",
+      "evidence": "research/work-items/RE-009-i3910-retries34/comparison.json",
+      "relocations": null
+    },
+    "kept": "node115-unwind-w4-fde-1051528",
+    "kept_offset": 0,
+    "kept_size": 56
+  },
+  {
+    "address": "0x11d9664",
+    "size": 84,
+    "sha256": "be753a9af50d7ba2447bddd9cba0d0f194d35fb6c930c53fb21e4069bd87839c",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "address": 18716260,
+      "boundary_basis": "Entire compiler record with disjoint layout checks",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-account-data/records.json",
+      "id": "node115-storage-account-data-11d9664",
+      "label": "FDE for 0x3262b90",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 84,
+      "source": {
+        "body_sha256": "be753a9af50d7ba2447bddd9cba0d0f194d35fb6c930c53fb21e4069bd87839c",
+        "encoding": "binary",
+        "length": 84,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-account-data/data.bin"
+      },
+      "source_kind": "Rust 1.95.0 object data placed from neighboring FDEs and dispatchers",
+      "target": "node115",
+      "target_body_sha256": "be753a9af50d7ba2447bddd9cba0d0f194d35fb6c930c53fb21e4069bd87839c"
+    },
+    "kept": "node115-unwind-w4-fde-11d9664",
+    "kept_offset": 0,
+    "kept_size": 84
+  },
+  {
+    "address": "0x2a73f0",
+    "size": 80,
+    "sha256": "3d570320d0d9a95a31d960bfc208155e6f0b52bd765cbe9541efe62691e09bfc",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "address": 2782192,
+      "boundary_basis": "Entire compiler record with disjoint layout checks",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-account-data/records.json",
+      "id": "node115-storage-account-data-2a73f0",
+      "label": "LSDA for 0x3262b90",
+      "relocations": null,
+      "section": ".gcc_except_table",
+      "size": 80,
+      "source": {
+        "body_sha256": "3d570320d0d9a95a31d960bfc208155e6f0b52bd765cbe9541efe62691e09bfc",
+        "encoding": "binary",
+        "length": 80,
+        "offset": 84,
+        "path": "research/work-items/RE-009-i3910-account-data/data.bin"
+      },
+      "source_kind": "Rust 1.95.0 object data placed from neighboring FDEs and dispatchers",
+      "target": "node115",
+      "target_body_sha256": "3d570320d0d9a95a31d960bfc208155e6f0b52bd765cbe9541efe62691e09bfc"
+    },
+    "kept": "node115-unwind-w4-lsda-2a73f0",
+    "kept_offset": 0,
+    "kept_size": 80
+  },
+  {
+    "address": "0xba41bc",
+    "size": 8,
+    "sha256": "413775e02b5c5ada86027020d3e79eed4ef4ae5cc270597017d9aff088cbfd9c",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        null
+      ],
+      [
+        "foundation",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "foundation",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-arguments-proof/records.json",
+      "id": "node115-foundation-arguments-proof-ba41bc",
+      "label": "Argument summary unwind index entry (0xba41bc)",
+      "section": ".eh_frame_hdr",
+      "address": 12206524,
+      "size": 8,
+      "target_body_sha256": "413775e02b5c5ada86027020d3e79eed4ef4ae5cc270597017d9aff088cbfd9c",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-arguments-proof/data.bin",
+        "offset": 0,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "413775e02b5c5ada86027020d3e79eed4ef4ae5cc270597017d9aff088cbfd9c"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind record and disjoint neighbor placement",
+      "boundary_basis": "Complete sorted index entry, FDE or exception record between adjacent disjoint entries for the full argument callback"
+    },
+    "kept": "node115-elf-layout-w6-hdr-ba41bc",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0x1051954",
+    "size": 84,
+    "sha256": "c2714a85cdb05c65e977eeca939cff46b353985b8814fe7efd6ce66f63a0b95c",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        null
+      ],
+      [
+        "foundation",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "foundation",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-arguments-proof/records.json",
+      "id": "node115-foundation-arguments-proof-1051954",
+      "label": "Argument summary FDE (0x1051954)",
+      "section": ".eh_frame",
+      "address": 17111380,
+      "size": 84,
+      "target_body_sha256": "c2714a85cdb05c65e977eeca939cff46b353985b8814fe7efd6ce66f63a0b95c",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-arguments-proof/data.bin",
+        "offset": 8,
+        "length": 84,
+        "encoding": "binary",
+        "body_sha256": "c2714a85cdb05c65e977eeca939cff46b353985b8814fe7efd6ce66f63a0b95c"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind record and disjoint neighbor placement",
+      "boundary_basis": "Complete sorted index entry, FDE or exception record between adjacent disjoint entries for the full argument callback"
+    },
+    "kept": "node115-unwind-w4-fde-1051954",
+    "kept_offset": 0,
+    "kept_size": 84
+  },
+  {
+    "address": "0x17a974",
+    "size": 84,
+    "sha256": "842b84f4f4b7b6614ac7f342857f90c6402f27bd9a6faab55188c0224601ef2c",
+    "slots": 0,
+    "owners": [
+      [
+        "foundation",
+        null
+      ],
+      [
+        "foundation",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "foundation",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-arguments-proof/records.json",
+      "id": "node115-foundation-arguments-proof-17a974",
+      "label": "Argument summary exception table (0x17a974)",
+      "section": ".gcc_except_table",
+      "address": 1550708,
+      "size": 84,
+      "target_body_sha256": "842b84f4f4b7b6614ac7f342857f90c6402f27bd9a6faab55188c0224601ef2c",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-arguments-proof/data.bin",
+        "offset": 92,
+        "length": 84,
+        "encoding": "binary",
+        "body_sha256": "842b84f4f4b7b6614ac7f342857f90c6402f27bd9a6faab55188c0224601ef2c"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind record and disjoint neighbor placement",
+      "boundary_basis": "Complete sorted index entry, FDE or exception record between adjacent disjoint entries for the full argument callback"
+    },
+    "kept": "node115-unwind-w4-lsda-17a974",
+    "kept_offset": 0,
+    "kept_size": 84
+  },
+  {
+    "address": "0xc74a94",
+    "size": 8,
+    "sha256": "f449ebcff75781eb1502807fca38922a112f544e6e363e9373faf099a97e11be",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-db-ffi-header-c74a94",
+      "component": "storage",
+      "target": "node115",
+      "dependency": "vendored-crates",
+      "address": 13060756,
+      "size": 8,
+      "section": ".eh_frame_hdr",
+      "label": "header for node115-storage-b-root-dispatch-57c3b30 (0x57c3b30)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-db-ffi/unwind.bin",
+        "offset": 525,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "f449ebcff75781eb1502807fca38922a112f544e6e363e9373faf099a97e11be"
+      },
+      "source_kind": "Rust 1.95.0 compiler data placed using disjoint adjacent FDE owners and sorted entry points",
+      "boundary_basis": "Whole header record and the matching complete function, adjacent FDE extents and shared CIE",
+      "evidence": "research/work-items/RE-009-i3910-db-ffi/records.json",
+      "target_body_sha256": "f449ebcff75781eb1502807fca38922a112f544e6e363e9373faf099a97e11be"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c74a94",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xf92500",
+    "size": 40,
+    "sha256": "2a9868de4621bd8beb36948d7bf9ffc4471d6297b8ade2233fd570904c933dd9",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-db-ffi-fde-f92500",
+      "component": "storage",
+      "target": "node115",
+      "dependency": "vendored-crates",
+      "address": 16327936,
+      "size": 40,
+      "section": ".eh_frame",
+      "label": "FDE for node115-storage-b-root-dispatch-57c3b30 (0x57c3b30)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-db-ffi/unwind.bin",
+        "offset": 533,
+        "length": 40,
+        "encoding": "binary",
+        "body_sha256": "2a9868de4621bd8beb36948d7bf9ffc4471d6297b8ade2233fd570904c933dd9"
+      },
+      "source_kind": "Rust 1.95.0 compiler data placed using disjoint adjacent FDE owners and sorted entry points",
+      "boundary_basis": "Whole FDE record and the matching complete function, adjacent FDE extents and shared CIE",
+      "evidence": "research/work-items/RE-009-i3910-db-ffi/records.json",
+      "target_body_sha256": "2a9868de4621bd8beb36948d7bf9ffc4471d6297b8ade2233fd570904c933dd9"
+    },
+    "kept": "node115-unwind-w4-fde-f92500",
+    "kept_offset": 0,
+    "kept_size": 40
+  },
+  {
+    "address": "0x13c420c",
+    "size": 76,
+    "sha256": "2b9e64f09070370308b592c16168884c4864f25c091fec7662d181277eb91377",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-options-link-13c420c",
+      "target": "node115",
+      "component": "storage",
+      "label": "Collect core database options retained by the native handle FDE (0x13c420c)",
+      "dependency": "rust-alloc",
+      "address": 20726284,
+      "size": 76,
+      "section": ".eh_frame",
+      "target_body_sha256": "2b9e64f09070370308b592c16168884c4864f25c091fec7662d181277eb91377",
+      "evidence": "research/work-items/RE-009-i3910-options-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-options-link/data.bin",
+        "encoding": "binary",
+        "offset": 420,
+        "length": 76,
+        "body_sha256": "2b9e64f09070370308b592c16168884c4864f25c091fec7662d181277eb91377"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    },
+    "kept": "node115-unwind-w4-fde-13c420c",
+    "kept_offset": 0,
+    "kept_size": 76
+  },
+  {
+    "address": "0x3fa374",
+    "size": 40,
+    "sha256": "d5507213e18a2aa263111f4aa7d530fcd443990a4bfa351ad32f3cbe50ea682c",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-options-link-3fa374",
+      "target": "node115",
+      "component": "storage",
+      "label": "Collect core database options retained by the native handle LSDA (0x3fa374)",
+      "dependency": "rust-alloc",
+      "address": 4170612,
+      "size": 40,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "d5507213e18a2aa263111f4aa7d530fcd443990a4bfa351ad32f3cbe50ea682c",
+      "evidence": "research/work-items/RE-009-i3910-options-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-options-link/data.bin",
+        "encoding": "binary",
+        "offset": 496,
+        "length": 40,
+        "body_sha256": "d5507213e18a2aa263111f4aa7d530fcd443990a4bfa351ad32f3cbe50ea682c"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    },
+    "kept": "node115-unwind-w4-lsda-3fa374",
+    "kept_offset": 0,
+    "kept_size": 40
+  },
+  {
+    "address": "0x112f264",
+    "size": 96,
+    "sha256": "1dcb417ace87588b359c745953dbe676195e3d811d917ae29ef123543fe1cc45",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-row-link-112f264",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "label": "Archive FDE for 0x26b51d0",
+      "address": 18018916,
+      "size": 96,
+      "section": ".eh_frame",
+      "target_body_sha256": "1dcb417ace87588b359c745953dbe676195e3d811d917ae29ef123543fe1cc45",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-row-link/unwind.bin",
+        "encoding": "binary",
+        "offset": 320,
+        "length": 96,
+        "body_sha256": "1dcb417ace87588b359c745953dbe676195e3d811d917ae29ef123543fe1cc45"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind data",
+      "boundary_basis": "Complete compiler record placed from the unwind index and both neighboring frame and exception boundaries"
+    },
+    "kept": "node115-unwind-w4-fde-112f264",
+    "kept_offset": 0,
+    "kept_size": 96
+  },
+  {
+    "address": "0x22e734",
+    "size": 92,
+    "sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-row-link-22e734",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "label": "Archive LSDA for 0x26b51d0",
+      "address": 2287412,
+      "size": 92,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-row-link/unwind.bin",
+        "encoding": "binary",
+        "offset": 416,
+        "length": 92,
+        "body_sha256": "ccca819e7477ac785c1e4a04e6ae633b710951e2ef75421cf61a21df712730ce"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind data",
+      "boundary_basis": "Complete compiler record placed from the unwind index and both neighboring frame and exception boundaries"
+    },
+    "kept": "node115-unwind-w4-lsda-22e734",
+    "kept_offset": 0,
+    "kept_size": 92
+  },
+  {
+    "address": "0x137a9c8",
+    "size": 84,
+    "sha256": "9f1ec2b53d0b55813063279ea6d51eb52df793507d4fd703f0a84221c00d8791",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-row-link-137a9c8",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "label": "Archive FDE for 0x57e3180",
+      "address": 20425160,
+      "size": 84,
+      "section": ".eh_frame",
+      "target_body_sha256": "9f1ec2b53d0b55813063279ea6d51eb52df793507d4fd703f0a84221c00d8791",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-row-link/unwind.bin",
+        "encoding": "binary",
+        "offset": 696,
+        "length": 84,
+        "body_sha256": "9f1ec2b53d0b55813063279ea6d51eb52df793507d4fd703f0a84221c00d8791"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind data",
+      "boundary_basis": "Complete compiler record placed from the unwind index and both neighboring frame and exception boundaries"
+    },
+    "kept": "node115-unwind-w4-fde-137a9c8",
+    "kept_offset": 0,
+    "kept_size": 84
+  },
+  {
+    "address": "0x3cf7d8",
+    "size": 80,
+    "sha256": "748ad2804cf3eec37987c0ce2c7a597a5e3e49dca744abd339778da781e90088",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-row-link-3cf7d8",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-core",
+      "label": "Archive LSDA for 0x57e3180",
+      "address": 3995608,
+      "size": 80,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "748ad2804cf3eec37987c0ce2c7a597a5e3e49dca744abd339778da781e90088",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-row-link/unwind.bin",
+        "encoding": "binary",
+        "offset": 780,
+        "length": 80,
+        "body_sha256": "748ad2804cf3eec37987c0ce2c7a597a5e3e49dca744abd339778da781e90088"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind data",
+      "boundary_basis": "Complete compiler record placed from the unwind index and both neighboring frame and exception boundaries"
+    },
+    "kept": "node115-unwind-w4-lsda-3cf7d8",
+    "kept_offset": 0,
+    "kept_size": 80
+  },
+  {
+    "address": "0x13bd1b8",
+    "size": 80,
+    "sha256": "f6bde8303430ef9017d91441b4382deeb69c01d1439d6045b9e718003a95111f",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-row-link-13bd1b8",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "label": "Archive FDE for 0x5b4df60",
+      "address": 20697528,
+      "size": 80,
+      "section": ".eh_frame",
+      "target_body_sha256": "f6bde8303430ef9017d91441b4382deeb69c01d1439d6045b9e718003a95111f",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-row-link/unwind.bin",
+        "encoding": "binary",
+        "offset": 860,
+        "length": 80,
+        "body_sha256": "f6bde8303430ef9017d91441b4382deeb69c01d1439d6045b9e718003a95111f"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind data",
+      "boundary_basis": "Complete compiler record placed from the unwind index and both neighboring frame and exception boundaries"
+    },
+    "kept": "node115-unwind-w4-fde-13bd1b8",
+    "kept_offset": 0,
+    "kept_size": 80
+  },
+  {
+    "address": "0x3f6388",
+    "size": 48,
+    "sha256": "35030f61fff1bc9dbfb48ff81e75ae1ef29b95a553356f008876473774627023",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-row-link-3f6388",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "rust-alloc",
+      "label": "Archive LSDA for 0x5b4df60",
+      "address": 4154248,
+      "size": 48,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "35030f61fff1bc9dbfb48ff81e75ae1ef29b95a553356f008876473774627023",
+      "evidence": "research/work-items/RE-009-i3910-row-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-row-link/unwind.bin",
+        "encoding": "binary",
+        "offset": 940,
+        "length": 48,
+        "body_sha256": "35030f61fff1bc9dbfb48ff81e75ae1ef29b95a553356f008876473774627023"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind data",
+      "boundary_basis": "Complete compiler record placed from the unwind index and both neighboring frame and exception boundaries"
+    },
+    "kept": "node115-unwind-w4-lsda-3f6388",
+    "kept_offset": 0,
+    "kept_size": 48
+  },
+  {
+    "address": "0x305234",
+    "size": 20,
+    "sha256": "6e631571224cf8a979bce4ff09d7d5b9c1f03913174d069205127d3466afdd7f",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-shard-305234",
+      "target": "node115",
+      "component": "storage",
+      "label": "Storage LSDA for 0x3d4c6a0",
+      "section": ".gcc_except_table",
+      "address": 3166772,
+      "size": 20,
+      "target_body_sha256": "6e631571224cf8a979bce4ff09d7d5b9c1f03913174d069205127d3466afdd7f",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-shard-placement/data.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 20,
+        "body_sha256": "6e631571224cf8a979bce4ff09d7d5b9c1f03913174d069205127d3466afdd7f"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO post-optimization object at #115 VAs",
+      "boundary_basis": "Whole compiler LSDA in a run bounded by external neighboring FDEs",
+      "evidence": "research/work-items/RE-009-i3910-shard-placement/records.json",
+      "relocations": null
+    },
+    "kept": "node115-unwind-w4-lsda-305234",
+    "kept_offset": 0,
+    "kept_size": 20
+  },
+  {
+    "address": "0x3cd804",
+    "size": 20,
+    "sha256": "60539712212c185450bd0add028e41841a5b17828daf3470cb2372e68eed4cd6",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-shard-3cd804",
+      "target": "node115",
+      "component": "storage",
+      "label": "Storage LSDA for 0x57c4620",
+      "section": ".gcc_except_table",
+      "address": 3987460,
+      "size": 20,
+      "target_body_sha256": "60539712212c185450bd0add028e41841a5b17828daf3470cb2372e68eed4cd6",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-shard-placement/data.bin",
+        "encoding": "binary",
+        "offset": 224,
+        "length": 20,
+        "body_sha256": "60539712212c185450bd0add028e41841a5b17828daf3470cb2372e68eed4cd6"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO post-optimization object at #115 VAs",
+      "boundary_basis": "Whole compiler LSDA in a run bounded by external neighboring FDEs",
+      "evidence": "research/work-items/RE-009-i3910-shard-placement/records.json",
+      "relocations": null
+    },
+    "kept": "node115-unwind-w4-lsda-3cd804",
+    "kept_offset": 0,
+    "kept_size": 20
+  },
+  {
+    "address": "0x3cd844",
+    "size": 24,
+    "sha256": "81c05326f83208dbcbbab02bbe6f6154319ae1d33669b47ceaecc02c7134ee79",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-shard-3cd844",
+      "target": "node115",
+      "component": "storage",
+      "label": "Storage LSDA for 0x57c48f0",
+      "section": ".gcc_except_table",
+      "address": 3987524,
+      "size": 24,
+      "target_body_sha256": "81c05326f83208dbcbbab02bbe6f6154319ae1d33669b47ceaecc02c7134ee79",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-shard-placement/data.bin",
+        "encoding": "binary",
+        "offset": 288,
+        "length": 24,
+        "body_sha256": "81c05326f83208dbcbbab02bbe6f6154319ae1d33669b47ceaecc02c7134ee79"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO post-optimization object at #115 VAs",
+      "boundary_basis": "Whole compiler LSDA in a run bounded by external neighboring FDEs",
+      "evidence": "research/work-items/RE-009-i3910-shard-placement/records.json",
+      "relocations": null
+    },
+    "kept": "node115-unwind-w4-lsda-3cd844",
+    "kept_offset": 0,
+    "kept_size": 24
+  },
+  {
+    "address": "0x125b6d4",
+    "size": 56,
+    "sha256": "f0ed0094c1a6fdacdae3a300d3daf526b09851e5d4e5c43dfee4a2c4baaa23b7",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-shard-125b6d4",
+      "target": "node115",
+      "component": "storage",
+      "label": "Storage FDE for 0x3d4c6a0",
+      "section": ".eh_frame",
+      "address": 19248852,
+      "size": 56,
+      "target_body_sha256": "f0ed0094c1a6fdacdae3a300d3daf526b09851e5d4e5c43dfee4a2c4baaa23b7",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-shard-placement/data.bin",
+        "encoding": "binary",
+        "offset": 560,
+        "length": 56,
+        "body_sha256": "f0ed0094c1a6fdacdae3a300d3daf526b09851e5d4e5c43dfee4a2c4baaa23b7"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO post-optimization object at #115 VAs",
+      "boundary_basis": "Whole compiler FDE with CIE, code and LSDA fields placed between external frames",
+      "evidence": "research/work-items/RE-009-i3910-shard-placement/records.json",
+      "relocations": null
+    },
+    "kept": "node115-unwind-w4-fde-125b6d4",
+    "kept_offset": 0,
+    "kept_size": 56
+  },
+  {
+    "address": "0x1376834",
+    "size": 64,
+    "sha256": "398494e21e61931166bd3803cfc9d905455670f2aac6ad1c2883cf72aa10d24a",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-shard-1376834",
+      "target": "node115",
+      "component": "storage",
+      "label": "Storage FDE for 0x57c4620",
+      "section": ".eh_frame",
+      "address": 20408372,
+      "size": 64,
+      "target_body_sha256": "398494e21e61931166bd3803cfc9d905455670f2aac6ad1c2883cf72aa10d24a",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-shard-placement/data.bin",
+        "encoding": "binary",
+        "offset": 868,
+        "length": 64,
+        "body_sha256": "398494e21e61931166bd3803cfc9d905455670f2aac6ad1c2883cf72aa10d24a"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO post-optimization object at #115 VAs",
+      "boundary_basis": "Whole compiler FDE with CIE, code and LSDA fields placed between external frames",
+      "evidence": "research/work-items/RE-009-i3910-shard-placement/records.json",
+      "relocations": null
+    },
+    "kept": "node115-unwind-w4-fde-1376834",
+    "kept_offset": 0,
+    "kept_size": 64
+  },
+  {
+    "address": "0x13768ec",
+    "size": 56,
+    "sha256": "59044ad94bc0b220c0f6afd3e5d87ed4c486e88ae6ba6edf90ac6ef674717abe",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "id": "node115-storage-shard-13768ec",
+      "target": "node115",
+      "component": "storage",
+      "label": "Storage FDE for 0x57c48f0",
+      "section": ".eh_frame",
+      "address": 20408556,
+      "size": 56,
+      "target_body_sha256": "59044ad94bc0b220c0f6afd3e5d87ed4c486e88ae6ba6edf90ac6ef674717abe",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-shard-placement/data.bin",
+        "encoding": "binary",
+        "offset": 1052,
+        "length": 56,
+        "body_sha256": "59044ad94bc0b220c0f6afd3e5d87ed4c486e88ae6ba6edf90ac6ef674717abe"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO post-optimization object at #115 VAs",
+      "boundary_basis": "Whole compiler FDE with CIE, code and LSDA fields placed between external frames",
+      "evidence": "research/work-items/RE-009-i3910-shard-placement/records.json",
+      "relocations": null
+    },
+    "kept": "node115-unwind-w4-fde-13768ec",
+    "kept_offset": 0,
+    "kept_size": 56
+  },
+  {
+    "address": "0x132fd48",
+    "size": 84,
+    "sha256": "f0bd68e191d13dc7e3c377b335ef4c76c92c8bb0c02ec08dbd1d116f27f5a03e",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "address": 20118856,
+      "boundary_basis": "Whole compiler record checked against both ends of its run",
+      "component": "storage",
+      "evidence": "research/work-items/RE-009-i3910-entry8/frames.json",
+      "id": "node115-storage-tracker-data-132fd48",
+      "label": "FDE for storage row tracker 0x51eb190",
+      "relocations": null,
+      "section": ".eh_frame",
+      "size": 84,
+      "source": {
+        "body_sha256": "f0bd68e191d13dc7e3c377b335ef4c76c92c8bb0c02ec08dbd1d116f27f5a03e",
+        "encoding": "binary",
+        "length": 84,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-entry8/frames.bin"
+      },
+      "source_kind": "Rust 1.95.0 object unwind records placed from adjacent frames and caller",
+      "target": "node115",
+      "target_body_sha256": "f0bd68e191d13dc7e3c377b335ef4c76c92c8bb0c02ec08dbd1d116f27f5a03e"
+    },
+    "kept": "node115-unwind-w4-fde-132fd48",
+    "kept_offset": 0,
+    "kept_size": 84
+  },
+  {
+    "address": "0x396118",
+    "size": 76,
+    "sha256": "ac3cea00b638bf8c4ad79d12ae8c913ecf0cc0c97396fb29383dd66a43888bfc",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "address": 3760408,
+      "boundary_basis": "Whole compiler record checked against both ends of its run",
+      "component": "storage",
+      "evidence": "research/work-items/RE-009-i3910-entry8/frames.json",
+      "id": "node115-storage-tracker-data-396118",
+      "label": "LSDA for storage row tracker 0x51eb190",
+      "relocations": null,
+      "section": ".gcc_except_table",
+      "size": 76,
+      "source": {
+        "body_sha256": "ac3cea00b638bf8c4ad79d12ae8c913ecf0cc0c97396fb29383dd66a43888bfc",
+        "encoding": "binary",
+        "length": 76,
+        "offset": 84,
+        "path": "research/work-items/RE-009-i3910-entry8/frames.bin"
+      },
+      "source_kind": "Rust 1.95.0 object unwind records placed from adjacent frames and caller",
+      "target": "node115",
+      "target_body_sha256": "ac3cea00b638bf8c4ad79d12ae8c913ecf0cc0c97396fb29383dd66a43888bfc"
+    },
+    "kept": "node115-unwind-w4-lsda-396118",
+    "kept_offset": 0,
+    "kept_size": 76
+  },
+  {
+    "address": "0x16c8c0",
+    "size": 17,
+    "sha256": "fd83de4745961394051392e6dc7bd71b173dd1eef59e455024025c51d8b72e80",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-lsda-16c8c0",
+      "address": 1493184,
+      "section": ".gcc_except_table",
+      "size": 17,
+      "label": "LSDA for node115-sysroot-storage-shard-141d8f0 (0x141d8f0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 0,
+        "length": 17,
+        "encoding": "binary",
+        "body_sha256": "fd83de4745961394051392e6dc7bd71b173dd1eef59e455024025c51d8b72e80"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x141d8f0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "fd83de4745961394051392e6dc7bd71b173dd1eef59e455024025c51d8b72e80",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-unwind-w4-lsda-16c8c0",
+    "kept_offset": 0,
+    "kept_size": 20
+  },
+  {
+    "address": "0x2661fc",
+    "size": 77,
+    "sha256": "b83e31c6a453bf10eb593445df481a4e84edf9b36cb9825f733f822a3f4055ee",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-lsda-2661fc",
+      "address": 2515452,
+      "section": ".gcc_except_table",
+      "size": 77,
+      "label": "LSDA for node115-agy-storage-point-spawn-2b3ddb0 (0x2b3ddb0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 2067,
+        "length": 77,
+        "encoding": "binary",
+        "body_sha256": "b83e31c6a453bf10eb593445df481a4e84edf9b36cb9825f733f822a3f4055ee"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x2b3ddb0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "b83e31c6a453bf10eb593445df481a4e84edf9b36cb9825f733f822a3f4055ee",
+      "dependency": "vendored-crates"
+    },
+    "kept": "node115-unwind-w4-lsda-2661fc",
+    "kept_offset": 0,
+    "kept_size": 80
+  },
+  {
+    "address": "0x303058",
+    "size": 49,
+    "sha256": "68e3eae42d5b125d1dfa3049752a676526dbb6326e80db178481f6069e798e14",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-lsda-303058",
+      "address": 3158104,
+      "section": ".gcc_except_table",
+      "size": 49,
+      "label": "LSDA for node115-rcp06-route-writer-slot-drop-3d09a90 (0x3d09a90)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 3014,
+        "length": 49,
+        "encoding": "binary",
+        "body_sha256": "68e3eae42d5b125d1dfa3049752a676526dbb6326e80db178481f6069e798e14"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x3d09a90. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "68e3eae42d5b125d1dfa3049752a676526dbb6326e80db178481f6069e798e14",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-unwind-w4-lsda-303058",
+    "kept_offset": 0,
+    "kept_size": 52
+  },
+  {
+    "address": "0x30b1a4",
+    "size": 45,
+    "sha256": "09946cb5f3e9d4bfcb939798b114d567edbee200238836ddad5f782d98db126c",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-lsda-30b1a4",
+      "address": 3191204,
+      "section": ".gcc_except_table",
+      "size": 45,
+      "label": "LSDA for node115-xcopy-3da4d20 (0x3da4d20)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 3399,
+        "length": 45,
+        "encoding": "binary",
+        "body_sha256": "09946cb5f3e9d4bfcb939798b114d567edbee200238836ddad5f782d98db126c"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x3da4d20. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "09946cb5f3e9d4bfcb939798b114d567edbee200238836ddad5f782d98db126c",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-unwind-w4-lsda-30b1a4",
+    "kept_offset": 0,
+    "kept_size": 48
+  },
+  {
+    "address": "0x33a7bc",
+    "size": 44,
+    "sha256": "3791a1354d210d3b368dc7167c85a9a6a9d5a120086b14f3ff4f4a7ace4bfb99",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-lsda-33a7bc",
+      "address": 3385276,
+      "section": ".gcc_except_table",
+      "size": 44,
+      "label": "LSDA for node115-fp-w6-storage-44699c0 (0x44699c0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 4033,
+        "length": 44,
+        "encoding": "binary",
+        "body_sha256": "3791a1354d210d3b368dc7167c85a9a6a9d5a120086b14f3ff4f4a7ace4bfb99"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x44699c0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "3791a1354d210d3b368dc7167c85a9a6a9d5a120086b14f3ff4f4a7ace4bfb99"
+    },
+    "kept": "node115-unwind-w4-lsda-33a7bc",
+    "kept_offset": 0,
+    "kept_size": 44
+  },
+  {
+    "address": "0x394f28",
+    "size": 77,
+    "sha256": "c6325df63014dd0fd7f4bd5cf26a988f7837a99abe70bf4ecafdde905d34afb7",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-lsda-394f28",
+      "address": 3755816,
+      "section": ".gcc_except_table",
+      "size": 77,
+      "label": "LSDA for node115-dcopy-51c4ee0 (0x51c4ee0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 4402,
+        "length": 77,
+        "encoding": "binary",
+        "body_sha256": "c6325df63014dd0fd7f4bd5cf26a988f7837a99abe70bf4ecafdde905d34afb7"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x51c4ee0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "c6325df63014dd0fd7f4bd5cf26a988f7837a99abe70bf4ecafdde905d34afb7",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-unwind-w4-lsda-394f28",
+    "kept_offset": 0,
+    "kept_size": 80
+  },
+  {
+    "address": "0x3e317c",
+    "size": 18,
+    "sha256": "1ff94062c6e1beafb396329c0c17b5eb7930354dee9ea00ba29e1a9d74e3be57",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-lsda-3e317c",
+      "address": 4075900,
+      "section": ".gcc_except_table",
+      "size": 18,
+      "label": "LSDA for node115-fp-storage-checkpoint-59ff960 (0x59ff960)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 5069,
+        "length": 18,
+        "encoding": "binary",
+        "body_sha256": "1ff94062c6e1beafb396329c0c17b5eb7930354dee9ea00ba29e1a9d74e3be57"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x59ff960. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "1ff94062c6e1beafb396329c0c17b5eb7930354dee9ea00ba29e1a9d74e3be57"
+    },
+    "kept": "node115-unwind-w4-lsda-3e317c",
+    "kept_offset": 0,
+    "kept_size": 20
+  },
+  {
+    "address": "0xb9ec24",
+    "size": 8,
+    "sha256": "e56a307d441f6dcdf41e8a62a7ec55020ac81756bde67983da6c999833c42faf",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-b9ec24",
+      "address": 12184612,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-sysroot-storage-shard-141d8f0 (0x141d8f0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 5432,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "e56a307d441f6dcdf41e8a62a7ec55020ac81756bde67983da6c999833c42faf"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x141d8f0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "e56a307d441f6dcdf41e8a62a7ec55020ac81756bde67983da6c999833c42faf",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-elf-layout-w6-hdr-b9ec24",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xba99c4",
+    "size": 8,
+    "sha256": "111e83615b402e313cb3191363bb975f57e18ee20c36baa86780d88f9401a5e1",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-ba99c4",
+      "address": 12229060,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-fp-storage-shard-1696b90 (0x1696b90)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 5632,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "111e83615b402e313cb3191363bb975f57e18ee20c36baa86780d88f9401a5e1"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x1696b90. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "111e83615b402e313cb3191363bb975f57e18ee20c36baa86780d88f9401a5e1"
+    },
+    "kept": "node115-elf-layout-w6-hdr-ba99c4",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xbd2ffc",
+    "size": 8,
+    "sha256": "3ab6659c0af80004e5bb86c1422c01eef47c14ecb8c5fec9d1d94f021af3f85a",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-bd2ffc",
+      "address": 12398588,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-storage-archive-pair-drop-26b51d0 (0x26b51d0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 5912,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "3ab6659c0af80004e5bb86c1422c01eef47c14ecb8c5fec9d1d94f021af3f85a"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x26b51d0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "3ab6659c0af80004e5bb86c1422c01eef47c14ecb8c5fec9d1d94f021af3f85a",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-elf-layout-w6-hdr-bd2ffc",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xbe6a2c",
+    "size": 8,
+    "sha256": "2d70ab7f562240639726647de6517ec26a23f1b48095442e38e9c546834f2fd5",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-be6a2c",
+      "address": 12479020,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-agy-storage-point-spawn-2b3ddb0 (0x2b3ddb0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6080,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "2d70ab7f562240639726647de6517ec26a23f1b48095442e38e9c546834f2fd5"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x2b3ddb0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "2d70ab7f562240639726647de6517ec26a23f1b48095442e38e9c546834f2fd5",
+      "dependency": "vendored-crates"
+    },
+    "kept": "node115-elf-layout-w6-hdr-be6a2c",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xbf48ac",
+    "size": 8,
+    "sha256": "52fb9d5f875857ae94f1218463f0e53f3087b8f176cbc4cf8a03aea23dfb8d9c",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-bf48ac",
+      "address": 12535980,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-storage-account-visitor-2f92360 (0x2f92360)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6120,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "52fb9d5f875857ae94f1218463f0e53f3087b8f176cbc4cf8a03aea23dfb8d9c"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x2f92360. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "52fb9d5f875857ae94f1218463f0e53f3087b8f176cbc4cf8a03aea23dfb8d9c"
+    },
+    "kept": "node115-elf-layout-w6-hdr-bf48ac",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xbf4964",
+    "size": 8,
+    "sha256": "baf472388bc200b7529f4bffb96ce48e0dc2657cbd2627131639bb026c54f85c",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-bf4964",
+      "address": 12536164,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-storage-account-visitor-2f96fe0 (0x2f96fe0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6128,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "baf472388bc200b7529f4bffb96ce48e0dc2657cbd2627131639bb026c54f85c"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x2f96fe0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "baf472388bc200b7529f4bffb96ce48e0dc2657cbd2627131639bb026c54f85c"
+    },
+    "kept": "node115-elf-layout-w6-hdr-bf4964",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xbf8edc",
+    "size": 8,
+    "sha256": "2373db4bf221037e955d093c57691d9bbcce6cdddd79f947acbf11a6546aeba3",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-bf8edc",
+      "address": 12553948,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-storage-account-visitor-3262b90 (0x3262b90)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6144,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "2373db4bf221037e955d093c57691d9bbcce6cdddd79f947acbf11a6546aeba3"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x3262b90. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "2373db4bf221037e955d093c57691d9bbcce6cdddd79f947acbf11a6546aeba3",
+      "dependency": "vendored-crates"
+    },
+    "kept": "node115-elf-layout-w6-hdr-bf8edc",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc23d5c",
+    "size": 8,
+    "sha256": "f5f0ac2a43110aa2ffb2e3d6ad036da3a88fe6a85310f589dbdcd3861a36a56a",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c23d5c",
+      "address": 12729692,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-rcp06-route-writer-slot-drop-3d09a90 (0x3d09a90)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6352,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "f5f0ac2a43110aa2ffb2e3d6ad036da3a88fe6a85310f589dbdcd3861a36a56a"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x3d09a90. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "f5f0ac2a43110aa2ffb2e3d6ad036da3a88fe6a85310f589dbdcd3861a36a56a",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c23d5c",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc257ac",
+    "size": 8,
+    "sha256": "152906177048b36772a08419bd02268ed5f81c66f7cbd055de49125499702467",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c257ac",
+      "address": 12736428,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-p01-db-table-delete-3d4c6a0 (0x3d4c6a0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6432,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "152906177048b36772a08419bd02268ed5f81c66f7cbd055de49125499702467"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x3d4c6a0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "152906177048b36772a08419bd02268ed5f81c66f7cbd055de49125499702467"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c257ac",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc27904",
+    "size": 8,
+    "sha256": "03028f272d72a6862d762db378e3b82e057ddc98eb25bf4123f6a2d7fde9faea",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c27904",
+      "address": 12744964,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-xcopy-3da4d20 (0x3da4d20)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6560,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "03028f272d72a6862d762db378e3b82e057ddc98eb25bf4123f6a2d7fde9faea"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x3da4d20. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "03028f272d72a6862d762db378e3b82e057ddc98eb25bf4123f6a2d7fde9faea",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c27904",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc3d6c4",
+    "size": 8,
+    "sha256": "d7f8264d96a093e8fc437afe6bd57a46c473b678ee2ff7898da43ccccd6a8114",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c3d6c4",
+      "address": 12834500,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-fp-w6-storage-44699c0 (0x44699c0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6688,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "d7f8264d96a093e8fc437afe6bd57a46c473b678ee2ff7898da43ccccd6a8114"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x44699c0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "d7f8264d96a093e8fc437afe6bd57a46c473b678ee2ff7898da43ccccd6a8114"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c3d6c4",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc659a4",
+    "size": 8,
+    "sha256": "1251f5ed5d86f760a11c13dc550ac3e59dc5607fdd4d834047f50221875289b8",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c659a4",
+      "address": 12999076,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-dcopy-51c4ee0 (0x51c4ee0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6752,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "1251f5ed5d86f760a11c13dc550ac3e59dc5607fdd4d834047f50221875289b8"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x51c4ee0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "1251f5ed5d86f760a11c13dc550ac3e59dc5607fdd4d834047f50221875289b8",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c659a4",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc661fc",
+    "size": 8,
+    "sha256": "3ccc83028e1e39f71159f395d18dfb77bbf54af11c193806447a1496a54f2467",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c661fc",
+      "address": 13001212,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-storage-tracker-entry-51eb190 (0x51eb190)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6760,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "3ccc83028e1e39f71159f395d18dfb77bbf54af11c193806447a1496a54f2467"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x51eb190. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "3ccc83028e1e39f71159f395d18dfb77bbf54af11c193806447a1496a54f2467"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c661fc",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc74acc",
+    "size": 8,
+    "sha256": "4c710c97a36e7e17d3b22aa732d827e3bc18d989a329a9a1f5b56c41a75fb1a1",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c74acc",
+      "address": 13060812,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-fp-storage-prefix-key-57c4620 (0x57c4620)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6824,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "4c710c97a36e7e17d3b22aa732d827e3bc18d989a329a9a1f5b56c41a75fb1a1"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x57c4620. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "4c710c97a36e7e17d3b22aa732d827e3bc18d989a329a9a1f5b56c41a75fb1a1"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c74acc",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc74ae4",
+    "size": 8,
+    "sha256": "df09eb6888cd449dee892921190c80199fb79e61443364cb754ab301cd119026",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c74ae4",
+      "address": 13060836,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-fp-i3910-storage-prefix-u64-be-57c48f0 (0x57c48f0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6832,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "df09eb6888cd449dee892921190c80199fb79e61443364cb754ab301cd119026"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x57c48f0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "df09eb6888cd449dee892921190c80199fb79e61443364cb754ab301cd119026"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c74ae4",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc759d4",
+    "size": 8,
+    "sha256": "104959807ad9c139c951818d4aa3b0c4acd1f158a4b65c03cd49d38b3e9ff6db",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c759d4",
+      "address": 13064660,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-storage-archive-row-release-57e3180 (0x57e3180)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6888,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "104959807ad9c139c951818d4aa3b0c4acd1f158a4b65c03cd49d38b3e9ff6db"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x57e3180. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "104959807ad9c139c951818d4aa3b0c4acd1f158a4b65c03cd49d38b3e9ff6db",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c759d4",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc770b4",
+    "size": 8,
+    "sha256": "cfb7032418bbd088aa2233f060632a54537d6cc57baf09d723f8ff7782829c6a",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c770b4",
+      "address": 13070516,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-vendored-crates-storage-core-open-helpers-5828940 (0x5828940)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6904,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "cfb7032418bbd088aa2233f060632a54537d6cc57baf09d723f8ff7782829c6a"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x5828940. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "cfb7032418bbd088aa2233f060632a54537d6cc57baf09d723f8ff7782829c6a",
+      "dependency": "vendored-crates"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c770b4",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc81e44",
+    "size": 8,
+    "sha256": "72027b9230cbc9a8273b3024fd7d2b09f3edb2c973015a4a08eda2bb42122bcc",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c81e44",
+      "address": 13114948,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-fp-storage-checkpoint-59ff960 (0x59ff960)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6936,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "72027b9230cbc9a8273b3024fd7d2b09f3edb2c973015a4a08eda2bb42122bcc"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x59ff960. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "72027b9230cbc9a8273b3024fd7d2b09f3edb2c973015a4a08eda2bb42122bcc"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c81e44",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc81e54",
+    "size": 8,
+    "sha256": "a09b7359adef083c0357d8062ff4d30065f26c6b7b342b747bc2dec03182003d",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c81e54",
+      "address": 13114964,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-fp-w6-storage-5a007c0 (0x5a007c0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6952,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "a09b7359adef083c0357d8062ff4d30065f26c6b7b342b747bc2dec03182003d"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x5a007c0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "a09b7359adef083c0357d8062ff4d30065f26c6b7b342b747bc2dec03182003d"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c81e54",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc883cc",
+    "size": 8,
+    "sha256": "4678bd2c8b8927553c37df8486cfe27773f4da476ab2d38236ae45a09f7f59eb",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c883cc",
+      "address": 13140940,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-storage-archive-system-drop-5b4df60 (0x5b4df60)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 6968,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "4678bd2c8b8927553c37df8486cfe27773f4da476ab2d38236ae45a09f7f59eb"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x5b4df60. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "4678bd2c8b8927553c37df8486cfe27773f4da476ab2d38236ae45a09f7f59eb",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c883cc",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xc8967c",
+    "size": 8,
+    "sha256": "cf6a068c82dd52b019e1c106d1b63cde0e394b83da4aab99dc04de5189a35001",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-header-c8967c",
+      "address": 13145724,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "HEADER for node115-rust-alloc-storage-core-open-helpers-5b9ae60 (0x5b9ae60)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 7024,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "cf6a068c82dd52b019e1c106d1b63cde0e394b83da4aab99dc04de5189a35001"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete signed-offset search pair for the full Storage function at 0x5b9ae60. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "cf6a068c82dd52b019e1c106d1b63cde0e394b83da4aab99dc04de5189a35001",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-elf-layout-w6-hdr-c8967c",
+    "kept_offset": 0,
+    "kept_size": 8
+  },
+  {
+    "address": "0xda95ac",
+    "size": 64,
+    "sha256": "e8d493be2d46cb2432c52445223df41000ffc90062985508c80b18fe68887970",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-da95ac",
+      "address": 14325164,
+      "section": ".eh_frame",
+      "size": 64,
+      "label": "FDE for node115-storage-account-visitor-2f92360 (0x2f92360)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 7256,
+        "length": 64,
+        "encoding": "binary",
+        "body_sha256": "e8d493be2d46cb2432c52445223df41000ffc90062985508c80b18fe68887970"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x2f92360. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "e8d493be2d46cb2432c52445223df41000ffc90062985508c80b18fe68887970"
+    },
+    "kept": "node115-unwind-w4-fde-da95ac",
+    "kept_offset": 0,
+    "kept_size": 64
+  },
+  {
+    "address": "0xda98b0",
+    "size": 20,
+    "sha256": "194e8789378c03c61514fbe65aee17721cc6b93c88c4884ce13e4bdd32e018cf",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-da98b0",
+      "address": 14325936,
+      "section": ".eh_frame",
+      "size": 20,
+      "label": "FDE for node115-storage-account-visitor-2f96fe0 (0x2f96fe0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 7320,
+        "length": 20,
+        "encoding": "binary",
+        "body_sha256": "194e8789378c03c61514fbe65aee17721cc6b93c88c4884ce13e4bdd32e018cf"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x2f96fe0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "194e8789378c03c61514fbe65aee17721cc6b93c88c4884ce13e4bdd32e018cf"
+    },
+    "kept": "node115-unwind-w4-fde-da98b0",
+    "kept_offset": 0,
+    "kept_size": 20
+  },
+  {
+    "address": "0xf9cdc0",
+    "size": 68,
+    "sha256": "a0e09ebd79aaca4df4d3cfd88c82b3fbe4982c1657b6338312f4c4c2d5626ef5",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-f9cdc0",
+      "address": 16371136,
+      "section": ".eh_frame",
+      "size": 68,
+      "label": "FDE for node115-vendored-crates-storage-core-open-helpers-5828940 (0x5828940)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 7664,
+        "length": 68,
+        "encoding": "binary",
+        "body_sha256": "a0e09ebd79aaca4df4d3cfd88c82b3fbe4982c1657b6338312f4c4c2d5626ef5"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x5828940. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "a0e09ebd79aaca4df4d3cfd88c82b3fbe4982c1657b6338312f4c4c2d5626ef5",
+      "dependency": "vendored-crates"
+    },
+    "kept": "node115-unwind-w4-fde-f9cdc0",
+    "kept_offset": 0,
+    "kept_size": 68
+  },
+  {
+    "address": "0x103de2c",
+    "size": 52,
+    "sha256": "74bdc2fe5e4074fbec554c704b10fff5dcad55b061cda4cd0f14891fb83966e4",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-103de2c",
+      "address": 17030700,
+      "section": ".eh_frame",
+      "size": 52,
+      "label": "FDE for node115-sysroot-storage-shard-141d8f0 (0x141d8f0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 7732,
+        "length": 52,
+        "encoding": "binary",
+        "body_sha256": "74bdc2fe5e4074fbec554c704b10fff5dcad55b061cda4cd0f14891fb83966e4"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x141d8f0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "74bdc2fe5e4074fbec554c704b10fff5dcad55b061cda4cd0f14891fb83966e4",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-unwind-w4-fde-103de2c",
+    "kept_offset": 0,
+    "kept_size": 52
+  },
+  {
+    "address": "0x1069f0c",
+    "size": 76,
+    "sha256": "a4cf4278a75ad639ea050ebbae32c5b346a840e79955ef72834b0f40bbe004bf",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-1069f0c",
+      "address": 17211148,
+      "section": ".eh_frame",
+      "size": 76,
+      "label": "FDE for node115-fp-storage-shard-1696b90 (0x1696b90)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 8800,
+        "length": 76,
+        "encoding": "binary",
+        "body_sha256": "a4cf4278a75ad639ea050ebbae32c5b346a840e79955ef72834b0f40bbe004bf"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x1696b90. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "a4cf4278a75ad639ea050ebbae32c5b346a840e79955ef72834b0f40bbe004bf"
+    },
+    "kept": "node115-unwind-w4-fde-1069f0c",
+    "kept_offset": 0,
+    "kept_size": 76
+  },
+  {
+    "address": "0x1182bec",
+    "size": 52,
+    "sha256": "73151724417fd407ee77a80f6e39ce6b82e1a4aebaade51670111894eb080a49",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "vendored-crates"
+      ],
+      [
+        "storage",
+        "vendored-crates"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-1182bec",
+      "address": 18361324,
+      "section": ".eh_frame",
+      "size": 52,
+      "label": "FDE for node115-agy-storage-point-spawn-2b3ddb0 (0x2b3ddb0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 11552,
+        "length": 52,
+        "encoding": "binary",
+        "body_sha256": "73151724417fd407ee77a80f6e39ce6b82e1a4aebaade51670111894eb080a49"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x2b3ddb0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "73151724417fd407ee77a80f6e39ce6b82e1a4aebaade51670111894eb080a49",
+      "dependency": "vendored-crates"
+    },
+    "kept": "node115-unwind-w4-fde-1182bec",
+    "kept_offset": 0,
+    "kept_size": 52
+  },
+  {
+    "address": "0x1257824",
+    "size": 84,
+    "sha256": "79a52b15dfbd06623805bfc1590ab1cc889cb3c798aa603bf6cdf899faee4981",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-1257824",
+      "address": 19232804,
+      "section": ".eh_frame",
+      "size": 84,
+      "label": "FDE for node115-rcp06-route-writer-slot-drop-3d09a90 (0x3d09a90)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 13016,
+        "length": 84,
+        "encoding": "binary",
+        "body_sha256": "79a52b15dfbd06623805bfc1590ab1cc889cb3c798aa603bf6cdf899faee4981"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x3d09a90. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "79a52b15dfbd06623805bfc1590ab1cc889cb3c798aa603bf6cdf899faee4981",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-unwind-w4-fde-1257824",
+    "kept_offset": 0,
+    "kept_size": 84
+  },
+  {
+    "address": "0x1269738",
+    "size": 80,
+    "sha256": "01aa2a5732669f08ce2e5fbc10fdc7e561ac52c53a5b7dd8cf3ba07caacd0d8a",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-alloc"
+      ],
+      [
+        "storage",
+        "rust-alloc"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-1269738",
+      "address": 19306296,
+      "section": ".eh_frame",
+      "size": 80,
+      "label": "FDE for node115-xcopy-3da4d20 (0x3da4d20)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 14068,
+        "length": 80,
+        "encoding": "binary",
+        "body_sha256": "01aa2a5732669f08ce2e5fbc10fdc7e561ac52c53a5b7dd8cf3ba07caacd0d8a"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x3da4d20. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "01aa2a5732669f08ce2e5fbc10fdc7e561ac52c53a5b7dd8cf3ba07caacd0d8a",
+      "dependency": "rust-alloc"
+    },
+    "kept": "node115-unwind-w4-fde-1269738",
+    "kept_offset": 0,
+    "kept_size": 80
+  },
+  {
+    "address": "0x12a4d5c",
+    "size": 84,
+    "sha256": "49ea9122093095bbe65b4bedcf4f4a8e0df06eb6668bb4a8ab0237bfa0654113",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-12a4d5c",
+      "address": 19549532,
+      "section": ".eh_frame",
+      "size": 84,
+      "label": "FDE for node115-fp-w6-storage-44699c0 (0x44699c0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 14860,
+        "length": 84,
+        "encoding": "binary",
+        "body_sha256": "49ea9122093095bbe65b4bedcf4f4a8e0df06eb6668bb4a8ab0237bfa0654113"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x44699c0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "49ea9122093095bbe65b4bedcf4f4a8e0df06eb6668bb4a8ab0237bfa0654113"
+    },
+    "kept": "node115-unwind-w4-fde-12a4d5c",
+    "kept_offset": 0,
+    "kept_size": 84
+  },
+  {
+    "address": "0x132d008",
+    "size": 84,
+    "sha256": "ff25775950f87369b1d19d6d459a74bf78873068b335e1d27382593f950642a8",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        "rust-core"
+      ],
+      [
+        "storage",
+        "rust-core"
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-132d008",
+      "address": 20107272,
+      "section": ".eh_frame",
+      "size": 84,
+      "label": "FDE for node115-dcopy-51c4ee0 (0x51c4ee0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 15232,
+        "length": 84,
+        "encoding": "binary",
+        "body_sha256": "ff25775950f87369b1d19d6d459a74bf78873068b335e1d27382593f950642a8"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x51c4ee0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "ff25775950f87369b1d19d6d459a74bf78873068b335e1d27382593f950642a8",
+      "dependency": "rust-core"
+    },
+    "kept": "node115-unwind-w4-fde-132d008",
+    "kept_offset": 0,
+    "kept_size": 84
+  },
+  {
+    "address": "0x13a090c",
+    "size": 56,
+    "sha256": "517db2d400568b7c1c48f1f6afbdf8e33796d0226730220580d4030356961a11",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-13a090c",
+      "address": 20580620,
+      "section": ".eh_frame",
+      "size": 56,
+      "label": "FDE for node115-fp-storage-checkpoint-59ff960 (0x59ff960)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 15948,
+        "length": 56,
+        "encoding": "binary",
+        "body_sha256": "517db2d400568b7c1c48f1f6afbdf8e33796d0226730220580d4030356961a11"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x59ff960. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "517db2d400568b7c1c48f1f6afbdf8e33796d0226730220580d4030356961a11"
+    },
+    "kept": "node115-unwind-w4-fde-13a090c",
+    "kept_offset": 0,
+    "kept_size": 56
+  },
+  {
+    "address": "0x13a0998",
+    "size": 84,
+    "sha256": "c7f285ac98545eb0938ee19d46feac5bd26855af40698ce34fae3bece433d726",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "component": "storage",
+      "target": "node115",
+      "evidence": "research/work-items/RE-009-i3910-unwind-review/records.json",
+      "id": "node115-storage-3910-unwind-fde-13a0998",
+      "address": 20580760,
+      "section": ".eh_frame",
+      "size": 84,
+      "label": "FDE for node115-fp-w6-storage-5a007c0 (0x5a007c0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-unwind-review/layout.bin",
+        "offset": 16004,
+        "length": 84,
+        "encoding": "binary",
+        "body_sha256": "c7f285ac98545eb0938ee19d46feac5bd26855af40698ce34fae3bece433d726"
+      },
+      "source_kind": "Rust compiler frame, disjoint outside records, ordered placement and signed ELF fields",
+      "boundary_basis": "One complete linked FDE, including all CFA instructions and padding for the full Storage function at 0x5a007c0. All proposed entries erased together in two independent controls.",
+      "target_body_sha256": "c7f285ac98545eb0938ee19d46feac5bd26855af40698ce34fae3bece433d726"
+    },
+    "kept": "node115-unwind-w4-fde-13a0998",
+    "kept_offset": 0,
+    "kept_size": 84
+  },
+  {
+    "address": "0x18cff4",
+    "size": 32,
+    "sha256": "50b37a4f79b5c28f5ebcbc78a3c4716b15529c5d41898dd081d7b578411f18c8",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "address": 1626100,
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x1696b90. All proposed entries erased together in two independent controls.",
+      "component": "storage",
+      "evidence": "research/work-items/RE-009-i3910-unwind-tail/records.json",
+      "id": "node115-storage-3910-unwind-tail-lsda-18cff4",
+      "label": "LSDA for node115-fp-storage-shard-1696b90 (0x1696b90)",
+      "section": ".gcc_except_table",
+      "size": 32,
+      "source": {
+        "body_sha256": "50b37a4f79b5c28f5ebcbc78a3c4716b15529c5d41898dd081d7b578411f18c8",
+        "encoding": "binary",
+        "length": 32,
+        "offset": 129,
+        "path": "research/work-items/RE-009-i3910-unwind-tail/layout.bin"
+      },
+      "source_kind": "Rust compiler unwind records placed by ordered intervals and disjoint outside bytes",
+      "target": "node115",
+      "target_body_sha256": "50b37a4f79b5c28f5ebcbc78a3c4716b15529c5d41898dd081d7b578411f18c8"
+    },
+    "kept": "node115-unwind-w4-lsda-18cff4",
+    "kept_offset": 0,
+    "kept_size": 32
+  },
+  {
+    "address": "0x3e325c",
+    "size": 56,
+    "sha256": "7226e56c475fa184e2d76f420f82742b8a55f7a5ce9ed0825c365cc461cc3f2a",
+    "slots": 0,
+    "owners": [
+      [
+        "storage",
+        null
+      ],
+      [
+        "storage",
+        null
+      ]
+    ],
+    "corroboration": {
+      "address": 4076124,
+      "boundary_basis": "One complete semantic LSDA, including any action chains and terminated specifications for the full Storage function at 0x5a007c0. All proposed entries erased together in two independent controls.",
+      "component": "storage",
+      "evidence": "research/work-items/RE-009-i3910-unwind-tail/records.json",
+      "id": "node115-storage-3910-unwind-tail-lsda-3e325c",
+      "label": "LSDA for node115-fp-w6-storage-5a007c0 (0x5a007c0)",
+      "section": ".gcc_except_table",
+      "size": 56,
+      "source": {
+        "body_sha256": "7226e56c475fa184e2d76f420f82742b8a55f7a5ce9ed0825c365cc461cc3f2a",
+        "encoding": "binary",
+        "length": 56,
+        "offset": 548,
+        "path": "research/work-items/RE-009-i3910-unwind-tail/layout.bin"
+      },
+      "source_kind": "Rust compiler unwind records placed by ordered intervals and disjoint outside bytes",
+      "target": "node115",
+      "target_body_sha256": "7226e56c475fa184e2d76f420f82742b8a55f7a5ce9ed0825c365cc461cc3f2a"
+    },
+    "kept": "node115-unwind-w4-lsda-3e325c",
+    "kept_offset": 0,
+    "kept_size": 56
+  }
+]

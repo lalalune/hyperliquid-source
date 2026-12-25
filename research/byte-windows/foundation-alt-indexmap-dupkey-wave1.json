@@ -2684,25 +2684,45 @@
       "start": 43297040,
       "end": 43297060,
       "target_body_sha256": "89abd19ffccc15263b65877fe12a14406601683b5fba8406505ff14627bd27f5",
+      "dependency": "rust-alloc",
       "source": {
-        "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-tuple41/placed.bin",
         "encoding": "binary",
-        "offset": 20,
+        "offset": 28,
         "length": 20,
-        "body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b"
+        "body_sha256": "89abd19ffccc15263b65877fe12a14406601683b5fba8406505ff14627bd27f5"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
-        "pointer": [
-          "windows",
-          81,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-alloc"
+      "source_kind": "Rust 1.95.0 ThinLTO ET_REL with independent #115 placements",
+      "boundary_basis": "Complete STT_FUNC, FDE, CIE and header. All fourteen bodies hidden together. Compiler role inferred from independent users and data. String Display argument for Formatter::pad.",
+      "evidence": "research/work-items/RE-009-i3910-tuple41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-alt-dupkey-w1-294a910",
+        "label": "_RNvXs_NvXsf_NtNtCslNYArtu3iFV_5alloc5boxed7convertINtBc_3BoxDNtNtCsgEmfK2I1SDS_4core5error5ErrorNtNtB11_6marker4SyncNtB (0x294a910)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 43297040,
+        "end": 43297060,
+        "target_body_sha256": "89abd19ffccc15263b65877fe12a14406601683b5fba8406505ff14627bd27f5",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/bodies.bin",
+          "encoding": "binary",
+          "offset": 20,
+          "length": 20,
+          "body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
+          "pointer": [
+            "windows",
+            81,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-alt-dupkey-w1-2a5e330",
@@ -4222,25 +4242,45 @@
       "start": 70300304,
       "end": 70300329,
       "target_body_sha256": "a400fb1463d49c413c8c0f621c6980a3c0ff0368d363a039f80623978f97cc85",
+      "dependency": "vendored-crates",
       "source": {
-        "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-tuple41/placed.bin",
         "encoding": "binary",
-        "offset": 22510,
+        "offset": 89,
         "length": 25,
-        "body_sha256": "1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326"
+        "body_sha256": "a400fb1463d49c413c8c0f621c6980a3c0ff0368d363a039f80623978f97cc85"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
-        "pointer": [
-          "windows",
-          127,
-          "relocations"
-        ]
-      },
-      "dependency": "vendored-crates"
+      "source_kind": "Rust 1.95.0 ThinLTO ET_REL with independent #115 placements",
+      "boundary_basis": "Complete STT_FUNC, FDE, CIE and header. All fourteen bodies hidden together. Compiler role inferred from independent users and data. fmt::Error Debug with ordered disjoint literal peers.",
+      "evidence": "research/work-items/RE-009-i3910-tuple41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-alt-dupkey-w1-430b290",
+        "label": "_ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h008d34077d6ba367E (0x430b290)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 70300304,
+        "end": 70300329,
+        "target_body_sha256": "a400fb1463d49c413c8c0f621c6980a3c0ff0368d363a039f80623978f97cc85",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/bodies.bin",
+          "encoding": "binary",
+          "offset": 22510,
+          "length": 25,
+          "body_sha256": "1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
+          "pointer": [
+            "windows",
+            127,
+            "relocations"
+          ]
+        },
+        "dependency": "vendored-crates"
+      }
     },
     {
       "id": "node115-alt-dupkey-w1-43511e0",
@@ -5661,25 +5701,45 @@
       "start": 81888448,
       "end": 81888473,
       "target_body_sha256": "e8a3015da0eca669f547b1c8c276a10fde6b704fca2bc31c062f6c5db7cf8f28",
+      "dependency": "vendored-crates",
       "source": {
-        "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-tuple41/placed.bin",
         "encoding": "binary",
-        "offset": 22510,
+        "offset": 128,
         "length": 25,
-        "body_sha256": "1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326"
+        "body_sha256": "e8a3015da0eca669f547b1c8c276a10fde6b704fca2bc31c062f6c5db7cf8f28"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
-        "pointer": [
-          "windows",
-          167,
-          "relocations"
-        ]
-      },
-      "dependency": "vendored-crates"
+      "source_kind": "Rust 1.95.0 ThinLTO ET_REL with independent #115 placements",
+      "boundary_basis": "Complete STT_FUNC, FDE, CIE and header. All fourteen bodies hidden together. Compiler role inferred from independent users and data. fmt::Error Debug with ordered disjoint literal peers.",
+      "evidence": "research/work-items/RE-009-i3910-tuple41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-alt-dupkey-w1-4e184c0",
+        "label": "_ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h008d34077d6ba367E (0x4e184c0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 81888448,
+        "end": 81888473,
+        "target_body_sha256": "e8a3015da0eca669f547b1c8c276a10fde6b704fca2bc31c062f6c5db7cf8f28",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/bodies.bin",
+          "encoding": "binary",
+          "offset": 22510,
+          "length": 25,
+          "body_sha256": "1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
+          "pointer": [
+            "windows",
+            167,
+            "relocations"
+          ]
+        },
+        "dependency": "vendored-crates"
+      }
     },
     {
       "id": "node115-alt-dupkey-w1-4eff3b0",
@@ -5885,25 +5945,45 @@
       "start": 91984736,
       "end": 91984761,
       "target_body_sha256": "6bce0cce5cbef12cdbf23f33b52d400f743907acd09b504080f0163cc7dd0c39",
+      "dependency": "vendored-crates",
       "source": {
-        "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-tuple41/placed.bin",
         "encoding": "binary",
-        "offset": 22510,
+        "offset": 189,
         "length": 25,
-        "body_sha256": "1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326"
+        "body_sha256": "6bce0cce5cbef12cdbf23f33b52d400f743907acd09b504080f0163cc7dd0c39"
       },
-      "source_kind": "sysroot and published-crate rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
-        "pointer": [
-          "windows",
-          175,
-          "relocations"
-        ]
-      },
-      "dependency": "vendored-crates"
+      "source_kind": "Rust 1.95.0 ThinLTO ET_REL with independent #115 placements",
+      "boundary_basis": "Complete STT_FUNC, FDE, CIE and header. All fourteen bodies hidden together. Compiler role inferred from independent users and data. fmt::Error Debug with ordered disjoint literal peers.",
+      "evidence": "research/work-items/RE-009-i3910-tuple41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-alt-dupkey-w1-57b9360",
+        "label": "_ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h008d34077d6ba367E (0x57b9360)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 91984736,
+        "end": 91984761,
+        "target_body_sha256": "6bce0cce5cbef12cdbf23f33b52d400f743907acd09b504080f0163cc7dd0c39",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/bodies.bin",
+          "encoding": "binary",
+          "offset": 22510,
+          "length": 25,
+          "body_sha256": "1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/census.json",
+          "pointer": [
+            "windows",
+            175,
+            "relocations"
+          ]
+        },
+        "dependency": "vendored-crates"
+      }
     },
     {
       "id": "node115-alt-dupkey-w1-5941d70",

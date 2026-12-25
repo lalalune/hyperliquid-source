@@ -1,0 +1,16 @@
+PASS 54 source and prior hashes, 8 harness hashes, 15 repeat outputs
+PASS all 15 Linux rebuild outputs byte-for-byte
+PASS prior blocks41, zstd43 and dicttable44 static replay
+PASS Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 61 complete FDEs 68227 bytes 41 direct transfers 23 relative slots 17 data references 828 instructions
+PASS 42 fresh sections 53431 bytes 1080 input relocations 1013 placed fields 1015 one-bit mutations rejected
+PASS state dispatch, range metadata, descending sequence sort and type masks {'0x610aa90': [0, 1, 2, 7, 17, 20, 22], '0x6171263': [0, 1, 2, 7, 17, 20, 22], '0x6171292': [0, 7, 15, 20], '0x617129d': [1, 17, 22]}
+PASS ordinary 12 tables 19186 bytes 139 blocks
+PASS native lookup comparisons {'cover': 219, 'deleted': 135, 'deleted_seq_advanced': 28, 'empty_hit': 24, 'hit': 240, 'miss': 332, 'multiple': 57, 'point_suppressed': 35, 'queries': 707, 'saves': 653, 'type_0': 70, 'type_1': 275, 'type_7': 30}
+PASS negative cases {'bad_checksum_index': 12, 'bad_checksum_metaindex': 12, 'bad_checksum_point': 92, 'bad_checksum_properties': 12, 'bad_checksum_range': 11, 'cover_ge_instead_of_gt': 12, 'cover_only_as_deleted': 54, 'end_inclusive': 27, 'first_block_only': 57, 'ignore_point_snapshot': 327, 'ignore_range_snapshot': 247, 'override_index': 8, 'seek_type_zero': 128}
+PASS ordering 2 tables 2598 bytes 19 blocks
+PASS native lookup comparisons {'cover': 0, 'deleted': 8, 'deleted_seq_advanced': 0, 'empty_hit': 0, 'hit': 16, 'miss': 48, 'multiple': 0, 'point_suppressed': 0, 'queries': 72, 'saves': 42, 'type_1': 16, 'type_7': 8}
+PASS negative cases {'ascending_type': 12, 'bad_checksum_index': 2, 'bad_checksum_metaindex': 2, 'bad_checksum_point': 13, 'bad_checksum_properties': 2, 'cover_ge_instead_of_gt': 0, 'cover_only_as_deleted': 0, 'end_inclusive': 0, 'first_block_only': 0, 'ignore_point_snapshot': 20, 'ignore_range_snapshot': 0, 'override_index': 0, 'seek_type_zero': 12}
+PASS split limits 72 same points and reads 31 cover changes 12 hits became deletions
+PASS 2553 successful reader and table-cache Gets across 3 modes
+PASS records.json d3333791ae5267ea394d48b8e41fd3a46d0db0d5c0dffd703072b49d40727cb9

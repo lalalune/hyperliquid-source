@@ -1,0 +1,29 @@
+   Compiling rayon-core v1.12.1 (/home/user/storage-1223/joinpeer43/work/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-core-1.12.1)
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon v1.10.0 (/home/user/storage-1223/joinpeer43/work/research/work-items/RE-002-node115-rayon-user-rows/harness/local/rayon-1.10.0)
+   Compiling indexmap v2.7.1
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/work/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 8.40s
+137f2575016c2ac37b7f9514eb8dedbd37d1a4446082232b246c0562895aca30  /home/user/storage-1223/joinpeer43/work/baseline-donor/root/rayon_user_rows-eec43101e8793015.rayon_user_rows.f3f4a0d53883c69-cgu.0.rcgu.o
+02bbe4b612b07a987ad0dd9a3d24f835c47ac0ef62ca8fcb45a935ba4ed71559  /home/user/storage-1223/joinpeer43/work/baseline-donor/root/rayon_user_rows-eec43101e8793015.rayon_user_rows.f3f4a0d53883c69-cgu.1.rcgu.o
+0c19b8e47d470f02412811f1a19f8ee8f91afd834102c9b86e96ff691bdd1adb  /home/user/storage-1223/joinpeer43/work/baseline-donor/ordinary
+78M	/home/user/storage-1223/joinpeer43/work

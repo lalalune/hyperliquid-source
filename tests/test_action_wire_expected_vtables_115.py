@@ -21,7 +21,11 @@ class ActionWireExpectedVtables115(unittest.TestCase):
     def test_replay(self):
         done = subprocess.run([sys.executable, str(PACKET / "vtables.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(done.stdout, (PACKET / "offline.log").read_text().split("\n", 1)[1])
+        def facts(text):  # without the two lines that list what other packets own or register today
+            return [l for l in text.splitlines() if not l.startswith(("text matches skipped ", "vtables already registered "))]
+        log = (PACKET / "offline.log").read_text().split("\n", 1)[1]
+        self.assertEqual(facts(done.stdout), facts(log))
+        self.assertEqual(len(facts(log)), len(log.splitlines()) - 2)
 
     def test_count_and_owner(self):
         rows = json.loads((PACKET / "records.json").read_text())["vtables"]

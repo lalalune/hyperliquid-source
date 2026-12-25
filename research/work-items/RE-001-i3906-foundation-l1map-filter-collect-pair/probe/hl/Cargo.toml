@@ -1,0 +1,12 @@
+[package]
+name = "hl"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+control_threshold_99 = ["node/control_threshold_99"]
+control_skip_one = ["node/control_skip_one"]
+
+[dependencies]
+node = { path = "../node" }
+tikv-jemallocator = "=0.6.0"

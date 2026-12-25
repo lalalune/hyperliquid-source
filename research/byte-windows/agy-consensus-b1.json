@@ -1,86 +1,143 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-agy-consensus-next-block-validate-4fae100",
-   "label": "consensus next-block validation: check signed block, validate QC, verify parent digest, LazyLock-guarded payload digest mismatch check, and next-round check (0x4fae100)",
-   "component": "consensus",
-   "target": "node115",
-   "start": 83550464,
-   "end": 83550950,
-   "target_body_sha256": "7353be03f36f9d7bc70b39ae251fa848ef6016eff9a66b2f00230c55a3c3fe41",
-   "source": {
-    "path": "research/work-items/RE-008-node115-agy-consensus-b1/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 486,
-    "body_sha256": "936561600663ba21722779de0e1c17e9a0fa89aad707ca8da0d1673445b9ba7d"
-   },
-   "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
-   "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-   "evidence": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-agy-consensus-summary-json-string-57e8870",
-   "label": "consensus block summary abbreviated-JSON ToString::to_string wrapper (0x57e8870) [Summary/JsonVal layout stand-ins]",
-   "component": "consensus",
-   "target": "node115",
-   "start": 92178544,
-   "end": 92178797,
-   "target_body_sha256": "9eea1691a66e73f105f18ce982961fd28e172f9b1be173499e090a6994f32740",
-   "source": {
-    "path": "research/work-items/RE-008-node115-agy-consensus-b1/bodies.bin",
-    "encoding": "binary",
-    "offset": 486,
-    "length": 253,
-    "body_sha256": "fd8abbf7d3982565b60416fe144656dd586e9b30ab7a793c7b4a74873ad94f26"
-   },
-   "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
-   "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-   "evidence": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-agy-consensus-rpc-bounded-insert-4fbb4c0",
-   "label": "consensus bounded profiled-mutex RPC store insert wrapper (cap 1,000,000 entries, 0x4fbb4c0) [Inner store layout stand-in]",
-   "component": "consensus",
-   "target": "node115",
-   "start": 83604672,
-   "end": 83605034,
-   "target_body_sha256": "684e30b2f33501e4f1a8e5af6c4ced4829a0540c7a2fb0b7ea10bebf227fafa3",
-   "source": {
-    "path": "research/work-items/RE-008-node115-agy-consensus-b1/bodies.bin",
-    "encoding": "binary",
-    "offset": 739,
-    "length": 362,
-    "body_sha256": "33e90d3327c835d8683d39cc4a518885a7ecff5e277af294ffed79d1a113901c"
-   },
-   "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored parking_lot 0.12.3)",
-   "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-   "evidence": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-agy-consensus-next-block-validate-4fae100",
+      "label": "consensus next-block validation: check signed block, validate QC, verify parent digest, LazyLock-guarded payload digest mismatch check, and next-round check (0x4fae100)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 83550464,
+      "end": 83550950,
+      "target_body_sha256": "7353be03f36f9d7bc70b39ae251fa848ef6016eff9a66b2f00230c55a3c3fe41",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 214528,
+        "length": 486,
+        "body_sha256": "7353be03f36f9d7bc70b39ae251fa848ef6016eff9a66b2f00230c55a3c3fe41"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 10 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-agy-consensus-next-block-validate-4fae100",
+        "label": "consensus next-block validation: check signed block, validate QC, verify parent digest, LazyLock-guarded payload digest mismatch check, and next-round check (0x4fae100)",
+        "component": "consensus",
+        "target": "node115",
+        "start": 83550464,
+        "end": 83550950,
+        "target_body_sha256": "7353be03f36f9d7bc70b39ae251fa848ef6016eff9a66b2f00230c55a3c3fe41",
+        "source": {
+          "path": "research/work-items/RE-008-node115-agy-consensus-b1/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 486,
+          "body_sha256": "936561600663ba21722779de0e1c17e9a0fa89aad707ca8da0d1673445b9ba7d"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
+        "evidence": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-agy-consensus-summary-json-string-57e8870",
+      "label": "consensus block summary abbreviated-JSON ToString::to_string wrapper (0x57e8870) [Summary/JsonVal layout stand-ins]",
+      "component": "consensus",
+      "target": "node115",
+      "start": 92178544,
+      "end": 92178797,
+      "target_body_sha256": "9eea1691a66e73f105f18ce982961fd28e172f9b1be173499e090a6994f32740",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 251789,
+        "length": 253,
+        "body_sha256": "9eea1691a66e73f105f18ce982961fd28e172f9b1be173499e090a6994f32740"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 13 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-agy-consensus-summary-json-string-57e8870",
+        "label": "consensus block summary abbreviated-JSON ToString::to_string wrapper (0x57e8870) [Summary/JsonVal layout stand-ins]",
+        "component": "consensus",
+        "target": "node115",
+        "start": 92178544,
+        "end": 92178797,
+        "target_body_sha256": "9eea1691a66e73f105f18ce982961fd28e172f9b1be173499e090a6994f32740",
+        "source": {
+          "path": "research/work-items/RE-008-node115-agy-consensus-b1/bodies.bin",
+          "encoding": "binary",
+          "offset": 486,
+          "length": 253,
+          "body_sha256": "fd8abbf7d3982565b60416fe144656dd586e9b30ab7a793c7b4a74873ad94f26"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
+        "evidence": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-agy-consensus-rpc-bounded-insert-4fbb4c0",
+      "label": "consensus bounded profiled-mutex RPC store insert wrapper (cap 1,000,000 entries, 0x4fbb4c0) [Inner store layout stand-in]",
+      "component": "consensus",
+      "target": "node115",
+      "start": 83604672,
+      "end": 83605034,
+      "target_body_sha256": "684e30b2f33501e4f1a8e5af6c4ced4829a0540c7a2fb0b7ea10bebf227fafa3",
+      "source": {
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 222676,
+        "length": 362,
+        "body_sha256": "684e30b2f33501e4f1a8e5af6c4ced4829a0540c7a2fb0b7ea10bebf227fafa3"
+      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 14 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-agy-consensus-rpc-bounded-insert-4fbb4c0",
+        "label": "consensus bounded profiled-mutex RPC store insert wrapper (cap 1,000,000 entries, 0x4fbb4c0) [Inner store layout stand-in]",
+        "component": "consensus",
+        "target": "node115",
+        "start": 83604672,
+        "end": 83605034,
+        "target_body_sha256": "684e30b2f33501e4f1a8e5af6c4ced4829a0540c7a2fb0b7ea10bebf227fafa3",
+        "source": {
+          "path": "research/work-items/RE-008-node115-agy-consensus-b1/bodies.bin",
+          "encoding": "binary",
+          "offset": 739,
+          "length": 362,
+          "body_sha256": "33e90d3327c835d8683d39cc4a518885a7ecff5e277af294ffed79d1a113901c"
+        },
+        "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored parking_lot 0.12.3)",
+        "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
+        "evidence": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-agy-consensus-b1/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

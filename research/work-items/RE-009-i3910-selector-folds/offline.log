@@ -1,0 +1,19 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+48 B borrow cargo +1.95.0 rustc --quiet --locked --offline --release -j1 --lib -- -Csave-temps -Ccodegen-units=7 -Cllvm-args=--import-instr-limit=60 -Cllvm-args=--inline-threshold=235 -Cllvm-args=--enable-load-pre=false --emit=llvm-ir,link
+80 B borrow cargo +1.95.0 rustc --quiet --locked --offline --release -j1 -- -Csave-temps -Ccodegen-units=7 -Cllvm-args=--enable-load-pre=false -Cllvm-args=--inline-threshold=235 -Cllvm-args=--import-instr-limit=60 -Cllvm-args=--inline-memaccess-cost=10 --emit=llvm-ir,obj,link
+RE-009-i3910-selector-folds a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.33
+0x273bd20 -> 0x231e880 -> 0x29fa060 -> 0x24e59e0 raw 711 / 779 fixed 707 / 707 RELA 18 frame equal LSDA 9
+0x2d55d30 -> 0x231eb90 -> 0x29fc240 -> 0x24e57b0 raw 845 / 913 fixed 841 / 841 RELA 18 frame equal LSDA 10
+0x273bb10 -> 0x231ef30 -> 0x29fb190 -> 0x24e63c0 raw 711 / 779 fixed 707 / 707 RELA 18 frame equal LSDA 9
+Rejected 2471 one-bit body mutations, 216 RELA mutations, 6 bridge swaps, 3 truncations
+Rejected 3 zero-length branch changes and 3 Option cleanup substitutions
+af9da9aea428c6731d1fc60b896b9b3072419ddb8336ae1ad2c931f71fe9ecc1 research/work-items/RE-009-i3910-selector-folds/bodies.bin
+57f78a81b654e51e1c8040e08827c09d5e54aeb80e51e46dd89b4a9be9583e71 research/work-items/RE-009-i3910-selector-folds/records.json

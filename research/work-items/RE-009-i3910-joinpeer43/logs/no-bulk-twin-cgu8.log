@@ -1,0 +1,41 @@
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/work/research/work-items/RE-002-node115-rayon-user-rows/harness)
+warning: function `bulk` is never used
+  --> src/main.rs:21:4
+   |
+21 | fn bulk(keys: &[usize], values: &mut [u64]) -> Result<(), u8> {
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rayon_user_rows` (bin "rayon_user_rows") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 4.66s
+bba3e503a38d6ca726495c93ad55f1c36ee8b4531a8a598fa441f1a05631e210  /home/user/storage-1223/joinpeer43/work/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+834657e562f0ebd1bc725517e33aba883253202d67069c9ea957e35533ab00a6  /home/user/storage-1223/joinpeer43/work/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+c1c9c11b98ad69cafd46030c5a71d40d429958886af60f1efcc62f321dace893  /home/user/storage-1223/joinpeer43/work/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.2.rcgu.o
+13d55e871a2866834838fe8f41258e7d9380015eb10432545204de52154ef874  /home/user/storage-1223/joinpeer43/work/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.3.rcgu.o
+bd952a5db9ad7d3da9ab49a4a22fffa029b5069c1bfdc16b1e18b5c444c45b26  /home/user/storage-1223/joinpeer43/work/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.4.rcgu.o
+13f1130a7ac509beb2fd83767891693dde89ef763ee5b0959c4515fb4ec69f5d  /home/user/storage-1223/joinpeer43/work/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.5.rcgu.o
+e1ca9590b7178d146656fa65512f5283b182ecd3186014ee191f6a423b5d18b9  /home/user/storage-1223/joinpeer43/work/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.6.rcgu.o
+99397849ae27fc339a4efd7c79053d6369d058e17c3dcf72d7eec20d9d328a34  /home/user/storage-1223/joinpeer43/work/no-bulk-twin-cgu8/root/rayon_user_rows-55bd0825d31150e5.rayon_user_rows.a2b0f9bce783929c-cgu.7.rcgu.o
+db92baf1055772e82bbe0ae6b58c5d8ad26f9da8dd83424018bbb4c6475caed5  /home/user/storage-1223/joinpeer43/work/no-bulk-twin-cgu8/ordinary
+72M	/home/user/storage-1223/joinpeer43/work

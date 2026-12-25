@@ -1,0 +1,649 @@
++ cargo test --locked --offline -j1 --manifest-path src/evm/Cargo.toml --no-fail-fast -- --test-threads=1
+   Compiling evm v0.1.0 (/home/user/storage-1223/evm37/complete/src/evm)
+    Finished `test` profile [unoptimized] target(s) in 17.14s
+     Running unittests src/lib.rs (target/debug/deps/evm-b04c3d559237a4d4)
+
+running 65 tests
+test address_reads::tests::bbo_reads_spot_and_perp_books ... ok
+test address_reads::tests::bbo_without_a_book_dex_panics - should panic ... ok
+test address_reads::tests::charges_for_ignored_trailing_bytes ... ok
+test address_reads::tests::checks_gas_around_the_read ... ok
+test address_reads::tests::empty_dex_list_panics - should panic ... ok
+test address_reads::tests::encodes_each_result ... ok
+test address_reads::tests::lending_position_reports_missing_state ... ok
+test address_reads::tests::lending_position_scales_each_side ... ok
+test address_reads::tests::rejects_malformed_addresses_without_reading ... ok
+test address_reads::tests::spot_balance_panics_on_a_missing_pair - should panic ... ok
+test address_reads::tests::spot_balance_rejects_malformed_input ... ok
+test address_reads::tests::spot_balance_rejects_other_assets ... ok
+test address_reads::tests::spot_balance_selects_the_token ... ok
+test address_reads::tests::spot_info_encodes_the_name_and_tokens ... ok
+test address_reads::tests::spot_info_rejects_unknown_pairs_and_bad_input ... ok
+test address_reads::vault_time::tests::epoch_clamps_after_adding_fraction ... ok
+test blake2f::tests::eip152_rfc7693_abc_vector ... ok
+test blake2f::tests::precedence_length_then_gas_then_flag ... ok
+test bls12_381::fp::tests::fp_and_fp2_field_axioms_and_sqrt ... ok
+test bls12_381::kzg::tests::trusted_setup_g2_tau_decompresses_and_is_in_g2_subgroup ... ok
+test bls12_381::pairing::tests::fp6_fp12_frobenius_sparse_and_cyclotomic_axioms ... ok
+test bls12_381::pairing::tests::pairing_non_degeneracy_and_bilinearity ... ok
+test bn254::tests::bn254_g1_group_order_and_identity_laws ... ok
+test bn254::tests::gas_boundaries_fail_with_oog_before_point_validation ... ok
+test bn254_pairing::tests::fp12_tower_inversion_and_frobenius_identities ... ok
+test bn254_pairing::tests::gas_precedes_length_check_matching_node115 ... ok
+test db_adapter::tests::adapter_roundtrips_through_commit ... ok
+test db_adapter::tests::block_hash_window ... ok
+test db_adapter::tests::keccak_empty_matches_hash_of_empty_input ... ok
+test db_adapter::tests::oversized_balance_is_rejected_atomically ... ok
+test deposit_logs::tests::decodes_both_logs ... ok
+test deposit_logs::tests::reports_the_first_failure ... ok
+test deposit_logs::tests::topics_are_the_signature_hashes ... ok
+test ecrecover::tests::generator_order_n_times_g_is_infinity ... ok
+test ecrecover::tests::oog_returns_out_of_gas_before_input_checks ... ok
+test field256::tests::montgomery_field_axioms_hold_for_secp256k1_and_bn254_primes ... ok
+test fork_state::tests::record_block_hash_near_u64_max_retains_window_without_overflow ... ok
+test journal::tests::created_account_clears_storage_and_selfdestruct_deletes_it ... ok
+test journal::tests::insufficient_transfer_changes_nothing ... ok
+test journal::tests::revert_restores_balances_slots_logs_and_warmth ... ok
+test journal::tests::selfdestruct_of_preexisting_account_only_moves_balance ... ok
+test journal::tests::sstore_tracks_original_across_writes ... ok
+test journal::tests::touched_ghosts_are_not_created_and_lose_their_slots ... ok
+test modexp::tests::basic_modexp_and_edge_cases ... ok
+test modexp::tests::knuth_d_add_back_trigger_vectors ... ok
+test modexp::tests::osaka_eip7823_size_limit_and_precedence ... ok
+test p256::tests::generator_is_on_curve_and_has_order_n ... ok
+test ripemd160::tests::official_ripemd160_vectors ... ok
+test ripemd160::tests::padding_boundaries_and_gas_edges ... ok
+test sha256::tests::nist_vectors ... ok
+test system::action9_tests::decodes_empty_unicode_and_255_byte_strings ... ok
+test system::action9_tests::enforces_the_head_check_and_string_limit ... ok
+test system::action9_tests::rejects_truncation_and_invalid_utf8 ... ok
+test system::action9_tests::trailing_and_nonzero_padding_bytes_are_ignored ... ok
+test system::core_writer_payload_tests::every_active_static_action_has_a_tuple ... ok
+test system::core_writer_payload_tests::rejects_padding_and_short_payloads ... ok
+test system::core_writer_payload_tests::splits_a_limit_order ... ok
+test system_contracts::tests::install_is_idempotent_and_preserves_balance ... ok
+test u256::tests::add_sub_wrap ... ok
+test u256::tests::addmod_mulmod_exact_wide ... ok
+test u256::tests::byte_roundtrip ... ok
+test u256::tests::exp_signextend_byte ... ok
+test u256::tests::mul_div_roundtrip ... ok
+test u256::tests::shifts ... ok
+test u256::tests::signed_ops ... ok
+
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/action_fee.rs (target/debug/deps/action_fee-87dbe85eb4b4094b)
+
+running 4 tests
+test absent_limit_and_explicit_zero_are_distinct ... ok
+test adjust_parent_before_clamping_and_rounding ... ok
+test queue_guard_precedes_price_and_conversion ... ok
+test total_cap_is_inclusive_and_addition_cannot_wrap ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/address_admission.rs (target/debug/deps/address_admission-88a33d167aee5752)
+
+running 2 tests
+test inline_address_admission ... ok
+test inline_tuple_admission ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/archive_wei_json.rs (target/debug/deps/archive_wei_json-9473284df9d6779e)
+
+running 2 tests
+test retains_internal_zeroes_at_the_archive_value_boundary ... ok
+test writes_quoted_lower_hex_at_every_limb_boundary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/behavior_emulation_115.rs (target/debug/deps/behavior_emulation_115-637eead1390abfa9)
+
+running 1 test
+test replay_all_emulated_node115_evm_vectors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bls12_381.rs (target/debug/deps/bls12_381-8b39fe99e89af763)
+
+running 8 tests
+test g1_add_0x0b_vectors_off_subgroup_and_precedence ... ok
+test g1_msm_0x0c_vectors_discounts_subgroup_pippenger_and_precedence ... ok
+test g2_add_0x0d_vectors_off_subgroup_and_precedence ... ok
+test g2_msm_0x0e_vectors_discounts_subgroup_pippenger_and_precedence ... ok
+test map_fp2_to_g2_0x11_vectors_branches_subgroups_and_precedence ... ok
+test map_fp_to_g1_0x10_vectors_branches_subgroups_and_precedence ... ok
+test pippenger_full_256bit_multi_window_c6_and_c8_cancellation_g1_and_g2 ... ok
+test spec_gating_unscaled_dispatch_and_evm_staticcall_end_to_end ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+
+     Running tests/bls12_pairing_and_kzg.rs (target/debug/deps/bls12_pairing_and_kzg-e553339c2760be09)
+
+running 3 tests
+test bls12_pairing_0x0f_vectors_bilinearity_infinity_subgroup_and_precedence ... ok
+test kzg_0x0a_mainnet_degree0_degree1_degree2_proofs_and_negative_controls ... ok
+test spec_gating_scaled_div40_kzg_unscaled_pairing_and_evm_staticcall ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/bn254_pairing.rs (target/debug/deps/bn254_pairing-a8f93ce023c70c75)
+
+running 6 tests
+test empty_input_and_node115_gas_precedes_length_check ... ok
+test evm_bytecode_staticcall_executes_0x08_end_to_end ... ok
+test invalid_g1_g2_and_off_subgroup_points_fail_even_with_infinity_partner ... ok
+test multi_pair_bilinear_and_groth16_four_pair_checks ... ok
+test scaled_precompile_0x08_dispatch_scales_by_10x_per_node115 ... ok
+test single_pair_non_degeneracy_and_infinity_handling ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/builder_leftovers_115.rs (target/debug/deps/builder_leftovers_115-8e8f8ec04bb56077)
+
+running 3 tests
+test every_interpreted_block_matches_the_model ... ok
+test saturating_gas_and_oversize_in_an_empty_block ... ok
+test tip_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/builder_log_scan_115.rs (target/debug/deps/builder_log_scan_115-d788bb8c09bd6465)
+
+running 2 tests
+test every_interpreted_block_matches ... ok
+test failed_transactions_are_not_scanned ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/builder_nonce_prune_115.rs (target/debug/deps/builder_nonce_prune_115-fcbe8a3de70699ad)
+
+running 5 tests
+test a_block_takes_its_own_pool_and_prunes_the_other ... ok
+test every_interpreted_block_matches_the_model ... ok
+test prune_extremes_and_saturating_count ... ok
+test prune_keeps_only_strictly_higher_nonces ... ok
+test the_executor_records_every_accepted_transaction ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/builder_receipt_row_115.rs (target/debug/deps/builder_receipt_row_115-13750b612c39e510)
+
+running 2 tests
+test every_interpreted_block_matches ... ok
+test gas_used_edges ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract_storage_115.rs (target/debug/deps/contract_storage_115-90b81c200ffc8710)
+
+running 4 tests
+test commit_omits_empty_code_and_normalizes_missing_keys ... ok
+test commit_skips_existing_code_even_when_bytes_differ ... ok
+test install_repairs_only_changed_code_and_preserves_account_fields ... ok
+test wrapped_slots_survive_an_unchanged_install_but_reset_on_either_mismatch ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/core_writer_action_json_115.rs (target/debug/deps/core_writer_action_json_115-b6e53a0b5f95913f)
+
+running 3 tests
+test core_writer_action_json_matches_node115_writer ... ok
+test refused_and_inactive_actions_build_nothing ... ok
+test send_asset_from_main_account_has_null_from_sub_account ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core_writer_parser_115.rs (target/debug/deps/core_writer_parser_115-43bb4117c1c94f47)
+
+running 2 tests
+test core_writer_parser_outcomes_match_node115_emulation ... ok
+test core_writer_value_rules_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core_writer_user_gate_115.rs (target/debug/deps/core_writer_user_gate_115-45883a1edc5af5cd)
+
+running 1 test
+test every_interpreted_gate_case_matches ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core_writer_ust_hashed_115.rs (target/debug/deps/core_writer_ust_hashed_115-73532859cb79ba0c)
+
+running 2 tests
+test every_interpreted_lookup_matches ... ok
+test hasher_matches_0x4717440 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/create_initcode_limit_order.rs (target/debug/deps/create_initcode_limit_order-e834779efd47ed2d)
+
+running 1 test
+test create_and_create2_check_eip_3860_initcode_limit_before_memory_expansion ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deposit_filter_115.rs (target/debug/deps/deposit_filter_115-7a6f6269dafb65ad)
+
+running 2 tests
+test every_interpreted_case_matches ... ok
+test system_address_layout ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ecrecover_and_bn254.rs (target/debug/deps/ecrecover_and_bn254-157b7535d494a396)
+
+running 6 tests
+test bn254_add_vectors_edge_cases_and_invalid_points ... ok
+test bn254_mul_vectors_large_scalars_padding_and_point_before_scalar_validation ... ok
+test ecrecover_invalid_inputs_return_empty_output_and_charge_3000_gas ... ok
+test ecrecover_valid_v27_v28_high_s_edge_messages_and_padding ... ok
+test evm_bytecode_staticcall_executes_0x01_0x06_0x07_and_handles_failure_semantics ... ok
+test scaled_precompiles_charge_exact_node115_divisors_for_0x01_0x06_0x07 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/empty_account_115.rs (target/debug/deps/empty_account_115-d6cc179d4531e05c)
+
+running 3 tests
+test any_nonempty_field_keeps_the_result_and_allows_slot_writes ... ok
+test empty_result_erases_only_its_prefix_and_skips_all_slot_writes ... ok
+test nonempty_code_resolves_the_key_before_the_emptiness_check ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/executor.rs (target/debug/deps/executor-b693103d85308b53)
+
+running 24 tests
+test block_gas_budget_and_sender_validation_reject_without_side_effects ... ok
+test contract_address_derivations_match_published_vectors ... ok
+test core_writer_decodes_noncanonical_bytes_offset_and_reverts_truncated ... ok
+test deep_self_recursion_terminates_by_the_63_64_rule ... ok
+test deploy_then_call_roundtrip_with_create_address ... ok
+test dual_block_lanes_enforce_their_gas_limits ... ok
+test eip_3607_contract_senders_are_rejected ... ok
+test eip_7623_floor_applies_from_prague_on ... ok
+test faults_consume_all_gas ... ok
+test keccak_exp_and_arithmetic_opcodes ... ok
+test log_opcodes_emit_address_topic_and_data ... ok
+test osaka_caps_a_single_transaction_at_two_to_the_24 ... ok
+test plain_transfer_charges_gas_burns_base_fee_and_pays_the_tip ... ok
+test read_precompile_is_reachable_from_contracts_with_the_node_gas_formula ... ok
+test revert_returns_data_and_refunds_unused_gas ... ok
+test reverting_subcall_rolls_back_only_the_callee ... ok
+test sha256_and_identity_precompiles_run_with_spec_gas ... ok
+test sstore_costs_and_refund_cap_follow_eip_2200_2929_3529 ... ok
+test sstore_sentry_rejects_calls_with_2300_gas_or_less ... ok
+test staticcall_forbids_writes_and_value_calls_move_balance ... ok
+test system_contracts_emit_the_events_that_become_l1_effects ... ok
+test transient_storage_clears_at_transaction_end ... ok
+test unimplemented_precompile_aborts_the_block_and_restores_state ... ok
+test whype_system_contract_deposit_and_withdraw_execute_end_to_end ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/executor_log_scan_115.rs (target/debug/deps/executor_log_scan_115-8442a665a9513ab3)
+
+running 2 tests
+test every_interpreted_block_runs_through_the_executor ... ok
+test gas_is_totalled_per_sender ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/fork_state_adapter.rs (target/debug/deps/fork_state_adapter-bcd907e90e55a283)
+
+running 3 tests
+test evm_state_adapter_keyspaces_system_contracts_and_rollback ... ok
+test read_precompile_dispatcher_enforces_gas_abi_and_output_length_bounds ... ok
+test revm_hardfork_spec_osaka_gas_cap_and_base_fee_floor ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integer_read.rs (target/debug/deps/integer_read-409671afb457997d)
+
+running 2 tests
+test tuple_length_precedes_padding ... ok
+test width_and_tail_depend_on_callback ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/debug/deps/integration-f296494db51831cb)
+
+running 7 tests
+test dual_block_gas_limits_system_contracts_and_core_writer_frame ... ok
+test lt_hash_1024_big_endian_u16_lanes_and_joined_micro_crates ... ok
+test mode13_gas_boundary_overflow_and_create_word_rounding ... ok
+test mode13_intrinsic_gas_matches_re021_preflight_vector ... ok
+test precompiles_lt_hash_full_lanes_and_core_writer_encoder_boundaries ... ok
+test read_precompiles_21_addresses_and_gas_formula ... ok
+test scaled_precompiles_and_activation_predicate ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lending_position.rs (target/debug/deps/lending_position-55bc1cc83adba600)
+
+running 1 test
+test matches_the_interpreted_callback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_rows.rs (target/debug/deps/margin_rows-74001b43721d64c6)
+
+running 3 tests
+test invalid_snapshot_is_not_an_empty_account ... ok
+test margin_read_from_mixed_positions ... ok
+test signed_min_and_ordered_saturation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/margin_summary.rs (target/debug/deps/margin_summary-8b706729d6d077a3)
+
+running 2 tests
+test dispatch_and_gas_order ... ok
+test output_stores ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/p256verify.rs (target/debug/deps/p256verify-24fecfdb67e67a1c)
+
+running 6 tests
+test eip2929_warm_access_gas_and_staticcall_forwarding_for_0x0100 ... ok
+test evm_block_execution_prague_inactive_vs_osaka_and_amsterdam_active_and_unscaled ... ok
+test gas_before_length_precedence_and_bad_lengths_match_node115 ... ok
+test invalid_scalars_pubkeys_infinity_and_mutations_return_empty_consuming_6900_gas ... ok
+test spec_gating_prewarming_and_unscaled_dispatch_across_all_hardforks ... ok
+test valid_eip7951_rfc6979_and_boundary_vectors ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/paris_precompile_range.rs (target/debug/deps/paris_precompile_range-46269fa2c4be4c87)
+
+running 1 test
+test paris_does_not_treat_cancun_kzg_0x0a_as_active_or_prewarmed_precompile ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/paris_selfdestruct.rs (target/debug/deps/paris_selfdestruct-0d5bb916bca7cafe)
+
+running 2 tests
+test cancun_selfdestruct_keeps_preexisting_contract_per_eip_6780 ... ok
+test paris_selfdestruct_destroys_preexisting_contract_and_burns_self_balance ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/paris_tx_create_no_eip3860_gas.rs (target/debug/deps/paris_tx_create_no_eip3860_gas-5f8f5d391c8a1018)
+
+running 1 test
+test paris_create_tx_does_not_charge_eip3860_initcode_word_gas ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/position_snapshot.rs (target/debug/deps/position_snapshot-67c8373910c36282)
+
+running 8 tests
+test default_builtin_tables_and_projection ... ok
+test default_custom_table_and_tier_deques ... ok
+test default_custom_table_and_tier_trees ... ok
+test indexed_position_probe_and_wrapped_record ... ok
+test ring_all_splits_and_gaps ... ok
+test ring_selected_bytes_and_malformed_headers ... ok
+test tree_misses_and_corruption ... ok
+test tree_position_words_and_gas ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/read_dispatch.rs (target/debug/deps/read_dispatch-b74845a622d91460)
+
+running 2 tests
+test disabled_keys_only_intercept_registered_reads ... ok
+test enabled_read_preserves_callback_error ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/read_precompile_fixed_output_len_115.rs (target/debug/deps/read_precompile_fixed_output_len_115-2f185bc53d8ad4af)
+
+running 1 test
+test lending_and_reserve_reads_have_fixed_output_lengths ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/received_gate.rs (target/debug/deps/received_gate-3eaef6b6ebcbe7ef)
+
+running 2 tests
+test every_amount_bit_survives_the_zero_gate ... ok
+test zero_is_decodable_but_never_a_native_effect ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/returndatacopy_out_of_offset_order.rs (target/debug/deps/returndatacopy_out_of_offset_order-a87eaa034147ca03)
+
+running 1 test
+test returndatacopy_checks_out_of_offset_before_memory_expansion ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_book.rs (target/debug/deps/spot_book-744d3770e8ecede7)
+
+running 3 tests
+test encoded_spot_selects_book_after_reverse_lookup ... ok
+test snapshot_rejects_missing_and_overflowing_book_records ... ok
+test spot_fallback_includes_zero_last_and_ignores_zero_sides ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_dense.rs (target/debug/deps/spot_dense-70730ae797801178)
+
+running 13 tests
+test admission_before_state_but_pricing_before_final_gas ... ok
+test context_routes_only_reachable_books ... ok
+test dense_entry_and_membership_controls ... ok
+test direct_map_miss_does_not_need_memberships ... ok
+test direct_tree_hit_skips_maps_but_requires_local_book ... ok
+test encoded_identity_probes_the_stored_pair_separately ... ok
+test encoded_membership_checks_only_selected_count_before_reverse ... ok
+test encoded_misses_precede_reverse_membership_and_price ... ok
+test encoded_tree_hit_requires_identity_but_only_local_book ... ok
+test paired_price_needs_only_selected_rows_and_complement_inputs ... ok
+test pricing_accepts_partial_arrays_at_the_capture_boundary ... ok
+test reverse_probe_checks_candidates_before_empty_and_stops_on_corruption ... ok
+test stored_identity_precedes_unrelated_memberships_and_books ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_pair.rs (target/debug/deps/spot_pair-5a21a21f1d298917)
+
+running 2 tests
+test complement_checks_metadata_before_price ... ok
+test pair_routing_and_rejected_conversion ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_read.rs (target/debug/deps/spot_read-5cbc3c133465bb47)
+
+running 2 tests
+test admission_precedes_decode_and_book_precedes_final_charge ... ok
+test encoded_read_rechecks_identity ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/spot_snapshot.rs (target/debug/deps/spot_snapshot-2b13b5ec9e3ddcee)
+
+running 2 tests
+test every_unsigned_edge_and_separator ... ok
+test exclusion_changes_the_median ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/staticcall_empty_account.rs (target/debug/deps/staticcall_empty_account-b59f90c506220705)
+
+running 2 tests
+test staticcall_deletes_existing_empty_account_but_not_its_storage ... ok
+test zero_value_call_inside_static_context_deletes_empty_account ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/std_precompiles.rs (target/debug/deps/std_precompiles-111db3baff926533)
+
+running 7 tests
+test all_18_standard_precompiles_are_implemented_and_never_return_fatal ... ok
+test blake2f_0x09_vectors_sigma_wraparound_and_precedence ... ok
+test evm_bytecode_staticcall_executes_0x03_0x05_and_0x09_end_to_end ... ok
+test modexp_0x05_gas_pins_match_node115_berlin_and_osaka ... ok
+test modexp_0x05_multi_limb_vectors_and_spec_boundaries ... ok
+test ripemd160_0x03_vectors_gas_and_unscaled_dispatch ... ok
+test scaled_precompile_dispatch_scales_0x05_and_0x09_by_10x_per_node115 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/system_contract_gas_115.rs (target/debug/deps/system_contract_gas_115-9a062edc47a884cc)
+
+running 1 test
+test system_contract_calls_match_115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.54s
+
+     Running tests/transaction_execution_115.rs (target/debug/deps/transaction_execution_115-9e79670ba23a4e8f)
+
+running 3 tests
+test other_rules_do_not_match ... ok
+test state_hashes_match_115 ... ok
+test transactions_match_115 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.46s
+
+     Running tests/vault_account.rs (target/debug/deps/vault_account-6b7ce89ba000f8f0)
+
+running 2 tests
+test two_left_edges_and_distinct_offsets ... ok
+test wrapped_deque_and_callback ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_amount.rs (target/debug/deps/vault_amount-298d6659aea53719)
+
+running 2 tests
+test in_order_saturation_and_both_output_words ... ok
+test storage_controls_and_short_circuits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_clock.rs (target/debug/deps/vault_clock-b5478fb7a4110d8f)
+
+running 3 tests
+test leap_second_branches ... ok
+test normal_clock_against_wide_euclidean_split ... ok
+test signed_cap_before_clock_addition ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_duration.rs (target/debug/deps/vault_duration-e2a47876402bdb65)
+
+running 2 tests
+test exponent_cutoff_and_microsecond_retry ... ok
+test seconds_and_ties_to_even ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_index.rs (target/debug/deps/vault_index-49219dcc6a9b86f1)
+
+running 1 test
+test logical_positions_across_every_split ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_lending.rs (target/debug/deps/vault_lending-43ee0aeafee46324)
+
+running 3 tests
+test absent_user_skips_resolver_but_keeps_spot ... ok
+test malformed_nodes_are_not_misses ... ok
+test wrapped_deque_and_two_level_tree_agree ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_lockup.rs (target/debug/deps/vault_lockup-be2bbea43bed9b41)
+
+running 3 tests
+test callback_encodes_epoch_rollover_and_saturation ... ok
+test tree_root_children_and_snapshot_failures ... ok
+test wrapped_user_slots_and_signed_cap ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_output.rs (target/debug/deps/vault_output-9ebb2c4aba4842f3)
+
+running 2 tests
+test fail_before_lookup_and_route_miss ... ok
+test lookup_order_and_stores ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_positions.rs (target/debug/deps/vault_positions-dcea256959a677c2)
+
+running 3 tests
+test empty_and_invalid_storage ... ok
+test every_ring_split ... ok
+test tree_height_and_root ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_quote.rs (target/debug/deps/vault_quote-b26fd32b6bf25ec5)
+
+running 2 tests
+test asymmetric_slots_and_rounding ... ok
+test reserve_first ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_reserve.rs (target/debug/deps/vault_reserve-f8362469aec0be20)
+
+running 2 tests
+test deque_thresholds ... ok
+test reserve_left_edge_and_position_root ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_rows.rs (target/debug/deps/vault_rows-a5d5e5e50901c395)
+
+running 2 tests
+test all_twelve_edges_internal_hits_and_wrapped_rows ... ok
+test distinguish_null_root_leaf_miss_and_bad_snapshots ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_spot.rs (target/debug/deps/vault_spot-bc6fa150cc5186d5)
+
+running 1 test
+test spot_selection_precedes_token_zero_and_joint_rounding ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_user_index.rs (target/debug/deps/vault_user_index-206a70a4a6b6882c)
+
+running 1 test
+test logical_positions_across_every_split ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vault_valuation.rs (target/debug/deps/vault_valuation-c3d0fd0b751a43a0)
+
+running 2 tests
+test all_key_bytes_and_lazy_miss ... ok
+test spot_and_lending_survive_margin_miss ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/whype_weth9_115.rs (target/debug/deps/whype_weth9_115-502988da3234af3a)
+
+running 1 test
+test whype_approve_allowance_transfer_from_and_events ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests evm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

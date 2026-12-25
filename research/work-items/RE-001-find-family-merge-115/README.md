@@ -200,8 +200,8 @@ the parsers here are arms of host B, not the centerpiece
   kind as serialized.
 - Which construction paths install a non-null +0x28
   delegate is not pinned.
-- stod is modelled with Python float() on ordinary decimal
-  inputs; inf/nan/hex-float edge inputs differ from C strtod.
+- stod covers the decimal, hex-float, inf and nan spellings of
+  C strtod; the payload of `nan(...)` is not modelled.
 - The rehash excerpt may end with undecodable padding bytes
   at 0x5d3833a-0x5d3833c; verify.py's raw-bytes check
   confirms the excerpt matches the binary.

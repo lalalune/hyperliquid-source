@@ -1,0 +1,41 @@
+firstspot	mkdir -p $O/a; rustc --edition 2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 --crate-name reg --crate-type lib --emit=obj --out-dir $O/a $W/RE-004-first-spot-115/register.rs -Cllvm-args=-enable-newgvn
+perpqty	mkdir -p $O/a; rustc --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Csymbol-mangling-version=v0 -Clto=thin -Ccodegen-units=16 --out-dir $O/a $W/RE-004-i3908-perp-quantity-fmt/probe.rs
+scale	python3 -B $W/RE-007-risk-usdc-scale-decoder/verify.py
+spotjson	bash $W/RE-004-node115-spot-json-readers/build.sh $PWD/$O/a
+aqav2	cp -R $W/RE-002-i3929-p12-aqav2-record-json/. $O/; rm $O/Cargo.lock; cd $O; RUSTFLAGS="-Cllvm-args=-import-instr-limit=400" cargo build --release --offline --target-dir ct2
+states	cd $W/RE-010-i3919-exchange-state-readers/harness; b=rmp,json,book,exchange,fam_a_decode/sizes; one() { CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$1 cargo build --release --offline --locked --target-dir $CARGO_TARGET_DIR -p fam_a_decode_bin --no-default-features --features $2 --config 'build.rustflags=["-Csymbol-mangling-version=v0"]'; }; one 10 $b,walk-lo; one 16 $b,second,walk-hi; one 3 rmp,book,exchange,fam_a_decode/sizes,walk-hi,plain; one 6 $b,walk-lo,plain
+qsigned	python3 -B $W/RE-001-node115-l1-quantity-json/build.py signed work/ad-qsigned; rm -rf work/ad-qsigned
+qntl	python3 -B $W/RE-001-node115-l1-quantity-json/build.py ntl work/ad-qntl; rm -rf work/ad-qntl
+price	bash $W/RE-002-i3929-elf-price-readers/build.sh work/ad-price; rm -rf work/ad-price
+jsonsize	bash $W/RE-008-node115-json-size-readers/build.sh $PWD/$O/a
+tidual	bash $W/RE-001-node115-token-info-writers-dual/build.sh $PWD/$O/a
+spotdual	bash $W/RE-001-node115-spot-info-dual/build.sh $PWD/$O/a
+perpmeta	bash $W/RE-004-node115-perp-meta-readers/build.sh ad-pm; rm -rf work/perp-meta-readers/ad-pm
+perplocal	bash $W/RE-001-node115-perp-meta-local/build.sh ad-pl; rm -rf work/ad-pl
+wireqty	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-004-node115-wire-qty-decimal-string/harness/Cargo.toml
+small	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-004-i3908-p02a-small-readers/harness/Cargo.toml
+notional	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-004-node115-perp-notional-cap/harness/Cargo.toml
+freeze	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-010-node115-token-freeze-identity/harness/Cargo.toml
+b18	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-004-i3908-b18-leg-market-and-totals/harness/Cargo.toml
+b17	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-004-i3908-b17-balance-row-and-token-extras/harness/Cargo.toml
+qtydbg	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-002-i11389-qty-debug-fmt/harness/Cargo.toml
+spotpretty	bash $W/RE-001-node115-residual-spot-json/build.sh work/ad-rsj; rm -rf work/ad-rsj
+quoteinst	git cat-file blob dea801ac6686fa99a332416340d4bff6c9da486a > $O/l1_map.rs; sed "s#work/ann12#$O/ann12#;s#work/address8#$O/address8#;s#mktemp -d work/#mktemp -d $O/#;s#-C llvm-args=-threads=[0-9]##;s#-o \"\$out/map.rs\" src/node115-base/src/l1_map.rs#-o \"\$out/map.rs\" $O/l1_map.rs#" $W/RE-004-quote-install-115/replay.sh | bash
+annotation	sed "s#work/ann12#$O/ann12#;s#work/address8#$O/address8#;s#mktemp -d work/#mktemp -d $O/#;s#-C llvm-args=-threads=[0-9]##" $W/RE-004-token-annotation-115/replay.sh | bash
+lsize	bash $W/RE-001-node115-l1-size-readers/build.sh work/ad-lsize; rm -rf work/ad-lsize
+ticopy	python3 -B $W/RE-004-node115-token-info-json-copy/verify.py --rebuild
+spotnum	cp -R $W/RE-004-node115-spot-numbers/harness $O/; rm -f $O/harness/Cargo.lock; cargo rustc --release --offline --target-dir $CARGO_TARGET_DIR --manifest-path $O/harness/Cargo.toml --config 'patch.crates-io.indexmap.path="src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0"' --config 'build.rustflags=["-Csymbol-mangling-version=v0"]'
+seqthird	python3 -B $W/RE-004-node115-token-info-seq-third/verify.py --rebuild
+margin	mkdir -p $O/a; rustc --edition=2021 -C opt-level=3 -C overflow-checks=on -C lto=thin --out-dir $O/a $W/RE-007-node115-margin-resolver/probe.rs
+switches	mkdir -p $O/a; p=$W/RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches; rustc --edition=2021 --crate-name e1_w4_main -C opt-level=3 -C overflow-checks=yes -C lto=thin --out-dir $O/a $p/main.rs; rustc --edition=2021 --crate-name e1_w4_logic --crate-type=lib -C opt-level=3 -C overflow-checks=yes --emit=obj --out-dir $O/a $p/logic.rs
+mapprice	bash $W/RE-001-node115-foundation-map-price/build.sh work/ad-mp; bash $W/RE-001-node115-foundation-map-price/build-size.sh work/ad-mp work/ad-ms; rm -rf work/ad-mp work/ad-ms
+decoders	CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-001-node115-foundation-l1-map-serde-visitors/harness/Cargo.toml
+trailing	bash $W/RE-005-i3912-trailing-stop-plain-rustc/build.sh $PWD/$O/a
+pairs	bash $W/RE-001-node115-residual-pretty-pairs/build.sh work/ad-rpp; rm -rf work/ad-rpp
+setters	mkdir -p $O/a; p=$W/RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches; rustc --edition=2021 --crate-name e1_s18_main -C opt-level=3 -C overflow-checks=yes -C lto=thin --out-dir $O/a $p/main.rs; cargo build --release --offline --locked --target-dir $O/j --manifest-path $p/jem/Cargo.toml
+evmlogic	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches/harness/Cargo.toml
+freezes	cargo build --release --offline --locked --target-dir $O/a --manifest-path $W/RE-004-node115-wave20-fp-l1-census/harness/Cargo.toml
+valueunit	python3 -B $W/RE-002-node115-struct-readers-value-unit/verify.py --rebuild
+spotmin	sed "s#mktemp -d work/#mktemp -d $O/#;s#-C llvm-args=-threads=[0-9]##;s#-Cllvm-args=-threads=[0-9]##;s#^p=.*#p=$W/RE-004-node115-spot-minimum#" $W/RE-004-node115-spot-minimum/replay.sh | sed "s/for pass in a b changed/for pass in a/" | bash
+token	python3 -B $W/RE-009-i3923-abci-aqav2-token/rebuild.py work/ad-tok; rm -rf work/ad-tok
+classes	q=$PWD/$W/RE-010-node115-admission-spot-classes; python3 -B $q/verify.py --rebuild; t=$PWD/work/RE-010-node115-admission-spot-classes; mkdir -p $O/s/l1/src; cp $q/roots.rs $q/other.rs $PWD/src/action-dispatch/src/spot_classes.rs $O/s/; mv $O/s/spot_classes.rs $O/s/classes.rs; cp $q/l1/src/spot_meta.rs $O/s/l1/src/; cd $O/s; rustc --edition=2021 -Copt-level=3 -Coverflow-checks=yes --crate-name idx --crate-type bin -Ccodegen-units=16 -Clto=thin -L dependency=$t/target/release/deps --extern indexmap=$(echo $t/target/release/deps/libindexmap-*.rlib) roots.rs; rm -rf $t

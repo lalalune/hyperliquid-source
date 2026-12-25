@@ -9,23 +9,15 @@
       "start": 48442976,
       "end": 48444109,
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 90949,
+        "offset": 128127,
         "length": 1133,
-        "body_sha256": "a4c8186514b61d50209bb3db42d15397108a88a0cba8b3ff504afc6950b08e67"
+        "body_sha256": "215aadbc46498348c252176d97145a954ef1d71c674b5e62bcf3a2e789b1d27f"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by rustc 1.95.0 clean-room rebuild (RE-008-i3926-consensus-block-clone-2e32e60)",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          158,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 8 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "target_body_sha256": "215aadbc46498348c252176d97145a954ef1d71c674b5e62bcf3a2e789b1d27f",
       "prior_candidate": {
         "id": "node115-re008-block-clone-2e32e60",
@@ -35,49 +27,76 @@
         "start": 48442976,
         "end": 48444109,
         "source": {
-          "path": "research/work-items/RE-008-i3926-consensus-block-clone-2e32e60/rebuilt.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 90949,
           "length": 1133,
-          "body_sha256": "a34bb0297862900080e73c3c6e4f7652cff7490170056558741eac5041905f8d"
+          "body_sha256": "a4c8186514b61d50209bb3db42d15397108a88a0cba8b3ff504afc6950b08e67"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by rustc 1.95.0 clean-room rebuild (RE-008-i3926-consensus-block-clone-2e32e60)",
-        "evidence": "research/work-items/RE-008-i3926-consensus-block-clone-2e32e60/README.md",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-008-i3926-consensus-block-clone-2e32e60/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            0,
+            158,
             "relocations"
           ]
         },
         "target_body_sha256": "215aadbc46498348c252176d97145a954ef1d71c674b5e62bcf3a2e789b1d27f",
         "prior_candidate": {
           "id": "node115-re008-block-clone-2e32e60",
-          "label": "Consensus block clone: derived Clone of a 304-byte value (Vec of 32-byte digests, Parent = Qc | Tc with optional Qc, u64, u32, 20-byte address); unmatched same-extent candidate, partial: tail field load/store order and one register differ (0x2e32e60)",
+          "label": "Consensus Block clone (0x2e32e60): derived Clone of 304-byte Block with 12-byte align-4 Time before Parent; 0 diffs outside 16 relocations",
           "component": "consensus",
           "target": "node115",
           "start": 48442976,
           "end": 48444109,
           "source": {
-            "path": "research/work-items/RE-008-node115-consensus-block-clone-candidate-2e32e60/rebuilt.bin",
+            "path": "research/work-items/RE-008-i3926-consensus-block-clone-2e32e60/rebuilt.bin",
             "encoding": "binary",
             "offset": 0,
-            "body_sha256": "08c7d44c588ee86cd05a4c73915d92fe46263de716ddc594da4609bb2e4f844f"
+            "length": 1133,
+            "body_sha256": "a34bb0297862900080e73c3c6e4f7652cff7490170056558741eac5041905f8d"
           },
           "source_kind": "first-party clean-room rebuild",
-          "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a ThinLTO save-temps object (same extent, not byte-identical)",
-          "evidence": "research/work-items/RE-008-node115-consensus-block-clone-candidate-2e32e60/README.md",
+          "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by rustc 1.95.0 clean-room rebuild (RE-008-i3926-consensus-block-clone-2e32e60)",
+          "evidence": "research/work-items/RE-008-i3926-consensus-block-clone-2e32e60/README.md",
           "relocations": {
-            "path": "research/work-items/RE-008-node115-consensus-block-clone-candidate-2e32e60/records.json",
+            "path": "research/work-items/RE-008-i3926-consensus-block-clone-2e32e60/records.json",
             "pointer": [
               "records",
               0,
               "relocations"
             ]
           },
-          "target_body_sha256": "215aadbc46498348c252176d97145a954ef1d71c674b5e62bcf3a2e789b1d27f"
+          "target_body_sha256": "215aadbc46498348c252176d97145a954ef1d71c674b5e62bcf3a2e789b1d27f",
+          "prior_candidate": {
+            "id": "node115-re008-block-clone-2e32e60",
+            "label": "Consensus block clone: derived Clone of a 304-byte value (Vec of 32-byte digests, Parent = Qc | Tc with optional Qc, u64, u32, 20-byte address); unmatched same-extent candidate, partial: tail field load/store order and one register differ (0x2e32e60)",
+            "component": "consensus",
+            "target": "node115",
+            "start": 48442976,
+            "end": 48444109,
+            "source": {
+              "path": "research/work-items/RE-008-node115-consensus-block-clone-candidate-2e32e60/rebuilt.bin",
+              "encoding": "binary",
+              "offset": 0,
+              "body_sha256": "08c7d44c588ee86cd05a4c73915d92fe46263de716ddc594da4609bb2e4f844f"
+            },
+            "source_kind": "first-party clean-room rebuild",
+            "boundary_basis": "Full node #115 .text FDE body and whole rustc 1.95.0 STT_FUNC from a ThinLTO save-temps object (same extent, not byte-identical)",
+            "evidence": "research/work-items/RE-008-node115-consensus-block-clone-candidate-2e32e60/README.md",
+            "relocations": {
+              "path": "research/work-items/RE-008-node115-consensus-block-clone-candidate-2e32e60/records.json",
+              "pointer": [
+                "records",
+                0,
+                "relocations"
+              ]
+            },
+            "target_body_sha256": "215aadbc46498348c252176d97145a954ef1d71c674b5e62bcf3a2e789b1d27f"
+          }
         }
       }
     }

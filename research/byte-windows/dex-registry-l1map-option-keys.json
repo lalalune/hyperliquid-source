@@ -8,25 +8,18 @@
       "start": 36382544,
       "end": 36383333,
       "label": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (0x22b2750)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "945d7e2c878f9d1247a1b5584f169150f90506a94becf1072b9d90eb980830c2",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 153449,
+        "offset": 168087,
         "length": 789,
-        "body_sha256": "67a3ca144f2dd24ad162775669368324ec0259f9cb94cb2604c40ea368c8cd10"
+        "body_sha256": "945d7e2c878f9d1247a1b5584f169150f90506a94becf1072b9d90eb980830c2"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          50,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-dexreg-l1map-option-keys-22b2750",
         "component": "dex-registry",
@@ -37,21 +30,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "945d7e2c878f9d1247a1b5584f169150f90506a94becf1072b9d90eb980830c2",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
-        "evidence": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 153449,
           "length": 789,
-          "body_sha256": "d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc"
+          "body_sha256": "67a3ca144f2dd24ad162775669368324ec0259f9cb94cb2604c40ea368c8cd10"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            50,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-dexreg-l1map-option-keys-22b2750",
+          "component": "dex-registry",
+          "target": "node115",
+          "start": 36382544,
+          "end": 36383333,
+          "label": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (0x22b2750)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "945d7e2c878f9d1247a1b5584f169150f90506a94becf1072b9d90eb980830c2",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+          "evidence": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 789,
+            "body_sha256": "d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -62,25 +82,18 @@
       "start": 95202064,
       "end": 95202853,
       "label": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (copy) (0x5acab10)",
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "target_body_sha256": "9dd4807d0ee46e93be2684889c9e2f6c2a3f46c328c70da5716c779312d43e83",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 562613,
+        "offset": 720553,
         "length": 789,
-        "body_sha256": "4c30e640e1506035ef6acf4ba46c082c30300aaa77f9cd722f1dce3fc88056a2"
+        "body_sha256": "9dd4807d0ee46e93be2684889c9e2f6c2a3f46c328c70da5716c779312d43e83"
       },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          297,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-dexreg-l1map-option-keys-5acab10",
         "component": "dex-registry",
@@ -91,21 +104,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "9dd4807d0ee46e93be2684889c9e2f6c2a3f46c328c70da5716c779312d43e83",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
-        "evidence": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/bodies.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 789,
+          "offset": 562613,
           "length": 789,
-          "body_sha256": "d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc"
+          "body_sha256": "4c30e640e1506035ef6acf4ba46c082c30300aaa77f9cd722f1dce3fc88056a2"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            297,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-dexreg-l1map-option-keys-5acab10",
+          "component": "dex-registry",
+          "target": "node115",
+          "start": 95202064,
+          "end": 95202853,
+          "label": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (copy) (0x5acab10)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "9dd4807d0ee46e93be2684889c9e2f6c2a3f46c328c70da5716c779312d43e83",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+          "evidence": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/bodies.bin",
+            "encoding": "binary",
+            "offset": 789,
+            "length": 789,
+            "body_sha256": "d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

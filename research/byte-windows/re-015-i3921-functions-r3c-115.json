@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-info-api-i3921-r3-referrer-row-dedup-23180c0",
-   "component": "info-api",
-   "target": "node115",
-   "start": 36798656,
-   "end": 36799764,
-   "label": "Vec::dedup_by over 80-byte rows of a user address and its referrer state, the later row wins (0x23180c0)",
-   "target_body_sha256": "261daf0c1fcf7fbb676e68dca9cb8e21b9cd6313d0a590f4cbc5d4f6a315ee83",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r3c-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1108,
-    "body_sha256": "0a7aa703fe1549ed4c90f3cad96f6c73a001d6380a0f1e002541d1c1931716a3"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r3c-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r3c-115/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-info-api-i3921-r3-token-reply-collect-236e390",
-   "component": "info-api",
-   "target": "node115",
-   "start": 37151632,
-   "end": 37152588,
-   "label": "Vec::from_iter that turns the rows of an index map of tokens into 0x70-byte token replies (0x236e390)",
-   "target_body_sha256": "cedc39e5aca3ebd79dfbeb4857a3d6b342ec13a527ca45d1ef4d82e1fbf453a3",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-functions-r3c-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 1108,
-    "length": 956,
-    "body_sha256": "22ded6b502c9c81b0cefca130554fe1a704b638f007ef356eb30492d108b4c7d"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-functions-r3c-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-functions-r3c-115/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-info-api-i3921-r3-referrer-row-dedup-23180c0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 36798656,
+      "end": 36799764,
+      "label": "Vec::dedup_by over 80-byte rows of a user address and its referrer state, the later row wins (0x23180c0)",
+      "target_body_sha256": "261daf0c1fcf7fbb676e68dca9cb8e21b9cd6313d0a590f4cbc5d4f6a315ee83",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 17999,
+        "length": 1108,
+        "body_sha256": "261daf0c1fcf7fbb676e68dca9cb8e21b9cd6313d0a590f4cbc5d4f6a315ee83"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r3-referrer-row-dedup-23180c0",
+        "component": "info-api",
+        "target": "node115",
+        "start": 36798656,
+        "end": 36799764,
+        "label": "Vec::dedup_by over 80-byte rows of a user address and its referrer state, the later row wins (0x23180c0)",
+        "target_body_sha256": "261daf0c1fcf7fbb676e68dca9cb8e21b9cd6313d0a590f4cbc5d4f6a315ee83",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r3c-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1108,
+          "body_sha256": "0a7aa703fe1549ed4c90f3cad96f6c73a001d6380a0f1e002541d1c1931716a3"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r3c-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r3c-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-r3-token-reply-collect-236e390",
+      "component": "info-api",
+      "target": "node115",
+      "start": 37151632,
+      "end": 37152588,
+      "label": "Vec::from_iter that turns the rows of an index map of tokens into 0x70-byte token replies (0x236e390)",
+      "target_body_sha256": "cedc39e5aca3ebd79dfbeb4857a3d6b342ec13a527ca45d1ef4d82e1fbf453a3",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 22010,
+        "length": 956,
+        "body_sha256": "cedc39e5aca3ebd79dfbeb4857a3d6b342ec13a527ca45d1ef4d82e1fbf453a3"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r3-token-reply-collect-236e390",
+        "component": "info-api",
+        "target": "node115",
+        "start": 37151632,
+        "end": 37152588,
+        "label": "Vec::from_iter that turns the rows of an index map of tokens into 0x70-byte token replies (0x236e390)",
+        "target_body_sha256": "cedc39e5aca3ebd79dfbeb4857a3d6b342ec13a527ca45d1ef4d82e1fbf453a3",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r3c-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 1108,
+          "length": 956,
+          "body_sha256": "22ded6b502c9c81b0cefca130554fe1a704b638f007ef356eb30492d108b4c7d"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r3c-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r3c-115/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
 }

@@ -1,0 +1,12 @@
+$ HLM_TARGET=<empty directory 1> CARGO_HOME=<empty> python3 -B verify.py --rebuild --controls
+rebuilt 2 bodies equal to bodies.bin
+0x5981140 814 bytes 755 raw equal 17 fields 28 lsda
+0x5987bc0 838 bytes 779 raw equal 17 fields 28 lsda
+verified 2 functions 1652 bytes
+controls rejected: 14 not applicable: 4
+$ HLM_TARGET=<empty directory 2> CARGO_HOME=<empty> python3 -B verify.py --rebuild --controls
+rebuilt 2 bodies equal to bodies.bin
+0x5981140 814 bytes 755 raw equal 17 fields 28 lsda
+0x5987bc0 838 bytes 779 raw equal 17 fields 28 lsda
+verified 2 functions 1652 bytes
+controls rejected: 14 not applicable: 4

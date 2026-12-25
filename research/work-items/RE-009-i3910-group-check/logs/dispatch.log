@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/libsnappy.a
+2389790c8352c42ca15afa516231f19e1500a406831aaf9d026a5daee9a7a175  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/base/src/fu.rs
+7da7b71d6ecd60b7eeb40fd772a4cb2570b4aca6696f33e9353f1bf3d36fe092  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/db/src/db_hub.rs
+258b8a1651cc139132d8ab9dcbe3e0fd5065ac7f71ba6e6410c9dbaefaf6552b  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/app/src/main.rs
+    Finished `release` profile [optimized] target(s) in 6.01s
+1ecf9ccf8eef53f9d3556b50daa102dfc93074e965645e8f2a79c4e363021908  normal.elf
+1ecf9ccf8eef53f9d3556b50daa102dfc93074e965645e8f2a79c4e363021908  linked.elf
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Entry point address:               0x1dd780
+Unassisted link status: 1
+rust-lld: error: undefined symbol: rocksdb_cache_destroy
+rust-lld: error: undefined symbol: rocksdb_checkpoint_create
+rust-lld: error: undefined symbol: rocksdb_checkpoint_object_create
+rust-lld: error: undefined symbol: rocksdb_checkpoint_object_destroy
+rust-lld: error: undefined symbol: rocksdb_close
+rust-lld: error: undefined symbol: rocksdb_column_family_handle_destroy
+rust-lld: error: undefined symbol: rocksdb_env_destroy
+rust-lld: error: undefined symbol: rocksdb_property_value
+13M	linked.elf
+5.4M	objects

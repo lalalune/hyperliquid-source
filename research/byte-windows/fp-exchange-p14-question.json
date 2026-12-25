@@ -1,31 +1,50 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-p14-question-30b07c0",
-   "label": "rmp-serde 1.3.0 Deserializer<ReadRefReader<[u8]>>::any_inner for the exchange QuestionSpec visitor (struct QuestionSpec with 5 elements: N, D, u, o, so) (0x30b07c0)",
-   "component": "exchange",
-   "target": "node115",
-   "start": 51054528,
-   "end": 51064924,
-   "target_body_sha256": "a2b689c8805a8af12915f400873b5437d26ae3ed76d82e6ef30bf7ee52e8a694",
-   "source": {
-    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-question/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "body_sha256": "bf7f99bb7192cc4843d7333fe7a42171ed499b071a1f7d74585501e3f2b2edae"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
-   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-question/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-question/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-p14-question-30b07c0",
+      "label": "rmp-serde 1.3.0 Deserializer<ReadRefReader<[u8]>>::any_inner for the exchange QuestionSpec visitor (struct QuestionSpec with 5 elements: N, D, u, o, so) (0x30b07c0)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 51054528,
+      "end": 51064924,
+      "target_body_sha256": "a2b689c8805a8af12915f400873b5437d26ae3ed76d82e6ef30bf7ee52e8a694",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 965194,
+        "length": 10396,
+        "body_sha256": "a2b689c8805a8af12915f400873b5437d26ae3ed76d82e6ef30bf7ee52e8a694"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-p14-question-30b07c0",
+        "label": "rmp-serde 1.3.0 Deserializer<ReadRefReader<[u8]>>::any_inner for the exchange QuestionSpec visitor (struct QuestionSpec with 5 elements: N, D, u, o, so) (0x30b07c0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 51054528,
+        "end": 51064924,
+        "target_body_sha256": "a2b689c8805a8af12915f400873b5437d26ae3ed76d82e6ef30bf7ee52e8a694",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-question/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "bf7f99bb7192cc4843d7333fe7a42171ed499b071a1f7d74585501e3f2b2edae"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-question/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-14-question/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

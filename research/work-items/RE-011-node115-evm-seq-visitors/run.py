@@ -56,7 +56,7 @@ def operand_check(t, obj, fn, start):
 
 
 census.operand_check = operand_check
-labels = {w['start']: w['label'] for w in census.byte_progress.load_registry(census.ROOT)['windows']}
+labels = {w['start']: w.get('label', '') for w in census.byte_progress.load_registry(census.ROOT)['windows']}
 
 
 def attribution(symbol, plan, text):

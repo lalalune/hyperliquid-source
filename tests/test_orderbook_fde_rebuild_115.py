@@ -8,6 +8,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import as_registered  # noqa: E402
 PACKET = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild'
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 PREFIX = 'node115-re006-obfde-'
@@ -67,25 +69,11 @@ class OrderbookFdeRebuild(unittest.TestCase):
         # Compare under the owners the packet was built with; RE-001-node115-function-owners moved one window to risk.
         sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
         from moved import restore
-        mine = {w['id']: w for w in restore(rows) if w['id'].startswith(PREFIX)}
-        if not mine:
+        mine_raw = [w for w in rows if w['id'].startswith(PREFIX)]
+        if not mine_raw:
             self.skipTest('packet windows not registered in this checkout')
-        # A later placement keeps this packet's unlinked candidate intact.
-        for key, row in mine.items():
-            if 'prior_candidate' not in row:
-                continue
-            original = row['prior_candidate']
-            for field in ('id', 'component', 'target', 'start', 'end', 'target_body_sha256', 'label', 'source_kind'):
-                self.assertEqual(row[field], original[field], key)
-            self.assertIsNone(row['relocations'])
-            src = row['source']
-            self.assertEqual(src['encoding'], 'binary')
-            offset = src['offset']
-            self.assertGreaterEqual(offset, 0)
-            placed = (ROOT / src['path']).read_bytes()[offset:offset + row['end'] - row['start']]
-            self.assertEqual(self.census.sha(placed), row['target_body_sha256'], key)
-            self.assertEqual(src['body_sha256'], row['target_body_sha256'], key)
-            mine[key] = original
+        # A later packet may have placed more fields; unwrap to PACKET before restoring moved owners.
+        mine = {w['id']: w for w in restore(as_registered(mine_raw, PACKET.name))}
         self.assertEqual(mine, {w['id']: w for w in self.doc['windows']})
 
     def test_corrupted_body_fails(self):

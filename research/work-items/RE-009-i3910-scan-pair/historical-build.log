@@ -1,0 +1,63 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3 numpy 2.3.5 Capstone 5.0.7
+patching file src/node115-db/archive-block/Cargo.toml
+patching file src/node115-db/archive-block/reader.rs
+patching file src/node115-db/archive-block/stored.rs
+patching file src/node115-db/archive-block/reader.rs
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+patching file research/work-items/RE-009-i3910-archive-scan/probe.rs
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+a5412931d8a1412a68b3d83dccb5d96e8205c5a19e724216d546e2377b12a34d  src/node115-db/archive-block/Cargo.toml
+d89c10e552ece7c2e063ba53bcf0e1366009bdd33a030a48c018b6d9c85c250d  src/node115-db/archive-block/wire.rs
+66280db2d29ba9f980640d25d24aeebdc54012f51ef98579e076da2a6907ace8  src/node115-db/archive-block/scan.rs
+cf52c92e2726eb131a5653d0b8c43ae86815d77beef64c6d446356df9fa8f8c5  src/node115-db/archive-block/reader.rs
+2466fc0fbdd5434d61a85f2bdb47131745adabf66f4630bea8a4be3a3ff62a5e  research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+6028710cf0098880451e18b7eaf552010623c3695d27023b9f4465f538948e9c  research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+94e852e3e3085dcb9fc22352bd0b749ec5dce5ce897c6d1002e02bd88f756615  research/work-items/RE-009-i3910-archive-scan/probe.rs
+Compiling stock
+22ba22081152eb31463fa60412cc324581a97273d6aacd271133ba25115dfe9f  probe
+Copied 146 actual linker inputs
+Compiling 250
+0e99c079bc6d0107131085d465c0be9a8e1c27d5326c7e6f881188b8d5209363  probe
+Copied 146 actual linker inputs
+Compiling 251
+2fbc462b4fe382ecb076feab1ebac5d6cd75ff765967a37675ec0b44cb1caf58  probe
+Copied 146 actual linker inputs
+Compiling lean
+2fbc462b4fe382ecb076feab1ebac5d6cd75ff765967a37675ec0b44cb1caf58  probe
+Copied 146 actual linker inputs
+stock 22ba22081152eb31463fa60412cc324581a97273d6aacd271133ba25115dfe9f 1 windows, 1484 B, 41 fields: 12 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+250 0e99c079bc6d0107131085d465c0be9a8e1c27d5326c7e6f881188b8d5209363 1 windows, 1484 B, 41 fields: 12 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+251 2fbc462b4fe382ecb076feab1ebac5d6cd75ff765967a37675ec0b44cb1caf58 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+lean 2fbc462b4fe382ecb076feab1ebac5d6cd75ff765967a37675ec0b44cb1caf58 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+earlier 1 windows, 1484 B, 41 fields: 12 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+prelink 250 log-vector inlined False receipt cost 115 cold limit 45
+prelink 251 log-vector inlined True receipt cost 355 cold limit 45
+stock 0x2698000 object equal 1330 linked equal 1334 of 1484 matched sites 15
+250 0x2698000 object equal 1330 linked equal 1331 of 1484 matched sites 15
+251 0x2698000 object equal 1330 linked equal 1331 of 1484 matched sites 15
+251 0x26b51d0 object equal 602 linked equal 621 of 696 matched sites 14
+251 0x3ba2b0 +0x4f9 reaches 0x3d2360 pair 1 windows, 696 B, 24 fields: 14 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lean 0x2698000 object equal 1330 linked equal 1331 of 1484 matched sites 15
+lean 0x26b51d0 object equal 602 linked equal 621 of 696 matched sites 14
+lean 0x3ba2b0 +0x4f9 reaches 0x3d2360 pair 1 windows, 696 B, 24 fields: 14 code, 0 data, 0 table, 8 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+250 stock equal whole inspection ELF False
+251 lean equal whole inspection ELF True
+selected 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+projection 119 differences outside relocations from +0x134, pair 22/24, BlockBody 429 vs 446
+rejected 144 {'linked operand': 65, 'predicted operand': 65, 'cie': 2, 'cfa': 2, 'lsda': 2, 'object addend': 2, 'bad destination': 1, 'lost classification': 1, 'projection overclaim': 1, 'foreign link': 1, 'dropped field': 1, 'landing pad': 1}
+fresh selected row agrees
+PASS

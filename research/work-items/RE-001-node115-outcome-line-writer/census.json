@@ -1,0 +1,355 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "replayed": {
+   "node_codegen_units": 12,
+   "replayed_inlinings": 5
+  }
+ },
+ "records": [
+  {
+   "role": "outcome line writer",
+   "start": 84837696,
+   "end": 84838857,
+   "frame": {
+    "start": 84837696,
+    "end": 84838857,
+    "fde": 20037644,
+    "cie": 17028612,
+    "lsda": 3723536
+   },
+   "build": "replayed",
+   "symbol": "_ZN4base7records9put_ownedE",
+   "source_offset": 0,
+   "source_body_sha256": "da20c37d8b239a5a769bbea46401b52cb78c9cefa87bdb95b23e5e0e6fe5e9aa",
+   "target_body_sha256": "df12cb090f531f3176f99b8a8f8e98ae6daee36f541b40d12034f326b778bf59",
+   "lsda_bytes": 40,
+   "lsda_sha256": "6270989ccf3ae2414db6fef5a30c59c0a1c4c7bed897bcc0fa856f0916003cdb",
+   "relocations": [
+    {
+     "offset": 30,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 105,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_strE",
+     "target_destination": 83679328,
+     "callee": {
+      "compiled_bytes": 306,
+      "target_bytes": 316,
+      "equal_outside_fields": false
+     }
+    },
+    {
+     "offset": 243,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contentsE",
+     "target_destination": 84555024,
+     "callee": {
+      "compiled_bytes": 552,
+      "target_bytes": 552,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 348,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN10impl_serde9serialize10to_hex_rawE",
+     "target_destination": 105794824,
+     "check": "GOT slot, RELATIVE 0x2eabb50"
+    },
+    {
+     "offset": 405,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contentsE",
+     "target_destination": 84555024,
+     "callee": {
+      "compiled_bytes": 552,
+      "target_bytes": 552,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 488,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN64_$LT$node..diag..Query$u20$as$u20$serde_core..ser..Serialize$GT$9serializeE",
+     "target_destination": 83553536,
+     "callee": {
+      "compiled_bytes": 281,
+      "target_bytes": 281,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 550,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN10serde_core3ser5impls90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..result..Result$LT$T$C$E$GT$$GT$9serializeE",
+     "target_destination": 94334176,
+     "callee": {
+      "compiled_bytes": 691,
+      "target_bytes": 691,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 581,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 619,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 631,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".text._ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$E",
+     "target_destination": 84870528,
+     "check": "external callee, not compared"
+    },
+    {
+     "offset": 647,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 674,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 9548752,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 684,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$17extend_from_sliceE",
+     "target_destination": 95600656,
+     "callee": {
+      "compiled_bytes": 106,
+      "target_bytes": 106,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 696,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "data",
+     "target_destination": 9548752,
+     "check": "data operand, not compared"
+    },
+    {
+     "offset": 706,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$17extend_from_sliceE",
+     "target_destination": 95600656,
+     "callee": {
+      "compiled_bytes": 106,
+      "target_bytes": 106,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 783,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4base7records5Liner5ownedE",
+     "target_destination": 105775128,
+     "check": "GOT slot, RELATIVE 0x14c38a0"
+    },
+    {
+     "offset": 812,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "target_destination": 93731344,
+     "callee": {
+      "compiled_bytes": 142,
+      "target_bytes": 142,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 846,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "target_destination": 93731344,
+     "callee": {
+      "compiled_bytes": 142,
+      "target_bytes": 142,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 880,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "target_destination": 93731344,
+     "callee": {
+      "compiled_bytes": 142,
+      "target_bytes": 142,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 914,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "target_destination": 93731344,
+     "callee": {
+      "compiled_bytes": 142,
+      "target_bytes": 142,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 948,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "target_destination": 93731344,
+     "callee": {
+      "compiled_bytes": 142,
+      "target_bytes": 142,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 982,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "target_destination": 93731344,
+     "callee": {
+      "compiled_bytes": 142,
+      "target_bytes": 142,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 1016,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "target_destination": 93731344,
+     "callee": {
+      "compiled_bytes": 142,
+      "target_bytes": 142,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 1050,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "target_destination": 93731344,
+     "callee": {
+      "compiled_bytes": 142,
+      "target_bytes": 142,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 1084,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "target_destination": 93731344,
+     "callee": {
+      "compiled_bytes": 142,
+      "target_bytes": 142,
+      "equal_outside_fields": true
+     }
+    },
+    {
+     "offset": 1110,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target_destination": 105772184,
+     "check": "GOT slot, RELATIVE 0x141e264"
+    },
+    {
+     "offset": 1149,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 1157,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "external callee, not compared"
+    }
+   ]
+  }
+ ],
+ "inputs": {
+  "build.py": "92aed4d8ad248a9a439973147dfb37a24e8a62a533278efa288688016d966e0d",
+  "label.rs": "e5b8f8d0b747fd50f6999d5c14856b8d098124a6522933d23e7fd3f2d2aa5267",
+  "quad.rs": "cf97c51a23cb12aa02acfac88474645e85fa569cb0e01dbfd588576e11c1d2bd",
+  "row.rs": "107294e8455956bdd67f87dec5de9bac784dd6a041b1b269c45ed022d1e93996",
+  "writer.rs": "a5c1b70a9fe6153ab23a9422f5c8f40feccb4e4c6aa84b48dac0618767508827"
+ }
+}

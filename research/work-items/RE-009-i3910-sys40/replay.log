@@ -1,0 +1,26 @@
+PASS all 15 withheld 0x0 pilot e254c4ab8bbd69cde47c0d655867d7280a29ec469e938906115b9f1f4ab0353b witnesses dbe5e8c975942d43ba2f47488c64e0a596e96e8664f4150891424f748ea83c32
+PASS all 15 withheld 0xcc pilot e254c4ab8bbd69cde47c0d655867d7280a29ec469e938906115b9f1f4ab0353b witnesses dbe5e8c975942d43ba2f47488c64e0a596e96e8664f4150891424f748ea83c32
+PASS external inputs 01ad355c6c8d94765dccf7032150b1a8498d1c8c61cc0517ecf2f46d734a30ba
+0x247e4e0 845 -> 849 offset 0 fields 6 former masks 1 FDE 108 LSDA 15
+0x25fa9c0 493 -> 497 offset 849 fields 5 former masks 1 FDE 76 LSDA 0
+0x5a5d060 494 -> 497 offset 1346 fields 5 former masks 1 FDE 76 LSDA 0
+0x5941120 284 -> 296 offset 1843 fields 8 former masks 3 FDE 68 LSDA 0
+0x2386c70 463 -> 471 offset 2139 fields 4 former masks 2 FDE 40 LSDA 15
+0x2389250 526 -> 534 offset 2610 fields 4 former masks 2 FDE 40 LSDA 15
+0x2478fc0 247 -> 255 offset 3144 fields 4 former masks 2 FDE 76 LSDA 0
+0x52474b0 247 -> 255 offset 3399 fields 4 former masks 2 FDE 76 LSDA 0
+0x47795c0 300 -> 316 offset 3654 fields 12 former masks 6 FDE 104 LSDA 41
+0x1692b80 98 -> 102 offset 3970 fields 3 former masks 1 FDE 36 LSDA 0
+0x1692c30 98 -> 102 offset 4072 fields 3 former masks 1 FDE 36 LSDA 0
+0x1715440 300 -> 316 offset 4174 fields 12 former masks 6 FDE 104 LSDA 41
+0x3f80af0 292 -> 316 offset 4490 fields 12 former masks 6 FDE 104 LSDA 41
+0x16fc520 427 -> 442 offset 4806 fields 17 former masks 4 FDE 84 LSDA 49
+0x1538460 697 -> 699 offset 5248 fields 28 former masks 1 FDE 104 LSDA 45
+PASS raw, masked, CFI, LSDA {'length': 5947, 'before': 5811, 'after': 5947, 'old_masks': 39, 'fdes': 1132, 'lsdas': 262, 'lsda_count': 8, 'fields': 127}
+PASS independent callers {'storage': 7, 'dependency': 24, 'slot': 2}
+PASS rejection controls {'text_low_bits': 5947, 'field_bits': 4064, 'formerly_masked_bits': 1248, 'unwind_low_bits': 1394, 'wrong_placements': 221}
+PASS prediction.json dbe5e8c975942d43ba2f47488c64e0a596e96e8664f4150891424f748ea83c32
+PASS comparison.json 7ce2eced201f3b42dc5e273eadddccffbd9a68ab37ff6a7353aabecbeb4e00ab
+PASS controls.json 1030e937ef7b5f08ffea4e0095a15ed8fc042e86b3038f76a36ca07b4ce1408c
+PASS placed.bin 06552ebdce76be161720efeac84971a21908f2eb5533ad6f7012915662dc4c2b
+PASS proposal 15 03984b24c757aaf334e3a2e7215b7edf8597d7a0be7076e3dbeb8bdd61a98a5c

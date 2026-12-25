@@ -3,7 +3,7 @@
   "issue": 3929,
   "requirement": "RR-04",
   "rr04_status": "open",
-  "honest_open_reason": "Static ELF ground truth, .init_array/.fini_array, .got/.got.plt/.plt, .eh_frame/.gcc_except_table, and 99.87% of .data.rel.ro relocations are structurally audited and toolchain-aligned; whole-binary executable integration remains open until remaining unmatched .text/.data.rel.ro FDEs and 4/7 DT_NEEDED native libraries are linked into src/hl-node.",
+  "honest_open_reason": "Static ELF ground truth, .init_array/.fini_array, .got/.got.plt/.plt, .eh_frame/.gcc_except_table, and every .data.rel.ro relocation are structurally audited and toolchain-aligned; whole-binary executable integration remains open while .text FDEs and non-.text section bytes are uncompared and no linked executable reproduces the #115 layout.",
   "target": {
     "path": "artifacts/node/115/hl-node",
     "size": 105896032,
@@ -33,45 +33,76 @@
     "relative_relocs": 51345,
     "r64_relocs": 922,
     "total_relocs": 52267,
-    "semantically_classified": 52198,
-    "semantically_classified_pct": 99.868,
+    "semantically_classified": 52267,
+    "semantically_classified_pct": 100.0,
     "text_mid_or_outside_fde": 0,
     "other_section_ptrs": 0,
     "breakdown": {
       "text_fde_ptrs": 28236,
       "rodata_panic_locations": 8475,
       "rodata_rust_str_slices": 9511,
-      "rodata_split_str_ptr_arrays": 1106,
+      "rodata_split_str_ptr_arrays": 1105,
       "rodata_c_nul_strings": 801,
-      "rodata_binary_const_tables": 435,
+      "rodata_binary_const_tables": 436,
       "data_dyn_trait_object_ptrs": 571,
       "data_other_ptrs": 0,
       "self_ptrs_cpp_rtti": 813,
       "self_ptrs_rust_vtables_or_fn_tables": 776,
       "self_ptrs_rodata_tables": 552,
-      "self_ptrs_other_static": 69,
+      "self_ptrs_jemalloc_ctl_children": 69,
+      "self_ptrs_other_static": 0,
       "r64_external_cpp_abi": 922
-    }
+    },
+    "rodata_binary_const_kinds": {
+      "cpp_rtti_long_names": 329,
+      "hashbrown_static_empty_group": 62,
+      "zlib_static_tables": 7,
+      "icu4x_baked_tables": 15,
+      "empty_c_strings": 15,
+      "reviewed_tables": 8
+    },
+    "unidentified": []
+  },
+  "jemalloc_ctl_tree": {
+    "super_root_node": "0x64da4c0",
+    "named_nodes": 464,
+    "index_functions": {
+      "experimental.arenas.<i>": "0x6379810",
+      "stats.arenas.<i>": "0x63798f0",
+      "stats.arenas.<i>.hpa_shard.nonfull_slabs.<i>": "0x636c860",
+      "stats.arenas.<i>.extents.<i>": "0x636c840",
+      "stats.arenas.<i>.lextents.<i>": "0x636c820",
+      "stats.arenas.<i>.bins.<i>": "0x636c800",
+      "prof.stats.lextents.<i>": "0x636c8c0",
+      "prof.stats.bins.<i>": "0x636c880",
+      "arenas.lextent.<i>": "0x636c7e0",
+      "arenas.bin.<i>": "0x636c7c0",
+      "arena.<i>": "0x6379270"
+    },
+    "leaves": 395,
+    "child_slots": 69,
+    "leaf_names_sha256": "4f70ec1a003cfa776a2e879859e878913d63b647940f43754a254ccc1bf40e9d"
   },
   "live_unwind_and_vtable_coverage": {
-    "registered_windows_total": 103966,
+    "registered_windows_total": 134126,
+    "fdes_with_a_window_but_uncovered_bytes": 0,
     "eh_frame_total_fdes": 135313,
     "per_cie": {
       "0x0": {
         "total_fdes": 82631,
-        "matched_fdes": 69511,
+        "matched_fdes": 82452,
         "total_bytes": 25531775,
-        "matched_bytes": 18967575,
-        "matched_fde_pct": 84.1222,
-        "matched_bytes_pct": 74.2901
+        "matched_bytes": 25270451,
+        "matched_fde_pct": 99.7834,
+        "matched_bytes_pct": 98.9765
       },
       "0x39672c": {
         "total_fdes": 48005,
-        "matched_fdes": 29765,
+        "matched_fdes": 46979,
         "total_bytes": 53220972,
-        "matched_bytes": 28094675,
-        "matched_fde_pct": 62.004,
-        "matched_bytes_pct": 52.7887
+        "matched_bytes": 49184646,
+        "matched_fde_pct": 97.8627,
+        "matched_bytes_pct": 92.4159
       },
       "0x730230": {
         "total_fdes": 4677,
@@ -83,9 +114,177 @@
       }
     },
     "data_rel_ro_unique_text_fdes_total": 13973,
-    "data_rel_ro_unique_text_fdes_matched": 11176,
-    "data_rel_ro_unique_text_fdes_matched_pct": 79.9828,
-    "data_rel_ro_unique_text_fdes_matched_first_party": 3346
+    "data_rel_ro_unique_text_fdes_matched": 13934,
+    "data_rel_ro_unique_text_fdes_matched_pct": 99.7209,
+    "data_rel_ro_unique_text_fdes_matched_first_party": 3711,
+    "data_rel_ro_unique_text_fdes_open": {
+      "0x15acde0": 453,
+      "0x1715970": 5,
+      "0x17480e0": 15486,
+      "0x2330440": 5,
+      "0x2a2cb70": 9559,
+      "0x2ad5980": 3038,
+      "0x2ad6560": 3038,
+      "0x2af77f0": 5091,
+      "0x2afa140": 3294,
+      "0x2b0cc50": 18818,
+      "0x2b1df60": 5778,
+      "0x2b20040": 4118,
+      "0x2b230d0": 1734,
+      "0x2b23ce0": 1514,
+      "0x2b28e80": 1558,
+      "0x2b716f0": 5306,
+      "0x2e3cb60": 8611,
+      "0x38e06a0": 2481,
+      "0x38e1760": 3125,
+      "0x38e23a0": 2666,
+      "0x38e2e10": 2016,
+      "0x38e5070": 3205,
+      "0x38e6d40": 2479,
+      "0x38e81a0": 3222,
+      "0x38e93e0": 4564,
+      "0x432f0d0": 2256,
+      "0x4d99670": 965,
+      "0x4d9a780": 325,
+      "0x4e4cbb0": 2795,
+      "0x4f04400": 2505,
+      "0x546a690": 911,
+      "0x57d1630": 521,
+      "0x5a34440": 3935,
+      "0x5a35f50": 14035,
+      "0x5a5e290": 10163,
+      "0x5a7b2c0": 4620,
+      "0x5a7d380": 2395,
+      "0x5a82670": 28357,
+      "0x5a96140": 1626
+    }
+  },
+  "non_text_section_coverage": {
+    ".interp": {
+      "bytes": 28,
+      "compared": 28,
+      "open": 0
+    },
+    ".note.ABI-tag": {
+      "bytes": 32,
+      "compared": 32,
+      "open": 0
+    },
+    ".note.gnu.build-id": {
+      "bytes": 36,
+      "compared": 0,
+      "open": 36
+    },
+    ".dynsym": {
+      "bytes": 12240,
+      "compared": 12240,
+      "open": 0
+    },
+    ".gnu.version": {
+      "bytes": 1020,
+      "compared": 1020,
+      "open": 0
+    },
+    ".gnu.version_r": {
+      "bytes": 960,
+      "compared": 960,
+      "open": 0
+    },
+    ".gnu.hash": {
+      "bytes": 32,
+      "compared": 32,
+      "open": 0
+    },
+    ".dynstr": {
+      "bytes": 12533,
+      "compared": 12533,
+      "open": 0
+    },
+    ".rela.dyn": {
+      "bytes": 1457352,
+      "compared": 560040,
+      "open": 897312
+    },
+    ".rela.plt": {
+      "bytes": 6672,
+      "compared": 6672,
+      "open": 0
+    },
+    ".gcc_except_table": {
+      "bytes": 2900276,
+      "compared": 2341998,
+      "open": 558278
+    },
+    ".rodata": {
+      "bytes": 7792192,
+      "compared": 7601129,
+      "open": 191063
+    },
+    ".eh_frame_hdr": {
+      "bytes": 1082516,
+      "compared": 1032900,
+      "open": 49616
+    },
+    ".eh_frame": {
+      "bytes": 7803772,
+      "compared": 7290408,
+      "open": 513364
+    },
+    ".init": {
+      "bytes": 27,
+      "compared": 0,
+      "open": 27
+    },
+    ".fini": {
+      "bytes": 13,
+      "compared": 0,
+      "open": 13
+    },
+    ".plt": {
+      "bytes": 4464,
+      "compared": 0,
+      "open": 4464
+    },
+    ".tdata": {
+      "bytes": 2848,
+      "compared": 2834,
+      "open": 14
+    },
+    ".fini_array": {
+      "bytes": 8,
+      "compared": 0,
+      "open": 8
+    },
+    ".init_array": {
+      "bytes": 1344,
+      "compared": 0,
+      "open": 1344
+    },
+    ".data.rel.ro": {
+      "bytes": 964136,
+      "compared": 878248,
+      "open": 85888
+    },
+    ".dynamic": {
+      "bytes": 528,
+      "compared": 528,
+      "open": 0
+    },
+    ".got": {
+      "bytes": 60672,
+      "compared": 0,
+      "open": 60672
+    },
+    ".got.plt": {
+      "bytes": 2248,
+      "compared": 2248,
+      "open": 0
+    },
+    ".data": {
+      "bytes": 66536,
+      "compared": 62147,
+      "open": 4389
+    }
   },
   "toolchain_alignment": {
     "target_comment_stamps": [

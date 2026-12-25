@@ -1,0 +1,650 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+gcc version 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1)
+   Compiling libc v0.2.191
+   Compiling jobserver v0.1.35 ($BUILD/src/node115-db/vendor/jobserver-0.1.35)
+warning: direct cast of function item into an integer
+   --> $BUILD/src/node115-db/vendor/jobserver-0.1.35/src/unix.rs:389:48
+    |
+389 |             new.sa_sigaction = sigusr1_handler as usize;
+    |                                                ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+389 |             new.sa_sigaction = sigusr1_handler as *const () as usize;
+    |                                                ++++++++++++
+
+warning: `jobserver` (lib) generated 1 warning (run `cargo fix --lib -p jobserver` to apply 1 suggestion)
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling pkg-config v0.3.34
+   Compiling proc-macro2 v1.0.107
+   Compiling glob v0.3.4
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling clang-sys v1.9.1
+   Compiling prettyplease v0.2.37
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.4
+   Compiling minimal-lexical v0.2.1
+   Compiling regex-syntax v0.8.12
+   Compiling regex-automata v0.4.19
+   Compiling nom v7.1.3
+   Compiling libloading v0.8.9
+   Compiling syn v2.0.119
+   Compiling vcpkg v0.2.15
+   Compiling bindgen v0.65.1
+   Compiling libz-sys v1.1.33 ($BUILD/src/node115-db/vendor/libz-sys-1.1.33)
+   Compiling cexpr v0.6.0
+   Compiling regex v1.13.2
+   Compiling zstd-sys v2.2.0+zstd.1.6.0 ($BUILD/src/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0)
+   Compiling bzip2-sys v0.1.13+1.0.8 ($BUILD/src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8)
+   Compiling lz4-sys v1.11.1+lz4-1.10.0 ($BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0)
+   Compiling rustc-hash v1.1.0
+   Compiling lazy_static v1.5.1
+   Compiling lazycell v1.3.0
+   Compiling shlex v1.3.0
+   Compiling bitflags v1.3.2
+   Compiling peeking_take_while v0.1.2
+   Compiling librocksdb-sys v0.11.0+8.1.1 ($BUILD/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling snap v1.1.1 ($BUILD/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 ($BUILD/src/node115-startup-admission)
+warning: `extern` declarations without an explicit ABI are deprecated
+  --> $BUILD/src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/lib.rs:51:9
+   |
+51 |           extern {
+   |           ^^^^^^ help: explicitly specify the "C" ABI: `extern "C"`
+...
+57 | / abi_compat! {
+58 | |     pub fn BZ2_bzCompressInit(stream: *mut bz_stream,
+59 | |                               blockSize100k: c_int,
+60 | |                               verbosity: c_int,
+...  |
+68 | |     pub fn BZ2_bzDecompressEnd(stream: *mut bz_stream) -> c_int,
+69 | | }
+   | |_- in this macro invocation
+   |
+   = note: `#[warn(missing_abi)]` on by default
+   = note: this warning originates in the macro `abi_compat` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `bzip2-sys` (lib) generated 1 warning (run `cargo fix --lib -p bzip2-sys` to apply 1 suggestion)
+warning: unexpected `cfg` condition value: `wasi`
+ --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:6:13
+  |
+6 |     not(any(target_env = "wasi", target_os = "wasi"))
+  |             ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:12:13
+   |
+12 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:18:13
+   |
+18 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:24:13
+   |
+24 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:30:13
+   |
+30 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:36:13
+   |
+36 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `lz4-sys` (lib) generated 6 warnings
+   Compiling node115-reverse-path-components v0.1.0 ($BUILD/src/node115-reverse-path-components)
+   Compiling anyhow v1.0.86
+   Compiling node115-replica-end-height v0.1.0 ($BUILD/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 ($BUILD/src/node115-checkpoint-discovery)
+   Compiling node115-chain-name-codec v0.1.0 ($BUILD/src/node115-chain-name-codec)
+   Compiling node115-restore-copy v0.1.0 ($BUILD/src/node115-owned-db-open/restore-copy)
+   Compiling twox-hash v2.1.5 ($BUILD/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-owned-db-open v0.1.0 ($BUILD/src/node115-owned-db-open)
+   Compiling node115-storage-value-decode v0.1.0 ($BUILD/src/node115-storage-value-decode)
+   Compiling node115-spot-mark-codec v0.1.0 ($BUILD/src/node115-spot-mark-codec)
+   Compiling node115-db-hub-byte-key v0.1.0 ($BUILD/src/node115-db-hub-byte-key)
+   Compiling node115-indexed-artifact-variant v0.1.0 ($BUILD/src/node115-indexed-artifact-variant)
+   Compiling node115-block-handle-codec v0.1.0 ($BUILD/src/node115-block-handle-codec)
+   Compiling node115-checkpoint-plan v0.1.0 ($BUILD/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-db v0.1.0 ($BUILD/src/node115-db)
+   Compiling global-constants v0.1.0 ($BUILD/src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> $BUILD/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rocksdb v0.21.0
+   Compiling hub-ownership v0.1.0 ($BUILD/research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling core-cache v0.1.0 ($BUILD/work/core13-a/cache)
+   Compiling core-open v0.1.0 ($BUILD/work/core13-a)
+    Finished `release` profile [optimized] target(s) in 3m 20s
+   Compiling libc v0.2.191
+   Compiling jobserver v0.1.35 ($BUILD/src/node115-db/vendor/jobserver-0.1.35)
+warning: direct cast of function item into an integer
+   --> $BUILD/src/node115-db/vendor/jobserver-0.1.35/src/unix.rs:389:48
+    |
+389 |             new.sa_sigaction = sigusr1_handler as usize;
+    |                                                ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+389 |             new.sa_sigaction = sigusr1_handler as *const () as usize;
+    |                                                ++++++++++++
+
+warning: `jobserver` (lib) generated 1 warning (run `cargo fix --lib -p jobserver` to apply 1 suggestion)
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling pkg-config v0.3.34
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling glob v0.3.4
+   Compiling clang-sys v1.9.1
+   Compiling prettyplease v0.2.37
+   Compiling cfg-if v1.0.5
+   Compiling minimal-lexical v0.2.1
+   Compiling regex-syntax v0.8.12
+   Compiling memchr v2.8.4
+   Compiling nom v7.1.3
+   Compiling regex-automata v0.4.19
+   Compiling libloading v0.8.9
+   Compiling syn v2.0.119
+   Compiling bindgen v0.65.1
+   Compiling vcpkg v0.2.15
+   Compiling libz-sys v1.1.33 ($BUILD/src/node115-db/vendor/libz-sys-1.1.33)
+   Compiling regex v1.13.2
+   Compiling cexpr v0.6.0
+   Compiling zstd-sys v2.2.0+zstd.1.6.0 ($BUILD/src/node115-db/vendor/zstd-sys-2.2.0+zstd.1.6.0)
+   Compiling bzip2-sys v0.1.13+1.0.8 ($BUILD/src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8)
+   Compiling lz4-sys v1.11.1+lz4-1.10.0 ($BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0)
+   Compiling bitflags v1.3.2
+   Compiling lazy_static v1.5.1
+   Compiling shlex v1.3.0
+   Compiling peeking_take_while v0.1.2
+   Compiling lazycell v1.3.0
+   Compiling rustc-hash v1.1.0
+   Compiling librocksdb-sys v0.11.0+8.1.1 ($BUILD/src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1)
+warning: `extern` declarations without an explicit ABI are deprecated
+  --> $BUILD/src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/lib.rs:51:9
+   |
+51 |           extern {
+   |           ^^^^^^ help: explicitly specify the "C" ABI: `extern "C"`
+...
+57 | / abi_compat! {
+58 | |     pub fn BZ2_bzCompressInit(stream: *mut bz_stream,
+59 | |                               blockSize100k: c_int,
+60 | |                               verbosity: c_int,
+...  |
+68 | |     pub fn BZ2_bzDecompressEnd(stream: *mut bz_stream) -> c_int,
+69 | | }
+   | |_- in this macro invocation
+   |
+   = note: `#[warn(missing_abi)]` on by default
+   = note: this warning originates in the macro `abi_compat` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `bzip2-sys` (lib) generated 1 warning (run `cargo fix --lib -p bzip2-sys` to apply 1 suggestion)
+warning: unexpected `cfg` condition value: `wasi`
+ --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:6:13
+  |
+6 |     not(any(target_env = "wasi", target_os = "wasi"))
+  |             ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:12:13
+   |
+12 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:18:13
+   |
+18 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:24:13
+   |
+24 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:30:13
+   |
+30 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:36:13
+   |
+36 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `lz4-sys` (lib) generated 6 warnings
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling snap v1.1.1 ($BUILD/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 ($BUILD/src/node115-startup-admission)
+   Compiling node115-reverse-path-components v0.1.0 ($BUILD/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 ($BUILD/src/node115-replica-end-height)
+   Compiling rocksdb v0.21.0
+   Compiling node115-checkpoint-discovery v0.1.0 ($BUILD/src/node115-checkpoint-discovery)
+   Compiling node115-indexed-artifact-variant v0.1.0 ($BUILD/src/node115-indexed-artifact-variant)
+   Compiling node115-db-hub-byte-key v0.1.0 ($BUILD/src/node115-db-hub-byte-key)
+   Compiling node115-restore-copy v0.1.0 ($BUILD/src/node115-owned-db-open/restore-copy)
+   Compiling twox-hash v2.1.5 ($BUILD/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-storage-value-decode v0.1.0 ($BUILD/src/node115-storage-value-decode)
+   Compiling node115-owned-db-open v0.1.0 ($BUILD/src/node115-owned-db-open)
+   Compiling node115-block-handle-codec v0.1.0 ($BUILD/src/node115-block-handle-codec)
+   Compiling node115-checkpoint-plan v0.1.0 ($BUILD/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-db v0.1.0 ($BUILD/src/node115-db)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling evm-cache v0.1.0 ($BUILD/research/work-items/RE-009-node115-evm-open/cache)
+   Compiling evm-open v0.1.0 ($BUILD/research/work-items/RE-009-node115-evm-open)
+    Finished `release` profile [optimized] target(s) in 3m 16s
+warning: direct cast of function item into an integer
+   --> $BUILD/src/node115-db/vendor/jobserver-0.1.35/src/unix.rs:389:48
+    |
+389 |             new.sa_sigaction = sigusr1_handler as usize;
+    |                                                ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+389 |             new.sa_sigaction = sigusr1_handler as *const () as usize;
+    |                                                ++++++++++++
+
+warning: `jobserver` (lib) generated 1 warning (run `cargo fix --lib -p jobserver` to apply 1 suggestion)
+   Compiling anyhow v1.0.86
+warning: `extern` declarations without an explicit ABI are deprecated
+  --> $BUILD/src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/lib.rs:51:9
+   |
+51 |           extern {
+   |           ^^^^^^ help: explicitly specify the "C" ABI: `extern "C"`
+...
+57 | / abi_compat! {
+58 | |     pub fn BZ2_bzCompressInit(stream: *mut bz_stream,
+59 | |                               blockSize100k: c_int,
+60 | |                               verbosity: c_int,
+...  |
+68 | |     pub fn BZ2_bzDecompressEnd(stream: *mut bz_stream) -> c_int,
+69 | | }
+   | |_- in this macro invocation
+   |
+   = note: `#[warn(missing_abi)]` on by default
+   = note: this warning originates in the macro `abi_compat` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `bzip2-sys` (lib) generated 1 warning (run `cargo fix --lib -p bzip2-sys` to apply 1 suggestion)
+warning: unexpected `cfg` condition value: `wasi`
+ --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:6:13
+  |
+6 |     not(any(target_env = "wasi", target_os = "wasi"))
+  |             ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:12:13
+   |
+12 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:18:13
+   |
+18 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:24:13
+   |
+24 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:30:13
+   |
+30 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:36:13
+   |
+36 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `lz4-sys` (lib) generated 6 warnings
+   Compiling node115-chain-name-codec v0.1.0 ($BUILD/src/node115-chain-name-codec)
+   Compiling node115-spot-mark-codec v0.1.0 ($BUILD/src/node115-spot-mark-codec)
+   Compiling global-constants v0.1.0 ($BUILD/src/global-constants)
+warning: unused import: `read_aws_name_fallback`
+ --> $BUILD/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling hub-ownership v0.1.0 ($BUILD/research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling core-hub v0.1.0 ($BUILD/research/work-items/RE-009-node115-core-hub)
+    Finished `release` profile [optimized] target(s) in 13.01s
+warning: direct cast of function item into an integer
+   --> $BUILD/src/node115-db/vendor/jobserver-0.1.35/src/unix.rs:389:48
+    |
+389 |             new.sa_sigaction = sigusr1_handler as usize;
+    |                                                ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+389 |             new.sa_sigaction = sigusr1_handler as *const () as usize;
+    |                                                ++++++++++++
+
+warning: `jobserver` (lib) generated 1 warning (run `cargo fix --lib -p jobserver` to apply 1 suggestion)
+warning: `extern` declarations without an explicit ABI are deprecated
+  --> $BUILD/src/node115-db/vendor/bzip2-sys-0.1.13+1.0.8/lib.rs:51:9
+   |
+51 |           extern {
+   |           ^^^^^^ help: explicitly specify the "C" ABI: `extern "C"`
+...
+57 | / abi_compat! {
+58 | |     pub fn BZ2_bzCompressInit(stream: *mut bz_stream,
+59 | |                               blockSize100k: c_int,
+60 | |                               verbosity: c_int,
+...  |
+68 | |     pub fn BZ2_bzDecompressEnd(stream: *mut bz_stream) -> c_int,
+69 | | }
+   | |_- in this macro invocation
+   |
+   = note: `#[warn(missing_abi)]` on by default
+   = note: this warning originates in the macro `abi_compat` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `bzip2-sys` (lib) generated 1 warning (run `cargo fix --lib -p bzip2-sys` to apply 1 suggestion)
+warning: unexpected `cfg` condition value: `wasi`
+ --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:6:13
+  |
+6 |     not(any(target_env = "wasi", target_os = "wasi"))
+  |             ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:12:13
+   |
+12 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:18:13
+   |
+18 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:24:13
+   |
+24 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:30:13
+   |
+30 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `wasi`
+  --> $BUILD/src/node115-db/vendor/lz4-sys-1.11.1+lz4-1.10.0/src/lib.rs:36:13
+   |
+36 |     not(any(target_env = "wasi", target_os = "wasi"))
+   |             ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `target_env` are: ``, `gnu`, `macabi`, `mlibc`, `msvc`, `musl`, `newlib`, `nto70`, `nto71`, `nto71_iosock`, `nto80`, `ohos`, `p1`, `p2`, `p3`, `relibc`, `sgx`, `sim`, `uclibc`, and `v5`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `lz4-sys` (lib) generated 6 warnings
+warning: unused import: `read_aws_name_fallback`
+ --> $BUILD/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling core-hub v0.1.0 ($BUILD/research/work-items/RE-009-node115-core-hub)
+   Compiling evm-hub v0.1.0 ($BUILD/research/work-items/RE-009-node115-evm-hub)
+    Finished `release` profile [optimized] target(s) in 10.69s
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling parking_lot_core v0.9.12
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling cfg-if v1.0.5
+   Compiling lock_api v0.4.14
+   Compiling tikv-jemallocator v0.6.0
+   Compiling parking_lot v0.12.5
+   Compiling dir-lifetime v0.1.0 ($BUILD/research/work-items/RE-009-node115-owned-dir-lifetime)
+warning: associated function `initialize_build_mode` is never used
+  --> ../../../src/node115-db/src/owned_db_home/directory.rs:14:12
+   |
+11 | impl OwnedDbDir {
+   | --------------- associated function in this implementation
+...
+14 |     pub fn initialize_build_mode() {
+   |            ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `dir-lifetime` (bin "dir-lifetime") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 43s
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+warning: unused import: `read_aws_name_fallback`
+ --> $BUILD/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hub-ownership v0.1.0 ($BUILD/research/work-items/RE-009-node115-db-hub-ownership)
+   Compiling preflight-evm v0.1.0 ($BUILD/research/work-items/RE-009-node115-evm-restore-preflight)
+    Finished `release` profile [optimized] target(s) in 9.86s
+   Compiling libc v0.2.191 ($BUILD/src/net-utils/vendor/libc-0.2.191)
+   Compiling parking_lot_core v0.9.12 ($BUILD/src/net-utils/vendor/parking_lot_core-0.9.12)
+   Compiling find-msvc-tools v0.1.18 ($BUILD/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling shlex v2.0.1 ($BUILD/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling cc v1.14.0 ($BUILD/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling scopeguard v1.2.0 ($BUILD/src/net-utils/vendor/scopeguard-1.2.0)
+   Compiling smallvec v1.16.6 ($BUILD/src/net-utils/vendor/smallvec-1.16.6)
+   Compiling cfg-if v1.0.5 ($BUILD/src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling lock_api v0.4.14 ($BUILD/src/net-utils/vendor/lock_api-0.4.14)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 ($BUILD/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling snap v1.1.1 ($BUILD/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 ($BUILD/src/node115-startup-admission)
+   Compiling parking_lot v0.12.3 ($BUILD/src/net-utils/vendor/parking_lot-0.12.3)
+   Compiling node115-reverse-path-components v0.1.0 ($BUILD/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 ($BUILD/src/node115-replica-end-height)
+   Compiling dir-lifetime v0.1.0 ($BUILD/research/work-items/RE-009-i3910-evm-hub-owners/registry)
+   Compiling node115-checkpoint-discovery v0.1.0 ($BUILD/src/node115-checkpoint-discovery)
+   Compiling node115-owned-db-open v0.1.0 ($BUILD/src/node115-owned-db-open)
+   Compiling node115-db-hub-byte-key v0.1.0 ($BUILD/src/node115-db-hub-byte-key)
+   Compiling node115-block-handle-codec v0.1.0 ($BUILD/src/node115-block-handle-codec)
+   Compiling node115-checkpoint-plan v0.1.0 ($BUILD/src/node115-owned-db-open/checkpoint-plan)
+   Compiling twox-hash v2.1.5 ($BUILD/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-storage-value-decode v0.1.0 ($BUILD/src/node115-storage-value-decode)
+   Compiling node115-indexed-artifact-variant v0.1.0 ($BUILD/src/node115-indexed-artifact-variant)
+   Compiling node115-restore-copy v0.1.0 ($BUILD/src/node115-owned-db-open/restore-copy)
+   Compiling node115-db v0.1.0 ($BUILD/src/node115-db)
+   Compiling tikv-jemallocator v0.6.0 ($BUILD/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> $BUILD/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> $BUILD/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling owner v0.1.0 ($BUILD/research/work-items/RE-009-i3910-evm-hub-owners/owner)
+   Compiling evm-hub-owners v0.1.0 ($BUILD/research/work-items/RE-009-i3910-evm-hub-owners)
+    Finished `release` profile [optimized] target(s) in 2m 23s
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling cc v1.14.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling gc v0.1.0 ($BUILD/research/work-items/RE-015-node115-db-hub-dir/harness/gc)
+   Compiling hub v0.1.0 ($BUILD/research/work-items/RE-015-node115-db-hub-dir/harness/hub)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling app v0.1.0 ($BUILD/research/work-items/RE-015-node115-db-hub-dir/harness/app)
+    Finished `release` profile [optimized] target(s) in 1m 45s
+pyelftools 0.33
+Original static, unplaced destructor 219 f7f5e183dc81aecdd99821522e91725aa1e25f2bdd7f453c7444e7da0d56cd40
+dir-lifetime 1401 35 5fd109f2d3b43a6c513c708cd0193b531e67ec5244a88502ed65dd727280e099 CIE/FDE/LSDA 32 84 36
+preflight-evm 657 34 57df2572bc214f80f7a5d4cb87767f528104a8e4325cc51669c739323f697c9d CIE/FDE/LSDA 32 76 60
+evm-hub 1212 49 660e9b6ba515e638b401cf53aeed41a02be6f9a2aaa5d9748cfe544e379538e9 CIE/FDE/LSDA 32 84 136
+evm-open 1147 45 a5af24126886a3b4fb9a0b04d30064bb6c846b113a21ae7801325da4f20846f4 CIE/FDE/LSDA 32 84 100
+core-hub 949 44 8b6112c0850cd52051ee2bd19897af347c3871b99b365008a6612a8dd300e4ce CIE/FDE/LSDA 32 84 96
+evm-hub-owners 322 13 6c192b998685ae1dac60256040ab00cc2964ce3f4c1d26bbeed23a9ef61d3b25 CIE/FDE/LSDA 32 56 25
+app 508 21 4cdcacfe951812714be657fbac54de6c8f8ba3f53772360524990bd28ffab290 CIE/FDE/LSDA 32 60 26
+core-open 2948 90 68836aa25a6198fd6d48c8eda02d5a2b5d2a74ac888ad49f3b98ed62c55f3e8f CIE/FDE/LSDA 32 84 228
+   Compiling dir-lifetime v0.1.0 ($BUILD/research/work-items/owner-alt)
+warning: unused import: `build_mode`
+ --> owner.rs:6:20
+  |
+6 | use dir_lifetime::{build_mode, singleton};
+  |                    ^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `initialize_build_mode` is never used
+  --> directory.rs:14:12
+   |
+11 | impl OwnedDbDir {
+   | --------------- associated function in this implementation
+...
+14 |     pub fn initialize_build_mode() {
+   |            ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `dir-lifetime` (bin "dir-lifetime") generated 2 warnings (run `cargo fix --bin "dir-lifetime" -p dir-lifetime` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 6.55s
+pyelftools 0.33
+dir-lifetime 231 14 4bd503e1280205186f56a375d4638047f9ac5a2d4f12ef571e6e3dc23e74541d CIE/FDE/LSDA 32 72 32
+16d27f76ced6aef8d55e08a23848a3681f6bb65525d2a59a66f8089a50c20705  -

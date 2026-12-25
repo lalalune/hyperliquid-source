@@ -206,23 +206,15 @@
       "end": 25968350,
       "target_body_sha256": "f72c126aea76c6df1612fede69114838e881fc7de3a863c072afe126eab75a13",
       "source": {
-        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-vaults-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 1636,
         "length": 8286,
-        "body_sha256": "8a8c3fc39eea980a2fe3349385dee3a06d8d21b1c881a9191bad93d152327673"
+        "body_sha256": "f72c126aea76c6df1612fede69114838e881fc7de3a863c072afe126eab75a13"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-vaults-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-json-nbr-18c1e80",
         "label": "rmp_serde::decode::Deserializer<R,C>::any_inner::hab5d88d144fb7b76 (0x18c1e80)",
@@ -232,22 +224,49 @@
         "end": 25968350,
         "target_body_sha256": "f72c126aea76c6df1612fede69114838e881fc7de3a863c072afe126eab75a13",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-json-harness-neighbours/bodies.bin",
+          "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 2566,
+          "offset": 0,
           "length": 8286,
-          "body_sha256": "6e2f818f4b8a5c429ed7f763335e580f556f4631135a2acb4585f0c6c8425536"
+          "body_sha256": "8a8c3fc39eea980a2fe3349385dee3a06d8d21b1c881a9191bad93d152327673"
         },
         "source_kind": "sysroot and published-crate rebuild",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-001-node115-foundation-json-harness-neighbours/census.json",
+        "evidence": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-json-harness-neighbours/census.json",
+          "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
           "pointer": [
-            "windows",
-            7,
+            "records",
+            0,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-json-nbr-18c1e80",
+          "label": "rmp_serde::decode::Deserializer<R,C>::any_inner::hab5d88d144fb7b76 (0x18c1e80)",
+          "component": "vaults",
+          "target": "node115",
+          "start": 25960064,
+          "end": 25968350,
+          "target_body_sha256": "f72c126aea76c6df1612fede69114838e881fc7de3a863c072afe126eab75a13",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-json-harness-neighbours/bodies.bin",
+            "encoding": "binary",
+            "offset": 2566,
+            "length": 8286,
+            "body_sha256": "6e2f818f4b8a5c429ed7f763335e580f556f4631135a2acb4585f0c6c8425536"
+          },
+          "source_kind": "sysroot and published-crate rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-001-node115-foundation-json-harness-neighbours/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-json-harness-neighbours/census.json",
+            "pointer": [
+              "windows",
+              7,
+              "relocations"
+            ]
+          }
         }
       }
     },

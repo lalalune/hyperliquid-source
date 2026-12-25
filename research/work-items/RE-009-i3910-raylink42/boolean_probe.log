@@ -1,0 +1,34 @@
+warning: struct `Owned` is never constructed
+  --> padded.rs:24:8
+   |
+24 | struct Owned<T, const ID: usize>(T);
+   |        ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `release` is never used
+  --> padded.rs:27:13
+   |
+27 |     safe fn release(id: usize, field: *mut ());
+   |             ^^^^^^^
+
+warning: 2 warnings emitted
+
+warning: struct `Owned` is never constructed
+  --> moved.rs:24:8
+   |
+24 | struct Owned<T, const ID: usize>(T);
+   |        ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `release` is never used
+  --> moved.rs:27:13
+   |
+27 |     safe fn release(id: usize, field: *mut ());
+   |             ^^^^^^^
+
+warning: 2 warnings emitted
+
+padded offset 484 one-byte descriptor +0x188 1131 e52927ffa623391a5f471a39c5d93ce88047cffdeaf7730532ba7e536e3d3766 equal True
+moved offset 487 one-byte descriptor +0x188 1131 3315ceef8b22944a2de7dcb2d2b1a86f58ed80a99bf910507adfa6c3dcd51de3 equal False

@@ -1,0 +1,28 @@
+Static local replay with saved Linux objects
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS fresh objects 8 units 20 functions 0c130bd7ec24051765695de521159060494da91ca66f034cbedb2fbaf49fa291
+PASS hidden 0x0 plan 82d7ebadb6721d6daef435070e138c6488aa9935431e27846de65941d9c1128d
+PASS hidden 0xcc plan 82d7ebadb6721d6daef435070e138c6488aa9935431e27846de65941d9c1128d
+PASS predictions.json 31365 82d7ebadb6721d6daef435070e138c6488aa9935431e27846de65941d9c1128d
+PASS 0x17fbb40 length 93 bcaa4e476af211188184afe30a637062b384380c84974470a49a3bbbce07cb5b fields 4 FDE 0xcd3220 LSDA None prior masks 2 prior raw 86
+PASS 0x21d8eb0 drop 445 9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892 fields 15 FDE 0x10dc0a0 LSDA 0x1fff34 prior masks 7 prior raw 423
+PASS 0x21df140 json_owned 100 4ed066c10f20c3df9175db5e934f63950e2283b501ab1a0556be2df9c25623ca fields 6 FDE 0x10dd0c0 LSDA 0x20079c prior masks 6 prior raw 76
+PASS 21 incoming Storage calls, 25 predicted fields, 638/638 raw, no masks
+PASS 5 incompatible bindings, changed 21-cell table, 28 isolated byte flips
+LIMIT allocator adapter is a size mismatch, no equivalence for allocator or whole binary
+PASS comparison.json 26343 8466db989dbf2af869577bf255652c432d120598e3cb77c51be483f1f709b4c9
+PASS placed.bin 638 67a25f551ec0e71d1b9a6f2713552bfb242fc77e45bcd875bf0a9dc7b5bfecef
+Static optimized replay with the saved compiler export
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS stored compiler capture 8 units 20 functions 0c130bd7ec24051765695de521159060494da91ca66f034cbedb2fbaf49fa291
+PASS hidden 0x0 plan 82d7ebadb6721d6daef435070e138c6488aa9935431e27846de65941d9c1128d
+PASS hidden 0xcc plan 82d7ebadb6721d6daef435070e138c6488aa9935431e27846de65941d9c1128d
+PASS predictions.json 31365 82d7ebadb6721d6daef435070e138c6488aa9935431e27846de65941d9c1128d
+PASS 0x17fbb40 length 93 bcaa4e476af211188184afe30a637062b384380c84974470a49a3bbbce07cb5b fields 4 FDE 0xcd3220 LSDA None prior masks 2 prior raw 86
+PASS 0x21d8eb0 drop 445 9fcdf1acb01753119ae5d9e41b3ccb1354827912ed040cd481e1b83952b46892 fields 15 FDE 0x10dc0a0 LSDA 0x1fff34 prior masks 7 prior raw 423
+PASS 0x21df140 json_owned 100 4ed066c10f20c3df9175db5e934f63950e2283b501ab1a0556be2df9c25623ca fields 6 FDE 0x10dd0c0 LSDA 0x20079c prior masks 6 prior raw 76
+PASS 21 incoming Storage calls, 25 predicted fields, 638/638 raw, no masks
+PASS 5 incompatible bindings, changed 21-cell table, 28 isolated byte flips
+LIMIT allocator adapter is a size mismatch, no equivalence for allocator or whole binary
+PASS comparison.json 26343 8466db989dbf2af869577bf255652c432d120598e3cb77c51be483f1f709b4c9
+PASS placed.bin 638 67a25f551ec0e71d1b9a6f2713552bfb242fc77e45bcd875bf0a9dc7b5bfecef

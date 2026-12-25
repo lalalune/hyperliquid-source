@@ -1,0 +1,158 @@
+=== Worker 04   nice -n 17 taskset -c 6 bash packet/build.sh pinned repo ===
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7 pyelftools 0.33
+both
+bf46f221e97d0e165c26af4f7c5b5f5497f45d392b5b97eab0e73157288907fe  libprobe.so
+000000000001a390 000000000000006b T expose
+000000000001a400 000000000000004f T force_only
+00000000000168b0 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+0000000000016a00 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+0000000000036c30 000000000000021c t <std::sys::sync::once::futex::Once>::call
+0000000000016a50 000000000000093c t base::build_mode::argument_summary
+000000000004dcc0 0000000000000020 d base::build_mode::ARGUMENTS
+read
+8615b73f8e126617956a28d124b292895501d9310dfff15f3060a15489b5cc3e  libprobe.so
+000000000001a340 000000000000006b T expose
+0000000000016860 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+00000000000169b0 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+0000000000036b80 000000000000021c t <std::sys::sync::once::futex::Once>::call
+0000000000016a00 000000000000093c t base::build_mode::argument_summary
+000000000004dc10 0000000000000020 d base::build_mode::ARGUMENTS
+plain
+befedf28fef36ff41613ba979cfe752b53a84e0035853260b16b0d5431b99a6a  libprobe.so
+000000000001a4a0 000000000000006b T expose
+000000000001a510 0000000000000045 T force_only
+0000000000016960 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+0000000000016ab0 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+0000000000036d30 000000000000021c t <std::sys::sync::once::futex::Once>::call
+0000000000016b00 000000000000093c t base::build_mode::argument_summary
+000000000004de18 0000000000000020 d base::build_mode::ARGUMENTS
+explicit
+1c89498b4a4a8c630500422a9b8c800fef9062b0741be602a9d6c0f3ba3ed33b  libprobe.so
+000000000001a500 0000000000000051 T expose
+000000000001a560 0000000000000049 T force_only
+0000000000016980 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+000000000001a370 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+0000000000016ad0 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+000000000001a3c0 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+0000000000036d80 000000000000021c t <std::sys::sync::once::futex::Once>::call
+0000000000016b20 000000000000093c t base::build_mode::argument_summary
+000000000004de70 0000000000000020 d base::build_mode::ARGUMENTS
+faabc19c4d0b21d4dc14f0deb4241052d73fedef1e409249b2a2a910d1aa6ab1  standalone.so
+4661ef586cf2f4f43db705565e82f3beb8666489c24265c543c04878f0522eea  owner.so
+6b94c3999b7994ae52c3acb9b8c848c7ee207c4b16075cd839065a967801d1a4  shared.so
+a5406bd64b7a72cdee1da198bdd0744d9088c93f00da81a80ec142ba78d889aa  integrated.so
+=== Worker 04   nice -n 17 taskset -c 6 python3 -u -B packet/verify.py --root repo --objects pinned --sources --self-test ===
+TARGET a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS source pins 528
+PASS 25 FDEs 35521 bytes 7715 instructions 140 operands
+PASS 50 loads 51 tests 45 Once calls
+REJOIN {'direct': 39, 'bpl<=20': 6} precomputed captures 5
+UNWIND {'cleanup': 28, 'no landing': 17}
+PASS 52 direct Once sites = 45 ARGUMENTS + 7 GLOBAL_HOME. Unresolved register/base edges 64
+PASS Once receiver, String stores, trailing-slash panic, poison, waiter wake, directory release
+PASS abstraction 15 states 22 changing edges, reachable words [0, 1, 2, 3, 5]
+PASS fresh linked Rust comparisons
+BODY 0x1560a40 bytes 107 raw equal 67 fields 10 fixed equal 67 LSDA rows 0
+BODY 0x5c87d50 bytes 540 raw equal 508 fields 10 fixed equal 500 LSDA rows 3
+BODY 0x155fd80 bytes 78 raw equal 66 fields 3 fixed equal 66 LSDA rows 0
+BODY 0x1568980 bytes 78 raw equal 66 fields 3 fixed equal 66 LSDA rows 0
+BODY 0x1568de0 bytes 2364 raw equal 2149 fields 54 fixed equal 2148 LSDA rows 12
+BODY 0x5c9d1a0 bytes 29 raw equal 19 fields 3 fixed equal 17 LSDA rows 0
+INTEGRATED 0x1560a40 raw equal 67 fixed equal 67
+INTEGRATED 0x5c87d50 raw equal 508 fixed equal 500
+INTEGRATED 0x155fd80 raw equal 66 fixed equal 66
+INTEGRATED 0x1568980 raw equal 67 fixed equal 66
+INTEGRATED 0x5c9d1a0 raw equal 19 fixed equal 17
+SOURCE standalone [('node115_base', 2598, 7), ('node115_checkpoint_discovery', 2598, 15), ('node115_db', 46, 3)]
+SOURCE owner [('node115_base', 2598, 7), ('node115_db', 46, 3)]
+SOURCE shared [('node115_base', 2598, 23)]
+SOURCE integrated [('node115_base', 2598, 10)]
+PASS feature-enabled directory and last Arc release, three scan calls, one base cell
+PASS rejected 226 controls {'operand': 140, 'force': 45, 'capture': 5, 'control-flow': 5, 'dynamic': 5, 'other-object': 1, 'initial': 1, 'dispatch': 1, 'transition': 20, 'exception': 1, 'model': 2}
+=== Worker 05   nice -n 17 taskset -c 6 bash packet/build.sh pinned repo ===
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7 pyelftools 0.33
+both
+bf46f221e97d0e165c26af4f7c5b5f5497f45d392b5b97eab0e73157288907fe  libprobe.so
+000000000001a390 000000000000006b T expose
+000000000001a400 000000000000004f T force_only
+00000000000168b0 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+0000000000016a00 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+0000000000036c30 000000000000021c t <std::sys::sync::once::futex::Once>::call
+0000000000016a50 000000000000093c t base::build_mode::argument_summary
+000000000004dcc0 0000000000000020 d base::build_mode::ARGUMENTS
+read
+8615b73f8e126617956a28d124b292895501d9310dfff15f3060a15489b5cc3e  libprobe.so
+000000000001a340 000000000000006b T expose
+0000000000016860 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+00000000000169b0 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+0000000000036b80 000000000000021c t <std::sys::sync::once::futex::Once>::call
+0000000000016a00 000000000000093c t base::build_mode::argument_summary
+000000000004dc10 0000000000000020 d base::build_mode::ARGUMENTS
+plain
+befedf28fef36ff41613ba979cfe752b53a84e0035853260b16b0d5431b99a6a  libprobe.so
+000000000001a4a0 000000000000006b T expose
+000000000001a510 0000000000000045 T force_only
+0000000000016960 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+0000000000016ab0 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+0000000000036d30 000000000000021c t <std::sys::sync::once::futex::Once>::call
+0000000000016b00 000000000000093c t base::build_mode::argument_summary
+000000000004de18 0000000000000020 d base::build_mode::ARGUMENTS
+explicit
+1c89498b4a4a8c630500422a9b8c800fef9062b0741be602a9d6c0f3ba3ed33b  libprobe.so
+000000000001a500 0000000000000051 T expose
+000000000001a560 0000000000000049 T force_only
+0000000000016980 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+000000000001a370 000000000000004e t <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<alloc::string::String
+0000000000016ad0 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+000000000001a3c0 000000000000004e t <<std::sync::once::Once>::call_once_force<<std::sync::lazy_lock::LazyLock<alloc::string::String>
+0000000000036d80 000000000000021c t <std::sys::sync::once::futex::Once>::call
+0000000000016b20 000000000000093c t base::build_mode::argument_summary
+000000000004de70 0000000000000020 d base::build_mode::ARGUMENTS
+faabc19c4d0b21d4dc14f0deb4241052d73fedef1e409249b2a2a910d1aa6ab1  standalone.so
+4661ef586cf2f4f43db705565e82f3beb8666489c24265c543c04878f0522eea  owner.so
+6b94c3999b7994ae52c3acb9b8c848c7ee207c4b16075cd839065a967801d1a4  shared.so
+a5406bd64b7a72cdee1da198bdd0744d9088c93f00da81a80ec142ba78d889aa  integrated.so
+=== Worker 05   nice -n 17 taskset -c 6 python3 -u -B packet/verify.py --root repo --objects pinned --sources --self-test ===
+TARGET a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS source pins 528
+PASS 25 FDEs 35521 bytes 7715 instructions 140 operands
+PASS 50 loads 51 tests 45 Once calls
+REJOIN {'direct': 39, 'bpl<=20': 6} precomputed captures 5
+UNWIND {'cleanup': 28, 'no landing': 17}
+PASS 52 direct Once sites = 45 ARGUMENTS + 7 GLOBAL_HOME. Unresolved register/base edges 64
+PASS Once receiver, String stores, trailing-slash panic, poison, waiter wake, directory release
+PASS abstraction 15 states 22 changing edges, reachable words [0, 1, 2, 3, 5]
+PASS fresh linked Rust comparisons
+BODY 0x1560a40 bytes 107 raw equal 67 fields 10 fixed equal 67 LSDA rows 0
+BODY 0x5c87d50 bytes 540 raw equal 508 fields 10 fixed equal 500 LSDA rows 3
+BODY 0x155fd80 bytes 78 raw equal 66 fields 3 fixed equal 66 LSDA rows 0
+BODY 0x1568980 bytes 78 raw equal 66 fields 3 fixed equal 66 LSDA rows 0
+BODY 0x1568de0 bytes 2364 raw equal 2149 fields 54 fixed equal 2148 LSDA rows 12
+BODY 0x5c9d1a0 bytes 29 raw equal 19 fields 3 fixed equal 17 LSDA rows 0
+INTEGRATED 0x1560a40 raw equal 67 fixed equal 67
+INTEGRATED 0x5c87d50 raw equal 508 fixed equal 500
+INTEGRATED 0x155fd80 raw equal 66 fixed equal 66
+INTEGRATED 0x1568980 raw equal 67 fixed equal 66
+INTEGRATED 0x5c9d1a0 raw equal 19 fixed equal 17
+SOURCE standalone [('node115_base', 2598, 7), ('node115_checkpoint_discovery', 2598, 15), ('node115_db', 46, 3)]
+SOURCE owner [('node115_base', 2598, 7), ('node115_db', 46, 3)]
+SOURCE shared [('node115_base', 2598, 23)]
+SOURCE integrated [('node115_base', 2598, 10)]
+PASS feature-enabled directory and last Arc release, three scan calls, one base cell
+PASS rejected 226 controls {'operand': 140, 'force': 45, 'capture': 5, 'control-flow': 5, 'dynamic': 5, 'other-object': 1, 'initial': 1, 'dispatch': 1, 'transition': 20, 'exception': 1, 'model': 2}

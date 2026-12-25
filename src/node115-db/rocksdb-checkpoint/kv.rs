@@ -9,6 +9,16 @@ use std::{io, path::Path};
 
 use crate::owned::options_for_shard;
 
+impl crate::OwnedDatabase {
+    /// #115 0x58287c0 takes ownership of a separate batch on every call.
+    /// Archive forwarding uses a single put per batch with default write options.
+    pub fn write_single(&self, key: &[u8], value: &[u8]) -> Result<(), rocksdb::Error> {
+        let mut batch = WriteBatch::default();
+        batch.put(key, value);
+        self.write(batch)
+    }
+}
+
 /// A native shard using the same cache, block and write-buffer profiles as the
 /// existing owned native open path. The caller owns exclusive directory access.
 pub struct NativeShardKvStore {

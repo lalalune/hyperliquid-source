@@ -2,33 +2,32 @@
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
  "component": "staking",
  "issue": 3928,
- "windows": 115,
- "bytes": 223318,
- "raw_equal_bytes_before": 211060,
- "raw_equal_bytes_gain": 12258,
- "relocations_placed": 3516,
+ "windows": 119,
+ "bytes": 241165,
+ "raw_equal_bytes_before": 228132,
+ "raw_equal_bytes_gain": 13033,
+ "relocations_placed": 3725,
  "placed_by_rule": {
-  "field": 49,
+  "field": 57,
   "slot": 143,
-  "symbol": 3324
+  "symbol": 3525
  },
  "destination_checks": {
   "got-slot-resolves-to-data-object": 31,
-  "got-slot-resolves-to-function": 378,
+  "got-slot-resolves-to-function": 454,
   "got-slot-resolves-to-recorded-target": 143,
-  "got-slot-resolves-to-unregistered-code": 2,
   "literal-bytes": 47,
-  "plt-import": 39,
+  "plt-import": 45,
   "plt-name": 22,
-  "recorded-by-source-packet": 955,
-  "registered-function-start": 1899
+  "recorded-by-source-packet": 984,
+  "registered-function-start": 1999
  },
  "controls": {
-  "changed_instruction_byte_rejected": 115,
-  "moved_destination_rejected": 3516,
-  "window_moved_by_4_rejected": 115
+  "changed_instruction_byte_rejected": 119,
+  "moved_destination_rejected": 3725,
+  "window_moved_by_4_rejected": 119
  },
- "placed_sha256": "70709e9397799c0a5a8e80569d3b34cbaaf3a566a6b99517ec007bc028e7c37d",
+ "placed_sha256": "d4f85e78ebc81d326a0d4e004f699dd2a33ddffb6dbe5bd57986dbd187eda130",
  "records": [
   {
    "id": "node115-staking-epoch-bytes-1802e30",
@@ -1011,6 +1010,20 @@
    "raw_equal_bytes": 770
   },
   {
+   "id": "node115-staking-jailing-actions-3c3c260",
+   "start": 63160928,
+   "end": 63164337,
+   "replaced_evidence": "research/work-items/RE-008-node115-staking-jailing-identity/records.json",
+   "replaced_body_sha256": "e8ae38315f43b21ad27a37e3494c173fa1358b88dff520bba9578f26bc43f91f",
+   "source_evidence": "research/work-items/RE-008-node115-staking-jailing-identity/records.json",
+   "source_body_sha256": "e8ae38315f43b21ad27a37e3494c173fa1358b88dff520bba9578f26bc43f91f",
+   "body_sha256": "b387996ef14332e6b19e43707973a90126307b0471d0d890adae6acc92a196b7",
+   "offset": 132733,
+   "relocations": 52,
+   "raw_equal_bytes_before": 3216,
+   "raw_equal_bytes": 3409
+  },
+  {
    "id": "node115-staking-batch-gate-3c3cfc0",
    "start": 63164352,
    "end": 63164981,
@@ -1019,7 +1032,7 @@
    "source_evidence": "research/work-items/RE-008-i3928-staking-batch-gate-115/records.json",
    "source_body_sha256": "98c96f39994dbd3fcdeebbb0e9c9a7e0f9a0a42f34a1c4dff1028d1787e5b714",
    "body_sha256": "0fd14c61b7951d1b8c6b26527daf57de6d4de0c8e0905930ec72a9f1c54c02c9",
-   "offset": 132733,
+   "offset": 136142,
    "relocations": 3,
    "raw_equal_bytes_before": 617,
    "raw_equal_bytes": 629
@@ -1033,7 +1046,7 @@
    "source_evidence": "research/work-items/RE-008-i3928-staking-owner-lookup-115/records.json",
    "source_body_sha256": "c6fb355df5d485e05011be5a2a37bf71ed7b642a41b4ca3ec1201c7d5b9f4325",
    "body_sha256": "041fe7bc5a03b8bf3e6578be719229f1ef650385c3707495bfb8dedc477f0a7d",
-   "offset": 133362,
+   "offset": 136771,
    "relocations": 1,
    "raw_equal_bytes_before": 569,
    "raw_equal_bytes": 573
@@ -1047,7 +1060,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-10/records.json",
    "source_body_sha256": "08b726dee39f0196c790f8645e9a2ecf45ebc6bf30584275fd5f10f9e0b4dff9",
    "body_sha256": "dd68c7f89a64d5119c7623c3a2a869e8db5521436c8d59bfc56cb21ab5386db6",
-   "offset": 133935,
+   "offset": 137344,
    "relocations": 7,
    "raw_equal_bytes_before": 369,
    "raw_equal_bytes": 377
@@ -1061,7 +1074,7 @@
    "source_evidence": "research/work-items/RE-008-i3928-staking-profile-signer-115/records.json",
    "source_body_sha256": "0f1bbc93ab7bb4713bb8ac2358da54e4016ad978c5682beff383612088f03e00",
    "body_sha256": "501fae77fd88a7e2e4c5527fd90ad31b864ec35c98c8b8e445b65793031d52c8",
-   "offset": 134312,
+   "offset": 137721,
    "relocations": 3,
    "raw_equal_bytes_before": 467,
    "raw_equal_bytes": 477
@@ -1075,7 +1088,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-22/records.json",
    "source_body_sha256": "1dd92457a11346a395ed87f139e0c00657bc40aaadcdbe6e47c9556fcb4e2f57",
    "body_sha256": "97f32926768c448528df87ebf20f75a1d45bd4bc6176679969266f8119175638",
-   "offset": 134789,
+   "offset": 138198,
    "relocations": 31,
    "raw_equal_bytes_before": 3080,
    "raw_equal_bytes": 3191
@@ -1089,7 +1102,7 @@
    "source_evidence": "research/work-items/RE-008-node115-withdrawal-queue-split-off/records.json",
    "source_body_sha256": "d93331c3a9ecac8a01dbce6de819073e37ad64a97c0dcfa3ef0d6b7d24dba131",
    "body_sha256": "862f0ddf864d153bd0816e9b73dc6c250ac4980019a56e4ab47fd8e9cf29c58d",
-   "offset": 137980,
+   "offset": 141389,
    "relocations": 25,
    "raw_equal_bytes_before": 1705,
    "raw_equal_bytes": 1799
@@ -1103,7 +1116,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-eligibility-identity/records.json",
    "source_body_sha256": "f0c2eab063506440e245b7171d2c90cd491f13ef325850ada8554cb1caa4f53e",
    "body_sha256": "f579b472d739aa3b2738d4948c116dc22eeca76c6673a9e0374164e3d8c1d251",
-   "offset": 139779,
+   "offset": 143188,
    "relocations": 9,
    "raw_equal_bytes_before": 1352,
    "raw_equal_bytes": 1384
@@ -1117,7 +1130,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-lock-and-debit-identity/records.json",
    "source_body_sha256": "41b3cdbb139c682f687a93185d8959633223a160ab0c567aa2ff1212c8a1d009",
    "body_sha256": "c3b2a42db0d7af923f7ec2b0fef1c4c19d195fafc9c59cc5d9a6376a9322f9c8",
-   "offset": 141163,
+   "offset": 144572,
    "relocations": 4,
    "raw_equal_bytes_before": 569,
    "raw_equal_bytes": 584
@@ -1131,7 +1144,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-13/records.json",
    "source_body_sha256": "263cb2607ca4cf7a03e7d4fa731ef00da8cba8d7e90d678eb4d0baadfc96a663",
    "body_sha256": "85a668860f0d46dd109cb42121333739031b75195a52ac758aed341ed961cb42",
-   "offset": 141747,
+   "offset": 145156,
    "relocations": 19,
    "raw_equal_bytes_before": 1337,
    "raw_equal_bytes": 1373
@@ -1145,7 +1158,7 @@
    "source_evidence": "research/work-items/RE-008-staking-expiry-collector-3d6e9d0/census.json",
    "source_body_sha256": "644d56d07a7767d5a217d89cefacab62ef4d1462cd18470f97a6b071b8ce673f",
    "body_sha256": "ee40ef8aec16ded04185eef50953578e1a267842eba0176ba30261f9fbb51a1f",
-   "offset": 143120,
+   "offset": 146529,
    "relocations": 13,
    "raw_equal_bytes_before": 972,
    "raw_equal_bytes": 1021
@@ -1159,7 +1172,7 @@
    "source_evidence": "research/work-items/RE-008-staking-current-collector-3daca10/census.json",
    "source_body_sha256": "c14fda755a33a5e0f039d275ff5eab416b73be09a00edcc99273a2114c101328",
    "body_sha256": "081dee574687e0eeb9cd8c8a105e325569c2ef21189c020a32842da210c30e87",
-   "offset": 144141,
+   "offset": 147550,
    "relocations": 12,
    "raw_equal_bytes_before": 1179,
    "raw_equal_bytes": 1223
@@ -1173,7 +1186,7 @@
    "source_evidence": "research/work-items/RE-008-staking-signer-rows-3dbfff0/census.json",
    "source_body_sha256": "d6638853f8db6eca6c169c45971a6c05d3409ffcdda4c09caec5eb706d363f64",
    "body_sha256": "9b308ba67a328f9851b0552ea65a20f5192bd58792941ad3bb22db698d2b252c",
-   "offset": 145364,
+   "offset": 148773,
    "relocations": 20,
    "raw_equal_bytes_before": 1781,
    "raw_equal_bytes": 1858
@@ -1187,7 +1200,7 @@
    "source_evidence": "research/work-items/RE-008-staking-profile-signers-3dc9ec0/census.json",
    "source_body_sha256": "9a074294d7d45a63d5da5834a6179b3c39394ed03a702dc7efab2a60c127f561",
    "body_sha256": "bbd7523a1c1f1c86743ebbb5a24d2ea2b0294f3070ec65f5a47ae2bc92de713a",
-   "offset": 147222,
+   "offset": 150631,
    "relocations": 8,
    "raw_equal_bytes_before": 850,
    "raw_equal_bytes": 881
@@ -1201,7 +1214,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-6/records.json",
    "source_body_sha256": "c118529ae4df6b42c5c0b4c291535969460489e765c6563fa66435d6a59282d5",
    "body_sha256": "122f40b7dadf5ed1de469a75a8373ab5d749e801bc3ae3c568276f44f85f7227",
-   "offset": 148103,
+   "offset": 151512,
    "relocations": 12,
    "raw_equal_bytes_before": 1349,
    "raw_equal_bytes": 1363
@@ -1215,7 +1228,7 @@
    "source_evidence": "research/work-items/RE-008-node115-cstaking-map-readers/records.json",
    "source_body_sha256": "9927670c1865fc1b7a804163bde3dfbddf8e278f17b66e4e9dffc120dacd3850",
    "body_sha256": "3903ef6eb9b7c4dcf3a218fe769da9219e65674373ef5ed7e379756e627d121e",
-   "offset": 149466,
+   "offset": 152875,
    "relocations": 349,
    "raw_equal_bytes_before": 22416,
    "raw_equal_bytes": 23658
@@ -1229,10 +1242,24 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-address-set-writers/records.json",
    "source_body_sha256": "5af211e18048d3a64ae9edddaae01a620058132158961f6159ed19ab219da2c1",
    "body_sha256": "57e5e43ed2188b48ec8b11da311093271bb12a2f5235d2c744efa5c87870e53c",
-   "offset": 173124,
+   "offset": 176533,
    "relocations": 13,
    "raw_equal_bytes_before": 643,
    "raw_equal_bytes": 692
+  },
+  {
+   "id": "node115-staking-address-map-writer-4159450",
+   "start": 68523088,
+   "end": 68525964,
+   "replaced_evidence": "research/work-items/RE-008-node115-staking-address-map-writer/records.json",
+   "replaced_body_sha256": "ffb055e8810d97715b3d3ba3aac7666a52c737d3b62a4344422bd0f358bc9719",
+   "source_evidence": "research/work-items/RE-008-node115-staking-address-map-writer/records.json",
+   "source_body_sha256": "ffb055e8810d97715b3d3ba3aac7666a52c737d3b62a4344422bd0f358bc9719",
+   "body_sha256": "b9e4e60fff6cdca8531ebae3ad2ebff358486ed27bd3862c3cb20d68e2017f72",
+   "offset": 177225,
+   "relocations": 38,
+   "raw_equal_bytes_before": 2734,
+   "raw_equal_bytes": 2876
   },
   {
    "id": "node115-staking-write-set-borrowed-41730d0",
@@ -1243,7 +1270,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-address-set-writers/records.json",
    "source_body_sha256": "f5390db92c429ced379c4148b34d7d8a659cd082b7dc3862ce6a7020da2ec4d7",
    "body_sha256": "fc7ae087642edacfa587d7bdde7109dba66f571bbffeb648d54f93859417eef3",
-   "offset": 173816,
+   "offset": 180101,
    "relocations": 13,
    "raw_equal_bytes_before": 643,
    "raw_equal_bytes": 692
@@ -1257,7 +1284,7 @@
    "source_evidence": "research/work-items/RE-008-staking-jailed-history-420bba0/census.json",
    "source_body_sha256": "1f746aa3b75c914d6b9028425a2cce20c8943942141ec209e0cc8de72d383cdc",
    "body_sha256": "599321fc22dc5091e514585ef35a9d00dcc2f1fcd29bc8bb60c7429da9e57399",
-   "offset": 174508,
+   "offset": 180793,
    "relocations": 7,
    "raw_equal_bytes_before": 516,
    "raw_equal_bytes": 544
@@ -1271,7 +1298,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-7/records.json",
    "source_body_sha256": "a0ad13e1fd97c6b7564510d7e4fa66b312eb82927cc1301dba2f52087f126b25",
    "body_sha256": "9e1f9e656dbf9500688c40097c5cf90196d8af467d1ddfc3fd4402e2d8f355ae",
-   "offset": 175052,
+   "offset": 181337,
    "relocations": 25,
    "raw_equal_bytes_before": 1374,
    "raw_equal_bytes": 1406
@@ -1285,7 +1312,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-5/records.json",
    "source_body_sha256": "4964396c53244eea117c4cf88fb2e1e8867959c53ebeded1b6ef92a2f88df80c",
    "body_sha256": "88c4fa5f2b438936fee4357d2687e772db39dba009707b47adcf6dba30d84172",
-   "offset": 176458,
+   "offset": 182743,
    "relocations": 3,
    "raw_equal_bytes_before": 520,
    "raw_equal_bytes": 523
@@ -1299,7 +1326,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-lock-and-debit-identity/records.json",
    "source_body_sha256": "6e99e1fae3a3190b31f7aa24334ea0a9cf9ed39eb7f99370e65b9f4d21f925e9",
    "body_sha256": "ff0c0799766054c61395725e9424b652a812dee7532ae72d05d4580d09c2e823",
-   "offset": 176981,
+   "offset": 183266,
    "relocations": 4,
    "raw_equal_bytes_before": 655,
    "raw_equal_bytes": 668
@@ -1313,10 +1340,24 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-11/records.json",
    "source_body_sha256": "a57b9a465e7e9d4ac8a51ad49995325688489f2263957cdfb7fe1c0b68beea67",
    "body_sha256": "4f3120cb5beb5cc7478e7594b6d49b997ffcb315964f048f4519b67adb68100b",
-   "offset": 177649,
+   "offset": 183934,
    "relocations": 31,
    "raw_equal_bytes_before": 2031,
    "raw_equal_bytes": 2067
+  },
+  {
+   "id": "node115-staking-weight-boost-4224b30",
+   "start": 69356336,
+   "end": 69359816,
+   "replaced_evidence": "research/work-items/RE-008-node115-staking-weight-boost-identity/records.json",
+   "replaced_body_sha256": "a1c58d4ed0ee7bd2db4387bd06161a98a1b8521e449d53ba98f34b7470e98860",
+   "source_evidence": "research/work-items/RE-008-node115-staking-weight-boost-identity/records.json",
+   "source_body_sha256": "a1c58d4ed0ee7bd2db4387bd06161a98a1b8521e449d53ba98f34b7470e98860",
+   "body_sha256": "23fd87f8efa573be32a64eefcd3c7488eafe0729ef7d4775f8beb24061364f5d",
+   "offset": 186001,
+   "relocations": 39,
+   "raw_equal_bytes_before": 3332,
+   "raw_equal_bytes": 3480
   },
   {
    "id": "node115-staking-decay-staking-guard-422a630",
@@ -1327,7 +1368,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-14/records.json",
    "source_body_sha256": "67f832b5b5c67aa15b1aeb65d0cc6b02bbe32b32658a301c5af545ca80dc8882",
    "body_sha256": "9130bf8a1f403ea1d6c9e29a0b6a057485e94a983cf69e80cc018a4d206b08ee",
-   "offset": 179716,
+   "offset": 189481,
    "relocations": 41,
    "raw_equal_bytes_before": 1299,
    "raw_equal_bytes": 1461
@@ -1341,7 +1382,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-reward-distribution-identity/records.json",
    "source_body_sha256": "3bccbc2215f86fcc700ee0fb0a0c2490a7c0df315fba5019ff8276d56851bc2e",
    "body_sha256": "8940e25cb46588e1a92303205480cfcbd6302a566cf6cf3036f46af58e5fe9c5",
-   "offset": 181177,
+   "offset": 190942,
    "relocations": 112,
    "raw_equal_bytes_before": 5500,
    "raw_equal_bytes": 5936
@@ -1355,7 +1396,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-14/records.json",
    "source_body_sha256": "b253427892d20bef33268518d05b54acc44d07b62e33d7320e65af0c8750f96e",
    "body_sha256": "23be467b9067cf87666c01541d90f105d832ef7b735947a8a078936612010232",
-   "offset": 187113,
+   "offset": 196878,
    "relocations": 44,
    "raw_equal_bytes_before": 1427,
    "raw_equal_bytes": 1599
@@ -1369,7 +1410,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-24/records.json",
    "source_body_sha256": "1e471ba23833402895a3fcac6f63afa3e5ad6f7bc03efbbe8b1b2b95ff606ee8",
    "body_sha256": "4a75a98cfa18f8854a112fccd7dcaaa56e81cf747399ab856c55743bfacaedd4",
-   "offset": 188712,
+   "offset": 198477,
    "relocations": 1,
    "raw_equal_bytes_before": 376,
    "raw_equal_bytes": 380
@@ -1383,7 +1424,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-24/records.json",
    "source_body_sha256": "ab5ced15b67660feabbb5f4b7e3827a899bd6e573a33c5ef03c1a8c33fedad2d",
    "body_sha256": "4475d95dd6f732a8ecbdc7c272b3dce228fc15ce6f9b54e6dea370f2e08191ca",
-   "offset": 189092,
+   "offset": 198857,
    "relocations": 1,
    "raw_equal_bytes_before": 374,
    "raw_equal_bytes": 378
@@ -1397,7 +1438,7 @@
    "source_evidence": "research/work-items/RE-001-i3917-bridge-retain-predicates/records.json",
    "source_body_sha256": "e99f1240f30269f523aec5acc9c9921dd748ac009b192f7c1743f7b7f57b8bc7",
    "body_sha256": "3c26bece723eb258a12d33e3313029e82138c9b36af2b3f1c929f291a5d19d7d",
-   "offset": 189470,
+   "offset": 199235,
    "relocations": 16,
    "raw_equal_bytes_before": 669,
    "raw_equal_bytes": 732
@@ -1411,7 +1452,7 @@
    "source_evidence": "research/work-items/RE-001-i3917-bridge-retain-predicates/records.json",
    "source_body_sha256": "fd87b9c7bdcd5e186d8da5d65a8183fbc6c5748478c5e03c6f95ba225a9fa2ce",
    "body_sha256": "eb39338edaece51f305d8180ef0e88ce1ab0202c147e721c23548ae2c33e43b7",
-   "offset": 190202,
+   "offset": 199967,
    "relocations": 35,
    "raw_equal_bytes_before": 1353,
    "raw_equal_bytes": 1493
@@ -1425,7 +1466,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-24/records.json",
    "source_body_sha256": "8f98e18be40d0a3601f5f7dc50711914c4ae9eb79bac2d8bca075fe49d29557c",
    "body_sha256": "1f299dddcbb3e230624018a826b49dffc6a4b4ecedee21ccb97a6885ef26dd49",
-   "offset": 191695,
+   "offset": 201460,
    "relocations": 9,
    "raw_equal_bytes_before": 73,
    "raw_equal_bytes": 109
@@ -1439,7 +1480,7 @@
    "source_evidence": "research/work-items/RE-008-staking-vote-bin-4802370/census.json",
    "source_body_sha256": "73356538617cc9177f52360ce48d1dcccecffcd4dda9a0c61a85b864a7d026ad",
    "body_sha256": "f43db00014df38a17d3d1d89ac43b128bc24ca66f4e63ced6eb1f4f67f725480",
-   "offset": 191804,
+   "offset": 201569,
    "relocations": 17,
    "raw_equal_bytes_before": 417,
    "raw_equal_bytes": 482
@@ -1453,7 +1494,7 @@
    "source_evidence": "research/work-items/RE-008-node115-cstaking-map-readers-first/records.json",
    "source_body_sha256": "a8103671c89a30bfea9c928a69c3373775213daf1b7210ffd5cd4979e194229b",
    "body_sha256": "8e15fac04695a72132a51e7f85c432cd5585b7c975a03a54cc0d97d75a4340d6",
-   "offset": 192286,
+   "offset": 202051,
    "relocations": 333,
    "raw_equal_bytes_before": 20345,
    "raw_equal_bytes": 21490
@@ -1467,7 +1508,7 @@
    "source_evidence": "research/work-items/RE-008-staking-proposal-bin-480c840/census.json",
    "source_body_sha256": "7f48fd4a0c780662be4062e054fb6ab809bdbae945a13a73e9b5c6ac1c465bb0",
    "body_sha256": "c096d3fd8de8ef67fd4359ad1eae866f32b4df299a6de9c9570e317502f5c758",
-   "offset": 213776,
+   "offset": 223541,
    "relocations": 49,
    "raw_equal_bytes_before": 1736,
    "raw_equal_bytes": 1924
@@ -1481,7 +1522,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-2/records.json",
    "source_body_sha256": "ea30103ac9f4fbdc7e8b3b43809f647f4447b2ff54dbb3cc7dbcf514d5544dfd",
    "body_sha256": "05ab86ebda42720c9b3f6c6d0f1a4bc7a4560de85c708a2725100f303e144317",
-   "offset": 215700,
+   "offset": 225465,
    "relocations": 12,
    "raw_equal_bytes_before": 444,
    "raw_equal_bytes": 483
@@ -1495,7 +1536,7 @@
    "source_evidence": "research/work-items/RE-001-node115-action-tracker-writers/records.json",
    "source_body_sha256": "16ad8cade49ed0074e1e17789011fea1676073c2ec68d11feb90531f9ed5b654",
    "body_sha256": "b4b68b44256dac17d6f9af733247d2c4712eb826f94e0340a8968d48f5963239",
-   "offset": 216183,
+   "offset": 225948,
    "relocations": 16,
    "raw_equal_bytes_before": 636,
    "raw_equal_bytes": 687
@@ -1509,7 +1550,7 @@
    "source_evidence": "research/work-items/RE-001-node115-action-tracker-writers/records.json",
    "source_body_sha256": "9a98a8f4948e3483ea09b60d2e4e64eaa2c3640cc42ae9b3145b55abf4e1cc6e",
    "body_sha256": "9668adc01ea254c122bace859c157faf5cbec867ffd8258efeaeef9f6000f097",
-   "offset": 216870,
+   "offset": 226635,
    "relocations": 22,
    "raw_equal_bytes_before": 598,
    "raw_equal_bytes": 678
@@ -1523,7 +1564,7 @@
    "source_evidence": "research/work-items/RE-001-node115-action-tracker-writers/records.json",
    "source_body_sha256": "434fd9401ee00950f969798443f06c326eebc605ce82b1174bcac8e2e9d8e88a",
    "body_sha256": "441c460071d91da7710e7ba986d5e6bac230a169b832fba428a07273f1fa067c",
-   "offset": 217548,
+   "offset": 227313,
    "relocations": 15,
    "raw_equal_bytes_before": 794,
    "raw_equal_bytes": 841
@@ -1537,7 +1578,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-link-enum-pretty/records.json",
    "source_body_sha256": "e127cd4f439e13f7017d9c46c169b48083e5f04837806fe5cf33fe2552dd4fb5",
    "body_sha256": "86756d6dfd37d914605e5d396c520cce1cff2251c6420546b320f93f91e4c12c",
-   "offset": 218389,
+   "offset": 228154,
    "relocations": 25,
    "raw_equal_bytes_before": 744,
    "raw_equal_bytes": 840
@@ -1551,7 +1592,7 @@
    "source_evidence": "research/work-items/RE-008-node115-token-delegate-record/records.json",
    "source_body_sha256": "908289e721f18010d4a2fbbe295c402d814043b2d46ab69335666ad491fe875e",
    "body_sha256": "a7a512ef6c4df7ccd273b7e364c5eee7205dfe6dc770d886481af2f7ae5d635c",
-   "offset": 219229,
+   "offset": 228994,
    "relocations": 8,
    "raw_equal_bytes_before": 867,
    "raw_equal_bytes": 893
@@ -1565,7 +1606,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-2/records.json",
    "source_body_sha256": "853664f896b6b202c00dae9cc119f92482b7690cca1070851caa8fec5b688427",
    "body_sha256": "ece16b18e47ccceda152048479739fc3891cc091823188bc3f5e88369d1d35fd",
-   "offset": 220122,
+   "offset": 229887,
    "relocations": 5,
    "raw_equal_bytes_before": 524,
    "raw_equal_bytes": 532
@@ -1579,7 +1620,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-identity-batch-2/records.json",
    "source_body_sha256": "cd409c67d4b41201dcc2ef7af12bd3ea0a430c6a0f8993670d9495edfa221f9f",
    "body_sha256": "16ed83a7fbf1b507810637b7996356f612e1ada19a18d2571f128933ed5182ef",
-   "offset": 220654,
+   "offset": 230419,
    "relocations": 5,
    "raw_equal_bytes_before": 524,
    "raw_equal_bytes": 532
@@ -1593,7 +1634,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-state-json-copy/records.json",
    "source_body_sha256": "445f7296e61a7ff6cbf13eedcd1ae4c6394dc308831afa832d0a5ffb1677b464",
    "body_sha256": "1f7ca97a52b6bc2632b8df41b42e1bc05651aaeca0671e3b557892c563e44b84",
-   "offset": 221186,
+   "offset": 230951,
    "relocations": 49,
    "raw_equal_bytes_before": 1023,
    "raw_equal_bytes": 1197
@@ -1607,7 +1648,7 @@
    "source_evidence": "research/work-items/RE-002-node115-json-state-records/records.json",
    "source_body_sha256": "c2eff57a4afe8f19e50ccedc3eeb71198d99aa562a7dc9e6579e9318575ea47d",
    "body_sha256": "00841e5d1d4dfc1b503a49fc9cb7e958d8c1f1f6352f6485ff98c67cf5c78772",
-   "offset": 222383,
+   "offset": 232148,
    "relocations": 13,
    "raw_equal_bytes_before": 343,
    "raw_equal_bytes": 390
@@ -1621,7 +1662,7 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-pretty-json-pair/records.json",
    "source_body_sha256": "f24d4a7be50c7b4bb2b1e7ffa2d09e6a3571c03579f5f9a289a5ecaefdb841a2",
    "body_sha256": "8267c2c62e622792d5e5e8f4ffa821d0fed4176d2d03fe0657242aeac7749250",
-   "offset": 222773,
+   "offset": 232538,
    "relocations": 9,
    "raw_equal_bytes_before": 242,
    "raw_equal_bytes": 274
@@ -1635,10 +1676,24 @@
    "source_evidence": "research/work-items/RE-008-node115-staking-pretty-json-pair/records.json",
    "source_body_sha256": "fb75c5041a689c9fc1ddab501088de5f16a323535adb7a34e182b02fcb347176",
    "body_sha256": "07a2107460866cefb4a97d1b4021a9cba4fe86e06df3e0a2d8931c838d0e396a",
-   "offset": 223047,
+   "offset": 232812,
    "relocations": 9,
    "raw_equal_bytes_before": 239,
    "raw_equal_bytes": 271
+  },
+  {
+   "id": "node115-staking-lifecycle-3c3d480",
+   "start": 63165568,
+   "end": 63173650,
+   "replaced_evidence": "research/work-items/RE-008-node115-staking-lifecycle-identity/records.json",
+   "replaced_body_sha256": "7d09f07c5efd037301b33514ca18feda3d92f41245fca006b3b59b3745c4400d",
+   "source_evidence": "research/work-items/RE-008-node115-staking-lifecycle-identity/records.json",
+   "source_body_sha256": "7d09f07c5efd037301b33514ca18feda3d92f41245fca006b3b59b3745c4400d",
+   "body_sha256": "74118fa323cf9da3a0631dc6cf84989bb916f799685601d1bca0176fe1c457af",
+   "offset": 233083,
+   "relocations": 80,
+   "raw_equal_bytes_before": 7790,
+   "raw_equal_bytes": 8082
   }
  ]
 }

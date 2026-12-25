@@ -1,60 +1,80 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w36-5a32270",
-   "label": "one key in the difference of two maps, called through a reference (typed stand-ins) (0x5a32270)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 94577264,
-   "end": 94578577,
-   "target_body_sha256": "0e53a959592a1dd5c7445117e93f7e114072b7bafcf9b4656f0ba6c0afda6cc5",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1313,
-    "body_sha256": "4c5eb549fbb7cd0cc5c2024bfdb1f322e58911c768c550d6458d3d819055a609"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w36-5b9b0f0",
-   "label": "Vec::from_iter of the difference of two maps, 62-byte rows (typed stand-ins) (0x5b9b0f0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 96055536,
-   "end": 96057102,
-   "target_body_sha256": "c95dc80988d102e47858e8c81c272278ec3b9fa2775225844efd4914fceb8a92",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/bodies.bin",
-    "encoding": "binary",
-    "offset": 1313,
-    "length": 1566,
-    "body_sha256": "ea1d25933ac22f5791d76f6fb9ea9211b69a9632d30f6c7ddbf347101ecbba70"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   },
-   "dependency": "rust-alloc"
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w36-5a32270",
+      "label": "one key in the difference of two maps, called through a reference (typed stand-ins) (0x5a32270)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 94577264,
+      "end": 94578577,
+      "target_body_sha256": "0e53a959592a1dd5c7445117e93f7e114072b7bafcf9b4656f0ba6c0afda6cc5",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 544690,
+        "length": 1313,
+        "body_sha256": "0e53a959592a1dd5c7445117e93f7e114072b7bafcf9b4656f0ba6c0afda6cc5"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w36-5a32270",
+        "label": "one key in the difference of two maps, called through a reference (typed stand-ins) (0x5a32270)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 94577264,
+        "end": 94578577,
+        "target_body_sha256": "0e53a959592a1dd5c7445117e93f7e114072b7bafcf9b4656f0ba6c0afda6cc5",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1313,
+          "body_sha256": "4c5eb549fbb7cd0cc5c2024bfdb1f322e58911c768c550d6458d3d819055a609"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w36-5b9b0f0",
+      "label": "Vec::from_iter of the difference of two maps, 62-byte rows (typed stand-ins) (0x5b9b0f0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 96055536,
+      "end": 96057102,
+      "target_body_sha256": "c95dc80988d102e47858e8c81c272278ec3b9fa2775225844efd4914fceb8a92",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/bodies.bin",
+        "encoding": "binary",
+        "offset": 1313,
+        "length": 1566,
+        "body_sha256": "ea1d25933ac22f5791d76f6fb9ea9211b69a9632d30f6c7ddbf347101ecbba70"
+      },
+      "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave36/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  ]
 }

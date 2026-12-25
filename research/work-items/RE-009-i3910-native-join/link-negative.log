@@ -1,0 +1,10 @@
++ python3 -BO ../checklink33.py work/receipt/target/debug/hl-node
+Traceback (most recent call last):
+  File "/home/user/storage-1223/build29/../checklink33.py", line 118, in <module>
+    check(parser.parse_args().path)
+  File "/home/user/storage-1223/build29/../checklink33.py", line 89, in check
+    require(n == 32 and read('.data', cell, 32) == bytes(32), 'uninitialized string and Once')
+  File "/home/user/storage-1223/build29/../checklink33.py", line 16, in require
+    raise ValueError(why)
+ValueError: uninitialized string and Once
+sha256 e45912b48487eee07de150aee0ffdc890eac7240d65b94e8599f3b8f6ec158b0

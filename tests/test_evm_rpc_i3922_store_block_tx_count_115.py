@@ -38,8 +38,12 @@ class TestEvmRpcI3922StoreBlockTxCount115(unittest.TestCase):
         self.assertEqual(hits[0]['end'], END)
         self.assertEqual(hits[0]['component'], 'evm-rpc')
         self.assertNotIn('dependency', hits[0])
-        self.assertEqual(hits[0]['relocations']['pointer'], ['records', 0, 'relocations'])
-        self.assertEqual(hits[0]['source']['body_sha256'], rec['source_body_sha256'])
+        w = hits[0]
+        if w.get('relocations') is None:
+            self.assertEqual(w['source']['body_sha256'], w['target_body_sha256'])
+            w = w['prior_candidate']
+        self.assertEqual(w['relocations']['pointer'], ['records', 0, 'relocations'])
+        self.assertEqual(w['source']['body_sha256'], rec['source_body_sha256'])
 
     def test_offline_log_records_rebuild_and_variants(self):
         log = (PACKET_DIR / 'offline.log').read_text(encoding='utf-8')

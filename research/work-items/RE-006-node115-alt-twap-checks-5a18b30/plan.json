@@ -1,0 +1,40 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-alt-twap-checks-",
+ "data": {},
+ "thread_local": {},
+ "cases": [
+  {
+   "name": "twap-check-spot",
+   "symbol": "5check5check17h",
+   "component": "orderbook",
+   "dependency": null,
+   "label": "Triggers and price limits of all spot TWAPs, upper copies",
+   "starts": [
+    "0x5a1a490",
+    "0x5a1b0a0"
+   ]
+  },
+  {
+   "name": "twap-check-perp",
+   "symbol": "5check5check17h",
+   "component": "orderbook",
+   "dependency": null,
+   "label": "Triggers and price limits of all perpetual TWAPs, upper copy",
+   "starts": [
+    "0x5a18b30"
+   ]
+  },
+  {
+   "name": "twap-check-perp-long",
+   "symbol": "5check5check17h",
+   "component": "orderbook",
+   "dependency": null,
+   "label": "Triggers and price limits of all perpetual TWAPs, second state layout",
+   "starts": [
+    "0x5a197e0"
+   ]
+  }
+ ]
+}

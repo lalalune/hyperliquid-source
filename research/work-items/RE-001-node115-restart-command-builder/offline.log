@@ -1,0 +1,39 @@
+   Compiling restart_command v0.1.0 ($ROOT/research/work-items/RE-001-node115-restart-command-builder/harness)
+    Finished `test` profile [unoptimized + debuginfo] target(s)
+     Running unittests src/main.rs ($ROOT/work/target_t/debug/deps/restart_command-04aef28dc78c26d1)
+
+running 3 tests
+test tests::other_styles_are_refused - should panic ... ok
+test tests::every_occurrence_is_replaced ... ok
+test tests::style_changes_and_backup_flag_goes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+two builds in new target folders give the saved bodies.bin and census.json
+0x1534ff0 restart command builder: 1279 bytes, raw-equal 1176, outside fields 1175/1175, 26 operands, exception table 72 bytes equal, 1175 bit flips rejected
+  +0x01f -> 0x466a46 data operand, not compared
+  +0x02f -> 0x1531e30 external callee, not compared
+  +0x059 -> 0x466a9c data operand, not compared
+  +0x07d -> 0x64dfcb8 GOT slot, RELATIVE 0x167ff90 callee 1380/1380 bytes, equal outside fields
+  +0x111 -> 0x15322e0 external callee, not compared
+  +0x15f -> 0x64df508 GOT slot, imported
+  +0x1b0 -> 0x14cac50 callee 142/142 bytes, equal outside fields
+  +0x1de -> 0x14cac50 callee 142/142 bytes, equal outside fields
+  +0x228 -> 0x64df508 GOT slot, imported
+  +0x26b -> 0x15325d0 external callee, not compared
+  +0x285 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x2f9 -> 0x15325d0 external callee, not compared
+  +0x33d -> 0x15325d0 external callee, not compared
+  +0x376 -> 0x14cac50 callee 142/142 bytes, equal outside fields
+  +0x3b1 -> 0x466aa6 data operand, not compared
+  +0x3ca -> 0x15f77b0 external callee, not compared
+  +0x3fd -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x412 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x430 -> 0x466a60 data operand, not compared
+  +0x437 -> 0x63fd748 data operand, not compared
+  +0x442 -> 0x64df730 GOT slot, RELATIVE 0x1680e60 callee 18/18 bytes, equal outside fields
+  +0x45d -> 0x14cac50 callee 142/142 bytes, equal outside fields
+  +0x486 -> 0x64df498 GOT slot, RELATIVE 0x141e264 callee 21/21 bytes, equal outside fields
+  +0x4c7 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x4f3 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x4fb -> 0x63f0a50 external callee, not compared

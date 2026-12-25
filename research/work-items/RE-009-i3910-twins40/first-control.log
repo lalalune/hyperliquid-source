@@ -1,0 +1,29 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+EXPORT compiler.json 2459d7df8ae72882296ae57543251bfad33dd394472f8fec57efe7b6aadaf988
+PASS 13 complete functions withheld 0x0 0a76852bda620278d7d0d0f2b649fc949daf51b84a39946939a5d5f13b2472e4
+PASS 13 complete functions withheld 0xcc 0a76852bda620278d7d0d0f2b649fc949daf51b84a39946939a5d5f13b2472e4
+REJECT missing static entry - bytes clone entry
+Traceback (most recent call last):
+  File "research/work-items/RE-009-i3910-twins40/verify.py", line 320, in <module>
+    main()
+  File "research/work-items/RE-009-i3910-twins40/verify.py", line 314, in main
+    require(result == blind(compiled, 0xcc), 'redaction sensitivity')
+                      ^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-009-i3910-twins40/verify.py", line 115, in blind
+    controls(s, plan)
+  File "research/work-items/RE-009-i3910-twins40/verify.py", line 66, in controls
+    swap(7, ('lea', 0), s.refs(REFS[0]-16), 'broken bracketing pair',
+  File "research/work-items/RE-009-i3910-twins40/verify.py", line 61, in swap
+    reject(tag, msg, rule)
+  File "research/work-items/RE-009-i3910-twins40/verify.py", line 46, in reject
+    fn()
+  File "research/work-items/RE-009-i3910-twins40/predict.py", line 226, in anyhow
+    checks = sum(downcast(table(q)) == typeid(tab) for q, tab in observed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "research/work-items/RE-009-i3910-twins40/predict.py", line 226, in <genexpr>
+    checks = sum(downcast(table(q)) == typeid(tab) for q, tab in observed)
+                                       ^^^^^^^^^^^
+  File "research/work-items/RE-009-i3910-twins40/predict.py", line 216, in typeid
+    return self.refs(self.rel[tab+56])[6][1]
+                     ~~~~~~~~^^^^^^^^
+KeyError: 56

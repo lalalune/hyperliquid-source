@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-action-dispatch-l1map-values-fold-3bee3a0",
+      "label": "L1Map values-fold entry, 40-byte rows (0x3bee3a0)",
+      "component": "action-dispatch",
+      "target": "node115",
+      "start": 62841760,
+      "end": 62841997,
+      "target_body_sha256": "cea66ac8a29006af1d5dd846639b5e280e83c2b05368404660f631909079a3e2",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 711392,
+        "length": 237,
+        "body_sha256": "cea66ac8a29006af1d5dd846639b5e280e83c2b05368404660f631909079a3e2"
+      },
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC; the call field to 0x37c0340 stays a relocation",
+      "evidence": "research/work-items/RE-010-node115-agy-action-dispatch-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-action-dispatch-l1map-values-fold-3bee3a0",
+        "label": "L1Map values-fold entry, 40-byte rows (0x3bee3a0)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 62841760,
+        "end": 62841997,
+        "target_body_sha256": "cea66ac8a29006af1d5dd846639b5e280e83c2b05368404660f631909079a3e2",
+        "source": {
+          "path": "research/work-items/RE-010-node115-l1map-fold-entry-3bee3a0/body.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 237,
+          "body_sha256": "fb904ef207547b527dbcd20889bdd8d8a15e2331c02e2064a2eb27d365dffd1e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC; the call field to 0x37c0340 stays a relocation",
+        "evidence": "research/work-items/RE-010-node115-l1map-fold-entry-3bee3a0/evidence.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-l1map-fold-entry-3bee3a0/evidence.json",
+          "pointer": [
+            "compiled",
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

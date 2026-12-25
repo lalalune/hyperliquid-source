@@ -1,0 +1,48 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {},
+ "cases": [
+  {
+   "address": "0x5981140",
+   "symbol": "_3map4read.*6Reader.*IB\\w+_yEE.*9visit_map",
+   "build": "main",
+   "component": "foundation",
+   "label": "MessagePack visit_map of an L1Map from an unvalidated text to an unvalidated u64, second copy",
+   "bindings": {
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RINvXsj_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer26deserialize_newtype_structINtNvXNvCs[0-9A-Za-z]+_4rows1__INtB2I_11UnvalidatedpENtB1p_11Deserialize11deserialize9___VisitorNtNtCs[0-9A-Za-z]+_5alloc6string6StringEECs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x47ac9c0",
+    "^_RINvXsj_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer26deserialize_newtype_structINtNvXNvCs[0-9A-Za-z]+_4rows1__INtB2I_11UnvalidatedpENtB1p_11Deserialize11deserialize9___VisitoryEECs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x47a70c0",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbe20",
+    "^_RNvMs_NtCs[0-9A-Za-z]+_11state_map_b3mapINtB4_5L1MapINtCs[0-9A-Za-z]+_4rows11UnvalidatedNtNtCs[0-9A-Za-z]+_5alloc6string6StringEIBO_yEE16from_unique_rowsCs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x4dae270",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RINvXs_NtCs[0-9A-Za-z]+_9rmp_serde6decodeNtB5_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customReECs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x4891b10",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_4rows11UnvalidatedNtNtBL_6string6StringEIB1f_yEEEECs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x594e000",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x5987bc0",
+   "symbol": "_3map4read.*6Reader.*IB\\w+_mEE.*9visit_map",
+   "build": "main",
+   "component": "foundation",
+   "label": "MessagePack visit_map of an L1Map from an unvalidated text to an unvalidated u32, second copy",
+   "bindings": {
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RINvXsj_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer26deserialize_newtype_structINtNvXNvCs[0-9A-Za-z]+_4rows1__INtB2I_11UnvalidatedpENtB1p_11Deserialize11deserialize9___VisitorNtNtCs[0-9A-Za-z]+_5alloc6string6StringEECs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x47ac9c0",
+    "^_RINvXsj_NtCs[0-9A-Za-z]+_9rmp_serde6decodeQINtB6_12DeserializerINtB6_13ReadRefReaderShEENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer26deserialize_newtype_structINtNvXNvCs[0-9A-Za-z]+_4rows1__INtB2I_11UnvalidatedpENtB1p_11Deserialize11deserialize9___VisitormEECs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x47c2ce0",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43bbe20",
+    "^_RNvMs_NtCs[0-9A-Za-z]+_11state_map_b3mapINtB4_5L1MapINtCs[0-9A-Za-z]+_4rows11UnvalidatedNtNtCs[0-9A-Za-z]+_5alloc6string6StringEIBO_mEE16from_unique_rowsCs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x4db1b30",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RINvXs_NtCs[0-9A-Za-z]+_9rmp_serde6decodeNtB5_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customReECs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x4891b10",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTINtCs[0-9A-Za-z]+_4rows11UnvalidatedNtNtBL_6string6StringEIB1f_mEEEECs[0-9A-Za-z]+_18hinted_string_rows(\\.llvm\\.\\d+)?$": "0x5950540",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  }
+ ]
+}

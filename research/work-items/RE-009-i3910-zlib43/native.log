@@ -1,0 +1,37 @@
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+7b4a00c38c73098070fb79c7adafc01858f3114df7cef313b054381cf2a67a2b  reference.cc
+05f961d157e5e9a6114657d56187b59ca1e255e374b4348adcde5acbdb75d74f  native.sh
+c0f49950161c93c0ba7ffa937812ff0520629fdfbf3818eed9acd478fb2b4184  librocksdb-sys-0.11.0+8.1.1/rocksdb/util/compression.h
+32d7a7b5bcb1a825deaab7186e080522a46fbd287e3700611a242fdebc9ac725  librocksdb-sys-0.11.0+8.1.1/rocksdb/include/rocksdb/compression_type.h
+a32ee5bf6f923a40ba86ec855d863e69e5d675fe1a2b5ba0789c62c14d1ae985  librocksdb-sys-0.11.0+8.1.1/rocksdb/include/rocksdb/status.h
+db19d73ce97656c97a4eab418c72b7c75d14cf746c65caca047c6b23e32ca6ac  librocksdb-sys-0.11.0+8.1.1/rocksdb/table/format.h
+2cdc2c092b2edc0fd4fe3bf62e48fd8249046fa87717966d4fe7067a184e48dd  librocksdb-sys-0.11.0+8.1.1/rocksdb/table/format.cc
+76ebc623979c9230662599176502f667d45d7c4fd1aaf8394002336eaeb7c259  librocksdb-sys-0.11.0+8.1.1/rocksdb/table/block_fetcher.cc
+8b70e7a7df205e92a1a4cd9aaae7898dac0aa555503cc0a649494d0d60e7651d  libz-sys-1.1.22.crate
+2b655494726ae571c952f4a38a73cff195d1a65186aeeb5775b7a8cb5c3fd270  reference.cc
+98c443fc279a2d2c692278c1ae7f511641cefe41f9499f8cd85886b5cb15c237  build.rs
+34c998ce0037c0537c04b03b276f680b945f9b2c9d1e01b287605bd6879f7fd2  src/zlib/inflate.c
+8a5579af72ea4f427ff00a4150f0ccb3fc5c1e4379f726e101133b1ab9fc600c  src/zlib/zlib.h
+8ced40d8c88588811edd2bdb35b7439983d5e1f8e9e32b8a3b244731f3c317b7  src/zlib/zutil.c
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+e13021f285d0aef118e92a4c0782075915b62c69f1923f3a7b2dd54d412a53a7  libzstd.a
+311e9e4f44d6330807f9f90eab57c59e15c842e57c2aab29f17618b579f7c293  libbz2.a
+cfb74a3871df74ab98f28d86f901ca6297b17173ecbf9ee96c0758b7f97f50f1  liblz4.a
+f0e5c97539d8776688bdd5a76ce94343d039145320c9c27cff0299cd3befbf8a  solo/libz.a
+41285ee802cc5fbbc177474d9f6cab7267179b8296f038fdfdb426a416cec458  solo/initializer.bin
+85327c2cbf7841a4db85a18de5f8c3075f03beff22b0796e2106844259a11f67  hosted/libz.a
+66ef468c717755b1489b9332e816c2ace60c9055de3ab4560c68e84c97c9ab18  hosted/initializer.bin
+solo/libz.a: OK
+solo/initializer.bin: OK
+UncompressBlockData.bin: OK
+UncompressSerializedBlock.bin: OK
+f8b94b6f17fb929fb4921b6c2a9d9aad2625a0430f97c5229015364a4f5dae6d  UncompressBlockData.bin
+c3ae9fb016594f18c6861a62ac4bf2a54153e7c5ac5aa92f4185bc961fc12833  UncompressSerializedBlock.bin
+fd87916f46136e5bc9619cb71aa17e44b52458d4b548551b1c36c2d2921f9dfd  expected.txt
+b6b61abeede7166fbd3d13278c95a9ef254225c1340c2e08fee767af86b61af3  hosted/native.txt
+be99a4a5d2dab7456eb9fe3212ffab61768a2816aea1240a4c38251da95daf01  hosted/trace.txt
+1e74f545eea14015b7265d5f828ff77562823323b9c9115c4939a10a6d4198cb  solo/native.txt
+7fc52cab73e1c5a7be7d25e4663f9e748c2d72c2ce3b15f85bc497fb343831d4  solo/trace.txt
+Synthetic SSTs and direct probes agree with and without tracing

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-storage-tracker-entry-51eb190",
+      "label": "Row tracker entry initialiser, archive block height, eight-byte suffix",
+      "component": "storage",
+      "target": "node115",
+      "start": 85897616,
+      "end": 85899241,
+      "target_body_sha256": "2b385a1f258c6256ecf0de06dbaf3004c2f8515f970c4e67ecba9e69b034ab79",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-entry8/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1625,
+        "body_sha256": "2b385a1f258c6256ecf0de06dbaf3004c2f8515f970c4e67ecba9e69b034ab79"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO with 41 compiler fields placed from disjoint calls, siblings, constants and ELF slots",
+      "boundary_basis": "Complete #115 FDE and Rust STT_FUNC with matching CIE and LSDA. The archive writer calls this tracker at 0x5828b02.",
+      "evidence": "research/work-items/RE-009-i3910-entry8/records.json",
+      "relocations": null
+    }
+  ]
+}

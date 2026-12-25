@@ -1,0 +1,57 @@
+6.52 5.13 4.70 6/723 4182151
+Filesystem        1B-blocks         Used  Available Use% Mounted on
+/dev/vda1      314676338688 294613610496 7216820224  98% /home
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+9435f8de6a8811221b2e7c2aeaf376882b13b8481eaa94b17dcd772406fafcda  /home/user/storage-1223/rmp37/../confirm/work/receipt/target/debug/deps/libserde-3a9207e6284fcaba.rlib
+7df34e055bc211a7b718a3a59a126f5f7cc5661fbeae4f4db2d3b996d94e894b  /home/user/storage-1223/rmp37/../confirm/work/receipt/target/debug/deps/libserde_json-3895157efc4047d7.rlib
+e638bdfc69298c0ac508e3700cd8cde974e2b8e5837b12b6828d727557148336  /home/user/storage-1223/rmp37/../confirm/work/receipt/target/debug/deps/libinfo_api-44126707f7329101.rlib
+2ac3e163c9a78dbd0ffe3537471d4cf5ec1b52dd2475321972f90e8cfdbf8759  /home/user/storage-1223/rmp37/../confirm/work/receipt/target/debug/deps/libnode115_nonce_key_decode-6eab4736abc485bb.rlib
+Mode before
+c57d150a22b0246fbc74f9e6be362c7ca0ad4c6256d8ad32c2f729bc57fbd06c  harness.rs
+0cbe8f585e6a80374777752785629ee66f9528cbfc79968c4c85f0c38b58ae97  test.rs
+901bfea425d7285761bff69dd619ad34534f5e0711bbedf27736351e3c00e308  subject.rs
+
+running 1 test
+test snapshot_sequence_lengths ... ["l4Snapshots"] => invalid length 0, expected struct variant FileSnapshot::L4Snapshots with 4 elements
+FAILED
+
+failures:
+
+failures:
+    snapshot_sequence_lengths
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Mode before exit 101
+Mode after
+c57d150a22b0246fbc74f9e6be362c7ca0ad4c6256d8ad32c2f729bc57fbd06c  harness.rs
+0cbe8f585e6a80374777752785629ee66f9528cbfc79968c4c85f0c38b58ae97  test.rs
+5d0984a064a466230e767d39ac3d6ee3c287d919a7667fbd4b94536e6161de26  subject.rs
+
+running 1 test
+test snapshot_sequence_lengths ... ["l4Snapshots"] => invalid length 0, expected struct variant FileSnapshotRequest::L4Snapshots with 4 elements
+["l4Snapshots",true] => invalid length 1, expected struct variant FileSnapshotRequest::L4Snapshots with 4 elements
+FAILED
+
+failures:
+
+failures:
+    snapshot_sequence_lengths
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Mode after exit 101
+
+thread 'snapshot_sequence_lengths' (4182217) panicked at test.rs:12:9:
+invalid length 0, expected struct variant FileSnapshot::L4Snapshots with 4 elements
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'snapshot_sequence_lengths' (4182282) panicked at test.rs:19:79:
+called `Result::unwrap()` on an `Err` value: Error("invalid length 2, expected struct variant FileSnapshotRequest::L4Snapshots with 4 elements", line: 0, column: 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

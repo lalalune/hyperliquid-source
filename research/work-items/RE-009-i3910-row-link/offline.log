@@ -1,0 +1,14 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+guards PASS 18 ranges with both 0xcc and 0x00 text fills
+controls 7 outside owners, 4 system item candidates, 1 without surviving use
+0x231bc30 projection raw 470 placed 514 of 514 fields 12 FDE 0x10f67e0 80 LSDA 0x20eefc 52
+0x18a49a0 row raw 611 placed 696 of 696 fields 24 FDE 0x1092a38 96 LSDA 0x1a9910 92
+0x26b51d0 pair raw 602 placed 696 of 696 fields 24 FDE 0x112f264 96 LSDA 0x22e734 92
+0x2781840 row raw 605 placed 696 of 696 fields 24 FDE 0x113af90 96 LSDA 0x234a9c 92
+0x57e3180 writer raw 550 placed 620 of 620 fields 22 FDE 0x137a9c8 84 LSDA 0x3cf7d8 80
+0x5b4df60 vector raw 394 placed 431 of 431 fields 11 FDE 0x13bd1b8 80 LSDA 0x3f6388 48
+controls PASS bit flip at every byte, displacement +1, truncation, start +1, wrong roles, other items, 8-CGU projection with 119 non-field differences
+PASS {'text': 3653, 'raw_equal': 3232, 'fields': 117, 'outside_fields': 3185, 'fde': 532, 'fde_raw_equal': 467, 'call_sites': 67, 'lsda': 456, 'lsda_raw_equal': 456} residual fields 0, shared CIE checked separately
+placed.bin 6ae9406158002d0fd95526ba96f330a16e4e7d79375fdcb903473c9bbb542c6f
+unwind.bin 6c204d69279b57a1bb4546b39cf05f2b826300cd56cb3c89e8e05f7429760950
+records.json 15c6a84b84b1ffc01ad6a0c054fa8f8a5e4cd0d6e2456d05814c95dfb22abb64

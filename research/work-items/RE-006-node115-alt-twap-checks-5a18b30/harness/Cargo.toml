@@ -1,0 +1,28 @@
+[package]
+name = "probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "root.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+up = { path = "l1" }
+
+[workspace]
+
+# chrono's dependencies come from this repository, too.
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[profile.release.package.up]
+codegen-units = 6

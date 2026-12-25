@@ -1,0 +1,204 @@
+{
+  "windows": [
+    {
+      "id": "node115-list-entries-2e4bdc0",
+      "target": "node115",
+      "component": "info-api",
+      "dependency": "rust-alloc",
+      "label": "LinkedList cleanup: 80-byte element vectors",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 48545216,
+      "end": 48545443,
+      "target_body_sha256": "bcccb73f89ada17a4b87d5631244638ab5c157356029d93011a75fdc0652defe",
+      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
+      "boundary_basis": "Complete FDE and compiler function, checked caller and decoder",
+      "source": {
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 105193,
+        "length": 227,
+        "body_sha256": "34b3b53ceba63159ec0cee37e8f2b409ee3152a48efda06c8c9d7f23bcb84b03"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          78,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-list-entries-2e4bdc0",
+        "target": "node115",
+        "component": "info-api",
+        "dependency": "rust-alloc",
+        "label": "LinkedList cleanup: 80-byte element vectors",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 48545216,
+        "end": 48545443,
+        "target_body_sha256": "bcccb73f89ada17a4b87d5631244638ab5c157356029d93011a75fdc0652defe",
+        "evidence": "research/work-items/RE-001-i3929-list-entries/records.json",
+        "boundary_basis": "Complete FDE and compiler function, checked caller and decoder",
+        "source": {
+          "path": "research/work-items/RE-001-i3929-list-entries/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 227,
+          "body_sha256": "3fc2b85ac37d2298fc440def02201042e66a5657560e32b94a4e787226ed4b38"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-i3929-list-entries/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-rayon-bridge-jobs-4591af0",
+      "label": "alloc rustc 1.95.0 _ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop (type arguments are a layout-equivalent stand-in)",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 72948464,
+      "end": 72948624,
+      "target_body_sha256": "7df173a00b0ed8400da8a67fd599c1d964d233d1f317ab013277ac23dc8664af",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rayon-bridge-jobs/bodies.bin",
+        "encoding": "binary",
+        "offset": 29726,
+        "length": 160,
+        "body_sha256": "cc4529155d4798ba38fef90c697c7e3696a97c92ecc74111980e42c489d01f8e"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO build of vendored rayon over packet stand-in types",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function; literals, jump tables and panic locations agree",
+      "evidence": "research/work-items/RE-002-node115-rayon-bridge-jobs/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-rayon-bridge-jobs/census.json",
+        "pointer": [
+          "records",
+          84,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-rsc-582ae20",
+      "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::lazy_lock::LazyLock<..> _RNvXs0_NtNtCsjrHSEGnQ3l9_3std4sync9lazy_lockINtB5_8LazyLockNtNtB9_9backtrace7CaptureNCNvNtBX_6helper12lazy_resolve0ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCshNS2E87cj73_18hl_rsc2_efg_bt_lib",
+      "component": "foundation",
+      "dependency": "rust-std",
+      "target": "node115",
+      "start": 92450336,
+      "end": 92450652,
+      "target_body_sha256": "4a92b3efe00d9d1fb0416c223cf025e5a46aec548c16e45ac6dbf3bd48cbad93",
+      "source": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+        "encoding": "binary",
+        "offset": 1302529,
+        "length": 316,
+        "body_sha256": "8ebd3bc65701b39134eb07bd0c528f93b6aa8c11ef6ebb4e78d4b71e38a52e58"
+      },
+      "source_kind": "Rust 1.95.0 sysroot peer placement",
+      "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
+      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+        "pointer": [
+          "records",
+          1761,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
+        "pointer": [
+          1744
+        ]
+      }
+    },
+    {
+      "id": "node115-foundation-record-writer-1553950",
+      "label": "foundation LazyLock drop (0x1553950)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22362448,
+      "end": 22362764,
+      "target_body_sha256": "eeb1da81585bd68acad2367e3e6df0c57234990415f2c90ca77d95e1894469dc",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 395,
+        "body_sha256": "0e69e92fdc4e77fa8beba72908a44b8871ab923dce93e882d68d176ad0c3e548"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-record-writer/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-record-writer/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-rsc-1553950",
+        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::lazy_lock::LazyLock<..> _RNvXs0_NtNtCsjrHSEGnQ3l9_3std4sync9lazy_lockINtB5_8LazyLockNtNtB9_9backtrace7CaptureNCNvNtBX_6helper12lazy_resolve0ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCshNS2E87cj73_18hl_rsc2_efg_bt_lib",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 22362448,
+        "end": 22362764,
+        "target_body_sha256": "eeb1da81585bd68acad2367e3e6df0c57234990415f2c90ca77d95e1894469dc",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 29228,
+          "body_sha256": "0e69e92fdc4e77fa8beba72908a44b8871ab923dce93e882d68d176ad0c3e548"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "pointer": [
+            "records",
+            62,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3929-hse2-22fc5b0",
+      "label": "log4rs relocation-qualified match: _ZN4core3ptr82drop_in_place$LT$alloc..vec..Vec$LT$log4rs..encode..pattern..parser..Piece$GT$$GT$",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 36685232,
+      "end": 36685332,
+      "target_body_sha256": "9eecb084d8341d0d003d8c4e19e34c3fc848e1061e78cfb0e7790bdd88cda1a2",
+      "source": {
+        "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 31132,
+        "length": 100,
+        "body_sha256": "67fac0f045a554dbed3801c2e00ba36688bf1e28c70720929ccf892b8825a6d3"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE compared with a same-length rustc 1.95.0 ThinLTO function from the committed RE-002-node115-rust-tls-runtime-census harness rebuild (relocation-qualified match)",
+      "evidence": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+        "pointer": [
+          "records",
+          201,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

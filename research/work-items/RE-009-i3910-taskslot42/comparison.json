@@ -1,0 +1,6364 @@
+{
+  "final_sha256": "5ee6b87ad22881f9c1e374a3d7b1a544a8e9405850c159cc6b7be6662bd36599",
+  "first_sha256": "73a375162cbda8dee7905558a43c91f847659a919725f50a7dd8e29cef39dfed",
+  "kinds": {
+    "2": 20,
+    "4": 15,
+    "9": 29,
+    "22": 1,
+    "23": 6
+  },
+  "methods": {
+    "path": {
+      "callbacks": [
+        "0x2b230d0",
+        "0x2b2d620",
+        "0x2b2d530",
+        "0x2b16880",
+        "0x2b183b0",
+        "0x2b177b0",
+        "0x2b2eef0"
+      ],
+      "factory": "0x2b3daa0",
+      "handle": [
+        "0x2a0afd5 call 0x2b3daa0",
+        "0x2a0afda mov qword ptr [rbx + 0xa8], rax",
+        "0x2a0afeb lea r13, [rbx + 0xa8]",
+        "0x2a0aff7 mov rsi, r13",
+        "0x2a0affa call 0x2e4a980"
+      ],
+      "handle_offset": "0xa8",
+      "header": [
+        "0x2b3db6a lea rsi, [rip + 0x390b94f]",
+        "0x2b3db71 mov qword ptr [rsp + 0x90], rsi",
+        "0x2b3dc1a call qword ptr [rip + 0x39a1970]",
+        "0x2b3dc29 mov r15, rax",
+        "0x2b3dc43 lea rsi, [rsp + 0x80]",
+        "0x2b3dc53 call qword ptr [rip + 0x39a18af]",
+        "0x2b3dcad mov rax, r15"
+      ],
+      "inner": "0x29ec150",
+      "nested_bases": [
+        "0x2a0adda",
+        "0x2a0af59"
+      ],
+      "nested_drop": "0x2a0b29d",
+      "nested_offset": "0x50",
+      "outer": "0x29e7380",
+      "parent": "0x2a0acc0",
+      "pending_bases": [
+        "0x2a0adcc",
+        "0x2a0af7e"
+      ],
+      "pending_state": "0x2a0b00a mov byte ptr [r14], 3",
+      "shared_receiver": [
+        "0x2a0b0dc mov rdi, rbx",
+        "0x2a0b0df call 0x29e7380",
+        "0x2a0b2bf mov rdi, rbx",
+        "0x2a0b2c2 call 0x29e7380"
+      ],
+      "size": 256,
+      "table": "0x64494c0"
+    },
+    "producer_sites": [
+      {
+        "classification": "static",
+        "evidence": {
+          "definitions": [
+            "0x29ec173 mov rax, qword ptr [rdi + 0x10]"
+          ],
+          "receiver": [
+            "0x29ec15e mov rdi, qword ptr [rdi + 0x58]"
+          ],
+          "slot": "0x20",
+          "table": "0x64494c0",
+          "task": "range"
+        },
+        "mechanism": "task_method",
+        "op": "jmp",
+        "operands": "qword ptr [rax + 0x20]",
+        "pc": "0x29ec178",
+        "scope": "producer",
+        "start": "0x29ec150",
+        "target_symbols": [],
+        "targets": [
+          "0x2b183b0"
+        ]
+      },
+      {
+        "classification": "static",
+        "evidence": {
+          "definitions": [
+            "0x29e7420 mov rax, qword ptr [rdi + 0x10]"
+          ],
+          "receiver": [
+            "0x29e7408 mov rdi, qword ptr [rbx + 0xa8]"
+          ],
+          "slot": "0x20",
+          "table": "0x64494c0",
+          "task": "range"
+        },
+        "mechanism": "task_method",
+        "op": "call",
+        "operands": "qword ptr [rax + 0x20]",
+        "pc": "0x29e7424",
+        "scope": "producer",
+        "start": "0x29e7380",
+        "target_symbols": [],
+        "targets": [
+          "0x2b183b0"
+        ]
+      }
+    ],
+    "wrong_slot": [
+      {
+        "pc": "0x29ec178",
+        "wrong": [
+          "0x2b2eef0"
+        ]
+      },
+      {
+        "pc": "0x29e7424",
+        "wrong": [
+          "0x2b2eef0"
+        ]
+      }
+    ]
+  },
+  "node115_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "placed_sha256": "46ae8a8cb8c386f502b5b647f26d6df27c2594d83978221d762abcf971dee015",
+  "prior_sha256": "0cb13b4f9d10237526541e19624cd6b13f501080759d5ba4465c479a4e84c0cb",
+  "records": [
+    {
+      "comparison": {
+        "bytes": 462,
+        "equal_non_relocation_bytes": 462,
+        "non_relocation_bytes": 462,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 462,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "compiler_section": 10585,
+      "compiler_symbols": [
+        "_ZN5tokio7runtime4task3raw21drop_join_handle_slow17hdfe9b99e0a44fb74E"
+      ],
+      "compiler_unit": "tasks.deps_tasks-a3005189fe4d910c.deps_tasks.28ee851507efaabb-cgu.0.rcgu.o.rcgu.o",
+      "compiler_unit_sha256": "24c16c642f9ed0b7638a13987a6edcd33c8ca811d0f6f62a85dfb6435655d968",
+      "component": "foundation",
+      "controls": {
+        "fde_mutations": 64,
+        "index_mutations": 8,
+        "lsda_mutations": 44,
+        "one_bit_mutations": 462,
+        "wrong_targets": [
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              94,
+              95,
+              96,
+              97
+            ],
+            "offset": 94
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              94,
+              95,
+              96,
+              97
+            ],
+            "offset": 94
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              94,
+              95,
+              96,
+              97
+            ],
+            "offset": 94
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              94,
+              95,
+              96,
+              97
+            ],
+            "offset": 94
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              94,
+              95
+            ],
+            "offset": 94
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              94,
+              95,
+              96
+            ],
+            "offset": 94
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              94,
+              95,
+              96,
+              97
+            ],
+            "offset": 94
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              94,
+              95,
+              96,
+              97
+            ],
+            "offset": 94
+          },
+          {
+            "alternative": "0x43507c",
+            "difference": [
+              167,
+              168,
+              169
+            ],
+            "offset": 167
+          },
+          {
+            "alternative": "0x94cf06",
+            "difference": [
+              167,
+              168
+            ],
+            "offset": 167
+          },
+          {
+            "alternative": "0x94cf2b",
+            "difference": [
+              167,
+              168
+            ],
+            "offset": 167
+          },
+          {
+            "alternative": "0x94cf4e",
+            "difference": [
+              167,
+              168
+            ],
+            "offset": 167
+          },
+          {
+            "alternative": "0x94cf78",
+            "difference": [
+              167
+            ],
+            "offset": 167
+          },
+          {
+            "alternative": "0x94cfc6",
+            "difference": [
+              167
+            ],
+            "offset": 167
+          },
+          {
+            "alternative": "0x94d9c5",
+            "difference": [
+              167,
+              168
+            ],
+            "offset": 167
+          },
+          {
+            "alternative": "0x64c5e78",
+            "difference": [
+              174
+            ],
+            "offset": 174
+          },
+          {
+            "alternative": "0x64c5e90",
+            "difference": [
+              174
+            ],
+            "offset": 174
+          },
+          {
+            "alternative": "0x64c5ea8",
+            "difference": [
+              174
+            ],
+            "offset": 174
+          },
+          {
+            "alternative": "0x64c5ec0",
+            "difference": [
+              174
+            ],
+            "offset": 174
+          },
+          {
+            "alternative": "0x64c5ed8",
+            "difference": [
+              174
+            ],
+            "offset": 174
+          },
+          {
+            "alternative": "0x64c5f08",
+            "difference": [
+              174
+            ],
+            "offset": 174
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              185,
+              186
+            ],
+            "offset": 185
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              185,
+              186
+            ],
+            "offset": 185
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              185
+            ],
+            "offset": 185
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              185
+            ],
+            "offset": 185
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              185,
+              186
+            ],
+            "offset": 185
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              185,
+              186
+            ],
+            "offset": 185
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              185,
+              186
+            ],
+            "offset": 185
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              185,
+              186
+            ],
+            "offset": 185
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              185,
+              186
+            ],
+            "offset": 185
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              194,
+              195
+            ],
+            "offset": 193
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              193,
+              194
+            ],
+            "offset": 193
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              193,
+              194
+            ],
+            "offset": 193
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              193,
+              194,
+              195,
+              196
+            ],
+            "offset": 193
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              193,
+              194,
+              195,
+              196
+            ],
+            "offset": 193
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              194,
+              195,
+              196
+            ],
+            "offset": 193
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              193,
+              194,
+              195,
+              196
+            ],
+            "offset": 193
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              193,
+              194,
+              195,
+              196
+            ],
+            "offset": 193
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              212
+            ],
+            "offset": 212
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              212,
+              213
+            ],
+            "offset": 212
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              212,
+              213
+            ],
+            "offset": 212
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              212,
+              213
+            ],
+            "offset": 212
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              212,
+              213
+            ],
+            "offset": 212
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              212,
+              213
+            ],
+            "offset": 212
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              212,
+              213
+            ],
+            "offset": 212
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              212,
+              213
+            ],
+            "offset": 212
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              212,
+              213
+            ],
+            "offset": 212
+          },
+          {
+            "alternative": "0x43507c",
+            "difference": [
+              231,
+              232,
+              233
+            ],
+            "offset": 231
+          },
+          {
+            "alternative": "0x94cf06",
+            "difference": [
+              231,
+              232
+            ],
+            "offset": 231
+          },
+          {
+            "alternative": "0x94cf2b",
+            "difference": [
+              231,
+              232
+            ],
+            "offset": 231
+          },
+          {
+            "alternative": "0x94cf4e",
+            "difference": [
+              231,
+              232
+            ],
+            "offset": 231
+          },
+          {
+            "alternative": "0x94cf78",
+            "difference": [
+              231,
+              232
+            ],
+            "offset": 231
+          },
+          {
+            "alternative": "0x94cff5",
+            "difference": [
+              231
+            ],
+            "offset": 231
+          },
+          {
+            "alternative": "0x94d9c5",
+            "difference": [
+              231,
+              232
+            ],
+            "offset": 231
+          },
+          {
+            "alternative": "0x64c5e78",
+            "difference": [
+              238,
+              239
+            ],
+            "offset": 238
+          },
+          {
+            "alternative": "0x64c5e90",
+            "difference": [
+              238,
+              239
+            ],
+            "offset": 238
+          },
+          {
+            "alternative": "0x64c5ea8",
+            "difference": [
+              238
+            ],
+            "offset": 238
+          },
+          {
+            "alternative": "0x64c5ec0",
+            "difference": [
+              238
+            ],
+            "offset": 238
+          },
+          {
+            "alternative": "0x64c5ed8",
+            "difference": [
+              238
+            ],
+            "offset": 238
+          },
+          {
+            "alternative": "0x64c5f20",
+            "difference": [
+              238
+            ],
+            "offset": 238
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              249,
+              250
+            ],
+            "offset": 249
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              249,
+              250
+            ],
+            "offset": 249
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              249
+            ],
+            "offset": 249
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              249
+            ],
+            "offset": 249
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              249,
+              250
+            ],
+            "offset": 249
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              249,
+              250
+            ],
+            "offset": 249
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              249,
+              250
+            ],
+            "offset": 249
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              249,
+              250
+            ],
+            "offset": 249
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              249,
+              250
+            ],
+            "offset": 249
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              268,
+              269,
+              270,
+              271
+            ],
+            "offset": 268
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              268,
+              269,
+              270,
+              271
+            ],
+            "offset": 268
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              268,
+              269,
+              270,
+              271
+            ],
+            "offset": 268
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              268,
+              269,
+              270,
+              271
+            ],
+            "offset": 268
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              268,
+              269,
+              270,
+              271
+            ],
+            "offset": 268
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              268,
+              269,
+              270,
+              271
+            ],
+            "offset": 268
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              268,
+              269,
+              270,
+              271
+            ],
+            "offset": 268
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              268,
+              269,
+              270
+            ],
+            "offset": 268
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              290
+            ],
+            "offset": 290
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              290,
+              291
+            ],
+            "offset": 290
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              290,
+              291
+            ],
+            "offset": 290
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              290,
+              291
+            ],
+            "offset": 290
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              290,
+              291
+            ],
+            "offset": 290
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              290,
+              291
+            ],
+            "offset": 290
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              290,
+              291
+            ],
+            "offset": 290
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              290,
+              291
+            ],
+            "offset": 290
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              290,
+              291
+            ],
+            "offset": 290
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              298,
+              299,
+              300,
+              301
+            ],
+            "offset": 298
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              298,
+              299,
+              300,
+              301
+            ],
+            "offset": 298
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              298,
+              299,
+              300,
+              301
+            ],
+            "offset": 298
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              298,
+              299,
+              300,
+              301
+            ],
+            "offset": 298
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              298,
+              299,
+              300,
+              301
+            ],
+            "offset": 298
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              298,
+              299,
+              300,
+              301
+            ],
+            "offset": 298
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              298,
+              299,
+              300,
+              301
+            ],
+            "offset": 298
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              298,
+              299,
+              300
+            ],
+            "offset": 298
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              307,
+              308
+            ],
+            "offset": 307
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              307,
+              308
+            ],
+            "offset": 307
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              307,
+              308
+            ],
+            "offset": 307
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              307,
+              308
+            ],
+            "offset": 307
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              307,
+              308
+            ],
+            "offset": 307
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              307
+            ],
+            "offset": 307
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              307,
+              308
+            ],
+            "offset": 307
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              307,
+              308
+            ],
+            "offset": 307
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              307,
+              308
+            ],
+            "offset": 307
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              314
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "-0x1130",
+            "difference": [
+              330,
+              331
+            ],
+            "offset": 330
+          },
+          {
+            "alternative": "-0x1130",
+            "difference": [
+              341,
+              342
+            ],
+            "offset": 341
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              403
+            ],
+            "offset": 403
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              403,
+              404
+            ],
+            "offset": 403
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              403,
+              404
+            ],
+            "offset": 403
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              403,
+              404
+            ],
+            "offset": 403
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              403,
+              404
+            ],
+            "offset": 403
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              403,
+              404
+            ],
+            "offset": 403
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              403,
+              404
+            ],
+            "offset": 403
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              403,
+              404
+            ],
+            "offset": 403
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              403,
+              404
+            ],
+            "offset": 403
+          }
+        ]
+      },
+      "dependency": "vendored-crates",
+      "end": 45188478,
+      "id": "node115-deps-wave-tasks-2b183b0",
+      "length": 462,
+      "operands": [
+        {
+          "assembly": "call 0x2b316b0",
+          "destination": "0x2b316b0",
+          "offset": 94,
+          "pc": "0x2b1840d",
+          "role": "set_stage"
+        },
+        {
+          "assembly": "lea rdi, [rip - 0x21cb466]",
+          "destination": "0x94cff5",
+          "offset": 167,
+          "pc": "0x2b18454",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.186.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "lea rdx, [rip + 0x39adabe]",
+          "destination": "0x64c5f20",
+          "offset": 174,
+          "pc": "0x2b1845b",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.187.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39c72c3]",
+          "destination": "0x64df730",
+          "offset": 185,
+          "pc": "0x2b18467",
+          "role": "panic"
+        },
+        {
+          "assembly": "call 0x2ab6390",
+          "destination": "0x2ab6390",
+          "offset": 193,
+          "pc": "0x2b18470",
+          "role": "cell"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39c7018]",
+          "destination": "0x64df4a0",
+          "offset": 212,
+          "pc": "0x2b18482",
+          "role": "sdalloc"
+        },
+        {
+          "assembly": "lea rdi, [rip - 0x21cb4d5]",
+          "destination": "0x94cfc6",
+          "offset": 231,
+          "pc": "0x2b18494",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.184.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "lea rdx, [rip + 0x39ada66]",
+          "destination": "0x64c5f08",
+          "offset": 238,
+          "pc": "0x2b1849b",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.185.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39c7283]",
+          "destination": "0x64df730",
+          "offset": 249,
+          "pc": "0x2b184a7",
+          "role": "panic"
+        },
+        {
+          "assembly": "call 0x63f0a50",
+          "destination": "0x63f0a50",
+          "offset": 268,
+          "pc": "0x2b184bb",
+          "role": "resume"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39c6fca]",
+          "destination": "0x64df4a0",
+          "offset": 290,
+          "pc": "0x2b184d0",
+          "role": "sdalloc"
+        },
+        {
+          "assembly": "call 0x63f0a50",
+          "destination": "0x63f0a50",
+          "offset": 298,
+          "pc": "0x2b184d9",
+          "role": "resume"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39c79a1]",
+          "destination": "0x64dfe88",
+          "offset": 307,
+          "pc": "0x2b184e1",
+          "role": "catch"
+        },
+        {
+          "assembly": "mov rcx, qword ptr [rip + 0x39c79a2]",
+          "destination": "0x64dfe90",
+          "offset": 314,
+          "pc": "0x2b184e7",
+          "role": "global_count"
+        },
+        {
+          "assembly": "dec qword ptr fs:[0xfffffffffffffba0]",
+          "destination": "-0x460",
+          "offset": 330,
+          "pc": "0x2b184f5",
+          "role": "local_count"
+        },
+        {
+          "assembly": "mov byte ptr fs:[0xfffffffffffffba8], 0",
+          "destination": "-0x460",
+          "offset": 341,
+          "pc": "0x2b18501",
+          "role": "local_count"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39c6f59]",
+          "destination": "0x64df4a0",
+          "offset": 403,
+          "pc": "0x2b18541",
+          "role": "sdalloc"
+        }
+      ],
+      "previous": {
+        "fields": [
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 94,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 167,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 174,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 185,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 193,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 212,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 231,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 238,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 249,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 268,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 290,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 298,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 307,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 314,
+            "width": 4
+          },
+          {
+            "addend": 0,
+            "kind": 23,
+            "offset": 330,
+            "width": 4
+          },
+          {
+            "addend": 8,
+            "kind": 23,
+            "offset": 341,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 403,
+            "width": 4
+          }
+        ],
+        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "result": {
+          "bytes": 462,
+          "equal_non_relocation_bytes": 394,
+          "non_relocation_bytes": 394,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [
+            94,
+            95,
+            96,
+            167,
+            168,
+            169,
+            170,
+            174,
+            175,
+            176,
+            177,
+            185,
+            186,
+            187,
+            188,
+            193,
+            194,
+            195,
+            196,
+            212,
+            213,
+            214,
+            215,
+            231,
+            232,
+            233,
+            234,
+            238,
+            239,
+            240,
+            241,
+            249,
+            250,
+            251,
+            252,
+            268,
+            269,
+            270,
+            271,
+            290,
+            291,
+            292,
+            293,
+            298,
+            299,
+            300,
+            301,
+            307,
+            308,
+            309,
+            310,
+            314,
+            315,
+            316,
+            317,
+            330,
+            331,
+            332,
+            333,
+            341,
+            342,
+            343,
+            344,
+            403,
+            404,
+            405,
+            406
+          ],
+          "raw_equal": false,
+          "raw_equal_bytes": 395,
+          "relocation_bytes": 68,
+          "relocation_qualified": true
+        },
+        "sha256": "e682e67d3b1a545211b512a4cf80125dc88db3c85a119a943f19caa0db54ab24"
+      },
+      "relocations": [],
+      "role": "join",
+      "source_body_sha256": "e514ce9fbb2acabc057b5d93de9626ed71fb933765ed24db50dece46d229020b",
+      "source_length": 462,
+      "source_offset": 0,
+      "start": 45188016,
+      "target_body_sha256": "e514ce9fbb2acabc057b5d93de9626ed71fb933765ed24db50dece46d229020b",
+      "unwind": {
+        "cie": "0x103d604",
+        "comparison": {
+          "cfa": "0400000000420e10420e18420e20410e28440e7083058c048e038f0202d10e28410e20420e18420e10420e08410e7000",
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "lsda": "ff9b290120580aae02017b03fd01007e3f0000bd0108900200c5019d010000e202059c030001000000000000",
+          "personality": "rust_eh_personality",
+          "range": 462,
+          "types": [
+            null
+          ]
+        },
+        "fde": "0x117ea20",
+        "fde_raw_sha256": "1e54b713b29da22d4c75bc3adae41e4d890b09c7862d947004f13fadf1792f21",
+        "first_lsda": {
+          "bytes": 44,
+          "equal_non_relocation_bytes": 44,
+          "non_relocation_bytes": 44,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 44,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "header": {
+          "address": "0xbe62cc",
+          "raw": "7099f701e0ff5d00"
+        },
+        "index_comparison": {
+          "bytes": 8,
+          "equal_non_relocation_bytes": 8,
+          "non_relocation_bytes": 8,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 8,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "lsda": "0x262324",
+        "lsda_comparison": {
+          "bytes": 44,
+          "equal_non_relocation_bytes": 44,
+          "non_relocation_bytes": 44,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 44,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "lsda_raw_sha256": "5aaf6480c723e1634accda0962197a6e658114c9c0ce390dd321789bcda74415",
+        "mutated_fde": 17,
+        "mutated_lsda": 0,
+        "placement": {
+          "call_sites": [
+            [
+              88,
+              10,
+              302,
+              1
+            ],
+            [
+              123,
+              3,
+              253,
+              0
+            ],
+            [
+              126,
+              63,
+              0,
+              0
+            ],
+            [
+              189,
+              8,
+              272,
+              0
+            ],
+            [
+              197,
+              157,
+              0,
+              0
+            ],
+            [
+              354,
+              5,
+              412,
+              0
+            ]
+          ],
+          "scores": [
+            {
+              "fde_comparison": {
+                "bytes": 64,
+                "equal_non_relocation_bytes": 64,
+                "non_relocation_bytes": 64,
+                "non_relocation_difference_offsets": [],
+                "raw_difference_offsets": [],
+                "raw_equal": true,
+                "raw_equal_bytes": 64,
+                "relocation_bytes": 0,
+                "relocation_qualified": true
+              },
+              "lsda": "0x262324"
+            }
+          ],
+          "unique_before_comparison": true
+        }
+      }
+    },
+    {
+      "comparison": {
+        "bytes": 318,
+        "equal_non_relocation_bytes": 318,
+        "non_relocation_bytes": 318,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 318,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "compiler_section": 16961,
+      "compiler_symbols": [
+        "_ZN5tokio7runtime4task3raw8shutdown17h17c38decaf34bdeeE"
+      ],
+      "compiler_unit": "tasks.deps_tasks-a3005189fe4d910c.deps_tasks.28ee851507efaabb-cgu.0.rcgu.o.rcgu.o",
+      "compiler_unit_sha256": "24c16c642f9ed0b7638a13987a6edcd33c8ca811d0f6f62a85dfb6435655d968",
+      "component": "foundation",
+      "controls": {
+        "fde_mutations": 76,
+        "index_mutations": 8,
+        "lsda_mutations": 32,
+        "one_bit_mutations": 318,
+        "wrong_targets": [
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              109,
+              110,
+              111,
+              112
+            ],
+            "offset": 109
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              109,
+              110,
+              111,
+              112
+            ],
+            "offset": 109
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              109,
+              110,
+              111,
+              112
+            ],
+            "offset": 109
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              109,
+              110,
+              111,
+              112
+            ],
+            "offset": 109
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              109,
+              110
+            ],
+            "offset": 109
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              109,
+              110
+            ],
+            "offset": 109
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              109,
+              110,
+              111,
+              112
+            ],
+            "offset": 109
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              109,
+              110,
+              111,
+              112
+            ],
+            "offset": 109
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              160,
+              161,
+              162,
+              163
+            ],
+            "offset": 160
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              160,
+              161,
+              162,
+              163
+            ],
+            "offset": 160
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              160,
+              161,
+              162,
+              163
+            ],
+            "offset": 160
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              160,
+              161,
+              162,
+              163
+            ],
+            "offset": 160
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              160,
+              161
+            ],
+            "offset": 160
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              160,
+              161
+            ],
+            "offset": 160
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              160,
+              161,
+              162,
+              163
+            ],
+            "offset": 160
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              160,
+              161,
+              162,
+              163
+            ],
+            "offset": 160
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              168,
+              169,
+              170,
+              171
+            ],
+            "offset": 168
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              169,
+              170,
+              171
+            ],
+            "offset": 168
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              168,
+              169,
+              170,
+              171
+            ],
+            "offset": 168
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              168,
+              169,
+              170,
+              171
+            ],
+            "offset": 168
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              168,
+              169
+            ],
+            "offset": 168
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              168,
+              169
+            ],
+            "offset": 168
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              168,
+              169,
+              170,
+              171
+            ],
+            "offset": 168
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              168,
+              169,
+              170,
+              171
+            ],
+            "offset": 168
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              188,
+              189
+            ],
+            "offset": 187
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              187,
+              188
+            ],
+            "offset": 187
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              187,
+              188
+            ],
+            "offset": 187
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              187,
+              188,
+              189,
+              190
+            ],
+            "offset": 187
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              187,
+              188,
+              189,
+              190
+            ],
+            "offset": 187
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              188,
+              189,
+              190
+            ],
+            "offset": 187
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              187,
+              188,
+              189,
+              190
+            ],
+            "offset": 187
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              187,
+              188,
+              189,
+              190
+            ],
+            "offset": 187
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              216
+            ],
+            "offset": 216
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              216,
+              217
+            ],
+            "offset": 216
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              216,
+              217
+            ],
+            "offset": 216
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              216,
+              217
+            ],
+            "offset": 216
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              216,
+              217
+            ],
+            "offset": 216
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              216,
+              217
+            ],
+            "offset": 216
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              216,
+              217
+            ],
+            "offset": 216
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              216,
+              217
+            ],
+            "offset": 216
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              216,
+              217
+            ],
+            "offset": 216
+          },
+          {
+            "alternative": "0x43507c",
+            "difference": [
+              223,
+              224,
+              225
+            ],
+            "offset": 223
+          },
+          {
+            "alternative": "0x94cf06",
+            "difference": [
+              223,
+              224
+            ],
+            "offset": 223
+          },
+          {
+            "alternative": "0x94cf2b",
+            "difference": [
+              223,
+              224
+            ],
+            "offset": 223
+          },
+          {
+            "alternative": "0x94cf4e",
+            "difference": [
+              223,
+              224
+            ],
+            "offset": 223
+          },
+          {
+            "alternative": "0x94cf78",
+            "difference": [
+              223,
+              224
+            ],
+            "offset": 223
+          },
+          {
+            "alternative": "0x94cfc6",
+            "difference": [
+              223,
+              224
+            ],
+            "offset": 223
+          },
+          {
+            "alternative": "0x94d9c5",
+            "difference": [
+              223,
+              224
+            ],
+            "offset": 223
+          },
+          {
+            "alternative": "0x64c5e78",
+            "difference": [
+              230,
+              231
+            ],
+            "offset": 230
+          },
+          {
+            "alternative": "0x64c5e90",
+            "difference": [
+              230,
+              231
+            ],
+            "offset": 230
+          },
+          {
+            "alternative": "0x64c5ea8",
+            "difference": [
+              230,
+              231
+            ],
+            "offset": 230
+          },
+          {
+            "alternative": "0x64c5ec0",
+            "difference": [
+              230,
+              231
+            ],
+            "offset": 230
+          },
+          {
+            "alternative": "0x64c5ed8",
+            "difference": [
+              230,
+              231
+            ],
+            "offset": 230
+          },
+          {
+            "alternative": "0x64c5f08",
+            "difference": [
+              230
+            ],
+            "offset": 230
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              241,
+              242
+            ],
+            "offset": 241
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              241,
+              242
+            ],
+            "offset": 241
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              241,
+              242
+            ],
+            "offset": 241
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              241,
+              242
+            ],
+            "offset": 241
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              241,
+              242
+            ],
+            "offset": 241
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              241,
+              242
+            ],
+            "offset": 241
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              241,
+              242
+            ],
+            "offset": 241
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              241,
+              242
+            ],
+            "offset": 241
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              241,
+              242
+            ],
+            "offset": 241
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              263
+            ],
+            "offset": 263
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              263,
+              264
+            ],
+            "offset": 263
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              263,
+              264
+            ],
+            "offset": 263
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              263,
+              264
+            ],
+            "offset": 263
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              263,
+              264
+            ],
+            "offset": 263
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              263,
+              264
+            ],
+            "offset": 263
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              263,
+              264
+            ],
+            "offset": 263
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              263,
+              264
+            ],
+            "offset": 263
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              263,
+              264
+            ],
+            "offset": 263
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              271,
+              272,
+              273,
+              274
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              271,
+              272,
+              273,
+              274
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              271,
+              272,
+              273,
+              274
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              271,
+              272,
+              273,
+              274
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              271,
+              272,
+              273,
+              274
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              271,
+              272,
+              273,
+              274
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              271,
+              272,
+              273,
+              274
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              271,
+              272,
+              273
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              280,
+              281
+            ],
+            "offset": 280
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              280,
+              281
+            ],
+            "offset": 280
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              280,
+              281
+            ],
+            "offset": 280
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              280,
+              281
+            ],
+            "offset": 280
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              280,
+              281
+            ],
+            "offset": 280
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              280
+            ],
+            "offset": 280
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              280,
+              281
+            ],
+            "offset": 280
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              280,
+              281
+            ],
+            "offset": 280
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              280,
+              281
+            ],
+            "offset": 280
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              287,
+              288
+            ],
+            "offset": 287
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              287,
+              288
+            ],
+            "offset": 287
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              287,
+              288
+            ],
+            "offset": 287
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              287,
+              288
+            ],
+            "offset": 287
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              287,
+              288
+            ],
+            "offset": 287
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              287
+            ],
+            "offset": 287
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              287,
+              288
+            ],
+            "offset": 287
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              287,
+              288
+            ],
+            "offset": 287
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              287,
+              288
+            ],
+            "offset": 287
+          },
+          {
+            "alternative": "-0x1130",
+            "difference": [
+              300,
+              301
+            ],
+            "offset": 300
+          },
+          {
+            "alternative": "-0x1130",
+            "difference": [
+              308,
+              309
+            ],
+            "offset": 308
+          }
+        ]
+      },
+      "dependency": "vendored-crates",
+      "end": 45281326,
+      "id": "node115-deps-wave-tasks-2b2eef0",
+      "length": 318,
+      "operands": [
+        {
+          "assembly": "call 0x2b316b0",
+          "destination": "0x2b316b0",
+          "offset": 109,
+          "pc": "0x2b2ef5c",
+          "role": "set_stage"
+        },
+        {
+          "assembly": "call 0x2b316b0",
+          "destination": "0x2b316b0",
+          "offset": 160,
+          "pc": "0x2b2ef8f",
+          "role": "set_stage"
+        },
+        {
+          "assembly": "call 0x2b34b40",
+          "destination": "0x2b34b40",
+          "offset": 168,
+          "pc": "0x2b2ef97",
+          "role": "complete"
+        },
+        {
+          "assembly": "call 0x2ab6390",
+          "destination": "0x2ab6390",
+          "offset": 187,
+          "pc": "0x2b2efaa",
+          "role": "cell"
+        },
+        {
+          "assembly": "jmp qword ptr [rip + 0x39b04d4]",
+          "destination": "0x64df4a0",
+          "offset": 216,
+          "pc": "0x2b2efc6",
+          "role": "sdalloc"
+        },
+        {
+          "assembly": "lea rdi, [rip - 0x21e1fde]",
+          "destination": "0x94cff5",
+          "offset": 223,
+          "pc": "0x2b2efcc",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.186.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "lea rdx, [rip + 0x3996f46]",
+          "destination": "0x64c5f20",
+          "offset": 230,
+          "pc": "0x2b2efd3",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.187.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39b074b]",
+          "destination": "0x64df730",
+          "offset": 241,
+          "pc": "0x2b2efdf",
+          "role": "panic"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39b04a5]",
+          "destination": "0x64df4a0",
+          "offset": 263,
+          "pc": "0x2b2eff5",
+          "role": "sdalloc"
+        },
+        {
+          "assembly": "call 0x63f0a50",
+          "destination": "0x63f0a50",
+          "offset": 271,
+          "pc": "0x2b2effe",
+          "role": "resume"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39b0e7c]",
+          "destination": "0x64dfe88",
+          "offset": 280,
+          "pc": "0x2b2f006",
+          "role": "catch"
+        },
+        {
+          "assembly": "mov rcx, qword ptr [rip + 0x39b0e7d]",
+          "destination": "0x64dfe90",
+          "offset": 287,
+          "pc": "0x2b2f00c",
+          "role": "global_count"
+        },
+        {
+          "assembly": "dec qword ptr fs:[0xfffffffffffffba0]",
+          "destination": "-0x460",
+          "offset": 300,
+          "pc": "0x2b2f017",
+          "role": "local_count"
+        },
+        {
+          "assembly": "mov byte ptr fs:[0xfffffffffffffba8], 0",
+          "destination": "-0x460",
+          "offset": 308,
+          "pc": "0x2b2f020",
+          "role": "local_count"
+        }
+      ],
+      "previous": {
+        "fields": [
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 109,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 160,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 168,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 187,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 216,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 223,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 230,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 241,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 263,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 271,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 280,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 287,
+            "width": 4
+          },
+          {
+            "addend": 0,
+            "kind": 23,
+            "offset": 300,
+            "width": 4
+          },
+          {
+            "addend": 8,
+            "kind": 23,
+            "offset": 308,
+            "width": 4
+          }
+        ],
+        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "result": {
+          "bytes": 318,
+          "equal_non_relocation_bytes": 262,
+          "non_relocation_bytes": 262,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [
+            109,
+            110,
+            160,
+            161,
+            168,
+            169,
+            187,
+            188,
+            189,
+            190,
+            216,
+            217,
+            218,
+            219,
+            223,
+            224,
+            225,
+            226,
+            230,
+            231,
+            232,
+            233,
+            241,
+            242,
+            243,
+            244,
+            263,
+            264,
+            265,
+            266,
+            271,
+            272,
+            273,
+            274,
+            280,
+            281,
+            282,
+            283,
+            287,
+            288,
+            289,
+            290,
+            300,
+            301,
+            302,
+            303,
+            308,
+            309,
+            310,
+            311
+          ],
+          "raw_equal": false,
+          "raw_equal_bytes": 268,
+          "relocation_bytes": 56,
+          "relocation_qualified": true
+        },
+        "sha256": "4e6f4e538724d23143a327a41411ccad4e6fbc6e43a41aed416c60ef462338cf"
+      },
+      "relocations": [],
+      "role": "shutdown",
+      "source_body_sha256": "c6c6159f8590eb672eac7b554d97a9a093dee6799f59626a93bd4171f8c20b75",
+      "source_length": 318,
+      "source_offset": 462,
+      "start": 45281008,
+      "target_body_sha256": "c6c6159f8590eb672eac7b554d97a9a093dee6799f59626a93bd4171f8c20b75",
+      "unwind": {
+        "cie": "0x103d604",
+        "comparison": {
+          "cfa": "0400000000420e10410e18470ea00183038e02024a0e18410e10420e08410ea001025b0e18410e10420e08410ea0015c0e18410e10420e08460ea001",
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "lsda": "ff9b1d0114640d93020171460000b70108f50100bf017f000001000000000000",
+          "personality": "rust_eh_personality",
+          "range": 318,
+          "types": [
+            null
+          ]
+        },
+        "fde": "0x11810d0",
+        "fde_raw_sha256": "bc2206a076430932c6c2478617e8af1bc7c19e54a541796536947a461f4b865f",
+        "first_lsda": {
+          "bytes": 32,
+          "equal_non_relocation_bytes": 32,
+          "non_relocation_bytes": 32,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 32,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "header": {
+          "address": "0xbe6724",
+          "raw": "b004f90190265e00"
+        },
+        "index_comparison": {
+          "bytes": 8,
+          "equal_non_relocation_bytes": 8,
+          "non_relocation_bytes": 8,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 8,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "lsda": "0x264518",
+        "lsda_comparison": {
+          "bytes": 32,
+          "equal_non_relocation_bytes": 32,
+          "non_relocation_bytes": 32,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 32,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "lsda_raw_sha256": "3ef90eb73f4028c8210cbc39bd746ab6f7c7c2319b8015ffdfce34fab9218bc0",
+        "mutated_fde": 17,
+        "mutated_lsda": 0,
+        "placement": {
+          "call_sites": [
+            [
+              100,
+              13,
+              275,
+              1
+            ],
+            [
+              113,
+              70,
+              0,
+              0
+            ],
+            [
+              183,
+              8,
+              245,
+              0
+            ],
+            [
+              191,
+              127,
+              0,
+              0
+            ]
+          ],
+          "scores": [
+            {
+              "fde_comparison": {
+                "bytes": 76,
+                "equal_non_relocation_bytes": 76,
+                "non_relocation_bytes": 76,
+                "non_relocation_difference_offsets": [],
+                "raw_difference_offsets": [],
+                "raw_equal": true,
+                "raw_equal_bytes": 76,
+                "relocation_bytes": 0,
+                "relocation_qualified": true
+              },
+              "lsda": "0x264518"
+            }
+          ],
+          "unique_before_comparison": true
+        }
+      }
+    },
+    {
+      "comparison": {
+        "bytes": 351,
+        "equal_non_relocation_bytes": 351,
+        "non_relocation_bytes": 351,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 351,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "compiler_section": 26,
+      "compiler_symbols": [
+        "_ZN5tokio7runtime4task4core17Core$LT$T$C$S$GT$9set_stage17h577ea7a495180503E"
+      ],
+      "compiler_unit": "app.rangecrate.rangecrate.aec7814482b8f891-cgu.01.rcgu.o.rcgu.o",
+      "compiler_unit_sha256": "6f9c222a52a1bc89a71ddad95ba71f23d20da0f0f8bccfce393c1c35116baf43",
+      "component": "foundation",
+      "controls": {
+        "fde_mutations": 80,
+        "index_mutations": 8,
+        "lsda_mutations": 37,
+        "one_bit_mutations": 351,
+        "wrong_targets": [
+          {
+            "alternative": "-0x460",
+            "difference": [
+              24,
+              25
+            ],
+            "offset": 24
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              65,
+              66,
+              67,
+              68
+            ],
+            "offset": 65
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              65,
+              66,
+              67,
+              68
+            ],
+            "offset": 65
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              65,
+              66,
+              67,
+              68
+            ],
+            "offset": 65
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              65,
+              66,
+              67,
+              68
+            ],
+            "offset": 65
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              65,
+              66,
+              67,
+              68
+            ],
+            "offset": 65
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              65,
+              66,
+              67,
+              68
+            ],
+            "offset": 65
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              65,
+              66,
+              67,
+              68
+            ],
+            "offset": 65
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              65,
+              66,
+              67
+            ],
+            "offset": 65
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              74,
+              75
+            ],
+            "offset": 74
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              74,
+              75
+            ],
+            "offset": 74
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              74,
+              75
+            ],
+            "offset": 74
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              74,
+              75
+            ],
+            "offset": 74
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              74,
+              75
+            ],
+            "offset": 74
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              74,
+              75
+            ],
+            "offset": 74
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              74,
+              75
+            ],
+            "offset": 74
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              74,
+              75,
+              76
+            ],
+            "offset": 74
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              74,
+              75,
+              76
+            ],
+            "offset": 74
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              140
+            ],
+            "offset": 140
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              140,
+              141
+            ],
+            "offset": 140
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              140,
+              141
+            ],
+            "offset": 140
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              140,
+              141
+            ],
+            "offset": 140
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              140,
+              141
+            ],
+            "offset": 140
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              140,
+              141
+            ],
+            "offset": 140
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              140,
+              141
+            ],
+            "offset": 140
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              140,
+              141,
+              142
+            ],
+            "offset": 140
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              140,
+              141,
+              142
+            ],
+            "offset": 140
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              163,
+              164,
+              165
+            ],
+            "offset": 163
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              163,
+              164,
+              165
+            ],
+            "offset": 163
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              163,
+              164,
+              165
+            ],
+            "offset": 163
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              163,
+              164,
+              165
+            ],
+            "offset": 163
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              163,
+              164,
+              165
+            ],
+            "offset": 163
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              163,
+              164,
+              165
+            ],
+            "offset": 163
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              163,
+              164,
+              165
+            ],
+            "offset": 163
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              163,
+              164,
+              165
+            ],
+            "offset": 163
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              163,
+              164
+            ],
+            "offset": 163
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              177,
+              178,
+              179
+            ],
+            "offset": 177
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              177,
+              178,
+              179
+            ],
+            "offset": 177
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              178,
+              179
+            ],
+            "offset": 177
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              177,
+              178,
+              179
+            ],
+            "offset": 177
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              177,
+              178,
+              179,
+              180
+            ],
+            "offset": 177
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              178,
+              179,
+              180
+            ],
+            "offset": 177
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              177,
+              178,
+              179,
+              180
+            ],
+            "offset": 177
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              177,
+              178,
+              179,
+              180
+            ],
+            "offset": 177
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              236,
+              237,
+              238,
+              239
+            ],
+            "offset": 236
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              236,
+              237,
+              238,
+              239
+            ],
+            "offset": 236
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              236,
+              237,
+              238,
+              239
+            ],
+            "offset": 236
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              236,
+              237,
+              238,
+              239
+            ],
+            "offset": 236
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              236,
+              237,
+              238,
+              239
+            ],
+            "offset": 236
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              236,
+              237,
+              238,
+              239
+            ],
+            "offset": 236
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              236,
+              237,
+              238,
+              239
+            ],
+            "offset": 236
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              236,
+              237,
+              238
+            ],
+            "offset": 236
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              245,
+              246
+            ],
+            "offset": 245
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              245,
+              246
+            ],
+            "offset": 245
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              245,
+              246
+            ],
+            "offset": 245
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              245,
+              246
+            ],
+            "offset": 245
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              245,
+              246
+            ],
+            "offset": 245
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              245,
+              246
+            ],
+            "offset": 245
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              245,
+              246
+            ],
+            "offset": 245
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              245,
+              246,
+              247
+            ],
+            "offset": 245
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              245,
+              246,
+              247
+            ],
+            "offset": 245
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              284,
+              285,
+              286
+            ],
+            "offset": 284
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              284,
+              285
+            ],
+            "offset": 284
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              284,
+              285
+            ],
+            "offset": 284
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              284,
+              285,
+              286
+            ],
+            "offset": 284
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              285,
+              286,
+              287
+            ],
+            "offset": 284
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              284,
+              285,
+              286,
+              287
+            ],
+            "offset": 284
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              284,
+              285,
+              286,
+              287
+            ],
+            "offset": 284
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              284,
+              285,
+              286,
+              287
+            ],
+            "offset": 284
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              333,
+              334,
+              335
+            ],
+            "offset": 333
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              333,
+              334,
+              335
+            ],
+            "offset": 333
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              333,
+              334,
+              335
+            ],
+            "offset": 333
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              333,
+              334,
+              335
+            ],
+            "offset": 333
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              333,
+              334,
+              335
+            ],
+            "offset": 333
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              333,
+              334,
+              335
+            ],
+            "offset": 333
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              333,
+              334,
+              335
+            ],
+            "offset": 333
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              333,
+              334,
+              335
+            ],
+            "offset": 333
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              333,
+              334
+            ],
+            "offset": 333
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              341,
+              342,
+              343,
+              344
+            ],
+            "offset": 341
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              341,
+              342,
+              343,
+              344
+            ],
+            "offset": 341
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              341,
+              342,
+              343,
+              344
+            ],
+            "offset": 341
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              341,
+              342,
+              343,
+              344
+            ],
+            "offset": 341
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              341,
+              342,
+              343,
+              344
+            ],
+            "offset": 341
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              341,
+              342,
+              343,
+              344
+            ],
+            "offset": 341
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              341,
+              342,
+              343,
+              344
+            ],
+            "offset": 341
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              341,
+              342,
+              343
+            ],
+            "offset": 341
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              347
+            ],
+            "offset": 347
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              347,
+              348
+            ],
+            "offset": 347
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              347,
+              348
+            ],
+            "offset": 347
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              347,
+              348
+            ],
+            "offset": 347
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              347,
+              348
+            ],
+            "offset": 347
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              347,
+              348
+            ],
+            "offset": 347
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              347,
+              348
+            ],
+            "offset": 347
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              347,
+              348,
+              349
+            ],
+            "offset": 347
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              347,
+              348,
+              349
+            ],
+            "offset": 347
+          }
+        ]
+      },
+      "dependency": "vendored-crates",
+      "end": 45291535,
+      "id": "node115-vc13-archstage-2b316b0",
+      "length": 351,
+      "operands": [
+        {
+          "assembly": "mov r12, 0xffffffffffffeed0",
+          "destination": "-0x1130",
+          "offset": 24,
+          "pc": "0x2b316c5",
+          "role": "runtime_tls"
+        },
+        {
+          "assembly": "lea rsi, [rip + 0x31add1b]",
+          "destination": "0x5cdf410",
+          "offset": 65,
+          "pc": "0x2b316ee",
+          "role": "destroy"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aee12]",
+          "destination": "0x64e0510",
+          "offset": 74,
+          "pc": "0x2b316f8",
+          "role": "register"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39add60]",
+          "destination": "0x64df4a0",
+          "offset": 140,
+          "pc": "0x2b3173a",
+          "role": "sdalloc"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39b0999]",
+          "destination": "0x64e20f0",
+          "offset": 163,
+          "pc": "0x2b31751",
+          "role": "arc"
+        },
+        {
+          "assembly": "call 0x2aa2690",
+          "destination": "0x2aa2690",
+          "offset": 177,
+          "pc": "0x2b31760",
+          "role": "result"
+        },
+        {
+          "assembly": "lea rsi, [rip + 0x31adc70]",
+          "destination": "0x5cdf410",
+          "offset": 236,
+          "pc": "0x2b31799",
+          "role": "destroy"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aed67]",
+          "destination": "0x64e0510",
+          "offset": 245,
+          "pc": "0x2b317a3",
+          "role": "register"
+        },
+        {
+          "assembly": "call 0x2ab3a40",
+          "destination": "0x2ab3a40",
+          "offset": 284,
+          "pc": "0x2b317cb",
+          "role": "stage"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39b00df]",
+          "destination": "0x64e18e0",
+          "offset": 333,
+          "pc": "0x2b317fb",
+          "role": "task_id_guard"
+        },
+        {
+          "assembly": "call 0x63f0a50",
+          "destination": "0x63f0a50",
+          "offset": 341,
+          "pc": "0x2b31804",
+          "role": "resume"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39adcb1]",
+          "destination": "0x64df4c0",
+          "offset": 347,
+          "pc": "0x2b31809",
+          "role": "cleanup"
+        }
+      ],
+      "previous": {
+        "fields": [
+          {
+            "addend": -4,
+            "kind": 22,
+            "offset": 24,
+            "relaxation": "gottpoff-ie-le",
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 65,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 74,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 140,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 163,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 177,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 236,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 245,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 284,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 333,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 341,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 347,
+            "width": 4
+          }
+        ],
+        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-archive-stage/bodies.bin",
+        "result": {
+          "bytes": 351,
+          "equal_non_relocation_bytes": 300,
+          "non_relocation_bytes": 300,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            65,
+            66,
+            67,
+            68,
+            74,
+            75,
+            76,
+            77,
+            140,
+            141,
+            142,
+            143,
+            163,
+            164,
+            165,
+            166,
+            177,
+            178,
+            179,
+            180,
+            236,
+            237,
+            238,
+            239,
+            245,
+            246,
+            247,
+            248,
+            284,
+            285,
+            286,
+            287,
+            333,
+            335,
+            336,
+            341,
+            342,
+            343,
+            344,
+            347,
+            348,
+            349,
+            350
+          ],
+          "raw_equal": false,
+          "raw_equal_bytes": 301,
+          "relocation_bytes": 51,
+          "relocation_qualified": true
+        },
+        "sha256": "6e70d80dabe8fdba2354aaf40c657b832f64bbb8f022c795bb1393cb35e7a0b8"
+      },
+      "relocations": [],
+      "role": "set_stage",
+      "source_body_sha256": "870986bf62098bfca24d5535d150b6db1f58b30bdfb2f117172ce1b2b0f7e2a4",
+      "source_length": 351,
+      "source_offset": 780,
+      "start": 45291184,
+      "target_body_sha256": "870986bf62098bfca24d5535d150b6db1f58b30bdfb2f117172ce1b2b0f7e2a4",
+      "unwind": {
+        "cie": "0x103d604",
+        "comparison": {
+          "cfa": "0400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202ff0e38410e30420e28420e20420e18420e10410e08410e4000",
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "lsda": "ff9b21011b3e109502009e0117a20200b501630000980239d90201d1020e00007f00000000",
+          "personality": "rust_eh_personality",
+          "range": 351,
+          "types": []
+        },
+        "fde": "0x118198c",
+        "fde_raw_sha256": "0f2c4710b92efc1964ba0ac9734f9f0e9f584cade145088d9fa29e113a291baf",
+        "first_lsda": {
+          "bytes": 37,
+          "equal_non_relocation_bytes": 35,
+          "non_relocation_bytes": 37,
+          "non_relocation_difference_offsets": [
+            10,
+            12
+          ],
+          "raw_difference_offsets": [
+            10,
+            12
+          ],
+          "raw_equal": false,
+          "raw_equal_bytes": 35,
+          "relocation_bytes": 0,
+          "relocation_qualified": false
+        },
+        "header": {
+          "address": "0xbe6804",
+          "raw": "702cf9014c2f5e00"
+        },
+        "index_comparison": {
+          "bytes": 8,
+          "equal_non_relocation_bytes": 8,
+          "non_relocation_bytes": 8,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 8,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "lsda": "0x264964",
+        "lsda_comparison": {
+          "bytes": 37,
+          "equal_non_relocation_bytes": 37,
+          "non_relocation_bytes": 37,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 37,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "lsda_raw_sha256": "3665e962819c6d2248d8ec8d0d85fe2f5ba4aa861f7b8313751999441861d559",
+        "mutated_fde": 17,
+        "mutated_lsda": 0,
+        "placement": {
+          "call_sites": [
+            [
+              62,
+              16,
+              277,
+              0
+            ],
+            [
+              158,
+              23,
+              290,
+              0
+            ],
+            [
+              181,
+              99,
+              0,
+              0
+            ],
+            [
+              280,
+              57,
+              345,
+              1
+            ],
+            [
+              337,
+              14,
+              0,
+              0
+            ]
+          ],
+          "scores": [
+            {
+              "fde_comparison": {
+                "bytes": 80,
+                "equal_non_relocation_bytes": 80,
+                "non_relocation_bytes": 80,
+                "non_relocation_difference_offsets": [],
+                "raw_difference_offsets": [],
+                "raw_equal": true,
+                "raw_equal_bytes": 80,
+                "relocation_bytes": 0,
+                "relocation_qualified": true
+              },
+              "lsda": "0x264964"
+            }
+          ],
+          "unique_before_comparison": true
+        }
+      }
+    },
+    {
+      "comparison": {
+        "bytes": 663,
+        "equal_non_relocation_bytes": 663,
+        "non_relocation_bytes": 663,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 663,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "compiler_section": 21359,
+      "compiler_symbols": [
+        "_ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$8complete17hd863209511d556e5E"
+      ],
+      "compiler_unit": "tasks.deps_tasks-a3005189fe4d910c.deps_tasks.28ee851507efaabb-cgu.0.rcgu.o.rcgu.o",
+      "compiler_unit_sha256": "24c16c642f9ed0b7638a13987a6edcd33c8ca811d0f6f62a85dfb6435655d968",
+      "component": "foundation",
+      "controls": {
+        "fde_mutations": 68,
+        "index_mutations": 8,
+        "lsda_mutations": 56,
+        "one_bit_mutations": 663,
+        "wrong_targets": [
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              84,
+              85,
+              86
+            ],
+            "offset": 84
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              84,
+              85,
+              86
+            ],
+            "offset": 84
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              84,
+              85,
+              86
+            ],
+            "offset": 84
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              84,
+              85,
+              86
+            ],
+            "offset": 84
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              84,
+              85
+            ],
+            "offset": 84
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              84,
+              85,
+              86,
+              87
+            ],
+            "offset": 84
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              84,
+              85,
+              86,
+              87
+            ],
+            "offset": 84
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              84,
+              85,
+              86,
+              87
+            ],
+            "offset": 84
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              234,
+              235
+            ],
+            "offset": 233
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              233,
+              234,
+              235
+            ],
+            "offset": 233
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              233,
+              234,
+              235
+            ],
+            "offset": 233
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              233,
+              234,
+              235
+            ],
+            "offset": 233
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              233,
+              234,
+              235
+            ],
+            "offset": 233
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              234,
+              235,
+              236
+            ],
+            "offset": 233
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              233,
+              234,
+              235,
+              236
+            ],
+            "offset": 233
+          },
+          {
+            "alternative": "0x63f0a50",
+            "difference": [
+              233,
+              234,
+              235,
+              236
+            ],
+            "offset": 233
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              252
+            ],
+            "offset": 252
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              252,
+              253
+            ],
+            "offset": 252
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              252,
+              253
+            ],
+            "offset": 252
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              252,
+              253
+            ],
+            "offset": 252
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              252,
+              253
+            ],
+            "offset": 252
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              252,
+              253
+            ],
+            "offset": 252
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              252,
+              253
+            ],
+            "offset": 252
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              252,
+              253
+            ],
+            "offset": 252
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              252,
+              253
+            ],
+            "offset": 252
+          },
+          {
+            "alternative": "0x43507c",
+            "difference": [
+              271,
+              272,
+              273
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x94cf06",
+            "difference": [
+              271
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x94cf4e",
+            "difference": [
+              271
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x94cf78",
+            "difference": [
+              271,
+              272
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x94cfc6",
+            "difference": [
+              271,
+              272
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x94cff5",
+            "difference": [
+              271,
+              272
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x94d9c5",
+            "difference": [
+              271,
+              272
+            ],
+            "offset": 271
+          },
+          {
+            "alternative": "0x64c5e78",
+            "difference": [
+              278
+            ],
+            "offset": 278
+          },
+          {
+            "alternative": "0x64c5ea8",
+            "difference": [
+              278
+            ],
+            "offset": 278
+          },
+          {
+            "alternative": "0x64c5ec0",
+            "difference": [
+              278
+            ],
+            "offset": 278
+          },
+          {
+            "alternative": "0x64c5ed8",
+            "difference": [
+              278
+            ],
+            "offset": 278
+          },
+          {
+            "alternative": "0x64c5f08",
+            "difference": [
+              278
+            ],
+            "offset": 278
+          },
+          {
+            "alternative": "0x64c5f20",
+            "difference": [
+              278
+            ],
+            "offset": 278
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              289,
+              290
+            ],
+            "offset": 289
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              289,
+              290
+            ],
+            "offset": 289
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              289
+            ],
+            "offset": 289
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              289
+            ],
+            "offset": 289
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              289,
+              290
+            ],
+            "offset": 289
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              289,
+              290
+            ],
+            "offset": 289
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              289,
+              290
+            ],
+            "offset": 289
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              289,
+              290
+            ],
+            "offset": 289
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              289,
+              290
+            ],
+            "offset": 289
+          },
+          {
+            "alternative": "0x43507c",
+            "difference": [
+              296,
+              297,
+              298
+            ],
+            "offset": 296
+          },
+          {
+            "alternative": "0x94cf2b",
+            "difference": [
+              296
+            ],
+            "offset": 296
+          },
+          {
+            "alternative": "0x94cf4e",
+            "difference": [
+              296
+            ],
+            "offset": 296
+          },
+          {
+            "alternative": "0x94cf78",
+            "difference": [
+              296,
+              297
+            ],
+            "offset": 296
+          },
+          {
+            "alternative": "0x94cfc6",
+            "difference": [
+              296,
+              297
+            ],
+            "offset": 296
+          },
+          {
+            "alternative": "0x94cff5",
+            "difference": [
+              296,
+              297
+            ],
+            "offset": 296
+          },
+          {
+            "alternative": "0x94d9c5",
+            "difference": [
+              296,
+              297
+            ],
+            "offset": 296
+          },
+          {
+            "alternative": "0x64c5e90",
+            "difference": [
+              303
+            ],
+            "offset": 303
+          },
+          {
+            "alternative": "0x64c5ea8",
+            "difference": [
+              303
+            ],
+            "offset": 303
+          },
+          {
+            "alternative": "0x64c5ec0",
+            "difference": [
+              303
+            ],
+            "offset": 303
+          },
+          {
+            "alternative": "0x64c5ed8",
+            "difference": [
+              303
+            ],
+            "offset": 303
+          },
+          {
+            "alternative": "0x64c5f08",
+            "difference": [
+              303
+            ],
+            "offset": 303
+          },
+          {
+            "alternative": "0x64c5f20",
+            "difference": [
+              303
+            ],
+            "offset": 303
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              314
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              314
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              314,
+              315
+            ],
+            "offset": 314
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              336,
+              337
+            ],
+            "offset": 336
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              336,
+              337
+            ],
+            "offset": 336
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              336
+            ],
+            "offset": 336
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              336
+            ],
+            "offset": 336
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              336,
+              337
+            ],
+            "offset": 336
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              336,
+              337
+            ],
+            "offset": 336
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              336,
+              337
+            ],
+            "offset": 336
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              336,
+              337
+            ],
+            "offset": 336
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              336,
+              337
+            ],
+            "offset": 336
+          },
+          {
+            "alternative": "0x94cf06",
+            "difference": [
+              363,
+              364,
+              365
+            ],
+            "offset": 363
+          },
+          {
+            "alternative": "0x94cf2b",
+            "difference": [
+              363,
+              364,
+              365
+            ],
+            "offset": 363
+          },
+          {
+            "alternative": "0x94cf4e",
+            "difference": [
+              363,
+              364,
+              365
+            ],
+            "offset": 363
+          },
+          {
+            "alternative": "0x94cf78",
+            "difference": [
+              363,
+              364,
+              365
+            ],
+            "offset": 363
+          },
+          {
+            "alternative": "0x94cfc6",
+            "difference": [
+              363,
+              364,
+              365
+            ],
+            "offset": 363
+          },
+          {
+            "alternative": "0x94cff5",
+            "difference": [
+              363,
+              364,
+              365
+            ],
+            "offset": 363
+          },
+          {
+            "alternative": "0x94d9c5",
+            "difference": [
+              363,
+              364,
+              365
+            ],
+            "offset": 363
+          },
+          {
+            "alternative": "0x64c5e78",
+            "difference": [
+              370
+            ],
+            "offset": 370
+          },
+          {
+            "alternative": "0x64c5e90",
+            "difference": [
+              370
+            ],
+            "offset": 370
+          },
+          {
+            "alternative": "0x64c5ec0",
+            "difference": [
+              370,
+              371
+            ],
+            "offset": 370
+          },
+          {
+            "alternative": "0x64c5ed8",
+            "difference": [
+              370,
+              371
+            ],
+            "offset": 370
+          },
+          {
+            "alternative": "0x64c5f08",
+            "difference": [
+              370,
+              371
+            ],
+            "offset": 370
+          },
+          {
+            "alternative": "0x64c5f20",
+            "difference": [
+              370,
+              371
+            ],
+            "offset": 370
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              381,
+              382
+            ],
+            "offset": 381
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              381,
+              382
+            ],
+            "offset": 381
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              381,
+              382
+            ],
+            "offset": 381
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              381,
+              382
+            ],
+            "offset": 381
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              381,
+              382
+            ],
+            "offset": 381
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              381,
+              382
+            ],
+            "offset": 381
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              381,
+              382
+            ],
+            "offset": 381
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              381,
+              382
+            ],
+            "offset": 381
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              381,
+              382
+            ],
+            "offset": 381
+          },
+          {
+            "alternative": "0x43507c",
+            "difference": [
+              388,
+              389,
+              390
+            ],
+            "offset": 388
+          },
+          {
+            "alternative": "0x94cf06",
+            "difference": [
+              388,
+              389
+            ],
+            "offset": 388
+          },
+          {
+            "alternative": "0x94cf2b",
+            "difference": [
+              388,
+              389
+            ],
+            "offset": 388
+          },
+          {
+            "alternative": "0x94cf4e",
+            "difference": [
+              388,
+              389
+            ],
+            "offset": 388
+          },
+          {
+            "alternative": "0x94cf78",
+            "difference": [
+              388,
+              389
+            ],
+            "offset": 388
+          },
+          {
+            "alternative": "0x94cfc6",
+            "difference": [
+              388,
+              389
+            ],
+            "offset": 388
+          },
+          {
+            "alternative": "0x94cff5",
+            "difference": [
+              388,
+              389
+            ],
+            "offset": 388
+          },
+          {
+            "alternative": "0x64c5e78",
+            "difference": [
+              395,
+              396
+            ],
+            "offset": 395
+          },
+          {
+            "alternative": "0x64c5e90",
+            "difference": [
+              395,
+              396
+            ],
+            "offset": 395
+          },
+          {
+            "alternative": "0x64c5ea8",
+            "difference": [
+              395,
+              396
+            ],
+            "offset": 395
+          },
+          {
+            "alternative": "0x64c5ec0",
+            "difference": [
+              395,
+              396
+            ],
+            "offset": 395
+          },
+          {
+            "alternative": "0x64c5ed8",
+            "difference": [
+              395,
+              396
+            ],
+            "offset": 395
+          },
+          {
+            "alternative": "0x64c5f08",
+            "difference": [
+              395,
+              396
+            ],
+            "offset": 395
+          },
+          {
+            "alternative": "0x64c5f20",
+            "difference": [
+              395,
+              396
+            ],
+            "offset": 395
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              406,
+              407
+            ],
+            "offset": 406
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              406,
+              407
+            ],
+            "offset": 406
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              406
+            ],
+            "offset": 406
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              406,
+              407
+            ],
+            "offset": 406
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              406,
+              407
+            ],
+            "offset": 406
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              406,
+              407
+            ],
+            "offset": 406
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              406,
+              407
+            ],
+            "offset": 406
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              406,
+              407
+            ],
+            "offset": 406
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              406,
+              407
+            ],
+            "offset": 406
+          },
+          {
+            "alternative": "0x64c5e78",
+            "difference": [
+              415
+            ],
+            "offset": 415
+          },
+          {
+            "alternative": "0x64c5e90",
+            "difference": [
+              415
+            ],
+            "offset": 415
+          },
+          {
+            "alternative": "0x64c5ea8",
+            "difference": [
+              415
+            ],
+            "offset": 415
+          },
+          {
+            "alternative": "0x64c5ec0",
+            "difference": [
+              415
+            ],
+            "offset": 415
+          },
+          {
+            "alternative": "0x64c5f08",
+            "difference": [
+              415,
+              416
+            ],
+            "offset": 415
+          },
+          {
+            "alternative": "0x64c5f20",
+            "difference": [
+              415,
+              416
+            ],
+            "offset": 415
+          },
+          {
+            "alternative": "0x43507c",
+            "difference": [
+              427,
+              428,
+              429
+            ],
+            "offset": 427
+          },
+          {
+            "alternative": "0x94cf06",
+            "difference": [
+              427
+            ],
+            "offset": 427
+          },
+          {
+            "alternative": "0x94cf2b",
+            "difference": [
+              427
+            ],
+            "offset": 427
+          },
+          {
+            "alternative": "0x94cf4e",
+            "difference": [
+              427
+            ],
+            "offset": 427
+          },
+          {
+            "alternative": "0x94cfc6",
+            "difference": [
+              427
+            ],
+            "offset": 427
+          },
+          {
+            "alternative": "0x94cff5",
+            "difference": [
+              427,
+              428
+            ],
+            "offset": 427
+          },
+          {
+            "alternative": "0x94d9c5",
+            "difference": [
+              427,
+              428
+            ],
+            "offset": 427
+          },
+          {
+            "alternative": "0x64c5e78",
+            "difference": [
+              436
+            ],
+            "offset": 436
+          },
+          {
+            "alternative": "0x64c5e90",
+            "difference": [
+              436
+            ],
+            "offset": 436
+          },
+          {
+            "alternative": "0x64c5ea8",
+            "difference": [
+              436
+            ],
+            "offset": 436
+          },
+          {
+            "alternative": "0x64c5ed8",
+            "difference": [
+              436
+            ],
+            "offset": 436
+          },
+          {
+            "alternative": "0x64c5f08",
+            "difference": [
+              436,
+              437
+            ],
+            "offset": 436
+          },
+          {
+            "alternative": "0x64c5f20",
+            "difference": [
+              436,
+              437
+            ],
+            "offset": 436
+          },
+          {
+            "alternative": "0x43507c",
+            "difference": [
+              448,
+              449,
+              450
+            ],
+            "offset": 448
+          },
+          {
+            "alternative": "0x94cf06",
+            "difference": [
+              448
+            ],
+            "offset": 448
+          },
+          {
+            "alternative": "0x94cf2b",
+            "difference": [
+              448
+            ],
+            "offset": 448
+          },
+          {
+            "alternative": "0x94cf78",
+            "difference": [
+              448
+            ],
+            "offset": 448
+          },
+          {
+            "alternative": "0x94cfc6",
+            "difference": [
+              448
+            ],
+            "offset": 448
+          },
+          {
+            "alternative": "0x94cff5",
+            "difference": [
+              448
+            ],
+            "offset": 448
+          },
+          {
+            "alternative": "0x94d9c5",
+            "difference": [
+              448,
+              449
+            ],
+            "offset": 448
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              454,
+              455
+            ],
+            "offset": 454
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              454,
+              455
+            ],
+            "offset": 454
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              454,
+              455
+            ],
+            "offset": 454
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              454,
+              455
+            ],
+            "offset": 454
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              454,
+              455
+            ],
+            "offset": 454
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              454,
+              455
+            ],
+            "offset": 454
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              454,
+              455
+            ],
+            "offset": 454
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              454,
+              455
+            ],
+            "offset": 454
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              454,
+              455
+            ],
+            "offset": 454
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              491
+            ],
+            "offset": 491
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              491,
+              492
+            ],
+            "offset": 491
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              491,
+              492
+            ],
+            "offset": 491
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              491,
+              492
+            ],
+            "offset": 491
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              491,
+              492
+            ],
+            "offset": 491
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              491,
+              492
+            ],
+            "offset": 491
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              491,
+              492
+            ],
+            "offset": 491
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              491,
+              492
+            ],
+            "offset": 491
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              491,
+              492
+            ],
+            "offset": 491
+          },
+          {
+            "alternative": "0x2aa2690",
+            "difference": [
+              499,
+              500,
+              501,
+              502
+            ],
+            "offset": 499
+          },
+          {
+            "alternative": "0x2ab3a40",
+            "difference": [
+              499,
+              500,
+              501,
+              502
+            ],
+            "offset": 499
+          },
+          {
+            "alternative": "0x2ab3bf0",
+            "difference": [
+              499,
+              500,
+              501,
+              502
+            ],
+            "offset": 499
+          },
+          {
+            "alternative": "0x2ab6390",
+            "difference": [
+              499,
+              500,
+              501,
+              502
+            ],
+            "offset": 499
+          },
+          {
+            "alternative": "0x2b316b0",
+            "difference": [
+              499,
+              500,
+              501,
+              502
+            ],
+            "offset": 499
+          },
+          {
+            "alternative": "0x2b34b40",
+            "difference": [
+              499,
+              500,
+              501,
+              502
+            ],
+            "offset": 499
+          },
+          {
+            "alternative": "0x2b39490",
+            "difference": [
+              499,
+              500,
+              501,
+              502
+            ],
+            "offset": 499
+          },
+          {
+            "alternative": "0x5cdf410",
+            "difference": [
+              499,
+              500,
+              501
+            ],
+            "offset": 499
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              508,
+              509
+            ],
+            "offset": 508
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              508,
+              509
+            ],
+            "offset": 508
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              508,
+              509
+            ],
+            "offset": 508
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              508,
+              509
+            ],
+            "offset": 508
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              508,
+              509
+            ],
+            "offset": 508
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              508
+            ],
+            "offset": 508
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              508,
+              509
+            ],
+            "offset": 508
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              508,
+              509
+            ],
+            "offset": 508
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              508,
+              509
+            ],
+            "offset": 508
+          },
+          {
+            "alternative": "0x64df4a0",
+            "difference": [
+              515,
+              516
+            ],
+            "offset": 515
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              515,
+              516
+            ],
+            "offset": 515
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              515,
+              516
+            ],
+            "offset": 515
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              515,
+              516
+            ],
+            "offset": 515
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              515,
+              516
+            ],
+            "offset": 515
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              515
+            ],
+            "offset": 515
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              515,
+              516
+            ],
+            "offset": 515
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              515,
+              516
+            ],
+            "offset": 515
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              515,
+              516
+            ],
+            "offset": 515
+          },
+          {
+            "alternative": "-0x1130",
+            "difference": [
+              531,
+              532
+            ],
+            "offset": 531
+          },
+          {
+            "alternative": "-0x1130",
+            "difference": [
+              542,
+              543
+            ],
+            "offset": 542
+          },
+          {
+            "alternative": "0x64df4c0",
+            "difference": [
+              604
+            ],
+            "offset": 604
+          },
+          {
+            "alternative": "0x64df6b8",
+            "difference": [
+              604,
+              605
+            ],
+            "offset": 604
+          },
+          {
+            "alternative": "0x64df6c8",
+            "difference": [
+              604,
+              605
+            ],
+            "offset": 604
+          },
+          {
+            "alternative": "0x64df730",
+            "difference": [
+              604,
+              605
+            ],
+            "offset": 604
+          },
+          {
+            "alternative": "0x64dfe88",
+            "difference": [
+              604,
+              605
+            ],
+            "offset": 604
+          },
+          {
+            "alternative": "0x64dfe90",
+            "difference": [
+              604,
+              605
+            ],
+            "offset": 604
+          },
+          {
+            "alternative": "0x64e0510",
+            "difference": [
+              604,
+              605
+            ],
+            "offset": 604
+          },
+          {
+            "alternative": "0x64e18e0",
+            "difference": [
+              604,
+              605
+            ],
+            "offset": 604
+          },
+          {
+            "alternative": "0x64e20f0",
+            "difference": [
+              604,
+              605
+            ],
+            "offset": 604
+          }
+        ]
+      },
+      "dependency": "vendored-crates",
+      "end": 45305303,
+      "id": "node115-deps-wave-tasks-2b34b40",
+      "length": 663,
+      "operands": [
+        {
+          "assembly": "call 0x2b316b0",
+          "destination": "0x2b316b0",
+          "offset": 84,
+          "pc": "0x2b34b93",
+          "role": "set_stage"
+        },
+        {
+          "assembly": "call 0x2ab6390",
+          "destination": "0x2ab6390",
+          "offset": 233,
+          "pc": "0x2b34c28",
+          "role": "cell"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aa860]",
+          "destination": "0x64df4a0",
+          "offset": 252,
+          "pc": "0x2b34c3a",
+          "role": "sdalloc"
+        },
+        {
+          "assembly": "lea rdi, [rip - 0x21e7d28]",
+          "destination": "0x94cf2b",
+          "offset": 271,
+          "pc": "0x2b34c4c",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.173.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "lea rdx, [rip + 0x3991236]",
+          "destination": "0x64c5e90",
+          "offset": 278,
+          "pc": "0x2b34c53",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.174.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aaacb]",
+          "destination": "0x64df730",
+          "offset": 289,
+          "pc": "0x2b34c5f",
+          "role": "panic"
+        },
+        {
+          "assembly": "lea rdi, [rip - 0x21e7d66]",
+          "destination": "0x94cf06",
+          "offset": 296,
+          "pc": "0x2b34c65",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.171.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "lea rdx, [rip + 0x3991205]",
+          "destination": "0x64c5e78",
+          "offset": 303,
+          "pc": "0x2b34c6c",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.172.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aaab2]",
+          "destination": "0x64df730",
+          "offset": 314,
+          "pc": "0x2b34c78",
+          "role": "panic"
+        },
+        {
+          "assembly": "mov rax, qword ptr [rip + 0x39aaa34]",
+          "destination": "0x64df6c8",
+          "offset": 336,
+          "pc": "0x2b34c8d",
+          "role": "display"
+        },
+        {
+          "assembly": "lea rdi, [rip - 0x26ffc33]",
+          "destination": "0x43507c",
+          "offset": 363,
+          "pc": "0x2b34ca8",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.176.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "lea rdx, [rip + 0x39911f2]",
+          "destination": "0x64c5ea8",
+          "offset": 370,
+          "pc": "0x2b34caf",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.177.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aa9f7]",
+          "destination": "0x64df6b8",
+          "offset": 381,
+          "pc": "0x2b34cbb",
+          "role": "panic_fmt"
+        },
+        {
+          "assembly": "lea rdi, [rip - 0x21e7303]",
+          "destination": "0x94d9c5",
+          "offset": 388,
+          "pc": "0x2b34cc1",
+          "role": "anon.456750095b3a13d3844cc9bebe9d4b31.175.llvm.14404052657298516200"
+        },
+        {
+          "assembly": "lea rdx, [rip + 0x3991ca1]",
+          "destination": "0x64c6970",
+          "offset": 395,
+          "pc": "0x2b34cc8",
+          "role": "anon.456750095b3a13d3844cc9bebe9d4b31.176.llvm.14404052657298516200"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aa9de]",
+          "destination": "0x64df6b8",
+          "offset": 406,
+          "pc": "0x2b34cd4",
+          "role": "panic_fmt"
+        },
+        {
+          "assembly": "lea rdx, [rip + 0x39911f5]",
+          "destination": "0x64c5ed8",
+          "offset": 415,
+          "pc": "0x2b34cdc",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.181.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "lea rdi, [rip - 0x21e7d77]",
+          "destination": "0x94cf78",
+          "offset": 427,
+          "pc": "0x2b34ce8",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.180.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "lea rdx, [rip + 0x39911c8]",
+          "destination": "0x64c5ec0",
+          "offset": 436,
+          "pc": "0x2b34cf1",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.179.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "lea rdi, [rip - 0x21e7db6]",
+          "destination": "0x94cf4e",
+          "offset": 448,
+          "pc": "0x2b34cfd",
+          "role": "anon.7046fc05bfe840d74faf8c976206612b.178.llvm.3474392671917517575"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aaa26]",
+          "destination": "0x64df730",
+          "offset": 454,
+          "pc": "0x2b34d04",
+          "role": "panic"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aa771]",
+          "destination": "0x64df4a0",
+          "offset": 491,
+          "pc": "0x2b34d29",
+          "role": "sdalloc"
+        },
+        {
+          "assembly": "call 0x63f0a50",
+          "destination": "0x63f0a50",
+          "offset": 499,
+          "pc": "0x2b34d32",
+          "role": "resume"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39ab148]",
+          "destination": "0x64dfe88",
+          "offset": 508,
+          "pc": "0x2b34d3a",
+          "role": "catch"
+        },
+        {
+          "assembly": "mov rcx, qword ptr [rip + 0x39ab149]",
+          "destination": "0x64dfe90",
+          "offset": 515,
+          "pc": "0x2b34d40",
+          "role": "global_count"
+        },
+        {
+          "assembly": "dec qword ptr fs:[0xfffffffffffffba0]",
+          "destination": "-0x460",
+          "offset": 531,
+          "pc": "0x2b34d4e",
+          "role": "local_count"
+        },
+        {
+          "assembly": "mov byte ptr fs:[0xfffffffffffffba8], 0",
+          "destination": "-0x460",
+          "offset": 542,
+          "pc": "0x2b34d5a",
+          "role": "local_count"
+        },
+        {
+          "assembly": "call qword ptr [rip + 0x39aa700]",
+          "destination": "0x64df4a0",
+          "offset": 604,
+          "pc": "0x2b34d9a",
+          "role": "sdalloc"
+        }
+      ],
+      "previous": {
+        "fields": [
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 84,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 233,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 252,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 271,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 278,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 289,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 296,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 303,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 314,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 336,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 363,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 370,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 381,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 388,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 395,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 406,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 415,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 427,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 436,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 2,
+            "offset": 448,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 454,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 491,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 4,
+            "offset": 499,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 508,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 515,
+            "width": 4
+          },
+          {
+            "addend": 0,
+            "kind": 23,
+            "offset": 531,
+            "width": 4
+          },
+          {
+            "addend": 8,
+            "kind": 23,
+            "offset": 542,
+            "width": 4
+          },
+          {
+            "addend": -4,
+            "kind": 9,
+            "offset": 604,
+            "width": 4
+          }
+        ],
+        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "result": {
+          "bytes": 663,
+          "equal_non_relocation_bytes": 551,
+          "non_relocation_bytes": 551,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [
+            84,
+            85,
+            86,
+            87,
+            233,
+            234,
+            235,
+            236,
+            252,
+            253,
+            254,
+            255,
+            271,
+            272,
+            273,
+            274,
+            278,
+            279,
+            280,
+            281,
+            289,
+            290,
+            291,
+            292,
+            296,
+            297,
+            298,
+            299,
+            303,
+            304,
+            305,
+            306,
+            314,
+            315,
+            316,
+            317,
+            336,
+            337,
+            338,
+            339,
+            363,
+            364,
+            365,
+            366,
+            370,
+            371,
+            372,
+            373,
+            381,
+            382,
+            383,
+            384,
+            388,
+            389,
+            390,
+            391,
+            395,
+            396,
+            397,
+            398,
+            406,
+            407,
+            408,
+            409,
+            415,
+            416,
+            417,
+            418,
+            427,
+            428,
+            429,
+            430,
+            436,
+            437,
+            438,
+            439,
+            448,
+            449,
+            450,
+            451,
+            454,
+            455,
+            456,
+            457,
+            491,
+            492,
+            493,
+            494,
+            499,
+            500,
+            501,
+            502,
+            508,
+            509,
+            510,
+            511,
+            515,
+            516,
+            517,
+            518,
+            531,
+            532,
+            533,
+            534,
+            542,
+            543,
+            544,
+            545,
+            605,
+            606,
+            607
+          ],
+          "raw_equal": false,
+          "raw_equal_bytes": 552,
+          "relocation_bytes": 112,
+          "relocation_qualified": true
+        },
+        "sha256": "6fcb35497b94a9df37e311563057614f765f7167fdab4e4cd4dbb927b3f3e330"
+      },
+      "relocations": [],
+      "role": "complete",
+      "source_body_sha256": "ed4fd1c1480d3f9766c418a7ac0ea1eb8f150f3e9b7fc0299e764c752d2094ce",
+      "source_length": 663,
+      "source_offset": 1131,
+      "start": 45304640,
+      "target_body_sha256": "ed4fd1c1480d3f9766c418a7ac0ea1eb8f150f3e9b7fc0299e764c752d2094ce",
+      "unwind": {
+        "cie": "0x103d604",
+        "comparison": {
+          "cfa": "0400000000420e10420e18420e20410e28440ea00183058c048e038f0202f90e28410e20420e18420e10420e08410ea001000000",
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "lsda": "ff9b3501284e2af70305b50103cc0303e50108d90300ed0194010000810349f70305ca03610000ab0405e504000000017d01000000000000",
+          "personality": "rust_eh_personality",
+          "range": 663,
+          "types": [
+            null
+          ]
+        },
+        "fde": "0x1181fb4",
+        "fde_raw_sha256": "e913d7cb73493f4431e2e16c3da0bcfe9fc26942214e3b3ab533bd3411785e0c",
+        "first_lsda": {
+          "bytes": 56,
+          "equal_non_relocation_bytes": 56,
+          "non_relocation_bytes": 56,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 56,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "header": {
+          "address": "0xbe68ac",
+          "raw": "0061f90174355e00"
+        },
+        "index_comparison": {
+          "bytes": 8,
+          "equal_non_relocation_bytes": 8,
+          "non_relocation_bytes": 8,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 8,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "lsda": "0x264fc8",
+        "lsda_comparison": {
+          "bytes": 56,
+          "equal_non_relocation_bytes": 56,
+          "non_relocation_bytes": 56,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 56,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "lsda_raw_sha256": "b1eae280bb51385c3255f220618dccb9650e45f819bcecb64e7e5187bef12138",
+        "mutated_fde": 17,
+        "mutated_lsda": 0,
+        "placement": {
+          "call_sites": [
+            [
+              78,
+              42,
+              503,
+              5
+            ],
+            [
+              181,
+              3,
+              460,
+              3
+            ],
+            [
+              229,
+              8,
+              473,
+              0
+            ],
+            [
+              237,
+              148,
+              0,
+              0
+            ],
+            [
+              385,
+              73,
+              503,
+              5
+            ],
+            [
+              458,
+              97,
+              0,
+              0
+            ],
+            [
+              555,
+              5,
+              613,
+              0
+            ]
+          ],
+          "scores": [
+            {
+              "fde_comparison": {
+                "bytes": 68,
+                "equal_non_relocation_bytes": 68,
+                "non_relocation_bytes": 68,
+                "non_relocation_difference_offsets": [],
+                "raw_difference_offsets": [],
+                "raw_equal": true,
+                "raw_equal_bytes": 68,
+                "relocation_bytes": 0,
+                "relocation_qualified": true
+              },
+              "lsda": "0x264fc8"
+            }
+          ],
+          "unique_before_comparison": true
+        }
+      }
+    }
+  ],
+  "variants_sha256": "0b18edde12c97a611e7c2b95c3ec3d75d4b808c352e28d48503716fc1edf44e7"
+}

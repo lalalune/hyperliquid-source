@@ -37,9 +37,11 @@ def _load_sharded_registry(root_path, reg_path="research/byte-windows.json"):
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-sys.path.insert(0, str(REPO / "tools"))
+sys.path[:0] = [str(REPO / "tools"), str(REPO / "tests")]
 import byte_progress  # noqa: E402
+import packet_files  # noqa: E402
 from elf_index import sections  # noqa: E402
+from replaced_rows import unfilled  # noqa: E402
 
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -507,7 +509,9 @@ def registration_windows(entries: list[dict], records: list[dict], bw: dict) -> 
             continue  # An identical delta was already registered.
         if len(overlaps) != 1:
             raise ValueError(f"Multiple owners at {start:#x}")
-        owner = overlaps[0]
+        owner = unfilled(overlaps[0])  # below packets that only filled relocation fields
+        if owner == entry:
+            continue
         prior = owner.get("prior_candidate")
         if (prior and not owner.get("relocations")
                 and owner["source"]["body_sha256"] == owner["target_body_sha256"]

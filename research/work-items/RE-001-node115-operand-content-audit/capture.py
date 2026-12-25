@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """cap.py TAG DIR...: pair the compiled functions of one build with the audited windows (whole body equal outside relocation
 fields) and store what each compiled operand refers to. The windows' own operands are not read here."""
-import gzip, json, os, sys
+import gzip, json, lzma, os, sys
 from collections import defaultdict
 from pathlib import Path
 import lib
@@ -21,8 +21,8 @@ def windows():
             if w['target'] == 'node115' and w.get('component') in ('transport', 'bridge', 'fees', 'action-wire') and not w.get('dependency'):
                 W.append([w['start'], img.read(w['start'], w['end'] - w['start']).hex()])
         f.write_bytes(gzip.compress(json.dumps(W).encode()))
-    by = defaultdict(list)
-    for a, h in json.loads(gzip.decompress(f.read_bytes())):
+    by = defaultdict(list); every = OUT.parent / 'windows.all.xz'      # win.py: windows of every component, so that owner moves leave no gap
+    for a, h in json.loads(lzma.decompress(every.read_bytes()) if every.exists() else gzip.decompress(f.read_bytes())):
         by[len(h) // 2].append((a, bytes.fromhex(h)))
     return by
 

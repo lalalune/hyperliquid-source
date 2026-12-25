@@ -1,0 +1,43 @@
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+registry_commit: 164fdce5c1c50000a070fc70fd031997570ce0ba
+type_settlements: 85 (all 74 unsettled types + 11 settled/reviewed audits)
+type_settlement_bases: {'ambiguous-split-by-arity': 1, 'component-pattern': 1, 'dependency': 3, 'expecting-and-scope': 1, 'holder-chain': 43, 'payload-holder': 5, 'payload-vtable': 2, 'reviewed-live': 25, 'type-ruling': 3, 'vtable-holder': 1}
+dep_conflicts_total: 488 (1553153 B)
+dep_conflicts_with_direct_derive_load: 483
+dep_conflicts_by_status: {'ready-after-type-settlement': 165, 'ready-own-location': 3, 'ready-proved': 320}
+dep_conflicts_by_owner_top10: [('component:foundation', 122), ('component:l1-shared', 83), ('component:staking', 62), ('component:info-api', 38), ('component:risk', 33), ('component:assets', 23), ('component:abci', 21), ('component:action-wire', 21), ('component:orderbook', 19), ('component:exchange', 19)]
+drop_glue_as_component: 74 (15192 B)
+drop_glue_by_component: {'abci': 14, 'action-wire': 2, 'bridge': 2, 'consensus': 4, 'evm-rpc': 16, 'exchange': 1, 'foundation': 17, 'info-api': 15, 'node-runtime': 2, 'transport': 1}
+other_component_after_type_settlement: 284 (597044 B)
+  other_component: 0x1500a00 (25 B) node115-fp-w4-1500a00 foundation -> component:node-runtime [own-type-settled: BugAlertAck (reviewed-live)]
+  other_component: 0x1500a20 (25 B) node115-fp-w4-1500a20 foundation -> component:node-runtime [own-type-settled: Ignore (reviewed-live)]
+  other_component: 0x1577060 (560 B) alt-state-type-1577060 node-runtime -> component:foundation [own-type-settled: NodeMetadata (reviewed)]
+  other_component: 0x15b8b30 (25 B) node115-fp-w3-exp-086-struct-nodemetadata-15b8b30 node-runtime -> component:foundation [own-type-settled: NodeMetadata (reviewed)]
+  other_component: 0x17fdd80 (550 B) elf-rmp-message-readers-17fdd80 foundation -> component:vaults [own-type-settled: UserState[4] (holder-chain:Vault)]
+  other_component: 0x1809b50 (537 B) elf-rmp-message-readers-1809b50 foundation -> component:evm [own-type-settled: Mempool (holder-chain)]
+  other_component: 0x180ac80 (783 B) node115-harness-rematch-01-180ac80 assets -> component:exchange [own-type-settled: GasAuction (holder-chain)]
+  other_component: 0x180c420 (326 B) elf-rmp-message-readers-180c420 foundation -> component:l1-shared [own-type-settled: Point (holder-chain)]
+  other_component: 0x1811b60 (331 B) node115-fp-elf-rmp-struct-reader-1811b60 node-runtime -> component:orderbook [own-type-settled: PriorityDequeEntry (holder-chain)]
+  other_component: 0x1813140 (1899 B) node115-exchange-statewalk-1813140 exchange -> component:action-wire [own-type-settled: ActionDelayer (component-pattern)]
+  other_component: 0x1814070 (468 B) elf-rmp-message-readers-1814070 foundation -> component:exchange [own-type-settled: ReserveLegState (holder-chain)]
+  other_component: 0x1814250 (429 B) node115-user-state-visit-seq-1814250 foundation -> component:l1-shared [own-type-settled: UserState[2] (holder-chain:BolePool/bole/user_state.rs)]
+  other_component: 0x1829e00 (508 B) node115-exchange-bin-seq-visit-1829e00 exchange -> component:orderbook [own-type-settled: TwapHeapKey (holder-chain)]
+  other_component: 0x18376b0 (124 B) node115-fp-wst-w1-node-runtime-18376b0 node-runtime -> component:exchange [own-type-settled: GossipPriorityParams (holder-chain)]
+  other_component: 0x1837c80 (720 B) node115-harness-rematch-05-1837c80 exchange -> component:orderbook [own-type-settled: UserCloidTracker (holder-chain)]
+  other_component: 0x1839480 (1171 B) node115-fp-elf-rmp-struct-reader-1839480 node-runtime -> component:exchange [own-type-settled: PriorityRateDelayParams (holder-chain)]
+  other_component: 0x1840820 (2395 B) node115-owned-tree-1840820 foundation -> component:risk [own-type-settled: UserStates (holder-chain)]
+  other_component: 0x184ccf0 (170 B) node115-fp-elf-rmp-struct-reader-184ccf0 consensus -> component:abci [own-type-settled: MakeQuorumState (holder-chain)]
+  other_component: 0x1863df0 (564 B) node115-harness-rematch-03-1863df0 consensus -> component:exchange [own-type-settled: GossipPriorityGasAuction (holder-chain)]
+  other_component: 0x1865e30 (889 B) elf-rmp-action-readers-1865e30 foundation -> component:exchange [own-type-settled: DeployerState (reviewed-live)]
+  other_component: 0x1867760 (220 B) node115-bytes-visit-seq-cgu-1867760 risk -> component:exchange [own-type-settled: OracleUpdates (holder-chain)]
+  other_component: 0x1869b60 (729 B) node115-bytes-visit-seq-cgu-1869b60 consensus -> component:abci [own-type-settled: HashHardQuorum (holder-chain)]
+  other_component: 0x1869e40 (729 B) node115-bytes-visit-seq-cgu-1869e40 consensus -> component:abci [own-type-settled: HashHardQuorum (holder-chain)]
+  other_component: 0x186d0f0 (689 B) node115-alt-decode11b-186d0f0 assets -> component:risk [own-type-settled: ReferenceOracleConfig (holder-chain)]
+  other_component: 0x186d3b0 (513 B) node115-harness-rematch-03-186d3b0 assets -> component:risk [own-type-settled: ReferenceOracleConfigs (holder-chain)]
+  other_component: 0x18742e0 (568 B) elf-rmp-message-readers-18742e0 foundation -> component:risk [own-type-settled: MidToSpotOracleEmaTracker (holder-chain)]
+  other_component: 0x1874630 (501 B) node115-fp-wst-w1-exchange-1874630 exchange -> component:action-wire [own-type-settled: UnvalidatedOutcomeNameAndDescription (holder-chain)]
+  other_component: 0x1874830 (688 B) node115-value-state-visit-seq-1874830 consensus -> component:foundation [own-type-settled: ValueState (holder-chain)]
+  other_component: 0x1874ae0 (688 B) node115-value-state-visit-seq-1874ae0 consensus -> component:foundation [own-type-settled: ValueState (holder-chain)]
+  other_component: 0x1874fd0 (688 B) node115-value-state-visit-seq-1874fd0 consensus -> component:foundation [own-type-settled: ValueState (holder-chain)]
+  ... (254 more rows in slice1-other-component.tsv)
+negative_controls_rejected: 3/3 (Point, TestnetReassessFeesAction, UserStateSerde)

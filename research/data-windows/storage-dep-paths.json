@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "address": 4473627,
+      "boundary_basis": "Complete rustc SHF_STRINGS input section including NUL, Location length and RELATIVE pointer",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "evidence": "research/work-items/RE-009-i3910-dep-paths/records.json",
+      "id": "node115-storage-dep-paths-44431b",
+      "label": "shlex bytes.rs Location path",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 63,
+      "source": {
+        "body_sha256": "312a97011e5a157b1894d5b6555ceda0d341e6194bd26902801a79e8bdfef8b0",
+        "encoding": "binary",
+        "length": 63,
+        "offset": 127,
+        "path": "research/work-items/RE-009-i3910-dep-paths/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 unrelocated input section",
+      "target": "node115",
+      "target_body_sha256": "312a97011e5a157b1894d5b6555ceda0d341e6194bd26902801a79e8bdfef8b0"
+    },
+    {
+      "address": 4522253,
+      "boundary_basis": "Complete 33-byte libstd input section, SimpleMessage length and RELATIVE pointer",
+      "component": "storage",
+      "dependency": "rust-std",
+      "evidence": "research/work-items/RE-009-i3910-dep-paths/records.json",
+      "id": "node115-storage-dep-paths-45010d",
+      "label": "Rust buffered writer error reached by 0x141adb0",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 33,
+      "source": {
+        "body_sha256": "d8400259fcc25e4ad044497837752557ef1b87defafa48fffc1813ac7c3ad0ed",
+        "encoding": "binary",
+        "length": 33,
+        "offset": 190,
+        "path": "research/work-items/RE-009-i3910-dep-paths/compiled.bin"
+      },
+      "source_kind": "rustc 1.95.0 x86-64 unrelocated input section",
+      "target": "node115",
+      "target_body_sha256": "d8400259fcc25e4ad044497837752557ef1b87defafa48fffc1813ac7c3ad0ed"
+    }
+  ]
+}

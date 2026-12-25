@@ -54,6 +54,10 @@ class PackedWordStepTests(unittest.TestCase):
         for name, digest in recorded['source_sha256'].items():
             self.assertEqual(hashlib.sha256((subject.CRATE / name).read_bytes()).hexdigest(), digest)
         self.assertEqual(hashlib.sha256(Path(subject.__file__).read_bytes()).hexdigest(), recorded['checker_sha256'])
+        for field, module in (('native_model_sha256', subject.native),
+                              ('shared_engine_sha256', subject.engine)):
+            with self.subTest(field=field):
+                self.assertEqual(recorded[field], hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest())
         self.assertEqual((recorded['initialization_cases'], recorded['step_cases'], recorded['observed_failed_cas']), (1047, 10470, 6784))
         self.assertFalse(recorded['captured_executed'])
 
@@ -65,6 +69,7 @@ class PackedWordStepTests(unittest.TestCase):
         actual = subject.verify(RUSTC, out)
         old = json.loads((subject.PACKET / 'rust-validation.json').read_bytes())
         for key in ('raw_comparisons_sha256', 'step_code_sha256', 'init_code_sha256',
+                    'native_model_sha256', 'shared_engine_sha256',
                     'compiled_controls', 'native_operand_controls', 'mismatches'):
             self.assertEqual(actual[key], old[key], key)
         self.assertEqual(len(actual['compiled_controls']), 6)

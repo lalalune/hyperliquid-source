@@ -22,9 +22,9 @@
  ],
  "by_compare_state": {
   "differs": 2,
-  "raw-equal": 937,
-  "relocation-only": 1281,
-  "uncompared": 37
+  "raw-equal": 948,
+  "relocation-only": 1274,
+  "uncompared": 33
  },
  "not_raw_equal": [
   [
@@ -1890,13 +1890,6 @@
    "relocation-only"
   ],
   [
-   "0x2309b80",
-   4242,
-   "registered",
-   "action-wire",
-   "relocation-only"
-  ],
-  [
    "0x230d060",
    379,
    "registered",
@@ -2569,20 +2562,6 @@
    "relocation-only"
   ],
   [
-   "0x2878330",
-   187,
-   "registered",
-   "action-wire",
-   "relocation-only"
-  ],
-  [
-   "0x28783f0",
-   64,
-   "registered",
-   "action-wire",
-   "relocation-only"
-  ],
-  [
    "0x2967550",
    268,
    "registered",
@@ -2923,7 +2902,7 @@
    1816,
    "counted",
    "evm",
-   "uncompared"
+   "relocation-only"
   ],
   [
    "0x2bad4a0",
@@ -4190,20 +4169,6 @@
    153,
    "counted",
    "evm",
-   "relocation-only"
-  ],
-  [
-   "0x38f6320",
-   842,
-   "registered",
-   "action-wire",
-   "relocation-only"
-  ],
-  [
-   "0x38f74f0",
-   4108,
-   "registered",
-   "action-wire",
    "relocation-only"
   ],
   [
@@ -5747,24 +5712,10 @@
    "relocation-only"
   ],
   [
-   "0x422eac0",
-   163,
-   "registered",
-   "transport",
-   "relocation-only"
-  ],
-  [
    "0x422eb70",
    115,
    "registered",
    "foundation",
-   "relocation-only"
-  ],
-  [
-   "0x422ecc0",
-   115,
-   "registered",
-   "transport",
    "relocation-only"
   ],
   [
@@ -5863,7 +5814,7 @@
    1975,
    "counted",
    "evm",
-   "uncompared"
+   "relocation-only"
   ],
   [
    "0x4325cd0",
@@ -5882,16 +5833,16 @@
   [
    "0x432a7f0",
    1472,
-   "unregistered",
-   "",
-   "uncompared"
+   "registered",
+   "foundation/vendored-crates",
+   "relocation-only"
   ],
   [
    "0x432adb0",
    1178,
-   "unregistered",
-   "",
-   "uncompared"
+   "registered",
+   "foundation/vendored-crates",
+   "relocation-only"
   ],
   [
    "0x432b940",
@@ -6113,13 +6064,6 @@
   [
    "0x436c390",
    780,
-   "registered",
-   "evm/rust-core",
-   "relocation-only"
-  ],
-  [
-   "0x4374920",
-   1850,
    "registered",
    "evm/rust-core",
    "relocation-only"
@@ -6944,20 +6888,6 @@
    "relocation-only"
   ],
   [
-   "0x468d030",
-   187,
-   "registered",
-   "action-wire",
-   "relocation-only"
-  ],
-  [
-   "0x468d0f0",
-   64,
-   "registered",
-   "action-wire",
-   "relocation-only"
-  ],
-  [
    "0x469a9f0",
    17,
    "registered",
@@ -6990,13 +6920,6 @@
    127,
    "registered",
    "foundation/vendored-crates",
-   "relocation-only"
-  ],
-  [
-   "0x46de430",
-   586,
-   "registered",
-   "action-wire",
    "relocation-only"
   ],
   [
@@ -9274,12 +9197,12 @@
    "bytes": 558346
   },
   "registered": {
-   "targets": 1905,
-   "bytes": 932298
+   "targets": 1907,
+   "bytes": 934948
   },
   "unregistered": {
-   "targets": 19,
-   "bytes": 112097
+   "targets": 17,
+   "bytes": 109447
   }
  },
  "registered_by_component": {
@@ -9368,8 +9291,8 @@
    "bytes": 699
   },
   "foundation": {
-   "targets": 68,
-   "bytes": 61155
+   "targets": 70,
+   "bytes": 61433
   },
   "foundation/compiler-builtins": {
    "targets": 1,
@@ -9392,8 +9315,8 @@
    "bytes": 4988
   },
   "foundation/vendored-crates": {
-   "targets": 1240,
-   "bytes": 614654
+   "targets": 1242,
+   "bytes": 617304
   },
   "l1-shared": {
    "targets": 16,
@@ -9427,10 +9350,6 @@
    "targets": 6,
    "bytes": 7586
   },
-  "transport": {
-   "targets": 2,
-   "bytes": 278
-  },
   "vaults": {
    "targets": 2,
    "bytes": 1767
@@ -9438,8 +9357,8 @@
  },
  "unregistered_by_owner": {
   " (unknown)": {
-   "targets": 5,
-   "bytes": 47017
+   "targets": 4,
+   "bytes": 45839
   },
   "component:evm (lead)": {
    "targets": 3,
@@ -9450,8 +9369,8 @@
    "bytes": 22208
   },
   "crate:serde_json (lead)": {
-   "targets": 5,
-   "bytes": 13969
+   "targets": 4,
+   "bytes": 12497
   },
   "component:foundation (lead)": {
    "targets": 1,
@@ -9536,22 +9455,10 @@
    "component:evm"
   ],
   [
-   "0x432a7f0",
-   1472,
-   "call",
-   "crate:serde_json"
-  ],
-  [
    "0x4353990",
    1332,
    "call",
    "component:assets"
-  ],
-  [
-   "0x432adb0",
-   1178,
-   "call",
-   ""
   ],
   [
    "0x3fd2880",

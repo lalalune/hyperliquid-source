@@ -209,7 +209,7 @@
         "mapped": true,
         "built": true,
         "behavior": true,
-        "identity": false
+        "identity": true
       },
       "evidence": [
         "research/work-items/RE-009-node115-db-crate-map/README.md",
@@ -239,18 +239,28 @@
         "research/work-items/RE-009-i3910-storage-owner-audit/README.md",
         "research/work-items/RE-009-i3910-storage-inventory-owners/README.md",
         "research/work-items/RE-009-i3910-storage-function-inventory/README.md",
-        "tests/test_storage_function_inventory_3910_115.py"
+        "tests/test_storage_function_inventory_3910_115.py",
+        "research/work-items/RE-009-node115-agy-storage-owned-dir-drop/README.md",
+        "research/work-items/RE-009-node115-agy-storage-data-wave3/README.md",
+        "research/work-items/RE-009-node115-agy-storage-data-wave4/README.md",
+        "research/work-items/RE-009-node115-agy-storage-relocation-fields/README.md",
+        "research/work-items/RE-009-node115-storage-4of4-dec24-raw-equal-wave6/README.md",
+        "research/work-items/RE-009-node115-storage-4of4-dec24-pointer-tables/README.md",
+        "research/work-items/RE-009-node115-storage-4of4-dec24-identity-ledger/README.md",
+        "research/work-items/RE-009-node115-agy-storage-identity-closure/README.md",
+        "research/work-items/RE-009-node115-agy-storage-identity-closure/records.json",
+        "tests/test_agy_storage_identity_closure_115.py"
       ],
-      "raw_equal_bodies": 145,
+      "raw_equal_bodies": 130,
       "normalized_only_bodies": 0,
-      "total_function_windows": 145
+      "total_function_windows": 130
     },
     "transport": {
       "gates": {
         "mapped": true,
         "built": true,
         "behavior": true,
-        "identity": false
+        "identity": true
       },
       "evidence": [
         "research/work-items/RE-012-node115-net-utils-transport/README.md",
@@ -291,7 +301,14 @@
         "research/work-items/RE-006-node115-transport-4of4-dec24-unwind-wave6/README.md",
         "research/work-items/RE-006-node115-transport-4of4-dec24-identity-ledger/README.md",
         "research/work-items/RE-012-i3911-transport-identity-closure/README.md",
-        "tests/test_transport_identity_closure_115.py"
+        "tests/test_transport_identity_closure_115.py",
+        "research/work-items/RE-006-node115-agy-transport-identity-closure/README.md",
+        "research/work-items/RE-006-node115-agy-transport-identity-closure/records.json",
+        "tests/test_agy_transport_identity_closure_115.py",
+        "research/work-items/RE-006-node115-transport-4of4-dec24-channel-constructors/README.md",
+        "research/work-items/RE-006-node115-transport-4of4-dec24-peer-ip-serializer/README.md",
+        "research/work-items/RE-006-node115-transport-4of4-dec24-greeting-decoder/README.md",
+        "research/work-items/RE-006-node115-transport-4of4-dec24-lz4-release/README.md"
       ],
       "raw_equal_bodies": 238,
       "normalized_only_bodies": 0,
@@ -456,8 +473,8 @@
         "research/work-items/RE-010-node115-action-wire-binary-inventory/README.md",
         "tests/test_action_wire_binary_inventory_115.py"
       ],
-      "raw_equal_bodies": 5674,
-      "normalized_only_bodies": 239,
+      "raw_equal_bodies": 5914,
+      "normalized_only_bodies": 0,
       "total_function_windows": 5919
     },
     "action-dispatch": {
@@ -671,8 +688,8 @@
         "research/work-items/RE-004-node115-fees-binary-inventory/fees.tsv",
         "tests/test_fees_binary_inventory_115.py"
       ],
-      "raw_equal_bodies": 440,
-      "normalized_only_bodies": 47,
+      "raw_equal_bodies": 487,
+      "normalized_only_bodies": 0,
       "total_function_windows": 488
     },
     "vaults": {
@@ -680,7 +697,7 @@
         "mapped": true,
         "built": true,
         "behavior": true,
-        "identity": false
+        "identity": true
       },
       "evidence": [
         "research/work-items/RE-007-node115-vaults-closure/README.md",
@@ -714,11 +731,17 @@
         "tests/test_vaults_function_inventory_115.py",
         "research/work-items/RE-007-i3920-ownership-decisions/README.md",
         "research/work-items/RE-001-i3925-vaults-closing-audit/README.md",
-        "tests/test_vaults_closing_audit_115.py"
+        "tests/test_vaults_closing_audit_115.py",
+        "research/work-items/RE-001-node115-vaults-binary-inventory/README.md",
+        "tests/test_vaults_binary_inventory_115.py",
+        "research/work-items/RE-001-node115-agy-vaults-relocation-fields/records.json",
+        "research/work-items/RE-001-node115-agy-vaults-identity-closure/README.md",
+        "research/work-items/RE-001-node115-agy-vaults-identity-closure/records.json",
+        "tests/test_agy_vaults_identity_closure_115.py"
       ],
-      "raw_equal_bodies": 187,
-      "normalized_only_bodies": 46,
-      "total_function_windows": 235
+      "raw_equal_bodies": 249,
+      "normalized_only_bodies": 0,
+      "total_function_windows": 249
     },
     "bridge": {
       "gates": {
@@ -782,8 +805,8 @@
         "research/work-items/RE-011-i3917-bridge-identity-closure/README.md",
         "tests/test_bridge_identity_closure_115.py"
       ],
-      "raw_equal_bodies": 417,
-      "normalized_only_bodies": 6,
+      "raw_equal_bodies": 424,
+      "normalized_only_bodies": 0,
       "total_function_windows": 424
     },
     "evm": {

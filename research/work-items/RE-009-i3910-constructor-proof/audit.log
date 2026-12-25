@@ -1,0 +1,60 @@
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+numpy 2.4.4 capstone 5.0.7
+{
+  "references": [
+    [
+      "code",
+      59516560,
+      59517002,
+      "call",
+      "0x3d4cbe0",
+      64277472
+    ],
+    [
+      "code",
+      59516560,
+      59517052,
+      "call",
+      "0x3d4c7c0",
+      64276416
+    ],
+    [
+      "code",
+      59516560,
+      59517102,
+      "call",
+      "0x3d4d000",
+      64278528
+    ],
+    [
+      "code",
+      85783392,
+      85787873,
+      "call",
+      "0x57c5cf0",
+      92036336
+    ]
+  ],
+  "outside_index": [
+    64276410,
+    64276411,
+    64276412,
+    64276413,
+    64276414,
+    64276415,
+    92035279
+  ],
+  "table_references": [],
+  "counts": {
+    "dynamic_symbols": 510,
+    "dynamic_relocations": 61001,
+    "candidate_fields": 1111,
+    "outside_index_bytes": 7,
+    "decoded_fdes": 402,
+    "rodata_lea_bases": 43582,
+    "relative_entries": 1931457807,
+    "runs_of_two_or_more": 19999,
+    "longest_run": 342170
+  }
+}
+PASS both fills, four disjoint direct calls and no other recovered label in the scanned classes

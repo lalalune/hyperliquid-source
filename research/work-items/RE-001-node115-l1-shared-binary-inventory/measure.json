@@ -1,0 +1,115 @@
+{
+  "owned_functions": 923,
+  "unwind": {
+    "equal": 887,
+    "no verdict": 36
+  },
+  "unwind_not_equal": {
+    "no verdict": [
+      "0x1c1d0b0",
+      "0x1e68620",
+      "0x1f89dd0",
+      "0x28ac490",
+      "0x28aced0",
+      "0x28ad910",
+      "0x28aeac0",
+      "0x28b02b0",
+      "0x28b1ab0",
+      "0x28b2f10",
+      "0x2bb52a0",
+      "0x2bb68e0",
+      "0x2bb7270",
+      "0x2bb98a0",
+      "0x2bba100",
+      "0x2c62820",
+      "0x36879a0",
+      "0x3688520",
+      "0x3689390",
+      "0x368a570",
+      "0x368c5b0",
+      "0x3be7200",
+      "0x40b9cd0",
+      "0x49e6630",
+      "0x4e40990",
+      "0x4e41510",
+      "0x5376540",
+      "0x5376f80",
+      "0x537aa60",
+      "0x537b870",
+      "0x548ebd0",
+      "0x548f430",
+      "0x5490660",
+      "0x5491190",
+      "0x55defd0",
+      "0x55e16d0"
+    ]
+  },
+  ".rodata": {
+    "referenced_addresses": 853,
+    "in_a_data_window": 816,
+    "without": 37,
+    "owned_functions_with_one_without": 19
+  },
+  ".data.rel.ro": {
+    "referenced_addresses": 315,
+    "in_a_data_window": 302,
+    "without": 13,
+    "owned_functions_with_one_without": 28
+  },
+  ".data": {
+    "referenced_addresses": 11,
+    "in_a_data_window": 11,
+    "without": 0,
+    "owned_functions_with_one_without": 0
+  },
+  "call_targets": {
+    "functions_called_or_jumped_to": 3065,
+    "states": {
+      "none": 14,
+      "raw-equal": 1305,
+      "relocation-qualified": 1746
+    },
+    "without_a_window": [
+      "0x2bb98a0",
+      "0x2bba100",
+      "0x2bbbba0",
+      "0x2bbd0b0",
+      "0x2bbf970",
+      "0x2bdf8f0",
+      "0x3bed8a0",
+      "0x451d1c0",
+      "0x548ebd0",
+      "0x548f430",
+      "0x5493080",
+      "0x5493c30",
+      "0x54a9c70",
+      "0x54b66b0"
+    ],
+    "without_a_known_owner": [
+      "0x451d1c0"
+    ]
+  },
+  "functions_only_taken_by_address": {
+    "functions": 7,
+    "states": {
+      "raw-equal": 7
+    },
+    "without_a_window": []
+  },
+  "imported_symbols": [
+    "_Unwind_Resume",
+    "bcmp",
+    "memcmp",
+    "memcpy",
+    "memmove"
+  ],
+  "calls_through_a_pointer": 835,
+  "other_places": {},
+  "operands": {
+    "functions_with_an_open_data_operand": 687,
+    "differs": 294,
+    "never compiled": 16,
+    "not recorded in the evidence": 5493,
+    "functions_not_audited": 86
+  }
+}

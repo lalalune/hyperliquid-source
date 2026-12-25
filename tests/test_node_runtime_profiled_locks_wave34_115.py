@@ -85,7 +85,7 @@ class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
 
     def test_registered_as_candidate(self):
         shard = json.loads((ROOT / "research/byte-windows/node-runtime-profiled-locks-wave34.json").read_text())
-        v, x, z, m, f = shard["windows"]
+        v, x, z, m, f = [w.get("prior_candidate") or w for w in shard["windows"]]
         self.assertIn("unmatched extent-mismatch candidate", f["label"])
         self.assertEqual(f["comparison_mode"], "extent-mismatch")
         self.assertNotIn("relocations", f)

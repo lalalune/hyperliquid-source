@@ -59,7 +59,7 @@ class ScalarVisitors(unittest.TestCase):
         for start in live.VISITORS:
             owner, = [w for w in windows if w["target"] == "node115" and w["start"] == start]
             for key, value in (("id", "other"), ("component", "storage"), ("end", owner["end"] - 1),
-                               ("relocations", {**owner["relocations"], "pointer": ["records", 0, "relocations"]}),
+                               ("relocations", owner["prior_candidate"]["relocations"]),
                                ("source", {**owner["source"], "offset": owner["source"]["offset"] + 1}),
                                ("target_body_sha256", "0" * 64)):
                 with self.subTest(start=hex(start), key=key), patch.dict(owner, {key: value}):
@@ -68,6 +68,14 @@ class ScalarVisitors(unittest.TestCase):
             for changed in (windows + [owner], [w for w in windows if w is not owner]):
                 with self.subTest(start=hex(start)), self.assertRaisesRegex(ValueError, "owner count"):
                     live.verify_owners(self.target, self.rows, {**registry, "windows": changed})
+            wave = owner["prior_candidate"]
+            for previous in (wave, wave["prior_candidate"]):
+                for key, value in (("component", "storage"), ("target_body_sha256", "1" * 64),
+                                   ("source", {**previous["source"], "offset": previous["source"]["offset"] + 1}),
+                                   ("relocations", {**previous["relocations"], "pointer": ["records", 0, "relocations"]})):
+                    with self.subTest(start=hex(start), previous=key), patch.dict(previous, {key: value}):
+                        with self.assertRaises(ValueError):
+                            live.verify_owners(self.target, self.rows, registry)
             pointer = next(addr for addr, dest in self.target.got.items() if dest == start)
             with patch.dict(self.target.got, {pointer: 0}), self.assertRaisesRegex(ValueError, "ABCI references"):
                 live.verify_owners(self.target, self.rows, registry)
@@ -79,6 +87,18 @@ class ScalarVisitors(unittest.TestCase):
         writer, = [w for w in windows if w["start"] == 0x141ADB0]
         with patch.dict(writer, {"dependency": "other"}), self.assertRaisesRegex(ValueError, "storage writer"):
             live.verify_owners(self.target, self.rows, registry)
+        for owner, key, value in ((writer, "end", writer["end"] - 1),
+                                  (writer, "relocations", writer["prior_candidate"]["relocations"]),
+                                  (writer["prior_candidate"], "dependency", "other"),
+                                  (writer["source"], "offset", writer["source"]["offset"] + 1)):
+            with self.subTest(writer=key), patch.dict(owner, {key: value}):
+                with self.assertRaisesRegex(ValueError, "storage writer"):
+                    live.verify_owners(self.target, self.rows, registry)
+        for packet in (live.PLACEMENT, live.WAVE, live.SCALARS):
+            for name in ("placed.bin", "comparison.json"):
+                with patch.dict(registry["evidence_sha256"], {packet + "/" + name: "0" * 64}):
+                    with self.assertRaisesRegex(ValueError, "owner evidence"):
+                        live.verify_owners(self.target, self.rows, registry)
         for name in ("bodies.bin", "records.json"):
             with patch.dict(registry["evidence_sha256"], {live.ABCI + "/" + name: "0" * 64}):
                 with self.assertRaisesRegex(ValueError, "owner evidence"):

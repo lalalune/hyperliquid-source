@@ -1,0 +1,28 @@
++ cargo test --locked --offline -j1 --manifest-path src/evm/Cargo.toml --test contract_storage_115 -- --test-threads=1
+   Compiling evm v0.1.0 (/home/user/storage-1223/evm37/complete/src/evm)
+    Finished `test` profile [unoptimized] target(s) in 0.22s
+     Running tests/contract_storage_115.rs (target/debug/deps/contract_storage_115-90b81c200ffc8710)
+
+running 4 tests
+test commit_omits_empty_code_and_normalizes_missing_keys ... ok
+test commit_skips_existing_code_even_when_bytes_differ ... ok
+test install_repairs_only_changed_code_and_preserves_account_fields ... ok
+test wrapped_slots_survive_an_unchanged_install_but_reset_on_either_mismatch ... FAILED
+
+failures:
+
+---- wrapped_slots_survive_an_unchanged_install_but_reset_on_either_mismatch stdout ----
+
+thread 'wrapped_slots_survive_an_unchanged_install_but_reset_on_either_mismatch' (4162497) panicked at tests/contract_storage_115.rs:149:17:
+assertion `left == right` failed
+  left: [87, 114, 97, 112, 112, 101, 100, 32, 72, 89, 80, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24]
+ right: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wrapped_slots_survive_an_unchanged_install_but_reset_on_either_mismatch
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+error: test failed, to rerun pass `--test contract_storage_115`

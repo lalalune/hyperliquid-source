@@ -92,29 +92,38 @@ class NodeImage:
         return "NONE"
 
 
+# The exact-copy search regenerated its two concatenated input files.
+# Preserve these four pre-promotion slices and the matching operand tables.
+PRIOR_COPIES = json.loads((HERE / "prior-copies.json").read_text())["copies"]
+
+
 def load_source_bytes(entry: dict) -> bytes:
     src = entry["source"]
-    off = src.get("offset", 0)
-    ln = src.get("length", entry["size"])
-    # The exact-copy archive was repacked after promotion. Use the four
-    # original compiler inputs, still checked against pre_promotion.json.
-    # A current twin can itself depend on this packet's placed.bin.
-    if src["path"].startswith("research/work-items/RE-001-node115-exact-copy-registration/placed-"):
-        saved = json.loads((HERE / "prior_exact_copy_inputs.json").read_text())["inputs"][entry["id"]]
-        check((saved["path"], saved["offset"]) == (src["path"], off), f"{entry['id']} archived source mismatch")
-        body = bytes.fromhex(saved["body_hex"])
+    prior = PRIOR_COPIES.get(entry["id"])
+    if prior is not None:
+        check(src == prior["source"], "archived copy coordinates changed")
+        original = json.loads((HERE / "prior_exact_copy_inputs.json").read_bytes())["inputs"][entry["id"]]
+        check(original == dict(path=src["path"], offset=src.get("offset", 0), body_hex=prior["body_hex"]),
+              "archived exact-copy source no longer agrees")
+        body = bytes.fromhex(prior["body_hex"])
     else:
         raw = (ROOT / src["path"]).read_bytes()
         if src.get("encoding") == "hex":
             raw = bytes.fromhex(raw.decode("ascii"))
+        off = src.get("offset", 0)
+        ln = src.get("length", entry["size"])
         body = raw[off:off + ln]
-    check(len(body) == ln == entry["size"], f"{entry['id']} source length mismatch")
+    check(len(body) == entry["size"], f"{entry['id']} source length mismatch")
     check(sha256_bytes(body) == src["body_sha256"], f"{entry['id']} source body_sha256 mismatch")
     return body
 
 
 def load_relocations(entry: dict) -> list:
     ref = entry["relocations"]
+    prior = PRIOR_COPIES.get(entry["id"])
+    if prior is not None:
+        check(ref == prior["relocations"], "archived relocation pointer changed")
+        return prior["fields"]
     doc = json.loads((ROOT / ref["path"]).read_text())
     cur = doc
     for key in ref["pointer"]:

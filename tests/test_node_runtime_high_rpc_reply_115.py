@@ -29,7 +29,7 @@ class GossipReply(unittest.TestCase):
         frames = {f['start']: f['end'] for f in fde_extents.eh_frame_records(self.node)[1]
                   if f['start'] in (0x5a3b760, 0x5a4fa00)}
         shard = json.loads((ROOT/'research/byte-windows/fp-node-runtime.json').read_text())
-        selected = [x for x in shard['windows'] if PACKET.name in x['evidence']]
+        selected = [x.get('prior_candidate') or x for x in shard['windows'] if PACKET.name in (x.get('prior_candidate') or x)['evidence']]
         self.assertEqual([(x['start'], x['end']) for x in selected],
                          [(0x5a3b760, 0x5a3b772), (0x5a4fa00, 0x5a4fb20)])
         self.assertEqual(frames, {x['start']: x['end'] for x in selected})

@@ -1,0 +1,35 @@
+PASS archive-admission 3 original input hashes
+PASS body-link 178 original input hashes
+PASS spec35 169 original input hashes
+PASS liner35 176 original input hashes
+PASS position35 16 original input hashes
+PASS context35 12 original input hashes
+PASS twin35 11 original input hashes
+PASS archive-dir32 97 original input hashes
+PASS buf36 16 original input hashes
+PASS scalar36 16 original input hashes
+src/node115-db/archive-block/checked.rs: OK
+src/node115-db/archive-block/transaction.rs: OK
+src/node115-db/archive-block/tests/admission.rs: OK
+static Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+entry 0x2698f40 to 0x26985d0 at 0x2698fc4
+entry 0x26985d0 to 0x1968f20 at 0x2698618
+entry 0x1968f20 to 0x41d5d90 at 0x19693ee 0x1969b95
+fill 0xcc 8 hidden spans 135311 other frame records
+prediction 0x176cc20 b0bed298fc61ad89131983eceb0279ca20ad1d2279eb14bcc5a4eefe2b12801b
+prediction 0x432b940 ddc345d01a490d634b02538acb41b986312a29650d8800083339d6682e305dc7
+entry 0x2698f40 to 0x26985d0 at 0x2698fc4
+entry 0x26985d0 to 0x1968f20 at 0x2698618
+entry 0x1968f20 to 0x41d5d90 at 0x19693ee 0x1969b95
+fill 0x90 8 hidden spans 135311 other frame records
+prediction 0x176cc20 b0bed298fc61ad89131983eceb0279ca20ad1d2279eb14bcc5a4eefe2b12801b
+prediction 0x432b940 ddc345d01a490d634b02538acb41b986312a29650d8800083339d6682e305dc7
+0x176cc20 previous 561 of 605 placed 605 fields 12 rivals 36
+search / FDE / LSDA 8 80 56 nop delta 4 sites 8 LSDA alternatives 26 first matched True
+0x432b940 previous 525 of 585 placed 585 fields 16 rivals 14
+search / FDE / LSDA 8 80 56 nop delta -4 sites 9 LSDA alternatives 1 first matched True
+raw, no masks {'bytes': 1190, 'previous': 1086, 'fields': 28, 'rivals': 50, 'sites': 17}
+predictions.json 6f8453dddd81bdc71defc966ffbb42538d3bb2cfe159f4a7dc6032f61461d97e
+placed.bin d80f27e8ab500b270e8bc173de845409d8f5ffb1f39acd1a16f91abde22ce76a
+comparison.json c28643fe18d5ca4fa84e5dd216ec2fd2737e74fb09af40fb0d3d2e9d892ac8d6
+proposal 25c22b4cb9249755905fa2fe6aecb7d0af541c7e05a48f5a69925848c250f7cf

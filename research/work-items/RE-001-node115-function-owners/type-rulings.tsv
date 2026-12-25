@@ -5,3 +5,4 @@ MarginMode	component:risk	reviewed	component:assets	reviewed	its writers stand b
 GrowthMode	component:dex-registry	reviewed	component:assets	split	its writers stand in the same runs as those of MarginMode; its only holder Hip3DeployerFee is dex-registry, so a lead
 Share	component:vaults	reviewed	component:exchange	split	held by ReserveLegState and by the lending UserState; one sign, so a lead
 NodeMetadata	component:node-runtime	reviewed	component:foundation	reviewed	a body stands in the base part of .text (0x14c2a40..0x15ed954); held by IndexedArtifactSerde, whose bodies stand there too
+Relationships	component:vaults	reviewed	component:orderbook	reviewed	held by OrderCore only (16 readers); its writers 0x44988a0 and 0x5193b10 stand between the orderbook writers of Level and OrderDescription in two units, within 10,216 bytes

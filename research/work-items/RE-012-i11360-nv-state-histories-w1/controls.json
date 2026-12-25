@@ -1,0 +1,50 @@
+[
+  {
+    "name": "jailed_record_evict_invert",
+    "va": "0x420b96f",
+    "original_byte": "0x76",
+    "patched_byte": "0x73",
+    "changed_rows": 3,
+    "outcome": "changed_rows=3"
+  },
+  {
+    "name": "jailed_tick_interval_invert",
+    "va": "0x420bcf5",
+    "original_byte": "0x82",
+    "patched_byte": "0x83",
+    "changed_rows": 6,
+    "outcome": "changed_rows=6"
+  },
+  {
+    "name": "jailed_tick_evict_invert",
+    "va": "0x420bd5a",
+    "original_byte": "0x76",
+    "patched_byte": "0x73",
+    "changed_rows": 5,
+    "outcome": "changed_rows=5"
+  },
+  {
+    "name": "jailed_record_empty_branch",
+    "va": "0x420b914",
+    "original_byte": "0x74",
+    "patched_byte": "0x75",
+    "changed_rows": 15,
+    "outcome": "error=Halt:unmodelled indirect call at 0x420b9b8"
+  },
+  {
+    "name": "stake_record_validators_empty",
+    "va": "0x420ba7c",
+    "original_byte": "0x74",
+    "patched_byte": "0x75",
+    "changed_rows": 15,
+    "outcome": "error=Halt:unmodelled indirect call at 0x420bb6c"
+  },
+  {
+    "name": "stake_record_evict_invert",
+    "va": "0x420bb1d",
+    "original_byte": "0x76",
+    "patched_byte": "0x73",
+    "changed_rows": 4,
+    "outcome": "changed_rows=4"
+  }
+]

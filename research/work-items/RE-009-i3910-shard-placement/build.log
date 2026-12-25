@@ -1,0 +1,118 @@
+Linux x86-64. Selected compiler and fixture output. Scratch paths redacted.
+Linux 7.0.0-44-generic x86_64
+Python 3.12.3
+Capstone 5.0.7 pyelftools 0.33
+
+Earlier probes
+  bindgen: NotExist("<scratch>/base/research/work-items/RE-015-node115-evm-db-table-helpers/harness/rocks-sys/../../../../src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/include/rocksdb/c.h")
+called `Result::unwrap()` on an `Err` value: Custom { kind: InvalidInput, error: ContainsDbBundle { path: "<scratch>/shard-placement/build-a/home-RpcMainnet2", shard: Rpc } }
+error: couldn't read `<scratch>/shard-placement/build-d/layout/src/node115-db/src/db_home/../../rocksdb-checkpoint/retry.rs`: No such file or directory (os error 2)
+Two earlier builds, differing object FDE back-references
+route32 object FDE +4 74010000
+route36 object FDE +4 78000000
+route48 object FDE +4 20010000
+route72 object FDE +4 cc000000
+route32 object FDE +4 78000000
+route36 object FDE +4 cc000000
+route48 object FDE +4 20010000
+route72 object FDE +4 74010000
+
+build-g
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1m 57s
+29 routes checked, tree entry 48 bytes
+29 routes checked, tree entry 36 bytes
+29 routes checked, tree entry 72 bytes
+29 routes checked, tree entry 32 bytes
+profile NvTestnet
+29 routes checked, tree entry 48 bytes
+29 routes checked, tree entry 36 bytes
+29 routes checked, tree entry 72 bytes
+29 routes checked, tree entry 32 bytes
+profile Ea2
+29 routes checked, tree entry 48 bytes
+29 routes checked, tree entry 36 bytes
+29 routes checked, tree entry 72 bytes
+29 routes checked, tree entry 32 bytes
+profile RpcMainnet2
+29 routes checked, tree entry 48 bytes
+29 routes checked, tree entry 36 bytes
+29 routes checked, tree entry 72 bytes
+29 routes checked, tree entry 32 bytes
+profile NvMainnet
+    Finished `release` profile [optimized] target(s) in 6.63s
+synthetic key checks passed
+warning: `librocksdb-sys` (lib) generated 204 warnings
+    Finished `release` profile [optimized] target(s) in 2m 52s
+b256 object FDE +4 f0000000
+delete object FDE +4 a8000000
+height object FDE +4 78000000
+prefix object FDE +4 b0000000
+route32 object FDE +4 cc000000
+route36 object FDE +4 78000000
+route48 object FDE +4 20010000
+route72 object FDE +4 74010000
+slot object FDE +4 24000000
+suffix object FDE +4 38010000
+5e8a626e5bd8bf0a7f86dfd2d17b92ddcff541689520fc013740872a89d33c2e  <scratch>/shard-placement/build-g/compiler.json
+compiler record reproduced
+exit 0
+
+build-h
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 2m 01s
+29 routes checked, tree entry 48 bytes
+29 routes checked, tree entry 36 bytes
+29 routes checked, tree entry 72 bytes
+29 routes checked, tree entry 32 bytes
+profile NvTestnet
+29 routes checked, tree entry 48 bytes
+29 routes checked, tree entry 36 bytes
+29 routes checked, tree entry 72 bytes
+29 routes checked, tree entry 32 bytes
+profile Ea2
+29 routes checked, tree entry 48 bytes
+29 routes checked, tree entry 36 bytes
+29 routes checked, tree entry 72 bytes
+29 routes checked, tree entry 32 bytes
+profile RpcMainnet2
+29 routes checked, tree entry 48 bytes
+29 routes checked, tree entry 36 bytes
+29 routes checked, tree entry 72 bytes
+29 routes checked, tree entry 32 bytes
+profile NvMainnet
+    Finished `release` profile [optimized] target(s) in 6.98s
+synthetic key checks passed
+warning: `librocksdb-sys` (lib) generated 204 warnings
+    Finished `release` profile [optimized] target(s) in 2m 52s
+b256 object FDE +4 f0000000
+delete object FDE +4 a8000000
+height object FDE +4 78000000
+prefix object FDE +4 b0000000
+route32 object FDE +4 78000000
+route36 object FDE +4 74010000
+route48 object FDE +4 20010000
+route72 object FDE +4 cc000000
+slot object FDE +4 24000000
+suffix object FDE +4 38010000
+5e8a626e5bd8bf0a7f86dfd2d17b92ddcff541689520fc013740872a89d33c2e  <scratch>/shard-placement/build-h/compiler.json
+compiler record reproduced
+exit 0
+
+cmp build-g/compiler.json build-h/compiler.json and cmp build-g/compiler.json replay/compiler.json passed

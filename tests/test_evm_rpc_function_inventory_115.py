@@ -30,6 +30,7 @@ class EvmRpcFunctionInventory115Test(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout[-2000:] + proc.stderr[-2000:])
         out = json.loads(proc.stdout)
         self.assertEqual(out["failure_count"], 0)
+        self.assertTrue(out["negative_controls"]["fixed_location_relabel_rejected"])
         self.assertTrue(all(out["negative_controls"].values()))
 
     def test_verify_accepts_own_location_travelling_row(self) -> None:

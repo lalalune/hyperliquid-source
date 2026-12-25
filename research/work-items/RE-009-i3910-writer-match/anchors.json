@@ -1,0 +1,232 @@
+{
+ "DB::write": {
+  "evidence": "research/work-items/RE-009-i3910-archive-forward/census.json",
+  "id": "node115-storage-archive-forward-58287c0",
+  "label": "rocksdb 0.21.0 archive DBCommon::write",
+  "registry": "research/byte-windows/fp-storage.json",
+  "size": 373,
+  "source_sha256": "e716a6ee325f819ab3cb3f306e63526ff8368ee8c920e7020bdbe8c6c6dada5f",
+  "start": "0x58287c0",
+  "target_body_sha256": "e716a6ee325f819ab3cb3f306e63526ff8368ee8c920e7020bdbe8c6c6dada5f"
+ },
+ "Utc::now": {
+  "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+  "id": "node115-thinlto-1629690",
+  "label": "chrono (0.4.38,0.4.41) _ZN6chrono6offset3utc3Utc3now17hc390f05eb5e8a662E",
+  "registry": "research/byte-windows/dep-vendored-crates-01.json",
+  "size": 261,
+  "source_sha256": "1d7820b9be1f49693db4c27cd474365ebbee25b7762dc55d99f0b037c414e3c8",
+  "start": "0x1629690",
+  "target_body_sha256": "1d219252104114b1cf7b24faaedf8af79ca4d2ff969de06bcbd21483fd6291d2"
+ },
+ "clock": {
+  "evidence": "research/work-items/RE-002-node115-std-census/census.json",
+  "id": "node115-std-5c842e0",
+  "label": "rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now",
+  "registry": "research/byte-windows/dep-rust-std.json",
+  "size": 201,
+  "source_sha256": "30e8a67945b828e45c88bdc4e7407c3cc712d0272bee099485f351422debbd00",
+  "start": "0x5c842e0",
+  "target_body_sha256": "3efe331bdc612bff27ad3c487fbff92d57a2e097820c38f87506703794918f30"
+ },
+ "concat": {
+  "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+  "id": "node115-rsc-5b3df10",
+  "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <[alloc::vec::Vec<..>] as alloc::slice::Concat<..>>::concat _RNvXs0_NtCslNYArtu3iFV_5alloc5sliceSINtNtB7_3vec3VechEINtB5_6ConcathE6concatCs8Mbr2WF0MCc_18hl_rsc2_d_misc_lib",
+  "registry": "research/byte-windows/dep-rust-alloc-01.json",
+  "size": 406,
+  "source_sha256": "3bbab6c2a19668694a8de2ed9b060f445272689270226afef1760fcca9c36552",
+  "start": "0x5b3df10",
+  "target_body_sha256": "e818386ef90656ea08fd1f06569a5b432b4a676b332a4658fb36d7dda7e10f19"
+ },
+ "entry_a": {
+  "evidence": "research/work-items/RE-009-i3910-table-entry-count/match.json",
+  "id": "node115-storage-tracker-entry-51eb7f0",
+  "label": "Row tracker entry initialiser, 32-byte hub key, first",
+  "registry": "research/byte-windows/fp-storage.json",
+  "size": 1438,
+  "source_sha256": "b1578049ab3fc8786a3b8191b758e9ddb62a34830ff59dc63556bf5cf877dff6",
+  "start": "0x51eb7f0",
+  "target_body_sha256": "d629ec28b4ee51c0a9d08f368a4853e6cdc5ba5b3b917de0fbfbbe42833e90d6"
+ },
+ "entry_b": {
+  "evidence": "research/work-items/RE-009-i3910-table-entry-count/match.json",
+  "id": "node115-storage-tracker-entry-51ebd90",
+  "label": "Row tracker entry initialiser, 32-byte hub key, second",
+  "registry": "research/byte-windows/fp-storage.json",
+  "size": 1438,
+  "source_sha256": "b1578049ab3fc8786a3b8191b758e9ddb62a34830ff59dc63556bf5cf877dff6",
+  "start": "0x51ebd90",
+  "target_body_sha256": "9e9377a894cc5a748ae8937fd657f8d3a480d7b830578ca65963e944a65af881"
+ },
+ "forward": {
+  "evidence": "research/work-items/RE-009-i3910-archive-forward/census.json",
+  "id": "node115-storage-archive-forward-5b57860",
+  "label": "Archive block and receipt forwarding to three storage tables",
+  "registry": "research/byte-windows/fp-storage.json",
+  "size": 406,
+  "source_sha256": "159fd7923f270cd6c8f6813bc052c3ec792889147fdbc004d3d6713d689a029e",
+  "start": "0x5b57860",
+  "target_body_sha256": "de7c27d38dc5e49770167d4a571c58a019ccc7d35186108d2f404709827f23c6"
+ },
+ "handle_error": {
+  "evidence": "research/work-items/RE-001-node115-reserve-growth/comparison.json",
+  "id": "node115-std-141e264",
+  "label": "rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+  "registry": "research/byte-windows/dep-rust-alloc-01.json",
+  "size": 21,
+  "source_sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0",
+  "start": "0x141e264",
+  "target_body_sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0"
+ },
+ "io_drop": {
+  "evidence": "research/work-items/RE-002-node115-wave20-alloc-drop-link/linked-comparison.json",
+  "id": "node115-w20-unattributed-b-57e1970",
+  "label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h741de73791df3b10E [layout-equivalent type parameters; original node types unknown; profile release]",
+  "registry": "research/byte-windows/dep-rust-core-02.json",
+  "size": 206,
+  "source_sha256": "0ad958df88e0e7b535aca9bbf72eaade7c4e72e1b7ddd8c9a41892d9dafbb62f",
+  "start": "0x57e1970",
+  "target_body_sha256": "0ad958df88e0e7b535aca9bbf72eaade7c4e72e1b7ddd8c9a41892d9dafbb62f"
+ },
+ "itoa": {
+  "evidence": "research/work-items/RE-002-node115-json-bytes-number-link/linked-comparison.json",
+  "id": "node115-json-bytes-number-50fc010",
+  "label": "itoa 1.0.11 _ZN4itoa55_$LT$impl$u20$itoa..private..Sealed$u20$for$u20$u64$GT$5write17hcb9819bae44f4953E",
+  "registry": "research/byte-windows/dep-vendored-crates-05.json",
+  "size": 322,
+  "source_sha256": "2c5c04f2298b2fb7a274b3f0415c115fe60b9375d6b2e3b23d8f2e43a2168d36",
+  "start": "0x50fc010",
+  "target_body_sha256": "2c5c04f2298b2fb7a274b3f0415c115fe60b9375d6b2e3b23d8f2e43a2168d36"
+ },
+ "journal_a": {
+  "evidence": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+  "id": "node115-fp-abci-latency-record-4e3ab60",
+  "label": "Rolling record writer, one per record type (0x4e3ab60)",
+  "registry": "research/byte-windows.json",
+  "size": 477,
+  "source_sha256": "8f271817d64a0fe3eb4087c266c800464220821c94a3c16e09ef5f602758f0f1",
+  "start": "0x4e3ab60",
+  "target_body_sha256": "7397aa370646ec88c0f7a875e4cb465de94dd22cf0458fb095495da9401e04dd"
+ },
+ "journal_b": {
+  "evidence": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+  "id": "node115-fp-abci-latency-record-4e3c1e0",
+  "label": "Rolling record writer, one per record type (0x4e3c1e0)",
+  "registry": "research/byte-windows.json",
+  "size": 477,
+  "source_sha256": "32e05ee0299937d4fa57bc051626bca2fe1a42a327d6082a7297d4dfe63dded8",
+  "start": "0x4e3c1e0",
+  "target_body_sha256": "17db999fa5acd243f5ac0cb20bfbc7f80ca49e6b45b4af573427bf19fbac4211"
+ },
+ "json_place": {
+  "evidence": "research/work-items/RE-001-node115-place-serialize/records.json",
+  "id": "node115-re001-place-serialize-5b57620",
+  "label": "Serialize of the line-writer record Place {blockNumber, index} into serde_json Serializer<&mut Vec<u8>> (0x5b57620)",
+  "registry": "research/byte-windows/fp-foundation.json",
+  "size": 278,
+  "source_sha256": "70b0a64de5775f237f88a5c1098cbb2d55ede8de07243db9a36534de2f31cb06",
+  "start": "0x5b57620",
+  "target_body_sha256": "5b509750fc9dcd7d2b75eb53b9b1c97607a81a568ccfd9562639eea1d5947f7f"
+ },
+ "malloc": {
+  "evidence": "research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json",
+  "id": "node115-native-w3-tls-0315",
+  "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc",
+  "registry": "research/byte-windows/dep-native-libraries-02.json",
+  "size": 194,
+  "source_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af",
+  "start": "0x6355830",
+  "target_body_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af"
+ },
+ "pair": {
+  "evidence": "research/work-items/RE-009-i3910-archive-lookup-writer/census.json",
+  "id": "node115-storage-archive-lookup-writer-5b57740",
+  "label": "Archive transaction lookup MessagePack serializer",
+  "registry": "research/byte-windows/fp-storage.json",
+  "size": 274,
+  "source_sha256": "c5c1d05721a609a0c78fe899f8a08fd093edfbf2e891e6f60e46b0ea1674251d",
+  "start": "0x5b57740",
+  "target_body_sha256": "dcf1a785cca219107a5908bcacb0b0fd348ec0e33b05bffdaac99242edd7c104"
+ },
+ "pair_line": {
+  "evidence": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+  "id": "node115-fp-tuple-line-writer-50e32a0",
+  "label": "JSON line writer of (hash, null, block number and index) (0x50e32a0)",
+  "registry": "research/byte-windows/fp-foundation.json",
+  "size": 712,
+  "source_sha256": "7da82be22e7620098a90d7db5b196f2e84df7be80a2bae414d6b194dcc4f542b",
+  "start": "0x50e32a0",
+  "target_body_sha256": "d42c1ed7ee15b2797fedcbce57e1c5485e94d5645e6611b87f9328c2f80f8eec"
+ },
+ "rocksdb_writebatch_create": {
+  "evidence": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-comparison.json",
+  "id": "node115-vendor-5d34a00",
+  "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_writebatch_create",
+  "registry": "research/byte-windows/dep-native-libraries-01.json",
+  "size": 62,
+  "source_sha256": "66eb1586868106f988b2f01d8eca9376654e7242a05f858aa6ffa9a5de2dee84",
+  "start": "0x5d34a00",
+  "target_body_sha256": "66eb1586868106f988b2f01d8eca9376654e7242a05f858aa6ffa9a5de2dee84"
+ },
+ "rocksdb_writebatch_destroy": {
+  "evidence": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-comparison.json",
+  "id": "node115-vendor-5d3a910",
+  "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_writebatch_destroy",
+  "registry": "research/byte-windows/dep-native-libraries-01.json",
+  "size": 33,
+  "source_sha256": "37cef201925ce376bbc6e18569de758cc972d0c4aed114f2340af40a7984b80b",
+  "start": "0x5d3a910",
+  "target_body_sha256": "37cef201925ce376bbc6e18569de758cc972d0c4aed114f2340af40a7984b80b"
+ },
+ "rocksdb_writebatch_put": {
+  "evidence": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-comparison.json",
+  "id": "node115-vendor-5d34a50",
+  "label": "librocksdb-sys 0.11.0+8.1.1 rocksdb_writebatch_put",
+  "registry": "research/byte-windows/dep-native-libraries-01.json",
+  "size": 111,
+  "source_sha256": "34e7320dfc5cb10aad2cd0c8058f77932dd386c2534057a593940e86b7171541",
+  "start": "0x5d34a50",
+  "target_body_sha256": "34e7320dfc5cb10aad2cd0c8058f77932dd386c2534057a593940e86b7171541"
+ },
+ "sdallocx": {
+  "evidence": "research/work-items/RE-002-node115-jemalloc-source-link/linked-comparison.json",
+  "id": "node115-native-w3-tls-0320",
+  "label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx",
+  "registry": "research/byte-windows/dep-native-libraries-02.json",
+  "size": 165,
+  "source_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61",
+  "start": "0x635de30",
+  "target_body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+ },
+ "uint_line": {
+  "evidence": "research/work-items/RE-001-node115-alt-line-writer-placements/records.json",
+  "id": "node115-fp-tuple-line-writer-50dfa20",
+  "label": "JSON line writer of (hash, null, number) (0x50dfa20)",
+  "registry": "research/byte-windows/fp-foundation.json",
+  "size": 819,
+  "source_sha256": "547b17f423b607164b21b9140e290b3e4f0813344ca183ffe87bb92ef95cfe2b",
+  "start": "0x50dfa20",
+  "target_body_sha256": "e4e4037c4516957bf5d953e812f843f78763a315277dec1e5c0382a623a4cc7f"
+ },
+ "vecs_drop": {
+  "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+  "id": "node115-fde-twin-57d8780",
+  "label": "core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin of 0x3d11330; relocation destinations unverified]",
+  "registry": "research/byte-windows/fde-twins-foundation.json",
+  "size": 48,
+  "source_sha256": "4ba3395047db4162c2ef6ee54b254f0f54c93d2cfbf97fe5ef8c6b888181cfdb",
+  "start": "0x57d8780",
+  "target_body_sha256": "345017d3f189f3fbbc40bb78cffe19f89082974dd3a0d7b2c65d8a594b39e0e1"
+ },
+ "write_uint": {
+  "evidence": "research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json",
+  "id": "node115-zforks-w4-vendored-crates-57d00b0",
+  "label": "rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h7ff1385da81ed9a9E",
+  "registry": "research/byte-windows/dep-vendored-crates-01.json",
+  "size": 405,
+  "source_sha256": "670d2c2c065027115cde30623f01649150037c55c346d3672c08eb7924f4be66",
+  "start": "0x57d00b0",
+  "target_body_sha256": "670d2c2c065027115cde30623f01649150037c55c346d3672c08eb7924f4be66"
+ }
+}

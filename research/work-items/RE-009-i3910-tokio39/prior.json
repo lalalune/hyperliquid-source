@@ -1,0 +1,127 @@
+[
+  {
+    "shard": "research/byte-windows/deps-wave-3929.json",
+    "row": {
+      "id": "node115-deps-wave-tasks-2b1cbc0",
+      "label": "tokio 1.53.1 _ZN5tokio7runtime4task3raw21drop_join_handle_slow17h334e62c46f3488b5E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45206464,
+      "end": 45207138,
+      "target_body_sha256": "3c0ee57f240ad9a4a7f0e2c132f2b6cbf2f34fb6c160d0d3aa0d4b392f5ccded",
+      "source": {
+        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "encoding": "binary",
+        "offset": 9108,
+        "length": 674,
+        "body_sha256": "b509b67a94509f07b4063eefb145a5d0935387067f2de07be44bf3ac4dd989b9"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+        "pointer": [
+          "records",
+          33,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/deps-wave-3929.json",
+    "row": {
+      "id": "node115-deps-wave-tasks-2b39490",
+      "label": "tokio 1.53.1 _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$8complete17h3397363d559fd274E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 45323408,
+      "end": 45324308,
+      "target_body_sha256": "1bda7fbf801b497d43e3a4753e7fdbac65e86d6c007702202e2521825ae64a12",
+      "source": {
+        "path": "research/work-items/RE-002-node115-deps-wave-tasks/bodies.bin",
+        "encoding": "binary",
+        "offset": 64183,
+        "length": 900,
+        "body_sha256": "34607d30618c692b009eb175b32d81e0b4255c2b796f0617a3da68f6f2342d32"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO build of vendored tokio",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-deps-wave-tasks/census.json",
+        "pointer": [
+          "records",
+          117,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-vendored-crates-p13.json",
+    "row": {
+      "id": "node115-vc13-cancel-task-2b31de0",
+      "label": "tokio (1.52.3 build) runtime::task::harness::cancel_task for the archive block point task (0x2b31de0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:tokio",
+      "target": "node115",
+      "start": 45293024,
+      "end": 45293571,
+      "target_body_sha256": "880ee8404854c0a364ec3cd3cbf709275d4dac882cc35dccb469186110fcdd6e",
+      "source": {
+        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 547,
+        "body_sha256": "2889d12f42fd6f38d6612599419a6686fc54ce731e93f9ca93928f3cce3d695f"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete node #115 .text FDE and compiled STT_FUNC of equal size",
+      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-tokio-cancel-task/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/re-009-node115-archive-poll-drop.json",
+    "row": {
+      "id": "node115-node115-archive-poll-drop-2ded1b0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 48157104,
+      "end": 48158008,
+      "label": "core::ptr::drop_in_place::<core::task::poll::Poll<core::result::Result<core::result::Result<archive_poll_drop::row::Bloc (0x2ded1b0)",
+      "target_body_sha256": "b01c00c65f2b26690e916c3a537d67bf6c274e0aff96c407501002bbdf30c977",
+      "source": {
+        "path": "research/work-items/RE-009-node115-archive-poll-drop/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 904,
+        "body_sha256": "ca0d7dcfd385e508754fdbc23e7233a5de2599ee2b45d99c5992b80bddcb7df3"
+      },
+      "source_kind": "Independent Rust 1.95.0 probe",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-009-node115-archive-poll-drop/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-archive-poll-drop/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      },
+      "dependency": "rust-core"
+    }
+  }
+]

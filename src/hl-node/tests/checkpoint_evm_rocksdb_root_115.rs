@@ -645,3 +645,176 @@ fn evm_lt_hashes_sidecar_rejects_corrupt_and_non_regular_files_and_rebuilds_from
     assert!(save_err.is_err());
     assert_eq!(report_dir.compute_state_root().unwrap(), expected_root);
 }
+
+#[test]
+fn persisted_ea_and_ec_take_different_messagepack_byte_paths() {
+    // RE-009-i3910-checkpoint-audit. U256 at 0x3151e90 rejects an array
+    // that the 32-byte code hash visitor at 0x3350c00 accepts.
+    let address = [0x11; 20];
+    let hash = [0xab; 32];
+    let mut array = vec![0xdc, 0, 32];
+    array.extend([0x41; 32]);
+    let account = |field: &str, val| encode_account_row(&address, &mp_map(&[(mp_str(field), val)]));
+    assert!(account("b", array.clone()).is_none());
+    assert!(account("balance", mp_str(&"ab".repeat(32))).is_none());
+    assert_eq!(
+        &account("balance", mp_bin(&[0x41; 32])).unwrap()[20..52],
+        &[0x41; 32]
+    );
+    assert_eq!(
+        &account("code_hash", array.clone()).unwrap()[60..],
+        &[0x41; 32]
+    );
+    array[2] = 33;
+    array.push(0x42);
+    assert!(account("c", array.clone()).is_none());
+    // A failed 33rd u8 probe is dropped at 0x3d44f56. A remaining
+    // 34th item still fails the outer rmp-serde length check.
+    array[35] = 0xc0;
+    assert_eq!(&account("c", array.clone()).unwrap()[60..], &[0x41; 32]);
+    array[2] = 34;
+    array.push(1);
+    assert!(account("c", array).is_none());
+
+    for prefix in ["", "0x"] {
+        let text = format!("{prefix}{}", "aB".repeat(32));
+        assert_eq!(&account("code_hash", mp_str(&text)).unwrap()[60..], &hash);
+        let code = encode_contract_row(&hash, &mp_str(&format!("{prefix}5B6001"))).unwrap();
+        assert_eq!(&code[32..], &[0x5b, 0x60, 1]);
+    }
+    for text in [
+        "0X".to_owned() + &"ab".repeat(32),
+        "a".repeat(63),
+        "gx".repeat(32),
+    ] {
+        assert!(account("c", mp_str(&text)).is_none());
+        assert!(encode_contract_row(&hash, &mp_str(&text)).is_none());
+    }
+    assert!(account("c", mp_str(&"00".repeat(31))).is_none());
+    assert!(encode_contract_row(&hash, &mp_str("0xef01")).is_none());
+    assert!(
+        encode_contract_row(&hash, &mp_str(&("ef0101".to_owned() + &"00".repeat(20)))).is_none()
+    );
+    let code =
+        encode_contract_row(&hash, &mp_str(&("ef0100".to_owned() + &"ab".repeat(20)))).unwrap();
+    assert_eq!(&code[32..35], &[0xef, 1, 0]);
+    assert_eq!(&code[35..], &[0xab; 20]);
+}
+
+#[test]
+fn native_receipt_reopens_before_the_complete_root_check_and_removes_a_wrong_root() {
+    use bincode_fork::ByteVec;
+    use hl_node::gossip::NativeEvmCheckpointStore;
+    use net_utils::{EvmKvsMsg, GreetingHash};
+    use node_runtime::{
+        Chain, EvmCheckpointHome, GossipStateRestore, NodeError, connections::AdmittedState,
+    };
+    use node115_abci::abci_hash::{
+        ReductionNode, compute_linked_l1_digest, reduce_top_level_capture,
+    };
+
+    // The same synthetic full-state overlay as the checkpoint test. The
+    // receiver supplies the actual EVM rows for slot 31 after closing the DB.
+    struct Restore;
+    impl GossipStateRestore for Restore {
+        type Decoded = ();
+        type State = LtHashes;
+
+        fn decode(bytes: &[u8]) -> Option<(u64, ())> {
+            let named = read_state_file(bytes).ok()?;
+            let report = Node115RootReport::from_state_file(&named).ok()?;
+            (bytes == NAMED_RMP).then_some((report.height(), ()))
+        }
+
+        fn build(&mut self, _: (), home: &EvmCheckpointHome, height: u64) -> (Chain, LtHashes) {
+            let dir = PathBuf::from(home.directory(height));
+            assert!(
+                RocksDbShard::EvmState
+                    .checkpoint_complete_marker_path(&dir)
+                    .is_file()
+            );
+            let db = NativeShardKvStore::open(&dir, RocksDbShard::EvmState).unwrap();
+            (Chain::Local, rebuild_evm_lt_hashes_from_kv(&db).unwrap())
+        }
+
+        fn capture(&mut self, state: &LtHashes) -> ReductionNode {
+            let report = Node115RootReport::from_state_file_extended_with_evm_lt_hashes(
+                &FullStateBuffers::new().build_state(),
+                Some(state),
+            )
+            .unwrap();
+            let slots = report
+                .slots()
+                .map(|s| s.capture.unwrap().clone())
+                .collect::<Vec<_>>();
+            ReductionNode::Nested(reduce_top_level_capture(slots.try_into().unwrap()))
+        }
+    }
+
+    let addr = [0x11; 20];
+    let balance = [0x37; 32];
+    let hash = [0xab; 32];
+    let mut expected = LtHashes::default();
+    // Independent #115 preimages at 0x3c29090 and 0x3c29210.
+    expected
+        .accounts_hash
+        .mix_in(&[addr.as_slice(), &balance, &7u64.to_be_bytes(), &hash].concat());
+    expected
+        .contracts_hash
+        .mix_in(&[hash.as_slice(), &[0x5b, 0x60, 1]].concat());
+    let report = Node115RootReport::from_state_file_extended_with_evm_lt_hashes(
+        &FullStateBuffers::new().build_state(),
+        Some(&expected),
+    )
+    .unwrap();
+    let root = report.compute_state_root().unwrap();
+    let height = report.height();
+    let tree = TempDir::new("receipt-root");
+    let home = EvmCheckpointHome(tree.path().to_str().unwrap().to_owned());
+    let dir = PathBuf::from(home.directory(height));
+    let receive = |text: &str| {
+        let admitted = AdmittedState {
+            height,
+            serialized_state: ByteVec(NAMED_RMP.to_vec()),
+            hash: Box::new(GreetingHash::Maps {
+                first: [0; 32],
+                last: root,
+                left: vec![],
+                right: vec![],
+            }),
+            l1_hash: compute_linked_l1_digest(NAMED_RMP, &root),
+            abci_digest: root,
+        };
+        let account = mp_map(&[
+            (mp_str("balance"), mp_bin(&balance)),
+            (mp_str("nonce"), mp_u64(7)),
+            (mp_str("c"), mp_str(&("0x".to_owned() + &"aB".repeat(32)))),
+        ]);
+        let mut invalid = vec![0x81, 0xa1, b'b', 0xdc, 0, 32];
+        invalid.extend([0x41; 32]);
+        let mut pages = [
+            EvmKvsMsg::Batch(vec![
+                (ByteVec(make_ea_key(&addr)), ByteVec(account)),
+                (ByteVec(make_ea_key(&[0x22; 20])), ByteVec(invalid)),
+                (ByteVec(make_ec_key(&hash)), ByteVec(mp_str(text))),
+            ]),
+            EvmKvsMsg::Done,
+        ]
+        .into_iter();
+        home.restore_admitted(
+            admitted,
+            |_| Ok(pages.next().unwrap()),
+            Chain::Local,
+            &mut NativeEvmCheckpointStore::new(&home).unwrap(),
+            &mut Restore,
+        )
+    };
+    assert_eq!(receive("0x5B6001").unwrap().state, expected);
+    assert!(dir.is_dir());
+    assert!(matches!(
+        receive("0x5B6002"),
+        Err(NodeError::AbciDigestMismatch { .. })
+    ));
+    assert!(!dir.exists());
+    assert_eq!(receive("5b6001").unwrap().state, expected);
+}

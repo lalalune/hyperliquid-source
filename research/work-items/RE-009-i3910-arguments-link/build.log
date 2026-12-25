@@ -1,0 +1,105 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+PASS pinned historical files 552
+PASS applied independent behavior and compiler-layout changes
+=== Historical graph with only the new tests ===
+
+running 4 tests
+failed_rpc_claim_releases_exchange_during_unwind --- FAILED
+foundation_claim_excludes_an_owner_until_release --- FAILED
+key_equality_uses_the_joined_group_and_name --- FAILED
+only_the_last_strong_owner_releases_the_foundation_key --- FAILED
+
+failures:
+
+---- failed_rpc_claim_releases_exchange_during_unwind stdout ----
+
+thread 'failed_rpc_claim_releases_exchange_during_unwind' (96608) panicked at tests/shared_registration.rs:10:43:
+duplicate claim accepted
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- foundation_claim_excludes_an_owner_until_release stdout ----
+
+thread 'foundation_claim_excludes_an_owner_until_release' (96609) panicked at tests/shared_registration.rs:10:43:
+duplicate claim accepted
+
+---- key_equality_uses_the_joined_group_and_name stdout ----
+
+thread 'key_equality_uses_the_joined_group_and_name' (96610) panicked at tests/shared_registration.rs:10:43:
+duplicate claim accepted
+
+---- only_the_last_strong_owner_releases_the_foundation_key stdout ----
+
+thread 'only_the_last_strong_owner_releases_the_foundation_key' (96611) panicked at tests/shared_registration.rs:10:43:
+duplicate claim accepted
+
+
+failures:
+    failed_rpc_claim_releases_exchange_during_unwind
+    foundation_claim_excludes_an_owner_until_release
+    key_equality_uses_the_joined_group_and_name
+    only_the_last_strong_owner_releases_the_foundation_key
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test shared_registration`
+=== behavior ===
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== layout ===
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+=== historical locked component link ===
+e5f0da587706c6c65c1a874d95e7d4b74cd197fc36f34b327453b39624296600  historical.so
+=== behavior locked component link ===
+389ce3bf8b4c025df9c8f20f0c12b847dfe8d183ef6ee87fe41f043bef6858eb  behavior.so
+=== layout locked component link ===
+8d1955b430b0aba7d671bc9230587088f984542c902e1a5f52f244766a569974  layout.so
+dd4be42d308e8703146d8e58bdbaeb2880a9f95b9bac436cfeeff24a912fa887  standard.so

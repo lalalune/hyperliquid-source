@@ -466,7 +466,7 @@ def decode(read, va):
             return finish("ud2")
         if 0xC8 <= two <= 0xCF:
             return finish("bswap", ("r", (two & 7) | ((rex & 1) << 3)), w=width)
-        if two == 0xC6 and opsize:
+        if two == 0xC6 and opsize and not repne and not rep:
             reg, rm = modrm(True)
             value = immediate(1) & 0xFF
             return finish("shufpd", ("x", reg), rm, 16, target=value)
@@ -633,6 +633,9 @@ def decode(read, va):
         if two == 0x2A and repne:
             reg, rm = modrm()
             return finish("cvtsi2sd", ("x", reg), rm, 8)
+        if two == 0x2A and rep and not (opsize or repne):
+            reg, rm = modrm()
+            return finish("cvtsi2ss", ("x", reg), rm, 8)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -735,6 +738,14 @@ def decode(read, va):
         if two == 0xA5:
             reg, rm = modrm()
             return finish("shld", rm, ("r", reg), width)
+        if two == 0xC3 and not (opsize or rep or repne):
+            # MOVNTI m32/m64, r32/r64: a non-temporal store hint only;
+            # the stored value and flags are exactly MOV's.  There is
+            # no 16-bit or register-destination form.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movnti register operand at %#x" % va)
+            return finish("movnti", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
@@ -984,7 +995,7 @@ class Machine:
     def step(self, row):
         op = row.op
         width = row.width
-        if op == "mov":
+        if op in ("mov", "movnti"):
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
@@ -1579,6 +1590,15 @@ class Machine:
                 raise Halt("unmodeled 32-bit integer-to-float conversion")
             value = self.get(row.b, 8)
             self.set_low(row.a[1], to_bits(float(value - (1 << 64) if value & SIGN[8] else value)))
+        elif op == "cvtsi2ss":
+            if not self.encoding_rex(row) & 8:
+                raise Halt("unmodeled 32-bit integer-to-float conversion")
+            value = self.get(row.b, 8)
+            signed = value - (1 << 64) if value & SIGN[8] else value
+            if abs(signed) >> 53:  # keep 53 bits and a sticky bit, so the value is rounded only once
+                signed = (signed >> 11 | (signed & 0x7FF != 0)) << 11
+            bits = struct.unpack("<I", struct.pack("<f", float(signed)))[0]
+            self.xmm[row.a[1]] = (self.xmm[row.a[1]] & ~MASK[4]) | bits
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":

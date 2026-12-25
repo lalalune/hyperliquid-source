@@ -40,8 +40,6 @@ Usage: python3 -m tools.cfoptions_maps_115
 import math
 import re
 
-_DOUBLE_RE = re.compile(r'[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?')
-
 if __package__:
     from . import optiontypeinfo_maps_115 as option
 else:
@@ -402,14 +400,7 @@ def _coerce(entry, raw):
     if t == 20:
         return [v.strip() for v in raw.split(":")] if raw else []
     if t == 10:
-        # float() also accepts 'nan', 'inf', '1_0', unicode digits and
-        # overflow-to-inf ('1e999'): none is a finite option double.
-        if type(raw) is not str or not _DOUBLE_RE.fullmatch(raw):
-            raise ValueError(f"bad type 10 value: {raw!r}")
-        value = float(raw)
-        if not math.isfinite(value):
-            raise ValueError(f"bad type 10 value: {raw!r}")
-        return value
+        return option._parse_scalar(t, raw)
     if t in (9, 23):
         return raw
     # Struct (19/22) and shared-ptr (26) entries parse through a
@@ -429,7 +420,25 @@ def _emit(entry, value):
         raise ValueError(f"no enum name for value {value!r}")
     if t == 20:
         return ":".join(value)
-    if t in (9, 10, 23):
+    if t == 10:
+        # Kind 10 serializes through the C "%f" conversion (the
+        # 0x60ba600 dispatch modelled in serializer_115, and the
+        # options dump's %f lines for these same ratio fields):
+        # str(value) emitted Python repr spellings instead --
+        # '0.1' for 0.1, '1e+20', 'True' for a bool, and 'nan'
+        # with the sign dropped for a negative NaN, where glibc
+        # prints '-nan'. A non-number crashed or spelled text
+        # no double field holds.
+        if type(value) not in (int, float):
+            raise ValueError(f"bad type 10 value: {value!r}")
+        try:
+            value = float(value)
+        except OverflowError:
+            raise ValueError(f"bad type 10 value: {value!r}") from None
+        if math.isnan(value):
+            return "-nan" if math.copysign(1.0, value) < 0 else "nan"
+        return "%f" % value
+    if t in (9, 23):
         return str(value)
     raise ValueError(f"type {t} has no built-in scalar emit: {value!r}")
 

@@ -1,0 +1,71 @@
+Native registry Git blobs 0ee35e9ba8f27e09bf31f1f41bb0b88e271e5153 fa53a915c4fedd60f23194dfc536e708642bba53
+Pinned support modules for #115, x86-64 Linux
+Linux 7.0.0-44-generic x86_64
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33 numpy 2.3.5
+2d7c70993f0045805ba31866d258618438f5004a213172433ae9e03b2006d1c1  research/work-items/RE-009-i3910-storage-reference-check/refs.py
+3f7bc06d241b05aacefb0b24b4294b2104e4fd35ac65ee9cb5c02f152129401a  research/work-items/RE-009-i3910-storage-reference-check/verify.py
+4184786cd7f3f1394739219501de808ffe8a2bcecf2441e5d5eb5388b038ade9  research/work-items/RE-009-i3910-bundle-reference/verify_bundle.py
+d838cef0a09ac731c793d3e7f9b79deadd2ef797f8236154a3d51249ad1f7106  research/work-items/RE-009-i3910-bundle-reference/check_bundle.py
+27c14b7f3cfa6807042a09c0688bc56ef97ff924566dcdd8537d4ba1b1a13a1d  research/work-items/RE-009-i3910-bundle-reference/extract_bundle.py
+c0d02cb5e33d12881cf51736e91bbd8f0755b477fcc314ab7777d700c3601c65  research/work-items/RE-009-i3910-bundle-reference/review.py
+reference-check classifier 1 windows, 825 B, 38 fields: 13 code, 13 data, 0 table, 7 symbol, 4 location, 1 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x33 cell 0x64f06c0
+0x5a data 0x64b80b8
+0x95 data 0x64b80b8
+0x102 data 0x64b80b8
+0x143 code 0x59dbff0
+0x1c9 code 0x59dbff0
+0x2bf data 0x44dbf5
+0x2c6 location 0x64b7e90
+5c867a7611e3d848c89bdaf78593722035c2b1becf2a3ace411081381a16d121 review.json
+reference-check classifier 1 windows, 825 B, 38 fields: 13 code, 13 data, 0 table, 7 symbol, 4 location, 1 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x33 cell 0x64f06c0
+0x5a data 0x64b80b8
+0x95 data 0x64b80b8
+0x102 data 0x64b80b8
+0x143 code 0x59dbff0
+0x1c9 code 0x59dbff0
+0x2bf data 0x44dbf5
+0x2c6 location 0x64b7e90
+5c867a7611e3d848c89bdaf78593722035c2b1becf2a3ace411081381a16d121 review.json
+RE-009 #3910 Linux #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+compiler 025cdd48a541f786b54dbc19939cec95d6e585ad50a9ce3c05eb2c7d7c7ee0eb 59 sections, 71 symbol or section renamings
+blanked guard, FDE and LSDA twice, 125 disjoint instructions, 18 helper comparisons
++0x33 config 0x64e0918 -> 0x64f06c0 cell -> cell
++0x5a writer 0x64b80b8 -> 0x64b80b8 other -> data
++0x95 writer 0x64b80b8 -> 0x64b80b8 other -> data
++0x102 writer 0x64b80b8 -> 0x64b80b8 other -> data
++0x143 pattern 0x59dbff0 -> 0x59dbff0 other -> code
++0x1c9 pattern 0x59dbff0 -> 0x59dbff0 other -> code
++0x2bf message 0x44dbf5 -> 0x44dbf5 other -> data
++0x2c6 home_loc 0x64b7e90 -> 0x64b7e90 position -> location
+result {'bytes': 825, 'instructions': 184, 'compiler_equal': 700, 'outside_fields': 673, 'fields': 38, 'placed_equal': 825, 'fde_bytes': 400, 'lsda_bytes': 92, 'prior_differences': 7, 'current_differences': 0, 'writable_cells': 1}
+controls {'byte_mutations': 825, 'truncations': 2, 'shifts': 2, 'displacement_shifts': 76, 'alternatives': {'writer': 43, 'home_loc': 1, 'pattern': 1}}
+3ee7dfca68caff83c0c050a2b5fe9904e70b42e78df17df0b518176bf3bc673f comparison.json
+8ac995416f7f0ddad669d8c30f815bde564089fab67f5d6a2ebc73c43aaf90e3 placed.bin
+b60057c7f18473da1111a12091b214a62471048b45327964a8aaeba4645259fa disassembly.txt
+PASS 38 displacements, 37 immutable references, one static link to a writable cell
+reference-check classifier 1 windows, 825 B, 38 fields: 13 code, 12 data, 0 table, 7 symbol, 3 location, 1 cell, 1 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x33 cell 0x64f06c0
+0x5a data 0x64b80b8
+0x95 data 0x64b80b8
+0x102 data 0x64b80b8
+0x143 code 0x59dbff0
+0x1c9 code 0x59dbff0
+0x2bf other 0x44dbf5
+0x2c6 position 0x64b7e90
+64cc495768bf67e6bdfee2fdcb03b75468a43ed95a8c3feade6f40bc9305e72d review.json
+negative export c5fc8a4c6c3dc1cee928a2475286139dc8691424b97c16e4e9c04c911a83fef4
+rejected shifted String method +0 - String vtable candidates
+rejected shifted String method +24 - String vtable candidates
+rejected shifted String method +32 - String vtable candidates
+rejected shifted String method +40 - String vtable candidates
+rejected write_char in write_str slot - String vtable candidates
+rejected initializer pointer - expected one candidate, found 0
+rejected config slot - unique cell/slot
+rejected recompiled message - expected one candidate, found 0
+rejected recompiled home_loc - panic coordinate
+rejected damaged Pattern - local Pattern instance
+rejected wrong LazyLock state - LazyLock layout
+PASS two genuine negative references and 11 corruption checks

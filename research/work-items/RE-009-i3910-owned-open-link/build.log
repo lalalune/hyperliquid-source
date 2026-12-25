@@ -1,0 +1,58 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+db.rs 0187dec90565d892f8b22e1d2960e00d70890d38c2188018cbe0f92d0c52473c -> 2da5834fc3f70c8521bb3a1f869f0e51f337faf63a46c3b78e54725b44f14382
+ffi_util.rs 7aafd66ba37f7e5cd073b4c9c798ea4158de0abee407242faa11dc2f8def6fa6 -> 3cd1db704f3218418aa9a462527227bc990f10bc5a159293aa8ec1d191f9d1cd
+Inspection link chosen 4 units consumer retain
+LLVM open_raw boundary _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_raw17hccfdd2f0aaf82feeE
+0000000000037cf0 00000000000000ce t _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE
+000000000003beb0 00000000000003aa t _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.ll
+0000000000038b40 00000000000000ee t _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_raw17hccfdd2f0aaf8
+000000000003a080 0000000000000b84 t _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE
+000000000003ac10 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+0x57c6530 2948 90 68836aa25a6198fd6d48c8eda02d5a2b5d2a74ac888ad49f3b98ed62c55f3e8f CIE/FDE/LSDA 32 84 228
+chosen _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE 2948 68836aa25a6198fd6d48c8eda02d5a2b5d2a74ac888ad49f3b98ed62c55f3e8f
+chosen _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.llvm.4143062892035772615 938 54a7281d198cb683ebce2478dc15c9b1bb01251d69bf432fff6c8de557b1ba59
+chosen _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE 206 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f
+chosen _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_raw17hccfdd2f0aaf82feeE 238 531e95fd19fff01f9864ecb36a04c5225d1546ba9203880f1a229fef6161e4a8
+chosen _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hdc9b408641b42222E 643 c59ee61d45f55abe3f8a066d0a9f4197db6615c8d5d5f6910f61b539672702ef
+Inspection link root4 4 units retain
+LLVM open_raw boundary _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_raw17hccfdd2f0aaf82feeE
+00000000000369b0 00000000000000ce t _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE
+000000000003d090 00000000000003aa t _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.ll
+0000000000036f80 00000000000000ee t _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_raw17hccfdd2f0aaf8
+0000000000038620 0000000000000b84 t _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE
+00000000000391b0 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+Inspection link root5 5 units retain
+LLVM open_raw boundary _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_raw17hccfdd2f0aaf82feeE
+0000000000036d00 00000000000000ce t _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE
+000000000003f320 00000000000003aa t _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.ll
+00000000000372d0 00000000000000ee t _ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_raw17hccfdd2f0aaf8
+0000000000038810 0000000000000b84 t _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE
+00000000000393a0 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+Inspection link free 4 units consumer
+0000000000037ca0 00000000000000ce t _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE
+000000000003be90 00000000000003aa t _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.ll
+0000000000039ff0 0000000000000bf4 t _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE
+000000000003abf0 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+open=chosen 1 windows, 2948 B, 90 fields: 45 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 2948 B
+drop=chosen 4 windows, 2025 B, 30 fields: 12 code, 0 data, 0 table, 16 symbol, 2 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 4 windows, 2025 B
+open=root4 1 windows, 2948 B, 90 fields: 43 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 938, 'fields': [394, 454, 856, 904
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 938, 'fields': [394, 454, 856, 904
+open=root5 1 windows, 2948 B, 90 fields: 44 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x30c other 0x5b9ae60 {'function': '_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter',
+open=free 0 windows, 0 B, 0 fields: 0 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x57c6530 3060 95 14430e7aa6548a9f0b29e3360a36d9dad2b3eaafa54860ea0d24fdd0a58911b6 CIE/FDE/LSDA 32 84 228
+0828419cd627f894cfef73f51cd48bcdcd2ba74b3b83c9d3a0e7a2e61fdc944f  records.json
+8cf27d48756fbd75d8b252fff454fe3611b510ac8babc805f34db3181a55dfb0  helpers.json
+12ed1d7fee4dd125d9969c12c86818f3c714dd4cd028605c741fb4d0ee3e214f  controls.json
+ef8cc0caca18f15b097f990237e1acbbef69dc3b721503d5d844d2154e166639  objects.json
+b2656b1ef0031873f9adb8aad9cad2262d6c030a47b877585cf65703e022ab38  calls.json
+526a600e49314afb049074bfa3bf7dd0a311113d8de5a0e465713e1f3c6c688e  free.json

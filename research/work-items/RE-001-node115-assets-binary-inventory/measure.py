@@ -11,7 +11,7 @@ calls.tsv   one row per function that an owned function calls, jumps to or takes
 import bisect, collections, json, struct, sys
 from pathlib import Path
 
-import inventory as I
+import inventory as I, windows
 
 HERE, ROOT = I.HERE, I.ROOT
 PARTS = ('.rodata', '.data.rel.ro', '.data')
@@ -117,16 +117,6 @@ def what(b, section, va):
     return 'constant or table'
 
 
-def windows():
-    top = json.loads((ROOT / 'research/data-windows.json').read_text())
-    rows = list(top.get('data_windows') or [])
-    for s in top['shards']:
-        d = json.loads((ROOT / (s if isinstance(s, str) else s['path'])).read_text())
-        rows += [w for k in ('windows', 'data_windows') for w in d.get(k) or ()]
-    num = lambda x: int(x, 0) if isinstance(x, str) else x  # noqa: E731
-    return sorted((num(w['address']), num(w['size']), w['id'], w['component']) for w in rows if w.get('target') == 'node115' and 'address' in w and w.get('section') in PARTS)
-
-
 class Cover:
     def __init__(self, rows):
         self.rows, self.at = rows, [r[0] for r in rows]
@@ -190,9 +180,9 @@ def rows_of(name):
 
 
 def write():
-    reg, cover = I.registry(), Cover(windows())
     b, starts = I.features.Binary(), owned()
-    found = references(b, starts)
+    cover, found, live = Cover(windows.data_windows(PARTS)), references(b, starts), windows.Registry()
+    reg = {f: (live.owner(f), live.rows[f]['label'], live.state(f, b.image.read('.text', f, b.size[f]))) for f in found[1] if f in live.rows}
     data, calls = data_table(b, found[0], cover), call_table(found[1], found[4], reg)
     unwind = unwind_table(starts, b.size)
     for name, columns, rows in (('unwind.tsv', UNWIND, unwind), ('data.tsv', DATA, data), ('calls.tsv', CALLS, calls)):

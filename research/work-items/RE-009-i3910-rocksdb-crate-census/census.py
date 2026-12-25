@@ -45,7 +45,7 @@ FIRST_PARTY_PREFIXES = (
 
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import RELAXATIONS, TLS_RELAXATIONS, compare, relaxation_bytes  # noqa: E402
-from census_evidence import is_target_disassembly, own_placements  # noqa: E402
+from census_evidence import is_target_disassembly, own_placements, owned_repeat_extents  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -164,10 +164,44 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
+def registered_inputs(registry, placements):
+    """Reconstruct the exact input references for our sole, already placed FDEs."""
+    sole = owned_repeat_extents(ROOT, registry, WINDOW_PREFIX)
+    inputs = {}
+    for owner in registry["windows"]:
+        s, e = owner["start"], owner["end"]
+        if (not owner["id"].startswith(WINDOW_PREFIX)
+                or owner["target"] != "node115" or owner["component"] != "storage"
+                or owner["dependency"] != "vendored-crates"
+                or sole.get((s, e)) != owner["target_body_sha256"]):
+            continue
+        prior = owner.get("prior_candidate", {})
+        original = prior.get("prior_candidate", {})
+        if original.get("evidence") != f"{PACKET_REL}/census.json":
+            continue
+        identity = ("id", "start", "end", "target", "component", "dependency", "target_body_sha256")
+        if any(r.get(k) != owner[k] for r in (prior, original) for k in identity):
+            continue
+        # own_placements also returns unregistered repeat measurements.
+        # Those can establish an extent but cannot authenticate a build
+        # referenced by db-ffi/inputs.json. Check both report pins here.
+        if any((ROOT / r["evidence"], r["id"], s, e, r["source"]["body_sha256"])
+               not in placements or sha((ROOT / r["evidence"]).read_bytes())
+               != registry["evidence_sha256"].get(r["evidence"]) for r in (owner, prior)):
+            continue
+        path = (ROOT / owner["evidence"]).with_name("inputs.json")
+        row = {k: owner[k] for k in ("id", "start", "end", "dependency")}
+        for role, r in (("prior", prior), ("object", original)):
+            row[role] = {k: r[k] for k in ("source", "relocations")}
+        inputs[(path, owner["id"])] = json.dumps(row, sort_keys=True)
+    return inputs
+
+
 def load_occupied_intervals():
     intervals = []
     bw = json.loads((ROOT / "research/byte-windows.json").read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    inputs = registered_inputs(bw, placements)
     for w in bw["windows"]:
         if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
             continue
@@ -204,6 +238,10 @@ def load_occupied_intervals():
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
                 if (p, w.get("id"), s, e, digest_val) in placements:
+                    continue
+                key = (p, w.get("id"))
+                if key in inputs and json.dumps(w, sort_keys=True) == inputs[key]:
+                    del inputs[key]
                     continue
                 intervals.append((s, e))
     intervals.sort()

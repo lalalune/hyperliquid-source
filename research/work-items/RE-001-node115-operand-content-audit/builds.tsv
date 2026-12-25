@@ -1,12 +1,32 @@
 build	objects	audited windows with the same body	command (W is research/work-items, P the tools of RE-005-node115-action-wire-rodata-low, O the output folder)
+aw-bridge-records	57	412	bash $P/hb.sh RE-008-alt-bridge-records/harness/Cargo.toml -
 aw-byte-census	1	681	mkdir -p $O; for u in 1 16; do rustc --edition=2021 --crate-type=rlib --crate-name=node115_first_party_byte_census -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=$u --emit=obj src/node115-first-party-byte-census/src/lib.rs -o $O/c$u.o; done
+aw-content-u2	58	758	bash $P/hb.sh RE-002-node115-deps-wave-content/Cargo.toml 2
 aw-debug-wave1	20	585	mkdir -p $O; rustc --edition=2021 --crate-name fp_debug_w1 -Copt-level=3 -Coverflow-checks=yes -Clto=thin $W/RE-001-node115-first-party-debug-wave1-census/main.rs -o $O/x
 aw-debug-wave2	40	62	bash $P/hb.sh RE-001-node115-first-party-debug-wave2-census/harness/Cargo.toml -
+aw-exchange-book-records	65	1236	RUSTFLAGS="-C symbol-mangling-version=v0" bash $P/hb.sh RE-008-alt-exchange-book-records/harness/Cargo.toml -
 aw-expecting	20	567	rustc --edition=2021 --crate-name expecting -Copt-level=3 -Coverflow-checks=yes -Clto=thin expecting.rs
+aw-family-b	219	1462	[ -e work/four/literal-audit/keep/expecting/done ] || (export OBJOUT=$T/expobj; mkdir -p $OBJOUT work/four/literal-audit/keep/expecting && rustc --edition=2021 --crate-name expecting -Copt-level=3 -Coverflow-checks=yes -Clto=thin work/four/literal-audit/packet/expecting.rs -o $T/expx; cp $OBJOUT/* work/four/literal-audit/keep/expecting/ && touch work/four/literal-audit/keep/expecting/done; rm -rf $OBJOUT); export OBJOUT=$OBJOUT; bash $W/RE-002-node115-serde-family-b/build.sh $O
 aw-field-names	79	13	cargo rustc --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path names/Cargo.toml --bin field_names -- -C save-temps
 aw-global-votes	57	1177	bash $P/hb.sh RE-008-alt-global-votes/harness/Cargo.toml -
+aw-inst-pairs	15	34	-
+aw-lt-fees-user	305	1287	bash $P/lt.sh RE-004-fees-trial-nested; bash $P/lt.sh RE-004-fees-user-pair; bash $P/lt.sh RE-004-fees-user-outer; bash $P/lt.sh RE-004-fees-user-collection; bash $P/lt.sh RE-004-fees-user-insertion; bash $P/lt.sh RE-004-fees-user-record; bash $P/lt.sh RE-004-fees-user-sequence; bash $P/lt.sh RE-004-fees-tracker-drop
+aw-n-l1-fee-split	150	1296	bash $P/lt.sh RE-001-node115-l1-fee-tracker:build.sh split
+aw-n-second-band	91	3594	bash $W/RE-001-node115-foundation-p07-json-second-band/build.sh $PWD/$O/t
+aw-n-seqmap	134	1284	bash $P/lt.sh RE-001-node115-foundation-seqmap-json-visitors:build.sh work/x
+aw-n-vote-fee	33	303	[ -d $T/liq ] || python3 -B $W/RE-005-i3912-liquidate-rmp/liquidate.py $T/liq --build --control; mkdir -p $O; bash $W/RE-005-i3912-vote-fee-json/build.sh $O/a $T/liq
 aw-o-09-i3923-abci-rmp-serde-wave12	91	17	bash $P/hb.sh RE-009-i3923-abci-rmp-serde-wave12/abci_rmp_harness/Cargo.toml -
+aw-o-10-alt-trading-state-json-decoders	86	742	bash $P/hb.sh RE-010-alt-trading-state-json-decoders/harness/Cargo.toml -
+aw-o-10-i3917-bridge2-json-reader	140	3569	bash $W/RE-010-i3917-bridge2-json-reader/build.sh $O
+aw-o-10-i3917-bridge2-third-reader	57	450	bash $P/hb.sh RE-010-i3917-bridge2-third-reader/harness/Cargo.toml -
+aw-oid-global-set	361	6540	bash $W/RE-008-i3912-oid-global-set-readers/build.sh $O
+aw-open-order-cap	1	11	mkdir -p $O; rustc --crate-type=lib --edition=2021 --emit=obj -Copt-level=3 -Coverflow-checks=on  src/node115-fees/src/open_order_cap.rs --out-dir $O
+aw-operations-u8	105	4392	bash $P/hb.sh RE-002-node115-deps-wave-operations/Cargo.toml 8
+aw-requests-u5	108	5088	bash $P/hb.sh RE-002-node115-deps-wave-requests/Cargo.toml 5
 aw-rmp-actions	140	772	bash $W/RE-002-node115-elf-rmp-action-readers/build.sh $O
+aw-top-trackers	65	1268	bash $P/hb.sh RE-008-alt-top-state-trackers/harness/Cargo.toml -
+aw-trackers-json-16	151	716	bash $P/hb.sh RE-010-alt-trading-state-json-trackers-and-value/harness/Cargo.toml 16
+aw-volume-folds	1	69	mkdir -p $O; rustc --crate-type=lib --edition=2021 --emit=obj -Copt-level=3 -Coverflow-checks=on  src/node115-fees/src/volume_fold.rs --out-dir $O
 kept-arb	124	38	kept objects of RE-001-i3917-bridge-arbitrum-contract-registry/probe
 kept-display	1	1	kept object of RE-010-i3912-error-display-match: generate.source() against src/action-wire
 tr-abci-decode	617	16	kept objects of harness abci-decode, built from the packets named in tags.json or from the build tables of RE-006-node115-transport-4of4-dec24-data-wave1, -data-wave2, -unwind-wave2, -unwind-wave4

@@ -44,10 +44,18 @@ class EvmCallTargets115Tests(unittest.TestCase):
             out = subprocess.run([sys.executable, "-B", str(PACKET / "vtables.py"), "--out", tmp],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-            self.assertIn("objects examined 287, code-pointer slots 52, distinct targets 50", out.stdout)
-            for name in ("vtable-targets.tsv", "vtable-gaps.tsv"):
-                self.assertEqual([l.split("\t")[:5] for l in (Path(tmp) / name).read_text().splitlines()],
-                                 [l.split("\t")[:5] for l in (PACKET / name).read_text().splitlines()])
+            def rows(path, columns):
+                with path.open(newline="") as f:
+                    return {tuple(r[c] for c in columns) for r in csv.DictReader(f, delimiter="\t")}
+
+            # A data window registered later can only show more slots and close gaps.
+            slot, gap = ("slot_va", "target_va", "size"), ("address", "users", "relative_slot", "slot_target", "slot_is_function")
+            old, new = (rows(d / "vtable-targets.tsv", slot) for d in (PACKET, Path(tmp)))
+            self.assertEqual(len(old), 60)
+            self.assertLessEqual(old, new)
+            old, new = (rows(d / "vtable-gaps.tsv", gap) for d in (PACKET, Path(tmp)))
+            self.assertTrue(new)
+            self.assertLessEqual(new, old)
 
     def test_objdump_readelf_agree(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)

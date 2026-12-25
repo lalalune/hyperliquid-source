@@ -1,21 +1,76 @@
 type	old_owner	owner	step	strength	published	evidence
-ActionTracker	action-wire	staking	T3	probable	no	held by ValidatorL1VoteTracker; agreed with the session that owns the other side
+ActionTracker	action-wire	staking	T3	probable	peer	held by ValidatorL1VoteTracker; agreed with the session that owns the other side
+AssetWire	assets	action-wire	T3	probable	no	holders VoteGlobalAction, Hip3StarProxyOperation, CancelAction with Cancel, and OrderWireSerde: all action-wire
+BoleAction	action-wire	action-wire	T3	probable	same	held by SetBole and the carrier Action only
+BoleOperation	exchange	action-wire	T3	probable	no	held by BoleAction, SystemBoleAction and the request inside SetBole, all action-wire; no state type holds it. One sign, against a reviewed row. Ten bodies that equal bodies of Chain and ProposalCategory stay on exchange
+Boms	assets	fees	T3	probable	no	holders FeeTracker and StakeDiscount, both fees; T1 and T2 are silent
+BridgeValidatorSet	bridge	action-wire	T3	probable	no	holders SignValidatorSetUpdateAction and VoteEthFinalizedValidatorSetUpdateAction, for readers and writers; no bridge type holds it
+CDepositAction2	action-wire	action-wire	T4	strong	same	only the carrier Action holds it; table row payload
+CSignerAction	action-wire	action-wire	T4	probable	same	only the carrier Action holds it; table row payload. Probable, because the callers pass the type name and the bodies show the variants only
+CValidatorAction	action-wire	action-wire	T3	probable	same	held by VoteGlobalAction and the carrier Action. T2 is said to agree, but its gaps were not checked again
+CancelByCloid	orderbook	action-wire	T2+T3	probable	no	held by CancelByCloidAction only; writers between action-wire writers in three units (gaps 535 to 1,568 bytes). Kept at probable: one body was answered, and the reviewed row says orderbook
+Cloid	orderbook	orderbook	T4	strong	same	table row reviewed
+DelayedAction	action-wire	exchange	T3	probable	no	held by ActionDelayer only. The owner of ActionDelayer itself is weak: its row has the basis holder and that holder is the carrier Exchange; slice1-type-settlements.tsv says action-wire. If ActionDelayer changes, this type changes with it. It is a carrier, so it gives no owner to what it holds
 DeployerState	dex-registry	exchange	T3	probable	no	held by OutcomeTracker only; one sign, so a lead. Not published: RE-001-node115-foundation-reviewed-type-owners and RE-001-node115-foundation-binary-inventory rebuild their tables from the old row
+Entry	orderbook	orderbook	T3	probable	same	held by Slab only (l1/src/slab/slab.rs)
 ErrDurGuard	-	foundation	T3	probable	no	held by Exchange, Oracle, ReferenceOracle and MidToSpotOracleEmaTracker, types of several components; a lead. Not published: RE-001-node115-foundation-reviewed-type-owners and RE-001-node115-foundation-binary-inventory rebuild their tables from the old row
 EvmContract	evm	assets	T2+T3	strong	yes	its writers stand between writers of TokenSpec and Aqav2TokenInfo in three of three runs, within 3,700 bytes; held by TokenInfo
-GrowthMode	dex-registry	assets	T2	probable	yes	its writers stand in the same runs as those of MarginMode; its only holder Hip3DeployerFee is dex-registry, so a lead
-MarginMode	risk	assets	T2+T3	strong	yes	its writers stand between assets writers in two of three runs (in the third, 0x3c410d0, on one side only); held by PerpAssetInfo and PerpCoin
-MultiSigVecData	l1-shared	action-wire	T3	probable	no	no holder names it; its two decoders are action-wire on main
+EvmEscrowLimits	evm	action-wire	T3	probable	no	every way up from its readers ends in VoteGlobalAction; no EVM state type reads it
+FinalizeEvmContractInput	action-wire	action-wire	T3	probable	same	held by FinalizeEvmContractAction only
+GasAuctionChange	action-wire	action-wire	T3	probable	same	held by VoteGlobalAction only
+GasAuctionName	action-wire	action-wire	T3	probable	same	held by VoteGlobalAction only (DeployGasAuctionChange)
+GossipPriorityGasAuction	transport	exchange	T3	probable	no	held by PriorityTracker only (0x19271c0 and copies)
+GossipPriorityGasAuctionChange	action-wire	action-wire	T3	probable	same	held by SetGossipPriority only
+GrowthMode	dex-registry	assets	T2	probable	yes	its writers stand in the same runs as those of MarginMode; its only holder Hip3DeployerFee is dex-registry, so a lead. This is the same contradiction of T2 and T3 as for OrderTypeWire. It was not decided again in round three: whoever ranks the two steps has to apply the ranking here too
+Hip3BackstopLiquidatorMode	risk	risk	T4	strong	same	T1 to T3 are silent: the holders Hip3BackstopLiquidatorParams (dex-registry) and VoteGlobalAction (action-wire) have two owners. The reviewed table row alone decides; no holder is risk
+Hip3CrossMarginTradingMode	risk	undecided	T3/T4	weak	no	held by VoteGlobalAction and by Locus (key hcm). T3 gives action-wire only because Locus, which stores the value, is left out as a carrier; with Locus counted T3 is silent and the reviewed row gives risk. T1 and T2 are silent. Main stays
+Hip3DeployAction	action-wire	action-wire	T4	strong	same	only the carriers Action, DelayedAction and MultiSigPayload hold it; table row payload
+Hip3SchemaInput	dex-registry	action-wire	T3	probable	no	held by Hip3DeployAction only (field schema); its writers stand below those of Hip3DeployAction in three units, on one side only
+Hip3StarOperation	action-wire	action-wire	T3	probable	same	held by Hip3DeployAction only. T2 is said to agree in two units, but its gaps were not checked again, so it does not count for the strength
+Hip3SubDeployerActionVariant	dex-registry	dex-registry	T4	strong	same	T1 to T3 are silent: the writers have mixed neighbours, and the holders Hip3Schema (dex-registry) and SetSubDeployerInput (action-wire) have two owners. The table row is reviewed
+MarginMode	risk	assets	T2	probable	owner	its writers stand between assets writers in two of three runs (0x2924bf0 to 0x2924ff0, 0x5a273a0 to 0x5a277a0; in the third, 0x3c410d0, on one side only). T3 is silent: besides PerpAssetInfo and PerpCoin (assets), RegisterAssetRequest2 (action-wire) holds it. The version before counted T3 and said strong; type-owners.tsv has the right owner, but still the basis reviewed, because slice1-type-settlements.tsv has to list every type with the basis split
+MultiSigVecData	l1-shared	action-wire	T3	probable	no	no type holds it; its reader 0x2fb79c0 is reached only from the MultiSigAction decoder 0x3c262a0, and its writer 0x3d37e80 writes the same five keys around an encoded action
+NodeIp	transport	transport	T4	strong	same	table row reviewed
 NodeMetadata	node-runtime	foundation	T1+T3	strong	yes	a body stands in the base part of .text (0x14c2a40..0x15ed954); held by IndexedArtifactSerde, whose bodies stand there too
-PendingWithdrawals	bridge	staking	T3	probable	no	held by CStaking; agreed likewise
+OrderBuilderInfo	orderbook	action-wire	T2	probable	no	its writers stand between those of OrderAction and MultiSigAction or GovVoteAction in two units (0x2d43ed0, 0x5934640), within 5,000 bytes; T3 is silent, OrderCore and OrderAction hold it. Against: order book state stores it and the reviewed row says orderbook
+OrderDescription	orderbook	orderbook	T3	probable	same	held by OrderCore only
+OrderTypeWire	action-wire	undecided	T2/T3	weak	no	two steps contradict each other and the rules do not rank them. T2 says orderbook: the writers stand between orderbook writers in two units (0x4497bc0 to 0x44986f0, gap about 9,800 bytes; 0x5192bf0 to 0x5193630, about 10,700). T3 says action-wire: only OrderWireSerde holds it. Main stays, lead orderbook. The version before said action-wire. slice1-type-settlements.tsv says orderbook through the file name l1/order_wire.rs, which #115 does not hold
+OrderWireSerde	orderbook	action-wire	T3	probable	no	holders OrderAction, ModifyAction and ModifyWire (read by BatchModifyAction only): all action-wire. The file name order_wire.rs does not occur in #115, so no line speaks for orderbook
+PendingWithdrawals	bridge	staking	T3	probable	peer	held by CStaking; agreed likewise
 Point	-	l1-shared	T3	probable	no	held by Range only; one sign, so a lead. Not published: RE-001-node115-foundation-reviewed-type-owners and RE-001-node115-foundation-binary-inventory rebuild their tables from the old row
-QuorumStatus	abci	l1-shared	T3	probable	no	held by RawSignatureTracker types only; one sign, so a lead. Not published: quorum_moves.py of RE-010-node115-action-wire-function-inventory requires the old row
+QuorumStatus	abci	l1-shared	T3	probable	no	every reader and writer is reached from UniqueKeyState (key qst), which only RawSignatureTracker holds; one sign, so a lead. T2 is silent (gaps above 86,000 bytes). Not published: quorum_moves.py of RE-010-node115-action-wire-function-inventory requires the old row, so the functions and the row have to move together
+QuoteTokenStatus	assets	assets	T3	probable	same	held by SpotMeta only (quote_token_to_status), whose own owner is probable; the reviewed row agrees. Three visit_enum bodies are open
 Range	-	l1-shared	T3	probable	no	holds order_sz and points; held by Hyperliquidity only (field spot_to_range, l1/src/hyperliquidity.rs); one sign, so a lead. Not published: RE-001-node115-foundation-reviewed-type-owners and RE-001-node115-foundation-binary-inventory rebuild their tables from the old row
-RegisterAssetRequest	assets	action-wire	T3	probable	no	held by Hip3DeployAction only; its writers stand among action-wire writers, but the gap (30,000 B) is too wide for T2. Needs the yes of action-wire
-RegisterAssetRequest2	assets	action-wire	T3	probable	no	as RegisterAssetRequest
+RawMarginTable	risk	action-wire	T3	probable	no	holders VoteGlobalAction and Hip3DeployAction, for readers and writers
+RawMarginTier	risk	action-wire	T3	probable	no	held by RawMarginTable only
+RawRateCurve	exchange	action-wire	T3	probable	no	held by SetBole only. Against: its writers stand directly above those of the state type RateCurve (exchange) in three units, on one side only
+RegisterAssetRequest	assets	action-wire	T3	probable	no	held by Hip3DeployAction only; its writers stand among action-wire writers, but the gap (30,000 B) is too wide for T2
+RegisterAssetRequest2	assets	action-wire	T3	probable	no	a type of its own (marginMode in place of onlyIsolated); holders Hip3DeployAction and VoteGlobalAction, both action-wire; no state type holds it
+Relationships	vaults	orderbook	T2+T3	strong	yes	held by OrderCore only (16 readers, e.g. 0x1832b30 calls the reader 0x25eb8a0); the writers 0x44988a0 and 0x5193b10 stand between the orderbook writers of Level and OrderDescription, within 9,302 and 10,216 bytes; the writers of OrderTypeWire, whose owner is open, stand in the same gap
+ScalarUpdates	risk	action-wire	T2+T3	strong	no	held by ValidatorL1UpdateReferenceOracleAction only; its writers 0x27693a0, 0x3c23a80 and 0x53d0e10 stand between action-wire writers in three units
+ScheduleCancelAction	action-wire	action-wire	T2	strong	same	writers between action-wire writers in three units (gaps below 1,500 bytes); the reviewed row agrees. By the letter T2 alone is probable; strong is kept from the published answer to 0x57389f0, and no owner depends on it
+SetBole	action-wire	action-wire	T3	probable	same	held by VoteGlobalAction only
+SetGossipPriority	action-wire	action-wire	T2+T3	strong	same	writers between action-wire writers in two units (gaps 16,626 and 5,922 bytes); held by VoteGlobalAction only
+SetSubDeployerInput	action-wire	action-wire	T3	probable	same	held by Hip3DeployAction and OutcomeDeployOperation, both action-wire
+SetUsdcEvmContract	action-wire	action-wire	T3	probable	same	held by VoteGlobalAction only
+SetUsdcRouting	action-wire	action-wire	T3	probable	same	held by VoteGlobalAction only. A type of its own beside UsdcRouting (bridge), with its own derive text and arrays; three bodies that equal bodies of UsdcRouting are open
 Share	vaults	exchange	T3	probable	yes	held by ReserveLegState and by the lending UserState; one sign, so a lead
-TotalWithdrawal	bridge	staking	T3	probable	no	held by PendingWithdrawals; agreed likewise
+SignatureTrackerName	consensus	action-wire	T3	probable	no	held by VoteGlobalAction only
+SpotMeta	assets	assets	T2	probable	same	its writers stand between assets writers in three units (gaps of 2,313 to 10,565 bytes), and its own file l1/src/spot_meta.rs is in the binary. Against: T3, the only holder SpotClearinghouse is risk. The same contradiction as for OrderTypeWire; the difference is the proven source file
+SpotUserAction	action-wire	action-wire	T4	probable	same	only the carrier Action holds it; table row payload. Probable, because the bodies show the type name one step away only
+TotalWithdrawal	bridge	staking	T3	probable	peer	held by PendingWithdrawals; agreed likewise
+TrailingStopSettings	-	action-wire	T3	probable	none	held by VoteGlobalAction only; shares its variant set and array with TwapSettings
+TwapSettings	-	action-wire	T3	probable	none	held by VoteGlobalAction only; shares its variant set and array with TrailingStopSettings
 UniqueKeyState	foundation	l1-shared	T3	probable	yes	held by RawSignatureTracker only (l1/src/raw_signature_tracker.rs); one sign, so a lead
-UserAndNonce	l1-shared	bridge	T3	probable	no	held by bridge types; agreed likewise
-ValueState	foundation	l1-shared	T3	probable	no	held by UniqueKeyState only; one sign, so a lead. Not published: RE-001-node115-foundation-reader-caller-owners rebuilds its table from the old row
-VoteGlobalVaultModification	vaults	vaults	T4	probable	no	its writers stand between vaults writers in one of three runs (0x44a87c0); in the other two action-wire stands above. So order does not decide it, and the table row (split) stays. The first version called this strong. Needs the yes of action-wire
+UntriggeredOrder	orderbook	orderbook	T3	probable	same	held by Book only (l1/src/book/book/mod.rs)
+UnvalidatedCollection	foundation	foundation	T4	strong	same	generic wrapper of the base crate, the outer type of its own readers and writers (R1); table row reviewed
+UnvalidatedNamedOutcomeTemplateInstance	exchange	action-wire	T3	probable	no	held by OutcomeDeployOperation only, through UnvalidatedCollection
+UnvalidatedTemplateRole	action-wire	action-wire	T3	probable	same	held by RegisterTemplateArgs only
+UsdcRouting	bridge	bridge	T3	probable	same	held by Bridge2 only. Three bodies that equal bodies of SetUsdcRouting are open
+UserAndNonce	l1-shared	bridge	T3	probable	peer	held by bridge types; agreed likewise
+UserAndUsd	bridge	bridge	T4	probable	same	T3 is silent (generic holders); table row reviewed. One body was answered, by its two keys
+UserTokenState	exchange	fees	T3	probable	no	held by the fee UserState under FeeTracker only
+ValidatorL1VoteAction	action-wire	action-wire	T4	probable	same	T3 is silent: the holders ValidatorL1VoteTracker (staking) and VoteGlobalAction (action-wire) have two owners; table row split
+ValueState	foundation	l1-shared	T3	probable	no	held by UniqueKeyState only; one sign, so a lead. T1 and T2 are silent. slice1-type-settlements.tsv says foundation, but through UniqueKeyState, which the same table gives to l1-shared. Not published: RE-001-node115-foundation-reader-caller-owners rebuilds its table from the old row
+VaultSpotMode	vaults	vaults	T4	strong	same	table row reviewed; its holders are Vault (vaults) and VoteGlobalVaultModification (action-wire), so T3 is silent. The eight writers that action-wire has on main (0x28bb280 0x28bb360 0x28bb440 0x44a7c10 0x44a7d60 0x4d7fdb0 0x4d7ff00 0x4d7ffe0) are vaults
+VoteGlobalVaultModification	vaults	action-wire	T3	probable	peer	held by VoteGlobalAction only (10 readers, e.g. 0x2871710 calls the reader 0x19e7110). The version before kept vaults by the old table row

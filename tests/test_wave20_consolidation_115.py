@@ -81,11 +81,17 @@ class Wave20Consolidation115(unittest.TestCase):
             row = active[uid]
             if row == peer:
                 continue
-            self.assertEqual(row['prior_candidate'], peer)
+            cur = row.get('prior_candidate')
+            while isinstance(cur, dict) and cur != peer and 'prior_candidate' in cur:
+                cur = cur['prior_candidate']
+            self.assertEqual(cur, peer)
             self.assertIsNotNone(peer['relocations'])
-            self.assertIsNone(row['relocations'])
-            self.assertEqual(row['source']['body_sha256'], peer['target_body_sha256'])
-            nested.append(row)
+            if row.get('relocations') is None:
+                self.assertEqual(row['source']['body_sha256'], peer['target_body_sha256'])
+                nested.append(row)
+            else:
+                self.assertEqual(row['target_body_sha256'], peer['target_body_sha256'])
+                self.assertIn('relocations', row['evidence'])
         self.assertEqual((len(nested), sum(w['end']-w['start'] for w in nested)), (1106, 282482))
         self.assertEqual(sum(w['id'].startswith('node115-w20-serde-json-') for w in nested), 990)
         with self.assertRaisesRegex(AssertionError, 'earlier peer operand'):

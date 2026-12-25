@@ -1,113 +1,193 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w18-2502780",
-   "label": "profiled mutex constructor: shared value, used for the gossip priority locks (0x2502780)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 38807424,
-   "end": 38808396,
-   "target_body_sha256": "8a1338c504174c79042aea315c8ab1638a695aa697aad8ab76ca277abbfd6fcb",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 972,
-    "body_sha256": "ba42542394b60df3a2e3e8f2dda67789f05bb523c499ddfcc90b41109594bc26"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w18-2502b50",
-   "label": "profiled mutex constructor: hash map, used for tx_hash_to_seq_num (0x2502b50)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 38808400,
-   "end": 38809402,
-   "target_body_sha256": "9e52d67b5b0afd5986e973ca80c36fbab11e2c546a55f28e3998e0c7e9e67207",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/bodies.bin",
-    "encoding": "binary",
-    "offset": 972,
-    "length": 1002,
-    "body_sha256": "14b833bf76d55899288b0dd23af70cce3cf77298b3be2835e053875d37eb73fa"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w18-2502f40",
-   "label": "profiled mutex constructor: 0x70-byte value, used for node_gossip_priority_config (0x2502f40)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 38809408,
-   "end": 38810619,
-   "target_body_sha256": "bdb9600d141eac3d12823353bfaf72c714a5a193964b6bee6bffcceaf345c452",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/bodies.bin",
-    "encoding": "binary",
-    "offset": 1974,
-    "length": 1211,
-    "body_sha256": "85d0627d17220a29d0f4243a00aa4e2164f3b7e037178c30360eaa520271fdc1"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w18-16eeaa0",
-   "label": "profiled mutex constructor named after its construction site: 0x88-byte value of the expensive call limiter (0x16eeaa0)",
-   "component": "evm-rpc",
-   "target": "node115",
-   "start": 24046240,
-   "end": 24047181,
-   "target_body_sha256": "e8286986b31739d43666d30c169f9d7dcf797e79ab6d39c3e54283185ae82e7f",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/bodies.bin",
-    "encoding": "binary",
-    "offset": 3185,
-    "length": 941,
-    "body_sha256": "e056a303c8397da19a41d23c9811f935bf464bc362151535d06b35ee60329ef3"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w18-2502780",
+      "label": "profiled mutex constructor: shared value, used for the gossip priority locks (0x2502780)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 38807424,
+      "end": 38808396,
+      "target_body_sha256": "8a1338c504174c79042aea315c8ab1638a695aa697aad8ab76ca277abbfd6fcb",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 106303,
+        "length": 972,
+        "body_sha256": "8a1338c504174c79042aea315c8ab1638a695aa697aad8ab76ca277abbfd6fcb"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w18-2502780",
+        "label": "profiled mutex constructor: shared value, used for the gossip priority locks (0x2502780)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 38807424,
+        "end": 38808396,
+        "target_body_sha256": "8a1338c504174c79042aea315c8ab1638a695aa697aad8ab76ca277abbfd6fcb",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 972,
+          "body_sha256": "ba42542394b60df3a2e3e8f2dda67789f05bb523c499ddfcc90b41109594bc26"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w18-2502b50",
+      "label": "profiled mutex constructor: hash map, used for tx_hash_to_seq_num (0x2502b50)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 38808400,
+      "end": 38809402,
+      "target_body_sha256": "9e52d67b5b0afd5986e973ca80c36fbab11e2c546a55f28e3998e0c7e9e67207",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 107275,
+        "length": 1002,
+        "body_sha256": "9e52d67b5b0afd5986e973ca80c36fbab11e2c546a55f28e3998e0c7e9e67207"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w18-2502b50",
+        "label": "profiled mutex constructor: hash map, used for tx_hash_to_seq_num (0x2502b50)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 38808400,
+        "end": 38809402,
+        "target_body_sha256": "9e52d67b5b0afd5986e973ca80c36fbab11e2c546a55f28e3998e0c7e9e67207",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/bodies.bin",
+          "encoding": "binary",
+          "offset": 972,
+          "length": 1002,
+          "body_sha256": "14b833bf76d55899288b0dd23af70cce3cf77298b3be2835e053875d37eb73fa"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w18-2502f40",
+      "label": "profiled mutex constructor: 0x70-byte value, used for node_gossip_priority_config (0x2502f40)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 38809408,
+      "end": 38810619,
+      "target_body_sha256": "bdb9600d141eac3d12823353bfaf72c714a5a193964b6bee6bffcceaf345c452",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 108277,
+        "length": 1211,
+        "body_sha256": "bdb9600d141eac3d12823353bfaf72c714a5a193964b6bee6bffcceaf345c452"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w18-2502f40",
+        "label": "profiled mutex constructor: 0x70-byte value, used for node_gossip_priority_config (0x2502f40)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 38809408,
+        "end": 38810619,
+        "target_body_sha256": "bdb9600d141eac3d12823353bfaf72c714a5a193964b6bee6bffcceaf345c452",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/bodies.bin",
+          "encoding": "binary",
+          "offset": 1974,
+          "length": 1211,
+          "body_sha256": "85d0627d17220a29d0f4243a00aa4e2164f3b7e037178c30360eaa520271fdc1"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w18-16eeaa0",
+      "label": "profiled mutex constructor named after its construction site: 0x88-byte value of the expensive call limiter (0x16eeaa0)",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 24046240,
+      "end": 24047181,
+      "target_body_sha256": "e8286986b31739d43666d30c169f9d7dcf797e79ab6d39c3e54283185ae82e7f",
+      "source": {
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3615,
+        "length": 941,
+        "body_sha256": "e8286986b31739d43666d30c169f9d7dcf797e79ab6d39c3e54283185ae82e7f"
+      },
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w18-16eeaa0",
+        "label": "profiled mutex constructor named after its construction site: 0x88-byte value of the expensive call limiter (0x16eeaa0)",
+        "component": "evm-rpc",
+        "target": "node115",
+        "start": 24046240,
+        "end": 24047181,
+        "target_body_sha256": "e8286986b31739d43666d30c169f9d7dcf797e79ab6d39c3e54283185ae82e7f",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/bodies.bin",
+          "encoding": "binary",
+          "offset": 3185,
+          "length": 941,
+          "body_sha256": "e056a303c8397da19a41d23c9811f935bf464bc362151535d06b35ee60329ef3"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave18/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

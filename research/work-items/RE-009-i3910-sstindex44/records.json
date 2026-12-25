@@ -1,0 +1,1810 @@
+{
+  "capstone": "5.0.7",
+  "inputs": {
+    "db/dbformat.cc": "8e044fff3bc63970e5246b1f27477334fff60f1210733879c448baab162c902b",
+    "db/lookup_key.h": "13d295193645c5e20472b731da7d0cca03f6b44cfddcdaf468912dbbdba0197c",
+    "entries.txt": "942aea437ee81b1d5fe1d7433d587e2c4919806c1b6d371f3d303d1ef794d026",
+    "fixtures.txt": "6511c7c2b31be8653affd6ae253dcec67a4853594871b0181b7b47e73778cc63",
+    "include/rocksdb/table.h": "e488d6373ff0c7f8b83751896760e2f5849b90c2b22893e83ee21e0812bdbdbf",
+    "include/rocksdb/table_properties.h": "418fcab53407c466481b660cea306e18ccff15615b2f900fa5fbc7a9af9a4606",
+    "libbz2.a": "311e9e4f44d6330807f9f90eab57c59e15c842e57c2aab29f17618b579f7c293",
+    "liblz4.a": "cfb74a3871df74ab98f28d86f901ca6297b17173ecbf9ee96c0758b7f97f50f1",
+    "librocksdb.a": "02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5",
+    "libsnappy.a": "7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9",
+    "libz.a": "75a8156255106354cd3c4e9bdefa7c9bb4cd94627d1ddb8fa1f7768b096a4e25",
+    "libzstd.a": "e13021f285d0aef118e92a4c0782075915b62c69f1923f3a7b2dd54d412a53a7",
+    "lookups.txt": "952e8ead7d3fcc49f1371216b19b6ce5e38a2ef69737fe8469b4b1f244f7c983",
+    "native.sh": "d86be044d656c63c60f1fd3106e5822b247b5757eeab8e2fd94b2e2e3bd3e09c",
+    "observations.log": "1c6c38a693c36f3e9b9bf94e25631a7ff036cf476a42049ab581fa427094b136",
+    "probe.rs": "f84b9d0f504bee1801035a0c834619c772cf950ef65f967ff438a9d86a15045d",
+    "reference.cc": "b9cc95621bbaae6fb47ad763df24b8e45bf27f5f92cf2d56a6c92d56421e813c",
+    "rust.sh": "2c15c30fd3a0412f06e4e93c3c76fc2aa1c6460b28c6280033c69082b09c8770",
+    "sequences.cc": "6c5ff62237e874f57e1d1bbbdd9dafb0b68a373e1ac94e49205675783ee90de6",
+    "sequences.txt": "01600fccc3986205516829be346724d806bf016226c41f587e5ff65130c792e9",
+    "src/node115-block-handle-codec/src/lib.rs": "16293bcccfe27e3726ca92b0618415e464f8468740319825dc18ad86c4a43444",
+    "src/node115-db/src/block_reader/block_contents/index.rs": "081dc799f74ad0102a1b80c28b329240b5e5e16c55d6a7926bc6b979113b72c5",
+    "src/node115-db/src/block_reader/index_policy.rs": "54a28b053309e6e89b2969a02f89e16253958068c69d828f5e28312c58798029",
+    "src/node115-db/src/block_reader/index_value.rs": "0ce46a5b1f2aa2a9340bbe65c3c3e6187c461eb7bb6e287736a5902fd715f2a0",
+    "src/node115-db/src/block_reader/restart_encode.rs": "85bdd1339ff25f6d93e04fa28e9e2c7d7a6cd0441e4f8357ca44d0c97023acd8",
+    "table/block_based/block.cc": "2f36d7985ad607fac615666fa6879b762af20419205bf50eddbdfcb270987c25",
+    "table/block_based/block.h": "754be564334e51783cd23d3ddb1605da54923491c66e6c05aa70682b0fc1d16e",
+    "table/block_based/block_based_table_builder.cc": "b28daf1f8451ec186a77bd4cb28ccb2e1a1ebc14c8d2e1e0e792b11e0797669e",
+    "table/block_based/block_based_table_reader.cc": "e6cad93cf214bb8d8a26312392ca0f95a7860f182ebe9cc0afb0d44519dc7658",
+    "table/block_based/block_based_table_reader_impl.h": "6b2a0ed3ef15630f903230e39d1860467a014cb80dce1d7d79a7df0a59fd3a35",
+    "table/block_based/block_builder.cc": "68294f39ea8b9e2b66db1eb999578a582e05843e6fc50d38a76a05a7fbadfbea",
+    "table/block_based/index_builder.h": "908f762fb6f42ef7bbcc37ec95a13e8673c5ad09d32f6803019bf18c57d1b7f0",
+    "table/block_based/reader_common.cc": "6d059b5d5279120fa824f7404d7536dfcc088f83feaf8702da237a9b8679ba0a",
+    "table/block_based/uncompression_dict_reader.cc": "51d9314768df81270db54b05d00ca1e8aaa79b135e0d053dd6124bad48f62260",
+    "table/block_fetcher.cc": "76ebc623979c9230662599176502f667d45d7c4fd1aaf8394002336eaeb7c259",
+    "table/format.cc": "2cdc2c092b2edc0fd4fe3bf62e48fd8249046fa87717966d4fe7067a184e48dd",
+    "table/meta_blocks.cc": "c04856716f15072e35c2204ed63dece9af92bf1ef1dc2455368d417cf95e01a7",
+    "table/sst_file_reader.cc": "2b0fb40711ce8d0304f8a56ef6c321a175a5698a25de2b124beacd7a051519b0",
+    "table/sst_file_writer.cc": "775fd3c2ea77b5ac0164623d849e494c41b21d683a61f669262f2b6cc3c6228e",
+    "util/compression.h": "c0f49950161c93c0ba7ffa937812ff0520629fdfbf3818eed9acd478fb2b4184"
+  },
+  "observations": {
+    "files": {
+      "align": {
+        "blocks": 10,
+        "delta_signs": [],
+        "hits": 10,
+        "index_tag": 0,
+        "multiple": 18,
+        "no_handle": 2,
+        "nonrestart_absolute": 0,
+        "padding": 439,
+        "queries": 43,
+        "skipped": 0
+      },
+      "default": {
+        "blocks": 4,
+        "delta_signs": [],
+        "hits": 15,
+        "index_tag": 1,
+        "multiple": 6,
+        "no_handle": 2,
+        "nonrestart_absolute": 0,
+        "padding": 0,
+        "queries": 52,
+        "skipped": 0
+      },
+      "first": {
+        "blocks": 7,
+        "delta_signs": [
+          -1,
+          1
+        ],
+        "hits": 10,
+        "index_tag": 1,
+        "multiple": 0,
+        "no_handle": 12,
+        "nonrestart_absolute": 1,
+        "padding": 0,
+        "queries": 40,
+        "skipped": 10
+      },
+      "firstfull": {
+        "blocks": 7,
+        "delta_signs": [],
+        "hits": 10,
+        "index_tag": 1,
+        "multiple": 0,
+        "no_handle": 12,
+        "nonrestart_absolute": 0,
+        "padding": 0,
+        "queries": 40,
+        "skipped": 10
+      },
+      "v0": {
+        "blocks": 7,
+        "delta_signs": [],
+        "hits": 10,
+        "index_tag": 1,
+        "multiple": 12,
+        "no_handle": 2,
+        "nonrestart_absolute": 0,
+        "padding": 0,
+        "queries": 40,
+        "skipped": 0
+      },
+      "v1": {
+        "blocks": 7,
+        "delta_signs": [],
+        "hits": 10,
+        "index_tag": 0,
+        "multiple": 12,
+        "no_handle": 2,
+        "nonrestart_absolute": 0,
+        "padding": 0,
+        "queries": 40,
+        "skipped": 0
+      },
+      "v2": {
+        "blocks": 7,
+        "delta_signs": [],
+        "hits": 10,
+        "index_tag": 1,
+        "multiple": 12,
+        "no_handle": 2,
+        "nonrestart_absolute": 0,
+        "padding": 0,
+        "queries": 40,
+        "skipped": 0
+      },
+      "v3": {
+        "blocks": 7,
+        "delta_signs": [],
+        "hits": 10,
+        "index_tag": 1,
+        "multiple": 12,
+        "no_handle": 2,
+        "nonrestart_absolute": 0,
+        "padding": 0,
+        "queries": 40,
+        "skipped": 0
+      },
+      "v4": {
+        "blocks": 7,
+        "delta_signs": [
+          -1,
+          1
+        ],
+        "hits": 10,
+        "index_tag": 0,
+        "multiple": 12,
+        "no_handle": 2,
+        "nonrestart_absolute": 1,
+        "padding": 0,
+        "queries": 40,
+        "skipped": 0
+      },
+      "v5": {
+        "blocks": 7,
+        "delta_signs": [
+          -1,
+          1
+        ],
+        "hits": 10,
+        "index_tag": 1,
+        "multiple": 12,
+        "no_handle": 2,
+        "nonrestart_absolute": 1,
+        "padding": 0,
+        "queries": 40,
+        "skipped": 0
+      }
+    },
+    "layout": {
+      "p.index_key_is_user_key": [
+        40,
+        8,
+        0
+      ],
+      "p.index_value_is_delta_encoded": [
+        48,
+        8,
+        0
+      ],
+      "t.block_align": [
+        213,
+        1,
+        0
+      ],
+      "t.block_size": [
+        88,
+        8,
+        4096
+      ],
+      "t.checksum": [
+        48,
+        1,
+        4
+      ],
+      "t.enable_index_compression": [
+        212,
+        1,
+        1
+      ],
+      "t.format_version": [
+        208,
+        4,
+        5
+      ],
+      "t.index_block_restart_interval": [
+        104,
+        4,
+        1
+      ],
+      "t.index_type": [
+        32,
+        1,
+        0
+      ]
+    },
+    "sequence_vectors": [
+      [
+        2,
+        0,
+        112,
+        27
+      ],
+      [
+        2,
+        1,
+        112,
+        57
+      ],
+      [
+        3,
+        0,
+        112,
+        27
+      ],
+      [
+        3,
+        1,
+        112,
+        57
+      ],
+      [
+        4,
+        0,
+        112,
+        27
+      ],
+      [
+        4,
+        1,
+        112,
+        57
+      ],
+      [
+        5,
+        0,
+        112,
+        27
+      ],
+      [
+        5,
+        1,
+        112,
+        57
+      ]
+    ]
+  },
+  "static": {
+    "bodies": {
+      "0x5d34b20": {
+        "end": "0x5d34c37",
+        "fde": "0xfed994",
+        "length": 279,
+        "name": "rocksdb_block_based_options_create",
+        "offset": 29971,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "37fc6951ca24e7cbec14881be9022c5029cea338cb8d98cecc97df0e118354a9",
+        "unit": "25dac13516458d4d-c.o"
+      },
+      "0x5d60fa0": {
+        "end": "0x5d623e0",
+        "fde": "0x13da694",
+        "length": 5184,
+        "name": "_ZN7rocksdb6DBImpl7GetImplERKNS_11ReadOptionsERKNS_5SliceERNS0_14GetImplOptionsE",
+        "offset": 11805,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "0b345d9929d74052f6d5eeccfe001c36aabf19cf72cce732afc0098f20a8a2e6",
+        "unit": "4d429ab1cb2d8f8b-db_impl.o"
+      },
+      "0x5eab0c0": {
+        "end": "0x5eab192",
+        "fde": "0xffc090",
+        "length": 210,
+        "name": "_ZN7rocksdb9LookupKeyC2ERKNS_5SliceEmPS2_",
+        "offset": 1299396,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "45301823c18e90a78612c9b8e92b89842f3fe7d05e605a3d2c4b0974ad03b568",
+        "unit": "25dac13516458d4d-dbformat.o"
+      },
+      "0x5f40070": {
+        "end": "0x5f40a8d",
+        "fde": "0x13ee56c",
+        "length": 2589,
+        "name": "_ZN7rocksdb10TableCache3GetERKNS_11ReadOptionsERKNS_21InternalKeyComparatorERKNS_12FileMetaDataERKNS_5SliceEPNS_10GetContextERKSt10shared_ptrIKNS_14SliceTransformEEPNS_13HistogramImplEbim",
+        "offset": 1812869,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "f45c1c442bdffdac729ea30ccd262faecb6db5be8ee7f8812d378823b5f13ebc",
+        "unit": "25dac13516458d4d-table_cache.o"
+      },
+      "0x5f733c0": {
+        "end": "0x5f743d9",
+        "fde": "0x13f01e4",
+        "length": 4121,
+        "name": "_ZN7rocksdb7Version3GetERKNS_11ReadOptionsERKNS_9LookupKeyEPNS_13PinnableSliceEPNS_19PinnableWideColumnsEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPNS_6StatusEPNS_12MergeContextEPmPNS_22PinnedIteratorsManagerEPbSP_SM_PNS_12ReadCallbackESP_b",
+        "offset": 349487,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "3e3e6381d4c4072844fdcd38d7d8606d7ec741868dc90b93ed0396c5385f77d0",
+        "unit": "25dac13516458d4d-version_set.o"
+      },
+      "0x60e6340": {
+        "end": "0x60e6ccd",
+        "fde": "0x1408860",
+        "length": 2445,
+        "name": "_ZN7rocksdb22BlockBasedTableBuilder22CompressAndVerifyBlockERKNS_5SliceEbRKNS_18CompressionContextEPNS_20UncompressionContextEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPS1_PNS_15CompressionTypeEPNS_6StatusE",
+        "offset": 3347431,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "4acaa83cbac882528911bfbab1da8c8b9b828fc11c2a07437f76dee02484149b",
+        "unit": "76f427614eeda70f-block_based_table_builder.o"
+      },
+      "0x60e7200": {
+        "end": "0x60e7844",
+        "fde": "0x14089b0",
+        "length": 1604,
+        "name": "_ZN7rocksdb22BlockBasedTableBuilder25WriteMaybeCompressedBlockERKNS_5SliceENS_15CompressionTypeEPNS_11BlockHandleENS_9BlockTypeEPS2_",
+        "offset": 3351142,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "fb433f5bea3bc4d82626dd210b219e38e4fd4588983037c0b767ff23a93d93a1",
+        "unit": "76f427614eeda70f-block_based_table_builder.o"
+      },
+      "0x60e7880": {
+        "end": "0x60e79fe",
+        "fde": "0x1408a28",
+        "length": 382,
+        "name": "_ZN7rocksdb22BlockBasedTableBuilder10WriteBlockERKNS_5SliceEPNS_11BlockHandleENS_9BlockTypeE",
+        "offset": 3352802,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "b89ef3899ec0fff14cadd94b4c06d0e67f01b4a23d0c5499da92991d3eda3303",
+        "unit": "76f427614eeda70f-block_based_table_builder.o"
+      },
+      "0x60e8ab0": {
+        "end": "0x60eb83d",
+        "fde": "0x1408c20",
+        "length": 11661,
+        "name": "_ZN7rocksdb22BlockBasedTableBuilder3RepC2ERKNS_22BlockBasedTableOptionsERKNS_19TableBuilderOptionsEPNS_18WritableFileWriterE",
+        "offset": 3357312,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "9e7a7cb00b51a8312d201f96057a0a6206ba20211b2ef1f7049f22b4596ebe07",
+        "unit": "76f427614eeda70f-block_based_table_builder.o"
+      },
+      "0x60ebd40": {
+        "end": "0x60ec239",
+        "fde": "0x1408cac",
+        "length": 1273,
+        "name": "_ZN7rocksdb22BlockBasedTableBuilder15WriteIndexBlockEPNS_16MetaIndexBuilderEPNS_11BlockHandleE",
+        "offset": 3370223,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "0a695296b81a7d5cc84cec1835be43cc6b499ee78e4a289923bba29364dde274",
+        "unit": "76f427614eeda70f-block_based_table_builder.o"
+      },
+      "0x60f3200": {
+        "end": "0x60f35b1",
+        "fde": "0x140933c",
+        "length": 945,
+        "name": "_ZN7rocksdb22BlockBasedTableBuilderC2ERKNS_22BlockBasedTableOptionsERKNS_19TableBuilderOptionsEPNS_18WritableFileWriterE",
+        "offset": 3399848,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "3f80528822924c06b094d6d7490bd18457cf743be4a3aac22bc74679e6b9df44",
+        "unit": "76f427614eeda70f-block_based_table_builder.o"
+      },
+      "0x60f3850": {
+        "end": "0x60f3938",
+        "fde": "0x1015258",
+        "length": 232,
+        "name": "_ZNK7rocksdb14IndexBlockIter5valueEv",
+        "offset": 3401084,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "ae4a8377aa70cab2154fd27b37f3ddb326f97ce01006d35a270e87f1940dec16",
+        "unit": "76f427614eeda70f-block.o"
+      },
+      "0x60f41b0": {
+        "end": "0x60f42ec",
+        "fde": "0x10153d8",
+        "length": 316,
+        "name": "_ZN7rocksdb9BlockIterINS_10IndexValueEE4SeekERKNS_5SliceE",
+        "offset": 3403123,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "a8290118bc1f88c7222e4487627329595fdd1ae00fdd46d39be65dfc1cbe6e1c",
+        "unit": "76f427614eeda70f-block.o"
+      },
+      "0x60f5600": {
+        "end": "0x60f5af7",
+        "fde": "0x1409574",
+        "length": 1271,
+        "name": "_ZN7rocksdb5Block16NewIndexIteratorEPKNS_10ComparatorEmPNS_14IndexBlockIterEPNS_10StatisticsEbbbbbPNS_16BlockPrefixIndexE",
+        "offset": 3408263,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "7b4f00c54549da22fc59efe1d5229c6cf722d672889fe5f34f894d5cf407b59b",
+        "unit": "76f427614eeda70f-block.o"
+      },
+      "0x60f5f30": {
+        "end": "0x60f65c8",
+        "fde": "0x14095ec",
+        "length": 1688,
+        "name": "_ZN7rocksdb14IndexBlockIter17ParseNextIndexKeyEv",
+        "offset": 3409883,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "6f7e44d9326bcb5115a7b20a4b4c44a93d0a3038699ab52f752ba65d8651262f",
+        "unit": "76f427614eeda70f-block.o"
+      },
+      "0x60f7b50": {
+        "end": "0x60f8908",
+        "fde": "0x140963c",
+        "length": 3512,
+        "name": "_ZN7rocksdb14IndexBlockIter8SeekImplERKNS_5SliceE",
+        "offset": 477086,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "e4c1eab4e43ea6c8a94f61bc9ac5213af50f14f58286ac9da829e73bb579c615",
+        "unit": "76f427614eeda70f-block.o"
+      },
+      "0x60fc480": {
+        "end": "0x60fcadb",
+        "fde": "0x1015c08",
+        "length": 1627,
+        "name": "_ZN7rocksdb13DataBlockIter14SeekForGetImplERKNS_5SliceE",
+        "offset": 485255,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "7bfd3c67150ccf4107a310ec86a86944100a8f731154fd34b51c1c0fa68ccb6b",
+        "unit": "76f427614eeda70f-block.o"
+      },
+      "0x60ff3b0": {
+        "end": "0x60ff3c8",
+        "fde": "0x101644c",
+        "length": 24,
+        "name": "_ZNK7rocksdb15BlockBasedTable16NewIndexIteratorERKNS_11ReadOptionsEbPNS_14IndexBlockIterEPNS_10GetContextEPNS_23BlockCacheLookupContextE",
+        "offset": 487353,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "de4964d34090608fc95534041a126604924f82e3fee43e8766e8d4902e19d848",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x6100470": {
+        "end": "0x61007ca",
+        "fde": "0x1409c20",
+        "length": 858,
+        "name": "_ZN7rocksdb12_GLOBAL__N_125ReadAndParseBlockFromFileINS_12Block_kIndexEEENS_6StatusEPNS_22RandomAccessFileReaderEPNS_18FilePrefetchBufferERKNS_6FooterERKNS_11ReadOptionsERKNS_11BlockHandleEPSt10unique_ptrIT_St14default_deleteISI_EERKNS_16ImmutableOptionsERNS_18BlockCreateContextEbRKNS_17UncompressionDictERKNS_22PersistentCacheOptionsEPNS_15MemoryAllocatorEbb",
+        "offset": 3437341,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "93836568efb1087b34898f5585bb3fbdfdc624c741c9f66fe97a007c7db9d66b",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x6101730": {
+        "end": "0x6101beb",
+        "fde": "0x1409dfc",
+        "length": 1211,
+        "name": "_ZN7rocksdb15BlockBasedTable17CreateIndexReaderERKNS_11ReadOptionsEPNS_18FilePrefetchBufferEPNS_20InternalIteratorBaseINS_5SliceEEEbbbPNS_23BlockCacheLookupContextEPSt10unique_ptrINS0_11IndexReaderESt14default_deleteISD_EE",
+        "offset": 3442096,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "60b004f59e0f079a94b93b5b329edab73fd0ea23b43c890e6decf9afc5ee9dcb",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x61051d0": {
+        "end": "0x6105ab3",
+        "fde": "0x140a0a8",
+        "length": 2275,
+        "name": "_ZN7rocksdb15BlockBasedTable19ReadPropertiesBlockERKNS_11ReadOptionsEPNS_18FilePrefetchBufferEPNS_20InternalIteratorBaseINS_5SliceEEEm",
+        "offset": 3451833,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "2f553bb3dc2d0260c3d0bd2585666f64af1b42cefc46df65f0d42940246406dc",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x6108fd0": {
+        "end": "0x6109baa",
+        "fde": "0x140a54c",
+        "length": 3034,
+        "name": "_ZNK7rocksdb15BlockBasedTable20NewDataBlockIteratorINS_13DataBlockIterEEEPT_RKNS_11ReadOptionsERKNS_11BlockHandleES4_NS_9BlockTypeEPNS_10GetContextEPNS_23BlockCacheLookupContextEPNS_18FilePrefetchBufferEbbRNS_6StatusE",
+        "offset": 492702,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "c7b94974daa8a880f643943cf084da1f643e1e3785f452bc291dcddbfd223fb4",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x610a100": {
+        "end": "0x610c0d8",
+        "fde": "0x140a60c",
+        "length": 8152,
+        "name": "_ZN7rocksdb15BlockBasedTable3GetERKNS_11ReadOptionsERKNS_5SliceEPNS_10GetContextEPKNS_14SliceTransformEb",
+        "offset": 495736,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "710a37781caca86655474d9eafa81471ca43fd1983b143daa9d648d59ca8d46a",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x6114ec0": {
+        "end": "0x6115a48",
+        "fde": "0x140abfc",
+        "length": 2952,
+        "name": "_ZNK7rocksdb15BlockBasedTable28MaybeReadBlockAndLoadToCacheINS_12Block_kIndexEEENSt9enable_ifIXooeqsrT_15kCacheEntryRoleLNS_14CacheEntryRoleE13ELb1EENS_6StatusEE4typeEPNS_18FilePrefetchBufferERKNS_11ReadOptionsERKNS_11BlockHandleERKNS_17UncompressionDictEbPNS_13CachableEntryIS4_EEPNS_10GetContextEPNS_23BlockCacheLookupContextEPNS_13BlockContentsEb",
+        "offset": 3500269,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "daf9a2a8977ebd980bcc5cdee5f37646ffe47b1c87ee9514fc33530b079e4bde",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x6115a50": {
+        "end": "0x6115ed5",
+        "fde": "0x140ac48",
+        "length": 1157,
+        "name": "_ZNK7rocksdb15BlockBasedTable13RetrieveBlockINS_12Block_kIndexEEENSt9enable_ifIXooeqsrT_15kCacheEntryRoleLNS_14CacheEntryRoleE13ELb1EENS_6StatusEE4typeEPNS_18FilePrefetchBufferERKNS_11ReadOptionsERKNS_11BlockHandleERKNS_17UncompressionDictEPNS_13CachableEntryIS4_EEPNS_10GetContextEPNS_23BlockCacheLookupContextEbbb",
+        "offset": 3503221,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "88ada08901d65267b080b354e00fa4c71dff7d53a64d857ebaa52fefd6aab597",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x611ea20": {
+        "end": "0x611f8dd",
+        "fde": "0x140af00",
+        "length": 3773,
+        "name": "_ZN7rocksdb15BlockBasedTable28PrefetchIndexAndFilterBlocksERKNS_11ReadOptionsEPNS_18FilePrefetchBufferEPNS_20InternalIteratorBaseINS_5SliceEEEPS0_bRKNS_22BlockBasedTableOptionsEimmPNS_23BlockCacheLookupContextE",
+        "offset": 3516006,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "300bbef23b42bfc6f6004246788bee4e4ad08aa1a37228cf1d4b29348c3d56d1",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x611fb10": {
+        "end": "0x61213db",
+        "fde": "0x140af70",
+        "length": 6347,
+        "name": "_ZN7rocksdb15BlockBasedTable4OpenERKNS_11ReadOptionsERKNS_16ImmutableOptionsERKNS_10EnvOptionsERKNS_22BlockBasedTableOptionsERKNS_21InternalKeyComparatorEOSt10unique_ptrINS_22RandomAccessFileReaderESt14default_deleteISH_EEmPSG_INS_11TableReaderESI_ISM_EESt10shared_ptrINS_23CacheReservationManagerEERKSQ_IKNS_14SliceTransformEEbbibmbPNS_17TailPrefetchStatsEPNS_16BlockCacheTracerEmRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEmSt5arrayImLm2EE",
+        "offset": 3520332,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "22624b7d988fb44e2efa6814f8b3ff62201d41f67a2d25e15a519f2c4f50957f",
+        "unit": "76f427614eeda70f-block_based_table_reader.o"
+      },
+      "0x6129240": {
+        "end": "0x6129576",
+        "fde": "0x140b4ac",
+        "length": 822,
+        "name": "_ZN7rocksdb23BinarySearchIndexReader11NewIteratorERKNS_11ReadOptionsEbPNS_14IndexBlockIterEPNS_10GetContextEPNS_23BlockCacheLookupContextE",
+        "offset": 3547858,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "fbb26adb417f41b2babf54636373d29a9272ab563ba4a4c5932aed974efbf318",
+        "unit": "76f427614eeda70f-binary_search_index_reader.o"
+      },
+      "0x61295c0": {
+        "end": "0x61299a9",
+        "fde": "0x140b514",
+        "length": 1001,
+        "name": "_ZN7rocksdb23BinarySearchIndexReader6CreateEPKNS_15BlockBasedTableERKNS_11ReadOptionsEPNS_18FilePrefetchBufferEbbbPNS_23BlockCacheLookupContextEPSt10unique_ptrINS1_11IndexReaderESt14default_deleteISC_EE",
+        "offset": 3548747,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "86d7464fa4eaf845210a91f867b41370b920013f1a7d7c64985576cfe9d70ffd",
+        "unit": "76f427614eeda70f-binary_search_index_reader.o"
+      },
+      "0x6129a00": {
+        "end": "0x6129b0b",
+        "fde": "0x140b574",
+        "length": 267,
+        "name": "_ZN7rocksdb12BlockBuilderC2EibbNS_22BlockBasedTableOptions18DataBlockIndexTypeEd",
+        "offset": 3549748,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "7d377b1569fff61ff5a48d3266403d6ec2e6f5218d516803c6222a60754d657e",
+        "unit": "76f427614eeda70f-block_builder.o"
+      },
+      "0x612a1b0": {
+        "end": "0x612a4f2",
+        "fde": "0x10170d4",
+        "length": 834,
+        "name": "_ZN7rocksdb12BlockBuilder3AddERKNS_5SliceES3_PS2_",
+        "offset": 3551401,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "234513d3c354d508caf1c82184a4dcf5b7830fd0e40f42cea0f2d5f03e660ce3",
+        "unit": "76f427614eeda70f-block_builder.o"
+      },
+      "0x6145440": {
+        "end": "0x614578a",
+        "fde": "0x140ce44",
+        "length": 842,
+        "name": "_ZN7rocksdb21ShortenedIndexBuilder13AddIndexEntryEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPKNS_5SliceERKNS_11BlockHandleE",
+        "offset": 3647642,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "fc5e93392f7665d9b92f9c1b440264a3a90777e09f468e3168388a668a3084cc",
+        "unit": "76f427614eeda70f-index_builder.o"
+      },
+      "0x61471e0": {
+        "end": "0x61475ca",
+        "fde": "0x140d0c4",
+        "length": 1002,
+        "name": "_ZN7rocksdb12IndexBuilder18CreateIndexBuilderENS_22BlockBasedTableOptions9IndexTypeEPKNS_21InternalKeyComparatorEPKNS_25InternalKeySliceTransformEbRKS1_",
+        "offset": 3655038,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "65cecd8de5f10ab4e8bd94d9b559eb745c42003401518485377867fd28418fc6",
+        "unit": "76f427614eeda70f-index_builder.o"
+      },
+      "0x6147f70": {
+        "end": "0x6148173",
+        "fde": "0x140d234",
+        "length": 515,
+        "name": "_ZN7rocksdb15BlockBasedTable17IndexReaderCommon14ReadIndexBlockEPKS0_PNS_18FilePrefetchBufferERKNS_11ReadOptionsEbPNS_10GetContextEPNS_23BlockCacheLookupContextEPNS_13CachableEntryINS_5BlockEEE",
+        "offset": 554110,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "6656de30b85b514286097ecb460a160703d9d9a72a4cd444bc166196a62c4ce4",
+        "unit": "76f427614eeda70f-index_reader_common.o"
+      },
+      "0x61481b0": {
+        "end": "0x614841e",
+        "fde": "0x140d28c",
+        "length": 622,
+        "name": "_ZNK7rocksdb15BlockBasedTable17IndexReaderCommon19GetOrReadIndexBlockEbNS_3Env10IOPriorityEPNS_10GetContextEPNS_23BlockCacheLookupContextEPNS_13CachableEntryINS_5BlockEEE",
+        "offset": 3658375,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "5811c80d665397f6c0d753fa7dcaf1c25968b9640fcd24e728d1a9774f5c4b09",
+        "unit": "76f427614eeda70f-index_reader_common.o"
+      },
+      "0x61537c0": {
+        "end": "0x6155d08",
+        "fde": "0x140dd08",
+        "length": 9544,
+        "name": "_ZN7rocksdb19VerifyBlockChecksumENS_12ChecksumTypeEPKcmRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEm",
+        "offset": 558248,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "319830a7bf5dc23a740d68dd4677b9dbb6dd95e286ddb78df076959b656a074f",
+        "unit": "76f427614eeda70f-reader_common.o"
+      },
+      "0x61572d0": {
+        "end": "0x6159c3a",
+        "fde": "0x140df48",
+        "length": 10602,
+        "name": "_ZN7rocksdb12BlockFetcher17ReadBlockContentsEv",
+        "offset": 567860,
+        "packet": "rocksdb-snappy-text-tail",
+        "sha256": "9d882ace9c8d5983b686db32b3a7785e426cbf996379736bb3050ec2a826a5ed",
+        "unit": "a17c2a1fdbd85d46-block_fetcher.o"
+      },
+      "0x6167e30": {
+        "end": "0x6167f27",
+        "fde": "0x1019fe4",
+        "length": 247,
+        "name": "_ZN7rocksdb11BlockHandle10DecodeFromEPNS_5SliceE",
+        "offset": 3759456,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "6ee02e4f6fbe1789e2847242ae22da2a66672ee028deba19d5294eb827aec4a6",
+        "unit": "a17c2a1fdbd85d46-format.o"
+      },
+      "0x61680c0": {
+        "end": "0x616821b",
+        "fde": "0x101a020",
+        "length": 347,
+        "name": "_ZNK7rocksdb10IndexValue8EncodeToEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEbPKNS_11BlockHandleE",
+        "offset": 3760067,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "b1bc9c6f6ed9053edfcfec28896265401a12dccb1e09b61c0271e41ce2e66e72",
+        "unit": "a17c2a1fdbd85d46-format.o"
+      },
+      "0x6168220": {
+        "end": "0x6168472",
+        "fde": "0x101a070",
+        "length": 594,
+        "name": "_ZN7rocksdb10IndexValue10DecodeFromEPNS_5SliceEbPKNS_11BlockHandleE",
+        "offset": 3760414,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "068809601f4e4b492010ca712986b19d956be6f36cecbc9f94e20ecc1de01743",
+        "unit": "a17c2a1fdbd85d46-format.o"
+      },
+      "0x6168780": {
+        "end": "0x6169f65",
+        "fde": "0x140e7d8",
+        "length": 6117,
+        "name": "_ZN7rocksdb6Footer10DecodeFromENS_5SliceEmm",
+        "offset": 3761743,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "c7c69837cd410e5b44d87be8f15133fb91851f3138f2397704ecca2a147bed2e",
+        "unit": "a17c2a1fdbd85d46-format.o"
+      },
+      "0x616c010": {
+        "end": "0x616d021",
+        "fde": "0x140e8c8",
+        "length": 4113,
+        "name": "_ZN7rocksdb19UncompressBlockDataERKNS_17UncompressionInfoEPKcmPNS_13BlockContentsEjRKNS_16ImmutableOptionsEPNS_15MemoryAllocatorE",
+        "offset": 3776184,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "a066a0c8867a59ca64da3b4a96c0d16b8b62ed6cf21e88d3e0706410d12caf4b",
+        "unit": "a17c2a1fdbd85d46-format.o"
+      },
+      "0x616d030": {
+        "end": "0x616d079",
+        "fde": "0x101a1bc",
+        "length": 73,
+        "name": "_ZN7rocksdb25UncompressSerializedBlockERKNS_17UncompressionInfoEPKcmPNS_13BlockContentsEjRKNS_16ImmutableOptionsEPNS_15MemoryAllocatorE",
+        "offset": 3780297,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "6997b79180feb742f51c5a0695ae17d774269e1ca3fd97ec7cc2d7cb017297fd",
+        "unit": "a17c2a1fdbd85d46-format.o"
+      },
+      "0x616d2b0": {
+        "end": "0x616f6f2",
+        "fde": "0x140e928",
+        "length": 9282,
+        "name": "_ZN7rocksdb18ReadFooterFromFileERKNS_9IOOptionsEPNS_22RandomAccessFileReaderERNS_10FileSystemEPNS_18FilePrefetchBufferEmPNS_6FooterEm",
+        "offset": 3780928,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "eea148fb9bd9404d52fbdb90c0d404f1c4f71c583ab38c380063f1fd47d411d9",
+        "unit": "a17c2a1fdbd85d46-format.o"
+      },
+      "0x6183f20": {
+        "end": "0x6184170",
+        "fde": "0x140f758",
+        "length": 592,
+        "name": "_ZN7rocksdb21FindOptionalMetaBlockEPNS_20InternalIteratorBaseINS_5SliceEEERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPNS_11BlockHandleE",
+        "offset": 3825906,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "d2def232b5cdea22f97053e8c89cc4491955e86b4b706fa2f22b0cc819940675",
+        "unit": "a17c2a1fdbd85d46-meta_blocks.o"
+      },
+      "0x6186e30": {
+        "end": "0x618a96f",
+        "fde": "0x140fc84",
+        "length": 15167,
+        "name": "_ZN7rocksdb25ReadTablePropertiesHelperERKNS_11ReadOptionsERKNS_11BlockHandleEPNS_22RandomAccessFileReaderEPNS_18FilePrefetchBufferERKNS_6FooterERKNS_16ImmutableOptionsEPSt10unique_ptrINS_15TablePropertiesESt14default_deleteISH_EEPNS_15MemoryAllocatorE",
+        "offset": 3837827,
+        "packet": "rocksdb-snappy-source-link",
+        "sha256": "1666f78edb7c304dac4e56403b5eee975c52ce116949c163cb05373221ad2d28",
+        "unit": "a17c2a1fdbd85d46-meta_blocks.o"
+      },
+      "0x61bd4f0": {
+        "end": "0x61bd53b",
+        "fde": "0x101d404",
+        "length": 75,
+        "name": "_ZN7rocksdb22GetVarint32PtrFallbackEPKcS1_Pj",
+        "offset": 3808707,
+        "packet": "vendor-census",
+        "sha256": "21d63f1ecf0f9f09edc7aa1970313b5ad3892641cc3c49c40f0f18cedc0460e6",
+        "unit": "6cca28ae25285154-coding.o"
+      },
+      "0x61bd540": {
+        "end": "0x61bd58b",
+        "fde": "0x101d418",
+        "length": 75,
+        "name": "_ZN7rocksdb14GetVarint64PtrEPKcS1_Pm",
+        "offset": 3808782,
+        "packet": "vendor-census",
+        "sha256": "c32273d5f9df036249fd3069ee201ecf732d8cd1846d9d48a97b927192d9356d",
+        "unit": "6cca28ae25285154-coding.o"
+      }
+    },
+    "calls": {
+      "0x5d61401": [
+        "call 0x5eab0c0",
+        "_ZN7rocksdb9LookupKeyC1ERKNS_5SliceEmPS2_"
+      ],
+      "0x5d61ba1": [
+        "call 0x5f733c0",
+        "_ZN7rocksdb7Version3GetERKNS_11ReadOptionsERKNS_9LookupKeyEPNS_13PinnableSliceEPNS_19PinnableWideColumnsEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPNS_6StatusEPNS_12MergeContextEPmPNS_22PinnedIteratorsManagerEPbSP_SM_PNS_12ReadCallbackESP_b"
+      ],
+      "0x5f738e8": [
+        "call 0x5f40070",
+        "_ZN7rocksdb10TableCache3GetERKNS_11ReadOptionsERKNS_21InternalKeyComparatorERKNS_12FileMetaDataERKNS_5SliceEPNS_10GetContextERKSt10shared_ptrIKNS_14SliceTransformEEPNS_13HistogramImplEbim"
+      ],
+      "0x60e7917": [
+        "call 0x60e6340",
+        "_ZN7rocksdb22BlockBasedTableBuilder22CompressAndVerifyBlockERKNS_5SliceEbRKNS_18CompressionContextEPNS_20UncompressionContextEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPS1_PNS_15CompressionTypeEPNS_6StatusE"
+      ],
+      "0x60e79a7": [
+        "call 0x60e7200",
+        "_ZN7rocksdb22BlockBasedTableBuilder25WriteMaybeCompressedBlockERKNS_5SliceENS_15CompressionTypeEPNS_11BlockHandleENS_9BlockTypeEPS2_"
+      ],
+      "0x60ea330": [
+        "call 0x61471e0",
+        "_ZN7rocksdb12IndexBuilder18CreateIndexBuilderENS_22BlockBasedTableOptions9IndexTypeEPKNS_21InternalKeyComparatorEPKNS_25InternalKeySliceTransformEbRKS1_"
+      ],
+      "0x60ebf60": [
+        "call 0x60e7880",
+        "_ZN7rocksdb22BlockBasedTableBuilder10WriteBlockERKNS_5SliceEPNS_11BlockHandleENS_9BlockTypeE"
+      ],
+      "0x60ec124": [
+        "call 0x60e7200",
+        "_ZN7rocksdb22BlockBasedTableBuilder25WriteMaybeCompressedBlockERKNS_5SliceENS_15CompressionTypeEPNS_11BlockHandleENS_9BlockTypeEPS2_"
+      ],
+      "0x60f3477": [
+        "call 0x60e8ab0",
+        "_ZN7rocksdb22BlockBasedTableBuilder3RepC1ERKNS_22BlockBasedTableOptionsERKNS_19TableBuilderOptionsEPNS_18WritableFileWriterE"
+      ],
+      "0x60f38f9": [
+        "call 0x6168220",
+        "_ZN7rocksdb10IndexValue10DecodeFromEPNS_5SliceEbPKNS_11BlockHandleE"
+      ],
+      "0x60f60b2": [
+        "call 0x6168220",
+        "_ZN7rocksdb10IndexValue10DecodeFromEPNS_5SliceEbPKNS_11BlockHandleE"
+      ],
+      "0x60f7d05": [
+        "call 0x60f5f30",
+        "_ZN7rocksdb14IndexBlockIter17ParseNextIndexKeyEv"
+      ],
+      "0x60f7d50": [
+        "call 0x60f5f30",
+        "_ZN7rocksdb14IndexBlockIter17ParseNextIndexKeyEv"
+      ],
+      "0x6100738": [
+        "call 0x61572d0",
+        "_ZN7rocksdb12BlockFetcher17ReadBlockContentsEv"
+      ],
+      "0x61019e2": [
+        "call 0x61295c0",
+        "_ZN7rocksdb23BinarySearchIndexReader6CreateEPKNS_15BlockBasedTableERKNS_11ReadOptionsEPNS_18FilePrefetchBufferEbbbPNS_23BlockCacheLookupContextEPSt10unique_ptrINS1_11IndexReaderESt14default_deleteISC_EE"
+      ],
+      "0x6105254": [
+        "call 0x6183f20",
+        "_ZN7rocksdb21FindOptionalMetaBlockEPNS_20InternalIteratorBaseINS_5SliceEEERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPNS_11BlockHandleE"
+      ],
+      "0x61056be": [
+        "call 0x6186e30",
+        "_ZN7rocksdb25ReadTablePropertiesHelperERKNS_11ReadOptionsERKNS_11BlockHandleEPNS_22RandomAccessFileReaderEPNS_18FilePrefetchBufferERKNS_6FooterERKNS_16ImmutableOptionsEPSt10unique_ptrINS_15TablePropertiesESt14default_deleteISH_EEPNS_15MemoryAllocatorE"
+      ],
+      "0x610a5eb": [
+        "call 0x60ff3b0",
+        "_ZNK7rocksdb15BlockBasedTable16NewIndexIteratorERKNS_11ReadOptionsEbPNS_14IndexBlockIterEPNS_10GetContextEPNS_23BlockCacheLookupContextE"
+      ],
+      "0x610a88f": [
+        "call 0x6108fd0",
+        "_ZNK7rocksdb15BlockBasedTable20NewDataBlockIteratorINS_13DataBlockIterEEEPT_RKNS_11ReadOptionsERKNS_11BlockHandleES4_NS_9BlockTypeEPNS_10GetContextEPNS_23BlockCacheLookupContextEPNS_18FilePrefetchBufferEbbRNS_6StatusE"
+      ],
+      "0x610a90d": [
+        "call 0x60fc480",
+        "_ZN7rocksdb13DataBlockIter14SeekForGetImplERKNS_5SliceE"
+      ],
+      "0x61158d9": [
+        "call 0x61572d0",
+        "_ZN7rocksdb12BlockFetcher17ReadBlockContentsEv"
+      ],
+      "0x6115bd2": [
+        "call 0x6100470",
+        "_ZN7rocksdb12_GLOBAL__N_125ReadAndParseBlockFromFileINS_12Block_kIndexEEENS_6StatusEPNS_22RandomAccessFileReaderEPNS_18FilePrefetchBufferERKNS_6FooterERKNS_11ReadOptionsERKNS_11BlockHandleEPSt10unique_ptrIT_St14default_deleteISI_EERKNS_16ImmutableOptionsERNS_18BlockCreateContextEbRKNS_17UncompressionDictERKNS_22PersistentCacheOptionsEPNS_15MemoryAllocatorEbb"
+      ],
+      "0x6115d3c": [
+        "call 0x6114ec0",
+        "_ZNK7rocksdb15BlockBasedTable28MaybeReadBlockAndLoadToCacheINS_12Block_kIndexEEENSt9enable_ifIXooeqsrT_15kCacheEntryRoleLNS_14CacheEntryRoleE13ELb1EENS_6StatusEE4typeEPNS_18FilePrefetchBufferERKNS_11ReadOptionsERKNS_11BlockHandleERKNS_17UncompressionDictEbPNS_13CachableEntryIS4_EEPNS_10GetContextEPNS_23BlockCacheLookupContextEPNS_13BlockContentsEb"
+      ],
+      "0x611eee9": [
+        "call 0x6101730",
+        "_ZN7rocksdb15BlockBasedTable17CreateIndexReaderERKNS_11ReadOptionsEPNS_18FilePrefetchBufferEPNS_20InternalIteratorBaseINS_5SliceEEEbbbPNS_23BlockCacheLookupContextEPSt10unique_ptrINS0_11IndexReaderESt14default_deleteISD_EE"
+      ],
+      "0x611ffac": [
+        "call 0x616d2b0",
+        "_ZN7rocksdb18ReadFooterFromFileERKNS_9IOOptionsEPNS_22RandomAccessFileReaderERNS_10FileSystemEPNS_18FilePrefetchBufferEmPNS_6FooterEm"
+      ],
+      "0x61205de": [
+        "call 0x61051d0",
+        "_ZN7rocksdb15BlockBasedTable19ReadPropertiesBlockERKNS_11ReadOptionsEPNS_18FilePrefetchBufferEPNS_20InternalIteratorBaseINS_5SliceEEEm"
+      ],
+      "0x61208de": [
+        "call 0x611ea20",
+        "_ZN7rocksdb15BlockBasedTable28PrefetchIndexAndFilterBlocksERKNS_11ReadOptionsEPNS_18FilePrefetchBufferEPNS_20InternalIteratorBaseINS_5SliceEEEPS0_bRKNS_22BlockBasedTableOptionsEimmPNS_23BlockCacheLookupContextE"
+      ],
+      "0x61292a4": [
+        "call 0x61481b0",
+        "_ZNK7rocksdb15BlockBasedTable17IndexReaderCommon19GetOrReadIndexBlockEbNS_3Env10IOPriorityEPNS_10GetContextEPNS_23BlockCacheLookupContextEPNS_13CachableEntryINS_5BlockEEE"
+      ],
+      "0x612948a": [
+        "call 0x60f5600",
+        "_ZN7rocksdb5Block16NewIndexIteratorEPKNS_10ComparatorEmPNS_14IndexBlockIterEPNS_10StatisticsEbbbbbPNS_16BlockPrefixIndexE"
+      ],
+      "0x612975c": [
+        "call 0x6147f70",
+        "_ZN7rocksdb15BlockBasedTable17IndexReaderCommon14ReadIndexBlockEPKS0_PNS_18FilePrefetchBufferERKNS_11ReadOptionsEbPNS_10GetContextEPNS_23BlockCacheLookupContextEPNS_13CachableEntryINS_5BlockEEE"
+      ],
+      "0x614553f": [
+        "call 0x61680c0",
+        "_ZNK7rocksdb10IndexValue8EncodeToEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEbPKNS_11BlockHandleE"
+      ],
+      "0x6145577": [
+        "call 0x61680c0",
+        "_ZNK7rocksdb10IndexValue8EncodeToEPNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEbPKNS_11BlockHandleE"
+      ],
+      "0x61455d7": [
+        "call 0x612a1b0",
+        "_ZN7rocksdb12BlockBuilder3AddERKNS_5SliceES3_PS2_"
+      ],
+      "0x6145623": [
+        "call 0x612a1b0",
+        "_ZN7rocksdb12BlockBuilder3AddERKNS_5SliceES3_PS2_"
+      ],
+      "0x6147413": [
+        "call 0x6129a00",
+        "_ZN7rocksdb12BlockBuilderC1EibbNS_22BlockBasedTableOptions18DataBlockIndexTypeEd"
+      ],
+      "0x6147433": [
+        "call 0x6129a00",
+        "_ZN7rocksdb12BlockBuilderC1EibbNS_22BlockBasedTableOptions18DataBlockIndexTypeEd"
+      ],
+      "0x6147531": [
+        "call 0x6129a00",
+        "_ZN7rocksdb12BlockBuilderC1EibbNS_22BlockBasedTableOptions18DataBlockIndexTypeEd"
+      ],
+      "0x6147551": [
+        "call 0x6129a00",
+        "_ZN7rocksdb12BlockBuilderC1EibbNS_22BlockBasedTableOptions18DataBlockIndexTypeEd"
+      ],
+      "0x6148047": [
+        "call 0x6115a50",
+        "_ZNK7rocksdb15BlockBasedTable13RetrieveBlockINS_12Block_kIndexEEENSt9enable_ifIXooeqsrT_15kCacheEntryRoleLNS_14CacheEntryRoleE13ELb1EENS_6StatusEE4typeEPNS_18FilePrefetchBufferERKNS_11ReadOptionsERKNS_11BlockHandleERKNS_17UncompressionDictEPNS_13CachableEntryIS4_EEPNS_10GetContextEPNS_23BlockCacheLookupContextEbbb"
+      ],
+      "0x6148357": [
+        "call 0x6147f70",
+        "_ZN7rocksdb15BlockBasedTable17IndexReaderCommon14ReadIndexBlockEPKS0_PNS_18FilePrefetchBufferERKNS_11ReadOptionsEbPNS_10GetContextEPNS_23BlockCacheLookupContextEPNS_13CachableEntryINS_5BlockEEE"
+      ],
+      "0x6158797": [
+        "call 0x616d030",
+        "_ZN7rocksdb25UncompressSerializedBlockERKNS_17UncompressionInfoEPKcmPNS_13BlockContentsEjRKNS_16ImmutableOptionsEPNS_15MemoryAllocatorE"
+      ],
+      "0x61596a8": [
+        "call 0x61537c0",
+        "_ZN7rocksdb19VerifyBlockChecksumENS_12ChecksumTypeEPKcmRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEm"
+      ],
+      "0x616827d": [
+        "call 0x61bd540",
+        "_ZN7rocksdb14GetVarint64PtrEPKcS1_Pm"
+      ],
+      "0x6168378": [
+        "call 0x6167e30",
+        "_ZN7rocksdb11BlockHandle10DecodeFromEPNS_5SliceE"
+      ],
+      "0x61683d0": [
+        "call 0x61bd4f0",
+        "_ZN7rocksdb22GetVarint32PtrFallbackEPKcS1_Pj"
+      ],
+      "0x6168fb2": [
+        "call 0x6167e30",
+        "_ZN7rocksdb11BlockHandle10DecodeFromEPNS_5SliceE"
+      ],
+      "0x6168fd0": [
+        "call 0x6167e30",
+        "_ZN7rocksdb11BlockHandle10DecodeFromEPNS_5SliceE"
+      ],
+      "0x616d054": [
+        "call 0x616c010",
+        "_ZN7rocksdb19UncompressBlockDataERKNS_17UncompressionInfoEPKcmPNS_13BlockContentsEjRKNS_16ImmutableOptionsEPNS_15MemoryAllocatorE"
+      ],
+      "0x616da6a": [
+        "call 0x6168780",
+        "_ZN7rocksdb6Footer10DecodeFromENS_5SliceEmm"
+      ],
+      "0x6184058": [
+        "call 0x6167e30",
+        "_ZN7rocksdb11BlockHandle10DecodeFromEPNS_5SliceE"
+      ],
+      "0x61871fd": [
+        "call 0x61572d0",
+        "_ZN7rocksdb12BlockFetcher17ReadBlockContentsEv"
+      ]
+    },
+    "constants": {
+      "0x5d34b5e": [
+        "0x459c38",
+        "0000000005000000"
+      ],
+      "0x5d34b73": [
+        "0x452550",
+        "0100"
+      ]
+    },
+    "excerpts": [
+      [
+        "611ffa0 lea rax, [rbp - 0x320]",
+        "611ffa7 mov r9, qword ptr [rbp + 0x18]",
+        "611ffab push rax",
+        "611ffac call 0x616d2b0"
+      ],
+      [
+        "6168fa1 lea r12, [rsp + 0x20]",
+        "6168fa6 lea rdi, [rsp + 0x30]",
+        "6168fab lea rsi, [rbp + 0x10]",
+        "6168faf mov rdx, r12",
+        "6168fb2 call 0x6167e30",
+        "6168fb7 movzx eax, byte ptr [rsp + 0x30]",
+        "6168fbc test al, al",
+        "6168fbe jne 0x6169049",
+        "6168fc4 lea rdi, [rsp + 0x40]",
+        "6168fc9 lea rsi, [rbp + 0x20]",
+        "6168fcd mov rdx, r12",
+        "6168fd0 call 0x6167e30"
+      ],
+      [
+        "6187294 lea r13, [r15 + 0x30]"
+      ],
+      [
+        "6187692 lea rax, [rip + 0x381047]",
+        "6187699 lea rbx, [r15 + 0x28]",
+        "618769d mov rsi, qword ptr [rax]",
+        "61876a0 mov rdx, qword ptr [rax + 8]",
+        "61876a4 add rdx, rsi",
+        "61876a7 call 0x6182b10",
+        "61876ac lea rdx, [rip + 0x38100d]",
+        "61876b3 mov qword ptr [rbp - 0x17e8], rbx"
+      ],
+      [
+        "6187720 mov qword ptr [rbp - 0x17c0], r13"
+      ],
+      [
+        "60f59ad mov qword ptr [rbx], rdx"
+      ],
+      [
+        "5d34b32 xor edx, edx",
+        "5d34b34 mov ecx, 4",
+        "5d34b39 pxor xmm0, xmm0",
+        "5d34b3d mov word ptr [rax + 0x20], dx",
+        "5d34b41 mov rdx, qword ptr [rip - 0x58daf18]",
+        "5d34b48 mov rsi, qword ptr [rip - 0x58db717]",
+        "5d34b4f mov word ptr [rax + 0x30], cx",
+        "5d34b53 mov qword ptr [rax + 0x60], rdx"
+      ],
+      [
+        "5d34b5e mov rcx, qword ptr [rip - 0x58daf2d]",
+        "5d34b65 mov qword ptr [rax + 0x98], rdx",
+        "5d34b6c mov qword ptr [rax + 0xa0], rdx",
+        "5d34b73 movzx edx, word ptr [rip - 0x58e262a]",
+        "5d34b7a mov qword ptr [rax + 0x28], rsi",
+        "5d34b7e xor esi, esi",
+        "5d34b80 mov qword ptr [rax + 0x10], 0x1000100",
+        "5d34b88 mov qword ptr [rax + 0x18], 0",
+        "5d34b90 mov qword ptr [rax + 0x58], 0x1000",
+        "5d34b98 mov dword ptr [rax + 0x68], 1"
+      ],
+      [
+        "5d34bdc mov word ptr [rax + 0xc8], dx",
+        "5d34be3 mov byte ptr [rax + 0xca], 0",
+        "5d34bea mov qword ptr [rax + 0xcc], rcx",
+        "5d34bf1 mov word ptr [rax + 0xd4], dx"
+      ],
+      [
+        "5eab143 shl rbx, 8",
+        "5eab147 add rcx, 8",
+        "5eab14b or rbx, 0x16",
+        "5eab14f mov qword ptr [rcx - 8], rbx"
+      ],
+      [
+        "60f33d2 movq xmm0, qword ptr [rbx + 0xcc]",
+        "60f33da movdqu xmm1, xmmword ptr [rbx + 0xe8]",
+        "60f33e2 mov word ptr [rsp + 0xc8], ax",
+        "60f33ea pshufd xmm2, xmm0, 0xe5",
+        "60f33ef movzx eax, byte ptr [rbx + 0xca]",
+        "60f33f6 movq qword ptr [rsp + 0xcc], xmm0",
+        "60f33ff mov byte ptr [rsp + 0xca], al",
+        "60f3406 movzx eax, word ptr [rbx + 0xd4]",
+        "60f340d movups xmmword ptr [rsp + 0xe8], xmm1",
+        "60f3415 mov word ptr [rsp + 0xd4], ax"
+      ],
+      [
+        "60f3448 movd eax, xmm2",
+        "60f344c test eax, eax",
+        "60f344e jne 0x60f345b",
+        "60f3450 cmp byte ptr [rsp + 0x30], 1",
+        "60f3455 jne 0x60f3550"
+      ],
+      [
+        "60f3578 mov dword ptr [rsp + 0xd0], 1",
+        "60f3583 jmp 0x60f345b"
+      ],
+      [
+        "60e9a16 movzx eax, word ptr [r14 + 0xd4]",
+        "60e9a1e movq xmm0, rdx",
+        "60e9a23 mov qword ptr [rbx + 0x658], 0",
+        "60e9a2e movhps xmm0, qword ptr [rbp - 0xd8]",
+        "60e9a35 mov word ptr [rbx + 0x624], ax"
+      ],
+      [
+        "60e9f5c xor eax, eax",
+        "60e9f5e cmp dword ptr [r14 + 0xd0], 3",
+        "60e9f66 jbe 0x60e9f73",
+        "60e9f68 movzx eax, byte ptr [r14 + 0xd5]",
+        "60e9f70 xor eax, 1",
+        "60e9f73 mov r14, qword ptr [rbp - 0x98]",
+        "60e9f7a mov byte ptr [rbx + 0xb98], al"
+      ],
+      [
+        "60ea300 movsx edi, byte ptr [rbx + 0x570]",
+        "60ea307 movzx ecx, byte ptr [rbx + 0xb98]",
+        "60ea30e mov rax, qword ptr [rbx + 0x648]",
+        "60ea315 cmp dil, 2",
+        "60ea319 je 0x60ea9d0",
+        "60ea31f mov r8, qword ptr [rbp - 0xa0]",
+        "60ea326 lea rdx, [rbx + 0x7c0]",
+        "60ea32d mov rsi, rax",
+        "60ea330 call 0x61471e0"
+      ],
+      [
+        "61471fa cmp dil, 2",
+        "61471fe je 0x61474a8",
+        "6147204 jg 0x61473a0",
+        "614720a test dil, dil",
+        "614720d je 0x61474c8",
+        "6147213 cmp dil, 1",
+        "6147217 jne 0x61474a0"
+      ],
+      [
+        "61473a0 cmp dil, 3",
+        "61473a4 jne 0x61474a0",
+        "61473aa mov edi, 0x190",
+        "61473af call 0x63f0dd0",
+        "61473b4 mov r12d, dword ptr [r13 + 0x68]",
+        "61473b8 xor r8d, r8d",
+        "61473bb mov edx, 1",
+        "61473c0 mov rbx, rax",
+        "61473c3 mov eax, dword ptr [r13 + 0xd0]"
+      ],
+      [
+        "614743f mov byte ptr [rbx + 0x158], bpl",
+        "6147446 mov byte ptr [rbx + 0x15a], 1",
+        "614744d movdqu xmm6, xmmword ptr [rax]",
+        "6147451 mov byte ptr [rbx + 0x15b], r15b",
+        "6147458 movups xmmword ptr [rbx + 0x160], xmm6",
+        "614745f lea rax, [rbx + 0x180]",
+        "6147466 mov byte ptr [rbx + 0x180], 0",
+        "614746d cmp dword ptr [rsp + 0x14], 2",
+        "6147472 mov qword ptr [rbx + 0x170], rax",
+        "6147479 mov qword ptr [rbx + 0x178], 0",
+        "6147484 setbe byte ptr [rbx + 0x159]"
+      ],
+      [
+        "61474d2 mov r12d, dword ptr [r13 + 0x68]",
+        "61474d6 xor r8d, r8d",
+        "61474d9 mov edx, 1",
+        "61474de mov rbx, rax",
+        "61474e1 mov eax, dword ptr [r13 + 0xd0]"
+      ],
+      [
+        "614755d mov byte ptr [rbx + 0x158], bpl",
+        "6147564 mov byte ptr [rbx + 0x15a], 0",
+        "614756b movdqu xmm4, xmmword ptr [rax]",
+        "614756f mov byte ptr [rbx + 0x15b], r15b",
+        "6147576 movups xmmword ptr [rbx + 0x160], xmm4",
+        "614757d jmp 0x614745f"
+      ],
+      [
+        "614548c cmp byte ptr [rbx + 0x159], 0",
+        "6145493 mov rcx, qword ptr [r12]",
+        "6145497 lea r15, [rsp + 0x50]",
+        "614549c mov rax, qword ptr [r12 + 8]",
+        "61454a1 je 0x61456a0"
+      ],
+      [
+        "61456a0 mov rdx, qword ptr [rbx + 8]",
+        "61456a4 mov rsi, qword ptr [r13]",
+        "61456a8 sub rax, 8",
+        "61456ac mov rdx, qword ptr [rdx + 8]",
+        "61456b0 lea rdi, [rdx + 0x20]",
+        "61456b4 mov rdx, qword ptr [rdx + 0x20]",
+        "61456b8 mov r8, qword ptr [rdx + 0x10]",
+        "61456bc mov rdx, qword ptr [r13 + 8]",
+        "61456c0 mov qword ptr [rsp + 0x50], rsi",
+        "61456c5 lea rsi, [rsp + 0x40]",
+        "61456ca mov qword ptr [rsp + 0x40], rcx",
+        "61456cf sub rdx, 8",
+        "61456d3 mov qword ptr [rsp + 0x48], rax",
+        "61456d8 mov qword ptr [rsp + 0x58], rdx",
+        "61456dd mov rdx, r15",
+        "61456e0 call r8",
+        "61456e3 test eax, eax",
+        "61456e5 jne 0x61454a7",
+        "61456eb mov byte ptr [rbx + 0x159], 1",
+        "61456f2 jmp 0x61454a7"
+      ],
+      [
+        "614553f call 0x61680c0",
+        "6145544 cmp byte ptr [rbx + 0x158], 0",
+        "614554b je 0x614557c",
+        "614554d cmp qword ptr [rbx + 0x160], 0",
+        "6145555 je 0x6145700",
+        "614555b lea r12, [rsp + 0x90]",
+        "6145563 movzx edx, byte ptr [rbx + 0x15a]",
+        "614556a lea rcx, [rbx + 0x160]",
+        "6145571 mov rdi, r15",
+        "6145574 mov rsi, r12",
+        "6145577 call 0x61680c0"
+      ],
+      [
+        "61455d7 call 0x612a1b0",
+        "61455dc cmp byte ptr [rbx + 0x159], 0",
+        "61455e3 jne 0x6145628"
+      ],
+      [
+        "612a29a test r14, r14",
+        "612a29d je 0x612a2aa",
+        "612a29f cmp byte ptr [r13 + 5], 0",
+        "612a2a4 jne 0x612a4a8",
+        "612a2aa mov rdx, qword ptr [rbp + 8]",
+        "612a2ae mov rsi, qword ptr [rbp]"
+      ],
+      [
+        "60ebf41 mov rax, qword ptr [rbx + 8]",
+        "60ebf45 cmp byte ptr [rax + 0x624], 0",
+        "60ebf4c je 0x60ec110",
+        "60ebf52 mov ecx, 9",
+        "60ebf57 mov rdx, r13",
+        "60ebf5a mov rsi, r14",
+        "60ebf5d mov rdi, rbx",
+        "60ebf60 call 0x60e7880"
+      ],
+      [
+        "60ec110 xor r9d, r9d",
+        "60ec113 mov r8d, 9",
+        "60ec119 mov rcx, r13",
+        "60ec11c xor edx, edx",
+        "60ec11e mov rsi, r14",
+        "60ec121 mov rdi, rbx",
+        "60ec124 call 0x60e7200"
+      ],
+      [
+        "61204ca movdqa xmm6, xmmword ptr [rbp - 0x300]",
+        "61204d2 movdqa xmm4, xmmword ptr [rbp - 0x320]",
+        "61204da movups xmmword ptr [r12 + 0x150], xmm0",
+        "61204e3 movdqa xmm5, xmmword ptr [rbp - 0x310]",
+        "61204eb movups xmmword ptr [r12 + 0x188], xmm6"
+      ],
+      [
+        "6120531 lea rax, [rip + 0x3b40a0]",
+        "6120538 lea r9, [rbp - 0x388]",
+        "612053f mov qword ptr [rsi + 8], r12",
+        "6120543 mov rcx, qword ptr [rbp - 0x398]",
+        "612054a mov rdi, r15",
+        "612054d add rax, 0x10",
+        "6120551 mov rdx, qword ptr [rbp - 0x3b0]",
+        "6120558 mov qword ptr [rbp - 0x390], 0",
+        "6120563 mov qword ptr [rsi], rax"
+      ],
+      [
+        "61053bc cmp qword ptr [rcx + 0x28], 0",
+        "61053c1 lea r15, [rcx + 0x248]",
+        "61053c8 mov qword ptr [rbp - 0x420], rcx",
+        "61053cf sete byte ptr [r12 + 0x246]",
+        "61053d8 mov rdx, qword ptr [rax + 8]",
+        "61053dc cmp qword ptr [rcx + 0x30], 0",
+        "61053e1 mov rdi, r15",
+        "61053e4 sete byte ptr [r12 + 0x247]"
+      ],
+      [
+        "610540c mov rax, qword ptr [rax + 0x40]",
+        "6105410 mov eax, dword ptr [rax]",
+        "6105412 mov byte ptr [r12 + 0x1f0], al",
+        "610541a mov edx, eax",
+        "610541c lea rax, [rip + 0x402f1d]",
+        "6105423 cmp dl, 3",
+        "6105426 mov rdi, r15",
+        "6105429 mov qword ptr [rbp - 0x428], rcx",
+        "6105430 sete byte ptr [r12 + 0x245]"
+      ],
+      [
+        "611ef4d mov rax, qword ptr [rax + 8]",
+        "611ef51 mov rdi, qword ptr [rax + 0x1a0]",
+        "611ef58 mov qword ptr [rax + 0x1a0], rsi"
+      ],
+      [
+        "610177b movsx eax, byte ptr [rcx + 0x1f0]",
+        "6101782 mov r10, qword ptr [rsp + 0x1b0]",
+        "610178a mov r11, qword ptr [rsp + 0x1b8]",
+        "6101792 cmp al, 2",
+        "6101794 je 0x6101a20",
+        "610179a jg 0x61017e8",
+        "610179c test al, al",
+        "610179e je 0x61019c0",
+        "61017a4 cmp al, 1",
+        "61017a6 jne 0x6101aa0"
+      ],
+      [
+        "61017e8 cmp al, 3",
+        "61017ea je 0x61019c0"
+      ],
+      [
+        "61019c0 sub rsp, 8",
+        "61019c4 movzx r15d, r15b",
+        "61019c8 movzx r9d, r9b",
+        "61019cc movzx r8d, r12b",
+        "61019d0 push r11",
+        "61019d2 push r10",
+        "61019d4 push r15",
+        "61019d6 mov rcx, r14",
+        "61019d9 mov rdx, r13",
+        "61019dc mov rsi, rbx",
+        "61019df mov rdi, rbp",
+        "61019e2 call 0x61295c0"
+      ],
+      [
+        "6129677 lea rdx, [rip + 0x3ab152]",
+        "612967e add rdx, 0x10",
+        "6129682 mov qword ptr [rax], rdx"
+      ],
+      [
+        "614801c lea r9, [rip + 0x3b817d]",
+        "6148023 push 0",
+        "6148025 lea r8, [rcx + 0x188]",
+        "614802c mov rdx, qword ptr [rbp - 0x50]",
+        "6148030 mov rdi, r12",
+        "6148033 mov rcx, qword ptr [rbp - 0x58]",
+        "6148037 mov rsi, qword ptr [rbp - 0x48]",
+        "614803b push rbx",
+        "614803c push 0",
+        "614803e push qword ptr [rbp - 0x68]",
+        "6148041 push qword ptr [rbp - 0x60]",
+        "6148044 push qword ptr [rbp - 0x70]",
+        "6148047 call 0x6115a50"
+      ],
+      [
+        "6129440 mov rax, qword ptr [rbx + 8]",
+        "6129444 sub rsp, 8",
+        "6129448 mov rdi, qword ptr [rbp - 0x60]",
+        "612944c xor r8d, r8d",
+        "612944f mov rdx, qword ptr [r14 + 0x230]",
+        "6129456 mov r9d, 1",
+        "612945c mov rax, qword ptr [rax + 8]",
+        "6129460 mov rcx, qword ptr [rax + 0x110]",
+        "6129467 mov rsi, qword ptr [rcx + 8]",
+        "612946b movzx ecx, byte ptr [rax + 0x247]",
+        "6129472 push 0",
+        "6129474 push 0",
+        "6129476 push rcx",
+        "6129477 movzx ecx, byte ptr [rax + 0x246]",
+        "612947e movzx eax, byte ptr [rax + 0x245]",
+        "6129485 push rcx",
+        "6129486 mov rcx, r15",
+        "6129489 push rax",
+        "612948a call 0x60f5600"
+      ],
+      [
+        "60f5621 mov eax, dword ptr [rsp + 0xc8]",
+        "60f5628 mov qword ptr [rsp + 8], rsi",
+        "60f562d mov r15d, dword ptr [rsp + 0xc0]",
+        "60f5635 mov r14, qword ptr [rsp + 0xe0]",
+        "60f563d mov dword ptr [rsp + 0x14], eax",
+        "60f5641 mov eax, dword ptr [rsp + 0xd0]",
+        "60f5648 mov dword ptr [rsp + 0x18], eax"
+      ],
+      [
+        "60f5707 movzx eax, byte ptr [rsp + 0x14]",
+        "60f570c mov qword ptr [rbx + 0x110], 0xffffffffffffffff",
+        "60f5717 xor eax, 1",
+        "60f571a mov byte ptr [rbx + 0x121], r15b",
+        "60f5721 mov byte ptr [rbx + 0x88], al",
+        "60f5727 movzx eax, byte ptr [rsp + 0x18]",
+        "60f572c mov qword ptr [rbx + 0x118], 0",
+        "60f5737 xor eax, 1",
+        "60f573a movups xmmword ptr [rbx + 0x38], xmm3",
+        "60f573e mov byte ptr [rbx + 0x120], al"
+      ],
+      [
+        "60f5934 lea rdx, [rip + 0x3de865]",
+        "60f593b punpcklqdq xmm0, xmm0",
+        "60f593f movups xmmword ptr [rbx + 0x58], xmm1",
+        "60f5943 movups xmmword ptr [rbx + 0x48], xmm0",
+        "60f5947 movq xmm0, rax",
+        "60f594c add rdx, 0x10"
+      ],
+      [
+        "610a50f lea rax, [rip + 0x3c9c8a]",
+        "610a516 punpcklqdq xmm0, xmm0",
+        "610a51a mov byte ptr [rbp - 0x240], 1",
+        "610a521 add rax, 0x10",
+        "610a525 movaps xmmword ptr [rbp - 0x280], xmm0",
+        "610a52c pcmpeqd xmm0, xmm0",
+        "610a530 mov qword ptr [rbp - 0x310], rax"
+      ],
+      [
+        "610a5e5 mov rcx, rbx",
+        "610a5e8 mov rdi, r12",
+        "610a5eb call 0x60ff3b0",
+        "610a5f0 mov r14, rax",
+        "610a5f3 xor eax, eax",
+        "610a5f5 mov byte ptr [rbp - 0x591], 0",
+        "610a5fc mov rsi, qword ptr [rbp - 0x608]",
+        "610a603 cmp r14, rbx",
+        "610a606 mov rdi, r14"
+      ],
+      [
+        "60ff3b4 mov rax, qword ptr [rdi + 8]",
+        "60ff3b8 movzx edx, dl",
+        "60ff3bb mov rdi, qword ptr [rax + 0x1a0]",
+        "60ff3c2 mov rax, qword ptr [rdi]",
+        "60ff3c5 jmp qword ptr [rax + 0x10]"
+      ],
+      [
+        "610a62f mov rax, qword ptr [r14]",
+        "610a632 call qword ptr [rax + 0x28]",
+        "610a635 mov rax, qword ptr [r14]",
+        "610a638 mov rdx, qword ptr [rax + 0x10]",
+        "610a63c cmp rdx, qword ptr [rip + 0x3e369d]",
+        "610a643 jne 0x610b606",
+        "610a649 mov ebx, dword ptr [r14 + 0x40]",
+        "610a64d cmp dword ptr [r14 + 0x44], ebx",
+        "610a651 jae 0x610b7ad",
+        "610a657 lea rbx, [rbp - 0x550]",
+        "610a65e mov rsi, r14",
+        "610a661 mov rdi, rbx",
+        "610a664 call qword ptr [rax + 0x60]",
+        "610a667 mov rax, qword ptr [rbp - 0x538]",
+        "610a66e test rax, rax",
+        "610a671 je 0x610a680",
+        "610a673 cmp byte ptr [rbp - 0x635], 0",
+        "610a67a je 0x610b8e0"
+      ],
+      [
+        "60f41b0 endbr64",
+        "60f41b4 push r15",
+        "60f41b6 push r14",
+        "60f41b8 push r13",
+        "60f41ba push r12",
+        "60f41bc push rbp",
+        "60f41bd push rbx",
+        "60f41be mov rbx, rdi",
+        "60f41c1 sub rsp, 8",
+        "60f41c5 mov rax, qword ptr [rdi]",
+        "60f41c8 call qword ptr [rax + 0xd8]"
+      ],
+      [
+        "60f7c2b movdqu xmm0, xmmword ptr [rbp]",
+        "60f7c30 cmp byte ptr [rbx + 0x88], 0",
+        "60f7c37 movaps xmmword ptr [rsp + 0x50], xmm0",
+        "60f7c3c je 0x60f7c4b",
+        "60f7c3e mov rax, qword ptr [rbp + 8]",
+        "60f7c42 sub rax, 8",
+        "60f7c46 mov qword ptr [rsp + 0x58], rax"
+      ],
+      [
+        "60f7c7a cmp qword ptr [rbx + 0x128], 0",
+        "60f7c82 mov dword ptr [rsp + 0x48], 0",
+        "60f7c8a je 0x60f7ea0"
+      ],
+      [
+        "60f7ea0 movzx ecx, byte ptr [rbx + 0x120]",
+        "60f7ea7 mov eax, dword ptr [rbx + 0x40]",
+        "60f7eaa mov byte ptr [rsp + 0x28], cl",
+        "60f7eae test cl, cl",
+        "60f7eb0 jne 0x60f8240",
+        "60f7eb6 test eax, eax",
+        "60f7eb8 je 0x60f8128",
+        "60f7ebe mov edx, dword ptr [rbx + 0x38]"
+      ],
+      [
+        "60f8240 test eax, eax",
+        "60f8242 je 0x60f8128",
+        "60f8248 mov edx, dword ptr [rbx + 0x38]",
+        "60f824b mov r13, 0xffffffffffffffff",
+        "60f8252 lea esi, [rdx - 1]",
+        "60f8255 mov qword ptr [rsp], rsi"
+      ],
+      [
+        "60f8270 mov rcx, qword ptr [rsp]",
+        "60f8274 mov rsi, rax",
+        "60f8277 sub rcx, r13",
+        "60f827a add rcx, 1",
+        "60f827e mov rdx, rcx",
+        "60f8281 shr rdx, 0x3f",
+        "60f8285 add rdx, rcx",
+        "60f8288 sar rdx, 1",
+        "60f828b lea r15, [rdx + r13]",
+        "60f828f mov rdx, qword ptr [rbx + 0x30]",
+        "60f8293 mov ecx, r15d",
+        "60f8296 lea rcx, [rdx + rcx*4]",
+        "60f829a mov ecx, dword ptr [rcx + rax]",
+        "60f829d sub rsi, rcx",
+        "60f82a0 lea rdi, [rdx + rcx]",
+        "60f82a4 cmp rsi, 2",
+        "60f82a8 jle 0x60f8120",
+        "60f82ae movzx r12d, byte ptr [rdi]",
+        "60f82b2 lea rbp, [rdi + 2]",
+        "60f82b6 mov dword ptr [rsp + 0x130], r12d",
+        "60f82be movzx r8d, byte ptr [rdi + 1]"
+      ],
+      [
+        "60f832c mov r12d, dword ptr [rsp + 0x130]",
+        "60f8334 test r12d, r12d",
+        "60f8337 jne 0x60f8120"
+      ],
+      [
+        "60f7cd4 mov rdx, qword ptr [rbx + 0x30]",
+        "60f7cd8 mov ecx, dword ptr [rbx + 0x40]",
+        "60f7cdb mov dword ptr [rbx + 0x3c], r12d",
+        "60f7cdf mov rdi, rbx",
+        "60f7ce2 mov qword ptr [rbx + 0x58], 0",
+        "60f7cea add rax, rdx",
+        "60f7ced mov eax, dword ptr [rax + rcx]",
+        "60f7cf0 mov qword ptr [rbx + 0xe0], 0",
+        "60f7cfb add rdx, rax",
+        "60f7cfe mov qword ptr [rbx + 0xd8], rdx",
+        "60f7d05 call 0x60f5f30"
+      ],
+      [
+        "60f7d50 call 0x60f5f30",
+        "60f7d55 mov eax, dword ptr [rbx + 0x44]",
+        "60f7d58 cmp eax, dword ptr [rbx + 0x40]",
+        "60f7d5b jae 0x60f7db0",
+        "60f7d5d cmp dword ptr [rsp], eax",
+        "60f7d60 je 0x60f7db0",
+        "60f7d62 cmp byte ptr [rbx + 0x88], 0",
+        "60f7d69 mov r13, qword ptr [rbx + 0x28]",
+        "60f7d6d mov rbp, qword ptr [rbx + 0x58]",
+        "60f7d71 mov r12, qword ptr [rbx + 0x50]",
+        "60f7d75 je 0x60f8060"
+      ],
+      [
+        "60f7da4 call qword ptr [rax + 0x10]",
+        "60f7da7 test eax, eax",
+        "60f7da9 js 0x60f7d40"
+      ],
+      [
+        "60f8060 mov rax, qword ptr [rsp + 0x58]",
+        "60f8065 mov r14, qword ptr [rbx + 0x110]",
+        "60f806c lea rdx, [rbp - 8]",
+        "60f8070 mov rcx, qword ptr [rsp + 0x50]",
+        "60f8075 sub rax, 8",
+        "60f8079 cmp r14, -1",
+        "60f807d je 0x60f8190"
+      ],
+      [
+        "60f81f4 call qword ptr [rax + 0x10]",
+        "60f81f7 test eax, eax",
+        "60f81f9 jne 0x60f7da7",
+        "60f81ff mov rdx, qword ptr [rsp + 0x50]",
+        "60f8204 mov rax, qword ptr [rsp + 0x58]",
+        "60f8209 mov rsi, qword ptr [r12 + rbp - 8]",
+        "60f820e cmp qword ptr [rdx + rax - 8], rsi",
+        "60f8213 jae 0x60f7db0",
+        "60f8219 jmp 0x60f7d40"
+      ],
+      [
+        "60f5f49 movzx r12d, byte ptr [rdi + 0x120]",
+        "60f5f51 mov rax, qword ptr fs:[0x28]",
+        "60f5f5a mov qword ptr [rsp + 0x48], rax",
+        "60f5f5f xor eax, eax",
+        "60f5f61 mov rax, qword ptr [rdi + 0xe0]",
+        "60f5f68 add rax, qword ptr [rdi + 0xd8]",
+        "60f5f6f mov ecx, dword ptr [rbx + 0x40]",
+        "60f5f72 sub rax, rdx",
+        "60f5f75 mov r8d, eax",
+        "60f5f78 mov dword ptr [rbx + 0x44], eax",
+        "60f5f7b lea rdi, [rdx + r8]",
+        "60f5f7f mov rsi, rcx",
+        "60f5f82 lea rbp, [rdx + rcx]",
+        "60f5f86 test r12b, r12b",
+        "60f5f89 je 0x60f6160"
+      ],
+      [
+        "60f5fd5 movzx eax, byte ptr [rdi]",
+        "60f5fd8 mov dword ptr [rsp + 0x20], eax",
+        "60f5fdc movzx esi, byte ptr [rdi + 1]",
+        "60f5fe0 mov edx, eax",
+        "60f5fe2 or dl, sil",
+        "60f5fe5 mov dword ptr [rsp + 0x30], esi",
+        "60f5fe9 js 0x60f6298",
+        "60f5fef lea rbp, [rdi + 2]",
+        "60f5ff3 mov r13d, eax",
+        "60f5ff6 cmp qword ptr [rbx + 0x58], r13",
+        "60f5ffa jb 0x60f6210",
+        "60f6000 mov r8d, dword ptr [rsp + 0x30]",
+        "60f6005 test eax, eax",
+        "60f6007 jne 0x60f6330",
+        "60f600d lea rdi, [rbp + r8]",
+        "60f6012 mov qword ptr [rbx + 0x50], rbp",
+        "60f6016 xor r12d, r12d",
+        "60f6019 mov qword ptr [rbx + 0x58], r8"
+      ],
+      [
+        "60f6068 cmp byte ptr [rbx + 0x120], 0",
+        "60f606f jne 0x60f62f0",
+        "60f6075 cmp qword ptr [rbx + 0x150], 0",
+        "60f607d je 0x60f6156"
+      ],
+      [
+        "60f60a1 movzx ecx, byte ptr [rbx + 0x121]",
+        "60f60a8 lea rdx, [rsp + 0x20]",
+        "60f60ad lea rdi, [rsp + 0x30]",
+        "60f60b2 call 0x6168220",
+        "60f60b7 mov rdx, qword ptr [rbx + 0xd8]",
+        "60f60be mov rax, qword ptr [rsp + 0x20]",
+        "60f60c3 mov rbp, qword ptr [rbx + 0x150]",
+        "60f60ca sub rax, rdx"
+      ],
+      [
+        "60f6160 cmp rdi, rbp",
+        "60f6163 jae 0x60f5f94",
+        "60f6169 movzx edx, byte ptr [rdi]",
+        "60f616c mov dword ptr [rsp + 0x1c], edx",
+        "60f6170 movzx ecx, byte ptr [rdi + 1]",
+        "60f6174 mov eax, edx",
+        "60f6176 mov dword ptr [rsp + 0x20], ecx",
+        "60f617a movzx r8d, byte ptr [rdi + 2]",
+        "60f617f or eax, ecx",
+        "60f6181 or al, r8b",
+        "60f6184 mov dword ptr [rsp + 0x30], r8d",
+        "60f6189 js 0x60f6220",
+        "60f618f lea rbp, [rdi + 3]",
+        "60f6193 mov r13d, edx",
+        "60f6196 cmp qword ptr [rbx + 0x58], r13",
+        "60f619a jb 0x60f6210"
+      ],
+      [
+        "60f62f0 mov eax, dword ptr [rbx + 0x40]",
+        "60f62f3 add rax, qword ptr [rbx + 0x30]",
+        "60f62f7 xor r8d, r8d",
+        "60f62fa lea rsi, [rbx + 0x130]",
+        "60f6301 sub rax, rdi",
+        "60f6304 test r12b, r12b",
+        "60f6307 mov qword ptr [rsp + 0x20], rdi",
+        "60f630c mov qword ptr [rsp + 0x28], rax",
+        "60f6311 cmovne r8, rsi",
+        "60f6315 jmp 0x60f60a1"
+      ],
+      [
+        "60f637f mov edx, dword ptr [rsp + 0x20]",
+        "60f6383 mov qword ptr [rbx + 0x58], r15",
+        "60f6387 mov qword ptr [rbx + 0xe0], 0",
+        "60f6392 mov qword ptr [rbx + 0x50], rax",
+        "60f6396 mov eax, dword ptr [rsp + 0x30]",
+        "60f639a lea rdi, [rbp + rax]",
+        "60f639f mov qword ptr [rbx + 0xd8], rdi",
+        "60f63a6 test edx, edx",
+        "60f63a8 jne 0x60f6068",
+        "60f63ae jmp 0x60f602f"
+      ],
+      [
+        "60f386b cmp byte ptr [rsi + 0x120], 0",
+        "60f3872 jne 0x60f387e",
+        "60f3874 cmp qword ptr [rsi + 0x150], 0",
+        "60f387c je 0x60f38b0",
+        "60f387e movdqu xmm1, xmmword ptr [rsi + 0x130]",
+        "60f3886 movdqu xmm2, xmmword ptr [rsi + 0x140]",
+        "60f388e movups xmmword ptr [rax], xmm1",
+        "60f3891 movups xmmword ptr [rax + 0x10], xmm2"
+      ],
+      [
+        "60f38b0 movdqu xmm3, xmmword ptr [rsi + 0xd8]",
+        "60f38b8 movzx ecx, byte ptr [rsi + 0x121]",
+        "60f38bf pcmpeqd xmm0, xmm0",
+        "60f38c3 xor r8d, r8d",
+        "60f38c6 mov qword ptr [rsp + 8], rdi",
+        "60f38cb lea rdx, [rsp + 0x10]",
+        "60f38d0 lea rdi, [rsp + 0x20]",
+        "60f38d5 lea rax, [rip - 0x5cbc1df]",
+        "60f38dc lea rsi, [rsp + 0x30]",
+        "60f38e1 movaps xmmword ptr [rsp + 0x30], xmm0",
+        "60f38e6 mov qword ptr [rsp + 0x40], rax",
+        "60f38eb mov qword ptr [rsp + 0x48], 0",
+        "60f38f4 movaps xmmword ptr [rsp + 0x10], xmm3",
+        "60f38f9 call 0x6168220"
+      ],
+      [
+        "616824e test r8, r8",
+        "6168251 je 0x6168370"
+      ],
+      [
+        "616829b mov rax, qword ptr [r13]",
+        "616829f mov qword ptr [rbx + 8], rcx",
+        "61682a3 mov rcx, qword ptr [r13 + 8]",
+        "61682a7 add rax, rcx",
+        "61682aa add rax, 5",
+        "61682ae mov qword ptr [r12], rax",
+        "61682b2 mov rax, rdx",
+        "61682b5 shr rdx, 1",
+        "61682b8 and eax, 1",
+        "61682bb neg rax",
+        "61682be xor rax, rdx",
+        "61682c1 add rax, rcx",
+        "61682c4 mov qword ptr [r12 + 8], rax",
+        "61682c9 test r14b, r14b",
+        "61682cc jne 0x61683a8"
+      ],
+      [
+        "61683a8 mov rdi, qword ptr [rbx]",
+        "61683ab mov r13, qword ptr [rbx + 8]",
+        "61683af mov dword ptr [rsp + 0x20], 0",
+        "61683b7 add r13, rdi",
+        "61683ba cmp rdi, r13",
+        "61683bd jae 0x61683ca",
+        "61683bf movzx edx, byte ptr [rdi]",
+        "61683c2 test dl, dl",
+        "61683c4 jns 0x6168460",
+        "61683ca mov rdx, r15",
+        "61683cd mov rsi, r13",
+        "61683d0 call 0x61bd4f0",
+        "61683d5 test rax, rax",
+        "61683d8 je 0x6168410",
+        "61683da mov edx, dword ptr [rsp + 0x20]",
+        "61683de sub r13, rax",
+        "61683e1 mov edx, edx",
+        "61683e3 mov qword ptr [rbx], rax",
+        "61683e6 mov qword ptr [rbx + 8], r13",
+        "61683ea cmp r13, rdx",
+        "61683ed jb 0x6168410"
+      ],
+      [
+        "610b8e7 mov rcx, qword ptr [rbp - 0x608]",
+        "610b8ee sub rax, 8",
+        "610b8f2 mov rdx, qword ptr [rsi + 8]",
+        "610b8f6 mov rdx, qword ptr [rdx + 0x110]",
+        "610b8fd mov r13, qword ptr [rdx + 8]",
+        "610b901 mov rdx, qword ptr [rbp - 0x540]",
+        "610b908 mov qword ptr [rbp - 0x528], rax",
+        "610b90f mov rax, qword ptr [rcx + 8]",
+        "610b913 mov qword ptr [rbp - 0x530], rdx",
+        "610b91a mov rdx, qword ptr [rcx]",
+        "610b91d mov qword ptr [rbp - 0x5a8], rax",
+        "610b924 sub rax, 8"
+      ],
+      [
+        "610b97e lea rdx, [rbp - 0x530]",
+        "610b985 lea rsi, [rbp - 0x560]",
+        "610b98c call qword ptr [rax + 0x10]",
+        "610b98f test eax, eax",
+        "610b991 jns 0x610a680",
+        "610b997 jmp 0x610b7ad"
+      ],
+      [
+        "610a762 xor r8d, r8d",
+        "610a765 mov rdx, rbx"
+      ],
+      [
+        "610a86e mov r9, qword ptr [rbp - 0x5b8]",
+        "610a875 mov rcx, qword ptr [rbp - 0x5b0]",
+        "610a87c mov rsi, qword ptr [rbp - 0x5e8]",
+        "610a883 push 0",
+        "610a885 push 0",
+        "610a887 mov rdi, qword ptr [rbp - 0x5e0]",
+        "610a88e push rax",
+        "610a88f call 0x6108fd0"
+      ]
+    ],
+    "index_dictionary": [
+      "0x65001a0",
+      "_ZZN7rocksdb17UncompressionDict12GetEmptyDictEvE10empty_dict"
+    ],
+    "property_names": {
+      "0x61053b5": [
+        "lea rax, [rip + 0x4020a4]",
+        "0x6507460",
+        "_ZN7rocksdb28BlockBasedTablePropertyNames10kIndexTypeB5cxx11E"
+      ],
+      "0x6187692": [
+        "lea rax, [rip + 0x381047]",
+        "0x65086e0",
+        "_ZN7rocksdb20TablePropertiesNames18kIndexKeyIsUserKeyB5cxx11E"
+      ],
+      "0x61876ac": [
+        "lea rdx, [rip + 0x38100d]",
+        "0x65086c0",
+        "_ZN7rocksdb20TablePropertiesNames25kIndexValueIsDeltaEncodedB5cxx11E"
+      ]
+    },
+    "sources": {
+      "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin": "d98e8243f6bb2c50b590be48b2aaed5778e8de93cb669fd6748daa71e0fab0cf",
+      "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-comparison.json": "86a31e3bec91a69b8e58786cd9fc05d42eea1e2009b1f65f617417a417b8b45e",
+      "research/work-items/RE-002-node115-rocksdb-snappy-text-tail/linked-code.bin": "598f6bc1e16a325892af700fc9d80e9c4d55becaed6463bea98db6840b61cd2a",
+      "research/work-items/RE-002-node115-rocksdb-snappy-text-tail/linked-comparison.json": "e5512774f5390273db6446ec9878f51a1933de71363f69be712caece5bbfbd83",
+      "research/work-items/RE-002-node115-vendor-census/bodies.bin": "44ebbe7b8ba45093ba63061bbb02101bd894c46ca818a00d378e0177e9bbb80c",
+      "research/work-items/RE-002-node115-vendor-census/census.json": "cf08908c4648115c71f5e323737047eb7ee0f0e5dc1a80ba7e33d9ec88c66f94"
+    },
+    "virtual": {
+      "0x5f401db": {
+        "cell": "0x64d4640",
+        "initializer": "0x6120531",
+        "instruction": "call qword ptr [rax + 0x58]",
+        "symbol": "_ZTVN7rocksdb15BlockBasedTableE",
+        "target": "0x610a100",
+        "vptr": "0x64d45e8"
+      },
+      "0x60f41c8": {
+        "cell": "0x64d4288",
+        "initializer": "0x60f5934",
+        "instruction": "call qword ptr [rax + 0xd8]",
+        "symbol": "_ZTVN7rocksdb14IndexBlockIterE",
+        "target": "0x60f7b50",
+        "vptr": "0x64d41b0"
+      },
+      "0x60ff3c5": {
+        "cell": "0x64d47f0",
+        "initializer": "0x6129677",
+        "instruction": "jmp qword ptr [rax + 0x10]",
+        "symbol": "_ZTVN7rocksdb23BinarySearchIndexReaderE",
+        "target": "0x6129240",
+        "vptr": "0x64d47e0"
+      },
+      "0x610a632": {
+        "cell": "0x64d41d8",
+        "initializer": "0x610a50f",
+        "instruction": "call qword ptr [rax + 0x28]",
+        "symbol": "_ZTVN7rocksdb14IndexBlockIterE",
+        "target": "0x60f41b0",
+        "vptr": "0x64d41b0"
+      },
+      "0x610a664": {
+        "cell": "0x64d4210",
+        "initializer": "0x610a50f",
+        "instruction": "call qword ptr [rax + 0x60]",
+        "symbol": "_ZTVN7rocksdb14IndexBlockIterE",
+        "target": "0x60f3850",
+        "vptr": "0x64d41b0"
+      }
+    }
+  },
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

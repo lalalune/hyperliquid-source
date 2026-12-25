@@ -1,0 +1,28 @@
+[package]
+name = "info_readers"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[dependencies]
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+sampler = { path = "sampler" }
+indexmap = "2.10.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[patch.crates-io]
+cfg-if = { path = "../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../src/net-utils/vendor/lock_api-0.4.14" }
+parking_lot_core = { path = "../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+scopeguard = { path = "../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../src/net-utils/vendor/smallvec-1.16.6" }
+tikv-jemalloc-sys = { path = "jemalloc-sys" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }

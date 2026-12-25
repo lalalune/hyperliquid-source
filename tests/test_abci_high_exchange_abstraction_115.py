@@ -33,7 +33,10 @@ class ExchangeAbstraction(unittest.TestCase):
             if a in v.FIELDS:
                 w, = [w for w in shard['windows'] if w['start'] == a]
                 self.assertEqual(w['end'], self.node.fdes[a]['end'])
-                self.assertEqual(w['source']['body_sha256'], v.q.sha(src))
+                orig = w
+                while orig['source']['body_sha256'] != v.q.sha(src) and 'prior_candidate' in orig:
+                    orig = orig['prior_candidate']
+                self.assertEqual(orig['source']['body_sha256'], v.q.sha(src))
                 self.assertEqual(w['target_body_sha256'], v.q.sha(self.node.body(a)))
                 jump, = [x for x in r['relocations'] if x['role'] == v.ENUM]
                 target, = [value for value in rows if value['start'] == v.FIELDS[a]]

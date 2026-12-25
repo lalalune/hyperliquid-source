@@ -1,0 +1,18 @@
+RE-009 #3910 Linux #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+compiler 96c7c6e5cd750259944d90561756a74c8f30172da8fd71c60a4f7fe20c0833e2 59 sections, 0 symbol or section renamings
+blanked guard, FDE and LSDA twice, 125 disjoint instructions, 18 helper comparisons
++0x33 config 0x64e0918 -> 0x64f06c0 cell -> cell
++0x5a writer 0x64b80b8 -> 0x64b80b8 other -> data
++0x95 writer 0x64b80b8 -> 0x64b80b8 other -> data
++0x102 writer 0x64b80b8 -> 0x64b80b8 other -> data
++0x143 pattern 0x59dbff0 -> 0x59dbff0 other -> code
++0x1c9 pattern 0x59dbff0 -> 0x59dbff0 other -> code
++0x2bf message 0x44dbf5 -> 0x44dbf5 other -> data
++0x2c6 home_loc 0x64b7e90 -> 0x64b7e90 position -> location
+result {'bytes': 825, 'instructions': 184, 'compiler_equal': 700, 'outside_fields': 673, 'fields': 38, 'placed_equal': 825, 'fde_bytes': 400, 'lsda_bytes': 92, 'prior_differences': 7, 'current_differences': 0, 'writable_cells': 1}
+controls {'byte_mutations': 825, 'truncations': 2, 'shifts': 2, 'displacement_shifts': 76, 'alternatives': {'writer': 43, 'home_loc': 1, 'pattern': 1}}
+registry 18 disjoint helper extents and identities
+3ee7dfca68caff83c0c050a2b5fe9904e70b42e78df17df0b518176bf3bc673f comparison.json
+8ac995416f7f0ddad669d8c30f815bde564089fab67f5d6a2ebc73c43aaf90e3 placed.bin
+b60057c7f18473da1111a12091b214a62471048b45327964a8aaeba4645259fa disassembly.txt
+PASS 38 displacements, 37 immutable references, one static link to a writable cell

@@ -1,0 +1,91 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33
+===== deps exit 101 =====
+   Compiling node115-replica-end-height v0.1.0 ($WORK/fresh/model/src/node115-replica-end-height)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling parking_lot v0.12.5
+   Compiling node115-checkpoint-discovery v0.1.0 ($WORK/fresh/model/src/node115-checkpoint-discovery)
+error: couldn't read `$WORK/fresh/model/src/node115-checkpoint-discovery/src/../../node115-base/src/limited_display.rs`: No such file or directory (os error 2)
+  --> $WORK/fresh/model/src/node115-checkpoint-discovery/src/lib.rs:13:1
+   |
+13 | mod limited_display;
+   | ^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `node115-checkpoint-discovery` (lib) due to 1 previous error
+===== resume exit 101 =====
+  |
+1 | #![doc = include_str!("../README.md")]
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: attribute value must be a literal
+ --> $WORK/fresh/model/src/node115-db/vendor/twox-hash-2.1.5/src/lib.rs:1:10
+  |
+1 | #![doc = include_str!("../README.md")]
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `twox-hash` (lib) due to 2 previous errors
+===== resume2 exit 0 =====
+01031438a47de5c7eaab6678592e415df14d28dd42dba9a28cebb7dcd3863c3d  $WORK/fresh/model/research/work-items/RE-009-node115-storage-shard-router-byte-matches/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 6.04s
+353M	$WORK/fresh/deps
+===== more exit 0 =====
+reverse
+private
+v0
+===== single exit 0 =====
+shared
+private
+v0
+===== binexp exit 0 =====
+shared
+private
+rlib
+private-rlib
+private-v0
+===== repeat exit 0 =====
+01031438a47de5c7eaab6678592e415df14d28dd42dba9a28cebb7dcd3863c3d  $WORK/second/model/research/work-items/RE-009-node115-storage-shard-router-byte-matches/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 1m 02s
+353M	$WORK/second/deps
+===== pert exit 0 =====
+erased
+writer
+writer-erased
+cut
+===== clean exit 0 =====
+$WORK/clean/deps/release/deps/libdb_router-071635e00ea5894c.rlib
+$WORK/clean/deps/release/deps/libnode115_db-5080d3e86a37a8cf.rlib
+$WORK/clean/deps/release/deps/libshard_router-cdbacc869cc97f34.rlib
+writer
+writer-erased
+===== portable exit 0 =====
+node115_db metadata=813c51d7ef137c8f extra-filename=-5080d3e86a37a8cf
+db_router metadata=55e94e8c006d443b extra-filename=-071635e00ea5894c
+shard_router metadata=2983df1f18a1d127 extra-filename=-cdbacc869cc97f34
+writer-bin {326} T=0x495b0 B=0x499d0 N=0x49df0 C=0x4a280 A=0x4a6a0 S=0x4aac0 [{1056}]
+writer-erased-bin {0} T=0x49510 B=0x49930 N=0x49d50 C=0x4a1e0 A=0x4a600 S=0x4aa20 [{1056}]
+===== clean Cargo invocation record =====
+68e7a29f7de55cf070dc851159cbce25c884f02ba8dca3678052ec961e30542f  compare-commands.json
+68e7a29f7de55cf070dc851159cbce25c884f02ba8dca3678052ec961e30542f  base/research/work-items/RE-009-i3910-constructor-proof/cargo-rustc.json
+writer-erased-bin shape and symbol order pass
+TXS 0x49510 0x309fc 0x1dce0 _ZN10inspection13archive_index6db_hub5route17h07528ab04df053a4E
+NUMBERS 0x49d50 0x30aa4 0x1dd68 _ZN10inspection13archive_index6db_hub5route17hd84112cbe2ee7c54E
+BLOCKS 0x49930 0x30a50 0x1dd24 _ZN10inspection13archive_index6db_hub5route17h8f167e1741dd71d1E
+ACCOUNTS 0x4a600 0x30b4c 0x1ddf0 _ZN10inspection12state_tables6db_hub5route17h340a3947787568a8E
+CONTRACTS 0x4a1e0 0x30af8 0x1ddac _ZN10inspection12state_tables6db_hub5route17h0704dc5064a8a880E
+STORAGE 0x4aa20 0x30ba0 0x1de34 _ZN10inspection12state_tables6db_hub5route17he59bac6fc64938e5E
+writer-bin shape and symbol order pass
+TXS 0x495b0 0x30a54 0x1dd00 _ZN10inspection13archive_index6db_hub5route17h07528ab04df053a4E
+NUMBERS 0x49df0 0x30afc 0x1dd88 _ZN10inspection13archive_index6db_hub5route17hd84112cbe2ee7c54E
+BLOCKS 0x499d0 0x30aa8 0x1dd44 _ZN10inspection13archive_index6db_hub5route17h8f167e1741dd71d1E
+ACCOUNTS 0x4a6a0 0x30ba4 0x1de10 _ZN10inspection12state_tables6db_hub5route17h340a3947787568a8E
+CONTRACTS 0x4a280 0x30b50 0x1ddcc _ZN10inspection12state_tables6db_hub5route17h0704dc5064a8a880E
+STORAGE 0x4aac0 0x30bf8 0x1de54 _ZN10inspection12state_tables6db_hub5route17he59bac6fc64938e5E
+PASS relocated Cargo command replay, both applications

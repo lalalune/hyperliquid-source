@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-storage-family-link-125d7e8",
+      "target": "node115",
+      "component": "storage",
+      "label": "RocksDB open_cf FDE (0x125d7e8)",
+      "dependency": "vendored-crates",
+      "address": 19257320,
+      "size": 84,
+      "section": ".eh_frame",
+      "target_body_sha256": "fc612902e4c23119aefe631ac6aacef43ca7a9f975a4c9bf0a6899ef47025907",
+      "evidence": "research/work-items/RE-009-i3910-family-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-family-link/data.bin",
+        "encoding": "binary",
+        "offset": 96,
+        "length": 84,
+        "body_sha256": "fc612902e4c23119aefe631ac6aacef43ca7a9f975a4c9bf0a6899ef47025907"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    },
+    {
+      "id": "node115-storage-family-link-306074",
+      "target": "node115",
+      "component": "storage",
+      "label": "RocksDB open_cf exception table (0x306074)",
+      "dependency": "vendored-crates",
+      "address": 3170420,
+      "size": 316,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "cc76d2b347ff9b0db5fd6dad8c78fb44588182544ed227b973863ed39e88b756",
+      "evidence": "research/work-items/RE-009-i3910-family-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-family-link/data.bin",
+        "encoding": "binary",
+        "offset": 180,
+        "length": 316,
+        "body_sha256": "cc76d2b347ff9b0db5fd6dad8c78fb44588182544ed227b973863ed39e88b756"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    },
+    {
+      "id": "node115-storage-family-link-7bd7da",
+      "target": "node115",
+      "component": "storage",
+      "label": "RocksDB Null column family handle error literal (0x7bd7da)",
+      "dependency": "vendored-crates",
+      "address": 8116186,
+      "size": 43,
+      "section": ".rodata",
+      "target_body_sha256": "d0fcf6f640368fa3e8682f81af74bc836b38498f19976d9fca42b422787ff853",
+      "evidence": "research/work-items/RE-009-i3910-family-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-family-link/data.bin",
+        "encoding": "binary",
+        "offset": 571,
+        "length": 43,
+        "body_sha256": "d0fcf6f640368fa3e8682f81af74bc836b38498f19976d9fca42b422787ff853"
+      },
+      "source_kind": "rocksdb 0.21.0 compiler literal",
+      "boundary_basis": "Complete compiler literal, unique content or adjacent Rust section order"
+    },
+    {
+      "id": "node115-storage-family-link-7bd805",
+      "target": "node115",
+      "component": "storage",
+      "label": "RocksDB Null database error literal (0x7bd805)",
+      "dependency": "vendored-crates",
+      "address": 8116229,
+      "size": 30,
+      "section": ".rodata",
+      "target_body_sha256": "0d013628317140e8daffac930e85bfd97d5b269e5adbf06c7188393f32f06015",
+      "evidence": "research/work-items/RE-009-i3910-family-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-family-link/data.bin",
+        "encoding": "binary",
+        "offset": 614,
+        "length": 30,
+        "body_sha256": "0d013628317140e8daffac930e85bfd97d5b269e5adbf06c7188393f32f06015"
+      },
+      "source_kind": "rocksdb 0.21.0 compiler literal",
+      "boundary_basis": "Complete compiler literal, unique content or adjacent Rust section order"
+    }
+  ]
+}

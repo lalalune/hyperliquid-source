@@ -1,0 +1,48 @@
+build	packet	options	kind
+aad-16	RE-010-alt-action-deserializers	16 codegen units	plain
+aad-24	RE-010-alt-action-deserializers	24 codegen units	plain
+aad-3	RE-010-alt-action-deserializers	3 codegen units	plain
+aad-4	RE-010-alt-action-deserializers	4 codegen units	plain
+aad-5	RE-010-alt-action-deserializers	5 codegen units	plain
+action-serializers	RE-010-alt-action-serializers	codegen units 12, 6, 3	plain
+batch22	RE-011-node115-bridge-identity-batch-22	as the packet builds it	plain
+event-json	RE-011-i3917-bridge-event-json	as the packet builds it	plain
+freeze	RE-011-i3917-freeze-height-10e8	as the packet builds it	plain
+json-readers	RE-001-node115-state-json-readers	as the packet builds it	plain
+member-quorum	RE-011-i3917-bridge-member-quorum	as the packet builds it	plain
+newtypes	RE-008-node115-newtype-deserialize-forwarders	1 codegen units; no thin LTO	plain
+o-01-i3925-vaults-withdraw3	RE-001-i3925-vaults-withdraw3	as the packet builds it	plain
+o-09-i3923-abci-rmp-serde-wave8	RE-009-i3923-abci-rmp-serde-wave8	as the packet builds it	plain
+p06-drops	RE-001-node115-p06-state-drops-ptr	as the packet builds it	plain
+p11	RE-001-node115-p11-newtype-content-shims	-import-instr-limit=38	extra LLVM flags
+pk-drops-16	this packet	build.sh OUT drops 16	plain
+pk-drops-2	this packet	build.sh OUT drops 2	plain
+pk-drops-4	this packet	build.sh OUT drops 4	plain
+pk-drops-6	this packet	build.sh OUT drops 6	plain
+pk-drops-8	this packet	build.sh OUT drops 8	plain
+pk-json-16	this packet	build.sh OUT json 16	plain
+pk-json-4	this packet	build.sh OUT json 4	plain
+pk-writers-16	this packet	build.sh OUT writers 16	plain
+pk-writers-4	this packet	build.sh OUT writers 4	plain
+pk-writers-8	this packet	build.sh OUT writers 8	plain
+q22-10	RE-011-node115-bridge-identity-batch-22	10 codegen units	plain
+q22-2	RE-011-node115-bridge-identity-batch-22	2 codegen units	plain
+q22-3	RE-011-node115-bridge-identity-batch-22	3 codegen units	plain
+q22-4	RE-011-node115-bridge-identity-batch-22	4 codegen units	plain
+q22-6	RE-011-node115-bridge-identity-batch-22	6 codegen units	plain
+q22-7	RE-011-node115-bridge-identity-batch-22	7 codegen units	plain
+sig-add	RE-010-node115-signature-tracker-add	as the packet builds it	plain
+sig-pair-add	RE-010-node115-signature-tracker-pair-add	as the packet builds it	plain
+sig-trackers	RE-011-i3917-bridge-signature-trackers	as the packet builds it	plain
+trackers	RE-001-i3917-bridge-vote-tracker-serializers	as the packet builds it	edited library
+tse	RE-002-node115-trading-state-encoders	codegen units 16, 10, 24, 4, 12, 32	plain
+type-drops	RE-001-node115-state-type-drop-glue	as the packet builds it	plain
+w1-2	RE-011-i3917-bridge-fde-wave1	2 codegen units	plain
+w1-4	RE-011-i3917-bridge-fde-wave1	4 codegen units	plain
+w1-8	RE-011-i3917-bridge-fde-wave1	8 codegen units	plain
+w1	RE-011-i3917-bridge-fde-wave1	16 codegen units	plain
+w5a	RE-011-i3917-bridge-fde-wave5	as the packet builds it	plain
+w7	RE-011-i3917-bridge-fde-wave7	16 codegen units; -inline-threshold=225; -import-instr-limit=72	extra LLVM flags
+w8a	RE-011-i3917-bridge-fde-wave8	16 codegen units; -inline-threshold=225; -import-instr-limit=72	extra LLVM flags
+w8b	RE-011-i3917-bridge-fde-wave8	16 codegen units	plain
+withdrawal-key	RE-011-i3917-bridge-withdrawal-key	as the packet builds it	plain

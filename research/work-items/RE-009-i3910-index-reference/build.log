@@ -1,0 +1,446 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+LLVM (http://llvm.org/):
+  LLVM version 22.1.2-rust-1.95.0-stable
+  Optimized build.
+  Default target: x86_64-unknown-linux-gnu
+  Host CPU: znver5
+LLVM (http://llvm.org/):
+  LLVM version 22.1.2-rust-1.95.0-stable
+  Optimized build.
+  Default target: x86_64-unknown-linux-gnu
+  Host CPU: znver5
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+e5d26426ceed5c6bb0234dfe16e1c0f6ef6a8d0fbd0cdac66a0bf0ea285ea330  research/work-items/RE-009-i3910-index-reference/compile.sh
+b700bc44dca524451fa33c3681f3ff8bb9796e31a30692216768cdb0f6629fb9  research/work-items/RE-009-i3910-index-reference/rebuild.sh
+75af4e0b6a8728932667115ce24ad6927908c00436abc72a97c017a7a49fafd2  src/node115-db/archive-block/lib.rs
+d89c10e552ece7c2e063ba53bcf0e1366009bdd33a030a48c018b6d9c85c250d  src/node115-db/archive-block/wire.rs
+f9797c722632b9d792958be134fe91d57ddff61eaf1702c499d687bd94887c0f  src/node115-db/archive-block/index.rs
+2872a4df085457e91038470975a957b68f5ebdc6929e52d4914d6f1dcc81d94b  src/node115-db/archive-block/reader.rs
+05e08d8d301f1e33742282c1664f3c25fab2b43d0a72ecabeee453f42ecca0b4  src/node115-db/archive-block/stored.rs
+9249675529d5be6e8201a32452b72c82b6b2f9d1e9125e49b219eaab5a88e23d  research/work-items/RE-009-i3910-decode-reference/probe.rs
+657eb00aa18c3ffe3eb76c8ef08a772ffb855316b01546c63a6bc6e1bb916a60  research/work-items/RE-009-i3910-decode-reference/admission.rs
+5b25be14346448b79e41df5168fdfb4b729b94d42225b5b34742b18fde00da62  research/work-items/RE-009-i3910-decode-reference/tags.rs
+c03eca39965940093d39ea4eff79814ba89780090f99538cd3fdd84cd6378797  research/work-items/RE-009-node115-point-reader-shape/point-match.patch
+c8e2908b916bb9e756cde09947a281915cd7c0ba7cbd3e7a3c8f0d0dc0d45d9e  research/work-items/RE-009-i3910-archive-number/lookup.patch
+1911f297b59967fca0d67a4566c2fda144e2b8ba37f4ad9c76bba2539b858ea8  research/work-items/RE-009-node115-archive-index-read/probe.rs
+dfccbb149a49a2e4b5c756ff798350e3159ef3c755bfdd352aaaeb0baa3862a1  src/node115-db/vendor/base64-0.20.0/src/encode.rs
+c8ac16f02e698fff2fd854b5a39ab26b0ee6d4cdb5af8d8a2dedf4b72eff66a5  libanyhow-57fa393fb4cb91af.rlib
+63c0daf9a5bb2681da5e61679ab7d1fa59b70b68b730c9a1515660f75b8390fc  liballoy_consensus-c06f9b7982c7f9bc.rlib
+416b815c3884cdd5136b09a9f92d61832c5d9e6b68aea73743d5d0ee7a14a50a  liballoy_eips-7e758ec606ea62f8.rlib
+bd3d8703fd5fc16eb2f86ed5d9880023f87d2bcde80445cc0ed7eef27e8913e9  liballoy_primitives-6b07b8b2de38ca2a.rlib
+9a679ba02767436279997a00653d2773562baa45df2cc73b14682d2fa1ae67d1  liballoy_serde-2006a144b9470200.rlib
+e55976212b50e5f1fa1904535866aec62a449e9e68c0a2f0bc652b8cd18337e9  libbase64-75f829cc2c6b59f8.rlib
+b2803beeaa9b392bd8ecdf06644c3989779923d6507348535ebfe2b559d2b9a6  libbytes-12320952d67aa931.rlib
+21e205ac441d850970218b179b113cc15788425d6b75be76b9fe742d34870cf1  libnode115_base-0c69fd88f68f1d4e.rlib
+775f508def30fa4894ef9e3efb7cd09fc743292426d4f6fe95f90f76bb6b7e01  libnode115_db-feef5b1b74a548c4.rlib
+d4b0671eb1242d0ac088da479f993785e57f76c087585559fcd89cb6bcc2566e  libnode115_rocksdb_checkpoint-81e40c986e8dfef8.rlib
+81ae37d2ff640d9cdaca4e9d603d639210ce55e3187071e09e8a2308feacc3ba  libonce_cell-551d4466e80d3007.rlib
+3535d38922a46f1e29edd72db042c0baa318838e88a87bfb13fd71914953fad7  librmp_serde-9b16bf7c174b11d5.rlib
+113cd250f33a256f4fa73b5b990b3156f7b67bc97fe9e8b1f6dc0abdc62f1f12  librocksdb-66bf6d434fdeee21.rlib
+1eacb8b6289d1a822b218d30f2d069379d5faf0dc593060ca322d47572f0c552  libserde-7158bd1be4ab4323.rlib
+16a0cc6fd2591132652d87e2b9b8a1aa172b716f00f16a548fbbce96435d5cf3  libserde-e877ae94db079f15.rlib
+c271ed60c50ad71543880962a3f5123f8de0a8d035761302fd4e8f8950fa744b  libserde_json-4d2317295cf70198.rlib
+7709ef97d408533245eeabfeb6f08f378a9cad9825d60c84b0c6373fcf9bd666  libtikv_jemallocator-a957388e6b9f7739.rlib
+Build native
+patching file src/node115-db/archive-block/Cargo.toml
+patching file src/node115-db/archive-block/reader.rs
+patching file src/node115-db/archive-block/stored.rs
+patching file index.rs
+warning: unused import: `crate::CheckedArchiveRow`
+ --> scratch/fresh-build/native/compiler/src/node115-db/archive-block/stored.rs:3:5
+  |
+3 | use crate::CheckedArchiveRow;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `crate::reader::decode_stored`
+  --> scratch/fresh-build/native/compiler/src/node115-db/archive-block/stored.rs:20:16
+   |
+20 | pub(crate) use crate::reader::decode_stored;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: 2 warnings emitted
+
+38cd705a26be55f8b04ee37747ea535ed70c4be03c2460fff232d3ae092e6c60  main.rs
+86c022acdfd577752553a87a8fb2578f2e7bdad0a1e17a464a362d7c5483ea43  src/node115-db/archive-block/lib.rs
+aea7be771fc0b2ca33e6d2711fd5c396996a81162f16194f71389cc79d24d173  src/node115-db/archive-block/index.rs
+9f64f7f178e9ed4a60b3180570cb1c14ed6c56a3ff082200069d440b6e654dbe  src/node115-db/archive-block/reader.rs
+2d9eee04841ce1c2a825f1de19be14d4488e74f5db43bc3fc58ef83305beac97  src/node115-db/archive-block/stored.rs
+5c38d95fc8d3b8bf07579877ed96596c5138ebb708f5fa0e3d5881cf41e4ee55  index_root
+0000000000478992 0000000000000243 t <admission::index::_::<impl serde_core::de::Deserialize for admission::index::EvmTxLookup>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq
+0000000001145552 0000000000000190 t core::ptr::drop_in_place<admission::index::ArchiveIndex>
+0000000001145744 0000000000000050 t core::ptr::drop_in_place<admission::index::table::Table>
+0000000000975776 0000000000000050 t core::ptr::drop_in_place<admission::index::table::Table>
+0000000000924528 0000000000000392 t <[V] as alloc::slice::Concat<T>>::concat
+0000000001127856 0000000000000392 t <[V] as alloc::slice::Concat<T>>::concat
+0000000000990640 0000000000000578 T admission::index::ArchiveIndex::new
+0000000000858800 0000000000000430 t admission::index::table::encoded_input
+0000000000859232 0000000000000950 t admission::index::table::Table::read
+0000000000860192 0000000000001041 t admission::index::table::Table::read
+0000000000863968 0000000000000408 T admission::reader::BlockReader::point
+0000000000864384 0000000000000398 t admission::reader::decode_stored
+0000000000864784 0000000000000222 t admission::reader::Prefix::key_prefix
+0000000000865008 0000000000000241 t admission::reader::Prefix::key
+0000000000523360 0000000000001769 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000525136 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000527040 0000000000002058 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000529104 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000531008 0000000000007643 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000538656 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000540560 0000000000013556 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000554128 0000000000002008 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000556144 0000000000008132 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000564288 0000000000012255 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000576544 0000000000001909 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000578464 0000000000008426 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000586896 0000000000002236 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000589136 0000000000006735 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000595872 0000000000006154 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000602032 0000000000003128 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000605168 0000000000002008 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000607184 0000000000005908 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000613104 0000000000007393 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000620512 0000000000001903 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000622416 0000000000002066 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000624496 0000000000002090 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000626592 0000000000001975 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000628576 0000000000001769 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000630352 0000000000005436 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000635792 0000000000001553 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000637360 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000639264 0000000000019719 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000658992 0000000000002055 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000661056 0000000000002785 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000663856 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000665760 0000000000002778 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000668544 0000000000002073 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000670624 0000000000006411 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000677040 0000000000006235 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000683280 0000000000002038 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000685328 0000000000003195 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000688528 0000000000005429 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000693968 0000000000001736 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000695712 0000000000007075 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000702800 0000000000001769 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000704576 0000000000009721 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000714304 0000000000009560 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000723872 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000725776 0000000000013026 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000738816 0000000000006400 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000745216 0000000000007732 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000752960 0000000000002073 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000755040 0000000000005836 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000760880 0000000000010134 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000771024 0000000000001906 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000772944 0000000000009449 t rmp_serde::decode::Deserializer<R,C>::any_inner
+6d7c320754dfac04bf5ae0e448055714e3482a15522dd64557a9a35655e505a2  index_root.admission.admission.b838f6c0601246cc-cgu.1.rcgu.o.rcgu.o
+5fe238f001198be5713a63b2c98e2e4d51f6d5befaa1944a4b367b751a5318ba  index_root.admission.admission.b838f6c0601246cc-cgu.1.rcgu.o.rcgu.thin-lto-after-import.bc
+Exact original LLD replay
+bb298262f0e46d442125e5868819442853a97cbfd5a5a97c299712eb2d1bcc4e  scratch/fresh-build/native/compiler/index_root.admission.admission.b838f6c0601246cc-cgu.1.rcgu.o.rcgu.o
+27ec06a0eb3d78fee0b8063a0a9d4cefda2a9f1902ecaae41c17a39f901c6a4d  index_root
+Build omitted
+patching file src/node115-db/archive-block/Cargo.toml
+patching file src/node115-db/archive-block/reader.rs
+patching file src/node115-db/archive-block/stored.rs
+patching file index.rs
+warning: unused import: `crate::CheckedArchiveRow`
+ --> scratch/fresh-build/omitted/compiler/src/node115-db/archive-block/stored.rs:3:5
+  |
+3 | use crate::CheckedArchiveRow;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `crate::reader::decode_stored`
+  --> scratch/fresh-build/omitted/compiler/src/node115-db/archive-block/stored.rs:20:16
+   |
+20 | pub(crate) use crate::reader::decode_stored;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: 2 warnings emitted
+
+38cd705a26be55f8b04ee37747ea535ed70c4be03c2460fff232d3ae092e6c60  main.rs
+1dda9eaa11080cdf3fe2796fc3a3bbd156c47202e1d6f387971f4002f2a68555  src/node115-db/archive-block/lib.rs
+aea7be771fc0b2ca33e6d2711fd5c396996a81162f16194f71389cc79d24d173  src/node115-db/archive-block/index.rs
+ee1edf751e38b001601d60877c63f2a8b55359991fd6cc0483d21bdd7910cff9  src/node115-db/archive-block/reader.rs
+2d9eee04841ce1c2a825f1de19be14d4488e74f5db43bc3fc58ef83305beac97  src/node115-db/archive-block/stored.rs
+27bcf7bf026841cc72c1c43ebfc08ad0ab9b239dbea86a5698bb36d7fa20ecc3  index_root
+0000000000478688 0000000000000243 t <admission::index::_::<impl serde_core::de::Deserialize for admission::index::EvmTxLookup>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq
+0000000001135696 0000000000000190 t core::ptr::drop_in_place<admission::index::ArchiveIndex>
+0000000001135888 0000000000000050 t core::ptr::drop_in_place<admission::index::table::Table>
+0000000000975504 0000000000000050 t core::ptr::drop_in_place<admission::index::table::Table>
+0000000000841344 0000000000000392 t <[V] as alloc::slice::Concat<T>>::concat
+0000000001127648 0000000000000392 t <[V] as alloc::slice::Concat<T>>::concat
+0000000000990432 0000000000000578 T admission::index::ArchiveIndex::new
+0000000000926272 0000000000000430 t admission::index::table::encoded_input
+0000000000926704 0000000000000950 t admission::index::table::Table::read
+0000000000927664 0000000000001041 t admission::index::table::Table::read
+0000000000931232 0000000000000408 T admission::reader::BlockReader::point
+0000000000931648 0000000000000398 t admission::reader::decode_stored
+0000000000932048 0000000000000222 t admission::reader::Prefix::key_prefix
+0000000000932272 0000000000000241 t admission::reader::Prefix::key
+0000000000523664 0000000000001769 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000525440 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000527344 0000000000002058 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000529408 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000531312 0000000000007643 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000538960 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000540864 0000000000013556 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000554432 0000000000002008 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000556448 0000000000008132 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000564592 0000000000012255 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000576848 0000000000001909 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000578768 0000000000008426 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000587200 0000000000002236 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000589440 0000000000006735 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000596176 0000000000006154 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000602336 0000000000003128 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000605472 0000000000002008 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000607488 0000000000005908 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000613408 0000000000007393 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000620816 0000000000001903 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000622720 0000000000002066 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000624800 0000000000002090 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000626896 0000000000001975 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000628880 0000000000001769 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000630656 0000000000005436 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000636096 0000000000001553 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000637664 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000639568 0000000000019719 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000659296 0000000000002055 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000661360 0000000000002785 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000664160 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000666064 0000000000002778 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000668848 0000000000002073 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000670928 0000000000006411 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000677344 0000000000006235 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000683584 0000000000002038 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000685632 0000000000003195 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000688832 0000000000005429 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000694272 0000000000001736 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000696016 0000000000007075 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000703104 0000000000001769 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000704880 0000000000009721 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000714608 0000000000009560 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000724176 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000726080 0000000000013026 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000739120 0000000000006400 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000745520 0000000000007732 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000753264 0000000000002073 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000755344 0000000000005836 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000761184 0000000000010134 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000771328 0000000000001906 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000773248 0000000000009449 t rmp_serde::decode::Deserializer<R,C>::any_inner
+e4a929811370171af9556b5d29de678f53dd70088a7c44db1a2c6edb1a3f4016  index_root.admission.admission.b838f6c0601246cc-cgu.2.rcgu.o.rcgu.o
+895f9edefc9c817355f2044cf7adee91ebd2516f43139ca3bbeeb4b388da0c8e  index_root.admission.admission.b838f6c0601246cc-cgu.2.rcgu.o.rcgu.thin-lto-after-import.bc
+Exact original LLD replay
+6d2283f673640cf3bcfcd03907814411aea211a8210f34829cd7aeefa33fbf7a  scratch/fresh-build/omitted/compiler/index_root.admission.admission.b838f6c0601246cc-cgu.2.rcgu.o.rcgu.o
+fbea6e011d941b55149246b9aea2ddf5536105a05dda1a5b94949101ccfc991a  index_root
+Build siblings
+patching file src/node115-db/archive-block/Cargo.toml
+patching file src/node115-db/archive-block/reader.rs
+patching file src/node115-db/archive-block/stored.rs
+patching file index.rs
+warning: unused import: `crate::checked::CheckedArchiveRow`
+ --> scratch/fresh-build/siblings/compiler/src/node115-db/archive-block/stored.rs:3:5
+  |
+3 | use crate::checked::CheckedArchiveRow;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `crate::reader::decode_stored`
+  --> scratch/fresh-build/siblings/compiler/src/node115-db/archive-block/stored.rs:20:16
+   |
+20 | pub(crate) use crate::reader::decode_stored;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `lookup_u64` and `read_u64` are never used
+   --> scratch/fresh-build/siblings/compiler/src/node115-db/archive-block/index.rs:95:12
+    |
+ 56 |     impl Table {
+    |     ---------- associated items in this implementation
+...
+ 95 |         fn lookup_u64<P: std::ops::Deref<Target = [u8]>>(found: Option<P>) -> Option<u64> {
+    |            ^^^^^^^^^^
+...
+125 |         pub(crate) fn read_u64(&self, hash: &[u8; 32]) -> Option<u64> {
+    |                       ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 3 warnings emitted
+
+31c1cc92dbd49905374ec1696d6478f8b7df6efd07726ec1c82ba29c8f160296  main.rs
+83b06bbfd1024f48a7e7d544fbbdd39ab463050e09d68f3d49360cb5937703a2  src/node115-db/archive-block/lib.rs
+aea7be771fc0b2ca33e6d2711fd5c396996a81162f16194f71389cc79d24d173  src/node115-db/archive-block/index.rs
+a15aa322f16519aab318adc18caab54ce6b5d7f93189edb3d4159dffc5f7ee2e  src/node115-db/archive-block/reader.rs
+85f5b6fe897f16e1777ae936183c9ec69115889aaa7cb108b89992260e83db20  src/node115-db/archive-block/stored.rs
+d79251f797e542fb7cde0abc9e6b9112362c04ce3b91e861d519104f79db06d7  index_root
+0000000000640208 0000000000000243 t <node115_archive_block::index::_::<impl serde_core::de::Deserialize for node115_archive_block::index::EvmTxLookup>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq
+0000000001154336 0000000000000578 T node115_archive_block::index::ArchiveIndex::new
+0000000001261920 0000000000000012 t node115_archive_block::index::table::encoded_input
+0000000001261936 0000000000000950 t node115_archive_block::index::table::Table::read
+0000000001262896 0000000000001041 t node115_archive_block::index::table::Table::read
+0000000001263952 0000000000000394 T node115_archive_block::reader::BlockReader::point
+0000000001264352 0000000000000398 t node115_archive_block::reader::decode_stored
+0000000001101568 0000000000000240 t node115_archive_block::reader::keys::Prefix::key_prefix
+0000000001101808 0000000000000244 t node115_archive_block::reader::keys::Prefix::key
+0000000001206432 0000000000000012 t node115_archive_block::stored::encoded_input
+0000000000603520 0000000000000190 t core::ptr::drop_in_place<node115_archive_block::index::ArchiveIndex>
+0000000001155264 0000000000000050 t core::ptr::drop_in_place<node115_archive_block::index::table::Table>
+0000000000603712 0000000000000050 t core::ptr::drop_in_place<node115_archive_block::index::table::Table>
+0000000001166336 0000000000000406 t <[V] as alloc::slice::Concat<T>>::concat
+0000000001289552 0000000000000465 t base64::encode::encode_engine
+0000000000677392 0000000000001903 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000679296 0000000000002055 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000681360 0000000000001906 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000683280 0000000000007732 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000691024 0000000000006735 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000697760 0000000000002073 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000699840 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000701744 0000000000006411 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000708160 0000000000008426 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000716592 0000000000005836 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000722432 0000000000002008 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000724448 0000000000001736 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000726192 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000728096 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000730000 0000000000008132 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000738144 0000000000001769 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000739920 0000000000007075 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000747008 0000000000002058 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000749072 0000000000001769 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000750848 0000000000005436 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000756288 0000000000003195 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000759488 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000761392 0000000000002778 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000764176 0000000000001553 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000765744 0000000000007393 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000773152 0000000000005908 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000779072 0000000000009721 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000788800 0000000000002073 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000790880 0000000000005429 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000796320 0000000000006400 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000802720 0000000000001902 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000804624 0000000000019719 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000824352 0000000000006235 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000830592 0000000000009603 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000840208 0000000000002090 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000842304 0000000000002008 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000844320 0000000000001909 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000846240 0000000000006154 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000852400 0000000000011808 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000864208 0000000000009443 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000873664 0000000000001975 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000875648 0000000000001769 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000877424 0000000000002236 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000879664 0000000000002066 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000881744 0000000000007643 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000889392 0000000000002038 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000891440 0000000000010177 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000901632 0000000000013647 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000915280 0000000000013028 t rmp_serde::decode::Deserializer<R,C>::any_inner
+0000000000928320 0000000000002785 t rmp_serde::decode::Deserializer<R,C>::any_inner
+Comparing native
+  0x1696db0 78 B 6/6  linked 0x149a10
+  0x1968f20 12255 B 135/172  linked 0x8a320
+  0x1a17fb0 5436 B 72/83  linked 0x9a530
+  0x231fef0 392 B 8/9  linked 0xe4550
+  0x231fef0 392 B 8/9  linked 0x115f90
+  0x2697f20 224 B 7/7  linked 0xd5c00
+  0x26985d0 398 B 15/15  linked 0xd58c0
+  0x2698760 950 B 35/35  linked 0xd44b0
+  0x2698b20 1041 B 36/36  linked 0xd4870
+  0x2698f40 394 B 11/11  linked 0xd5730
+  0x26990d0 241 B 11/11  linked 0xd5ce0
+  0x26e2a80 430 B 15/15  linked 0xd4300
+  0x26e2a80 430 B 15/15  linked 0xd5a50
+Comparing omitted
+  0x1696db0 78 B 6/6  linked 0x149cc0
+  0x1968f20 12255 B 143/172  linked 0x8a540
+  0x1a17fb0 5436 B 72/83  linked 0x9a750
+  0x231fef0 392 B 8/9  linked 0xcde50
+  0x231fef0 392 B 8/9  linked 0x116240
+  0x2697f20 224 B 7/7  linked 0xe6630
+  0x26985d0 398 B 15/15  linked 0xe62f0
+  0x2698760 950 B 34/35  linked 0xe4fb0
+  0x2698b20 1041 B 35/36  linked 0xe5370
+  0x2698f40 394 B 10/11  linked 0xe6160
+  0x26990d0 241 B 11/11  linked 0xe6710
+  0x26e2a80 430 B 15/15  linked 0xe4e00
+  0x26e2a80 430 B 15/15  linked 0xe6480
+Comparing siblings
+  0x1696db0 78 B 6/6  linked 0x13d380
+  0x1a17fb0 5436 B 72/83  linked 0xb7500
+  0x26985d0 398 B 13/15  linked 0x134ae0
+  0x2698760 950 B 32/35  linked 0x134170
+  0x2698b20 1041 B 33/36  linked 0x134530
+  0x2698f40 394 B 10/11  linked 0x134950
+  0x57c4620 240 B 8/8  linked 0x10cf00
+  0x57c48f0 244 B 11/11  linked 0x10cff0
+negative RE-009-i3910-index-reference/omitted 0x2698760 0x13b 0x2a0d810 576
+negative RE-009-i3910-index-reference/omitted 0x2698b20 0x139 0x2a0d810 576
+negative RE-009-i3910-index-reference/omitted 0x2698f40 0x38 0x2a0d810 576
+negative RE-009-i3910-index-reference/siblings 0x26985d0 0x49 0x1968f20 11808
+negative RE-009-i3910-index-reference/siblings 0x26985d0 0x80 0x26e2a80 12
+negative RE-009-i3910-index-reference/siblings 0x2698760 0xa9 0x231fef0 406
+negative RE-009-i3910-index-reference/siblings 0x2698760 0x10c 0x231fef0 406
+negative RE-009-i3910-index-reference/siblings 0x2698760 0x263 0x26e2a80 12
+negative RE-009-i3910-index-reference/siblings 0x2698b20 0xa7 0x231fef0 406
+negative RE-009-i3910-index-reference/siblings 0x2698b20 0x10a 0x231fef0 406
+negative RE-009-i3910-index-reference/siblings 0x2698b20 0x2af 0x26e2a80 12
+negative RE-009-i3910-index-reference/siblings 0x2698f40 0x28 0x26990d0 244
+Candidate 9 windows, 3810 B, 140 fields: 57 code, 7 data, 1 table, 75 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 9 windows, 3810 B
+Zeroed roots 9 predicted 3810 bytes c34949a28468f28df1b09a264db6644a644c946f05a3e30e3e9254eef5fc924a
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+native 27ec06a0eb3d78fee0b8063a0a9d4cefda2a9f1902ecaae41c17a39f901c6a4d roots (7, 3326, 121, 121) additional bodies (6, 19335, 303, 253)
+omitted fbea6e011d941b55149246b9aea2ddf5536105a05dda1a5b94949101ccfc991a roots (7, 3326, 121, 118) additional bodies (6, 19335, 303, 261)
+siblings d79251f797e542fb7cde0abc9e6b9112362c04ce3b91e861d519104f79db06d7 roots (7, 3345, 122, 113) additional bodies (1, 5436, 83, 72)
+predicted {'diagnostic': 9, 'format': 3, 'import': 7, 'locality': 4, 'native': 50, 'plt': 18, 'scan': 4, 'shard-name': 3, 'sibling': 4, 'table': 1, 'unique': 35, 'visitor-EOF': 1, 'visitor-number': 1}
+all predicted bytes agree 3810 c34949a28468f28df1b09a264db6644a644c946f05a3e30e3e9254eef5fc924a
+old 9 windows, 3810 B, 140 fields: 45 code, 7 data, 1 table, 75 symbol, 0 location, 0 cell, 0 position, 0 callees, 12 other; every reference equal in 3 windows, 562 B
+new 9 windows, 3810 B, 140 fields: 57 code, 7 data, 1 table, 75 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 9 windows, 3810 B
+resolved 0x2697f20 +0x9a 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x26985d0 +0x49 0x1968f20 11803 -> 12255 linked 0x8a320
+resolved 0x26985d0 +0x80 0x26e2a80 12 -> 430 linked 0xd5a50
+resolved 0x2698760 +0xa9 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x2698760 +0x10c 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x2698760 +0x1aa 0x1a17fb0 5425 -> 5436 linked 0x9a530
+resolved 0x2698760 +0x263 0x26e2a80 12 -> 430 linked 0xd4300
+resolved 0x2698b20 +0xa7 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x2698b20 +0x10a 0x231fef0 406 -> 392 linked 0xe4550
+resolved 0x2698b20 +0x2af 0x26e2a80 12 -> 430 linked 0xd4300
+resolved 0x2698f40 +0x28 0x26990d0 244 -> 241 linked 0xd5ce0
+resolved 0x26990d0 +0x15 0x2697f20 227 -> 224 linked 0xd5c00
+native get_pinned +0x1a4 build, node 4531ed31db 4531ed31db three callers
+omitted get_pinned +0x1a4 build, node 31db4531ed 4531ed31db three callers
+rejected call destination
+rejected direct code
+rejected missing field
+rejected constant
+rejected table
+rejected external name
+rejected historical mismatch relabelled
+rejected compiler GOT type
+rejected linked opcode with refreshed hash
+rejected held-out access
+rejected bad compiler input
+cleanup 0x2675650 +0x1f6 to 0x26a9b50 stack
+cleanup 0x26763a0 +0x248 to 0x26a9b50 stack
+cleanup 0x2679770 +0x1e6 to 0x26a9b50 stack
+cleanup 0x2685830 +0x1fc to 0x26a9b50 stack
+cleanup 0x26aede0 +0xa9c to 0x26abed0 other
+cleanup 0x26b2250 +0x1a5 to 0x26abed0 other
+cleanup 0x26b41f0 +0x320 to 0x26a9b50 other
+rejected contradictory nearby call
+12 corruptions rejected, prediction unchanged with all nine roots poisoned
+fresh selected records match
+PASS

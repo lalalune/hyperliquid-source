@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w27-4fabf60",
-   "label": "count of recorded peer addresses outside a set (0x4fabf60)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 83541856,
-   "end": 83542799,
-   "target_body_sha256": "8fe2ec7b2ff254d29cbf59467af8bb268a1965e293b39b8ecac146ae6527d43c",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave27/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 943,
-    "body_sha256": "93acb4b32c5b741bb2424861fba5b94def49d8e326164e8b1a7a494eee250033"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave27/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave27/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w27-4fabf60",
+      "label": "count of recorded peer addresses outside a set (0x4fabf60)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 83541856,
+      "end": 83542799,
+      "target_body_sha256": "8fe2ec7b2ff254d29cbf59467af8bb268a1965e293b39b8ecac146ae6527d43c",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 346576,
+        "length": 943,
+        "body_sha256": "8fe2ec7b2ff254d29cbf59467af8bb268a1965e293b39b8ecac146ae6527d43c"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w27-4fabf60",
+        "label": "count of recorded peer addresses outside a set (0x4fabf60)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 83541856,
+        "end": 83542799,
+        "target_body_sha256": "8fe2ec7b2ff254d29cbf59467af8bb268a1965e293b39b8ecac146ae6527d43c",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave27/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 943,
+          "body_sha256": "93acb4b32c5b741bb2424861fba5b94def49d8e326164e8b1a7a494eee250033"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave27/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave27/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

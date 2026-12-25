@@ -1,0 +1,32 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.14 Capstone 5.0.7
+PASS compiler extract f924da9b317cd9ab9a580e4a995878abf8382c7dc0a6a8e3fad4ebf887792ad7
+PASS eight complete functions withheld 0x0 9260bfa198e3627c367186aa29ae4413ad86afa8201b17e987ae2ea091f45734 dea298d98031e062490af7f5ed966c7c5ec66c0cf392c3ac7e7ac0e4677516c3
+PASS eight complete functions withheld 0xcc 9260bfa198e3627c367186aa29ae4413ad86afa8201b17e987ae2ea091f45734 dea298d98031e062490af7f5ed966c7c5ec66c0cf392c3ac7e7ac0e4677516c3
+REJECT missing slot - task vtable link
+REJECT switch mutation 0x3151e90 - complete .rodata switch has 0 candidates
+REJECT switch mutation 0x3350c00 - complete .rodata switch has 0 candidates
+REJECT conflicting GOT - GOT peer disagreement
+REJECT missing any_num - counted array has 0 candidates
+EXPORT prediction.json 9260bfa198e3627c367186aa29ae4413ad86afa8201b17e987ae2ea091f45734
+EXPORT refinement.json dea298d98031e062490af7f5ed966c7c5ec66c0cf392c3ac7e7ac0e4677516c3
+CONTROL 0x176feb0 7 rejected outside masks 0 allowed by residual masks
+PASS 0x176feb0 6 of 6 fields 174 => 194 of 194 f957f7cb60da3164e1b50d21b6f8cc59a005205da2989d7856c447a3a2adaa59
+CONTROL 0x2b182b0 2 rejected outside masks 0 allowed by residual masks
+PASS 0x2b182b0 7 of 7 fields 104 => 128 of 128 10f2187b20c5f41ef3fc5afcd97cafedeb06a5c566dd06d6f3bdac120af1dd8a
+CONTROL 0x3151e90 2 rejected outside masks 7 allowed by residual masks
+PASS 0x3151e90 30 of 32 fields 1943 => 2058 of 2066 1ced6590440d5ac90acb7b9d626517d58d1efa3a9dab808f8ab54ed0547410b0
+CONTROL 0x3350c00 3 rejected outside masks 0 allowed by residual masks
+PASS 0x3350c00 33 of 33 fields 1971 => 2058 of 2058 73f87e1d886cf370442fb71d8e1e15587979ecb68540c569801ae2d57a91dc3c
+CONTROL 0x4670ae0 46 rejected outside masks 0 allowed by residual masks
+PASS 0x4670ae0 14 of 14 fields 899 => 943 of 943 8ed0bb74f5409e2956ef696e4beea5c1de104199452414421e2c9520cf7981c2
+CONTROL 0x5b20f70 1 rejected outside masks 0 allowed by residual masks
+PASS 0x5b20f70 9 of 9 fields 254 => 279 of 279 44306c3a3addf680a377f39cf9c6c66c5cbda6d793d5ec26c8126075f3219b2f
+CONTROL 0x5b244d0 1 rejected outside masks 0 allowed by residual masks
+PASS 0x5b244d0 6 of 6 fields 204 => 220 of 220 a172f57e4f8ee30f2b27d0070c953fc93077c147a65ff772ca79bce115a3a69f
+CONTROL 0x5b4c8f0 5 rejected outside masks 0 allowed by residual masks
+PASS 0x5b4c8f0 6 of 6 fields 391 => 407 of 407 96c95d1ae39dbf21d5fd1b3cca27d8d2e6e7dcf4f2d70bbdfdaa66ee3a5b7bee
+EXPORT first-comparison.log 62d59692c4f8c48184de1af14d6f617787c6ce24b15228589c1371af594aef2c
+PASS {"alternatives_rejected": 67, "assigned": 111, "byte_flips_masked": 8, "byte_flips_rejected": 6287, "compared_bytes": 6295, "compiler_frames": 2, "exact_function_bytes": 4229, "exact_functions": 7, "field_shifts_rejected": 111, "fields": 113, "initial_missed_fields": 3, "initial_unequal_bytes": 6, "masked_bytes": 8, "old_equal_bytes": 5940, "old_mask_bytes": 376, "old_mask_controls": 94, "peer_frames": 8, "raw_equal_bytes": 6287, "windows": 8}
+EXPORT placed.bin 85ac0f6614da17a7858e25b159c571440ae9fb0e839b0711db06e9277723f6d9
+EXPORT comparison.json 24f054c24af9b3fe145a5a5d533b97780c84e513c597111c428c07876c7fd27c
+PASS eight existing owners with complete priors 45c6c450fede5284d5207b3fab83ce5d3d2fe542117bf32cb154a5983f6bc1d5

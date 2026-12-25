@@ -1,0 +1,83 @@
+{
+ "builds": {
+  "users": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6,
+   "cargo": [
+    "--features",
+    "votes,vaults,b1,b2,b3,b4,b5"
+   ],
+   "flags": [
+    "-Cllvm-args=-import-instr-limit=60"
+   ]
+  },
+  "interest": {
+   "manifest": "harness/Cargo.toml",
+   "units": 7,
+   "cargo": [
+    "--features",
+    "interest,b1,b2,b3,b4,b5,b6,b7"
+   ],
+   "flags": [
+    "-Cllvm-args=-import-instr-limit=60"
+   ]
+  },
+  "states": {
+   "manifest": "harness/Cargo.toml",
+   "units": 7,
+   "cargo": [
+    "--features",
+    "states,b1,b2,b3,b4,b5,b6,b7"
+   ],
+   "flags": [
+    "-Cllvm-args=-import-instr-limit=60"
+   ]
+  }
+ },
+ "bindings": {
+  "^_rjem_sdallocx$": "0x635de30",
+  "^_rjem_malloc$": "0x6355830",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^memcpy$": "memcpy",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINt.*7reserve21do_reserve_and_handle.*$": "0x231e050",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtB.*6string6StringAhj14_EEECs[0-9A-Za-z]+_14row_collectors(\\.llvm\\.\\d+)?$": "0x230d290",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterAhj14_NtCs[0-9A-Za-z]+_4maps5VaultE.*8Iterator4next.*$": "0x2390bf0",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterAhj20_NtNt.*8ProposalE.*8Iterator4next.*$": "0x238d950",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtNt.*8interest4Date.*3DayE.*8Iterator4next.*$": "0x238fbd0",
+  "^_RINvMs_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6search.*Ahj14_.*5chain4Vote.*11search_tree.*$": "0x1d65820",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque.*TAhj14_.*5chain4VoteEE16binary_search_by.*$": "0x24c53b0",
+  "^_RINvXsd_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3setINtB6_8BTreeSetAhj14_E.*9from_iter.*6states.*6voters0E.*$": "0x22bdb00"
+ },
+ "cases": [
+  {
+   "address": "0x26994a0",
+   "symbol": "^_RNvMs_NtCs[0-9A-Za-z]+_14row_collectors6statesNtB4_9VoteState6voters(\\.llvm\\.\\d+)?$",
+   "build": "states",
+   "component": "info-api",
+   "label": "voters of a vote state: two nested zero-size-key map lookups, then an ordered address set"
+  },
+  {
+   "address": "0x235ed60",
+   "symbol": "from_iter_nested.*8votes_of.*9from_iter",
+   "build": "users",
+   "component": "info-api",
+   "label": "Vec::from_iter of the 0x30-byte rows of the proposals that a user voted on"
+  },
+  {
+   "address": "0x23703e0",
+   "symbol": "from_iter_nested.*13vaults_led_by.*9from_iter",
+   "build": "users",
+   "component": "info-api",
+   "label": "Vec::from_iter of the name and address of the open vaults that a user leads"
+  },
+  {
+   "address": "0x2343d20",
+   "symbol": "from_iter_nested.*8interest.*9from_iter",
+   "build": "interest",
+   "component": "info-api",
+   "label": "Vec::from_iter of dated rows whose two wei amounts are divided by a power of ten"
+  }
+ ]
+}

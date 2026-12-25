@@ -1,0 +1,88 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+e861720565f09dd138953cd6e0dba0868acbdeecde04a7b10503bde0a497a069  build.sh
+1dc08bd6aaf3b02fa611b9271d122f86d734314009f355a3dc3e127a16ca5391  load.rs
+copy.log
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling copy-evm v0.1.0 (/home/user/storage-1223/base/research/work-items/RE-009-node115-restore-mode-dispatch)
+    Finished `release` profile [optimized] target(s) in 2m 08s
+copy2.log
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling copy-evm v0.1.0 (/home/user/storage-1223/base/research/work-items/RE-009-node115-restore-mode-dispatch)
+    Finished `release` profile [optimized] target(s) in 13.94s
+save2.log
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling save-height v0.1.0 (/home/user/storage-1223/base/research/work-items/RE-009-node115-checkpoint-savep)
+    Finished `release` profile [optimized] target(s) in 2m 39s
+again2.log
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling copy-evm v0.1.0 (/home/user/storage-1223/base/research/work-items/RE-009-node115-restore-mode-dispatch)
+    Finished `release` profile [optimized] target(s) in 2m 12s
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling copy-evm v0.1.0 (/home/user/storage-1223/base/research/work-items/RE-009-node115-restore-mode-dispatch)
+    Finished `release` profile [optimized] target(s) in 10.53s
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling save-height v0.1.0 (/home/user/storage-1223/base/research/work-items/RE-009-node115-checkpoint-savep)
+    Finished `release` profile [optimized] target(s) in 2m 24s
+newcmd2.log
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling copy-evm v0.1.0 (/home/user/storage-1223/restore-placement/current/research/work-items/RE-009-node115-restore-mode-dispatch)
+    Finished `release` profile [optimized] target(s) in 13.77s
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling copy-evm v0.1.0 (/home/user/storage-1223/restore-placement/current/research/work-items/RE-009-node115-restore-mode-dispatch)
+    Finished `release` profile [optimized] target(s) in 8.28s
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling save-height v0.1.0 (/home/user/storage-1223/restore-placement/current/research/work-items/RE-009-node115-checkpoint-savep)
+    Finished `release` profile [optimized] target(s) in 18.17s
+fresh second build status 0
+additional rebuild with changed local path dependencies status 0
+a79327413183dd00bf6f9758bff2d8fa770854d997af571a94c70009ce968f06  first.tar.gz
+7d2466e03bcf3adc67a31417cf5eb6219b52089cb35b316459d5d28b3285f3a1  second-clean.tar.gz
+d467b8d31dc2ef9cdce3469e9dd2c70b0f8562eeace851f59e3673aa04d8c0f4  latest.tar.gz
+Python 3.12.14
+Capstone 5.0.7 pyelftools 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a79327413183dd00bf6f9758bff2d8fa770854d997af571a94c70009ce968f06  first.tar.gz
+7d2466e03bcf3adc67a31417cf5eb6219b52089cb35b316459d5d28b3285f3a1  second-clean.tar.gz
+d467b8d31dc2ef9cdce3469e9dd2c70b0f8562eeace851f59e3673aa04d8c0f4  latest.tar.gz
++ diff -rq ../restore-placement/first ../restore-placement/second
++ nice -n 15 python3 -B ../restore-placement/out/research/work-items/RE-009-i3910-restore-placement/restore.py ../restore-placement/first ../restore-placement/second --write
+Raw object records identical across builds True
+Compiler and target code, unwind and field evidence agree after object label comparison
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x422ebf0..0x422ecb5 raw=154/197 outside=149 fields=12 placed=197/197 residual=[] FDE=0x1298238+48 LSDA=0x333304+36
+0x422f320..0x422f662 raw=770/834 outside=762 fields=18 placed=834/834 residual=[] FDE=0x1298338+84 LSDA=0x33338c+52
+0x422f670..0x422f735 raw=155/197 outside=149 fields=12 placed=197/197 residual=[] FDE=0x129838c+48 LSDA=0x3333c0+36
+0x44681e0..0x4468b62 raw=1981/2434 outside=1978 fields=114 placed=2434/2434 residual=[] FDE=0x12a4c34+84 LSDA=0x33a608+204
+rejected alternate destinations 8 LSDA swaps 2 code bit flips 3662 shifted fields 156 unwind bit flips 624
+rejected 16-CGU restore FDE (4 additional DW_CFA_nop bytes)
+two placed outputs identical, bytes 3662 0b2a75979b7a1ba18e7e3563397ff02e28099f1834ddd9e0cb955d60491a69ab
++ nice -n 15 python3 -B ../restore-placement/out/research/work-items/RE-009-i3910-restore-placement/restore.py ../restore-placement/first ../restore-placement/second
+Raw object records identical across builds True
+Compiler and target code, unwind and field evidence agree after object label comparison
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x422ebf0..0x422ecb5 raw=154/197 outside=149 fields=12 placed=197/197 residual=[] FDE=0x1298238+48 LSDA=0x333304+36
+0x422f320..0x422f662 raw=770/834 outside=762 fields=18 placed=834/834 residual=[] FDE=0x1298338+84 LSDA=0x33338c+52
+0x422f670..0x422f735 raw=155/197 outside=149 fields=12 placed=197/197 residual=[] FDE=0x129838c+48 LSDA=0x3333c0+36
+0x44681e0..0x4468b62 raw=1981/2434 outside=1978 fields=114 placed=2434/2434 residual=[] FDE=0x12a4c34+84 LSDA=0x33a608+204
+rejected alternate destinations 8 LSDA swaps 2 code bit flips 3662 shifted fields 156 unwind bit flips 624
+rejected 16-CGU restore FDE (4 additional DW_CFA_nop bytes)
+two placed outputs identical, bytes 3662 0b2a75979b7a1ba18e7e3563397ff02e28099f1834ddd9e0cb955d60491a69ab
++ nice -n 15 python3 -B ../restore-placement/out/research/work-items/RE-009-i3910-restore-placement/restore.py ../restore-placement/first ../restore-placement/third
+Raw object records identical across builds False
+Compiler and target code, unwind and field evidence agree after object label comparison
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x422ebf0..0x422ecb5 raw=154/197 outside=149 fields=12 placed=197/197 residual=[] FDE=0x1298238+48 LSDA=0x333304+36
+0x422f320..0x422f662 raw=770/834 outside=762 fields=18 placed=834/834 residual=[] FDE=0x1298338+84 LSDA=0x33338c+52
+0x422f670..0x422f735 raw=155/197 outside=149 fields=12 placed=197/197 residual=[] FDE=0x129838c+48 LSDA=0x3333c0+36
+0x44681e0..0x4468b62 raw=1981/2434 outside=1978 fields=114 placed=2434/2434 residual=[] FDE=0x12a4c34+84 LSDA=0x33a608+204
+rejected alternate destinations 8 LSDA swaps 2 code bit flips 3662 shifted fields 156 unwind bit flips 624
+rejected 16-CGU restore FDE (4 additional DW_CFA_nop bytes)
+two placed outputs identical, bytes 3662 0b2a75979b7a1ba18e7e3563397ff02e28099f1834ddd9e0cb955d60491a69ab
++ set +x

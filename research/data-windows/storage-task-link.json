@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-storage-task-link-604944",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive task .rodata for 0x2b2be60",
+      "dependency": "vendored-crates",
+      "address": 6310212,
+      "size": 16,
+      "section": ".rodata",
+      "target_body_sha256": "2429f863e2c5ef88facc14cfd89687578623e55fcd8950e54b3e2ae1f5974e48",
+      "evidence": "research/work-items/RE-009-i3910-task-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-task-link/data.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 16,
+        "body_sha256": "2429f863e2c5ef88facc14cfd89687578623e55fcd8950e54b3e2ae1f5974e48"
+      },
+      "source_kind": "Rust compiler record placed with adjacent dispatch or unwind references",
+      "boundary_basis": "Complete compiler section or FDE qualified by neighboring records"
+    },
+    {
+      "id": "node115-storage-task-link-1180248",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive task .eh_frame for 0x2b2be60",
+      "dependency": "vendored-crates",
+      "address": 18350664,
+      "size": 108,
+      "section": ".eh_frame",
+      "target_body_sha256": "23256b2c73eee315a2e01befa72ec8cd0656294446cd0301d6f06a98dcaad821",
+      "evidence": "research/work-items/RE-009-i3910-task-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-task-link/data.bin",
+        "encoding": "binary",
+        "offset": 16,
+        "length": 108,
+        "body_sha256": "23256b2c73eee315a2e01befa72ec8cd0656294446cd0301d6f06a98dcaad821"
+      },
+      "source_kind": "Rust compiler record placed with adjacent dispatch or unwind references",
+      "boundary_basis": "Complete compiler section or FDE qualified by neighboring records"
+    },
+    {
+      "id": "node115-storage-task-link-263fbc",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive task .gcc_except_table for 0x2b2be60",
+      "dependency": "vendored-crates",
+      "address": 2506684,
+      "size": 196,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "4d753258bc4a360feeaeb614a7192ee53bc052a6ddc308443dab523639cc66c6",
+      "evidence": "research/work-items/RE-009-i3910-task-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-task-link/data.bin",
+        "encoding": "binary",
+        "offset": 124,
+        "length": 196,
+        "body_sha256": "4d753258bc4a360feeaeb614a7192ee53bc052a6ddc308443dab523639cc66c6"
+      },
+      "source_kind": "Rust compiler record placed with adjacent dispatch or unwind references",
+      "boundary_basis": "Complete compiler section or FDE qualified by neighboring records"
+    },
+    {
+      "id": "node115-storage-task-link-11b35e0",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive task .eh_frame for 0x2e4b3d0",
+      "dependency": "vendored-crates",
+      "address": 18560480,
+      "size": 84,
+      "section": ".eh_frame",
+      "target_body_sha256": "2dc711c29ab18f1605274a8455263242499c12f49bf700f116ead4478a9b84e3",
+      "evidence": "research/work-items/RE-009-i3910-task-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-task-link/data.bin",
+        "encoding": "binary",
+        "offset": 320,
+        "length": 84,
+        "body_sha256": "2dc711c29ab18f1605274a8455263242499c12f49bf700f116ead4478a9b84e3"
+      },
+      "source_kind": "Rust compiler record placed with adjacent dispatch or unwind references",
+      "boundary_basis": "Complete compiler section or FDE qualified by neighboring records"
+    },
+    {
+      "id": "node115-storage-task-link-289d78",
+      "target": "node115",
+      "component": "storage",
+      "label": "Archive task .gcc_except_table for 0x2e4b3d0",
+      "dependency": "vendored-crates",
+      "address": 2661752,
+      "size": 52,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "0c95cbe9646f1560b8ce16399a0b9f7145d39bc81c648d4038d2402e800780f6",
+      "evidence": "research/work-items/RE-009-i3910-task-link/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-task-link/data.bin",
+        "encoding": "binary",
+        "offset": 404,
+        "length": 52,
+        "body_sha256": "0c95cbe9646f1560b8ce16399a0b9f7145d39bc81c648d4038d2402e800780f6"
+      },
+      "source_kind": "Rust compiler record placed with adjacent dispatch or unwind references",
+      "boundary_basis": "Complete compiler section or FDE qualified by neighboring records"
+    }
+  ]
+}

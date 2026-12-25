@@ -1,0 +1,30 @@
+c6ea9a7b4d550292b2583bf4409ac9f837836eb9ec9f1d30b9ce57aac9068fdc  ../current.sha256
+2473 ../current.sha256
+src/node115-db/rocksdb-checkpoint/kv.rs: OK
+src/node115-db/src/db_home/restore.rs: OK
+Fri Dec 25 09:39:49 AM UTC 2026
+graph=repeat mode=natural
+e8cc2f18dd93493fa517cb824873c1a5a72169ee24093da24d445546e219649b  src/node115-db/rocksdb-checkpoint/kv.rs
+e6f9b88d8730341e6ad41f2a31623f68393f8ac4a7ee8f3ee029427711d70b77  src/node115-db/src/db_home/publish.rs
+1e0dcd70906b6ecfcf2d8b28d5a875f33edb76545d8c0ac083698f6caf4203ba  src/node115-db/src/db_home/restore.rs
+bfe860e2aa82a62192dbbd47cd06cc8c12a9481e3f077c2a56098368c11436de  Cargo.toml
+22675feaa4c230f451c468429af1417500595a2c73b5f0bf786466d772f7ef7a  Cargo.lock
+a8f0c6422ffe9a7974b8c9a9a349c52addae18dfd6d44c8ecb30d6318073b795  fixture.rs
+cc035f831c1f4dbd96c3e4cecd128185ebd3814b111f0c8a906c5b4f8c66568c  probe.rs
+5ee41f90e51a98a0a2759fbcd6f62dbe5d5eda6f874fe3a623454a3fedaf0e6c  base/Cargo.toml
+a76b0283ee43c9792ea9101e293f4a63fb0e161aa9234c7d27aaed03c30a3ec4  predicates/Cargo.toml
+2eca4c72cc260aaf6bc4cfc8831b81b25be756f6d1d68a8d471e7cfe6e5e923b  base/src/fu.rs
+86ce1155d3dc0d4c3e993f51a0741289421ee508e50f70f6d67ede6fcd004028  base/src/lib.rs
+10ec1e8cc5444db00c35f4e6d41de7b21e0899ee56113b395a14a5a9e044ec77  db/src/db_hub.rs
+7d48e3597de731cb772219c6a93d5d2e98a75aa413af3a7c86dda535622fd550  db/src/rocks_db.rs
+ba42988867a95e304c5b633f53e0b58bfdbc5ef7fc374414459e714a60833c94  predicates/src/lib.rs
+   Compiling marker-reference v0.1.0 (/home/user/storage-1223/marker32/run/work/old/calibrated/research/work-items/RE-009-i3910-marker-reference)
+    Finished `release` profile [optimized] target(s) in 14.38s
+f64682745027378d12676c7ba1deb0e5905ba6c849a64dba7a9a59a16970f096  /home/user/storage-1223/marker32/run/work/repeat/results/../natural.cargo.log
+f868e9fb2d5d090780b0815daa2b3e966af8da01aefa8bacf360a6035b4f8969  marker-reference
+PASS native stale replacement, three property reads, retained marker, skipped copy, direct copy, three shard markers, production cross-read and two file collisions
+natural f868e9fb2d5d090780b0815daa2b3e966af8da01aefa8bacf360a6035b4f8969 204 linked post-ThinLTO objects
+4 windows, 1793 B, 77 fields: 34 code, 11 data, 0 table, 19 symbol, 2 location, 6 cell, 5 position, 0 callees, 0 other; every reference equal in 1 windows, 264 B
+PASS repeat natural
+e45a64d876e46dc475fd76f6cbefd76abfa68d225d6ce86bb7e5362ef507543a  ../old.sha256
+2473 ../old.sha256

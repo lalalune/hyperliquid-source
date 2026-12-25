@@ -1,0 +1,107 @@
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo +1.95.0 build --offline --locked --lib --release --target x86_64-unknown-linux-gnu -q
+identical commit objects from two clean builds a476f32b78181da7a04c1bbe41bcbd88796698752f565811a7980f874e771679
+FDE 0x38c3240 0x38c3a91 2129 bytes 428 instructions da3afcc0d5dd68a09b90a79fe7bf5e80ce4d52171257e59b75361ab4d2a06623
+caller 0x433e7a0 site 0x43430d8 ff155a641a02 0x64e9538 -> 0x38c3240
+caller 0x29a6b90 site 0x29a7bb2 ff1580f2b303 0x64e6e38 -> 0x433e7a0
+caller 0x5601e50 site 0x5602f4a ff15e83eee00 0x64e6e38 -> 0x433e7a0
+caller 0x5605ee0 site 0x5606fa2 ff1590feed00 0x64e6e38 -> 0x433e7a0
+caller 0x38c3240 site 0x38c33ed ff153d61c202 0x64e9530 -> 0x38c2a40
+0x433fb0d Location z_vendor/revm-handler/src/pre_execution.rs 296 13
+0x4342308 Location z_vendor/revm-handler/src/post_execution.rs 90 24
+account helper call 0x38c2bfd -> 0x3d5e960 FDE 569
+account helper call 0x38c2c57 -> 0x3c28a90 FDE 745
+account helper call 0x38c2cfb -> 0x3c28d80 FDE 773
+account helper call 0x38c2d1b -> 0x3c27ba0 FDE 360
+account helper call 0x38c2d49 -> 0x3c27d10 FDE 530
+rechecked helper 0x3c27a20 raw 360 / 376 outside fields 356
+rechecked helper 0x3c27ba0 raw 344 / 360 outside fields 340
+rechecked helper 0x3c27d10 raw 499 / 530 outside fields 494
+rechecked helper 0x3c287d0 raw 668 / 689 outside fields 661
+static RELATIVE 0x64f01c0 -> 0x1568de0
+static RELATIVE 0x63fe268 -> 0x1568980
+static RELATIVE 0x63fe270 -> 0x155fd80
+static RELATIVE 0x63fe278 -> 0x44e31f
+0x38c32fd call sdallocx 0x64df4a0 -> 0x635de30
+0x38c338f call memmove 0x64df568 -> memmove
+0x38c33b4 call memcpy 0x64df508 -> memcpy
+0x38c33ed call commit_account 0x64e9530 -> 0x38c2a40
+0x38c3474 pcmpeqb empty_hi 0x452020 -> 0x452020
+0x38c3482 pcmpeqb empty_lo 0x4537f0 -> 0x4537f0
+0x38c34e0 mov state 0x64f01d8 -> 0x64f01d8
+0x38c34f9 call remove_account 0x3c27ba0 -> 0x3c27ba0
+0x38c352a call remove_batch 0x3c27d10 -> 0x3c27d10
+0x38c354a call drop_slow 0x64e4fa8 -> 0x5bde820
+0x38c3589 call sdallocx 0x64df4a0 -> 0x635de30
+0x38c35be call drop_slow 0x64e4fa8 -> 0x5bde820
+0x38c364d call remove_slot 0x3c27a20 -> 0x3c27a20
+0x38c3809 call update 0x3c287d0 -> 0x3c287d0
+0x38c383c call sdallocx 0x64df4a0 -> 0x635de30
+0x38c387e call drop_slow 0x64e4fa8 -> 0x5bde820
+0x38c38c2 call sdallocx 0x64df4a0 -> 0x635de30
+0x38c38ca lea mode 0x64f01c0 -> 0x1568de0
+0x38c38e6 lea state 0x64f01d8 -> 0x64f01d8
+0x38c38f7 lea vtable 0x63fe250 -> 0x63fe250
+0x38c38fe lea location 0x63fe278 -> 0x44e31f
+0x38c3905 call once 0x64df9f0 -> 0x5c87d50
+0x38c3942 call drop_tuple 0x3dddbf0 -> 0x3dddbf0
+0x38c39ac call sdallocx 0x64df4a0 -> 0x635de30
+0x38c39d3 call sdallocx 0x64df4a0 -> 0x635de30
+0x38c39e9 call drop_table 0x3ec3f80 -> 0x3ec3f80
+0x38c39f6 call drop_box 0x38ebf50 -> 0x38ebf50
+0x38c39fd call panic_in_cleanup 0x64df4c0 -> 0x1680cab
+0x38c3a26 call drop_slow 0x64e4fa8 -> 0x5bde820
+0x38c3a34 call drop_table 0x3ec3f80 -> 0x3ec3f80
+0x38c3a67 call drop_inner 0x3ec4260 -> 0x3ec4260
+0x38c3a74 call drop_box 0x38ebf50 -> 0x38ebf50
+0x38c3a7e call drop_outer 0x3ec4180 -> 0x3ec4180
+0x38c3a86 call resume 0x63f0a50 -> 0x63f0a50
+0x38c3a8b call panic_in_cleanup 0x64df4c0 -> 0x1680cab
+unwind differences ['range', 'cfa', 'lsda'] LSDA entries 12 11
+compiler 2141 bytes 423 instructions fe290f90349c9386aaceda15058efcb2bb1286b50bd7ca50a167fb74361e0028
+raw equal positions 342 out of 2129 compiler length delta 12
+No common byte mask or registration. Extents differ.
+target-only references {'sdallocx': 1, 'panic_in_cleanup': 1}
+unallocated []
+reserved ['free outer']
+untouched ['free slots:0', 'free outer']
+selfdestruct ['once', 'remove_account 0', 'remove_batch 0', 'free slots:0', 'free outer']
+already initialized ['remove_account 0', 'remove_batch 0', 'free slots:0', 'free outer']
+empty result ['commit 0', 'free slots:0', 'free outer']
+no slots ['commit 0', 'free outer']
+reserved slots ['commit 0', 'free slots:0', 'free outer']
+zero hash differs ['commit 0', 'update 0 1 1', 'free slots:0', 'free outer']
+original after slots ['commit 0', 'update 0 1 1', 'free slots:0', 'drop original:0', 'free box:0', 'free outer']
+sparse buckets and drops ['drop code:0', 'free slots:0', 'free box:0', 'once', 'remove_account 2', 'remove_batch 2', 'free slots:2', 'drop original:2', 'free box:2', 'remove_account 16', 'remove_batch 16', 'commit 33', 'remove_slot 33 3', 'update 33 17 57896044618658097711785492504343953926634992332820282019728792003956564819968', 'update 33 36 57896044618658097711785492504343953926634992332820282019728792003956564819972', 'remove_slot 33 63', 'free slots:33', 'free box:33', 'commit 63', 'free slots:63', 'drop original:63', 'free box:63', 'free outer']
+invalid slot niche ['commit 0', 'free slots:0', 'free outer']
+invalid account niche ['drop tuple:40', 'free outer']
+static fixtures 117 traces SHA256 546852b5d1e0881bdbc45f7ea54ed1696b2c41121f3ed09eec47b9d76fd9d2aa
+distinct instructions visited 384 380
+LSDA scenario ['throw once', 'drop code:0', 'drop_table', 'drop_box', 'drop_outer', 'resume']
+LSDA scenario ['once', 'throw remove_account', 'drop code:0', 'drop_table', 'drop_box', 'drop_outer', 'resume']
+LSDA scenario ['once', 'remove_account 0', 'throw remove_batch', 'drop code:0', 'drop_table', 'drop_box', 'drop_outer', 'resume']
+LSDA scenario ['throw commit_account', 'drop_table', 'drop_box', 'drop_outer', 'resume']
+LSDA scenario ['commit 0', 'throw update', 'drop_inner', 'drop_box', 'drop_outer', 'resume']
+LSDA scenario ['commit 0', 'throw remove_slot', 'drop_inner', 'drop_box', 'drop_outer', 'resume']
+LSDA scenario ['throw drop_slow', 'drop_table', 'drop_box', 'drop_outer', 'resume']
+LSDA scenario ['free slots:0', 'throw drop_slow', 'free box:0', 'drop_outer', 'resume']
+LSDA scenario ['commit 0', 'update 0 0 9', 'remove_slot 0 37', 'free slots:0', 'throw drop_slow', 'free box:0', 'drop_outer', 'resume']
+LSDA scenario ['throw drop_slow', 'drop_table', 'throw drop_box', 'panic_in_cleanup']
+LSDA scenario ['throw once', 'throw drop_slow', 'panic_in_cleanup']
+including modeled unwinds 425 420
+rejected 0x38c33c2 untouched 0x4 -> 0x2
+rejected 0x38c33ca selfdestruct 0x2 -> 0x1
+rejected 0x38c351b selfdestruct 0x14 -> 0x13
+rejected 0x38c3463 nonce[7] 0x75 -> 0x74
+rejected 0x38c3497 empty result 0x84 -> 0x85
+rejected 0x38c36fe invalid slot niche 0x2 -> 0x3
+rejected 0x38c3772 value[31] 0x84 -> 0x85
+rejected 0x38c37ee value[0] 0x84 -> 0x85
+unvisited instructions (all nop) 3 3
+body.bin 2141 fe290f90349c9386aaceda15058efcb2bb1286b50bd7ca50a167fb74361e0028
+records.json 37925 b31eb3662cda286a0fc6ee612d60ba09b34ea93423e6095ed86b65c71f3026dc
+target.asm 26930 3a126437b67ccb582d6ff24898d4bbb752a41b5541ee89cd6a19946b62834fa3
+compiler.asm 26335 232596b60fdaff4d654e3fe07cd56398a716e8bc6799094d45917a05feafd7b8

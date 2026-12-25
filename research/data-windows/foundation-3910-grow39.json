@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-projection-lsda-179170",
+      "component": "node-runtime",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "section": ".gcc_except_table",
+      "address": 1544560,
+      "size": 77,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-grow39/projection-unwind.bin",
+        "encoding": "binary",
+        "offset": 92,
+        "length": 77,
+        "body_sha256": "5953b1e06a056de0f1b3d5bc1afe0696182386c63634a4f880dd518519231e4d"
+      },
+      "label": "Time-lock path vector exception table without alignment (0x179170)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Full compiler section and flanking unwind records. Each vector was hidden with its FDE, search row and exception data throughout placement.",
+      "target_body_sha256": "5953b1e06a056de0f1b3d5bc1afe0696182386c63634a4f880dd518519231e4d",
+      "evidence": "research/work-items/RE-009-i3910-grow39/comparison.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-projection-lsda-1792e4",
+      "component": "node-runtime",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "section": ".gcc_except_table",
+      "address": 1544932,
+      "size": 77,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-grow39/projection-unwind.bin",
+        "encoding": "binary",
+        "offset": 261,
+        "length": 77,
+        "body_sha256": "5953b1e06a056de0f1b3d5bc1afe0696182386c63634a4f880dd518519231e4d"
+      },
+      "label": "Time-lock path vector exception table without alignment (0x1792e4)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Full compiler section and flanking unwind records. Each vector was hidden with its FDE, search row and exception data throughout placement.",
+      "target_body_sha256": "5953b1e06a056de0f1b3d5bc1afe0696182386c63634a4f880dd518519231e4d",
+      "evidence": "research/work-items/RE-009-i3910-grow39/comparison.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-projection-index-ba36dc",
+      "component": "node-runtime",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "section": ".eh_frame_hdr",
+      "address": 12203740,
+      "size": 8,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-grow39/projection-unwind.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 8,
+        "body_sha256": "e39bba1006b3284037822a48c7b02f9ac7af15edc58db159c70c41e0f107387b"
+      },
+      "label": "Time-lock path vector unwind index (0xba36dc)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Full compiler section and flanking unwind records. Each vector was hidden with its FDE, search row and exception data throughout placement.",
+      "target_body_sha256": "e39bba1006b3284037822a48c7b02f9ac7af15edc58db159c70c41e0f107387b",
+      "evidence": "research/work-items/RE-009-i3910-grow39/comparison.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-projection-index-ba3714",
+      "component": "node-runtime",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "section": ".eh_frame_hdr",
+      "address": 12203796,
+      "size": 8,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-grow39/projection-unwind.bin",
+        "encoding": "binary",
+        "offset": 169,
+        "length": 8,
+        "body_sha256": "b75e80239b2e7ab0d87ee5481e8e0a4dc2ca5e69a734488aac1ff3b1bc967489"
+      },
+      "label": "Time-lock path vector unwind index (0xba3714)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Full compiler section and flanking unwind records. Each vector was hidden with its FDE, search row and exception data throughout placement.",
+      "target_body_sha256": "b75e80239b2e7ab0d87ee5481e8e0a4dc2ca5e69a734488aac1ff3b1bc967489",
+      "evidence": "research/work-items/RE-009-i3910-grow39/comparison.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-projection-fde-104f514",
+      "component": "node-runtime",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "section": ".eh_frame",
+      "address": 17102100,
+      "size": 84,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-grow39/projection-unwind.bin",
+        "encoding": "binary",
+        "offset": 8,
+        "length": 84,
+        "body_sha256": "0e2e949e4a652437c50bc7c7581261667e38950fff242a55e7b3ea230c4c45c0"
+      },
+      "label": "Time-lock path vector frame description entry (0x104f514)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Full compiler section and flanking unwind records. Each vector was hidden with its FDE, search row and exception data throughout placement.",
+      "target_body_sha256": "0e2e949e4a652437c50bc7c7581261667e38950fff242a55e7b3ea230c4c45c0",
+      "evidence": "research/work-items/RE-009-i3910-grow39/comparison.json",
+      "relocations": null
+    },
+    {
+      "id": "node115-projection-fde-104f748",
+      "component": "node-runtime",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "section": ".eh_frame",
+      "address": 17102664,
+      "size": 84,
+      "source": {
+        "path": "research/work-items/RE-009-i3910-grow39/projection-unwind.bin",
+        "encoding": "binary",
+        "offset": 177,
+        "length": 84,
+        "body_sha256": "731254334c5199c3f79cae013805c2a9c3dd6d50b29f8a09214674d6bf346e6c"
+      },
+      "label": "Time-lock path vector frame description entry (0x104f748)",
+      "source_kind": "Rust 1.95.0 unwind metadata and independently linked search row",
+      "boundary_basis": "Full compiler section and flanking unwind records. Each vector was hidden with its FDE, search row and exception data throughout placement.",
+      "target_body_sha256": "731254334c5199c3f79cae013805c2a9c3dd6d50b29f8a09214674d6bf346e6c",
+      "evidence": "research/work-items/RE-009-i3910-grow39/comparison.json",
+      "relocations": null
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 """The owner rules for foundation, assets, vaults, l1-shared and staking (RE-001 #11362, node #115)."""
+import collections
 import copy
 import hashlib
 import sys
@@ -21,6 +22,9 @@ class OwnershipRules(unittest.TestCase):
         cls.by = {r['address']: r for r in cls.rows}
         cls.travel = {(r['file'], int(r['line'])): r for r in check.table('travelling-lines.tsv')}
         cls.types = check.table('types.tsv')
+        cls.answers = check.table('answers.tsv')
+        cls.third = check.table('answers-round-3.tsv')
+        cls.groups = check.table('equal-body-conflicts.tsv')
         cls.ruled = check.table('type-owners.tsv', PACKET.parent / 'RE-001-node115-function-owners')
 
     def errors(self, change=None, address=None):
@@ -28,7 +32,7 @@ class OwnershipRules(unittest.TestCase):
         if address:
             rows = [copy.copy(r) if r['address'] == address else r for r in rows]
             next(r for r in rows if r['address'] == address).update(change)
-        return check.check_tables(rows, self.travel, self.types, self.ruled)
+        return check.check_tables(rows, self.travel, self.types, self.ruled, self.answers)
 
     def test_manifest(self):
         listed = dict(reversed(x.split('  ')) for x in (PACKET / 'MANIFEST.sha256').read_text().splitlines())
@@ -51,7 +55,51 @@ class OwnershipRules(unittest.TestCase):
         peer = next(r['address'] for r in self.rows if r['scope'] == 'peer')
         self.assertIn(f'{peer}: scope is wrong', self.errors({'scope': 'five'}, peer))
         types = [dict(t, owner='evm') if t['type'] == 'EvmContract' else t for t in self.types]
-        self.assertEqual(len(check.check_tables(self.rows, self.travel, types, self.ruled)), 1)
+        self.assertIn('EvmContract: type-owners.tsv says component:assets (reviewed)', check.check_tables(self.rows, self.travel, types, self.ruled))
+
+    def test_answers_and_decided_types(self):
+        self.assertEqual(len(self.answers), 1024)
+        owners = {r['address']: r['owner_under_rules'] for r in self.rows}
+        for address, owner in {'0x25eb8a0': 'orderbook', '0x44dca90': 'orderbook', '0x51adb90': 'orderbook', '0x2420800': 'action-wire', '0x46ddef0': 'action-wire',
+                               '0x50d9040': 'action-wire', '0x180f630': 'action-wire', '0x53a7350': 'action-wire', '0x28bb280': 'vaults', '0x2773c30': 'fees'}.items():
+            self.assertEqual(owners[address], owner, address)
+        self.assertIn('0x25eb8a0: Relationships belongs to orderbook', self.errors({'owner_under_rules': 'vaults', 'change': 'keep'}, '0x25eb8a0'))
+        self.assertIn('0x2773c30: effects.tsv says something else', self.errors({'strength': 'strong'}, '0x2773c30'))
+        for change, text in (({'answer': 'no'}, 'the answer is not no'), ({'strength': 'weak'}, 'R1, weak is no answer')):
+            row = dict(next(r for r in self.answers if r['address'] == '0x1811cb0'), **change)
+            self.assertEqual(check.check_tables([], {}, [], [], [row]), ['0x1811cb0: ' + text])
+        row = dict(next(r for r in self.answers if r['address'] == '0x2155640'), owner_under_rules='action-wire')
+        self.assertEqual(check.check_tables([], {}, [], [], [row]), ['0x2155640: open, but main does not stay'])
+        types = [dict(t, published='no') if t['type'] == 'VoteGlobalVaultModification' else t for t in self.types]
+        self.assertEqual(check.check_tables([], {}, types, self.ruled), ['VoteGlobalVaultModification: published is not no'])
+
+    def round_three(self, address=None, **change):
+        third = [dict(r, **change) if r['address'] == address else r for r in self.third]
+        return check.check_round_three(third, self.rows, self.answers, self.types, self.groups)
+
+    def test_round_three(self):
+        self.assertEqual(self.round_three(), [])
+        self.assertEqual(collections.Counter(r['answer'] for r in self.third), {'yes': 760, 'no': 253, 'open': 83})
+        # What contradicts itself stays on main, for every body of the type.
+        for name, count in (('OrderTypeWire', 31), ('Hip3CrossMarginTradingMode', 42), ('UsdcRouting', 3), ('SetUsdcRouting', 3)):
+            self.assertEqual(sum(r['type'] == name and r['answer'] == 'open' for r in self.third), count, name)
+        self.assertFalse([r['address'] for r in self.third if r['type'] == 'OrderTypeWire' and r['answer'] != 'open'])
+        # The 341-byte bodies: three serve VaultSpotMode, the other 21 do not.
+        group = next(g for g in ({r['address'] for r in self.groups if r['group'] == n} for n in {r['group'] for r in self.groups}) if '0x2861470' in g)
+        self.assertEqual(len(group), 24)
+        self.assertEqual({a for a in group if self.by[a]['owner_under_rules'] == 'vaults'}, {'0x2861470', '0x44403d0', '0x4d61060'})
+
+    def test_corrupted_rows_of_round_three_are_found(self):
+        for address, change, text in (
+                ('0x17fbdf0', {'strength': 'weak'}, 'a weak row changes an owner'),
+                ('0x17fbdf0', {'owner_under_rules': 'vaults'}, 'ValueState belongs to l1-shared'),
+                ('0x17fbdf0', {'answer': 'no'}, 'the answer is not no'),
+                ('0x4497bc0', {'owner_under_rules': 'orderbook', 'answer': 'yes', 'change': 'move'}, 'a weak row changes an owner'),
+                ('0x2868a20', {'owner_under_rules': 'vaults', 'answer': 'yes', 'change': 'move'}, 'effects.tsv says something else'),
+                ('0x2155640', {'owner_under_rules': 'orderbook'}, 'answers.tsv says something else')):
+            self.assertIn(f'{address}: {text}', self.round_three(address, **change))
+        one = [dict(r, owner_under_rules='vaults') for r in self.groups]
+        self.assertEqual(len(check.check_round_three([], [], [], [], one)), 1)
 
     def test_answers_to_the_review(self):
         def owner(*addresses):
@@ -121,10 +169,16 @@ class OwnershipRules(unittest.TestCase):
     @unittest.skipUnless(check.TARGET.exists(), 'node #115 is not here')
     def test_target(self):
         some = [r for i, r in enumerate(self.rows) if i % 40 == 0 or r['rule'] == 'R5a']
-        self.assertEqual(check.check_target(some, self.travel), [])
+        self.assertEqual(check.check_target(some, self.travel, self.answers[::10], self.third[::4]), [])
         wrong = [dict(self.by['0x2db3010'], rule='R2', owner_under_rules=check.CORE, evidence='drop glue by the body'),
                  dict(self.by['0x2bb7270'], evidence='l1/src/oracle.rs:1'), dict(self.by['0x529bdc0'], body='0' * 12)]
         self.assertEqual(len(check.check_target(wrong, {})), 3)
+        by = {r['address']: r for r in self.third}
+        text, array = by['0x18040a0'], by['0x25d03a0']
+        image = check.Image(check.TARGET)
+        self.assertEqual(check.shown(image, [text, array]), [])
+        wrong = [dict(text, shows='text:PerpMeta'), dict(array, shows=array['shows'].replace('limit', 'limes')), dict(array, shows='array:0x643f188=D,E')]
+        self.assertEqual(len(check.shown(image, wrong)), 3)
 
 
 if __name__ == '__main__':

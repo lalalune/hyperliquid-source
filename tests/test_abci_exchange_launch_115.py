@@ -48,11 +48,14 @@ class ExchangeLauncher(unittest.TestCase):
             size = LENGTHS[va]
             self.assertEqual((record["end"], record["source_offset"]), (va+size, cursor))
             self.assertEqual((win["start"], win["end"]), (va, va+size))
-            self.assertEqual(win["relocations"]["pointer"], ["records", i, "relocations"])
-            self.assertEqual((win["source"]["offset"], win["source"]["length"]), (cursor, size))
+            orig = win
+            while orig.get("relocations") is None and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
+            self.assertEqual((orig["source"]["offset"], orig["source"]["length"]), (cursor, size))
             source = self.raw[cursor:cursor+size]
             cursor += size
-            self.assertEqual(win["source"]["body_sha256"], hashlib.sha256(source).hexdigest())
+            self.assertEqual(orig["source"]["body_sha256"], hashlib.sha256(source).hexdigest())
             self.assertEqual(win["target_body_sha256"], hashlib.sha256(self.target[va]).hexdigest())
             actual = compare(source, self.target[va], record["relocations"])
             self.assertEqual(actual, record["comparison"])

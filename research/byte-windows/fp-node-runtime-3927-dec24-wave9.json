@@ -1,87 +1,107 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w9-4ddc860",
-   "label": "base L1Map::remove for u64 keys and a 168-byte value that owns a channel sender, with demotion below 32 rows (0x4ddc860)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 81643616,
-   "end": 81644256,
-   "target_body_sha256": "6cd505a452534d2443a97f0e3d3de485018cd62df7348d15506a388240243b70",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 640,
-    "body_sha256": "e91b911ac0ab6f56fda9961e98bc15274615f9746f0f631a7947fee6f5265fae"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-nr-dec24-w9-5b92c40",
-   "label": "alloc Vec::from_iter over BTreeMap<u64, 168-byte value>::into_iter, used by that demotion (layout stand-in) (0x5b92c40)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 96021568,
-   "end": 96022248,
-   "target_body_sha256": "70d8ae087e276184c7c55594a706b3209108e7a5277350842cabfd12ab7e5cbc",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
-    "encoding": "binary",
-    "offset": 640,
-    "length": 680,
-    "body_sha256": "b7d7db4b18e4e8762119fb29699f36dcf4ae7bd73de7f06a773c2196e370e7b1"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   },
-   "dependency": "rust-alloc"
-  },
-  {
-   "id": "node115-nr-dec24-w9-2754e50",
-   "label": "store a copy of the current 20-byte address set under a u64 key, then drop the first sets above a limit (0x2754e50)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 41242192,
-   "end": 41242628,
-   "target_body_sha256": "7422aac11e178fdccc8666d63c14e155fe9014bcc53fdd2d5255522343a1c294",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
-    "encoding": "binary",
-    "offset": 1320,
-    "length": 436,
-    "body_sha256": "514c57f5e65989b910d9e0c7c889456798be246f8979c932f9a0d62dc425913e"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w9-4ddc860",
+      "label": "base L1Map::remove for u64 keys and a 168-byte value that owns a channel sender, with demotion below 32 rows (0x4ddc860)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 81643616,
+      "end": 81644256,
+      "target_body_sha256": "6cd505a452534d2443a97f0e3d3de485018cd62df7348d15506a388240243b70",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 640,
+        "body_sha256": "e91b911ac0ab6f56fda9961e98bc15274615f9746f0f631a7947fee6f5265fae"
+      },
+      "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-nr-dec24-w9-5b92c40",
+      "label": "alloc Vec::from_iter over BTreeMap<u64, 168-byte value>::into_iter, used by that demotion (layout stand-in) (0x5b92c40)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 96021568,
+      "end": 96022248,
+      "target_body_sha256": "70d8ae087e276184c7c55594a706b3209108e7a5277350842cabfd12ab7e5cbc",
+      "source": {
+        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
+        "encoding": "binary",
+        "offset": 640,
+        "length": 680,
+        "body_sha256": "b7d7db4b18e4e8762119fb29699f36dcf4ae7bd73de7f06a773c2196e370e7b1"
+      },
+      "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    },
+    {
+      "id": "node115-nr-dec24-w9-2754e50",
+      "label": "store a copy of the current 20-byte address set under a u64 key, then drop the first sets above a limit (0x2754e50)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 41242192,
+      "end": 41242628,
+      "target_body_sha256": "7422aac11e178fdccc8666d63c14e155fe9014bcc53fdd2d5255522343a1c294",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 118290,
+        "length": 436,
+        "body_sha256": "7422aac11e178fdccc8666d63c14e155fe9014bcc53fdd2d5255522343a1c294"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w9-2754e50",
+        "label": "store a copy of the current 20-byte address set under a u64 key, then drop the first sets above a limit (0x2754e50)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 41242192,
+        "end": 41242628,
+        "target_body_sha256": "7422aac11e178fdccc8666d63c14e155fe9014bcc53fdd2d5255522343a1c294",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/bodies.bin",
+          "encoding": "binary",
+          "offset": 1320,
+          "length": 436,
+          "body_sha256": "514c57f5e65989b910d9e0c7c889456798be246f8979c932f9a0d62dc425913e"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave9/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

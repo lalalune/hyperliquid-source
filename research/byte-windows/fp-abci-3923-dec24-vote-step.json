@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-abci-3923-dec24-vote-step-54cae80",
+      "target": "node115",
+      "component": "abci",
+      "label": "Vote tracker step (0 bridge rounds, 1 validator L1 votes, 2 and 3 hash signature trackers): credit or apply what became ready (0x54cae80)",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
+      "start": 88911488,
+      "end": 88913478,
+      "target_body_sha256": "44ec3082cac8a4a6f1e242034dc1ef95bc149b4401d1acc8a11e9c698f666d0e",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
+      "source": {
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 866236,
+        "length": 1990,
+        "body_sha256": "44ec3082cac8a4a6f1e242034dc1ef95bc149b4401d1acc8a11e9c698f666d0e"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-3923-dec24-vote-step-54cae80",
+        "target": "node115",
+        "component": "abci",
+        "label": "Vote tracker step (0 bridge rounds, 1 validator L1 votes, 2 and 3 hash signature trackers): credit or apply what became ready (0x54cae80)",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 88911488,
+        "end": 88913478,
+        "target_body_sha256": "44ec3082cac8a4a6f1e242034dc1ef95bc149b4401d1acc8a11e9c698f666d0e",
+        "evidence": "research/work-items/RE-009-i3923-abci-dec24-vote-step/records.json",
+        "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-dec24-vote-step/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1990,
+          "body_sha256": "f2ef4601ac92eec9c9c7509d9f2d4a580f45280934d49d4ae4a6281fd055b9be"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-dec24-vote-step/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

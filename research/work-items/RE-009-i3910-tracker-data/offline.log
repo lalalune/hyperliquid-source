@@ -1,0 +1,117 @@
+Linux x86-64 offline release builds run serially at nice 19. Build output excerpt and full comparison follow.
++ export CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 RAYON_NUM_THREADS=1
++ CARGO_NET_OFFLINE=true
++ CARGO_BUILD_JOBS=1
++ RAYON_NUM_THREADS=1
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ python3 -B -c 'import elftools,sys;print(sys.version,elftools.__version__)'
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 0.33
++ p=research/work-items/RE-009-i3910-tracker-placement
++ sha256sum artifacts/node/115/hl-node research/work-items/RE-009-i3910-tracker-placement/build.sh src/node115-base/src/build_mode.rs research/work-items/RE-009-i3910-table-entry-count/count.rs research/work-items/RE-009-i3910-table-entry-count/table.rs research/work-items/RE-009-node115-db-table-delete/Cargo.toml research/work-items/RE-009-node115-db-table-delete/Cargo.lock research/work-items/RE-009-node115-db-table-delete/rocks-sys/Cargo.toml
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f63c3cb3ec2e61c9b80d8e537ac721dfc7b973b06d9bc408953c4fcdb71b20ed  research/work-items/RE-009-i3910-tracker-placement/build.sh
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  src/node115-base/src/build_mode.rs
+9ded5e664efc934ed872797073283ae31ca4bb31dd4a3cd8616d3f830a512be7  research/work-items/RE-009-i3910-table-entry-count/count.rs
+b2ec4a5916b996b2e8e00659ff7f3614555134c9b44c130fc379aa141a303ee3  research/work-items/RE-009-i3910-table-entry-count/table.rs
+ed8cf08d49b458b1cf8fb6a77d23a3536326eebc76e979a5adde5d726d9388f1  research/work-items/RE-009-node115-db-table-delete/Cargo.toml
+7010a31b79d2089fe6e4e90780ae66a4b87c02304eaf2c2e46960d53e015ecc2  research/work-items/RE-009-node115-db-table-delete/Cargo.lock
+1c033b435ec1366812dea6a3019e51889687d14316f6a66ba76eef7d5f2c34da  research/work-items/RE-009-node115-db-table-delete/rocks-sys/Cargo.toml
++ bash research/work-items/RE-009-i3910-tracker-placement/build.sh tracker-data-a
+warning: `librocksdb-sys` (lib) generated 204 warnings
+    Finished `release` profile [optimized] target(s) in 1m 36s
++ tar -czf tracker-data-a.tgz -C work/tracker-data-a --exclude=libtable.rlib evm hub ctl_order ctl_threshold
++ bash research/work-items/RE-009-i3910-tracker-placement/build.sh tracker-data-b
+warning: `librocksdb-sys` (lib) generated 204 warnings
+    Finished `release` profile [optimized] target(s) in 1m 53s
++ tar -czf tracker-data-b.tgz -C work/tracker-data-b --exclude=libtable.rlib evm hub ctl_order ctl_threshold
+exit 0
++ python3 -B -c 'import capstone,elftools,sys;print(sys.version,capstone.__version__,elftools.__version__)'
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
++ ar --version
++ head -1
+GNU ar (GNU Binutils for Ubuntu) 2.42
++ sha256sum tracker-data-a.tgz tracker-data-b.tgz work/tracker-data-a/probe/build_mode.rs work/tracker-data-a/probe/count.rs work/tracker-data-a/probe/table.rs work/tracker-data-b/probe/build_mode.rs work/tracker-data-b/probe/count.rs work/tracker-data-b/probe/table.rs prior.bin
+3b250810d0bc5a0f12d45ef043b796ca13242ca449b1ce30441f0ade50231e39  tracker-data-a.tgz
+0c3cee7bb2ab13d0e9413bc88fee91772f68ba2ed46960a89dd9f82a7cf7fc93  tracker-data-b.tgz
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  work/tracker-data-a/probe/build_mode.rs
+9ded5e664efc934ed872797073283ae31ca4bb31dd4a3cd8616d3f830a512be7  work/tracker-data-a/probe/count.rs
+861a2bff90ca88b8443996e063b460faa55acd0174c5bb37ebb1bb08da9f01ef  work/tracker-data-a/probe/table.rs
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  work/tracker-data-b/probe/build_mode.rs
+9ded5e664efc934ed872797073283ae31ca4bb31dd4a3cd8616d3f830a512be7  work/tracker-data-b/probe/count.rs
+861a2bff90ca88b8443996e063b460faa55acd0174c5bb37ebb1bb08da9f01ef  work/tracker-data-b/probe/table.rs
+10bfcd494393e501c9ed589f35e343b302663a25c00ef88e019dd802370414b5  prior.bin
++ nice -n 19 python3 -B -O research/work-items/RE-009-i3910-tracker-data/extract.py work/tracker-data-a work/tracker-data-b
+ctl_order probe.probe.b43d45f84f48362-cgu.1.rcgu.o 0eb83fb9bad18bde5ef6f1f7e51c7cf108bad04c979ee09ab2eea8c792eb70b2
+ctl_threshold probe.probe.b43d45f84f48362-cgu.1.rcgu.o 96090bd387432cb2f4389cc3e1e6ddc9372d2cfc9c0a32316955a94127e9b62e
+evm probe.probe.b43d45f84f48362-cgu.1.rcgu.o a1a3b4cdbac4a551488bbb0660b1d57692cf79ffe38274778b5642b1c0d1b50d
+hub probe.probe.b43d45f84f48362-cgu.1.rcgu.o 6d9a31d83b04a7b67c1817b280d928cded7191096507ca55395d60dc61860148
+ctl_order probe.probe.b43d45f84f48362-cgu.1.rcgu.o 8625e978bd4360472e0473b5a0f51bc605f15b846532900736df1d0133c3e6b6
+ctl_threshold probe.probe.b43d45f84f48362-cgu.1.rcgu.o 39d7b09da02e3f4043982ac729b5233f21a7328ff7293a2742ea3564feb90063
+evm probe.probe.b43d45f84f48362-cgu.1.rcgu.o efccae9285a9dfa28941b470f252d8ac2865b5906c526e9e5469364ecc56eae1
+hub probe.probe.b43d45f84f48362-cgu.1.rcgu.o f60a6283df16a73f1fd33f328c5c75a4258ab735425d0eb7e7cad32463bf1def
+two builds, four distinct records and three control pairs 76acff4a2816aba2ca550de460fa20bc3c17df952fb9759188e1b36c0b1228db
++ nice -n 19 python3 -B -O research/work-items/RE-009-i3910-tracker-data/check.py --text prior.bin --sidecar fresh.json
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Predicted 860 bytes before comparison 3d9e72fbdada07414a3ca2cd46af79b2b40036dca0c5d8c39349d921dbb4ad04
+0x3704210 FDE 0x11febf8 object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x3704210 LSDA 0x2c0050 object 96 placed 96 dynamic 0 rejected 1 dynamic field, 2 shifts and 96 mutations
+0x3704880 FDE 0x11fec4c object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x3704880 LSDA 0x2c00b0 object 96 placed 96 dynamic 0 rejected 1 dynamic field, 2 shifts and 96 mutations
+0x3704e80 FDE 0x11feca0 object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x3704e80 LSDA 0x2c0110 object 96 placed 96 dynamic 0 rejected 1 dynamic field, 2 shifts and 96 mutations
+0x51eb7f0 FDE 0x132fd9c object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x51eb7f0 LSDA 0x396164 object 76 placed 76 dynamic 0 rejected 1 dynamic field, 2 shifts and 76 mutations
+0x51ebd90 FDE 0x132fdf0 object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x51ebd90 LSDA 0x3961b0 object 76 placed 76 dynamic 0 rejected 1 dynamic field, 2 shifts and 76 mutations
++ cmp fresh.json replacements.json
++ sha256sum research/work-items/RE-009-i3910-tracker-data/data.bin research/work-items/RE-009-i3910-tracker-data/compiler.json research/work-items/RE-009-i3910-tracker-data/records.json fresh.json
+3d9e72fbdada07414a3ca2cd46af79b2b40036dca0c5d8c39349d921dbb4ad04  research/work-items/RE-009-i3910-tracker-data/data.bin
+76acff4a2816aba2ca550de460fa20bc3c17df952fb9759188e1b36c0b1228db  research/work-items/RE-009-i3910-tracker-data/compiler.json
+4c6609e38ca87997247c127677618959508008eeaca1203d30d69ead90ebbb73  research/work-items/RE-009-i3910-tracker-data/records.json
+7685ce35773ccf30714ac5cc7759ee213e94ce19898af12e6d80f5169869e7a7  fresh.json
++ set +x
+
+Second replay against the integration tree and comparison to the previous placement
+check.py --sidecar replay.json
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Predicted 860 bytes before comparison 3d9e72fbdada07414a3ca2cd46af79b2b40036dca0c5d8c39349d921dbb4ad04
+0x3704210 FDE 0x11febf8 object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x3704210 LSDA 0x2c0050 object 96 placed 96 dynamic 0 rejected 1 dynamic field, 2 shifts and 96 mutations
+0x3704880 FDE 0x11fec4c object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x3704880 LSDA 0x2c00b0 object 96 placed 96 dynamic 0 rejected 1 dynamic field, 2 shifts and 96 mutations
+0x3704e80 FDE 0x11feca0 object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x3704e80 LSDA 0x2c0110 object 96 placed 96 dynamic 0 rejected 1 dynamic field, 2 shifts and 96 mutations
+0x51eb7f0 FDE 0x132fd9c object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x51eb7f0 LSDA 0x396164 object 76 placed 76 dynamic 0 rejected 1 dynamic field, 2 shifts and 76 mutations
+0x51ebd90 FDE 0x132fdf0 object 73 placed 84 dynamic 0 rejected 1 dynamic field, 2 shifts and 84 mutations
+0x51ebd90 LSDA 0x3961b0 object 76 placed 76 dynamic 0 rejected 1 dynamic field, 2 shifts and 76 mutations
+registry proposals identical
+node115-storage-tracker-entry-3704210 storage verified FDE, LSDA and 15 sites
+node115-storage-tracker-entry-3704880 storage verified FDE, LSDA and 15 sites
+node115-storage-tracker-entry-3704e80 storage verified FDE, LSDA and 15 sites
+node115-storage-tracker-entry-51eb7f0 storage verified FDE, LSDA and 11 sites
+node115-storage-tracker-entry-51ebd90 storage verified FDE, LSDA and 11 sites
+860 bytes also agree with previous independent placement
+
+Isolated registry check using only the ten proposed data rows
+isolated byte_progress.load_coverage {'bytes': 860, 'raw_equal_bytes': 860, 'relocation_bytes': 0, 'non_relocation_bytes': 860, 'equal_non_relocation_bytes': 860, 'windows': 10, 'raw_equal_windows': 10, 'relocation_qualified_windows': 10}
+sections {'.eh_frame': {'bytes': 420, 'raw_equal_bytes': 420, 'relocation_bytes': 0, 'non_relocation_bytes': 420, 'equal_non_relocation_bytes': 420, 'windows': 5, 'raw_equal_windows': 5, 'relocation_qualified_windows': 5}, '.gcc_except_table': {'bytes': 440, 'raw_equal_bytes': 440, 'relocation_bytes': 0, 'non_relocation_bytes': 440, 'equal_non_relocation_bytes': 440, 'windows': 5, 'raw_equal_windows': 5, 'relocation_qualified_windows': 5}}
+rejected all 10 one-byte source offset mutations
+
+Registry disjointness check against the integration tree and upstream
+research/byte-windows.json 48b676122899be4d30307a0d5c3528880bbb05a8786a9c6bba0019c36480a1f5
+research/data-windows.json 192dbded8b56dc559f032539b5bc451b3cf062b99fab3e4266c0743557c09a88
+tree 1977 registry roots and shards, 128966 node115 data windows, no ID or interval collision
+research/byte-windows.json 08ad59158da86c663f5065d1a1f71a82c9903535e3021947c7084c6d8b6dd172
+research/data-windows.json 5805523c2a77e378f4a088bf7143ef14acb9557bdf41ee18731187418ca5c95a
+d5f03f761b0f3a6c783c49c1cab5d845b85bcbbc 2057 registry roots and shards, 149899 node115 data windows, no ID or interval collision
+10 new rows, 860 bytes

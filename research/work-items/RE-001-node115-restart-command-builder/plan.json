@@ -1,0 +1,8 @@
+{
+ "title": "Restart command of the child loop",
+ "builds": {"two": {"driver": "restart_command", "codegen_units": 2}},
+ "windows": [
+  {"start": "0x1534ff0", "build": "two", "role": "restart command builder", "symbol": "18loop_child_command$",
+   "label": "command line of the LoopChild process built from the LoopParent one (base/src/production.rs:106)", "component": "foundation"}
+ ]
+}

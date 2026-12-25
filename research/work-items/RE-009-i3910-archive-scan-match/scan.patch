@@ -1,0 +1,92 @@
+--- a/src/node115-db/archive-block/reader.rs
++++ b/src/node115-db/archive-block/reader.rs
+@@ -83,49 +82,0 @@
+-    /// Collect pairs as in 0x26983d3. The projection at 0x231bc30 moves
+-    /// the row out of each pair in cursor order, discarding the height.
+-    #[inline(never)]
+-    pub fn scan(&self, query: Scan) -> Vec<CheckedArchiveRow> {
+-        let mut rows = Vec::new();
+-        if query.start <= query.end && query.limit != Some(0) {
+-            let low = self.prefix.key(query.start);
+-            let high = self.prefix.key(query.end);
+-            let prefix = self.prefix.key_prefix();
+-            let mut cursor = self.db.raw_iterator();
+-            let far = if query.reverse {
+-                cursor.seek_for_prev(high);
+-                low
+-            } else {
+-                cursor.seek(low);
+-                high
+-            };
+-            while cursor.valid() {
+-                let Some(key) = cursor.key() else {
+-                    break;
+-                };
+-                let Some(suffix) = key.strip_prefix(prefix.as_slice()) else {
+-                    break;
+-                };
+-                if (query.reverse && key < far.as_slice())
+-                    || (!query.reverse && key > far.as_slice())
+-                {
+-                    break;
+-                }
+-                let Some(value) = cursor.value() else {
+-                    break;
+-                };
+-                if let Ok(bytes) = <[u8; 8]>::try_from(suffix)
+-                    && let Ok(row) = decode_stored(value)
+-                {
+-                    rows.push((u64::from_be_bytes(bytes), row));
+-                    if Some(rows.len()) == query.limit {
+-                        break;
+-                    }
+-                }
+-                if query.reverse {
+-                    cursor.prev();
+-                } else {
+-                    cursor.next();
+-                }
+-            }
+-        }
+-        rows.into_iter().map(|(_, v)| v).collect()
+-    }
+@@ -132,0 +84,2 @@
++
++include!("scan.rs");
+--- a/research/work-items/RE-009-i3910-archive-scan/Cargo.toml
++++ b/research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+@@ -48 +48 @@
+-bytes = { path = "../../../src/net-utils/vendor/bytes-1.12.2" }
++bytes = { path = "../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+--- a/research/work-items/RE-009-i3910-archive-scan/Cargo.lock
++++ b/research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+@@ -235 +235 @@
+-version = "1.12.2"
++version = "1.11.1"
+@@ -575,0 +576 @@
++ "anyhow",
+@@ -702,0 +704 @@
++ "shlex 1.3.0",
+--- a/research/work-items/RE-009-i3910-archive-scan/probe.rs
++++ b/research/work-items/RE-009-i3910-archive-scan/probe.rs
+@@ -78 +78 @@
+-                    let rows = reader.scan(black_box(Scan {
++                    let query = black_box(Scan {
+@@ -83 +83,2 @@
+-                    }));
++                    });
++                    let rows = reader.scan(query);
+@@ -85,0 +87,13 @@
++                    for control in [
++                        BlockReader::scan_default,
++                        BlockReader::scan_fixed,
++                        BlockReader::scan_flat,
++                        BlockReader::scan_read,
++                        BlockReader::scan_transposed,
++                        BlockReader::scan_keep,
++                        BlockReader::scan_chunks,
++                    ] {
++                        let observed: Vec<_> = control(&reader, query)
++                            .into_iter().map(|r| number(r).to_string()).collect();
++                        assert_eq!(ids, observed);
++                    }

@@ -1,0 +1,24 @@
+#!/bin/bash
+# cargo 1.95.0 for the packet scripts: Linux target, no C compiler, no linker, no save-temps
+here=$(cd "$(dirname "$0")" && pwd); b=$CROSS_TOOLCHAIN
+[ "${1#+}" != "$1" ] && shift
+[ -n "${RUSTFLAGS:-}" ] && { RUSTFLAGS=$(echo "$RUSTFLAGS" | /usr/bin/sed -E 's/-C ?save-temps//g'); export RUSTFLAGS; }
+unset CARGO_HOME
+td=${CARGO_TARGET_DIR:-}; g=0; p=""; a=()
+for x in "$@"; do
+  case "$x" in --quiet|-q|-Csave-temps|-Clinker=true|-Cllvm-args=-threads=*) p=$x; continue;; --target|--target=*) g=1;; --target-dir=*) td=${x#*=};; esac
+  [ "$p" = --target-dir ] && td=$x
+  a+=("$x"); p=$x
+done
+export CARGO_BUILD_TARGET=x86_64-unknown-linux-gnu CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=$here/fakeld RUSTC=$b/rustc CARGO_INCREMENTAL=0
+export CC_x86_64_unknown_linux_gnu=$here/fakecc CXX_x86_64_unknown_linux_gnu=$here/fakecc AR_x86_64_unknown_linux_gnu=$here/fakear
+[ -n "$td" ] || { td=$OBJOUT-default; export CARGO_TARGET_DIR=$td; }
+export PATH=$b:/usr/bin:/bin:/opt/homebrew/bin:$PATH
+log=$OBJOUT.cargo.log
+n=0; while case "${a[$n]}" in --config) true;; *) false;; esac; do n=$((n+2)); done   # options before the subcommand
+"$b/cargo" "${a[@]:0:$((n+1))}" --config "$here/linux.toml" "${a[@]:$((n+1))}" > "$log" 2>&1; rc=$?
+grep -E "^error" -A6 "$log" | head -40 >&2; tail -1 "$log" >&2
+if [ $g = 0 ] && [ -d "$td/x86_64-unknown-linux-gnu" ]; then   # the script expects a native build below release/
+  for k in release debug; do [ -d "$td/x86_64-unknown-linux-gnu/$k/deps" ] && { mkdir -p "$td/$k/deps"; ln -f "$td/x86_64-unknown-linux-gnu/$k/deps/"*.rlib "$td/x86_64-unknown-linux-gnu/$k/deps/"*.rmeta "$td/$k/deps/" 2>/dev/null; }; done
+fi
+exit $rc

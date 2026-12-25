@@ -24,7 +24,9 @@ class VaultLookup(unittest.TestCase):
         window, = reg["windows"]
         self.assertEqual(window["id"], probe.ID)
         # Recompare only this interval with the repository comparator.
-        paths = {window["source"]["path"], window["relocations"]["path"]}
+        paths = {window["source"]["path"], window["evidence"]}
+        if "relocations" in window:
+            paths.add(window["relocations"]["path"])
         reg["evidence_sha256"] = {p: reg["evidence_sha256"][p] for p in paths}
         components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
         (ROOT / "work").mkdir(exist_ok=True)

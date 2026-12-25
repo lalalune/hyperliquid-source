@@ -60,7 +60,7 @@ class AgyRuntimeBatch1Tests(unittest.TestCase):
             w = wins[r["start"]]
             self.assertEqual((w["end"], w["component"]), (r["end"], "node-runtime"))
             self.assertIsNone(w.get("dependency"))
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            self.assertEqual((w.get("prior_candidate") or w)["source"]["body_sha256"], r["source_body_sha256"])
 
 
 if __name__ == "__main__":

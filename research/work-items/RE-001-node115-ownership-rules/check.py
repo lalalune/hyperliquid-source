@@ -15,6 +15,7 @@ FIVE = {'foundation', 'assets', 'vaults', 'l1-shared', 'staking'}
 PEER = {'transport', 'bridge', 'fees', 'action-wire'}
 CORE = 'foundation/rust-core'
 LINE = re.compile(r'\b((?:base|db|evm_rpc|global_constants|info_server|l1|net_utils|node)/src/[\w/]+\.rs):(\d+)')
+NAMED = re.compile(r'(?:derive text names|reader or writer of|field names of|passes the type name) (\w+)')
 UTILITY = re.compile(r'base/|global_constants/|l1/src/qtys/|l1/src/asset/')
 GLUE_ARGS = {'rdx', 'rcx', 'r8', 'r9'}  # a pointer may come with its length or vtable in rsi
 
@@ -24,10 +25,11 @@ def table(name, folder=HERE):
         return list(csv.DictReader(fh, delimiter='\t', quoting=csv.QUOTE_NONE))
 
 
-def check_tables(rows, travel, types, ruled):
+def check_tables(rows, travel, types, ruled, answers=()):
     """Errors in the tables themselves: the rules say what each kind of row may do."""
     bad = []
     seen = set()
+    decided = {t['type']: t['owner'] for t in types}
     for r in rows:
         a, old, new = r['address'], r['owner_on_main'], r['owner_under_rules']
         if a in seen:
@@ -46,6 +48,9 @@ def check_tables(rows, travel, types, ruled):
         touches = {old.split('/')[0], new.split('/')[0]} & PEER
         if want in ('claim', 'retag', 'move') and bool(touches) != (r['scope'] == 'peer'):
             bad.append(f'{a}: scope is wrong')
+        named = NAMED.search(r['evidence'])
+        if r['rule'] == 'R1' and named and decided.get(named[1], new) != new:
+            bad.append(f'{a}: {named[1]} belongs to {decided[named[1]]}')
         if r['rule'] == 'R5a':
             lines = [(p, int(n)) for p, n in LINE.findall(r['evidence'])]
             if not lines or any(x in travel for x in lines):
@@ -55,14 +60,74 @@ def check_tables(rows, travel, types, ruled):
             bad.append(f'{path}:{line}: not a utility file')
         if travel[path, line]['reason'] == 'measured' and (int(travel[path, line]['other_components']) < 2 or int(travel[path, line]['component_sets']) < 3):
             bad.append(f'{path}:{line}: below the limits of the measured rule')
+    by = {r['address']: r for r in rows}
+    seen = set()
+    for r in answers:
+        a, new = r['address'], r['owner_under_rules']
+        if a in seen:
+            bad.append(f'{a}: answered twice')
+        seen.add(a)
+        if r['answer'] == 'open':
+            if (r['rule'], r['strength'], new) != ('R7', 'weak', r['owner_on_main']):
+                bad.append(f'{a}: open, but main does not stay')
+        elif r['answer'] != ('agree' if new == r['proposed'] else 'no'):
+            bad.append(f'{a}: the answer is not {r["answer"]}')
+        elif r['strength'] == 'weak' or r['rule'] not in ('R1', 'R2', 'R3'):
+            bad.append(f'{a}: {r["rule"]}, {r["strength"]} is no answer')
+        if a in by and any(by[a][k] != r[k] for k in ('owner_on_main', 'owner_under_rules', 'rule', 'strength', 'body')):
+            bad.append(f'{a}: effects.tsv says something else')
     owners = {r['type']: r for r in ruled}
     for t in types:
-        if t['published'] == 'yes':
+        if (t['published'] == 'none') != (t['type'] not in owners):
+            bad.append(f'{t["type"]}: published is not {t["published"]}')
+        if (t['owner'] == 'undecided') != (t['strength'] == 'weak'):
+            bad.append(f'{t["type"]}: weak and undecided go together')
+        if t['type'] not in owners:
+            continue
+        listed = owners[t['type']]['owner'] == 'component:' + t['owner']
+        if listed != (t['published'] != 'no'):
+            bad.append(f'{t["type"]}: published is not {t["published"]}')
+        if t['published'] in ('yes', 'owner'):
             o = owners[t['type']]
-            if o['owner'] != 'component:' + t['owner'] or (o['basis'] == 'reviewed') != (t['strength'] == 'strong'):
+            if o['owner'] != 'component:' + t['owner'] or (o['basis'] == 'reviewed') != (t['strength'] == 'strong' or t['published'] == 'owner'):
                 bad.append(f'{t["type"]}: type-owners.tsv says {o["owner"]} ({o["basis"]})')
             if {t['owner'], t['old_owner']} & PEER:
                 bad.append(f'{t["type"]}: involves a peer component')
+    return bad
+
+
+def check_round_three(third, rows, answers, types, groups):
+    """Errors in answers-round-3.tsv and in the groups of equal bodies."""
+    bad, seen = [], set()
+    decided = {t['type']: t['owner'] for t in types}
+    by, before = {r['address']: r for r in rows}, {r['address']: r for r in answers}
+    for r in third:
+        a, old, new, weak = r['address'], r['owner_on_main'], r['owner_under_rules'], r['strength'] == 'weak'
+        if a in seen:
+            bad.append(f'{a}: answered twice')
+        seen.add(a)
+        want = ('undecided' if new == 'undecided' else 'claim' if old == 'none' else 'keep' if old == new
+                else 'retag' if old.split('/')[0] == new.split('/')[0] else 'move')
+        if r['change'] != want:
+            bad.append(f'{a}: change is {want}, not {r["change"]}')
+        if (r['answer'] == 'yes') != (want in ('claim', 'retag', 'move')):
+            bad.append(f'{a}: the answer is not {r["answer"]}')
+        if r['answer'] == 'yes' and weak:
+            bad.append(f'{a}: a weak row changes an owner')
+        if r['answer'] == 'open' and (r['rule'], weak) != ('R7', True):
+            bad.append(f'{a}: open, but main does not stay')
+        if r['lead'] != '-' and r['answer'] != 'open':
+            bad.append(f'{a}: a decided row has a lead')
+        if r['rule'] == 'R1' and not weak and decided.get(r['type'], new) != new:
+            bad.append(f'{a}: {r["type"]} belongs to {decided[r["type"]]}')
+        for name, other in (('effects.tsv', by), ('answers.tsv', before)):
+            if a in other and any(other[a][k] != r[k] for k in ('bytes', 'owner_on_main', 'owner_under_rules', 'rule', 'strength', 'body')):
+                bad.append(f'{a}: {name} says something else')
+    owners = collections.defaultdict(set)
+    for r in groups:
+        owners[r['group'], r['bytes']].add(r['owner_under_rules'])
+    if len(owners) != len({g for g, _ in owners}) or any(len(o) < 2 for o in owners.values()):
+        bad.append('equal-body-conflicts.tsv: a group with two lengths or one owner')
     return bad
 
 
@@ -81,6 +146,11 @@ class Image:
             if v <= va < v + z:
                 return self.data[o + va - v:o + va - v + min(n, v + z - va)]
         return b''
+
+    def pointers(self, wanted):
+        """address -> relocated pointer, for the wanted addresses"""
+        tag = dict(struct.iter_unpack('<QQ', self.read(self.dyn[3], self.dyn[5])))
+        return {w: a for w, i, a in struct.iter_unpack('<QQq', self.read(tag[7], tag[8])) if w in wanted and i & 0xffffffff == 8}
 
     def locations(self):
         """address of every first-party core::panic::Location -> (path, line)"""
@@ -111,6 +181,34 @@ def loads(body, va, table):
         if va + i + 4 + d in table:
             out.add(table[va + i + 4 + d])
     return out
+
+
+def near(body, va):
+    """every address that a rip-relative operand at any offset of the body could reach"""
+    return {va + i + 4 + struct.unpack_from('<i', body, i)[0] for i in range(len(body) - 3)}
+
+
+def shown(image, third):
+    """Rows whose `shows` the body does not show. text:NAME is a type name in a text that the body reaches, directly or through a &str;
+    array:ADDRESS=a,b is a table of names that the body loads and that holds exactly these names."""
+    reach = {r['address']: near(image.read(int(r['address'], 16), int(r['bytes'])), int(r['address'], 16)) for r in third if r['shows'] != '-'}
+    tables = {r['shows']: (int(r['shows'][6:].split('=')[0], 16), r['shows'].split('=')[1].split(',')) for r in third if r['shows'].startswith('array:')}
+    ptr = image.pointers(set().union(*reach.values()) | {at + 16 * i for at, names in tables.values() for i in range(len(names))})
+    bad = []
+    for r in third:
+        kind, _, what = r['shows'].partition(':')
+        if kind == 'text':
+            ok = any(what.encode() in image.read(x, 90) or x in ptr and what.encode() in image.read(ptr[x], 90) for x in reach[r['address']])
+        elif kind == 'array':
+            at, names = tables[r['shows']]
+            ok = at in reach[r['address']] and all(
+                at + 16 * i in ptr and image.read(at + 16 * i + 8, 8) == len(n).to_bytes(8, 'little') and image.read(ptr[at + 16 * i], len(n)) == n.encode()
+                for i, n in enumerate(names))
+        else:
+            ok = r['shows'] == '-'
+        if not ok:
+            bad.append(f'{r["address"]}: does not show {r["shows"][:60]}')
+    return bad
 
 
 def holds_line(md, body, va, loc):
@@ -146,7 +244,7 @@ def glue_error(md, body, va):
     return f'{stores} stores through a pointer' if stores > 12 else ''
 
 
-def check_target(rows, travel):
+def check_target(rows, travel, answers=(), third=()):
     with open(TARGET, 'rb') as fh:
         digest = hashlib.file_digest(fh, 'sha256').hexdigest()
     if digest != SHA:
@@ -159,6 +257,9 @@ def check_target(rows, travel):
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
     md.detail = True
     done = collections.Counter()
+    # A library answer has to pass the same body test as the row of effects.tsv would.
+    library = {CORE: 'drop glue by the body', 'foundation/vendored-crates': 'one-key field writer'}
+    rows = list(rows) + [dict(r, evidence=library[r['owner_under_rules']] if r['rule'] == 'R2' else '') for r in [*answers, *third]]
     for r in rows:
         va, n = int(r['address'], 16), int(r['bytes'])
         body = image.read(va, n)
@@ -177,9 +278,12 @@ def check_target(rows, travel):
             if e:
                 bad.append(f'{r["address"]}: {e}')
         if r['rule'] == 'R2' and r['evidence'].startswith('one-key field writer'):
-            done['one-key writers'] += 1
+            done['one-key writers and other library bodies'] += 1
             if holds_line(md, body, va, loc):
                 bad.append(f'{r["address"]}: loads a first-party line')
+    bad += shown(image, third)
+    for kind in ('text', 'array'):
+        done['rows that show the stated ' + kind] = sum(r['shows'].startswith(kind + ':') for r in third)
     print('checked: ' + ', '.join(f'{v} {k}' for k, v in done.items()))
     return bad
 
@@ -195,12 +299,19 @@ def totals(rows):
 def main():
     rows = table('effects.tsv')
     travel = {(r['file'], int(r['line'])): r for r in table('travelling-lines.tsv')}
-    bad = check_tables(rows, travel, table('types.tsv'), table('type-owners.tsv', HERE.parent / 'RE-001-node115-function-owners'))
-    print(f'rows {len(rows)}, travelling lines {len(travel)}')
+    answers = table('answers.tsv')
+    bad = check_tables(rows, travel, table('types.tsv'), table('type-owners.tsv', HERE.parent / 'RE-001-node115-function-owners'), answers)
+    third = table('answers-round-3.tsv')
+    bad += check_round_three(third, rows, answers, table('types.tsv'), table('equal-body-conflicts.tsv'))
+    print(f'rows {len(rows)}, travelling lines {len(travel)}, answers {len(answers)}')
+    for k, n in sorted(collections.Counter((r['round'], r['answer'], r['strength']) for r in answers).items()):
+        print(f'  round {k[0]} {k[1]:5} {k[2]:8} {n:4}')
+    for k, n in sorted(collections.Counter((r['answer'], r['strength']) for r in third).items()):
+        print(f'  round 3 {k[0]:5} {k[1]:8} {n:4}')
     for k, (n, z) in sorted(totals(rows).items()):
         print(f'  scope {k[0]:5} {k[1]:9} {n:5} functions {z:9} B')
     if '--target' in sys.argv:
-        bad += check_target(rows, travel)
+        bad += check_target(rows, travel, answers, third)
     for b in bad[:40]:
         print('ERROR', b)
     print('errors', len(bad))

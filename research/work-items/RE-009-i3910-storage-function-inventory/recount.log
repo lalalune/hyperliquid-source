@@ -1,0 +1,94 @@
+RE-009 #3910. Linux x86-64 node 115 static comparison.
+Base cd0892d46f8177c9f8947510537784ac24dcc9c2 and changes.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b0f24dfd2dcf741d6792e802f021c443850b479cbf824cb6b6ee5be2dea22b06  research/byte-windows.json
+729822e4c14dab614d5b04da3b0fced75776d915cb45bed3417135113dee986d  research/data-windows.json
+7f6ecade3edcec48cca10c495165a080ec72629141f2addca226f7c1bb0ac268  research/catalogue/byte-coverage.json
+2e47648a8dbda47e0fa0f9329770b63a2cc9e2803e561fed085c9c6df70358dc  research/work-items/RE-009-i3910-storage-function-inventory/inventory.py
+1298f4c7cb64aa07cd10386d43068cc0b2343a26cccf7ff23bc00cbb1b5ec031  research/work-items/RE-009-i3910-storage-function-inventory/verify.py
+7e50e8f6b0f6a0116f7d43c92d89b47ac34d2a2060214a62e1a103b61d20552a  research/work-items/RE-009-i3910-storage-function-inventory/checks.py
+bf5811c90abdc6ff5c0ba59506bf2570ef1d30782fa230e709d014c23aa9cae4  research/work-items/RE-009-i3910-storage-function-inventory/typed-callees.tsv
+ce7f7d9048c52b96cc89123b3f55864ec082bacad7808697d2421198291480aa  research/work-items/RE-009-i3910-storage-function-inventory/closure-bodies.tsv
+1f3d3352edcbbefead466058e511720bf4ada90fcdd47fceb5f94d1a575f9be9  research/work-items/RE-009-i3910-storage-function-inventory/inventory.tsv
+8a6a111954429333e0c87a615e488f70d5182dc945742ac95d95b15b063dfbdc  research/work-items/RE-009-i3910-storage-function-inventory/summary.json
+Python 3.12.14 on Darwin arm64
+GNU objdump (GNU Binutils) 2.47.20260726
+$ python3 -B inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 142,
+   "bytes": 114795,
+   "compared": 142,
+   "raw_equal": 142,
+   "compared_bytes": 114795
+  }
+ },
+ "total_function_windows": {
+  "functions": 142,
+  "bytes": 114795,
+  "compared": 142,
+  "raw_equal": 142,
+  "normalized_only": 0,
+  "compared_bytes": 114795
+ }
+}
+$ python3 -B verify.py
+{
+ "rows": 142,
+ "counted": {
+  "functions": 142,
+  "bytes": 114795
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_caller_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "wrong_A_registration_rejected": true,
+  "typed_wrong_callee_rejected_1696780": true,
+  "typed_unlisted_rejected_1696780": true
+ }
+}
+$ python3 -B checks.py
+owner-checked decision x this inventory
+  74 ('elsewhere', 'not listed')
+  100 ('lead', 'A')
+  12 ('lead', 'not listed')
+  27 ('proved', 'A')
+  3 ('undecided', 'A')
+  1 ('upstream', 'A')
+  454 ('upstream', 'not listed')
+proved/lead rows not counted here 12 7452
+  0x1505de0 431 lead registry=foundation/first-party callers=none
+  0x231bc30 514 lead registry=storage/rust-alloc callers=0x2698000:storage/first-party
+  0x231e880 779 lead registry=storage/vendored-crates callers=0x273bd20:info-api/first-party
+  0x231eb90 913 lead registry=storage/vendored-crates callers=0x2d55d30:dex-registry/first-party
+  0x231ef30 779 lead registry=storage/vendored-crates callers=0x273bb10:info-api/first-party
+  0x25eaba0 326 lead registry=foundation/vendored-crates callers=0x26e1980:action-wire/vendored-crates
+  0x2b3ddb0 747 lead registry=storage/vendored-crates callers=0x2a191e0:storage/first-party
+  0x38c3240 2129 lead registry=evm/first-party callers=none
+  0x3d48680 121 lead registry=evm/first-party callers=0x38c2a40:evm/first-party
+  0x3d525a0 326 lead registry=foundation/vendored-crates callers=0x3713ab0:action-wire/vendored-crates 0x3915460:action-wire/vendored-crates 0x3d17ca0:foundation/vendored-crates 0x43021e0:action-wire/vendored-crates
+  0x57d0ec0 326 lead registry=foundation/vendored-crates callers=0x4e00bf0:node-runtime/vendored-crates 0x4ecced0:node-runtime/vendored-crates
+  0x5a2ee00 61 lead registry=consensus/first-party callers=0x5aa86a0:consensus/first-party
+counted rows outside proved/lead 15 13311
+  0x15024a0 561 A undecided
+  0x15028f0 648 A undecided
+  0x1505a50 281 A undecided
+  0x1535fd0 1614 A upstream
+  0x1696780 231 A not listed
+  0x277fc00 297 A not listed
+  0x2ddea30 153 A not listed
+  0x2ee7a10 297 A not listed
+  0x3704210 1635 A not listed
+  0x3704880 1523 A not listed
+  0x3704e80 1543 A not listed
+  0x3d8fc80 297 A not listed
+  0x51eb7f0 1438 A not listed
+  0x51ebd90 1438 A not listed
+  0x5828a30 1355 A not listed
+A windows whose owners.tsv proved owner is not storage 0 0
+GOT-edge control: rerun the rules with every call or jump through a .got slot added as a caller edge
+  got edges added 419235
+rows changed by got edges 0

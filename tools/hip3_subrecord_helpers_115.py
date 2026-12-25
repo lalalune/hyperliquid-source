@@ -287,6 +287,14 @@ def decode(image, va):
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
+    elif two and 0x0fc8 <= op <= 0x0fcf:
+        # BSWAP r32/r64 (0F C8+rd): the 66h r16 form's result is
+        # undefined (Intel SDM), so refuse it; REX.W overrides 66h
+        # to the 64-bit form.  No ModRM byte follows.
+        if opsize16 and not w:
+            raise Reject('opsize16 bswap at 0x%x' % va)
+        kw.update(op='bswap', reg=(op - 0x0fc8) | (rex_b << 3),
+                  size=8 if w else 4)
     elif two and op == 0x0f95:
         reg, rm, _ = modrm()  # the processor ignores the reg bits
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
@@ -520,6 +528,13 @@ class Machine:
                 self.put(ins.rm, r, 1)
             elif op == 'setne':
                 self.put(ins.rm, 0 if self.zf else 1, 1)
+            elif op == 'bswap':
+                # Byte-reverse the operand; the 32-bit form
+                # zero-extends via put, flags are untouched.
+                value = self.regs[ins.reg] & m
+                self.put(('reg', ins.reg),
+                         int.from_bytes(value.to_bytes(size, 'little'), 'big'),
+                         size)
             elif op == 'xorps':
                 self.xmm[ins.reg] = 0
             elif op == 'movups_load':

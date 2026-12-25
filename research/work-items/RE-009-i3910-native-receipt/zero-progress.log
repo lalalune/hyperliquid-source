@@ -1,0 +1,93 @@
+3ec973d625a1aced38545d4d46000651ed099323
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+499449c89b4ed1326e47387987b3be055021db760a4934554af106ad0079712a  src/hl-node/Cargo.toml
+227678dc10e728e1b6de0ffbce6cb5d750189cc22bac5f11e1eb2d56d1104dd4  src/hl-node/Cargo.lock
+9d61a2648eed5e4f3181e7b92a1b311566fc7cd9fe8ae20bd2374a7fc55cdbc0  src/hl-node/src/cli.rs
+ab736d77a38b3ce6d6cf2a7c5627c52cb7b3bd60028b6987a8ef95bc194ed9ef  src/hl-node/src/cli/evm_checkpoint.rs
+d09bcf1cf8a26d19449e0e677fde332a08f947bfc7d917d1eddb91c6042b2924  src/hl-node/src/gossip/checkpoint.rs
+e9e4155804eb3df1c5c7ecf98f250652e8459cd1f10e14f10f3d5ac702ffb7b2  src/hl-node/tests/native_receipt.rs
+5a16f8247c3ffdaca11b78560db175cc140a596994f88626a73c6bf55fd56905  src/hl-node/tests/native_gossip_checkpoint.rs
+6c29f171b2140027c405f0ed2b858bb0bd7dd2947de34fc628e17ee54099a68e  src/node115-db/rocksdb-checkpoint/kv.rs
+84df72143f33372c8b5dc7bfa08cf48c520bf45d4b345dec13fb9abc96be6e5c  src/node115-db/archive-block/Cargo.toml
+f207af4487b2e1501d7a0d2593d6fc26c30b9906d10419d03a5834b8856a75d3  src/node115-db/archive-block/Cargo.lock
+18435699bc18c94cbfd35fb2f96892a7803b0817bfc6f431c8cc8b3ca0788ff5  src/node115-db/archive-block/async_reader.rs
+203ee53cbf1ee3d924ed5812a1bf83593a652245160126c6dc567a3f1b80248f  src/node115-db/archive-block/tests/reader_error.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+prlimit from util-linux 2.39.3
++ cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --test native_receipt --test native_gossip_checkpoint --test checkpoint_kill --test native_rocksdb_store --test gossip_checkpoint --test nonvalidator_startup -- --test-threads=1
+    |
+986 |     pub fn cf_handle(&self, name: &str) -> Option<Arc<BoundColumnFamily<'_>>> {
+    |                                                                        ++++
+
+warning: `rocksdb` (lib) generated 46 warnings (run `cargo fix --lib -p rocksdb` to apply 46 suggestions)
+warning: unused import: `format_hex_32`
+  --> src/http_server/evm_rpc_views.rs:37:33
+   |
+37 | use crate::engine::{NodeEngine, format_hex_32};
+   |                                 ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hl-node` (lib) generated 1 warning (run `cargo fix --lib -p hl-node` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 1.73s
+     Running tests/checkpoint_kill.rs (work/receipt/target/debug/deps/checkpoint_kill-9cf1f8d48dd79783)
+
+running 6 tests
+test child_writer ... ok
+test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
+test killed_writer_always_reopens_and_never_loses_a_height ... FAILED
+test live_evm_store_returns_to_the_restored_checkpoint ... ok
+test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
+
+failures:
+
+---- killed_writer_always_reopens_and_never_loses_a_height stdout ----
+
+thread 'killed_writer_always_reopens_and_never_loses_a_height' (4061014) panicked at tests/checkpoint_kill.rs:173:5:
+the writer made too little progress: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    killed_writer_always_reopens_and_never_loses_a_height
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.19s
+
+error: test failed, to rerun pass `--test checkpoint_kill`

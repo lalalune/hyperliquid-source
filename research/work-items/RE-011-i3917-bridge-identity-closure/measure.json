@@ -1,18 +1,22 @@
 {
  "functions": 424,
  "bytes": 547440,
- "raw_equal": 417,
+ "raw_equal": 418,
  "equal_outside_fields": 6,
- "fields with a compiled relocation record": 8879,
+ "raw_equal_without_reservation": 360,
+ "data windows reached": 742,
+ "fields with a compiled relocation record": 8923,
+ "functions with a Location in serde_json": 42,
  "jump tables": 181,
  "jump tables whose first word no length confirms": 14,
- "of these with a compiled relocation record": 8879,
+ "of these with a compiled relocation record": 8923,
  "of these without its type": 6,
- "operands that leave their function": 8879,
+ "operands that leave their function": 8923,
+ "pointers in the data reached": 229,
  "compiled_names": {
-  "code operands with one": 765,
-  "names": 227,
-  "names that reach one body": 209,
+  "code operands with one": 800,
+  "names": 234,
+  "names that reach one body": 215,
   "generic names that reach several": {
    "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next": [
     "0x2390ab0 (316 B): 1 from 0x368a570+1207",
@@ -23,7 +27,8 @@
    ],
    "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter": [
     "0x451d640 (423 B): 1 from 0x36879a0+1101",
-    "0x15b55f0 (425 B): 3 from 0x36879a0+1376"
+    "0x15b55f0 (425 B): 3 from 0x36879a0+1376",
+    "0x22bc500 (1177 B): 2 from 0x2922b10+985"
    ],
    "_ZN3rmp6encode4uint10write_uint": [
     "0x57d00b0 (405 B): 1 from 0x5afe850+239",
@@ -38,13 +43,13 @@
     "0x153c970 (938 B): 3 from 0x155ca60+118",
     "0x16f52a0 (938 B): 1 from 0x3f0e670+375",
     "0x2440700 (938 B): 1 from 0x368a570+510",
-    "0x2447f90 (938 B): 6 from 0x36879a0+2119"
+    "0x2447f90 (938 B): 8 from 0x2922b10+1790"
    ],
    "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree": [
     "0x35bd570 (227 B): 5 from 0x4351f60+700",
     "0x35bd940 (227 B): 3 from 0x43523d0+742",
     "0x149e4b0 (243 B): 2 from 0x4352bd0+767",
-    "0x1d661c0 (272 B): 2 from 0x3f0e280+223",
+    "0x1d661c0 (272 B): 4 from 0x2922b10+628",
     "0x35be450 (272 B): 1 from 0x44d7210+925",
     "0x1d65d20 (376 B): 1 from 0x3f0e280+51",
     "0x35be700 (376 B): 1 from 0x44d6400+241"
@@ -56,7 +61,7 @@
     "0x24c58a0 (459 B): 5 from 0x4351f60+743",
     "0x24cd870 (492 B): 2 from 0x4352bd0+542",
     "0x4557cc0 (739 B): 1 from 0x44d7210+1068",
-    "0x24cb4b0 (812 B): 2 from 0x3f0e280+109"
+    "0x24cb4b0 (812 B): 4 from 0x2922b10+749"
    ],
    "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one": [
     "0x1465310 (100 B): 1 from 0x3675e90+1002",
@@ -77,13 +82,18 @@
     "0x24f52a0 (1196 B): 1 from 0x36879a0+2285",
     "0x24ec130 (1333 B): 3 from 0x36879a0+2462"
    ],
+   "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop": [
+    "0x24f9040 (262 B): 3 from 0x368a570+1046",
+    "0x24f9fc0 (262 B): 2 from 0x2922b10+1137"
+   ],
    "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree": [
     "0x246a510 (934 B): 1 from 0x36879a0+2272",
     "0x245e760 (968 B): 3 from 0x36879a0+2452",
     "0x246add0 (989 B): 1 from 0x44d69f0+348"
    ],
    "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop": [
-    "0x1537060 (139 B): 9 from 0x36879a0+2904",
+    "0x1537060 (139 B): 12 from 0x2922b10+4234",
+    "0x246eb60 (201 B): 1 from 0x2922b10+1837",
     "0x24752b0 (730 B): 1 from 0x368a570+1253",
     "0x1670730 (849 B): 2 from 0x36879a0+1136",
     "0x2471a30 (849 B): 9 from 0x44d69f0+536"
@@ -111,11 +121,11 @@
   }
  },
  "support_of_these_operands": {
-  "placed by an older packet, not classified": 1269,
-  "predicted": 308,
-  "read": 5544,
+  "placed by an older packet, not classified": 1142,
+  "predicted": 320,
+  "read": 5389,
   "read, body": 11,
-  "read, compiled content equal": 366,
+  "read, compiled content equal": 680,
   "read, compiled object equal": 648,
   "read, constant": 577,
   "read, constant of another release": 12,
@@ -123,11 +133,10 @@
   "read, table": 66
  },
  "operands_placed_by_older_packets": {
-  "RE-010-i3919-exchange-reader-links": 249,
+  "RE-010-i3919-exchange-reader-links": 163,
   "RE-011-i3917-bridge-relocations-wave1": 154,
   "RE-001-i3917-bridge-fam34-serialize-raw-equal": 75,
   "RE-011-node115-bridge-identity-batch-15": 66,
-  "RE-001-i3917-bridge-relocations-raw-equal": 55,
   "RE-011-node115-bridge-identity-batch-9": 52,
   "RE-001-i3906-foundation-relocations-wave6": 41,
   "RE-001-i3917-bridge-serde-raw-equal": 38,
@@ -140,15 +149,16 @@
   "RE-011-node115-bridge-identity-batch-6": 32,
   "RE-001-i3917-bridge-tag6-unlock-encoder": 32,
   "RE-001-node115-exact-copy-registration": 28,
-  "RE-010-i3914-l1-shared-relocations-wave3": 21,
   "RE-011-node115-bridge-identity-batch-7": 21,
-  "RE-001-i3906-foundation-relocations-wave4": 17,
+  "RE-010-i3914-l1-shared-relocations-wave3": 19,
   "RE-010-i3914-l1-shared-relocations-wave2": 17,
   "RE-011-node115-bridge-identity-batch-2": 17,
+  "RE-001-i3917-bridge-relocations-raw-equal": 17,
+  "RE-001-i3906-foundation-relocations-wave4": 16,
   "RE-011-i3917-bridge-fde-wave2": 16,
   "RE-011-node115-bridge-identity-batch-5": 15,
-  "RE-001-i3914-l1-shared-relocations": 13,
   "RE-011-node115-bridge-identity-batch-3": 13,
+  "RE-001-i3914-l1-shared-relocations": 12,
   "RE-010-node115-i3917-step2-b": 10,
   "RE-011-i3917-bridge-fde-wave7": 10,
   "RE-011-node115-bridge-identity-batch-12": 9,
@@ -163,6 +173,7 @@
   "RE-011-i3917-bridge-fde-wave6": 4,
   "RE-002-node115-harness-rematch-03": 3,
   "RE-011-i3917-bridge-fde-wave5": 2,
+  "RE-001-node115-five-expecting-texts": 1,
   "RE-010-i3912-action-wire-relocations-wave1": 1
  },
  "windows_that_need_a_setting": {
@@ -170,9 +181,9 @@
   "flag: -import-instr-limit=71": 9,
   "an edited library source: rmp 0.8.15 with #[inline(never)] on write_str, write_array_len and write_map_len; rmp-serde 1.3.0 with it on serialize_f64": 9,
   "flag: -import-instr-limit=40": 7,
+  "flag: -import-instr-limit=60": 5,
   "an edited library source: serde_json 1.0.152 with #[inline(never)] on serialize_key": 4,
   "an edited library source: rmp 0.8.15 with #[inline(never)] on write_str, write_array_len and write_map_len; rmp-serde 1.3.0 with it on serialize_f64 and serialize_newtype_variant": 4,
-  "flag: -import-instr-limit=60": 4,
   "flag: -inlinehint-threshold=500": 4,
   "an edited library source: rmp-serde 1.3.0 with #[inline(always)] on UnknownLengthCompound::from": 3,
   "an edited library source: rmp-serde 1.3.0 with #[inline(never)] on serialize_newtype_struct": 3,
@@ -196,6 +207,39 @@
   "0x648f278": "l1/src/bridge_request.rs:83:78, 1 operands, window node115-bridge-location-648f278",
   "0x64aa4d0": "l1/src/qtys/impl_ntl.rs:6:1, 1 operands, window node115-assets-site-64aa4d0",
   "0x64bc8a8": "l1/src/bridge2.rs:477:60, 4 operands, window node115-bridge-location-64bc8a8"
+ },
+ "users_of_open_destinations": {
+  "0x450630": [
+   "0x292d8d0",
+   "0x44dc6d0",
+   "0x5b09090"
+  ],
+  "0x93eb06": [
+   "0x5afe850",
+   "0x5afebd0"
+  ],
+  "0x3968880": [
+   "0x3a346d0"
+  ],
+  "0x396d0a0": [
+   "0x3a8a1f0"
+  ],
+  "0x43e33a": [
+   "pointer at 0x648c3d0",
+   "pointer at 0x648c3e8",
+   "pointer at 0x648c400",
+   "pointer at 0x648c418",
+   "pointer at 0x648c430",
+   "pointer at 0x64bc8a8"
+  ],
+  "0x43e34c": [
+   "pointer at 0x648f278"
+  ],
+  "0x44d4c1": [
+   "pointer at 0x63fdcf8",
+   "pointer at 0x63fdd10",
+   "pointer at 0x63fe5a0"
+  ]
  },
  "reused_bodies_by_verdict_of_the_content_audit": {
   "a specific callee agrees": [
@@ -285,30 +329,68 @@
    "0x44d4580"
   ]
  },
+ "data_operands_in_the_content_audit": {
+  "equal": 1496,
+  "not recorded in the evidence": 953,
+  "only a path or line difference": 18
+ },
  "destinations": {
   ".data, equal": 7,
-  ".data.rel.ro, equal": 200,
+  ".data.rel.ro, equal": 201,
   ".rodata, equal": 564,
   ".rodata, none": 2,
-  "function, equal outside fields": 532,
+  "function, equal outside fields": 522,
   "function, none": 2,
-  "function, raw-equal": 653,
+  "function, raw-equal": 677,
   "import, named": 3
  },
  "points": {
   "1": {
    "name": "extents",
-   "passes": false,
-   "open": {
-    "no single registered window of this extent": [
-     "0x2922b10"
-    ]
-   }
+   "passes": true,
+   "open": {}
   },
   "2": {
    "name": "raw-equal",
    "passes": false,
    "open": {
+    "equal bytes, but built with a serde_json release that #115 contradicts": [
+     "0x1e0da40",
+     "0x1e75780",
+     "0x1ea8d00",
+     "0x1ecde20",
+     "0x1ee1880",
+     "0x1ee94c0",
+     "0x1f541b0",
+     "0x1f92800",
+     "0x291ea40",
+     "0x291f650",
+     "0x2920830",
+     "0x29209a0",
+     "0x2921010",
+     "0x2921360",
+     "0x2921d70",
+     "0x3f8fb30",
+     "0x3ff0460",
+     "0x40002b0",
+     "0x403bcf0",
+     "0x403eab0",
+     "0x4053540",
+     "0x40b5b20",
+     "0x41004d0",
+     "0x44d27a0",
+     "0x44d3100",
+     "0x44d40e0",
+     "0x44d4250",
+     "0x44d50e0",
+     "0x44d5790",
+     "0x5afb5a0",
+     "0x5afca70",
+     "0x5afd280",
+     "0x5afda20",
+     "0x5afe610",
+     "0x5afebd0"
+    ],
     "equal bytes, but from an edited library source": [
      "0x2920320",
      "0x2922440",
@@ -341,9 +423,6 @@
      "0x3a8a1f0",
      "0x47daad0",
      "0x571d250"
-    ],
-    "no window to compare": [
-     "0x2922b10"
     ]
    }
   },
@@ -386,6 +465,11 @@
     "no data window": [
      "0x450630",
      "0x93eb06"
+    ],
+    "reached through a pointer, no data window": [
+     "0x43e33a",
+     "0x43e34c",
+     "0x44d4c1"
     ]
    }
   },
@@ -393,20 +477,30 @@
    "name": "unwind records",
    "passes": false,
    "open": {
-    "no equal verdict for the record of #115": [
+    "equal but for the padding of the record": [
+     "0x155ca60",
+     "0x368a570",
      "0x3b2c7e0",
-     "0x4351f60",
-     "0x43523d0",
-     "0x4352bd0",
-     "0x44e5f40",
-     "0x457cf20",
-     "0x517feb0",
-     "0x53758a0",
-     "0x5afce10",
-     "0x5afd850",
-     "0x5afe850",
-     "0x5afe9a0",
-     "0x5afebd0"
+     "0x44d6680",
+     "0x44d69f0",
+     "0x44d7210"
+    ],
+    "personality routine and types not compared": [
+     "0x14b0e20",
+     "0x1e75780",
+     "0x2f84690",
+     "0x30f5f90",
+     "0x3675e90",
+     "0x3676390",
+     "0x36898b0",
+     "0x3689fd0",
+     "0x3b5eaf0",
+     "0x3cecbf0",
+     "0x3f0e670",
+     "0x44d7f10",
+     "0x44d83f0",
+     "0x4526230",
+     "0x4526e40"
     ]
    }
   }

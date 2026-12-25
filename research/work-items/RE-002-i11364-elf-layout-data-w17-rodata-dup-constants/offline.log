@@ -1,0 +1,30 @@
+# 2026-12-25T20:35:48Z base 1044a4f5c7, Linux x86-64, python 3.12.3, numpy 2.3.5
+# input: node115 .rodata/.text, registered data windows of other shards and their committed sources, research/catalogue/byte-coverage.json; no build
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w17-rodata-dup-constants/register.py  # import run 1, from scratch
+ "windows": 171,
+ "bytes": 16405,
+ "distinct_constants": 111,
+ "consts_bin_bytes": 8505,
+outputs sha256: 48353aed01cc75c09ca1853debeba6febd69d47ec3e79ac8aae192d823c389b5
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w17-rodata-dup-constants/register.py  # import run 2, from scratch
+ "windows": 171,
+ "bytes": 16405,
+ "distinct_constants": 111,
+ "consts_bin_bytes": 8505,
+outputs sha256: 48353aed01cc75c09ca1853debeba6febd69d47ec3e79ac8aae192d823c389b5
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w17-rodata-dup-constants/register.py --check
+check: 171 windows, 16405 B, equal to node #115 and to their compiled origins
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w17-rodata-dup-constants/register.py --self-test
+control rejected: flipped consts.bin byte
+control rejected: window moved by one byte
+control rejected: consumer operand moved
+control rejected: other origin
+self-test: 4 controls rejected, committed windows verify
+$ python3 tools/byte_window_overlaps.py
+overlaps involving w17 windows: 0
+  foreign (on origin/main already): node115-i11363-rela-init-fini-6be8@research/data-windows/elf-plt-init-fini-got.json [0x6be8,0x7bc0) overlaps node115-init-fini-relative-prefix@research/data-windows.json [0x6be8,0x7bc0)
+# origin/main: research/data-windows/elf-plt-init-fini-got.json (another slot) fails load_coverage (unpinned evidence, a data window in executable .plt); it is left out of a scratch copy of the index for this check only
+171 windows 16405 B, 171 raw-equal
+Ran 2 tests in 10.590s
+
+OK

@@ -56,6 +56,7 @@ COMPONENT_TSV_LEDGERS = (
     ("research/work-items/RE-006-node115-transport-4of4-dec24-build-mode-initializer/unwind/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-009-node115-storage-unwind-closure-dec24/results.tsv", "start", "result", "record"),
     ("research/work-items/RE-010-node115-action-dispatch-unwind-ledger/objects.tsv", "start", "result", "record"),
+    ("research/work-items/RE-011-i3917-bridge-settle-expired/unwind.tsv", "start", "result", "record"),
 )
 UNWIND_DATA_WINDOW_LEDGERS = (
     "research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv",
@@ -74,6 +75,10 @@ EXTRA_COMPONENT_EQUAL_LEDGERS = (
     ("research/work-items/RE-001-i3914-l1-shared-unwind-objects/records.json", "json", "start", None),
     ("research/work-items/RE-001-i3914-l1-shared-unwind-rebuilt/records.json", "json", "start", None),
 )
+# One JSON row per function with the FDE, CIE and exception table as they are in the compiled object.
+COMPILED_RECORD_LEDGERS = (
+    "research/work-items/RE-010-i3912-action-wire-closing-table/unwind.jsonl",
+)
 
 
 def require(ok, message):
@@ -89,6 +94,21 @@ def frame_digest(frame):
     """Canonical 16-hex SHA-256 digest of a parsed unwind record over unwind_compare_115.FIELDS."""
     key = repr([frame[f] for f in uc.FIELDS]).encode()
     return hashlib.sha256(key).hexdigest()[:16]
+
+
+def compiled_frame(row):
+    """Unwind record of one COMPILED_RECORD_LEDGERS row, parsed from its bytes and not taken from its verdict."""
+    fde, blob = bytes.fromhex(row["fde"]), bytes.fromhex(row["cie"])
+    cie = uc.parse_cie(blob, 0, 8, len(blob), 0, 0)
+    blank, field = uc.blank_personality(blob, cie["augmentation"])
+    names = {at: name for at, _, name, _ in row["cie_relocations"]}
+    lsda = None
+    if row["lsda"] is not None:
+        types = {at: uc.plain(name) for at, _, name, _ in row["lsda_relocations"]}
+        table = bytes.fromhex(row["lsda"])
+        lsda = uc.parse_lsda(table, 0, len(table), lambda at, raw: types.get(at))
+    return uc.record(None, int.from_bytes(fde[12:16], "little"), uc.strip_lsda(fde[16:], cie["lsda_encoding"]),
+                     blank, None if field is None else uc.plain(names[field]), lsda)
 
 
 def frame_sizes(frame):
@@ -355,6 +375,16 @@ def import_ledgers(target, root=ROOT, exclude=()):
             fde_b, lsda_b = frame_sizes(fr)
             put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b,
                      "lsda_bytes": lsda_b, "evidence": rel})
+
+    # 12. Compiled records kept as bytes: the digest is computed here, so a row counts as equal only if its bytes are
+    for rel in COMPILED_RECORD_LEDGERS:
+        p = root / rel
+        if not p.is_file() or p.resolve() in excluded:
+            continue
+        for row in map(json.loads, p.read_text().splitlines()):
+            fde_b, lsda_b = frame_sizes(target.frame(row["start"]))
+            put(row["start"], {"result": row.get("result", "equal"), "record": frame_digest(compiled_frame(row)),
+                               "fde_bytes": fde_b, "lsda_bytes": lsda_b, "evidence": rel, "symbol": row["symbol"]})
 
     return merged
 

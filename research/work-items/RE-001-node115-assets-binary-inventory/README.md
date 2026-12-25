@@ -1,101 +1,108 @@
-# RE-001: function list of component assets, decided from the binary (node #115)
+# RE-001 #3908: function list of assets, decided from the binary
 
-- Component: assets (issue #3908). Question: which functions of node #115 belong to assets, whichever window the registry has for them, and how far is each from the bar of `RE-015-node115-constants-denominator` (window, unwind record, data objects, call targets)?
-- Target: node #115 `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The node is read as data and never run.
-- Registry used for the comparison: main at `6090a6bd81`.
-- This packet moves no window and changes no gate.
+- Component: `assets`. No gate changes. Nothing is matched here.
+- Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends. The binary is read as data and never run.
+- Question: which functions make up assets, if the list is not taken from the registry, and what does the identity bar of
+  [RE-015 constants](../RE-015-node115-constants-denominator/README.md) still miss for them?
+- Second version of 2026-12-25. It follows the [ownership rules](../RE-001-node115-ownership-rules/rules.md) and an independent review of the first
+  version, which counted 857 functions (900,038 B). 647 of them are still owned, 210 left and 145 are new.
 
 ## Result
 
-4,556 candidates have a written decision (`inventory.tsv`). 857 of them are owned, 900,038 bytes. 300 are undecided and are not counted, with or without a window.
+| | Functions | Bytes |
+| --- | ---: | ---: |
+| **Owned** | **792** | **783,985** |
+| strong: the body shows a type, a whole key or variant set, or a line that does not travel | 677 | 732,564 |
+| probable | 115 | 51,421 |
+| owned, raw-equal window | 154 | 26,092 |
+| owned, equal outside relocation fields | 632 | 744,889 |
+| **owned, no window or one that does not match** ([open.tsv](open.tsv)) | **6** | **13,004** |
+| owned, registered under another component | 276 | 132,528 |
+| **Undecided and not counted** ([weak.tsv](weak.tsv)) | **631** | **1,455,970** |
+| of these, with a window under assets | 331 | 250,328 |
+| of these, without a window | 300 | 1,205,642 |
 
-| What the decision rests on | Functions | Bytes |
-|---|---:|---:|
-| a type of assets in a serde text | 214 | 610,234 |
-| field names of one type | 123 | 75,710 |
-| the text of a private quantity type, or the vtable of its visitor | 155 | 77,974 |
-| the type name of a quantity or newtype | 130 | 20,999 |
-| a run of perp_meta.rs, spot_meta.rs and qtys code, with their lines | 66 | 32,115 |
-| **the same runs, by position only** | 32 | 20,436 |
-| a serialize_field with a key of assets and the value inline | 49 | 13,089 |
-| **only reached from the functions above** | 43 | 15,622 |
-| a library generic with a closure of assets inside (convention) | 21 | 10,177 |
-| RE-001-node115-open-lead-rulings | 16 | 20,646 |
-| an equal copy of one of the functions above, or a hand decision | 8 | 3,036 |
+A function is owned only by evidence in its body or a published ruling. "Registered under assets" is no evidence: 331 windows of assets show nothing that decides, and are not
+counted here. (The [vaults list](../RE-001-node115-vaults-binary-inventory/README.md) counts such rows as weak.) They keep their owner on main.
 
-The two bold rows are inferences, not proofs.
+Open functions: `0x3bf5120` (3,731 B), `0x38d9ee0` (2,816), `0x3c47b60` (2,446), `0x3c42880` (2,241), `0x421b2e0` (331) have no window; the window of `0x55c86c0` (1,439) does not match.
+Three undecided windows of assets do not match either: `0x54e46c0`, `0x54e50b0`, `0x55c2db0`.
 
-| Against the registry | Functions | Bytes | List |
-|---|---:|---:|---|
-| owned, exact or relocation-qualified window | 835 | 872,237 | `inventory.tsv` |
-| owned, no window | 22 | 27,801 | `open.tsv` |
-| owned, window that does not match | 0 | 0 | |
-| owned, registered under another component | 205 | 165,679 | `moves.tsv` |
-| registered under assets | 1,083 | 1,141,438 | |
-| of these: another owner or library | 268 | 312,650 | `moves.tsv`; library rows with a dependency tag stay as they are |
-| of these: undecided | 185 | 122,230 | `inventory.tsv` |
-| undecided, no window | 115 | 223,575 | `open.tsv` |
+[inventory.tsv](inventory.tsv) gives decision, rule, strength and evidence for all 4,458 functions examined.
 
-Owned without a window: `0x22c08f0` `0x2343d20` `0x23446c0` `0x2348510` `0x234b000` `0x2357a10` `0x23646e0` `0x2379dc0` `0x30177a0` `0x37bf240` `0x3c41fd0` `0x3c42130` `0x3c42880` `0x3c47b60` `0x3d72dd0` `0x46c83b0` `0x4d7bc00` `0x5b70590` `0x5b753b0` `0x5b8f0e0` `0x5b96410` `0x5b96cd0`.
-6 of them are not in the open-lead rulings: `0x30177a0` `0x3c41fd0` `0x3c42130` `0x3c42880` `0x46c83b0` `0x4d7bc00`.
+| What the decision rests on (column `how`) | Rule | Functions | Bytes |
+| --- | --- | ---: | ---: |
+| `derive-text`: text of a serde derive names a type of assets | R1 | 193 | 514,811 |
+| `field-names`: the names of a whole field or variant set | R1 | 157 | 88,549 |
+| `expecting`: the vtable of a visitor whose text names the type | R1 | 104 | 73,044 |
+| `quantity-text`, `private-quantity`, `type-name`: debug text or newtype name of a quantity | R1 | 181 | 25,929 |
+| `letter-keys`: keys of one or two letters, stored or compared byte by byte ([keys.tsv](keys.tsv)) | R1 | 24 | 10,498 |
+| `by-hand`: [decisions.tsv](decisions.tsv), each with conditions that are tested in the binary | R1 | 31 | 9,442 |
+| `receiver`: works on one SpotMeta or PerpMeta and no other state | R4 | 46 | 17,935 |
+| `own-line`: only lines of assets that stay at home | R5a | 29 | 16,990 |
+| `rules`: answer of effects.tsv | R1, P | 27 | 26,787 |
 
-Proposed moves out of assets, by destination: library 57, action-wire 39, exchange 95, fees 6, info-api 5, open 1, orderbook 2, risk 63.
-Proposed moves into assets, by owner on main: abci 17, action-dispatch 1, action-wire 25, consensus 2, dex-registry 24, foundation 30, foundation/vendored-crates 98, risk 5, risk/vendored-crates 3.
+## What the review found, and the cause of each miss
 
-`0x2f14860` is undecided and its window on main does not match. `0x5a22910` and `0x5a22c10` are undecided; their windows, which did not match, are no longer on main.
-`0x54e46c0 0x54e50b0 0x55c2db0 0x55c4cc0 0x55c86c0` lost such windows too; the order of the code gives them to exchange.
+| Miss in the first version | Cause in the script | Now |
+| --- | --- | --- |
+| 21 field visitors of SpotMeta, TokenInfo, PerpMeta, TokenGenesis, PerpAssetInfo, Aqav2TokenInfo called library | the vendored-crates tag on main was looked at before the names in the body | owned (R1); names come first |
+| three JSON writers of Aqav2DayHistory, visitors and writers of TokenSpec, EvmContract, UserBalance and others with short keys | [scan.py](scan.py) kept no name of one letter and missed the operands of instructions with a 0x66 prefix | scan.py reads both; keys.tsv and [bodykeys.py](bodykeys.py) test stored and compared keys, also those compared as 16-bit words |
+| 20 one-key writers of SpotMeta and Aqav2TokenInfo missing, 49 others counted | a key alone was taken as proof in some places | all are `foundation/vendored-crates` (R2) |
+| 20 functions of OutcomeTracker, its row and a drop glue counted | "only reached from assets" was asked before the type table | exchange, `foundation/rust-core` or library; callers are a lead only (R6) |
+| `0x46decb0` out while its siblings `0x449bbc0`, `0x46e0fe0` were in | callers decided two of them | all three undecided: callers decide nothing |
+| `0x421b2e0` out while `0x3c49700`, which does the same, was in | the argument was not looked at | both owned (R4), [receiver.py](receiver.py) |
+| `0x292a0c0`, `0x292a7c0`, `0x3c41b70` and five functions with only owned callers | place and callers | undecided: only lines that travel, no proved receiver |
+| 32 functions owned by position, 21 by a closure, 43 by callers | place and callers counted | leads only; 2 rows remain through a published ruling (P) |
+| visitors and writers of MarginMode, GrowthMode, QuoteTokenStatus and Side under risk, exchange, action-wire, orderbook or library | the variant sets were not in the script | owned (R1); the review gave the two readers of MarginMode to risk, the published type table gives the type to assets |
+| bodies of RegisterAssetRequest, RegisterAssetRequest2 and AssetWire | the type table names assets | action-wire, probable, as decided between the two sessions on 2026-12-25 |
+| different answers for equal bodies | each address decided alone | equal bodies (code, callees, keys, types, lines) get the strongest answer |
 
-## The rest of the bar, for the 857 owned functions
+R4 needs a proof, not a guess: receiver.py follows the argument registers, and takes a function only if one of them is read at the offsets with which the index line of SpotMeta or
+PerpMeta is inlined (or handed to a proved method), and no other pointer argument is read as a state. This accepts 46 functions; the review counted 71 candidates by argument alone.
 
-| Part | Done | Open |
-|---|---|---|
-| Unwind record (`unwind.tsv`) | 766 equal | 21 differ in padding only; 70 have no verdict (22 of them have no window). None is recorded as different |
-| `.rodata` addresses (`data.tsv`) | 791 of 929 in a data window | 138, used by 69 functions |
-| `.data.rel.ro` addresses (`data.tsv`) | 304 of 339 in a data window | 35, used by 47 functions |
-| `.data` addresses (`data.tsv`) | all 6 in a data window | 0 |
-| Functions called or jumped to (`calls.tsv`) | 1,807 of 1,814 have a matching window | 6 have none: `0x22f8440` `0x2a918f0` `0x421b2e0` `0x469f430` `0x46decb0` `0x4e386d0`; `0x298d2f0` (alloy_primitives) has a window that does not match |
-| Functions only taken by address | all 14 | 0 |
+[differences.tsv](differences.tsv) lists all 138 functions on which this table and `effects.tsv` of the rules differ, with the evidence of this table. 133 of them are owned here and weak or absent there: receivers,
+short keys and variant sets that the rules table did not read. Three (`0x2420800`, `0x46ddef0`, `0x50d9040`) are visitors of AssetWire. Two (`0x25de4b0`, `0x50bec50`) rest there on an equal
+body that shows nothing itself.
 
-A further 512 calls go through a pointer and have no fixed target. "In a data window" means that a registered window holds the address. It does not mean that the reference was compared.
+## Moves
 
-## Rules, in order
+[moves.tsv](moves.tsv) lists every owner change that a strong or probable row asks for. Scope `now`: 236 functions (100,321 B) into assets, 132 (156,587 B) out of it. Scope `peer`:
+81 functions (92,224 B) with action-wire, fees, bridge or transport on one side, or that the other session lands itself. A weak row never changes an owner.
 
-1. `by-hand`: `decisions.tsv`. Each row states its reason, and the conditions in the third column are tested in the binary. 21 rows are the rulings of 2026-12-25 that give field visitors of action payloads to action-wire. 18 more are the same case: the visitors of `CDepositAction2`, of `toggleSpotDusting` and of the variants of SpotDeployAction.
-2. What the function itself shows (`Decider._own`): types, private quantity types, own lines, type names, field names, runs. `spec.py` has every list with its reason.
-3. Any other type in a serde text: its owner in `type-owners.tsv`.
-4. `field-key`: a serialize_field instance that writes a key of SpotMeta or TokenInfo. The JSON bodies of 55 and 201 bytes write only the key and are library, as the rulings (group B2) say. The MessagePack instances hold the value as well and count here.
-5. Drop glue: library. `copy`: same code as an owned function, same lines. Then the open-lead rulings, a dependency tag, and closures in library generics.
-6. `module-order`: both nearest functions with lines of their own belong to one other module. This is the bracket of `RE-001-node115-open-lead-rulings`.
-7. `mixed-lines`: a function that also has lines of books.rs, clearinghouses.rs or other files is not assets. 74 have no known owner (`other:open`).
-8. `reached-type`, `reached-only`, `label-type`, then the owner on main or `undecided`.
+## The other parts of the identity bar
 
-A line of qtys, perp_meta.rs or spot_meta.rs alone decides nothing: 783 functions hold one, and the compiler puts them into every component.
+[measure.py](measure.py) finds every branch and every rip-relative operand of the 792 functions again; [operands.py](operands.py) joins them with the
+[operand audit](../RE-001-node115-five-operand-audit/README.md). The numbers are in [measure.json](measure.json) and [operands.json](operands.json).
 
-## Questions that change the count
+| Part | Count | Open |
+| --- | ---: | --- |
+| Unwind records ([unwind.tsv](unwind.tsv)) | 792 | 35 without a verdict; 14 equal except for the padding at the end |
+| `.rodata` addresses ([data.tsv](data.tsv)) | 840 | 135 in no registered data window, used by 69 functions |
+| `.data.rel.ro` addresses | 319 | 25 in none, used by 28 functions |
+| `.data` addresses | 6 | none |
+| Functions called or jumped to ([calls.tsv](calls.tsv)) | 1,604 | 5 without a window: `0x22f8440` `0x3bfb650` `0x421b2e0` `0x469f430` `0x4e386d0`; the window of `0x298d2f0` (alloy_primitives) does not match |
+| Functions only taken by address | 12 | none |
+| Calls and jumps through a register or a table | 438 | no static target; not resolved |
+| Contents behind data operands ([operands.tsv](operands.tsv)) | 4,832 fields | 3,908 in 592 functions: 4 differ, 27 have only a placeholder, 3,420 were never recorded, 457 are in functions that the audit does not cover |
 
-- **Generics that name a quantity.** 98 owned functions are tagged vendored-crates on main, most of them serde code for one `Px`, `Sz` or `Ntl`. They count here because the rulings move serde code that names a type to the owner of the type.
-- **EvmContract** is evm in the type table. It counts here because it is a field of TokenInfo and its writers stand in all three runs of spot_meta.rs.
-- **25 functions are claimed twice.** RegisterAssetRequest, TokenSpec, PerpCoin and SideMap are assets in the type table, but action payloads carry them. All 25 functions that this list proposes to move from action-wire are also counted by `RE-010-node115-action-wire-binary-inventory`. An owner of the types decides them; all have matching windows. dex-registry holds 22 more windows of RegisterAssetRequest and RegisterAssetRequest2.
-- **`0x3c418a0` and `0x2925500`** count as reached only from RegisterAssetRequest2. They read an enum, perhaps MarginMode, which is a type of risk.
-- **Methods inlined into larger runs.** 185 registered functions carry only inlined lines or nothing at all. The module of their source decides them, and the binary does not show it.
+A data window that holds an address says nothing about the comparison of one reference. That is the last row. There, only a compared content counts as done.
 
 ## Limits
 
-- The runs rest on the order of functions in a code unit. That rule was right for 118 of 121 known functions in the hold-out test of the open-lead rulings. It is not proof for one function.
-- `label-type` (25 rows) uses the type that the packet of the window names; the function shows none. It only takes functions out of assets.
-- The registry gives the dependency tag and the drop-glue label. `reached-only` applies only where main has no owner or assets. 292 functions (197,924 bytes) registered elsewhere are also reached from assets only (`paths` = assets, rule `owner-on-main`). They keep their owner and are mostly map code of base.
-- Functions whose types were recovered from memory layout only (clones of TokenGenesis and Aqav2TokenInfo) are undecided.
-- An owned function that shows nothing of the above, has no window and has no owned caller, callee or neighbour would be missed.
-- Apart from the 25 functions above, the other inventories (foundation, staking, vaults, l1-shared, fees, bridge, transport) count no function that is owned here. One answer differs for six functions: `0x1812940 0x1c29280 0x2f97a50 0x33c52f0 0x47ea220 0x4ab6930` read something that is only used inside FeeTracker. They are `other:fees` here, but the fees inventory leaves them with assets because they name no type of fees.
+- A function without a type, key, line or proved receiver cannot be given to a component by its body. The 631 undecided functions are such; most of the 300 without a window
+  have a line of spot_meta.rs or qtys that the compiler copied into them.
+- Two rows by published ruling (`0x3c42880`, `0x3c47b60`) rest on neighbours; they are probable.
+- R5a gives `0x55c86c0` and the setters of SpotMeta in the exchange unit (`0x2c54190` and eight copies of that kind) to assets, although their place says exchange.
+- GrowthMode is assets by one sign (probable). If the type moves, the 22 rows that name it move with it.
 
-## Files and reproduction
+## Reproduce
 
-`inventory.tsv` (all decisions), `open.tsv`, `moves.tsv`, `unwind.tsv`, `data.tsv`, `calls.tsv`, `summary.json`, `measure.json`, `registered.tsv` (owners of functions outside the table that the rules look at), `offline.log` (output of the two checks).
+One command makes every table again from the binary and the registry of the checkout, checks them and writes [offline.log](offline.log) and MANIFEST.sha256. Run it after any owner change or new window:
 
-```
-python3 research/work-items/RE-001-node115-assets-binary-inventory/inventory.py --check
-python3 research/work-items/RE-001-node115-assets-binary-inventory/measure.py --check
-python3 -B tools/run_tests.py --only tests/test_assets_binary_inventory_115.py
-```
+    python3 -B research/work-items/RE-001-node115-assets-binary-inventory/rebuild.py
+    python3 -B tools/run_tests.py --only tests/test_assets_binary_inventory_115.py
 
-The first run decodes the whole `.text` (one to two minutes) and keeps the result under `work/`, which git ignores. The code is new and under the MIT license.
+`inventory.py --check`, `measure.py --check` and `operands.py --check` test the committed tables only. The first run decodes the whole `.text` (one to two minutes) and keeps the result under
+`work/`, which git ignores. [features.py](features.py) is that of the [vaults list](../RE-001-node115-vaults-binary-inventory/README.md), scan.py too. Code: MIT.

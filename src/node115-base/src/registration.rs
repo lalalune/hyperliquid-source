@@ -1,16 +1,27 @@
 //! Process-wide stream names from node #115, base/src/singleton_set.rs.
-//! The lock here uses std. The target uses a one-byte lock and separate slow paths.
+//! The node links parking_lot for supervision. Use its one-byte mutex here too
+//! (0x64ffe60, followed by the tree at +8). Standalone probes without this
+//! dependency keep the std lock and recover poisoned guards.
 use chrono::NaiveDateTime;
+#[cfg(feature = "tokio-supervision")]
+use parking_lot::{Mutex, MutexGuard};
 use std::collections::{BTreeSet, hash_map::DefaultHasher};
 use std::hash::{Hash, Hasher};
-use std::sync::Mutex;
+#[cfg(not(feature = "tokio-supervision"))]
+use std::sync::{Mutex, MutexGuard};
 
 static NAMES: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 
 include!("registration/token.rs");
 
+#[cfg(feature = "tokio-supervision")]
+fn names() -> MutexGuard<'static, BTreeSet<String>> {
+    NAMES.lock()
+}
+
+#[cfg(not(feature = "tokio-supervision"))]
 #[inline(always)]
-fn names() -> std::sync::MutexGuard<'static, BTreeSet<String>> {
+fn names() -> MutexGuard<'static, BTreeSet<String>> {
     NAMES.lock().unwrap_or_else(|error| error.into_inner())
 }
 

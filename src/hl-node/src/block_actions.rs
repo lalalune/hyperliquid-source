@@ -199,6 +199,18 @@ enum Step {
     Abstraction { user: Option<Address>, mode: u8, flag: bool },
 }
 
+/// Extra state carried for a `multiSig` wrapper (tag `0xba`, arm 52):
+/// `0x4d90ee0` prechecks run against pre-block ledgers, `0x3d38680` multiplies
+/// the inner weight by `max(sig_count, 1)`, and `0x5536770` -> `0x55f99b0`
+/// executes the inner action as `multiSigUser` (or resolved `vaultAddress`).
+#[derive(Debug)]
+struct PlannedMultiSig {
+    outer_wire: Vec<u8>,
+    inner_index: usize,
+    sig_count: u64,
+    inner_unsupported: Option<String>,
+}
+
 #[derive(Debug)]
 struct Planned {
     context: ActionContext,
@@ -207,6 +219,7 @@ struct Planned {
     known_user: bool,
     /// The account that `vaultAddress` names, and the index of the action.
     named: Option<(Address, usize)>,
+    multi_sig: Option<PlannedMultiSig>,
     step: Step,
 }
 
@@ -246,6 +259,30 @@ impl ReplayLedger {
     pub(crate) fn has_usage(&self, user: &Address) -> bool {
         self.usage.contains_key(user)
     }
+
+    /// Membership in Locus `ust` (`+0x968`), checked by `0x4d90ee0` before `0x12c`
+    /// (`RE-010-i11358-locus-ust-writers`, `RE-010-i11358-locus-ust-removal`).
+    pub(crate) fn has_ust_row(&self, user: &Address) -> bool {
+        self.usage.contains_key(user)
+    }
+
+    /// Ensure `user` has a row in Locus `ust`, matching `or_default@0x582c250`.
+    pub(crate) fn ensure_ust_row(&mut self, user: Address) {
+        self.usage.entry(user).or_default();
+    }
+
+    /// Load Locus field 4 `ust` rows decoded from a #115 state file
+    /// (`read_locus_ust`, `RE-012-i11358-state-file-locus-ust`).
+    pub(crate) fn load_ust(&mut self, ust: &node115_abci::state::state_ust::Ust) {
+        for (user, row) in &ust.rows {
+            let last_charge = Some(BlockClock {
+                date: row.t.date.packed,
+                seconds: row.t.seconds_of_day,
+                nanos: row.t.nanoseconds,
+            });
+            self.usage.insert(user.0, ExpiryUsage { weight: row.upper_r, last_charge });
+        }
+    }
 }
 
 /// The statistics of deposits (`0x5aff7c0`) look a voter up in the same map,
@@ -266,35 +303,69 @@ fn selector(chain: ChainName) -> ChainSelector {
     }
 }
 
-/// `0x5921e20` gives a `multiSig` to `0x4d90ee0` in place of `0x4d907c0`. After
-/// three checks, that looks the account up in `multi_sig_tracker`, and gives
-/// `0x123` if it is not there. This runs those checks without the tracker, so
-/// `0x123` only means that they passed.
+/// `0x5921e20` gives a `multiSig` (tag `0xba`) to `0x4d90ee0` in place of
+/// `0x4d907c0`. Resolves `multi_sig_tracker` (`0x123`), Locus `ust` membership
+/// (`0x12c`), `0x4d907c0` known-user lookup (`0x5b`), outer authorization (`0x12b`),
+/// signature count (`0x158`), inner signers (`0x12d`), and threshold (`0x125`).
+fn resolve_multi_sig(
+    outer_wire: &[u8],
+    body: &NamedAction<'_>,
+    context: &ActionContext,
+    curve: &RecoveryContext,
+    outer: Address,
+    ledgers: &Ledgers,
+) -> Result<Result<Address, u16>, &'static str> {
+    let target = match DecodedMultiSig::decode(outer_wire) {
+        Some(named) => named.payload.payload_multi_sig_user,
+        None => return Err("malformed"),
+    };
+    let members = ledgers.multi_sig.get(&target).map(|signers| {
+        (signers.members.iter().copied().collect::<Vec<Address>>(), signers.threshold)
+    });
+    struct LiveMultiSigState<'a> {
+        target: Address,
+        members: Option<(Vec<Address>, u64)>,
+        ledgers: &'a Ledgers,
+    }
+    impl MultiSigState for LiveMultiSigState<'_> {
+        fn account(&self, multi_sig_user: Address) -> Option<MultiSigAccount<'_>> {
+            if multi_sig_user != self.target {
+                return None;
+            }
+            self.members.as_ref().map(|(authorized, threshold)| MultiSigAccount {
+                authorized: authorized.as_slice(),
+                threshold: *threshold,
+            })
+        }
+        fn is_l1_user(&self, signer: Address) -> bool {
+            self.ledgers.replay.has_ust_row(&signer)
+        }
+        fn resolve_known_user(&self, signer: Address) -> Option<Address> {
+            account(self.ledgers, signer, true).ok().map(|who| who.account)
+        }
+    }
+    let state = LiveMultiSigState { target, members, ledgers };
+    match body.check_multi_sig_payload(context, curve, outer, &state) {
+        Ok(multi_sig_user) => Ok(Ok(multi_sig_user)),
+        Err(error) => error.tag().map(Err).ok_or("malformed"),
+    }
+}
+
+#[cfg(test)]
 fn multi_sig(
+    outer_wire: &[u8],
     body: &NamedAction<'_>,
     context: &ActionContext,
     curve: &RecoveryContext,
     outer: Address,
 ) -> Result<u16, &'static str> {
-    struct NoUsers;
-    impl MultiSigState for NoUsers {
-        fn account(&self, _: Address) -> Option<MultiSigAccount<'_>> {
-            None
-        }
-        fn is_l1_user(&self, _: Address) -> bool {
-            unreachable!("asked only for an account")
-        }
-        fn resolve_known_user(&self, _: Address) -> Option<Address> {
-            unreachable!("asked only for an account")
-        }
-    }
-    match body.check_multi_sig_payload(context, curve, outer, &NoUsers) {
-        Err(error) => error.tag().ok_or("malformed"),
-        Ok(_) => Err("a multi-sig user is not implemented"),
+    let empty = Ledgers::new(ChainName::Testnet);
+    match resolve_multi_sig(outer_wire, body, context, curve, outer, &empty)? {
+        Err(tag) => Ok(tag),
+        Ok(_) => Err("unexpected ok on empty ledgers"),
     }
 }
 
-const TAG_NO_MULTI_SIG_USER: u16 = 0x123;
 /// The account of the key is a multi-sig user, and the key is not an agent
 /// (`0x59221c2`).
 const TAG_MULTI_SIG_KEY: u16 = 0x124;
@@ -362,10 +433,54 @@ pub(crate) fn plan(
         let refuse = |reason: &str| format!("action {index}: {reason}");
         let body = NamedAction::parse(record.action).ok_or_else(|| refuse("malformed"))?;
         let name = body.variant().wire_name;
-        let step = match (name, OrderAction::decode(record.action)) {
+        let (step, multi_sig_plan) = if name == "multiSig" {
+            let decoded = DecodedMultiSig::decode(record.action).ok_or_else(|| refuse("malformed"))?;
+            let inner_body = NamedAction::parse(decoded.action).ok_or_else(|| refuse("malformed"))?;
+            let inner_name = inner_body.variant().wire_name;
+            let inner_index = inner_body.variant().index;
+            let sig_count = decoded.signatures.len() as u64;
+            let (inner_step, inner_unsupported) = if inner_name == "multiSig" {
+                (Step::Noop, Some(refuse("nested multiSig is not supported")))
+            } else {
+                match plan_step(decoded.action, &inner_body, chain, ledgers) {
+                    Ok(step) => (step, None),
+                    Err(reason) => (Step::Noop, Some(refuse(&reason))),
+                }
+            };
+            (
+                inner_step,
+                Some(PlannedMultiSig {
+                    outer_wire: record.action.to_vec(),
+                    inner_index,
+                    sig_count,
+                    inner_unsupported,
+                }),
+            )
+        } else {
+            (plan_step(record.action, &body, chain, ledgers).map_err(|r| refuse(&r))?, None)
+        };
+        let signer = match record.recover_named_signer(selector(chain), &*CURVE) {
+            Ok(signer) => Ok(signer),
+            Err(SignedActionError::Signing(error)) => Err(error.tag()),
+            Err(SignedActionError::UnsupportedBody) => return Err(refuse("malformed")),
+        };
+        actions.push(Planned {
+            context: record.context(selector(chain)),
+            signer,
+            known_user: action_class(body.variant().canonical_tag as u16) == Some(SignerClass::KnownUser),
+            named: record.vault_address.map(|named| (named, body.variant().index)),
+            multi_sig: multi_sig_plan,
+            step,
+        });
+    }
+    Ok(Some(Plan { chain, time_ms, sub_ms_ns, actions }))
+}
+
+fn plan_step(action: &[u8], body: &NamedAction<'_>, chain: ChainName, ledgers: &Ledgers) -> Result<Step, String> {
+    let refuse = |reason: &str| reason.to_owned();
+    let name = body.variant().wire_name;
+    let step = match (name, OrderAction::decode(action)) {
             ("noop", _) => Step::Noop,
-            // Never runs: see `multi_sig`.
-            ("multiSig", _) => Step::Noop,
             ("approveBuilderFee", _) => approval(&body).ok_or_else(|| refuse("malformed"))?,
             // Its payout needs the begin-block work.
             ("cWithdraw", _) if ledgers.begin_block.bucket_millis != 0 => {
@@ -389,17 +504,17 @@ pub(crate) fn plan(
             }
             // As for `tokenDelegate`.
             ("CValidatorAction", _) if ledgers.epochs.is_set() => {
-                Step::Validator(validators::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
+                Step::Validator(validators::Request::decode(action).ok_or_else(|| refuse("malformed"))?)
             }
             ("CSignerAction", _) if ledgers.epochs.is_set() => {
-                Step::Signer(signers::decode(record.action).ok_or_else(|| refuse("malformed"))?)
+                Step::Signer(signers::decode(action).ok_or_else(|| refuse("malformed"))?)
             }
             // #115 panics without a DEX to credit.
             ("VoteEthDepositAction" | "l1ValidatorVoteBridgeDeposit", _)
                 if ledgers.l1_validators.store.is_some() && !ledgers.perps.markets.is_empty() =>
             {
                 Step::DepositVote(
-                    l1_validators::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
+                    l1_validators::Request::decode(action).ok_or_else(|| refuse("malformed"))?,
                 )
             }
             // The signature is for a contract, and #115 panics if a decision finds
@@ -410,7 +525,7 @@ pub(crate) fn plan(
                     && canonical_bridge2_address(chain).is_some() =>
             {
                 Step::WithdrawalVote(
-                    withdrawal_votes::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
+                    withdrawal_votes::Request::decode(action).ok_or_else(|| refuse("malformed"))?,
                 )
             }
             // Arms 30 and 46. Only the signature is for a contract.
@@ -418,17 +533,17 @@ pub(crate) fn plan(
                 if ledgers.l1_validators.store.is_some() && canonical_bridge2_address(chain).is_some() =>
             {
                 Step::ValidatorSetVote(
-                    validator_set_votes::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
+                    validator_set_votes::Request::decode(action).ok_or_else(|| refuse("malformed"))?,
                 )
             }
             // Arm 9: any signer; the signatures inside are checked by `0x36c93c0`.
             ("ForceIncreaseEpochAction", _) if ledgers.l1_validators.store.is_some() => {
-                Step::ForceEpoch(force_epoch::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
+                Step::ForceEpoch(force_epoch::Request::decode(action).ok_or_else(|| refuse("malformed"))?)
             }
             // Arm 20.
             ("VoteGlobalAction", _)
                 if ledgers.l1_validators.store.is_some()
-                    && let Some(choice) = Choice::decode(record.action) =>
+                    && let Some(choice) = Choice::decode(action) =>
             {
                 Step::VoteGlobal(choice)
             }
@@ -436,7 +551,7 @@ pub(crate) fn plan(
             ("validatorL1Vote", _)
                 if ledgers.l1_votes.is_some()
                     && ledgers.epochs.is_set()
-                    && let Some(request) = l1_votes::Request::decode(record.action) =>
+                    && let Some(request) = l1_votes::Request::decode(action) =>
             {
                 Step::L1Vote(request)
             }
@@ -444,11 +559,11 @@ pub(crate) fn plan(
             ("SetGlobalAction", _)
                 if ledgers.l1_validators.store.is_some() && !ledgers.perps.markets.is_empty() =>
             {
-                Step::SetGlobal(global_prices::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
+                Step::SetGlobal(global_prices::Request::decode(action).ok_or_else(|| refuse("malformed"))?)
             }
             ("VoteEthFinalizedValidatorSetUpdateAction", _) if ledgers.l1_validators.store.is_some() => {
                 Step::ValidatorSetVote(
-                    validator_set_votes::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?,
+                    validator_set_votes::Request::decode(action).ok_or_else(|| refuse("malformed"))?,
                 )
             }
             // #115 panics without a DEX.
@@ -541,15 +656,15 @@ pub(crate) fn plan(
                 _ => return Err(refuse("malformed")),
             },
             ("perpDeploy", _) if ledgers.deployment.is_some() => Step::PerpDeploy(
-                perp_deploy::Request::decode(record.action).ok_or_else(|| refuse("unsupported perpDeploy"))?,
+                perp_deploy::Request::decode(action).ok_or_else(|| refuse("unsupported perpDeploy"))?,
             ),
             ("spotDeploy", _) if ledgers.deployment.is_some() => {
-                spot_deployment::Request::decode(record.action).map(Step::SpotDeploy)
-                    .or_else(|| spot_token_deployment::Request::decode(record.action).map(Step::SpotToken))
-                    .or_else(|| spot_token_actions::Request::decode(record.action).map(Step::TokenAction))
+                spot_deployment::Request::decode(action).map(Step::SpotDeploy)
+                    .or_else(|| spot_token_deployment::Request::decode(action).map(Step::SpotToken))
+                    .or_else(|| spot_token_actions::Request::decode(action).map(Step::TokenAction))
                     .ok_or_else(|| refuse("unsupported spotDeploy"))?
             }
-            ("spotUser", _) => dusting(record.action).ok_or_else(|| refuse("malformed"))?,
+            ("spotUser", _) => dusting(action).ok_or_else(|| refuse("malformed"))?,
             // The modes that `0x2c1bcb0`, `0x2c048a0` and `0x2c0e420` pass (RE-010-node115-user-abstraction).
             ("userDexAbstraction" | "userPortfolioMargin" | "userSetAbstraction", _) => {
                 let (user, mode) = match body.user_signed().map(|signed| signed.action) {
@@ -667,36 +782,7 @@ pub(crate) fn plan(
             }
             _ => return Err(refuse(&format!("{name} is not implemented"))),
         };
-        // Cancelling or modifying a trigger order is refused in `Planned::run`,
-        // where the account is known: a client ID names an order of one
-        // account, so another account's trigger order with the same client ID
-        // must not refuse this account's resting order.
-        let signer = match record.recover_named_signer(selector(chain), &*CURVE) {
-            Ok(signer) => Ok(signer),
-            Err(SignedActionError::Signing(error)) => Err(error.tag()),
-            Err(SignedActionError::UnsupportedBody) => return Err(refuse("malformed")),
-        };
-        let signer = match signer {
-            Ok(outer) if name == "multiSig" => {
-                let tag = multi_sig(&body, &record.context(selector(chain)), &CURVE, outer).map_err(refuse)?;
-                // The checks after `0x123` need the account in the tracker.
-                let named = DecodedMultiSig::decode(record.action).ok_or_else(|| refuse("malformed"))?;
-                if tag == TAG_NO_MULTI_SIG_USER && ledgers.multi_sig.contains(&named.payload.payload_multi_sig_user) {
-                    return Err(refuse("a multiSig for a multi-sig user is not implemented"));
-                }
-                Err(tag)
-            }
-            signer => signer,
-        };
-        actions.push(Planned {
-            context: record.context(selector(chain)),
-            signer,
-            known_user: action_class(body.variant().canonical_tag as u16) == Some(SignerClass::KnownUser),
-            named: record.vault_address.map(|named| (named, body.variant().index)),
-            step,
-        });
-    }
-    Ok(Some(Plan { chain, time_ms, sub_ms_ns, actions }))
+    Ok(step)
 }
 
 /// The action has one other field, and one encoding for each of its values.
@@ -805,22 +891,57 @@ impl Plan {
         // `0x5a052ed` does this for the whole block before the first action, so
         // an agent cannot act in the block that approves it, nor a key for a
         // sub-account that the block creates.
+        static CURVE: LazyLock<RecoveryContext> = LazyLock::new(|| verification_primitives().curve);
         let actions = self
             .actions
             .into_iter()
             .map(|action| {
-                let who = action.signer.and_then(|signer| account(ledgers, signer, action.known_user));
-                // `0x592215f`, after `0x4d907c0`.
-                let who = who.and_then(|who| {
-                    let agent = ledgers.agents.owner(&who.signer).is_some();
-                    if ledgers.multi_sig.contains(&who.account) && !agent { Err(TAG_MULTI_SIG_KEY) } else { Ok(who) }
-                });
+                let (who, vault_index) = if let Some(ms) = &action.multi_sig {
+                    let who = match action.signer {
+                        Err(tag) => Err(tag),
+                        Ok(outer) => {
+                            let body = NamedAction::parse(&ms.outer_wire)
+                                .ok_or_else(|| "malformed".to_owned())?;
+                            match resolve_multi_sig(&ms.outer_wire, &body, &action.context, &CURVE, outer, ledgers)
+                                .map_err(str::to_owned)?
+                            {
+                                Err(tag) => Err(tag),
+                                Ok(multi_sig_user) => {
+                                    if let Some(reason) = &ms.inner_unsupported {
+                                        return Err(reason.clone());
+                                    }
+                                    // `0x5921ef6` -> `0x59221f1`: skips `0x124`; account is
+                                    // `multiSigUser` (+3) and nonce ring belongs to `outer` (+0x2b).
+                                    Ok(Who { signer: outer, account: multi_sig_user })
+                                }
+                            }
+                        }
+                    };
+                    (who, ms.inner_index)
+                } else {
+                    let who = action.signer.and_then(|signer| account(ledgers, signer, action.known_user));
+                    // `0x592215f`, after `0x4d907c0`.
+                    let who = who.and_then(|who| {
+                        let agent = ledgers.agents.owner(&who.signer).is_some();
+                        if ledgers.multi_sig.contains(&who.account) && !agent {
+                            Err(TAG_MULTI_SIG_KEY)
+                        } else {
+                            Ok(who)
+                        }
+                    });
+                    (who, action.named.map_or(0, |(_, idx)| idx))
+                };
                 let who = match (who, action.named) {
-                    (Ok(who), Some((named, index))) => {
+                    (Ok(who), Some((named, _))) => {
                         let leader = |address: &Address| ledgers.vaults.get(address).map(|vault| vault.leader);
                         let owner = |address: &Address| ledgers.sub_accounts.owner(address);
                         let assets = || named_assets(&action.step);
-                        let named = vault_address::Action { index, named, account: who.account, assets };
+                        let named = vault_address::Action {
+                            index: vault_index,
+                            named,
+                            account: who.account,
+                            assets,
+                        };
                         vault_address::resolve(self.chain, named, ledgers.perps.markets.len(), leader, owner)?
                             .map(|account| Who { account, ..who })
                     }
@@ -1361,7 +1482,12 @@ impl Planned {
             // 1 for a `modify`.
             Step::Modify(request) => ActionWeight::from_count(request.len() as u64),
         };
+        let weight = match &self.multi_sig {
+            Some(ms) => weight.multi_sig(ms.sig_count),
+            None => weight,
+        };
         let replay = &mut *state.replay;
+        let had_row = replay.usage.contains_key(&signer);
         let mut usage = replay.usage.get(&signer).copied().unwrap_or_default();
         let admitted = ReplayAdmission {
             counters: &mut replay.counters,
@@ -1370,7 +1496,7 @@ impl Planned {
             usage: &mut usage,
         }
         .admit(&self.context, clock, weight);
-        if usage != ExpiryUsage::default() {
+        if had_row || usage != ExpiryUsage::default() {
             replay.usage.insert(signer, usage);
         }
         if let Err(error) = admitted {
@@ -1757,6 +1883,14 @@ impl Planned {
 impl State<'_> {
     /// Add what an action moved to the `cumLedger` of the users.
     fn count(&mut self, moves: Moves) {
+        for made in &moves {
+            let user = match *made {
+                crate::cum_ledger::Move::Usd(u, _)
+                | crate::cum_ledger::Move::Cents(u, _)
+                | crate::cum_ledger::Move::Spot { user: u, .. } => u,
+            };
+            self.replay.ensure_ust_row(user);
+        }
         let in_pair = in_pair(self.deployment.as_ref(), self.books);
         self.coverage.apply(self.claims, self.staking.spot, in_pair, moves);
     }
@@ -2010,7 +2144,7 @@ mod tests {
                 msgpack_action: action,
             };
             let wire = envelope.encode().unwrap();
-            multi_sig(&NamedAction::parse(&wire).unwrap(), &context, curve, signer)
+            multi_sig(&wire, &NamedAction::parse(&wire).unwrap(), &context, curve, signer)
         };
         let (noop, vote, nested) = (inner("0"), inner("20"), inner("52"));
         // No account is in the tracker.
@@ -2037,6 +2171,7 @@ mod tests {
             signer: Ok(signer),
             known_user: false,
             named: None,
+            multi_sig: None,
             step,
         };
         let actions = rows.into_iter().enumerate().map(plan).collect();
@@ -2080,6 +2215,7 @@ mod tests {
             signer: Ok(signer),
             known_user: matches!(step, Step::BigBlocks(_) | Step::ClaimRewards | Step::RegisterReferrer(_) | Step::SetReferrer(_)),
             named: None,
+            multi_sig: None,
             step,
         };
         let actions = rows.into_iter().map(plan).collect();
@@ -2118,6 +2254,7 @@ mod tests {
         let mut ledgers = with_owner();
         at(&mut ledgers, START, vec![(OWNER, START, approve(AGENT, None))]);
         let expired = Planned {
+        multi_sig: None,
             context: ActionContext {
                 chain: ChainSelector::Testnet,
                 nonce: START,
@@ -2155,7 +2292,7 @@ mod tests {
                 expires_after: Some(START - 1),
             };
             let step = Step::Modify(modify::Request::new(&vec![row; rows], false, is_batch).unwrap());
-            let expired = Planned { context, signer: Ok(OWNER), known_user: true, named: None, step };
+            let expired = Planned { context, signer: Ok(OWNER), known_user: true, named: None, multi_sig: None, step };
             let plan = Plan { chain: ChainName::Testnet, time_ms: START, sub_ms_ns: 0, actions: vec![expired] };
             assert_eq!(plan.run(&mut ledgers, 1).unwrap(), [ActionResult::Rejected(0xd0)]);
             // An expired action is charged five times its weight.
@@ -2577,6 +2714,7 @@ mod tests {
     fn named_at(ledgers: &mut Ledgers, time_ms: u64, rows: Vec<NamedRow>) -> Result<Vec<ActionResult>, String> {
         *ledgers = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
         let plan = |(signer, nonce, named, step): NamedRow| Planned {
+        multi_sig: None,
             context: ActionContext {
                 chain: ChainSelector::Testnet,
                 nonce,

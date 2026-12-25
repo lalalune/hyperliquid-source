@@ -1,0 +1,64 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7 0.33
+Rust inspection link chosen extalloc share
+00000000000367a0 00000000000000ce t _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE
+000000000003e1a0 000000000000039a t _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.ll
+0000000000039940 0000000000000b84 t _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE.llvm.15874838508509230027
+000000000003a4d0 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+Rust inspection link together share
+000000000003a2c0 00000000000000aa t _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE
+0000000000038150 000000000000039a t _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.ll
+000000000003ce20 0000000000000b84 t _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE.llvm.8493997372696800906
+000000000003d9b0 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+Rust inspection link hub extalloc hub
+00000000000362a0 00000000000000ce t _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE
+000000000003ca60 000000000000039a t _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.ll
+00000000000392d0 0000000000000b84 t _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE.llvm.16516503439731474885
+0000000000039e60 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+Rust inspection link metadata extalloc metadata
+0000000000033f00 00000000000000ce t _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE
+0000000000032310 000000000000039a t _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.ll
+0000000000035ea0 0000000000000b84 t _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE
+0000000000036a30 0000000000000339 t _ZN9core_open9OwnedHome5check17h25499994a3aa4335E
+Rust inspection link graph extalloc graph path share
+000000000003a310 00000000000000ce t _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE
+0000000000038220 000000000000039a t _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.ll
+000000000003c2f0 0000000000000b84 t _ZN9core_open18OwnedHome$LT$H$GT$4open17h5077562a5361648eE
+000000000003ce80 0000000000000b84 t _ZN9core_open18OwnedHome$LT$H$GT$4open17h57b9dcca16f15144E.llvm.2388275846058571749
+000000000003da10 0000000000000339 t _ZN9core_open18OwnedHome$LT$H$GT$5check17h2f5a6f2b62acb469E
+000000000003dd50 0000000000000218 t _ZN9core_open18OwnedHome$LT$H$GT$5check17hf406730e28899658E
+open=chosen 1 windows, 2948 B, 90 fields: 43 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+drop=chosen 1 windows, 206 B, 5 fields: 0 code, 0 data, 0 table, 5 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 206 B
+open=together 1 windows, 2948 B, 90 fields: 41 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x74c other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x986 other 0x57e1970 {'function': '_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$', 'size': 170, 'fields': [101, 128, 142, 158, 166], 'sha256
+open=hub 1 windows, 2948 B, 90 fields: 42 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x30c other 0x5b9ae60 {'function': '_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter', 
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+open=metadata 1 windows, 2948 B, 90 fields: 43 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+open=graph 1 windows, 2948 B, 90 fields: 43 code, 9 data, 0 table, 31 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x57c6530 0x800 other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 0x84d other 0x51df460 {'function': '_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next', 'size': 922, 'fields': [229, 298, 489, 888
+0x57c6530 2948 90 68836aa25a6198fd6d48c8eda02d5a2b5d2a74ac888ad49f3b98ed62c55f3e8f CIE/FDE/LSDA 32 84 228
+chosen _ZN9core_open9OwnedHome4open17h03c254847ec9d43fE.llvm.15874838508509230027 2948 68836aa25a6198fd6d48c8eda02d5a2b5d2a74ac888ad49f3b98ed62c55f3e8f
+chosen _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h4bb0f8e486e9efabE.llvm.13059063881636524013 922 fcb33a1bfa36336daade3ab2d0accb1513512a8abf31eb9be660e10d6c8c7cba
+chosen _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h31937c30450072dcE 206 6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f
+fe0f50b8ca80204f7c8d40d9dba17ff7f3b7d20d60ff876d3508af4edf29aa3c  records.json
+f45164e872b7ea7efd34596667a8c5f9f6ffb77683a4a7559d6c58fa54e4384b  drops.json
+b39c4b62020e348479a97c91e6ffc1debe577eb9e60f84cf36815c2a40479fdd  controls.json
+05459f861e98f3d225f9401c671e123b320140d6711ba49f096cd8ea1fb920bd  objects.json
+5747f78d4fc64fe458f663ff5863847a9ebdcbfe7da0f7326bebb00412dba474  calls.json

@@ -1,0 +1,41 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Capstone 5.0.7 pyelftools 0.33
+held out [('0x5b57a00', 326), ('0x13be6c4', 68), ('0x3f7118', 48)] fills 00 cc agree
+candidate roles from result/erased-bin result/writer-erased-bin clean/writer-erased-bin
+13 bases 0x27=0x57c58d0 0x3c=0x57c6110 0x52=0x64df508 0x59=0x93ed59 0x6c=0x64e0f98 0x7d=0x64e0fa0 0x96=0x64df508 0x10b=0x5b0a510 0x118=0x5b27940 0x127=0x5b0d4b0 0x134=0x5b0a510 0x13c=0x63f0a50 0x142=0x64df4c0
+fixed result d656eae6b27d44023d820cb4534feca0093d3a88ca8c933ea352f5bbdc8dfbc6
+independent restriction same 48-byte width consistent 13 including 5 second releases
+independent restriction same tree address consistent 6 including 3 second releases
+independent restriction same writer length consistent 14 including 2 second releases
+result/erased-bin archive True EVM True
+result/private archive False EVM False
+result/private-bin archive True EVM True
+result/private-reverse-bin archive True EVM True
+result/private-rlib-bin archive True EVM False
+result/private-single archive False EVM False
+result/private-v0-bin archive False EVM False
+result/reverse archive False EVM False
+result/rlib-bin archive False EVM False
+result/shared archive False EVM False
+result/shared-bin archive False EVM False
+result/shared-single archive False EVM False
+result/v0 archive False EVM False
+result/v0-single archive False EVM False
+result/writer-bin archive True EVM True
+result/writer-erased-bin archive True EVM True
+second/private-bin archive False EVM False
+second/private-reverse-bin archive False EVM False
+clean/writer-bin archive True EVM True
+clean/writer-erased-bin archive True EVM True
+7 compatible linked projections among 20 with six static labels
+cut control tracks both unnamed openers through the same compiler symbols
+both permutations preserve unlabeled text and unwind offsets, simultaneous relabel fails ET_REL roots
+rejected reads crossing any hidden span, four shifted anchors, missing/tied candidates
+rejected each contradictory erased witness, six shifts of linked unwind spans, wrong IR and RELA order
+rejected changed blocks selector and independent GOT operand
+0x5b57a00 326 of 326 equal d656eae6b27d44023d820cb4534feca0093d3a88ca8c933ea352f5bbdc8dfbc6
+0x13be6c4 68 of 68 equal 4e068de3b5fdaea8c6f1f9d9eacf25967c9acc892880ab0d0188fd36835031a4
+0x3f7118 48 of 48 equal 83b4ee2ccfa73c9ef851ee53f4f806cc943fb4fd8a508d030595983146648fa1
+raw, nine, eleven and thirteen fields [280, 310, 318, 326] of 326
+rejected 442 individual byte flips, shifted and truncated spans, 26 shifted bases and both pair swaps
+PASS conditional placement, no unresolved field or mask in this comparison

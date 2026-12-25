@@ -1,0 +1,24 @@
+$ python3 -B research/work-items/RE-004-node115-gas-restart-rows/verify.py
+tests restart_rows test result: ok. 4 passed
+1 builds, each made twice: 5 identical objects
+0x3d72dd0 restart_rows: 1373 bytes, raw-equal 1300, outside fields 1297/1297, 19 operands, exception table 40 bytes equal, 1297 bit flips rejected
+  +0x061 -> 0x42306f0 callee 555/555 bytes, equal outside fields
+  +0x12b -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x230 -> 0x451210 constant, 16 bytes equal
+  +0x238 -> 0x450170 constant, 16 bytes equal
+  +0x24b -> 0x7cab68 data operand of another crate, not compared
+  +0x331 -> 0x7bac52 constant, 19 bytes equal
+  +0x347 -> 0x453530 constant, 16 bytes equal
+  +0x393 -> 0x422cff0 callee 2006/1071 bytes, different
+  +0x473 -> 0x459630 constant, 8 bytes equal
+  +0x4c2 -> 0x43bd910 callee 142/142 bytes, equal outside fields
+  +0x4f9 -> 0x64768d8 data operand of another crate, not compared
+  +0x4ff -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x508 -> 0x647a680 panic location, not compared
+  +0x50e -> 0x64df520 GOT slot, RELATIVE 0x1681da0
+  +0x517 -> 0x647a680 panic location, not compared
+  +0x51d -> 0x64df520 GOT slot, RELATIVE 0x1681da0
+  +0x52d -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x551 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x559 -> 0x63f0a50 external callee, not compared
+packet reproduced

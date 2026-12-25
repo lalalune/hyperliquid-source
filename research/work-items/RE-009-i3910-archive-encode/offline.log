@@ -1,0 +1,184 @@
+RE-009 #3910  |  offline validation on existing Boat 05  |  Linux x86-64
+One CPU, nice 19, no captured execution. Dependency build chatter and warnings elided.
+Scratch paths normalized for the diagnostic excerpts.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+84df72143f33372c8b5dc7bfa08cf48c520bf45d4b345dec13fb9abc96be6e5c  src/node115-db/archive-block/Cargo.toml
+f207af4487b2e1501d7a0d2593d6fc26c30b9906d10419d03a5834b8856a75d3  src/node115-db/archive-block/Cargo.lock
+75af4e0b6a8728932667115ce24ad6927908c00436abc72a97c017a7a49fafd2  src/node115-db/archive-block/lib.rs
+983d1945f01742f00b7696147da079e77543d7668730f14251d2a5f67cbd2ce3  src/node115-db/archive-block/transaction.rs
+014ba468b3f44d362672824a7c4753e0cf75489b2a8755163d78bd105fe33841  src/node115-db/archive-block/wire.rs
+3e8776e38a6f8b7646c766daf2151f5506fe3c01dcb149ac44a282460d114ed2  src/node115-db/archive-block/tests/encode.rs
+8c7f07d8b76a62cffe2843e54542b63329074736b8945ca4f71a659c492ee027  src/node115-db/archive-block/tests/support/mod.rs
+8b80960df9ff2f9aec72d7c5d5a57ac2cf908e667ff6d20e2dc06a7085bbb02f  src/node115-db/archive-block/tests/support/admission.rs
+58b0a77b87d5cbdcbfb3f8f8412b5c1dbb7eebf6d69278c8fc775e26cd9a41e4  src/node115-base/src/l1_map.rs
+0adeb765f1e1a0a5f6155deeddbe9ae531e3738abaad11a9ccdb32692d415e7f  src/node115-db/src/db_hub.rs
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+ac6a8308af98c97951087dbaf9468cb7eaf44f4f80b1ad7ebca9721101830664  research/work-items/RE-009-i3910-block-reader-emulation-115/vectors.jsonl
+
+$ python3 -B -O research/work-items/RE-009-i3910-archive-encode/verify.py
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301, Capstone 5.0.7
+83 FDE extents, 120 labels, 234 selected transfers, 4 switches, 79 instruction checks
+555f74c0d32612e1adeba709312911f8b4784b5fc430e7ba2f09e83f9fc9ac26  records.json
+Two rejected controls on copies, expected key changed to authorizationLists and recorded 0x5af60d0 changed to 0x5af60d1
+ValueError: ('0x5b69490', 'authorizationLists')
+ValueError: records mismatch
+
+$ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check lib.rs wire.rs transaction.rs tests/encode.rs
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+exit 0
+
+Earlier failed attempts, excluded from positive runs
+1. Missing vectors fixture in the isolated checkout. Restored exact file before retesting.
+failed to read research/work-items/RE-009-i3910-block-reader-emulation-115/vectors.jsonl: No such file or directory (os error 2)
+2. A trial following an attribute-removal control reused work/target. Discarded and rebuilt in fresh directories.
+     Running tests/encode.rs (work/target/debug/deps/encode-40b119eff0106580)
+called `Result::unwrap()` on an `Err` value: Syntax("invalid type: sequence, expected struct Helper")
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+     Running tests/encode.rs (work/target/debug/deps/encode-40b119eff0106580)
+called `Result::unwrap()` on an `Err` value: Syntax("invalid type: sequence, expected struct Helper")
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Clean production runs
+CARGO_NET_OFFLINE=true CARGO_TARGET_DIR=$PWD/work/positive CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0
+$ cargo +1.95.0 test --locked --offline -j 1 --manifest-path src/node115-db/archive-block/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 49.57s
+     Running unittests lib.rs (work/positive/debug/deps/node115_archive_block-9b73d267f4bc3b6b)
+running 1 test
+test checked::supplied_hash_is_inside_the_checked_header ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/admission.rs (work/positive/debug/deps/admission-fb405d81744ad735)
+running 7 tests
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test archive_header_and_body_boundaries ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test x86_64_row_strides ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/archive_index.rs (work/positive/debug/deps/archive_index-7ffa5d589b8ce5e4)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/archive_submit.rs (work/positive/debug/deps/archive_submit-b6909451891f5eec)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/binary_payload.rs (work/positive/debug/deps/binary_payload-fa5d5f03ad90f848)
+running 1 test
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_reader_emulation_115.rs (work/positive/debug/deps/block_reader_emulation_115-98674d28cf14384c)
+running 1 test
+test decode_stored_and_checked_block_match_115_emulation ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/encode.rs (work/positive/debug/deps/encode-40b119eff0106580)
+running 9 tests
+test authorization_parity_is_an_integer_in_both_input_shapes ... ok
+test both_precompile_map_sizes_write_sorted_pairs ... ok
+test every_transaction_variant_and_legacy_without_chain_id ... ok
+test fixed_width_quantities_and_signature_scalars_are_big_endian ... ok
+test named_row_matches_every_byte_and_rejects_partial_values ... ok
+test named_storage_preserves_hash_and_checked_admission ... ok
+test nonempty_access_list_and_receipt_options_keep_their_wire_keys ... ok
+test ommers_use_the_header_writer_and_withdrawals_use_fixed_width_quantities ... ok
+test precompile_failures_are_bare_strings ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/envelope.rs (work/positive/debug/deps/envelope-d8b19c69d75106e9)
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/payload.rs (work/positive/debug/deps/payload-aba56ec043cc4f65)
+running 8 tests
+test binary_signature_parity_and_address_boundaries ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test legacy_map_alias_and_missing_price ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/reader_error.rs (work/positive/debug/deps/reader_error-02cd29ad304103db)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/variant_bytes.rs (work/positive/debug/deps/variant_bytes-c9f48207672c3adf)
+running 1 test
+test archive_identifier_dispatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+   Doc-tests node115_archive_block
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Total 32 passed
+
+$ cargo +1.95.0 test --locked --offline -j 1 --manifest-path src/node115-db/archive-block/Cargo.toml --release --test encode
+    Finished `release` profile [optimized] target(s) in 1m 06s
+     Running tests/encode.rs (work/positive/release/deps/encode-3dd8dd7ab448b046)
+running 9 tests
+test authorization_parity_is_an_integer_in_both_input_shapes ... ok
+test both_precompile_map_sizes_write_sorted_pairs ... ok
+test every_transaction_variant_and_legacy_without_chain_id ... ok
+test fixed_width_quantities_and_signature_scalars_are_big_endian ... ok
+test named_row_matches_every_byte_and_rejects_partial_values ... ok
+test named_storage_preserves_hash_and_checked_admission ... ok
+test nonempty_access_list_and_receipt_options_keep_their_wire_keys ... ok
+test ommers_use_the_header_writer_and_withdrawals_use_fixed_width_quantities ... ok
+test precompile_failures_are_bare_strings ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Total 9 passed
+
+Combined exit 0
+
+Separate negative copy. Same tests, only transaction.rs attribute removed.
+CARGO_TARGET_DIR=$PWD/work/negative
+d326842800ccd8d1f697d4fb75484afe7b4ff5bc0db4f8ec0fc9f7dce52448d4  src/node115-db/no-parity-control/transaction.rs
+3e8776e38a6f8b7646c766daf2151f5506fe3c01dcb149ac44a282460d114ed2  src/node115-db/no-parity-control/tests/encode.rs
+Additional temporary control source follows
+use alloy_eips::eip7702::{Authorization, SignedAuthorization};
+use alloy_primitives::{Address, U256};
+
+#[test]
+fn check_alloy_without_archive_adapter() {
+    let inner = Authorization { chain_id: U256::from(1), address: Address::ZERO, nonce: 0 };
+    let a = SignedAuthorization::new_unchecked(inner, 255, U256::from(1), U256::from(2));
+    let encoded = rmp_serde::to_vec_named(&a).unwrap();
+    let n = encoded.windows(7).position(|x| x == b"yParity").unwrap() + 7;
+    println!("raw Alloy yParity(255) {:02x?}", &encoded[n..n + 3]);
+    assert_eq!(&encoded[n..n + 3], [0xc4, 1, 255]);
+}
+$ cargo +1.95.0 test --locked --offline -j 1 --manifest-path src/node115-db/no-parity-control/Cargo.toml --test raw_parity -- --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.34s
+     Running tests/raw_parity.rs (work/negative/debug/deps/raw_parity-45409ac24c52564b)
+running 1 test
+test check_alloy_without_archive_adapter ... raw Alloy yParity(255) [c4, 01, ff]
+ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --locked --offline -j 1 --manifest-path src/node115-db/no-parity-control/Cargo.toml --test encode authorization_parity_is_an_integer_in_both_input_shapes
+running 1 test
+test authorization_parity_is_an_integer_in_both_input_shapes ... FAILED
+
+failures:
+
+---- authorization_parity_is_an_integer_in_both_input_shapes stdout ----
+
+thread 'authorization_parity_is_an_integer_in_both_input_shapes' (1609171) panicked at tests/encode.rs:184:63:
+called `Result::unwrap()` on an `Err` value: Syntax("invalid type: sequence, expected struct Helper")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    authorization_parity_is_an_integer_in_both_input_shapes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test encode`
+Expected failure exit 101

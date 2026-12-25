@@ -1,0 +1,27 @@
+20 programs built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+31 functions, 37504 bytes: code outside relocation fields equals #115
+109 operands of #115 there name a Location in base or net_utils; 97 name the same one in the build, 33 objects
+not laid out here: 0x2b7a290+1819 0x6447288 base/src/lu.rs:16:16
+not laid out here: 0x2b7a290+1837 0x6447288 base/src/lu.rs:16:16
+not laid out here: 0x2b7a290+1874 0x6447140 base/src/lu.rs:33:16
+not laid out here: 0x2b7a290+1892 0x6447140 base/src/lu.rs:33:16
+not laid out here: 0x2b7a290+2623 0x6447128 base/src/lu.rs:35:15
+not laid out here: 0x2b7a290+4376 0x6447128 base/src/lu.rs:35:15
+not laid out here: 0x5ab5be0+1372 0x64b81f0 base/src/lu.rs:16:16
+not laid out here: 0x5ab5be0+1395 0x64b81f0 base/src/lu.rs:16:16
+not laid out here: 0x5ab5be0+1487 0x64b8160 base/src/lu.rs:33:16
+not laid out here: 0x5ab5be0+1505 0x64b8160 base/src/lu.rs:33:16
+not laid out here: 0x5ab5be0+2331 0x64b8148 base/src/lu.rs:35:15
+not laid out here: 0x5ab5be0+3998 0x64b8148 base/src/lu.rs:35:15
+control rejected: path (0x4781880+207: #115 names ['base/src/lu.rs', 63, 46], the build ['base/src/lv.rs', 63, 46])
+control rejected: line (0x4781880+207: #115 names ['base/src/lu.rs', 63, 46], the build ['base/src/lu.rs', 62, 46])
+control rejected: column (0x4781880+207: #115 names ['base/src/lu.rs', 63, 46], the build ['base/src/lu.rs', 63, 47])
+control rejected: operand missing (0x4781880+207: #115 names ['base/src/lu.rs', 63, 46], the build None)
+control rejected: operand moved (0x4781880: a Location without a relocation field)
+control rejected: two Locations exchanged (0x4781880+194: #115 names ['net_utils/src/tcp/traffic_recorder.rs', 64, 47], the build ['base/src/lu.rs', 63, 46])
+control rejected: extent (0x4781880: not the extent of its unwind entry)
+control rejected: start (0x4781890: not a window of this program)
+control rejected: code digest bit (0x4781880: code outside relocation fields)
+control rejected: relocation field missing (0x4781880: code outside relocation fields)
+control rejected: program (0x4781880: not a window of this program)

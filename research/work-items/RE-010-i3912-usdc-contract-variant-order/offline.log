@@ -1,0 +1,183 @@
+$ python3 -B research/work-items/RE-010-i3912-usdc-contract-variant-order/check.py --check
+variant l fields a
+variant L bool
+variant i map
+variant d unit
+variant b unit
+variant o bool
+checked 3 readers, 2 writers, 6 variants; 3 wrong inputs refused
+
+$ python3 -B research/work-items/RE-010-i3912-usdc-contract-variant-order/check.py --rebuild work/objs-usdc-order
+{
+ "function": "_RINvXs0_NvXNvNtCsaaAZOPJeUkC_16alt_state_decode5votessQ_1__NtBb_16VoteGlobalActionNtNtCsf2tzvX0pYa7_10serde_core2de11Deserialize11deserializeNtB6_9___VisitorNtB1k_7Visitor10visit_enumINtNtCs7rdA2o8k3pQ_9rmp_serde6decode13VariantAccessINtB2Y_13ReadRefReaderShENtNtB30_6config13DefaultConfigEEBd_",
+ "object": "alt_state_decode_bin.alt_state_decode.alt_state_decode.06.rcgu.o.rcgu.o",
+ "length": 5114,
+ "body_sha256": "517867d074361657dee6fe7fd51627db32e9b6aae970b18e849004d59c8673fe",
+ "variant_names": [
+  "l",
+  "L",
+  "i",
+  "d",
+  "b",
+  "o"
+ ]
+}
+
+$ python3 -B research/work-items/RE-010-i3912-usdc-contract-variant-order/check.py --copies
+old  RE-001-i3912-outcome-deploy-clone/probe/src/action.rs
+old  RE-001-i3914-global-vote-add-5378220/harness/src/action.rs
+old  RE-001-i3914-tracker-pending-count-4e41510/harness/src/action.rs
+old  RE-001-i3914-vote-tracker-add-5378220/harness/src/action.rs
+old  RE-001-i3925-vaults-relationship-json/harness/l/src/votes.rs
+old  RE-001-i3928-heartbeat-jailing-config-decode/harness/l/src/votes.rs
+old  RE-001-node115-alt-dec24-question-visitors/harness/l/src/votes.rs
+old  RE-001-node115-alt-dec24-seqmap-pair-visitors/harness/l/src/votes.rs
+old  RE-001-node115-alt-dec24-seqmap-visitors/harness/l/src/votes.rs
+old  RE-001-node115-alt-vote-ordering/src/action.rs
+old  RE-001-node115-bole-pool-drops/harness/l/src/votes.rs
+old  RE-001-node115-bytes-visit-seq-perpmeta/harness/l/src/votes.rs
+old  RE-001-node115-fam-a-type-drop-glue/harness/l/src/votes.rs
+old  RE-001-node115-foundation-aqav2-visit-seq/harness/l/src/votes.rs
+old  RE-001-node115-foundation-bytes-visit-seq/harness/l/src/votes.rs
+old  RE-001-node115-foundation-bytes-visit-seq-cgu/harness/l/src/votes.rs
+old  RE-001-node115-foundation-deployer-sets-hinted/harness/l/src/votes.rs
+old  RE-001-node115-foundation-fxhash-seqmap-visitors/harness/l/src/votes.rs
+old  RE-001-node115-foundation-l1-map-serde-visitors/harness/l/src/votes.rs
+old  RE-001-node115-foundation-level-maps-hinted-5980c10/harness/l/src/votes.rs
+old  RE-001-node115-foundation-map-drop-visit-seq/harness/l/src/votes.rs
+old  RE-001-node115-foundation-p07-cgu4-slice-drops/harness/l/src/votes.rs
+old  RE-001-node115-foundation-p07-dupkey-abstraction-counters/harness/l/src/votes.rs
+old  RE-001-node115-foundation-p07-dupkey-json/harness/l/src/votes.rs
+old  RE-001-node115-foundation-p07-dupkey-rmp-hip3/harness/l/src/votes.rs
+old  RE-001-node115-foundation-p07-dupkey-rmp-nonceset/harness/l/src/votes.rs
+old  RE-001-node115-foundation-p07-json-newtype-maps/harness/l/src/votes.rs
+old  RE-001-node115-foundation-p07-json-state-readers/harness/l/src/votes.rs
+old  RE-001-node115-foundation-p07-seqmap-rmp-readers/harness/l/src/votes.rs
+old  RE-001-node115-foundation-rows-hinted-second-copy/harness/l/src/votes.rs
+old  RE-001-node115-foundation-seqmap-json-spot-p02/harness/l/src/votes.rs
+old  RE-001-node115-foundation-seqmap-json-visitors/harness/l/src/votes.rs
+old  RE-001-node115-foundation-signature-visit-seq/harness/l/src/votes.rs
+old  RE-001-node115-foundation-twap-heap-visit-seq/harness/l/src/votes.rs
+old  RE-001-node115-foundation-user-state-visit-seq/harness/l/src/votes.rs
+old  RE-001-node115-foundation-value-state-visit-seq/harness/l/src/votes.rs
+old  RE-001-node115-l1map-hinted-margin-rows/harness/family_b/src/votes.rs
+old  RE-001-node115-l1map-hinted-rows/harness/l/src/votes.rs
+old  RE-001-node115-l1map-hinted-user-rows/harness/family_b/src/votes.rs
+old  RE-001-node115-l1map-nested-u64-rows/harness/l/src/votes.rs
+old  RE-001-node115-l1map-rmp-visitors-bole-user/harness/l/src/votes.rs
+old  RE-001-node115-l1map-rmp-visitors-evm-user/harness/l/src/votes.rs
+old  RE-001-node115-l1map-rmp-visitors-validator-state/harness/l/src/votes.rs
+old  RE-001-node115-l1map-rmp-visitors-vote-actions/harness/l/src/votes.rs
+old  RE-001-node115-l1map-seq-user-range/harness/family_b/src/votes.rs
+old  RE-001-node115-p05-state-drops/harness/l/src/votes.rs
+old  RE-001-node115-p06-seqmap-ioe-ptr/harness/l/src/votes.rs
+old  RE-001-node115-p06-state-drops-ptr/harness/l/src/votes.rs
+old  RE-001-node115-p08-book-drop/harness/l/src/votes.rs
+old  RE-001-node115-rust-core-p06-epoch-vote-drop/harness/l/src/votes.rs
+old  RE-001-node115-second-band-removal-set/harness/l/src/votes.rs
+same RE-001-node115-state-json-readers/harness/l/src/votes.rs
+same RE-001-node115-state-rmp-readers/harness/l/src/votes.rs
+old  RE-001-node115-state-type-drop-glue/harness/l/src/votes.rs
+same RE-001-node115-userdata-json-p02/harness/l/src/votes.rs
+old  RE-001-node115-vendored-p05-json-access/harness/l/src/votes.rs
+old  RE-002-i11389-p12-clearinghouse-rmp/harness/l/src/votes.rs
+old  RE-002-i11389-p12-reforacle-change-json/harness/l/src/votes.rs
+old  RE-002-node115-alloc-p03-json-d2/harness/l/src/votes.rs
+old  RE-002-node115-alt-btree-removal-company/harness/l/src/votes.rs
+old  RE-002-node115-dep-recovery-map-writers/harness/l/src/votes.rs
+old  RE-002-node115-json-perp-user/harness/src/votes.rs
+old  RE-002-node115-outcome-spec-pretty/harness/l/src/votes.rs
+old  RE-002-node115-p07-book-user-states/harness/l/src/votes.rs
+old  RE-002-node115-p07-mempool-address-txs/harness/l/src/votes.rs
+old  RE-002-node115-p11-relationships-field/harness/l/src/votes.rs
+old  RE-002-node115-pair-readers-value-unit/harness/r/src/votes.rs
+old  RE-002-node115-part-vendored-crates-14-question/harness/l/src/votes.rs
+old  RE-002-node115-reserve-reader/harness/r/src/votes.rs
+old  RE-002-node115-result-drop-glue/bridge/l/src/votes.rs
+old  RE-002-node115-serde-family-b/harness/l/src/votes.rs
+old  RE-002-node115-spot-user-state-readers/harness/r/src/votes.rs
+old  RE-002-node115-state-rmp-book-order-keyed/harness/src/votes.rs
+old  RE-002-node115-state-rmp-book-orders/harness/src/votes.rs
+old  RE-002-node115-state-rmp-order-core/harness/src/votes.rs
+old  RE-002-node115-state-rmp-records/harness/src/votes.rs
+old  RE-002-node115-state-sequence-writers/harness/l/src/votes.rs
+old  RE-002-node115-state-tree-writers/harness/l/src/votes.rs
+old  RE-002-node115-state-tree-writers-c/harness/l/src/votes.rs
+old  RE-002-node115-struct-readers-value-unit/harness/r/src/votes.rs
+old  RE-002-node115-trading-state-encoders/harness/l/src/votes.rs
+old  RE-002-node115-vendored-p05-book-users/harness/l/src/votes.rs
+old  RE-002-node115-vendored-p16-alt-instances/harness/l/src/votes.rs
+old  RE-002-node115-vendored-p16-twap-heap/harness/l/src/votes.rs
+old  RE-004-i3908-p02g-order-core-pretty/harness/l/src/votes.rs
+old  RE-004-node115-fee-state-visitors/harness/l/src/votes.rs
+same RE-004-node115-funding-tracker-json-reader/harness/l/src/votes.rs
+old  RE-004-node115-funding-tracker-json-reader/harness-second/l/src/votes.rs
+old  RE-004-node115-funding-tracker-rmp-decoders/harness/l/src/votes.rs
+old  RE-004-node115-perp-meta-rmp-decoders/harness/l/src/votes.rs
+old  RE-004-node115-spot-json-readers/harness/l/src/votes.rs
+old  RE-004-node115-token-info-decoders/harness/l/src/votes.rs
+old  RE-004-node115-token-info-rmp-decoders/harness/l/src/votes.rs
+old  RE-004-node115-token-info-seq-third/harness/r/src/votes.rs
+same RE-005-i3912-action-clone/harness/action_traits_crate/src/vote_global.rs
+old  RE-005-i3912-indexmap-clones/harness/l/src/votes.rs
+old  RE-005-i3912-l1map-rmp-visitors/harness/l/src/votes.rs
+old  RE-005-i3912-l1map-rmp-visitors-2/harness/l/src/votes.rs
+old  RE-005-i3912-seqmap-clones/harness/l/src/votes.rs
+old  RE-005-i3912-seqmap-clones-2/harness/l/src/votes.rs
+old  RE-005-i3912-seqmap-clones-3/harness/l/src/votes.rs
+old  RE-005-i3912-seqmap-clones-b/harness/l/src/votes.rs
+same RE-005-node115-action-clone-local/harness/action_traits_crate/src/vote_global.rs
+old  RE-005-node115-action-delayer-json/harness/l/src/votes.rs
+old  RE-005-node115-governance-proposal-rmp/harness/l/src/votes.rs
+old  RE-005-node115-outcome-eq-units/harness/src/action.rs
+old  RE-005-node115-seqmap-oid-visitors/harness/l/src/votes.rs
+old  RE-005-node115-vote-action-clone-two-units/harness/src/action.rs
+same RE-005-node115-vote-msgpack-serializers/actions/src/vg.rs
+old  RE-006-i3915-book-json-second-band/state/l/src/votes.rs
+old  RE-006-node115-book-json-readers/state/l/src/votes.rs
+old  RE-006-node115-spot-user-state-json/harness/l/src/votes.rs
+old  RE-006-node115-user-data-json/harness/l/src/votes.rs
+old  RE-007-node115-clearinghouse-json-first/harness/l/src/votes.rs
+old  RE-007-node115-clearinghouse-json-second/harness/l/src/votes.rs
+old  RE-007-node115-clearinghouse-reader/harness/l/src/votes.rs
+old  RE-007-node115-risk-position-rmp-writers/probe/l/src/votes.rs
+old  RE-007-node115-spot-clearinghouse-json-first/harness/l/src/votes.rs
+old  RE-007-node115-user-state-json/harness/l/src/votes.rs
+old  RE-008-alt-book-user-state-decoders/harness/l/src/votes.rs
+old  RE-008-alt-evm-user-state-rows/harness/l/src/votes.rs
+old  RE-008-alt-exchange-book-multi/harness/l/src/votes.rs
+old  RE-008-alt-exchange-book-records/harness/l/src/votes.rs
+old  RE-008-alt-exchange-book-rmp/harness/l/src/votes.rs
+old  RE-008-alt-oracle-hip3-template/harness/l/src/votes.rs
+old  RE-008-alt-order-tuple-decoders/harness/l/src/votes.rs
+old  RE-008-alt-pair-contexts/harness/l/src/votes.rs
+old  RE-008-alt-spot-evm-outcome/harness/l/src/votes.rs
+old  RE-008-alt-state-type-decoders/harness/state/l/src/votes.rs
+old  RE-008-alt-token-info-decoders/harness/l/src/votes.rs
+old  RE-008-alt-top-state-trackers/harness/l/src/votes.rs
+old  RE-008-alt-user-state-rows/harness/l/src/votes.rs
+old  RE-008-alt-userdata-reader-p02/harness/l/src/votes.rs
+old  RE-008-alt-vault-oracle-meta/harness/l/src/votes.rs
+old  RE-008-alt-walked-map-decoders/harness/l/src/votes.rs
+old  RE-008-fam-a-order-decoders/state/l/src/votes.rs
+old  RE-008-node115-container-instances/harness/l/src/votes.rs
+old  RE-008-node115-p02-px-level-pairs/harness/l/src/votes.rs
+old  RE-008-node115-vendored-p02-decoders/harness/l/src/votes.rs
+old  RE-008-p09-untriggered-enum-readers/harness/l/src/votes.rs
+same RE-009-i3923-hip3-deploy-clone-115/harness/action_traits_crate/src/vote_global.rs
+old  RE-009-node115-abci-hst-visit-seq-map-drop-call/harness/l/src/votes.rs
+old  RE-009-node115-abci-hst-visit-seq-variant/harness/l/src/votes.rs
+old  RE-009-node115-hash-quorum-json/harness/l/src/votes.rs
+old  RE-010-alt-exchange-counters-epoch-const/harness/l/src/votes.rs
+old  RE-010-alt-trading-state-json-decoders/harness/l/src/votes.rs
+old  RE-010-alt-trading-state-json-trackers-and-value/harness/l/src/votes.rs
+same RE-010-i3912-action-traits-clone-debug/harness/action_traits_crate/src/vote_global.rs
+old  RE-010-i3917-bridge2-json-reader/harness/l/src/votes.rs
+old  RE-010-i3919-exchange-state-readers/harness/l/src/votes.rs
+old  RE-010-node115-exchange-map-readers/harness/l/src/votes.rs
+old  RE-010-node115-outcome-tracker-json-first/harness/l/src/votes.rs
+old  RE-010-node115-priority-tracker-json/harness/l/src/votes.rs
+old  RE-010-node115-settled-history-json-first/harness/l/src/votes.rs
+old  RE-010-node115-vote-tracker-add-5378220/harness/src/action.rs
+old  RE-011-i3917-bridge2-json-reader/harness/l/src/votes.rs
+old  RE-014-i3924-template-instance-slice-eq/crate/src/action.rs

@@ -73,7 +73,7 @@ class PcSerializeTests(unittest.TestCase):
             self.assertEqual(registry["evidence_sha256"][path], self.m["digest"]((ROOT / path).read_bytes()))
         before = json.loads((packet / "windows.json").read_bytes())["windows"]
         after = json.loads((placed / "windows.json").read_bytes())["windows"]
-        self.assertEqual(after[4:], before[4:])
+        self.assertEqual([w.get("prior_candidate", w) for w in after[4:]], before[4:])
         self.assertEqual([w["prior_candidate"] for w in after[:4]], before[:4])
         blob = (placed / "linked-code.bin").read_bytes()
         offset = 0

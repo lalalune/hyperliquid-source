@@ -1,0 +1,9 @@
+PASS Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 static only
+PASS blocks41 ingress 37 FDEs 50 calls, Zstd slice 51 FDEs 53847 bytes 59 calls
+Overlap 10 FDEs 10 calls, no new identity credit
+PASS prior compiler sources {'rocksdb-snappy-source-link': 18, 'rocksdb-snappy-text-tail': 3, 'vendor-census': 8, 'zstd-source-link': 16, 'zstd-text-tail': 6}
+PASS 10 fresh sections 12163 bytes, {'4': 105, '2': 41, '42': 2, '9': 2} 140 signed switch entries, 4 dynamic imports, 13 empty dictionary references
+PASS displacement, field, table, PLT neighbor and trailer corruption checks
+PASS 2 runs 2 codecs 12 SSTs + 12 dictionary SSTs each, 48 own + 48 cross reads each
+PASS 55 cases {'ok': 32, 'codec-error': 18, 'prefix-error': 3, 'limit': 2} 420 serialized requests, 1152 size-matrix requests per codec
+PASS records.json c9e12815f236b70fe25e934e0e1d0995e68c786b3f2681097cb0e52b5cbc4abe

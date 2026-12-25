@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "component": "storage",
+      "target": "node115",
+      "dependency": "rust-alloc",
+      "evidence": "research/work-items/RE-009-i3910-dep-twin-callee/records.json",
+      "id": "node115-storage-dep-twin-callee-header-bc35d4",
+      "address": 12334548,
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "label": "header for node115-storage-dep-twin-callee-23702c0 (0x23702c0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-twin-callee/unwind.bin",
+        "offset": 0,
+        "length": 8,
+        "encoding": "binary",
+        "body_sha256": "6da30c053223acf01cca59e9af420440d867eaee2acb93806e530b09f1f32513"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind records placed from both disjoint neighbors and sorted entry points",
+      "boundary_basis": "Whole header entry, matching complete function with adjacent FDEs, exception records and shared CIE",
+      "target_body_sha256": "6da30c053223acf01cca59e9af420440d867eaee2acb93806e530b09f1f32513"
+    },
+    {
+      "component": "storage",
+      "target": "node115",
+      "dependency": "rust-alloc",
+      "evidence": "research/work-items/RE-009-i3910-dep-twin-callee/records.json",
+      "id": "node115-storage-dep-twin-callee-fde-10fdd74",
+      "address": 17816948,
+      "section": ".eh_frame",
+      "size": 68,
+      "label": "FDE for node115-storage-dep-twin-callee-23702c0 (0x23702c0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-twin-callee/unwind.bin",
+        "offset": 8,
+        "length": 68,
+        "encoding": "binary",
+        "body_sha256": "eb570291fbf43a942d697f895d604053a75b9a7089c968db657b03716ce8146b"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind records placed from both disjoint neighbors and sorted entry points",
+      "boundary_basis": "Whole FDE entry, matching complete function with adjacent FDEs, exception records and shared CIE",
+      "target_body_sha256": "eb570291fbf43a942d697f895d604053a75b9a7089c968db657b03716ce8146b"
+    },
+    {
+      "component": "storage",
+      "target": "node115",
+      "dependency": "rust-alloc",
+      "evidence": "research/work-items/RE-009-i3910-dep-twin-callee/records.json",
+      "id": "node115-storage-dep-twin-callee-lsda-213868",
+      "address": 2177128,
+      "section": ".gcc_except_table",
+      "size": 33,
+      "label": "LSDA for node115-storage-dep-twin-callee-23702c0 (0x23702c0)",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dep-twin-callee/unwind.bin",
+        "offset": 76,
+        "length": 33,
+        "encoding": "binary",
+        "body_sha256": "821260c7b2d218175973085e1c63a6b5c34f9ff7892d793df57334c85465d763"
+      },
+      "source_kind": "Rust 1.95.0 compiler unwind records placed from both disjoint neighbors and sorted entry points",
+      "boundary_basis": "Whole LSDA entry, matching complete function with adjacent FDEs, exception records and shared CIE",
+      "target_body_sha256": "821260c7b2d218175973085e1c63a6b5c34f9ff7892d793df57334c85465d763"
+    }
+  ]
+}

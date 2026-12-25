@@ -1,0 +1,157 @@
+Linux x86_64. Static node #115. Single low-priority CPU on an existing container.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+Python 3.12.3 pyelftools 0.33 Capstone 5.0.7
+PASS pinned inputs, bash -n and layout.rs rustfmt
+Preliminary probe, prior to source whitespace normalization
+PASS actual ELF c08eaa7cd466f3f9b30027a0b0a71e107f796328d122b9fff7e41ca2e59cca1b linked reader d69099a511fad255bcf167b043c93af9586bc9fed840c0f6ed70a41b7f786af4
+9ebda7475478734e47e29b6b2887999873e27b3c2e042b4a5b755d1f5dfc12c8  probe.rs
+0b0b3ead0edc019e19e2ee2a859c0c3004af2e582f7584deb4de68d0b5183c29  admission.rs
+First clean build. Strict record comparison against discovery files.
+    Finished `release` profile [optimized] target(s) in 1m 56s
+PASS actual ELF 68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af linked reader d69099a511fad255bcf167b043c93af9586bc9fed840c0f6ed70a41b7f786af4
+ValueError: changed record link.json
+Difference in the object and executable identities
+discovery-link.diff:-    "object_sha256": "5e4bfb1877b846c404fb1bfb26dd433ec09a7f806cda2b9ac11d1c6c02ca521a",
+discovery-link.diff:+    "object_sha256": "b0f02d525cf14250047128e3a943936e13a71ecf9929a983d6659d5b1854aa13",
+discovery-link.diff:-  "elf_sha256": "c08eaa7cd466f3f9b30027a0b0a71e107f796328d122b9fff7e41ca2e59cca1b",
+discovery-link.diff:+  "elf_sha256": "68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af",
+discovery-unwind.diff:-  "object_sha256": "5e4bfb1877b846c404fb1bfb26dd433ec09a7f806cda2b9ac11d1c6c02ca521a",
+discovery-unwind.diff:-  "elf_sha256": "c08eaa7cd466f3f9b30027a0b0a71e107f796328d122b9fff7e41ca2e59cca1b",
+discovery-unwind.diff:+  "object_sha256": "b0f02d525cf14250047128e3a943936e13a71ecf9929a983d6659d5b1854aa13",
+discovery-unwind.diff:+  "elf_sha256": "68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af",
+cmp records.json PASS
+cmp object.bin PASS
+cmp linked.bin PASS
+cmp visitor.bin PASS
+cmp changes.tsv PASS
+cmp history.tsv PASS
+First clean build. Re-recorded canonical source through replay.py --built RELEASE --write.
+PASS node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 1 windows, 12255 B, 172 fields: 99 code, 29 data, 5 table, 26 symbol, 13 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 12255 B
+PASS actual ELF 68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af linked reader d69099a511fad255bcf167b043c93af9586bc9fed840c0f6ed70a41b7f786af4
+PASS all 171 parent and 85 child successes preserved, children now 141/154
+PASS call +0x670 resolves directly to 0xbaa50, visitor 1983 B, 47/47 fields
+PASS object and linked reader unwind and four damaged controls
+PASS 172 bad node destinations, 172 changed linked operands, 99 bad callee claims, 1 changed instruction
+PASS 27 actual uses of 12 helper symbols, 154 damaged node destinations rejected
+PASS all 12 object and linked unwind records match the corresponding node frames
+Second clean build. Strict source and linked result comparison.
+    Finished `release` profile [optimized] target(s) in 1m 53s
+PASS actual ELF 68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af linked reader d69099a511fad255bcf167b043c93af9586bc9fed840c0f6ed70a41b7f786af4
+PASS independent child frame check
+Final packaged command, selected output
+bash research/work-items/RE-009-i3910-decode-full/build.sh
+Staged Cargo and Rust inputs
+1b95819ec0606e8cbbcbe482d7cd2d904bc73f373a382e5a831b57e5e5619dd4 Cargo.lock
+d38a68966f2871bbec9bbc0cfe6344cfbe25da6b46b0f3fa805e20f7586b627c Cargo.toml
+bdc921f51665a8b268cff993a3ae7df55c947152fa45372a5537ee8a0244097b admission.rs
+2505decdea1a4c34218e3ef705ebe7bc3c9d2ec342ae979a0e549f8fbdd7ceb5 driver.rs
+5a2fe5618ccd043cf37b489e267641f3c005fc1f6c7f8bc871a576c11b3f3d40 probe.rs
+5b25be14346448b79e41df5168fdfb4b729b94d42225b5b34742b18fde00da62 tags.rs
+Warnings grouped by first line with local paths omitted
+      1 warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+      1 warning: `block-buffer` (lib) generated 14 warnings
+      1 warning: `chrono` (lib) generated 1 warning
+      1 warning: `convert_case` (lib) generated 8 warnings (run `cargo fix --lib -p convert_case` to apply 6 suggestions)
+      1 warning: `crypto-common` (lib) generated 17 warnings
+      1 warning: `digest` (lib) generated 16 warnings
+      1 warning: direct cast of function item into an integer
+      1 warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+      2 warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+      1 warning: generic-array@0.14.9: generic-array 0.14 is deprecated; please upgrade to generic-array 1.x
+      1 warning: `generic-array` (lib) generated 8 warnings (run `cargo fix --lib -p generic-array` to apply 2 suggestions)
+     17 warning: hiding a lifetime that's elided elsewhere is confusing
+      1 warning: `ident_case` (lib) generated 2 warnings
+      1 warning: patch `base64 v0.20.0
+      1 warning: patch `bindgen v0.65.1
+      1 warning: patch `bitflags v1.3.2
+      1 warning: patch `bzip2-sys v0.1.13+1.0.8
+      1 warning: patch `cexpr v0.6.0
+      1 warning: patch `clang-sys v1.9.1
+      1 warning: patch `glob v0.3.4
+      1 warning: patch `jobserver v0.1.35
+      1 warning: patch `lazycell v1.3.0
+      1 warning: patch `lazy_static v1.5.1
+      1 warning: patch `libloading v0.8.9
+      1 warning: patch `librocksdb-sys v0.11.0+8.1.1
+      1 warning: patch `libz-sys v1.1.33
+      1 warning: patch `lz4-sys v1.11.1+lz4-1.10.0
+      1 warning: patch `minimal-lexical v0.2.1
+      1 warning: patch `nom v7.1.3
+      1 warning: patch `peeking_take_while v0.1.2
+      1 warning: patch `pkg-config v0.3.34
+      1 warning: patch `prettyplease v0.2.37
+      1 warning: patch `regex-automata v0.4.19
+      1 warning: patch `regex-syntax v0.8.12
+      1 warning: patch `regex v1.13.2
+      1 warning: patch `rocksdb v0.21.0
+      1 warning: patch `rustc-hash v1.1.0
+      1 warning: patch `shlex v1.3.0
+      1 warning: patch `tokio v1.52.3
+      1 warning: patch `vcpkg v0.2.15
+      1 warning: patch `zstd-sys v2.2.0+zstd.1.6.0
+      1 warning: `rmp` (lib) generated 1 warning
+      1 warning: `sha2` (lib) generated 4 warnings
+      1 warning: struct `MarkerWriteError` is never constructed
+      1 warning: `tikv-jemallocator` (lib) generated 2 warnings
+      4 warning: unexpected `cfg` condition name: `relaxed_coherence`
+      1 warning: unexpected `cfg` condition value: `bench`
+      1 warning: unexpected `cfg` condition value: `mipsel`
+      1 warning: unexpected `cfg` condition value: `powerpc64le`
+      2 warning: unexpected `cfg` condition value: `zeroize`
+      1 warning: unused import: `std::ascii::AsciiExt`
+      2 warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+      4 warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+      1 warning: use of deprecated crate `crypto_common::generic_array`: please upgrade to generic-array 1.x
+      2 warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+      2 warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+      4 warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+      8 warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+     11 warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+     17 warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+      1 warning: use of deprecated trait `std::ascii::AsciiExt`: use inherent methods instead
+    Finished `release` profile [optimized] target(s) in 1m 45s
+PASS node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 1 windows, 12255 B, 172 fields: 99 code, 29 data, 5 table, 26 symbol, 13 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 12255 B
+PASS actual ELF 68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af linked reader d69099a511fad255bcf167b043c93af9586bc9fed840c0f6ed70a41b7f786af4
+PASS all 171 parent and 85 child successes preserved, children now 141/154
+PASS call +0x670 resolves directly to 0xbaa50, visitor 1983 B, 47/47 fields
+PASS object and linked reader unwind and four damaged controls
+PASS 172 bad node destinations, 172 changed linked operands, 99 bad callee claims, 1 changed instruction
+PASS 27 actual uses of 12 helper symbols, 154 damaged node destinations rejected
+PASS all 12 object and linked unwind records match the corresponding node frames
+Exit code 0
+Fresh build fingerprints
+68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af  decode-reference
+b0f02d525cf14250047128e3a943936e13a71ecf9929a983d6659d5b1854aa13  deps/decode_reference-8cb537ebf65d8db1.admission-9c27dd9017cc530f.admission.fd054258005e462b-cgu.0.rcgu.o.rcgu.o
+68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af  decode-reference
+b0f02d525cf14250047128e3a943936e13a71ecf9929a983d6659d5b1854aa13  deps/decode_reference-8cb537ebf65d8db1.admission-9c27dd9017cc530f.admission.fd054258005e462b-cgu.0.rcgu.o.rcgu.o
+68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af  decode-reference
+b0f02d525cf14250047128e3a943936e13a71ecf9929a983d6659d5b1854aa13  deps/decode_reference-8cb537ebf65d8db1.admission-9c27dd9017cc530f.admission.fd054258005e462b-cgu.0.rcgu.o.rcgu.o
+Recorded fields and child audit
+e7697fdadfd036bdbbd88b57293d500bb3b0ed683f68527de692fecf8939a78d  research/work-items/RE-009-i3910-decode-full/records.json
+36f4d17c44ca7ddd899333ad12f860a049642d0a60f20715f857f2eec32f8bf5  research/work-items/RE-009-i3910-decode-full/object.bin
+d69099a511fad255bcf167b043c93af9586bc9fed840c0f6ed70a41b7f786af4  research/work-items/RE-009-i3910-decode-full/linked.bin
+8f092362d64e5c48cc6333213cdd5e40eb34995f3e209c82bf3beeb3d949a616  research/work-items/RE-009-i3910-decode-full/visitor.bin
+69b0f719b2e1af6b6c326df5b3447e0e9540ac336724b4bea703f763827340b7  research/work-items/RE-009-i3910-decode-full/link.json
+6efd8e28d7de03fc605dd79ad052982477c70aed0d738bc0d4a112cda258801a  research/work-items/RE-009-i3910-decode-full/unwind.json
+f29434fc906d446775f1ecea13baa03e047ed42c480b074cf5245a24569c2ced  research/work-items/RE-009-i3910-decode-full/children.json
+a39b55e4d746401ea6c052bb772e324be0debddf84e708981642d49db989cfe3  research/work-items/RE-009-i3910-decode-full/children.tsv
+Static replay without Cargo output
+PASS node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 1 windows, 12255 B, 172 fields: 99 code, 29 data, 5 table, 26 symbol, 13 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 12255 B
+PASS actual ELF 68dd5dccfda1c414418b07a7cb89dbcd44bd552c58e8df8ddd6dbbb81c4e86af linked reader d69099a511fad255bcf167b043c93af9586bc9fed840c0f6ed70a41b7f786af4
+PASS all 171 parent and 85 child successes preserved, children now 141/154
+PASS call +0x670 resolves directly to 0xbaa50, visitor 1983 B, 47/47 fields
+PASS object and linked reader unwind and four damaged controls
+PASS 172 bad node destinations, 172 changed linked operands, 99 bad callee claims, 1 changed instruction
+PASS 27 actual uses of 12 helper symbols, 154 damaged node destinations rejected
+PASS all 12 object and linked unwind records match the corresponding node frames

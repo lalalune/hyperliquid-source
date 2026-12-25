@@ -1,0 +1,29 @@
+--- archive_tags.rs
++++ archive_tags.rs
+@@ -45,7 +45,7 @@
+         tag.extend(vec![0; 1 << width]);
+         assert!(matches!(
+             ArchiveRow::decode(&row_with(&tag)),
+-            Err(Error::Syntax(s)) if s.contains("invalid type") && s.contains("variant identifier")
++            Err(Error::Syntax(s)) if s.contains("invalid type") && s.contains("EvmBlockWire")
+         ));
+     }
+ }
+@@ -75,11 +75,7 @@
+     let source = fixture::empty_archive(1);
+     let row = ArchiveRow::decode(&source).unwrap();
+     assert_eq!(&source[source.len() - 4..], &[0x90, 0x90, 0x80, 0xc0]);
+-    for (n, expected) in [
+-        (4, "ReceiptWire"),
+-        (3, "SystemTxWire"),
+-        (2, "tuple of size 2"),
+-    ] {
++    for (n, expected) in [(4, "ReceiptWire"), (3, "SystemTxWire"), (2, "tuple of size 2")] {
+         let at = source.len() - n;
+         for (marker, width) in [(0xc4, 1), (0xc5, 2), (0xc6, 4)] {
+             let mut empty = vec![marker];
+@@ -99,3 +95,4 @@
+         }
+     }
+ }
++

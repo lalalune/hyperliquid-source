@@ -10,21 +10,41 @@
       "end": 57078832,
       "target_body_sha256": "2609507562880e967450d770287ff03ffea04ffe2a8f2c532ed16ee0fcd6b956",
       "source": {
-        "path": "research/work-items/RE-007-node115-dex-registry-cooldown-366f170/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "3f29d565839c6311a5e863070ded6629a85a205502f497d524d6093d902779cc"
+        "offset": 361715,
+        "length": 704,
+        "body_sha256": "2609507562880e967450d770287ff03ffea04ffe2a8f2c532ed16ee0fcd6b956"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
       "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO) first-party rebuild with vendored chrono 0.4.38; callers 0x2bf1fd7, 0x54cdb0f, 0x54ce71f through GOT 0x64e79b0",
-      "evidence": "research/work-items/RE-007-node115-dex-registry-cooldown-366f170/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-007-node115-dex-registry-cooldown-366f170/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-dexreg-cooldown-366f170",
+        "label": "l1/dex_registry per-user 2.5 s cooldown: L1Map<[u8;20], NaiveDateTime>::get(user) at owner +0x20, last + duration_from_seconds(2.5) (saturating at NaiveDateTime::MAX) > now -> Err(0x7c), else Ok (0x366f170)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 57078128,
+        "end": 57078832,
+        "target_body_sha256": "2609507562880e967450d770287ff03ffea04ffe2a8f2c532ed16ee0fcd6b956",
+        "source": {
+          "path": "research/work-items/RE-007-node115-dex-registry-cooldown-366f170/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "3f29d565839c6311a5e863070ded6629a85a205502f497d524d6093d902779cc"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO) first-party rebuild with vendored chrono 0.4.38; callers 0x2bf1fd7, 0x54cdb0f, 0x54ce71f through GOT 0x64e79b0",
+        "evidence": "research/work-items/RE-007-node115-dex-registry-cooldown-366f170/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-dex-registry-cooldown-366f170/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

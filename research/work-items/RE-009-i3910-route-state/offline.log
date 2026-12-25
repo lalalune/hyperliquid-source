@@ -1,0 +1,28 @@
+Static replay, offline
+Linux x86_64
+7f21f18d2f99514a8d8d5c84635931ecb883bada
+3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] Capstone 5.0.7 pyelftools 0.33
+d0107b286d03ea09506b3c390f43757e7e71aa684ba3b8654ed329e72a81f5ea  prove.py
+724b55844b579f5644deb96bee042b98ff71c21db68050e10a3487b862bd845f  records.txt
+Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+kind 21 offset 0 tracker absent, both writer choices put then submit
+kind 22 offset 248 tracker absent, both writer choices put then submit
+kind 23 offset 496 tracker absent, both writer choices put then submit
+two outer flag tests, two pollers, 11 call sites, 4 dispatcher tags, kind 8 counterexample
+7424 writer predicates, 4 writer store sets, 9 synthetic post-put entry checks
+rejected 51cf3d5 440fb67623 -> 440fb67622
+rejected 51d04d9 be17000000 -> be16000000
+rejected 5b57acf 4881c7f0010000 -> 4881c7f1010000
+rejected 548d6f5 488dbc24e0070000 -> 488dbc24e1070000
+rejected 5b5798b 4981c6f0010000 -> 4981c6f1010000
+rejected 57c5d2a 4080fd14 -> 4080fd17
+rejected 57c5db2 4080fd14 -> 4080fd17
+rejected 57c5ec4 b801fe4100 -> b800fe4100
+rejected 57c5fbb 4c896348 -> 4c896349
+rejected 57c52d5 7422 -> 7522
+rejected 57c4e78 488b542408 -> 488b542409
+rejected 5828a70 7556 -> 7456
+rejected 5828e10 7476 -> 7576
+rejected 5828e03 b90000e01f -> b90000601f
+rejected 5828e9a e821f9ffff -> e820f9ffff
+27 FDEs, 732 pinned instructions, records.txt 724b55844b579f5644deb96bee042b98ff71c21db68050e10a3487b862bd845f

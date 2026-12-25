@@ -1,0 +1,106 @@
+RE-009 #3910  Linux x86-64 node #115
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Code and data read statically. Neither node nor probes were executed.
+p=research/work-items/RE-009-i3910-dep-rodata
+Rust builds used existing Boat hosts, one nice -n19 CPU per job, offline, sequential.
+Boat 05, then 09 after load rose. Both produced the same probe.o digest.
+bash "$p/build.sh" out1
+mkdir -p work
+bash "$p/build-read.sh" work/reads
+python3 -B "$p/extract.py" out1 work/reads
+All three exit codes 0. Compiler versions, hashes, binding warning summary and full extraction output follow.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3.12.3 0.33 5.0.7
+dd21893de5ac80d8260a7c89e3408fcf938c3bbe61ec35c9031ab40baae51ab6  out1/libbase64.rlib
+97f2a97ade86629b20a62e2aecb601b88f9a26575199103019e42156e4ef74a6  out1/libpin_project_lite.rlib
+fd94e1fe285ea9b0fb40a036b38ca768bc60816660a40dea6585c0155bf68945  out1/libshlex.rlib
+12f750d74c1aac851fb34702c40df699a4dd50ba5fa835e56763a8f657255880  out1/libtokio.rlib
+44cefe8986fec9315218a830f97596f104d9da7c1265b06ba004dcd47043d31f  out1/probe.o
+warning: `librocksdb-sys` (lib) generated 204 warnings
+    Finished `release` profile [optimized] target(s) in 1m 39s
+display libshlex.shlex.59ebfa53f05f8e1-cgu.0.rcgu.o +0x6 45 1cb6c0db3fa12495d18dafb4f15c829711743c573a20dda8e1089e287e993f9c
+empty libshlex.shlex.59ebfa53f05f8e1-cgu.0.rcgu.o +0x417 2 6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede
+engine probe.o +0x6b 323 1f212a9c12e26c282381cd68d17e152199e8be39d05e2c0858a242269d568661
+lengths error.error.f99b7a57286c1f34-cgu.2.rcgu.o +0x32 24 05cbb5def0bd7def8ec01a4c9c6b4f984fda7651463d80705bc0058bb5121927
+mid libshlex.shlex.59ebfa53f05f8e1-cgu.0.rcgu.o +0x4c4 9 61d12e221c2be7a446a73f069851730d105a8dd763ca04b22ca2c895c2a289c7
+nul libshlex.shlex.59ebfa53f05f8e1-cgu.0.rcgu.o +0x6 3 e54bdb0574893801ba7aeaee1c30b3b3ef20f9f91cd9e4944a859b578b12c7bb
+once probe.o +0x27 60 4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075
+options db_table_delete-ff1f08735234e329.db_table_delete.b7cf3d0a36cca312-cgu.0.rcgu.o +0xf5 152 9551f5531080e33b5eb42e477580f5341ddd53cd0d0f29e9e2e33779f9bb2955
+suffix libshlex.shlex.59ebfa53f05f8e1-cgu.0.rcgu.o +0x4df 45 572aa0b011e7afce704a6968a0a2373472af5e12b1f6cc480d0514a3033081fc
+twice probe.o +0x19b 45 ddbe974bb7154ec758119e6a897227c03b1bba7458d783ddf0a2b3c501b16f6f
+unreachable libshlex.shlex.59ebfa53f05f8e1-cgu.0.rcgu.o +0x4fa 40 ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560
+uppercase alloc-6e6df4ffe0af4d15.alloc.fdfd2bd8633a6659-cgu.0.rcgu.o +0x61 16 46aab65014ba7dd5577c45b160b73dc538fb9d9f42d26b0f835231eee84746a5
+utf8 probe.o +0x179 12 5b3788bf9224c2a4535fc33817a0aca40e16ad5a39c1fcf70d4d0590bb0f1a6b
+
+sha256sum -c "$p/inputs.sha256"
+426/426 inputs matched on Linux and locally. Vendor crate sources, locked graph, headers, existing compiler and placed code records.
+
+Negative observations
+The strict Capstone disp_size=4 filter missed the movdqa relocation at 0x141d939, field +0x4d (77).
+Capstone 5.0.7: 660f6f05ef3b03ff  movdqa xmm0, xmmword ptr [rip - 0xfcc411]  disp_offset 4, disp_size 2.
+Compiler PC32, RIP+disp32, instruction end, opcode and 16-byte source load agree. The verifier checks these facts.
+Raw location by substring alone was ambiguous, including 36 Once hits and 56 pairs of single quotes.
+Fresh probe user sizes often differ. The older registered consumer templates are checked separately.
+uppercase 0x141d8f0 fresh user 2038 prior user 1927 same compiler body False
+nul 0x14ca700 fresh user 21 prior user 25 same compiler body False
+once/0 0x1768680 fresh user 61 prior user 1056 same compiler body False
+once/1 0x176fa90 fresh user 61 prior user 1056 same compiler body False
+engine 0x26e2a80 fresh user 470 prior user 430 same compiler body False
+utf8 0x26e2a80 fresh user 470 prior user 430 same compiler body False
+once/2 0x27785d0 fresh user 61 prior user 1056 same compiler body False
+options/0 0x2a0d810 fresh user 569 prior user 576 same compiler body False
+twice 0x2b2be60 fresh user 694 prior user 1681 same compiler body False
+lengths 0x3046600 fresh user 189 prior user 189 same compiler body True
+options/1 0x3d5e960 fresh user 569 prior user 569 same compiler body True
+once/3 0x3d59810 fresh user 61 prior user 1056 same compiler body False
+once/4 0x4f30850 fresh user 61 prior user 1056 same compiler body False
+once/5 0x5626f50 fresh user 61 prior user 1056 same compiler body False
+once/6 0x594a500 fresh user 61 prior user 1056 same compiler body False
+mid 0x5c67050 fresh user 1338 prior user 1284 same compiler body False
+display 0x5c66f50 fresh user 21 prior user 25 same compiler body False
+unreachable 0x5c67050 fresh user 1338 prior user 1284 same compiler body False
+empty 0x5c67050 fresh user 1338 prior user 1284 same compiler body False
+suffix 0x5c67050 fresh user 1338 prior user 1284 same compiler body False
+
+python3 -B -O "$p/verify.py" --additions final.json
+Boat 09 exit 0. All rows and the generated candidate JSON matched the separate local replay.
+python3 -B -O "$p/verify.py" --registry --additions additions.json
+PASS 20 locations, 1288 bytes, two disjoint fills, no data masks or fixups
+PASS 16 FDEs, 55 PC32 instructions, 12421 consumer bytes outside fields
+PASS 1288 one-byte flips, 40 neighboring positions, two swapped copies, marker and extent controls
+0x451530 16 uppercase uses 1 occurrences 1 46aab65014ba7dd5577c45b160b73dc538fb9d9f42d26b0f835231eee84746a5
+0x464a88 3 nul uses 1 occurrences 5 e54bdb0574893801ba7aeaee1c30b3b3ef20f9f91cd9e4944a859b578b12c7bb
+0x481370 60 once/0 uses 6 occurrences 36 4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075
+0x48156c 60 once/1 uses 6 occurrences 36 4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075
+0x5f405b 323 engine uses 1 occurrences 2 1f212a9c12e26c282381cd68d17e152199e8be39d05e2c0858a242269d568661
+0x5f448e 12 utf8 uses 1 occurrences 2 5b3788bf9224c2a4535fc33817a0aca40e16ad5a39c1fcf70d4d0590bb0f1a6b
+0x5f73fb 60 once/2 uses 6 occurrences 36 4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075
+0x602622 152 options/0 uses 1 occurrences 2 9551f5531080e33b5eb42e477580f5341ddd53cd0d0f29e9e2e33779f9bb2955
+0x604e4a 45 twice uses 1 occurrences 5 ddbe974bb7154ec758119e6a897227c03b1bba7458d783ddf0a2b3c501b16f6f
+0x797980 24 lengths uses 1 occurrences 2 05cbb5def0bd7def8ec01a4c9c6b4f984fda7651463d80705bc0058bb5121927
+0x7bd742 152 options/1 uses 1 occurrences 2 9551f5531080e33b5eb42e477580f5341ddd53cd0d0f29e9e2e33779f9bb2955
+0x7bd823 60 once/3 uses 6 occurrences 36 4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075
+0x919b18 60 once/4 uses 6 occurrences 36 4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075
+0x92ae0c 60 once/5 uses 6 occurrences 36 4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075
+0x938571 60 once/6 uses 6 occurrences 36 4821aa762fd928b56113e83a1da55cecf6efc3a970d9da97e8b3360ce4125075
+0x947200 9 mid uses 1 occurrences 44 61d12e221c2be7a446a73f069851730d105a8dd763ca04b22ca2c895c2a289c7
+0x947209 45 display uses 1 occurrences 1 1cb6c0db3fa12495d18dafb4f15c829711743c573a20dda8e1089e287e993f9c
+0x947236 40 unreachable uses 1 occurrences 151 ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560
+0x94725e 2 empty uses 1 occurrences 56 6f49cdbd80e1b95d5e6427e1501fc217790daee87055fa5b4e71064288bddede
+0x947260 45 suffix uses 1 occurrences 1 572aa0b011e7afce704a6968a0a2373472af5e12b1f6cc480d0514a3033081fc
+PASS 2344 indexes and shards, 133757 code and 176415 data rows, 0 already present, zero conflicting extents
+PASS evidence digests {'research/work-items/RE-009-i3910-dep-rodata/compiled.bin': 'ed86ba0f255951e99d0d3fa54ea9f095df97ac787c490b6ca0a2922092ed1f58', 'research/work-items/RE-009-i3910-dep-rodata/records.json': '3cb416d1d076b9f27b28f05391a4124dbf3af1b541c97cfab6023de1144f6f41'}
+ddf2ccf8b3e07dce69730147fa3bff1011b587defc03fca6f1491478c7ef09d7  additions.json
+HEAD ff4f64cdc1ce52546e824625647824f2a264e3a4
+research/byte-windows.json d3d14719c8963c24d416dac11bb96523324086e94177b39bd141239f1bbed232 1775 shards
+research/data-windows.json ff9e6ed767885d05b8376afcb9047b4b123a87207a63113a421a39c480981b79 567 shards
+2344 roots and shards, 133757 node #115 code rows, 176415 data rows
+PASS 17 current anchors, 16 current callers, 20 distinct proposed IDs, 0 already registered, zero conflicting extents
+PASS byte_progress.load_coverage separately on the 20 additions 1288 raw equal bytes, all dependency-owned

@@ -1,0 +1,17 @@
+RE-009 #3910 Linux #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+compiler 8e2244223d74c321eb3a8a423b7088d126eb4da0056453decfd954c8ffcba663 capstone 5.0.7
+two simultaneous six-range erasures agree, disjoint fields 109
+0x3d53fc0..0x3d53fdf block raw 27 prior 27 placed 31/31 RELAs 1 masks 1 -> 0 FDE 20 LSDA 0
+0x3d5a400..0x3d5a4c0 descriptor raw 157 prior 172 placed 192/192 RELAs 9 masks 5 -> 0 FDE 60 LSDA 36
+0x3d5bb40..0x3d5bc1d local_vec raw 191 prior 215 placed 221/221 RELAs 8 masks 2 -> 0 FDE 104 LSDA 36
+0x3d5ed10..0x3d6032d open raw 5172 prior 5522 placed 5661/5661 RELAs 127 masks 39 -> 0 FDE 84 LSDA 316
+0x3d92f50..0x3d92f7c release raw 32 prior 40 placed 44/44 RELAs 3 masks 1 -> 0 FDE 28 LSDA 0
+0x3d95ba0..0x3d95c7d descriptors raw 189 prior 213 placed 221/221 RELAs 8 masks 2 -> 0 FDE 104 LSDA 36
+totals {'raw_equal': 5768, 'unmasked_bytes': 5746, 'prior_equal': 6189, 'placed_equal': 6370, 'size': 6370, 'fields': 156, 'prior_masked': 50, 'instructions': 1476, 'alternatives': 194, 'fde_bytes': 400, 'lsda_bytes': 424, 'distinct_cie_bytes': 56}
+supplementary data 10 records 731 bytes, 1 verified RELATIVE slot, remap and shifted addend control
+registry matches 40 disjoint peers
+2374c48bb8a96e5cd6a4da683b379bf29321c0a647bd7010ae9c29158710a6ba placed.bin
+5e480a1d757e30097b95924ee6b4619d4632c6153a561bd5248db39aa3091bf1 data.bin
+4983f63016fcdaf1d6c51486781915c4ca57212b5461e79cde0991964f1fb552 disassembly.txt
+5b2ea7a699bbc516f9afd7ebfefb193bf36f361bcda949f78f269bcf65b183b9 comparison.json
+PASS code and unwind comparisons, disjoint native edges, field and byte controls

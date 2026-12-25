@@ -1,0 +1,163 @@
+$ bash "$packet/build.sh" fresh
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+research/work-items/RE-009-i3910-evm-hub-owners/Cargo.lock: OK
+   Compiling libc v0.2.191 (<scratch>/src/net-utils/vendor/libc-0.2.191)
+   Compiling shlex v2.0.1 (<scratch>/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling parking_lot_core v0.9.12 (<scratch>/src/net-utils/vendor/parking_lot_core-0.9.12)
+   Compiling find-msvc-tools v0.1.18 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling cc v1.14.0 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling scopeguard v1.2.0 (<scratch>/src/net-utils/vendor/scopeguard-1.2.0)
+   Compiling cfg-if v1.0.5 (<scratch>/src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling smallvec v1.16.6 (<scratch>/src/net-utils/vendor/smallvec-1.16.6)
+   Compiling lock_api v0.4.14 (<scratch>/src/net-utils/vendor/lock_api-0.4.14)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling snap v1.1.1 (<scratch>/src/node115-db/vendor/snap-1.1.1)
+   Compiling node115-startup-admission v0.1.0 (<scratch>/src/node115-startup-admission)
+   Compiling parking_lot v0.12.3 (<scratch>/src/net-utils/vendor/parking_lot-0.12.3)
+   Compiling node115-reverse-path-components v0.1.0 (<scratch>/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (<scratch>/src/node115-replica-end-height)
+   Compiling dir-lifetime v0.1.0 (<scratch>/research/work-items/RE-009-i3910-evm-hub-owners/registry)
+   Compiling node115-checkpoint-discovery v0.1.0 (<scratch>/src/node115-checkpoint-discovery)
+   Compiling node115-block-handle-codec v0.1.0 (<scratch>/src/node115-block-handle-codec)
+   Compiling node115-storage-value-decode v0.1.0 (<scratch>/src/node115-storage-value-decode)
+   Compiling twox-hash v2.1.5 (<scratch>/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-checkpoint-plan v0.1.0 (<scratch>/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-owned-db-open v0.1.0 (<scratch>/src/node115-owned-db-open)
+   Compiling node115-restore-copy v0.1.0 (<scratch>/src/node115-owned-db-open/restore-copy)
+   Compiling node115-indexed-artifact-variant v0.1.0 (<scratch>/src/node115-indexed-artifact-variant)
+   Compiling node115-db-hub-byte-key v0.1.0 (<scratch>/src/node115-db-hub-byte-key)
+   Compiling shlex v1.3.0 (<scratch>/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> <scratch>/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-db v0.1.0 (<scratch>/src/node115-db)
+   Compiling tikv-jemallocator v0.6.0 (<scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> <scratch>/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling owner v0.1.0 (<scratch>/research/work-items/RE-009-i3910-evm-hub-owners/owner)
+   Compiling evm-hub-owners v0.1.0 (<scratch>/research/work-items/RE-009-i3910-evm-hub-owners)
+    Finished `release` profile [optimized] target(s) in 1m 51s
+
+running 2 tests
+test tests::empty_iterator_skips_acquisition ... ok
+test tests::one_owner_survives_until_the_last_handle ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -c 'import sys,capstone;print("Python",sys.version.split()[0],"Capstone",capstone.__version__)'
+$ python3 -BO "$packet/export.py" fresh
+$ python3 -BO "$packet/verify.py"
+Python 3.12.3 Capstone 5.0.7
+collector: 273 bytes, 10 RELA fields
+from_iter: 288 bytes, 10 RELA fields
+display: 20 bytes, 1 RELA fields
+drop: 240 bytes, 5 RELA fields
+control: 273 bytes, 10 RELA fields
+static Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x23702c0..0x23703d1 raw 234/273, 10 placed fields, unmasked 273/273
+predicted code SHA-256 497d863e5e59751ccd0c491c88616a9d6bca057dc89235dcd5e99fcedc2cc69f
+.eh_frame_hdr 0xbc35d4 8 bytes exact
+.eh_frame 0x10fdd74 68 bytes exact
+.gcc_except_table 0x213868 33 bytes exact
+rejected ambiguous_directory_vectors, ambiguous_formatters, equal_size_chain, missing_field, nearest_formatter, sibling_cleanup, sibling_formatter, wrong_addend

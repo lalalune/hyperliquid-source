@@ -116,6 +116,20 @@ class Machine(cpu.Machine):
             dest = self.xmm[reg]
             self.xmm[reg] = struct.pack("<d", float(signed)) + (dest[8:] if dest is not None else bytes(8))
             return
+        if len(key) == 2 and key[1] == 0x2a and insn.rep == 0xf3 and not insn.wide16:
+            # F3 0F 2A cvtsi2ss reads r/m32, F3 REX.W 0F 2A reads r/m64;
+            # only the low dword of the destination changes.
+            width = 64 if insn.rex & 8 else 32
+            value = self.read(self.operand(insn), width)
+            if value is None:
+                self.xmm[reg] = None
+                return
+            signed = value - (1 << width) if value >> (width - 1) else value
+            if abs(signed) >> 53:  # keep 53 bits and a sticky bit, so the value is rounded only once
+                signed = (signed >> 11 | (signed & 0x7FF != 0)) << 11
+            dest = self.xmm[reg]
+            self.xmm[reg] = struct.pack("<f", float(signed)) + (dest[4:] if dest is not None else bytes(12))
+            return
         if len(key) == 2 and key[1] == 0x5e and insn.rep == 0xf2:
             operand = self.operand(insn)
             bits64 = self.read(operand, 64)

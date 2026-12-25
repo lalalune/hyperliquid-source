@@ -1,1294 +1,1634 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-tld-16e5710",
-   "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x16e5710)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 24008464,
-   "end": 24009619,
-   "target_body_sha256": "0959f1afead768700df23d1690171180c588bacac54ccffb8476b54a22c1dcba",
-   "source": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1155,
-    "body_sha256": "fa998fa6d45969bd8a5af24e74c1139bb00967c6ce131ef5fe17b3a802b8b6c6"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-greeting-232b9b0",
-   "label": "bincode-fork encode_sized_value::<&TcpGreeting> two-pass encoder (TcpGreeting typed write) (0x232b9b0)",
-   "component": "transport",
-   "target": "node115",
-   "start": 36878768,
-   "end": 36879000,
-   "target_body_sha256": "721902bab36073771bbe395eaf74bbec54b79ca771b1a0c12bc00d3b2620c779",
-   "source": {
-    "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 1635,
-    "length": 232,
-    "body_sha256": "721902bab36073771bbe395eaf74bbec54b79ca771b1a0c12bc00d3b2620c779"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-greeting-232b9b0",
-    "label": "bincode-fork encode_sized_value::<&TcpGreeting> two-pass encoder (TcpGreeting typed write) (0x232b9b0)",
-    "component": "transport",
-    "target": "node115",
-    "start": 36878768,
-    "end": 36879000,
-    "target_body_sha256": "721902bab36073771bbe395eaf74bbec54b79ca771b1a0c12bc00d3b2620c779",
-    "source": {
-     "path": "research/work-items/RE-012-node115-greeting-two-pass/bodies.bin",
-     "encoding": "binary",
-     "offset": 0,
-     "length": 232,
-     "body_sha256": "470e8fd0779889a87ea0e3d4624451bad2add9bd20b45bdbfdc4e79da2de0d86"
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-tld-16e5710",
+      "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x16e5710)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 24008464,
+      "end": 24009619,
+      "target_body_sha256": "0959f1afead768700df23d1690171180c588bacac54ccffb8476b54a22c1dcba",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1155,
+        "body_sha256": "fa998fa6d45969bd8a5af24e74c1139bb00967c6ce131ef5fe17b3a802b8b6c6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
     },
-    "source_kind": "first-party clean-room rebuild",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-greeting-two-pass/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-greeting-two-pass/records.json",
-     "pointer": [
-      "records",
-      0,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-24150c0",
-   "label": "Serialize for an unnamed unit enum with the names s and v (0x24150c0)",
-   "component": "action-wire",
-   "target": "node115",
-   "start": 37834944,
-   "end": 37835266,
-   "target_body_sha256": "97b52fa250893c0016c430c438458052f66a0b20f66838ed1f04cc3505563060",
-   "source": {
-    "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 781620,
-    "length": 322,
-    "body_sha256": "97b52fa250893c0016c430c438458052f66a0b20f66838ed1f04cc3505563060"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-enc-24150c0",
-    "label": "Serialize for an unnamed unit enum with the names s and v (0x24150c0)",
-    "component": "action-wire",
-    "target": "node115",
-    "start": 37834944,
-    "end": 37835266,
-    "target_body_sha256": "97b52fa250893c0016c430c438458052f66a0b20f66838ed1f04cc3505563060",
-    "source": {
-     "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-     "encoding": "binary",
-     "offset": 0,
-     "length": 322,
-     "body_sha256": "d5a7c92dee1aa7775895fe0047da3e23dc59191c2590e9033ca8795baa224e12"
+    {
+      "id": "node115-transport-p01-greeting-232b9b0",
+      "label": "bincode-fork encode_sized_value::<&TcpGreeting> two-pass encoder (TcpGreeting typed write) (0x232b9b0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 36878768,
+      "end": 36879000,
+      "target_body_sha256": "721902bab36073771bbe395eaf74bbec54b79ca771b1a0c12bc00d3b2620c779",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 1635,
+        "length": 232,
+        "body_sha256": "721902bab36073771bbe395eaf74bbec54b79ca771b1a0c12bc00d3b2620c779"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-greeting-232b9b0",
+        "label": "bincode-fork encode_sized_value::<&TcpGreeting> two-pass encoder (TcpGreeting typed write) (0x232b9b0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 36878768,
+        "end": 36879000,
+        "target_body_sha256": "721902bab36073771bbe395eaf74bbec54b79ca771b1a0c12bc00d3b2620c779",
+        "source": {
+          "path": "research/work-items/RE-012-node115-greeting-two-pass/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 232,
+          "body_sha256": "470e8fd0779889a87ea0e3d4624451bad2add9bd20b45bdbfdc4e79da2de0d86"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-greeting-two-pass/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-greeting-two-pass/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
     },
-    "source_kind": "first-party clean-room rebuild",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-     "pointer": [
-      "records",
-      0,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-26a6d60",
-   "label": "Serialize for Side (A, B) (0x26a6d60)",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 40529248,
-   "end": 40529570,
-   "target_body_sha256": "96601b5f777e04f762f8aa9e2ae6c9a8559a69b72b6a80d994bd815867c98c46",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 539,
-    "length": 322,
-    "body_sha256": "7e1893ab1a83d2158123d95c1735aae7915f6dbbc4884c2e543665d6fe886ac1"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-28b49a0",
-   "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x28b49a0)",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 42682784,
-   "end": 42683776,
-   "target_body_sha256": "c28826e503ccdd2b1a02ca04b2213eb6358f885157e7ad3f59e586958b56e6ad",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 861,
-    "length": 992,
-    "body_sha256": "f6131c1f99d921a1377cf119563920b1f3a1a9b8738717b26e1652e8b9dc71f8"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     4,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-28b4d80",
-   "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x28b4d80)",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 42683776,
-   "end": 42684571,
-   "target_body_sha256": "885f15bedb9a9b7539d805c7454acdb73410f5781b5d8d7b1001c2665ea50b55",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 1853,
-    "length": 795,
-    "body_sha256": "8b5994b1542e9af35a020f2dba9c6ec8b2befe49eef6e8255991338a0a2886a0"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     5,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-2bad560",
-   "label": "Serialize for GasAuction, MessagePack (0x2bad560)",
-   "component": "dex-registry",
-   "target": "node115",
-   "start": 45798752,
-   "end": 45799699,
-   "target_body_sha256": "c2bd2253e1819628be3e5de8140dc0b619814aecbc097ec92b2ee66fec321b5b",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 2648,
-    "length": 947,
-    "body_sha256": "e127158c27a707e6af64c1ff5a997b416f3a3eec438680994e0e438cf47a7ca9"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     6,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-2bad920",
-   "label": "Serialize for GasAuction, MessagePack (0x2bad920)",
-   "component": "dex-registry",
-   "target": "node115",
-   "start": 45799712,
-   "end": 45800494,
-   "target_body_sha256": "586023dcb2b911b9f6f5ade032f7dcd62078e6e6ab857add2edf2b5a7030f2f9",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 3595,
-    "length": 782,
-    "body_sha256": "4cc6bc0b33006332ee637412b91b26e90a2519e47f10144dd5419642a24b3fa2"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     7,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-2c7dea0",
-   "label": "Serialize for BucketGuard, owned MessagePack writer (0x2c7dea0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 46653088,
-   "end": 46653609,
-   "target_body_sha256": "7a8b5ccb114ef7ed3834544980b9d06b6226f466d6d77776eabe268b04420c48",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 4377,
-    "length": 521,
-    "body_sha256": "12a670b6706d09966d4e3a39cc7ecfca7b90fd3ce7ac183f6071e244d0d6a300"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     8,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-tld-2c7e4d0",
-   "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x2c7e4d0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 46654672,
-   "end": 46655948,
-   "target_body_sha256": "f4c30d1b7dc719dd2cf0e92be118e32abab1225501a06f89718794892f10d1d3",
-   "source": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
-    "encoding": "binary",
-    "offset": 2012,
-    "length": 1276,
-    "body_sha256": "b970b3f4dc44d09979d2dccf4bb66d9fa5b0b4222f34e1c09336d4b817f69f31"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-3be5b70",
-   "label": "Serialize for GasAuction, MessagePack (0x3be5b70)",
-   "component": "dex-registry",
-   "target": "node115",
-   "start": 62806896,
-   "end": 62807678,
-   "target_body_sha256": "a06c19be5d02b296088da3e5339875d803968f4ee43479cbfd8eff92321ead51",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 3595,
-    "length": 782,
-    "body_sha256": "4cc6bc0b33006332ee637412b91b26e90a2519e47f10144dd5419642a24b3fa2"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     10,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-3be60a0",
-   "label": "Serialize for GasAuction, MessagePack (0x3be60a0)",
-   "component": "dex-registry",
-   "target": "node115",
-   "start": 62808224,
-   "end": 62809183,
-   "target_body_sha256": "1457958c5e07fd637754c82bafadb898bf0ab77a75e7bff6d3c14c30de6fb917",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 4898,
-    "length": 959,
-    "body_sha256": "e0e46c3a592614709d7d7d6d0a2875df6ee1bfdec86660d2c30b8dc1fa33bf5e"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     11,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-3d52a40",
-   "label": "Serialize for Side (A, B) (0x3d52a40)",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 64301632,
-   "end": 64301954,
-   "target_body_sha256": "311a3098307a0b92a8b47296987170683ff412e101d9f2f9fb21c56ee8efa122",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 539,
-    "length": 322,
-    "body_sha256": "7e1893ab1a83d2158123d95c1735aae7915f6dbbc4884c2e543665d6fe886ac1"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     13,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-420f3f0",
-   "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x420f3f0)",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 69268464,
-   "end": 69269259,
-   "target_body_sha256": "9faf5f73db0561f6c464423a8347940a1989cf5b57510775217dd379efb30189",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 1853,
-    "length": 795,
-    "body_sha256": "8b5994b1542e9af35a020f2dba9c6ec8b2befe49eef6e8255991338a0a2886a0"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     14,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-420f710",
-   "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x420f710)",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 69269264,
-   "end": 69270256,
-   "target_body_sha256": "66e4734828eb6d555eb18917c789dfb33caa041a914249562affd4f972fc9c51",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 861,
-    "length": 992,
-    "body_sha256": "f6131c1f99d921a1377cf119563920b1f3a1a9b8738717b26e1652e8b9dc71f8"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     15,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-4220020",
-   "label": "Serialize for an unnamed unit enum with the names s and v (0x4220020)",
-   "component": "action-wire",
-   "target": "node115",
-   "start": 69337120,
-   "end": 69337442,
-   "target_body_sha256": "d829d44e187af55703bec513f934f1a42588f5ee19b1754f2cab7d92ec6546d0",
-   "source": {
-    "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 837561,
-    "length": 322,
-    "body_sha256": "d829d44e187af55703bec513f934f1a42588f5ee19b1754f2cab7d92ec6546d0"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-enc-4220020",
-    "label": "Serialize for an unnamed unit enum with the names s and v (0x4220020)",
-    "component": "action-wire",
-    "target": "node115",
-    "start": 69337120,
-    "end": 69337442,
-    "target_body_sha256": "d829d44e187af55703bec513f934f1a42588f5ee19b1754f2cab7d92ec6546d0",
-    "source": {
-     "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-     "encoding": "binary",
-     "offset": 0,
-     "length": 322,
-     "body_sha256": "d5a7c92dee1aa7775895fe0047da3e23dc59191c2590e9033ca8795baa224e12"
+    {
+      "id": "node115-transport-p01-enc-24150c0",
+      "label": "Serialize for an unnamed unit enum with the names s and v (0x24150c0)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 37834944,
+      "end": 37835266,
+      "target_body_sha256": "97b52fa250893c0016c430c438458052f66a0b20f66838ed1f04cc3505563060",
+      "source": {
+        "path": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 781620,
+        "length": 322,
+        "body_sha256": "97b52fa250893c0016c430c438458052f66a0b20f66838ed1f04cc3505563060"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-a-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-24150c0",
+        "label": "Serialize for an unnamed unit enum with the names s and v (0x24150c0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 37834944,
+        "end": 37835266,
+        "target_body_sha256": "97b52fa250893c0016c430c438458052f66a0b20f66838ed1f04cc3505563060",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 322,
+          "body_sha256": "d5a7c92dee1aa7775895fe0047da3e23dc59191c2590e9033ca8795baa224e12"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
     },
-    "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-     "pointer": [
-      "records",
-      16,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-4229cc0",
-   "label": "Serialize for BucketGuard, owned MessagePack writer (0x4229cc0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 69377216,
-   "end": 69377737,
-   "target_body_sha256": "f47a304068c9a4aef895e4e769e7a87f86d106a0831ab46e6718e42662c2a008",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 4377,
-    "length": 521,
-    "body_sha256": "12a670b6706d09966d4e3a39cc7ecfca7b90fd3ce7ac183f6071e244d0d6a300"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     18,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-fmt-50dbcb0",
-   "label": "node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON) (0x50dbcb0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 84786352,
-   "end": 84787244,
-   "target_body_sha256": "7e8c20743cb0a263119c2cc665c08ba2cc1e64d04100f4554479740de58760c2",
-   "source": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
-    "encoding": "binary",
-    "offset": 1815,
-    "length": 892,
-    "body_sha256": "d2ce5e40fa699f388b9a62589a3d3afbc67c36f4db50cecfdb466d82bcc77500"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-fmt-50dce20",
-   "label": "node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON) (0x50dce20)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 84790816,
-   "end": 84791605,
-   "target_body_sha256": "f5e3bcf8e58946e91def5308167bddadf0a0e1ee43314fe7224669e146002388",
-   "source": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
-    "encoding": "binary",
-    "offset": 2707,
-    "length": 789,
-    "body_sha256": "53ea342f12686522ad9b69217020e7c846a1d77bb79abc39df322c234e6deef4"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-    "pointer": [
-     "records",
-     5,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-537c680",
-   "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x537c680)",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 87541376,
-   "end": 87542368,
-   "target_body_sha256": "0c8ef1b8e76e01e818a327bc57a9e0da14247298743021302bbbf7bfc3cea54b",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 861,
-    "length": 992,
-    "body_sha256": "f6131c1f99d921a1377cf119563920b1f3a1a9b8738717b26e1652e8b9dc71f8"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     24,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-537cd00",
-   "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x537cd00)",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 87543040,
-   "end": 87543835,
-   "target_body_sha256": "7bc76cb55a6326b7e505dd6fadd83bfd655a1a5dbc7edce56eeb554fd98db924",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 1853,
-    "length": 795,
-    "body_sha256": "8b5994b1542e9af35a020f2dba9c6ec8b2befe49eef6e8255991338a0a2886a0"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     25,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-bundle-53cad70",
-   "label": "MessagePack Serialize for SignedActionBundle {signed_actions, broadcaster: H160, broadcaster_nonce} (0x53cad70)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 87862640,
-   "end": 87863051,
-   "target_body_sha256": "09d770694a116232fdcde1f7099b4fae592633186b7d9a2c2a46df5335cc3a0a",
-   "source": {
-    "path": "research/work-items/RE-012-node115-bundle-rmp/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 411,
-    "body_sha256": "2f661062d5eb45307927da434fac8bc410d0b568a32b41259ece2cc1a160078c"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-bundle-rmp/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-bundle-rmp/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-bundle-53cb060",
-   "label": "MessagePack Serialize for SignedActionBundle {signed_actions, broadcaster: H160, broadcaster_nonce} (0x53cb060)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 87863392,
-   "end": 87864161,
-   "target_body_sha256": "b1478fecd66984eb29c6fa5e34a90dec4eb9d34e2f747c98e1aac4e2c80f54d1",
-   "source": {
-    "path": "research/work-items/RE-012-node115-bundle-rmp/bodies.bin",
-    "encoding": "binary",
-    "offset": 411,
-    "length": 769,
-    "body_sha256": "4784b49513639b72e6a8c2ac96a0551955c2c7936878477a6a17d8f4f36a2298"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-bundle-rmp/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-bundle-rmp/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-54a9b20",
-   "label": "Serialize for an unnamed unit enum with the names s and v (0x54a9b20)",
-   "component": "action-wire",
-   "target": "node115",
-   "start": 88775456,
-   "end": 88775778,
-   "target_body_sha256": "35d5d09e9ff6b6b73e3fecf81a7aa1dec0bf724e19d8db88d19163f33d65f584",
-   "source": {
-    "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 73204,
-    "length": 322,
-    "body_sha256": "35d5d09e9ff6b6b73e3fecf81a7aa1dec0bf724e19d8db88d19163f33d65f584"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-enc-54a9b20",
-    "label": "Serialize for an unnamed unit enum with the names s and v (0x54a9b20)",
-    "component": "action-wire",
-    "target": "node115",
-    "start": 88775456,
-    "end": 88775778,
-    "target_body_sha256": "35d5d09e9ff6b6b73e3fecf81a7aa1dec0bf724e19d8db88d19163f33d65f584",
-    "source": {
-     "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-     "encoding": "binary",
-     "offset": 0,
-     "length": 322,
-     "body_sha256": "d5a7c92dee1aa7775895fe0047da3e23dc59191c2590e9033ca8795baa224e12"
+    {
+      "id": "node115-transport-p01-enc-26a6d60",
+      "label": "Serialize for Side (A, B) (0x26a6d60)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 40529248,
+      "end": 40529570,
+      "target_body_sha256": "96601b5f777e04f762f8aa9e2ae6c9a8559a69b72b6a80d994bd815867c98c46",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 407746,
+        "length": 322,
+        "body_sha256": "96601b5f777e04f762f8aa9e2ae6c9a8559a69b72b6a80d994bd815867c98c46"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-26a6d60",
+        "label": "Serialize for Side (A, B) (0x26a6d60)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 40529248,
+        "end": 40529570,
+        "target_body_sha256": "96601b5f777e04f762f8aa9e2ae6c9a8559a69b72b6a80d994bd815867c98c46",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 539,
+          "length": 322,
+          "body_sha256": "7e1893ab1a83d2158123d95c1735aae7915f6dbbc4884c2e543665d6fe886ac1"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
     },
-    "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-     "pointer": [
-      "records",
-      27,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-5616e10",
-   "label": "Serialize for BucketGuard, owned MessagePack writer (0x5616e10)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 90271248,
-   "end": 90271769,
-   "target_body_sha256": "689fd8b854581e24f67c4ead136b80f2b4197dc981d44b1b153ebd634274fb78",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 4377,
-    "length": 521,
-    "body_sha256": "12a670b6706d09966d4e3a39cc7ecfca7b90fd3ce7ac183f6071e244d0d6a300"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     28,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-tld-57d1dc0",
-   "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x57d1dc0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 92085696,
-   "end": 92086783,
-   "target_body_sha256": "d7917f35ca53c8e42a28fac285aa8d172f92c0c5d9464f1af7b80dbc5cd634e5",
-   "source": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
-    "encoding": "binary",
-    "offset": 3288,
-    "length": 1087,
-    "body_sha256": "a3bbd149b63eecdf1db613ac8f445462fbc4cf54859b7fc3b30059674dfc27d6"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
-    "pointer": [
-     "records",
-     3,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-tld-57d2200",
-   "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x57d2200)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 92086784,
-   "end": 92087764,
-   "target_body_sha256": "c1f76d0c45b2a5f422897b53527edc653eaef3fee188b65346ceaec017a09227",
-   "source": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
-    "encoding": "binary",
-    "offset": 4375,
-    "length": 980,
-    "body_sha256": "2d96fabc162ea4724a289a3397424e243640b4af190a9033fc4b3d42f188fbec"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
-    "pointer": [
-     "records",
-     4,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-fmt-57d2f80",
-   "label": "FileModTimeTracker<T>::reload_if_changed (0x57d2f80)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 92090240,
-   "end": 92091035,
-   "target_body_sha256": "2d0888c35ad76496ae435dfe159b7053f3ffe7edd091746e8109a1ca79808f58",
-   "source": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
-    "encoding": "binary",
-    "offset": 4244,
-    "length": 795,
-    "body_sha256": "9ad0f4d61fa2535c403f876b701262e6f4a87448603006157368c40506b6619b"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-    "pointer": [
-     "records",
-     7,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-fmt-57d3500",
-   "label": "FileModTimeTracker<T>::reload_if_changed (0x57d3500)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 92091648,
-   "end": 92092342,
-   "target_body_sha256": "1b2411c276e92a317cfc4749d8b86e4e9c46c2b5dd24ce0ea98bc4a9847445d7",
-   "source": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
-    "encoding": "binary",
-    "offset": 5039,
-    "length": 694,
-    "body_sha256": "9f18b787ab308b2b1dbbc49ed426bf114fd8de6f921aac19a47edde860f5fe29"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-    "pointer": [
-     "records",
-     8,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-fmt-57d37c0",
-   "label": "FileModTimeTracker<T>::reload_if_changed (0x57d37c0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 92092352,
-   "end": 92092984,
-   "target_body_sha256": "be1f5cefbed5b94f7f2859b3c247fb7bfdf9d2c634eacf3de52f07ecdcced603",
-   "source": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
-    "encoding": "binary",
-    "offset": 5733,
-    "length": 632,
-    "body_sha256": "ad3ca84a62717258e18de14d02b1e9ff4ffb31f0a86802fa5c2b18455949cab2"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
-    "pointer": [
-     "records",
-     9,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-57d3ce0",
-   "label": "Serialize for Side (A, B) (0x57d3ce0)",
-   "component": "orderbook",
-   "target": "node115",
-   "start": 92093664,
-   "end": 92093986,
-   "target_body_sha256": "a83ff2a9e3e14110167a89be96e0a8cfce5a36a58f3407e125811b94bc2934c3",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 539,
-    "length": 322,
-    "body_sha256": "7e1893ab1a83d2158123d95c1735aae7915f6dbbc4884c2e543665d6fe886ac1"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     31,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-timed-58606f0",
-   "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x58606f0)",
-   "component": "transport",
-   "target": "node115",
-   "start": 92669680,
-   "end": 92669997,
-   "target_body_sha256": "fb4d2da25247c044ca16c3e1a631120ae3955d878327ecd1ef80a87015494700",
-   "source": {
-    "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 72560,
-    "length": 317,
-    "body_sha256": "fb4d2da25247c044ca16c3e1a631120ae3955d878327ecd1ef80a87015494700"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-timed-58606f0",
-    "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x58606f0)",
-    "component": "transport",
-    "target": "node115",
-    "start": 92669680,
-    "end": 92669997,
-    "target_body_sha256": "fb4d2da25247c044ca16c3e1a631120ae3955d878327ecd1ef80a87015494700",
-    "source": {
-     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
-     "encoding": "binary",
-     "offset": 0,
-     "length": 317,
-     "body_sha256": "d7c39999361b61d81670a72593ecafab45f25493f4b6985dd303b2c2aa0721f3"
+    {
+      "id": "node115-transport-p01-enc-28b49a0",
+      "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x28b49a0)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 42682784,
+      "end": 42683776,
+      "target_body_sha256": "c28826e503ccdd2b1a02ca04b2213eb6358f885157e7ad3f59e586958b56e6ad",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 414127,
+        "length": 992,
+        "body_sha256": "c28826e503ccdd2b1a02ca04b2213eb6358f885157e7ad3f59e586958b56e6ad"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-28b49a0",
+        "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x28b49a0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 42682784,
+        "end": 42683776,
+        "target_body_sha256": "c28826e503ccdd2b1a02ca04b2213eb6358f885157e7ad3f59e586958b56e6ad",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 861,
+          "length": 992,
+          "body_sha256": "f6131c1f99d921a1377cf119563920b1f3a1a9b8738717b26e1652e8b9dc71f8"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
+      }
     },
-    "source_kind": "first-party clean-room rebuild",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
-     "pointer": [
-      "records",
-      0,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-timed-5860830",
-   "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860830)",
-   "component": "transport",
-   "target": "node115",
-   "start": 92670000,
-   "end": 92670317,
-   "target_body_sha256": "4bf2f05ea99cf4ce5649fa05ba20db6d99b902c511eb5d7834768e0d7f88231a",
-   "source": {
-    "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 72877,
-    "length": 317,
-    "body_sha256": "4bf2f05ea99cf4ce5649fa05ba20db6d99b902c511eb5d7834768e0d7f88231a"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-timed-5860830",
-    "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860830)",
-    "component": "transport",
-    "target": "node115",
-    "start": 92670000,
-    "end": 92670317,
-    "target_body_sha256": "4bf2f05ea99cf4ce5649fa05ba20db6d99b902c511eb5d7834768e0d7f88231a",
-    "source": {
-     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
-     "encoding": "binary",
-     "offset": 0,
-     "length": 317,
-     "body_sha256": "d7c39999361b61d81670a72593ecafab45f25493f4b6985dd303b2c2aa0721f3"
+    {
+      "id": "node115-transport-p01-enc-28b4d80",
+      "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x28b4d80)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 42683776,
+      "end": 42684571,
+      "target_body_sha256": "885f15bedb9a9b7539d805c7454acdb73410f5781b5d8d7b1001c2665ea50b55",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 415119,
+        "length": 795,
+        "body_sha256": "885f15bedb9a9b7539d805c7454acdb73410f5781b5d8d7b1001c2665ea50b55"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-28b4d80",
+        "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x28b4d80)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 42683776,
+        "end": 42684571,
+        "target_body_sha256": "885f15bedb9a9b7539d805c7454acdb73410f5781b5d8d7b1001c2665ea50b55",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1853,
+          "length": 795,
+          "body_sha256": "8b5994b1542e9af35a020f2dba9c6ec8b2befe49eef6e8255991338a0a2886a0"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
+      }
     },
-    "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
-     "pointer": [
-      "records",
-      1,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-timed-5860970",
-   "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860970)",
-   "component": "transport",
-   "target": "node115",
-   "start": 92670320,
-   "end": 92670602,
-   "target_body_sha256": "f3093f366b92b7da85c0478b3ac11d3544d4082ef9914234d0b29f551ed4520f",
-   "source": {
-    "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 73194,
-    "length": 282,
-    "body_sha256": "f3093f366b92b7da85c0478b3ac11d3544d4082ef9914234d0b29f551ed4520f"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-timed-5860970",
-    "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860970)",
-    "component": "transport",
-    "target": "node115",
-    "start": 92670320,
-    "end": 92670602,
-    "target_body_sha256": "f3093f366b92b7da85c0478b3ac11d3544d4082ef9914234d0b29f551ed4520f",
-    "source": {
-     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
-     "encoding": "binary",
-     "offset": 317,
-     "length": 282,
-     "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
+    {
+      "id": "node115-transport-p01-enc-2bad560",
+      "label": "Serialize for GasAuction, MessagePack (0x2bad560)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 45798752,
+      "end": 45799699,
+      "target_body_sha256": "c2bd2253e1819628be3e5de8140dc0b619814aecbc097ec92b2ee66fec321b5b",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 189104,
+        "length": 947,
+        "body_sha256": "c2bd2253e1819628be3e5de8140dc0b619814aecbc097ec92b2ee66fec321b5b"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-2bad560",
+        "label": "Serialize for GasAuction, MessagePack (0x2bad560)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 45798752,
+        "end": 45799699,
+        "target_body_sha256": "c2bd2253e1819628be3e5de8140dc0b619814aecbc097ec92b2ee66fec321b5b",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 2648,
+          "length": 947,
+          "body_sha256": "e127158c27a707e6af64c1ff5a997b416f3a3eec438680994e0e438cf47a7ca9"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
+      }
     },
-    "source_kind": "first-party clean-room rebuild",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
-     "pointer": [
-      "records",
-      2,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-timed-5860a90",
-   "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860a90)",
-   "component": "transport",
-   "target": "node115",
-   "start": 92670608,
-   "end": 92670890,
-   "target_body_sha256": "345a9d0750bd7258aebc83a10130d12c0810041164e940a3f22064db39dc213e",
-   "source": {
-    "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 73476,
-    "length": 282,
-    "body_sha256": "345a9d0750bd7258aebc83a10130d12c0810041164e940a3f22064db39dc213e"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-timed-5860a90",
-    "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860a90)",
-    "component": "transport",
-    "target": "node115",
-    "start": 92670608,
-    "end": 92670890,
-    "target_body_sha256": "345a9d0750bd7258aebc83a10130d12c0810041164e940a3f22064db39dc213e",
-    "source": {
-     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
-     "encoding": "binary",
-     "offset": 317,
-     "length": 282,
-     "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
+    {
+      "id": "node115-transport-p01-enc-2bad920",
+      "label": "Serialize for GasAuction, MessagePack (0x2bad920)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 45799712,
+      "end": 45800494,
+      "target_body_sha256": "586023dcb2b911b9f6f5ade032f7dcd62078e6e6ab857add2edf2b5a7030f2f9",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 190051,
+        "length": 782,
+        "body_sha256": "586023dcb2b911b9f6f5ade032f7dcd62078e6e6ab857add2edf2b5a7030f2f9"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-2bad920",
+        "label": "Serialize for GasAuction, MessagePack (0x2bad920)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 45799712,
+        "end": 45800494,
+        "target_body_sha256": "586023dcb2b911b9f6f5ade032f7dcd62078e6e6ab857add2edf2b5a7030f2f9",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 3595,
+          "length": 782,
+          "body_sha256": "4cc6bc0b33006332ee637412b91b26e90a2519e47f10144dd5419642a24b3fa2"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
+      }
     },
-    "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
-     "pointer": [
-      "records",
-      3,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-timed-5860bb0",
-   "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860bb0)",
-   "component": "transport",
-   "target": "node115",
-   "start": 92670896,
-   "end": 92671178,
-   "target_body_sha256": "bd0f37e00cafb757820cb75c4cf0a3c30ba74ab8e51752f3699192a6b9d5c65b",
-   "source": {
-    "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 73758,
-    "length": 282,
-    "body_sha256": "bd0f37e00cafb757820cb75c4cf0a3c30ba74ab8e51752f3699192a6b9d5c65b"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-timed-5860bb0",
-    "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860bb0)",
-    "component": "transport",
-    "target": "node115",
-    "start": 92670896,
-    "end": 92671178,
-    "target_body_sha256": "bd0f37e00cafb757820cb75c4cf0a3c30ba74ab8e51752f3699192a6b9d5c65b",
-    "source": {
-     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
-     "encoding": "binary",
-     "offset": 317,
-     "length": 282,
-     "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
+    {
+      "id": "node115-transport-p01-enc-2c7dea0",
+      "label": "Serialize for BucketGuard, owned MessagePack writer (0x2c7dea0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 46653088,
+      "end": 46653609,
+      "target_body_sha256": "7a8b5ccb114ef7ed3834544980b9d06b6226f466d6d77776eabe268b04420c48",
+      "source": {
+        "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+        "encoding": "binary",
+        "offset": 4377,
+        "length": 521,
+        "body_sha256": "12a670b6706d09966d4e3a39cc7ecfca7b90fd3ce7ac183f6071e244d0d6a300"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
+      }
     },
-    "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
-     "pointer": [
-      "records",
-      4,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-timed-5860cd0",
-   "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860cd0)",
-   "component": "transport",
-   "target": "node115",
-   "start": 92671184,
-   "end": 92671492,
-   "target_body_sha256": "91500a83aa18f1645a93460d4b35f3bb4cfe67b9ea69dba3e9ce150aa688288c",
-   "source": {
-    "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 74040,
-    "length": 308,
-    "body_sha256": "91500a83aa18f1645a93460d4b35f3bb4cfe67b9ea69dba3e9ce150aa688288c"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-timed-5860cd0",
-    "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860cd0)",
-    "component": "transport",
-    "target": "node115",
-    "start": 92671184,
-    "end": 92671492,
-    "target_body_sha256": "91500a83aa18f1645a93460d4b35f3bb4cfe67b9ea69dba3e9ce150aa688288c",
-    "source": {
-     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
-     "encoding": "binary",
-     "offset": 599,
-     "length": 308,
-     "body_sha256": "aa6a5e3035091738dfaa994b252788f2ca66ae8e45e73ac4bdec11a226c86b6f"
+    {
+      "id": "node115-i3906-tld-2c7e4d0",
+      "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x2c7e4d0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 46654672,
+      "end": 46655948,
+      "target_body_sha256": "f4c30d1b7dc719dd2cf0e92be118e32abab1225501a06f89718794892f10d1d3",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
+        "encoding": "binary",
+        "offset": 2012,
+        "length": 1276,
+        "body_sha256": "b970b3f4dc44d09979d2dccf4bb66d9fa5b0b4222f34e1c09336d4b817f69f31"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
     },
-    "source_kind": "first-party clean-room rebuild",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
-     "pointer": [
-      "records",
-      5,
-      "relocations"
-     ]
-    }
-   }
-  },
-  {
-   "id": "node115-transport-p01-timed-5860e10",
-   "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860e10)",
-   "component": "transport",
-   "target": "node115",
-   "start": 92671504,
-   "end": 92671786,
-   "target_body_sha256": "546e3759521d515a8b29be2759c7ae5313b6db43550e5915655b8e0102dbd60d",
-   "source": {
-    "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
-    "encoding": "binary",
-    "offset": 74348,
-    "length": 282,
-    "body_sha256": "546e3759521d515a8b29be2759c7ae5313b6db43550e5915655b8e0102dbd60d"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
-   "prior_candidate": {
-    "id": "node115-transport-p01-timed-5860e10",
-    "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860e10)",
-    "component": "transport",
-    "target": "node115",
-    "start": 92671504,
-    "end": 92671786,
-    "target_body_sha256": "546e3759521d515a8b29be2759c7ae5313b6db43550e5915655b8e0102dbd60d",
-    "source": {
-     "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
-     "encoding": "binary",
-     "offset": 317,
-     "length": 282,
-     "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
+    {
+      "id": "node115-transport-p01-enc-3be5b70",
+      "label": "Serialize for GasAuction, MessagePack (0x3be5b70)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 62806896,
+      "end": 62807678,
+      "target_body_sha256": "a06c19be5d02b296088da3e5339875d803968f4ee43479cbfd8eff92321ead51",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 371168,
+        "length": 782,
+        "body_sha256": "a06c19be5d02b296088da3e5339875d803968f4ee43479cbfd8eff92321ead51"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-3be5b70",
+        "label": "Serialize for GasAuction, MessagePack (0x3be5b70)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 62806896,
+        "end": 62807678,
+        "target_body_sha256": "a06c19be5d02b296088da3e5339875d803968f4ee43479cbfd8eff92321ead51",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 3595,
+          "length": 782,
+          "body_sha256": "4cc6bc0b33006332ee637412b91b26e90a2519e47f10144dd5419642a24b3fa2"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        }
+      }
     },
-    "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-    "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-    "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
-    "relocations": {
-     "path": "research/work-items/RE-012-node115-timed-decode/records.json",
-     "pointer": [
-      "records",
-      6,
-      "relocations"
-     ]
+    {
+      "id": "node115-transport-p01-enc-3be60a0",
+      "label": "Serialize for GasAuction, MessagePack (0x3be60a0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 62808224,
+      "end": 62809183,
+      "target_body_sha256": "1457958c5e07fd637754c82bafadb898bf0ab77a75e7bff6d3c14c30de6fb917",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 372483,
+        "length": 959,
+        "body_sha256": "1457958c5e07fd637754c82bafadb898bf0ab77a75e7bff6d3c14c30de6fb917"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-3be60a0",
+        "label": "Serialize for GasAuction, MessagePack (0x3be60a0)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 62808224,
+        "end": 62809183,
+        "target_body_sha256": "1457958c5e07fd637754c82bafadb898bf0ab77a75e7bff6d3c14c30de6fb917",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 4898,
+          "length": 959,
+          "body_sha256": "e0e46c3a592614709d7d7d6d0a2875df6ee1bfdec86660d2c30b8dc1fa33bf5e"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-3d52a40",
+      "label": "Serialize for Side (A, B) (0x3d52a40)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 64301632,
+      "end": 64301954,
+      "target_body_sha256": "311a3098307a0b92a8b47296987170683ff412e101d9f2f9fb21c56ee8efa122",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 640647,
+        "length": 322,
+        "body_sha256": "311a3098307a0b92a8b47296987170683ff412e101d9f2f9fb21c56ee8efa122"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-3d52a40",
+        "label": "Serialize for Side (A, B) (0x3d52a40)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 64301632,
+        "end": 64301954,
+        "target_body_sha256": "311a3098307a0b92a8b47296987170683ff412e101d9f2f9fb21c56ee8efa122",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 539,
+          "length": 322,
+          "body_sha256": "7e1893ab1a83d2158123d95c1735aae7915f6dbbc4884c2e543665d6fe886ac1"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-420f3f0",
+      "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x420f3f0)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 69268464,
+      "end": 69269259,
+      "target_body_sha256": "9faf5f73db0561f6c464423a8347940a1989cf5b57510775217dd379efb30189",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 735063,
+        "length": 795,
+        "body_sha256": "9faf5f73db0561f6c464423a8347940a1989cf5b57510775217dd379efb30189"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-420f3f0",
+        "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x420f3f0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 69268464,
+        "end": 69269259,
+        "target_body_sha256": "9faf5f73db0561f6c464423a8347940a1989cf5b57510775217dd379efb30189",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1853,
+          "length": 795,
+          "body_sha256": "8b5994b1542e9af35a020f2dba9c6ec8b2befe49eef6e8255991338a0a2886a0"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-420f710",
+      "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x420f710)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 69269264,
+      "end": 69270256,
+      "target_body_sha256": "66e4734828eb6d555eb18917c789dfb33caa041a914249562affd4f972fc9c51",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 735858,
+        "length": 992,
+        "body_sha256": "66e4734828eb6d555eb18917c789dfb33caa041a914249562affd4f972fc9c51"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-420f710",
+        "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x420f710)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 69269264,
+        "end": 69270256,
+        "target_body_sha256": "66e4734828eb6d555eb18917c789dfb33caa041a914249562affd4f972fc9c51",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 861,
+          "length": 992,
+          "body_sha256": "f6131c1f99d921a1377cf119563920b1f3a1a9b8738717b26e1652e8b9dc71f8"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            15,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-4220020",
+      "label": "Serialize for an unnamed unit enum with the names s and v (0x4220020)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 69337120,
+      "end": 69337442,
+      "target_body_sha256": "d829d44e187af55703bec513f934f1a42588f5ee19b1754f2cab7d92ec6546d0",
+      "source": {
+        "path": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 837561,
+        "length": 322,
+        "body_sha256": "d829d44e187af55703bec513f934f1a42588f5ee19b1754f2cab7d92ec6546d0"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-d-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-4220020",
+        "label": "Serialize for an unnamed unit enum with the names s and v (0x4220020)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 69337120,
+        "end": 69337442,
+        "target_body_sha256": "d829d44e187af55703bec513f934f1a42588f5ee19b1754f2cab7d92ec6546d0",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 322,
+          "body_sha256": "d5a7c92dee1aa7775895fe0047da3e23dc59191c2590e9033ca8795baa224e12"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            16,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-4229cc0",
+      "label": "Serialize for BucketGuard, owned MessagePack writer (0x4229cc0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 69377216,
+      "end": 69377737,
+      "target_body_sha256": "f47a304068c9a4aef895e4e769e7a87f86d106a0831ab46e6718e42662c2a008",
+      "source": {
+        "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+        "encoding": "binary",
+        "offset": 4377,
+        "length": 521,
+        "body_sha256": "12a670b6706d09966d4e3a39cc7ecfca7b90fd3ce7ac183f6071e244d0d6a300"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "pointer": [
+          "records",
+          18,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-transport-p01-fmt-50dbcb0",
+      "label": "node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON) (0x50dbcb0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 84786352,
+      "end": 84787244,
+      "target_body_sha256": "7e8c20743cb0a263119c2cc665c08ba2cc1e64d04100f4554479740de58760c2",
+      "source": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
+        "encoding": "binary",
+        "offset": 1815,
+        "length": 892,
+        "body_sha256": "d2ce5e40fa699f388b9a62589a3d3afbc67c36f4db50cecfdb466d82bcc77500"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-transport-p01-fmt-50dce20",
+      "label": "node115-base read_from_file::<T> (expand, is_file, MessagePack or JSON) (0x50dce20)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 84790816,
+      "end": 84791605,
+      "target_body_sha256": "f5e3bcf8e58946e91def5308167bddadf0a0e1ee43314fe7224669e146002388",
+      "source": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
+        "encoding": "binary",
+        "offset": 2707,
+        "length": 789,
+        "body_sha256": "53ea342f12686522ad9b69217020e7c846a1d77bb79abc39df322c234e6deef4"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-537c680",
+      "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x537c680)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 87541376,
+      "end": 87542368,
+      "target_body_sha256": "0c8ef1b8e76e01e818a327bc57a9e0da14247298743021302bbbf7bfc3cea54b",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 942305,
+        "length": 992,
+        "body_sha256": "0c8ef1b8e76e01e818a327bc57a9e0da14247298743021302bbbf7bfc3cea54b"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-537c680",
+        "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x537c680)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 87541376,
+        "end": 87542368,
+        "target_body_sha256": "0c8ef1b8e76e01e818a327bc57a9e0da14247298743021302bbbf7bfc3cea54b",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 861,
+          "length": 992,
+          "body_sha256": "f6131c1f99d921a1377cf119563920b1f3a1a9b8738717b26e1652e8b9dc71f8"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            24,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-537cd00",
+      "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x537cd00)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 87543040,
+      "end": 87543835,
+      "target_body_sha256": "7bc76cb55a6326b7e505dd6fadd83bfd655a1a5dbc7edce56eeb554fd98db924",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 943969,
+        "length": 795,
+        "body_sha256": "7bc76cb55a6326b7e505dd6fadd83bfd655a1a5dbc7edce56eeb554fd98db924"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-537cd00",
+        "label": "Serialize for GossipPriorityGasAuction {a, cw, pw} (0x537cd00)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 87543040,
+        "end": 87543835,
+        "target_body_sha256": "7bc76cb55a6326b7e505dd6fadd83bfd655a1a5dbc7edce56eeb554fd98db924",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 1853,
+          "length": 795,
+          "body_sha256": "8b5994b1542e9af35a020f2dba9c6ec8b2befe49eef6e8255991338a0a2886a0"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            25,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-bundle-53cad70",
+      "label": "MessagePack Serialize for SignedActionBundle {signed_actions, broadcaster: H160, broadcaster_nonce} (0x53cad70)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 87862640,
+      "end": 87863051,
+      "target_body_sha256": "09d770694a116232fdcde1f7099b4fae592633186b7d9a2c2a46df5335cc3a0a",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 447317,
+        "length": 411,
+        "body_sha256": "09d770694a116232fdcde1f7099b4fae592633186b7d9a2c2a46df5335cc3a0a"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-bundle-53cad70",
+        "label": "MessagePack Serialize for SignedActionBundle {signed_actions, broadcaster: H160, broadcaster_nonce} (0x53cad70)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 87862640,
+        "end": 87863051,
+        "target_body_sha256": "09d770694a116232fdcde1f7099b4fae592633186b7d9a2c2a46df5335cc3a0a",
+        "source": {
+          "path": "research/work-items/RE-012-node115-bundle-rmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 411,
+          "body_sha256": "2f661062d5eb45307927da434fac8bc410d0b568a32b41259ece2cc1a160078c"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-bundle-rmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-bundle-rmp/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-bundle-53cb060",
+      "label": "MessagePack Serialize for SignedActionBundle {signed_actions, broadcaster: H160, broadcaster_nonce} (0x53cb060)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 87863392,
+      "end": 87864161,
+      "target_body_sha256": "b1478fecd66984eb29c6fa5e34a90dec4eb9d34e2f747c98e1aac4e2c80f54d1",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 447728,
+        "length": 769,
+        "body_sha256": "b1478fecd66984eb29c6fa5e34a90dec4eb9d34e2f747c98e1aac4e2c80f54d1"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-bundle-53cb060",
+        "label": "MessagePack Serialize for SignedActionBundle {signed_actions, broadcaster: H160, broadcaster_nonce} (0x53cb060)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 87863392,
+        "end": 87864161,
+        "target_body_sha256": "b1478fecd66984eb29c6fa5e34a90dec4eb9d34e2f747c98e1aac4e2c80f54d1",
+        "source": {
+          "path": "research/work-items/RE-012-node115-bundle-rmp/bodies.bin",
+          "encoding": "binary",
+          "offset": 411,
+          "length": 769,
+          "body_sha256": "4784b49513639b72e6a8c2ac96a0551955c2c7936878477a6a17d8f4f36a2298"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-bundle-rmp/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-bundle-rmp/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-54a9b20",
+      "label": "Serialize for an unnamed unit enum with the names s and v (0x54a9b20)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 88775456,
+      "end": 88775778,
+      "target_body_sha256": "35d5d09e9ff6b6b73e3fecf81a7aa1dec0bf724e19d8db88d19163f33d65f584",
+      "source": {
+        "path": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 73204,
+        "length": 322,
+        "body_sha256": "35d5d09e9ff6b6b73e3fecf81a7aa1dec0bf724e19d8db88d19163f33d65f584"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-h-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-54a9b20",
+        "label": "Serialize for an unnamed unit enum with the names s and v (0x54a9b20)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 88775456,
+        "end": 88775778,
+        "target_body_sha256": "35d5d09e9ff6b6b73e3fecf81a7aa1dec0bf724e19d8db88d19163f33d65f584",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 322,
+          "body_sha256": "d5a7c92dee1aa7775895fe0047da3e23dc59191c2590e9033ca8795baa224e12"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            27,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-5616e10",
+      "label": "Serialize for BucketGuard, owned MessagePack writer (0x5616e10)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 90271248,
+      "end": 90271769,
+      "target_body_sha256": "689fd8b854581e24f67c4ead136b80f2b4197dc981d44b1b153ebd634274fb78",
+      "source": {
+        "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+        "encoding": "binary",
+        "offset": 4377,
+        "length": 521,
+        "body_sha256": "12a670b6706d09966d4e3a39cc7ecfca7b90fd3ce7ac183f6071e244d0d6a300"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "pointer": [
+          "records",
+          28,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3906-tld-57d1dc0",
+      "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x57d1dc0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 92085696,
+      "end": 92086783,
+      "target_body_sha256": "d7917f35ca53c8e42a28fac285aa8d172f92c0c5d9464f1af7b80dbc5cd634e5",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
+        "encoding": "binary",
+        "offset": 3288,
+        "length": 1087,
+        "body_sha256": "a3bbd149b63eecdf1db613ac8f445462fbc4cf54859b7fc3b30059674dfc27d6"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3906-tld-57d2200",
+      "label": "FileModTimeTracker<T>::load_or_default (base file_mod_time_tracker.rs:119:17), value type a layout stand-in (0x57d2200)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 92086784,
+      "end": 92087764,
+      "target_body_sha256": "c1f76d0c45b2a5f422897b53527edc653eaef3fee188b65346ceaec017a09227",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/bodies.bin",
+        "encoding": "binary",
+        "offset": 4375,
+        "length": 980,
+        "body_sha256": "2d96fabc162ea4724a289a3397424e243640b4af190a9033fc4b3d42f188fbec"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-tracker-load-or-default/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-transport-p01-fmt-57d2f80",
+      "label": "FileModTimeTracker<T>::reload_if_changed (0x57d2f80)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 92090240,
+      "end": 92091035,
+      "target_body_sha256": "2d0888c35ad76496ae435dfe159b7053f3ffe7edd091746e8109a1ca79808f58",
+      "source": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
+        "encoding": "binary",
+        "offset": 4244,
+        "length": 795,
+        "body_sha256": "9ad0f4d61fa2535c403f876b701262e6f4a87448603006157368c40506b6619b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+        "pointer": [
+          "records",
+          7,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-transport-p01-fmt-57d3500",
+      "label": "FileModTimeTracker<T>::reload_if_changed (0x57d3500)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 92091648,
+      "end": 92092342,
+      "target_body_sha256": "1b2411c276e92a317cfc4749d8b86e4e9c46c2b5dd24ce0ea98bc4a9847445d7",
+      "source": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
+        "encoding": "binary",
+        "offset": 5039,
+        "length": 694,
+        "body_sha256": "9f18b787ab308b2b1dbbc49ed426bf114fd8de6f921aac19a47edde860f5fe29"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-transport-p01-fmt-57d37c0",
+      "label": "FileModTimeTracker<T>::reload_if_changed (0x57d37c0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 92092352,
+      "end": 92092984,
+      "target_body_sha256": "be1f5cefbed5b94f7f2859b3c247fb7bfdf9d2c634eacf3de52f07ecdcced603",
+      "source": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/bodies.bin",
+        "encoding": "binary",
+        "offset": 5733,
+        "length": 632,
+        "body_sha256": "ad3ca84a62717258e18de14d02b1e9ff4ffb31f0a86802fa5c2b18455949cab2"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-file-mod-time-tracker/records.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-57d3ce0",
+      "label": "Serialize for Side (A, B) (0x57d3ce0)",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 92093664,
+      "end": 92093986,
+      "target_body_sha256": "a83ff2a9e3e14110167a89be96e0a8cfce5a36a58f3407e125811b94bc2934c3",
+      "source": {
+        "path": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1022183,
+        "length": 322,
+        "body_sha256": "a83ff2a9e3e14110167a89be96e0a8cfce5a36a58f3407e125811b94bc2934c3"
+      },
+      "source_kind": "audited relocation-field placement (RE-006-node115-agy-orderbook-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-006-node115-agy-orderbook-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-57d3ce0",
+        "label": "Serialize for Side (A, B) (0x57d3ce0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 92093664,
+        "end": 92093986,
+        "target_body_sha256": "a83ff2a9e3e14110167a89be96e0a8cfce5a36a58f3407e125811b94bc2934c3",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 539,
+          "length": 322,
+          "body_sha256": "7e1893ab1a83d2158123d95c1735aae7915f6dbbc4884c2e543665d6fe886ac1"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            31,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-timed-58606f0",
+      "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x58606f0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 92669680,
+      "end": 92669997,
+      "target_body_sha256": "fb4d2da25247c044ca16c3e1a631120ae3955d878327ecd1ef80a87015494700",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 72560,
+        "length": 317,
+        "body_sha256": "fb4d2da25247c044ca16c3e1a631120ae3955d878327ecd1ef80a87015494700"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-timed-58606f0",
+        "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x58606f0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 92669680,
+        "end": 92669997,
+        "target_body_sha256": "fb4d2da25247c044ca16c3e1a631120ae3955d878327ecd1ef80a87015494700",
+        "source": {
+          "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 317,
+          "body_sha256": "d7c39999361b61d81670a72593ecafab45f25493f4b6985dd303b2c2aa0721f3"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-timed-decode/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-timed-5860830",
+      "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860830)",
+      "component": "transport",
+      "target": "node115",
+      "start": 92670000,
+      "end": 92670317,
+      "target_body_sha256": "4bf2f05ea99cf4ce5649fa05ba20db6d99b902c511eb5d7834768e0d7f88231a",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 72877,
+        "length": 317,
+        "body_sha256": "4bf2f05ea99cf4ce5649fa05ba20db6d99b902c511eb5d7834768e0d7f88231a"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-timed-5860830",
+        "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860830)",
+        "component": "transport",
+        "target": "node115",
+        "start": 92670000,
+        "end": 92670317,
+        "target_body_sha256": "4bf2f05ea99cf4ce5649fa05ba20db6d99b902c511eb5d7834768e0d7f88231a",
+        "source": {
+          "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 317,
+          "body_sha256": "d7c39999361b61d81670a72593ecafab45f25493f4b6985dd303b2c2aa0721f3"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-timed-decode/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-timed-5860970",
+      "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860970)",
+      "component": "transport",
+      "target": "node115",
+      "start": 92670320,
+      "end": 92670602,
+      "target_body_sha256": "f3093f366b92b7da85c0478b3ac11d3544d4082ef9914234d0b29f551ed4520f",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 73194,
+        "length": 282,
+        "body_sha256": "f3093f366b92b7da85c0478b3ac11d3544d4082ef9914234d0b29f551ed4520f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-timed-5860970",
+        "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860970)",
+        "component": "transport",
+        "target": "node115",
+        "start": 92670320,
+        "end": 92670602,
+        "target_body_sha256": "f3093f366b92b7da85c0478b3ac11d3544d4082ef9914234d0b29f551ed4520f",
+        "source": {
+          "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
+          "encoding": "binary",
+          "offset": 317,
+          "length": 282,
+          "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-timed-decode/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-timed-5860a90",
+      "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860a90)",
+      "component": "transport",
+      "target": "node115",
+      "start": 92670608,
+      "end": 92670890,
+      "target_body_sha256": "345a9d0750bd7258aebc83a10130d12c0810041164e940a3f22064db39dc213e",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 73476,
+        "length": 282,
+        "body_sha256": "345a9d0750bd7258aebc83a10130d12c0810041164e940a3f22064db39dc213e"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-timed-5860a90",
+        "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860a90)",
+        "component": "transport",
+        "target": "node115",
+        "start": 92670608,
+        "end": 92670890,
+        "target_body_sha256": "345a9d0750bd7258aebc83a10130d12c0810041164e940a3f22064db39dc213e",
+        "source": {
+          "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
+          "encoding": "binary",
+          "offset": 317,
+          "length": 282,
+          "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-timed-decode/records.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-timed-5860bb0",
+      "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860bb0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 92670896,
+      "end": 92671178,
+      "target_body_sha256": "bd0f37e00cafb757820cb75c4cf0a3c30ba74ab8e51752f3699192a6b9d5c65b",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 73758,
+        "length": 282,
+        "body_sha256": "bd0f37e00cafb757820cb75c4cf0a3c30ba74ab8e51752f3699192a6b9d5c65b"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-timed-5860bb0",
+        "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860bb0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 92670896,
+        "end": 92671178,
+        "target_body_sha256": "bd0f37e00cafb757820cb75c4cf0a3c30ba74ab8e51752f3699192a6b9d5c65b",
+        "source": {
+          "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
+          "encoding": "binary",
+          "offset": 317,
+          "length": 282,
+          "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-timed-decode/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-timed-5860cd0",
+      "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860cd0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 92671184,
+      "end": 92671492,
+      "target_body_sha256": "91500a83aa18f1645a93460d4b35f3bb4cfe67b9ea69dba3e9ce150aa688288c",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 74040,
+        "length": 308,
+        "body_sha256": "91500a83aa18f1645a93460d4b35f3bb4cfe67b9ea69dba3e9ce150aa688288c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-timed-5860cd0",
+        "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860cd0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 92671184,
+        "end": 92671492,
+        "target_body_sha256": "91500a83aa18f1645a93460d4b35f3bb4cfe67b9ea69dba3e9ce150aa688288c",
+        "source": {
+          "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
+          "encoding": "binary",
+          "offset": 599,
+          "length": 308,
+          "body_sha256": "aa6a5e3035091738dfaa994b252788f2ca66ae8e45e73ac4bdec11a226c86b6f"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-timed-decode/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-timed-5860e10",
+      "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860e10)",
+      "component": "transport",
+      "target": "node115",
+      "start": 92671504,
+      "end": 92671786,
+      "target_body_sha256": "546e3759521d515a8b29be2759c7ae5313b6db43550e5915655b8e0102dbd60d",
+      "source": {
+        "path": "research/work-items/RE-012-i3911-transport-relocations-final/placed.bin",
+        "encoding": "binary",
+        "offset": 74348,
+        "length": 282,
+        "body_sha256": "546e3759521d515a8b29be2759c7ae5313b6db43550e5915655b8e0102dbd60d"
+      },
+      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-012-i3911-transport-relocations-final/comparison.json",
+      "prior_candidate": {
+        "id": "node115-transport-p01-timed-5860e10",
+        "label": "timed decode of net_utils typed.rs: Instant::now, maybe_block_in_place decode, elapsed, cached arguments when blocking (0x5860e10)",
+        "component": "transport",
+        "target": "node115",
+        "start": 92671504,
+        "end": 92671786,
+        "target_body_sha256": "546e3759521d515a8b29be2759c7ae5313b6db43550e5915655b8e0102dbd60d",
+        "source": {
+          "path": "research/work-items/RE-012-node115-timed-decode/bodies.bin",
+          "encoding": "binary",
+          "offset": 317,
+          "length": 282,
+          "body_sha256": "1a6b8ce5336003725a22878a7c98849d9ccd68f2ae0d01dce61473dee057d623"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-timed-decode/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-timed-decode/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-5a015b0",
+      "label": "Serialize for GasAuction, MessagePack (0x5a015b0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 94377392,
+      "end": 94378174,
+      "target_body_sha256": "86d831795380f0cc9127e3ba75ab492f0249efb102e3162b8767936fe2880317",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 711847,
+        "length": 782,
+        "body_sha256": "86d831795380f0cc9127e3ba75ab492f0249efb102e3162b8767936fe2880317"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-5a015b0",
+        "label": "Serialize for GasAuction, MessagePack (0x5a015b0)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 94377392,
+        "end": 94378174,
+        "target_body_sha256": "86d831795380f0cc9127e3ba75ab492f0249efb102e3162b8767936fe2880317",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 3595,
+          "length": 782,
+          "body_sha256": "4cc6bc0b33006332ee637412b91b26e90a2519e47f10144dd5419642a24b3fa2"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            32,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-transport-p01-enc-5a01ac0",
+      "label": "Serialize for GasAuction, MessagePack (0x5a01ac0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 94378688,
+      "end": 94379647,
+      "target_body_sha256": "f6751f03156de082fcfd91f039e93bc8fe6172b6446cc703841ef472900fe931",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 713140,
+        "length": 959,
+        "body_sha256": "f6751f03156de082fcfd91f039e93bc8fe6172b6446cc703841ef472900fe931"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-transport-p01-enc-5a01ac0",
+        "label": "Serialize for GasAuction, MessagePack (0x5a01ac0)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 94378688,
+        "end": 94379647,
+        "target_body_sha256": "f6751f03156de082fcfd91f039e93bc8fe6172b6446cc703841ef472900fe931",
+        "source": {
+          "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 4898,
+          "length": 959,
+          "body_sha256": "e0e46c3a592614709d7d7d6d0a2875df6ee1bfdec86660d2c30b8dc1fa33bf5e"
+        },
+        "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-node115-state-encoders/records.json",
+          "pointer": [
+            "records",
+            33,
+            "relocations"
+          ]
+        }
+      }
     }
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-5a015b0",
-   "label": "Serialize for GasAuction, MessagePack (0x5a015b0)",
-   "component": "dex-registry",
-   "target": "node115",
-   "start": 94377392,
-   "end": 94378174,
-   "target_body_sha256": "86d831795380f0cc9127e3ba75ab492f0249efb102e3162b8767936fe2880317",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 3595,
-    "length": 782,
-    "body_sha256": "4cc6bc0b33006332ee637412b91b26e90a2519e47f10144dd5419642a24b3fa2"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     32,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-transport-p01-enc-5a01ac0",
-   "label": "Serialize for GasAuction, MessagePack (0x5a01ac0)",
-   "component": "dex-registry",
-   "target": "node115",
-   "start": 94378688,
-   "end": 94379647,
-   "target_body_sha256": "f6751f03156de082fcfd91f039e93bc8fe6172b6446cc703841ef472900fe931",
-   "source": {
-    "path": "research/work-items/RE-012-node115-state-encoders/bodies.bin",
-    "encoding": "binary",
-    "offset": 4898,
-    "length": 959,
-    "body_sha256": "e0e46c3a592614709d7d7d6d0a2875df6ee1bfdec86660d2c30b8dc1fa33bf5e"
-   },
-   "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
-   "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-   "evidence": "research/work-items/RE-012-node115-state-encoders/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-node115-state-encoders/records.json",
-    "pointer": [
-     "records",
-     33,
-     "relocations"
-    ]
-   }
-  }
- ]
+  ]
 }

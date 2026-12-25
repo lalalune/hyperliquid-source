@@ -1,0 +1,34 @@
+python=3.12.14 capstone=5.0.7 parser=static
+node #115 sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+indirect-dep sha256=360027885eec30a55402b7bbb4e4c2cbb3112d6ec3049cd98019bb5315f395c0 sites=92 fdes=44 disjoint=13
+receiver roles {"header_extra_data": 15, "ommer_extra_data": 20, "ommer_unwind": 20, "receipt_log_data": 2, "transaction_input": 35}
+static=56 promotable=2 shared=1 frozen=1
+archive 0x161bce0,0x161c3f0,0x161c4c0
+cloned_positive 0x161bc50
+cloned_archive 0x161bc50,0x161bce0
+positive 0x161c3f0,0x161c4c0
+static_literal 0x1464380
+archive producer replay=84 FDEs, additional reader checks=90 visitor edges=46, signed tags=5
+incoming references {"call": 280, "jmp": 46, "slot": 2}
+REJECT duplicated receiver (site identity)
+REJECT global static shortcut (unsupported global targets)
+REJECT input switch swapped (wrong tag)
+REJECT payload owner shifted (wrong data word)
+REJECT omitted unwind requirement (missing protected-edge prerequisite)
+REJECT spare target in archive (wrong preserved table)
+REJECT invented target table (unidentified table)
+REJECT invalid Vec (invalid vector)
+REJECT index beyond len (split domain)
+REJECT promotable clone retains old table (wrong clone result)
+REJECT false first-item unwind edge (0x4231b4f missing edge guard (140, 143))
+REJECT normal path must unwind (0x4231abc missing edge guard (140, 239))
+REJECT accepted ommers branch inverted (wrong branch)
+REJECT rejected block must be empty (0x41d5d90 path to +230 bypasses ['0x18b'])
+REJECT legacy table read as typed (0x176fac8 table base)
+REJECT spare edge as static (table materialization)
+REJECT odd and even swapped (table materialization)
+decoded auxiliary and receiver FDEs=519 negative controls=17
+ordinary admission with count unchanged excludes 40 ommer PCs
+valid stock releases exclude 20 unwind PCs (overlap, no addition)
+global fixed=0 bounded=0 dynamic=92
+PASS sha256=8af3f2b583b10d6e513d3e61bf0843563e3c533bb2738abf2fc949421458135b records.json

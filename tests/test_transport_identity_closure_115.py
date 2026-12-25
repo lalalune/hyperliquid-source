@@ -53,7 +53,7 @@ def problems(functions, destinations, measure):
             n for k, n in measure['destinations'].items() if k.startswith('function')):
         out.append('destinations')
     out += ['point ' + p for p, r in measure['points'].items() if r['passes'] == bool(r['open'])]
-    out += ['point %d fails' % p for p in (1, 3, 4, 6, 7) if not measure['points'][str(p)]['passes']]
+    out += ['point %d fails' % p for p in (1, 2, 3, 4, 6, 7) if not measure['points'][str(p)]['passes']]
     return out
 
 
@@ -105,13 +105,10 @@ class TransportIdentityClosure(unittest.TestCase):
             self.assertEqual((row['source']['path'], row['source']['body_sha256'], row['target_body_sha256']), (w['path'], w['body_sha256'], w['body_sha256']))
 
     def test_open_points_are_called_open(self):
-        """Points 2 and 5 fail. The README says so and gives the counts; nothing is settled by leaving it out."""
+        """Point 5 fails. The README says so and gives the counts; nothing is settled by leaving it out."""
         points, text = self.measure['points'], (PACKET / 'README.md').read_text()
-        self.assertEqual([p for p, r in points.items() if not r['passes']], ['2', '5'])
-        self.assertIn('## Result: points 2 and 5 are not met', text)
-        self.assertEqual({k: len(v) for k, v in points['2']['open'].items()},
-                         {'equal only with an added compiler pass': 1,
-                          'equal only with an edited library source': 13})
+        self.assertEqual([p for p, r in points.items() if not r['passes']], ['5'])
+        self.assertIn('## Result: point 5 is not met', text)
         self.assertEqual({k: len(v) for k, v in points['5']['open'].items()},
                          {'operand to an object whose function is a stand-in in the build': 44, 'panic Location that only a probe compiled': 32})
         for n in ('32 panic Locations', '44 operands to 7 statics', '0x64f01c0', '0x5649680'):
@@ -120,7 +117,8 @@ class TransportIdentityClosure(unittest.TestCase):
     def test_unusual_builds_are_named_in_the_rows(self):
         registry = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w['target'] == 'node115'}
         builds = [(int(a, 16), r) for r in table(PACKET / 'builds.tsv') for a in r['windows'].split()]
-        self.assertEqual(len(builds), 20)
+        self.assertEqual(len(builds), 3)
+        self.assertEqual({r['kind'] for _, r in builds}, {'flag'})
         for start, r in builds:
             for word in r['flags'].split() + ([] if r['kind'] == 'flag' else [r['kind']]):
                 self.assertIn(word, registry[start]['label'], hex(start))

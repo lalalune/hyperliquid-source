@@ -1,0 +1,148 @@
+[
+  {
+    "shard": "research/byte-windows/dep-rust-std.json",
+    "row": {
+      "id": "node115-thinlto-5c8f4c0",
+      "label": "std (rustc-1.95.0-sysroot) _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+      "component": "foundation",
+      "target": "node115",
+      "start": 97055936,
+      "end": 97059551,
+      "target_body_sha256": "4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2",
+      "source": {
+        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
+        "encoding": "binary",
+        "offset": 99703,
+        "length": 3615,
+        "body_sha256": "e72f356883b3afd0abbcda24149bc23ef348a60fa7d639313c412e55c7c5e2be"
+      },
+      "source_kind": "Rust ThinLTO constant and helper references",
+      "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
+        "pointer": [
+          "records",
+          116,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-thinlto-5c8f4c0",
+        "label": "std (rustc-1.95.0-sysroot) _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+        "component": "foundation",
+        "target": "node115",
+        "start": 97055936,
+        "end": 97059551,
+        "target_body_sha256": "4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2",
+        "source": {
+          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "encoding": "binary",
+          "offset": 165023,
+          "length": 3615,
+          "body_sha256": "8e25e7686ebf1db3994767be1195f8828d4ba25f8a7bb29df6150bda936a20cf"
+        },
+        "source_kind": "Rust ThinLTO external bindings",
+        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "pointer": [
+            "records",
+            244,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-thinlto-5c8f4c0",
+          "label": "std (rustc-1.95.0-sysroot) _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+          "component": "foundation",
+          "target": "node115",
+          "start": 97055936,
+          "end": 97059551,
+          "target_body_sha256": "4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2",
+          "source": {
+            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 371472,
+            "body_sha256": "74ba0048486b1d87dc83d0bb094a76427dcd311432eff4724d5805f8c4d94c33"
+          },
+          "source_kind": "published-artifact",
+          "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
+          "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "pointer": [
+              "records",
+              553,
+              "relocations"
+            ]
+          },
+          "dependency": "rust-std"
+        }
+      }
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-alloc-01.json",
+    "row": {
+      "id": "node115-std-141ed40",
+      "label": "rustc 1.95.0 _RNvXss_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+      "component": "foundation",
+      "target": "node115",
+      "start": 21097792,
+      "end": 21097849,
+      "target_body_sha256": "cf4ec7260e35aad8954c35fb62cb9f21946174c41a154dc516c6434ba73df2fa",
+      "source": {
+        "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+        "encoding": "binary",
+        "offset": 781,
+        "body_sha256": "79bdbaae81fa3c41249fa4b42fe4bfd3849b50d55d8b9deeb0666220a64c6211"
+      },
+      "source_kind": "published-artifact",
+      "boundary_basis": "Unique complete node115 FDE; complete published rustc 1.95.0 rlib function section; only masked hit",
+      "evidence": "research/work-items/RE-002-node115-std-census/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-std-census/census.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  },
+  {
+    "shard": "research/byte-windows/dep-rust-core-01.json",
+    "row": {
+      "id": "node115-foundation-liner-1500960",
+      "label": "foundation display reference (0x1500960)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22022496,
+      "end": 22022519,
+      "target_body_sha256": "ed8b8418699b90c67974ad5fb97b33897485aba9c54cc33b8f26da4475b80876",
+      "source": {
+        "path": "research/work-items/RE-001-node115-foundation-liner/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 680,
+        "body_sha256": "a6708684984e892cd83dd6552e66a8dd8afd5c0670fd51004fe15eeefcd47d26"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+      "evidence": "research/work-items/RE-001-node115-foundation-liner/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-foundation-liner/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-core"
+    }
+  }
+]

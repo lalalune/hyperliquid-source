@@ -1,0 +1,28 @@
+research/work-items/RE-009-node115-restore-directory-copy/Cargo.toml: OK
+research/work-items/RE-009-node115-restore-directory-copy/Cargo.lock: OK
+research/work-items/RE-009-node115-restore-directory-copy/main.rs: OK
+research/work-items/RE-009-node115-restore-directory-copy/files.rs: OK
+research/work-items/RE-009-i3910-restore-drops/capture.py: OK
+research/work-items/RE-009-i3910-props-link/image.py: OK
+research/work-items/RE-009-node115-i3910-pair-b/verify.py: OK
+research/work-items/RE-009-i3910-storage-reference-check/refs.py: OK
+research/work-items/RE-009-i3910-storage-reference-check/verify.py: OK
+tests/test_exact_copy_registration_115.py: OK
+research/work-items/RE-001-node115-exact-copy-registration/search.py: OK
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 55/cc masks, 3 drop bodies and their index and FDE rows, 2 independent witness sets per role
+parse 5 matching constructor shapes, 6 lazy bodies, 0x14c5380 via 0x63f9ee8/0x63f9ec8 -> 0x1553950
+time 1 matching constructor shapes, 6 lazy bodies, 0x14c5590 via 0x63f9df8/0x63f9dd8 -> 0x1553950
+msg 6 matching constructor shapes, 6 lazy bodies, 0x14c5590 via 0x63f9c90/0x63f9c70 -> 0x1553950
+post 5 matching constructor shapes, 6 lazy bodies, 0x14c5370 via 0x63f9f60/0x63f9f40 -> 0x1553950
+PASS absent alternatives, interior pointer, type confusion, GOT substitution, wrong LazyLock callback
+PASS 11 boxed/Display table pairs, no direct incoming call or jump, 26 stack-argument controls
+PASS unchanged storage-reference-check 2 windows, 32 B, 2 fields: 2 code, 0 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 32 B and one message control
+PASS 3 withheld search rows (24 B), 3 FDEs (60 B); no data claim
+0x14c5380 parse compiler 13/16, prior 16/16 masked 4, placed 16/16 masked 0, target 837f080275094883c710e9c1e50800c3 child 0x1553950
+0x14c5590 time compiler 13/16, prior 16/16 masked 4, placed 16/16 masked 0, target 837f080275094883c710e9b1e30800c3 child 0x1553950
+PASS rejects {'wrong_choices': 10, 'wrong_values': 256, 'wrong_frames': 56} and swapped sibling
+PASS total prior and final raw 32/32 (+0), relocation bytes 8 -> 0, new windows 0
+PASS research/byte-windows/exact-copies.json node115-xcopy-14c5380 strict index 1423 check_refreshed and four negative controls
+PASS research/byte-windows/exact-copies.json node115-xcopy-14c5590 strict index 1424 check_refreshed and four negative controls
+PASS two in-place replacements, complete prior candidates and preserved owners. No writes.

@@ -23,7 +23,7 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x6420048	str struct Vault with 13 elements	1	0x1ec1710	node115-i3925-vaults-data-6420048	vaults	16
 .data.rel.ro	0x6420058	vtable or function table	6	0x1e8fbd0	node115-bridge-length-6420058	bridge	32
 .data.rel.ro	0x64200a8	str struct Ownership with 2 elements	1	0x1ea8510	node115-dobj2-64200a8	vaults	16
-.data.rel.ro	0x64200b8	str struct UserState with 4 elements	1	0x1e8fbd0			
+.data.rel.ro	0x64200b8	str struct UserState with 4 elements	1	0x1e8fbd0	node115-vaults-user-state-64200b8	vaults	16
 .data.rel.ro	0x6420338	str struct SubAccount with 3 elements	1	0x1f70680	elf-data-core-dec24-w1-section-6420338	vaults	16
 .data.rel.ro	0x6420478	str struct SubAccountTracker with 2 elements	1	0x1f368f0	node115-i3925-vaults-data-6420478	vaults	16
 .data.rel.ro	0x6422228	str struct ParentVaultState with 2 elements	1	0x1f64650	elf-data-core-dec24-w1-section-6422228	vaults	16
@@ -32,7 +32,7 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x6423de0	vtable or function table	1	0x1df1b70	node115-vaults-relro-6423de0	foundation	32
 .data.rel.ro	0x6424440	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1838:17	7	0x1e8fbd0	node115-foundation-deplocation-6424440	foundation	24
 .data.rel.ro	0x6424458	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1849:17	7	0x1e8fbd0	node115-foundation-deplocation-6424458	foundation	24
-.data.rel.ro	0x6424d70	vtable or function table	1	0x1e8fbd0			
+.data.rel.ro	0x6424d70	vtable or function table	1	0x1e8fbd0	node115-vaults-user-state-6424d70	vaults	32
 .data.rel.ro	0x6425130	vtable or function table	1	0x1ea8510	node115-vaults-expected-6425130	vaults	32
 .data.rel.ro	0x6425490	vtable or function table	1	0x1ec1710	node115-vaults-expected-6425490	vaults	32
 .data.rel.ro	0x64256d0	vtable or function table	1	0x1ed3f10	node115-vaults-relro-64256d0	foundation	32
@@ -102,7 +102,7 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x647b338	str struct Vault with 13 elements	1	0x3feb630	node115-i3925-vaults-data-647b338	vaults	16
 .data.rel.ro	0x647b348	vtable or function table	6	0x3feb630	node115-bridge-length-647b348	bridge	32
 .data.rel.ro	0x647b398	str struct Ownership with 2 elements	1	0x402c950	node115-vaults-reference-647b398	vaults	16
-.data.rel.ro	0x647b3a8	str struct UserState with 4 elements	1	0x4010050			
+.data.rel.ro	0x647b3a8	str struct UserState with 4 elements	1	0x4010050	node115-vaults-user-state-647b3a8	vaults	16
 .data.rel.ro	0x647b660	str struct SubAccount with 3 elements	1	0x408abc0	elf-data-core-dec24-w1-section-647b660	vaults	16
 .data.rel.ro	0x647b790	str struct SubAccountTracker with 2 elements	1	0x401c770	elf-data-core-dec24-w1-section-647b790	vaults	16
 .data.rel.ro	0x647d4e0	str struct ParentVaultState with 2 elements	1	0x3ff2cc0	elf-data-core-dec24-w1-section-647d4e0	vaults	16
@@ -113,7 +113,7 @@ section	address	what	functions	first_user	window	owner	size
 .data.rel.ro	0x647f5e8	Location /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1849:17	7	0x3feb630	node115-foundation-deplocation-647f5e8	foundation	24
 .data.rel.ro	0x647f940	vtable or function table	1	0x3feb630	node115-vaults-expected-647f940	vaults	32
 .data.rel.ro	0x647fa00	vtable or function table	1	0x3ff2cc0	node115-vaults-expected-647fa00	vaults	32
-.data.rel.ro	0x647fda0	vtable or function table	1	0x4010050			
+.data.rel.ro	0x647fda0	vtable or function table	1	0x4010050	node115-vaults-user-state-647fda0	vaults	32
 .data.rel.ro	0x647ffc0	vtable or function table	1	0x401c770	node115-vaults-expected-647ffc0	vaults	32
 .data.rel.ro	0x6480240	vtable or function table	1	0x402c950	node115-vaults-expected-6480240	vaults	32
 .data.rel.ro	0x6480b80	vtable or function table	1	0x40737f0	elf-data-core-dec24-w1-section-6480b80	foundation	32
@@ -495,7 +495,7 @@ section	address	what	functions	first_user	window	owner	size
 .rodata	0x7c1b65	text bonvlchainIdnonc	1	0x402c950	node115-i3915-rodata-7c1b65	orderbook	1
 .rodata	0x7c1b66	text onvlchainIdnonce	1	0x4010050	node115-i3915-rodata-7c1b66	orderbook	1
 .rodata	0x7c1b67	text nvlchainIdnonceg	2	0x4010050	node115-i3915-rodata-7c1b67	orderbook	1
-.rodata	0x7c1b68	text vlchainIdnoncega	1	0x4010050	elf-data-core-dec24-w1-section-7c1b68	foundation	1
+.rodata	0x7c1b68	text vlchainIdnoncega	1	0x4010050	elf-data-core-dec24-w1-section-7c1b68	action-wire	1
 .rodata	0x7c1b69	text lchainIdnoncegas	1	0x4010050	node115-i3915-rodata-7c1b69	orderbook	1
 .rodata	0x7c2a8a	text user_to_sub_acco	1	0x401c770	elf-data-core-dec24-w1-section-7c2a8a	vaults	20
 .rodata	0x7c2a9e	text sub_account_to_m	1	0x401c770	elf-data-core-dec24-w1-section-7c2a9e	vaults	21

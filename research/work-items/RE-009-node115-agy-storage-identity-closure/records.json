@@ -1,0 +1,61 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "component": "storage",
+  "gates": {
+    "mapped": true,
+    "built": true,
+    "behavior": true,
+    "identity": true
+  },
+  "pillars": {
+    "denominator": {
+      "total_function_windows": 130,
+      "first_party_registered": 130,
+      "first_party_raw_equal": 130,
+      "first_party_normalized_only": 0,
+      "first_party_bytes": 111507,
+      "missing_counted": 0
+    },
+    "code_identity": {
+      "raw_equal_windows": 130,
+      "raw_equal_bytes": 111507,
+      "fde_extents_exact": 130,
+      "global_overlaps": 0
+    },
+    "call_and_got_closure": {
+      "direct_targets_total": 349,
+      "direct_targets_registered": 349,
+      "direct_targets_unregistered": 0,
+      "plt_targets": [
+        "0x63f0a50"
+      ],
+      "got_slots_total": 118,
+      "got_slots_accounted": 118,
+      "got_slots_unaccounted": 0
+    },
+    "data_and_pointer_tables": {
+      "audited_data_refs_covered": 199,
+      "audited_data_refs_uncovered": 0,
+      "identity_ledger_data_refs_total": 386,
+      "identity_ledger_data_refs_in_data_windows": 377,
+      "all_pointer_tables_verified": [
+        "0x6408c50",
+        "0x6479df0",
+        "0x648c7d0",
+        "0x64b1038"
+      ],
+      "all_pointer_tables_entries": 66,
+      "all_pointer_tables_bytes": 528
+    },
+    "unwind_and_exceptions": {
+      "first_party_equal": 130,
+      "first_party_missing": 0,
+      "dependency_equal": 456,
+      "dependency_missing": 0,
+      "point_unwind_dep_verified": "0x2a978d0"
+    }
+  }
+}

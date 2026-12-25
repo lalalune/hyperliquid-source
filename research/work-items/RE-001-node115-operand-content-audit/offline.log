@@ -1,116 +1,111 @@
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/audit.py --check
-audit: 5910 windows, 48232 data operands, {"judged again": 31575, "nothing stored": 16561, "stored content without a verdict": 96}
+audit: 7024 windows, 75755 data operands, {"judged again": 59956, "nothing stored": 15740, "stored content without a verdict": 59}
 {
  "action-wire": {
   "differs": {
-   "fields": 3,
-   "windows": 3
+   "fields": 332,
+   "windows": 181
   },
   "equal": {
-   "fields": 27093,
-   "windows": 3115
+   "fields": 50973,
+   "windows": 4552
   },
   "not recorded in the evidence": {
-   "fields": 13594,
-   "windows": 1889
+   "fields": 14160,
+   "windows": 1683
   },
   "only a path or line difference": {
-   "fields": 1423,
-   "windows": 213
+   "fields": 2367,
+   "windows": 733
   }
  },
  "bridge": {
   "equal": {
-   "fields": 910,
-   "windows": 130
+   "fields": 1697,
+   "windows": 169
   },
   "not recorded in the evidence": {
-   "fields": 1050,
-   "windows": 162
+   "fields": 726,
+   "windows": 145
   },
   "only a path or line difference": {
-   "fields": 14,
-   "windows": 12
+   "fields": 51,
+   "windows": 20
   }
  },
  "fees": {
   "differs": {
-   "fields": 4,
-   "windows": 1
+   "fields": 34,
+   "windows": 9
   },
   "equal": {
-   "fields": 1218,
-   "windows": 203
+   "fields": 2862,
+   "windows": 329
   },
   "not recorded in the evidence": {
-   "fields": 1546,
-   "windows": 239
+   "fields": 913,
+   "windows": 182
   },
   "only a path or line difference": {
-   "fields": 101,
-   "windows": 29
+   "fields": 369,
+   "windows": 73
   }
  },
  "transport": {
   "differs": {
-   "fields": 20,
-   "windows": 11
+   "fields": 13,
+   "windows": 6
   },
   "equal": {
-   "fields": 584,
-   "windows": 97
-  },
-  "not recorded in the evidence": {
-   "fields": 467,
-   "windows": 84
+   "fields": 956,
+   "windows": 167
   },
   "only a path or line difference": {
-   "fields": 205,
-   "windows": 31
+   "fields": 302,
+   "windows": 54
   }
  }
 }
-controls refused: {"Location line changed": 753, "address moved by one": 15224, "flipped byte": 21553, "jump table entry moved": 1870, "run of one letter": 15287, "text behind a pointer changed": 4041, "word of an object changed (lengths, lines, sizes)": 3438}
+controls refused: {"Location line changed": 1119, "address moved by one": 20858, "flipped byte": 34611, "jump table entry moved": 3920, "run of one letter": 20979, "text behind a pointer changed": 10016, "word of an object changed (lengths, lines, sizes)": 13703}
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/locations.py --check
-locations: 109 addresses, 1743 fields
-   1406  the harness compiled this library source: same file, line and column  {'action-wire': 1341, 'fees': 27, 'transport': 38}
-    178  probe only: open  {'bridge': 2, 'fees': 38, 'transport': 138}
-    131  the unmodified library source has the panic there  {'action-wire': 82, 'bridge': 12, 'fees': 36, 'transport': 1}
-     22  compiled from bincode 2.0.1 with one line split to reach line 171: open  {'transport': 22}
+locations: 173 addresses, 3089 fields
+   2560  the harness compiled this library source: same file, line and column  {'action-wire': 2172, 'bridge': 31, 'fees': 281, 'transport': 76}
+    310  probe only: open  {'action-wire': 84, 'bridge': 2, 'fees': 33, 'transport': 191}
+    188  the unmodified library source has the panic there  {'action-wire': 111, 'bridge': 18, 'fees': 55, 'transport': 4}
+     25  compiled from bincode 2.0.1 with one line split to reach line 171: open  {'transport': 25}
       6  compiled by a data packet from lz4_flex; its full rebuild is not confirmed: open  {'transport': 6}
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/reuse.py
-reuse: 1328 rows that carry the body of another window
-  action-wire  a specific callee agrees                             169
+reuse: 1379 rows that carry the body of another window
+  action-wire  a specific callee agrees                             164
   action-wire  a specific callee agrees, another differs            35
-  action-wire  a text or constant agrees                            729
+  action-wire  a text or constant agrees                            785
   action-wire  callees differ, no text or specific callee agrees    38
   action-wire  no witness: only shape                               23
-  action-wire  only general callees agree                           137
-  action-wire  some texts agree, some differ                        6
-  action-wire  texts or data differ, none agrees                    11
+  action-wire  only general callees agree                           139
+  action-wire  some texts agree, some differ                        5
+  action-wire  texts or data differ, none agrees                    10
   action-wire  the row's own compiled content agrees                2
-  bridge       a specific callee agrees                             15
+  bridge       a specific callee agrees                             18
   bridge       a specific callee agrees, another differs            5
-  bridge       a text or constant agrees                            27
-  bridge       callees differ, no text or specific callee agrees    18
+  bridge       a text or constant agrees                            26
+  bridge       callees differ, no text or specific callee agrees    17
   bridge       no witness: only shape                               1
-  bridge       some texts agree, some differ                        3
-  bridge       texts or data differ, none agrees                    3
+  bridge       some texts agree, some differ                        1
+  bridge       texts or data differ, none agrees                    4
   fees         a specific callee agrees                             8
   fees         a specific callee agrees, another differs            3
-  fees         a text or constant agrees                            42
+  fees         a text or constant agrees                            51
   fees         callees differ, no text or specific callee agrees    4
   fees         only general callees agree                           2
   fees         some texts agree, some differ                        2
   fees         texts or data differ, none agrees                    10
   fees         the row's own compiled content agrees                2
-  transport    a specific callee agrees                             21
-  transport    a specific callee agrees, another differs            3
+  transport    a specific callee agrees                             17
+  transport    a specific callee agrees, another differs            1
   transport    a text or constant agrees                            5
   transport    no witness: only shape                               1
-  transport    texts or data differ, none agrees                    3
 controls: the 4 known wrong transport copies are refused
 
 $ python3 -B research/work-items/RE-001-node115-operand-content-audit/repair.py --check

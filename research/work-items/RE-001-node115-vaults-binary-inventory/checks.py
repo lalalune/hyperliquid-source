@@ -21,6 +21,7 @@ def main():
 
     saved = I.read('inventory.tsv')
     owners = {int(r['start'], 16): (r['owner_on_main'], r['label_on_main']) for r in saved if r['owner_on_main']}
+    rows_by = {r['start']: r for r in saved}
     d = I.Decider(b, owners)
     keep = [[r[k] for k in I.KEY] for r in saved]
     now = d.table()
@@ -30,6 +31,9 @@ def main():
     need(I.summarize(saved) == summary, 'summary.json follows from inventory.tsv')
     need(I.still_open(saved) == (I.HERE / 'open.tsv').read_text(), 'open.tsv is the owned functions without an exact or relocation-qualified window')
     need(I.moves(saved) == (I.HERE / 'moves.tsv').read_text(), 'moves.tsv follows from inventory.tsv')
+    moved = I.read('moved.tsv')
+    need(all((r['new_owner'] == 'vaults') == I.counted(rows_by[r['start']]) and r['strength'] in ('strong', 'probable') for r in moved),
+         'the decisions of this table still ask for each of the %d owner moves in moved.tsv' % len(moved))
     need(I.weak(saved) == (I.HERE / 'weak.tsv').read_text(), 'weak.tsv is the counted functions whose owner nothing in the body shows')
     need(all(r['decision'] != 'vaults' or r['strength'] in ('strong', 'probable') for r in saved), 'no weak row is decided as vaults')
     need(all(r['decision'] != 'undecided' or 'decides it' in r['evidence'] for r in saved), 'every undecided function names what would decide it')
@@ -89,8 +93,9 @@ def differ(b, d, saved):
         if b.row[a].twin == twin:
             below = set().union(*(b.callees[c] for c in b.callees[a]))
             (spot if any({'D', 'U'} <= set(b.names[c]) for c in below) else other).append('%#x' % a)
-    need(set(other) == {a for a, h in listed.items() if h == 'another enum'} and all(int(a, 16) in d.hand for a in spot),
-         '%d copies of the visit_enum 0x2861470 reach the names D and U, %d reach the names of another enum' % (len(spot), len(other)))
+    mine = {r['start'] for r in saved if I.counted(r)}
+    need(len(spot) == 3 and len(other) == 21 and set(spot) <= mine and not set(other) & mine and all(int(a, 16) in d.hand for a in spot),
+         '%d copies of the visit_enum 0x2861470 reach the names D and U and are owned; %d reach the names of another enum and are not' % (len(spot), len(other)))
 
 
 def measured():

@@ -1,0 +1,3784 @@
+{
+  "root": {
+    "start": 95288432,
+    "size": 235,
+    "fde": 16561544,
+    "target_sha256": "e4498dd9a4a45ab806a0637f154ce8ce164910650a5134ae5aa659dacc46c1c0",
+    "raw_equal": 216,
+    "outside_fields": 211,
+    "fields": {
+      "7": {
+        "kind": 2,
+        "address": 9684796,
+        "destination": 9684796
+      },
+      "75": {
+        "kind": 4,
+        "address": 95454824,
+        "destination": 95454824
+      },
+      "116": {
+        "kind": 4,
+        "address": 95454678,
+        "destination": 95454678
+      },
+      "157": {
+        "kind": 4,
+        "address": 95454390,
+        "destination": 95454390
+      },
+      "202": {
+        "kind": 4,
+        "address": 95454605,
+        "destination": 95454605
+      },
+      "226": {
+        "kind": 4,
+        "address": 95454751,
+        "destination": 95454751
+      }
+    }
+  },
+  "table": 9684796,
+  "jump": [
+    {
+      "address": 95288433,
+      "raw": "488b07",
+      "text": "mov rax, qword ptr [rdi]"
+    },
+    {
+      "address": 95288443,
+      "raw": "48630481",
+      "text": "movsxd rax, dword ptr [rcx + rax*4]"
+    },
+    {
+      "address": 95288447,
+      "raw": "4801c8",
+      "text": "add rax, rcx"
+    },
+    {
+      "address": 95288450,
+      "raw": "ffe0",
+      "text": "jmp rax"
+    }
+  ],
+  "callers": {
+    "forwarder": [
+      {
+        "address": 95779086,
+        "raw": "488b8340030000",
+        "text": "mov rax, qword ptr [rbx + 0x340]"
+      },
+      {
+        "address": 95779102,
+        "raw": "4c8bb938030000",
+        "text": "mov r15, qword ptr [rcx + 0x338]"
+      },
+      {
+        "address": 95779109,
+        "raw": "4c69e850010000",
+        "text": "imul r13, rax, 0x150"
+      },
+      {
+        "address": 95779116,
+        "raw": "31ed",
+        "text": "xor ebp, ebp"
+      },
+      {
+        "address": 95779118,
+        "raw": "488d5c2408",
+        "text": "lea rbx, [rsp + 8]"
+      },
+      {
+        "address": 95779123,
+        "raw": "4c8d642420",
+        "text": "lea r12, [rsp + 0x20]"
+      },
+      {
+        "address": 95779136,
+        "raw": "4c89ff",
+        "text": "mov rdi, r15"
+      },
+      {
+        "address": 95779139,
+        "raw": "e82883f8ff",
+        "text": "call 0x5adfc70"
+      },
+      {
+        "address": 95779144,
+        "raw": "0f1000",
+        "text": "movups xmm0, xmmword ptr [rax]"
+      },
+      {
+        "address": 95779147,
+        "raw": "0f104810",
+        "text": "movups xmm1, xmmword ptr [rax + 0x10]"
+      },
+      {
+        "address": 95779151,
+        "raw": "0f294c2430",
+        "text": "movaps xmmword ptr [rsp + 0x30], xmm1"
+      },
+      {
+        "address": 95779156,
+        "raw": "0f29442420",
+        "text": "movaps xmmword ptr [rsp + 0x20], xmm0"
+      },
+      {
+        "address": 95779161,
+        "raw": "488b442418",
+        "text": "mov rax, qword ptr [rsp + 0x18]"
+      },
+      {
+        "address": 95779166,
+        "raw": "4889442408",
+        "text": "mov qword ptr [rsp + 8], rax"
+      },
+      {
+        "address": 95779171,
+        "raw": "48896c2410",
+        "text": "mov qword ptr [rsp + 0x10], rbp"
+      },
+      {
+        "address": 95779176,
+        "raw": "48895c2440",
+        "text": "mov qword ptr [rsp + 0x40], rbx"
+      },
+      {
+        "address": 95779184,
+        "raw": "4c89e6",
+        "text": "mov rsi, r12"
+      },
+      {
+        "address": 95779187,
+        "raw": "e8a8d7c6ff",
+        "text": "call 0x57c5120"
+      },
+      {
+        "address": 95779192,
+        "raw": "4981c750010000",
+        "text": "add r15, 0x150"
+      },
+      {
+        "address": 95779199,
+        "raw": "48ffc5",
+        "text": "inc rbp"
+      },
+      {
+        "address": 95779202,
+        "raw": "4981c5b0feffff",
+        "text": "add r13, -0x150"
+      },
+      {
+        "address": 95779209,
+        "raw": "75b5",
+        "text": "jne 0x5b57940"
+      }
+    ],
+    "builders": [
+      [
+        {
+          "address": 90189437,
+          "raw": "e8eecd4d00",
+          "text": "call 0x5adfc70"
+        },
+        {
+          "address": 90189442,
+          "raw": "0f1000",
+          "text": "movups xmm0, xmmword ptr [rax]"
+        },
+        {
+          "address": 90189445,
+          "raw": "0f104810",
+          "text": "movups xmm1, xmmword ptr [rax + 0x10]"
+        },
+        {
+          "address": 90189449,
+          "raw": "0f298c24d0010000",
+          "text": "movaps xmmword ptr [rsp + 0x1d0], xmm1"
+        },
+        {
+          "address": 90189457,
+          "raw": "0f298424c0010000",
+          "text": "movaps xmmword ptr [rsp + 0x1c0], xmm0"
+        }
+      ],
+      [
+        {
+          "address": 90205909,
+          "raw": "e8968d4d00",
+          "text": "call 0x5adfc70"
+        },
+        {
+          "address": 90205914,
+          "raw": "0f1000",
+          "text": "movups xmm0, xmmword ptr [rax]"
+        },
+        {
+          "address": 90205917,
+          "raw": "0f104810",
+          "text": "movups xmm1, xmmword ptr [rax + 0x10]"
+        },
+        {
+          "address": 90205921,
+          "raw": "0f298c24d0010000",
+          "text": "movaps xmmword ptr [rsp + 0x1d0], xmm1"
+        },
+        {
+          "address": 90205929,
+          "raw": "0f298424c0010000",
+          "text": "movaps xmmword ptr [rsp + 0x1c0], xmm0"
+        }
+      ]
+    ]
+  },
+  "once": [
+    {
+      "address": 97025377,
+      "raw": "48894db0",
+      "text": "mov qword ptr [rbp - 0x50], rcx"
+    },
+    {
+      "address": 97025381,
+      "raw": "488955b8",
+      "text": "mov qword ptr [rbp - 0x48], rdx"
+    },
+    {
+      "address": 97025385,
+      "raw": "4889fb",
+      "text": "mov rbx, rdi"
+    },
+    {
+      "address": 97025388,
+      "raw": "8b07",
+      "text": "mov eax, dword ptr [rdi]"
+    },
+    {
+      "address": 97025394,
+      "raw": "85f6",
+      "text": "test esi, esi"
+    },
+    {
+      "address": 97025396,
+      "raw": "0f84ff000000",
+      "text": "je 0x5c87e79"
+    },
+    {
+      "address": 97025416,
+      "raw": "eb13",
+      "text": "jmp 0x5c87d9d"
+    },
+    {
+      "address": 97025424,
+      "raw": "83ca01",
+      "text": "or edx, 1"
+    },
+    {
+      "address": 97025427,
+      "raw": "f00fb113",
+      "text": "lock cmpxchg dword ptr [rbx], edx"
+    },
+    {
+      "address": 97025431,
+      "raw": "0f848b000000",
+      "text": "je 0x5c87e28"
+    },
+    {
+      "address": 97025437,
+      "raw": "89c1",
+      "text": "mov ecx, eax"
+    },
+    {
+      "address": 97025439,
+      "raw": "83e103",
+      "text": "and ecx, 3"
+    },
+    {
+      "address": 97025442,
+      "raw": "89c2",
+      "text": "mov edx, eax"
+    },
+    {
+      "address": 97025444,
+      "raw": "83e204",
+      "text": "and edx, 4"
+    },
+    {
+      "address": 97025447,
+      "raw": "8d71fe",
+      "text": "lea esi, [rcx - 2]"
+    },
+    {
+      "address": 97025450,
+      "raw": "83fe02",
+      "text": "cmp esi, 2"
+    },
+    {
+      "address": 97025453,
+      "raw": "72e1",
+      "text": "jb 0x5c87d90"
+    },
+    {
+      "address": 97025455,
+      "raw": "83f901",
+      "text": "cmp ecx, 1"
+    },
+    {
+      "address": 97025458,
+      "raw": "0f85b2000000",
+      "text": "jne 0x5c87e6a"
+    },
+    {
+      "address": 97025576,
+      "raw": "83f902",
+      "text": "cmp ecx, 2"
+    },
+    {
+      "address": 97025579,
+      "raw": "0f94c2",
+      "text": "sete dl"
+    },
+    {
+      "address": 97025582,
+      "raw": "c745c000000000",
+      "text": "mov dword ptr [rbp - 0x40], 0"
+    },
+    {
+      "address": 97025596,
+      "raw": "488b7db8",
+      "text": "mov rdi, qword ptr [rbp - 0x48]"
+    },
+    {
+      "address": 97025600,
+      "raw": "488b45b0",
+      "text": "mov rax, qword ptr [rbp - 0x50]"
+    },
+    {
+      "address": 97025604,
+      "raw": "ff5020",
+      "text": "call qword ptr [rax + 0x20]"
+    },
+    {
+      "address": 97025607,
+      "raw": "8b45c0",
+      "text": "mov eax, dword ptr [rbp - 0x40]"
+    },
+    {
+      "address": 97025610,
+      "raw": "8703",
+      "text": "xchg dword ptr [rbx], eax"
+    },
+    {
+      "address": 97025612,
+      "raw": "a804",
+      "text": "test al, 4"
+    },
+    {
+      "address": 97025614,
+      "raw": "741a",
+      "text": "je 0x5c87e6a"
+    },
+    {
+      "address": 97025855,
+      "raw": "b802000000",
+      "text": "mov eax, 2"
+    },
+    {
+      "address": 97025860,
+      "raw": "8703",
+      "text": "xchg dword ptr [rbx], eax"
+    }
+  ],
+  "locations": [
+    {
+      "address": 105629952,
+      "path": 4514591,
+      "suffix": "once.rs",
+      "line": 219,
+      "column": 20
+    },
+    {
+      "address": 105630296,
+      "path": 4514591,
+      "suffix": "once.rs",
+      "line": 219,
+      "column": 49
+    }
+  ],
+  "compiler_comparison": {
+    "raw_equal": 1214,
+    "size": 1376,
+    "outside_fields": 1172,
+    "fields": 51
+  },
+  "variants": [
+    {
+      "tag": 0,
+      "variant": "Legacy",
+      "arm": 95288452,
+      "cache": 232,
+      "state": 264,
+      "signed_offset": 16,
+      "signature": 144,
+      "vtable": 105629976,
+      "gate": [
+        {
+          "address": 95288452,
+          "raw": "488d87e8000000",
+          "text": "lea rax, [rdi + 0xe8]"
+        },
+        {
+          "address": 95288459,
+          "raw": "8b8f08010000",
+          "text": "mov ecx, dword ptr [rdi + 0x108]"
+        },
+        {
+          "address": 95288465,
+          "raw": "85c9",
+          "text": "test ecx, ecx"
+        },
+        {
+          "address": 95288467,
+          "raw": "0f85aa000000",
+          "text": "jne 0x5adfd43"
+        }
+      ],
+      "cold": [
+        {
+          "address": 95288643,
+          "raw": "488d7710",
+          "text": "lea rsi, [rdi + 0x10]"
+        },
+        {
+          "address": 95288647,
+          "raw": "4881c7e8000000",
+          "text": "add rdi, 0xe8"
+        },
+        {
+          "address": 95288654,
+          "raw": "4889c3",
+          "text": "mov rbx, rax"
+        },
+        {
+          "address": 95288657,
+          "raw": "e8c9880200",
+          "text": "call 0x5b0861f"
+        },
+        {
+          "address": 95288662,
+          "raw": "4889d8",
+          "text": "mov rax, rbx"
+        },
+        {
+          "address": 95288665,
+          "raw": "5b",
+          "text": "pop rbx"
+        },
+        {
+          "address": 95288666,
+          "raw": "c3",
+          "text": "ret"
+        }
+      ],
+      "once_arguments": [
+        {
+          "address": 95454751,
+          "raw": "8b4720",
+          "text": "mov eax, dword ptr [rdi + 0x20]"
+        },
+        {
+          "address": 95454754,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 95454756,
+          "raw": "7501",
+          "text": "jne 0x5b08627"
+        },
+        {
+          "address": 95454758,
+          "raw": "c3",
+          "text": "ret"
+        },
+        {
+          "address": 95454763,
+          "raw": "488d442410",
+          "text": "lea rax, [rsp + 0x10]"
+        },
+        {
+          "address": 95454768,
+          "raw": "488930",
+          "text": "mov qword ptr [rax], rsi"
+        },
+        {
+          "address": 95454771,
+          "raw": "48897808",
+          "text": "mov qword ptr [rax + 8], rdi"
+        },
+        {
+          "address": 95454775,
+          "raw": "4883c720",
+          "text": "add rdi, 0x20"
+        },
+        {
+          "address": 95454788,
+          "raw": "488d542408",
+          "text": "lea rdx, [rsp + 8]"
+        },
+        {
+          "address": 95454793,
+          "raw": "488902",
+          "text": "mov qword ptr [rdx], rax"
+        },
+        {
+          "address": 95454810,
+          "raw": "6a01",
+          "text": "push 1"
+        },
+        {
+          "address": 95454812,
+          "raw": "5e",
+          "text": "pop rsi"
+        }
+      ],
+      "initializer": {
+        "start": 95454751,
+        "size": 73,
+        "fde": 16571648,
+        "target_sha256": "e76f82840286289b0d832ce454d36dc5beb8d0dae945b278a838ba5f71cbcf30",
+        "raw_equal": 64,
+        "outside_fields": 61,
+        "fields": {
+          "48": {
+            "kind": 2,
+            "address": 105629976,
+            "destination": 105629976
+          },
+          "55": {
+            "kind": 2,
+            "address": 105629952,
+            "destination": 105629952
+          },
+          "64": {
+            "kind": 9,
+            "address": 105773552,
+            "destination": 97025360
+          }
+        }
+      },
+      "methods": [
+        {
+          "start": 95460416,
+          "size": 80,
+          "fde": 16574196,
+          "target_sha256": "5ecf660dd3fdc24425f8a7332c8b197631e730a073cc0190792308108a4fdd46",
+          "raw_equal": 71,
+          "outside_fields": 68,
+          "fields": {
+            "41": {
+              "kind": 9,
+              "address": 105773424,
+              "destination": 21178016
+            },
+            "70": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "76": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95460421,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95460424,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95460427,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95460431,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95460438,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95460443,
+              "raw": "488d9690000000",
+              "text": "lea rdx, [rsi + 0x90]"
+            },
+            {
+              "address": 95460450,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95460453,
+              "raw": "31c9",
+              "text": "xor ecx, ecx"
+            },
+            {
+              "address": 95460455,
+              "raw": "ff15035d9d00",
+              "text": "call qword ptr [rip + 0x9d5d03]"
+            },
+            {
+              "address": 95460461,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95460465,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95460470,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95460474,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 24
+        },
+        {
+          "start": 95452768,
+          "size": 80,
+          "fde": 16571148,
+          "target_sha256": "f419e0a85ccd09a4db2d867c5b2ebed151e8f8924cf9ac282ad63d6f030ffa07",
+          "raw_equal": 71,
+          "outside_fields": 68,
+          "fields": {
+            "41": {
+              "kind": 9,
+              "address": 105773424,
+              "destination": 21178016
+            },
+            "70": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "76": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95452773,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95452776,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95452779,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95452783,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95452790,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95452795,
+              "raw": "488d9690000000",
+              "text": "lea rdx, [rsi + 0x90]"
+            },
+            {
+              "address": 95452802,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95452805,
+              "raw": "31c9",
+              "text": "xor ecx, ecx"
+            },
+            {
+              "address": 95452807,
+              "raw": "ff15e37a9d00",
+              "text": "call qword ptr [rip + 0x9d7ae3]"
+            },
+            {
+              "address": 95452813,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95452817,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95452822,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95452826,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 32
+        }
+      ],
+      "hashing": {
+        "body": 21178016,
+        "size_calls": [
+          {
+            "address": 21178045,
+            "raw": "ff15b5d20a05",
+            "text": "call qword ptr [rip + 0x50ad2b5]",
+            "slot": 105773432,
+            "destination": 21178928
+          }
+        ],
+        "encoding_call": {
+          "address": 21178125,
+          "raw": "ff154dd20a05",
+          "text": "call qword ptr [rip + 0x50ad24d]",
+          "slot": 105773408,
+          "destination": 21177296
+        },
+        "signature_calls": [
+          {
+            "address": 21177966,
+            "raw": "e86dce0100",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          },
+          {
+            "address": 21177983,
+            "raw": "e85cce0100",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          }
+        ],
+        "signed_input": [
+          {
+            "address": 21178030,
+            "raw": "4989d6",
+            "text": "mov r14, rdx"
+          },
+          {
+            "address": 21178033,
+            "raw": "4989f7",
+            "text": "mov r15, rsi"
+          },
+          {
+            "address": 21178098,
+            "raw": "48c744241800000000",
+            "text": "mov qword ptr [rsp + 0x18], 0"
+          },
+          {
+            "address": 21178119,
+            "raw": "4c89ff",
+            "text": "mov rdi, r15"
+          },
+          {
+            "address": 21178122,
+            "raw": "4c89f6",
+            "text": "mov rsi, r14"
+          },
+          {
+            "address": 21178125,
+            "raw": "ff154dd20a05",
+            "text": "call qword ptr [rip + 0x50ad24d]"
+          },
+          {
+            "address": 21177316,
+            "raw": "4989f6",
+            "text": "mov r14, rsi"
+          },
+          {
+            "address": 21177764,
+            "raw": "498d6e20",
+            "text": "lea rbp, [r14 + 0x20]"
+          },
+          {
+            "address": 21177777,
+            "raw": "ff15a1d30a05",
+            "text": "call qword ptr [rip + 0x50ad3a1]"
+          },
+          {
+            "address": 21177783,
+            "raw": "410fb64640",
+            "text": "movzx eax, byte ptr [r14 + 0x40]"
+          },
+          {
+            "address": 21177788,
+            "raw": "41803c2400",
+            "text": "cmp byte ptr [r12], 0"
+          },
+          {
+            "address": 21177793,
+            "raw": "0f848c000000",
+            "text": "je 0x1432653"
+          },
+          {
+            "address": 21177799,
+            "raw": "498b4c2408",
+            "text": "mov rcx, qword ptr [r12 + 8]"
+          },
+          {
+            "address": 21177807,
+            "raw": "488d0448",
+            "text": "lea rax, [rax + rcx*2]"
+          },
+          {
+            "address": 21177811,
+            "raw": "48c1e93f",
+            "text": "shr rcx, 0x3f"
+          },
+          {
+            "address": 21177815,
+            "raw": "4883c023",
+            "text": "add rax, 0x23"
+          },
+          {
+            "address": 21177819,
+            "raw": "4883d100",
+            "text": "adc rcx, 0"
+          },
+          {
+            "address": 21177943,
+            "raw": "041b",
+            "text": "add al, 0x1b"
+          },
+          {
+            "address": 21177954,
+            "raw": "4c89f7",
+            "text": "mov rdi, r14"
+          },
+          {
+            "address": 21177966,
+            "raw": "e86dce0100",
+            "text": "call 0x144f4e0"
+          },
+          {
+            "address": 21177971,
+            "raw": "4889ef",
+            "text": "mov rdi, rbp"
+          },
+          {
+            "address": 21177983,
+            "raw": "e85cce0100",
+            "text": "call 0x144f4e0"
+          }
+        ],
+        "keccak": [
+          {
+            "address": 21178252,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 21178263,
+            "raw": "ff152bd00a05",
+            "text": "call qword ptr [rip + 0x50ad02b]"
+          },
+          {
+            "address": 21178392,
+            "raw": "42c6843cf000000001",
+            "text": "mov byte ptr [rsp + r15 + 0xf0], 1"
+          },
+          {
+            "address": 21178401,
+            "raw": "808c247701000080",
+            "text": "or byte ptr [rsp + 0x177], 0x80"
+          },
+          {
+            "address": 21178414,
+            "raw": "ba88000000",
+            "text": "mov edx, 0x88"
+          },
+          {
+            "address": 21178419,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 21178430,
+            "raw": "ff1584cf0a05",
+            "text": "call qword ptr [rip + 0x50acf84]"
+          },
+          {
+            "address": 21178436,
+            "raw": "ba20000000",
+            "text": "mov edx, 0x20"
+          },
+          {
+            "address": 21178441,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 21178452,
+            "raw": "ff1576cf0a05",
+            "text": "call qword ptr [rip + 0x50acf76]"
+          }
+        ]
+      }
+    },
+    {
+      "tag": 1,
+      "variant": "Eip2930",
+      "arm": 95288598,
+      "cache": 248,
+      "state": 280,
+      "signed_offset": 16,
+      "signature": 160,
+      "vtable": 105630216,
+      "gate": [
+        {
+          "address": 95288598,
+          "raw": "488d87f8000000",
+          "text": "lea rax, [rdi + 0xf8]"
+        },
+        {
+          "address": 95288605,
+          "raw": "8b8f18010000",
+          "text": "mov ecx, dword ptr [rdi + 0x118]"
+        },
+        {
+          "address": 95288611,
+          "raw": "85c9",
+          "text": "test ecx, ecx"
+        },
+        {
+          "address": 95288613,
+          "raw": "0f846effffff",
+          "text": "je 0x5adfc99"
+        }
+      ],
+      "cold": [
+        {
+          "address": 95288619,
+          "raw": "488d7710",
+          "text": "lea rsi, [rdi + 0x10]"
+        },
+        {
+          "address": 95288623,
+          "raw": "4881c7f8000000",
+          "text": "add rdi, 0xf8"
+        },
+        {
+          "address": 95288630,
+          "raw": "4889c3",
+          "text": "mov rbx, rax"
+        },
+        {
+          "address": 95288633,
+          "raw": "e84f880200",
+          "text": "call 0x5b0858d"
+        },
+        {
+          "address": 95288638,
+          "raw": "4889d8",
+          "text": "mov rax, rbx"
+        },
+        {
+          "address": 95288641,
+          "raw": "5b",
+          "text": "pop rbx"
+        },
+        {
+          "address": 95288642,
+          "raw": "c3",
+          "text": "ret"
+        }
+      ],
+      "once_arguments": [
+        {
+          "address": 95454605,
+          "raw": "8b4720",
+          "text": "mov eax, dword ptr [rdi + 0x20]"
+        },
+        {
+          "address": 95454608,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 95454610,
+          "raw": "7501",
+          "text": "jne 0x5b08595"
+        },
+        {
+          "address": 95454612,
+          "raw": "c3",
+          "text": "ret"
+        },
+        {
+          "address": 95454617,
+          "raw": "488d442410",
+          "text": "lea rax, [rsp + 0x10]"
+        },
+        {
+          "address": 95454622,
+          "raw": "488930",
+          "text": "mov qword ptr [rax], rsi"
+        },
+        {
+          "address": 95454625,
+          "raw": "48897808",
+          "text": "mov qword ptr [rax + 8], rdi"
+        },
+        {
+          "address": 95454629,
+          "raw": "4883c720",
+          "text": "add rdi, 0x20"
+        },
+        {
+          "address": 95454642,
+          "raw": "488d542408",
+          "text": "lea rdx, [rsp + 8]"
+        },
+        {
+          "address": 95454647,
+          "raw": "488902",
+          "text": "mov qword ptr [rdx], rax"
+        },
+        {
+          "address": 95454664,
+          "raw": "6a01",
+          "text": "push 1"
+        },
+        {
+          "address": 95454666,
+          "raw": "5e",
+          "text": "pop rsi"
+        }
+      ],
+      "initializer": {
+        "start": 95454605,
+        "size": 73,
+        "fde": 16571584,
+        "target_sha256": "d2b715ed4388a2f82d8e46e50f186b8ee96e447d870e39366ccc9b061f2b9a03",
+        "raw_equal": 64,
+        "outside_fields": 61,
+        "fields": {
+          "48": {
+            "kind": 2,
+            "address": 105630216,
+            "destination": 105630216
+          },
+          "55": {
+            "kind": 2,
+            "address": 105629952,
+            "destination": 105629952
+          },
+          "64": {
+            "kind": 9,
+            "address": 105773552,
+            "destination": 97025360
+          }
+        }
+      },
+      "methods": [
+        {
+          "start": 95459616,
+          "size": 77,
+          "fde": 16573972,
+          "target_sha256": "77232f69c3d8feb10480a223cbdd023fa8778c64e5b14cdc6ecc955891482c7b",
+          "raw_equal": 67,
+          "outside_fields": 65,
+          "fields": {
+            "38": {
+              "kind": 4,
+              "address": 81971104,
+              "destination": 81971104
+            },
+            "67": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "73": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95459621,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95459624,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95459627,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95459631,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95459638,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95459643,
+              "raw": "488d96a0000000",
+              "text": "lea rdx, [rsi + 0xa0]"
+            },
+            {
+              "address": 95459650,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95459653,
+              "raw": "e8562e32ff",
+              "text": "call 0x4e2c7a0"
+            },
+            {
+              "address": 95459658,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95459662,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95459667,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95459671,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 24
+        },
+        {
+          "start": 95453712,
+          "size": 77,
+          "fde": 16571320,
+          "target_sha256": "58710354eea4505297dfefb213c37111a37d2541f58b7ba275991c0e6ab8e705",
+          "raw_equal": 67,
+          "outside_fields": 65,
+          "fields": {
+            "38": {
+              "kind": 4,
+              "address": 81971104,
+              "destination": 81971104
+            },
+            "67": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "73": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95453717,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95453720,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95453723,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95453727,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95453734,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95453739,
+              "raw": "488d96a0000000",
+              "text": "lea rdx, [rsi + 0xa0]"
+            },
+            {
+              "address": 95453746,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95453749,
+              "raw": "e8664532ff",
+              "text": "call 0x4e2c7a0"
+            },
+            {
+              "address": 95453754,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95453758,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95453763,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95453767,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 32
+        }
+      ],
+      "hashing": {
+        "body": 81971104,
+        "size_calls": [
+          {
+            "address": 81971135,
+            "raw": "ff1573316b01",
+            "text": "call qword ptr [rip + 0x16b3173]",
+            "slot": 105773368,
+            "destination": 21168624
+          },
+          {
+            "address": 81971512,
+            "raw": "ff15fa2f6b01",
+            "text": "call qword ptr [rip + 0x16b2ffa]",
+            "slot": 105773368,
+            "destination": 21168624
+          }
+        ],
+        "encoding_call": {
+          "address": 81971680,
+          "raw": "ff154a2f6b01",
+          "text": "call qword ptr [rip + 0x16b2f4a]",
+          "slot": 105773360,
+          "destination": 21166752
+        },
+        "signature_calls": [
+          {
+            "address": 81971755,
+            "raw": "e8b02a62fc",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          },
+          {
+            "address": 81971784,
+            "raw": "e8932a62fc",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          }
+        ],
+        "signed_input": [
+          {
+            "address": 81971121,
+            "raw": "4989d6",
+            "text": "mov r14, rdx"
+          },
+          {
+            "address": 81971127,
+            "raw": "4889742428",
+            "text": "mov qword ptr [rsp + 0x28], rsi"
+          },
+          {
+            "address": 81971495,
+            "raw": "c60001",
+            "text": "mov byte ptr [rax], 1"
+          },
+          {
+            "address": 81971507,
+            "raw": "488b7c2428",
+            "text": "mov rdi, qword ptr [rsp + 0x28]"
+          },
+          {
+            "address": 81971680,
+            "raw": "ff154a2f6b01",
+            "text": "call qword ptr [rip + 0x16b2f4a]"
+          },
+          {
+            "address": 81971686,
+            "raw": "41807e4000",
+            "text": "cmp byte ptr [r14 + 0x40], 0"
+          },
+          {
+            "address": 81971691,
+            "raw": "b801000000",
+            "text": "mov eax, 1"
+          },
+          {
+            "address": 81971696,
+            "raw": "bb80000000",
+            "text": "mov ebx, 0x80"
+          },
+          {
+            "address": 81971701,
+            "raw": "0f45d8",
+            "text": "cmovne ebx, eax"
+          },
+          {
+            "address": 81971724,
+            "raw": "881c30",
+            "text": "mov byte ptr [rax + rsi], bl"
+          },
+          {
+            "address": 81971752,
+            "raw": "4c89f7",
+            "text": "mov rdi, r14"
+          },
+          {
+            "address": 81971755,
+            "raw": "e8b02a62fc",
+            "text": "call 0x144f4e0"
+          },
+          {
+            "address": 81971760,
+            "raw": "4983c620",
+            "text": "add r14, 0x20"
+          },
+          {
+            "address": 81971781,
+            "raw": "4c89f7",
+            "text": "mov rdi, r14"
+          },
+          {
+            "address": 81971784,
+            "raw": "e8932a62fc",
+            "text": "call 0x144f4e0"
+          }
+        ],
+        "keccak": [
+          {
+            "address": 81971913,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 81971924,
+            "raw": "ff15ee2c6b01",
+            "text": "call qword ptr [rip + 0x16b2cee]"
+          },
+          {
+            "address": 81972071,
+            "raw": "42c6843c0001000001",
+            "text": "mov byte ptr [rsp + r15 + 0x100], 1"
+          },
+          {
+            "address": 81972080,
+            "raw": "808c248701000080",
+            "text": "or byte ptr [rsp + 0x187], 0x80"
+          },
+          {
+            "address": 81972093,
+            "raw": "ba88000000",
+            "text": "mov edx, 0x88"
+          },
+          {
+            "address": 81972098,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 81972109,
+            "raw": "ff15352c6b01",
+            "text": "call qword ptr [rip + 0x16b2c35]"
+          },
+          {
+            "address": 81972115,
+            "raw": "ba20000000",
+            "text": "mov edx, 0x20"
+          },
+          {
+            "address": 81972120,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 81972131,
+            "raw": "ff15272c6b01",
+            "text": "call qword ptr [rip + 0x16b2c27]"
+          }
+        ]
+      }
+    },
+    {
+      "tag": 2,
+      "variant": "Eip1559",
+      "arm": 95288516,
+      "cache": 264,
+      "state": 296,
+      "signed_offset": 16,
+      "signature": 176,
+      "vtable": 105630096,
+      "gate": [
+        {
+          "address": 95288516,
+          "raw": "488d8708010000",
+          "text": "lea rax, [rdi + 0x108]"
+        },
+        {
+          "address": 95288523,
+          "raw": "8b8f28010000",
+          "text": "mov ecx, dword ptr [rdi + 0x128]"
+        },
+        {
+          "address": 95288529,
+          "raw": "85c9",
+          "text": "test ecx, ecx"
+        },
+        {
+          "address": 95288531,
+          "raw": "74c4",
+          "text": "je 0x5adfc99"
+        }
+      ],
+      "cold": [
+        {
+          "address": 95288533,
+          "raw": "488d7710",
+          "text": "lea rsi, [rdi + 0x10]"
+        },
+        {
+          "address": 95288537,
+          "raw": "4881c708010000",
+          "text": "add rdi, 0x108"
+        },
+        {
+          "address": 95288544,
+          "raw": "4889c3",
+          "text": "mov rbx, rax"
+        },
+        {
+          "address": 95288547,
+          "raw": "e8ee880200",
+          "text": "call 0x5b085d6"
+        },
+        {
+          "address": 95288552,
+          "raw": "4889d8",
+          "text": "mov rax, rbx"
+        },
+        {
+          "address": 95288555,
+          "raw": "5b",
+          "text": "pop rbx"
+        },
+        {
+          "address": 95288556,
+          "raw": "c3",
+          "text": "ret"
+        }
+      ],
+      "once_arguments": [
+        {
+          "address": 95454678,
+          "raw": "8b4720",
+          "text": "mov eax, dword ptr [rdi + 0x20]"
+        },
+        {
+          "address": 95454681,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 95454683,
+          "raw": "7501",
+          "text": "jne 0x5b085de"
+        },
+        {
+          "address": 95454685,
+          "raw": "c3",
+          "text": "ret"
+        },
+        {
+          "address": 95454690,
+          "raw": "488d442410",
+          "text": "lea rax, [rsp + 0x10]"
+        },
+        {
+          "address": 95454695,
+          "raw": "488930",
+          "text": "mov qword ptr [rax], rsi"
+        },
+        {
+          "address": 95454698,
+          "raw": "48897808",
+          "text": "mov qword ptr [rax + 8], rdi"
+        },
+        {
+          "address": 95454702,
+          "raw": "4883c720",
+          "text": "add rdi, 0x20"
+        },
+        {
+          "address": 95454715,
+          "raw": "488d542408",
+          "text": "lea rdx, [rsp + 8]"
+        },
+        {
+          "address": 95454720,
+          "raw": "488902",
+          "text": "mov qword ptr [rdx], rax"
+        },
+        {
+          "address": 95454737,
+          "raw": "6a01",
+          "text": "push 1"
+        },
+        {
+          "address": 95454739,
+          "raw": "5e",
+          "text": "pop rsi"
+        }
+      ],
+      "initializer": {
+        "start": 95454678,
+        "size": 73,
+        "fde": 16571616,
+        "target_sha256": "e26f533b0803047f4707f717b5fe5dab18b799e2d18fa97b87954b34e73a07a6",
+        "raw_equal": 64,
+        "outside_fields": 61,
+        "fields": {
+          "48": {
+            "kind": 2,
+            "address": 105630096,
+            "destination": 105630096
+          },
+          "55": {
+            "kind": 2,
+            "address": 105629952,
+            "destination": 105629952
+          },
+          "64": {
+            "kind": 9,
+            "address": 105773552,
+            "destination": 97025360
+          }
+        }
+      },
+      "methods": [
+        {
+          "start": 95460496,
+          "size": 77,
+          "fde": 16574232,
+          "target_sha256": "0bd031e5a81767431ee68dbab0488b15724f08d72fdf4b15b3b604f1cc95014f",
+          "raw_equal": 67,
+          "outside_fields": 65,
+          "fields": {
+            "38": {
+              "kind": 4,
+              "address": 94353440,
+              "destination": 94353440
+            },
+            "67": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "73": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95460501,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95460504,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95460507,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95460511,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95460518,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95460523,
+              "raw": "488d96b0000000",
+              "text": "lea rdx, [rsi + 0xb0]"
+            },
+            {
+              "address": 95460530,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95460533,
+              "raw": "e8661befff",
+              "text": "call 0x59fb820"
+            },
+            {
+              "address": 95460538,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95460542,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95460547,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95460551,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 24
+        },
+        {
+          "start": 95453392,
+          "size": 77,
+          "fde": 16571184,
+          "target_sha256": "c37c49c3b845bf274c55b949fe3c975d12e604f0fe781e8c829d5a09e8e6ac71",
+          "raw_equal": 67,
+          "outside_fields": 65,
+          "fields": {
+            "38": {
+              "kind": 4,
+              "address": 94353440,
+              "destination": 94353440
+            },
+            "67": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "73": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95453397,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95453400,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95453403,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95453407,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95453414,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95453419,
+              "raw": "488d96b0000000",
+              "text": "lea rdx, [rsi + 0xb0]"
+            },
+            {
+              "address": 95453426,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95453429,
+              "raw": "e82637efff",
+              "text": "call 0x59fb820"
+            },
+            {
+              "address": 95453434,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95453438,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95453443,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95453447,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 32
+        }
+      ],
+      "hashing": {
+        "body": 94353440,
+        "size_calls": [
+          {
+            "address": 94353471,
+            "raw": "ff15db40ae00",
+            "text": "call qword ptr [rip + 0xae40db]",
+            "slot": 105773344,
+            "destination": 21158944
+          },
+          {
+            "address": 94353848,
+            "raw": "ff15623fae00",
+            "text": "call qword ptr [rip + 0xae3f62]",
+            "slot": 105773344,
+            "destination": 21158944
+          }
+        ],
+        "encoding_call": {
+          "address": 94354016,
+          "raw": "ff15b23eae00",
+          "text": "call qword ptr [rip + 0xae3eb2]",
+          "slot": 105773336,
+          "destination": 21156896
+        },
+        "signature_calls": [
+          {
+            "address": 94354091,
+            "raw": "e8303aa5fb",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          },
+          {
+            "address": 94354120,
+            "raw": "e8133aa5fb",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          }
+        ],
+        "signed_input": [
+          {
+            "address": 94353457,
+            "raw": "4989d6",
+            "text": "mov r14, rdx"
+          },
+          {
+            "address": 94353463,
+            "raw": "4889742428",
+            "text": "mov qword ptr [rsp + 0x28], rsi"
+          },
+          {
+            "address": 94353831,
+            "raw": "c60002",
+            "text": "mov byte ptr [rax], 2"
+          },
+          {
+            "address": 94353843,
+            "raw": "488b7c2428",
+            "text": "mov rdi, qword ptr [rsp + 0x28]"
+          },
+          {
+            "address": 94354016,
+            "raw": "ff15b23eae00",
+            "text": "call qword ptr [rip + 0xae3eb2]"
+          },
+          {
+            "address": 94354022,
+            "raw": "41807e4000",
+            "text": "cmp byte ptr [r14 + 0x40], 0"
+          },
+          {
+            "address": 94354027,
+            "raw": "b801000000",
+            "text": "mov eax, 1"
+          },
+          {
+            "address": 94354032,
+            "raw": "bb80000000",
+            "text": "mov ebx, 0x80"
+          },
+          {
+            "address": 94354037,
+            "raw": "0f45d8",
+            "text": "cmovne ebx, eax"
+          },
+          {
+            "address": 94354060,
+            "raw": "881c30",
+            "text": "mov byte ptr [rax + rsi], bl"
+          },
+          {
+            "address": 94354088,
+            "raw": "4c89f7",
+            "text": "mov rdi, r14"
+          },
+          {
+            "address": 94354091,
+            "raw": "e8303aa5fb",
+            "text": "call 0x144f4e0"
+          },
+          {
+            "address": 94354096,
+            "raw": "4983c620",
+            "text": "add r14, 0x20"
+          },
+          {
+            "address": 94354117,
+            "raw": "4c89f7",
+            "text": "mov rdi, r14"
+          },
+          {
+            "address": 94354120,
+            "raw": "e8133aa5fb",
+            "text": "call 0x144f4e0"
+          }
+        ],
+        "keccak": [
+          {
+            "address": 94354249,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 94354260,
+            "raw": "ff156e3cae00",
+            "text": "call qword ptr [rip + 0xae3c6e]"
+          },
+          {
+            "address": 94354407,
+            "raw": "42c6843c0001000001",
+            "text": "mov byte ptr [rsp + r15 + 0x100], 1"
+          },
+          {
+            "address": 94354416,
+            "raw": "808c248701000080",
+            "text": "or byte ptr [rsp + 0x187], 0x80"
+          },
+          {
+            "address": 94354429,
+            "raw": "ba88000000",
+            "text": "mov edx, 0x88"
+          },
+          {
+            "address": 94354434,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 94354445,
+            "raw": "ff15b53bae00",
+            "text": "call qword ptr [rip + 0xae3bb5]"
+          },
+          {
+            "address": 94354451,
+            "raw": "ba20000000",
+            "text": "mov edx, 0x20"
+          },
+          {
+            "address": 94354456,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 94354467,
+            "raw": "ff15a73bae00",
+            "text": "call qword ptr [rip + 0xae3ba7]"
+          }
+        ]
+      }
+    },
+    {
+      "tag": 3,
+      "variant": "Eip4844",
+      "arm": 95288557,
+      "cache": 296,
+      "state": 328,
+      "signed_offset": 16,
+      "signature": 208,
+      "vtable": 105630176,
+      "gate": [
+        {
+          "address": 95288557,
+          "raw": "488d8728010000",
+          "text": "lea rax, [rdi + 0x128]"
+        },
+        {
+          "address": 95288564,
+          "raw": "8b8f48010000",
+          "text": "mov ecx, dword ptr [rdi + 0x148]"
+        },
+        {
+          "address": 95288570,
+          "raw": "85c9",
+          "text": "test ecx, ecx"
+        },
+        {
+          "address": 95288572,
+          "raw": "749b",
+          "text": "je 0x5adfc99"
+        }
+      ],
+      "cold": [
+        {
+          "address": 95288574,
+          "raw": "488d7710",
+          "text": "lea rsi, [rdi + 0x10]"
+        },
+        {
+          "address": 95288578,
+          "raw": "4881c728010000",
+          "text": "add rdi, 0x128"
+        },
+        {
+          "address": 95288585,
+          "raw": "4889c3",
+          "text": "mov rbx, rax"
+        },
+        {
+          "address": 95288588,
+          "raw": "e8a5870200",
+          "text": "call 0x5b084b6"
+        },
+        {
+          "address": 95288593,
+          "raw": "4889d8",
+          "text": "mov rax, rbx"
+        },
+        {
+          "address": 95288596,
+          "raw": "5b",
+          "text": "pop rbx"
+        },
+        {
+          "address": 95288597,
+          "raw": "c3",
+          "text": "ret"
+        }
+      ],
+      "once_arguments": [
+        {
+          "address": 95454390,
+          "raw": "8b4720",
+          "text": "mov eax, dword ptr [rdi + 0x20]"
+        },
+        {
+          "address": 95454393,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 95454395,
+          "raw": "7501",
+          "text": "jne 0x5b084be"
+        },
+        {
+          "address": 95454397,
+          "raw": "c3",
+          "text": "ret"
+        },
+        {
+          "address": 95454402,
+          "raw": "488d442410",
+          "text": "lea rax, [rsp + 0x10]"
+        },
+        {
+          "address": 95454407,
+          "raw": "488930",
+          "text": "mov qword ptr [rax], rsi"
+        },
+        {
+          "address": 95454410,
+          "raw": "48897808",
+          "text": "mov qword ptr [rax + 8], rdi"
+        },
+        {
+          "address": 95454414,
+          "raw": "4883c720",
+          "text": "add rdi, 0x20"
+        },
+        {
+          "address": 95454427,
+          "raw": "488d542408",
+          "text": "lea rdx, [rsp + 8]"
+        },
+        {
+          "address": 95454432,
+          "raw": "488902",
+          "text": "mov qword ptr [rdx], rax"
+        },
+        {
+          "address": 95454449,
+          "raw": "6a01",
+          "text": "push 1"
+        },
+        {
+          "address": 95454451,
+          "raw": "5e",
+          "text": "pop rsi"
+        }
+      ],
+      "initializer": {
+        "start": 95454390,
+        "size": 73,
+        "fde": 16571488,
+        "target_sha256": "c3088f7a4ff752c1573e2eeb271ec86c65324eb7b0bbf0b1182f3b04d56ce9a9",
+        "raw_equal": 64,
+        "outside_fields": 61,
+        "fields": {
+          "48": {
+            "kind": 2,
+            "address": 105630176,
+            "destination": 105630176
+          },
+          "55": {
+            "kind": 2,
+            "address": 105629952,
+            "destination": 105629952
+          },
+          "64": {
+            "kind": 9,
+            "address": 105773552,
+            "destination": 97025360
+          }
+        }
+      },
+      "methods": [
+        {
+          "start": 95460224,
+          "size": 77,
+          "fde": 16574100,
+          "target_sha256": "61e439e07da8905b9167a84ba22a978f48bee40f70fa6fda951219600693d0e7",
+          "raw_equal": 67,
+          "outside_fields": 65,
+          "fields": {
+            "38": {
+              "kind": 4,
+              "address": 94350656,
+              "destination": 94350656
+            },
+            "67": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "73": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95460229,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95460232,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95460235,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95460239,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95460246,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95460251,
+              "raw": "488d96d0000000",
+              "text": "lea rdx, [rsi + 0xd0]"
+            },
+            {
+              "address": 95460258,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95460261,
+              "raw": "e89611efff",
+              "text": "call 0x59fad40"
+            },
+            {
+              "address": 95460266,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95460270,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95460275,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95460279,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 24
+        },
+        {
+          "start": 95454240,
+          "size": 77,
+          "fde": 16571420,
+          "target_sha256": "b8bb9667c59d435c95d609095570bfffd79d8fb7504c758eeabb144f0760d4bf",
+          "raw_equal": 67,
+          "outside_fields": 65,
+          "fields": {
+            "38": {
+              "kind": 4,
+              "address": 94350656,
+              "destination": 94350656
+            },
+            "67": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "73": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95454245,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95454248,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95454251,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95454255,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95454262,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95454267,
+              "raw": "488d96d0000000",
+              "text": "lea rdx, [rsi + 0xd0]"
+            },
+            {
+              "address": 95454274,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95454277,
+              "raw": "e8f628efff",
+              "text": "call 0x59fad40"
+            },
+            {
+              "address": 95454282,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95454286,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95454291,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95454295,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 32
+        }
+      ],
+      "hashing": {
+        "body": 94350656,
+        "size_calls": [
+          {
+            "address": 94350687,
+            "raw": "ff159b4bae00",
+            "text": "call qword ptr [rip + 0xae4b9b]",
+            "slot": 105773312,
+            "destination": 21149696
+          },
+          {
+            "address": 94351066,
+            "raw": "ff15204aae00",
+            "text": "call qword ptr [rip + 0xae4a20]",
+            "slot": 105773312,
+            "destination": 21149696
+          }
+        ],
+        "encoding_call": {
+          "address": 94351255,
+          "raw": "ff155b49ae00",
+          "text": "call qword ptr [rip + 0xae495b]",
+          "slot": 105773304,
+          "destination": 21147360
+        },
+        "signature_calls": [
+          {
+            "address": 94351333,
+            "raw": "e8f644a5fb",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          },
+          {
+            "address": 94351364,
+            "raw": "e8d744a5fb",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          }
+        ],
+        "signed_input": [
+          {
+            "address": 94350673,
+            "raw": "4989d6",
+            "text": "mov r14, rdx"
+          },
+          {
+            "address": 94350679,
+            "raw": "4889742428",
+            "text": "mov qword ptr [rsp + 0x28], rsi"
+          },
+          {
+            "address": 94351049,
+            "raw": "c60003",
+            "text": "mov byte ptr [rax], 3"
+          },
+          {
+            "address": 94351061,
+            "raw": "488b7c2428",
+            "text": "mov rdi, qword ptr [rsp + 0x28]"
+          },
+          {
+            "address": 94351255,
+            "raw": "ff155b49ae00",
+            "text": "call qword ptr [rip + 0xae495b]"
+          },
+          {
+            "address": 94351261,
+            "raw": "41807e4000",
+            "text": "cmp byte ptr [r14 + 0x40], 0"
+          },
+          {
+            "address": 94351266,
+            "raw": "b801000000",
+            "text": "mov eax, 1"
+          },
+          {
+            "address": 94351271,
+            "raw": "bb80000000",
+            "text": "mov ebx, 0x80"
+          },
+          {
+            "address": 94351276,
+            "raw": "0f45d8",
+            "text": "cmovne ebx, eax"
+          },
+          {
+            "address": 94351300,
+            "raw": "881c30",
+            "text": "mov byte ptr [rax + rsi], bl"
+          },
+          {
+            "address": 94351330,
+            "raw": "4c89f7",
+            "text": "mov rdi, r14"
+          },
+          {
+            "address": 94351333,
+            "raw": "e8f644a5fb",
+            "text": "call 0x144f4e0"
+          },
+          {
+            "address": 94351338,
+            "raw": "4983c620",
+            "text": "add r14, 0x20"
+          },
+          {
+            "address": 94351361,
+            "raw": "4c89f7",
+            "text": "mov rdi, r14"
+          },
+          {
+            "address": 94351364,
+            "raw": "e8d744a5fb",
+            "text": "call 0x144f4e0"
+          }
+        ],
+        "keccak": [
+          {
+            "address": 94351498,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 94351509,
+            "raw": "ff152d47ae00",
+            "text": "call qword ptr [rip + 0xae472d]"
+          },
+          {
+            "address": 94351646,
+            "raw": "42c684340001000001",
+            "text": "mov byte ptr [rsp + r14 + 0x100], 1"
+          },
+          {
+            "address": 94351655,
+            "raw": "808c248701000080",
+            "text": "or byte ptr [rsp + 0x187], 0x80"
+          },
+          {
+            "address": 94351668,
+            "raw": "ba88000000",
+            "text": "mov edx, 0x88"
+          },
+          {
+            "address": 94351673,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 94351684,
+            "raw": "ff157e46ae00",
+            "text": "call qword ptr [rip + 0xae467e]"
+          },
+          {
+            "address": 94351690,
+            "raw": "ba20000000",
+            "text": "mov edx, 0x20"
+          },
+          {
+            "address": 94351695,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 94351706,
+            "raw": "ff157046ae00",
+            "text": "call qword ptr [rip + 0xae4670]"
+          }
+        ]
+      }
+    },
+    {
+      "tag": 4,
+      "variant": "Eip7702",
+      "arm": 95288475,
+      "cache": 280,
+      "state": 312,
+      "signed_offset": 16,
+      "signature": 192,
+      "vtable": 105629912,
+      "gate": [
+        {
+          "address": 95288475,
+          "raw": "488d8718010000",
+          "text": "lea rax, [rdi + 0x118]"
+        },
+        {
+          "address": 95288482,
+          "raw": "8b8f38010000",
+          "text": "mov ecx, dword ptr [rdi + 0x138]"
+        },
+        {
+          "address": 95288488,
+          "raw": "85c9",
+          "text": "test ecx, ecx"
+        },
+        {
+          "address": 95288490,
+          "raw": "74ed",
+          "text": "je 0x5adfc99"
+        }
+      ],
+      "cold": [
+        {
+          "address": 95288492,
+          "raw": "488d7710",
+          "text": "lea rsi, [rdi + 0x10]"
+        },
+        {
+          "address": 95288496,
+          "raw": "4881c718010000",
+          "text": "add rdi, 0x118"
+        },
+        {
+          "address": 95288503,
+          "raw": "4889c3",
+          "text": "mov rbx, rax"
+        },
+        {
+          "address": 95288506,
+          "raw": "e8a9890200",
+          "text": "call 0x5b08668"
+        },
+        {
+          "address": 95288511,
+          "raw": "4889d8",
+          "text": "mov rax, rbx"
+        },
+        {
+          "address": 95288514,
+          "raw": "5b",
+          "text": "pop rbx"
+        },
+        {
+          "address": 95288515,
+          "raw": "c3",
+          "text": "ret"
+        }
+      ],
+      "once_arguments": [
+        {
+          "address": 95454824,
+          "raw": "8b4720",
+          "text": "mov eax, dword ptr [rdi + 0x20]"
+        },
+        {
+          "address": 95454827,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 95454829,
+          "raw": "7501",
+          "text": "jne 0x5b08670"
+        },
+        {
+          "address": 95454831,
+          "raw": "c3",
+          "text": "ret"
+        },
+        {
+          "address": 95454836,
+          "raw": "488d442410",
+          "text": "lea rax, [rsp + 0x10]"
+        },
+        {
+          "address": 95454841,
+          "raw": "488930",
+          "text": "mov qword ptr [rax], rsi"
+        },
+        {
+          "address": 95454844,
+          "raw": "48897808",
+          "text": "mov qword ptr [rax + 8], rdi"
+        },
+        {
+          "address": 95454848,
+          "raw": "4883c720",
+          "text": "add rdi, 0x20"
+        },
+        {
+          "address": 95454861,
+          "raw": "488d542408",
+          "text": "lea rdx, [rsp + 8]"
+        },
+        {
+          "address": 95454866,
+          "raw": "488902",
+          "text": "mov qword ptr [rdx], rax"
+        },
+        {
+          "address": 95454883,
+          "raw": "6a01",
+          "text": "push 1"
+        },
+        {
+          "address": 95454885,
+          "raw": "5e",
+          "text": "pop rsi"
+        }
+      ],
+      "initializer": {
+        "start": 95454824,
+        "size": 73,
+        "fde": 16571680,
+        "target_sha256": "82f78b5698f618ac327915d6a7dc6ff1f552b59f8a08cba97d6020563162c564",
+        "raw_equal": 64,
+        "outside_fields": 61,
+        "fields": {
+          "48": {
+            "kind": 2,
+            "address": 105629912,
+            "destination": 105629912
+          },
+          "55": {
+            "kind": 2,
+            "address": 105629952,
+            "destination": 105629952
+          },
+          "64": {
+            "kind": 9,
+            "address": 105773552,
+            "destination": 97025360
+          }
+        }
+      },
+      "methods": [
+        {
+          "start": 95459536,
+          "size": 77,
+          "fde": 16573936,
+          "target_sha256": "a9911fc926c25dd17cad221a9baffbce426cbf88c4614b316610a4243c6cb8a1",
+          "raw_equal": 67,
+          "outside_fields": 65,
+          "fields": {
+            "38": {
+              "kind": 4,
+              "address": 94352048,
+              "destination": 94352048
+            },
+            "67": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "73": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95459541,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95459544,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95459547,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95459551,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95459558,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95459563,
+              "raw": "488d96c0000000",
+              "text": "lea rdx, [rsi + 0xc0]"
+            },
+            {
+              "address": 95459570,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95459573,
+              "raw": "e8b619efff",
+              "text": "call 0x59fb2b0"
+            },
+            {
+              "address": 95459578,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95459582,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95459587,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95459591,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 24
+        },
+        {
+          "start": 95453632,
+          "size": 77,
+          "fde": 16571284,
+          "target_sha256": "1df1f129177b736ccc733183e8ce75307e01d5745e68c0fe22f3a5244373bfd5",
+          "raw_equal": 67,
+          "outside_fields": 65,
+          "fields": {
+            "38": {
+              "kind": 4,
+              "address": 94352048,
+              "destination": 94352048
+            },
+            "67": {
+              "kind": 2,
+              "address": 105630296,
+              "destination": 105630296
+            },
+            "73": {
+              "kind": 9,
+              "address": 105773104,
+              "destination": 23596048
+            }
+          },
+          "writes": [
+            {
+              "address": 95453637,
+              "raw": "488b07",
+              "text": "mov rax, qword ptr [rdi]"
+            },
+            {
+              "address": 95453640,
+              "raw": "488b30",
+              "text": "mov rsi, qword ptr [rax]"
+            },
+            {
+              "address": 95453643,
+              "raw": "488b5808",
+              "text": "mov rbx, qword ptr [rax + 8]"
+            },
+            {
+              "address": 95453647,
+              "raw": "48c70000000000",
+              "text": "mov qword ptr [rax], 0"
+            },
+            {
+              "address": 95453654,
+              "raw": "4885f6",
+              "text": "test rsi, rsi"
+            },
+            {
+              "address": 95453659,
+              "raw": "488d96c0000000",
+              "text": "lea rdx, [rsi + 0xc0]"
+            },
+            {
+              "address": 95453666,
+              "raw": "4889e7",
+              "text": "mov rdi, rsp"
+            },
+            {
+              "address": 95453669,
+              "raw": "e8c630efff",
+              "text": "call 0x59fb2b0"
+            },
+            {
+              "address": 95453674,
+              "raw": "0f100424",
+              "text": "movups xmm0, xmmword ptr [rsp]"
+            },
+            {
+              "address": 95453678,
+              "raw": "0f104c2410",
+              "text": "movups xmm1, xmmword ptr [rsp + 0x10]"
+            },
+            {
+              "address": 95453683,
+              "raw": "0f114b10",
+              "text": "movups xmmword ptr [rbx + 0x10], xmm1"
+            },
+            {
+              "address": 95453687,
+              "raw": "0f1103",
+              "text": "movups xmmword ptr [rbx], xmm0"
+            }
+          ],
+          "slot": 32
+        }
+      ],
+      "hashing": {
+        "body": 94352048,
+        "size_calls": [
+          {
+            "address": 94352079,
+            "raw": "ff15e345ae00",
+            "text": "call qword ptr [rip + 0xae45e3]",
+            "slot": 105773240,
+            "destination": 21138704
+          },
+          {
+            "address": 94352458,
+            "raw": "ff156844ae00",
+            "text": "call qword ptr [rip + 0xae4468]",
+            "slot": 105773240,
+            "destination": 21138704
+          }
+        ],
+        "encoding_call": {
+          "address": 94352647,
+          "raw": "ff159b43ae00",
+          "text": "call qword ptr [rip + 0xae439b]",
+          "slot": 105773224,
+          "destination": 21136480
+        },
+        "signature_calls": [
+          {
+            "address": 94352725,
+            "raw": "e8863fa5fb",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          },
+          {
+            "address": 94352756,
+            "raw": "e8673fa5fb",
+            "text": "call 0x144f4e0",
+            "destination": 21296352
+          }
+        ],
+        "signed_input": [
+          {
+            "address": 94352065,
+            "raw": "4989d6",
+            "text": "mov r14, rdx"
+          },
+          {
+            "address": 94352071,
+            "raw": "4889742428",
+            "text": "mov qword ptr [rsp + 0x28], rsi"
+          },
+          {
+            "address": 94352441,
+            "raw": "c60004",
+            "text": "mov byte ptr [rax], 4"
+          },
+          {
+            "address": 94352453,
+            "raw": "488b7c2428",
+            "text": "mov rdi, qword ptr [rsp + 0x28]"
+          },
+          {
+            "address": 94352647,
+            "raw": "ff159b43ae00",
+            "text": "call qword ptr [rip + 0xae439b]"
+          },
+          {
+            "address": 94352653,
+            "raw": "41807e4000",
+            "text": "cmp byte ptr [r14 + 0x40], 0"
+          },
+          {
+            "address": 94352658,
+            "raw": "b801000000",
+            "text": "mov eax, 1"
+          },
+          {
+            "address": 94352663,
+            "raw": "bb80000000",
+            "text": "mov ebx, 0x80"
+          },
+          {
+            "address": 94352668,
+            "raw": "0f45d8",
+            "text": "cmovne ebx, eax"
+          },
+          {
+            "address": 94352692,
+            "raw": "881c30",
+            "text": "mov byte ptr [rax + rsi], bl"
+          },
+          {
+            "address": 94352722,
+            "raw": "4c89f7",
+            "text": "mov rdi, r14"
+          },
+          {
+            "address": 94352725,
+            "raw": "e8863fa5fb",
+            "text": "call 0x144f4e0"
+          },
+          {
+            "address": 94352730,
+            "raw": "4983c620",
+            "text": "add r14, 0x20"
+          },
+          {
+            "address": 94352753,
+            "raw": "4c89f7",
+            "text": "mov rdi, r14"
+          },
+          {
+            "address": 94352756,
+            "raw": "e8673fa5fb",
+            "text": "call 0x144f4e0"
+          }
+        ],
+        "keccak": [
+          {
+            "address": 94352890,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 94352901,
+            "raw": "ff15bd41ae00",
+            "text": "call qword ptr [rip + 0xae41bd]"
+          },
+          {
+            "address": 94353038,
+            "raw": "42c684340001000001",
+            "text": "mov byte ptr [rsp + r14 + 0x100], 1"
+          },
+          {
+            "address": 94353047,
+            "raw": "808c248701000080",
+            "text": "or byte ptr [rsp + 0x187], 0x80"
+          },
+          {
+            "address": 94353060,
+            "raw": "ba88000000",
+            "text": "mov edx, 0x88"
+          },
+          {
+            "address": 94353065,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 94353076,
+            "raw": "ff150e41ae00",
+            "text": "call qword ptr [rip + 0xae410e]"
+          },
+          {
+            "address": 94353082,
+            "raw": "ba20000000",
+            "text": "mov edx, 0x20"
+          },
+          {
+            "address": 94353087,
+            "raw": "b988000000",
+            "text": "mov ecx, 0x88"
+          },
+          {
+            "address": 94353098,
+            "raw": "ff150041ae00",
+            "text": "call qword ptr [rip + 0xae4100]"
+          }
+        ]
+      }
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source": {
+    "files": {
+      "src/node115-db/vendor/alloy-consensus-2.1.1/src/transaction/envelope.rs": "32cfd4013731c8354c48cdb780dd1bc5aedc2ffe6730cd6e33ab19f0f8f40268",
+      "src/node115-db/vendor/alloy-consensus-2.1.1/src/signed.rs": "8886190a6f90fba44ef605f3fb837d376b4818fadb2473e99cb8c0cbaa73c5c5",
+      "src/node115-db/vendor/alloy-consensus-2.1.1/src/transaction/hashable.rs": "93288dc3211ff24d7f2f81c2e3c147f7e1992c18aeb0293c11fcde97abfba645",
+      "src/node115-db/vendor/alloy-consensus-2.1.1/src/transaction/rlp.rs": "6b193aa81fdaea572e91515db24f1ba4e3f9665a8cb2e1df067f5cad191dbc97",
+      "src/node115-db/vendor/alloy-primitives-1.7.3/src/signature/sig.rs": "dba3d0376a8cc6ed0d2871d3810fa7b9e08e2600ad4b797b92e512c3d5336a22",
+      "src/node115-db/vendor/alloy-consensus-2.1.1/src/transaction/legacy.rs": "7d526b166ae813c374762ceb2b822d8312860d2e5e4d1f8f81c14a5745d6a829",
+      "src/node115-db/vendor/alloy-consensus-2.1.1/src/transaction/eip2930.rs": "87ae91c8eb0b706cc037cb0ab6c65e467c73c83dca892794f036ef0a8238453d",
+      "src/node115-db/vendor/alloy-consensus-2.1.1/src/transaction/eip1559.rs": "c96d9c909954ce8b65444d95182e16789558ff873a65c9a7274178c68a7cbed8",
+      "src/node115-db/vendor/alloy-consensus-2.1.1/src/transaction/eip4844.rs": "d2811a6dc508b87ac676f8f58aa1a38c4bd3b781f40f3c2385a66ef6609ce814",
+      "src/node115-db/vendor/alloy-consensus-2.1.1/src/transaction/eip7702.rs": "fd33d58a36c3112bc15fff6a344216aa3e815214b01ee52b7406d5cf15ec87b7"
+    },
+    "signed_rlp": [
+      {
+        "variant": "Legacy",
+        "type_prefix": null,
+        "signed_fields": [
+          "nonce",
+          "gas_price",
+          "gas_limit",
+          "to",
+          "value",
+          "input",
+          "v",
+          "r",
+          "s"
+        ]
+      },
+      {
+        "variant": "Eip2930",
+        "type_prefix": 1,
+        "signed_fields": [
+          "chain_id",
+          "nonce",
+          "gas_price",
+          "gas_limit",
+          "to",
+          "value",
+          "input",
+          "access_list",
+          "y_parity",
+          "r",
+          "s"
+        ]
+      },
+      {
+        "variant": "Eip1559",
+        "type_prefix": 2,
+        "signed_fields": [
+          "chain_id",
+          "nonce",
+          "max_priority_fee_per_gas",
+          "max_fee_per_gas",
+          "gas_limit",
+          "to",
+          "value",
+          "input",
+          "access_list",
+          "y_parity",
+          "r",
+          "s"
+        ]
+      },
+      {
+        "variant": "Eip4844",
+        "type_prefix": 3,
+        "signed_fields": [
+          "chain_id",
+          "nonce",
+          "max_priority_fee_per_gas",
+          "max_fee_per_gas",
+          "gas_limit",
+          "to",
+          "value",
+          "input",
+          "access_list",
+          "max_fee_per_blob_gas",
+          "blob_versioned_hashes",
+          "y_parity",
+          "r",
+          "s"
+        ]
+      },
+      {
+        "variant": "Eip7702",
+        "type_prefix": 4,
+        "signed_fields": [
+          "chain_id",
+          "nonce",
+          "max_priority_fee_per_gas",
+          "max_fee_per_gas",
+          "gas_limit",
+          "to",
+          "value",
+          "input",
+          "access_list",
+          "authorization_list",
+          "y_parity",
+          "r",
+          "s"
+        ]
+      }
+    ]
+  },
+  "anchors": {
+    "0x5c87d50": {
+      "fde": 20761300,
+      "length": 540,
+      "raw_equal": 540,
+      "target_sha256": "677090dab02d8f4089593e314f7dfd16a4acf10c0866e469734fab4b365853bb",
+      "masked_offsets": []
+    },
+    "0x633a380": {
+      "fde": 16962036,
+      "length": 224,
+      "raw_equal": 224,
+      "target_sha256": "2e60022b13dfbe79cc6effd121f76c69a5ea2c2430470c0fdb7a66c4f07515a4",
+      "masked_offsets": []
+    },
+    "0x633a460": {
+      "fde": 16962100,
+      "length": 114,
+      "raw_equal": 114,
+      "target_sha256": "afb770d339cba6a846a7eddcf904c10529019b06088d238a1d8883bb86095133",
+      "masked_offsets": []
+    },
+    "0x144f4e0": {
+      "fde": 13279372,
+      "length": 331,
+      "raw_equal": 331,
+      "target_sha256": "18ccad5a5b67c74cbabe20dcdc78deffa73c90cab057299a9c201cea1fe8b1ec",
+      "masked_offsets": []
+    },
+    "0x14323d0": {
+      "fde": 13271648,
+      "length": 720,
+      "raw_equal": 720,
+      "target_sha256": "20909dc57f60dfe69763ed41fa08d0b45628c446c9093328809a30a353ebc12a",
+      "masked_offsets": []
+    },
+    "0x1432060": {
+      "fde": 13271572,
+      "length": 878,
+      "raw_equal": 878,
+      "target_sha256": "8f7e5809d5eec7282745ec8f9b063f1f5062d518568b93ec49d7cd2abc5a1085",
+      "masked_offsets": []
+    },
+    "0x14328c0": {
+      "fde": 13271724,
+      "length": 353,
+      "raw_equal": 353,
+      "target_sha256": "9c880f3055c20dc1dd6b32527fff065605614fc163f62763f21d02fe8f4713d0",
+      "masked_offsets": []
+    },
+    "0x1432a30": {
+      "fde": 13271756,
+      "length": 407,
+      "raw_equal": 395,
+      "target_sha256": "a341c958890d03213a89869797f209eadd01fe10916ae8a7b917458bcfd8dde5",
+      "masked_offsets": [
+        12,
+        384,
+        397
+      ],
+      "overflow_locations": [
+        {
+          "address": 104811192,
+          "path": 4483360,
+          "suffix": "transaction/legacy.rs",
+          "line": 132,
+          "column": 30
+        },
+        {
+          "address": 104811784,
+          "path": 4400462,
+          "suffix": "header.rs",
+          "line": 170,
+          "column": 9
+        }
+      ]
+    },
+    "0x142faa0": {
+      "fde": 13271156,
+      "length": 1860,
+      "raw_equal": 1860,
+      "target_sha256": "7e90db0d49741ec0cd115c616168c4bf0e71a22ae976e25430908fb63ee1bbb4",
+      "masked_offsets": []
+    },
+    "0x14301f0": {
+      "fde": 13271232,
+      "length": 704,
+      "raw_equal": 704,
+      "target_sha256": "c57d7cf8d122c5c95683c30fca1b879b687011175cee79f940531648570b9802",
+      "masked_offsets": []
+    },
+    "0x142d420": {
+      "fde": 13270680,
+      "length": 2036,
+      "raw_equal": 2036,
+      "target_sha256": "b07fc312b3c260facc2a9f2fae80505fb1d212d42ddac1f9b50dcbaf7070d4ba",
+      "masked_offsets": []
+    },
+    "0x142dc20": {
+      "fde": 13270760,
+      "length": 784,
+      "raw_equal": 784,
+      "target_sha256": "3fcbfaa5fcdb3a528a288a146f167b10b8fa0b217efcf98d9cbe78f6e2383dce",
+      "masked_offsets": []
+    },
+    "0x142aee0": {
+      "fde": 13270176,
+      "length": 2334,
+      "raw_equal": 2334,
+      "target_sha256": "50012d0d3c853402a133ede7161a4b66690bad96e3e44c62050ccaa030af6660",
+      "masked_offsets": []
+    },
+    "0x142b800": {
+      "fde": 13270256,
+      "length": 989,
+      "raw_equal": 989,
+      "target_sha256": "d80e4ae403e49768caaf5ff95bce71455d9d3ddc0eafc3de231649a3d87c15d7",
+      "masked_offsets": []
+    },
+    "0x1428460": {
+      "fde": 13269688,
+      "length": 2212,
+      "raw_equal": 2212,
+      "target_sha256": "59a182c314a52b41ebd4f3acbfe2289098265e029650e210a5c332f395f2e828",
+      "masked_offsets": []
+    },
+    "0x1428d10": {
+      "fde": 13269768,
+      "length": 931,
+      "raw_equal": 931,
+      "target_sha256": "fbf94b469585fc2596254bad280b82e2b19b4de4c5e8d6d4c16512b3e541c422",
+      "masked_offsets": []
+    },
+    "0x14326a0": {
+      "fde": 17032132,
+      "length": 531,
+      "raw_equal": 531,
+      "target_sha256": "0d7305111d9e9caf306dbd581eb04f2218b23d7602a8bedba73ee4f2b575bf62",
+      "masked_offsets": []
+    },
+    "0x4e2c7a0": {
+      "fde": 19928964,
+      "length": 1253,
+      "raw_equal": 1253,
+      "target_sha256": "dde1c2c9c2c673d8998150bfee93783526d155f582c1c44c326c2c0ca418da23",
+      "masked_offsets": []
+    },
+    "0x59fb820": {
+      "fde": 20579852,
+      "length": 1253,
+      "raw_equal": 1253,
+      "target_sha256": "6431636eabf6f1c1f30416ae1e42d23d4a6576327939ab09bcd6b3f64cf4adb7",
+      "masked_offsets": []
+    },
+    "0x59fad40": {
+      "fde": 20579684,
+      "length": 1386,
+      "raw_equal": 1386,
+      "target_sha256": "704b5fbf3fc2dfcbe04fedf3329d87c3aa1d3430636d5c07df2623452048a9a4",
+      "masked_offsets": []
+    },
+    "0x59fb2b0": {
+      "fde": 20579768,
+      "length": 1389,
+      "raw_equal": 1389,
+      "target_sha256": "04fa6bedc624b27642cd8d97851b9537b1fc31c887f23867d68cb963835449bb",
+      "masked_offsets": []
+    }
+  },
+  "independent_constructors": [
+    {
+      "tag": 0,
+      "instructions": [
+        {
+          "address": 24565833,
+          "raw": "c78424a801000003000000",
+          "text": "mov dword ptr [rsp + 0x1a8], 3"
+        },
+        {
+          "address": 24565844,
+          "raw": "4c8db42488010000",
+          "text": "lea r14, [rsp + 0x188]"
+        },
+        {
+          "address": 24565852,
+          "raw": "8b8424a8010000",
+          "text": "mov eax, dword ptr [rsp + 0x1a8]"
+        },
+        {
+          "address": 24565859,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 24565861,
+          "raw": "0f85960f0000",
+          "text": "jne 0x176e801"
+        },
+        {
+          "address": 24569857,
+          "raw": "488db424b0000000",
+          "text": "lea rsi, [rsp + 0xb0]"
+        },
+        {
+          "address": 24569865,
+          "raw": "4c89f7",
+          "text": "mov rdi, r14"
+        },
+        {
+          "address": 24569868,
+          "raw": "e817e9ffff",
+          "text": "call 0x176d128"
+        },
+        {
+          "address": 24569873,
+          "raw": "8bac24a8010000",
+          "text": "mov ebp, dword ptr [rsp + 0x1a8]"
+        }
+      ]
+    },
+    {
+      "tag": 1,
+      "instructions": [
+        {
+          "address": 24569054,
+          "raw": "c78424b801000003000000",
+          "text": "mov dword ptr [rsp + 0x1b8], 3"
+        },
+        {
+          "address": 24569065,
+          "raw": "4c8db42498010000",
+          "text": "lea r14, [rsp + 0x198]"
+        },
+        {
+          "address": 24569073,
+          "raw": "8b8424b8010000",
+          "text": "mov eax, dword ptr [rsp + 0x1b8]"
+        },
+        {
+          "address": 24569080,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 24569082,
+          "raw": "0f859e030000",
+          "text": "jne 0x176e89e"
+        },
+        {
+          "address": 24570014,
+          "raw": "488db424b0000000",
+          "text": "lea rsi, [rsp + 0xb0]"
+        },
+        {
+          "address": 24570022,
+          "raw": "4c89f7",
+          "text": "mov rdi, r14"
+        },
+        {
+          "address": 24570025,
+          "raw": "e855e9ffff",
+          "text": "call 0x176d203"
+        },
+        {
+          "address": 24570030,
+          "raw": "8bac24b8010000",
+          "text": "mov ebp, dword ptr [rsp + 0x1b8]"
+        }
+      ]
+    },
+    {
+      "tag": 2,
+      "instructions": [
+        {
+          "address": 24567556,
+          "raw": "c78424c801000003000000",
+          "text": "mov dword ptr [rsp + 0x1c8], 3"
+        },
+        {
+          "address": 24567567,
+          "raw": "4c8db424a8010000",
+          "text": "lea r14, [rsp + 0x1a8]"
+        },
+        {
+          "address": 24567575,
+          "raw": "8b8424c8010000",
+          "text": "mov eax, dword ptr [rsp + 0x1c8]"
+        },
+        {
+          "address": 24567582,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 24567584,
+          "raw": "0f85a1070000",
+          "text": "jne 0x176e6c7"
+        },
+        {
+          "address": 24569543,
+          "raw": "488db424b0000000",
+          "text": "lea rsi, [rsp + 0xb0]"
+        },
+        {
+          "address": 24569551,
+          "raw": "4c89f7",
+          "text": "mov rdi, r14"
+        },
+        {
+          "address": 24569554,
+          "raw": "e89aeaffff",
+          "text": "call 0x176d171"
+        },
+        {
+          "address": 24569559,
+          "raw": "8bac24c8010000",
+          "text": "mov ebp, dword ptr [rsp + 0x1c8]"
+        }
+      ]
+    },
+    {
+      "tag": 3,
+      "instructions": [
+        {
+          "address": 24568341,
+          "raw": "c78424e801000003000000",
+          "text": "mov dword ptr [rsp + 0x1e8], 3"
+        },
+        {
+          "address": 24568352,
+          "raw": "4c8db424c8010000",
+          "text": "lea r14, [rsp + 0x1c8]"
+        },
+        {
+          "address": 24568360,
+          "raw": "8b8424e8010000",
+          "text": "mov eax, dword ptr [rsp + 0x1e8]"
+        },
+        {
+          "address": 24568367,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 24568369,
+          "raw": "0f852d050000",
+          "text": "jne 0x176e764"
+        },
+        {
+          "address": 24569700,
+          "raw": "488db424b0000000",
+          "text": "lea rsi, [rsp + 0xb0]"
+        },
+        {
+          "address": 24569708,
+          "raw": "4c89f7",
+          "text": "mov rdi, r14"
+        },
+        {
+          "address": 24569711,
+          "raw": "e846eaffff",
+          "text": "call 0x176d1ba"
+        },
+        {
+          "address": 24569716,
+          "raw": "8bac24e8010000",
+          "text": "mov ebp, dword ptr [rsp + 0x1e8]"
+        }
+      ]
+    },
+    {
+      "tag": 4,
+      "instructions": [
+        {
+          "address": 24566825,
+          "raw": "c78424d801000003000000",
+          "text": "mov dword ptr [rsp + 0x1d8], 3"
+        },
+        {
+          "address": 24566836,
+          "raw": "4c8db424b8010000",
+          "text": "lea r14, [rsp + 0x1b8]"
+        },
+        {
+          "address": 24566844,
+          "raw": "8b8424d8010000",
+          "text": "mov eax, dword ptr [rsp + 0x1d8]"
+        },
+        {
+          "address": 24566851,
+          "raw": "85c0",
+          "text": "test eax, eax"
+        },
+        {
+          "address": 24566853,
+          "raw": "0f85f00c0000",
+          "text": "jne 0x176e93b"
+        },
+        {
+          "address": 24570171,
+          "raw": "488db424b0000000",
+          "text": "lea rsi, [rsp + 0xb0]"
+        },
+        {
+          "address": 24570179,
+          "raw": "4c89f7",
+          "text": "mov rdi, r14"
+        },
+        {
+          "address": 24570182,
+          "raw": "e894e7ffff",
+          "text": "call 0x176d0df"
+        },
+        {
+          "address": 24570187,
+          "raw": "8bac24d8010000",
+          "text": "mov ebp, dword ptr [rsp + 0x1d8]"
+        }
+      ]
+    }
+  ],
+  "objects_sha256": "c788b6e76e7582c6bf7025b841629c23f5513b280c76060c8ab76a8015031b8f",
+  "negative_controls": [
+    {
+      "name": "stride",
+      "address": 95779195,
+      "reason": "missing instruction add r15, 0x150"
+    },
+    {
+      "name": "wrong index call",
+      "address": 95779188,
+      "reason": "missing instruction call 0x57c5120"
+    },
+    {
+      "name": "initialized branch",
+      "address": 95288467,
+      "reason": "incomplete disassembly"
+    },
+    {
+      "name": "force",
+      "address": 97025394,
+      "reason": "missing instruction test esi, esi"
+    },
+    {
+      "name": "callback slot",
+      "address": 97025606,
+      "reason": "missing instruction call qword ptr [rax + 0x20]"
+    },
+    {
+      "name": "publication",
+      "address": 97025610,
+      "reason": "missing instruction je 0x5c87e6a"
+    },
+    {
+      "name": "legacy parity",
+      "address": 21177944,
+      "reason": "missing instruction add al, 0x1b"
+    },
+    {
+      "name": "legacy chain",
+      "address": 21177818,
+      "reason": "missing instruction add rax, 0x23"
+    },
+    {
+      "name": "jump table",
+      "address": 9684796,
+      "reason": "table target"
+    },
+    {
+      "name": "cache offset",
+      "address": 95288455,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "initialization state offset",
+      "address": 95288461,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "typed initializer",
+      "address": 95288658,
+      "reason": "95454750"
+    },
+    {
+      "name": "signature offset",
+      "address": 95452798,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "field encoder slot",
+      "address": 21178127,
+      "reason": "105773407"
+    },
+    {
+      "name": "hash write",
+      "address": 95452826,
+      "reason": "incomplete disassembly"
+    },
+    {
+      "name": "output length",
+      "address": 21178437,
+      "reason": "missing instruction mov edx, 0x20"
+    },
+    {
+      "name": "jump table",
+      "address": 9684800,
+      "reason": "table target"
+    },
+    {
+      "name": "cache offset",
+      "address": 95288601,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "initialization state offset",
+      "address": 95288607,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "typed initializer",
+      "address": 95288634,
+      "reason": "95454604"
+    },
+    {
+      "name": "signature offset",
+      "address": 95453742,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "field encoder slot",
+      "address": 81971682,
+      "reason": "105773361"
+    },
+    {
+      "name": "hash write",
+      "address": 95453767,
+      "reason": "incomplete disassembly"
+    },
+    {
+      "name": "output length",
+      "address": 81972116,
+      "reason": "missing instruction mov edx, 0x20"
+    },
+    {
+      "name": "type byte",
+      "address": 81971497,
+      "reason": "not enough values to unpack (expected 1, got 0)"
+    },
+    {
+      "name": "jump table",
+      "address": 9684804,
+      "reason": "table target"
+    },
+    {
+      "name": "cache offset",
+      "address": 95288519,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "initialization state offset",
+      "address": 95288525,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "typed initializer",
+      "address": 95288548,
+      "reason": "95454679"
+    },
+    {
+      "name": "signature offset",
+      "address": 95453422,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "field encoder slot",
+      "address": 94354018,
+      "reason": "105773337"
+    },
+    {
+      "name": "hash write",
+      "address": 95453447,
+      "reason": "incomplete disassembly"
+    },
+    {
+      "name": "output length",
+      "address": 94354452,
+      "reason": "missing instruction mov edx, 0x20"
+    },
+    {
+      "name": "type byte",
+      "address": 94353833,
+      "reason": "not enough values to unpack (expected 1, got 0)"
+    },
+    {
+      "name": "jump table",
+      "address": 9684808,
+      "reason": "table target"
+    },
+    {
+      "name": "cache offset",
+      "address": 95288560,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "initialization state offset",
+      "address": 95288566,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "typed initializer",
+      "address": 95288589,
+      "reason": "95454389"
+    },
+    {
+      "name": "signature offset",
+      "address": 95454270,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "field encoder slot",
+      "address": 94351257,
+      "reason": "105773303"
+    },
+    {
+      "name": "hash write",
+      "address": 95454295,
+      "reason": "incomplete disassembly"
+    },
+    {
+      "name": "output length",
+      "address": 94351691,
+      "reason": "missing instruction mov edx, 0x20"
+    },
+    {
+      "name": "type byte",
+      "address": 94351051,
+      "reason": "not enough values to unpack (expected 1, got 0)"
+    },
+    {
+      "name": "jump table",
+      "address": 9684812,
+      "reason": "table target"
+    },
+    {
+      "name": "cache offset",
+      "address": 95288478,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "initialization state offset",
+      "address": 95288484,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "typed initializer",
+      "address": 95288507,
+      "reason": "95454823"
+    },
+    {
+      "name": "signature offset",
+      "address": 95453662,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "field encoder slot",
+      "address": 94352649,
+      "reason": "105773223"
+    },
+    {
+      "name": "hash write",
+      "address": 95453687,
+      "reason": "incomplete disassembly"
+    },
+    {
+      "name": "output length",
+      "address": 94353083,
+      "reason": "missing instruction mov edx, 0x20"
+    },
+    {
+      "name": "type byte",
+      "address": 94352443,
+      "reason": "not enough values to unpack (expected 1, got 0)"
+    },
+    {
+      "name": "wrong callback",
+      "address": 105630008,
+      "reason": "complete compiler and native extents"
+    },
+    {
+      "name": "wrong callback",
+      "address": 105630248,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "wrong callback",
+      "address": 105630128,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "wrong callback",
+      "address": 105630208,
+      "reason": "unmasked difference"
+    },
+    {
+      "name": "wrong callback",
+      "address": 105629944,
+      "reason": "complete compiler and native extents"
+    }
+  ]
+}

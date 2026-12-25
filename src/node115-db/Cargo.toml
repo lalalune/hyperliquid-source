@@ -6,7 +6,17 @@ rust-version = "1.95"
 license = "MIT"
 description = "Integrated node #115 storage and db library joining all verified storage micro-crates across db/src/{block_reader,db_home,db_hub,owned_db_home,rocks_db}.rs"
 
+[features]
+# 0x64f01c0 is the same Once in the DB and base. The integrated node
+# links node115-base already. Keep the isolated offline probes independent.
+shared-arguments = ["dep:node115-base"]
+
+# The node uses the same rand 0.8.5 thread-local generator for staged writes.
+staging-rng = ["dep:rand"]
+
 [dependencies]
+rand = { version = "=0.8.5", optional = true }
+node115-base = { path = "../node115-base", optional = true }
 shlex = { path = "vendor/shlex-1.3.0", version = "=1.3.0" }
 snap = { path = "vendor/snap-1.1.1", version = "=1.1.1" }
 twox-hash = { path = "vendor/twox-hash-2.1.5", version = "=2.1.5", default-features = false, features = ["xxhash32", "xxhash64", "xxhash3_64"] }
@@ -26,3 +36,15 @@ node115-numeric-selector = { path = "../node115-numeric-selector" }
 [workspace]
 
 exclude = ["vendor/shlex-1.3.0", "vendor/snap-1.1.1", "vendor/twox-hash-2.1.5"]
+
+[patch.crates-io]
+num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }
+autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
+cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../net-utils/vendor/libc-0.2.191" }
+getrandom = { path = "../net-utils/vendor/getrandom-0.2.17" }
+ppv-lite86 = { path = "../net-utils/vendor/ppv-lite86-0.2.21" }
+rand = { path = "../net-utils/vendor/rand-0.8.5" }
+rand_chacha = { path = "../net-utils/vendor/rand_chacha-0.3.1" }
+rand_core = { path = "../net-utils/vendor/rand_core-0.6.4" }
+zerocopy = { path = "../net-utils/vendor/zerocopy-0.8.66" }

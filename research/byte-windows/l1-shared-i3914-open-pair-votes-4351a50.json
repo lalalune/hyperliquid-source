@@ -10,22 +10,41 @@
       "target_body_sha256": "1594df4a98e2b0e5e9575e38f83cd261770149d9cd97c1477727ef762a8a1a9e",
       "label": "signature tracker: open votes of one voter, two voter kinds",
       "source": {
-        "path": "research/work-items/RE-001-i3914-open-pair-votes-4351a50/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 624045,
         "length": 909,
-        "body_sha256": "5be024b5231a26f2cb1373ffce115c52455f708791b63aaed73be15ea702edb4"
+        "body_sha256": "1594df4a98e2b0e5e9575e38f83cd261770149d9cd97c1477727ef762a8a1a9e"
       },
       "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
       "boundary_basis": "Complete #115 .eh_frame FDE; all 9 relocation fields checked by type, addend, symbol and exact destination",
-      "evidence": "research/work-items/RE-001-i3914-open-pair-votes-4351a50/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3914-open-pair-votes-4351a50/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i3914-open-pair-votes-4351a50",
+        "component": "l1-shared",
+        "target": "node115",
+        "start": 70589008,
+        "end": 70589917,
+        "target_body_sha256": "1594df4a98e2b0e5e9575e38f83cd261770149d9cd97c1477727ef762a8a1a9e",
+        "label": "signature tracker: open votes of one voter, two voter kinds",
+        "source": {
+          "path": "research/work-items/RE-001-i3914-open-pair-votes-4351a50/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 909,
+          "body_sha256": "5be024b5231a26f2cb1373ffce115c52455f708791b63aaed73be15ea702edb4"
+        },
+        "source_kind": "first-party clean-room rebuild (Rust 1.95.0, offline locked)",
+        "boundary_basis": "Complete #115 .eh_frame FDE; all 9 relocation fields checked by type, addend, symbol and exact destination",
+        "evidence": "research/work-items/RE-001-i3914-open-pair-votes-4351a50/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3914-open-pair-votes-4351a50/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

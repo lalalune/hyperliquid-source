@@ -1,0 +1,100 @@
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ git rev-parse HEAD
+0c24c1ca1c1b529b1610eaa5007a99df342ea32c
++ git diff --stat -- src/hl-node/src/cli.rs src/hl-node/src/cli/evm_checkpoint.rs src/hl-node/tests/native_receipt.rs src/node115-db/rocksdb-checkpoint/kv.rs
++ sha256sum src/hl-node/Cargo.toml src/hl-node/Cargo.lock src/hl-node/src/cli.rs src/hl-node/src/cli/evm_checkpoint.rs src/hl-node/tests/native_receipt.rs src/node115-db/rocksdb-checkpoint/kv.rs
+bd731645e9a3406af87e7b5e269661f1c562f3a7012ba5246c6aeb66075e5bb2  src/hl-node/Cargo.toml
+d799a8e5c67587ad49031b4c6e15e3d1fe0d24c40ad43ff8e8c8e36df930d883  src/hl-node/Cargo.lock
+f7832215f744d57a7b4973ba073b67b45414e1dc014a2fce4059f6f1476aa118  src/hl-node/src/cli.rs
+e582a6538712a5a1bba2210d815f84908514f3719ca61d590e3a313964339cfd  src/hl-node/src/cli/evm_checkpoint.rs
+97be6452df1da07e17a1095e25115269be5137c8aaeae353bc13958f744d4110  src/hl-node/tests/native_receipt.rs
+963a66f1c679e1f928b21b389738f62dd14cd205bd903f29150ef0d159d065c6  src/node115-db/rocksdb-checkpoint/kv.rs
++ rustc -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ python3 -V
+Python 3.12.3
++ git --version
+git version 2.43.0
++ prlimit --version
+prlimit from util-linux 2.39.3
++ gcc --version
++ head -1
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
++ rustfmt --edition 2024 --check --config skip_children=true src/hl-node/src/cli/evm_checkpoint.rs src/hl-node/tests/native_receipt.rs src/node115-db/rocksdb-checkpoint/kv.rs
++ make fde-index
++ make reproduce
++ cargo test --locked --offline --manifest-path src/hl-node/Cargo.toml --test native_receipt --test checkpoint_kill --test native_rocksdb_store --test gossip_checkpoint --test nonvalidator_startup -- --test-threads=1
++ grep -E 'Running tests|test result|^test .* \.\.\.' work/receipt/active.log
+     Running tests/checkpoint_kill.rs (work/receipt/target/debug/deps/checkpoint_kill-12aaea79ba6baf45)
+test child_writer ... ok
+test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
+test killed_writer_always_reopens_and_never_loses_a_height ... ok
+test live_evm_store_returns_to_the_restored_checkpoint ... ok
+test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s
+     Running tests/gossip_checkpoint.rs (work/receipt/target/debug/deps/gossip_checkpoint-2003e7d48ba17966)
+test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
+test map_quorum_precedes_the_first_checkpoint_page ... ok
+test mode_two_keeps_the_selected_connection_through_restore ... ok
+test rejected_second_page_removes_only_its_incomplete_height ... ok
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/native_receipt.rs (work/receipt/target/debug/deps/native_receipt-49e38bf5fe79987b)
+test a_failed_marker_move_is_best_effort_and_keeps_the_staged_file ... ok
+test a_file_limit_interrupts_a_real_wal_write_and_exercises_submission_failure ... ok
+test admission_and_failures_bound_exactly_which_height_is_removed ... ok
+test an_existing_marker_is_untouched_and_a_blocked_open_reads_no_frames ... ok
+test killed_before_done_keeps_complete_pages_private_and_retry_replaces_them ... ok
+test native_receipt_replaces_compacts_stages_restores_and_prunes ... ok
+test paths_are_bound_to_the_admitted_height_and_bad_manifests_prevent_open ... ok
+test receipt_child ... ok
+test torn_last_wal_fragment_cannot_publish_a_partial_batch ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+     Running tests/native_rocksdb_store.rs (work/receipt/target/debug/deps/native_rocksdb_store-c8a16dcdbd68a464)
+test invalid_checkpoint_does_not_create_a_fresh_native_store ... ok
+test native_layout_and_exact_checkpoint_repair_are_observable ... ok
+test native_shard_open_checks_the_group_before_creating_files ... ok
+test uncheckpointed_native_writes_roll_back_on_restart ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/nonvalidator_startup.rs (work/receipt/target/debug/deps/nonvalidator_startup-d700815c08931698)
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test chain_gate_precedes_loading_and_listener ... ok
+test checkpoint::fresh_checks_chain_but_stale_and_missing_seed_the_child ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --locked --offline --manifest-path src/node115-db/rocksdb-checkpoint/Cargo.toml -- --test-threads=1
++ grep -E 'Running tests|test result|^test .* \.\.\.' work/receipt/rocksdb.log
+test kv::tests::native_batches_reopen_and_unknown_families_change_nothing ... ok
+test retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/explicit_failure_order.rs (work/receipt/target/debug/deps/explicit_failure_order-a789232c9cf23c35)
+test copy_error_stops_before_marker_and_allows_retry ... ok
+test directory_error_precedes_missing_shard ... ok
+test missing_shard_leaves_prepared_directory_empty ... ok
+test nonempty_core_hub_still_misses_selector_two ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ echo 0

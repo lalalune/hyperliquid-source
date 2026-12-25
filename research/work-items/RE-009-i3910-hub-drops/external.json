@@ -1,0 +1,276 @@
+[
+  {
+    "pc": 21088768,
+    "size": 565,
+    "id": "node115-thinlto-141ca00",
+    "name": "alloc (rustc-1.95.0-sysroot) _RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
+    "source": {
+      "path": "research/work-items/RE-002-node115-sysroot-thin-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 1750,
+      "length": 565,
+      "body_sha256": "78d424ddd336f24cf3baac2c2f00199b8109d70ce638e25f8bc528f0dc2a4c85"
+    },
+    "mask": []
+  },
+  {
+    "pc": 21094993,
+    "size": 19,
+    "id": "node115-reserve-failure-141e251",
+    "name": "alloc::alloc::handle_alloc_error",
+    "source": {
+      "path": "research/work-items/RE-001-node115-reserve-growth/linked.bin",
+      "encoding": "binary",
+      "offset": 19,
+      "length": 19,
+      "body_sha256": "8443a2a6c5074055f5abdf1b4b2041c6434ff00ba23ebfcb33a91176170035b9"
+    },
+    "mask": []
+  },
+  {
+    "pc": 21095012,
+    "size": 21,
+    "id": "node115-std-141e264",
+    "name": "rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "source": {
+      "path": "research/work-items/RE-001-node115-reserve-growth/linked.bin",
+      "encoding": "binary",
+      "offset": 67,
+      "length": 21,
+      "body_sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0"
+    },
+    "mask": []
+  },
+  {
+    "pc": 21095328,
+    "size": 408,
+    "id": "node115-thinlto-141e3a0",
+    "name": "alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+    "source": {
+      "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
+      "encoding": "binary",
+      "offset": 3233,
+      "length": 408,
+      "body_sha256": "0d4c9cc260596a671fbca32f544dacbf7e612cac43bcf4567a35556ea8304915"
+    },
+    "mask": [
+      {
+        "addend": -4,
+        "kind": 2,
+        "offset": 272,
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "kind": 2,
+        "offset": 330,
+        "width": 4
+      },
+      {
+        "addend": -4,
+        "kind": 2,
+        "offset": 337,
+        "width": 4
+      }
+    ]
+  },
+  {
+    "pc": 21095744,
+    "size": 378,
+    "id": "node115-w4-thinlto-rust-alloc-141e540",
+    "name": "alloc (rustc-1.95.0-sysroot) _RNvXs0_NvMs_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtBa_7CString3newReNtB5_11SpecNewImpl13spec_new_i (one of 2 identical bodies)",
+    "source": {
+      "path": "research/work-items/RE-002-node115-thinlto-import-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 1844,
+      "length": 378,
+      "body_sha256": "adeb11d673df3c048c0d1055c08eaa488cad33fa8997441465e5da4ef02d6c2d"
+    },
+    "mask": []
+  },
+  {
+    "pc": 21096800,
+    "size": 378,
+    "id": "node115-w4-thinlto-rust-alloc-141e960",
+    "name": "alloc (rustc-1.95.0-sysroot) _RNvXs0_NvMs_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtBa_7CString3newReNtB5_11SpecNewImpl13spec_new_i (one of 2 identical bodies)",
+    "source": {
+      "path": "research/work-items/RE-002-node115-thinlto-import-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 2222,
+      "length": 378,
+      "body_sha256": "9fc8e9eb78fd3e81b493bf16e3acf8e62a2af18c6d5af2c9242973d1ef0893d0"
+    },
+    "mask": []
+  },
+  {
+    "pc": 21097792,
+    "size": 57,
+    "id": "node115-std-141ed40",
+    "name": "rustc 1.95.0 _RNvXss_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+    "source": {
+      "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 781,
+      "body_sha256": "79bdbaae81fa3c41249fa4b42fe4bfd3849b50d55d8b9deeb0666220a64c6211"
+    },
+    "mask": [
+      {
+        "offset": 19,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 37,
+        "kind": 2,
+        "width": 4,
+        "addend": -4
+      },
+      {
+        "offset": 47,
+        "kind": 9,
+        "width": 4,
+        "addend": -4
+      }
+    ]
+  },
+  {
+    "pc": 23594240,
+    "size": 448,
+    "id": "node115-std-1680500",
+    "name": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+    "source": {
+      "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+      "encoding": "binary",
+      "offset": 16980,
+      "body_sha256": "1d04ea71bff68d24b04f11ccfc52b1341ef49aabea0b199d73e0c2f7edd43561"
+    },
+    "mask": []
+  },
+  {
+    "pc": 23596048,
+    "size": 25,
+    "id": "node115-std-1680c10",
+    "name": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+    "source": {
+      "path": "research/work-items/RE-002-node115-sysroot-call-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 3129,
+      "length": 25,
+      "body_sha256": "6c62896561a5c8454ceb1945a882a798dcaefe52e78852cbbfee08835a16a81e"
+    },
+    "mask": []
+  },
+  {
+    "pc": 23596203,
+    "size": 20,
+    "id": "node115-std-1680cab",
+    "name": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "source": {
+      "path": "research/work-items/RE-002-node115-sysroot-call-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 3181,
+      "length": 20,
+      "body_sha256": "7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7"
+    },
+    "mask": []
+  },
+  {
+    "pc": 23598560,
+    "size": 503,
+    "id": "node115-std-16815e0",
+    "name": "rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3str8converts13from_utf8_mut",
+    "source": {
+      "path": "research/work-items/RE-002-node115-std-float-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 6707,
+      "length": 503,
+      "body_sha256": "3ff2fdb7228f89579b15327cfe53871b0d275e0c54668dfeca9b349800836de0"
+    },
+    "mask": []
+  },
+  {
+    "pc": 23630368,
+    "size": 116,
+    "id": "node115-std-1689220",
+    "name": "rustc 1.95.0 _RNvXs_NtNtCsgEmfK2I1SDS_4core3str5errorNtB4_9Utf8ErrorNtNtB8_3fmt7Display3fmt",
+    "source": {
+      "path": "research/work-items/RE-002-node115-std-formatters-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 3565,
+      "length": 116,
+      "body_sha256": "c802b1b48a78fca91965d4314ab63cd70d5f413d8c41b5273b6d5403a952c442"
+    },
+    "mask": []
+  },
+  {
+    "pc": 97025360,
+    "size": 540,
+    "id": "node115-std-5c87d50",
+    "name": "rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+    "source": {
+      "path": "research/work-items/RE-002-node115-std-table-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 24856,
+      "length": 540,
+      "body_sha256": "677090dab02d8f4089593e314f7dfd16a4acf10c0866e469734fab4b365853bb"
+    },
+    "mask": []
+  },
+  {
+    "pc": 97731248,
+    "size": 184,
+    "id": "node115-vendor-5d342b0",
+    "name": "librocksdb-sys 0.11.0+8.1.1 rocksdb_checkpoint_create",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 28262,
+      "length": 184,
+      "body_sha256": "56d8706ef64a7b4081548b8da9c31ced890f0d6fd2a837d70d017b10741baa07"
+    },
+    "mask": []
+  },
+  {
+    "pc": 97732160,
+    "size": 178,
+    "id": "node115-vendor-5d34640",
+    "name": "librocksdb-sys 0.11.0+8.1.1 rocksdb_property_value",
+    "source": {
+      "path": "research/work-items/RE-002-node115-rocksdb-snappy-source-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 29042,
+      "length": 178,
+      "body_sha256": "2ef36280e811af1324a85cfe715501adc1685ca14468442133232a3cab945036"
+    },
+    "mask": []
+  },
+  {
+    "pc": 104159280,
+    "size": 194,
+    "id": "node115-native-w3-tls-0315",
+    "name": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc",
+    "source": {
+      "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 50066,
+      "length": 194,
+      "body_sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af"
+    },
+    "mask": []
+  },
+  {
+    "pc": 104193584,
+    "size": 165,
+    "id": "node115-native-w3-tls-0320",
+    "name": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx",
+    "source": {
+      "path": "research/work-items/RE-002-node115-jemalloc-source-link/linked-code.bin",
+      "encoding": "binary",
+      "offset": 84307,
+      "length": 165,
+      "body_sha256": "714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61"
+    },
+    "mask": []
+  }
+]

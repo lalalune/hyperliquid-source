@@ -1,0 +1,32 @@
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+rejected: changed constant (one address per symbol, constants and anchors)
+9 negative controls rejected
+0x54e46c0..0x54e50ad 2541 B, 2459 raw-equal, 100 relocation bytes, _ZN2l13fee11fee_payer_a17h1df969a8d1e8dbfeE
+0x54e50b0..0x54e5a9d 2541 B, 2459 raw-equal, 100 relocation bytes, _ZN2l13fee11fee_payer_b17hff372f0bbbc83364E
+symbol 0x3d71740 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hfe39d5a27c93bc21E
+symbol 0x4217e60 _ZN2l16ledger7convert17he31e1936a01b870fE
+symbol 0x4556d70 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h4c2dd4560bd16059E
+symbol 0x54e46c0 _ZN2l13fee11fee_payer_a17h1df969a8d1e8dbfeE
+symbol 0x54e50b0 _ZN2l13fee11fee_payer_b17hff372f0bbbc83364E
+symbol 0x5630000 _ZN4core3ptr71drop_in_place$LT$core..result..Result$LT$u64$C$l1..error..Error$GT$$GT$17h1806b886f3b97491E
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df480 _rjem_malloc
+symbol 0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+symbol 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+symbol 0x64df4a0 _rjem_sdallocx
+symbol 0x64df508 memcpy
+symbol 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+symbol 0x64e5078 _ZN2l16ledger3Dex9available17h28d1135383a7822dE
+symbol 0x64e64a0 _ZN2l16ledger6Ledger8can_hold17ha51f92cf40cf7395E
+symbol 0x64e64d8 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hcf1ff01d9eb61cc0E
+symbol 0x64e7168 _ZN2l16ledger8SpotMeta20usdc_wei_per_base_sz17h38bd0c87692a0b80E
+constants compared: 6
+PASS: 2 FDEs, 5082 B compared, 4918 raw-equal, 200 relocation bytes, 0 other differences

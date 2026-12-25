@@ -1,0 +1,68 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+locals
+0daaeabb58235c0fda551ae01e22124b29bc497ea27f0d51b82d5722b765ccab  db_hub.rs
+721ac471551d07a9d63c5674cabfbdb63d156010031b9d4e836e8e08be7fa12a  shard-router
+00000000000655d0 0000000000000146 t shard_router::index
+0000000000065720 0000000000000420 t shard_router::route
+0000000000065b40 0000000000000420 t shard_router::route
+0000000000065f60 0000000000000420 t shard_router::route
+0000000000066380 0000000000000420 t shard_router::route
+0000000000068110 0000000000000099 t core::ptr::drop_in_place<shard_router::Route<4_usize>>
+00000000000681b0 0000000000000099 t core::ptr::drop_in_place<shard_router::Route<8_usize>>
+stream
+131127d5b83bfcbb85bf66b3f964a8669cd7b6e45f8c71ea305e98c8899f1c07  db_hub.rs
+a2de4d5df84eee8cb999b83ca54c952c45c770b03eaf463d87119b18ecfc50e5  shard-router
+00000000000655d0 0000000000000146 t shard_router::index
+0000000000065720 000000000000041d t shard_router::route
+0000000000065b40 000000000000041d t shard_router::route
+0000000000065f60 000000000000041d t shard_router::route
+0000000000066380 000000000000041d t shard_router::route
+0000000000068110 0000000000000099 t core::ptr::drop_in_place<shard_router::Route<4_usize>>
+00000000000681b0 0000000000000099 t core::ptr::drop_in_place<shard_router::Route<8_usize>>
+pending
+08f4f269bf7ec9368d7254ed57818ad83e4738229571ba4a55af340f72ed9772  db_hub.rs
+3fa5e574e747d6338de45929ce5ded5bdc0de306d214e2562b695f38f699fdf1  shard-router
+0000000000065610 0000000000000146 t shard_router::index
+0000000000065760 0000000000000420 t shard_router::route
+0000000000065b80 0000000000000420 t shard_router::route
+0000000000065fa0 0000000000000420 t shard_router::route
+00000000000663c0 0000000000000420 t shard_router::route
+00000000000682e0 0000000000000093 t core::ptr::drop_in_place<shard_router::Route<4_usize>>
+0000000000068380 0000000000000093 t core::ptr::drop_in_place<shard_router::Route<8_usize>>
+PASS source list
+locals 1 windows, 326 B, 13 fields: 9 code, 1 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 326 B
+stream 1 windows, 326 B, 13 fields: 7 code, 1 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+pending 1 windows, 326 B, 13 fields: 5 code, 1 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+PASS linked PIE, all 13 operands identified, both calls use one specialization
+PIE SHA-256 721ac471551d07a9d63c5674cabfbdb63d156010031b9d4e836e8e08be7fa12a index 0x655d0 targets in field order 0x66380 0x66380 0xf20d0 0x1b4ae 0x47af0 0x47770 0xf20d0 0x68110 0x681b0 0x681b0 0x68110 0xe7770 0x4291b
+0x5b57a00 0x27 0x57c58d0 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x3c 0x57c6110 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x6c 0x1546700 {'symbol': 2, 'extent': 1, 'equal': 1}
+0x5b57a00 0x7d 0x1546000 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x10b 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x118 0x5b27940 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x127 0x5b0d4b0 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x134 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+direct E8/E9 across gained references, counting repeated uses {'equal': 15, 'symbol': 9, 'extent': 11}
+PASS 11 prior field records identical, gained [(39, '0x57c58d0'), (60, '0x57c6110')]
+PASS 1 windows, 326 B, 13 fields: 9 code, 1 data, 0 table, 3 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 326 B
+LIMIT both router copies agree outside the 37 fields and name the same 37 destinations
+PASS both selector and result-slot bindings [(39, 176, 21), (60, 424, 22)]
+PASS withheld predictions {'ambiguous': 5, 'unique': 8} {'raw_equal': 280, 'proposal_equal': 306, 'actual_sha256': 'd656eae6b27d44023d820cb4534feca0093d3a88ca8c933ea352f5bbdc8dfbc6', 'proposal_sha256': 'ea7cc226b83dfdd03554b546f6665e3e1301ccb14f7fac492ef8fc0d2ba16dbb'}
+0x5b57a00 0x27 0x57c58d0 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x3c 0x57c6110 {'equal': 2, 'symbol': 1}
+0x5b57a00 0x6c 0x1546700 {'symbol': 2, 'extent': 1, 'equal': 1}
+0x5b57a00 0x7d 0x1546000 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x10b 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x118 0x5b27940 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x127 0x5b0d4b0 {'extent': 2, 'equal': 2, 'symbol': 1}
+0x5b57a00 0x134 0x5b0a510 {'extent': 2, 'equal': 2, 'symbol': 1}
+direct E8/E9 across gained references, counting repeated uses {'equal': 15, 'symbol': 9, 'extent': 11}
+PASS 9 damaged records rejected

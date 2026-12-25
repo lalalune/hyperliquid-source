@@ -19,7 +19,7 @@ class TestAgyStorageRelocationFields115(unittest.TestCase):
         files = {str(p.relative_to(PACKET)) for p in PACKET.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         self.assertEqual({name for _, name in rows}, files - {"MANIFEST.sha256"})
 
-    def test_all_142_storage_fp_windows_raw_equal_in_registry(self):
+    def test_all_storage_fp_windows_raw_equal_in_registry(self):
         sys.path.insert(0, str(ROOT / "tools"))
         import byte_progress
 
@@ -36,12 +36,21 @@ class TestAgyStorageRelocationFields115(unittest.TestCase):
             self.assertLessEqual(b1, a2, f"overlap {id1} vs {id2}")
 
         st_fp = [w for w in ws if w["component"] == "storage" and "dependency" not in w]
-        self.assertGreaterEqual(len(st_fp), 142)
-        rec_ids = {r["id"] for r in json.loads((PACKET / "records.json").read_text())["records"]}
-        by_id = {w["id"]: w for w in ws}
-        self.assertTrue(rec_ids <= by_id.keys(), f"missing packet windows: {sorted(rec_ids - by_id.keys())[:5]}")
-        for wid in sorted(rec_ids):
-            w = by_id[wid]
+        # 9b47f3206e records the tracker once, under its generic's owner.
+        self.assertEqual(len(st_fp), 142 - 12)  # 12 moved to their owners: RE-009-i3910-disputed-owners
+        tracker, = [w for w in ws if w["target"] == "node115" and w["start"] == 0x51EB190]
+        self.assertEqual((tracker["end"], tracker["component"], tracker["dependency"]),
+                         (0x51EB7E9, "storage", "rust-alloc"))
+        self.assertIsNone(tracker.get("relocations"))
+        self.assertEqual(tracker["source"]["body_sha256"], tracker["target_body_sha256"])
+        packet_ids = {row["id"] for row in json.loads((PACKET / "records.json").read_text())["records"]}
+        self.assertEqual(len(packet_ids), 77)
+        self.assertTrue(packet_ids <= {w["id"] for w in ws})
+        for w in ws:
+            if w["id"] in packet_ids:
+                self.assertIsNone(w.get("relocations"), w["id"])
+                self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"], w["id"])
+        for w in st_fp:
             self.assertIsNone(w.get("relocations"), f"{w['id']} still has relocations")
             self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"], w["id"])
 

@@ -28,7 +28,8 @@ node115-db = { path = "..", optional = true }
 node115-rocksdb-checkpoint = { path = "../rocksdb-checkpoint", optional = true }
 once_cell = "=1.21.4"
 rmp-serde = "=1.3.0"
-serde = { version = "=1.0.228", features = ["derive"] }
+# The standalone reader pins .228. hl-node already vendors .229.
+serde = { version = ">=1.0.228, <=1.0.229", features = ["derive"] }
 
 [workspace]
 

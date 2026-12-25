@@ -11,21 +11,13 @@
       "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "d3901769e24b4a781aa5adb3a4ef15a2a2b85faf65ea709aea2908345df88d82",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 231987,
+        "offset": 244577,
         "length": 1418,
-        "body_sha256": "bc05a72ac3ada572767e22a01c823e3ecba7cdb667b64508b6ccb951a58eddb6"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          37,
-          "relocations"
-        ]
+        "body_sha256": "d3901769e24b4a781aa5adb3a4ef15a2a2b85faf65ea709aea2908345df88d82"
       },
       "prior_candidate": {
         "id": "node115-assets-l1map-key-chain-22b2a70",
@@ -37,21 +29,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "d3901769e24b4a781aa5adb3a4ef15a2a2b85faf65ea709aea2908345df88d82",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
-        "evidence": "research/work-items/RE-007-i3916-assets-l1map-key-chain/records.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-assets-l1map-key-chain/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 231987,
           "length": 1418,
-          "body_sha256": "f9e7efac92e5470dc90dbcf48d654ae348f9a19209a537c81c897fd3b2a1b74e"
+          "body_sha256": "bc05a72ac3ada572767e22a01c823e3ecba7cdb667b64508b6ccb951a58eddb6"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-assets-l1map-key-chain/records.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            37,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-assets-l1map-key-chain-22b2a70",
+          "component": "assets",
+          "target": "node115",
+          "start": 36383344,
+          "end": 36384762,
+          "label": "Vec<&u64> collected from the keys of two L1Map<u64, 40-byte value> row iterators, each mapped to its key and then chained; BTreeMap Iter::next out of line (0x22b2a70)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "d3901769e24b4a781aa5adb3a4ef15a2a2b85faf65ea709aea2908345df88d82",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
+          "evidence": "research/work-items/RE-007-i3916-assets-l1map-key-chain/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-assets-l1map-key-chain/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1418,
+            "body_sha256": "f9e7efac92e5470dc90dbcf48d654ae348f9a19209a537c81c897fd3b2a1b74e"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-assets-l1map-key-chain/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -65,21 +84,13 @@
       "source_kind": "first-party clean-room rebuild",
       "target_body_sha256": "cbbd8f51b9b516b968df28bc35e080ed3d79b9d93263400fddb16b1dee06ae3d",
       "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
-      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-004-node115-agy-assets-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-node115-agy-assets-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 859737,
+        "offset": 1079412,
         "length": 1418,
-        "body_sha256": "cd9afe9064a6a5f7e1f5ff41cd72ac31ce11883c76fbecb781ccc98420c7b5a3"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          369,
-          "relocations"
-        ]
+        "body_sha256": "cbbd8f51b9b516b968df28bc35e080ed3d79b9d93263400fddb16b1dee06ae3d"
       },
       "prior_candidate": {
         "id": "node115-assets-l1map-key-chain-5aca580",
@@ -91,21 +102,48 @@
         "source_kind": "first-party clean-room rebuild",
         "target_body_sha256": "cbbd8f51b9b516b968df28bc35e080ed3d79b9d93263400fddb16b1dee06ae3d",
         "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
-        "evidence": "research/work-items/RE-007-i3916-assets-l1map-key-chain/records.json",
+        "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "source": {
-          "path": "research/work-items/RE-007-i3916-assets-l1map-key-chain/bodies.bin",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 1418,
+          "offset": 859737,
           "length": 1418,
-          "body_sha256": "f9e7efac92e5470dc90dbcf48d654ae348f9a19209a537c81c897fd3b2a1b74e"
+          "body_sha256": "cd9afe9064a6a5f7e1f5ff41cd72ac31ce11883c76fbecb781ccc98420c7b5a3"
         },
         "relocations": {
-          "path": "research/work-items/RE-007-i3916-assets-l1map-key-chain/records.json",
+          "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            369,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-assets-l1map-key-chain-5aca580",
+          "component": "assets",
+          "target": "node115",
+          "start": 95200640,
+          "end": 95202058,
+          "label": "Vec<&u64> collected from the keys of two L1Map<u64, 40-byte value> row iterators, each mapped to its key and then chained; BTreeMap Iter::next out of line (copy) (0x5aca580)",
+          "source_kind": "first-party clean-room rebuild",
+          "target_body_sha256": "cbbd8f51b9b516b968df28bc35e080ed3d79b9d93263400fddb16b1dee06ae3d",
+          "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<&u64> as SpecFromIterNested<&u64, Chain<Map<Rows<..>, ck_b::{closure}>, Map<Rows<..>, ck_b::{closure}>>>>::from_iter",
+          "evidence": "research/work-items/RE-007-i3916-assets-l1map-key-chain/records.json",
+          "source": {
+            "path": "research/work-items/RE-007-i3916-assets-l1map-key-chain/bodies.bin",
+            "encoding": "binary",
+            "offset": 1418,
+            "length": 1418,
+            "body_sha256": "f9e7efac92e5470dc90dbcf48d654ae348f9a19209a537c81c897fd3b2a1b74e"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-007-i3916-assets-l1map-key-chain/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

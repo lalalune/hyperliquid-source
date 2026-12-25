@@ -1,0 +1,133 @@
+{
+  "packet_id": "RE-001-i3906-foundation-l1map-filter-collect-pair",
+  "issue": "#3906",
+  "component": "foundation",
+  "target_release": "hl-node-115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "summary": {
+    "window_count": 2,
+    "bytes_total": 1126,
+    "raw_equal_bytes_total": 1083,
+    "relocation_count_total": 12,
+    "non_reloc_diff_bytes_total": 0,
+    "bodies_sha256": "712bc0ed9e72effb980b4bb346e3b85d596f235e1ec7bf9622a1c38ca8f2a99c"
+  },
+  "controls": {
+    "double_build_deterministic": true,
+    "source_controls_rejected": 2,
+    "byte_mutations_rejected": 6,
+    "relocation_omissions_rejected": 12
+  },
+  "records": [
+    {
+      "id": "node115-fp-foundation-l1map-filter-closure-5a329e0",
+      "label": "<&mut F as FnMut<(&User,)>>::call_mut (L1Map::get + v.a <= 100 filter_map closure, 0x5a329e0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 94579168,
+      "end": 94579673,
+      "target_start": "0x5a329e0",
+      "target_end": "0x5a32bd9",
+      "length": 505,
+      "source_offset": 0,
+      "source_body_sha256": "a429a4eefe728ae0bd06a0c560e244e5ae8e60ab54bd121bfdd9f2ad629442f7",
+      "target_body_sha256": "4664b7a94a665fec29d07804a1592782e34ef676e58d17543bd14e62289ee197",
+      "raw_equal_bytes": 498,
+      "relocation_count": 2,
+      "non_reloc_diff_bytes": 0,
+      "relocations": [
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-l1map-filter-collect-5b7ca10",
+      "label": "<Vec<(User, Val24)> as SpecFromIterNested>::from_iter (BTreeSet::iter().filter_map(...).collect(), 0x5b7ca10)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 95930896,
+      "end": 95931517,
+      "target_start": "0x5b7ca10",
+      "target_end": "0x5b7cc7d",
+      "length": 621,
+      "source_offset": 505,
+      "source_body_sha256": "c518a3191b5bf2ff4d428c08501f5a778803c835f51b63346d6d429467ddc83a",
+      "target_body_sha256": "7365b20df5b3c82bcda8a300f0dc5daa5075f6e439cd800211090c1328d08f28",
+      "raw_equal_bytes": 585,
+      "relocation_count": 10,
+      "non_reloc_diff_bytes": 0,
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 574,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 617,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

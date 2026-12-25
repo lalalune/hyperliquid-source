@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-risk-perp-max-leverage-3c41fd0",
+      "label": "First-tier maximum leverage of a perpetual asset, by universe index (0x3c41fd0)",
+      "component": "risk",
+      "target": "node115",
+      "start": 63184848,
+      "end": 63185189,
+      "target_body_sha256": "20f820b1027c04a18c0f8a34c4b3c0d68f4d274271588f4370c9984158cfbbdf",
+      "source": {
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 521234,
+        "length": 341,
+        "body_sha256": "20f820b1027c04a18c0f8a34c4b3c0d68f4d274271588f4370c9984158cfbbdf"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC; the call field to 0x3c43150 stays a relocation",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-risk-perp-max-leverage-3c41fd0",
+        "label": "First-tier maximum leverage of a perpetual asset, by universe index (0x3c41fd0)",
+        "component": "risk",
+        "target": "node115",
+        "start": 63184848,
+        "end": 63185189,
+        "target_body_sha256": "20f820b1027c04a18c0f8a34c4b3c0d68f4d274271588f4370c9984158cfbbdf",
+        "source": {
+          "path": "research/work-items/RE-007-node115-perp-max-leverage-3c41fd0/body.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 341,
+          "body_sha256": "f0848aab203d5e28e2b46f051f3d7c7c390446cb2e8a493cc59c3b6f1ab16c32"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .text FDE and Rust 1.95.0 STT_FUNC; the call field to 0x3c43150 stays a relocation",
+        "evidence": "research/work-items/RE-007-node115-perp-max-leverage-3c41fd0/evidence.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-node115-perp-max-leverage-3c41fd0/evidence.json",
+          "pointer": [
+            "compiled",
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

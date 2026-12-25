@@ -26,12 +26,15 @@ sys.path[:0] = [str(ITEMS / 'RE-001-node115-relocation-engine'), str(ROOT / 'too
 import engine  # noqa: E402
 
 LIST = ITEMS / 'RE-011-i3917-bridge-binary-inventory/inventory.tsv'
-FILLED = ('RE-011-i3917-bridge-relocations-final', 'RE-011-i3917-bridge-shared-rows-relocations-final',
+FILLED = ('RE-011-i3917-bridge-relocations-final', 'RE-011-i3917-bridge-settle-expired-relocations-final', 'RE-011-i3917-bridge-shared-rows-relocations-final',
           *('RE-010-i3912-action-wire-%s-relocations-final' % x for x in ('b', 'c', 'd', 'e', 'f', 'h', 'named-copies')))
 OBJECTS = ITEMS / 'RE-011-i3917-bridge-relocation-destinations/destinations.tsv'
 CONTENT = ITEMS / 'RE-001-node115-operand-content-audit/findings.tsv.xz'
 REUSED = ITEMS / 'RE-001-node115-operand-content-audit/reuse.tsv'
 UNWIND = ('RE-011-i3917-bridge-unwind-rest',)
+# These packets compared the CIE, the call frame program, the encoding, the call sites and the action bytes, but not which personality routine and types.
+PARTLY = ('RE-011-i3917-bridge-unwind-rest', 'RE-011-i3917-bridge-unwind-objects')
+JSON = 'RE-011-i3917-bridge-json-release'  # bodies compiled with serde_json 1.0.152, and unwind records compared in every part
 # Data that cannot have a data window, with the packet that compares it with a compiled object.
 POINTER_ONLY = {}
 # Compiled names that stand for several functions, with what the name leaves out.
@@ -43,6 +46,7 @@ NAMES_OF_SEVERAL = {
     TREE + '6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker'
     '..LeafOrInternal$GT$$GT$11search_tree': 'key and value',
     DEQUE + '16binary_search_by': 'item and comparison',
+    '_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop': 'item',
     '_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one': 'item',
     '_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone': 'item',
     '_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree': 'key and value',
@@ -54,12 +58,15 @@ NAMES_OF_SEVERAL = {
     'write_array_len': 'writer', 'write_map_len': 'writer', 'write_str': 'writer', 'write_uint': 'writer'}
 BUILDS = Path(__file__).resolve().parent / 'builds.tsv'  # packets whose build needs more than release with overflow checks and unedited libraries
 EDITED = 'an edited library source'
+RELEASES = Path(__file__).resolve().parent / 'releases.tsv'  # the serde_json release behind every counted function with a Location in serde_json
+CONTRADICTED = 'equal bytes, but built with a serde_json release that #115 contradicts'
+SERDE = '/z_vendor/serde_json/src/'
 FILLING = re.compile('relocations-(final|wave1)$|relocations-raw-equal$|exact-copy-registration$|operand-content-audit$|rodata-got-placements$')
 # Operands that no filling packet classifies: older packets placed them, many with the destination they saw in #115.
 EARLIER = 'placed by an older packet, not classified'
 ROW = 'id component dependency target start end source evidence target_body_sha256 comparison_mode'.split()
 DATA = ('.rodata', '.data.rel.ro', '.data')
-FUNCTIONS = 'start bytes basis code window owner tag fields recorded compiled_fields unwind record origin setting'.split()
+FUNCTIONS = 'start bytes basis code window owner tag fields recorded compiled_fields unwind record origin setting release'.split()
 DESTINATIONS = 'address kind users first_user fields window bytes owner tag compare'.split()
 POINTS = {1: 'extents', 2: 'raw-equal', 3: 'relocation operands', 4: 'code destinations', 5: 'data destinations', 6: 'unwind records'}
 
@@ -100,12 +107,19 @@ class World:
         self.builds = collections.defaultdict(list)
         for b in table(BUILDS):
             self.builds[b['packet']].append(b)
+        self.releases = {int(r['start'], 16): r for r in table(RELEASES)}
+        for r in self.releases.values():  # the release is read from the lock file of the packet again
+            lock = (ITEMS / r['packet'] / r['lock file']).read_text()
+            if 'name = "serde_json"\nversion = "%s"' % r['release'] not in lock:
+                raise ValueError(r['start'] + ': another release in the lock file')
         rows = byte_progress.load_registry(ROOT, 'research/data-windows.json')['data_windows']
         self.data = sorted((w for w in rows if w['target'] == 'node115'), key=lambda w: (w['address'], w['size']))
         self.data_at = [w['address'] for w in self.data]
         self.frames = uc.Image(self.image.data, uc.TARGET_NAMES)
         # tools/unwind_registry.py computes the digest of every record it calls equal again from #115.
-        self.equal = {a: r for a, r in unwind_registry.import_ledgers(self.frames).items() if r['result'] == 'equal'}
+        ledgers = unwind_registry.import_ledgers(self.frames)
+        self.equal = {a: r for a, r in ledgers.items() if r['result'] == 'equal'}
+        self.padded = {a for a, r in ledgers.items() if r['result'] == 'padding'}  # every part equal but the DW_CFA_nop bytes after the program
         # The records of this packet hold the #115 side in full; rest.py checks them against the node. The registry tool does not import them.
         for name in UNWIND:
             for r in json.loads((ITEMS / name / 'records.json').read_text())['records']:
@@ -113,6 +127,11 @@ class World:
                 if len(r['equal']) == 3 and all(v is True for v in r['equal'].values()):
                     self.equal.setdefault(start, {'record': unwind_registry.frame_digest(self.frames.frame(start)),
                                                   'evidence': 'research/work-items/%s/records.json' % name})
+        if (ITEMS / JSON / 'unwind.tsv').exists():
+            for r in table(ITEMS / JSON / 'unwind.tsv'):
+                start = int(r['start'], 16)
+                if r['result'] == 'equal' and (start not in self.equal or self.equal[start]['evidence'].split('/')[2] in PARTLY):
+                    self.equal[start] = {'record': r['record'], 'evidence': 'research/work-items/%s/unwind.tsv' % JSON}
 
     def cover(self, va):
         """The smallest registered data window around an address."""
@@ -145,6 +164,11 @@ class World:
                     if b['windows'] == 'all' or {'%#x' % w['start'], source} & set(b['windows'].split()):
                         return ': '.join(filter(None, (b['kind'], b['flags'] or b['what']))) if b['kind'] != 'none' else ''
         return None
+
+    def release(self, w):
+        """The row of releases.tsv for a function whose newest compiled body comes from that build; None if another build replaced it."""
+        names = [str((row.get('source') or {}).get('path')) for row in self.files.chain(w)]
+        return None if any(n.startswith('research/work-items/%s/' % JSON) for n in names) else self.releases.get(w['start'])
 
     def older(self, w):
         """The newest work item in the row's chain that is not one of the filling packets."""
@@ -228,6 +252,13 @@ def reused(functions):
         if r['window'] in mine:
             out[r['verdict']].append(r['window'])
     return {verdict: sorted(out[verdict]) for verdict in sorted(out)}
+
+
+def audited(functions):
+    """class of the content audit -> data operands of the counted functions."""
+    mine = {f[0] for f in functions}
+    rows = csv.DictReader(io.StringIO(lzma.decompress(CONTENT.read_bytes()).decode()), delimiter='\t', quoting=csv.QUOTE_NONE)
+    return dict(sorted(collections.Counter(r['class'] for r in rows if r['window'] in mine).items()))
 
 
 def plain(symbol):
@@ -319,7 +350,7 @@ def measure(world, support):
         if len(rows) != 1 or rows[0]['end'] != end:
             bad[1]['no single registered window of this extent'].append(name)
             bad[2]['no window to compare'].append(name)
-            functions.append([name, size, why, 'none'] + [''] * 10)
+            functions.append([name, size, why, 'none'] + [''] * 11)
             continue
         w, = rows
         i = bisect.bisect_left(world.spans, (start, end))
@@ -335,7 +366,7 @@ def measure(world, support):
         # Every operand that leaves the function, whether or not a relocation record lists it.
         operands, listing = engine.decode(body, start)
         blocks = {at for at, *_ in listing}
-        compiled, out, recorded, tables = world.compiled_fields(w, operands), 0, 0, {}
+        compiled, out, recorded, tables, serde = world.compiled_fields(w, operands), 0, 0, {}, set()
         if len(compiled) < sum(form == 'branch' or form == 'rip' for form, *_ in operands.values()):
             for twin in sorted(image.copies(start) & {a for a, *_ in world.counted} - {start}):  # same code, other operands
                 for off in world.compiled_fields(world.code[twin][0], operands) if len(world.code.get(twin, ())) == 1 else ():
@@ -375,6 +406,8 @@ def measure(world, support):
             basis[how] += 1
             if how == EARLIER:
                 own[world.older(w)] += 1
+            if image.section(va) == '.data.rel.ro' and SERDE in (location(world, va) or ''):
+                serde.add(location(world, va))
         problems, held, loose = table_problems(world, start, blocks, tables)
         count['jump tables'] += held
         count['jump tables whose first word no length confirms'] += loose
@@ -388,14 +421,28 @@ def measure(world, support):
         digest = world.registry.frame_digest(world.frames.frame(start))
         row = world.equal.get(start)
         packet = row['evidence'].split('/')[2] if row and row['record'] == digest else None
-        if packet is None:
+        if start in world.padded and (packet is None or packet in PARTLY):
+            bad[6]['equal but for the padding of the record'].append(name)
+            packet = 'padding: ' + (packet or 'a ledger')
+        elif packet is None:
             bad[6]['no equal verdict for the record of #115'].append(name)
+        elif packet in PARTLY and world.frames.frame(start)['personality']:
+            bad[6]['personality routine and types not compared'].append(name)
+            packet = 'in part: ' + packet
         origin, setting = world.origin(w), world.setting(w, reuse.get(name))
         if setting is None and name in reuse:
             setting = world.setting(world.code[int(reuse[name], 16)][0], None) if len(world.code.get(int(reuse[name], 16), ())) == 1 else None
-        functions.append([name, size, why, state, w['id'], w['component'], w.get('dependency', ''), out, recorded, len(compiled), packet or 'open', digest, origin, setting or ''])
         if (setting or '').startswith(EDITED):
             bad[2]['equal bytes, but from an edited library source'].append(name)
+        used = world.release(w)
+        if serde:
+            count['functions with a Location in serde_json'] += 1
+            if start not in world.releases:
+                bad[2]['Location in serde_json, but the release of the build is not recorded'].append(name)
+        if used and used['result'] != 'fits':
+            bad[2][CONTRADICTED].append(name)
+        functions.append([name, size, why, state, w['id'], w['component'], w.get('dependency', ''), out, recorded, len(compiled), packet or 'open', digest, origin, setting or '',
+                          'serde_json ' + used['release'] if used else ''])
 
     rows = []
     for (to, kind), who in sorted(users.items(), key=lambda x: (isinstance(x[0][0], str), str(x[0][1]), x[0][0] if isinstance(x[0][0], int) else 0, str(x[0][0]))):
@@ -429,6 +476,31 @@ def measure(world, support):
         else:
             bad[4 if 'function' in kind or 'GOT' in kind or 'plt' in kind else 5][kind].append(hex(to) if isinstance(to, int) else to)
             rows.append(line + [''] * 5)
+    # Data and functions that the data reaches through pointers, window by window.
+    todo, known, slots = [int(r[0], 16) for r in rows if r[1] in DATA and r[9] == 'equal'], set(), 0
+    direct, through = {to for to, _ in users}, collections.defaultdict(set)
+    while todo:
+        w = world.cover(todo.pop())
+        if w is None or w['address'] in known:
+            continue
+        known.add(w['address'])
+        for at in range((w['address'] + 7) & ~7, w['address'] + w['size'] - 7, 8):
+            to = image.relative(at)
+            if to is None:
+                continue
+            slots += 1
+            if image.section(to) in DATA:
+                todo.append(to)
+            if to not in direct:
+                through[to].add(at)
+    count['pointers in the data reached'] = slots
+    count['data windows reached'] = len(known)
+    for to, at in sorted(through.items()):
+        kind = image.section(to)
+        if kind in DATA and world.cover(to) is None:
+            bad[5]['reached through a pointer, no data window'].append('%#x' % to)
+        elif kind == '.text' and (to not in image.starts or len(world.code.get(to, ())) != 1):
+            bad[4]['reached through a pointer, no window'].append('%#x' % to)
     # A first-party panic Location counts as rebuilt only if the compiled function itself had that Location, not a probe at coordinates read from #115.
     locations = {}
     for line in rows:
@@ -445,6 +517,7 @@ def measure(world, support):
     result = {
         'functions': len(world.counted), 'bytes': sum(e - s for s, e, _ in world.counted),
         'raw_equal': sum(f[3] == 'raw-equal' for f in functions), 'equal_outside_fields': sum(f[3] == 'equal outside fields' for f in functions),
+        'raw_equal_without_reservation': len({f[0] for f in functions if f[3] == 'raw-equal'} - {x for found in bad[2].values() for x in found}),
         **dict(sorted(count.items())),
         'compiled_names': {'code operands with one': sum(len(p) for v in called.values() for p in v.values()), 'names': len(called),
                            'names that reach one body': len(called) - len(split), 'generic names that reach several': {
@@ -453,7 +526,11 @@ def measure(world, support):
         'operands_placed_by_older_packets': dict(own.most_common()),
         'windows_that_need_a_setting': dict(collections.Counter(f[13] for f in functions if f[13]).most_common()),
         'panic_locations_first_party': locations,
+        'users_of_open_destinations': {**{r[0]: ['%#x' % a for a in sorted(users[int(r[0], 16), r[1]])] for r in rows if r[9] == 'none'},
+                                       **{'%#x' % to: ['pointer at %#x' % a for a in sorted(at)] for to, at in sorted(through.items()) if '%#x' % to in
+                                          {x for p in (4, 5) for why, found in bad[p].items() if why.startswith('reached through') for x in found}}},
         'reused_bodies_by_verdict_of_the_content_audit': reused(functions),
+        'data_operands_in_the_content_audit': audited(functions),
         'destinations': {'%s, %s' % k: n for k, n in sorted(kinds.items())},
         'points': {str(p): {'name': POINTS[p], 'passes': not bad[p], 'open': {k: sorted(v) for k, v in sorted(bad[p].items())}} for p in POINTS}}
     return functions, rows, result

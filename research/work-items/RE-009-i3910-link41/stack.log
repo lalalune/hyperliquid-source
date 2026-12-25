@@ -1,0 +1,10 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS 0x1426dc0 print CIE rust_eh_personality CFA {2: 16, 4: 24, 6: 32, 7: 40, 14: 448, 428: 40, 429: 32, 431: 24, 433: 16, 435: 8, 436: 448} saves {(14, 15): 16, (14, 14): 24, (14, 12): 32, (14, 3): 40}
+REJECT changed tail depth CFA transitions and saved registers
+REJECT lost saved register CFA transitions and saved registers
+PASS header cleanup [(47, 21, 436, 0), (68, 189, 0, 0), (257, 13, 436, 0), (270, 200, 0, 0)]
+REJECT moved landing pad cleanup call-site boundaries and handlers
+PASS 0x4199e30 guard CIE None CFA {1: 16, 3: 24, 5: 32, 7: 40, 9: 48, 10: 56, 14: 96, 285: 56, 286: 48, 288: 40, 290: 32, 292: 24, 294: 16, 295: 8, 296: 96} saves {(14, 6): 16, (14, 15): 24, (14, 14): 32, (14, 13): 40, (14, 12): 48, (14, 3): 56}
+REJECT changed tail depth CFA transitions and saved registers
+REJECT lost saved register CFA transitions and saved registers
+PASS serializer tail returns to 241 without LSDA

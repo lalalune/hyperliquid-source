@@ -1,0 +1,50 @@
+diff --git a/src/node115-db/src/block_reader/block_contents.rs b/src/node115-db/src/block_reader/block_contents.rs
+index ccbe843e6a..5cabb37556 100644
+--- a/src/node115-db/src/block_reader/block_contents.rs
++++ b/src/node115-db/src/block_reader/block_contents.rs
+@@ -1 +1,4 @@
+-//! Logical block bytes for the uncompressed and raw Snappy block-table encodings.
++//! Logical block bytes for plain, raw Snappy and dictionary-free LZ4 table blocks.
++mod lz4;
++
++use super::footer::TableFooter;
+@@ -9,0 +13 @@ pub enum ContentsError {
++    InvalidLz4,
+@@ -26,0 +31,3 @@ impl<'a> OfflineBlockReader<'a> {
++    /// For LZ4 and LZ4HC the backing must also include the table footer.
++    /// Its format version selects the size prefix. External dictionaries
++    /// are unsupported, so a match before the start of the block fails.
+@@ -40 +47 @@ impl<'a> OfflineBlockReader<'a> {
+-        let trailer = self
++        let (trailer, suffix) = self
+@@ -43 +50 @@ impl<'a> OfflineBlockReader<'a> {
+-            .and_then(|tail| tail.get(..5))
++            .and_then(|tail| tail.split_first_chunk::<5>())
+@@ -47,3 +54,11 @@ impl<'a> OfflineBlockReader<'a> {
+-        let size = match compression {
+-            0 => data.len(),
+-            1 => snap::raw::decompress_len(data).map_err(|_| ContentsError::InvalidSnappy)?,
++        let (size, input) = match compression {
++            0 => (data.len(), data),
++            1 => (
++                snap::raw::decompress_len(data).map_err(|_| ContentsError::InvalidSnappy)?,
++                data,
++            ),
++            4 | 5 => {
++                let footer = TableFooter::read_block_based(suffix)
++                    .map_err(|_| ContentsError::UnsupportedCompression(compression))?;
++                lz4::split_size(data, footer.format_version)?
++            }
+@@ -62,4 +77,8 @@ impl<'a> OfflineBlockReader<'a> {
+-            output.resize(size, 0);
+-            snap::raw::Decoder::new()
+-                .decompress(data, &mut output)
+-                .map_err(|_| ContentsError::InvalidSnappy)?;
++            if compression == 1 {
++                output.resize(size, 0);
++                snap::raw::Decoder::new()
++                    .decompress(input, &mut output)
++                    .map_err(|_| ContentsError::InvalidSnappy)?;
++            } else {
++                lz4::expand(input, size, &mut output)?;
++            }

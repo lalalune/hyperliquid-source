@@ -1,0 +1,30 @@
+--- a/checked.rs
++++ b/checked.rs
+@@ -90,15 +90,18 @@
+                 blob_versioned_hashes,
+                 max_fee_per_blob_gas
+             ),
+-            TransactionWire::Eip7702(t) => convert!(
+-                t,
+-                Eip7702,
+-                TxEip7702,
+-                max_fee_per_gas,
+-                max_priority_fee_per_gas,
+-                access_list,
+-                authorization_list
+-            ),
++            TransactionWire::Eip7702(t) => EthereumTypedTransaction::Eip7702(TxEip7702 {
++                chain_id: t.chain_id,
++                nonce: t.nonce,
++                gas_limit: t.gas_limit,
++                to: t.to,
++                value: t.value,
++                input: t.input,
++                max_fee_per_gas: t.max_fee_per_gas,
++                max_priority_fee_per_gas: t.max_priority_fee_per_gas,
++                access_list: t.access_list,
++                authorization_list: t.authorization_list.into_iter().map(Into::into).collect(),
++            }),
+         }
+         .into_envelope(value.signature)
+     }

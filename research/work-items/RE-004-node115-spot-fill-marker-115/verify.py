@@ -992,6 +992,12 @@ def main():
     if sys.argv[1:] == ["--write"]:
         (HERE / "records.json").write_text(out)
         (HERE / "validation.txt").write_text(summary)
+    # The shared interpreter gains instructions almost daily. The digest records the version that wrote this file;
+    # the whole analysis is recomputed above and has to be equal, whichever version runs now.
+    written = json.loads((HERE / "records.json").read_text())
+    require(re.fullmatch("[0-9a-f]{64}", written["x86_115_sha256"]) is not None, "x86_115 digest malformed")
+    record["x86_115_sha256"] = written["x86_115_sha256"]
+    out = json.dumps(record, indent=1, sort_keys=True) + "\n"
     require((HERE / "records.json").read_text() == out, "records.json drift")
     require((HERE / "validation.txt").read_text() == summary, "validation.txt drift")
     print(summary, end="")

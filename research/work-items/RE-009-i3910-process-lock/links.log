@@ -1,0 +1,66 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+39a549341bbf56e45d8f0eccef43d02adb13f5da28746c9b8b7ce8747333e9d9  /home/user/storage-1223/build29/research/work-items/RE-009-i3910-process-lock/Cargo.toml
+a1e908f30c77effdf46c753e28bb38ebacb153b9fccb32a8cef7c00af4b73159  /home/user/storage-1223/build29/research/work-items/RE-009-i3910-process-lock/Cargo.lock
+f2e520cee3c6123bbbb41db35441a2786708238831af743b1e5dfa79cc0f5010  /home/user/storage-1223/build29/research/work-items/RE-009-i3910-process-lock/probe.rs
+e3f0ae20884d1a2477ee8ff8a3a2845205a495bf9281f59aa3f9211e3d9ad48d  src/node115-base/src/build_mode.rs
+3cdc4a8ad20f2cd0b6250d6350722d7e6736f6cebea4a2f897026f97cec2acd4  src/node115-base/src/registration.rs
+39fd69c54f04e8d94421b949ec2e45e427cd53d6c0f3df9b9ee2b57db1bf04bd  src/node115-base/src/registration/token.rs
+e363ab2c059a7fa466b1eac4407d09eb13c6fc86b674a53d93a8a4204210ce82  src/node115-base/src/runtime_utils.rs
+afdda10b1f18bce34e67fe48d415828c7f70dc04257d7cb94f6c47a89a2ea588  src/node115-db/src/db_home/publish.rs
+8af7bd9f1148e2f1d3a33975b1a1a129b318da4fbb651e228dceedd739265e53  src/node115-db/src/owned_db_home/directory.rs
+Build selected
+cargo rustc -j1 --offline --locked --release --manifest-path /home/user/storage-1223/build29/research/work-items/RE-009-i3910-process-lock/Cargo.toml --features node\,jemalloc --config profile.release.package.node115-base.codegen-units=2 -- -Clink-arg=-Wl\,--threads=1 -Clink-arg=-Wl\,--emit-relocs -Clink-arg=-Wl\,-Map=/home/user/storage-1223/build29/work/receipt/lock35/selected/link.map -Cllvm-args=-import-instr-limit=190 -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250 -Csave-temps
+2971884755236a8c0c532a32a8df2241f20226c86accaa7e0a24d58e5518d146  probe
+6938510b4531a412da8dfae53ad470582ac9650370a7ccf11ca35efb919fec9d  link.map
+f16873be97000e51f67ca94fd352b7f50b769ddd07d055f8f02714dc19d64e31  build.log
+00000000000381c0 0000000000000579 T node115_db::owned_db_home::directory::OwnedDbDir::new
+0000000000035170 000000000000006b T node115_base::build_mode::cached_arguments
+00000000000351e0 000000000000093c t node115_base::build_mode::from_env
+0000000000035b20 00000000000001ba T node115_base::registration::Registration::strict
+00000000000d0c08 0000000000000020 b node115_base::registration::NAMES
+0000000000037170 000000000000011e T alloc::sync::Arc<T,A>::drop_slow
+0000000000036170 000000000000015b T <node115_base::registration::Registration as core::ops::drop::Drop>::drop
+Build defaults
+cargo rustc -j1 --offline --locked --release --manifest-path /home/user/storage-1223/build29/research/work-items/RE-009-i3910-process-lock/Cargo.toml --features node\,jemalloc --config profile.release.package.node115-base.codegen-units=2 -- -Clink-arg=-Wl\,--threads=1 -Clink-arg=-Wl\,--emit-relocs -Clink-arg=-Wl\,-Map=/home/user/storage-1223/build29/work/receipt/lock35/defaults/link.map
+5f4a348470cc7af5618f4558fe701fdbb926ab96b786bfff1bf61e38f19da324  probe
+b88b3855c922936f6a7dee23862797969ed60d04e16abdb5689159ce7ea01f74  link.map
+8625715aed53ed44f0c9d32059fd04a22fe42dfe232c4040bbbe149741628a70  build.log
+00000000000373d0 0000000000000579 T node115_db::owned_db_home::directory::OwnedDbDir::new
+0000000000034700 000000000000006b T node115_base::build_mode::cached_arguments
+0000000000034770 00000000000005bc t node115_base::build_mode::from_env
+0000000000034d30 00000000000001ba T node115_base::registration::Registration::strict
+00000000000c54c8 0000000000000020 b node115_base::registration::NAMES
+0000000000036380 000000000000011e T alloc::sync::Arc<T,A>::drop_slow
+0000000000035380 000000000000015b T <node115_base::registration::Registration as core::ops::drop::Drop>::drop
+Build system
+cargo rustc -j1 --offline --locked --release --manifest-path /home/user/storage-1223/build29/research/work-items/RE-009-i3910-process-lock/Cargo.toml --features node --config profile.release.package.node115-base.codegen-units=2 -- -Clink-arg=-Wl\,--threads=1 -Clink-arg=-Wl\,--emit-relocs -Clink-arg=-Wl\,-Map=/home/user/storage-1223/build29/work/receipt/lock35/system/link.map -Cllvm-args=-import-instr-limit=190 -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+a4f28ffa9336139c11d75f7f57c57e3991d68368a2deba5050b283e0206bf84f  probe
+bca5785ac153aed24c73af7753f391371cba6e27ee612053d4a251173e6078e5  link.map
+f06ad4c852c18b8a0f62600429f4ee73d39519c44b2a0c4c38461b021812d44f  build.log
+0000000000023f10 0000000000000575 T node115_db::owned_db_home::directory::OwnedDbDir::new
+0000000000020e90 000000000000006b T node115_base::build_mode::cached_arguments
+0000000000020f00 00000000000009ea t node115_base::build_mode::from_env
+00000000000218f0 00000000000001ba T node115_base::registration::Registration::strict
+000000000006aee8 0000000000000020 b node115_base::registration::NAMES
+0000000000022f20 0000000000000100 T alloc::sync::Arc<T,A>::drop_slow
+0000000000021f40 0000000000000153 T <node115_base::registration::Registration as core::ops::drop::Drop>::drop
+Build portable
+cargo rustc -j1 --offline --locked --release --manifest-path /home/user/storage-1223/build29/research/work-items/RE-009-i3910-process-lock/Cargo.toml --features jemalloc --config profile.release.package.node115-base.codegen-units=2 -- -Clink-arg=-Wl\,--threads=1 -Clink-arg=-Wl\,--emit-relocs -Clink-arg=-Wl\,-Map=/home/user/storage-1223/build29/work/receipt/lock35/portable/link.map -Cllvm-args=-import-instr-limit=190 -Cllvm-args=-funcspec-min-codesize-savings=0 -Cllvm-args=-funcspec-min-latency-savings=0 -Cllvm-args=-funcspec-min-function-size=250
+0c9e9a3080d3f07cc473c5983df9abb634dec0b0f4cbb7593be13bbf084e2dcb  probe
+24e3a5e2b1e30cd775de57422fa6e318fe5a671b0e10bb225ab1dd9024c35c8d  link.map
+f123886fe1b748d5095065eec7844a4660af9b74699f0439d662fe7501499d88  build.log
+0000000000036db0 0000000000000579 T node115_db::owned_db_home::directory::OwnedDbDir::new
+0000000000033c20 000000000000006b T node115_base::build_mode::cached_arguments
+0000000000033c90 000000000000093c t node115_base::build_mode::from_env
+00000000000345d0 0000000000000245 T node115_base::registration::Registration::strict
+00000000000cd708 0000000000000020 B node115_base::registration::NAMES
+0000000000035d40 000000000000011e T alloc::sync::Arc<T,A>::drop_slow
+0000000000034ce0 00000000000001b2 T <node115_base::registration::Registration as core::ops::drop::Drop>::drop

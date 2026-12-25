@@ -1,0 +1,938 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "object_sha256": "adc74e226e6ab51c1dae7c427c8563d96c9d4825ddffdcdd3dda12a13b0f72e8",
+ "windows": 25,
+ "by_component": {
+  "staking": 22,
+  "vaults": 3
+ },
+ "destinations": "read from #115: the key is compared as text, the call and the slot are filled and not shown to be right here",
+ "records": [
+  {
+   "id": "node115-w20-serde-json-b-282cb70",
+   "component": "staking",
+   "start": 42126192,
+   "end": 42126247,
+   "key": "allowed_validators",
+   "copies_of_key_in_rodata": 11,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h1b9dbce356c67432E",
+   "source_offset": 0,
+   "source_body_sha256": "213af9b2d4eb32a74b6a795465060236496b8b27d1cd0588ce931291783e7a56",
+   "compiled_body_sha256": "2d53256b79630dcb66e0f235d157c6b7b317d0e09bc64e2250fa7bc4996b3ef7",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 6254923
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 39509136
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-293aa20",
+   "component": "vaults",
+   "start": 43231776,
+   "end": 43231831,
+   "key": "user_states",
+   "copies_of_key_in_rodata": 28,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5d641dfc2abd3b6bE",
+   "source_offset": 55,
+   "source_body_sha256": "b730c9db64e7b28d6886bad43d9fd464b97961520a6a27ba94b930c781a550a6",
+   "compiled_body_sha256": "d6543e864fb1822099ce2ba08513766c598bd3ef72170ebbae7c717fd90ff68e",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 6285235
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 39548672
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-2ce4510",
+   "component": "staking",
+   "start": 47072528,
+   "end": 47072583,
+   "key": "user_states",
+   "copies_of_key_in_rodata": 28,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5d641dfc2abd3b6bE",
+   "source_offset": 110,
+   "source_body_sha256": "3f2bf57582647db11685c865d3bed890938bb5b390b03ebc5cd8786ab2019e85",
+   "compiled_body_sha256": "d6543e864fb1822099ce2ba08513766c598bd3ef72170ebbae7c717fd90ff68e",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 6343797
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 39525088
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-2ce4620",
+   "component": "staking",
+   "start": 47072800,
+   "end": 47072855,
+   "key": "validator_to_staged_rewards",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17he195fc5216b32397E",
+   "source_offset": 165,
+   "source_body_sha256": "ba7e86a09ac93b2cb2ba877501d4d67d5aead1f4d47c884b5c72a7c14c10e406",
+   "compiled_body_sha256": "41dd40b8a88cd002a8a613ea67b98ef1cdc32303177f09b0844031b9573f0706",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 6343740
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 39461248
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-2ce4d40",
+   "component": "staking",
+   "start": 47074624,
+   "end": 47074679,
+   "key": "validator_to_state",
+   "copies_of_key_in_rodata": 10,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hb7870910220e748aE",
+   "source_offset": 220,
+   "source_body_sha256": "66c6a1665b24adef91e2f6c717432c38248775ebb8edf255ab26c43e4bf3190c",
+   "compiled_body_sha256": "2d53256b79630dcb66e0f235d157c6b7b317d0e09bc64e2250fa7bc4996b3ef7",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 6343890
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 39502384
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-2ce51d0",
+   "component": "staking",
+   "start": 47075792,
+   "end": 47075847,
+   "key": "disabled_node_ips",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h2f5a57631ec23956E",
+   "source_offset": 275,
+   "source_body_sha256": "dcaf0bc751fae8f9bd0a02fc0f33ab86b4f85d73505653fbcf8be67d72a135c5",
+   "compiled_body_sha256": "b9ef0e0aa516a09728932aca00ee02153776d2bf14771052d5938f5717945af0",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 6343873
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 39539136
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-2ce5880",
+   "component": "staking",
+   "start": 47077504,
+   "end": 47077559,
+   "key": "retired_signers",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h65d650aa089f345eE",
+   "source_offset": 330,
+   "source_body_sha256": "76c5ee97fff7d6b613c202c68817589038971a3857f031fb1d439b9319b40342",
+   "compiled_body_sha256": "9e7e47fb553de9a2fa01dc3cf3d7ac976507091e116da713db604e532f062bf5",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 6343680
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 39461600
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-2ce5b70",
+   "component": "staking",
+   "start": 47078256,
+   "end": 47078311,
+   "key": "validator_to_profile",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h33eba6149895df0dE",
+   "source_offset": 385,
+   "source_body_sha256": "8834f998f07a89979b1db62ec725faea230d87ef512c405f87f7b91d176c6abf",
+   "compiled_body_sha256": "1fac143f9f4c5076decf3dd2c46d4e0e59b2a241a9773f69238581b3d237b85b",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 6343555
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 39430480
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-37ba420",
+   "component": "staking",
+   "start": 58434592,
+   "end": 58434647,
+   "key": "allowed_validators",
+   "copies_of_key_in_rodata": 11,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h1b9dbce356c67432E",
+   "source_offset": 440,
+   "source_body_sha256": "e6c199621a801a01f0109dfca44b57931ca365d037939016745e0f5e5f65ee34",
+   "compiled_body_sha256": "2d53256b79630dcb66e0f235d157c6b7b317d0e09bc64e2250fa7bc4996b3ef7",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 7985906
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 73841920
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-3d2b970",
+   "component": "staking",
+   "start": 64141680,
+   "end": 64141735,
+   "key": "validator_to_profile",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h33eba6149895df0dE",
+   "source_offset": 495,
+   "source_body_sha256": "a4ccd44450ae79d6ad3ffb2006ab49fa588b640f3ba5ea519d93c1e7cd7f8ae0",
+   "compiled_body_sha256": "1fac143f9f4c5076decf3dd2c46d4e0e59b2a241a9773f69238581b3d237b85b",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 8101883
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 73837952
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-3d2bc90",
+   "component": "staking",
+   "start": 64142480,
+   "end": 64142535,
+   "key": "validator_to_staged_rewards",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17he195fc5216b32397E",
+   "source_offset": 550,
+   "source_body_sha256": "c819e0d24d420b27c8d3e2cba3740c62e895cd67a512479c336dc0802f4425be",
+   "compiled_body_sha256": "41dd40b8a88cd002a8a613ea67b98ef1cdc32303177f09b0844031b9573f0706",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 8102068
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 73694496
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-3d2c0d0",
+   "component": "staking",
+   "start": 64143568,
+   "end": 64143623,
+   "key": "user_states",
+   "copies_of_key_in_rodata": 28,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5d641dfc2abd3b6bE",
+   "source_offset": 605,
+   "source_body_sha256": "7de75348763dfb21203793b603ef24d00b0204a00f5f9894773ab4e2f7b812c5",
+   "compiled_body_sha256": "d6543e864fb1822099ce2ba08513766c598bd3ef72170ebbae7c717fd90ff68e",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 8101039
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 73794784
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-3d2c2a0",
+   "component": "staking",
+   "start": 64144032,
+   "end": 64144087,
+   "key": "validator_to_state",
+   "copies_of_key_in_rodata": 10,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hb7870910220e748aE",
+   "source_offset": 660,
+   "source_body_sha256": "847fd53be70f25359a389d826a0dfe533023efd1f649f5ade622cbcf748a669e",
+   "compiled_body_sha256": "2d53256b79630dcb66e0f235d157c6b7b317d0e09bc64e2250fa7bc4996b3ef7",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 8102207
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 73831344
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-3d2c550",
+   "component": "staking",
+   "start": 64144720,
+   "end": 64144775,
+   "key": "retired_signers",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h65d650aa089f345eE",
+   "source_offset": 715,
+   "source_body_sha256": "a2c366c3f651dc31ee0b8ea9e0b81f020a9b16631bd8755bf5a5ef22e76a9fb6",
+   "compiled_body_sha256": "9e7e47fb553de9a2fa01dc3cf3d7ac976507091e116da713db604e532f062bf5",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 8102008
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 73843536
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-3d2d5a0",
+   "component": "staking",
+   "start": 64148896,
+   "end": 64148951,
+   "key": "disabled_node_ips",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h2f5a57631ec23956E",
+   "source_offset": 770,
+   "source_body_sha256": "dd413fe6f78c5a24d1a9114c1710f6c165c241a6ab4897def1e609f03ff8853b",
+   "compiled_body_sha256": "b9ef0e0aa516a09728932aca00ee02153776d2bf14771052d5938f5717945af0",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 8102190
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 73717904
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-44f43b0",
+   "component": "vaults",
+   "start": 72303536,
+   "end": 72303591,
+   "key": "user_states",
+   "copies_of_key_in_rodata": 28,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5d641dfc2abd3b6bE",
+   "source_offset": 825,
+   "source_body_sha256": "bb689621a9e08335148ddd1f79f0995b5a80f8dcd1f24c8b54b6b1fb4b4f5a76",
+   "compiled_body_sha256": "d6543e864fb1822099ce2ba08513766c598bd3ef72170ebbae7c717fd90ff68e",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 8193993
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 73806768
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-4e0aa50",
+   "component": "vaults",
+   "start": 81832528,
+   "end": 81832583,
+   "key": "user_states",
+   "copies_of_key_in_rodata": 28,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5d641dfc2abd3b6bE",
+   "source_offset": 880,
+   "source_body_sha256": "033c92f3574deea3133fa817a8178d69e8adac9a22c555eb1b53eac61b18c119",
+   "compiled_body_sha256": "d6543e864fb1822099ce2ba08513766c598bd3ef72170ebbae7c717fd90ff68e",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 9527418
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 84512624
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-5209bd0",
+   "component": "staking",
+   "start": 86023120,
+   "end": 86023175,
+   "key": "allowed_validators",
+   "copies_of_key_in_rodata": 11,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h1b9dbce356c67432E",
+   "source_offset": 935,
+   "source_body_sha256": "d2d2185ee83cf8129075df7faaee7146beb510f2cec7be120758aa6860794bd3",
+   "compiled_body_sha256": "2d53256b79630dcb66e0f235d157c6b7b317d0e09bc64e2250fa7bc4996b3ef7",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 9566410
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 84437680
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-5670570",
+   "component": "staking",
+   "start": 90637680,
+   "end": 90637735,
+   "key": "native_token_reserve",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h6b7b3620ce8d3573E",
+   "source_offset": 990,
+   "source_body_sha256": "6ae6f5d1bfe2dcd263565f4855691f2f148369bc9c449b784144f9220f162ceb",
+   "compiled_body_sha256": "1fac143f9f4c5076decf3dd2c46d4e0e59b2a241a9773f69238581b3d237b85b",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 9606238
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 84327200
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-56712d0",
+   "component": "staking",
+   "start": 90641104,
+   "end": 90641159,
+   "key": "validator_to_state",
+   "copies_of_key_in_rodata": 10,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hb7870910220e748aE",
+   "source_offset": 1045,
+   "source_body_sha256": "bd89ef5576b918fcb17ba143a007f3f43df49a565664efd0541087d1edc6b57e",
+   "compiled_body_sha256": "2d53256b79630dcb66e0f235d157c6b7b317d0e09bc64e2250fa7bc4996b3ef7",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 9606422
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 84375408
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-5671790",
+   "component": "staking",
+   "start": 90642320,
+   "end": 90642375,
+   "key": "validator_to_profile",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h33eba6149895df0dE",
+   "source_offset": 1100,
+   "source_body_sha256": "9ba90284d3d0e532f4a879ca6fbb5180b002aabaa42359cf446ab7a7214d2f62",
+   "compiled_body_sha256": "1fac143f9f4c5076decf3dd2c46d4e0e59b2a241a9773f69238581b3d237b85b",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 9606098
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 84521472
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-5671db0",
+   "component": "staking",
+   "start": 90643888,
+   "end": 90643943,
+   "key": "disabled_node_ips",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h2f5a57631ec23956E",
+   "source_offset": 1155,
+   "source_body_sha256": "977ffb598b9d2345c02480a81d8384f139fda56905e0f202b5de340220fa4f39",
+   "compiled_body_sha256": "b9ef0e0aa516a09728932aca00ee02153776d2bf14771052d5938f5717945af0",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 9606405
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 84372256
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-56721d0",
+   "component": "staking",
+   "start": 90644944,
+   "end": 90644999,
+   "key": "retired_signers",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h65d650aa089f345eE",
+   "source_offset": 1210,
+   "source_body_sha256": "99c67efb56cb02c0a395341d0c0efef1eff3454d9d1a718db6971a14bdac2a09",
+   "compiled_body_sha256": "9e7e47fb553de9a2fa01dc3cf3d7ac976507091e116da713db604e532f062bf5",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 9606223
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 84446576
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-5672580",
+   "component": "staking",
+   "start": 90645888,
+   "end": 90645943,
+   "key": "user_states",
+   "copies_of_key_in_rodata": 28,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5d641dfc2abd3b6bE",
+   "source_offset": 1265,
+   "source_body_sha256": "4f974b6e7765902ecf27a8cc62cb9ea4d62055195b0471d5bafb57694b19e4e6",
+   "compiled_body_sha256": "d6543e864fb1822099ce2ba08513766c598bd3ef72170ebbae7c717fd90ff68e",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 9605349
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 84494144
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  },
+  {
+   "id": "node115-w20-serde-json-b-5672760",
+   "component": "staking",
+   "start": 90646368,
+   "end": 90646423,
+   "key": "validator_to_staged_rewards",
+   "copies_of_key_in_rodata": 8,
+   "symbol": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17he195fc5216b32397E",
+   "source_offset": 1320,
+   "source_body_sha256": "fcf59da57a22235a693308aae13e39af525390687ef979b7ebcfea8e06207dee",
+   "compiled_body_sha256": "41dd40b8a88cd002a8a613ea67b98ef1cdc32303177f09b0844031b9573f0706",
+   "placed": [
+    {
+     "offset": 11,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "destination": 9606283
+    },
+    {
+     "offset": 21,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "destination": 84494512
+    },
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "destination": 105777928
+    }
+   ],
+   "relocations": [],
+   "raw_equal": true
+  }
+ ]
+}

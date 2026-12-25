@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "address": 1550644,
+      "boundary_basis": "Complete search pair, complete FDE or semantic LSDA of the PROGRAM callback",
+      "component": "node-runtime",
+      "evidence": "research/work-items/RE-009-i3910-program-proof/records.json",
+      "id": "node115-runtime-program-lsda-17a934",
+      "label": "PROGRAM callback LSDA (0x15689d0)",
+      "section": ".gcc_except_table",
+      "size": 18,
+      "source": {
+        "body_sha256": "79aea7f25b2c086e788166ef61256b2b430fece64555f7d42b3d146b5e7f7b13",
+        "encoding": "binary",
+        "length": 18,
+        "offset": 92,
+        "path": "research/work-items/RE-009-i3910-program-proof/unwind.bin"
+      },
+      "source_kind": "Rust compiler unwind record placed between outside FDE and LSDA owners",
+      "target": "node115",
+      "target_body_sha256": "79aea7f25b2c086e788166ef61256b2b430fece64555f7d42b3d146b5e7f7b13"
+    },
+    {
+      "address": 12206500,
+      "boundary_basis": "Complete search pair, complete FDE or semantic LSDA of the PROGRAM callback",
+      "component": "node-runtime",
+      "evidence": "research/work-items/RE-009-i3910-program-proof/records.json",
+      "id": "node115-runtime-program-header-ba41a4",
+      "label": "PROGRAM callback HEADER (0x15689d0)",
+      "section": ".eh_frame_hdr",
+      "size": 8,
+      "source": {
+        "body_sha256": "b8fbe1a55da947c40244b90505730b9db5a95bb11a06266c000fc47484e31ec7",
+        "encoding": "binary",
+        "length": 8,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-program-proof/unwind.bin"
+      },
+      "source_kind": "Rust compiler unwind record placed between outside FDE and LSDA owners",
+      "target": "node115",
+      "target_body_sha256": "b8fbe1a55da947c40244b90505730b9db5a95bb11a06266c000fc47484e31ec7"
+    },
+    {
+      "address": 17111236,
+      "boundary_basis": "Complete search pair, complete FDE or semantic LSDA of the PROGRAM callback",
+      "component": "node-runtime",
+      "evidence": "research/work-items/RE-009-i3910-program-proof/records.json",
+      "id": "node115-runtime-program-fde-10518c4",
+      "label": "PROGRAM callback FDE (0x15689d0)",
+      "section": ".eh_frame",
+      "size": 84,
+      "source": {
+        "body_sha256": "5ba02d76c5eb6d6ea17d5177b23a8ce59a1709c1cc57183543f06b0adca65e3c",
+        "encoding": "binary",
+        "length": 84,
+        "offset": 8,
+        "path": "research/work-items/RE-009-i3910-program-proof/unwind.bin"
+      },
+      "source_kind": "Rust compiler unwind record placed between outside FDE and LSDA owners",
+      "target": "node115",
+      "target_body_sha256": "5ba02d76c5eb6d6ea17d5177b23a8ce59a1709c1cc57183543f06b0adca65e3c"
+    }
+  ]
+}

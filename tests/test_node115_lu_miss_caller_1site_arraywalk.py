@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET_REL = os.path.join("research", "work-items",
@@ -44,12 +45,8 @@ def check(label, ok, detail=""):
         print("FAIL: " + label + " :: " + detail)
 
 
-def run_verifier(cwd):
-    # Share one fingerprint-validated priors cache across the temp runs
-    # (see the verifier); the first run collects fresh, the rest reuse it.
-    env = dict(os.environ)
-    env["HL_PRIORS_CACHE"] = os.path.join(
-        os.path.dirname(ROOT), "scratch-hl320", "priors_cache.json")
+def run_verifier(cwd, cache_path):
+    env = dict(os.environ, HL_PRIORS_CACHE=cache_path)
     r = subprocess.run([sys.executable, VERIFIER_REL],
                        cwd=cwd, capture_output=True, text=True, timeout=900,
                        env=env)
@@ -100,9 +97,14 @@ def write_bytes(path, data):
 
 
 def main():
+    with tempfile.TemporaryDirectory() as folder:
+        return run_checks(os.path.join(folder, "priors.json"))
+
+
+def run_checks(cache_path):
     # 1. clean temp copy passes
     wt = make_temp("clean")
-    code, out = run_verifier(wt)
+    code, out = run_verifier(wt, cache_path)
     check("clean temp copy verifier exit 0", code == 0, out[-500:])
     m = re.search(r"PASS count: (\d+), FAIL count: (\d+)", out)
     check("clean temp copy reports 0 fails",
@@ -120,7 +122,7 @@ def main():
     hb = bytearray(read_bytes(p["hex"]))
     hb[10] ^= 0xFF
     write_bytes(p["hex"], bytes(hb))
-    code, _ = run_verifier(wt)
+    code, _ = run_verifier(wt, cache_path)
     check("hex flip tamper fails", code != 0)
     shutil.rmtree(wt)
 
@@ -131,11 +133,11 @@ def main():
     rec = json.loads(orig_records.decode())
     rec["census"]["strict"] = 899
     write_bytes(p["records"], json.dumps(rec).encode())
-    code, _ = run_verifier(wt)
+    code, _ = run_verifier(wt, cache_path)
     check("strict-count change tamper fails", code != 0)
     # revert must restore BYTES, not a json.dump rewrite (MANIFEST hash)
     write_bytes(p["records"], orig_records)
-    code, _ = run_verifier(wt)
+    code, _ = run_verifier(wt, cache_path)
     check("byte-exact revert passes again", code == 0)
     shutil.rmtree(wt)
 
@@ -145,7 +147,7 @@ def main():
     rec = json.loads(read_bytes(p["records"]).decode())
     rec["lu_miss_sites"][0]["site"] = "0x635f30c"
     write_bytes(p["records"], json.dumps(rec).encode())
-    code, _ = run_verifier(wt)
+    code, _ = run_verifier(wt, cache_path)
     check("call-site change tamper fails", code != 0)
     shutil.rmtree(wt)
 
@@ -161,8 +163,28 @@ def main():
         "lock_sub": 0, "lock_add": 0, "ret_sites": [], "tail_jump_exits": [],
     })
     write_bytes(p["records"], json.dumps(rec).encode())
-    code, _ = run_verifier(wt)
+    code, _ = run_verifier(wt, cache_path)
     check("injected partial overlap tamper fails", code != 0)
+    shutil.rmtree(wt)
+
+    # A sibling claim grows by one byte into this #115 window. The path
+    # and JSON length stay unchanged across both verifier processes.
+    wt = make_temp("prior-edit")
+    peer = os.path.join(wt, "research", "work-items", "adjacent")
+    os.mkdir(peer)
+    path = os.path.join(peer, "records.json")
+    initial = b'{"windows":["0x635e2d0..0x635e2e0"]}'
+    edited = initial.replace(b"0x635e2e0", b"0x635e2e1")
+    write_bytes(path, initial)
+    code, out = run_verifier(wt, cache_path)
+    check("adjacent prior passes", code == 0, out[-500:])
+    check("cache includes adjacent prior",
+          any(p.endswith("adjacent/records.json")
+              for p, _ in json.loads(read_bytes(cache_path))["fingerprint"]))
+    write_bytes(path, edited)
+    code, out = run_verifier(wt, cache_path)
+    check("same-size prior edit must fail disjointness",
+          code != 0 and "FAIL: disjointness NONE" in out, out[-500:])
     shutil.rmtree(wt)
 
     # 6. independent recounts from the real exhibit

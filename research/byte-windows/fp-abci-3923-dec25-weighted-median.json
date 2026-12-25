@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-abci-3923-dec25-weighted-median-41f9720",
+      "target": "node115",
+      "component": "abci",
+      "label": "Stake-weighted median of the validators' prices (0x41f9720)",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
+      "start": 69179168,
+      "end": 69180180,
+      "target_body_sha256": "f90f41aaf49eb45791fe6a680ed26fca852dd199ba754dda3347e4ef14f2e8a8",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
+      "source": {
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 555960,
+        "length": 1012,
+        "body_sha256": "f90f41aaf49eb45791fe6a680ed26fca852dd199ba754dda3347e4ef14f2e8a8"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-3923-dec25-weighted-median-41f9720",
+        "target": "node115",
+        "component": "abci",
+        "label": "Stake-weighted median of the validators' prices (0x41f9720)",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 69179168,
+        "end": 69180180,
+        "target_body_sha256": "f90f41aaf49eb45791fe6a680ed26fca852dd199ba754dda3347e4ef14f2e8a8",
+        "evidence": "research/work-items/RE-009-i3923-abci-dec25-weighted-median/records.json",
+        "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-dec25-weighted-median/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1012,
+          "body_sha256": "009c2ae1b19820945a2313d08733a87ecf980b5a3d3d90df9e26089baf77e20d"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-dec25-weighted-median/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}
