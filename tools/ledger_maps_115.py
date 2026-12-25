@@ -245,12 +245,10 @@ def decode_one(code, i, va):
         p66 |= code[i] == 0x66
         rep = {0xf2: 'f2', 0xf3: 'f3'}.get(code[i], rep)
         if code[i] in (0x66, 0xf2, 0xf3):
-            # The last of 66/F2/F3 is the mandatory SSE prefix:
-            # f2 66 0f 10 is movupd (not movsd), 66 f2 0f 70 is
-            # pshuflw (not pshufd), f3 66 0f bc is bsf (not tzcnt).
-            # p66/rep alone lose that order; 66 still counts as the
-            # operand-size prefix for the GPR forms below.
-            mand = code[i]
+            # The mandatory SSE prefix is the last F2/F3, or else 66:
+            # f2 66 0f 10 and 66 f2 0f 10 are both movsd.
+            if code[i] != 0x66 or not mand:
+                mand = code[i]
         i += 1
     rex = code[i] if code[i] & 0xf0 == 0x40 else 0
     i += 1 if rex else 0

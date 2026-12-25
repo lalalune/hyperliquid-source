@@ -67,21 +67,16 @@ def _require_fields(obj, *names):
 
 
 def _mandatory_prefix(data, insn):
-    """Last of 66/F2/F3 before the opcode, plus any F0/67 prefix.
+    """F2/F3 (the last one) or else 66, plus any F0/67 prefix.
 
-    The last mandatory prefix wins: f2 66 0f 58 is addpd (not the
-    addsd that 66 f2 0f 58 is), and f3 66 0f 28 is movapd while
-    66 f3 0f 28 is #UD.  The shared decoder keeps only wide16/rep,
-    so re-read the prefix bytes.  F0 (lock) is #UD on these SSE
-    forms and 67 truncates the effective address to 32 bits,
+    F2/F3 wins over 66 in either order: f2 66 0f 58 is addsd, and
+    0f 28 with F3 is #UD with a 66 too.  F0 (lock) is #UD on these
+    SSE forms and 67 truncates the effective address to 32 bits,
     which the shared operand() does not model.
     """
-    mand, bad, i = 0, False, insn.off
+    mand, bad, i = insn.rep or (0x66 if insn.wide16 else 0), False, insn.off
     while data[i] in cpu.PREFIXES:
-        if data[i] in (0x66, 0xF2, 0xF3):
-            mand = data[i]
-        elif data[i] in (0xF0, 0x67):
-            bad = True
+        bad = bad or data[i] in (0xF0, 0x67)
         i += 1
     return mand, bad
 

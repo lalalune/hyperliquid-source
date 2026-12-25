@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Mandatory-prefix order and m128 alignment (#115).
 
-The last of 66/F2/F3 is the mandatory SSE prefix.  hyperliquidity_
-ladder's helper claimed F2/F3 wins over 66 in either order, so
-f2 66 0f 58 (addpd) ran as addsd and f3 66 0f 28 (movapd) was
-refused; ledger_maps kept only p66/rep booleans, so f2 66 0f 10
-(movupd) decoded as movsd, 66 f2 0f 70 as pshufd instead of
-pshuflw, f3 66 0f bc (bsf) as tzcnt, and f3 0f 10 (movss) as a
-64-bit movups.  Its legacy-SSE m128 sources also loaded any
-address; they must be 16-byte aligned (#GP otherwise).
+F2/F3 is the mandatory SSE prefix in front of or behind a 66, and of
+F2 and F3 the last one wins (run natively on x86-64).  ledger_maps
+tested p66 first, so 66 f2 0f 70 decoded as pshufd instead of
+pshuflw, and f3 0f 10 (movss) as a 64-bit movups.  Its legacy-SSE
+m128 sources also loaded any address; they must be 16-byte aligned
+(#GP otherwise).
 """
 import importlib.util
 import pathlib
@@ -63,29 +61,23 @@ def decode(hexbytes):
 
 
 class LadderMandatoryPrefix(unittest.TestCase):
-    def test_scalar_double_needs_f2_last(self):
-        # f2 0f 58 c1 addsd and 66 f2 0f 58 c1 (F2 last) controls.
-        for code in ("f20f58c1", "66f20f58c1"):
+    def test_scalar_double_with_66_in_either_order(self):
+        for code in ("f20f58c1", "66f20f58c1", "f2660f58c1"):
             machine = ladder_machine(code)
             machine.step()
             self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (4.0, 9.0))
-        # f2 66 0f 58 c1 is addpd, not modelled: refused, xmm intact.
-        # f2 66 0f 10 c1 movupd / 66 f2 0f 2e c1 (#UD) likewise.
-        for code in ("f2660f58c1", "f2660f10c1", "66f20f2ec1",
+        # 0f 2e with F2 and 0f 28 with F3 are #UD, 66 or not.
+        for code in ("66f20f2ec1", "f2660f2ec1", "f3660f28c1", "66f30f28c1",
                      "f0660f57c1", "67660f57c1"):
             machine = ladder_machine(code)
             with self.assertRaises(LADDER.cpu.ToolError):
                 machine.step()
             self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (1.5, 9.0))
 
-    def test_packed_forms_need_66_last(self):
-        # f2 66 0f 5c c1 subpd (66 last) and f3 66 0f 28 c1 movapd.
-        machine = ladder_machine("f2660f5cc1")
+    def test_subpd_and_subsd(self):
+        machine = ladder_machine("660f5cc1")
         machine.step()
         self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (-1.0, 2.0))
-        machine = ladder_machine("f3660f28c1")
-        machine.step()
-        self.assertEqual(struct.unpack("<dd", machine.xmm[0]), (2.5, 7.0))
         # 66 f2 0f 5c c1 is subsd: only the low qword changes.
         machine = ladder_machine("66f20f5cc1")
         machine.step()
@@ -104,27 +96,27 @@ class LadderMandatoryPrefix(unittest.TestCase):
 
 
 class LedgerMandatoryPrefix(unittest.TestCase):
-    def test_decode_by_last_mandatory_prefix(self):
+    def test_decode_by_mandatory_prefix(self):
         cases = {
             "f20f10c1": "movsd", "66f20f10c1": "movsd",
-            "f2660f10c1": "movupd", "0f10c1": "movups",
-            "f3660f28c1": "movapd", "0f28c1": "movaps",
-            "66f20f7001": "pshuflw", "f2660f7001": "pshufd",
+            "f2660f10c1": "movsd", "0f10c1": "movups",
+            "660f28c1": "movapd", "0f28c1": "movaps",
+            "66f20f7001": "pshuflw", "f2660f7001": "pshuflw", "660f7001": "pshufd",
             "660f6fc1": "movdqa", "66f30f6fc1": "movdqu",
-            "f3660f6fc1": "movdqa",
-            "f20f58c1": "addsd", "f2660f5cc1": "subpd",
+            "f3660f6fc1": "movdqu",
+            "f20f58c1": "addsd", "f2660f5cc1": "subsd", "660f5cc1": "subpd",
             "660f57c1": "xorpd", "0f57c1": "xorps",
-            "f30fbcc1": "tzcnt",
+            "f30fbcc1": "tzcnt", "f3660fbcc1": "tzcnt",
         }
         for code, op in cases.items():
             self.assertEqual(decode(code).op, op, code)
 
     def test_invalid_or_unmodelled_prefix_forms_refused(self):
         # 66 f3 0f 28 (#UD), f3 0f 10 movss (unmodelled),
-        # 66 f2 0f 76 / 66 f2 0f 2e (#UD), f3 66 0f bc bsf
-        # (unmodelled), 66 0f d7 00 pmovmskb memory source (#UD).
-        for code in ("66f30f28c1", "f30f10c1", "66f20f76c1",
-                     "66f20f2ec1", "f3660fbcc1", "660fd700"):
+        # 66 f2 0f 76 / 66 f2 0f 2e (#UD), 66 0f d7 00 pmovmskb
+        # memory source (#UD).
+        for code in ("66f30f28c1", "f3660f28c1", "f30f10c1", "66f20f76c1",
+                     "66f20f2ec1", "660fd700"):
             with self.assertRaises(LEDGER.EvidenceError, msg=code):
                 decode(code)
         # Register pmovmskb control.
