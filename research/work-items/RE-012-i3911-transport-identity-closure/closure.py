@@ -27,6 +27,7 @@ import engine  # noqa: E402
 COMPONENT = 'transport'
 LIST = ITEMS / 'RE-012-i3911-transport-binary-inventory/transport.tsv'
 FILLED = ('RE-012-i3911-transport-relocations-final',)
+PREDICTED = 'RE-006-node115-transport-4of4-dec24-read-fields-wave'
 SERIES = 'RE-006-node115-transport-4of4-dec24-raw-equal-wave'
 PLACED = ('RE-006-i3911-transport-dec24-own-window-placement', 'RE-006-i3911-transport-dec24-rate-window-placement')
 # Data that cannot have a data window, with the packet that compares it with a compiled object.
@@ -180,6 +181,9 @@ def supports():
         for r in json.loads((ITEMS / name / 'records.json').read_text())['records']:
             start = r['start'] if isinstance(r['start'], int) else int(r['start'], 16)
             blind |= {(start, x['offset']) for x in r['fields'] if x.get('equal') is True}
+    for folder in sorted(ITEMS.glob(PREDICTED + '*')):
+        for r in json.loads((folder / 'records.json').read_text())['windows']:
+            blind |= {(int(r['start'], 16), x['offset']) for x in r['fields'] if x.get('equal') is True}
     for key in blind:
         if out.get(key) != 'predicted':
             out[key] = 'placed blind'

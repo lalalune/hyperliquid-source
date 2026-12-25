@@ -2,7 +2,7 @@
 
 - Component: `transport`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read as data, never run.
-- This packet matches no function and changes no window, owner or gate. Whether the gate can be set is for an independent review.
+- This packet changes three registry rows, named below. It changes no owner or gate. Whether the gate can be set is for an independent review.
 
 ## Question
 
@@ -35,25 +35,36 @@ cannot compare it. [Data wave 8](../RE-006-node115-transport-4of4-dec24-data-wav
 
 | Support | Operands |
 | --- | ---: |
-| placed without reading the window, by the raw-equal waves of the RE-006 series or the two window placements | 1,911 |
+| placed without reading the window, by the raw-equal and read-fields waves of the RE-006 series or the two window placements | 2,416 |
 | predicted by [transport-relocations-final](../RE-012-i3911-transport-relocations-final/README.md) | 93 |
-| read from #115, and supported by an equal body, constant, table or peer | 82 |
-| **read from #115, nothing else than the operand's type supports it** | **713** |
+| read from #115, and supported by an equal body, constant or peer | 28 |
+| **read from #115, nothing else than the operand's type supports it** | **262** |
 | placed by the packet that matched the function; not classified here | 1,646 |
 
-Reading is allowed by the owner's decision of 2026-12-17. The waves use rules such as "nearest copy", some of them chosen with the values
-known; their packets say where. Some of the packets behind the 1,646 say
-that they did not read the window. This was not checked again. Three fields of 0x4784130 among them are read (wave 10).
+Correction: the first version of this packet (9c1dc57cfa) gave 713 instead of 262. It did not use the
+[read-fields waves](../RE-006-node115-transport-4of4-dec24-read-fields-wave2/README.md), which were already on main. Those give 295 fields that are only
+read. Here they are 298: the same 295 and three of 0x4784130. Eight of the 298 stay inside their function, so 290 are in the table.
 
-**A wrong source can hide behind a read field.** Two checks look for it:
+Reading is allowed by the owner's decision of 2026-12-17. The waves use rules such as "nearest copy", some of them chosen with the values
+known; their packets say where. Some of the packets behind the 1,646 say that they did not read the window. This was not checked again.
+
+**A wrong source can hide behind a read field.** Four checks look for it:
 
 - *Names.* 1,237 operands to functions have a recorded compiled name, 217 names in all. 205 names lead to one body each in #115. The other 12 are
   generic names without their type arguments, or stand-in message types; `NAMES_OF_SEVERAL` lists them. No other name leads to two different bodies.
-- *Contents.* An audit of what compiled operands point to (`RE-001-node115-operand-content-audit`) was not on main when this was
-  written. Its draft had 1,276 data operands in 176 transport windows: 584 equal, 206 with only another path or line in a panic Location, 22 different, 464 without
-  recorded content. Of the 22, one was the wrong `savep` closure and one the path template of 0x4784130; rows with the right source replaced both
-  in [last-six-rows](../RE-012-i3911-transport-last-six-rows/README.md). The other 20 reach an object of the right shape whose *function* has another body in the harness: the initializers
-  of `LazyLock` statics (0x64f01c0, 0x64f0190, 0x64fdc60, 0x64fdc70, 0x64fdcb0) and one action closure of the lock profiles (0x64965c8).
+- *Contents.* The [content audit](../RE-001-node115-operand-content-audit/README.md) compared 1,276 data operands: 584 equal, 206 with only another path or
+  line in a panic Location, 22 different, **464 without recorded content, still open**. Of the 22, the wrong `savep` closure and the path template of
+  0x4784130 are replaced by [last-six-rows](../RE-012-i3911-transport-last-six-rows/README.md). The other 20 reach an object whose function has another
+  body in the harness. [statics.tsv](statics.tsv) names the function of #115 behind each. For 13 it is matched by a packet of its own. For **7 it is
+  0x1568de0**, the initializer of the build-mode static 0x64f01c0: a foundation function of 2,364 bytes that is not matched.
+- *Predictions.* 46 values of the read-fields waves were wrong. [predictions.tsv](predictions.tsv) has the reason for each, and none shows a wrong source: 18
+  name another copy of the same code, 8 an equal constant, 12 another compiled form of the function (for example 209 and 173 bytes of
+  `drop_in_place<io::Error>`), 5 miss the drop function that frees the fields of `Observer`, and 3 miss the error closure with the right text. For the
+  item type of `Rx::pop` in 0x5ab6df0 only the size, 16 bytes, is known; the type in the source is a stand-in.
+- *Reused bodies.* Three file reader closures, 0x26a4020, 0x26a40c0 and 0x26a4140, were registered with the body of another closure, for 0x26a40c0 one with
+  another text. Raw-equal wave 1 had compiled each and placed all fields without reading them. The rows now use those bodies ([rows.json](rows.json)).
+  0x2d4e520 still has the body of 0x476f710; a wave placed 6 of its fields without reading, one of them a callee in which the two differ.
+  0x47614a0 has the body of 0x4810da0, and only the shape supports that.
 
 **Function list.** 13 of the 248 are doubtful as transport and 62 are kept only because nothing contradicts their owner on main. Ten of the doubtful
 ones, file reader and writer closures, are to go to foundation by a ruling of the session that works on it; that move has not landed.
@@ -80,6 +91,7 @@ destination is checked, their type is not. 17 of these, in 0x58610b0, are record
 P=research/work-items/RE-012-i3911-transport-identity-closure
 python3 -B $P/closure.py --check       # measures again; fails if a point got worse, names functions that joined or left the list
 python3 -B $P/closure.py --self-test   # one defect per control, each must be reported at its point
+python3 -B $P/sources.py --check --self-test   # the three tables behind the checks for wrong sources
 python3 -m unittest tests.test_transport_identity_closure_115
 ```
 
