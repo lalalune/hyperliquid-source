@@ -68,10 +68,17 @@ def sections(data):
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize, shnum, shstrndx = struct.unpack_from('<HHH', data, 0x3a)
     raw = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * shentsize) for i in range(shnum)]
-    stroff = raw[shstrndx][4]
+    stroff, strsize = raw[shstrndx][4], raw[shstrndx][5]
+    if stroff + strsize > len(data):
+        raise EvidenceError('.shstrtab escapes ELF image')
+    strend = stroff + strsize
     out = {}
     for name, typ, _flags, addr, off, size, *_ in raw:
-        end = data.index(b'\0', stroff + name)
+        if name >= strsize:
+            raise EvidenceError(f'section name offset {name} outside .shstrtab')
+        end = data.find(b'\0', stroff + name, strend)
+        if end < 0:
+            raise EvidenceError('unterminated section name in .shstrtab')
         out[data[stroff + name:end].decode()] = (addr, off, size, typ)
     return out
 
@@ -176,11 +183,16 @@ class Fdes:
 
     def cie_r_encoding(self, cie):
         img = self.img
-        body = img.read(cie + 4, 64)
+        cie_len = struct.unpack_from('<I', img.read(cie, 4), 0)[0]
+        if cie_len < 6:
+            raise EvidenceError('truncated CIE record')
+        body = img.read(cie + 4, min(64, cie_len))
         if struct.unpack_from('<I', body, 0)[0] != 0:
             raise EvidenceError('CIE id is not zero')
         version = body[4]
-        end = body.index(b'\0', 5)
+        end = body.find(b'\0', 5)
+        if end < 0:
+            raise EvidenceError('unterminated CIE augmentation string')
         aug = body[5:end].decode()
         i = end + 1
         _, i = uleb(body, i)
