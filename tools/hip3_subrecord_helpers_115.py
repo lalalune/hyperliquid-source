@@ -334,6 +334,11 @@ def decode(image, va):
         reg, rm, sub = modrm()
         if sub == 0:
             kw.update(op='inc', rm=rm)
+        elif sub == 1:
+            # DEC r/m (FF /1): the decrement sibling of the modelled
+            # INC r/m (FF /0); same operand size rules (66h = r/m16,
+            # REX.W = r/m64, otherwise r/m32).
+            kw.update(op='dec', rm=rm)
         elif sub == 2 and rm[0] == 'mem' and rm[5] and not (opsize16 and not w):
             kw.update(op='call_ind', rm=rm)
         elif sub == 2 and rm[0] == 'mem' and not (opsize16 and not w):
@@ -552,9 +557,14 @@ class Machine:
                 if ins.ext == 'aligned' and addr % 16:
                     raise Reject('misaligned movaps at 0x%x' % pc)
                 self.store(addr, self.xmm[ins.reg], 16)
-            elif op == 'inc':
-                r = (self.get(ins.rm, size) + 1) & m
+            elif op in ('inc', 'dec'):
+                # INC/DEC preserve CF; ZF from the result, OF only
+                # on the signed boundary (0x7f..+1 / 0x80..-1), so a
+                # following jno sees a defined overflow flag.
+                a = self.get(ins.rm, size)
+                r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
+                self.of = a == (m >> 1) if op == 'inc' else a == (m >> 1) + 1
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja'):
                 take = {'je': self.zf, 'jne': not self.zf, 'jb': self.cf, 'jae': not self.cf,
