@@ -226,6 +226,24 @@ impl<'a> Decode<'a> for PricePair<'a> {
     }
 }
 
+/// A `pxs` element of SetGlobalAction. Either half can be nil.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GlobalPxs<'a>(pub Option<&'a str>, pub Option<&'a str>);
+
+impl WriteValue for GlobalPxs<'_> {
+    fn write(self, w: &mut Writer) -> Result<(), LengthOverflow> {
+        w.array(2)?;
+        self.0.write(w)?;
+        self.1.write(w)
+    }
+}
+impl<'a> Decode<'a> for GlobalPxs<'a> {
+    fn read(r: &mut Reader<'a>) -> Option<Self> {
+        r.expect(0x92)?;
+        Some(Self(Decode::read(r)?, Decode::read(r)?))
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ScalarUpdates<'a> {
     pub usdt_usdc_px: Option<&'a str>,
