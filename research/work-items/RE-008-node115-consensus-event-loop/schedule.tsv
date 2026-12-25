@@ -1,0 +1,50 @@
+run	ms	kind	what	detail
+idle	0	arm	primary	3900 ms
+idle	0	call	is_proposer	
+idle	0	arm	leader	1100 ms
+idle	0	call	try_propose	
+idle	100	event	4	
+idle	100	ticker	60 s	
+idle	200	event	4	to 1100, every 100 ms
+idle	1100	event	3	
+idle	1200	event	4	to 3800, every 100 ms
+idle	3900	event	2	
+idle	3900	event	4	to 10000, every 100 ms
+idle	10000	event	5	
+idle	10100	event	4	to 20000, every 100 ms
+idle	20000	event	5	
+idle	20100	event	4	
+busy	0	arm	primary	3900 ms
+busy	0	call	is_proposer	
+busy	0	call	try_propose	
+busy	100	event	4	
+busy	130	ticker	60 s	
+busy	230	event	4	to 880, every 130 ms
+messages	0	arm	primary	3900 ms
+messages	0	call	is_proposer	
+messages	0	call	try_propose	
+messages	20	event	0	
+messages	20	filter	2	
+messages	20	send	1	
+messages	20	send	2	
+messages	20	ticker	60 s	
+messages	40	event	1	
+messages	40	filter	2	
+messages	40	send	17	
+messages	40	send	18	
+messages	60	event	6	
+messages	60	filter	2	
+messages	60	send	97	
+messages	60	send	98	
+messages	80	event	7	
+messages	80	filter	2	
+messages	80	send	113	
+messages	80	send	114	
+messages	100	event	8	
+messages	100	filter	2	
+messages	100	send	129	
+messages	100	send	130	
+messages	100	event	4	
+messages	100	filter	2	
+messages	100	send	65	
+messages	100	send	66	

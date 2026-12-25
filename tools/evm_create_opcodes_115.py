@@ -488,7 +488,13 @@ class Machine:
             self.regs[f["r"]] = self.pop()
         elif op == 0xc3:
             return self.pop()
-        elif op == 0x90 or op == 0x0f1f:
+        elif op == 0x90:
+            if f["rex"] & 1:
+                a = self.reg(0, size, f)
+                b = self.reg(8, size, f)
+                self.set_reg(0, size, b, f)
+                self.set_reg(8, size, a, f)
+        elif op == 0x0f1f:
             pass
         elif op in (0x01, 0x09, 0x21, 0x29, 0x31, 0x39, 0x85, 0x89):
             a, b = self.get(f["rm"], size, f, va), self.reg(f["reg"], size, f)
@@ -679,8 +685,12 @@ class Machine:
             mask = (1 << size) - 1
             a = self.get(f["rm"], size, f, va)
             a = a - (1 << size) if a >> (size - 1) else a
-            self.set_reg(f["reg"], size, (a * f["imm"]) & mask, f)
-            self.of = None  # flags of imul are not modelled; reading them fails
+            prod = a * f["imm"]
+            res = prod & mask
+            self.set_reg(f["reg"], size, res, f)
+            # CF/OF are set when the product does not fit the truncated
+            # sign-extended result (SF/ZF/PF are undefined for imul).
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f10, 0x0f28):
             rm = f["rm"]
             value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)

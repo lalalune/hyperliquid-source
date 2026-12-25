@@ -42,6 +42,7 @@ pub mod block_rules;
 pub mod certificate_decode;
 pub mod commit;
 pub mod error_serialize;
+pub mod event_loop;
 pub mod expensive_status;
 pub mod heartbeat;
 pub mod heartbeat_refresh;

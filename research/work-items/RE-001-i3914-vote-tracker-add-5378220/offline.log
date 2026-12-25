@@ -1,0 +1,30 @@
+# main b2feeec38f
+$ python3 -B research/work-items/RE-001-i3914-vote-tracker-add-5378220/check.py --rebuild work/vta-replay
+controls from the same source, equal outside relocation fields: 0x368acd0 0x368d380 0x368e2e0 0x537b870
+mode extent-mismatch
+target_bytes 10297
+source_bytes 10452
+target_instructions 2080
+source_instructions 2106
+masked_ratio 0.8457
+mnemonic_ratio 0.8763
+register_masked_ratio 0.8624
+target {'frame': '0x878', 'copies': '0x14,0xf0,0xf0,0xf0,0xe8,0x108,0x128,0x108,0x128,0x130,0xf0'}
+source {'frame': '0x878', 'copies': '0x14,0xf0,0xf0,0xf0,0xe8,0x108,0x128,0x108,0x128,0x130,0xf0'}
+result_pointer_saved mov qword ptr [rsp + 0x1a8], rdi
+result {'at': '0x537a97b', 'calls': 'memcpy', 'before': ['lea rsi, [rsp + 0x640]', 'mov edx, 0x130', 'mov rbx, qword ptr [rsp + 0x1a8]', 'mov rdi, rbx']}
+digest_move {'at': '0x5378b90', 'calls': 'memcpy', 'before': ['call r14', 'mov edx, 0xf0', 'lea rdi, [rsp + 0x2b0]', 'lea rsi, [rsp + 8]']}
+extent-mismatch: 10452 against 10297 B, no byte credited
+[exit 0]
+$ python3 -B research/work-items/RE-001-i3914-vote-tracker-add-5378220/check.py --variants work/vta-variants
+harness: 10452 B, masked 0.8457 mnemonic 0.8763 register-masked 0.8624, frame 0x878, controls equal 4/4
+default units: 10435 B, masked 0.8268 mnemonic 0.8731 register-masked 0.8583, frame 0x878, controls equal 4/4
+1 unit: no single add body over 6,000 B [], controls equal 0/4
+12 units: 10464 B, masked 0.8453 mnemonic 0.8758 register-masked 0.862, frame 0x878, controls equal 4/4
+16 units: 10435 B, masked 0.8268 mnemonic 0.8731 register-masked 0.8583, frame 0x878, controls equal 4/4
+edition 2024: 10452 B, masked 0.8457 mnemonic 0.8763 register-masked 0.8624, frame 0x878, controls equal 4/4
+only the digest returned: 10751 B, masked 0.7185 mnemonic 0.9008 register-masked 0.8882, frame 0x878, controls equal 4/4
+digest cloned for the result: 10320 B, masked 0.666 mnemonic 0.8038 register-masked 0.7747, frame 0x828, controls equal 4/4
+signer cloned for the known test: 10452 B, masked 0.8447 mnemonic 0.8753 register-masked 0.8614, frame 0x878, controls equal 4/4
+known test by reference: 10255 B, masked 0.7452 mnemonic 0.9146 register-masked 0.9069, frame 0x838, controls equal 0/4
+[exit 0]

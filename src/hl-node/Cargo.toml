@@ -174,7 +174,6 @@ required-features = ["fault-injection"]
 [profile.release]
 opt-level = 3
 overflow-checks = true
-codegen-units = 16
 lto = "thin"
 panic = "unwind"
 strip = "symbols"

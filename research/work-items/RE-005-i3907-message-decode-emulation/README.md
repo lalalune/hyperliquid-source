@@ -69,4 +69,5 @@ python3 -B research/work-items/RE-005-i3907-message-decode-emulation/rust_mutant
 - The allocator, memcpy, memcmp, the allocation-error handlers and the panic entries are models.
 - 2,218 of the 2,330 instructions of the 12 functions ran. `verification.json` lists the others: unwinding, and paths
   for an error that the counter and the vector never return.
-- The caller `0x27005e0`, which reads the frame from a socket and drops the message, did not run.
+- The caller `0x27005e0`, which adds the clock and the tokio context, ran later, in
+  `RE-005-i3907-limited-decode-emulation`.
