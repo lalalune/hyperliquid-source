@@ -426,6 +426,37 @@ def test_pattern_match_utf8_byte_lengths():
     assert e3.matches("é!") is True   # qlen=3 >= 1+2=3
 
 
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x5fd1cbe / 0x5fd1dfb / 0x5ff785b / 0x5fcc731 / 0x61f8726:
+    # 64-bit zero pointer qwords (0 and 1<<64) terminate bucket walks and skip entry destroy.
+    for null_ptr in (0, 1 << 64):
+        m = UnorderedMap()
+        m.buckets = [null_ptr] * m.bucket_count
+        assert m.find("missing") is None
+        vals = m.find_or_insert("Environment")
+        assert len(vals) == 0
+        # Zero-qword node tail and zero-qword value entry are skipped by rehash, count, and destroy.
+        n = m.buckets[0]
+        for head in m.buckets:
+            if head is not None and head != null_ptr:
+                n = head
+                break
+        n.next = null_ptr
+        n.values.append(null_ptr)
+        lib = ObjectLibrary()
+        lib.map = m
+        assert lib.count() == (1, 1)
+        m._rehash(7)
+        assert m.find("Environment") is vals
+        m.destroy()
+        assert m.destroyed is True
+
+        from objectlibrary_registry_115 import FactoryEntry
+        fe = FactoryEntry("Env", null_ptr, None)
+        fe.destroy()
+        assert fe.destroyed is True
+
+
 if __name__ == "__main__":
     _tests = [f for n, f in sorted(globals().items())
               if n.startswith("test_") and callable(f)]
