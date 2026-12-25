@@ -1,6 +1,6 @@
 //! The `/info` replies about created DEXes, compared with the replies interpreted from #115.
 use super::*;
-use crate::http_server::{VaultSummaries, deployed_dexs, handle_info_request};
+use crate::http_server::{VaultSummaries, active_asset_data, deployed_dexs, handle_info_request};
 use crate::info_request;
 use crate::perp_deploy::Market;
 use dex_registry::registry::{
@@ -207,6 +207,46 @@ fn meta_and_margin_tables_are_those_of_node115() {
     }
 }
 
+/// The replies of `RE-012-i11361-active-asset-data` about created DEXes: xyz and abc of `CREATED` there.
+/// #115 has no reply for a price of 0 and for a table without tiers.
+#[test]
+fn active_asset_data_is_that_of_node115() {
+    use serde_json::json;
+    const TEXT: &str = include_str!("../../../../../research/work-items/RE-012-i11361-active-asset-data/vectors.json");
+    let vectors: Value = serde_json::from_str(TEXT).unwrap();
+    let state = new_state("info-asset-data");
+    let mut answered = 0;
+    for case in list(&vectors["created"]) {
+        let (coin, price) = (case[0].as_str().unwrap(), case[2].as_u64().unwrap());
+        let (dex, _) = coin.split_once(':').unwrap();
+        let Some(pdi) = ["", "xyz", "abc"].iter().position(|name| *name == dex) else {
+            assert_eq!(case[3], 0x156);
+            continue;
+        };
+        let full = json!({
+            "name": dex, "full": "", "deployer": "01".repeat(20), "updater": null, "fee": null, "subs": [],
+            "assets": [], "caps": [], "limits": [0, 0, 0],
+        });
+        let mut slot = slot(pdi, &full, state);
+        for asset in list(&vectors["rows"][pdi]["assets"]) {
+            let number = |at: usize| asset[at].as_u64().unwrap();
+            slot.clearinghouse.house.metadata.assets.records.push(AssetRecord {
+                name: asset[0].as_str().unwrap().into(),
+                key: number(1) as u32,
+                flag: number(2) as u8,
+                decimals: number(3) as u8,
+            });
+            let lane = |values| OracleLane { values, stamp: [0; 12] };
+            let other = lane([u64::MAX; 2]);
+            slot.clearinghouse.house.oracle.push([other, lane([price, u64::MAX]), other]);
+        }
+        let ours = active_asset_data::created_json(&slot, address(&case[1]).unwrap(), coin).ok();
+        assert_eq!(ours.as_deref(), case[3].as_str().filter(|text| *text != "panic"), "{case}");
+        answered += usize::from(ours.is_some());
+    }
+    assert_eq!(answered, 30);
+}
+
 fn ask(node: &Arc<RwLock<NodeEngine>>, body: Value) -> (u16, String) {
     let request = info_request::read(Some("application/json"), body.to_string().as_bytes()).unwrap();
     let local = std::net::Ipv4Addr::LOCALHOST.into();
@@ -328,14 +368,11 @@ fn signed_blocks_change_the_replies_and_a_restart_keeps_them() {
         ] {
             assert_eq!(ask(&shared, body.clone()), (500, "null".into()), "{body}");
         }
-        // Not answered: neither the `null` of #115 for an unknown name nor a reply about Main.
-        for body in [
-            json!({"type": "activeAssetData", "coin": "xyz:AA", "user": user}),
-        ] {
-            let (status, reply) = ask(&shared, body.clone());
-            assert_eq!(status, 500, "{body}");
-            assert!(reply.ends_with("only the main DEX is answered\"}"), "{body}: {reply}");
-        }
+        // The table 50 gives a leverage of 20, and the asset has no cross margin.
+        let reply = ask(&shared, json!({"type": "activeAssetData", "coin": "xyz:AA", "user": user}));
+        let rest = r#""maxTradeSzs":["0.0","0.0"],"availableToTrade":["0.0","0.0"],"markPx":"8.0"}"#;
+        let leverage = r#"{"type":"isolated","value":20,"rawUsd":"0.0"}"#;
+        assert_eq!(reply, (200, format!(r#"{{"user":"{user}","coin":"xyz:AA","leverage":{leverage},{rest}"#)));
         assert_eq!(root, shared.read().unwrap().abci_state_root());
         Arc::into_inner(shared).unwrap().into_inner().unwrap()
     };

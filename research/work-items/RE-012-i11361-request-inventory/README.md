@@ -34,7 +34,8 @@
 ## Result
 
 - `/info` with state: 54 types answer, are `null` or refuse, 1 is `missing`. Nothing is refused that #115 cannot refuse.
-- `userRole` answers for agents, vaults and sub-accounts. It is `missing` for the two users asked here.
+- The 1: `userRole`, because the test gives the user asked first a position without the accrual that comes with one
+  ([user table](../RE-012-i11361-user-table-role/README.md)).
 - All 29 EVM methods have a handler. `eth_sendRawTransaction` always refuses here: forwarding is not implemented.
 - Every type and method that answers has a packet in the last column. What a packet covers is in its README.
 

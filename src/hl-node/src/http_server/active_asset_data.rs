@@ -15,6 +15,9 @@
 //!   margin `0x4479470` + `0x2f018d0`), and `sz_decimals` / `6 - sz_decimals`
 //!   scaling (`0x6426a0` / `0x643528`).
 //! - `0x2f13e00` via [`ActiveAssetDataSnapshot::to_json`]: #115 JSON writer.
+//!
+//! `research/work-items/RE-012-i11361-active-asset-data` interprets the whole query; the tests compare
+//! both functions with its replies.
 
 use std::collections::BTreeSet;
 
@@ -24,7 +27,7 @@ use clearinghouse::margin_user_state::{
     BUILTIN_MARGIN_TABLE_ID_LIMIT, MarginRequirement, MarginTableStore, MarginTier,
     PositionMarginInput, PositionMarginSummary, position_margin_summary,
 };
-use dex_registry::registry::Pdi;
+use dex_registry::registry::{Pdi, PerpDexSlot};
 use exchange::funding_settlement::FundingAccount;
 use exchange::orchestrator::PerpDexClearinghouse;
 use exchange::perp_trade_limits::{TradeKind, TradeRequest, TradeTier};
@@ -35,6 +38,7 @@ use node115_assets::{PerpAsset, Side};
 use node115_fees::is_privileged_open_order_address;
 use node115_orderbook::Books;
 
+use crate::perp_deploy::Market;
 use crate::perp_ledger::PerpLedger;
 
 const USD: f64 = 1e6;
@@ -188,6 +192,37 @@ fn cross_available_margin(
     }
     let required = i64::try_from(required).map_err(|_| "margin required out of range".to_owned())?;
     Ok(value.saturating_sub(required).max(0) as u64)
+}
+
+/// The reply about `coin` of a created DEX, where no user has an account in this engine. The leverage is
+/// then that of the asset (`0x42051d0` -> `0x420adb0`): its table's, but at most 20, and isolated unless
+/// the margin mode is the normal one.
+pub(crate) fn created_json(slot: &PerpDexSlot<Market>, user: Address, coin: &str) -> Result<String, String> {
+    let house = &slot.clearinghouse.house;
+    let records = &house.metadata.assets.records;
+    let index = records.iter().position(|record| record.name[..] == *coin.as_bytes()).ok_or("unknown coin")?;
+    let record = &records[index];
+    // The second lane has the mark price (row +0x148, +0x20 of 0x60). #115 divides by it.
+    let price = house.oracle.get(index).map_or(0, |lanes| lanes[1].values[0]);
+    if price == 0 || i64::try_from(price).is_err() || record.decimals > 6 {
+        return Err("a price of this DEX is not usable".into());
+    }
+    let table = super::deployed_dexs::margin_table(record.key).ok_or("a margin table is not stored")?;
+    // #115 panics for the built-in table 0, which has no tiers.
+    let value = table.margin_tiers.first().ok_or("a margin table without tiers")?.max_leverage.min(20).into();
+    let zero = || wire_amount(0.0);
+    let leverage = if record.flag == 0 {
+        ActiveLeverage::Cross { value }
+    } else {
+        ActiveLeverage::Isolated { value, raw_usd: zero() }
+    };
+    let snapshot = ActiveAssetDataSnapshot {
+        leverage,
+        max_trade_szs: [zero(), zero()],
+        available_to_trade: [zero(), zero()],
+        mark_px: wire_amount(price as f64 / POWERS[usize::from(6 - record.decimals)]),
+    };
+    Ok(snapshot.to_json(&user, coin))
 }
 
 /// Build the #115 `activeAssetData` JSON reply from a live [`PerpLedger`].
@@ -418,6 +453,80 @@ mod tests {
             mark_px,
         });
         perps
+    }
+
+    /// The cases about Main of `RE-012-i11361-active-asset-data`. #115 panics where the reply is `panic`.
+    #[test]
+    fn replies_about_main_are_those_of_node115() {
+        use clearinghouse::leverage_aggregate::User;
+        use serde_json::Value;
+        const TEXT: &str =
+            include_str!("../../../../research/work-items/RE-012-i11361-active-asset-data/vectors.json");
+        let vectors: Value = serde_json::from_str(TEXT).unwrap();
+        let cases = vectors["main"].as_array().unwrap();
+        let word = |value: &Value| value.as_u64().unwrap();
+        let mut wrong = Vec::new();
+        for (number, pair) in cases.iter().enumerate() {
+            let (case, want) = (&pair[0], pair[1].as_str().unwrap());
+            let hex = case["user"].as_str().unwrap();
+            let user = std::array::from_fn(|i| u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap());
+            let mut perps = PerpLedger::default();
+            for market in case["markets"].as_array().unwrap() {
+                perps.markets.push(PerpMarket {
+                    name: market[0].as_str().unwrap().into(),
+                    margin_table: word(&market[1]) as u32,
+                    sz_decimals: word(&market[2]) as u8,
+                    oracle_px: 1,
+                    mark_px: word(&market[3]),
+                });
+            }
+            for (id, tiers) in case["tables"].as_object().unwrap() {
+                let tier = |t: &Value| TradeTier {
+                    margin: MarginTier {
+                        lower_bound: word(&t[0]),
+                        max_leverage: word(&t[1]) as u8,
+                        maintenance_deduction: word(&t[2]),
+                    },
+                    cap: t[3].as_u64(),
+                };
+                perps.margin_tables.insert(id.parse().unwrap(), tiers.as_array().unwrap().iter().map(tier).collect());
+            }
+            let mut trading = sample_trading();
+            trading.terms.max_withdraw_leverage = word(&case["max_leverage"]) as u8;
+            if let Some(balance) = case["balance"].as_i64() {
+                perps.balances.insert(user, balance);
+            }
+            for (asset, p) in case["positions"].as_object().unwrap() {
+                let asset: u32 = asset.parse().unwrap();
+                let (leverage, margin_table) = (word(&p["leverage"]) as u32, word(&p["table"]) as u32);
+                let choice = Choice { is_cross: word(&p["isolated"]) == 0, leverage, margin_table };
+                perps.leverages.insert((user, asset.into()), choice);
+                let (size, isolated_balance) = (p["size"].as_i64().unwrap(), p["raw"].as_i64().unwrap());
+                if size != 0 {
+                    trading.hold(user, asset, Held { size, isolated_balance, funding: [0; 3], entry_value: 0 });
+                }
+            }
+            if let Some(orders) = case["orders"].as_array() {
+                let mut state = User { assets: Default::default(), aggregate: word(&orders[0]) };
+                for (asset, row) in orders[1].as_object().unwrap() {
+                    let row = Row {
+                        price: word(&row[0]),
+                        side_values: [word(&row[1]), word(&row[2])],
+                        side_quantities: [word(&row[3]), word(&row[4])],
+                        size: row[5].as_i64().unwrap(),
+                        leverage: word(&row[6]) as u32,
+                    };
+                    state.assets.insert(asset.parse().unwrap(), row);
+                }
+                perps.order_margin().insert(user, state);
+            }
+            perps.trading = Some(trading);
+            let ours = json(&perps, user, case["coin"].as_str().unwrap());
+            if ours.as_deref().unwrap_or("panic") != want {
+                wrong.push(format!("{number} {case}\n  #115 {want}\n  ours {ours:?}"));
+            }
+        }
+        assert!(wrong.is_empty(), "{} of {} differ\n{}", wrong.len(), cases.len(), wrong.join("\n"));
     }
 
     #[test]
