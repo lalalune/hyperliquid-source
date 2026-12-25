@@ -772,9 +772,11 @@ class Machine:
             self.put(row.a, width, product)
         elif op in ("rol", "ror", "rcl", "rcr"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
-            if count:
+            value = self.get(row.a, width)
+            if not count:  # flags stay; a 32-bit register's upper half clears
+                self.put(row.a, width, value)
+            else:
                 bits = 8 * width
-                value = self.get(row.a, width)
                 if op in ("rol", "ror"):
                     n = count % bits
                     if op == "rol":
@@ -825,10 +827,7 @@ class Machine:
                         self.of = bool(value & SIGN[width])
                     else:
                         self.of = False
-                self.put(row.a, width, result)
-            # A masked count of 0 leaves the destination and flags untouched;
-            # writing the width-truncated value back would clear a 32-bit
-            # register's upper half.
+            self.put(row.a, width, result)  # also for count 0: a 32-bit register's upper half clears
         elif op == "movx":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)

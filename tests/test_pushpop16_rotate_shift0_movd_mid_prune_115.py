@@ -61,19 +61,19 @@ class BothEvaluators(unittest.TestCase):
                 self.assertEqual(machine.regs[RSP], module.STACK_TOP - 0x100)
                 self.assertEqual(machine.regs[RCX], 0xAABBCCDDEEFF7788)
 
-    def test_shift_count_zero_preserves_upper_and_flags(self):
+    def test_shift_count_zero_clears_upper_and_keeps_flags(self):
         for module in MODULES:
             with self.subTest(module=module.__name__):
                 machine, _ = run(module, [0xC1, 0xE0, 0x00],
                                  {RAX: 0xDEADBEEF00000001},
                                  flags={"cf": True, "zf": True})
-                self.assertEqual(machine.regs[RAX], 0xDEADBEEF00000001)
+                self.assertEqual(machine.regs[RAX], 1)
                 self.assertTrue(machine.cf)
                 self.assertTrue(machine.zf)
                 machine, _ = run(module, [0xD3, 0xE0],
                                  {RAX: 0xDEADBEEF00000001, RCX: 32},
                                  flags={"cf": True})
-                self.assertEqual(machine.regs[RAX], 0xDEADBEEF00000001)
+                self.assertEqual(machine.regs[RAX], 1)
                 self.assertTrue(machine.cf)
 
     def test_rotates_and_sal(self):
