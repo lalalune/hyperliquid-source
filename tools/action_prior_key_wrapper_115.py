@@ -350,11 +350,24 @@ class Machine:
             n = self.imm(1, False)
             if reg & 7 != 4:
                 raise Fail('shift form not modelled')
+            # Count is masked (63 for 64-bit, else 31); a masked count of
+            # zero leaves every flag unchanged, but the destination is
+            # still written at operand size, so a 32-bit shift
+            # zero-extends into the full 64-bit register.
+            n &= 63 if size == 8 else 31
+            if n == 0:
+                self.write_rm(op, size, self.read_rm(op, size))
+                return
             v = self.read_rm(op, size)
-            res = (v << n) & ((1 << (8 * size)) - 1)
+            bits = 8 * size
+            res = (v << n) & ((1 << bits) - 1)
             self.write_rm(op, size, res)
+            # CF is the last bit shifted out; OF (count 1) is MSB xor CF.
+            self.f['c'] = int(v >> (bits - n) & 1) if n <= bits else 0
+            if n == 1:
+                self.f['o'] = int(bool(res >> (bits - 1) & 1) != bool(self.f['c']))
             self.f['z'] = int(res == 0)
-            self.f['s'] = res >> (8 * size - 1) & 1
+            self.f['s'] = res >> (bits - 1) & 1
             return
         if b == 0xff:
             _, reg, op = self.modrm(rex)

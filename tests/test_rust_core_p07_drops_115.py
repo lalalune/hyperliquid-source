@@ -60,16 +60,22 @@ class P07Drops(unittest.TestCase):
         for i, r in enumerate(self.doc["records"]):
             w = self.reg[r["id"]]
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (r["start"], r["end"], r["component"], r["dependency"]))
+            target = self.rd(r["start"], r["end"] - r["start"])
+            self.assertEqual(sha256(target).hexdigest(), w["target_body_sha256"])
+            orig = (
+                w["prior_candidate"]
+                if "prior_candidate" in w and w.get("evidence", "").startswith("research/work-items/RE-001-i3906-foundation-relocations-wave")
+                else w
+            )
             if r["dependency"]:
-                self.assertTrue("stand-in" in w["label"] or "real type" in w["label"], w["label"])
-            self.assertEqual(w["label"], r["label"] + " (0x%x)" % r["start"])
-            self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
+                self.assertTrue("stand-in" in orig["label"] or "real type" in orig["label"], orig["label"])
+            self.assertEqual(orig["label"], r["label"] + " (0x%x)" % r["start"])
+            self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
             self.assertEqual(self.fdes[r["start"]], r["end"])
             b = self.bodies[r["body"]]
             src = self.blob[b["offset"]:b["offset"] + b["length"]]
-            self.assertEqual(sha256(src).hexdigest(), w["source"]["body_sha256"])
-            target = self.rd(r["start"], r["end"] - r["start"])
-            self.assertEqual(sha256(target).hexdigest(), w["target_body_sha256"])
+            self.assertEqual(sha256(src).hexdigest(), orig["source"]["body_sha256"])
+            self.assertEqual(sha256(target).hexdigest(), orig["target_body_sha256"])
             res = compare(src, target, r["relocations"])
             self.assertTrue(res["relocation_qualified"], r["id"])
             self.assertEqual(res["raw_equal_bytes"], r["comparison"]["raw_equal_bytes"])

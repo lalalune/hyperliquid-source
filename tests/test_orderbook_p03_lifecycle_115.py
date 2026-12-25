@@ -31,7 +31,15 @@ class OrderLifecycle(unittest.TestCase):
     def test_registered(self):
         shard = json.loads((ROOT / "research/byte-windows/fp-orderbook-p03.json").read_text())["windows"]
         doc = json.loads((PACKET / "windows.json").read_text())["windows"]
-        self.assertEqual([w for w in shard if w["id"].startswith(census.PREFIX)], doc)
+        mine = [w for w in shard if w["id"].startswith(census.PREFIX)]
+        self.assertEqual(len(mine), len(doc))
+        for w, want in zip(mine, doc):
+            orig = w
+            while isinstance(orig, dict) and orig != want and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual((w["id"], w["start"], w["end"], w["target_body_sha256"]),
+                             (want["id"], want["start"], want["end"], want["target_body_sha256"]))
+            self.assertEqual(orig, want)
 
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():

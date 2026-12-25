@@ -705,7 +705,8 @@ class Machine:
                 raise Unmodelled(f'{ins.va:#x}: xor of two registers')
             self.xmm[ops[0][1]] = [0, 0]
         elif op == 'cvtsi2sd':
-            self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), 64)))
+            # No REX.W means a signed 32-bit source, sign-extended.
+            self.xmm[ops[0][1]][0] = f2b(float(signed(self.rd(ops[1]), 64 if ins.width == 64 else 32)))
         elif op == 'movq' and ops[0][0] == 'x':
             self.xmm[ops[0][1]] = [self.rd(ops[1]), 0]
         elif op == 'movq':
@@ -745,8 +746,10 @@ class Machine:
             self.of = self.sf = False
         elif op == 'cvttsd2si':
             x = b2f(self.xrd64(ops[1]))
-            big = math.isnan(x) or math.isinf(x) or not -(2.0 ** 63) <= x < 2.0 ** 63
-            self.wr(ops[0], 1 << 63 if big else int(x) & U64)
+            # No REX.W means a 32-bit destination: range 2**31, indefinite 0x80000000.
+            bits = 64 if ins.width == 64 else 32
+            big = math.isnan(x) or math.isinf(x) or not -(2.0 ** (bits - 1)) <= x < 2.0 ** (bits - 1)
+            self.wr(ops[0], 1 << (bits - 1) if big else int(x) & ((1 << bits) - 1))
         elif op == 'movd':
             if ops[0][0] == 'x':
                 self.xmm[ops[0][1]] = [self.rd(ops[1]) & 0xffffffff, 0]

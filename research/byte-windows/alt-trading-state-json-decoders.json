@@ -4237,22 +4237,49 @@
       "end": 31489559,
       "target_body_sha256": "093d1359e30faf9466e9510d09d6a3b66acf614bc8e1012a354338370fb921ae",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 76617,
+        "offset": 83359,
         "length": 2215,
-        "body_sha256": "735f5419dbdf19aaf0f3cb0c5458673f27ca259073eaa49b272a12be0dc25096"
+        "body_sha256": "ebf1cd2ea3ab912a9ba1295a47cba4ee0e08e72f6a9ec4835138c673d838b093"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          129,
+          "records",
+          8,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "alt-trading-json-1e07570",
+        "label": "<serde_json::de::VariantAccess<R> as serde_core::de::VariantAccess>::struct_variant::h3c21374521080e5f (0x1e07570)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 31487344,
+        "end": 31489559,
+        "target_body_sha256": "093d1359e30faf9466e9510d09d6a3b66acf614bc8e1012a354338370fb921ae",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 76617,
+          "length": 2215,
+          "body_sha256": "735f5419dbdf19aaf0f3cb0c5458673f27ca259073eaa49b272a12be0dc25096"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            129,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5565,22 +5592,49 @@
       "end": 32724140,
       "target_body_sha256": "de2fbf2fde969c7a1a59425a9e16aa35903aead35d36b80251f34549603f6c83",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 123692,
+        "offset": 73920,
         "length": 1948,
-        "body_sha256": "bc32573143ac53eba49317c164adfe5d2f0f441367757a184592c5038479f340"
+        "body_sha256": "f2697db8b2b83c743a9451d466a06ff64fc33184d70f3310df4ef5ea8855e08b"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "pointer": [
-          "windows",
-          169,
+          "records",
+          19,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "alt-trading-json-1f34d10",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hd516fd1fb3df82d5 (0x1f34d10)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 32722192,
+        "end": 32724140,
+        "target_body_sha256": "de2fbf2fde969c7a1a59425a9e16aa35903aead35d36b80251f34549603f6c83",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 123692,
+          "length": 1948,
+          "body_sha256": "bc32573143ac53eba49317c164adfe5d2f0f441367757a184592c5038479f340"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            169,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -25502,22 +25556,49 @@
       "end": 66755632,
       "target_body_sha256": "9326e6f3177c2e5651248f005cce8cf0d46ab69a61724faafe09c5748c94dafb",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 429094,
+        "offset": 522623,
         "length": 2288,
-        "body_sha256": "2f0d3898ec60636e9ba329f18655eabf2e96baad6394004facff38d0fbd08eb1"
+        "body_sha256": "ea8bb785eb048e6c6e7b465d3c57e04d2641a6fbd2442ba8033d7f8005ef352e"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
-          "windows",
-          681,
+          "records",
+          129,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "alt-trading-json-3fa9340",
+        "label": "<serde_json::de::VariantAccess<R> as serde_core::de::VariantAccess>::struct_variant::hbf0877ef1cb3861e (0x3fa9340)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 66753344,
+        "end": 66755632,
+        "target_body_sha256": "9326e6f3177c2e5651248f005cce8cf0d46ab69a61724faafe09c5748c94dafb",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 429094,
+          "length": 2288,
+          "body_sha256": "2f0d3898ec60636e9ba329f18655eabf2e96baad6394004facff38d0fbd08eb1"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            681,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -28685,22 +28766,49 @@
       "end": 67590296,
       "target_body_sha256": "cf4d4eefbec202a0bfb63398fc0700d926dfdd9f4fab672170a2ded0eddc9f1e",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 529568,
+        "offset": 285631,
         "length": 2056,
-        "body_sha256": "e8b9dd12c94bfb8ad6e654cc45e3acfe3b26ed32d811bd1e0d1afc4f65b26229"
+        "body_sha256": "af569f3c8cc1e22f4f6cda98d8ab79fd6e1fe0a709083949fd42b5b2373761d5"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "pointer": [
-          "windows",
-          771,
+          "records",
+          145,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "alt-trading-json-4075090",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::hee6bb39cc46a153d (0x4075090)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 67588240,
+        "end": 67590296,
+        "target_body_sha256": "cf4d4eefbec202a0bfb63398fc0700d926dfdd9f4fab672170a2ded0eddc9f1e",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 529568,
+          "length": 2056,
+          "body_sha256": "e8b9dd12c94bfb8ad6e654cc45e3acfe3b26ed32d811bd1e0d1afc4f65b26229"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            771,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29043,22 +29151,49 @@
       "end": 67962145,
       "target_body_sha256": "c4764c4261a6f7d711441fa427c3a8b44bf8a241664593645bf0824d2ef62572",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 557035,
+        "offset": 296123,
         "length": 5377,
-        "body_sha256": "45fb09d5f435a5317ebd0cbece2a90357089acfc1af967d4d8df6dac668fa0d3"
+        "body_sha256": "7b39aab0b94a698c6e6bf107c3af53926235807b2ad7531ccbc528ec99903591"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "pointer": [
-          "windows",
-          782,
+          "records",
+          148,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "alt-trading-json-40cf020",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h82960b33af9f86c1 (0x40cf020)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 67956768,
+        "end": 67962145,
+        "target_body_sha256": "c4764c4261a6f7d711441fa427c3a8b44bf8a241664593645bf0824d2ef62572",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 557035,
+          "length": 5377,
+          "body_sha256": "45fb09d5f435a5317ebd0cbece2a90357089acfc1af967d4d8df6dac668fa0d3"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            782,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29209,22 +29344,49 @@
       "end": 68271232,
       "target_body_sha256": "83194d45e9cba7f763488102f69c7070a3b76b273cba9adceedaf8b548c6e8af",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 487819,
+        "offset": 319455,
         "length": 2576,
-        "body_sha256": "6178b56e71bdc0111ab4db17846b2f5c5e3f9ad0728f6f40aa378c45fcac64b8"
+        "body_sha256": "cea56c369fc81bddbcfafe4abd8b2d0b912182ac5c0039c98f350253c0fa51d2"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "pointer": [
-          "windows",
-          788,
+          "records",
+          151,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "alt-trading-json-411b270",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h95eb6ad3830dfa98 (0x411b270)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 68268656,
+        "end": 68271232,
+        "target_body_sha256": "83194d45e9cba7f763488102f69c7070a3b76b273cba9adceedaf8b548c6e8af",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 487819,
+          "length": 2576,
+          "body_sha256": "6178b56e71bdc0111ab4db17846b2f5c5e3f9ad0728f6f40aa378c45fcac64b8"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            788,
+            "relocations"
+          ]
+        }
       }
     },
     {

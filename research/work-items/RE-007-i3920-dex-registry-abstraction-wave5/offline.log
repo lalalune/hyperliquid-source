@@ -1,0 +1,18 @@
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+vendored_crates: tikv-jemallocator =0.6.0
+deterministic_double_build: True
+rust_unit_tests: 6 passed (tests::bole_header_layout, tests::layout_offsets_match_node115, tests::layout_offsets_match_node115, tests::reset_user_layout_matches_node115, tests::reset_user_layout_matches_node115, tests::shared_deps_layout_matches_node115)
+total_windows: 5
+total_bytes: 7137
+total_raw_equal_bytes: 6666
+total_relocations: 141
+bodies_sha256: 443a587068e1a0e890fb4c800c4071b2659407a3898a6bb819c567e21633bf44
+  OK node115-dex-registry-abs-w5-s2-rec-558c4f0 0x558c4f0..0x558cc82 (1938 B, raw_eq=1802, relocs=42, diffs=0)
+  OK node115-dex-registry-abs-w5-s2-timed-558e680 0x558e680..0x558ee12 (1938 B, raw_eq=1802, relocs=42, diffs=0)
+  OK node115-dex-registry-abs-w5-reset-noop-2a88c90 0x2a88c90..0x2a890cf (1087 B, raw_eq=1012, relocs=19, diffs=0)
+  OK node115-dex-registry-abs-w5-reset-timed-55890d0 0x55890d0..0x558950f (1087 B, raw_eq=1025, relocs=19, diffs=0)
+  OK node115-dex-registry-abs-w5-reset-rec-5589510 0x5589510..0x558994f (1087 B, raw_eq=1025, relocs=19, diffs=0)
+  NEG_CTL_REJECTED s2_rec_dex_abs_offset_shift (node115-dex-registry-abs-w5-s2-rec-558c4f0): 2 non-reloc byte diffs
+  NEG_CTL_REJECTED reset_timed_perp_dexs_offset_shift (node115-dex-registry-abs-w5-reset-timed-55890d0): 4 non-reloc byte diffs
+  NEG_CTL_REJECTED reset_rec_clearinghouse_pdi_offset_shift (node115-dex-registry-abs-w5-reset-rec-5589510): 10 non-reloc byte diffs

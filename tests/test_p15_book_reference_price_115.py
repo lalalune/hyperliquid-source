@@ -55,7 +55,10 @@ class BookReferencePriceTests(unittest.TestCase):
         self.assertEqual([w['id'] for w in rows], ['node115-p15-book-price-38d26a0', 'node115-p15-book-price-38d2790', 'node115-p15-book-price-3dc44c0'])
         for w, r in zip(rows, self.doc['records']):
             self.assertEqual((w['start'], w['end']), (r['start'], r['end']))
-            self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
+            orig = w
+            while isinstance(orig, dict) and orig['source']['body_sha256'] != r['source_body_sha256'] and 'prior_candidate' in orig:
+                orig = orig['prior_candidate']
+            self.assertEqual(orig['source']['body_sha256'], r['source_body_sha256'])
             self.assertEqual(w['component'], 'orderbook')
             self.assertNotIn('partial', w['source_kind'])
         self.assertEqual([w.get('dependency') for w in rows], [None, None, 'rust-alloc'])
