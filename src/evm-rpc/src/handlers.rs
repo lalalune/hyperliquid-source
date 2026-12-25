@@ -1412,6 +1412,18 @@ impl EvmRpcServer {
     /// 21_000 transfer.
     fn call_request_data(obj: &JsonVal) -> Result<Vec<u8>, RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        // A repeated alias is invalid params, not last-wins: hl-node's typed
+        // RawCallRequest deserialization rejects duplicate fields (#115
+        // 0x1e28583), while get_field would silently drop the earlier value
+        // (estimating dropped calldata as a plain transfer, or accepting a
+        // malformed first value shadowed by a valid second one).
+        if let JsonVal::Object(fields) = obj {
+            for alias in ["data", "input"] {
+                if fields.iter().filter(|(name, _)| name == alias).count() > 1 {
+                    return Err(invalid());
+                }
+            }
+        }
         let decode = |value: Option<&JsonVal>| -> Result<Option<Vec<u8>>, RpcError> {
             match value {
                 None | Some(JsonVal::Null) => Ok(None),
