@@ -47,7 +47,8 @@ class RayonSliceForEachHelperCandidate(unittest.TestCase):
         cls.bodies = {b["key"]: b for b in json.loads((HERE / "bodies.json").read_text())["bodies"]}
         cls.blob = (HERE / "bodies.bin").read_bytes()
         reg = load_registry(ROOT)
-        cls.reg = {w["id"]: w for w in reg["windows"]}
+        # both rows are replaced by RE-002-i11389-rayon-for-each-helpers, which keeps them as prior_candidate
+        cls.reg = {w["prior_candidate"]["id"]: w["prior_candidate"] for w in reg["windows"] if w["start"] in EXPECTED and "prior_candidate" in w}
         cls.pinned = reg["evidence_sha256"]
 
     def test_pins(self):

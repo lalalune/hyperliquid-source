@@ -47,8 +47,13 @@ class P01AnyhowHyperErrorDrop(unittest.TestCase):
         for w, r in zip(shard, self.doc["records"]):
             self.assertEqual((w["start"], w["end"]), (r["start"], r["end"]))
             self.assertEqual(self.fdes.get(w["start"]), w["end"], "complete FDE")
-            body = self.blob[w["source"]["offset"]:w["source"]["offset"] + w["source"]["length"]]
-            self.assertEqual(sha256(body).hexdigest(), w["source"]["body_sha256"])
+            orig = w
+            while isinstance(orig, dict) and not orig["source"]["path"].endswith("RE-002-i11390-p01-anyhow-hyper-error-drop/bodies.bin") and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+                self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                                 (w["start"], w["end"], w["target_body_sha256"]))
+            body = self.blob[orig["source"]["offset"]:orig["source"]["offset"] + orig["source"]["length"]]
+            self.assertEqual(sha256(body).hexdigest(), orig["source"]["body_sha256"])
             tgt = self.rd(w["start"], w["end"] - w["start"])
             self.assertEqual(sha256(tgt).hexdigest(), w["target_body_sha256"])
             c = compare(body, tgt, r["relocations"])
@@ -61,7 +66,10 @@ class P01AnyhowHyperErrorDrop(unittest.TestCase):
 
     def test_corruption(self):
       for r, w in zip(self.doc["records"], json.loads(SHARD.read_text())["windows"]):
-        body = bytearray(self.blob[w["source"]["offset"]:w["source"]["offset"] + w["source"]["length"]])
+        orig = w
+        while isinstance(orig, dict) and not orig["source"]["path"].endswith("RE-002-i11390-p01-anyhow-hyper-error-drop/bodies.bin") and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        body = bytearray(self.blob[orig["source"]["offset"]:orig["source"]["offset"] + orig["source"]["length"]])
         tgt = self.rd(w["start"], len(body))
         fields = {o for x in r["relocations"] for o in range(x["offset"], x["offset"] + 4)}
         for i in range(len(body)):

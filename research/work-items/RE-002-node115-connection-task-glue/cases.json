@@ -1,0 +1,129 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "Destructors of three connection futures: accept, connect and listen",
+  "issues": "#11390, #3929",
+  "notes": "The harness writes three small async bodies and compares only the `drop_in_place` that rustc generates for them.\n\nWhat the node code shows:\n\n- 0x2aa1640 and 0x2aa3920 (1,113 bytes each, equal but for four callees) drop a future with its state byte at +0x15d.\n  State 0 drops the captured values: a 0xb0-byte owner at +0x98, a stream at +0, handles at +0x148 and +0x150.\n  States 3 and 4 wait for a nested future. Each of the two waits has two inner levels, with state bytes at\n  +0x2fe0/+0x2fda and +0x2f80/+0x2f7a. The state 3 wait still owns the stream (state byte +0x2ff0).\n  Three drop flags (+0x15e to +0x160) belong to one captured handle and two fields of the 0xb0-byte owner. The owner is\n  dropped field by field, so parts of it are moved out in the second half. Four more flags (+0x161 to +0x164) are\n  only cleared: they belong to values whose type has no destructor.\n- 0x2ac5980 and 0x2ca8740 (747 bytes each) drop an async fn with its state byte at +0x13f and seven drop flags. It opens two\n  sockets one after the other (+0xa0, +0xc8) and waits a third time with the same kind of nested future at +0x190.\n- 0x5a5c3f0 (395 bytes) drops a future with its state byte at +0x888: it owns two pairs of a handle and a 0x318-byte value,\n  waits for a socket (state 3), then waits with the socket at +0x860 (state 4).\n\nObserved are offsets, sizes, order, flags and callees. Names, the purpose of each value, and the order of the\nstatements between two waits are inferred; any body that keeps the same values alive gives the same destructor.\n\nBuild devices: stand-in types (`Bulk`, `Pair`, `Single`, `Work`) replace values whose own destructors are separate\nfunctions of the node, with the size and niche that give the observed offsets; an unwinding boxed part in each;\nan upstream crate `base` that releases each shared handle, so that the tasks call `Arc::drop_slow` through a slot;\nextra users of the inner destructors (`timers`, `parts`, `sockets`); 3 codegen units.\nThe binding of a stand-in's destructor to an address says only that the call is at the same place.\nThe two members of each twin pair are compared with one compiled body and have their own callee bindings."
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4BulkKja_Kh0_NtBJ_4LeadEEBL_(\\.llvm\\.\\d+)?$": "0x2ab9750",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10task_drops6accept7HandlesEBK_(\\.llvm\\.\\d+)?$": "0x2ac0710",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4BulkKj6_Kh1_NtBJ_4FlagEEBL_(\\.llvm\\.\\d+)?$": "0x2ab1370",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj1d7_Kh0_INtNtBL_6accept5HellommmmEyEEBL_(\\.llvm\\.\\d+)?$": "0x2aa1c40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj1e8_Kh0_INtNtB4_6option6OptionINtNtBL_6accept5HellommmmEEyEEBL_(\\.llvm\\.\\d+)?$": "0x2aa7210",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvXs3_NtNtCs[0-9A-Za-z]+_5tokio2io12poll_eventedINtB5_11PollEventedNtNtNtNtCs[0-9A-Za-z]+_3mio3net3tcp6stream9TcpStreamENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_10task_drops(\\.llvm\\.\\d+)?$": "0x26eace0",
+  "^close(\\.llvm\\.\\d+)?$": "close",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj18_Kh21_uyEEBL_(\\.llvm\\.\\d+)?$": "0x5a3a360",
+  "^_RNvXs3_NtNtCs[0-9A-Za-z]+_5tokio2io12poll_eventedINtB5_11PollEventedNtNtNtNtCs[0-9A-Za-z]+_3mio3net3tcp8listener11TcpListenerENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_10task_drops(\\.llvm\\.\\d+)?$": "0x4ee53c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4BulkKj5a_Kh20_yEEBL_(\\.llvm\\.\\d+)?$": "0x5a3dc70",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4BulkKj37_Kh1f_yEEBL_(\\.llvm\\.\\d+)?$": "0x5a59fb0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4PairKj0_Kh1e_EEBL_(\\.llvm\\.\\d+)?$": "0x5a4c110",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_5tokio3net3tcp8listener11TcpListenerECs[0-9A-Za-z]+_10task_drops(\\.llvm\\.\\d+)?$": "0x5a51090",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10task_drops6listen7LimitedEBK_(\\.llvm\\.\\d+)?$": "0x5a50010"
+ },
+ "cases": [
+  {
+   "address": "0x2aa1640",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCINvNtCs[0-9A-Za-z]+_10task_drops6accept6acceptKh1_NtCs[0-9A-Za-z]+_4base6StatusmmmmE0EBN_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place::<task_drops::accept::accept<1, base::Status, u32, u32, u32, u32>::{closure#0}> [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops6accept6ServerNtCs[0-9A-Za-z]+_4base6StatusEEBL_(\\.llvm\\.\\d+)?$": "0x2ac7770",
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5a8bae0",
+     "0x5a8c110",
+     "0x5a8c320",
+     "0x5a8c9f0"
+    ],
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj1d9_Kh1_uyEEBL_(\\.llvm\\.\\d+)?$": "0x2aa59f0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj1e7_Kh1_INtNtB4_6option6OptionuEyEEBL_(\\.llvm\\.\\d+)?$": "0x2aa9d60"
+   }
+  },
+  {
+   "address": "0x2aa3920",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCINvNtCs[0-9A-Za-z]+_10task_drops6accept6acceptKh1_NtCs[0-9A-Za-z]+_4base6StatusmmmmE0EBN_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place::<task_drops::accept::accept<1, base::Status, u32, u32, u32, u32>::{closure#0}> [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops6accept6ServerNtCs[0-9A-Za-z]+_4base6StatusEEBL_(\\.llvm\\.\\d+)?$": "0x2a94d30",
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5a8bae0",
+     "0x5a8c110",
+     "0x5a8c320",
+     "0x5a8ec60"
+    ],
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj1d9_Kh1_uyEEBL_(\\.llvm\\.\\d+)?$": "0x2aa7750",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4WorkKj1e7_Kh1_INtNtB4_6option6OptionuEyEEBL_(\\.llvm\\.\\d+)?$": "0x2aaaac0"
+   }
+  },
+  {
+   "address": "0x2ac5980",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCNvNtCs[0-9A-Za-z]+_10task_drops7connect7connect0EBM_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place::<task_drops::connect::connect::{closure#0}> [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5a8ca60",
+     "0x5a8e320",
+     "0x5a8e800"
+    ],
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4PairKj1_Kh14_EEBL_(\\.llvm\\.\\d+)?$": "0x2ac03f0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4BulkKj1e_Kh9_yEEBL_(\\.llvm\\.\\d+)?$": "0x2ab0370",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_5tokio7runtime2io12registration12RegistrationECs[0-9A-Za-z]+_10task_drops(\\.llvm\\.\\d+)?$": "0x2abbe70",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts6SingleKh16_EEBL_(\\.llvm\\.\\d+)?$": "0x2ac1fb0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4PairKj1_Kh15_EEBL_(\\.llvm\\.\\d+)?$": "0x2ac1ea0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10task_drops7connect6SocketEBK_(\\.llvm\\.\\d+)?$": "0x2abac90",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10task_drops7connect6TablesEBK_(\\.llvm\\.\\d+)?$": "0x2ab5540"
+   }
+  },
+  {
+   "address": "0x2ca8740",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCNvNtCs[0-9A-Za-z]+_10task_drops7connect7connect0EBM_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place::<task_drops::connect::connect::{closure#0}> [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5a8ca60",
+     "0x5a8e320",
+     "0x5a8e800"
+    ],
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4PairKj1_Kh14_EEBL_(\\.llvm\\.\\d+)?$": "0x2ca3f80",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4BulkKj1e_Kh9_yEEBL_(\\.llvm\\.\\d+)?$": "0x2c96930",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_5tokio7runtime2io12registration12RegistrationECs[0-9A-Za-z]+_10task_drops(\\.llvm\\.\\d+)?$": "0x2c9f690",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts6SingleKh16_EEBL_(\\.llvm\\.\\d+)?$": "0x2ca5960",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4PairKj1_Kh15_EEBL_(\\.llvm\\.\\d+)?$": "0x2ca5710",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10task_drops7connect6SocketEBK_(\\.llvm\\.\\d+)?$": "0x2c9e4d0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10task_drops7connect6TablesEBK_(\\.llvm\\.\\d+)?$": "0x2c9aa20"
+   }
+  },
+  {
+   "address": "0x5a5c3f0",
+   "build": "main",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCNvNtCs[0-9A-Za-z]+_10task_drops6listen6listen0EBM_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place::<task_drops::listen::listen::{closure#0}> [stand-in type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5ce88c0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10task_drops5parts4BulkKj1e_Kh9_yEEBL_(\\.llvm\\.\\d+)?$": "0x5a4b7b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtNtCs[0-9A-Za-z]+_5tokio7runtime2io12registration12RegistrationECs[0-9A-Za-z]+_10task_drops(\\.llvm\\.\\d+)?$": "0x5a518e0"
+   }
+  }
+ ]
+}

@@ -67,22 +67,50 @@
       "end": 50458019,
       "target_body_sha256": "8092d9437cbd91be400210578d0d3237b7ee9b6b1f40cf8dbbc0a9abfd5340a9",
       "source": {
-        "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
         "encoding": "binary",
-        "offset": 392,
+        "offset": 855558,
         "length": 275,
-        "body_sha256": "25a8a96a2b1c45d69df02ace77b06834f1cc5b865ee7f651a793a384ad7c69ae"
+        "body_sha256": "57c63fa4666b14871aafdc439841ed1f0ae98c59df1c627b9430fcf44c201acd"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
         "pointer": [
-          "windows",
-          2,
+          "records",
+          2974,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p06-stptr-301ec90",
+        "label": "core::ptr::drop_in_place<core::result::Result<alt_state_decode::UniqueKeyState<(),alt_state_decode::Validator,alt_state_decode::NoVoter,()>,rmp_serde::decode::Error>>::h469507f2d3d (0x301ec90)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 50457744,
+        "end": 50458019,
+        "target_body_sha256": "8092d9437cbd91be400210578d0d3237b7ee9b6b1f40cf8dbbc0a9abfd5340a9",
+        "source": {
+          "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/bodies.bin",
+          "encoding": "binary",
+          "offset": 392,
+          "length": 275,
+          "body_sha256": "25a8a96a2b1c45d69df02ace77b06834f1cc5b865ee7f651a793a384ad7c69ae"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-p06-state-drops-ptr/census.json",
+          "pointer": [
+            "windows",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
