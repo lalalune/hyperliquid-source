@@ -168214,47 +168214,75 @@
       "dependency": "rust-alloc",
       "target_body_sha256": "bdea313ec34b1a0850d82da64486e73c090e09164454397fdecfce8c5ac789ba",
       "source": {
-        "path": "research/work-items/RE-005-node115-domain-separator/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 4110,
-        "body_sha256": "08a2a4c36153df259cdd7c2aab9f4be798b8a13f834584174a3391bb87104355"
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 3230,
+        "length": 602,
+        "body_sha256": "a0e7251e6da217ffc866ad550982041c35d35f8634574796b3586f5d8bfbe742"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Exact #115 .text FDE, separator or ABI call and complete rustc 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-005-node115-domain-separator/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-005-node115-domain-separator/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          2,
+          12,
           "relocations"
         ]
       },
       "prior_candidate": {
-        "id": "node115-rsc-169bf30",
-        "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::vec::Vec<..> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<..>>::from_iter _RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VechEINtB4_18SpecFromIterNestedhINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlattenINtNtB6_9into_iter8IntoIterAhj20_EEE9from_iterCs8Mbr2WF0MCc_18hl_rsc2_d_misc_lib",
-        "component": "foundation",
-        "dependency": "rust-alloc",
+        "id": "node115-action-wire-domain-169bf30",
+        "label": "alloc Vec::from_iter for ABI words (0x169bf30)",
+        "component": "action-wire",
         "target": "node115",
         "start": 23707440,
         "end": 23708042,
+        "dependency": "rust-alloc",
         "target_body_sha256": "bdea313ec34b1a0850d82da64486e73c090e09164454397fdecfce8c5ac789ba",
         "source": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
-          "encoding": "binary",
-          "offset": 36514,
+          "path": "research/work-items/RE-005-node115-domain-separator/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 4110,
           "body_sha256": "08a2a4c36153df259cdd7c2aab9f4be798b8a13f834584174a3391bb87104355"
         },
         "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
-        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "boundary_basis": "Exact #115 .text FDE, separator or ABI call and complete rustc 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-005-node115-domain-separator/records.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "path": "research/work-items/RE-005-node115-domain-separator/records.json",
           "pointer": [
             "records",
-            112,
+            2,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-rsc-169bf30",
+          "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::vec::Vec<..> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<..>>::from_iter _RNvXs_NtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB6_3VechEINtB4_18SpecFromIterNestedhINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters7flatten7FlattenINtNtB6_9into_iter8IntoIterAhj20_EEE9from_iterCs8Mbr2WF0MCc_18hl_rsc2_d_misc_lib",
+          "component": "foundation",
+          "dependency": "rust-alloc",
+          "target": "node115",
+          "start": 23707440,
+          "end": 23708042,
+          "target_body_sha256": "bdea313ec34b1a0850d82da64486e73c090e09164454397fdecfce8c5ac789ba",
+          "source": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 36514,
+            "body_sha256": "08a2a4c36153df259cdd7c2aab9f4be798b8a13f834584174a3391bb87104355"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+          "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+            "pointer": [
+              "records",
+              112,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -168321,22 +168349,50 @@
       "end": 23728459,
       "target_body_sha256": "e36de243fc9feeabc8a93b73ec38a07887463d84c0dc91254b76e697703f78f5",
       "source": {
-        "path": "research/work-items/RE-010-node115-action-signer-entry/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 9379,
-        "body_sha256": "304fe8c1dc124f4f7b31f25b9037f07f10b0c669904f41b34ff9a70d08711a31"
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 11693,
+        "length": 347,
+        "body_sha256": "1dcfa81b1db0e828d514693248f178ca80a43af31483e1cbc30d72a9b40be8a9"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .text FDE, action signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
       "dependency": "rust-alloc",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          28,
+          20,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-action-wire-entry-16a0ff0",
+        "label": "action-wire field declaration String collection (0x16a0ff0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 23728112,
+        "end": 23728459,
+        "target_body_sha256": "e36de243fc9feeabc8a93b73ec38a07887463d84c0dc91254b76e697703f78f5",
+        "source": {
+          "path": "research/work-items/RE-010-node115-action-signer-entry/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 9379,
+          "body_sha256": "304fe8c1dc124f4f7b31f25b9037f07f10b0c669904f41b34ff9a70d08711a31"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .text FDE, action signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+        "dependency": "rust-alloc",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+          "pointer": [
+            "records",
+            28,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -168348,22 +168404,43 @@
       "end": 23718212,
       "target_body_sha256": "d347498337c839ca288e125d71757b1a4258e6a0d7fb519a4769d2049f463cc4",
       "source": {
-        "path": "research/work-items/RE-010-node115-action-signer-entry/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 9726,
-        "body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b"
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 4419,
+        "length": 20,
+        "body_sha256": "d347498337c839ca288e125d71757b1a4258e6a0d7fb519a4769d2049f463cc4"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .text FDE, action signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
       "dependency": "rust-alloc",
-      "relocations": {
-        "path": "research/work-items/RE-010-node115-action-signer-entry/records.json",
-        "pointer": [
-          "records",
-          29,
-          "relocations"
-        ]
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-action-wire-entry-169e930",
+        "label": "action-wire field declaration String Display (0x169e930)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 23718192,
+        "end": 23718212,
+        "target_body_sha256": "d347498337c839ca288e125d71757b1a4258e6a0d7fb519a4769d2049f463cc4",
+        "source": {
+          "path": "research/work-items/RE-010-node115-action-signer-entry/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 9726,
+          "body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .text FDE, action signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+        "dependency": "rust-alloc",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+          "pointer": [
+            "records",
+            29,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -168429,23 +168506,51 @@
       "end": 23732701,
       "target_body_sha256": "2842b4594586a5141b5ff3187b866b73b310093e7cd2e824de1ab857906b742b",
       "source": {
-        "path": "research/work-items/RE-010-node115-action-struct-hash/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 5905,
-        "body_sha256": "fc946e22069af378fb7c5a3598ca74f62e4b673519333f0fbd9e16ec0bb0585c"
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 12842,
+        "length": 445,
+        "body_sha256": "9d71abfda51750517077a44e954f3cb3a7e077e18cda2865f87d8d53644dd939"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .text FDE with typed signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-010-node115-action-struct-hash/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-action-struct-hash/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          10,
+          23,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-action-wire-struct-16a2020",
+        "label": "action-wire nested field collection (0x16a2020)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 23732256,
+        "end": 23732701,
+        "target_body_sha256": "2842b4594586a5141b5ff3187b866b73b310093e7cd2e824de1ab857906b742b",
+        "source": {
+          "path": "research/work-items/RE-010-node115-action-struct-hash/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 5905,
+          "body_sha256": "fc946e22069af378fb7c5a3598ca74f62e4b673519333f0fbd9e16ec0bb0585c"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .text FDE with typed signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-010-node115-action-struct-hash/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-action-struct-hash/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-action-wire-struct-16a21e0",
@@ -168456,23 +168561,51 @@
       "end": 23732896,
       "target_body_sha256": "3a203740df489565f03991c354826669f9dddfbb7871de94d01bd3c5352961e9",
       "source": {
-        "path": "research/work-items/RE-010-node115-action-struct-hash/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 6751,
-        "body_sha256": "f5a07e34e4d1934ccf11379671deb2a6e38177b5ec75fd26f622ecf9d799ad5a"
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 13287,
+        "length": 192,
+        "body_sha256": "a2a8b08ce76f4e4e8bfbfa28d64b4c3e194a7763569977cf257af1655e351247"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .text FDE with typed signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
-      "evidence": "research/work-items/RE-010-node115-action-struct-hash/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-action-struct-hash/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          12,
+          24,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-action-wire-struct-16a21e0",
+        "label": "action-wire nested field IntoIter drop (0x16a21e0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 23732704,
+        "end": 23732896,
+        "target_body_sha256": "3a203740df489565f03991c354826669f9dddfbb7871de94d01bd3c5352961e9",
+        "source": {
+          "path": "research/work-items/RE-010-node115-action-struct-hash/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 6751,
+          "body_sha256": "f5a07e34e4d1934ccf11379671deb2a6e38177b5ec75fd26f622ecf9d799ad5a"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .text FDE with typed signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
+        "evidence": "research/work-items/RE-010-node115-action-struct-hash/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-action-struct-hash/records.json",
+          "pointer": [
+            "records",
+            12,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-foundation-map-alloc-26dfe30",
@@ -181602,21 +181735,49 @@
       "end": 72477103,
       "target_body_sha256": "d3a464df70791b7e968f74f042ef04e6dab2ffb6b576ac52ccf7941747fc9f42",
       "source": {
-        "path": "research/work-items/RE-010-node115-transfer-handlers/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
-        "body_sha256": "41ccb53d45ac8a5942e10e65047c7bb021838adb228afa3fb773a6c5d3e83912"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 23554,
+        "length": 287,
+        "body_sha256": "745cc17c995eb349f2d80fcb7494a07a98c5893f55dbb2397ef9dbe5c398a635"
       },
       "source_kind": "rustc 1.95.0 sysroot generic on reconstructed transfer key types",
       "boundary_basis": "Complete #115 .eh_frame FDE and whole Rust STT_FUNC reached from the transfer key collector at 0x451e890.",
-      "evidence": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          0,
+          49,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-action-dispatch-transfer-set-451e890",
+        "label": "Transfer admission keys set at 0x451e890",
+        "component": "action-dispatch",
+        "target": "node115",
+        "dependency": "rust-alloc",
+        "start": 72476816,
+        "end": 72477103,
+        "target_body_sha256": "d3a464df70791b7e968f74f042ef04e6dab2ffb6b576ac52ccf7941747fc9f42",
+        "source": {
+          "path": "research/work-items/RE-010-node115-transfer-handlers/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "41ccb53d45ac8a5942e10e65047c7bb021838adb228afa3fb773a6c5d3e83912"
+        },
+        "source_kind": "rustc 1.95.0 sysroot generic on reconstructed transfer key types",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole Rust STT_FUNC reached from the transfer key collector at 0x451e890.",
+        "evidence": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -181629,21 +181790,49 @@
       "end": 64825478,
       "target_body_sha256": "2033c19329a7603d74c49c2ef40defe7f72773dcf49d1d2a611596e2beb9882c",
       "source": {
-        "path": "research/work-items/RE-010-node115-transfer-handlers/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 287,
-        "body_sha256": "22dd294bc7476034e54c993a2a68cf4bd2b29d72c21fea03f7ddda2540cfd4f7"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 21315,
+        "length": 486,
+        "body_sha256": "18dc73411355983b9f0ebb623b99cf51189e3e14979bc5bdb1be3b0577669d22"
       },
       "source_kind": "rustc 1.95.0 sysroot generic on reconstructed transfer key types",
       "boundary_basis": "Complete #115 .eh_frame FDE and whole Rust STT_FUNC reached from the transfer key collector at 0x451e890.",
-      "evidence": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          45,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-action-dispatch-transfer-vector-3dd26a0",
+        "label": "Transfer admission keys vector at 0x3dd26a0",
+        "component": "action-dispatch",
+        "target": "node115",
+        "dependency": "rust-alloc",
+        "start": 64824992,
+        "end": 64825478,
+        "target_body_sha256": "2033c19329a7603d74c49c2ef40defe7f72773dcf49d1d2a611596e2beb9882c",
+        "source": {
+          "path": "research/work-items/RE-010-node115-transfer-handlers/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 287,
+          "body_sha256": "22dd294bc7476034e54c993a2a68cf4bd2b29d72c21fea03f7ddda2540cfd4f7"
+        },
+        "source_kind": "rustc 1.95.0 sysroot generic on reconstructed transfer key types",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole Rust STT_FUNC reached from the transfer key collector at 0x451e890.",
+        "evidence": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -181656,47 +181845,75 @@
       "end": 59768811,
       "target_body_sha256": "1aac9164d8e34a5a34d943759ec0c200524f075e3d6663be4afb6d33e25e0617",
       "source": {
-        "path": "research/work-items/RE-010-node115-transfer-handlers/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 773,
-        "body_sha256": "4c443b81889b1f71cffcf0ad6b1ea5ca9eceddde5642a4eb7eedbc617f82b9cf"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 21080,
+        "length": 235,
+        "body_sha256": "a45ca3740dc771aac18dbe261787228e01404f69faa1173ec4eadbe8677e27f7"
       },
       "source_kind": "rustc 1.95.0 sysroot generic on reconstructed transfer key types",
       "boundary_basis": "Complete #115 .eh_frame FDE and whole Rust STT_FUNC reached from the transfer key collector at 0x451e890.",
-      "evidence": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          2,
+          44,
           "relocations"
         ]
       },
       "prior_candidate": {
-        "id": "node115-rsc-38fff00",
-        "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::BTreeMap<..>>::bulk_build_from_sorted_iter::<core::iter::adapters::map::Map<..>> _RINvMsi_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_8BTreeMapNtNtCsaUCJBLvQexm_20hl_rsc5_kvleaf_a_lib7standin2E1NtNtB8_7set_val9SetValZSTE27bulk_build_from_sorted_iterINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtBc_3vec9into_iter8IntoIterB18_ENCINvMse_NtB8_3setINtB4p_8BTreeSetB18_E16from_sorted_iterB3E_E0EEB1c_",
-        "component": "foundation",
-        "dependency": "rust-alloc",
+        "id": "node115-action-dispatch-transfer-build-38fff00",
+        "label": "Transfer admission keys build at 0x38fff00",
+        "component": "action-dispatch",
         "target": "node115",
+        "dependency": "rust-alloc",
         "start": 59768576,
         "end": 59768811,
         "target_body_sha256": "1aac9164d8e34a5a34d943759ec0c200524f075e3d6663be4afb6d33e25e0617",
         "source": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
-          "encoding": "binary",
-          "offset": 324590,
+          "path": "research/work-items/RE-010-node115-transfer-handlers/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 773,
           "body_sha256": "4c443b81889b1f71cffcf0ad6b1ea5ca9eceddde5642a4eb7eedbc617f82b9cf"
         },
-        "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
-        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "source_kind": "rustc 1.95.0 sysroot generic on reconstructed transfer key types",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole Rust STT_FUNC reached from the transfer key collector at 0x451e890.",
+        "evidence": "research/work-items/RE-010-node115-transfer-handlers/records.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "path": "research/work-items/RE-010-node115-transfer-handlers/records.json",
           "pointer": [
             "records",
-            1449,
+            2,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-rsc-38fff00",
+          "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::map::BTreeMap<..>>::bulk_build_from_sorted_iter::<core::iter::adapters::map::Map<..>> _RINvMsi_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_8BTreeMapNtNtCsaUCJBLvQexm_20hl_rsc5_kvleaf_a_lib7standin2E1NtNtB8_7set_val9SetValZSTE27bulk_build_from_sorted_iterINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtBc_3vec9into_iter8IntoIterB18_ENCINvMse_NtB8_3setINtB4p_8BTreeSetB18_E16from_sorted_iterB3E_E0EEB1c_",
+          "component": "foundation",
+          "dependency": "rust-alloc",
+          "target": "node115",
+          "start": 59768576,
+          "end": 59768811,
+          "target_body_sha256": "1aac9164d8e34a5a34d943759ec0c200524f075e3d6663be4afb6d33e25e0617",
+          "source": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 324590,
+            "body_sha256": "4c443b81889b1f71cffcf0ad6b1ea5ca9eceddde5642a4eb7eedbc617f82b9cf"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+          "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+            "pointer": [
+              "records",
+              1449,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -181710,47 +181927,75 @@
       "end": 56124529,
       "target_body_sha256": "7052e467165c77ad52ffcdf5a3424cc8614b33c7824e49344d5ed328bbdf1e32",
       "source": {
-        "path": "research/work-items/RE-010-node115-transfer-handlers/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1591,
-        "body_sha256": "36f2465e157a9481740b45f13b0281b89a2584a0be372a0db6e81bb465e311d1"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 19159,
+        "length": 1921,
+        "body_sha256": "d64b45ebd06f2b0125c4cd965bae4eaabe0e958e5d900440ef22dc23dd703b09"
       },
       "source_kind": "rustc 1.95.0 sysroot generic on reconstructed transfer key types",
       "boundary_basis": "Complete #115 .eh_frame FDE and whole Rust STT_FUNC reached from the transfer key collector at 0x451e890.",
-      "evidence": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-transfer-handlers/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          4,
+          43,
           "relocations"
         ]
       },
       "prior_candidate": {
-        "id": "node115-rsc-3585cf0",
-        "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::node::NodeRef<..>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<..>, alloc::alloc::Global> _RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedNtNtCsaUCJBLvQexm_20hl_rsc5_kvleaf_a_lib7standin2E1NtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B2n_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB5I_8BTreeSetB1y_E16from_sorted_iterB4X_E0EENtNtB9_5alloc6GlobalEB1C_",
-        "component": "foundation",
-        "dependency": "rust-alloc",
+        "id": "node115-action-dispatch-transfer-push-3585cf0",
+        "label": "Transfer admission keys push at 0x3585cf0",
+        "component": "action-dispatch",
         "target": "node115",
+        "dependency": "rust-alloc",
         "start": 56122608,
         "end": 56124529,
         "target_body_sha256": "7052e467165c77ad52ffcdf5a3424cc8614b33c7824e49344d5ed328bbdf1e32",
         "source": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
-          "encoding": "binary",
-          "offset": 221801,
+          "path": "research/work-items/RE-010-node115-transfer-handlers/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1591,
           "body_sha256": "36f2465e157a9481740b45f13b0281b89a2584a0be372a0db6e81bb465e311d1"
         },
-        "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
-        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "source_kind": "rustc 1.95.0 sysroot generic on reconstructed transfer key types",
+        "boundary_basis": "Complete #115 .eh_frame FDE and whole Rust STT_FUNC reached from the transfer key collector at 0x451e890.",
+        "evidence": "research/work-items/RE-010-node115-transfer-handlers/records.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "path": "research/work-items/RE-010-node115-transfer-handlers/records.json",
           "pointer": [
             "records",
-            1243,
+            4,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-rsc-3585cf0",
+          "label": "alloc (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <alloc::collections::btree::node::NodeRef<..>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<..>, alloc::alloc::Global> _RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedNtNtCsaUCJBLvQexm_20hl_rsc5_kvleaf_a_lib7standin2E1NtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B2n_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB5I_8BTreeSetB1y_E16from_sorted_iterB4X_E0EENtNtB9_5alloc6GlobalEB1C_",
+          "component": "foundation",
+          "dependency": "rust-alloc",
+          "target": "node115",
+          "start": 56122608,
+          "end": 56124529,
+          "target_body_sha256": "7052e467165c77ad52ffcdf5a3424cc8614b33c7824e49344d5ed328bbdf1e32",
+          "source": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 221801,
+            "body_sha256": "36f2465e157a9481740b45f13b0281b89a2584a0be372a0db6e81bb465e311d1"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+          "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+            "pointer": [
+              "records",
+              1243,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -248399,21 +248644,42 @@
       "end": 80970547,
       "target_body_sha256": "2375b069b67aeccab094f710e6c21d11f6bfaec1272bd41d30bd927c7adfa9a2",
       "source": {
-        "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 243,
-        "body_sha256": "c59179e887c6816e9b71b8a5e41f1b55a9b2bb2d9765b9965930563cf5233d03"
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 1254253,
+        "length": 243,
+        "body_sha256": "2375b069b67aeccab094f710e6c21d11f6bfaec1272bd41d30bd927c7adfa9a2"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 alloc STT_FUNC section with all memcmp GOT bindings verified",
-      "evidence": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-dep-action-wire-vault-4d38240",
+        "label": "UserOutcome caller vault lookup via BTreeMap search_tree",
+        "component": "action-wire",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 80970304,
+        "end": 80970547,
+        "target_body_sha256": "2375b069b67aeccab094f710e6c21d11f6bfaec1272bd41d30bd927c7adfa9a2",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 243,
+          "body_sha256": "c59179e887c6816e9b71b8a5e41f1b55a9b2bb2d9765b9965930563cf5233d03"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 alloc STT_FUNC section with all memcmp GOT bindings verified",
+        "evidence": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -248426,21 +248692,42 @@
       "end": 92246477,
       "target_body_sha256": "29063d7dccd444dcd0fabcf52b9a436fe4743ad570d728c354ca560c6ea884ac",
       "source": {
-        "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 486,
-        "body_sha256": "51a72d9d056ee941d790db5f4754942890c0166509506657e058e8a6825025a1"
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 1551893,
+        "length": 477,
+        "body_sha256": "29063d7dccd444dcd0fabcf52b9a436fe4743ad570d728c354ca560c6ea884ac"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 alloc STT_FUNC section with all memcmp GOT bindings verified",
-      "evidence": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-dep-action-wire-vault-57f8ff0",
+        "label": "UserOutcome caller vault lookup via VecDeque binary_search_by",
+        "component": "action-wire",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 92246000,
+        "end": 92246477,
+        "target_body_sha256": "29063d7dccd444dcd0fabcf52b9a436fe4743ad570d728c354ca560c6ea884ac",
+        "source": {
+          "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 486,
+          "body_sha256": "51a72d9d056ee941d790db5f4754942890c0166509506657e058e8a6825025a1"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 alloc STT_FUNC section with all memcmp GOT bindings verified",
+        "evidence": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {

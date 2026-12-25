@@ -46,7 +46,12 @@ class RetainPredicates(unittest.TestCase):
                 self.assertEqual(module.digest(body), source["body_sha256"])
                 self.assertEqual(source["body_sha256"], row["target_body_sha256"])
             else:
-                self.assertEqual(active, row)
+                orig = active
+                while isinstance(orig, dict) and orig != row and "prior_candidate" in orig:
+                    orig = orig["prior_candidate"]
+                self.assertEqual((active["start"], active["end"], active["target_body_sha256"]),
+                                 (row["start"], row["end"], row["target_body_sha256"]))
+                self.assertEqual(orig, row)
 
 
 if __name__ == "__main__":

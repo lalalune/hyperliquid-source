@@ -2,8 +2,11 @@
 //! but use distinct destinations. All offsets below are byte offsets.
 //! See RE-009-i11359-compact-c-staking for the keyed visitor traces.
 use super::{
-    Stream, address_sets::append_members, group, optional, signature_trackers::Reader, with_unit,
-    word_leaf,
+    Stream,
+    address_sets::append_members,
+    group, optional,
+    signature_trackers::{Collection, Reader},
+    with_unit, word_leaf,
 };
 use node115_abci::abci_hash::{ReductionNode, ReductionRow, blake3_hash};
 use std::collections::{BTreeMap, BTreeSet};
@@ -191,32 +194,65 @@ impl<'a> State<'a> {
         offset: usize,
         project: impl FnOnce(&mut Self, &[&'a [u8]]) -> Child,
     ) -> Child {
-        let mut entries = Vec::new();
+        let layout = match (key, stride, offset) {
+            (Key::Address, 40, 24) => Some(Collection::MscTags),
+            (Key::Word, 80, 8) => Some(Collection::Heights),
+            (Key::Word, 32, 8) => Some(Collection::DexSeries),
+            (Key::Address, 112, 24) => Some(Collection::Accounts),
+            (Key::Address, 56, 24) => Some(Collection::SpotOwners),
+            (Key::Address, 48, 24) => Some(Collection::AddressDwords),
+            (Key::Address, 64, 24) => Some(Collection::CStakingAddr40),
+            (Key::Hash, 160, 32) => Some(Collection::CStakingHashes),
+            (Key::Address, 32, 20) => Some(Collection::AddressTimes),
+            (Key::Unit, 64, 0) => Some(Collection::Pairs),
+            (Key::Time, 40, 16) => Some(Collection::Schedule),
+            (Key::Address, 32, 24) => Some(Collection::Balances),
+            (Key::Address, 48, 20) => Some(Collection::CStakingEvents),
+            // Uninhabited `NoVoter` key (0x37cd3f0 panics on non-empty tree).
+            (Key::Unit, 12, 0) => None,
+            _ => return None,
+        };
+        let mut key_slices = Vec::new();
+        let mut val_slices = Vec::new();
         for row in rows {
             let field = &row[at..at + 32];
             self.claim(field, 24)?;
-            let items = self.reader.records(field, stride)?;
+            let pairs: Vec<(&'a [u8], &'a [u8])> = if let Some(col) = layout {
+                col.rows(&mut self.reader, field)?
+            } else {
+                self.reader
+                    .records(field, stride)?
+                    .into_iter()
+                    .map(|r| (&r[..0], &r[offset..]))
+                    .collect()
+            };
             if key.width() != 0 {
                 let mut seen = BTreeSet::new();
-                for record in &items {
-                    if !seen.insert(&record[..key.width()]) {
+                for (k, _) in &pairs {
+                    if !seen.insert(*k) {
                         return None;
                     }
                 }
             }
-            entries.extend(items);
+            for (k, v) in pairs {
+                key_slices.push(k);
+                val_slices.push(v);
+            }
         }
         let lengths = column(rows, at + 24, 8);
-        if entries.is_empty() {
+        if val_slices.is_empty() {
             return Some(group([None, None, lengths]));
         }
         let keys = match key {
             Key::Unit => unit(),
-            Key::Time => clocks(&entries, 0)?,
-            _ => column(&entries, 0, key.width())?,
+            Key::Time => clocks(&key_slices, 0)?,
+            _ => column(&key_slices, 0, key.width())?,
         };
-        let values = entries.iter().map(|e| &e[offset..]).collect::<Vec<_>>();
-        Some(group([Some(keys), Some(project(self, &values)?), lengths]))
+        Some(group([
+            Some(keys),
+            Some(project(self, &val_slices)?),
+            lengths,
+        ]))
     }
 
     fn current(&mut self, rows: &[&[u8]]) -> Child {
