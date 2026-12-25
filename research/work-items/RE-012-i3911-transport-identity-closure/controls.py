@@ -124,6 +124,14 @@ def main():
         raise SystemExit('control accepted: a library Location one line off')
     print('refused at point 5: a library Location one line off')
 
+    # Support: a destination that only a compiled object names loses it when that object names another place.
+    base = closure.measure(world, support)[2]['support_of_these_operands']
+    bindings, world.bindings = world.bindings, {k: ('0x1', p) for k, (_, p) in world.bindings.items()}
+    if closure.measure(world, support)[2]['support_of_these_operands'].get('read, nothing else', 0) <= base.get('read, nothing else', 0):
+        raise SystemExit('control accepted: compiled objects that name other places')
+    world.bindings = bindings
+    print('refused: support by compiled objects that name other places')
+
     # 6: unwind
     verdict = world.equal[start]
     world.equal[start] = dict(verdict, record='0' * 16)
@@ -145,7 +153,7 @@ def main():
     del world.audit[known]
     expect('an operand whose compiled content is not recorded', 5, 'without recorded compiled content')
     world.audit = {**audit, known: 'differs'}
-    expect('an operand whose compiled content differs', 5, 'content differs')
+    expect('an operand whose compiled object names a stand-in', 5, 'stand-in')
     world.audit = audit
 
     # 5: a Location whose position no laid out source has
