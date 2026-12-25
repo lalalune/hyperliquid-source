@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-011-i3917-round-latency-retain/verify.py work/r13/rlt
+the first 11 calls agree in order and target
+calls of the two binary searches, observe: 2 2 2 2
+size 6070 against 6032; 1244 and 1237 instructions without padding, 613 in common
+window at 0x514ef40: none, the function stays open
+exit 0
+$ cargo +1.95.0 test -q -j2 --offline --locked --manifest-path research/work-items/RE-011-i3917-round-latency-retain/Cargo.toml -p cons --features model --target-dir work/r13/rlt 2>/dev/null
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+
+exit 0
