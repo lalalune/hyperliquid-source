@@ -1,4 +1,4 @@
-"""c1/d1 shifts, rol, shld/shrd and logic-op flags of four #115 emulators.
+"""c1/d1 shifts, rol, shld/shrd and logic-op flags of 18 #115 emulators.
 
 The expected (result, CF, OF) triples are architectural x86-64 results checked
 by running the same register-form bytes on a CPU. OF is None where the
@@ -23,8 +23,29 @@ SHIFTS = [  # code, rax, result, CF, OF
     ("66c1e011", 0xFFFF, 0, False, None),
 ]
 SAR = [("48d1f8", TOP | 1, 3 << 62, True, False), ("48c1f802", TOP | 2, 7 << 61, True, None)]
-ALL = ("re11_sstore_gas115", "re21_storage_opcodes_b115", "re11_arith_exp_bitwise115",
-       "re21_tx_admission115")
+WITH_SAR = (
+    "re11_sstore_gas115",
+    "re21_storage_opcodes_b115",
+    "re11_arith_exp_bitwise115",
+    "re015_rmp_seq_newtype_115",
+    "re015_rmp_vecdeque_u64_115",
+    "re015_rmp_write_uint_b_115",
+    "re015_signed_action_rmp_115",
+    "re11_call_family115",
+    "re11_stack_control115",
+    "re11_transient_storage115",
+    "re16_db_home_chain115",
+    "re16_state_materialize115",
+    "risk_outcome_set_115",
+    "rmp_map_pairs_115",
+)
+WITHOUT_SAR = (
+    "re21_tx_admission115",
+    "re11_access_list115",
+    "re11_storage_cache_load115",
+    "re21_payer_schedule115",
+)
+ALL = WITH_SAR + WITHOUT_SAR
 
 
 class FakeImage:
@@ -55,8 +76,16 @@ class ShiftLogicFlags(unittest.TestCase):
 
     def test_immediate_and_one_bit_shifts(self):
         for name in ALL:
-            for code, rax, *want in SHIFTS + (SAR if name != "re21_tx_admission115" else []):
+            for code, rax, *want in SHIFTS + (SAR if name in WITH_SAR else []):
                 self.check(name, code, rax, tuple(want))
+
+    def test_shifts_by_cl(self):
+        for name in ALL:
+            if name in ("re21_tx_admission115", "re21_payer_schedule115"):
+                continue  # d3 is outside their decoded subset
+            self.check(name, "48d3e0", TOP | 1, (2, True, True), rcx=1)
+            self.check(name, "48d3e8", 2, (0, True, None), rcx=2)
+            self.check(name, "48d3e0", 5, (5, True, True), rcx=64)
 
     def test_zero_count_changes_nothing(self):
         for name in ALL:
