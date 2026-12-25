@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 from elf_index import sections
+from packet_files import packet_row
 
 PACKET = ROOT / 'research/work-items/RE-001-i3906-paired-tag-loops'
 
@@ -22,7 +23,8 @@ class PairedTagLoops(unittest.TestCase):
         self.assertEqual(hashlib.sha256(node).hexdigest(), report["target_sha256"])
         text = next(s for s in sections(node) if s["name"] == ".text")
         shift = text["offset"] - text["address"]
-        rows = {w["start"]: w for w in load_registry(ROOT)["windows"]
+        rows = {w["start"]: packet_row(w, PACKET.relative_to(ROOT / "research/work-items"))
+                for w in load_registry(ROOT)["windows"]
                 if w["id"].startswith("node115-paired-tag-loops-")}
         unmatched = [rows.pop(child) for child in (0x3da5ac0, 0x3da6cd0)]
         for item, lengths in zip(unmatched, [(296, 361), (309, 358)], strict=True):

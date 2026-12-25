@@ -339,9 +339,9 @@ def decode(read, va):
         value = immediate(1)
         return finish("pushi", ("i", value), w=8)
     if byte == 0x98:
-        return finish("cdqe" if wide else "cwde")
+        return finish("cdqe" if wide else "cbw" if opsize else "cwde")
     if byte == 0xA9:
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
     if byte == 0xA8:
         value = immediate(1)
@@ -441,6 +441,8 @@ def decode(read, va):
             return finish("cmppd", ("x", reg), rm, 16, target=value)
         if two == 0x50 and opsize:
             reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
             return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x72 and opsize:
             reg, rm = modrm(True)
@@ -531,6 +533,8 @@ def decode(read, va):
             return finish("pshufd" if opsize else "pshuflw", ("x", reg), rm, 16, target=value)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
         if two == 0xBC and rep:
             reg, rm = modrm()
@@ -1026,6 +1030,8 @@ class Machine:
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
+        elif op == "cbw":
+            self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
             self.regs[RAX] = ((self.regs[RAX] & 0xFFFF) ^ 0x8000) - 0x8000 & MASK[4]
         elif op == "cdqe":

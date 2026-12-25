@@ -169,10 +169,12 @@ impl Running {
             .args(["--chain", "Testnet", mode, "--data-dir", "data"])
             .args(["--http-bind", "127.0.0.1:0"])
             .args(["--loopback-listen", &ip(node).to_string()])
-            .args(["--loopback-peers", &ip(peer).to_string()])
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
-        let mut child = command.spawn().unwrap();
+            .args(["--loopback-peers", &ip(peer).to_string()]);
+        Self::spawn(command)
+    }
+
+    fn spawn(mut command: Command) -> Self {
+        let mut child = command.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
         let (send, lines) = channel();
         let out: [Box<dyn std::io::Read + Send>; 2] =
             [Box::new(child.stdout.take().unwrap()), Box::new(child.stderr.take().unwrap())];
@@ -403,6 +405,69 @@ fn a_hardfork_begins_at_the_frozen_state() {
     assert_eq!((engine.latest_height(), engine.latest_round(), engine.committed_round()), (5, 5, 5));
     let engine = restart(&dir, engine);
     assert_eq!((engine.hardfork_pair(), engine.initial_height()), ([2, 3], 3));
+}
+
+/// The file that names the version of #115. Its signatures are those of Mainnet.
+const METADATA: &[u8] = include_bytes!("../../../artifacts/node/115/node_metadata.json");
+
+/// Both modes take the version of the release from the signed file, if there is one.
+#[test]
+fn the_signed_metadata_names_the_version_of_the_release() {
+    let start = |dir: &Dir, chain: &str, mode: &str| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_hl-node"));
+        command.current_dir(&dir.0).env("HOME", &dir.0).env_remove("HL_NODE_HARDFORK_VERSION");
+        command.args(["--chain", chain, mode, "--data-dir", "data", "--http-bind", "127.0.0.1:0"]);
+        Running::spawn(command)
+    };
+    let refused = |dir: &Dir, chain: &str, mode: &str, reason: &str| {
+        let mut node = start(dir, chain, mode);
+        assert_eq!(node.child.wait().unwrap().code(), Some(101));
+        let lines: Vec<_> = node.lines.iter().collect();
+        let error = format!("failed to validate hardfork version: {reason}");
+        assert!(lines.iter().any(|line| line.starts_with(&error)), "{lines:?}");
+        assert!(!lines.iter().any(|line| line.contains("serving")), "{lines:?}");
+    };
+    let genesis_dir = |label: &str, chain| {
+        let dir = Dir::new(label);
+        let engine = NodeEngine::open_or_restore(chain, &dir.0.join("data")).unwrap();
+        engine.persist_checkpoint().unwrap();
+        dir
+    };
+    let mainnet = global_constants::ChainName::Mainnet;
+    let dir = genesis_dir("freeze-metadata", mainnet);
+    // Without the file, a chain at its first hardfork goes on.
+    start(&dir, "Mainnet", "run-non-validator").until("serving: bind=");
+    let file = dir.0.join("data/node_metadata.json");
+    fs::write(&file, METADATA).unwrap();
+    refused(
+        &dir,
+        "Mainnet",
+        "run-non-validator",
+        "unexpected state hardfork version: 1, expected hardfork version: 109",
+    );
+
+    // After 108 freezes the state has the version of #115.
+    let mut engine = NodeEngine::open_or_restore(mainnet, &dir.0.join("data")).unwrap();
+    for _ in 1..109 {
+        engine.set_hardfork_height(Some(0));
+        hl_node::hardfork::begin_after_freeze(&mut engine);
+    }
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    start(&dir, "Mainnet", "run-non-validator").until("serving: bind=");
+    // One changed digit of the version, which the signatures cover.
+    let changed = String::from_utf8(METADATA.to_vec()).unwrap().replace("\"hv\": 109", "\"hv\": 108");
+    fs::write(&file, changed).unwrap();
+    refused(&dir, "Mainnet", "run-non-validator", "invalid signatures (a)");
+    // Then the file is missing, and this state is not of the first hardfork.
+    fs::remove_file(&file).unwrap();
+    let reason = "unexpected state hardfork version: 109, expected hardfork version: 1";
+    refused(&dir, "Mainnet", "run-non-validator", reason);
+
+    // The signatures are not those of another chain.
+    let dir = genesis_dir("freeze-metadata-testnet", global_constants::ChainName::Testnet);
+    fs::write(dir.0.join("data/node_metadata.json"), METADATA).unwrap();
+    refused(&dir, "Testnet", "run-non-validator", "invalid signatures (a)");
 }
 
 /// #115 has this assertion in the same place.

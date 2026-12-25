@@ -172,7 +172,8 @@ def decode_field5(data):
             base = REG[((rex & 1) << 3) | (b[j + 1] & 7)]
             if base != 'r10':
                 raise ValueError(f'unexpected base at {start + i:#x}')
-            regs[REG[r]] = ('item', b[j + 2])
+            # disp8 is signed: lea rcx, [r10-8] is offset -8, not 248.
+            regs[REG[r]] = ('item', struct.unpack_from('<b', b, j + 2)[0])
             i += j + 3
         elif b[:5] == bytes.fromhex('4c8d742408'):           # lea r14, [rsp+8] -> spilled slot
             regs['r14'] = ('ref', spill)
@@ -190,7 +191,8 @@ def decode_field5(data):
             regs['r8'] = ('imm', struct.unpack_from('<I', b, 2)[0])
             i += 6
         elif op == 0x6a and not rex:                          # push imm8
-            stack.append(('imm', b[1]))
+            # push imm8 sign-extends: 6a ff pushes -1, not 255.
+            stack.append(('imm', struct.unpack_from('<b', b, 1)[0]))
             i += 2
         elif 0x50 <= op <= 0x57 and rex in (0, 0x41):         # push r
             name = REG[((rex & 1) << 3) | (op - 0x50)]
@@ -205,7 +207,7 @@ def decode_field5(data):
     fields = []
     for k in range(5):
         fname, flen, value, vtable = args[4 * k: 4 * k + 4]
-        if fname[0] != 'const' or flen[0] != 'imm' or vtable[0] != 'const' or value[0] not in ('item', 'ref'):
+        if fname[0] != 'const' or flen[0] != 'imm' or flen[1] < 0 or vtable[0] != 'const' or value[0] not in ('item', 'ref'):
             raise ValueError('Position Debug field %d changed' % k)
         size = struct.unpack('<Q', read_va(data, vtable[1] + 8, 8))[0]
         fields.append({'name': read_va(data, fname[1], flen[1]).decode(), 'offset': value[1],

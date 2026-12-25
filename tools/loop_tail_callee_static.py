@@ -303,6 +303,8 @@ def read(va, data, size=None):
     check(size is None or (type(size) is int and size >= 0),
           f'read size is not an exact non-negative count: {size!r}')
     for section in sections(data):
+        if section['type'] == 8 or not (section['flags'] & 2):
+            continue
         start = section['address']
         if start <= va < start + section['size']:
             off = section['offset'] + (va - start)

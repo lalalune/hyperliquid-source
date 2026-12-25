@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT/"research/work-items/RE-002-node115-alloc-p03-iter-drops"
 sys.path.insert(0, str(ROOT/"tools"))
 from byte_progress import load_registry  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 
 
 def load(name):
@@ -59,7 +60,7 @@ class AllocP03IterDrops(unittest.TestCase):
         self.assertTrue(all(a[1] <= b[0] for a, b in zip(ends, ends[1:])))
 
     def test_the_shard_is_current(self):
-        rows = {w["id"]: w for w in load_registry(ROOT)["windows"]}
+        rows = {w["id"]: w for w in as_registered(load_registry(ROOT)["windows"], PACKET.name)}
         for row in register.windows(ROOT):
             self.assertEqual(rows[row["id"]], row)
 

@@ -1,0 +1,496 @@
+//! Start the engine from a complete #115 `abci_state` file (`.rmp`, the spelling
+//! of the #115 writer), and write the fields that blocks changed back into one.
+//!
+//! The engine has a home for some of the 58 Exchange and 16 Locus fields only.
+//! [`uses`] says for each what happens with it. Blocks after such a start may
+//! hold only the actions that read and write nothing else: `noop`,
+//! `evmUserModify`, `setDisplayName`, `approveAgent` without a name and
+//! `convertToMultiSigUser`. Any other action, opaque bytes, or a scheduled cancel
+//! that falls due refuses the block, because going on would give a wrong state.
+//!
+//! Of the periodic work at the begin of a block, only that on the agents is done.
+//! So a file written by [`write_state`] is the state of #115 after the same blocks
+//! only in the fields that [`uses`] calls advanced. Two more limits: hl-node keeps
+//! times in milliseconds and refuses finer ones in a block, and it does not record
+//! in which order accounts got their first row, so new rows follow the old ones in
+//! the order of the addresses.
+//!
+//! Evidence: `research/work-items/RE-012-i11358-state-file-start`.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::num::NonZeroI32;
+use std::path::{Path, PathBuf};
+
+use action_wire::Address;
+use action_wire::nonce_set::NonceRing;
+use action_wire::replay::{BlockClock, ExpiryUsage};
+use chrono::{DateTime, Datelike, NaiveDate, NaiveTime, Timelike};
+use clearinghouse::spot_clearinghouse::SpotClearinghouse;
+use exchange::action_dispatch::schedule_cancel::{Entry, Moment};
+use exchange::action_dispatch::vault::Vault;
+use global_constants::ChainName;
+use node115_abci::abci_hash::blake3_hash;
+use node115_abci::state::named_checkpoint_typed::context::Timestamp;
+use node115_abci::state::named_checkpoint_typed::exchange::{
+    ExtraAgent, MainAgent, PendingRemovals, SeqMap,
+};
+use node115_abci::state::named_checkpoint_typed::{NamedCheckpoint, decode_named_checkpoint};
+use node115_abci::state::state_file::{EXCHANGE_FIELDS, LOCUS_FIELDS};
+use node115_abci::state::state_guards::EXCHANGE_BUCKET_GUARDS;
+use node115_abci::state::state_maps::EvmUserState;
+use node115_abci::state::state_records::User;
+use node115_abci::state::state_scalars::{EXCHANGE_SCALARS, Scalar};
+use node115_abci::state::state_times::parse_time;
+use node115_abci::state::state_trackers::MultiSigSigners;
+use node115_abci::state::state_ust::{Abstraction, Flag, Ln, Signed, UstRow};
+use node115_nonce_key_decode::sequence::pending::Words;
+use node115_nonce_key_decode::sequence::pending::main_agent;
+
+use crate::cum_ledger::Coverage;
+use crate::engine::{EngineError, NodeEngine, format_hex_32};
+use crate::hardfork::{GENESIS_HARDFORK_VERSION, HardforkStart};
+use crate::ledgers::{Ledgers, put, take};
+use crate::multi_sig_users::{MultiSigUsers, Signers};
+use crate::sub_accounts::SubAccount;
+
+/// The state file that a data directory started from. The state root covers its digest.
+pub const START_FILE: &str = "start_state.rmp";
+
+/// What becomes of a field of the state file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Use {
+    /// Blocks read and change it, and [`write_state`] writes it.
+    Advanced,
+    /// Blocks read it. No action allowed after such a start changes it in #115.
+    Read,
+    /// Decoded and written back as it was. Blocks of #115 may change it.
+    Kept,
+}
+
+/// All fields, those of Exchange first. Field 0 is the Locus itself.
+pub fn uses() -> impl Iterator<Item = (&'static str, &'static str, Use)> {
+    let exchange = |(index, field): (usize, &'static str)| {
+        let what = match index {
+            3 | 19 | 33 | 34 | 35 => Use::Advanced,
+            // The time of a scheduled cancel only refuses blocks.
+            6 | 13 | 21 | 38 => Use::Read,
+            _ => Use::Kept,
+        };
+        ("exchange", field, what)
+    };
+    let locus = |(index, field): (usize, &'static str)| {
+        let what = match index {
+            0 | 4 | 10 => Use::Advanced,
+            1 | 2 | 5 | 9 | 12 => Use::Read,
+            _ => Use::Kept,
+        };
+        ("locus", field, what)
+    };
+    EXCHANGE_FIELDS.into_iter().enumerate().skip(1).map(exchange).chain(LOCUS_FIELDS.into_iter().enumerate().map(locus))
+}
+
+/// What the ledgers remember of a start from a file. A section of its own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Started {
+    /// BLAKE3 of [`START_FILE`].
+    pub digest: [u8; 32],
+    /// Exchange `+0x42ad`. `evmUserModify` gives `0x92` without it (`0x2c1d590`).
+    pub evm_enabled: bool,
+    /// Accounts that made the choice since. #115 gives each a row, also for `false`.
+    pub evm_users: BTreeSet<Address>,
+    /// Time of the block before the last one, in milliseconds.
+    pub previous_ms: u64,
+}
+
+type Row = ([u8; 32], (bool, (Vec<Address>, u64)));
+
+impl Started {
+    /// One zero byte for `None`.
+    pub fn encode(started: Option<&Self>) -> Vec<u8> {
+        let row = |s: &Self| (s.digest, (s.evm_enabled, (s.evm_users.iter().copied().collect(), s.previous_ms)));
+        let mut out = Vec::new();
+        put(&mut out, started.map(row) as Option<Row>);
+        out
+    }
+
+    pub fn decode(input: &mut &[u8]) -> Result<Option<Self>, String> {
+        Ok(take::<Option<Row>>(input)?.map(|(digest, (evm_enabled, (users, previous_ms)))| Self {
+            digest,
+            evm_enabled,
+            evm_users: users.into_iter().collect(),
+            previous_ms,
+        }))
+    }
+}
+
+/// The packed date has the year and the day of the year.
+fn unpack((packed, seconds, nanos): (i32, u32, u32)) -> Option<DateTime<chrono::Utc>> {
+    let date = NaiveDate::from_yo_opt(packed >> 13, (packed as u32 >> 4) & 0x1ff)?;
+    // Also takes the leap seconds that #115 stores as nanoseconds above 10^9.
+    Some(date.and_time(NaiveTime::from_num_seconds_from_midnight_opt(seconds, nanos)?).and_utc())
+}
+
+fn millis(words: (i32, u32, u32)) -> Result<u64, String> {
+    let at = unpack(words).ok_or_else(|| format!("a time out of range: {words:?}"))?;
+    at.timestamp_millis().try_into().map_err(|_| "a time before 1970".into())
+}
+
+macro_rules! words {
+    ($time:expr) => {
+        ($time.date.packed, $time.seconds_of_day, $time.nanoseconds)
+    };
+}
+
+/// The checkpoint time of these words. A macro, as this crate does not depend on
+/// the crate of the type.
+macro_rules! date_time {
+    ($words:expr) => {{
+        let words: (i32, u32, u32) = $words;
+        let at = unpack(words).ok_or_else(|| format!("a time out of range: {words:?}"))?;
+        let time = parse_time(&at.naive_utc().format("%Y-%m-%dT%H:%M:%S%.9f").to_string())
+            .map_err(|_| "a time that #115 cannot read")?;
+        if words!(time) != words {
+            return Err(format!("a time that changes when it is written: {words:?}"));
+        }
+        time
+    }};
+}
+
+fn timestamp(time_ms: u64) -> Result<Timestamp, String> {
+    let at = i64::try_from(time_ms).ok().and_then(DateTime::from_timestamp_millis).ok_or("a time out of range")?;
+    let time = parse_time(&at.naive_utc().format("%Y-%m-%dT%H:%M:%S%.9f").to_string())
+        .map_err(|_| "a time that #115 cannot read")?;
+    let (packed_date, seconds, nanos) = words!(time);
+    Ok(Timestamp { packed_date, seconds, nanos })
+}
+
+fn agent_words(words: (i32, u32, u32)) -> Result<Words, String> {
+    Ok((NonZeroI32::new(words.0).ok_or("an agent time without a date")?, words.1, words.2))
+}
+
+fn chain(name: &str) -> Result<ChainName, String> {
+    Ok(match name {
+        "Local" => ChainName::Local,
+        "Sandbox" => ChainName::Sandbox,
+        "Testnet" => ChainName::Testnet,
+        "Mainnet" => ChainName::Mainnet,
+        _ => return Err(format!("chain {name}")),
+    })
+}
+
+/// The rows of `old` whose keys remain, in their order, and then the new ones.
+fn merge<T>(old: &mut SeqMap<T>, mut rows: BTreeMap<Address, T>) {
+    let mut out: Vec<_> = old.0.iter().filter_map(|(user, _)| Some((*user, rows.remove(&user.0)?))).collect();
+    out.extend(rows.into_iter().map(|(user, row)| (User(user), row)));
+    old.0 = out;
+}
+
+fn scalar(state: &NamedCheckpoint, index: usize) -> Scalar {
+    let at = EXCHANGE_SCALARS.iter().position(|field| field.index == index).expect("a scalar field");
+    state.scalars[at].expect("a complete state")
+}
+
+/// The place of `begin_block_logic_guard` among the guards.
+fn begin_guard() -> usize {
+    EXCHANGE_BUCKET_GUARDS.iter().position(|&index| index == 33).expect("field 33 is a guard")
+}
+
+/// The ledgers that a state gives, or why the engine cannot go on from it.
+pub(crate) fn ledgers(state: &NamedCheckpoint, digest: [u8; 32]) -> Result<Ledgers, String> {
+    let locus = &state.locus;
+    let mut out = Ledgers::new(chain(locus.chn.name())?);
+    // Moves of money before the start are in `ust`, which gives no cumLedger here.
+    out.coverage = Coverage::default();
+
+    let ctx = &locus.ctx;
+    let freezes = ctx.hardfork.version.checked_sub(GENESIS_HARDFORK_VERSION).ok_or("hardfork version 0")?;
+    out.hardfork = HardforkStart { freezes, height: ctx.hardfork_height };
+    out.epochs.history.anchor = ctx.hardfork.round;
+    out.freeze.height = match scalar(state, 13) {
+        Scalar::U64(height) => Some(height),
+        _ => None,
+    };
+    let time = |t: Timestamp| (t.packed_date, t.seconds, t.nanos);
+    out.replay.time_ms = millis(time(ctx.time))?;
+    out.replay.counters.attempts = locus.ctr.tn;
+    out.replay.counters.admitted = locus.ctr.vn;
+    for (user, row) in &locus.ust.rows {
+        let (date, seconds, nanos) = words!(row.t);
+        // `Ust` leaves out the time of 1970, which a new row has.
+        let last_charge = (words!(row.t) != EPOCH).then_some(BlockClock { date, seconds, nanos });
+        out.replay.usage.insert(user.0, ExpiryUsage { weight: row.upper_r, last_charge });
+    }
+
+    let agents = &state.agent_tracker;
+    for (user, nonces) in &agents.address_to_nonce_set.0 {
+        let ring = NonceRing::from_deserialized(nonces.iter().copied().collect()).map_err(|e| format!("{e:?}"))?;
+        out.replay.rings.insert(user.0, ring);
+    }
+    let agent = |address: User, until: Option<(i32, u32, u32)>| {
+        Ok::<_, String>(main_agent::MainAgent { address: address.0, valid_until: until.map(agent_words).transpose()? })
+    };
+    let tracker = &mut out.agents.0;
+    for (user, row) in &agents.user_to_main_agent.0 {
+        let row = agent(row.address, row.valid_until.as_ref().map(|t| words!(t)))?;
+        tracker.agents.user_to_main_agent.push((user.0, row));
+    }
+    for (user, rows) in &agents.user_to_extra_agents.0 {
+        let row = |row: &ExtraAgent| {
+            let agent = agent(row.address, row.valid_until.as_ref().map(|t| words!(t)))?;
+            Ok(main_agent::ExtraAgent { name: row.name.clone(), agent })
+        };
+        tracker.user_to_extra_agents.push((user.0, rows.iter().map(row).collect::<Result<_, String>>()?));
+    }
+    tracker.agents.linked.agent_to_user = agents.agent_to_user.0.iter().map(|(agent, user)| (agent.0, user.0)).collect();
+    for (user, rows) in &agents.user_to_pending_agent_removals.0 {
+        let rows = rows.0.iter().map(|(key, at)| Ok((key.0, agent_words(words!(at))?)));
+        let rows = rows.collect::<Result<_, String>>()?;
+        tracker.agents.linked.state.pending.push((user.0, rows));
+    }
+
+    let subs = &state.sub_account_tracker;
+    let mut index = BTreeMap::new();
+    for (owner, rows) in &subs.user_to_sub_accounts.0 {
+        let row = |row: &node115_abci::state::named_checkpoint_typed::exchange::SubAccount| {
+            index.insert(row.sub_account, *owner);
+            // #115 does not store the time.
+            SubAccount { address: row.sub_account.0, name: row.name.clone(), created_ms: 0 }
+        };
+        let rows: Vec<_> = rows.iter().map(row).collect();
+        // The engine has no owners without sub-accounts. They stay in the file.
+        if !rows.is_empty() {
+            out.sub_accounts.0.insert(owner.0, rows);
+        }
+    }
+    if index != subs.sub_account_to_master.0.iter().copied().collect() {
+        return Err("the two maps of sub_account_tracker differ".into());
+    }
+
+    let names = state.maps.user_to_display_name.as_ref().expect("a complete state");
+    out.settings.names = names.iter().map(|(user, name)| (user.0, name.clone())).collect();
+    let evm = state.maps.user_to_evm_state.as_ref().expect("a complete state");
+    out.settings.big_block_users = evm.iter().filter(|(_, row)| row.b).map(|(user, _)| user.0).collect();
+    for (user, row) in state.maps.user_to_scheduled_cancel.as_ref().expect("a complete state") {
+        let deadline = row.t.as_ref().map(|t| {
+            let at = unpack(words!(t)).ok_or("a scheduled cancel out of range")?;
+            Moment::new(at.num_days_from_ce(), at.num_seconds_from_midnight(), at.nanosecond())
+                .ok_or("a scheduled cancel out of range")
+        });
+        out.scheduled_cancels.entries.insert(user.0, Entry { fired_count: row.n, deadline: deadline.transpose()? });
+    }
+    out.multi_sig = MultiSigUsers::from_state(state.trackers.multi_sig_tracker.clone().expect("a complete state"));
+    let guard = state.guards.bucket[begin_guard()].expect("a complete state");
+    out.begin_block.bucket_millis = guard.bucket_millis.get();
+    out.begin_block.last_bucket = guard.last_bucket;
+    out.restricted = locus.qus.iter().map(|user| user.0).collect();
+
+    // Of these, the allowed actions ask only if the account is there.
+    out.vaults.rows = locus
+        .vlt
+        .0
+        .iter()
+        .map(|(address, vault)| {
+            let row = Vault { address: address.0, leader: vault.leader.0, name: vault.name.clone(), ..Default::default() };
+            (address.0, row)
+        })
+        .collect();
+    for house in &locus.cls.0 {
+        for (user, _) in &house.user_states.user_to_state.0 {
+            out.perps.balances.entry(user.0).or_default();
+        }
+    }
+    out.spot = SpotClearinghouse::default();
+    out.spot.user_states = locus.scl.user_states.0.iter().map(|(user, _)| (user.0, BTreeMap::new())).collect();
+
+    let evm_enabled = scalar(state, 38) == Scalar::Bool(true);
+    out.started = Some(Started { digest, evm_enabled, evm_users: BTreeSet::new(), previous_ms: 0 });
+    Ok(out)
+}
+
+/// The packed words of 1970-01-01T00:00:00 (`0x54a88c5`).
+const EPOCH: (i32, u32, u32) = (0x00f6_401a, 0, 0);
+
+fn new_ust_row() -> Result<UstRow, String> {
+    Ok(UstRow {
+        ln: Ln(0),
+        upper_r: 0,
+        c: Signed(0),
+        p: Signed(0),
+        t: date_time!(EPOCH),
+        no: 0,
+        f: Flag(false),
+        r: 0,
+        a: Abstraction::Default,
+        s: None,
+    })
+}
+
+/// Put what blocks changed into `state`, the one that the ledgers come from.
+fn update(state: &mut NamedCheckpoint, out: &Ledgers, height: u64, round: u64) -> Result<(), String> {
+    let started = out.started.as_ref().ok_or("this state does not come from a state file")?;
+    let ctx = &mut state.locus.ctx;
+    // Each block moves the clock (`check`), and the last two times are kept.
+    match height.checked_sub(ctx.height).ok_or("the state is before its start")? {
+        0 => {}
+        blocks => {
+            ctx.prev_time = if blocks == 1 { ctx.time } else { timestamp(started.previous_ms)? };
+            ctx.time = timestamp(out.replay.time_ms)?;
+        }
+    }
+    (ctx.height, ctx.round) = (height, round);
+    state.locus.ctr.tn = out.replay.counters.attempts;
+    state.locus.ctr.vn = out.replay.counters.admitted;
+
+    let mut usage = out.replay.usage.clone();
+    for (user, row) in &mut state.locus.ust.rows {
+        let used = usage.remove(&user.0).ok_or("a row of ust is gone")?;
+        put_usage(row, used)?;
+    }
+    for (user, used) in usage {
+        let mut row = new_ust_row()?;
+        put_usage(&mut row, used)?;
+        state.locus.ust.rows.push((User(user), row));
+    }
+
+    let agents = &mut state.agent_tracker;
+    let rings = out.replay.rings.iter().map(|(user, ring)| (*user, ring.iter().collect())).collect();
+    merge(&mut agents.address_to_nonce_set, rings);
+    let tracker = &out.agents.0;
+    let mut rows = BTreeMap::new();
+    for (user, row) in &tracker.agents.user_to_main_agent {
+        let valid_until = match row.valid_until {
+            Some(until) => Some(date_time!((until.0.get(), until.1, until.2))),
+            None => None,
+        };
+        rows.insert(*user, MainAgent { valid_until, address: User(row.address) });
+    }
+    merge(&mut agents.user_to_main_agent, rows);
+    let mut rows = BTreeMap::new();
+    for (user, extra) in &tracker.user_to_extra_agents {
+        let mut list = Vec::new();
+        for row in extra {
+            let valid_until = match row.agent.valid_until {
+                Some(until) => Some(date_time!((until.0.get(), until.1, until.2))),
+                None => None,
+            };
+            list.push(ExtraAgent { name: row.name.clone(), valid_until, address: User(row.agent.address) });
+        }
+        rows.insert(*user, list);
+    }
+    merge(&mut agents.user_to_extra_agents, rows);
+    let rows = tracker.agents.linked.agent_to_user.iter().map(|(agent, user)| (*agent, User(*user))).collect();
+    merge(&mut agents.agent_to_user, rows);
+    let mut rows = BTreeMap::new();
+    for (user, pending) in &tracker.agents.linked.state.pending {
+        // Both sets order pairs by address, then by time.
+        let mut list = Vec::new();
+        for (key, at) in pending {
+            list.push((User(*key), date_time!((at.0.get(), at.1, at.2))));
+        }
+        rows.insert(*user, PendingRemovals(list));
+    }
+    merge(&mut agents.user_to_pending_agent_removals, rows);
+
+    let names = out.settings.names.iter().map(|(user, name)| (User(*user), name.clone())).collect();
+    state.maps.user_to_display_name = Some(names);
+    let evm = state.maps.user_to_evm_state.as_mut().expect("a complete state");
+    for user in &started.evm_users {
+        let b = out.settings.big_block_users.contains(user);
+        match evm.get_mut(&User(*user)) {
+            Some(row) => row.b = b,
+            None => drop(evm.insert(User(*user), EvmUserState { g: 0, t: 0, b, clock: date_time!(EPOCH) })),
+        }
+    }
+    let signers = |(user, s): (&Address, &Signers)| {
+        let authorized_users = s.members.iter().map(|member| User(*member)).collect();
+        (User(*user), MultiSigSigners { authorized_users, threshold: s.threshold })
+    };
+    state.trackers.multi_sig_tracker = Some(out.multi_sig.0.iter().map(signers).collect());
+    let guard = state.guards.bucket[begin_guard()].as_mut().expect("a complete state");
+    guard.last_bucket = out.begin_block.last_bucket;
+    Ok(())
+}
+
+fn put_usage(row: &mut UstRow, used: ExpiryUsage) -> Result<(), String> {
+    row.upper_r = used.weight;
+    if let Some(at) = used.last_charge {
+        row.t = date_time!((at.date, at.seconds, at.nanos));
+    }
+    Ok(())
+}
+
+fn start_file(data_dir: &Path) -> PathBuf {
+    data_dir.join(START_FILE)
+}
+
+/// Open `data_dir`, or start it from `file` if it has no state yet. A directory
+/// that started from this very file goes on where it stopped.
+pub fn open_from_state_file(chain: ChainName, data_dir: &Path, file: &Path) -> Result<NodeEngine, String> {
+    if file.extension().is_none_or(|end| end != "rmp") {
+        return Err(format!("{}: only .rmp state files can be read", file.display()));
+    }
+    let bytes = fs::read(file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let digest = blake3_hash(&bytes);
+    let mut engine = NodeEngine::open_or_restore(chain, data_dir).map_err(|e| e.to_string())?;
+    if let Some(started) = engine.started() {
+        if started.digest != digest {
+            return Err(format!("{} started from another state file", data_dir.display()));
+        }
+        return Ok(engine);
+    }
+    if !engine.has_no_state() {
+        return Err(format!("{} already has a state", data_dir.display()));
+    }
+    let failed = |e: String| format!("{}: {e}", file.display());
+    let state = decode_named_checkpoint(&bytes).map_err(|e| failed(e.to_string()))?;
+    if state.locus.chn.name() != engine.chain_display() {
+        return Err(failed(format!("a state of {}, not of {}", state.locus.chn.name(), engine.chain_display())));
+    }
+    // Before anything is written, make sure that the engine can restore these
+    // ledgers, and that the way back gives the same bytes.
+    let ledgers = ledgers(&state, digest).map_err(failed)?;
+    let ledgers = Ledgers::decode(chain, &ledgers.encode()).map_err(failed)?;
+    let ctx = &state.locus.ctx;
+    let mut back = state.clone();
+    update(&mut back, &ledgers, ctx.height, ctx.round).map_err(failed)?;
+    if back.encode().map_err(|e| failed(e.to_string()))? != bytes {
+        return Err(failed("the engine cannot keep this state as it is".into()));
+    }
+    let copy = data_dir.join(format!("{START_FILE}.tmp"));
+    let store = || {
+        let mut out = fs::File::create(&copy)?;
+        std::io::Write::write_all(&mut out, &bytes)?;
+        out.sync_all()?;
+        fs::rename(&copy, start_file(data_dir))
+    };
+    store().map_err(|e| format!("{}: {e}", copy.display()))?;
+    engine.begin_from_state(ledgers, ctx.height, ctx.round).map_err(|e| e.to_string())?;
+    engine.persist_checkpoint().map_err(|e| e.to_string())?;
+    drop(engine);
+    // From here on, a start and a resumption are the same.
+    NodeEngine::open_or_restore(chain, data_dir).map_err(|e| e.to_string())
+}
+
+/// The state of `engine` as a #115 state file. See [`uses`] for what it advances.
+pub fn write_state(engine: &NodeEngine, data_dir: &Path) -> Result<Vec<u8>, String> {
+    let started = engine.started().ok_or("this state does not come from a state file")?;
+    let path = start_file(data_dir);
+    let failed = |e: String| format!("{}: {e}", path.display());
+    let bytes = fs::read(&path).map_err(|e| failed(e.to_string()))?;
+    let digest = blake3_hash(&bytes);
+    if digest != started.digest {
+        let digests = (format_hex_32(&digest), format_hex_32(&started.digest));
+        return Err(failed(format!("its digest is {}, and the state needs {}", digests.0, digests.1)));
+    }
+    let mut state = decode_named_checkpoint(&bytes).map_err(|e| failed(e.to_string()))?;
+    update(&mut state, engine.ledgers(), engine.latest_height(), engine.latest_round()).map_err(failed)?;
+    state.encode().map_err(|e| failed(e.to_string()))
+}
+
+impl NodeEngine {
+    /// Whether the state came from a #115 state file.
+    pub fn is_from_state_file(&self) -> bool {
+        self.started().is_some()
+    }
+}
