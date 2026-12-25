@@ -351,9 +351,12 @@ class Machine:
             if reg & 7 != 4:
                 raise Fail('shift form not modelled')
             # Count is masked (63 for 64-bit, else 31); a masked count of
-            # zero leaves the operand and every flag unchanged.
+            # zero leaves every flag unchanged, but the destination is
+            # still written at operand size, so a 32-bit shift
+            # zero-extends into the full 64-bit register.
             n &= 63 if size == 8 else 31
             if n == 0:
+                self.write_rm(op, size, self.read_rm(op, size))
                 return
             v = self.read_rm(op, size)
             bits = 8 * size
