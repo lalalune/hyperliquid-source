@@ -37,7 +37,8 @@ class NodeSrcLocations115(unittest.TestCase):
         mine = [r for r in coverage["data_windows"] if r["id"].startswith("node115-node-runtime-location-")]
         self.assertTrue(all(r["raw_equal"] and r["component"] == "node-runtime" and not r.get("dependency") for r in mine))
         size = {s: [r["bytes"] for r in mine if r["section"] == s] for s in (".data.rel.ro", ".rodata")}
-        self.assertEqual({s: (len(b), sum(b)) for s, b in size.items()}, {".data.rel.ro": (342, 8208), ".rodata": (21, 495)})
+        # 342 Locations and 21 names. The packet of the crate builds registers 27 and 1 of them.
+        self.assertEqual({s: (len(b), sum(b)) for s, b in size.items()}, {".data.rel.ro": (315, 7560), ".rodata": (20, 475)})
 
 
 if __name__ == "__main__":
