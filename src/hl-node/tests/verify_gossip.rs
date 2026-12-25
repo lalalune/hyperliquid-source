@@ -25,6 +25,7 @@ use std::{
     io::Write,
     net::{Ipv4Addr, TcpListener, TcpStream},
     process::{Command, Output, Stdio},
+    sync::atomic::{AtomicU8, Ordering},
     time::{Duration, Instant},
 };
 
@@ -41,8 +42,13 @@ fn setup(label: &str) -> (Dir, NamedCheckpoint, TestCluster, Ipv4Addr) {
     // Give the emulated Linux process a HOME outside the input directory.
     // Rosetta creates its own cache under HOME before Rust main runs.
     fs::create_dir(dir.0.join("trusted")).unwrap();
+    // The peers use the fixed ports 4001 and 4002, so tests that run at the
+    // same time each need an address of their own.
     #[cfg(target_os = "linux")]
-    let ip = node_processes::ip(17);
+    let ip = {
+        static NEXT: AtomicU8 = AtomicU8::new(17);
+        node_processes::ip(NEXT.fetch_add(1, Ordering::Relaxed))
+    };
     #[cfg(not(target_os = "linux"))]
     let ip = Ipv4Addr::LOCALHOST;
     let cfg = json!({"chain":"Mainnet","try_new_peers":false,"split_client_blocks":false,"root_node_ips":[{"Ip":ip}]});
