@@ -10,7 +10,8 @@ On 2026-12-25 `work/four/data_unc.py` listed 100 of them: 91 in `.rodata`, 3 in 
 ## Method
 
 1. [build.sh](build.sh) rebuilds the harness of each packet that already holds one of the 34 functions, offline, for
-   `x86_64-unknown-linux-gnu`, and keeps the objects handed to the linker.
+   `x86_64-unknown-linux-gnu`, and keeps the objects handed to the linker. [build.log](build.log) is a full run of the 25 harnesses;
+   its result equals facts.json.
 2. [facts.py](facts.py) takes every compiled function whose bytes equal its #115 function outside the relocation fields, and the data
    sections its relocations name. [facts.json](facts.json) holds those bodies, sections and relocations: compiler output only.
 3. [data.py](data.py) places each section: the displacement in the matched #115 instruction, minus the compiled addend, gives its
@@ -31,11 +32,11 @@ On 2026-12-25 `work/four/data_unc.py` listed 100 of them: 91 in `.rodata`, 3 in 
 | rejected single-bit changes / one-byte shifts | 1,701 / 188 |
 
 Registered in [bridge-3917-referenced-data.json](../../data-windows/bridge-3917-referenced-data.json). An extent that another shard
-registered first is skipped at registration, and only when both ends agree: the RE-003 data-core shard had 23 of them, from separate
-harness builds, with the same extents.
+registered first is skipped at registration, and only when both ends agree. That was so for 24 of the 94, so the shard has 70 windows
+(1,301 B): 22 come from the RE-003 data-core shard, the jump table 0x46a0bc from the RE-002 layout shard, and the build-mode static
+0x64f01c0 from the RE-004 fees data objects. Those are separate builds with the same extents and bytes.
 
-Owners: `bridge`, except the build-mode static 0x64f01c0. Hundreds of functions read it and its initializer 0x1568de0 is registered to
-foundation (`base/src/build_mode.rs`), so it goes to `foundation`. Library objects carry a dependency: three panic texts of core, one of
+Owners: `bridge`. Library objects carry a dependency: three panic texts of core, one of
 alloc, the std `Once` closure vtable 0x63fdb60 and the indexmap Location 0x649e930.
 
 The pointer slots:
