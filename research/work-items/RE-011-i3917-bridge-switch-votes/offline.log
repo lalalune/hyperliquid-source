@@ -183,3 +183,16 @@ killed   settings.oaw &= v; ->
 killed   self.end_state.latched = v; -> self.end_state.latched |= v;
 killed   V::BB(UpperBb::O(v)) => settings.oaw = v, -> V::BB(UpperBb::O(v)) => settings.oaw |= v,
 8/8 killed
+
+Again with the changed script or source (tree on origin/main df4231c5bc):
+
+$ python3 -B research/work-items/RE-011-i3917-bridge-switch-votes/mutants.py
+killed   text.len() > crate::hard_policy::MAX_TEXT_LEN -> text.len() >= crate::hard_policy::MAX_TEXT_LEN
+killed   return Err(reject(0x158)); -> return Err(reject(0xb0));
+killed   Ok(value) if value < 0.0 => Err(reject(0x154)), -> Ok(value) if value < -0.75 => Err(reject(0x154)),
+killed   Ok(value) if value < 0.0 => Err(reject(0x154)), -> Ok(value) if value < 0.0 => Ok(-value),
+killed   *self.oaw &= v; -> *self.oaw = v;
+killed   *self.oaw &= v; -> 
+killed   *self.latched = v; -> *self.latched |= v;
+killed   GlobalVote::BB(UpperBb::O(v)) => *self.oaw = v, -> GlobalVote::BB(UpperBb::O(v)) => *self.oaw |= v,
+8/8 killed

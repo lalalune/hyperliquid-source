@@ -4,7 +4,8 @@
 
 use crate::{begin_block::Bucket, global_vote::VoteError, orchestrator::Exchange, Address};
 use action_dispatch::{accounts::decimal_f64, selection::DispatchError};
-use action_wire::user::nested::global::{GlobalVote, UpperBb};
+use action_wire::user::nested::global::{GlobalVote, UpperBb, VoteFff};
+use node115_assets::PerpAsset;
 use node115_staking::SnapshotStore;
 use std::{collections::BTreeSet, net::Ipv4Addr, num::NonZeroU64};
 
@@ -54,6 +55,8 @@ pub struct GlobalSettings {
     pub oaw: bool, // +0xd84
     /// Bridge2 `dvpd`: how many seconds a finished deposit waits for its statistics.
     pub dvpd: f64, // +0xd60
+    /// Bridge2 `r`: its words `i`, which `withdraw3` leaves in the bridge, and `a`.
+    pub bridge_reserve: Option<(u64, u64)>, // +0xba0
     /// `scheduled_freeze_height`. The block at this height is the last one.
     pub freeze_height: Option<u64>, // +0x10e8
 }
@@ -129,6 +132,38 @@ fn seconds(text: &str) -> Result<f64, GlobalActionError> {
     }
 }
 
+/// Where a node keeps what the bridge votes change.
+pub struct BridgeSwitches<'a> {
+    /// `+0x37da` stops `withdraw3` unless `oaw` is set.
+    pub latched: &'a mut bool,
+    pub oaw: &'a mut bool,
+    pub dvpd: &'a mut f64,
+    pub reserve: &'a mut Option<(u64, u64)>,
+}
+
+impl BridgeSwitches<'_> {
+    /// `ccc`, `fff`, `BB(L)` and `BB(o)`. `None` for every other action.
+    pub fn apply(self, action: &GlobalVote<'_>) -> Option<Result<(), GlobalActionError>> {
+        match *action {
+            GlobalVote::ccc(ref vote) => return Some(seconds(vote.t).map(|delay| *self.dvpd = delay)),
+            GlobalVote::fff(VoteFff::B) => *self.reserve = None,
+            // 0x28d0d58: both words have the limit, and `i` is at most `a`.
+            GlobalVote::fff(VoteFff::C(ref c)) => match checked(c.i).and_then(|i| Ok((i, checked(c.a)?))) {
+                Ok((i, a)) if i > a => return Some(Err(reject(0x155))),
+                Ok(pair) => *self.reserve = Some(pair),
+                Err(error) => return Some(Err(error)),
+            },
+            GlobalVote::BB(UpperBb::UpperL(v)) => {
+                *self.latched = v;
+                *self.oaw &= v;
+            }
+            GlobalVote::BB(UpperBb::O(v)) => *self.oaw = v,
+            _ => return None,
+        }
+        Some(Ok(()))
+    }
+}
+
 /// `BTreeSet` insertion or removal, the whole effect of the arms for a named
 /// address, a validator (`Z`, 0x28cea5c) and a node IP (`aa`, 0x28cebcf).
 pub fn membership<T: Ord>(set: &mut BTreeSet<T>, item: T, present: bool) {
@@ -139,7 +174,77 @@ pub fn membership<T: Ord>(set: &mut BTreeSet<T>, item: T, present: bool) {
     }
 }
 
+/// The most entries that the check 0x24a44b0 lets through.
+const MAX_AT_CAP: usize = 10_000;
+
+/// `l` (0x28cf7b7): all markets of Main that are at their open interest cap.
+/// `assets` are the IDs of the wire. The first one in ascending order that is
+/// no market of Main refuses the vote. `dex_assets` has the number of markets
+/// of a DEX, and `is_spot` knows the assets of spot pairs. See
+/// RE-010-i3919-cap-markets-vote.
+pub fn markets_at_cap(
+    assets: &[u32],
+    dex_assets: impl Fn(u64) -> Option<usize>,
+    is_spot: impl Fn(u32) -> bool,
+) -> Result<BTreeSet<PerpAsset>, GlobalActionError> {
+    // The field is a set in #115.
+    let assets: BTreeSet<_> = assets.iter().copied().collect();
+    if assets.len() > MAX_AT_CAP {
+        return Err(reject(0x158));
+    }
+    let market = |asset| {
+        // 0x46aac00. The word at +8 is only written for 0x64 and 0x65.
+        let perp = u64::from(match asset {
+            0..10_000 => asset,
+            110_000..100_000_000 => asset - 100_000,
+            _ if is_spot(asset) => return Err(reject(0x174)),
+            _ => return Err(reject(0x195)),
+        });
+        let refuse = |status| GlobalActionError::Rejected {
+            status,
+            detail: Some(perp),
+        };
+        let (dex, local) = (perp / 10_000, perp % 10_000);
+        if dex_assets(dex).is_none_or(|count| local >= count as u64) {
+            return Err(refuse(0x64));
+        }
+        // 0x28cf9af: a created DEX has no stored set.
+        if dex == 0 {
+            Ok(PerpAsset(perp))
+        } else {
+            Err(refuse(0x65))
+        }
+    };
+    assets.into_iter().map(market).collect()
+}
+
 impl Exchange {
+    fn set_markets_at_cap(&mut self, assets: &[u32]) -> Result<(), GlobalActionError> {
+        // The market of an indexed outcome needs the outcome store.
+        let spot = &self.spot_orders;
+        if !spot.token_outcomes.is_empty() && assets.iter().any(|&asset| asset >= 100_000_000) {
+            return Err(GlobalActionError::Unsupported);
+        }
+        let pdi = |dex| dex_registry::registry::Pdi(dex as usize);
+        let count = |dex| {
+            let slot = self.dex_registry.get(pdi(dex)).ok()?;
+            Some(slot.clearinghouse.perp_meta.universe.len())
+        };
+        let is_spot = |asset: u32| {
+            let pair = (asset as usize).checked_sub(10_000);
+            let pair = pair.and_then(|index| self.spot_meta.universe.get(index));
+            pair.is_some_and(|pair| {
+                !spot.classified.contains(&pair.base) && !spot.token_outcomes.contains_key(&pair.base)
+            })
+        };
+        let markets = markets_at_cap(assets, count, is_spot)?;
+        // An empty registry has no Main; 0x28cf9af is then not reached.
+        if let Ok(main) = self.dex_registry.get_mut(pdi(0)) {
+            main.clearinghouse.order_caps.at_cap = markets;
+        }
+        Ok(())
+    }
+
     /// Admit a voter and apply a selected action. All errors from application,
     /// including Unsupported, occur after round removal. Use vote_global with
     /// a supplied handler for actions outside the reconstructed subset.
@@ -172,6 +277,17 @@ impl Exchange {
     ) -> Result<(), GlobalActionError> {
         use GlobalVote as V;
         let settings = &mut self.global_settings;
+        // The end of a block sets the same latch.
+        let latched = &mut self.end_state.latched;
+        let bridge = BridgeSwitches {
+            latched,
+            oaw: &mut settings.oaw,
+            dvpd: &mut settings.dvpd,
+            reserve: &mut settings.bridge_reserve,
+        };
+        if let Some(applied) = bridge.apply(action) {
+            return applied;
+        }
         match *action {
             V::y(v) => settings.spot_disabled = v,
             V::E(v) => settings.upper_e = v,
@@ -185,18 +301,12 @@ impl Exchange {
             V::jjj(v) => settings.tde = v,
             V::rrr(v) => settings.rrr = v,
             V::sss(v) => self.end_state.wrap_sends = v,
-            V::ccc(ref vote) => settings.dvpd = seconds(vote.t)?,
-            // The end of a block sets the same latch.
-            V::BB(UpperBb::UpperL(v)) => {
-                self.end_state.latched = v;
-                settings.oaw &= v;
-            }
-            V::BB(UpperBb::O(v)) => settings.oaw = v,
             V::A((who, present)) => membership(&mut self.outcome.affected, who, present),
             V::C((who, present)) => membership(&mut settings.allowed_liquidators, who, present),
             V::D((who, present)) => membership(&mut settings.upper_d, who, present),
             V::Z((who, present)) => membership(&mut settings.disabled_validators, who, present),
             V::aa((ip, present)) => membership(&mut settings.disabled_node_ips, ip, present),
+            V::l(ref assets) => self.set_markets_at_cap(assets)?,
             V::G(v) => schedule_freeze(&mut settings.freeze_height, self.height, v)?,
             V::b(0) => return Err(reject(0xa1)),
             V::b(v) => settings.b = checked(v)?,

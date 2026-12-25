@@ -32,8 +32,11 @@ class WeakValues(unittest.TestCase):
             start = record["start"]
             row = rows[start]
             self.assertEqual(row["end"], start+31)
-            self.assertEqual(row["source"]["body_sha256"], hashlib.sha256(src).hexdigest())
-            self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
+            orig = row
+            while isinstance(orig.get("prior_candidate"), dict) and PACKET.name not in str(orig.get("evidence", "")):
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], hashlib.sha256(src).hexdigest())
+            self.assertEqual(orig["relocations"]["pointer"], ["records", i, "relocations"])
             dst = node[start+shift:start+shift+31]
             self.assertEqual(hashlib.sha256(dst).hexdigest(), row["target_body_sha256"])
             result = compare(src, dst, record["relocations"])

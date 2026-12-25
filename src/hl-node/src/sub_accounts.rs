@@ -21,6 +21,7 @@ use exchange::action_dispatch::set_referrer::Moment;
 use exchange::action_dispatch::sub_accounts::{self as tracker, derive_address};
 use vaults::sub_account::ExistingSubAccount;
 
+use crate::cum_ledger::{Move, Moves};
 use crate::ledgers::{Ledgers, put, take};
 use crate::trades::{Venue, main_dex};
 use crate::usd;
@@ -106,6 +107,7 @@ impl SubAccounts {
         &mut self,
         venue: &mut Venue,
         spot: &mut SpotClearinghouse,
+        moves: &mut Moves,
         user: Address,
         now_ms: u64,
         request: &Request,
@@ -169,9 +171,13 @@ impl SubAccounts {
         context.cancel_volumes = std::mem::take(&mut venue.ex.open_orders.volumes);
 
         let selector = SelectorState::default();
-        let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |_, result| match result {
+        let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |gate, result| match result {
             HandlerResult::SubAccountCreated(address) => Ok(Some(address)),
-            HandlerResult::Success => Ok(None),
+            HandlerResult::Success => {
+                // `0x2c00c44` and `0x2c00c54`.
+                moves.extend(gate.state.user_value.iter().map(|(&who, &cents)| Move::Cents(who, cents)));
+                Ok(None)
+            }
             _ => Err(DispatchError::InvalidRows),
         });
 
@@ -427,7 +433,7 @@ mod tests {
     ) -> Result<Option<Address>, u16> {
         let ran = perps.with_exchange(&mut Books::new(), |venue, _, _| {
             venue.ex.open_orders.volumes.perpetual = vec![[(OWNER, Volume { scaled: volume, raw: 0 })].into()];
-            let result = subs.run(venue, &mut SpotClearinghouse::default(), OWNER, NOW, request);
+            let result = subs.run(venue, &mut SpotClearinghouse::default(), &mut Vec::new(), OWNER, NOW, request);
             assert_eq!(venue.ex.open_orders.volumes.aggregate(OWNER).scaled, volume);
             result
         });

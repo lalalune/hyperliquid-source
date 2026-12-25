@@ -23,11 +23,13 @@ use l1_shared::decimal_scaler::scale_usdc_w1;
 use node115_assets::PerpAsset;
 use node115_quantity_source::{Account, Context, Position, quantity};
 
+use crate::cum_ledger::{Move, Moves};
 use crate::sub_accounts::SubAccounts;
 
-/// The tag words of router arms 40 and 51.
+/// The tag words of router arms 40, 51 and 59.
 const USD_SEND: u64 = 0x86 + 40;
 const CLASS_TRANSFER: u64 = 0x86 + 51;
+const SYSTEM_CLASS_TRANSFER: u64 = 0x86 + 59;
 
 /// The account named in the amount is not a sub-account of the signer.
 const TAG_NOT_A_SUB_ACCOUNT: u16 = 0xeb;
@@ -83,6 +85,47 @@ pub(crate) fn class_transfer(
     *spot = accounts.rewards.spot;
     put_back(house, accounts.weight_ledger);
     tagged(result.map(drop))
+}
+
+/// Move between the spot and the perpetual USDC balance of `user` through
+/// `#115` router arm 59 (`SystemUsdClassTransfer`, `0xc1`, `0x2c139b0`).
+/// `ntl` is in `10^-6` USD units.
+pub(crate) fn system_class_transfer(
+    house: &mut PerpDexClearinghouse,
+    spot: &mut SpotClearinghouse,
+    sub_accounts: &SubAccounts,
+    user: Address,
+    ntl: u64,
+    to_perp: bool,
+) -> Result<Result<(), u16>, String> {
+    let mut bytes = [0u8; 0x18];
+    bytes[..8].copy_from_slice(&SYSTEM_CLASS_TRANSFER.to_le_bytes());
+    bytes[8..16].copy_from_slice(&ntl.to_le_bytes());
+    bytes[0x10] = u8::from(to_perp);
+    let action = ActionView::inline(&bytes);
+
+    let mut who = vec![user];
+    who.extend(sub_accounts.addresses_of(&user));
+    let mut accounts = AccountState {
+        weight_ledger: Some(perp_side(house, &who)?),
+        sub_accounts: sub_accounts.lend(&who),
+        ..Default::default()
+    };
+    accounts.vaults.price = Some(0.0);
+    accounts.rewards.spot = std::mem::take(spot);
+
+    let selector = SelectorState::default();
+    let result = admitted(&mut accounts, action, user, &selector, 0, BTreeMap::new(), |gate, call, context| {
+        let mut book = Ledgers { dexes: vec![Dex { index: 0, token: 0 }], ..Default::default() };
+        gate.resume_account(call, context, &mut book, |_, _, _| Err::<(), _>(DispatchError::InvalidRows))
+    });
+
+    *spot = accounts.rewards.spot;
+    put_back(house, accounts.weight_ledger);
+    match result {
+        Err(DispatchError::Overflow(_)) => Ok(Err(crate::block_actions::TAG_STAKING_LIMIT)),
+        other => tagged(other.map(drop)),
+    }
 }
 
 /// Take the balances that a handler has left in what [`perp_side`] gave it.
@@ -211,6 +254,7 @@ pub(crate) fn send(
     house: &mut PerpDexClearinghouse,
     spot: &SpotClearinghouse,
     last_sends: &mut BTreeMap<Address, u64>,
+    moves: &mut Moves,
     native_token: Option<usize>,
     (user, unpaid): (Address, bool),
     request: &Send,
@@ -268,6 +312,8 @@ pub(crate) fn send(
     let balance = &mut funding.entry(to).or_default().cross_balance;
     *balance = balance.saturating_add(delta - fee as i64);
     last_sends.insert(user, at);
+    // `0x2bfb753` and `0x2bfb774`.
+    moves.extend([Move::Usd(user, -delta), Move::Usd(to, delta - fee as i64)]);
     Ok(Ok(fee))
 }
 
@@ -347,7 +393,7 @@ mod tests {
 
         fn send_text(&mut self, from: Address, to: &str, amount: &str, time: u64) -> Result<Result<u64, u16>, String> {
             let request = Send { destination: to.into(), amount: amount.into(), time };
-            send(&mut self.house, &self.spot, &mut self.last, self.native, (from, false), &request)
+            send(&mut self.house, &self.spot, &mut self.last, &mut Vec::new(), self.native, (from, false), &request)
         }
 
         fn balance(&self, user: Address) -> Option<i64> {

@@ -11,7 +11,9 @@ use node115_base::{
 use crate::firewall::TimeLockInput;
 use crate::{Chain, PUBLISHER_VISOR_TIME_LOCK_DIR, VISOR_STAGING_NOT_READY, VISOR_TIME_LOCK_DIR};
 mod monitor;
+mod release;
 pub use monitor::{TimeLockIo, VerifiedCandidate, VisorTimeLock};
+pub use release::ReleaseFiles;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum VisorKind {

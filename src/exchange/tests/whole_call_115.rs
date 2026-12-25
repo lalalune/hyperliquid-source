@@ -7,36 +7,47 @@
 //! Rust engine runs the same operations and has to print the same lines.
 use exchange::{
     action_wire::user::orders::{Builder, BuilderShare},
-    action_dispatch::{accounts::AccountState, vault::FeeRoutes},
+    action_dispatch::{
+        accounts::AccountState,
+        schedule_cancel::{collect_due, Entry, Moment, Tracker},
+        vault::FeeRoutes,
+    },
     assets::{NoopOverflowSink, Pdi, PerpAsset, PerpAssetMeta, PerpMeta, Px, Side, Sz},
+    begin_block::{
+        cancel_aggressive_orders_at_oi_cap, Bucket, OiCapDex, OiCapHost, OI_CAP_CANCEL_CODE,
+    },
     clearinghouse::{leverage_aggregate, margin_user_state::MarginTier},
     clock::ExchangeTime,
     dex_registry::{registry, schema::DexMetadata},
     funding_settlement_user::Position as FundedPosition,
     margin_acceptance::PositionTerms,
     fees::PRIVILEGED_OPEN_ORDER_ADDRESSES,
+    funding_premium::{self, premium, Level, Market, Slot},
+    funding_rate,
+    funding_settlement_user::Timestamp,
     orchestrator::{Exchange, PerpDexClearinghouse},
     orderbook::{
-        level_change_record::Record, tif_name_codec::Tif, CancelError, InsertOrderRequest,
-        OrderDescription,
+        level_change_record::Record, matching::L2Level, tif_name_codec::Tif,
+        relations::OrderRelations, InsertOrderRequest, OrderDescription, OrderRecord,
     },
     perp_activation::PerpActivation,
+    perp_batch::CancelledPerpOrder,
     perp_match_entry::MatchBands,
     perp_modify::{ModifyTarget, PerpModifyError},
     perp_order_ids::PerpInsertion,
     perp_pretrade::PerpPretrade,
     perp_remainder::{PerpDisposition, PerpExecution, PerpExecutionContext},
     perp_removal::PerpRemoval,
-    perp_rest_risk::RestCancelError,
     perp_status::PerpOrderStatus,
     perp_stored_status::{PerpStoredStatus, PerpTriggerRule, Retracement},
     perp_trailing::TrailingRequest,
+    perp_trigger_cleanup::PerpStoredRemoval,
     perp_trade_limits::TradeTier,
     placement::PlacementRequest,
     trading::{OrderContext, OrderError, OrderRisk, PreparedOrder, PreparedType},
     Address,
 };
-use std::fmt::Write;
+use std::{collections::BTreeMap, fmt::Write};
 
 const VECTORS: &str = include_str!("data/whole_call_115.tsv");
 /// Whole calls of `modify` (0x555d440) from
@@ -76,6 +87,12 @@ const MINIMUM_VECTORS: &str = include_str!("data/activation_minimum_115.tsv");
 /// Orders on an isolated position, with a cross position in a second market, a
 /// copy of `research/work-items/RE-006-i3915-isolated-orders/vectors.tsv`.
 const ISOLATED_VECTORS: &str = include_str!("data/isolated_orders_115.tsv");
+/// Whole runs of begin_block 0x54a9c70 with positions and orders, from
+/// `research/work-items/RE-008-i3919-begin-block-active-run/verify.py`.
+const BEGIN_VECTORS: &str = include_str!("data/begin_block_active_115.tsv");
+/// Trades with linked orders, from
+/// `research/work-items/RE-010-i3919-linked-trades/verify.py`.
+const LINK_VECTORS: &str = include_str!("data/linked_trades_115.tsv");
 const ASSET: PerpAsset = PerpAsset(0);
 /// The second market of `ISOLATED_VECTORS`. No order names it.
 const OTHER: PerpAsset = PerpAsset(1);
@@ -253,16 +270,20 @@ fn fill_lines(done: &PerpExecution) -> Vec<String> {
 
 /// The sweep's resizes and removals, the closed taker or the resting
 /// order, then the reconciliation of reduce-only orders. These orders
-/// have no linked peers, so the sweep removes exactly the scheduled rows.
+/// may have a linked peer, which goes with code 11 before the row itself.
 fn settle_lines(done: &PerpExecution) -> Vec<String> {
     let mut out = vec![];
     let progress = &done.sweep.progress;
-    let swept =
-        progress.statuses.iter().filter(|r| r.code != 1).count() + progress.cancellations.len();
     out.extend(progress.changes.iter().map(change));
     let mut statuses = done.statuses.iter();
-    let mut removals = done.removals.iter();
-    for removal in removals.by_ref().take(swept) {
+    let mut removals = done.removals.iter().enumerate();
+    // The stored orders that went with the removal of this index.
+    let linked = |at: usize| {
+        let rows = done.linked_statuses.iter().filter(move |row| row.0 == at);
+        rows.map(|row| stored_status(&row.1))
+    };
+    for (at, removal) in removals.by_ref().take(done.swept) {
+        out.extend(linked(at));
         out.push(change(&removal.level_change()));
         out.push(status("status", statuses.next().unwrap()));
     }
@@ -271,12 +292,46 @@ fn settle_lines(done: &PerpExecution) -> Vec<String> {
         PerpDisposition::Closed { .. } => out.push(status("status", statuses.next().unwrap())),
     }
     out.extend(done.reduce_changes.iter().map(change));
-    for removal in removals {
+    for (at, removal) in removals {
+        out.extend(linked(at));
         out.push(change(&removal.level_change()));
         out.push(status("status", statuses.next().unwrap()));
     }
     assert!(statuses.next().is_none());
     out
+}
+
+struct CapHost<'a> {
+    replay: &'a mut Replay,
+    lines: Vec<String>,
+}
+
+impl OiCapHost for CapHost<'_> {
+    type Events = Vec<String>;
+    fn at_cap(&mut self, _: usize, asset: u64) -> bool {
+        self.replay.house().order_caps.at_cap.contains(&PerpAsset(asset))
+    }
+    fn price(&mut self, _: usize, _: u64) -> u64 {
+        unreachable!("the set is stored")
+    }
+    fn cancel(&mut self, _: usize, _: u64, price: u64) -> Vec<String> {
+        let replay = &mut *self.replay;
+        let mut terms = BTreeMap::new();
+        for (_, oid) in replay.ex.aggressive_perp_orders(ASSET, price) {
+            terms.insert(oid, replay.ex.perp_books.get_mut(&ASSET).unwrap().order_terms(oid).unwrap());
+        }
+        let cancelled =
+            replay.ex.cancel_aggressive_perp_orders(ASSET, price, &mut NoopOverflowSink, |e| panic!("{e:?}"));
+        let line = |cancelled| {
+            let CancelledPerpOrder::Resting { order, .. } = cancelled else { panic!("a stored order") };
+            let terms = terms[&order.oid];
+            replay.closed(order, terms, None, OI_CAP_CANCEL_CODE)
+        };
+        cancelled.unwrap().into_iter().flat_map(line).collect()
+    }
+    fn publish(&mut self, _: usize, events: Vec<String>) {
+        self.lines.extend(events);
+    }
 }
 
 struct Replay {
@@ -516,6 +571,26 @@ impl Replay {
                 self.set_clock(ExchangeTime::from_words(words).unwrap());
                 return vec![];
             }
+            "begin" => return self.begin(&f[1..]),
+            // `peer <order> <order>` and `child <parent> <child>...` write links.
+            "peer" => {
+                *self.links(int(1)).1 = Some(int(2));
+                *self.links(int(2)).1 = Some(int(1));
+                return vec![];
+            }
+            "child" => {
+                for child in 2..f.len() {
+                    self.links(int(1)).2.push(int(child));
+                    *self.links(int(child)).0 = Some(int(1));
+                }
+                return vec![];
+            }
+            // The begin-block world has another date.
+            "day" => {
+                let [_, seconds, nanos] = self.context.now.words();
+                self.set_clock(ExchangeTime::from_words([int(1) as u32, seconds, nanos]).unwrap());
+                return vec![];
+            }
             "cancel" => self.cancel(user(f[1]), int(2)),
             "activate" => self.activate(user(f[1]), int(2)),
             "trail" => self.trail(user(f[1]), &f[2..]),
@@ -680,71 +755,212 @@ impl Replay {
         out
     }
 
+    /// Parent, peer and children of a resting or stored order.
+    fn links(&mut self, oid: u64) -> (&mut Option<u64>, &mut Option<u64>, &mut Vec<u64>) {
+        let book = self.ex.perp_books.get_mut(&ASSET).unwrap();
+        if let Some(who) = book.get_order(oid).map(|order| order.user) {
+            let order = book.find_order_mut(&who, oid).unwrap();
+            return (&mut order.parent_oid, &mut order.peer_oid, &mut order.child_oids);
+        }
+        let mut stored = self.ex.open_orders.perp_stored.values_mut();
+        let order = stored.find_map(|orders| orders.get_mut(&oid)).unwrap();
+        (&mut order.parent_oid, &mut order.peer_oid, &mut order.child_oids)
+    }
+
     fn cancel(&mut self, who: Address, oid: u64) -> Vec<String> {
-        let terms = self
-            .ex
-            .perp_books
-            .get_mut(&ASSET)
-            .and_then(|b| b.order_terms(oid));
-        // An activated trigger order keeps its description when cancelled.
-        let kept = self.ex.open_orders.perp_triggered.get(&(ASSET, oid)).copied();
-        let result = self
-            .ex
-            .cancel_perp_rest(ASSET, &who, oid, &mut NoopOverflowSink, |e| panic!("{e:?}"));
-        match result {
-            Ok(order) => {
-                let removal = PerpRemoval {
-                    asset: ASSET,
-                    order,
-                    code: 2,
-                };
-                let row = &removal.order;
-                let (tif, unspecified) = terms.unwrap();
-                let request = InsertOrderRequest {
-                    user: row.user,
-                    oid: row.oid,
-                    side: row.side,
-                    limit_px: row.limit_px,
-                    sz: row.orig_sz,
-                    tif,
-                    reduce_only: row.reduce_only,
-                    timestamp: row.timestamp,
-                    cloid: row.cloid,
-                    builder: None,
-                };
-                let mut closed = self.describe(&request, row.sz, unspecified, 2);
-                if let Some(description) = kept {
-                    closed.description = description;
-                }
-                vec![
-                    "reply cancel 2".into(),
-                    change(&removal.level_change()),
-                    status("status", &closed),
-                ]
-            }
+        let lines = self.cancelled(who, oid);
+        match self.ex.cancel_perp_order(ASSET, &who, oid, &mut NoopOverflowSink, |e| panic!("{e:?}")) {
+            Ok(Some(_)) => [vec!["reply cancel 2".into()], lines].concat(),
             // 0x58e034d joins the missing-order exit at 0x58e055e when the
             // owner differs. Both return zero.
-            // 0x58e0280 then looks in the owner's stored orders.
-            Err(RestCancelError::Book(CancelError::NotFound | CancelError::WrongOwner)) => {
-                match self.ex.remove_perp_stored(ASSET, &who, oid, 2) {
-                    Ok(Some(removal)) => {
-                        let house = &self
-                            .ex
-                            .dex_registry
-                            .get(registry::Pdi(0))
-                            .unwrap()
-                            .clearinghouse;
-                        let closed = removal
-                            .describe(&house.perp_meta, ASSET, self.context.now)
-                            .unwrap();
-                        vec!["reply cancel 2".into(), stored_status(&closed)]
-                    }
-                    Ok(None) => vec!["reply cancel 0".into()],
-                    Err(e) => vec![format!("rust error {e:?}")],
-                }
-            }
+            Ok(None) => vec!["reply cancel 0".into()],
             Err(e) => vec![format!("rust error {e:?}")],
         }
+    }
+
+    /// The records of a cancel: those of the children come first.
+    fn cancelled(&mut self, who: Address, oid: u64) -> Vec<String> {
+        let book = self.ex.perp_books.get(&ASSET);
+        let resting = book.and_then(|book| book.get_order(oid)).filter(|order| order.user == who).cloned();
+        if let Some(order) = resting {
+            let terms = self.ex.perp_books.get_mut(&ASSET).unwrap().order_terms(oid).unwrap();
+            // An activated trigger order keeps its description when cancelled.
+            let kept = self.ex.open_orders.perp_triggered.get(&(ASSET, oid)).copied();
+            let mut lines: Vec<_> = order.child_oids.iter().flat_map(|&child| self.cancelled(who, child)).collect();
+            lines.extend(self.closed(order, terms, kept, 2));
+            return lines;
+        }
+        // 0x58e0280 then looks in the owner's stored orders.
+        let stored = self.ex.open_orders.perp_stored.get(&(ASSET, who)).and_then(|orders| orders.get(&oid));
+        let Some(removed) = stored.cloned() else { return vec![] };
+        let mut lines: Vec<_> = removed.child_oids.iter().flat_map(|&child| self.cancelled(who, child)).collect();
+        let house = &self.ex.dex_registry.get(registry::Pdi(0)).unwrap().clearinghouse;
+        let closed = PerpStoredRemoval { removed, code: 2 }.describe(&house.perp_meta, ASSET, self.context.now);
+        lines.push(stored_status(&closed.unwrap()));
+        lines
+    }
+
+    /// The records of an order that left the book.
+    fn closed(
+        &self,
+        order: OrderRecord,
+        (tif, unspecified): (Tif, bool),
+        kept: Option<OrderDescription>,
+        code: u8,
+    ) -> [String; 2] {
+        let removal = PerpRemoval { asset: ASSET, order, code };
+        let row = &removal.order;
+        let request = InsertOrderRequest {
+            user: row.user,
+            oid: row.oid,
+            side: row.side,
+            limit_px: row.limit_px,
+            sz: row.orig_sz,
+            tif,
+            reduce_only: row.reduce_only,
+            timestamp: row.timestamp,
+            cloid: row.cloid,
+            builder: None,
+        };
+        let mut closed = self.describe(&request, row.sz, unspecified, code);
+        if let Some(description) = kept {
+            closed.description = description;
+        }
+        [change(&removal.level_change()), status("status", &closed)]
+    }
+
+    fn samples(&mut self) -> Vec<String> {
+        let line = |(key, values): (&u64, &Vec<f64>)| {
+            let values: Vec<_> = values.iter().map(|v| format!("{:016x}", v.to_bits())).collect();
+            format!("samples {key} {}", if values.is_empty() { "-".into() } else { values.join(",") })
+        };
+        self.house().funding_samples.iter().map(line).collect()
+    }
+
+    /// `begin <oracle price> <at its cap> <deadlines> <samples> <due steps>`,
+    /// the order of begin_block 0x54a9c70. After the state before the block
+    /// come the records and the state of each step that changes something.
+    fn begin(&mut self, f: &[&str]) -> Vec<String> {
+        let list = |text: &str| -> Vec<String> {
+            text.split(',').filter(|v| *v != "-").map(str::to_owned).collect()
+        };
+        let price: u64 = f[0].parse().unwrap();
+        let samples = list(f[3]).iter().map(|v| f64::from_bits(u64::from_str_radix(v, 16).unwrap())).collect();
+        let house = self.house();
+        house.oracle_prices[0] = price as i64;
+        house.order_caps.reference_prices.insert(ASSET, price);
+        house.funding_samples.insert(0, samples);
+        if f[1] == "1" {
+            house.order_caps.at_cap.insert(ASSET);
+        }
+        let [day, now, _] = self.context.now.words();
+        let moment = |s| Moment::from_unix_millis(ExchangeTime::from_words([day, s, 0]).unwrap().unix_millis());
+        let entry = |d: String| {
+            let deadline = moment(d[1..].parse().unwrap());
+            (user(&d[..1]), Entry { fired_count: 0, deadline })
+        };
+        let mut tracker = Tracker { entries: list(f[2]).into_iter().map(entry).collect() };
+        let due = list(f[4]);
+
+        let mut last = [self.state(), self.samples()].concat();
+        let mut out = last.clone();
+        for step in [
+            "distribute_funding",
+            "update_funding_rates",
+            "cancel_aggressive_orders_at_oi_cap",
+            "deadlines",
+            "reset_recent_ois",
+        ] {
+            let mut lines = vec![];
+            match step {
+                "deadlines" => {
+                    for fired in collect_due(&mut tracker, moment(now).unwrap()) {
+                        lines.extend(self.cancel_all(fired));
+                    }
+                }
+                _ if !due.iter().any(|d| d == step) => {}
+                "distribute_funding" => self.distribute(),
+                "update_funding_rates" => self.sample(price),
+                "cancel_aggressive_orders_at_oi_cap" => {
+                    let mut bucket = Bucket { interval_ms: 1000.try_into().unwrap(), last_bucket: 0 };
+                    let ms = self.ex.block_time_ms;
+                    let dex = OiCapDex { index_word: 0, asset_count: 1, stored_set: true, prices: vec![price] };
+                    let mut host = CapHost { replay: self, lines: vec![] };
+                    let ran = cancel_aggressive_orders_at_oi_cap(&mut bucket, ms, &[dex], &[1], &mut host);
+                    lines = host.lines;
+                    assert_eq!((ran, bucket.last_bucket), (Ok(true), ms / 1000));
+                }
+                "reset_recent_ois" => self.house().order_caps.recent_oi.clear(),
+                _ => unreachable!(),
+            }
+            let now = [self.state(), self.samples()].concat();
+            if !lines.is_empty() || now != last {
+                out.push(format!("step {step}"));
+                out.extend(lines);
+                out.extend(now.clone());
+            }
+            last = now;
+        }
+        out
+    }
+
+    fn distribute(&mut self) {
+        let [date, seconds, nanos] = self.context.now.words();
+        let time = Timestamp { date_word: date.try_into().unwrap(), seconds, nanos };
+        let none = BTreeMap::new();
+        let config = funding_rate::Config {
+            baselines: &none,
+            correction_bounds: &none,
+            default_correction_bound: 0.0005,
+            multipliers: &none,
+        };
+        let house = self.house();
+        let rate = funding_rate::rate(0, &house.funding_samples, &config).unwrap_or(0.);
+        house.distribute_funding(&[(0, rate)].into(), Some(time)).unwrap();
+        house.funding_samples.values_mut().for_each(Vec::clear);
+    }
+
+    fn sample(&mut self, price: u64) {
+        let config = funding_premium::Config {
+            default_notional: 10_000_000,
+            notional_overrides: &BTreeMap::new(),
+            divide_by_hundred: &Default::default(),
+            impact_mode: false,
+        };
+        let book = &self.ex.perp_books.get(&ASSET).unwrap();
+        let [bids, asks] = [Side::Bid, Side::Ask].map(|side| {
+            let row = |(i, level): (usize, L2Level)| {
+                let slot = Slot::Order { quantity: level.sz.0, next: None };
+                (Level { signed_price: level.px.0 as i64, head: Some(i) }, slot)
+            };
+            book.l2_levels(side, usize::MAX).into_iter().enumerate().map(row).unzip::<_, _, Vec<_>, Vec<_>>()
+        });
+        let side = |(levels, orders): &'static (Vec<Level>, Vec<Slot>)| funding_premium::Book { levels, orders };
+        let [bids, asks] = [bids, asks].map(|rows| side(Box::leak(Box::new(rows))));
+        let market = Market { dex: 0, decimals: &[2] };
+        if let Some(premium) = premium(0, price, market, config, bids, asks).unwrap() {
+            self.house().funding_samples.entry(0).or_default().push(premium.value);
+        }
+    }
+
+    /// All orders of a user in the order of 0x54dd4f0, with its status 15.
+    fn cancel_all(&mut self, who: Address) -> Vec<String> {
+        let resting = self.ex.perp_books.get(&ASSET).map_or(vec![], |b| b.open_orders_for_user(&who));
+        let resting: Vec<_> = resting.iter().map(|o| o.oid).collect();
+        let stored = self.ex.open_orders.perp_stored.get(&(ASSET, who));
+        let stored: Vec<_> = stored.into_iter().flat_map(|orders| orders.keys().copied()).collect();
+        let mut out = vec![];
+        for oid in resting {
+            let terms = self.ex.perp_books.get_mut(&ASSET).unwrap().order_terms(oid).unwrap();
+            let order = self.ex.cancel_perp_rest(ASSET, &who, oid, &mut NoopOverflowSink, |e| panic!("{e:?}"));
+            out.extend(self.closed(order.unwrap(), terms, None, 15));
+        }
+        for oid in stored {
+            let removal = self.ex.remove_perp_stored(ASSET, &who, oid, 15).unwrap().unwrap();
+            let now = self.context.now;
+            out.push(stored_status(&removal.describe(&self.house().perp_meta, ASSET, now).unwrap()));
+        }
+        out
     }
 
     fn modify(&mut self, who: Address, target: ModifyTarget, row: &[u8; 56], always: bool) -> Vec<String> {
@@ -1260,6 +1476,19 @@ impl Replay {
                 out.push(format!("held {} {} {leverage}", name(who), p.size));
             }
         }
+        let resting = self.ex.perp_books.get(&ASSET).map_or(vec![], |b| b.open_orders());
+        let mut oids: Vec<u64> = resting.iter().map(|order| order.oid).collect();
+        oids.extend(self.ex.open_orders.perp_stored.values().flat_map(|orders| orders.keys()));
+        oids.sort_unstable();
+        for oid in oids {
+            let (parent, peer, children) = self.links(oid);
+            if parent.is_some() || peer.is_some() || !children.is_empty() {
+                let option = |id: &Option<u64>| id.map_or("-".into(), |id| id.to_string());
+                let ids: Vec<String> = children.iter().map(u64::to_string).collect();
+                let ids = if ids.is_empty() { "-".into() } else { ids.join(",") };
+                out.push(format!("links {oid} {} {} {ids}", option(parent), option(peer)));
+            }
+        }
         out
     }
 }
@@ -1341,9 +1570,19 @@ fn run_vectors(vectors: &str, maps: &str, trailing: bool) -> (usize, Vec<String>
                 (f.len() == 3 && f[0] == m[2] && f[2] == m[4])
                     .then(|| format!("reply activate ok {} {} {}", f[0], f[1], m[6]))
             });
-            target.push(decoded.unwrap_or_else(|| row.to_owned()));
+            let mut row = decoded.unwrap_or_else(|| row.to_owned());
+            // The record of a filled order has its open children, which
+            // `PerpOrderStatus` leaves out.
+            if let Some(end) = row.find(" children ") {
+                row.truncate(end);
+            }
+            target.push(row);
         }
         let rust = replay.as_mut().unwrap().transact(&line[2..]);
+        // The begin-block vectors have no lines for the operations before the block.
+        if target.is_empty() && rust.first().is_some_and(|l| l.starts_with("reply ok") || l == "reply modify 0x1a2") {
+            continue;
+        }
         operations += 1;
         if rust != target {
             let mut text = format!("{scenario}: {}", &line[2..]);
@@ -1773,4 +2012,63 @@ fn edited_vectors_are_detected() {
     swapped.swap(at, at + 1);
     let (_, failed) = differences(&(swapped.join("\n") + "\n"));
     assert_eq!(failed.len(), 1);
+}
+
+#[test]
+fn begin_block_changes_positions_and_orders_as_the_target_does() {
+    let (runs, failed) = differences(BEGIN_VECTORS);
+    // Each run is two operations, the date and the block.
+    assert_eq!(runs, 2 * 18);
+    assert!(failed.is_empty(), "{} of {runs} operations differ\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn edited_begin_block_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 7] = [
+        // An input: the oracle price at which the orders are 1% away.
+        ("> begin 49400 1 - - cancel", "49400", "49490"),
+        ("> begin 50000 0 E20,D25,F26", "F26", "F25"),
+        ("> begin 50000 0 - 3f50624dd2f1a9fc distribute", "3f50", "3f51"),
+        // An output: the status of a cancelled order, a balance and a sample.
+        ("status E ABC Limit 105 1704067225000 16580630/25/0 4013fdf3b645a1cb", " 2 8", " 2 15"),
+        ("user B 69984625 ", "69984625", "69984626"),
+        ("samples 0 3f88dfded5818e00", "8e00", "8e01"),
+        ("house 2000 0 ", " 0 ", " 1 "),
+    ];
+    for (line, from, to) in edits {
+        let row = BEGIN_VECTORS.lines().position(|l| l.starts_with(line)).expect(line);
+        let edit = |(i, l): (usize, &str)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() };
+        let edited: Vec<String> = BEGIN_VECTORS.lines().enumerate().map(edit).collect();
+        assert_ne!(edited[row], BEGIN_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
+}
+
+#[test]
+fn trades_with_linked_orders_change_the_links_as_the_target_does() {
+    let (operations, failed) = differences(LINK_VECTORS);
+    assert_eq!(operations, 254);
+    assert!(failed.is_empty(), "{} of {operations} operations differ\n{}", failed.len(), failed.join("\n"));
+}
+
+#[test]
+fn edited_link_vectors_are_detected() {
+    let edits: [(&str, &str, &str); 5] = [
+        // An input: the peer of the order that trades.
+        ("> peer 100 101", "101", "104"),
+        // Outputs: the links that a fill leaves, and the peer that goes with the order.
+        ("links 102 - 103 -", " - 103", " 100 103"),
+        ("links 100 - - 102,103", "102,103", "103"),
+        ("status A ABC Limit 103 25000 16138266/25/0 4014020c49ba5e35 4044", " 2 11", " 2 2"),
+        ("event open 1", "open 1", "open 0"),
+    ];
+    for (line, from, to) in edits {
+        let row = LINK_VECTORS.lines().position(|l| l.starts_with(line)).expect(line);
+        let edit = |(i, l): (usize, &str)| if i == row { l.replacen(from, to, 1) } else { l.to_owned() };
+        let edited: Vec<String> = LINK_VECTORS.lines().enumerate().map(edit).collect();
+        assert_ne!(edited[row], LINK_VECTORS.lines().nth(row).unwrap(), "{line}");
+        let (_, failed) = differences(&(edited.join("\n") + "\n"));
+        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+    }
 }

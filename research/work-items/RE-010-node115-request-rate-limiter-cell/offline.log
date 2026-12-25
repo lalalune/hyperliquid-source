@@ -1,0 +1,23 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ grep -c "registry+" harness/Cargo.lock
+0
+$ python3 census.py --verify
+0x2f19520   267 B raw-equal   251 relocations   4 info-api: info_server handle_request: LazyLock initializer of the handle_request_rate_limiter observer cell ({parking_lot Mutex<Observer>, stride AtomicU64 at +0x268}, base observer constructor 0x1548bb0, secondary Some(2.0), capacity 6000, stride 1)
+functions 1, bytes 267, raw-equal 251, differences outside relocation fields 0
+$ python3 census.py --operands
+0x2f19520
+  +0x14 .rodata..Lanon.5d3ceae4f0106f6f0be6ce91587a3b2f.6 | 0x644408 .rodata b'handle_request_rate_limi'
+  +0x1f .LCPI3_0 | 0x459af0 .rodata b'\xfc\xa9\xf1\xd2MbP?SpotMeta:\x8c0\xe2\x8eyE>'
+  +0x2f _ZN17hl_re010_rrl_base8Observer3new17h1417ad65057f2074E | 0x64e1020 .got -> 0x1548bb0
+  +0x55 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+$ CARGO_HOME=<empty dir 1> python3 census.py --rebuild  (cargo --offline --locked; vendored tikv-jemallocator cfg warnings omitted)
+0x2f19520   267 B raw-equal   251 relocations   4 info-api: info_server handle_request: LazyLock initializer of the handle_request_rate_limiter observer cell ({parking_lot Mutex<Observer>, stride AtomicU64 at +0x268}, base observer constructor 0x1548bb0, secondary Some(2.0), capacity 6000, stride 1)
+functions 1, bytes 267, raw-equal 251, differences outside relocation fields 0
+clean rebuild gives all 1 bodies
+$ CARGO_HOME=<empty dir 2> python3 census.py --rebuild  (cargo --offline --locked; vendored tikv-jemallocator cfg warnings omitted)
+0x2f19520   267 B raw-equal   251 relocations   4 info-api: info_server handle_request: LazyLock initializer of the handle_request_rate_limiter observer cell ({parking_lot Mutex<Observer>, stride AtomicU64 at +0x268}, base observer constructor 0x1548bb0, secondary Some(2.0), capacity 6000, stride 1)
+functions 1, bytes 267, raw-equal 251, differences outside relocation fields 0
+clean rebuild gives all 1 bodies
