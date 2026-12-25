@@ -606,6 +606,13 @@ def decode(read, va):
             reg, rm = modrm()
             value = immediate(1) & 0xFF
             return finish("shld", rm, ("r", reg), width, target=value)
+        if two == 0xA5:
+            reg, rm = modrm()
+            return finish("shld", rm, ("r", reg), width)
+        if two == 0xAC:
+            reg, rm = modrm()
+            value = immediate(1) & 0xFF
+            return finish("shrdi", rm, ("r", reg), width, target=value)
         if two == 0xAD:
             reg, rm = modrm()
             return finish("shrd", rm, ("r", reg), width)
@@ -1026,7 +1033,7 @@ class Machine:
             self.cf = source == 0
             self.zf = count == 0
             self.put(row.a, width, count)
-        elif op in ("shld", "shrd"):
+        elif op in ("shld", "shrd", "shrdi"):
             bits = 8 * width
             count = (row.target if row.target is not None else self.regs[RCX]) & (63 if width == 8 else 31)
             if count:
