@@ -254,6 +254,30 @@ class Machine(cpu.Machine):
         self.case, self.start, self.log = case, start, []
         self.roles = roles_for(image, start)
 
+
+    def step(self):
+        insn = self.image.fetch(self.pc)
+        if insn.key == 0xC2:  # ret imm16
+            self.ret_imm(insn)
+            return
+        super().step()
+
+    def ret_imm(self, insn):
+        """RET imm16 (C2): the shared decoder lengths it but the shared step
+        refuses it as not modelled, unlike its C3 sibling. Pop the return
+        address, then release imm16 more stack bytes."""
+        if insn.wide16 or insn.rep:
+            cpu.fail(f"prefixed ret imm16 at {insn.va:#x}")
+        imm = int.from_bytes(self.image.data[insn.off + insn.size - 2:insn.off + insn.size], "little")
+        sp = self.get(cpu.RSP, 64)
+        mark = self.load(sp, 8) if sp is not None else None
+        if mark is None:
+            cpu.fail(f"return to an unknown address at {insn.va:#x}")
+        self.set_reg(cpu.RSP, sp + 8 + imm)
+        if mark == cpu.RETURN_MARK:
+            raise cpu.Done("ret", insn.va)
+        self.pc = mark
+
     def bytes_at(self, at, n):
         return bytes(self.load(at + i, 1) for i in range(n))
 
