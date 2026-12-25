@@ -96,10 +96,36 @@ class Image:
 
     def symbol_name(self, index):
         _require_fields(self, "data", "by_name")
-        dynsym, dynstr = self.by_name['.dynsym'], self.by_name['.dynstr']
+        dynsym = self.by_name['.dynsym']
+        if len(self.data) >= 64 and bytes(self.data[:4]) == b'\x7fELF':
+            _secs = getattr(self, 'secs', None)
+            if _secs is None or len(_secs) <= 1:
+                _secs = sections(self.data)
+            else:
+                _secs = sections(self.data)
+            _ds_idx = next((_i for _i, _s in enumerate(_secs) if _s['name'] == '.dynsym' and _s['offset'] == dynsym['offset']), None)
+            if _ds_idx is None:
+                raise ValueError('missing .dynsym section index')
+            _shoff = struct.unpack_from('<Q', self.data, 40)[0]
+            _entsize = struct.unpack_from('<H', self.data, 58)[0]
+            if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
+                raise ValueError('invalid ELF section header table')
+            _sh_link = struct.unpack_from('<I', self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            if _sh_link >= len(_secs) or _secs[_sh_link]['type'] != 3:
+                raise ValueError(f'invalid .dynsym sh_link {_sh_link}')
+            dynstr = _secs[_sh_link]
+        else:
+            dynstr = self.by_name['.dynstr']
+        if index < 0 or (index + 1) * 24 > dynsym['size']:
+            raise ValueError('dynamic symbol index outside .dynsym')
         name = struct.unpack_from('<I', self.data, dynsym['offset'] + 24 * index)[0]
+        if name >= dynstr['size']:
+            raise ValueError('dynamic symbol name outside string table')
         start = dynstr['offset'] + name
-        return self.data[start:self.data.index(b'\0', start)].decode()
+        end = self.data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+        if end < 0:
+            raise ValueError('unterminated dynamic symbol name')
+        return self.data[start:end].decode()
 
     def variants(self, va):
         _require_fields(self, "data", "secs", "relative")
