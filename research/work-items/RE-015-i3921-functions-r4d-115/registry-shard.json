@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-info-api-i3921-r4-profiled-read-2a3a2c0",
+   "component": "info-api",
+   "target": "node115",
+   "start": 44278464,
+   "end": 44281702,
+   "label": "profiled read closure: settled question reply of an outcome id (0x2a3a2c0)",
+   "target_body_sha256": "f325b65d305bc5aeb30d7855b3223474f579902c037d07ce01422055aa7c14ef",
+   "source": {
+    "path": "research/work-items/RE-015-i3921-functions-r4d-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3238,
+    "body_sha256": "999b5a608717983e8a8999f0af0324e8b66a0e511ee341a6ef33a52e34684463"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-015-i3921-functions-r4d-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-015-i3921-functions-r4d-115/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  },
+  {
+   "id": "node115-info-api-i3921-r4-json-value-response-2e49700",
+   "component": "info-api",
+   "target": "node115",
+   "start": 48535296,
+   "end": 48538224,
+   "label": "axum 0.6.20 Json<Option<serde_json::Value>>::into_response (0x2e49700)",
+   "target_body_sha256": "2afb2cc35993c89f5579741a4b96348c5c4092b6ed081cac024d5c5b652d8cad",
+   "source": {
+    "path": "research/work-items/RE-015-i3921-functions-r4d-115/bodies.bin",
+    "encoding": "binary",
+    "offset": 3238,
+    "length": 2928,
+    "body_sha256": "2ee670f058f9b0f50b0426f65eb916594919e1af37e040445836a5e6a452754c"
+   },
+   "source_kind": "Rust 1.95.0 build of axum 0.6.20 with an independent harness",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-015-i3921-functions-r4d-115/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-015-i3921-functions-r4d-115/records.json",
+    "pointer": [
+     "models",
+     1,
+     "fields"
+    ]
+   }
+  }
+ ]
+}
