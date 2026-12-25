@@ -185,22 +185,51 @@
       "end": 38356263,
       "target_body_sha256": "c0b1605547f4a8bfba5ec51efcc446c2ca8f007995f238b086af491b3008a25d",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-h2-send-reset/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 529571,
         "length": 1463,
-        "body_sha256": "255870c3db8e2a754a8f149e1617b04676b406a1d6519a1e58fba0feaa72bca7"
+        "body_sha256": "829446317da94ba3b53a7c278f2e3c4c99e8efeb6a21f948b183f4c6af1fd06a"
       },
       "source_kind": "published-crate rebuild",
       "boundary_basis": "Complete node #115 .text FDE and compiled STT_FUNC of equal size",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-h2-send-reset/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-h2-send-reset/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          2,
+          489,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-h2-send-reset-2493f70",
+        "label": "h2 (0.3.26) DynStreams<B>::send_reset (0x2493f70); one compiled body for three copies whose callees differ per B",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "dependency_identity": "vendored-crates:h2",
+        "target": "node115",
+        "start": 38354800,
+        "end": 38356263,
+        "target_body_sha256": "c0b1605547f4a8bfba5ec51efcc446c2ca8f007995f238b086af491b3008a25d",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-h2-send-reset/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1463,
+          "body_sha256": "255870c3db8e2a754a8f149e1617b04676b406a1d6519a1e58fba0feaa72bca7"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete node #115 .text FDE and compiled STT_FUNC of equal size",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-h2-send-reset/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-h2-send-reset/census.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -353,22 +382,50 @@
       "end": 44113304,
       "target_body_sha256": "e14fba2eefb6193254294963349443a78839f2c38cfe59ae540b9d180a2344c0",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2277,
+        "offset": 733636,
         "length": 520,
-        "body_sha256": "4e54b0cdbba23f400d6e035204ab70f45d2303ce748c9108933325a9c0f092a4"
+        "body_sha256": "faaafc13c0db94b5dcd5f1840c6d7bf914726b068e7c32b93cb855d02c282596"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          5,
+          701,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-2a11b90",
+        "label": "rayon_core 1.12.1 _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h9373e24b566b20dcE",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 44112784,
+        "end": 44113304,
+        "target_body_sha256": "e14fba2eefb6193254294963349443a78839f2c38cfe59ae540b9d180a2344c0",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 2277,
+          "length": 520,
+          "body_sha256": "4e54b0cdbba23f400d6e035204ab70f45d2303ce748c9108933325a9c0f092a4"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -493,22 +550,50 @@
       "end": 44128326,
       "target_body_sha256": "3835f3b1ac30dccb4a9607c2245a5faf3dede57d21cb0a7ae6f851e798dcdb1b",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1186,
+        "offset": 740114,
         "length": 390,
-        "body_sha256": "85d7cb1c907aa4739e1b8fb8cde62db3f3eaef507f7fd74e9633a06b2bc7a84c"
+        "body_sha256": "49f5c9c883a617d181ca5e3dd0e56c24107c399577a4bd1e9e9522799f69923e"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          9,
+          714,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-2a156c0",
+        "label": "rayon_core 1.12.1 _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h3f3c2812e54253e6E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 44127936,
+        "end": 44128326,
+        "target_body_sha256": "3835f3b1ac30dccb4a9607c2245a5faf3dede57d21cb0a7ae6f851e798dcdb1b",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 1186,
+          "length": 390,
+          "body_sha256": "85d7cb1c907aa4739e1b8fb8cde62db3f3eaef507f7fd74e9633a06b2bc7a84c"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1223,22 +1308,50 @@
       "end": 57784422,
       "target_body_sha256": "085b89973a523f24eb49365e6779fee04723ba919af5cb08fff493c419aa74e4",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1186,
+        "offset": 1925643,
         "length": 390,
-        "body_sha256": "85d7cb1c907aa4739e1b8fb8cde62db3f3eaef507f7fd74e9633a06b2bc7a84c"
+        "body_sha256": "43fb4746a52db695c54c9c56f0f0651b4b1ab3d4bcb0907ea6f1fff00a7cff48"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          21,
+          1532,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-371b6e0",
+        "label": "rayon_core 1.12.1 _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h3f3c2812e54253e6E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 57784032,
+        "end": 57784422,
+        "target_body_sha256": "085b89973a523f24eb49365e6779fee04723ba919af5cb08fff493c419aa74e4",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 1186,
+          "length": 390,
+          "body_sha256": "85d7cb1c907aa4739e1b8fb8cde62db3f3eaef507f7fd74e9633a06b2bc7a84c"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            21,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1279,22 +1392,50 @@
       "end": 57813608,
       "target_body_sha256": "c297dd11b51c8ec40c67dbf709b0b01b8d0f6323e8658f1504754e2f599a9c21",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2277,
+        "offset": 1932866,
         "length": 520,
-        "body_sha256": "4e54b0cdbba23f400d6e035204ab70f45d2303ce748c9108933325a9c0f092a4"
+        "body_sha256": "cdc82dfd470524f04a7cf9bdbb0c0aac54d459da2f22920ac59e0902c5904c9c"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          23,
+          1547,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-3722860",
+        "label": "rayon_core 1.12.1 _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h9373e24b566b20dcE",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 57813088,
+        "end": 57813608,
+        "target_body_sha256": "c297dd11b51c8ec40c67dbf709b0b01b8d0f6323e8658f1504754e2f599a9c21",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 2277,
+          "length": 520,
+          "body_sha256": "4e54b0cdbba23f400d6e035204ab70f45d2303ce748c9108933325a9c0f092a4"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1439,22 +1580,50 @@
       "end": 62420566,
       "target_body_sha256": "d036a88142512981ea41592974938170f81103ff41a1912446fe2effd5ae644c",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12045,
+        "offset": 2909599,
         "length": 1222,
-        "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        "body_sha256": "696793c6ea6ae40ac5394354a8866a05bceeb633ca82106dacdc7de9b1b2cfcc"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          26,
+          2095,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-3b87190",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h046ed747875f84b1E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 62419344,
+        "end": 62420566,
+        "target_body_sha256": "d036a88142512981ea41592974938170f81103ff41a1912446fe2effd5ae644c",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 12045,
+          "length": 1222,
+          "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            26,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2139,22 +2308,50 @@
       "end": 88372140,
       "target_body_sha256": "df13ff10e79934b136d72716ddf36dd0c0f95992f4f9a4420e669984b06c6fd2",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 5164,
+        "offset": 4848934,
         "length": 380,
-        "body_sha256": "46df96af0b3705ca80950d22e54bcef728b7b7b70c2dde7382eaa9e00097320b"
+        "body_sha256": "43b327f7fed2c03ace2946c752b9658790a101fe3d05e777381779f5d1d39461"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          40,
+          4050,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-5447230",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core3job25StackJob$LT$L$C$F$C$R$GT$10run_inline17h6778a82562df7f8fE",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 88371760,
+        "end": 88372140,
+        "target_body_sha256": "df13ff10e79934b136d72716ddf36dd0c0f95992f4f9a4420e669984b06c6fd2",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 5164,
+          "length": 380,
+          "body_sha256": "46df96af0b3705ca80950d22e54bcef728b7b7b70c2dde7382eaa9e00097320b"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            40,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2223,22 +2420,50 @@
       "end": 90559414,
       "target_body_sha256": "4f264d0646a37299e65a1fccbf0d3b16f53b7db008ab9ae540385160346fb0d2",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1186,
+        "offset": 4879664,
         "length": 390,
-        "body_sha256": "85d7cb1c907aa4739e1b8fb8cde62db3f3eaef507f7fd74e9633a06b2bc7a84c"
+        "body_sha256": "e5aee0f198aaa1d727cf21ce7970601bbe1185dfdef3734c4cdadbf5dcdc2ace"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          42,
+          4105,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-565d230",
+        "label": "rayon_core 1.12.1 _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h3f3c2812e54253e6E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 90559024,
+        "end": 90559414,
+        "target_body_sha256": "4f264d0646a37299e65a1fccbf0d3b16f53b7db008ab9ae540385160346fb0d2",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 1186,
+          "length": 390,
+          "body_sha256": "85d7cb1c907aa4739e1b8fb8cde62db3f3eaef507f7fd74e9633a06b2bc7a84c"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            42,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2475,22 +2700,50 @@
       "end": 90590424,
       "target_body_sha256": "6c9bd3a1aca3659b80354cea85d3e1be1f44779c11e237aec3b26863477caaab",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2277,
+        "offset": 4887482,
         "length": 520,
-        "body_sha256": "4e54b0cdbba23f400d6e035204ab70f45d2303ce748c9108933325a9c0f092a4"
+        "body_sha256": "6663ed53083e4a7fe411aa20d74c7fad1deaea765ba02816e712ffac1c3465e4"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          49,
+          4121,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-5664ad0",
+        "label": "rayon_core 1.12.1 _ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h9373e24b566b20dcE",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 90589904,
+        "end": 90590424,
+        "target_body_sha256": "6c9bd3a1aca3659b80354cea85d3e1be1f44779c11e237aec3b26863477caaab",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 2277,
+          "length": 520,
+          "body_sha256": "4e54b0cdbba23f400d6e035204ab70f45d2303ce748c9108933325a9c0f092a4"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            49,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2699,22 +2952,50 @@
       "end": 94230438,
       "target_body_sha256": "d4bae58eb9ff416bdca63cb9f7f7248fb3e81ff65bbfc1985a37e10a97d3dad1",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12045,
+        "offset": 5574433,
         "length": 1222,
-        "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        "body_sha256": "3ed4514986ab655b44d3feaf4903514b937ec19c604bd8e48effa146dfd12be7"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          57,
+          4734,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59dd2e0",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h046ed747875f84b1E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94229216,
+        "end": 94230438,
+        "target_body_sha256": "d4bae58eb9ff416bdca63cb9f7f7248fb3e81ff65bbfc1985a37e10a97d3dad1",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 12045,
+          "length": 1222,
+          "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            57,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2755,22 +3036,50 @@
       "end": 94243942,
       "target_body_sha256": "d81a1b0d20af5c0a833cc1f254ccbc74302635931c10e1c3d347322ab04153bd",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12045,
+        "offset": 5579011,
         "length": 1222,
-        "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        "body_sha256": "fb748ea62bb163838b38b432a15dbb90e1d5c86a269fe153ccaaa593c38163bb"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          59,
+          4738,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59e07a0",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h046ed747875f84b1E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94242720,
+        "end": 94243942,
+        "target_body_sha256": "d81a1b0d20af5c0a833cc1f254ccbc74302635931c10e1c3d347322ab04153bd",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 12045,
+          "length": 1222,
+          "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            59,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2783,22 +3092,50 @@
       "end": 94247590,
       "target_body_sha256": "3d89626b6c2b6dc92adccb4337129516caf8604c470d03cb6eee1c8243db7a78",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12045,
+        "offset": 5582632,
         "length": 1222,
-        "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        "body_sha256": "730a1a8b4e833318a98e3c96fa3c3d7c0fff6bebfc049944b5e36107c71f5e75"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          60,
+          4741,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59e15e0",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h046ed747875f84b1E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94246368,
+        "end": 94247590,
+        "target_body_sha256": "3d89626b6c2b6dc92adccb4337129516caf8604c470d03cb6eee1c8243db7a78",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 12045,
+          "length": 1222,
+          "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            60,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2811,22 +3148,50 @@
       "end": 94250038,
       "target_body_sha256": "1ea4428cbb2eb4dfb898a4ebe9a4daabfc7d1a6ae4592a0633e66f8cb2cedd6a",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12045,
+        "offset": 5583854,
         "length": 1222,
-        "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        "body_sha256": "7f2fdae65368148d0054954f2282f174a7ea8c9a27cb65963b1e8a0df7b6ce9c"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          61,
+          4742,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59e1f70",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h046ed747875f84b1E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94248816,
+        "end": 94250038,
+        "target_body_sha256": "1ea4428cbb2eb4dfb898a4ebe9a4daabfc7d1a6ae4592a0633e66f8cb2cedd6a",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 12045,
+          "length": 1222,
+          "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            61,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2839,22 +3204,50 @@
       "end": 94251270,
       "target_body_sha256": "1b64024fb1648dd0188fdccd3770dda1fab80e2374530c2bbe333f2cacd1a7e3",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12045,
+        "offset": 5585076,
         "length": 1222,
-        "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        "body_sha256": "6b23432d6d276261207646aa3bb58c28c57d8b47538b29163707c631a4081b0c"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          62,
+          4743,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59e2440",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h046ed747875f84b1E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94250048,
+        "end": 94251270,
+        "target_body_sha256": "1b64024fb1648dd0188fdccd3770dda1fab80e2374530c2bbe333f2cacd1a7e3",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 12045,
+          "length": 1222,
+          "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            62,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2867,22 +3260,50 @@
       "end": 94253430,
       "target_body_sha256": "de15c806a7f952690a767e874eca9fe85c7970c896f3ea6247d3e639cb1babaf",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12045,
+        "offset": 5586298,
         "length": 1222,
-        "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        "body_sha256": "07db9557e675070059881f9e4368cea89cb8f154c790755482d48d6f48098a5d"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          63,
+          4744,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59e2cb0",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h046ed747875f84b1E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94252208,
+        "end": 94253430,
+        "target_body_sha256": "de15c806a7f952690a767e874eca9fe85c7970c896f3ea6247d3e639cb1babaf",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 12045,
+          "length": 1222,
+          "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            63,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2895,22 +3316,50 @@
       "end": 94254621,
       "target_body_sha256": "4c6a68a9ec7a582ae452820081107e6a7e9732a62c9dd04eb27252e13a0a513d",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 17420,
+        "offset": 5587520,
         "length": 1181,
-        "body_sha256": "42934170ffa6d6f9092c000106bfabf839af7bd48d990aec6bbe2d686d9a6273"
+        "body_sha256": "3e4b400d0845d2c9d125bed5a809374c71397734893c9665af4042576885aaf8"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          64,
+          4745,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59e3180",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h27c300935f11cbbaE",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94253440,
+        "end": 94254621,
+        "target_body_sha256": "4c6a68a9ec7a582ae452820081107e6a7e9732a62c9dd04eb27252e13a0a513d",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 17420,
+          "length": 1181,
+          "body_sha256": "42934170ffa6d6f9092c000106bfabf839af7bd48d990aec6bbe2d686d9a6273"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            64,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2923,22 +3372,50 @@
       "end": 94256774,
       "target_body_sha256": "96775c9ef1fdf692f33beb9a5e31bcbc91d291e12540045eaadc20b1e85cf1a2",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12045,
+        "offset": 5589625,
         "length": 1222,
-        "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        "body_sha256": "c1ee1aeba4f31362dd58b8ad956b8085aece78ec7fb5c31b7838ffb5f68863e5"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          65,
+          4747,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59e39c0",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h046ed747875f84b1E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94255552,
+        "end": 94256774,
+        "target_body_sha256": "96775c9ef1fdf692f33beb9a5e31bcbc91d291e12540045eaadc20b1e85cf1a2",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 12045,
+          "length": 1222,
+          "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            65,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2951,22 +3428,50 @@
       "end": 94258006,
       "target_body_sha256": "6a3ef22863a90f1e51b57ff882293e5c138140e86bdf6820f99783f805de16e4",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 12045,
+        "offset": 5590847,
         "length": 1222,
-        "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        "body_sha256": "ea5b197d50714425978148a65db7f926c468f5dfe5155476e4efe1a60ff8e08f"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          66,
+          4748,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59e3e90",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17h046ed747875f84b1E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94256784,
+        "end": 94258006,
+        "target_body_sha256": "6a3ef22863a90f1e51b57ff882293e5c138140e86bdf6820f99783f805de16e4",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 12045,
+          "length": 1222,
+          "body_sha256": "ce44f0f6e8332af456687ff61529080576b7c34b5dcf8a8ab742ee31f4eb8c89"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            66,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3035,22 +3540,50 @@
       "end": 94301260,
       "target_body_sha256": "d1de5fa3f8b143f2e91a3fc7f866b0a358aa8210c50c9b6fe956d27c9a9b5ce5",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 18601,
+        "offset": 5599276,
         "length": 220,
-        "body_sha256": "f5df5c374a05f1160394830822855713b4ff45733a05dcc414733ebaad35ad05"
+        "body_sha256": "6be72cc7cda752dc4a0e3c458808af53406dcb4d15270d6cc4c3662d047847f7"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          69,
+          4760,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59eeb70",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core8registry9in_worker17he60831ca98eb7b47E",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94301040,
+        "end": 94301260,
+        "target_body_sha256": "d1de5fa3f8b143f2e91a3fc7f866b0a358aa8210c50c9b6fe956d27c9a9b5ce5",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 18601,
+          "length": 220,
+          "body_sha256": "f5df5c374a05f1160394830822855713b4ff45733a05dcc414733ebaad35ad05"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            69,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -3091,22 +3624,50 @@
       "end": 94303727,
       "target_body_sha256": "4f62b9a01dc80bc50dc7327931ce015d2b268f54e06a937e6e6f561d451eb769",
       "source": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 18821,
+        "offset": 5599496,
         "length": 319,
-        "body_sha256": "7ff78027c2c647c0065e53b4bf097f29167660cf40bd4028f0e86b9ca270ad43"
+        "body_sha256": "2f9a4e30e69a09cdfd152eb30ed76e96d293a3ba2278b64af00a6faeaad24986"
       },
       "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          71,
+          4761,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-vc13-rayon-59ef4b0",
+        "label": "rayon_core 1.12.1 _ZN10rayon_core8registry9in_worker17h130784f15402ddbdE",
+        "component": "foundation",
+        "dependency": "vendored-crates",
+        "target": "node115",
+        "start": 94303408,
+        "end": 94303727,
+        "target_body_sha256": "4f62b9a01dc80bc50dc7327931ce015d2b268f54e06a937e6e6f561d451eb769",
+        "source": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/bodies.bin",
+          "encoding": "binary",
+          "offset": 18821,
+          "length": 319,
+          "body_sha256": "7ff78027c2c647c0065e53b4bf097f29167660cf40bd4028f0e86b9ca270ad43"
+        },
+        "source_kind": "rustc 1.95.0 ThinLTO build of published crates",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.json",
+          "pointer": [
+            "records",
+            71,
+            "relocations"
+          ]
+        }
       }
     },
     {

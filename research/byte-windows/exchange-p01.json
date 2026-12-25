@@ -119,23 +119,51 @@
       "end": 36733803,
       "target_body_sha256": "08a3142a62dfb17885c065bc4468720b793dfe05964dda2d93c5b572b1f072e9",
       "source": {
-        "path": "research/work-items/RE-006-node115-event-chain-fold/bodies.bin",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 194,
-        "body_sha256": "bd9a6f323a335b1cc1f1e4989303d576910fd48ef00a628f48dbcf539f17c6de"
+        "offset": 103143,
+        "length": 107,
+        "body_sha256": "44f30fbc78e9e61ff6550d46b57526378b35e90f224ca0aa2d0adbbe256b1370"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-006-node115-event-chain-fold/records.json",
+      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-006-node115-event-chain-fold/records.json",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          30,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-re006-evfold-2308300",
+        "label": "drop_in_place of Map<Chain<option::IntoIter<payload 0x98>, option::IntoIter<payload>>, Event::V7> (0x2308300)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 36733696,
+        "end": 36733803,
+        "target_body_sha256": "08a3142a62dfb17885c065bc4468720b793dfe05964dda2d93c5b572b1f072e9",
+        "source": {
+          "path": "research/work-items/RE-006-node115-event-chain-fold/bodies.bin",
+          "encoding": "binary",
+          "offset": 194,
+          "body_sha256": "bd9a6f323a335b1cc1f1e4989303d576910fd48ef00a628f48dbcf539f17c6de"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-006-node115-event-chain-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-event-chain-fold/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-dex-registry-clearinghouse-row-collect-direct-234dd40",
@@ -579,23 +607,51 @@
       "end": 45610204,
       "target_body_sha256": "9b191ecb60cdfaccd46e0437e96551f9469bcedb75c5ab7793d5594ce1fe8b85",
       "source": {
-        "path": "research/work-items/RE-010-node115-key-string-chain-fold/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "c7c4294b120e3e21a6f7a8902d191a82fa0fdc384f2f26e440b0a9e272b20c4f"
+        "offset": 174677,
+        "length": 316,
+        "body_sha256": "470e483ea8065f2182e7b85894302e823564bb23b29d702db66631ac82373396"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-key-string-chain-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-key-string-chain-fold/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          32,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-re010-kschain-2b7f3a0",
+        "label": "Chain<Map<vec::IntoIter<(u64, String)>, _>, option::IntoIter<Elem 0x28>>::fold pushing into Vec<Elem> (extend_trusted) (0x2b7f3a0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 45609888,
+        "end": 45610204,
+        "target_body_sha256": "9b191ecb60cdfaccd46e0437e96551f9469bcedb75c5ab7793d5594ce1fe8b85",
+        "source": {
+          "path": "research/work-items/RE-010-node115-key-string-chain-fold/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "c7c4294b120e3e21a6f7a8902d191a82fa0fdc384f2f26e440b0a9e272b20c4f"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-key-string-chain-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-key-string-chain-fold/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-re006-evfold-2b7f4e0",
@@ -606,23 +662,44 @@
       "end": 45610402,
       "target_body_sha256": "1a10f37ec185fea46e1239dab1712b9c1fcb1b5431e54a0e0ae165e024db1970",
       "source": {
-        "path": "research/work-items/RE-006-node115-event-chain-fold/bodies.bin",
+        "path": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "9b53d05ecb6fa56a1518fcb0d5df1c1db8e8c5983ece21238128ee5aa8663b32"
+        "offset": 140446,
+        "length": 194,
+        "body_sha256": "1a10f37ec185fea46e1239dab1712b9c1fcb1b5431e54a0e0ae165e024db1970"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-006-node115-event-chain-fold/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-006-node115-event-chain-fold/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-core"
+      "evidence": "research/work-items/RE-006-i3915-orderbook-relocations-wave2/comparison.json",
+      "relocations": null,
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-re006-evfold-2b7f4e0",
+        "label": "Chain<option::IntoIter<payload 0x98>, option::IntoIter<payload>>::fold pushing variant 7 into Vec<book event 0x2c8> (extend_trusted) (0x2b7f4e0)",
+        "component": "orderbook",
+        "target": "node115",
+        "start": 45610208,
+        "end": 45610402,
+        "target_body_sha256": "1a10f37ec185fea46e1239dab1712b9c1fcb1b5431e54a0e0ae165e024db1970",
+        "source": {
+          "path": "research/work-items/RE-006-node115-event-chain-fold/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "9b53d05ecb6fa56a1518fcb0d5df1c1db8e8c5983ece21238128ee5aa8663b32"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-006-node115-event-chain-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-event-chain-fold/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-re010-outcome-apply-2c26b80",
@@ -686,22 +763,49 @@
       "end": 46565002,
       "target_body_sha256": "8153dcac598be14ee7436e64931533306874bff7c132595b6f652425a28c81bd",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 5894,
+        "offset": 185186,
         "length": 554,
-        "body_sha256": "7329977c0b91a0afa4ea1a44a46457053cfcdfdf6aa88d049147f8a2e89440ef"
+        "body_sha256": "57d895b066712433a0e0672c125054f8d11602a1c69c7bcf285a77498daa7961"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          7,
+          41,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-2c68460",
+        "label": "Serialize for 7-field record (apw..scri), serde_json PrettyFormatter (0x2c68460)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 46564448,
+        "end": 46565002,
+        "target_body_sha256": "8153dcac598be14ee7436e64931533306874bff7c132595b6f652425a28c81bd",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 5894,
+          "length": 554,
+          "body_sha256": "7329977c0b91a0afa4ea1a44a46457053cfcdfdf6aa88d049147f8a2e89440ef"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1388,22 +1492,49 @@
       "end": 50314703,
       "target_body_sha256": "c0a13883208f5045e5e787dc8f6a3e7f3e74a3b766d6e9ff413a8cb36cd3809a",
       "source": {
-        "path": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/bodies.bin",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 272140,
         "length": 271,
-        "body_sha256": "ba86d2927392f0a58c7de2fe28c60a2d94d1a4b10315660252c5082c8dc73791"
+        "body_sha256": "c3ca88fec3ca314ef94324f5f7a09b1c7041d5a85389fc4ec1849e82507a98e1"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/records.json",
+      "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/records.json",
+        "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          1,
+          458,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-gas-auction-change-visit-seq-2ffbcc0",
+        "label": "serde-derived visit_seq of GossipPriorityGasAuctionChange::EnableAndRestart {n, p} over rmp-serde bin-as-seq SeqDeserializer (0x2ffbcc0)",
+        "component": "action-wire",
+        "target": "node115",
+        "start": 50314432,
+        "end": 50314703,
+        "target_body_sha256": "c0a13883208f5045e5e787dc8f6a3e7f3e74a3b766d6e9ff413a8cb36cd3809a",
+        "source": {
+          "path": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 271,
+          "body_sha256": "ba86d2927392f0a58c7de2fe28c60a2d94d1a4b10315660252c5082c8dc73791"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-gossip-gas-auction-change-visit-seq/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -1577,24 +1708,52 @@
       "end": 80664066,
       "target_body_sha256": "5ac1a21e6205e932d5fba2d797b5e0070aa18c04baa8596d97dc0ee3559ef6fd",
       "source": {
-        "path": "research/work-items/RE-001-node115-base-l1map-from-iter/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4105418,
         "length": 2050,
-        "body_sha256": "af975c5a3bb91c2ec8a6640ff09ec0b75a95a262224f525ae4a2d825b4559fdb"
+        "body_sha256": "1da0fa9753e362c0342dbbdd1bdef8cdcdc0d0e5378f0638b30867e5135043c6"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          18,
+          3193,
           "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-foundation-l1map-bulk-push-4cece00",
+        "label": "BTreeMap bulk_push for L1Map pairs (layout representative) (0x4cece00)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 80662016,
+        "end": 80664066,
+        "target_body_sha256": "5ac1a21e6205e932d5fba2d797b5e0070aa18c04baa8596d97dc0ee3559ef6fd",
+        "source": {
+          "path": "research/work-items/RE-001-node115-base-l1map-from-iter/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2050,
+          "body_sha256": "af975c5a3bb91c2ec8a6640ff09ec0b75a95a262224f525ae4a2d825b4559fdb"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-foundation-l1map-from-iter-4d541f0",
@@ -1794,22 +1953,49 @@
       "end": 81089052,
       "target_body_sha256": "671bb93958933d8e3b88e45e03a676689efd3d2bfc6657d5b9e4cbbe6f46d56f",
       "source": {
-        "path": "research/work-items/RE-001-node115-base-l1map-from-iter/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2629,
+        "offset": 4155243,
         "length": 476,
-        "body_sha256": "9855deea87ffc4bcbe40dc7dcdae45e210f75ba4bc4a59b0bfa2aeed1b421592"
+        "body_sha256": "6bcaa04e015a7346df8727386e0c5d5fad7f2e0e557e8da102ded9c2ed05b49a"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          23,
+          3219,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-l1map-from-iter-4d55040",
+        "label": "L1Map::from_iter, u64 key, 8-byte value, 32-byte iterator (layout representative) (0x4d55040)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 81088576,
+        "end": 81089052,
+        "target_body_sha256": "671bb93958933d8e3b88e45e03a676689efd3d2bfc6657d5b9e4cbbe6f46d56f",
+        "source": {
+          "path": "research/work-items/RE-001-node115-base-l1map-from-iter/bodies.bin",
+          "encoding": "binary",
+          "offset": 2629,
+          "length": 476,
+          "body_sha256": "9855deea87ffc4bcbe40dc7dcdae45e210f75ba4bc4a59b0bfa2aeed1b421592"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-base-l1map-from-iter/records.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2220,23 +2406,51 @@
       "end": 88339580,
       "target_body_sha256": "49b4d268bd8694e5aff809fe5bdd5876638b4f6174aa881304b4436439be909a",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2221,
-        "body_sha256": "9066b147dd513ee19ea6874f29d200578cd33811da306a1a7e937aff6b904310"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 46385,
+        "length": 444,
+        "body_sha256": "d0520ddc3d446c3ade16c70adb926a17641b2c0913ab4b516d884d0a520bf0b3"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          5,
+          99,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-543f2c0",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x543f2c0 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88339136,
+        "end": 88339580,
+        "target_body_sha256": "49b4d268bd8694e5aff809fe5bdd5876638b4f6174aa881304b4436439be909a",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2221,
+          "body_sha256": "9066b147dd513ee19ea6874f29d200578cd33811da306a1a7e937aff6b904310"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-543f600",
@@ -2247,23 +2461,51 @@
       "end": 88340412,
       "target_body_sha256": "9113c4c47fabf36a33401a99c4b2258cdad379827cb68b980993a2ae1904d3fb",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 2665,
-        "body_sha256": "15ded68c38c474aeda463b948bfa571a8e7cb8e656cbf9ef927a81c21a65a2b2"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 46829,
+        "length": 444,
+        "body_sha256": "ca0ee9d0816665400f12c5b74b3384bd95d409a4f708b6ed2a8dfdbbd86f8868"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          6,
+          100,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-543f600",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x543f600 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88339968,
+        "end": 88340412,
+        "target_body_sha256": "9113c4c47fabf36a33401a99c4b2258cdad379827cb68b980993a2ae1904d3fb",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 2665,
+          "body_sha256": "15ded68c38c474aeda463b948bfa571a8e7cb8e656cbf9ef927a81c21a65a2b2"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            6,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-543f990",
@@ -2274,23 +2516,51 @@
       "end": 88341324,
       "target_body_sha256": "4842c3c2f1de77ef1e9a6a6d4532877b5e789edf5aa4ba8d50f0bb00c909e5d9",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 3109,
-        "body_sha256": "52988f204b9519f1e7d71d2425b8e2e11c10564450affeba4c63f5cb87274d45"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 47273,
+        "length": 444,
+        "body_sha256": "e3da354cc4a500935e32e76d54dd88a8ef94ee71a3c142a9abef06499abc6a94"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          7,
+          101,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-543f990",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x543f990 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88340880,
+        "end": 88341324,
+        "target_body_sha256": "4842c3c2f1de77ef1e9a6a6d4532877b5e789edf5aa4ba8d50f0bb00c909e5d9",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 3109,
+          "body_sha256": "52988f204b9519f1e7d71d2425b8e2e11c10564450affeba4c63f5cb87274d45"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            7,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-dex-registry-clearinghouse-row-collect-timed-543fcd0",
@@ -2328,23 +2598,51 @@
       "end": 88344396,
       "target_body_sha256": "f8ed84ac10e4c1dbfe7a031a51d53c08744320c6f256eb898b4b1f020a4ef0fc",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 3553,
-        "body_sha256": "3ea985ba51f0279530dbcc4768da02bb50c0880dcb44a87e3fb70acfb5642363"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 47717,
+        "length": 444,
+        "body_sha256": "5e71719511fd2e2f937db2dc327e8dfb31f09c0ba83c48f1f3f182b73c920e77"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          8,
+          102,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5440590",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x5440590 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88343952,
+        "end": 88344396,
+        "target_body_sha256": "f8ed84ac10e4c1dbfe7a031a51d53c08744320c6f256eb898b4b1f020a4ef0fc",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 3553,
+          "body_sha256": "3ea985ba51f0279530dbcc4768da02bb50c0880dcb44a87e3fb70acfb5642363"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            8,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5440750",
@@ -2355,23 +2653,51 @@
       "end": 88344844,
       "target_body_sha256": "323703f69d472a9d2090843b1f13806129cd0f35200cf41e1e8566bb101e4712",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 3997,
-        "body_sha256": "e69c23b13c36f5fcb4ca6c1e81d5ff213cdea349fb6bfbbd0c3fa85346a8e904"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 48161,
+        "length": 444,
+        "body_sha256": "62bb1ca9802a73ba73467e1588701d351eb23ae8eaeaca579efb1eb69aff39e7"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          9,
+          103,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5440750",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x5440750 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88344400,
+        "end": 88344844,
+        "target_body_sha256": "323703f69d472a9d2090843b1f13806129cd0f35200cf41e1e8566bb101e4712",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 3997,
+          "body_sha256": "e69c23b13c36f5fcb4ca6c1e81d5ff213cdea349fb6bfbbd0c3fa85346a8e904"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            9,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5440910",
@@ -2382,23 +2708,51 @@
       "end": 88345292,
       "target_body_sha256": "d2ff000525987e7a6b196f6d34036c9ffa0ed923f79875e86ace7bde1249ae81",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 4441,
-        "body_sha256": "23d910621b2f2386d596132c15236c6288c35c36d7db28e1a130ed64b35a0817"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 48605,
+        "length": 444,
+        "body_sha256": "9b60990ab030857982db0ba617b801efd4e4c2d154a7c02f39b8591ef29cbb2e"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          10,
+          104,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5440910",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x5440910 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88344848,
+        "end": 88345292,
+        "target_body_sha256": "d2ff000525987e7a6b196f6d34036c9ffa0ed923f79875e86ace7bde1249ae81",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 4441,
+          "body_sha256": "23d910621b2f2386d596132c15236c6288c35c36d7db28e1a130ed64b35a0817"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-dex-registry-clearinghouse-row-collect-timed-5440ad0",
@@ -2436,74 +2790,102 @@
       "end": 88346709,
       "target_body_sha256": "8c347ac3cf575847bdc4fcb22e096cea0cd106b36aaa85d494c22591cbb450e7",
       "source": {
-        "path": "research/work-items/RE-010-node115-outcome-key-collect/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 661,
-        "body_sha256": "081b175e4fa87e94e0309746f50ed5b24c58bc734ea47162b79b37bbe0c68ce5"
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
+        "encoding": "binary",
+        "offset": 717195,
+        "length": 661,
+        "body_sha256": "f18d950afd1d81c26a7311b69a078a2fa7f2d7dcb04b03581252483b86a02024"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-outcome-key-collect/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-outcome-key-collect/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          193,
           "relocations"
         ]
       },
       "dependency": "rust-core",
       "prior_candidate": {
-        "id": "node115-dcopy-5440dc0",
-        "label": "same compiled body as node115-i3919-outcome-fold-294df30 (0x294df30), but 2 of 5 callee/data referents differ: +0x7e 0x2c5ecb0->0x55da010, +0x173 0x29ec3c0->0x5630000. Concrete type not established",
+        "id": "node115-fp-exchange-outcome-key-collect-timed-5440dc0",
+        "label": "BTreeSet key collect Map::try_fold step (timed copy) at 0x5440dc0 (rust-core generic)",
         "component": "exchange",
-        "dependency": "rust-core",
         "target": "node115",
         "start": 88346048,
         "end": 88346709,
         "target_body_sha256": "8c347ac3cf575847bdc4fcb22e096cea0cd106b36aaa85d494c22591cbb450e7",
         "source": {
-          "path": "research/work-items/RE-010-i3919-exchange-outcome-fold/bodies.bin",
-          "encoding": "binary",
-          "offset": 0,
-          "length": 661,
+          "path": "research/work-items/RE-010-node115-outcome-key-collect/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 661,
           "body_sha256": "081b175e4fa87e94e0309746f50ed5b24c58bc734ea47162b79b37bbe0c68ce5"
         },
-        "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
-        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
-        "relocations": [
-          {
-            "offset": 40,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-outcome-key-collect/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-outcome-key-collect/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core",
+        "prior_candidate": {
+          "id": "node115-dcopy-5440dc0",
+          "label": "same compiled body as node115-i3919-outcome-fold-294df30 (0x294df30), but 2 of 5 callee/data referents differ: +0x7e 0x2c5ecb0->0x55da010, +0x173 0x29ec3c0->0x5630000. Concrete type not established",
+          "component": "exchange",
+          "dependency": "rust-core",
+          "target": "node115",
+          "start": 88346048,
+          "end": 88346709,
+          "target_body_sha256": "8c347ac3cf575847bdc4fcb22e096cea0cd106b36aaa85d494c22591cbb450e7",
+          "source": {
+            "path": "research/work-items/RE-010-i3919-exchange-outcome-fold/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 661,
+            "body_sha256": "081b175e4fa87e94e0309746f50ed5b24c58bc734ea47162b79b37bbe0c68ce5"
           },
-          {
-            "offset": 99,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
-          },
-          {
-            "offset": 126,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
-          },
-          {
-            "offset": 371,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
-          },
-          {
-            "offset": 657,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
-          }
-        ]
+          "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+          "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+          "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+          "relocations": [
+            {
+              "offset": 40,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 99,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 126,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 371,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 657,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            }
+          ]
+        }
       }
     },
     {
@@ -2515,23 +2897,51 @@
       "end": 88347164,
       "target_body_sha256": "8d5fcae4a77c9569d4f6ba2172706692e7520bd8d17f72b91e2baf69cd42282c",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 4885,
-        "body_sha256": "3bb153338800ed5e1677ed0470f3d024a0808ec0af7078d474b662ba40163bd2"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 49049,
+        "length": 444,
+        "body_sha256": "72809b785f213db84a443c2b085cc458b366bdd29a30235e2f544da20b8e1ccb"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          11,
+          105,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5441060",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x5441060 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88346720,
+        "end": 88347164,
+        "target_body_sha256": "8d5fcae4a77c9569d4f6ba2172706692e7520bd8d17f72b91e2baf69cd42282c",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 4885,
+          "body_sha256": "3bb153338800ed5e1677ed0470f3d024a0808ec0af7078d474b662ba40163bd2"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            11,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5441220",
@@ -2542,23 +2952,51 @@
       "end": 88347613,
       "target_body_sha256": "b4ba8ba3a63fe2917e3e16a7704feec65fb5b49a5f9def379aa4d907028125a8",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 5329,
-        "body_sha256": "6651becd4799ad45552c3967c63b2dbf2cf48ade7cc3a8633fc8af032f7f56e9"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 49493,
+        "length": 445,
+        "body_sha256": "b21745c092dff625f3199fd25faf7d1023d334dde6f1889547d5e50d70ee9175"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          12,
+          106,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5441220",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x5441220 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88347168,
+        "end": 88347613,
+        "target_body_sha256": "b4ba8ba3a63fe2917e3e16a7704feec65fb5b49a5f9def379aa4d907028125a8",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 5329,
+          "body_sha256": "6651becd4799ad45552c3967c63b2dbf2cf48ade7cc3a8633fc8af032f7f56e9"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            12,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-54415b0",
@@ -2569,23 +3007,51 @@
       "end": 88348525,
       "target_body_sha256": "8d5efaf196c0fac10373224126851c10aa1b69bdd38cd92287cdf484a51e8aa6",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 5774,
-        "body_sha256": "4ecde1908485c0fd8aa64856f9aa4d6fbc433aef34c804b7a0061a37cc177684"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 49938,
+        "length": 445,
+        "body_sha256": "36df1d9128920170a6b3c8cabb4604842a22877562757145b66bef2dba671935"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          13,
+          107,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-54415b0",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x54415b0 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88348080,
+        "end": 88348525,
+        "target_body_sha256": "8d5efaf196c0fac10373224126851c10aa1b69bdd38cd92287cdf484a51e8aa6",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 5774,
+          "body_sha256": "4ecde1908485c0fd8aa64856f9aa4d6fbc433aef34c804b7a0061a37cc177684"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            13,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5441770",
@@ -2596,23 +3062,51 @@
       "end": 88348972,
       "target_body_sha256": "1e16d7660ae1a3247a05fd9876e684aa80d6fa45a9b45c2d019191e7a3a17d6e",
       "source": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 6219,
-        "body_sha256": "52607939892bbe747e146d9602c5d1c7d09a9b9c1827b15b1182033a7b125e7c"
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/placed.bin",
+        "encoding": "binary",
+        "offset": 50383,
+        "length": 444,
+        "body_sha256": "aa4510fa8a7217850dfc9e72e71887dbbdd9a17bf8f339ae36b87e530ee49fa6"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          14,
+          108,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-fp-action-dispatch-asset-key-try-fold-timed-5441770",
+        "label": "Asset-key collect Map::try_fold step (timed copy) at 0x5441770 (rust-core generic)",
+        "component": "action-dispatch",
+        "target": "node115",
+        "start": 88348528,
+        "end": 88348972,
+        "target_body_sha256": "1e16d7660ae1a3247a05fd9876e684aa80d6fa45a9b45c2d019191e7a3a17d6e",
+        "source": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 6219,
+          "body_sha256": "52607939892bbe747e146d9602c5d1c7d09a9b9c1827b15b1182033a7b125e7c"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-asset-key-try-fold/records.json",
+          "pointer": [
+            "records",
+            14,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-re010-outcome-apply-555d200",
@@ -2623,21 +3117,48 @@
       "end": 89510673,
       "target_body_sha256": "57c85738aae396829a89b63eba7cb855b7f10fc83527af7f05827fe9b5c59ec7",
       "source": {
-        "path": "research/work-items/RE-010-node115-outcome-status-apply/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54"
+        "offset": 724045,
+        "length": 273,
+        "body_sha256": "380a2e67d7001393c1fcbba239cc9b1eed8c0a57a48b0883c6300a37e912c2b4"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          201,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-re010-outcome-apply-555d200",
+        "label": "Exchange outcome status apply: GOT call with (state+0x438, key, pair, 0xb0-byte copy), then for Some(entry) a GOT call with (state+0x438, id, &mut moved 0x50-byte value) and its drop (0x555d200)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 89510400,
+        "end": 89510673,
+        "target_body_sha256": "57c85738aae396829a89b63eba7cb855b7f10fc83527af7f05827fe9b5c59ec7",
+        "source": {
+          "path": "research/work-items/RE-010-node115-outcome-status-apply/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "f2e67daf38a5a9076af7555c1e00814115d270f12c071a3c65768a6523563b54"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section. External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-outcome-status-apply/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2675,22 +3196,49 @@
       "end": 90081457,
       "target_body_sha256": "0cc2aa845a72e3ada1918d1911f7e9bb52c026f7ecc84eb478085dde9dafd4c8",
       "source": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 7652,
+        "offset": 727934,
         "length": 545,
-        "body_sha256": "073525d60d72ffc06c12942b6982abd3f83920fb2b77c5a1cb1b226271d7baaf"
+        "body_sha256": "c774f237aed9ecc2f5b0a4313234a48e563523fe277691e18155827912025746"
       },
       "source_kind": "independent rustc 1.95.0 rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
-      "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          18,
+          208,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-exchange-state-ser-55e8690",
+        "label": "Serialize for 7-field record (apw..scri), serde_json PrettyFormatter (0x55e8690)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 90080912,
+        "end": 90081457,
+        "target_body_sha256": "0cc2aa845a72e3ada1918d1911f7e9bb52c026f7ecc84eb478085dde9dafd4c8",
+        "source": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/bodies.bin",
+          "encoding": "binary",
+          "offset": 7652,
+          "length": 545,
+          "body_sha256": "073525d60d72ffc06c12942b6982abd3f83920fb2b77c5a1cb1b226271d7baaf"
+        },
+        "source_kind": "independent rustc 1.95.0 rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE equals the complete rebuilt function outside recorded relocation fields",
+        "evidence": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-exchange-state-serializers/records.json",
+          "pointer": [
+            "records",
+            18,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2891,23 +3439,51 @@
       "end": 88340871,
       "target_body_sha256": "1adddbace4865f60e73ebf9703559a6e17cd65e1e0dbbce5d6f63d10486d31df",
       "source": {
-        "path": "research/work-items/RE-010-node115-perp-notional-fold/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "a300dd2c7fcbf7a766c6e8f0c490b1e0ada40fc9d792658bfc755cee1766c22c"
+        "offset": 716740,
+        "length": 455,
+        "body_sha256": "fb37a0585c585f6cb457beb8d22643b0aa49ef713dbeab29d1a70d1044891be1"
       },
       "source_kind": "sysroot-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section (rlib, codegen-units 16). External callees are opaque.",
-      "evidence": "research/work-items/RE-010-node115-perp-notional-fold/records.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-node115-perp-notional-fold/records.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          1,
+          192,
           "relocations"
         ]
       },
-      "dependency": "rust-core"
+      "dependency": "rust-core",
+      "prior_candidate": {
+        "id": "node115-re010-perp-notional-fold-543f7c0",
+        "label": "exchange perp order notional Map::try_fold step of collect::<Result<Vec<(asset, notional)>, L1Err>>() (clearinghouse lookup, perp book best bid/ask midpoint, max with limit px, checked notional) (0x543f7c0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 88340416,
+        "end": 88340871,
+        "target_body_sha256": "1adddbace4865f60e73ebf9703559a6e17cd65e1e0dbbce5d6f63d10486d31df",
+        "source": {
+          "path": "research/work-items/RE-010-node115-perp-notional-fold/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "a300dd2c7fcbf7a766c6e8f0c490b1e0ada40fc9d792658bfc755cee1766c22c"
+        },
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and rustc 1.95.0 FUNC section (rlib, codegen-units 16). External callees are opaque.",
+        "evidence": "research/work-items/RE-010-node115-perp-notional-fold/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-node115-perp-notional-fold/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-core"
+      }
     },
     {
       "id": "node115-re010-l1map-member-find-294d600",

@@ -54,6 +54,8 @@ raw differing offset and three corruption results. Only the four object
 RELA fields differ (two PC32 and two GOTPCREL, four bytes each). Replay
 checks the constants and import and evaluates S + A - P at the observed
 layout using the GOT slot for the import. All 162 unmasked bytes agree
-and all 178 agree after binding. candidate.json is for coordinator review.
+and all 178 agree after binding. candidate.json is a registry shard
+and uses the placed bytes of RE-010-i3914-l1-shared-relocations-wave2. replay.py checks its
+own row, before placement, in generated-candidate.json.
 No original source identity, caller behavior, loaded libc equivalence,
 whole ELF, registry change or gate completion is claimed.

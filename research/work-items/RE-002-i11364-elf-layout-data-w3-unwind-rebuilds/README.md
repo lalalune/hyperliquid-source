@@ -20,15 +20,17 @@ are registered). A census at `3ec973d625a` found 30,307 node FDEs (2,112,280 B) 
 `.text` window but whose FDE was not registered data. About 600 of them have a code twin with a registered FDE, so
 copying from twins is not the way forward. This packet rebuilds the harnesses behind those `.text` windows instead.
 
-## Result (waves 1 to 3)
+## Result (waves 1 to 5)
 
 | | Records | Windows | Bytes | Filled link-field bytes |
 |---|---:|---:|---:|---:|
-| `.eh_frame` FDEs | 10,374 | 8,231 | 719,336 | 104,164 |
-| `.gcc_except_table` tables | 4,007 | 3,925 | 205,772 | 0 |
+| `.eh_frame` FDEs | 10,909 | 8,673 | 756,984 | 109,588 |
+| `.gcc_except_table` tables | 4,293 | 4,206 | 220,899 | 0 |
 | `.eh_frame_hdr` entries, wave 1 ([hdr/](hdr/)) | 6,483 | 5,010 | 51,864 | — |
 | `.eh_frame_hdr` entries, wave 2 ([hdr-w2/](hdr-w2/)) | 3,427 | 2,928 | 27,416 | — |
 | `.eh_frame_hdr` entries, wave 3 ([hdr-w3/](hdr-w3/)) | 464 | 400 | 3,712 | — |
+| `.eh_frame_hdr` entries, wave 4 ([hdr-w4/](hdr-w4/)) | 310 | 224 | 2,480 | — |
+| `.eh_frame_hdr` entries, wave 5 ([hdr-w5/](hdr-w5/)) | 225 | 209 | 1,800 | — |
 
 Wave 1 came from 176 harness builds and wave 2 from 740 (all crates of the plan, default profile). Six wave 1 FDEs
 left again in wave 2 because another packet registered their bytes in the meantime. Their hdr entries stay in
@@ -36,6 +38,14 @@ wave 1, because the FDE is still a registered raw-equal window. Wave 3 (981 buil
 to `crates()` and 25 builds of `--variants`. Most of its finds had already been registered by
 [RE-002-i11364-elf-layout-data-w4-workspace-unwinds](../RE-002-i11364-elf-layout-data-w4-workspace-unwinds/README.md),
 which built the same workspace harnesses. Wave 3 keeps the 464 FDEs and 197 tables that no shard had.
+
+Wave 4 (2026-12-25, 75 builds) covers the functions whose `.text` window a relocation-replacement packet
+(for example RE-001-i3906-foundation-relocations-wave5, which has `placed.bin` and no crate) upgraded after waves 1 to 3 ran.
+At plan time 685 such open functions had a packet with crates in their window's `prior_candidate` chain. The
+[chains.py](chains.py) builds those packets' crates with the unchanged `Matcher` and `compare.build`, in order of open FDE bytes, and
+matches against every open function. Wave 4 adds 310 FDEs (21,792 B), 148 tables (7,887 B) and 310 hdr entries
+(2,480 B): 32,159 B in all. Wave 5 is the rest of the same `chains.py --run` (all 467 crates of the plan, 403 kept
+build outputs). It adds 225 FDEs (15,856 B), 138 tables (7,240 B) and 225 hdr entries (1,800 B): 24,896 B.
 
 [hdr.py](hdr.py) runs the w2 method
 ([RE-002-i11364-elf-layout-data-w2-eh-frame-hdr](../RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/README.md)) unchanged.

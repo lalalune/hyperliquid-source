@@ -95,85 +95,113 @@
       "end": 25838866,
       "target_body_sha256": "66762c9ba56c1ba23629d6bcc017cac084b46430f24ef14a31164460e2168274",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 630,
+        "offset": 217540,
         "length": 290,
-        "body_sha256": "e705fcda76486b55c75dd381758b7f79829d5f7cc8d86d22a1ac29158d61a8f9"
+        "body_sha256": "9f81ccb9a87977d69612a877b30e590bea3cdab31c582045acc7fd75c246c851"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          3,
+          255,
           "relocations"
         ]
       },
       "prior_candidate": {
-        "id": "node115-xcopy-18a43f0",
-        "label": "exact copy of node115-aw-hip3-star-drop-26b2ba0 (0x26b2ba0); every callee and data referent is equivalent. Source window: drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)",
-        "component": "action-wire",
+        "id": "node115-p02-state-drop-18a43f0",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<Ac> [layout-equivalent representative types; every reference resolves to an equal body, import or data]",
+        "component": "foundation",
+        "dependency": "rust-core",
         "target": "node115",
         "start": 25838576,
         "end": 25838866,
         "target_body_sha256": "66762c9ba56c1ba23629d6bcc017cac084b46430f24ef14a31164460e2168274",
         "source": {
-          "path": "research/work-items/RE-005-i3912-hip3-star-drop/bodies.bin",
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "e705fcda76486b55c75dd381758b7f79829d5f7cc8d86d22a1ac29158d61a8f9",
-          "length": 290
+          "offset": 630,
+          "length": 290,
+          "body_sha256": "e705fcda76486b55c75dd381758b7f79829d5f7cc8d86d22a1ac29158d61a8f9"
         },
-        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
-        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "relocations": [
-          {
-            "offset": 46,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-xcopy-18a43f0",
+          "label": "exact copy of node115-aw-hip3-star-drop-26b2ba0 (0x26b2ba0); every callee and data referent is equivalent. Source window: drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 25838576,
+          "end": 25838866,
+          "target_body_sha256": "66762c9ba56c1ba23629d6bcc017cac084b46430f24ef14a31164460e2168274",
+          "source": {
+            "path": "research/work-items/RE-005-i3912-hip3-star-drop/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "e705fcda76486b55c75dd381758b7f79829d5f7cc8d86d22a1ac29158d61a8f9",
+            "length": 290
           },
-          {
-            "offset": 77,
-            "width": 4,
-            "kind": 2,
-            "addend": -4
-          },
-          {
-            "offset": 121,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
-          },
-          {
-            "offset": 167,
-            "width": 4,
-            "kind": 9,
-            "addend": -4
-          },
-          {
-            "offset": 244,
-            "width": 4,
-            "kind": 9,
-            "addend": -4
-          },
-          {
-            "offset": 278,
-            "width": 4,
-            "kind": 9,
-            "addend": -4
-          },
-          {
-            "offset": 286,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
-          }
-        ]
+          "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+          "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+          "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "relocations": [
+            {
+              "offset": 46,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 77,
+              "width": 4,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 121,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 167,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 244,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 278,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 286,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            }
+          ]
+        }
       }
     },
     {
@@ -186,22 +214,50 @@
       "end": 25846200,
       "target_body_sha256": "8d550a6bb0942bb3b7f1229603af2236f52b23a2c799e1b0b4b84201177fa51a",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 920,
+        "offset": 217830,
         "length": 216,
-        "body_sha256": "ea4bfadc75ed1425e85d82d97b7b9e8cc9928d54fe2cc446a300dc563026f515"
+        "body_sha256": "1aeb3b9d0b21408dbcf8726dc104eb9d31902d7768423662ebd3c1c1dee2e185"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          4,
+          256,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-18a60e0",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>> [layout-equivalent representative types; every reference resolves to an equal body, import or data]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 25845984,
+        "end": 25846200,
+        "target_body_sha256": "8d550a6bb0942bb3b7f1229603af2236f52b23a2c799e1b0b4b84201177fa51a",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 920,
+          "length": 216,
+          "body_sha256": "ea4bfadc75ed1425e85d82d97b7b9e8cc9928d54fe2cc446a300dc563026f515"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -2993,22 +3049,50 @@
       "end": 43191076,
       "target_body_sha256": "5926e48556644b4431d3ee82097af88e601a1cadfd1c8632e790368c366589a1",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1876,
+        "offset": 714683,
         "length": 196,
-        "body_sha256": "f4d6e72a95aab761fe6a5c664bc51e94a877f40401430e76a04c19ea45ac6eb7"
+        "body_sha256": "4a595999f9bd4cad79a59b08756c9bcb5f4f48a0efe8b37789cf4eb23f6302e7"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          77,
+          666,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-2930a60",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<S2<[u64; 7],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>> [layout-equivalent representative types; callee bodies not reproduced: 0x24822a0]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 43190880,
+        "end": 43191076,
+        "target_body_sha256": "5926e48556644b4431d3ee82097af88e601a1cadfd1c8632e790368c366589a1",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 1876,
+          "length": 196,
+          "body_sha256": "f4d6e72a95aab761fe6a5c664bc51e94a877f40401430e76a04c19ea45ac6eb7"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            77,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4712,22 +4796,50 @@
       "end": 79869230,
       "target_body_sha256": "e042aebf55fdc9be89cd66817dca1590f30e51b5769da22e00357df4a3bceaf4",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1452,
+        "offset": 4037149,
         "length": 206,
-        "body_sha256": "c3a180f4dd006cf29fce2cb652ba61db899ef1d40e80a6c88147ec5eca344c89"
+        "body_sha256": "a66403993e299aa33b909573d2a18cc63d0c968b2dc672bac3abe1ee7ea6f654"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          110,
+          3130,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c2b460",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> [layout-equivalent representative types; callee bodies not reproduced: 0x5b1d0f0]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79869024,
+        "end": 79869230,
+        "target_body_sha256": "e042aebf55fdc9be89cd66817dca1590f30e51b5769da22e00357df4a3bceaf4",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 1452,
+          "length": 206,
+          "body_sha256": "c3a180f4dd006cf29fce2cb652ba61db899ef1d40e80a6c88147ec5eca344c89"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            110,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4768,22 +4880,50 @@
       "end": 79876814,
       "target_body_sha256": "b41eecaaff86761556d5439a3a79b4e422f6064caa549c3e7f8ae9cdd4521d47",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2072,
+        "offset": 4037553,
         "length": 206,
-        "body_sha256": "d10949a4b01b9f502c026d92d1fac3b1c929ffc25374ababb4745f9ed00895d2"
+        "body_sha256": "b57882122e484349d4c9716697d02e0181c10d78840180ca3a4b30604403c0d9"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          112,
+          3133,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c2d200",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> [layout-equivalent representative types; callee bodies not reproduced: 0x5b11010]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79876608,
+        "end": 79876814,
+        "target_body_sha256": "b41eecaaff86761556d5439a3a79b4e422f6064caa549c3e7f8ae9cdd4521d47",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 2072,
+          "length": 206,
+          "body_sha256": "d10949a4b01b9f502c026d92d1fac3b1c929ffc25374ababb4745f9ed00895d2"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            112,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4796,22 +4936,50 @@
       "end": 79880337,
       "target_body_sha256": "a877e16d2ce6f83312f9469570d0cee133f635183d63dac5b9d335d1a094862c",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2474,
+        "offset": 4038551,
         "length": 321,
-        "body_sha256": "9f70a5265b5e44618036e2820875eb3c942d913508ea1e861a8e453a07942e6b"
+        "body_sha256": "0b245241f30a8cb1dfe244a45d921e0fa174fb887cf7e7a15a04e38e72fba637"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          113,
+          3138,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c2df50",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::option::Option<core::option::Option<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> [layout-equivalent representative types; callee bodies not reproduced: 0x5255190, 0x57d8de0]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79880016,
+        "end": 79880337,
+        "target_body_sha256": "a877e16d2ce6f83312f9469570d0cee133f635183d63dac5b9d335d1a094862c",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 2474,
+          "length": 321,
+          "body_sha256": "9f70a5265b5e44618036e2820875eb3c942d913508ea1e861a8e453a07942e6b"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            113,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4880,22 +5048,50 @@
       "end": 79884126,
       "target_body_sha256": "cacd07dfd16956fc15ca31b05a78464f44f139da325391288dbbcea2eb1b08a4",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 3022,
+        "offset": 4039719,
         "length": 238,
-        "body_sha256": "da43990363881da6ed10bd6b884cf26a2321fed6007261b42268897445efe376"
+        "body_sha256": "75acabfb7cd6a04534e77390996c18094c3b1e4f1f9011d848b26291710035d3"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          115,
+          3145,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c2ee70",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 2],alloc::vec::Vec<S2<[u64; 2],X<39_usize,4_u32>>>)>>> [layout-equivalent representative types; callee bodies not reproduced: 0x5b1d0f0]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79883888,
+        "end": 79884126,
+        "target_body_sha256": "cacd07dfd16956fc15ca31b05a78464f44f139da325391288dbbcea2eb1b08a4",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 3022,
+          "length": 238,
+          "body_sha256": "da43990363881da6ed10bd6b884cf26a2321fed6007261b42268897445efe376"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            115,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4908,22 +5104,50 @@
       "end": 79884355,
       "target_body_sha256": "9416e5888277eed73facf2beb3217e0dd1c2249d08afaef499266e6795ef6f34",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2795,
+        "offset": 4039957,
         "length": 227,
-        "body_sha256": "9b1fb6fdcbf1f56b6d90b6e382aa1cdd00a979dcea3711575b5bfcdff787c91a"
+        "body_sha256": "886c6edd8955d45821d2541272ab2758a9f96b7090ee1e4cb63b8723d7534ade"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          116,
+          3146,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c2ef60",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::option::Option<core::option::Option<(u64,L1<[u64; 4],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>)>>> [layout-equivalent representative types; callee bodies not reproduced: 0x52505f0]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79884128,
+        "end": 79884355,
+        "target_body_sha256": "9416e5888277eed73facf2beb3217e0dd1c2249d08afaef499266e6795ef6f34",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 2795,
+          "length": 227,
+          "body_sha256": "9b1fb6fdcbf1f56b6d90b6e382aa1cdd00a979dcea3711575b5bfcdff787c91a"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            116,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -4992,22 +5216,50 @@
       "end": 79885195,
       "target_body_sha256": "8fd9c1ba1275b6484f043d03fbe195c72d41d908ff657918709b7ccb8eca23c3",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 3469,
+        "offset": 4040184,
         "length": 91,
-        "body_sha256": "144b59296cc8ecf8d6708b2f6c41b320b6c24a5e4dada7f50d85a084b273e2da"
+        "body_sha256": "ec0fbee9d4daa85804d08ce8f28ebbdc87865a9ca201face25a1651363a05b68"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          118,
+          3147,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c2f330",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],F<X<27_usize,1_u32>>)>>> [layout-equivalent representative types; every reference resolves to an equal body, import or data]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79885104,
+        "end": 79885195,
+        "target_body_sha256": "8fd9c1ba1275b6484f043d03fbe195c72d41d908ff657918709b7ccb8eca23c3",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 3469,
+          "length": 91,
+          "body_sha256": "144b59296cc8ecf8d6708b2f6c41b320b6c24a5e4dada7f50d85a084b273e2da"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            118,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5020,22 +5272,50 @@
       "end": 79886052,
       "target_body_sha256": "731bc0bb10025753f07df6f146fb37ed29282cc50638055bcf962ea7d4eeac29",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 3560,
+        "offset": 4040275,
         "length": 84,
-        "body_sha256": "2bdfc2bb48a81e02573ab1a7ab8cd58f3f330ddb91a2ffd63eeb811a8404f2b8"
+        "body_sha256": "945d543c2c329d9e3c6b3780e6834eb88a16b886b47f6dc15b96a6e2c51d0dff"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          119,
+          3148,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c2f690",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<(u64,S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>)>>> [layout-equivalent representative types; every reference resolves to an equal body, import or data]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79885968,
+        "end": 79886052,
+        "target_body_sha256": "731bc0bb10025753f07df6f146fb37ed29282cc50638055bcf962ea7d4eeac29",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 3560,
+          "length": 84,
+          "body_sha256": "2bdfc2bb48a81e02573ab1a7ab8cd58f3f330ddb91a2ffd63eeb811a8404f2b8"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            119,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5104,22 +5384,50 @@
       "end": 79892398,
       "target_body_sha256": "75516a1571ef9c9ea0fb76c83854f0aa0a5773b2ab3bde465f4fb633a6faa248",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 3961,
+        "offset": 4041758,
         "length": 238,
-        "body_sha256": "0dbc6964f45c282ad1f782ccf58dd783693d295186329d4b71f1400cbec8f8c1"
+        "body_sha256": "d59a0de6e6b23801957533d9ddb87d5bdcae07a2f66f8cd5dcd9bcded28490e5"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          121,
+          3158,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c30ec0",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],alloc::vec::Vec<S2<[u64; 2],X<42_usize,5_u32>>>)>>> [layout-equivalent representative types; callee bodies not reproduced: 0x5b11010]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79892160,
+        "end": 79892398,
+        "target_body_sha256": "75516a1571ef9c9ea0fb76c83854f0aa0a5773b2ab3bde465f4fb633a6faa248",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 3961,
+          "length": 238,
+          "body_sha256": "0dbc6964f45c282ad1f782ccf58dd783693d295186329d4b71f1400cbec8f8c1"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            121,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5132,22 +5440,50 @@
       "end": 79894678,
       "target_body_sha256": "78f3f0ba15350c39a81947b65e5083657a6854083ca41d6f9c6cbf1946511a22",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 4199,
+        "offset": 4041996,
         "length": 358,
-        "body_sha256": "c4fc14ffd2687b03b361296785e82a37be33490ab2bf3bd7a52e2b44dc3ecb42"
+        "body_sha256": "4f9d103d059cc3ea9469204f7ffb44d554bf7199ad52db653297cc149711e718"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          122,
+          3159,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c31730",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<S2<Bytes,u64>,Cb>)>>> [layout-equivalent representative types; callee bodies not reproduced: 0x5255190, 0x57d8de0, 0x59d37b0]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79894320,
+        "end": 79894678,
+        "target_body_sha256": "78f3f0ba15350c39a81947b65e5083657a6854083ca41d6f9c6cbf1946511a22",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 4199,
+          "length": 358,
+          "body_sha256": "c4fc14ffd2687b03b361296785e82a37be33490ab2bf3bd7a52e2b44dc3ecb42"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            122,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5216,22 +5552,50 @@
       "end": 79898980,
       "target_body_sha256": "03158d970e6edcef725f8000454f732f4548c1164179234998d223c09efb8492",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 4557,
+        "offset": 4042812,
         "length": 228,
-        "body_sha256": "f33c38a1861de53d3626225e0c4e3ce29c258d3f68939db4e0fad338e689fa05"
+        "body_sha256": "0aab4426dc2a7cd5d9879bd604d0f5be565dc30b1371f4b8c9120ef78f53383e"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          124,
+          3163,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c32880",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<core::iter::adapters::peekable::Peekable<alloc::vec::into_iter::IntoIter<([u64; 3],L1<Q<u64>,[u64; 11]>)>>> [layout-equivalent representative types; callee bodies not reproduced: 0x59d48f0]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79898752,
+        "end": 79898980,
+        "target_body_sha256": "03158d970e6edcef725f8000454f732f4548c1164179234998d223c09efb8492",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 4557,
+          "length": 228,
+          "body_sha256": "f33c38a1861de53d3626225e0c4e3ce29c258d3f68939db4e0fad338e689fa05"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            124,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -5356,22 +5720,50 @@
       "end": 79908847,
       "target_body_sha256": "19d6b52f1e7cb4367a03ba1cee2de62962ddc5534a1147ce4434bce5d7ab7abf",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 5116,
+        "offset": 4044752,
         "length": 207,
-        "body_sha256": "61e1ff28739a423fea41a9bfa0d07e528cd82b39ab6dfe12fc72fe5b95fdc8ee"
+        "body_sha256": "72ddeac5939a0a5d16c03cb029447614deb94136a34e49b2069623f2fd5952f9"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          127,
+          3168,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-4c34f20",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<F<X<27_usize,1_u32>>> [layout-equivalent representative types; callee bodies not reproduced: 0x52490a0, 0x585df00]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 79908640,
+        "end": 79908847,
+        "target_body_sha256": "19d6b52f1e7cb4367a03ba1cee2de62962ddc5534a1147ce4434bce5d7ab7abf",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 5116,
+          "length": 207,
+          "body_sha256": "61e1ff28739a423fea41a9bfa0d07e528cd82b39ab6dfe12fc72fe5b95fdc8ee"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            127,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6035,22 +6427,50 @@
       "end": 93685468,
       "target_body_sha256": "d527d8102200b79dc8926912e0b9901edd806b969531e8f549fe90f874014f25",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1136,
+        "offset": 5497642,
         "length": 316,
-        "body_sha256": "c3aecab2ba2d8a0bc59ef7592d7c7e8b43496f189e38c2f85e541304c181f292"
+        "body_sha256": "2e9cd45556b74d721699961e0a14070cb3affda24cbd958c9b021d6f6fe194f6"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          141,
+          4611,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-59585a0",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<F2> [layout-equivalent representative types; callee bodies not reproduced: 0x52490a0, 0x585df00]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 93685152,
+        "end": 93685468,
+        "target_body_sha256": "d527d8102200b79dc8926912e0b9901edd806b969531e8f549fe90f874014f25",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 1136,
+          "length": 316,
+          "body_sha256": "c3aecab2ba2d8a0bc59ef7592d7c7e8b43496f189e38c2f85e541304c181f292"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            141,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6063,22 +6483,50 @@
       "end": 94171040,
       "target_body_sha256": "fa820f155ed141488bf4ba1535492e19c652703cf858056699341504d1adba6e",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 9797,
+        "offset": 5565533,
         "length": 256,
-        "body_sha256": "3333402f196e7ff32bc433aefc9a20337da33ca8a7e80bde9c7389e7057da362"
+        "body_sha256": "20a8592b1761e3cf18cf6595a2d658b4c3aa1a663f5f4c9da502e298932eb8d9"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          142,
+          4703,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-59ceea0",
+        "label": "alloc (rustc 1.95.0) <alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop [layout-equivalent representative types; every reference resolves to an equal body, import or data]",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 94170784,
+        "end": 94171040,
+        "target_body_sha256": "fa820f155ed141488bf4ba1535492e19c652703cf858056699341504d1adba6e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 9797,
+          "length": 256,
+          "body_sha256": "3333402f196e7ff32bc433aefc9a20337da33ca8a7e80bde9c7389e7057da362"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            142,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6091,22 +6539,50 @@
       "end": 94710264,
       "target_body_sha256": "6676047832ef236bfb9278cdaf7eb5ab56293ad7a8a755ac9b031eda72591ed1",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 920,
+        "offset": 5618697,
         "length": 216,
-        "body_sha256": "ea4bfadc75ed1425e85d82d97b7b9e8cc9928d54fe2cc446a300dc563026f515"
+        "body_sha256": "7df78a9c21976a3e98cfd6dfbb9c2d3846042552d9085f94b25f6741ebf32cc3"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          143,
+          4808,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-5a52920",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<S3<core::option::Option<u64>,L1<[u8; 20],[u64; 2]>,alloc::collections::btree::set::BTreeSet<Q<[u8; 20]>>>> [layout-equivalent representative types; every reference resolves to an equal body, import or data]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 94710048,
+        "end": 94710264,
+        "target_body_sha256": "6676047832ef236bfb9278cdaf7eb5ab56293ad7a8a755ac9b031eda72591ed1",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 920,
+          "length": 216,
+          "body_sha256": "ea4bfadc75ed1425e85d82d97b7b9e8cc9928d54fe2cc446a300dc563026f515"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            143,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6175,22 +6651,50 @@
       "end": 95519114,
       "target_body_sha256": "8a01759b8932bb000695ef52dbf94c0852e64330282e5eb8e2049df831308264",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 9279,
+        "offset": 5641021,
         "length": 362,
-        "body_sha256": "d4abe68fe1ab9b40a6457288e68161894a448ea9124da473097ea27a2af88997"
+        "body_sha256": "5c9f66c152ba49a240ade317023cc5c8c1d8f17551069e0dc86bfc16aeffa369"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          146,
+          4877,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-5b18020",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<([u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>)> [layout-equivalent representative types; every reference resolves to an equal body, import or data]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 95518752,
+        "end": 95519114,
+        "target_body_sha256": "8a01759b8932bb000695ef52dbf94c0852e64330282e5eb8e2049df831308264",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 9279,
+          "length": 362,
+          "body_sha256": "d4abe68fe1ab9b40a6457288e68161894a448ea9124da473097ea27a2af88997"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            146,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6203,22 +6707,50 @@
       "end": 95525332,
       "target_body_sha256": "8b440fc4d358f8ffe1c19985d92437b69a2265e087526799677dca90e7001c05",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 2278,
+        "offset": 5643320,
         "length": 196,
-        "body_sha256": "cb9f96ef01eeb6a8f7169b33935be882a97631c48ba176b45f1ba6915856a2ae"
+        "body_sha256": "39854164995cd6fc65a98920539387436066abc7ac6e6917958ebe8d30f7b79a"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          147,
+          4887,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-5b19910",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9]>>>>)> [layout-equivalent representative types; callee bodies not reproduced: 0x52517b0]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 95525136,
+        "end": 95525332,
+        "target_body_sha256": "8b440fc4d358f8ffe1c19985d92437b69a2265e087526799677dca90e7001c05",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 2278,
+          "length": 196,
+          "body_sha256": "cb9f96ef01eeb6a8f7169b33935be882a97631c48ba176b45f1ba6915856a2ae"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            147,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6231,22 +6763,50 @@
       "end": 95555719,
       "target_body_sha256": "44306c3a3addf680a377f39cf9c6c66c5cbda6d793d5ec26c8126075f3219b2f",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 75,
+        "offset": 5650750,
         "length": 279,
-        "body_sha256": "1f67a19aa235621af0809e824c77563da5393da6c9d6841f3f0bc972c9cfd734"
+        "body_sha256": "04febba3de1e9fffa1cc910876f95043ca39dd06792cb52555ba675e4809e329"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          148,
+          4904,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-5b20f70",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<S2<X<28_usize,20_u32>,core::option::Option<alloc::vec::Vec<Log>>>> [layout-equivalent representative types; callee bodies not reproduced: 0x5b1ccc0]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 95555440,
+        "end": 95555719,
+        "target_body_sha256": "44306c3a3addf680a377f39cf9c6c66c5cbda6d793d5ec26c8126075f3219b2f",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 75,
+          "length": 279,
+          "body_sha256": "1f67a19aa235621af0809e824c77563da5393da6c9d6841f3f0bc972c9cfd734"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            148,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6259,22 +6819,50 @@
       "end": 95556004,
       "target_body_sha256": "ef9688d562e23d4034af89fbdddc75d267728d89c7f7f6701f8bb9b51f75de38",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 354,
+        "offset": 5651029,
         "length": 276,
-        "body_sha256": "809180bf073397ef6798b14456bb15faac68cad0895b8c48f09308d47ac43f2f"
+        "body_sha256": "4715fb95d1345ffb23d1b69812fab6328effe5cfa6fa927846c695fa41d7c84d"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          149,
+          4905,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-p02-state-drop-5b21090",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<S2<L1<Q<u64>,[u64; 3]>,L1<u64,[u32; 3]>>> [layout-equivalent representative types; callee bodies not reproduced: 0x51df460, 0x5244c40]",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 95555728,
+        "end": 95556004,
+        "target_body_sha256": "ef9688d562e23d4034af89fbdddc75d267728d89c7f7f6701f8bb9b51f75de38",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+          "encoding": "binary",
+          "offset": 354,
+          "length": 276,
+          "body_sha256": "809180bf073397ef6798b14456bb15faac68cad0895b8c48f09308d47ac43f2f"
+        },
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            149,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -6287,85 +6875,113 @@
       "end": 95558722,
       "target_body_sha256": "fad4c9bb14d44fd2b42bffaf7a4bffdcac281075729592bdd1207e45c6a9347b",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 630,
+        "offset": 5652467,
         "length": 290,
-        "body_sha256": "e705fcda76486b55c75dd381758b7f79829d5f7cc8d86d22a1ac29158d61a8f9"
+        "body_sha256": "b6539f0c7f9a8960f2ab1aaf0bfc33184cec2088f5a633e9f38fbe199845c47a"
       },
       "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
       "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
           "records",
-          150,
+          4908,
           "relocations"
         ]
       },
       "prior_candidate": {
-        "id": "node115-xcopy-5b21b20",
-        "label": "exact copy of node115-aw-hip3-star-drop-26b2ba0 (0x26b2ba0); every callee and data referent is equivalent. Source window: drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)",
-        "component": "action-wire",
+        "id": "node115-p02-state-drop-5b21b20",
+        "label": "core (rustc 1.95.0) core::ptr::drop_in_place<Ac> [layout-equivalent representative types; every reference resolves to an equal body, import or data]",
+        "component": "foundation",
+        "dependency": "rust-core",
         "target": "node115",
         "start": 95558432,
         "end": 95558722,
         "target_body_sha256": "fad4c9bb14d44fd2b42bffaf7a4bffdcac281075729592bdd1207e45c6a9347b",
         "source": {
-          "path": "research/work-items/RE-005-i3912-hip3-star-drop/bodies.bin",
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/bodies.bin",
           "encoding": "binary",
-          "offset": 0,
-          "body_sha256": "e705fcda76486b55c75dd381758b7f79829d5f7cc8d86d22a1ac29158d61a8f9",
-          "length": 290
+          "offset": 630,
+          "length": 290,
+          "body_sha256": "e705fcda76486b55c75dd381758b7f79829d5f7cc8d86d22a1ac29158d61a8f9"
         },
-        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
-        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
-        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
-        "relocations": [
-          {
-            "offset": 46,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
+        "source_kind": "rustc 1.95.0 post-ThinLTO compiler object (layout-equivalent harness)",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiled function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-p02-state-drops/windows.json",
+          "pointer": [
+            "records",
+            150,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-xcopy-5b21b20",
+          "label": "exact copy of node115-aw-hip3-star-drop-26b2ba0 (0x26b2ba0); every callee and data referent is equivalent. Source window: drop glue of a first-party type (_ZN4core3ptr99drop_in_place$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3StarOperation$GT$)",
+          "component": "action-wire",
+          "target": "node115",
+          "start": 95558432,
+          "end": 95558722,
+          "target_body_sha256": "fad4c9bb14d44fd2b42bffaf7a4bffdcac281075729592bdd1207e45c6a9347b",
+          "source": {
+            "path": "research/work-items/RE-005-i3912-hip3-star-drop/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "body_sha256": "e705fcda76486b55c75dd381758b7f79829d5f7cc8d86d22a1ac29158d61a8f9",
+            "length": 290
           },
-          {
-            "offset": 77,
-            "width": 4,
-            "kind": 2,
-            "addend": -4
-          },
-          {
-            "offset": 121,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
-          },
-          {
-            "offset": 167,
-            "width": 4,
-            "kind": 9,
-            "addend": -4
-          },
-          {
-            "offset": 244,
-            "width": 4,
-            "kind": 9,
-            "addend": -4
-          },
-          {
-            "offset": 278,
-            "width": 4,
-            "kind": 9,
-            "addend": -4
-          },
-          {
-            "offset": 286,
-            "width": 4,
-            "kind": 4,
-            "addend": -4
-          }
-        ]
+          "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data); operand fields that reach the source window's own referent are filled from that window's linked operand in #115 (placed-operand method)",
+          "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+          "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "relocations": [
+            {
+              "offset": 46,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 77,
+              "width": 4,
+              "kind": 2,
+              "addend": -4
+            },
+            {
+              "offset": 121,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            },
+            {
+              "offset": 167,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 244,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 278,
+              "width": 4,
+              "kind": 9,
+              "addend": -4
+            },
+            {
+              "offset": 286,
+              "width": 4,
+              "kind": 4,
+              "addend": -4
+            }
+          ]
+        }
       }
     },
     {

@@ -159,8 +159,20 @@ $ rebuild.py INDEX, one process per harness, 2026-12-24. Harnesses 0 1 2 4 5 6 7
 156 research/work-items/RE-008-node115-agy-consensus-b2/source/config_clone/main.rs (16): two equal builds, 24 objects, 1387 functions bound, 1 data ranges, 49 bytes
 157 research/work-items/RE-008-i3926-action-wire-try-collect-l1map/probe.rs (16): two equal builds, 35 objects, 2247 functions bound, 3 data ranges, 137 bytes
 158 research/work-items/RE-001-node115-snapshot-slice-2315b70/main.rs (16): two equal builds, 9 objects, 199 functions bound, 1 data ranges, 29 bytes
+159 research/work-items/RE-002-node115-state-tree-writers-c/harness (-): two equal builds, 268 objects, 9405 functions bound, 729 data ranges, 10957 bytes
+160 research/work-items/RE-002-node115-base-json-value-readers/harness (-): two equal builds, 249 objects, 16595 functions bound, 67 data ranges, 2996 bytes
+161 research/work-items/RE-002-node115-p11-l4-rmp-field-writers/harness (-): two equal builds, 248 objects, 2760 functions bound, 65 data ranges, 2182 bytes
+162 research/work-items/RE-001-node115-p06-rmp-pair-vec-visitor/probe (-): two equal builds, 98 objects, 25921 functions bound, 13 data ranges, 719 bytes
+163 research/work-items/RE-009-node115-file-utils (-): two equal builds, 392 objects, 15814 functions bound, 85 data ranges, 2828 bytes
+164 research/work-items/RE-009-node115-abci-collection-state-writers/probe (-): two equal builds, 324 objects, 2809 functions bound, 59 data ranges, 2397 bytes
+165 research/work-items/RE-002-node115-btree-once-wave2-census/harness (-): two equal builds, 225 objects, 5258 functions bound, 28 data ranges, 1004 bytes
+166 research/work-items/RE-002-node115-p07-half-row-map-fold (-): two equal builds, 222 objects, 2054 functions bound, 22 data ranges, 592 bytes
+167 research/work-items/RE-002-node115-p07-book-user-states/harness (-): two equal builds, 267 objects, 7095 functions bound, 618 data ranges, 6431 bytes
+168 research/work-items/RE-002-node115-vendored-p16-indexmap-retain/harness (-): two equal builds, 228 objects, 2309 functions bound, 22 data ranges, 605 bytes
+169 research/work-items/RE-001-node115-l1map-rmp-visitors-evm/harness (-): two equal builds, 234 objects, 41769 functions bound, 245 data ranges, 8118 bytes
+170 research/work-items/RE-002-node115-render-children-fold/harness (-): two equal builds, 224 objects, 2096 functions bound, 22 data ranges, 614 bytes
 $ verify.py --self-test --built
-8095 records, 494861 bytes, 7924 windows equal to node #115; 0 owners changed since registration
+8488 records, 504739 bytes, 8312 windows equal to node #115; 0 owners changed since registration
 control ok: jump: intact record accepted
 control ok: jump: every byte, one bit
 control ok: jump: address moved by one
@@ -350,3 +362,15 @@ harness 155: 2 records reproduced
 harness 156: 1 records reproduced
 harness 157: 1 records reproduced
 harness 158: 1 records reproduced
+harness 159: 294 records reproduced
+harness 160: 10 records reproduced
+harness 161: 13 records reproduced
+harness 162: 9 records reproduced
+harness 163: 33 records reproduced
+harness 164: 9 records reproduced
+harness 165: 4 records reproduced
+harness 166: 4 records reproduced
+harness 167: 7 records reproduced
+harness 168: 3 records reproduced
+harness 169: 3 records reproduced
+harness 170: 4 records reproduced

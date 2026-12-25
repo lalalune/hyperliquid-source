@@ -511,7 +511,7 @@ class Machine:
         self.r[2] = 0x5a5a_5a5a_5a5a_5a00 | marker
         self.r[1] = 0xa5a5_a5a5_a5a5_a500 | data
         self.r[4] = STACK_TOP - 8
-        self.flags = dict(z=0, c=0, s=0, o=0)
+        self.flags = dict(z=0, c=0, s=0, o=0, p=0)
         self.calls, self.entered = [], []
         pc = self.c.start
         for _ in range(STEP_LIMIT):
@@ -608,6 +608,7 @@ class Machine:
         r = res & m
         self.flags['z'] = int(r == 0)
         self.flags['s'] = r >> (w - 1) & 1
+        self.flags['p'] = int(bin(r & 0xFF).count('1') % 2 == 0)
         if kind == 'logic':
             self.flags['c'] = self.flags['o'] = 0
         elif kind == 'sub':
@@ -620,7 +621,7 @@ class Machine:
 
     def cond(self, cc):
         f = self.flags
-        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], None,
+        v = [f['o'], f['c'], f['z'], f['c'] | f['z'], f['s'], f['p'],
              int(f['s'] != f['o']), int(f['z'] or f['s'] != f['o'])][cc >> 1]
         if v is None:
             raise Fault('parity flag not modelled')
@@ -644,9 +645,14 @@ class Machine:
             self.flags['c'] = c  # inc/dec leave CF unchanged
             self.put(ins.a, w, r, nxt)
         elif op == 'rol':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1)
-            self.flags['c'] = r & 1
+            v = self.get(ins.a, w, nxt)
+            cnt = ins.b & (63 if w == 64 else 31)
+            n = cnt % w
+            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1) if n else v
+            if cnt:
+                self.flags['c'] = r & 1
+                if cnt == 1:
+                    self.flags['o'] = (r >> (w - 1) & 1) ^ self.flags['c']
             self.put(ins.a, w, r, nxt)
         elif op == 'bswap':
             v = self.get(ins.a, w, nxt)

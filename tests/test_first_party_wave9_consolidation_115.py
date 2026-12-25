@@ -56,6 +56,10 @@ class FirstPartyWave9Consolidation115Tests(unittest.TestCase):
                 self.assertEqual(row[key], rec[key], row['id'])
             while 'prior_candidate' in row:
                 row = row['prior_candidate']
+            if row.get('evidence') == 'research/work-items/RE-009-node115-agy-storage-relocation-fields/records.json':
+                self.assertEqual(row['source']['body_sha256'], rec['target_body_sha256'])
+                self.assertIsNone(row.get('relocations'))
+                continue
             self.assertEqual(row['source']['path'], str(packet / 'bodies.bin'))
             self.assertEqual(row['source']['offset'], rec['source_offset'])
             self.assertEqual(row['source']['body_sha256'], rec['source_body_sha256'])

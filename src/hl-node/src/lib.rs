@@ -39,6 +39,7 @@ pub mod live_stream;
 pub mod loopback_sync;
 pub mod multi_sig_users;
 mod modify;
+pub mod node115_replay;
 pub mod nv_state;
 #[cfg(unix)]
 pub mod offline;

@@ -66,24 +66,52 @@
       "label": "<alloc::vec::Vec<([u8; 20], alloc::collections::btree::map::BTreeMap<u64, u64>)> as alloc::vec::spec_from_iter_nested::S (0x235cf90)",
       "target_body_sha256": "6ed45fd8d62c6dcd22d9f0735b66bb21f3578fc76a6c843b318aad778cf7aa7c",
       "source": {
-        "path": "research/work-items/RE-002-node115-ring-row-collectors/bodies.bin",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/placed.bin",
         "encoding": "binary",
-        "offset": 1685,
+        "offset": 511940,
         "length": 916,
-        "body_sha256": "d0a6f8e3006c4835d647ae972768de446b4a7ee8894f751db14524fe4467551a"
+        "body_sha256": "fff0617cf38925bd76f481e7dc76431778d57fe6ff34444913b3d2ed33a463dd"
       },
       "source_kind": "Independent Rust 1.95.0 probe",
       "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-      "evidence": "research/work-items/RE-002-node115-ring-row-collectors/records.json",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-ring-row-collectors/records.json",
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave6/comparison.json",
         "pointer": [
-          "models",
-          2,
-          "fields"
+          "records",
+          468,
+          "relocations"
         ]
       },
-      "dependency": "rust-alloc"
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-node115-ring-row-collectors-235cf90",
+        "component": "foundation",
+        "target": "node115",
+        "start": 37080976,
+        "end": 37081892,
+        "label": "<alloc::vec::Vec<([u8; 20], alloc::collections::btree::map::BTreeMap<u64, u64>)> as alloc::vec::spec_from_iter_nested::S (0x235cf90)",
+        "target_body_sha256": "6ed45fd8d62c6dcd22d9f0735b66bb21f3578fc76a6c843b318aad778cf7aa7c",
+        "source": {
+          "path": "research/work-items/RE-002-node115-ring-row-collectors/bodies.bin",
+          "encoding": "binary",
+          "offset": 1685,
+          "length": 916,
+          "body_sha256": "d0a6f8e3006c4835d647ae972768de446b4a7ee8894f751db14524fe4467551a"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-002-node115-ring-row-collectors/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-ring-row-collectors/records.json",
+          "pointer": [
+            "models",
+            2,
+            "fields"
+          ]
+        },
+        "dependency": "rust-alloc"
+      }
     },
     {
       "id": "node115-node115-ring-row-collectors-2367f50",

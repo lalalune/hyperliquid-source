@@ -83,6 +83,10 @@ class HlNodeDockerDelivery115Tests(unittest.TestCase):
             ("libssl.so.3 => /lib/", "libssl.so.3 => not found "),
             ("native notice: librocksdb-sys-", "NO NOTICE: librocksdb-sys-"),
             ("Container exit code after SIGKILL: 137", "Container exit code after SIGKILL: 0"),
+            ("rocksdb_shard=Exchange ", "rocksdb_shard=missing "),
+            ("rocksdb_shard=Rpc ", "rocksdb_shard=missing "),
+            ("visor_abci_state=OK", "visor_abci_state=MISSING"),
+            ("healthcheck_probe=OK", "healthcheck_probe=FAIL"),
             ("exit code: 4", "exit code: 0"),
         ):
             self.assertIn(old, log)

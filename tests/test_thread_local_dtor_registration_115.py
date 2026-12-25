@@ -156,6 +156,14 @@ def main():
     n += check("guard alloc refcount 1", g.refcount == 1)
     n += check("guard alloc second field 1", g.second == 1)
     n += check("guard alloc epoch from the global counter", g.epoch == 1)
+    # 0x5c9d230/0x5c9d234: cmp $0xffffffffffffffff,%rax; je 5c9d2aa panics on UINT64_MAX.
+    max_epoch = [(1 << 64) - 1]
+    try:
+        GuardObject.alloc(max_epoch)
+        n += check("guard alloc panics on UINT64_MAX epoch overflow", False)
+    except RegistrationPanic:
+        n += check("guard alloc panics on UINT64_MAX epoch overflow",
+                   max_epoch == [(1 << 64) - 1])
     n += check("guard alloc string empty", g.string_first_byte == 0)
     g.use()
     n += check("guard use bumps the refcount", g.refcount == 2)

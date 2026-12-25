@@ -1,0 +1,14 @@
+[package]
+name = "b_joins"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lints.rust]
+unexpected_cfgs = { level = "allow" }
+
+[dependencies]
+crossbeam-deque = "=0.8.5"
+rayon = "=1.10.0"
+tikv-jemallocator = "=0.6.0"

@@ -33,14 +33,20 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 420 | 446,576 | 419 (77 raw-equal), 445,256 B |
+| A registered | 429 | 458,815 | 428 (77 raw-equal), 456,541 B |
 | B own-location | 0 | 0 | 0 |
 | M owner-inventory | 0 | 0 | 0 |
-| **Counted** | **420** | **446,576** | **419** |
-| library, only fees callers | 1 | 1,429 | not counted |
+| **Counted** | **429** | **458,815** | **428** |
+| library, only fees callers | 0 | 0 | not counted |
 
-`total_function_windows` for fees is 420 (77 raw-equal, 342 equal only outside relocations, 1 not compared:
-0x3c1ae50). Run 23b (2026-12-24 23:55Z): 0x3c15ba0, 0x3c16680 and 0x3c193d0 are now compared, matched by
+`total_function_windows` for fees is 429 (77 raw-equal, 351 equal only outside relocations, 1 not yet compared in the
+committed catalogue: 0x3876290, registered by RE-004-node115-fees-solvency-leaf). Run 24
+(2026-12-25, main 0b5f178f3a): nine A rows join and none leaves. 0x28b6790, 0x3c1c2d0, 0x28b87e0, 0x3c1d830, 0x2c2cb40, 0x3876290, 0x3ebfdb0
+and 0x4d77470 are new, and 0x413c740 was the library row. The registered owner is taken as it stands: owners.tsv has a lead for another
+owner for eight of the nine, and 0x4d77470 is registered as fees again; the run of 2026-12-23
+had recorded it as re-owned.
+
+Previous count 420 (77 raw-equal, 342 equal only outside relocations, 1 not compared: 0x3c1ae50). Run 23b (2026-12-24 23:55Z): 0x3c15ba0, 0x3c16680 and 0x3c193d0 are now compared, matched by
 RE-004-node115-fees-perp-quote-exact, -spot-quote-exact and -register-referrer-exact. Run 23 (2026-12-24, main 4db30b8bc9): 0x24a5b60 (227 B, xcopy of
 node115-info-amount-chain-2edf980) is now component info-api and left set A; accepted (its source window is info-api). Run 22 (2026-12-23 ~14:50Z, main a928db3458): the three B rows 0x2beafb0, 0x54c2af0 and
 0x54c4510 (per-user fee updates, 6,680 B each) are now A rows, registered and compared by 28ac0c6cc2
