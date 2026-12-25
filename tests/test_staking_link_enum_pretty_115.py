@@ -7,7 +7,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-008-node115-staking-link-enum-pretty"
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tests"))
 from byte_progress import compare  # noqa: E402
+from replaced_rows import ReplacedRows  # noqa: E402
 
 
 def load(name):
@@ -42,8 +44,11 @@ class StakingLinkEnumPrettyTests(unittest.TestCase):
 
     def test_shard(self):
         shard = json.loads((ROOT / self.register.SHARD).read_text())["windows"]
-        self.assertEqual(shard, self.register.rows(self.doc))
         reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        chains, rows = ReplacedRows(ROOT, reg), self.register.rows(self.doc)
+        self.assertEqual(len(shard), len(rows))
+        for active, row in zip(shard, rows):
+            chains.pinned(active, lambda r: r == row)
         self.assertIn(self.register.SHARD, reg["shards"])
 
     def test_reject_changed_bytes(self):
