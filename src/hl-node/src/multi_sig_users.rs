@@ -41,7 +41,7 @@ pub struct Signers {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct MultiSigUsers(BTreeMap<Address, Signers>);
+pub struct MultiSigUsers(pub(crate) BTreeMap<Address, Signers>);
 
 /// The text of the action, read as `0x2c08f00` does.
 pub(crate) fn parse(signers: &str) -> Result<Option<MultiSigSigners>, u16> {
@@ -142,6 +142,11 @@ impl MultiSigUsers {
             out.0.insert(user, Signers { members, threshold });
         }
         Ok(out)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn of(users: impl Iterator<Item = Address>) -> Self {
+        Self(users.map(|user| (user, Signers { members: [user].into(), threshold: 1 })).collect())
     }
 
     #[cfg(test)]

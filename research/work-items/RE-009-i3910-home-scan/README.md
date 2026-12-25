@@ -89,7 +89,7 @@ python3 -B tools/byte_window_overlaps.py
 Proof of change: build.sh reuses the locked checkpoint-scan package,
 adjusting relative paths under work/. Both modes use release ThinLTO,
 overflow checks and save-temps. The parent Cargo.lock SHA-256 is
-`94a39b849ae392a5c159d6f0ca74d8a2ee3e9d59627ddee4a704761af26e76ae`.
+`d0909ae540d21f771655e7c65db455bdb43eebabf13860a20c4b0da3d37c94d9`.
 To register on a clean base run `python3 -B "$d/census.py" a --register`
 and `make catalogue`. The storage shard owns the three ranges.
 

@@ -596,6 +596,8 @@ class Machine:
                 self.put(reg, width, self.read(operand, width, rex), rex)
             return
         if key in (0xc7, 0xc6):
+            if (data[insn.modrm] >> 3) & 7:
+                fail(f"group 11 form {(data[insn.modrm] >> 3) & 7} at {here:#x}")
             width = bits if key == 0xc7 else 8
             size = 2 if width == 16 else 1 if width == 8 else 4
             self.write(self.operand(insn), width, self.immediate(insn, size, width), rex)

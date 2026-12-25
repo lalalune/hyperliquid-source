@@ -1,0 +1,366 @@
+{
+ "metas": [
+  {
+   "case": "one asset",
+   "rows": [
+    null,
+    {
+     "name": "xyz",
+     "assets": [
+      [
+       "xyz:AA",
+       10,
+       0,
+       2
+      ]
+     ],
+     "collateral": 0,
+     "halted": [],
+     "star": false
+    }
+   ],
+   "meta": {
+    "xyz": "{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}"
+   },
+   "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}]"
+  },
+  {
+   "case": "the three margin modes",
+   "rows": [
+    null,
+    {
+     "name": "xyz",
+     "assets": [
+      [
+       "xyz:AA",
+       10,
+       0,
+       2
+      ],
+      [
+       "xyz:B",
+       49,
+       1,
+       0
+      ],
+      [
+       "xyz:C",
+       1,
+       2,
+       8
+      ]
+     ],
+     "collateral": 0,
+     "halted": [],
+     "star": false
+    }
+   ],
+   "meta": {
+    "xyz": "{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":0,\"name\":\"xyz:B\",\"maxLeverage\":49,\"marginTableId\":49,\"onlyIsolated\":true,\"marginMode\":\"noCross\",\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":8,\"name\":\"xyz:C\",\"maxLeverage\":1,\"marginTableId\":1,\"onlyIsolated\":true,\"marginMode\":\"strictIsolated\",\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}"
+   },
+   "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":0,\"name\":\"xyz:B\",\"maxLeverage\":49,\"marginTableId\":49,\"onlyIsolated\":true,\"marginMode\":\"noCross\",\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":8,\"name\":\"xyz:C\",\"maxLeverage\":1,\"marginTableId\":1,\"onlyIsolated\":true,\"marginMode\":\"strictIsolated\",\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}]"
+  },
+  {
+   "case": "a halted asset",
+   "rows": [
+    null,
+    {
+     "name": "xyz",
+     "assets": [
+      [
+       "xyz:AA",
+       10,
+       0,
+       2
+      ],
+      [
+       "xyz:B",
+       49,
+       1,
+       0
+      ],
+      [
+       "xyz:C",
+       1,
+       2,
+       8
+      ]
+     ],
+     "collateral": 0,
+     "halted": [
+      10001
+     ],
+     "star": false
+    }
+   ],
+   "meta": {
+    "xyz": "{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":0,\"name\":\"xyz:B\",\"maxLeverage\":49,\"marginTableId\":49,\"onlyIsolated\":true,\"isDelisted\":true,\"marginMode\":\"noCross\",\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":8,\"name\":\"xyz:C\",\"maxLeverage\":1,\"marginTableId\":1,\"onlyIsolated\":true,\"marginMode\":\"strictIsolated\",\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}"
+   },
+   "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":0,\"name\":\"xyz:B\",\"maxLeverage\":49,\"marginTableId\":49,\"onlyIsolated\":true,\"isDelisted\":true,\"marginMode\":\"noCross\",\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":8,\"name\":\"xyz:C\",\"maxLeverage\":1,\"marginTableId\":1,\"onlyIsolated\":true,\"marginMode\":\"strictIsolated\",\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}]"
+  },
+  {
+   "case": "all assets halted, and one of another DEX",
+   "rows": [
+    null,
+    {
+     "name": "xyz",
+     "assets": [
+      [
+       "xyz:AA",
+       10,
+       0,
+       2
+      ],
+      [
+       "xyz:B",
+       49,
+       1,
+       0
+      ],
+      [
+       "xyz:C",
+       1,
+       2,
+       8
+      ]
+     ],
+     "collateral": 0,
+     "halted": [
+      1,
+      10000,
+      10001,
+      10002,
+      20000
+     ],
+     "star": false
+    }
+   ],
+   "meta": {
+    "xyz": "{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"isDelisted\":true,\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":0,\"name\":\"xyz:B\",\"maxLeverage\":49,\"marginTableId\":49,\"onlyIsolated\":true,\"isDelisted\":true,\"marginMode\":\"noCross\",\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":8,\"name\":\"xyz:C\",\"maxLeverage\":1,\"marginTableId\":1,\"onlyIsolated\":true,\"isDelisted\":true,\"marginMode\":\"strictIsolated\",\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}"
+   },
+   "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"isDelisted\":true,\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":0,\"name\":\"xyz:B\",\"maxLeverage\":49,\"marginTableId\":49,\"onlyIsolated\":true,\"isDelisted\":true,\"marginMode\":\"noCross\",\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":8,\"name\":\"xyz:C\",\"maxLeverage\":1,\"marginTableId\":1,\"onlyIsolated\":true,\"isDelisted\":true,\"marginMode\":\"strictIsolated\",\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}]"
+  },
+  {
+   "case": "a Star DEX",
+   "rows": [
+    null,
+    {
+     "name": "xyz",
+     "assets": [
+      [
+       "xyz:AA",
+       10,
+       0,
+       2
+      ],
+      [
+       "xyz:B",
+       49,
+       1,
+       0
+      ],
+      [
+       "xyz:C",
+       1,
+       2,
+       8
+      ]
+     ],
+     "collateral": 0,
+     "halted": [
+      10002
+     ],
+     "star": true
+    }
+   ],
+   "meta": {
+    "xyz": "{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"},{\"szDecimals\":0,\"name\":\"xyz:B\",\"maxLeverage\":49,\"marginTableId\":49,\"onlyIsolated\":true,\"marginMode\":\"noCross\",\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"},{\"szDecimals\":8,\"name\":\"xyz:C\",\"maxLeverage\":1,\"marginTableId\":1,\"onlyIsolated\":true,\"isDelisted\":true,\"marginMode\":\"strictIsolated\",\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}"
+   },
+   "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"},{\"szDecimals\":0,\"name\":\"xyz:B\",\"maxLeverage\":49,\"marginTableId\":49,\"onlyIsolated\":true,\"marginMode\":\"noCross\",\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"},{\"szDecimals\":8,\"name\":\"xyz:C\",\"maxLeverage\":1,\"marginTableId\":1,\"onlyIsolated\":true,\"isDelisted\":true,\"marginMode\":\"strictIsolated\",\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}]"
+  },
+  {
+   "case": "table 50",
+   "rows": [
+    null,
+    {
+     "name": "xyz",
+     "assets": [
+      [
+       "xyz:AA",
+       50,
+       0,
+       2
+      ],
+      [
+       "xyz:B",
+       0,
+       0,
+       2
+      ]
+     ],
+     "collateral": 0,
+     "halted": [],
+     "star": false
+    }
+   ],
+   "meta": {
+    "xyz": "{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":50,\"marginTableId\":50,\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":2,\"name\":\"xyz:B\",\"maxLeverage\":3,\"marginTableId\":0,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}"
+   },
+   "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":50,\"marginTableId\":50,\"deployerFeeScale\":\"1.0\"},{\"szDecimals\":2,\"name\":\"xyz:B\",\"maxLeverage\":3,\"marginTableId\":0,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}]"
+  },
+  {
+   "case": "another collateral",
+   "rows": [
+    null,
+    {
+     "name": "xyz",
+     "assets": [
+      [
+       "xyz:AA",
+       10,
+       0,
+       2
+      ]
+     ],
+     "collateral": 235,
+     "halted": [],
+     "star": false
+    }
+   ],
+   "meta": {
+    "xyz": "{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":235}"
+   },
+   "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":235}]"
+  },
+  {
+   "case": "a name with a quote",
+   "rows": [
+    null,
+    {
+     "name": "xyz",
+     "assets": [
+      [
+       "xyz:\"\\",
+       10,
+       0,
+       2
+      ]
+     ],
+     "collateral": 0,
+     "halted": [],
+     "star": false
+    }
+   ],
+   "meta": {
+    "xyz": "{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:\\\"\\\\\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}"
+   },
+   "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:\\\"\\\\\",\"maxLeverage\":10,\"marginTableId\":10,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}]"
+  },
+  {
+   "case": "the third DEX",
+   "rows": [
+    null,
+    {
+     "name": "xyz",
+     "assets": [
+      [
+       "xyz:AA",
+       10,
+       0,
+       2
+      ]
+     ],
+     "collateral": 0,
+     "halted": [
+      10000
+     ],
+     "star": false
+    },
+    {
+     "name": "abc",
+     "assets": [
+      [
+       "abc:Q",
+       10,
+       0,
+       2
+      ],
+      [
+       "abc:P",
+       3,
+       0,
+       2
+      ]
+     ],
+     "collateral": 1,
+     "halted": [
+      20001
+     ],
+     "star": true
+    }
+   ],
+   "meta": {
+    "xyz": "{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"isDelisted\":true,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0}",
+    "abc": "{\"universe\":[{\"szDecimals\":2,\"name\":\"abc:Q\",\"maxLeverage\":10,\"marginTableId\":10,\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"},{\"szDecimals\":2,\"name\":\"abc:P\",\"maxLeverage\":3,\"marginTableId\":3,\"isDelisted\":true,\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":1}"
+   },
+   "all": "[{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":40,\"marginTableId\":40}],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"xyz:AA\",\"maxLeverage\":10,\"marginTableId\":10,\"isDelisted\":true,\"deployerFeeScale\":\"1.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":0},{\"universe\":[{\"szDecimals\":2,\"name\":\"abc:Q\",\"maxLeverage\":10,\"marginTableId\":10,\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"},{\"szDecimals\":2,\"name\":\"abc:P\",\"maxLeverage\":3,\"marginTableId\":3,\"isDelisted\":true,\"growthMode\":\"enabled\",\"deployerFeeScale\":\"5.0\"}],\"marginTables\":[[50,{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}]],\"collateralToken\":1}]"
+  }
+ ],
+ "tables": [
+  [
+   0,
+   "{\"description\":\"\",\"marginTiers\":[]}"
+  ],
+  [
+   1,
+   "{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":1}]}"
+  ],
+  [
+   49,
+   "{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":49}]}"
+  ],
+  [
+   50,
+   "{\"description\":\"\",\"marginTiers\":[{\"lowerBound\":\"0.0\",\"maxLeverage\":50}]}"
+  ],
+  [
+   51,
+   362
+  ],
+  [
+   4294967295,
+   362
+  ]
+ ],
+ "states": [
+  [
+   "xyz",
+   0,
+   "{\"marginSummary\":{\"accountValue\":\"0.0\",\"totalNtlPos\":\"0.0\",\"totalRawUsd\":\"0.0\",\"totalMarginUsed\":\"0.0\"},\"crossMarginSummary\":{\"accountValue\":\"0.0\",\"totalNtlPos\":\"0.0\",\"totalRawUsd\":\"0.0\",\"totalMarginUsed\":\"0.0\"},\"crossMaintenanceMarginUsed\":\"0.0\",\"withdrawable\":\"0.0\",\"assetPositions\":[],\"time\":1738371600500}"
+  ],
+  [
+   "abc",
+   14,
+   "{\"marginSummary\":{\"accountValue\":\"0.0\",\"totalNtlPos\":\"0.0\",\"totalRawUsd\":\"0.0\",\"totalMarginUsed\":\"0.0\"},\"crossMarginSummary\":{\"accountValue\":\"0.0\",\"totalNtlPos\":\"0.0\",\"totalRawUsd\":\"0.0\",\"totalMarginUsed\":\"0.0\"},\"crossMaintenanceMarginUsed\":\"0.0\",\"withdrawable\":\"0.0\",\"assetPositions\":[],\"time\":1738371600500}"
+  ],
+  [
+   "q",
+   14,
+   342
+  ]
+ ],
+ "status": [
+  [
+   0,
+   "{\"totalNetDeposit\":\"0.0\"}"
+  ],
+  [
+   -122,
+   "{\"totalNetDeposit\":\"-0.000122\"}"
+  ],
+  [
+   5000000,
+   "{\"totalNetDeposit\":\"5.0\"}"
+  ]
+ ]
+}

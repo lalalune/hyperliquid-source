@@ -11,7 +11,7 @@ use crate::selection::{
     DispatchError,
     DispatchError::{OutcomeMessage, OutcomeStatus, Rejected, UnknownQuestion},
 };
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Ids of outcomes and of questions stay below it.
 const ID_LIMIT: u64 = 1_000_000;
@@ -19,7 +19,7 @@ const ID_LIMIT: u64 = 1_000_000;
 const SPOT_LIMIT: u64 = 99_999;
 const DUPLICATE: DispatchError = OutcomeMessage("duplicate outcome name and description");
 
-/// What the checks read beside [`State`].
+/// What the checks and the making of new outcomes read beside [`State`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Registry {
     /// How many spot tokens there are (+0xb8).
@@ -35,6 +35,12 @@ pub struct Registry {
     /// +0x280 and +0x288, for those that are not settled.
     pub outcome_limit: u64,
     pub question_limit: u64,
+    /// The outcome of each token that has one (+0xd8).
+    pub owners: BTreeMap<u64, u64>,
+    /// Tokens for the next outcomes (+0x290), of which those before +0x258
+    /// are passed over.
+    pub free_tokens: BTreeSet<u64>,
+    pub first_free_token: u64,
 }
 
 impl Registry {

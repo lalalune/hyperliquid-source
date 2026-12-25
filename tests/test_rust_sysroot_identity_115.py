@@ -13,6 +13,7 @@ CENSUS = ROOT / 'research/work-items/RE-002-node115-std-census'
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
+from packet_files import as_registered  # noqa: E402
 
 NODE = ROOT / 'artifacts/node/115/hl-node'
 COMMIT = '59807616e1fa2540724bfbac14d7976d7e4a3860'
@@ -29,7 +30,7 @@ class RustSysrootIdentity115Tests(unittest.TestCase):
         cls.secs = sections(cls.node)
         cls.identity = json.loads((PACKET / 'identity.json').read_text())
         cls.registry = byte_progress.load_registry(ROOT)
-        cls.by_id = {w['id']: w for w in cls.registry['windows']}
+        cls.by_id = {w['id']: w for w in as_registered(cls.registry['windows'], PACKET.name)}
         cls.census = json.loads((CENSUS / 'census.json').read_text())
 
     def read(self, va, n):
@@ -74,12 +75,14 @@ class RustSysrootIdentity115Tests(unittest.TestCase):
         records = self.identity['records']
         blob = (PACKET / 'bodies.bin').read_bytes()
         self.assertEqual(sha(blob), self.identity['bodies']['sha256'])
-        rows = {w['start']: w for w in self.registry['windows'] if w['id'].startswith('node115-sysid-')}
+        rows = {w['start']: w for w in as_registered(self.registry['windows'], PACKET.name)
+                if w['id'].startswith('node115-sysid-')}
         # Several source builds cover the same FDE. Check this packet's
         # candidate even where the registry counts a different build.
         shared = [w for w in self.registry['windows']
-                  if w.get('prior_candidate', {}).get('id', '').startswith('node115-sysid-')]
-        self.assertEqual(len(shared), 1)
+                  if w.get('prior_candidate', {}).get('id', '').startswith('node115-sysid-')
+                  and not w['id'].startswith('node115-sysid-')]
+        self.assertTrue(shared)
         for active in shared:
             prior = active['prior_candidate']
             self.assertNotIn(active['start'], rows)

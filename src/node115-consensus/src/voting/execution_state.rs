@@ -19,7 +19,7 @@ use crate::nested_certificate::{
     history::{Rounds, StakeHistory},
     stake::{StakeMap, StakeSet},
 };
-use crate::proposer::history::query_round;
+use crate::proposer::{ProposerError, history::query_round, select_proposer};
 use crate::round_progression::Address;
 
 /// `cmp $0x1f` at `0x5acffed` and `0x5ad053e`: a history longer than this loses its oldest rows.
@@ -97,6 +97,28 @@ impl ValidatorHistory {
     pub fn jailed_at(&self, round: u64) -> Option<&BTreeSet<Address>> {
         let query = query_round(self.jailed_base, round);
         self.jailed.range(..=query).next_back().map(|(_, row)| row)
+    }
+
+    /// `0x595cb30`: the staked validators outside jail take turns by stake. `round` is the round to
+    /// propose, `history_round` selects the rows, `members` is the third set (`+0x7f8`).
+    pub fn proposer(
+        &self,
+        members: &[Address],
+        round: u64,
+        history_round: u64,
+    ) -> Result<Address, ProposerError> {
+        let missing = ProposerError::MissingHistory;
+        let jailed = self.jailed_at(history_round).ok_or(missing)?;
+        let stakes = self.stakes.lookup(history_round).ok_or(missing)?;
+        let rows: Vec<(Address, u64)> = match &stakes.stakes {
+            StakeMap::Tree(rows) => rows.iter().map(|(key, stake)| (*key, *stake)).collect(),
+            StakeMap::Ring { rows, head, len } => (0..*len)
+                .map(|i| &rows[(head + i) % rows.len()])
+                .map(|row| (row.key, row.weight))
+                .collect(),
+        };
+        let jailed: Vec<Address> = jailed.iter().copied().collect();
+        select_proposer(&jailed, members, &rows, round)
     }
 
     fn receive(&mut self, state: &ExecutionState) {

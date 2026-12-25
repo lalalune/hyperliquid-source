@@ -29,6 +29,7 @@ use crate::http_server::{HttpServerConfig, LocalHttpServer};
 use crate::loopback_sync::{self, Follower};
 #[cfg(target_os = "linux")]
 use crate::time_lock;
+use crate::state_start;
 use crate::visor_state;
 
 const LOCK_FILE: &str = "hl-node.lock";
@@ -41,6 +42,8 @@ pub struct OfflineNode {
     /// The address of the wallet of `run-validator`.
     pub signer: Option<Address>,
     pub data_dir: PathBuf,
+    /// The #115 state file to start from.
+    pub abci_state: Option<PathBuf>,
     pub bind_addr: SocketAddr,
     pub serve_info: bool,
     pub serve_evm_rpc: bool,
@@ -80,15 +83,21 @@ impl OfflineNode {
         // #115 starts these two threads before it loads its state (0x2aebe8a, 0x2cb74aa).
         #[cfg(target_os = "linux")]
         time_lock::spawn(&self.data_dir, self.chain, self.subcommand != "run-non-validator")?;
-        let mut engine = NodeEngine::open_or_restore(self.chain, &self.data_dir)
-            .map_err(|e| format!("checkpoint restore failed: {e}"))?;
+        let mut engine = match &self.abci_state {
+            Some(file) => state_start::open_from_state_file(self.chain, &self.data_dir, file),
+            None => NodeEngine::open_or_restore(self.chain, &self.data_dir).map_err(|e| e.to_string()),
+        }
+        .map_err(|e| format!("checkpoint restore failed: {e}"))?;
+        if engine.is_from_state_file() && (self.serve_info || self.serve_evm_rpc) {
+            return Err("the replies about a state from a state file would lack what hl-node does not use of it".into());
+        }
         hardfork::begin_after_freeze(&mut engine);
         let (chain, height, root) =
             (engine.chain_display(), engine.latest_height(), engine.abci_state_root_hex());
         if let Some(wallet) = self.signer {
             home_node::check_wallet(&engine, wallet);
         }
-        hardfork::check_version(&engine, hardfork::binary_version());
+        hardfork::check_version(&engine, hardfork::binary_version(self.chain, &self.data_dir));
         let engine = Arc::new(RwLock::new(engine));
         // #115 launches this before its listeners and its block thread
         // (0x2aecd56, 0x2cb8376), in both modes.

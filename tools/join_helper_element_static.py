@@ -511,7 +511,7 @@ def _section_bytes(data, secs, start, end):
                        for field in ('address', 'offset', 'size'))
                 or sec['address'] + sec['size'] > (1 << 64)):
             raise AssertionError(f'section record is not exact: {sec!r}')
-        if sec['type'] != 8 and sec['address'] <= start and end <= sec['address'] + sec['size']:
+        if sec['type'] != 8 and (sec.get('flags', 2) & 2) and sec['address'] <= start and end <= sec['address'] + sec['size']:
             off = sec['offset'] + (start - sec['address'])
             return data[off:off + end - start]
     raise AssertionError(f'no file-backed section covers {start:#x}..{end:#x}')

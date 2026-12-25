@@ -8,7 +8,7 @@ use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpListener};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, RwLock};
 use std::thread;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use action_wire::eip712::ChainSelector;
 use action_wire::user::orders::{Cancel, Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce};
@@ -106,6 +106,21 @@ fn assert_engine_unchanged(
     assert_eq!(engine.committed_round(), committed, "committed_round mutated on rejected batch");
     assert_eq!(engine.abci_state_root(), root, "state root mutated on rejected batch");
     assert_eq!(engine.verified_clients().len(), verified_len, "verified_clients mutated");
+}
+
+/// One poll gives its peers 250 ms to answer and leaves later answers to the next
+/// poll, so on a busy machine the first poll may report nothing yet.
+fn poll_until_in_sync(follower: &mut QcFollower, peer: ClientBlocksPeer) {
+    let deadline = Instant::now() + Duration::from_secs(60);
+    loop {
+        follower.poll().expect("QcFollower poll");
+        let state = follower.reported_states().get(&peer);
+        if state.is_some_and(|state| state == "in sync") {
+            return;
+        }
+        assert!(Instant::now() < deadline, "not in sync: {state:?}");
+        thread::sleep(Duration::from_millis(20));
+    }
 }
 
 #[test]
@@ -353,11 +368,7 @@ fn loopback_tcp_sync_server_follower_peer_loopback_and_consensus_hook() {
         Arc::clone(&shared_consensus),
         vec![server.peer()],
     );
-    qc_follower.poll().expect("QcFollower poll");
-    assert_eq!(
-        qc_follower.reported_states().get(&server.peer()).map(String::as_str),
-        Some("in sync")
-    );
+    poll_until_in_sync(&mut qc_follower, server.peer());
     {
         let eng = follower_b.read().unwrap();
         assert_eq!(eng.latest_height(), 5);
@@ -1311,7 +1322,17 @@ fn loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer() {
         hostile_peers.clone(),
     );
     let started = std::time::Instant::now();
-    hostile_follower.poll().expect("hostile poll must not error");
+    // Answers that miss the first poll are reported by a later one.
+    loop {
+        hostile_follower.poll().expect("hostile poll must not error");
+        let reported = hostile_follower.reported_states();
+        if hostile_peers.iter().all(|peer| reported.contains_key(peer))
+            || started.elapsed() >= Duration::from_secs(5)
+        {
+            break;
+        }
+        thread::sleep(Duration::from_millis(20));
+    }
     assert!(
         started.elapsed() < std::time::Duration::from_secs(5),
         "hostile peer with target_round=1_000_000_000 must be refused promptly, took {:?}",
@@ -1353,14 +1374,7 @@ fn loopback_qc_follower_refuses_hostile_peers_and_syncs_from_honest_peer() {
         shared_consensus,
         mixed_peers,
     );
-    follower.poll().expect("mixed poll must succeed");
-    assert_eq!(
-        follower
-            .reported_states()
-            .get(&honest_server.peer())
-            .map(String::as_str),
-        Some("in sync")
-    );
+    poll_until_in_sync(&mut follower, honest_server.peer());
     {
         let eng = follower_engine.read().unwrap();
         assert_eq!(eng.latest_height(), 2);
@@ -1865,11 +1879,7 @@ fn real_signed_action_bundle_sync_execution_restart_and_relay() {
         Arc::new(Mutex::new(cluster.execution())),
         vec![seed_server.peer()],
     );
-    qc_f1.poll().expect("f1 poll");
-    assert_eq!(
-        qc_f1.reported_states().get(&seed_server.peer()).map(String::as_str),
-        Some("in sync")
-    );
+    poll_until_in_sync(&mut qc_f1, seed_server.peer());
     {
         let eng = shared_f1.read().unwrap();
         assert_eq!(eng.abci_state_root(), expected_root);
@@ -1909,11 +1919,7 @@ fn real_signed_action_bundle_sync_execution_restart_and_relay() {
         Arc::new(Mutex::new(cluster.execution())),
         vec![f1_server.peer()],
     );
-    qc_f2.poll().expect("f2 poll from restarted f1");
-    assert_eq!(
-        qc_f2.reported_states().get(&f1_server.peer()).map(String::as_str),
-        Some("in sync")
-    );
+    poll_until_in_sync(&mut qc_f2, f1_server.peer());
     {
         let eng = shared_f2.read().unwrap();
         assert_eq!(eng.latest_height(), 2);

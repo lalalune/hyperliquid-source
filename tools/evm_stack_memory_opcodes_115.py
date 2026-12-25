@@ -114,8 +114,19 @@ class Machine(base.Machine):
             self.put(f["rm"], size, self.flags_sbb(a, b, size), f, va)
             return nxt
         if op == 0x0fa3:
-            a = self.get(f["rm"], size, f, va)
-            self.cf = bool((a >> (self.reg(f["reg"], size, f) % size)) & 1)
+            raw = self.reg(f["reg"], size, f)
+            if f["rm"][0] == "r":
+                # Register destination: the bit offset is modulo the
+                # operand size.
+                a = self.get(f["rm"], size, f, va)
+                self.cf = bool((a >> (raw % size)) & 1)
+            else:
+                # Memory destination: the offset is a signed bit index
+                # into memory, not reduced modulo the operand size, so
+                # it can address bytes before or after the base operand.
+                off = raw - (1 << size) if raw >> (size - 1) else raw
+                byte = self.load((self.ea(f["rm"], f, va) + (off >> 3)) & M64, 1)
+                self.cf = bool((byte >> (off & 7)) & 1)
             return nxt
         if op == 0x0feb:
             rm = f["rm"]
