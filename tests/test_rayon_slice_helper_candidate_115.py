@@ -9,6 +9,8 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 
@@ -47,8 +49,10 @@ class RayonSliceForEachHelperCandidate(unittest.TestCase):
         cls.bodies = {b["key"]: b for b in json.loads((HERE / "bodies.json").read_text())["bodies"]}
         cls.blob = (HERE / "bodies.bin").read_bytes()
         reg = load_registry(ROOT)
-        # both rows are replaced by RE-002-i11389-rayon-for-each-helpers, which keeps them as prior_candidate
-        cls.reg = {w["prior_candidate"]["id"]: w["prior_candidate"] for w in reg["windows"] if w["start"] in EXPECTED and "prior_candidate" in w}
+        # RE-002-i11389-rayon-for-each-helpers and a relocation packet replaced both rows and keep them
+        rows = [w for w in reg["windows"] if w["start"] in EXPECTED]
+        same = ("target", "start", "end", "target_body_sha256", "component", "dependency")
+        cls.reg = {w["id"]: w for w in packet_rows(ROOT, rows, HERE.name, same)}
         cls.pinned = reg["evidence_sha256"]
 
     def test_pins(self):

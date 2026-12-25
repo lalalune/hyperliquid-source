@@ -5,6 +5,8 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import load_registry  # noqa: E402
 
@@ -27,7 +29,7 @@ class HostSstoreTest(unittest.TestCase):
         for start, end in EXTENTS:
             rows = [r for r in windows if r.get("target") == "node115" and r["start"] < end and r["end"] > start]
             self.assertEqual(len(rows), 1)
-            row = rows[0]
+            row, = packet_rows(ROOT, rows, PACKET.name)
             self.assertEqual((row["start"], row["end"], row["component"], row["dependency"]),
                              (start, end, "evm", "vendored-crates"))
             self.assertEqual(row["evidence"], str((PACKET / "records.json").relative_to(ROOT)))

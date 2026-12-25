@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 PKT = ROOT / "research/work-items/RE-006-node115-orderbook-spot-system-order-match"
 sys.path.insert(0, str(ROOT / "tools"))
 spec = importlib.util.spec_from_file_location("obsysord_census", PKT / "census.py")
@@ -60,7 +62,8 @@ class SpotSystemOrderMatch(unittest.TestCase):
 
     def test_registered(self):
         reg = census.load_registry(ROOT)["windows"]
-        rows = {w["id"]: w for w in reg if w["id"].startswith(census.PREFIX)}
+        rows = [w for w in reg if w["id"].startswith(census.PREFIX)]
+        rows = {w["id"]: w for w in packet_rows(ROOT, rows, PKT.name)}
         self.assertEqual(rows, {w["id"]: w for w in self.doc["windows"]})
 
 

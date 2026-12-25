@@ -133,3 +133,10 @@ def unfilled(row):
             require(prior.get(key) == row.get(key) or moved and key in OWNER, f"{row['id']}: replaced row has another {key}")
         row = prior
     return row
+
+
+def packet_rows(root, rows, packet, same=SAME):
+    """Each row as `packet` registered it. Every later replacement must equal node #115 outside its relocation fields."""
+    chain = ReplacedRows(root, json.loads((Path(root) / "research/byte-windows.json").read_bytes()))
+    prefix = f"research/work-items/{packet}/"
+    return [chain.pinned(row, lambda old: old["evidence"].startswith(prefix), same) for row in rows]
