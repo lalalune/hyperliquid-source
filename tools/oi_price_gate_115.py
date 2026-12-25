@@ -610,9 +610,17 @@ def decode(read, va):
         if two == 0xAF:
             reg, rm = modrm()
             return finish("imul2", ("r", reg), rm, width)
-        if two == 0xA3:
+        if two in (0xA3, 0xAB, 0xB3, 0xBB):
             reg, rm = modrm()
-            return finish("bt", rm, ("r", reg), width)
+            return finish({0xA3: "bt", 0xAB: "btsr", 0xB3: "btr",
+                           0xBB: "btc"}[two], rm, ("r", reg), width)
+        if two == 0xBA:
+            reg, rm = modrm()
+            if reg & 7 not in (4, 5, 6, 7):
+                raise EvidenceError("unsupported bit test at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish({4: "bt", 5: "btsr", 6: "btr", 7: "btc"}[reg & 7],
+                          rm, ("i", value), width)
         if two in (0xB0, 0xB1):
             reg, rm = modrm()
             return finish("cmpxchg", rm, ("r", reg), 1 if two == 0xB0 else width)
@@ -970,16 +978,33 @@ class Machine:
             if not self.jump_low <= target < self.jump_high:
                 raise Halt("indirect jump out of the function at %#x" % row.va)
             return target
-        elif op == "bt" and row.a[0] == "m" and row.b[0] == "r":
-            # A register index into memory is a signed bit offset from the base
-            # address; it is not masked to the operand width.
-            index = self.get(row.b, width)
-            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
-            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
-            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
-            self.cf = bool(byte & mask)
-        elif op == "bt":
-            self.cf = bool(self.get(row.a, width) >> (self.regs[row.b[1]] & (8 * width - 1)) & 1)
+        elif op in ("bt", "btsr", "btr", "btc"):
+            # Bit-test family: a register destination or an immediate
+            # index masks the index to the operand width, but a memory
+            # destination with a register index treats it as a signed
+            # bit offset from the base address (not masked), touching
+            # the single byte that holds the bit.
+            if row.a[0] == "m" and row.b[0] != "i":
+                index = self.get(row.b, width)
+                signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+                addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+                byte = self.memory.read(addr, 1)
+                self.cf = bool(byte >> (signed & 7) & 1)
+                if op != "bt":
+                    bit = 1 << (signed & 7)
+                    byte = (byte | bit if op == "btsr" else
+                            byte & ~bit if op == "btr" else byte ^ bit)
+                    self.memory.write(addr, 1, byte)
+            else:
+                index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
+                bit = index & (8 * width - 1)
+                value = self.get(row.a, width)
+                self.cf = bool(value >> bit & 1)
+                if op != "bt":
+                    value = (value | 1 << bit if op == "btsr" else
+                             value & ~(1 << bit) if op == "btr" else
+                             value ^ 1 << bit)
+                    self.put(row.a, width, value)
         elif op == "ret":
             return self.pop()
         elif op == "movsx":
