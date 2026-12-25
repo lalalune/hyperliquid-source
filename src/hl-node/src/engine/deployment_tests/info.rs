@@ -183,7 +183,7 @@ fn meta_and_margin_tables_are_those_of_node115() {
                 *ss = row["star"].as_bool().unwrap().then(|| vec![0x80]);
             }
             slot.clearinghouse.collateral = number(&row["collateral"]);
-            slot.clearinghouse.halted = list(&row["halted"]).map(number).collect();
+            slot.clearinghouse.house.tracked = Some(list(&row["halted"]).map(number).collect());
             slot.clearinghouse.house.metadata.assets.records = list(&row["assets"])
                 .map(|asset| AssetRecord {
                     name: asset[0].as_str().unwrap().into(),
