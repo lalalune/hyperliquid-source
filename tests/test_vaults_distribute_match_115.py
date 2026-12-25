@@ -23,7 +23,15 @@ class DistributeMatch(unittest.TestCase):
 
     def test_registered_window_is_the_packet_window(self):
         shard = json.loads((ROOT / "research/byte-windows/vaults-lead.json").read_text())
-        mine = [w for w in shard["windows"] if w["evidence"] == PACKET.relative_to(ROOT).as_posix() + "/census.json"]
+        ev = PACKET.relative_to(ROOT).as_posix() + "/census.json"
+        mine = []
+        for w in shard["windows"]:
+            cur = w
+            while cur:
+                if cur.get("evidence") == ev:
+                    mine.append(w)
+                    break
+                cur = cur.get("prior_candidate")
         self.assertEqual([(w["id"], w["start"], w["end"], w["component"]) for w in mine],
                          [("node115-i3925-vaults-44a97b0", 0x44A97B0, 0x44AAD40, "vaults")])
         self.assertNotIn("comparison_mode", mine[0])

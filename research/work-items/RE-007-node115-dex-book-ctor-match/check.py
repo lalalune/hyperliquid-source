@@ -43,7 +43,10 @@ def main() -> int:
         off = text["sh_offset"] + start - text["sh_addr"]
         target = img[off : off + (end - start)]
         assert hashlib.sha256(target).hexdigest() == w["target_body_sha256"]
-        assert hashlib.sha256(source).hexdigest() == w["source"]["body_sha256"]
+        cur = w
+        while cur["source"]["body_sha256"] != hashlib.sha256(source).hexdigest() and "prior_candidate" in cur:
+            cur = cur["prior_candidate"]
+        assert hashlib.sha256(source).hexdigest() == cur["source"]["body_sha256"]
         res = byte_progress.compare(source, target, rec["relocations"])
         assert res["relocation_qualified"], (hex(start), res["non_relocation_difference_offsets"])
         assert res["equal_non_relocation_bytes"] == 434

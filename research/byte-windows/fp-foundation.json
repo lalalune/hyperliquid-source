@@ -101495,15 +101495,15 @@
       "end": 32241152,
       "target_body_sha256": "51b18c181e4d6440c38d0da433a4e61a3fac7c636899c66e42eb917d4eea25c9",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 64200,
+        "offset": 109490,
         "length": 2000,
-        "body_sha256": "51b18c181e4d6440c38d0da433a4e61a3fac7c636899c66e42eb917d4eea25c9"
+        "body_sha256": "6cfce420b4d1e0529c599e10930e9659be9a5c1e840d8c5b572c007beb33aaa8"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-1ebee30",
         "label": "JSON struct reader of StakeDiscount (0x1ebee30)",
@@ -101513,23 +101513,50 @@
         "end": 32241152,
         "target_body_sha256": "51b18c181e4d6440c38d0da433a4e61a3fac7c636899c66e42eb917d4eea25c9",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 350742,
+          "offset": 64200,
           "length": 2000,
-          "body_sha256": "6987e4a136e87fb6b8aa98b9cd012d82a7b7a89fb23cb2e25e35a7445003a8a5"
+          "body_sha256": "51b18c181e4d6440c38d0da433a4e61a3fac7c636899c66e42eb917d4eea25c9"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-          "pointer": [
-            "models",
-            315,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-1ebee30",
+          "label": "JSON struct reader of StakeDiscount (0x1ebee30)",
+          "component": "fees",
+          "target": "node115",
+          "start": 32239152,
+          "end": 32241152,
+          "target_body_sha256": "51b18c181e4d6440c38d0da433a4e61a3fac7c636899c66e42eb917d4eea25c9",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 350742,
+            "length": 2000,
+            "body_sha256": "6987e4a136e87fb6b8aa98b9cd012d82a7b7a89fb23cb2e25e35a7445003a8a5"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              315,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          26,
+          "relocations"
+        ]
       }
     },
     {
@@ -101749,22 +101776,49 @@
       "end": 32398576,
       "target_body_sha256": "96f732ff1ba6ed6589da2966e8470a9ce2f250fd8cbffd35c219bc79e5641605",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 364775,
+        "offset": 211683,
         "length": 2912,
-        "body_sha256": "fc7e0400a7eb98ff7c235ec549da1fa6b4a043bd7c8774e435fb609970de210d"
+        "body_sha256": "fa57325b8d419e2d5107906e10c717878762cd733eed744ae682f705dd6e3f9a"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          322,
-          "fields"
+          "records",
+          30,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-json-struct-reader-1ee5190",
+        "label": "JSON struct reader of TokenSpec (0x1ee5190)",
+        "component": "assets",
+        "target": "node115",
+        "start": 32395664,
+        "end": 32398576,
+        "target_body_sha256": "96f732ff1ba6ed6589da2966e8470a9ce2f250fd8cbffd35c219bc79e5641605",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 364775,
+          "length": 2912,
+          "body_sha256": "fc7e0400a7eb98ff7c235ec549da1fa6b4a043bd7c8774e435fb609970de210d"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "pointer": [
+            "models",
+            322,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -102246,22 +102300,49 @@
       "end": 32607282,
       "target_body_sha256": "28d2e8e339b80ae86724ac05c6af36cd755e04a5781453a0f5e8b36af650f42c",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 112100,
+        "offset": 108195,
         "length": 3698,
-        "body_sha256": "155fac8f5426fe5d74cbaa4e7bf03634a1f0e53894d467cd7a11cbfde18dbf30"
+        "body_sha256": "c04507deaa786e94b4fd7416ff09644026378a72731172853896c603c148f47b"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          214,
-          "fields"
+          "records",
+          23,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-json-struct-reader-1f17dc0",
+        "label": "Hip3Limits JSON reader, field names in the body (0x1f17dc0)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 32603584,
+        "end": 32607282,
+        "target_body_sha256": "28d2e8e339b80ae86724ac05c6af36cd755e04a5781453a0f5e8b36af650f42c",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 112100,
+          "length": 3698,
+          "body_sha256": "155fac8f5426fe5d74cbaa4e7bf03634a1f0e53894d467cd7a11cbfde18dbf30"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "pointer": [
+            "models",
+            214,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -102543,22 +102624,49 @@
       "end": 32717063,
       "target_body_sha256": "4c982faf2a55dd6e59d31921b1734982b4846f4c942f2475a13be35da6b354fb",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 235782,
+        "offset": 223919,
         "length": 2599,
-        "body_sha256": "47a24a0e345f73e830ebd50996759793250c397ff92985131f8bf311bf3d5d08"
+        "body_sha256": "1ee812c3d217c6ae5dd6dd7779d98d690acfbde08a72b145017727033af22a3f"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          259,
-          "fields"
+          "records",
+          33,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-json-struct-reader-1f32ee0",
+        "label": "EvmContract JSON reader (0x1f32ee0)",
+        "component": "assets",
+        "target": "node115",
+        "start": 32714464,
+        "end": 32717063,
+        "target_body_sha256": "4c982faf2a55dd6e59d31921b1734982b4846f4c942f2475a13be35da6b354fb",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 235782,
+          "length": 2599,
+          "body_sha256": "47a24a0e345f73e830ebd50996759793250c397ff92985131f8bf311bf3d5d08"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "pointer": [
+            "models",
+            259,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -102624,15 +102732,15 @@
       "end": 32790898,
       "target_body_sha256": "814068b9164828fcd1d6d18f14736419763825065a1067e991cd4b3a26f704f1",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 66200,
+        "offset": 134263,
         "length": 1986,
-        "body_sha256": "814068b9164828fcd1d6d18f14736419763825065a1067e991cd4b3a26f704f1"
+        "body_sha256": "336d09ee0eb628e4320b97d3652bebb7d42c378d2eff2abcbbab42f4c32e8510"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-1f451b0",
         "label": "JSON struct reader of MmFees (0x1f451b0)",
@@ -102642,23 +102750,50 @@
         "end": 32790898,
         "target_body_sha256": "814068b9164828fcd1d6d18f14736419763825065a1067e991cd4b3a26f704f1",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 76432,
+          "offset": 66200,
           "length": 1986,
-          "body_sha256": "d7e7e4db88756a5158b927a00a8674b9869e96686e1ce7aa93944d8cfb59983a"
+          "body_sha256": "814068b9164828fcd1d6d18f14736419763825065a1067e991cd4b3a26f704f1"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-          "pointer": [
-            "models",
-            202,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-1f451b0",
+          "label": "JSON struct reader of MmFees (0x1f451b0)",
+          "component": "fees",
+          "target": "node115",
+          "start": 32788912,
+          "end": 32790898,
+          "target_body_sha256": "814068b9164828fcd1d6d18f14736419763825065a1067e991cd4b3a26f704f1",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 76432,
+            "length": 1986,
+            "body_sha256": "d7e7e4db88756a5158b927a00a8674b9869e96686e1ce7aa93944d8cfb59983a"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              202,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          29,
+          "relocations"
+        ]
       }
     },
     {
@@ -105010,15 +105145,15 @@
       "end": 67071822,
       "target_body_sha256": "9e57c824401bcd2c079d2828e6c51721db9153ca0a932d94893d3886c7bdeaea",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 308465,
+        "offset": 362639,
         "length": 2062,
-        "body_sha256": "9e57c824401bcd2c079d2828e6c51721db9153ca0a932d94893d3886c7bdeaea"
+        "body_sha256": "8bed6473110cd5082c4793ec1f1fdf3fd0e5656d60af289c884f6915db2eea47"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-3ff6740",
         "label": "JSON struct reader of MmFees (0x3ff6740)",
@@ -105028,23 +105163,50 @@
         "end": 67071822,
         "target_body_sha256": "9e57c824401bcd2c079d2828e6c51721db9153ca0a932d94893d3886c7bdeaea",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 80404,
+          "offset": 308465,
           "length": 2062,
-          "body_sha256": "a32b9d05f9de609a9801f88fe024f8f5aea78996b2f9cd3b3c93401dc0e36114"
+          "body_sha256": "9e57c824401bcd2c079d2828e6c51721db9153ca0a932d94893d3886c7bdeaea"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-          "pointer": [
-            "models",
-            204,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-3ff6740",
+          "label": "JSON struct reader of MmFees (0x3ff6740)",
+          "component": "fees",
+          "target": "node115",
+          "start": 67069760,
+          "end": 67071822,
+          "target_body_sha256": "9e57c824401bcd2c079d2828e6c51721db9153ca0a932d94893d3886c7bdeaea",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 80404,
+            "length": 2062,
+            "body_sha256": "a32b9d05f9de609a9801f88fe024f8f5aea78996b2f9cd3b3c93401dc0e36114"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              204,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          159,
+          "relocations"
+        ]
       }
     },
     {
@@ -105056,22 +105218,49 @@
       "end": 67107402,
       "target_body_sha256": "537361a4e8dcda229574c7e66601f87f97c7f796a822842863505939a3ea8067",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 319364,
+        "offset": 516557,
         "length": 3050,
-        "body_sha256": "94f539ccfa42519b6023dc2378840be708895d771329d7d5b916888c5de0f9f7"
+        "body_sha256": "c31fc2364591cfbd1fd2af215871ef16cb7d350807a522035416ca7d663896f5"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          299,
-          "fields"
+          "records",
+          203,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-json-struct-reader-3ffee60",
+        "label": "JSON struct reader of TokenSpec (0x3ffee60)",
+        "component": "assets",
+        "target": "node115",
+        "start": 67104352,
+        "end": 67107402,
+        "target_body_sha256": "537361a4e8dcda229574c7e66601f87f97c7f796a822842863505939a3ea8067",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 319364,
+          "length": 3050,
+          "body_sha256": "94f539ccfa42519b6023dc2378840be708895d771329d7d5b916888c5de0f9f7"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "pointer": [
+            "models",
+            299,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -105426,15 +105615,15 @@
       "end": 67273458,
       "target_body_sha256": "d3fcce1ce9fe7f25f652c267df883e6bb44082dd5224e2e8b376fcbf3ef414f5",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 310527,
+        "offset": 370162,
         "length": 2082,
-        "body_sha256": "d3fcce1ce9fe7f25f652c267df883e6bb44082dd5224e2e8b376fcbf3ef414f5"
+        "body_sha256": "273e51159c83ef62e2fea85c3f9b6ac28c6815654461235eb3e3786d93e36cc7"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-4027ad0",
         "label": "JSON struct reader of StakeDiscount (0x4027ad0)",
@@ -105444,23 +105633,50 @@
         "end": 67273458,
         "target_body_sha256": "d3fcce1ce9fe7f25f652c267df883e6bb44082dd5224e2e8b376fcbf3ef414f5",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 354742,
+          "offset": 310527,
           "length": 2082,
-          "body_sha256": "9471d4279bfc2bb8ba4cd2340dc88fa1ff7d84aead2ed54cb2f8df92b0b0d8af"
+          "body_sha256": "d3fcce1ce9fe7f25f652c267df883e6bb44082dd5224e2e8b376fcbf3ef414f5"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-          "pointer": [
-            "models",
-            317,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-4027ad0",
+          "label": "JSON struct reader of StakeDiscount (0x4027ad0)",
+          "component": "fees",
+          "target": "node115",
+          "start": 67271376,
+          "end": 67273458,
+          "target_body_sha256": "d3fcce1ce9fe7f25f652c267df883e6bb44082dd5224e2e8b376fcbf3ef414f5",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 354742,
+            "length": 2082,
+            "body_sha256": "9471d4279bfc2bb8ba4cd2340dc88fa1ff7d84aead2ed54cb2f8df92b0b0d8af"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              317,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          162,
+          "relocations"
+        ]
       }
     },
     {
@@ -105519,22 +105735,49 @@
       "end": 67353840,
       "target_body_sha256": "b3acc30290a8ffc086ea11f7aa9319767b3b772393a313f9107c8e5b3ec528fc",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 238381,
+        "offset": 526578,
         "length": 2784,
-        "body_sha256": "1bc3fec5ab4a0a0df95c9e2b329f6ff84f7e26f32de9f4b621655b00189a56bd"
+        "body_sha256": "b2170cf49fdfe9c1445a938048c7f569758b5fabb0e7fdb6b6a04ab79af9b98a"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          260,
-          "fields"
+          "records",
+          205,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-json-struct-reader-403b210",
+        "label": "EvmContract JSON reader (0x403b210)",
+        "component": "assets",
+        "target": "node115",
+        "start": 67351056,
+        "end": 67353840,
+        "target_body_sha256": "b3acc30290a8ffc086ea11f7aa9319767b3b772393a313f9107c8e5b3ec528fc",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 238381,
+          "length": 2784,
+          "body_sha256": "1bc3fec5ab4a0a0df95c9e2b329f6ff84f7e26f32de9f4b621655b00189a56bd"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "pointer": [
+            "models",
+            260,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -105919,22 +106162,49 @@
       "end": 67509762,
       "target_body_sha256": "ce5ea56ca1b7ed2845d0a5bc7ad9004a83a22bfd9e221d16ceddbe263d1b51f5",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 120219,
+        "offset": 350049,
         "length": 3874,
-        "body_sha256": "307176f3a8d48335813c01980eca0b72cdf101f9dec22e921f2c795f66f2e7da"
+        "body_sha256": "7f9dbe876b40bfbfb45c28730d69e2cd8c60c936892f1bd990811577acca5b5f"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          217,
-          "fields"
+          "records",
+          152,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-json-struct-reader-4060ee0",
+        "label": "Hip3Limits JSON reader, field names in the body (0x4060ee0)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 67505888,
+        "end": 67509762,
+        "target_body_sha256": "ce5ea56ca1b7ed2845d0a5bc7ad9004a83a22bfd9e221d16ceddbe263d1b51f5",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 120219,
+          "length": 3874,
+          "body_sha256": "307176f3a8d48335813c01980eca0b72cdf101f9dec22e921f2c795f66f2e7da"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "pointer": [
+            "models",
+            217,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -107021,15 +107291,15 @@
       "end": 86384002,
       "target_body_sha256": "30f3efb8d3cee1d8cbc4f7f511491bf11c6693aaaad85e54f2fd4f7ded2f6583",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 395097,
+        "offset": 518438,
         "length": 1986,
-        "body_sha256": "30f3efb8d3cee1d8cbc4f7f511491bf11c6693aaaad85e54f2fd4f7ded2f6583"
+        "body_sha256": "4feaa8db54d59fce088f59894d82f688f3fa38be52543b18e18103920392a22c"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-52615c0",
         "label": "JSON struct reader of MmFees (0x52615c0)",
@@ -107039,23 +107309,50 @@
         "end": 86384002,
         "target_body_sha256": "30f3efb8d3cee1d8cbc4f7f511491bf11c6693aaaad85e54f2fd4f7ded2f6583",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 78418,
+          "offset": 395097,
           "length": 1986,
-          "body_sha256": "d7e7e4db88756a5158b927a00a8674b9869e96686e1ce7aa93944d8cfb59983a"
+          "body_sha256": "30f3efb8d3cee1d8cbc4f7f511491bf11c6693aaaad85e54f2fd4f7ded2f6583"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-          "pointer": [
-            "models",
-            203,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-52615c0",
+          "label": "JSON struct reader of MmFees (0x52615c0)",
+          "component": "fees",
+          "target": "node115",
+          "start": 86382016,
+          "end": 86384002,
+          "target_body_sha256": "30f3efb8d3cee1d8cbc4f7f511491bf11c6693aaaad85e54f2fd4f7ded2f6583",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 78418,
+            "length": 1986,
+            "body_sha256": "d7e7e4db88756a5158b927a00a8674b9869e96686e1ce7aa93944d8cfb59983a"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              203,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          209,
+          "relocations"
+        ]
       }
     },
     {
@@ -107067,15 +107364,15 @@
       "end": 86407056,
       "target_body_sha256": "c441e2921a76cdc754c11dccad17ef8467a599499c3c5fbb41f136870a91ec1e",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 397083,
+        "offset": 520424,
         "length": 2000,
-        "body_sha256": "c441e2921a76cdc754c11dccad17ef8467a599499c3c5fbb41f136870a91ec1e"
+        "body_sha256": "56534f4b8b5ccc40e668436543f5b5d133121199e8f34947d56acf161f70c603"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-json-struct-reader-5266fc0",
         "label": "JSON struct reader of StakeDiscount (0x5266fc0)",
@@ -107085,23 +107382,50 @@
         "end": 86407056,
         "target_body_sha256": "c441e2921a76cdc754c11dccad17ef8467a599499c3c5fbb41f136870a91ec1e",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 352742,
+          "offset": 397083,
           "length": 2000,
-          "body_sha256": "6987e4a136e87fb6b8aa98b9cd012d82a7b7a89fb23cb2e25e35a7445003a8a5"
+          "body_sha256": "c441e2921a76cdc754c11dccad17ef8467a599499c3c5fbb41f136870a91ec1e"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
-          "pointer": [
-            "models",
-            316,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-json-struct-reader-5266fc0",
+          "label": "JSON struct reader of StakeDiscount (0x5266fc0)",
+          "component": "fees",
+          "target": "node115",
+          "start": 86405056,
+          "end": 86407056,
+          "target_body_sha256": "c441e2921a76cdc754c11dccad17ef8467a599499c3c5fbb41f136870a91ec1e",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 352742,
+            "length": 2000,
+            "body_sha256": "6987e4a136e87fb6b8aa98b9cd012d82a7b7a89fb23cb2e25e35a7445003a8a5"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name written by the visitor, key and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-json-struct-readers/records.json",
+            "pointer": [
+              "models",
+              316,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          210,
+          "relocations"
+        ]
       }
     },
     {
@@ -107213,22 +107537,49 @@
       "end": 25191093,
       "target_body_sha256": "c77f46256fb2579a133ffed575debbeb561c74a3749c115f3b5f259a168fe8fa",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 386938,
+        "offset": 7761,
         "length": 565,
-        "body_sha256": "c0c86ca744c7f75fd435f7b1677a8d86b593f23f464e79e037029f55506b168d"
+        "body_sha256": "223657f92c9c7b964f467c96a810781d4f5dd1b7aab094627e507f3a71c617fe"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1039,
-          "fields"
+          "records",
+          2,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-1806080",
+        "label": "MessagePack struct reader of TokenSpec (0x1806080)",
+        "component": "assets",
+        "target": "node115",
+        "start": 25190528,
+        "end": 25191093,
+        "target_body_sha256": "c77f46256fb2579a133ffed575debbeb561c74a3749c115f3b5f259a168fe8fa",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 386938,
+          "length": 565,
+          "body_sha256": "c0c86ca744c7f75fd435f7b1677a8d86b593f23f464e79e037029f55506b168d"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            1039,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -108506,15 +108857,15 @@
       "end": 26505100,
       "target_body_sha256": "1b40815f56386602af2e7b51d60eae0522a220ba74be166ff229ef5f760f4cfd",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 11221,
+        "offset": 9739,
         "length": 5196,
-        "body_sha256": "1b40815f56386602af2e7b51d60eae0522a220ba74be166ff229ef5f760f4cfd"
+        "body_sha256": "718606a045e87ed70a80d1ff84fedda7e098881e4bc11a4d92244e0d2bdb7271"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-rmp-struct-reader-1945b40",
         "label": "MessagePack struct reader of StakeDiscount (0x1945b40)",
@@ -108524,23 +108875,50 @@
         "end": 26505100,
         "target_body_sha256": "1b40815f56386602af2e7b51d60eae0522a220ba74be166ff229ef5f760f4cfd",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 166709,
+          "offset": 11221,
           "length": 5196,
-          "body_sha256": "72e9ed5c51f429afd0d62018eb9180ebe26bf984d04a860d1e2e4b940182a60b"
+          "body_sha256": "1b40815f56386602af2e7b51d60eae0522a220ba74be166ff229ef5f760f4cfd"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-          "pointer": [
-            "models",
-            995,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-rmp-struct-reader-1945b40",
+          "label": "MessagePack struct reader of StakeDiscount (0x1945b40)",
+          "component": "fees",
+          "target": "node115",
+          "start": 26499904,
+          "end": 26505100,
+          "target_body_sha256": "1b40815f56386602af2e7b51d60eae0522a220ba74be166ff229ef5f760f4cfd",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 166709,
+            "length": 5196,
+            "body_sha256": "72e9ed5c51f429afd0d62018eb9180ebe26bf984d04a860d1e2e4b940182a60b"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+            "pointer": [
+              "models",
+              995,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          7,
+          "relocations"
+        ]
       }
     },
     {
@@ -108552,15 +108930,15 @@
       "end": 26698022,
       "target_body_sha256": "36b366bce3792dd90a0129186ad0ebc14c5be3ae01582316513a0e20adb88a13",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 21055,
+        "offset": 19573,
         "length": 5318,
-        "body_sha256": "36b366bce3792dd90a0129186ad0ebc14c5be3ae01582316513a0e20adb88a13"
+        "body_sha256": "5eeffa4d5460c68a896b838fcb23acfcec95f24324b75a7605abf913c38108a3"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-rmp-struct-reader-1974c60",
         "label": "MessagePack struct reader of MmFees (0x1974c60)",
@@ -108570,23 +108948,50 @@
         "end": 26698022,
         "target_body_sha256": "36b366bce3792dd90a0129186ad0ebc14c5be3ae01582316513a0e20adb88a13",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 161391,
+          "offset": 21055,
           "length": 5318,
-          "body_sha256": "c995d600dccaaf870b035b8fe29caa1fe5d177b88000bb2e3abcb279c6e7bf39"
+          "body_sha256": "36b366bce3792dd90a0129186ad0ebc14c5be3ae01582316513a0e20adb88a13"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-          "pointer": [
-            "models",
-            994,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-rmp-struct-reader-1974c60",
+          "label": "MessagePack struct reader of MmFees (0x1974c60)",
+          "component": "fees",
+          "target": "node115",
+          "start": 26692704,
+          "end": 26698022,
+          "target_body_sha256": "36b366bce3792dd90a0129186ad0ebc14c5be3ae01582316513a0e20adb88a13",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 161391,
+            "length": 5318,
+            "body_sha256": "c995d600dccaaf870b035b8fe29caa1fe5d177b88000bb2e3abcb279c6e7bf39"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+            "pointer": [
+              "models",
+              994,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          9,
+          "relocations"
+        ]
       }
     },
     {
@@ -108960,22 +109365,49 @@
       "end": 27704757,
       "target_body_sha256": "8f1196e2724b83a65dbee3bbd5a23084f860af9ff46a3aa8a48e528ec325ad42",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 171905,
+        "offset": 61490,
         "length": 7269,
-        "body_sha256": "691da3ec80f5ec3acbb4ee1ddf117e9be0db1a0fb46853260443899f1b9a6747"
+        "body_sha256": "12c2d60bcc20190ab39e1dde3c9da4f65138190e4a3e0739ddafa825663654b0"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          996,
-          "fields"
+          "records",
+          14,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-1a6a150",
+        "label": "MessagePack struct reader of TokenSpec (0x1a6a150)",
+        "component": "assets",
+        "target": "node115",
+        "start": 27697488,
+        "end": 27704757,
+        "target_body_sha256": "8f1196e2724b83a65dbee3bbd5a23084f860af9ff46a3aa8a48e528ec325ad42",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 171905,
+          "length": 7269,
+          "body_sha256": "691da3ec80f5ec3acbb4ee1ddf117e9be0db1a0fb46853260443899f1b9a6747"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            996,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -109352,22 +109784,49 @@
       "end": 28782116,
       "target_body_sha256": "3af5618a892fa8cba0fbe6854e70051be4c38e4dede9a61c130e0d4efa94f30b",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 198994,
+        "offset": 47815,
         "length": 7588,
-        "body_sha256": "40134f9a4991a02f8b53d74159c54cc45b320352a135879c853c0bc84d16829a"
+        "body_sha256": "75712b212ac350d749f540b4fc7e93e312ede3e8ce8e0afb0021a5d93c961c49"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1001,
-          "fields"
+          "records",
+          13,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-1b71080",
+        "label": "Hip3Limits MessagePack reader, field names in the body (0x1b71080)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 28774528,
+        "end": 28782116,
+        "target_body_sha256": "3af5618a892fa8cba0fbe6854e70051be4c38e4dede9a61c130e0d4efa94f30b",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 198994,
+          "length": 7588,
+          "body_sha256": "40134f9a4991a02f8b53d74159c54cc45b320352a135879c853c0bc84d16829a"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            1001,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -110371,22 +110830,49 @@
       "end": 49851205,
       "target_body_sha256": "bd79520abc939a699d06597e877487b469fbfc1827875e53abd3f045ae6a6e87",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 386938,
+        "offset": 312464,
         "length": 565,
-        "body_sha256": "c0c86ca744c7f75fd435f7b1677a8d86b593f23f464e79e037029f55506b168d"
+        "body_sha256": "2cbd38359fd01a93a1bd77c3b6e2390dfe41a5b903c226a262e24fc9d20d3c7e"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1039,
-          "fields"
+          "records",
+          127,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-2f8a910",
+        "label": "MessagePack struct reader of TokenSpec (0x2f8a910)",
+        "component": "assets",
+        "target": "node115",
+        "start": 49850640,
+        "end": 49851205,
+        "target_body_sha256": "bd79520abc939a699d06597e877487b469fbfc1827875e53abd3f045ae6a6e87",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 386938,
+          "length": 565,
+          "body_sha256": "c0c86ca744c7f75fd435f7b1677a8d86b593f23f464e79e037029f55506b168d"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            1039,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -112004,15 +112490,15 @@
       "end": 50835820,
       "target_body_sha256": "a168b0b34ab125d3af6d45e412f0bc41e0acf01b36e77c6246550366425e98fc",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 159578,
+        "offset": 203128,
         "length": 5196,
-        "body_sha256": "a168b0b34ab125d3af6d45e412f0bc41e0acf01b36e77c6246550366425e98fc"
+        "body_sha256": "ff47cce77bea7aae3fa90c7c667fd8357ad2ecc0021aba5eda0f84f515144e1b"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-rmp-struct-reader-3079d20",
         "label": "MessagePack struct reader of StakeDiscount (0x3079d20)",
@@ -112022,23 +112508,50 @@
         "end": 50835820,
         "target_body_sha256": "a168b0b34ab125d3af6d45e412f0bc41e0acf01b36e77c6246550366425e98fc",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 166709,
+          "offset": 159578,
           "length": 5196,
-          "body_sha256": "72e9ed5c51f429afd0d62018eb9180ebe26bf984d04a860d1e2e4b940182a60b"
+          "body_sha256": "a168b0b34ab125d3af6d45e412f0bc41e0acf01b36e77c6246550366425e98fc"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-          "pointer": [
-            "models",
-            995,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-rmp-struct-reader-3079d20",
+          "label": "MessagePack struct reader of StakeDiscount (0x3079d20)",
+          "component": "fees",
+          "target": "node115",
+          "start": 50830624,
+          "end": 50835820,
+          "target_body_sha256": "a168b0b34ab125d3af6d45e412f0bc41e0acf01b36e77c6246550366425e98fc",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 166709,
+            "length": 5196,
+            "body_sha256": "72e9ed5c51f429afd0d62018eb9180ebe26bf984d04a860d1e2e4b940182a60b"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+            "pointer": [
+              "models",
+              995,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          87,
+          "relocations"
+        ]
       }
     },
     {
@@ -112250,22 +112763,49 @@
       "end": 51241908,
       "target_body_sha256": "01d1dc2c0cc40d07388effd79ca201b0f2b73100f3c6346cf8de6c95675fbebb",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 198994,
+        "offset": 230192,
         "length": 7588,
-        "body_sha256": "40134f9a4991a02f8b53d74159c54cc45b320352a135879c853c0bc84d16829a"
+        "body_sha256": "4ed21c7a413841b81a5a6af3d4f6042bdc689211e57ff703e47216673b091b80"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1001,
-          "fields"
+          "records",
+          118,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-30dc610",
+        "label": "Hip3Limits MessagePack reader, field names in the body (0x30dc610)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 51234320,
+        "end": 51241908,
+        "target_body_sha256": "01d1dc2c0cc40d07388effd79ca201b0f2b73100f3c6346cf8de6c95675fbebb",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 198994,
+          "length": 7588,
+          "body_sha256": "40134f9a4991a02f8b53d74159c54cc45b320352a135879c853c0bc84d16829a"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            1001,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -112277,22 +112817,49 @@
       "end": 51422053,
       "target_body_sha256": "b6767dbb06299ad517b63a54adc4fa844f50c408ce7b0e7a0cf97148edefe1f3",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 171905,
+        "offset": 347941,
         "length": 7269,
-        "body_sha256": "691da3ec80f5ec3acbb4ee1ddf117e9be0db1a0fb46853260443899f1b9a6747"
+        "body_sha256": "feb8069a16552f49be631cda2b00ee6dae7079a7759cd4bfae5db3bf39fb3196"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          996,
-          "fields"
+          "records",
+          138,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-3108700",
+        "label": "MessagePack struct reader of TokenSpec (0x3108700)",
+        "component": "assets",
+        "target": "node115",
+        "start": 51414784,
+        "end": 51422053,
+        "target_body_sha256": "b6767dbb06299ad517b63a54adc4fa844f50c408ce7b0e7a0cf97148edefe1f3",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 171905,
+          "length": 7269,
+          "body_sha256": "691da3ec80f5ec3acbb4ee1ddf117e9be0db1a0fb46853260443899f1b9a6747"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            996,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -112639,15 +113206,15 @@
       "end": 52038150,
       "target_body_sha256": "69b7deb1c7172ea6983600541a3233bb1c1827e8985d92301c77a240eafe406d",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 173239,
+        "offset": 220097,
         "length": 5318,
-        "body_sha256": "69b7deb1c7172ea6983600541a3233bb1c1827e8985d92301c77a240eafe406d"
+        "body_sha256": "0b9b8e1cca82af628983c943ba7bdd114de930cffd2fa6d3bf4453c3f6fe62c5"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-rmp-struct-reader-319f540",
         "label": "MessagePack struct reader of MmFees (0x319f540)",
@@ -112657,23 +113224,50 @@
         "end": 52038150,
         "target_body_sha256": "69b7deb1c7172ea6983600541a3233bb1c1827e8985d92301c77a240eafe406d",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 161391,
+          "offset": 173239,
           "length": 5318,
-          "body_sha256": "c995d600dccaaf870b035b8fe29caa1fe5d177b88000bb2e3abcb279c6e7bf39"
+          "body_sha256": "69b7deb1c7172ea6983600541a3233bb1c1827e8985d92301c77a240eafe406d"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-          "pointer": [
-            "models",
-            994,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-rmp-struct-reader-319f540",
+          "label": "MessagePack struct reader of MmFees (0x319f540)",
+          "component": "fees",
+          "target": "node115",
+          "start": 52032832,
+          "end": 52038150,
+          "target_body_sha256": "69b7deb1c7172ea6983600541a3233bb1c1827e8985d92301c77a240eafe406d",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 161391,
+            "length": 5318,
+            "body_sha256": "c995d600dccaaf870b035b8fe29caa1fe5d177b88000bb2e3abcb279c6e7bf39"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+            "pointer": [
+              "models",
+              994,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          90,
+          "relocations"
+        ]
       }
     },
     {
@@ -115613,15 +116207,15 @@
       "end": 76474428,
       "target_body_sha256": "330b10d055eaf37d76cd33f89ef6f0247a175ca1fa6a3e477d64db7c03d870f2",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 339707,
+        "offset": 431848,
         "length": 5196,
-        "body_sha256": "330b10d055eaf37d76cd33f89ef6f0247a175ca1fa6a3e477d64db7c03d870f2"
+        "body_sha256": "522fe126f8103da4dd855c4e63c32e37d9f7122bf641ad93e5c81e377ff86232"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-rmp-struct-reader-48ed3f0",
         "label": "MessagePack struct reader of StakeDiscount (0x48ed3f0)",
@@ -115631,23 +116225,50 @@
         "end": 76474428,
         "target_body_sha256": "330b10d055eaf37d76cd33f89ef6f0247a175ca1fa6a3e477d64db7c03d870f2",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 166709,
+          "offset": 339707,
           "length": 5196,
-          "body_sha256": "72e9ed5c51f429afd0d62018eb9180ebe26bf984d04a860d1e2e4b940182a60b"
+          "body_sha256": "330b10d055eaf37d76cd33f89ef6f0247a175ca1fa6a3e477d64db7c03d870f2"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-          "pointer": [
-            "models",
-            995,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-rmp-struct-reader-48ed3f0",
+          "label": "MessagePack struct reader of StakeDiscount (0x48ed3f0)",
+          "component": "fees",
+          "target": "node115",
+          "start": 76469232,
+          "end": 76474428,
+          "target_body_sha256": "330b10d055eaf37d76cd33f89ef6f0247a175ca1fa6a3e477d64db7c03d870f2",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 166709,
+            "length": 5196,
+            "body_sha256": "72e9ed5c51f429afd0d62018eb9180ebe26bf984d04a860d1e2e4b940182a60b"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+            "pointer": [
+              "models",
+              995,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          189,
+          "relocations"
+        ]
       }
     },
     {
@@ -115878,15 +116499,15 @@
       "end": 77119958,
       "target_body_sha256": "e5b03e906fa6bde445d8be2b8beb16cfaf84b5b4a7218bb28a2030d5bb3c0a11",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 350572,
+        "offset": 442713,
         "length": 5318,
-        "body_sha256": "e5b03e906fa6bde445d8be2b8beb16cfaf84b5b4a7218bb28a2030d5bb3c0a11"
+        "body_sha256": "7df2ab48ff67efd13585c8c9d0d025969304821990d0b99d45b601a0874aff99"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "node115-fp-elf-rmp-struct-reader-498ad10",
         "label": "MessagePack struct reader of MmFees (0x498ad10)",
@@ -115896,23 +116517,50 @@
         "end": 77119958,
         "target_body_sha256": "e5b03e906fa6bde445d8be2b8beb16cfaf84b5b4a7218bb28a2030d5bb3c0a11",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 161391,
+          "offset": 350572,
           "length": 5318,
-          "body_sha256": "c995d600dccaaf870b035b8fe29caa1fe5d177b88000bb2e3abcb279c6e7bf39"
+          "body_sha256": "e5b03e906fa6bde445d8be2b8beb16cfaf84b5b4a7218bb28a2030d5bb3c0a11"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
-          "pointer": [
-            "models",
-            994,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "node115-fp-elf-rmp-struct-reader-498ad10",
+          "label": "MessagePack struct reader of MmFees (0x498ad10)",
+          "component": "fees",
+          "target": "node115",
+          "start": 77114640,
+          "end": 77119958,
+          "target_body_sha256": "e5b03e906fa6bde445d8be2b8beb16cfaf84b5b4a7218bb28a2030d5bb3c0a11",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 161391,
+            "length": 5318,
+            "body_sha256": "c995d600dccaaf870b035b8fe29caa1fe5d177b88000bb2e3abcb279c6e7bf39"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+            "pointer": [
+              "models",
+              994,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          191,
+          "relocations"
+        ]
       }
     },
     {
@@ -115978,22 +116626,49 @@
       "end": 77583028,
       "target_body_sha256": "942c18f326bd2dba5bdd44dda27cdf5cf938147016beafe95ead1848c7bfe963",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 198994,
+        "offset": 448560,
         "length": 7588,
-        "body_sha256": "40134f9a4991a02f8b53d74159c54cc45b320352a135879c853c0bc84d16829a"
+        "body_sha256": "e97e756ef78a0c9d9987bb8b2e0911215c3b6a354d4be90d6a911e74132cd03b"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1001,
-          "fields"
+          "records",
+          213,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-49fb510",
+        "label": "Hip3Limits MessagePack reader, field names in the body (0x49fb510)",
+        "component": "dex-registry",
+        "target": "node115",
+        "start": 77575440,
+        "end": 77583028,
+        "target_body_sha256": "942c18f326bd2dba5bdd44dda27cdf5cf938147016beafe95ead1848c7bfe963",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 198994,
+          "length": 7588,
+          "body_sha256": "40134f9a4991a02f8b53d74159c54cc45b320352a135879c853c0bc84d16829a"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            1001,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -116613,22 +117288,49 @@
       "end": 79066037,
       "target_body_sha256": "03acba22cf3fa47cde72086a8d3b96528b254e5bd45c762350df29842574f5b9",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 171905,
+        "offset": 735997,
         "length": 7269,
-        "body_sha256": "691da3ec80f5ec3acbb4ee1ddf117e9be0db1a0fb46853260443899f1b9a6747"
+        "body_sha256": "b3b2bec66852ab646387aa2012635d276eaf8ece5cbd4d6f2ced1fa88353ddd3"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          996,
-          "fields"
+          "records",
+          280,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-fp-elf-rmp-struct-reader-4b65750",
+        "label": "MessagePack struct reader of TokenSpec (0x4b65750)",
+        "component": "assets",
+        "target": "node115",
+        "start": 79058768,
+        "end": 79066037,
+        "target_body_sha256": "03acba22cf3fa47cde72086a8d3b96528b254e5bd45c762350df29842574f5b9",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 171905,
+          "length": 7269,
+          "body_sha256": "691da3ec80f5ec3acbb4ee1ddf117e9be0db1a0fb46853260443899f1b9a6747"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE, STT_FUNC, struct name text, or call from a reader with it, and panic location constants",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-struct-readers/records.json",
+          "pointer": [
+            "models",
+            996,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -123186,15 +123888,15 @@
       "end": 25194815,
       "target_body_sha256": "af0735da7562ed943a8460b36dba594b8c5b7ec5a7d9df6bf2525e72c8c68414",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 412,
+        "offset": 0,
         "length": 511,
-        "body_sha256": "af0735da7562ed943a8460b36dba594b8c5b7ec5a7d9df6bf2525e72c8c68414"
+        "body_sha256": "78b983699a4a4e67b428cc45fe3fc0474a6bf86307016dc17ae0f2b39539c7cd"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-message-readers-1806f40",
         "label": "MessagePack struct reader of FeeTiers family (0x1806f40)",
@@ -123204,23 +123906,50 @@
         "end": 25194815,
         "target_body_sha256": "af0735da7562ed943a8460b36dba594b8c5b7ec5a7d9df6bf2525e72c8c68414",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 820882,
+          "offset": 412,
           "length": 511,
-          "body_sha256": "7b79df5c160cdc88feea563e773c2d7a600c138af8bc2df4cae9bb0af0d48c2e"
+          "body_sha256": "af0735da7562ed943a8460b36dba594b8c5b7ec5a7d9df6bf2525e72c8c68414"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-          "pointer": [
-            "models",
-            2491,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-message-readers-1806f40",
+          "label": "MessagePack struct reader of FeeTiers family (0x1806f40)",
+          "component": "fees",
+          "target": "node115",
+          "start": 25194304,
+          "end": 25194815,
+          "target_body_sha256": "af0735da7562ed943a8460b36dba594b8c5b7ec5a7d9df6bf2525e72c8c68414",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 820882,
+            "length": 511,
+            "body_sha256": "7b79df5c160cdc88feea563e773c2d7a600c138af8bc2df4cae9bb0af0d48c2e"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+            "pointer": [
+              "models",
+              2491,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
       }
     },
     {
@@ -124841,15 +125570,15 @@
       "end": 26585262,
       "target_body_sha256": "05c66613946cf93adf1dfb7347b8543bc063944fcde95a8b4dd4cc96e99af81b",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 16417,
+        "offset": 14935,
         "length": 4638,
-        "body_sha256": "05c66613946cf93adf1dfb7347b8543bc063944fcde95a8b4dd4cc96e99af81b"
+        "body_sha256": "60a63a649ce0fc31b48e893133ef0c6017223a8177ef9b04202cc2a93d6b8e6a"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-message-readers-1959690",
         "label": "MessagePack struct reader of StakeDiscountTiers family (0x1959690)",
@@ -124859,23 +125588,50 @@
         "end": 26585262,
         "target_body_sha256": "05c66613946cf93adf1dfb7347b8543bc063944fcde95a8b4dd4cc96e99af81b",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 782516,
+          "offset": 16417,
           "length": 4638,
-          "body_sha256": "db9b594199b8988b93c6605feecefcfb70cd2c230ed77ec3a137d210d01abc33"
+          "body_sha256": "05c66613946cf93adf1dfb7347b8543bc063944fcde95a8b4dd4cc96e99af81b"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-          "pointer": [
-            "models",
-            2473,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-message-readers-1959690",
+          "label": "MessagePack struct reader of StakeDiscountTiers family (0x1959690)",
+          "component": "fees",
+          "target": "node115",
+          "start": 26580624,
+          "end": 26585262,
+          "target_body_sha256": "05c66613946cf93adf1dfb7347b8543bc063944fcde95a8b4dd4cc96e99af81b",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 782516,
+            "length": 4638,
+            "body_sha256": "db9b594199b8988b93c6605feecefcfb70cd2c230ed77ec3a137d210d01abc33"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+            "pointer": [
+              "models",
+              2473,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          8,
+          "relocations"
+        ]
       }
     },
     {
@@ -125103,15 +125859,15 @@
       "end": 27269444,
       "target_body_sha256": "9dabb839c6f7b44cb5c0276577b6034595eceae382a01b4e017cf8606bb284eb",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 26373,
+        "offset": 39094,
         "length": 6020,
-        "body_sha256": "9dabb839c6f7b44cb5c0276577b6034595eceae382a01b4e017cf8606bb284eb"
+        "body_sha256": "37ccdebc19aaf52ea57f8ed2fb4d95bd45a7ee687cf4d9a3b9d938624329fbbd"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-message-readers-1a001c0",
         "label": "MessagePack struct reader of FeeTiers family (0x1a001c0)",
@@ -125121,23 +125877,50 @@
         "end": 27269444,
         "target_body_sha256": "9dabb839c6f7b44cb5c0276577b6034595eceae382a01b4e017cf8606bb284eb",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 593705,
+          "offset": 26373,
           "length": 6020,
-          "body_sha256": "1c30ae8a2e244e10c9cd21bea59bd80382445f703b2925a40777c5c260dfe802"
+          "body_sha256": "9dabb839c6f7b44cb5c0276577b6034595eceae382a01b4e017cf8606bb284eb"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-          "pointer": [
-            "models",
-            2436,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-message-readers-1a001c0",
+          "label": "MessagePack struct reader of FeeTiers family (0x1a001c0)",
+          "component": "fees",
+          "target": "node115",
+          "start": 27263424,
+          "end": 27269444,
+          "target_body_sha256": "9dabb839c6f7b44cb5c0276577b6034595eceae382a01b4e017cf8606bb284eb",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 593705,
+            "length": 6020,
+            "body_sha256": "1c30ae8a2e244e10c9cd21bea59bd80382445f703b2925a40777c5c260dfe802"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+            "pointer": [
+              "models",
+              2436,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          12,
+          "relocations"
+        ]
       }
     },
     {
@@ -126060,15 +126843,15 @@
       "end": 49854927,
       "target_body_sha256": "64e6b67e2b78e09507f2fcbdd2dbac6626fb9dd4065f04dfe51d298efc533923",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 142367,
+        "offset": 179538,
         "length": 511,
-        "body_sha256": "64e6b67e2b78e09507f2fcbdd2dbac6626fb9dd4065f04dfe51d298efc533923"
+        "body_sha256": "a324b7b9c69ba5273e354beb29aefd8d733a36b64bfa3bde519b6249af87af48"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-message-readers-2f8b7d0",
         "label": "MessagePack struct reader of FeeTiers family (0x2f8b7d0)",
@@ -126078,23 +126861,50 @@
         "end": 49854927,
         "target_body_sha256": "64e6b67e2b78e09507f2fcbdd2dbac6626fb9dd4065f04dfe51d298efc533923",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 820882,
+          "offset": 142367,
           "length": 511,
-          "body_sha256": "7b79df5c160cdc88feea563e773c2d7a600c138af8bc2df4cae9bb0af0d48c2e"
+          "body_sha256": "64e6b67e2b78e09507f2fcbdd2dbac6626fb9dd4065f04dfe51d298efc533923"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-          "pointer": [
-            "models",
-            2491,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-message-readers-2f8b7d0",
+          "label": "MessagePack struct reader of FeeTiers family (0x2f8b7d0)",
+          "component": "fees",
+          "target": "node115",
+          "start": 49854416,
+          "end": 49854927,
+          "target_body_sha256": "64e6b67e2b78e09507f2fcbdd2dbac6626fb9dd4065f04dfe51d298efc533923",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 820882,
+            "length": 511,
+            "body_sha256": "7b79df5c160cdc88feea563e773c2d7a600c138af8bc2df4cae9bb0af0d48c2e"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+            "pointer": [
+              "models",
+              2491,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          74,
+          "relocations"
+        ]
       }
     },
     {
@@ -128174,15 +128984,15 @@
       "end": 52745028,
       "target_body_sha256": "b3e685e83e4a8fdb7065ae4d62d21daffee11956333ceea809e00db1ed814f7a",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 193975,
+        "offset": 246045,
         "length": 6020,
-        "body_sha256": "b3e685e83e4a8fdb7065ae4d62d21daffee11956333ceea809e00db1ed814f7a"
+        "body_sha256": "ec6a69cb75f9489684b4253ddcf81e3c598da6b4894df2951594d1bc267e5c00"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-message-readers-324bbc0",
         "label": "MessagePack struct reader of FeeTiers family (0x324bbc0)",
@@ -128192,23 +129002,50 @@
         "end": 52745028,
         "target_body_sha256": "b3e685e83e4a8fdb7065ae4d62d21daffee11956333ceea809e00db1ed814f7a",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 593705,
+          "offset": 193975,
           "length": 6020,
-          "body_sha256": "1c30ae8a2e244e10c9cd21bea59bd80382445f703b2925a40777c5c260dfe802"
+          "body_sha256": "b3e685e83e4a8fdb7065ae4d62d21daffee11956333ceea809e00db1ed814f7a"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-          "pointer": [
-            "models",
-            2436,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-message-readers-324bbc0",
+          "label": "MessagePack struct reader of FeeTiers family (0x324bbc0)",
+          "component": "fees",
+          "target": "node115",
+          "start": 52739008,
+          "end": 52745028,
+          "target_body_sha256": "b3e685e83e4a8fdb7065ae4d62d21daffee11956333ceea809e00db1ed814f7a",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 593705,
+            "length": 6020,
+            "body_sha256": "1c30ae8a2e244e10c9cd21bea59bd80382445f703b2925a40777c5c260dfe802"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+            "pointer": [
+              "models",
+              2436,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          95,
+          "relocations"
+        ]
       }
     },
     {
@@ -128428,15 +129265,15 @@
       "end": 53415038,
       "target_body_sha256": "05946b1e5e06dc19cff2d31a11266e7839e6b24dee48039b9cdcf82174dd541c",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 199995,
+        "offset": 260412,
         "length": 4638,
-        "body_sha256": "05946b1e5e06dc19cff2d31a11266e7839e6b24dee48039b9cdcf82174dd541c"
+        "body_sha256": "c9a283b4abf013c61c3fde70d82a0ddbc97ef3f0638ac1662fe36f774d8b8313"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-message-readers-32efa60",
         "label": "MessagePack struct reader of StakeDiscountTiers family (0x32efa60)",
@@ -128446,23 +129283,50 @@
         "end": 53415038,
         "target_body_sha256": "05946b1e5e06dc19cff2d31a11266e7839e6b24dee48039b9cdcf82174dd541c",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 782516,
+          "offset": 199995,
           "length": 4638,
-          "body_sha256": "db9b594199b8988b93c6605feecefcfb70cd2c230ed77ec3a137d210d01abc33"
+          "body_sha256": "05946b1e5e06dc19cff2d31a11266e7839e6b24dee48039b9cdcf82174dd541c"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-          "pointer": [
-            "models",
-            2473,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-message-readers-32efa60",
+          "label": "MessagePack struct reader of StakeDiscountTiers family (0x32efa60)",
+          "component": "fees",
+          "target": "node115",
+          "start": 53410400,
+          "end": 53415038,
+          "target_body_sha256": "05946b1e5e06dc19cff2d31a11266e7839e6b24dee48039b9cdcf82174dd541c",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 782516,
+            "length": 4638,
+            "body_sha256": "db9b594199b8988b93c6605feecefcfb70cd2c230ed77ec3a137d210d01abc33"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+            "pointer": [
+              "models",
+              2473,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          97,
+          "relocations"
+        ]
       }
     },
     {
@@ -129817,15 +130681,15 @@
       "end": 75360015,
       "target_body_sha256": "69fc9496a299227d40e6dc17b7e86502bd87f66ea4b8f3e7ce4736ba3e3aae7b",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 324610,
+        "offset": 411515,
         "length": 511,
-        "body_sha256": "69fc9496a299227d40e6dc17b7e86502bd87f66ea4b8f3e7ce4736ba3e3aae7b"
+        "body_sha256": "768b63d5b6eed1807c3b9baacce31f5a35153d0618a243ad8a548e2afc65c09c"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-message-readers-47de510",
         "label": "MessagePack struct reader of FeeTiers family (0x47de510)",
@@ -129835,23 +130699,50 @@
         "end": 75360015,
         "target_body_sha256": "69fc9496a299227d40e6dc17b7e86502bd87f66ea4b8f3e7ce4736ba3e3aae7b",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 820882,
+          "offset": 324610,
           "length": 511,
-          "body_sha256": "7b79df5c160cdc88feea563e773c2d7a600c138af8bc2df4cae9bb0af0d48c2e"
+          "body_sha256": "69fc9496a299227d40e6dc17b7e86502bd87f66ea4b8f3e7ce4736ba3e3aae7b"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-          "pointer": [
-            "models",
-            2491,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-message-readers-47de510",
+          "label": "MessagePack struct reader of FeeTiers family (0x47de510)",
+          "component": "fees",
+          "target": "node115",
+          "start": 75359504,
+          "end": 75360015,
+          "target_body_sha256": "69fc9496a299227d40e6dc17b7e86502bd87f66ea4b8f3e7ce4736ba3e3aae7b",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 820882,
+            "length": 511,
+            "body_sha256": "7b79df5c160cdc88feea563e773c2d7a600c138af8bc2df4cae9bb0af0d48c2e"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+            "pointer": [
+              "models",
+              2491,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          179,
+          "relocations"
+        ]
       }
     },
     {
@@ -132255,15 +133146,15 @@
       "end": 78631806,
       "target_body_sha256": "7ffdb79495e3407291eef53678ce8a91e448049cf1a2f90e67895917c4df37d7",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 355890,
+        "offset": 472797,
         "length": 4638,
-        "body_sha256": "7ffdb79495e3407291eef53678ce8a91e448049cf1a2f90e67895917c4df37d7"
+        "body_sha256": "3c75b12f040f27ea14dfcb03ebccf10f5dabc03bb3b701689d0130df82239445"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-message-readers-4afc160",
         "label": "MessagePack struct reader of StakeDiscountTiers family (0x4afc160)",
@@ -132273,23 +133164,50 @@
         "end": 78631806,
         "target_body_sha256": "7ffdb79495e3407291eef53678ce8a91e448049cf1a2f90e67895917c4df37d7",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 782516,
+          "offset": 355890,
           "length": 4638,
-          "body_sha256": "db9b594199b8988b93c6605feecefcfb70cd2c230ed77ec3a137d210d01abc33"
+          "body_sha256": "7ffdb79495e3407291eef53678ce8a91e448049cf1a2f90e67895917c4df37d7"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-          "pointer": [
-            "models",
-            2473,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-message-readers-4afc160",
+          "label": "MessagePack struct reader of StakeDiscountTiers family (0x4afc160)",
+          "component": "fees",
+          "target": "node115",
+          "start": 78627168,
+          "end": 78631806,
+          "target_body_sha256": "7ffdb79495e3407291eef53678ce8a91e448049cf1a2f90e67895917c4df37d7",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 782516,
+            "length": 4638,
+            "body_sha256": "db9b594199b8988b93c6605feecefcfb70cd2c230ed77ec3a137d210d01abc33"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+            "pointer": [
+              "models",
+              2473,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          195,
+          "relocations"
+        ]
       }
     },
     {
@@ -132301,15 +133219,15 @@
       "end": 78693060,
       "target_body_sha256": "374122e46b2a4d369c3f43ced8c9cbb3094c74f03e3d503e7a6742c8a50b99cb",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 360528,
+        "offset": 477435,
         "length": 6020,
-        "body_sha256": "374122e46b2a4d369c3f43ced8c9cbb3094c74f03e3d503e7a6742c8a50b99cb"
+        "body_sha256": "3adc0a46788ca2f97ff2e6f925daa84678f6bed03da078573d7f37513b50a027"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-message-readers-4b0ab40",
         "label": "MessagePack struct reader of FeeTiers family (0x4b0ab40)",
@@ -132319,23 +133237,50 @@
         "end": 78693060,
         "target_body_sha256": "374122e46b2a4d369c3f43ced8c9cbb3094c74f03e3d503e7a6742c8a50b99cb",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 593705,
+          "offset": 360528,
           "length": 6020,
-          "body_sha256": "1c30ae8a2e244e10c9cd21bea59bd80382445f703b2925a40777c5c260dfe802"
+          "body_sha256": "374122e46b2a4d369c3f43ced8c9cbb3094c74f03e3d503e7a6742c8a50b99cb"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
-          "pointer": [
-            "models",
-            2436,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-message-readers-4b0ab40",
+          "label": "MessagePack struct reader of FeeTiers family (0x4b0ab40)",
+          "component": "fees",
+          "target": "node115",
+          "start": 78687040,
+          "end": 78693060,
+          "target_body_sha256": "374122e46b2a4d369c3f43ced8c9cbb3094c74f03e3d503e7a6742c8a50b99cb",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 593705,
+            "length": 6020,
+            "body_sha256": "1c30ae8a2e244e10c9cd21bea59bd80382445f703b2925a40777c5c260dfe802"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-message-readers/records.json",
+            "pointer": [
+              "models",
+              2436,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          196,
+          "relocations"
+        ]
       }
     },
     {
@@ -141428,22 +142373,49 @@
       "end": 25419213,
       "target_body_sha256": "6b63b9ee36fa408b93a27d8070b53523d56984ed9091a513950f38ced56bbe9e",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 481869,
+        "offset": 11240,
         "length": 1053,
-        "body_sha256": "442ba9efe9f19310a6e3cd98a67f5260f882db024fe01d97f52d2128c4124d51"
+        "body_sha256": "6e1fdc8ceaf6b085578f465a9458712980e2e04a49de8d285455c0abc825f2d6"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1072,
-          "fields"
+          "records",
+          5,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "elf-rmp-action-readers-183d9b0",
+        "label": "MessagePack action reader of RegisterAssetRequest2 family (0x183d9b0)",
+        "component": "assets",
+        "target": "node115",
+        "start": 25418160,
+        "end": 25419213,
+        "target_body_sha256": "6b63b9ee36fa408b93a27d8070b53523d56984ed9091a513950f38ced56bbe9e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 481869,
+          "length": 1053,
+          "body_sha256": "442ba9efe9f19310a6e3cd98a67f5260f882db024fe01d97f52d2128c4124d51"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+          "pointer": [
+            "models",
+            1072,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -143442,22 +144414,49 @@
       "end": 27488214,
       "target_body_sha256": "cdbd4b3ace457ca3306ae5a9b8492a11a9e0e95b5eeea16d54f23d46272b9184",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 246870,
+        "offset": 45974,
         "length": 8278,
-        "body_sha256": "74fa51c8750b38c1de966d970a9a44ba6ec279acd6f2955c25ac9c6cab3d2775"
+        "body_sha256": "05f04109e377a1d7e580635ecff692f5adfbb0ad3552986cd111648797ee4a0f"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1023,
-          "fields"
+          "records",
+          12,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "elf-rmp-action-readers-1a34f80",
+        "label": "MessagePack action reader of RegisterAssetRequest2 family (0x1a34f80)",
+        "component": "assets",
+        "target": "node115",
+        "start": 27479936,
+        "end": 27488214,
+        "target_body_sha256": "cdbd4b3ace457ca3306ae5a9b8492a11a9e0e95b5eeea16d54f23d46272b9184",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 246870,
+          "length": 8278,
+          "body_sha256": "74fa51c8750b38c1de966d970a9a44ba6ec279acd6f2955c25ac9c6cab3d2775"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+          "pointer": [
+            "models",
+            1023,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -144008,41 +145007,68 @@
       "end": 28583034,
       "target_body_sha256": "ef545de48426d842deb9be0a5b83053355a3dece54ef7db27a11e923e0fff157",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 45146,
+        "offset": 65066,
         "length": 6842,
-        "body_sha256": "ef545de48426d842deb9be0a5b83053355a3dece54ef7db27a11e923e0fff157"
+        "body_sha256": "066881a5cc6506975e11eade16895a4149695556b3eafe0abd10d644a5f7bb15"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-action-readers-1b409c0",
         "label": "MessagePack action reader of SubBuilder family (0x1b409c0)",
-        "component": "fees",
+        "component": "orderbook",
         "target": "node115",
         "start": 28576192,
         "end": 28583034,
         "target_body_sha256": "ef545de48426d842deb9be0a5b83053355a3dece54ef7db27a11e923e0fff157",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 388121,
+          "offset": 45146,
           "length": 6842,
-          "body_sha256": "82e9aac6b6d02d8ca5a084c55502f59f97d82a35da6747a80a988f8c026a87a3"
+          "body_sha256": "ef545de48426d842deb9be0a5b83053355a3dece54ef7db27a11e923e0fff157"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
-          "pointer": [
-            "models",
-            1051,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-action-readers-1b409c0",
+          "label": "MessagePack action reader of SubBuilder family (0x1b409c0)",
+          "component": "fees",
+          "target": "node115",
+          "start": 28576192,
+          "end": 28583034,
+          "target_body_sha256": "ef545de48426d842deb9be0a5b83053355a3dece54ef7db27a11e923e0fff157",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 388121,
+            "length": 6842,
+            "body_sha256": "82e9aac6b6d02d8ca5a084c55502f59f97d82a35da6747a80a988f8c026a87a3"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+            "pointer": [
+              "models",
+              1051,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          16,
+          "relocations"
+        ]
       }
     },
     {
@@ -145326,22 +146352,49 @@
       "end": 50088749,
       "target_body_sha256": "b5fa277415ee743c8bae819b71b981ed200da65d108b5a39b4fb0bedc069928a",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 481869,
+        "offset": 315943,
         "length": 1053,
-        "body_sha256": "442ba9efe9f19310a6e3cd98a67f5260f882db024fe01d97f52d2128c4124d51"
+        "body_sha256": "92aca3a80af2ca68b9e279f4fadaf51d7b2ce0d38e1fadc7b2e4cc2d6201ddb3"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1072,
-          "fields"
+          "records",
+          130,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "elf-rmp-action-readers-2fc4710",
+        "label": "MessagePack action reader of RegisterAssetRequest2 family (0x2fc4710)",
+        "component": "assets",
+        "target": "node115",
+        "start": 50087696,
+        "end": 50088749,
+        "target_body_sha256": "b5fa277415ee743c8bae819b71b981ed200da65d108b5a39b4fb0bedc069928a",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 481869,
+          "length": 1053,
+          "body_sha256": "442ba9efe9f19310a6e3cd98a67f5260f882db024fe01d97f52d2128c4124d51"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+          "pointer": [
+            "models",
+            1072,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -147749,41 +148802,68 @@
       "end": 52215866,
       "target_body_sha256": "2da5047b6f3d4c4171795406dd28e7a33ae0eb32c76d7bb81cf6a158727c0d41",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 182845,
+        "offset": 229703,
         "length": 6842,
-        "body_sha256": "2da5047b6f3d4c4171795406dd28e7a33ae0eb32c76d7bb81cf6a158727c0d41"
+        "body_sha256": "01dea5157573e426c3e7ee82a3a7629bcbec065cfd6f76f5ed87c1afa7c20387"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-action-readers-31ca580",
         "label": "MessagePack action reader of SubBuilder family (0x31ca580)",
-        "component": "fees",
+        "component": "orderbook",
         "target": "node115",
         "start": 52209024,
         "end": 52215866,
         "target_body_sha256": "2da5047b6f3d4c4171795406dd28e7a33ae0eb32c76d7bb81cf6a158727c0d41",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 388121,
+          "offset": 182845,
           "length": 6842,
-          "body_sha256": "82e9aac6b6d02d8ca5a084c55502f59f97d82a35da6747a80a988f8c026a87a3"
+          "body_sha256": "2da5047b6f3d4c4171795406dd28e7a33ae0eb32c76d7bb81cf6a158727c0d41"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
-          "pointer": [
-            "models",
-            1051,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-action-readers-31ca580",
+          "label": "MessagePack action reader of SubBuilder family (0x31ca580)",
+          "component": "fees",
+          "target": "node115",
+          "start": 52209024,
+          "end": 52215866,
+          "target_body_sha256": "2da5047b6f3d4c4171795406dd28e7a33ae0eb32c76d7bb81cf6a158727c0d41",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 388121,
+            "length": 6842,
+            "body_sha256": "82e9aac6b6d02d8ca5a084c55502f59f97d82a35da6747a80a988f8c026a87a3"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+            "pointer": [
+              "models",
+              1051,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          92,
+          "relocations"
+        ]
       }
     },
     {
@@ -147795,22 +148875,49 @@
       "end": 52224150,
       "target_body_sha256": "ce5143c2e4f603e5e4a3bfda2c596a85aa706661bfe0c0e2e72f284ed022ea96",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 246870,
+        "offset": 398357,
         "length": 8278,
-        "body_sha256": "74fa51c8750b38c1de966d970a9a44ba6ec279acd6f2955c25ac9c6cab3d2775"
+        "body_sha256": "6ef3a7745fe1a212be6f1b1e93ea4a55c64a2c290ef35a2023244f7b0700b36c"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1023,
-          "fields"
+          "records",
+          143,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "elf-rmp-action-readers-31cc040",
+        "label": "MessagePack action reader of RegisterAssetRequest2 family (0x31cc040)",
+        "component": "assets",
+        "target": "node115",
+        "start": 52215872,
+        "end": 52224150,
+        "target_body_sha256": "ce5143c2e4f603e5e4a3bfda2c596a85aa706661bfe0c0e2e72f284ed022ea96",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 246870,
+          "length": 8278,
+          "body_sha256": "74fa51c8750b38c1de966d970a9a44ba6ec279acd6f2955c25ac9c6cab3d2775"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+          "pointer": [
+            "models",
+            1023,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -149540,22 +150647,49 @@
       "end": 75587245,
       "target_body_sha256": "94f52aacd1de65289860c9760708a2af53636a4cc7fafa4263a94cafe7833548",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 481869,
+        "offset": 638963,
         "length": 1053,
-        "body_sha256": "442ba9efe9f19310a6e3cd98a67f5260f882db024fe01d97f52d2128c4124d51"
+        "body_sha256": "c28b3fd43903f832b1738be2f4639f3c0af7c1665a423c13f52f72eb84fe5769"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1072,
-          "fields"
+          "records",
+          265,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "elf-rmp-action-readers-4815a90",
+        "label": "MessagePack action reader of RegisterAssetRequest2 family (0x4815a90)",
+        "component": "assets",
+        "target": "node115",
+        "start": 75586192,
+        "end": 75587245,
+        "target_body_sha256": "94f52aacd1de65289860c9760708a2af53636a4cc7fafa4263a94cafe7833548",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 481869,
+          "length": 1053,
+          "body_sha256": "442ba9efe9f19310a6e3cd98a67f5260f882db024fe01d97f52d2128c4124d51"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+          "pointer": [
+            "models",
+            1072,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -152257,41 +153391,68 @@
       "end": 78884362,
       "target_body_sha256": "5eb2fdb922460f50d2b597e78cb892ab5b09275a856c36117712d0a2fbb15769",
       "source": {
-        "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 375013,
+        "offset": 500911,
         "length": 6842,
-        "body_sha256": "5eb2fdb922460f50d2b597e78cb892ab5b09275a856c36117712d0a2fbb15769"
+        "body_sha256": "8bd37affd5e407c2ed94a559c9811371d68b6970494b96f701d78ace992a4c45"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
       "prior_candidate": {
         "id": "elf-rmp-action-readers-4b39350",
         "label": "MessagePack action reader of SubBuilder family (0x4b39350)",
-        "component": "fees",
+        "component": "orderbook",
         "target": "node115",
         "start": 78877520,
         "end": 78884362,
         "target_body_sha256": "5eb2fdb922460f50d2b597e78cb892ab5b09275a856c36117712d0a2fbb15769",
         "source": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+          "path": "research/work-items/RE-004-i3913-fees-relocations-final/placed.bin",
           "encoding": "binary",
-          "offset": 388121,
+          "offset": 375013,
           "length": 6842,
-          "body_sha256": "82e9aac6b6d02d8ca5a084c55502f59f97d82a35da6747a80a988f8c026a87a3"
+          "body_sha256": "5eb2fdb922460f50d2b597e78cb892ab5b09275a856c36117712d0a2fbb15769"
         },
         "source_kind": "Independent Rust 1.95.0 layout model",
         "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-        "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
-        "relocations": {
-          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
-          "pointer": [
-            "models",
-            1051,
-            "fields"
-          ]
+        "evidence": "research/work-items/RE-004-i3913-fees-relocations-final/comparison.json",
+        "prior_candidate": {
+          "id": "elf-rmp-action-readers-4b39350",
+          "label": "MessagePack action reader of SubBuilder family (0x4b39350)",
+          "component": "fees",
+          "target": "node115",
+          "start": 78877520,
+          "end": 78884362,
+          "target_body_sha256": "5eb2fdb922460f50d2b597e78cb892ab5b09275a856c36117712d0a2fbb15769",
+          "source": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+            "encoding": "binary",
+            "offset": 388121,
+            "length": 6842,
+            "body_sha256": "82e9aac6b6d02d8ca5a084c55502f59f97d82a35da6747a80a988f8c026a87a3"
+          },
+          "source_kind": "Independent Rust 1.95.0 layout model",
+          "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
+          "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+            "pointer": [
+              "models",
+              1051,
+              "fields"
+            ]
+          }
         }
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+        "pointer": [
+          "records",
+          199,
+          "relocations"
+        ]
       }
     },
     {
@@ -152649,22 +153810,49 @@
       "end": 79346278,
       "target_body_sha256": "da574f838d3e794e9601203be4ce82addf285f993f94e3dd919deefd1926854e",
       "source": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 246870,
+        "offset": 756495,
         "length": 8278,
-        "body_sha256": "74fa51c8750b38c1de966d970a9a44ba6ec279acd6f2955c25ac9c6cab3d2775"
+        "body_sha256": "94facee79bde92d4b7c984b413376f7e2ac06781f2cf218707a698d3158c2771"
       },
       "source_kind": "Independent Rust 1.95.0 layout model",
       "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
-      "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+      "evidence": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "path": "research/work-items/RE-004-i3908-assets-relocations-wave3/comparison.json",
         "pointer": [
-          "models",
-          1023,
-          "fields"
+          "records",
+          283,
+          "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "elf-rmp-action-readers-4ba9a10",
+        "label": "MessagePack action reader of RegisterAssetRequest2 family (0x4ba9a10)",
+        "component": "assets",
+        "target": "node115",
+        "start": 79338000,
+        "end": 79346278,
+        "target_body_sha256": "da574f838d3e794e9601203be4ce82addf285f993f94e3dd919deefd1926854e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 246870,
+          "length": 8278,
+          "body_sha256": "74fa51c8750b38c1de966d970a9a44ba6ec279acd6f2955c25ac9c6cab3d2775"
+        },
+        "source_kind": "Independent Rust 1.95.0 layout model",
+        "boundary_basis": "Complete #115 FDE; struct or variant name in the reader or its caller, and calls from matched readers",
+        "evidence": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-elf-rmp-action-readers/records.json",
+          "pointer": [
+            "models",
+            1023,
+            "fields"
+          ]
+        }
       }
     },
     {
@@ -180873,23 +182061,50 @@
       "component": "vaults",
       "target": "node115",
       "target_body_sha256": "e0094b0b89e3ef8098db37c726d0b2cb81b0179bb44df846ed829c9ae52175b9",
-      "evidence": "research/work-items/RE-001-foundation-account-outcome/census.json",
+      "evidence": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-001-foundation-account-outcome/bodies.bin",
+        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 8286,
         "length": 3958,
-        "body_sha256": "e31ede2f37e115421ec22564ac480c4664e52c1c32732fa668a875f9de74dceb"
+        "body_sha256": "74bd41466a00e3471c1900d505dc82c6adc6633883a9444634586ce919aca1fb"
       },
       "source_kind": "Rust state decoder with serde_json 1.0.154, rustc 1.95.0 ThinLTO",
       "boundary_basis": "Full #115 .text FDE, incoming call, CFI and LSDA checked",
       "relocations": {
-        "path": "research/work-items/RE-001-foundation-account-outcome/census.json",
+        "path": "research/work-items/RE-001-i3925-vaults-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          1,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-foundation-account-outcome-1f70680",
+        "start": 32966272,
+        "end": 32970230,
+        "label": "serde_json StrRead deserialize_struct for SubAccount (0x1f70680)",
+        "component": "vaults",
+        "target": "node115",
+        "target_body_sha256": "e0094b0b89e3ef8098db37c726d0b2cb81b0179bb44df846ed829c9ae52175b9",
+        "evidence": "research/work-items/RE-001-foundation-account-outcome/census.json",
+        "source": {
+          "path": "research/work-items/RE-001-foundation-account-outcome/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 3958,
+          "body_sha256": "e31ede2f37e115421ec22564ac480c4664e52c1c32732fa668a875f9de74dceb"
+        },
+        "source_kind": "Rust state decoder with serde_json 1.0.154, rustc 1.95.0 ThinLTO",
+        "boundary_basis": "Full #115 .text FDE, incoming call, CFI and LSDA checked",
+        "relocations": {
+          "path": "research/work-items/RE-001-foundation-account-outcome/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
