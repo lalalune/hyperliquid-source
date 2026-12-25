@@ -1,0 +1,12 @@
+$ python3 -B verify.py --check
+0x5305ca0 1470 bytes equal, unwind record equal, 21 fields: {'read': 21}
+0x53067a0 1470 bytes equal, unwind record equal, 21 fields: {'read': 21}
+exit 0
+$ python3 -B verify.py --self-test
+self-test: 2818 corrupted inputs refused
+exit 0
+$ bash build.sh OUT; python3 -B verify.py --objects OUT/build/objects    (second clean build)
+rmp-serde 1.3.0 equals its published archive
+the compiled copy has no edit
+objects: 2 functions, all as in compiled.json
+exit 0

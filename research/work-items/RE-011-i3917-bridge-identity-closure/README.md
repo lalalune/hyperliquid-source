@@ -22,7 +22,7 @@ add or remove functions, so the function list is not complete and every total he
 | Point | Result | Measured |
 | --- | --- | --- |
 | 1. Extents | met | all 424 have one registered window with the extent of their unwind entry; no overlap |
-| 2. Raw-equal | **not met** | all 424 registered bodies equal #115 in every byte. **5 of them come from an edited library source, one other from a serde_json release that #115 contradicts.** So 418 count without a reservation |
+| 2. Raw-equal | **not met** | all 424 registered bodies equal #115 in every byte. **3 of them come from an edited library source, one other from a serde_json release that #115 contradicts.** So 420 count without a reservation |
 | 3. Relocation operands | met | all 8,923 operands that leave their function have a recorded relocation, on an operand that can hold it |
 | 4. Code destinations | **not met** | 1,201 functions and 3 named imports; 0x3968880 and 0x396d0a0 have no window |
 | 5. Data destinations | **not met** | 774 addresses, all in a registered data window whose bytes equal #115, as is everything reached through pointers in that data. For 15 panic Locations of the project's own source the line and column were read from #115 |
@@ -37,7 +37,7 @@ add or remove functions, so the function list is not complete and every total he
 | Address | What is missing | Next step |
 | --- | --- | --- |
 | 0x3968880 (897 bytes), 0x396d0a0 (1,035 bytes) | callees of 0x3a346d0 and 0x3a8a1f0 without a window: `ContentDeserializer::deserialize_seq` for the set of profiles. The harness of [reader-types](../RE-011-i3917-bridge-reader-types/README.md) gives 898/1,020 or 884/1,045 bytes, depending on the units: #115 passes the `String` to `try_from` straight from the result slot, the builds copy it first | another form of the conversion of a profile |
-| 0x413b390, 0x420ccf0, 0x5305ca0, 0x53067a0, 0x5afe9a0 | bodies from an edited library, see below | the same bytes from unedited rmp-serde |
+| 0x413b390, 0x420ccf0, 0x5afe9a0 | bodies from an edited library, see below | the same bytes from unedited rmp-serde |
 | 0x5afebd0 | body from serde_json 1.0.154, see below | an equal body with 1.0.152 |
 | 15 first-party panic Locations | see below | a source whose statements stand there without having been placed |
 
@@ -52,19 +52,20 @@ For the other rows nothing here shows that a build would fail, or that it would 
 | --- | ---: |
 | predicted without reading the field | 320 |
 | read from #115; a compiled object has an equal object there | 645 |
-| read from #115; the content of the compiled operand is equal | 868 |
+| read from #115; the content of the compiled operand is equal | 918 |
 | read from #115; an equal constant, constant of another release, table, peer or body supports it | 747 |
-| **read from #115, nothing else than the operand's type supports it** | **5,219** |
-| placed by an older packet, not classified here | 1,124 |
+| **read from #115, nothing else than the operand's type supports it** | **5,204** |
+| placed by an older packet, not classified here | 1,089 |
 
-Many of the 1,124 were also placed at the destination seen in #115. `operands_placed_by_older_packets` in measure.json counts them per packet.
+Many of the 1,089 were also placed at the destination seen in #115. `operands_placed_by_older_packets` in measure.json counts them per packet.
 
 **A wrong source can hide behind a read field.** These checks look for one:
 
 - *Names.* 800 operands to functions have a recorded compiled name, 234 names in all; 215 lead to one body each. The other 19 are generic names without
   their type arguments, writers, or stand-in helpers of a harness. `NAMES_OF_SEVERAL` in closure.py lists them.
-- *Contents.* The [content audit](../RE-001-node115-operand-content-audit/README.md) compared data operands of these functions: 1,697 equal and 51 with another
-  path or line in a panic Location. **For 726 no compiled content is recorded.** These counts are
+- *Contents.* The [content audit](../RE-001-node115-operand-content-audit/README.md) compared data operands of these functions: 1,749 equal, 58 with another
+  path or line in a panic Location and 4 different. The four are the field names of 0x2920cd0 and 0x44d4580: the build audited there writes `b` and `s`, #115 has
+  `u` and `n`. Both functions have rows from other builds since, whose source has the names of #115. **For 663 no compiled content is recorded.** These counts are
   the audit's, on its commit, and include operands that other rows above already support.
 - *Reused bodies.* When that audit was made, 72 rows used a body compiled for another function. For 44 a text, a constant or a specific callee agrees.
   For 28 it does not, or only in part: 17 have only differing callees, 5 a differing callee next to an agreeing one, 1 (0x24b7480) has only its shape, and
@@ -87,16 +88,17 @@ A function without a Location in serde_json is not in this list, whatever its lo
 or 2.15.0, or anyhow 1.0.105, while the Locations in #115 fit chrono 0.4.38, indexmap 2.10.0 and anyhow 1.0.86. This packet did not check whether a counted
 function uses code of those crates.
 
-**Edited library sources and compiler settings.** 54 functions use a body from a build that needs more than release with overflow checks and published
+**Edited library sources and compiler settings.** 52 functions use a body from a build that needs more than release with overflow checks and published
 libraries. [builds.tsv](builds.tsv) names the packet, the edit or flag and where it stands; the `setting` column of functions.tsv has it per function.
 
 | Edited library source: open | Functions |
 | --- | --- |
 | rmp 0.8.15 and rmp-serde 1.3.0, `#[inline(never)]` on their writers | 0x420ccf0 |
-| rmp-serde 1.3.0, `#[inline(always)]` on `UnknownLengthCompound::from` | 0x413b390 0x5305ca0 0x53067a0 |
+| rmp-serde 1.3.0, `#[inline(always)]` on `UnknownLengthCompound::from` | 0x413b390 |
 | rmp-serde 1.3.0, `#[inline(never)]` on `serialize_newtype_struct` | 0x5afe9a0 |
 
-18 others came from such edits before and have now a build with the published libraries: twelve in [plain writers](../RE-011-i3917-bridge-plain-writers/README.md) and six in
+20 others came from such edits before and have now a build with the published libraries: twelve in [plain writers](../RE-011-i3917-bridge-plain-writers/README.md), two in
+[plain sequence writers](../RE-011-i3917-bridge-plain-sequence-writers/README.md) and six in
 [plain serde_json](../RE-011-i3917-bridge-plain-serde-json/README.md), two of these with a flag.
 
 | Flag on published sources | Functions |
@@ -126,7 +128,7 @@ and without an exception table, nothing was left out and the verdict counts in f
 ## Counters
 
 research/progress.json has the three counts of the binary list: 424 raw-equal, 0 equal only outside their fields, 424 in all. The first counts bytes only and
-includes the 5 bodies from edited libraries and the one from a contradicted release.
+includes the 3 bodies from edited libraries and the one from a contradicted release.
 
 ## Reproduce
 

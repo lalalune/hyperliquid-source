@@ -78,6 +78,7 @@ EXTRA_COMPONENT_EQUAL_LEDGERS = (
 # One JSON row per function with the FDE, CIE and exception table as they are in the compiled object.
 COMPILED_RECORD_LEDGERS = (
     "research/work-items/RE-010-i3912-action-wire-closing-table/unwind.jsonl",
+    "research/work-items/RE-010-i3912-action-wire-unwind-records/unwind.jsonl",
 )
 
 
