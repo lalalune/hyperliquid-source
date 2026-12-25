@@ -36,6 +36,13 @@ GATE_FAIL = "name-gate-fail"
 PROCEED = "proceed"
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _byte(value, name):
     # Status::code_ is a 1-byte field (cmpb $0x0 at 0x609e637, movzbl at
     # 0x609e819 and 0x609e8a0): exact integer only, masked to low 8 bits.
@@ -105,7 +112,9 @@ def base_predicate(name, object_name, nickname):
     """
     name = _exact_name(name, "name")
     object_name = _exact_name(object_name, "object name")
-    if nickname is not None:
+    if _is_null_qword(nickname):
+        nickname = None
+    else:
         nickname = _exact_name(nickname, "nickname")
     if name == "":
         return False
@@ -134,7 +143,9 @@ def name_gate(out_name, object_name, nickname, slot16_override=None):
         return slot16_override
     out_name = _exact_name(out_name, "name")
     object_name = _exact_name(object_name, "object name")
-    if nickname is not None:
+    if _is_null_qword(nickname):
+        nickname = None
+    else:
         nickname = _exact_name(nickname, "nickname")
     if out_name == "":
         return False
@@ -279,7 +290,7 @@ def configure_host(name, opts, obj, caller_map,
     caller_map = dict(caller_map)
     if name == "" or name == default_name:
         return OK, "", {}, EMPTY_PATH
-    if obj is None:
+    if _is_null_qword(obj):
         status, out_name, caller_map = id_configure_helper(
             name, "", caller_map, default_name)
         return status, out_name, caller_map, NULL_OBJECT
