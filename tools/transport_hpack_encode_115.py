@@ -931,6 +931,11 @@ class Machine:
             else:
                 self.put(("r", RAX), width, current)
         elif op == "pushf":
+            if self.pf is None:
+                # PF is undefined after mul/imul/div; refuse rather
+                # than inventing the pushed PF bit (as condition()
+                # does for jp/jnp).
+                raise Halt("parity flag read after an instruction that leaves PF undefined")
             # Modelled status bits plus the reserved 1 and IF, the
             # ordinary CPL3 image; AF/DF are not modelled in this copy
             # and read as 0.
