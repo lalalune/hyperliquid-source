@@ -9,24 +9,44 @@
       "start": 40572624,
       "end": 40572924,
       "label": "Storage hash tree root drop (0x26b16d0)",
-      "source_kind": "Rust core drop glue for SnapshotRoot with buffered BLAKE3 leaves",
-      "boundary_basis": "Full #115 FDE and Rust 1.95 STT_FUNC, nine bound calls, equal CFI instructions and LSDA. BufWriter callee differs in extent and is excluded.",
-      "evidence": "research/work-items/RE-009-i3910-a-root-release/records.json",
+      "source_kind": "Rust 1.95.0 linked drop glue placed from disjoint caller paths and helper locality",
+      "boundary_basis": "Complete #115 FDE and linked Rust STT_FUNC, hidden-body prediction and raw comparison",
+      "evidence": "research/work-items/RE-009-i3910-vector-link/comparison.json",
       "target_body_sha256": "d1629101309d2628d7b7cf64926e2277d2a26f6056fbb9661c34fa53362400cb",
       "source": {
-        "path": "research/work-items/RE-009-i3910-a-root-release/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-vector-link/placed.bin",
+        "encoding": "binary",
+        "offset": 2336,
         "length": 300,
-        "body_sha256": "471a4c3f498217795bb02ec50e3e1bd806cc88e89b220decab3efd8c27088b85"
+        "body_sha256": "d1629101309d2628d7b7cf64926e2277d2a26f6056fbb9661c34fa53362400cb"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3910-a-root-release/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-storage-a-root-release-26b16d0",
+        "component": "storage",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 40572624,
+        "end": 40572924,
+        "label": "Storage hash tree root drop (0x26b16d0)",
+        "source_kind": "Rust core drop glue for SnapshotRoot with buffered BLAKE3 leaves",
+        "boundary_basis": "Full #115 FDE and Rust 1.95 STT_FUNC, nine bound calls, equal CFI instructions and LSDA. BufWriter callee differs in extent and is excluded.",
+        "evidence": "research/work-items/RE-009-i3910-a-root-release/records.json",
+        "target_body_sha256": "d1629101309d2628d7b7cf64926e2277d2a26f6056fbb9661c34fa53362400cb",
+        "source": {
+          "path": "research/work-items/RE-009-i3910-a-root-release/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "length": 300,
+          "body_sha256": "471a4c3f498217795bb02ec50e3e1bd806cc88e89b220decab3efd8c27088b85"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-i3910-a-root-release/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,24 +57,44 @@
       "start": 36776144,
       "end": 36776460,
       "label": "Storage hash tree optional child drop (0x23128d0)",
-      "source_kind": "Rust core drop glue for SnapshotRoot with buffered BLAKE3 leaves",
-      "boundary_basis": "Full #115 FDE and Rust 1.95 STT_FUNC, nine bound calls, equal CFI instructions and LSDA. BufWriter callee differs in extent and is excluded.",
-      "evidence": "research/work-items/RE-009-i3910-a-root-release/records.json",
+      "source_kind": "Rust 1.95.0 linked drop glue placed from disjoint caller paths and helper locality",
+      "boundary_basis": "Complete #115 FDE and linked Rust STT_FUNC, hidden-body prediction and raw comparison",
+      "evidence": "research/work-items/RE-009-i3910-vector-link/comparison.json",
       "target_body_sha256": "1d49014582c1269a9d5ff850607b46ce5d9f9aee7d1ca3fa38a31ce23f6b0ef8",
       "source": {
-        "path": "research/work-items/RE-009-i3910-a-root-release/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 300,
+        "path": "research/work-items/RE-009-i3910-vector-link/placed.bin",
+        "encoding": "binary",
+        "offset": 808,
         "length": 316,
-        "body_sha256": "939f72eca6f9d9951e721357f7f9bd248c41ab46759ea7d443a0fe3449f107ed"
+        "body_sha256": "1d49014582c1269a9d5ff850607b46ce5d9f9aee7d1ca3fa38a31ce23f6b0ef8"
       },
-      "relocations": {
-        "path": "research/work-items/RE-009-i3910-a-root-release/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "prior_candidate": {
+        "id": "node115-storage-a-root-release-23128d0",
+        "component": "storage",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 36776144,
+        "end": 36776460,
+        "label": "Storage hash tree optional child drop (0x23128d0)",
+        "source_kind": "Rust core drop glue for SnapshotRoot with buffered BLAKE3 leaves",
+        "boundary_basis": "Full #115 FDE and Rust 1.95 STT_FUNC, nine bound calls, equal CFI instructions and LSDA. BufWriter callee differs in extent and is excluded.",
+        "evidence": "research/work-items/RE-009-i3910-a-root-release/records.json",
+        "target_body_sha256": "1d49014582c1269a9d5ff850607b46ce5d9f9aee7d1ca3fa38a31ce23f6b0ef8",
+        "source": {
+          "path": "research/work-items/RE-009-i3910-a-root-release/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 300,
+          "length": 316,
+          "body_sha256": "939f72eca6f9d9951e721357f7f9bd248c41ab46759ea7d443a0fe3449f107ed"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-i3910-a-root-release/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     }
   ]

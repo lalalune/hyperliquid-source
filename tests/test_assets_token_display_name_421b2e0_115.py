@@ -2,6 +2,8 @@
 import hashlib
 import importlib.util
 import json
+import struct
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -64,6 +66,33 @@ class AssetsTokenDisplayName421b2e0Test(unittest.TestCase):
             want, rel = line.split("  ", 1)
             got = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
             self.assertEqual(got, want, f"MANIFEST mismatch for {rel}")
+
+    def test_only_four_byte_relocation_fields_are_accepted(self):
+        def parse(kind):
+            strings, text = b"\0func\0", bytes(16)
+            symbols = bytes(24) + struct.pack("<IBBHQQ", 1, 2, 0, 1, 0, len(text))
+            blobs = [b"", text, symbols, strings, struct.pack("<QQq", 4, kind, -4)]
+            # (type, flags, link, info) of the null, .text, .symtab, .strtab and .rela.text sections
+            heads = [(0, 0, 0, 0), (1, 6, 0, 0), (2, 0, 3, 1), (3, 0, 0, 0), (4, 0, 2, 1)]
+            table, at = b"", 64
+            for blob, (stype, flags, link, info) in zip(blobs, heads):
+                table += struct.pack("<IIQQQQIIQQ", 0, stype, flags, 0, at, len(blob), link, info, 1, 0)
+                at += len(blob)
+            header = bytearray(64)
+            header[:4] = b"\x7fELF"
+            struct.pack_into("<Q", header, 40, at)
+            struct.pack_into("<HHH", header, 58, 64, len(blobs), 0)
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "f.o"
+                path.write_bytes(bytes(header) + b"".join(blobs) + table)
+                return self.verifier.parse_obj_funcs(path)
+
+        for kind in (2, 4, 9, 22, 41, 42):
+            func, = parse(kind)
+            self.assertEqual(func["relocations"], [{"offset": 4, "kind": kind, "addend": -4, "width": 4}])
+        for kind in (1, 12, 13, 14, 15, 24):  # 64-, 16- and 8-bit fields
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, f"relocation kind {kind} "):
+                parse(kind)
 
 
 if __name__ == "__main__":

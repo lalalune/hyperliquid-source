@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "../RE-015-i3921-functions-r3b-115/harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_18info_functions_r3b8defaults7ACCOUNT(\\.llvm\\.\\d+)?$": "0x64fda80",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_NtNtCs[0-9A-Za-z]+_2l16margin7AccountE3getBO_ECs[0-9A-Za-z]+_18info_functions_r3b(\\.llvm\\.\\d+)?$": "0x4716be0",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB[0-9A-Za-z]+_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_2l15L1MapyyEECs[0-9A-Za-z]+_18info_functions_r3b(\\.llvm\\.\\d+)?$": "0x4dfb650",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryyE10dying_nextCs[0-9A-Za-z]+_18info_functions_r3b(\\.llvm\\.\\d+)?$": "0x51db960",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nested.*13clearinghouse13AssetPosition.*9from_iter": "0x5b87d90",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^_ZN2l16margin5Venue12withdrawable17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x446bdd0",
+  "^_ZN2l16margin7Account6totals17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3beb980"
+ },
+ "cases": [
+  {
+   "address": "0x4d53a50",
+   "symbol": "19clearinghouse_state",
+   "build": "main",
+   "component": "info-api",
+   "label": "clearinghouse state of one user on one venue, copy used by the per-venue row bridges"
+  }
+ ]
+}

@@ -487,22 +487,42 @@
       "end": 41389727,
       "target_body_sha256": "09e9e33d65deb9225ed1414052deff469fd62f6f5a66410f8111c4c318bbce59",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-core-drop-glue/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-helpers41/placed.bin",
         "encoding": "binary",
-        "offset": 258,
+        "offset": 1188,
         "length": 143,
-        "body_sha256": "cd840be0463d18d8dbd35d80765d91c0defa67ee105ce9d060bbfc47189c0301"
+        "body_sha256": "09e9e33d65deb9225ed1414052deff469fd62f6f5a66410f8111c4c318bbce59"
       },
-      "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type",
-      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
-      "evidence": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All sixteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-helpers41/comparison.json",
+      "prior_candidate": {
+        "id": "node115-rust-core-drop-glue-2778e10",
+        "label": "core (rustc 1.95.0) drop glue for the in-place collect guard over 0xc8-byte two-variant items (0x2778e10)",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "target": "node115",
+        "start": 41389584,
+        "end": 41389727,
+        "target_body_sha256": "09e9e33d65deb9225ed1414052deff469fd62f6f5a66410f8111c4c318bbce59",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-core-drop-glue/bodies.bin",
+          "encoding": "binary",
+          "offset": 258,
+          "length": 143,
+          "body_sha256": "cd840be0463d18d8dbd35d80765d91c0defa67ee105ce9d060bbfc47189c0301"
+        },
+        "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe type",
+        "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+        "evidence": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-core-drop-glue/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        }
       }
     },
     {

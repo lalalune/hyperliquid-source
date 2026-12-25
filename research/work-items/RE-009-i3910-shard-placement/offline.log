@@ -1,0 +1,31 @@
+RE-009 #3910 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+start       object  placed   RELA   FDE  LSDA
+0x03d48680    104     121      5    48    16
+0x03d4c6a0    226     282     15    56    20
+0x03d4c7c0    912    1056     37    84    68
+0x03d4cbe0    912    1056     37    84    68
+0x03d4d000    912    1056     37    84    68
+0x057c4620    216     240      8    64    20
+0x057c4710    300     345     15    72    28
+0x057c4870    105     121      5    48    16
+0x057c48f0    210     244     11    56    24
+0x057c58d0    942    1056     37    84    68
+0x057c5cf0    942    1056     37    84    68
+0x057c6110    942    1056     37    84    68
+comparison {"cie_bytes": 32, "data_bytes": 1360, "data_windows": 24, "disjoint_helpers": 21, "disjoint_xrefs": 82, "fde_bytes": 848, "fields": 281, "lsda_bytes": 532, "placed_equal": 7689, "residual_fields": 0, "unlinked_equal": 6723, "windows": 12}
+rejections {"alternate_binding": 108, "cie_bit": 32, "cie_shift": 2, "cie_truncated": 1, "code_bit": 7689, "code_shift": 24, "code_truncated": 12, "destination_plus_one": 281, "fde_bit": 848, "fde_field_deleted": 36, "fde_shift": 24, "fde_truncated": 12, "literal_bit": 44, "literal_shift": 4, "literal_truncated": 2, "lsda_bit": 532, "lsda_shift": 24, "lsda_truncated": 12, "sibling_lsda": 2}
+placed.bin 912c6502d247556522036ffaab7947796ce9f77a6c9eefc1cfe59eda427eae9e
+data.bin 3b83594ad81021da64aa358a1645f07c82257e6a636d4d83b3625c08a7284c16
+held-out code + CIE + FDE + LSDA + literal: 39 spans, 9145 bytes filled with 0x00, identical prediction
+held-out code + CIE + FDE + LSDA + literal: 39 spans, 9145 bytes filled with 0xcc, identical prediction
+rejected shared Once Location
+rejected wrong call symbol
+rejected state addend +4
+rejected GOT for PC32
+rejected absent tree operand
+rejected swapped transaction / block number prefixes
+rejected truncated Rust literal
+rejected incorrect DB Location path
+rejected delete changed to count
+rejected missing daily writer target
+OK

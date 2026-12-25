@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "verify.py", line 114, in <module>
+    run()
+  File "verify.py", line 80, in run
+    data = inspect(uw.load_target())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "trace43.py", line 304, in inspect
+    empty=empty_dict(code,fields),
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "trace43.py", line 241, in empty_dict
+    require(len(slots)==14,'guard and shared empty object')
+  File "objects43.py", line 22, in require
+    raise ValueError(msg)
+ValueError: guard and shared empty object

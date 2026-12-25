@@ -1,0 +1,1847 @@
+{
+  "controls": [
+    "recognized clone replaces rejected entry 0x63f4e78",
+    "recognized clone replaces rejected entry 0x6406188",
+    "recognized clone replaces rejected entry 0x6495398",
+    "wrong transition 0x64040c0",
+    "wrong transition 0x6404170",
+    "wrong transition 0x648c7d0",
+    "duplicated slot 0",
+    "duplicated slot 4",
+    "bytes_drop promoted",
+    "bytes_drop different receiver",
+    "bytes_drop changed operand",
+    "bytes_archive_header_drop promoted",
+    "bytes_archive_header_drop different receiver",
+    "bytes_archive_header_drop changed operand",
+    "bytes_input_clone promoted",
+    "bytes_input_clone different receiver",
+    "bytes_input_clone changed operand",
+    "bytes_clone_result_drop promoted",
+    "bytes_clone_result_drop different receiver",
+    "bytes_clone_result_drop changed operand"
+  ],
+  "exclusions": {
+    "exceptions": {
+      "0x6495398": {
+        "import_slot": "0x64df508",
+        "operations": [
+          {
+            "op": "push",
+            "operands": "rbp",
+            "pc": "0x474c3a0"
+          },
+          {
+            "op": "push",
+            "operands": "r15",
+            "pc": "0x474c3a1"
+          },
+          {
+            "op": "push",
+            "operands": "r14",
+            "pc": "0x474c3a3"
+          },
+          {
+            "op": "push",
+            "operands": "r13",
+            "pc": "0x474c3a5"
+          },
+          {
+            "op": "push",
+            "operands": "r12",
+            "pc": "0x474c3a7"
+          },
+          {
+            "op": "push",
+            "operands": "rbx",
+            "pc": "0x474c3a9"
+          },
+          {
+            "op": "push",
+            "operands": "rax",
+            "pc": "0x474c3aa"
+          },
+          {
+            "op": "test",
+            "operands": "rdx, rdx",
+            "pc": "0x474c3ab"
+          },
+          {
+            "op": "je",
+            "operands": "0x474c496",
+            "pc": "0x474c3ae"
+          },
+          {
+            "op": "mov",
+            "operands": "rbx, rdx",
+            "pc": "0x474c3b4"
+          },
+          {
+            "op": "mov",
+            "operands": "r14, rsi",
+            "pc": "0x474c3b7"
+          },
+          {
+            "op": "mov",
+            "operands": "r15, rdi",
+            "pc": "0x474c3ba"
+          },
+          {
+            "op": "mov",
+            "operands": "r13, qword ptr [rip + 0x1d93144]",
+            "pc": "0x474c3bd"
+          },
+          {
+            "op": "lea",
+            "operands": "r12, [rip + 0x1d48e3d]",
+            "pc": "0x474c3c4"
+          },
+          {
+            "op": "nop",
+            "operands": "dword ptr [rax + rax]",
+            "pc": "0x474c3cb"
+          },
+          {
+            "op": "mov",
+            "operands": "rax, qword ptr [r15]",
+            "pc": "0x474c3d0"
+          },
+          {
+            "op": "mov",
+            "operands": "rbp, qword ptr [r15 + 0x10]",
+            "pc": "0x474c3d3"
+          },
+          {
+            "op": "sub",
+            "operands": "rax, rbp",
+            "pc": "0x474c3d7"
+          },
+          {
+            "op": "cmp",
+            "operands": "rbx, rax",
+            "pc": "0x474c3da"
+          },
+          {
+            "op": "jae",
+            "operands": "0x474c42c",
+            "pc": "0x474c3dd"
+          },
+          {
+            "op": "mov",
+            "operands": "rdi, qword ptr [r15 + 8]",
+            "pc": "0x474c3df"
+          },
+          {
+            "op": "add",
+            "operands": "rdi, rbp",
+            "pc": "0x474c3e3"
+          },
+          {
+            "op": "mov",
+            "operands": "rsi, r14",
+            "pc": "0x474c3e6"
+          },
+          {
+            "op": "mov",
+            "operands": "rdx, rbx",
+            "pc": "0x474c3e9"
+          },
+          {
+            "op": "call",
+            "operands": "r13",
+            "pc": "0x474c3ec"
+          },
+          {
+            "op": "add",
+            "operands": "rbp, rbx",
+            "pc": "0x474c3ef"
+          },
+          {
+            "op": "mov",
+            "operands": "qword ptr [r15 + 0x10], rbp",
+            "pc": "0x474c3f2"
+          },
+          {
+            "op": "mov",
+            "operands": "rax, rbx",
+            "pc": "0x474c3f6"
+          },
+          {
+            "op": "mov",
+            "operands": "rcx, qword ptr [r15 + 0x20]",
+            "pc": "0x474c3f9"
+          }
+        ]
+      }
+    },
+    "rejections": [
+      [
+        "0x63f4e78",
+        0,
+        "0x14367a0",
+        "no returned value",
+        "0x14367a2",
+        "31c0c3"
+      ],
+      [
+        "0x63f8f10",
+        0,
+        "0x14c57f0",
+        "no returned value",
+        "0x14c57f2",
+        "31c0c3"
+      ],
+      [
+        "0x63f9000",
+        0,
+        "0x14c5840",
+        "no returned value",
+        "0x14c5842",
+        "31c0c3"
+      ],
+      [
+        "0x63f9090",
+        0,
+        "0x14c5870",
+        "no returned value",
+        "0x14c5872",
+        "31c0c3"
+      ],
+      [
+        "0x63f92e8",
+        0,
+        "0x14c5870",
+        "no returned value",
+        "0x14c5872",
+        "31c0c3"
+      ],
+      [
+        "0x63f9360",
+        0,
+        "0x14c5870",
+        "no returned value",
+        "0x14c5872",
+        "31c0c3"
+      ],
+      [
+        "0x63f93d8",
+        0,
+        "0x14c5880",
+        "no returned value",
+        "0x14c5882",
+        "31c0c3"
+      ],
+      [
+        "0x63f95b8",
+        0,
+        "0x14c5870",
+        "no returned value",
+        "0x14c5872",
+        "31c0c3"
+      ],
+      [
+        "0x63f9630",
+        0,
+        "0x14c5790",
+        "no returned value",
+        "0x14c5792",
+        "31c0c3"
+      ],
+      [
+        "0x63f96a8",
+        0,
+        "0x14c5840",
+        "no returned value",
+        "0x14c5842",
+        "31c0c3"
+      ],
+      [
+        "0x63f9720",
+        0,
+        "0x14c5840",
+        "no returned value",
+        "0x14c5842",
+        "31c0c3"
+      ],
+      [
+        "0x63f9798",
+        0,
+        "0x14c5840",
+        "no returned value",
+        "0x14c5842",
+        "31c0c3"
+      ],
+      [
+        "0x63f9810",
+        0,
+        "0x14c5790",
+        "no returned value",
+        "0x14c5792",
+        "31c0c3"
+      ],
+      [
+        "0x63f9888",
+        0,
+        "0x14c5840",
+        "no returned value",
+        "0x14c5842",
+        "31c0c3"
+      ],
+      [
+        "0x63f9900",
+        0,
+        "0x14c5870",
+        "no returned value",
+        "0x14c5872",
+        "31c0c3"
+      ],
+      [
+        "0x63f9978",
+        0,
+        "0x14c5790",
+        "no returned value",
+        "0x14c5792",
+        "31c0c3"
+      ],
+      [
+        "0x63f99f0",
+        0,
+        "0x14c5870",
+        "no returned value",
+        "0x14c5872",
+        "31c0c3"
+      ],
+      [
+        "0x63f9a68",
+        0,
+        "0x14c5840",
+        "no returned value",
+        "0x14c5842",
+        "31c0c3"
+      ],
+      [
+        "0x63fa1a8",
+        0,
+        "0x14cb9a0",
+        "no returned value",
+        "0x14cb9aa",
+        "4889f8488d151ee7f204c3"
+      ],
+      [
+        "0x63fa1d8",
+        0,
+        "0x14cb910",
+        "no returned value",
+        "0x14cb91a",
+        "4889f8488d1576e3f204c3"
+      ],
+      [
+        "0x63fa208",
+        0,
+        "0x14cb920",
+        "no returned value",
+        "0x14cb92a",
+        "4889f8488d15dee3f204c3"
+      ],
+      [
+        "0x63fa238",
+        0,
+        "0x14cb990",
+        "no returned value",
+        "0x14cb99a",
+        "4889f8488d15b6e6f204c3"
+      ],
+      [
+        "0x63fa268",
+        0,
+        "0x14cb970",
+        "no returned value",
+        "0x14cb97a",
+        "4889f8488d15e6e5f204c3"
+      ],
+      [
+        "0x63fa298",
+        0,
+        "0x14cb940",
+        "no returned value",
+        "0x14cb94a",
+        "4889f8488d15aee4f204c3"
+      ],
+      [
+        "0x63fa2c8",
+        0,
+        "0x14cb8e0",
+        "no returned value",
+        "0x14cb8ea",
+        "4889f8488d153ee2f204c3"
+      ],
+      [
+        "0x63fa2f8",
+        0,
+        "0x14cb960",
+        "no returned value",
+        "0x14cb96a",
+        "4889f8488d157ee5f204c3"
+      ],
+      [
+        "0x63fa328",
+        0,
+        "0x14cb8d0",
+        "no returned value",
+        "0x14cb8da",
+        "4889f8488d15d6e1f204c3"
+      ],
+      [
+        "0x63fa358",
+        0,
+        "0x14cb9b0",
+        "no returned value",
+        "0x14cb9ba",
+        "4889f8488d1586e7f204c3"
+      ],
+      [
+        "0x63fa388",
+        0,
+        "0x14cb8f0",
+        "no returned value",
+        "0x14cb8fa",
+        "4889f8488d15a6e2f204c3"
+      ],
+      [
+        "0x63fa3b8",
+        0,
+        "0x14cb900",
+        "no returned value",
+        "0x14cb90a",
+        "4889f8488d150ee3f204c3"
+      ],
+      [
+        "0x63fa3e8",
+        0,
+        "0x14cb950",
+        "no returned value",
+        "0x14cb95a",
+        "4889f8488d1516e5f204c3"
+      ],
+      [
+        "0x63fa418",
+        0,
+        "0x14cb930",
+        "no returned value",
+        "0x14cb93a",
+        "4889f8488d1546e4f204c3"
+      ],
+      [
+        "0x6400970",
+        0,
+        "0x15cd510",
+        "no returned value",
+        "0x15cd514",
+        "31c031d2c3"
+      ],
+      [
+        "0x6400ef8",
+        0,
+        "0x15e0dc0",
+        "no returned value",
+        "0x15e0dc2",
+        "31c0c3"
+      ],
+      [
+        "0x6400ff0",
+        0,
+        "0x15e0de0",
+        "no returned value",
+        "0x15e0de2",
+        "31c0c3"
+      ],
+      [
+        "0x6405a98",
+        0,
+        "0x165ccd0",
+        "outside rdi",
+        "0x165ccd0",
+        "8b87a8000000"
+      ],
+      [
+        "0x6405aa0",
+        0,
+        "0x165ccb0",
+        "outside rdi",
+        "0x165ccbe",
+        "400fb6c6488d0da502e1fe8b04810987a8000000"
+      ],
+      [
+        "0x6405aa8",
+        0,
+        "0x163b670",
+        "no returned value",
+        "0x163b672",
+        "b001c3"
+      ],
+      [
+        "0x6405ab0",
+        0,
+        "0x163b680",
+        "no returned value",
+        "0x163b682",
+        "31c0c3"
+      ],
+      [
+        "0x6405ab8",
+        0,
+        "0x163b680",
+        "no returned value",
+        "0x163b682",
+        "31c0c3"
+      ],
+      [
+        "0x6405ac0",
+        0,
+        "0x163b680",
+        "no returned value",
+        "0x163b682",
+        "31c0c3"
+      ],
+      [
+        "0x6405ae0",
+        0,
+        "0x163b730",
+        "outside rdi",
+        "0x163b730",
+        "8b87e8000000"
+      ],
+      [
+        "0x6405ae8",
+        0,
+        "0x163b710",
+        "outside rdi",
+        "0x163b710",
+        "488b87c8000000"
+      ],
+      [
+        "0x6405b00",
+        0,
+        "0x163b6a0",
+        "no returned value",
+        "0x163b6a2",
+        "31c0c3"
+      ],
+      [
+        "0x6405b20",
+        0,
+        "0x163b6e0",
+        "only a tag",
+        "0x163b6ea",
+        "4889f848c70702000000c3"
+      ],
+      [
+        "0x6405c80",
+        0,
+        "0x163ba60",
+        "outside rdi",
+        "0x163ba62",
+        "31c0483b8710010000"
+      ],
+      [
+        "0x6405cc0",
+        0,
+        "0x163bc30",
+        "outside rdi",
+        "0x163bc30",
+        "488b8fb0000000"
+      ],
+      [
+        "0x6405d90",
+        2,
+        "0x162c680",
+        "scalar instead of BytesMut",
+        "0x162c682",
+        "b001c3"
+      ],
+      [
+        "0x6406150",
+        0,
+        "0x164c280",
+        "no returned value",
+        "0x164c287",
+        "b80100000031d2c3"
+      ],
+      [
+        "0x6406158",
+        0,
+        "0x164c220",
+        "no returned value",
+        "0x164c222",
+        "31c0c3"
+      ],
+      [
+        "0x6406160",
+        0,
+        "0x1660750",
+        "outside rsi",
+        "0x1660766",
+        "4156534883ec184889fb49be000000000000008031c0483b4650"
+      ],
+      [
+        "0x6406168",
+        0,
+        "0x164c220",
+        "no returned value",
+        "0x164c222",
+        "31c0c3"
+      ],
+      [
+        "0x6406178",
+        0,
+        "0x164c220",
+        "no returned value",
+        "0x164c222",
+        "31c0c3"
+      ],
+      [
+        "0x6406180",
+        0,
+        "0x164c2a0",
+        "no returned value",
+        "0x164c2a2",
+        "31c0c3"
+      ],
+      [
+        "0x6406188",
+        2,
+        "0x164c220",
+        "scalar instead of BytesMut",
+        "0x164c222",
+        "31c0c3"
+      ],
+      [
+        "0x6406190",
+        0,
+        "0x164c210",
+        "no returned value",
+        "0x164c212",
+        "31c0c3"
+      ],
+      [
+        "0x6406198",
+        0,
+        "0x164c220",
+        "no returned value",
+        "0x164c222",
+        "31c0c3"
+      ],
+      [
+        "0x64061a0",
+        0,
+        "0x164c220",
+        "no returned value",
+        "0x164c222",
+        "31c0c3"
+      ],
+      [
+        "0x64061a8",
+        0,
+        "0x164c220",
+        "no returned value",
+        "0x164c222",
+        "31c0c3"
+      ],
+      [
+        "0x64061b8",
+        0,
+        "0x164c240",
+        "no returned value",
+        "0x164c242",
+        "31c0c3"
+      ],
+      [
+        "0x64061d0",
+        0,
+        "0x164c220",
+        "no returned value",
+        "0x164c222",
+        "31c0c3"
+      ],
+      [
+        "0x64061e8",
+        0,
+        "0x164c240",
+        "no returned value",
+        "0x164c242",
+        "31c0c3"
+      ],
+      [
+        "0x6406488",
+        0,
+        "0x165ccd0",
+        "outside rdi",
+        "0x165ccd0",
+        "8b87a8000000"
+      ],
+      [
+        "0x6406490",
+        0,
+        "0x165ccb0",
+        "outside rdi",
+        "0x165ccbe",
+        "400fb6c6488d0da502e1fe8b04810987a8000000"
+      ],
+      [
+        "0x6406498",
+        0,
+        "0x1655140",
+        "no returned value",
+        "0x1655142",
+        "b001c3"
+      ],
+      [
+        "0x64064a0",
+        0,
+        "0x1655150",
+        "no returned value",
+        "0x1655152",
+        "31c0c3"
+      ],
+      [
+        "0x64064a8",
+        0,
+        "0x1655150",
+        "no returned value",
+        "0x1655152",
+        "31c0c3"
+      ],
+      [
+        "0x64064b0",
+        0,
+        "0x1655150",
+        "no returned value",
+        "0x1655152",
+        "31c0c3"
+      ],
+      [
+        "0x64064d0",
+        0,
+        "0x1655200",
+        "outside rdi",
+        "0x1655200",
+        "8b87e8000000"
+      ],
+      [
+        "0x64064d8",
+        0,
+        "0x16551e0",
+        "outside rdi",
+        "0x16551e0",
+        "488b87c8000000"
+      ],
+      [
+        "0x64064f0",
+        0,
+        "0x1655170",
+        "no returned value",
+        "0x1655172",
+        "31c0c3"
+      ],
+      [
+        "0x6406510",
+        0,
+        "0x16551b0",
+        "only a tag",
+        "0x16551ba",
+        "4889f848c70702000000c3"
+      ],
+      [
+        "0x6406670",
+        0,
+        "0x1655530",
+        "outside rdi",
+        "0x1655532",
+        "31c0483b8710010000"
+      ],
+      [
+        "0x64066b0",
+        0,
+        "0x1655700",
+        "outside rdi",
+        "0x1655700",
+        "488b8fb0000000"
+      ],
+      [
+        "0x6406e00",
+        0,
+        "0x166a780",
+        "outside rdi",
+        "0x166a782",
+        "31c0483b8710010000"
+      ],
+      [
+        "0x6406e40",
+        0,
+        "0x166a950",
+        "outside rdi",
+        "0x166a950",
+        "488b8fb0000000"
+      ],
+      [
+        "0x6406f38",
+        0,
+        "0x165ccd0",
+        "outside rdi",
+        "0x165ccd0",
+        "8b87a8000000"
+      ],
+      [
+        "0x6406f40",
+        0,
+        "0x165ccb0",
+        "outside rdi",
+        "0x165ccbe",
+        "400fb6c6488d0da502e1fe8b04810987a8000000"
+      ],
+      [
+        "0x6406f48",
+        0,
+        "0x166a370",
+        "no returned value",
+        "0x166a372",
+        "b001c3"
+      ],
+      [
+        "0x6406f50",
+        0,
+        "0x166a380",
+        "no returned value",
+        "0x166a382",
+        "31c0c3"
+      ],
+      [
+        "0x6406f58",
+        0,
+        "0x166a380",
+        "no returned value",
+        "0x166a382",
+        "31c0c3"
+      ],
+      [
+        "0x6406f60",
+        0,
+        "0x166a380",
+        "no returned value",
+        "0x166a382",
+        "31c0c3"
+      ],
+      [
+        "0x6406f80",
+        0,
+        "0x166a430",
+        "outside rdi",
+        "0x166a430",
+        "8b87e8000000"
+      ],
+      [
+        "0x6406f88",
+        0,
+        "0x166a410",
+        "outside rdi",
+        "0x166a410",
+        "488b87c8000000"
+      ],
+      [
+        "0x6406fa0",
+        0,
+        "0x166a3a0",
+        "no returned value",
+        "0x166a3a2",
+        "31c0c3"
+      ],
+      [
+        "0x6406fc0",
+        0,
+        "0x166a3e0",
+        "only a tag",
+        "0x166a3ea",
+        "4889f848c70702000000c3"
+      ],
+      [
+        "0x6407060",
+        0,
+        "0x165ccd0",
+        "outside rdi",
+        "0x165ccd0",
+        "8b87a8000000"
+      ],
+      [
+        "0x6407068",
+        0,
+        "0x165ccb0",
+        "outside rdi",
+        "0x165ccbe",
+        "400fb6c6488d0da502e1fe8b04810987a8000000"
+      ],
+      [
+        "0x6407070",
+        0,
+        "0x166a370",
+        "no returned value",
+        "0x166a372",
+        "b001c3"
+      ],
+      [
+        "0x6407078",
+        0,
+        "0x166a380",
+        "no returned value",
+        "0x166a382",
+        "31c0c3"
+      ],
+      [
+        "0x6407080",
+        0,
+        "0x166a380",
+        "no returned value",
+        "0x166a382",
+        "31c0c3"
+      ],
+      [
+        "0x6407088",
+        0,
+        "0x166a380",
+        "no returned value",
+        "0x166a382",
+        "31c0c3"
+      ],
+      [
+        "0x64070a8",
+        0,
+        "0x166a430",
+        "outside rdi",
+        "0x166a430",
+        "8b87e8000000"
+      ],
+      [
+        "0x64070b0",
+        0,
+        "0x166a410",
+        "outside rdi",
+        "0x166a410",
+        "488b87c8000000"
+      ],
+      [
+        "0x64070c8",
+        0,
+        "0x166a3a0",
+        "no returned value",
+        "0x166a3a2",
+        "31c0c3"
+      ],
+      [
+        "0x64070e8",
+        0,
+        "0x166a3e0",
+        "only a tag",
+        "0x166a3ea",
+        "4889f848c70702000000c3"
+      ],
+      [
+        "0x6407150",
+        0,
+        "0x166a780",
+        "outside rdi",
+        "0x166a782",
+        "31c0483b8710010000"
+      ],
+      [
+        "0x6407190",
+        0,
+        "0x166a950",
+        "outside rdi",
+        "0x166a950",
+        "488b8fb0000000"
+      ],
+      [
+        "0x6408b00",
+        0,
+        "0x1695d70",
+        "no returned value",
+        "0x1695d72",
+        "31c0c3"
+      ],
+      [
+        "0x64094e8",
+        0,
+        "0x16bb5b0",
+        "no returned value",
+        "0x16bb5b2",
+        "31c0c3"
+      ],
+      [
+        "0x640a040",
+        0,
+        "0x16cfec0",
+        "no returned value",
+        "0x16cfec2",
+        "31c0c3"
+      ],
+      [
+        "0x640a1a8",
+        0,
+        "0x16cfec0",
+        "no returned value",
+        "0x16cfec2",
+        "31c0c3"
+      ],
+      [
+        "0x640a220",
+        0,
+        "0x16cfeb0",
+        "no returned value",
+        "0x16cfeb2",
+        "31c0c3"
+      ],
+      [
+        "0x640a4b0",
+        0,
+        "0x16d4520",
+        "no returned value",
+        "0x16d452a",
+        "4889f8488d15b65dd304c3"
+      ],
+      [
+        "0x640a4e0",
+        0,
+        "0x16d4530",
+        "no returned value",
+        "0x16d453a",
+        "4889f8488d151e5ed304c3"
+      ],
+      [
+        "0x640a510",
+        0,
+        "0x16d4540",
+        "no returned value",
+        "0x16d454a",
+        "4889f8488d15865ed304c3"
+      ],
+      [
+        "0x640a540",
+        0,
+        "0x16d4550",
+        "no returned value",
+        "0x16d455a",
+        "4889f8488d15ee5ed304c3"
+      ],
+      [
+        "0x640a690",
+        0,
+        "0x16e0ad0",
+        "no returned value",
+        "0x16e0ad2",
+        "31c0c3"
+      ],
+      [
+        "0x640d720",
+        0,
+        "0x17271e0",
+        "no returned value",
+        "0x17271e2",
+        "31c0c3"
+      ],
+      [
+        "0x640e368",
+        0,
+        "0x17414a0",
+        "no returned value",
+        "0x17414a2",
+        "31c0c3"
+      ],
+      [
+        "0x640e588",
+        0,
+        "0x17414a0",
+        "no returned value",
+        "0x17414a2",
+        "31c0c3"
+      ],
+      [
+        "0x640e768",
+        0,
+        "0x17414c0",
+        "no returned value",
+        "0x17414c2",
+        "31c0c3"
+      ],
+      [
+        "0x640e7e0",
+        0,
+        "0x17414b0",
+        "no returned value",
+        "0x17414b2",
+        "31c0c3"
+      ],
+      [
+        "0x640f650",
+        0,
+        "0x175e0e0",
+        "no returned value",
+        "0x175e0e4",
+        "31c031d2c3"
+      ],
+      [
+        "0x642fea8",
+        0,
+        "0x243bd60",
+        "no returned value",
+        "0x243bd62",
+        "31c0c3"
+      ],
+      [
+        "0x64305e0",
+        0,
+        "0x2cd3e30",
+        "no returned value",
+        "0x2cd3e32",
+        "31c0c3"
+      ],
+      [
+        "0x6440dd8",
+        0,
+        "0x29f5d90",
+        "no returned value",
+        "0x29f5d92",
+        "31c0c3"
+      ],
+      [
+        "0x64414d0",
+        0,
+        "0x29994f0",
+        "outside rdi",
+        "0x29994f0",
+        "488b9718010000"
+      ],
+      [
+        "0x64421c0",
+        0,
+        "0x29994f0",
+        "outside rdi",
+        "0x29994f0",
+        "488b9718010000"
+      ],
+      [
+        "0x6444488",
+        0,
+        "0x29f5da0",
+        "no returned value",
+        "0x29f5da2",
+        "31c0c3"
+      ],
+      [
+        "0x6444500",
+        0,
+        "0x29f5d80",
+        "no returned value",
+        "0x29f5d82",
+        "31c0c3"
+      ],
+      [
+        "0x6444578",
+        0,
+        "0x29f5da0",
+        "no returned value",
+        "0x29f5da2",
+        "31c0c3"
+      ],
+      [
+        "0x64446e0",
+        0,
+        "0x29f5d80",
+        "no returned value",
+        "0x29f5d82",
+        "31c0c3"
+      ],
+      [
+        "0x64447d0",
+        0,
+        "0x29f5d90",
+        "no returned value",
+        "0x29f5d92",
+        "31c0c3"
+      ],
+      [
+        "0x6444bc8",
+        0,
+        "0x2a01bf0",
+        "no returned value",
+        "0x2a01bfa",
+        "4889f8488d15862da403c3"
+      ],
+      [
+        "0x6444bf8",
+        0,
+        "0x2a01c00",
+        "no returned value",
+        "0x2a01c0a",
+        "4889f8488d15ee2da403c3"
+      ],
+      [
+        "0x6444c28",
+        0,
+        "0x2a01c20",
+        "no returned value",
+        "0x2a01c2a",
+        "4889f8488d15be2ea403c3"
+      ],
+      [
+        "0x6444c58",
+        0,
+        "0x2a01bd0",
+        "no returned value",
+        "0x2a01bda",
+        "4889f8488d15b62ca403c3"
+      ],
+      [
+        "0x6444c88",
+        0,
+        "0x2a01bc0",
+        "no returned value",
+        "0x2a01bca",
+        "4889f8488d154e2ca403c3"
+      ],
+      [
+        "0x6444cb8",
+        0,
+        "0x2a01be0",
+        "no returned value",
+        "0x2a01bea",
+        "4889f8488d151e2da403c3"
+      ],
+      [
+        "0x6444ce8",
+        0,
+        "0x2a01c30",
+        "no returned value",
+        "0x2a01c3a",
+        "4889f8488d15262fa403c3"
+      ],
+      [
+        "0x644b1c8",
+        0,
+        "0x2cac670",
+        "no returned value",
+        "0x2cac672",
+        "31c0c3"
+      ],
+      [
+        "0x644e6a8",
+        0,
+        "0x2cac670",
+        "no returned value",
+        "0x2cac672",
+        "31c0c3"
+      ],
+      [
+        "0x644e7b0",
+        0,
+        "0x2cac670",
+        "no returned value",
+        "0x2cac672",
+        "31c0c3"
+      ],
+      [
+        "0x644e8a0",
+        0,
+        "0x2cac6b0",
+        "no returned value",
+        "0x2cac6b2",
+        "31c0c3"
+      ],
+      [
+        "0x644e918",
+        0,
+        "0x2cac6c0",
+        "no returned value",
+        "0x2cac6c2",
+        "31c0c3"
+      ],
+      [
+        "0x644e990",
+        0,
+        "0x2cac670",
+        "no returned value",
+        "0x2cac672",
+        "31c0c3"
+      ],
+      [
+        "0x644f748",
+        0,
+        "0x2e068f0",
+        "no returned value",
+        "0x2e068f2",
+        "31c0c3"
+      ],
+      [
+        "0x64522d8",
+        0,
+        "0x2e46e40",
+        "no returned value",
+        "0x2e46e44",
+        "31c031d2c3"
+      ],
+      [
+        "0x6452370",
+        0,
+        "0x2e46e40",
+        "no returned value",
+        "0x2e46e44",
+        "31c031d2c3"
+      ],
+      [
+        "0x6453868",
+        0,
+        "0x2e4fbc0",
+        "no returned value",
+        "0x2e4fbc2",
+        "31c0c3"
+      ],
+      [
+        "0x64538e0",
+        0,
+        "0x2e4fbc0",
+        "no returned value",
+        "0x2e4fbc2",
+        "31c0c3"
+      ],
+      [
+        "0x6453958",
+        0,
+        "0x2e4fbd0",
+        "no returned value",
+        "0x2e4fbd2",
+        "31c0c3"
+      ],
+      [
+        "0x64539d0",
+        0,
+        "0x2e4fbd0",
+        "no returned value",
+        "0x2e4fbd2",
+        "31c0c3"
+      ],
+      [
+        "0x6453a48",
+        0,
+        "0x2e4fbc0",
+        "no returned value",
+        "0x2e4fbc2",
+        "31c0c3"
+      ],
+      [
+        "0x6453ac0",
+        0,
+        "0x2e4fbc0",
+        "no returned value",
+        "0x2e4fbc2",
+        "31c0c3"
+      ],
+      [
+        "0x6453b38",
+        0,
+        "0x2e4fbc0",
+        "no returned value",
+        "0x2e4fbc2",
+        "31c0c3"
+      ],
+      [
+        "0x64558c0",
+        0,
+        "0x2e65f70",
+        "no returned value",
+        "0x2e65f72",
+        "31c0c3"
+      ],
+      [
+        "0x6455ba8",
+        0,
+        "0x2e693a0",
+        "no returned value",
+        "0x2e693a2",
+        "31c0c3"
+      ],
+      [
+        "0x6455c20",
+        0,
+        "0x2e693b0",
+        "no returned value",
+        "0x2e693b2",
+        "31c0c3"
+      ],
+      [
+        "0x645b068",
+        0,
+        "0x2e83020",
+        "no returned value",
+        "0x2e83022",
+        "31c0c3"
+      ],
+      [
+        "0x645b0e0",
+        0,
+        "0x2e85690",
+        "no returned value",
+        "0x2e85692",
+        "31c0c3"
+      ],
+      [
+        "0x645b2d8",
+        0,
+        "0x2e85690",
+        "no returned value",
+        "0x2e85692",
+        "31c0c3"
+      ],
+      [
+        "0x645b440",
+        0,
+        "0x2e856a0",
+        "no returned value",
+        "0x2e856a2",
+        "31c0c3"
+      ],
+      [
+        "0x645b8c0",
+        0,
+        "0x2e85680",
+        "no returned value",
+        "0x2e85682",
+        "31c0c3"
+      ],
+      [
+        "0x64842a8",
+        0,
+        "0x42345a0",
+        "no returned value",
+        "0x42345a2",
+        "31c0c3"
+      ],
+      [
+        "0x6484398",
+        0,
+        "0x42345a0",
+        "no returned value",
+        "0x42345a2",
+        "31c0c3"
+      ],
+      [
+        "0x6484628",
+        0,
+        "0x4302fd0",
+        "no returned value",
+        "0x4302fda",
+        "4889f8488d15f6141802c3"
+      ],
+      [
+        "0x6484658",
+        0,
+        "0x4302ff0",
+        "no returned value",
+        "0x4302ffa",
+        "4889f8488d15c6151802c3"
+      ],
+      [
+        "0x6484688",
+        0,
+        "0x4302fc0",
+        "no returned value",
+        "0x4302fca",
+        "4889f8488d158e141802c3"
+      ],
+      [
+        "0x6484c18",
+        0,
+        "0x42345a0",
+        "no returned value",
+        "0x42345a2",
+        "31c0c3"
+      ],
+      [
+        "0x6484c90",
+        0,
+        "0x42345b0",
+        "no returned value",
+        "0x42345b2",
+        "31c0c3"
+      ],
+      [
+        "0x64861b8",
+        0,
+        "0x43358f0",
+        "outside rdi",
+        "0x43358f0",
+        "488b9718010000"
+      ],
+      [
+        "0x6486f20",
+        0,
+        "0x43358f0",
+        "outside rdi",
+        "0x43358f0",
+        "488b9718010000"
+      ],
+      [
+        "0x64946d0",
+        0,
+        "0x473a2a0",
+        "outside rdi",
+        "0x473a2af",
+        "4157415641554154534889d34989fe488b4728"
+      ],
+      [
+        "0x6494780",
+        0,
+        "0x473a420",
+        "outside rdi",
+        "0x473a42f",
+        "4157415641554154534889d34989fe488b4730"
+      ],
+      [
+        "0x6494e48",
+        0,
+        "0x47469e0",
+        "no returned value",
+        "0x47469e2",
+        "31c0c3"
+      ],
+      [
+        "0x6494fe8",
+        0,
+        "0x4747150",
+        "no returned value",
+        "0x474715a",
+        "4889f8488d1526ded401c3"
+      ],
+      [
+        "0x6495018",
+        0,
+        "0x4747140",
+        "no returned value",
+        "0x474714a",
+        "4889f8488d15beddd401c3"
+      ],
+      [
+        "0x6495398",
+        0,
+        "0x474c3a0",
+        "output dependency",
+        "0x474c3d0",
+        "55415741564155415453504885d20f84e20000004889d34989f64989ff4c8b2d4431d9014c8d253d8ed4010f1f440000498b07"
+      ],
+      [
+        "0x6496768",
+        0,
+        "0x47752f0",
+        "no returned value",
+        "0x47752f2",
+        "31c0c3"
+      ],
+      [
+        "0x64967e0",
+        0,
+        "0x47752f0",
+        "no returned value",
+        "0x47752f2",
+        "31c0c3"
+      ],
+      [
+        "0x64968d0",
+        0,
+        "0x47752f0",
+        "no returned value",
+        "0x47752f2",
+        "31c0c3"
+      ],
+      [
+        "0x6496ae8",
+        0,
+        "0x4775a70",
+        "no returned value",
+        "0x4775a7a",
+        "4889f8488d150610d201c3"
+      ],
+      [
+        "0x6496b18",
+        0,
+        "0x4775a50",
+        "no returned value",
+        "0x4775a5a",
+        "4889f8488d15360fd201c3"
+      ],
+      [
+        "0x6496b48",
+        0,
+        "0x4775a40",
+        "no returned value",
+        "0x4775a4a",
+        "4889f8488d15ce0ed201c3"
+      ],
+      [
+        "0x649cdf0",
+        0,
+        "0x4dfe3d0",
+        "no returned value",
+        "0x4dfe3d2",
+        "31c0c3"
+      ],
+      [
+        "0x649de08",
+        0,
+        "0x4e62470",
+        "no returned value",
+        "0x4e62472",
+        "31c0c3"
+      ],
+      [
+        "0x649de80",
+        0,
+        "0x4e62490",
+        "no returned value",
+        "0x4e62492",
+        "31c0c3"
+      ],
+      [
+        "0x649def8",
+        0,
+        "0x4e62480",
+        "no returned value",
+        "0x4e62482",
+        "31c0c3"
+      ],
+      [
+        "0x649dfe8",
+        0,
+        "0x4e62490",
+        "no returned value",
+        "0x4e62492",
+        "31c0c3"
+      ],
+      [
+        "0x649e0d8",
+        0,
+        "0x4e62470",
+        "no returned value",
+        "0x4e62472",
+        "31c0c3"
+      ],
+      [
+        "0x649e458",
+        0,
+        "0x4ecdf10",
+        "no returned value",
+        "0x4ecdf1a",
+        "4889f8488d15f6025d01c3"
+      ],
+      [
+        "0x649e488",
+        0,
+        "0x4ecdf40",
+        "no returned value",
+        "0x4ecdf4a",
+        "4889f8488d152e045d01c3"
+      ],
+      [
+        "0x649e4b8",
+        0,
+        "0x4ecdf00",
+        "no returned value",
+        "0x4ecdf0a",
+        "4889f8488d158e025d01c3"
+      ],
+      [
+        "0x649e4e8",
+        0,
+        "0x4ecdf30",
+        "no returned value",
+        "0x4ecdf3a",
+        "4889f8488d15c6035d01c3"
+      ],
+      [
+        "0x649e518",
+        0,
+        "0x4ecdf50",
+        "no returned value",
+        "0x4ecdf5a",
+        "4889f8488d1596045d01c3"
+      ],
+      [
+        "0x649e548",
+        0,
+        "0x4ecdef0",
+        "no returned value",
+        "0x4ecdefa",
+        "4889f8488d1526025d01c3"
+      ],
+      [
+        "0x649f160",
+        0,
+        "0x546c140",
+        "outside rdi",
+        "0x546c140",
+        "488b9718010000"
+      ],
+      [
+        "0x64bd7f0",
+        0,
+        "0x5bbba40",
+        "no returned value",
+        "0x5bbba42",
+        "31c0c3"
+      ],
+      [
+        "0x64bec18",
+        0,
+        "0x5bd7ac0",
+        "no returned value",
+        "0x5bd7ac2",
+        "31c0c3"
+      ],
+      [
+        "0x64c38a0",
+        2,
+        "0x5ca7750",
+        "scalar instead of BytesMut",
+        "0x5ca7752",
+        "b001c3"
+      ],
+      [
+        "0x64c38f0",
+        2,
+        "0x5ca8920",
+        "scalar instead of BytesMut",
+        "0x5ca8922",
+        "b001c3"
+      ],
+      [
+        "0x64c41a8",
+        0,
+        "0x5cad620",
+        "no returned value",
+        "0x5cad622",
+        "31c0c3"
+      ],
+      [
+        "0x64c6868",
+        0,
+        "0x5cf5d80",
+        "no returned value",
+        "0x5cf5d82",
+        "31c0c3"
+      ],
+      [
+        "0x64c7070",
+        0,
+        "0x5cfeeb0",
+        "no returned value",
+        "0x5cfeeb2",
+        "31c0c3"
+      ],
+      [
+        "0x64c72b0",
+        0,
+        "0x5d006e0",
+        "no returned value",
+        "0x5d006e0",
+        "c3"
+      ],
+      [
+        "0x64c73f0",
+        0,
+        "0x5d00f80",
+        "no returned value",
+        "0x5d00f82",
+        "31c0c3"
+      ],
+      [
+        "0x64c7598",
+        0,
+        "0x5d01450",
+        "no returned value",
+        "0x5d01452",
+        "31c0c3"
+      ]
+    ],
+    "totals": {
+      "no returned value": 158,
+      "only a tag": 4,
+      "output dependency": 1,
+      "outside rdi": 31,
+      "outside rsi": 1,
+      "scalar instead of BytesMut": 4
+    }
+  },
+  "scope": {
+    "data_rel_ro": [
+      "0x63f3c20",
+      "0x64df248"
+    ],
+    "executable": [
+      "0x1419300",
+      "0x63f1ba0"
+    ],
+    "external": {
+      "-": 516,
+      "symbol": 664
+    },
+    "forms": {
+      "1": 924,
+      "6": 263,
+      "7": 278,
+      "8": 59534,
+      "18": 2
+    },
+    "local": {
+      "-": 14053,
+      "false": 255,
+      "mutable": 1,
+      "promotable": 2,
+      "shared": 1
+    },
+    "missing_heads": [
+      "0x14193a0",
+      "0x14193e0",
+      "0x633a680",
+      "0x633d0c0",
+      "0x633d2c0",
+      "0x633d500",
+      "0x633fac0",
+      "0x633fc80",
+      "0x633fe80",
+      "0x6342440",
+      "0x6345bc0",
+      "0x6345d40",
+      "0x6345f00"
+    ],
+    "partially_indexed": [
+      "0x63f36c0",
+      "0x63f36c8",
+      "0x63f36d0",
+      "0x64e1938",
+      "0x64e1940",
+      "0x64e1948",
+      "0x64e1950",
+      "0x64e1958",
+      "0x64e1960",
+      "0x64e1968",
+      "0x64e1970",
+      "0x64e1978",
+      "0x64e1980",
+      "0x64e1988",
+      "0x64e1990",
+      "0x64e1998",
+      "0x64e19a0",
+      "0x64e19a8",
+      "0x64e19b0",
+      "0x64e19b8"
+    ],
+    "windows": 15492
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

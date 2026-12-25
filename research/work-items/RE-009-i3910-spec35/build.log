@@ -1,0 +1,179 @@
+artifacts/node/115/hl-node: OK
+inputs 169
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+LLVM (http://llvm.org/):
+  LLVM version 22.1.2-rust-1.95.0-stable
+LLVM (http://llvm.org/):
+  LLVM version 22.1.2-rust-1.95.0-stable
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3 numpy 2.3.5 Capstone 5.0.7
+patching file src/node115-db/archive-block/Cargo.toml
+patching file src/node115-db/archive-block/reader.rs
+patching file src/node115-db/archive-block/stored.rs
+patching file src/node115-db/archive-block/reader.rs
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+patching file research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+patching file research/work-items/RE-009-i3910-archive-scan/probe.rs
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+a5412931d8a1412a68b3d83dccb5d96e8205c5a19e724216d546e2377b12a34d  src/node115-db/archive-block/Cargo.toml
+d89c10e552ece7c2e063ba53bcf0e1366009bdd33a030a48c018b6d9c85c250d  src/node115-db/archive-block/wire.rs
+66280db2d29ba9f980640d25d24aeebdc54012f51ef98579e076da2a6907ace8  src/node115-db/archive-block/scan.rs
+cf52c92e2726eb131a5653d0b8c43ae86815d77beef64c6d446356df9fa8f8c5  src/node115-db/archive-block/reader.rs
+2466fc0fbdd5434d61a85f2bdb47131745adabf66f4630bea8a4be3a3ff62a5e  research/work-items/RE-009-i3910-archive-scan/Cargo.toml
+6028710cf0098880451e18b7eaf552010623c3695d27023b9f4465f538948e9c  research/work-items/RE-009-i3910-archive-scan/Cargo.lock
+94e852e3e3085dcb9fc22352bd0b749ec5dce5ce897c6d1002e02bd88f756615  research/work-items/RE-009-i3910-archive-scan/probe.rs
+Compiling stock
+3bfd1b491f09ae9c2207dc33179afe38cd560828046287affd5584e7c8f3cd07  probe
+2f11dc5cd3de2af450b2cd43d91aba9e9b00850a9a3db947393e3b0dffa82970  compiler.log
+02869e6cd34ef90057d407ba8063482a1d26ffefaa937a896789eb93a0aeec2a  link.map
+Link members 145
+Compiling explicit
+3bfd1b491f09ae9c2207dc33179afe38cd560828046287affd5584e7c8f3cd07  probe
+bcf53c8bd397d8d6d9ca25dc9148d7d13e9e7cb2a47a29eba3bf02f65ffcb337  compiler.log
+aa0620e64bf47a0f23a5c96dc4a5bee92ac25d4ebf2b3412ff70085154e7875c  link.map
+Link members 145
+Compiling dce
+4f9dd5d8977c697d9b07b69c1e42bfe2ae3fccbccdc74c46bf1120d799603aac  probe
+06043740f6da21f1139a936eff03ee25ec057dc1e6c244f5dc6a1f84f7d67fa6  compiler.log
+19b8afe717cd7e58d60c7f9fd42e045edacc764beba40f672c320d91a753c510  link.map
+Link members 145
+Compiling adce
+4f9dd5d8977c697d9b07b69c1e42bfe2ae3fccbccdc74c46bf1120d799603aac  probe
+19ea245e798f39f8c27a43028eb29ba47e83cc765375a1f7404380a547ac86b3  compiler.log
+a830c3bf80bfd08e4e74e1007f07a691d791786d8a5a7e6dd3c82e4969695074  link.map
+Link members 145
+stock 3bfd1b491f09ae9c2207dc33179afe38cd560828046287affd5584e7c8f3cd07 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+explicit 3bfd1b491f09ae9c2207dc33179afe38cd560828046287affd5584e7c8f3cd07 1 windows, 1484 B, 41 fields: 13 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+dce 4f9dd5d8977c697d9b07b69c1e42bfe2ae3fccbccdc74c46bf1120d799603aac 1 windows, 1484 B, 41 fields: 14 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1484 B
+adce 4f9dd5d8977c697d9b07b69c1e42bfe2ae3fccbccdc74c46bf1120d799603aac 1 windows, 1484 B, 41 fields: 14 code, 0 data, 0 table, 26 symbol, 1 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1484 B
+stock map 02869e6cd34ef90057d407ba8063482a1d26ffefaa937a896789eb93a0aeec2a 30 raw lines for 11 addresses
+explicit map aa0620e64bf47a0f23a5c96dc4a5bee92ac25d4ebf2b3412ff70085154e7875c 30 raw lines for 11 addresses
+dce map 19b8afe717cd7e58d60c7f9fd42e045edacc764beba40f672c320d91a753c510 30 raw lines for 11 addresses
+adce map a830c3bf80bfd08e4e74e1007f07a691d791786d8a5a7e6dd3c82e4969695074 30 raw lines for 11 addresses
+
+stock
+cgu27.no-opt.bc 365d94cc875ddeb3c50ef9b498d918a3d35a0544b7eb8a2fc1af8ee3f911b93d 218 lines
+_ZN5alloc3vec16in_place_collect18from_iter_in_place17h11f8d99fdf2e5891E
+DCE alone, lines 218 -> 204
+load 20 -> 13
+getelementptr 16 -> 11
+llvm.assume( 4 -> 2
+cgu27.bc 668bee1499d8523e044cd2452da23a8123bff0755ce702eff1ca083c37b1ea97 95 lines
+br i1 %30, label %35, label %31 next return
+cgu27.o.rcgu.thin-lto-after-import.bc e6e99dc49c00e59d6a98ebc8b8c9a8d6a64a01f0d671d7822329095c48879bf9 95 lines
+br i1 %30, label %35, label %31 next return
+cgu27.o.rcgu.thin-lto-after-pm.bc 54f4b90cd95129822fc11daa8c483eda81669a7be75f8fffed920a2c33926e2a 155 lines
+br i1 %62, label %67, label %63 next return
+finalize-isel
+    %55:gr8 = SETCCr 5, implicit $eflags
+    %56:gr64 = COPY %3
+    %29:gr64 = IMUL64rri32 killed %56, 992, implicit-def dead $eflags
+    %57:gr64 = SUB64rr %2, %29, implicit-def $eflags
+    %58:gr8 = SETCCr 5, implicit $eflags
+    TEST8rr killed %55, killed %58, implicit-def $eflags
+    JCC_1 %bb.16, 5, implicit $eflags
+    JMP_1 %bb.15
+cgu10.o.rcgu.thin-lto-after-pm.bc a1d91a4b483c2b956efbf22c905f5334632cb94a5fe072209456ac1173d6c42f 32-byte alloca %14
+lifetime markers 0 direct callee _ZN5alloc3vec16in_place_collect18from_iter_in_place17h3dae20e9beb06f18E
+
+explicit
+cgu27.no-opt.bc 365d94cc875ddeb3c50ef9b498d918a3d35a0544b7eb8a2fc1af8ee3f911b93d 218 lines
+_ZN5alloc3vec16in_place_collect18from_iter_in_place17h11f8d99fdf2e5891E
+DCE alone, lines 218 -> 204
+load 20 -> 13
+getelementptr 16 -> 11
+llvm.assume( 4 -> 2
+cgu27.bc 668bee1499d8523e044cd2452da23a8123bff0755ce702eff1ca083c37b1ea97 95 lines
+br i1 %30, label %35, label %31 next return
+cgu27.o.rcgu.thin-lto-after-import.bc e6e99dc49c00e59d6a98ebc8b8c9a8d6a64a01f0d671d7822329095c48879bf9 95 lines
+br i1 %30, label %35, label %31 next return
+cgu27.o.rcgu.thin-lto-after-pm.bc 54f4b90cd95129822fc11daa8c483eda81669a7be75f8fffed920a2c33926e2a 155 lines
+br i1 %62, label %67, label %63 next return
+finalize-isel
+    %55:gr8 = SETCCr 5, implicit $eflags
+    %56:gr64 = COPY %3
+    %29:gr64 = IMUL64rri32 killed %56, 992, implicit-def dead $eflags
+    %57:gr64 = SUB64rr %2, %29, implicit-def $eflags
+    %58:gr8 = SETCCr 5, implicit $eflags
+    TEST8rr killed %55, killed %58, implicit-def $eflags
+    JCC_1 %bb.16, 5, implicit $eflags
+    JMP_1 %bb.15
+cgu10.o.rcgu.thin-lto-after-pm.bc a1d91a4b483c2b956efbf22c905f5334632cb94a5fe072209456ac1173d6c42f 32-byte alloca %14
+lifetime markers 0 direct callee _ZN5alloc3vec16in_place_collect18from_iter_in_place17h3dae20e9beb06f18E
+
+dce
+cgu27.no-opt.bc 365d94cc875ddeb3c50ef9b498d918a3d35a0544b7eb8a2fc1af8ee3f911b93d 218 lines
+_ZN5alloc3vec16in_place_collect18from_iter_in_place17h11f8d99fdf2e5891E
+DCE alone, lines 218 -> 204
+load 20 -> 13
+getelementptr 16 -> 11
+llvm.assume( 4 -> 2
+cgu27.bc 9b2504c4a536df766a3a864ab5e80e32f63c4ef69d8b21a321727711600292e9 95 lines
+br i1 %30, label %31, label %41 next shrink
+cgu27.o.rcgu.thin-lto-after-import.bc de6527a75a7bcdb138293bbc59608dc6b887c114aff3be23a187c4b40bfcd793 95 lines
+br i1 %30, label %31, label %41 next shrink
+cgu27.o.rcgu.thin-lto-after-pm.bc d445517777689c655d93c7a1386d32142b93d5ad2f96149b8be59cdef9d61d08 155 lines
+br i1 %62, label %63, label %73 next shrink
+finalize-isel
+    %55:gr8 = SETCCr 5, implicit $eflags
+    %56:gr64 = COPY %3
+    %29:gr64 = IMUL64rri32 killed %56, 992, implicit-def dead $eflags
+    %57:gr64 = SUB64rr %2, %29, implicit-def $eflags
+    %58:gr8 = SETCCr 5, implicit $eflags
+    %59:gr8 = AND8rr %55, killed %58, implicit-def dead $eflags
+    %60:gr8 = SUB8ri %59, 1, implicit-def $eflags
+    JCC_1 %bb.20, 5, implicit $eflags
+    JMP_1 %bb.15
+cgu10.o.rcgu.thin-lto-after-pm.bc a1d91a4b483c2b956efbf22c905f5334632cb94a5fe072209456ac1173d6c42f 32-byte alloca %14
+lifetime markers 0 direct callee _ZN5alloc3vec16in_place_collect18from_iter_in_place17h3dae20e9beb06f18E
+
+adce
+cgu27.no-opt.bc 365d94cc875ddeb3c50ef9b498d918a3d35a0544b7eb8a2fc1af8ee3f911b93d 218 lines
+_ZN5alloc3vec16in_place_collect18from_iter_in_place17h11f8d99fdf2e5891E
+DCE alone, lines 218 -> 204
+load 20 -> 13
+getelementptr 16 -> 11
+llvm.assume( 4 -> 2
+cgu27.bc 9b2504c4a536df766a3a864ab5e80e32f63c4ef69d8b21a321727711600292e9 95 lines
+br i1 %30, label %31, label %41 next shrink
+cgu27.o.rcgu.thin-lto-after-import.bc de6527a75a7bcdb138293bbc59608dc6b887c114aff3be23a187c4b40bfcd793 95 lines
+br i1 %30, label %31, label %41 next shrink
+cgu27.o.rcgu.thin-lto-after-pm.bc d445517777689c655d93c7a1386d32142b93d5ad2f96149b8be59cdef9d61d08 155 lines
+br i1 %62, label %63, label %73 next shrink
+finalize-isel
+    %55:gr8 = SETCCr 5, implicit $eflags
+    %56:gr64 = COPY %3
+    %29:gr64 = IMUL64rri32 killed %56, 992, implicit-def dead $eflags
+    %57:gr64 = SUB64rr %2, %29, implicit-def $eflags
+    %58:gr8 = SETCCr 5, implicit $eflags
+    %59:gr8 = AND8rr %55, killed %58, implicit-def dead $eflags
+    %60:gr8 = SUB8ri %59, 1, implicit-def $eflags
+    JCC_1 %bb.20, 5, implicit $eflags
+    JMP_1 %bb.15
+cgu10.o.rcgu.thin-lto-after-pm.bc a1d91a4b483c2b956efbf22c905f5334632cb94a5fe072209456ac1173d6c42f 32-byte alloca %14
+lifetime markers 0 direct callee _ZN5alloc3vec16in_place_collect18from_iter_in_place17h3dae20e9beb06f18E
+stock 0x2698000 -> 0x3ba160 object 1330 PIE 1332 placed 1484 of 1484 sites 15 references 40/41
+stock 0x26b51d0 -> 0x3d2210 object 602 PIE 617 placed 696 of 696 sites 14 references 22/24
+stock projection 514 bytes, 119 differences, first +0x134; frame differs
+explicit 0x2698000 -> 0x3ba160 object 1330 PIE 1332 placed 1484 of 1484 sites 15 references 40/41
+explicit 0x26b51d0 -> 0x3d2210 object 602 PIE 617 placed 696 of 696 sites 14 references 22/24
+explicit projection 514 bytes, 119 differences, first +0x134; frame differs
+dce 0x2698000 -> 0x3ba160 object 1330 PIE 1332 placed 1484 of 1484 sites 15 references 41/41
+dce 0x26b51d0 -> 0x3d2210 object 602 PIE 617 placed 696 of 696 sites 14 references 22/24
+dce projection CFI has four additional terminal DW_CFA_nop in object and PIE
+dce 0x231bc30 -> 0x3dbae0 object 470 PIE 467 placed 514 of 514 sites 7 references 12/12
+adce 0x2698000 -> 0x3ba160 object 1330 PIE 1332 placed 1484 of 1484 sites 15 references 41/41
+adce 0x26b51d0 -> 0x3d2210 object 602 PIE 617 placed 696 of 696 sites 14 references 22/24
+adce projection CFI has four additional terminal DW_CFA_nop in object and PIE
+adce 0x231bc30 -> 0x3dbae0 object 470 PIE 467 placed 514 of 514 sites 7 references 12/12
+Rejected 176 {'linked field': 77, 'placement': 77, 'cie': 3, 'cfa': 3, 'lsda': 3, 'personality': 3, 'landing range': 3, 'object symbol': 2, 'stock projection': 1, 'another ELF': 1, 'lost field': 1, 'reader offset': 1, 'CFI trailer': 1}
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 caller and both live edges

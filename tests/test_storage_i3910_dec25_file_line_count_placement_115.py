@@ -27,7 +27,7 @@ class FileLineCountPlacement(unittest.TestCase):
     def test_placed_body_equals_the_node_and_controls_are_rejected(self):
         run = subprocess.run([sys.executable, '-B', PACKET / 'verify.py', '--self-test'], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertEqual(run.stdout.count('control rejected:'), 16)
+        self.assertEqual(run.stdout.count('control rejected:'), 17)
 
 
 if __name__ == '__main__':

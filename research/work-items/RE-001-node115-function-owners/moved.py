@@ -16,14 +16,14 @@ def restore(windows):
             moved.setdefault(r['window_id'], []).insert(0, r)  # a window can move twice: undo the last move first
     out = []
     for w in windows:
-        for r in moved.get(w['id'], ()):
+        for r in moved.get(w.get('id'), ()):
             if (w['component'], w.get('dependency', '')) == (r['new_component'], r['new_dependency']):
                 w = {k: v for k, v in w.items() if k != 'dependency'} | {'component': r['old_component']}
                 if r['old_dependency']:
                     w['dependency'] = r['old_dependency']
                 if r['old_label']:
                     w['label'] = r['old_label']
-            if w['evidence'].endswith('-relocations-final/comparison.json'):  # the row under a filled row had the same owner
+            if w['evidence'].endswith('-relocations-final/comparison.json') and isinstance(w.get('prior_candidate'), dict) and 'id' in w['prior_candidate']:  # the row under a filled row had the same owner
                 w['prior_candidate'], = restore([w['prior_candidate']])
         out.append(w)
     return out

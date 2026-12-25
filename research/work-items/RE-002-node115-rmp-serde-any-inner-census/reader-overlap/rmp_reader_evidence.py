@@ -1,6 +1,7 @@
 """RE-002 #3929. Recover shared compiler inputs of six #115 reader reports."""
 from hashlib import sha256
 import json
+from pathlib import Path
 import struct
 import sys
 
@@ -34,7 +35,10 @@ class ReaderEvidence:
         self.root = root
         self.base = f'research/work-items/{packet.name}/'
         self.pins = registry.get('evidence_sha256', {})
-        sys.path.insert(0, str(root / 'research/work-items/RE-001-node115-four-list-owner-moves'))
+        moves_dir = root / 'research/work-items/RE-001-node115-four-list-owner-moves'
+        if not moves_dir.is_dir():
+            moves_dir = Path(__file__).resolve().parents[2] / 'RE-001-node115-four-list-owner-moves'
+        sys.path.insert(0, str(moves_dir))
         from owner_moves import before  # the owners of the day these records were made
         self.active = {(w['start'], w['end']): w for w in before(registry['windows'])
                        if w['id'].startswith(prefix)}

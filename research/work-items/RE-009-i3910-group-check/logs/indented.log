@@ -1,0 +1,31 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  /home/user/storage-1223/marker-reference/native-target/debug/build/librocksdb-sys-cf5e1fad49c8e6b9/out/libsnappy.a
+53cf7fda9111140f07a2a7cc88677795ef5b47ad68196e2ad6c21d376ef1c7ae  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/base/src/fu.rs
+f19efb86943d8977a0ec34a4e62f52992b3370c550598dc5b555acc745adcdbe  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/db/src/db_hub.rs
+6c4628ebf36595354323af477a5dc0a5205bddcb9f26e077cc062c99e82461be  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/app/src/main.rs
+    Finished `release` profile [optimized] target(s) in 6.55s
+c138a363e670ea2379bc60e4afa45a7fb00b90c14969b0f86aa8c85c8b88fed8  normal.elf
+7b51103f9f3f03c3d476475800af7006ad3e3eb3a88f0dc0c6c0b95a37bc648c  linked.elf
+removing unused section /home/user/storage-1223/group34/target/x86_64-unknown-linux-gnu/release/deps/app-ec786a5017de2de0.db-7e1e0dbd9eec0781.db.3c698fdbc4b44f32-cgu.09.rcgu.o.rcgu.o:(.text._ZN2db8rocks_db12RocksDbShard24mark_checkpoint_complete17h9b636b9fc86ae1deE)
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Entry point address:               0x1dd740
+Unassisted link status: 1
+rust-lld: error: undefined symbol: rocksdb_cache_destroy
+rust-lld: error: undefined symbol: rocksdb_checkpoint_create
+rust-lld: error: undefined symbol: rocksdb_checkpoint_object_create
+rust-lld: error: undefined symbol: rocksdb_checkpoint_object_destroy
+rust-lld: error: undefined symbol: rocksdb_close
+rust-lld: error: undefined symbol: rocksdb_column_family_handle_destroy
+rust-lld: error: undefined symbol: rocksdb_env_destroy
+rust-lld: error: undefined symbol: rocksdb_property_value
+13M	linked.elf
+5.4M	objects

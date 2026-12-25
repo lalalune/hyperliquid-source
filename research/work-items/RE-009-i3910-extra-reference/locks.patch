@@ -1,0 +1,426 @@
+--- research/work-items/RE-009-node115-db-shard-guards/Cargo.lock
++++ research/work-items/RE-009-node115-db-shard-guards/Cargo.lock
+@@ -12 +12 @@
+- "shlex",
++ "shlex 2.0.1",
+@@ -66,0 +67 @@
++ "shlex 1.3.0",
+@@ -112,0 +114,4 @@
++version = "1.3.0"
++
++[[package]]
++name = "shlex"
+--- research/work-items/RE-009-node115-checkpoint-home-display/Cargo.lock
++++ research/work-items/RE-009-node115-checkpoint-home-display/Cargo.lock
+@@ -12 +12 @@
+- "shlex",
++ "shlex 2.0.1",
+@@ -62,0 +63 @@
++ "shlex 1.3.0",
+@@ -104,0 +106,4 @@
++version = "1.3.0"
++
++[[package]]
++name = "shlex"
+--- research/work-items/RE-009-node115-archive-index/Cargo.lock
++++ research/work-items/RE-009-node115-archive-index/Cargo.lock
+@@ -4,9 +3,0 @@
+-
+-[[package]]
+-name = "aho-corasick"
+-version = "1.1.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba"
+-dependencies = [
+- "memchr",
+-]
+@@ -36,2 +26,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "0ea22880d78093b0cbe17c89f64a7d457941e65759157ec6cb31a31d652b05e5"
+@@ -42,2 +30,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "cfdf7b466f9a4903edc73f95d6d2bcd5baf8ae620638762244d3f60143643cc5"
+@@ -56 +43 @@
+- "shlex 1.3.0",
++ "shlex 1.3.0 (registry+https://github.com/rust-lang/crates.io-index)",
+@@ -63,2 +49,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
+@@ -79,10 +63,0 @@
+-name = "bzip2-sys"
+-version = "0.1.13+1.0.8"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "225bff33b2141874fe80d71e07d6eec4f85c5c216453dd96388240f96e1acc14"
+-dependencies = [
+- "cc",
+- "pkg-config",
+-]
+-
+-[[package]]
+@@ -95,2 +69,0 @@
+- "jobserver",
+- "libc",
+@@ -103,2 +75,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6fac387a98bb7c37292057cffc56d62ecb629900026402633ae9160df93a8766"
+@@ -127,2 +97,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a"
+@@ -161,11 +129,0 @@
+-name = "getrandom"
+-version = "0.4.4"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"
+-dependencies = [
+- "cfg-if",
+- "libc",
+- "r-efi",
+-]
+-
+-[[package]]
+@@ -174,2 +131,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
+@@ -186,10 +141,0 @@
+-name = "jobserver"
+-version = "0.1.35"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
+-dependencies = [
+- "getrandom",
+- "libc",
+-]
+-
+-[[package]]
+@@ -198,2 +143,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
+@@ -204,2 +147,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "830d08ce1d1d941e6b30645f1a0eb5643013d835ce3779a5fc208261dbe10f55"
+@@ -216,2 +157,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+@@ -220 +159,0 @@
+- "windows-link",
+@@ -226,2 +164,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e"
+@@ -230,3 +166,0 @@
+- "bzip2-sys",
+- "cc",
+- "glob",
+@@ -234,14 +167,0 @@
+- "libz-sys",
+- "lz4-sys",
+- "zstd-sys",
+-]
+-
+-[[package]]
+-name = "libz-sys"
+-version = "1.1.33"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "fee3f59f4321dab0c78d828942e7aa09d0bd8ad6e78a501977e6bf3d02938045"
+-dependencies = [
+- "cc",
+- "pkg-config",
+- "vcpkg",
+@@ -260,10 +179,0 @@
+-name = "lz4-sys"
+-version = "1.11.1+lz4-1.10.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6bd8c0d6c6ed0cd30b3652886bb8711dc4bb01d637a68105a3d5158039b418e6"
+-dependencies = [
+- "cc",
+- "libc",
+-]
+-
+-[[package]]
+@@ -272,2 +181,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+@@ -278,2 +185,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
+@@ -312,0 +219 @@
++ "shlex 1.3.0",
+@@ -368,2 +274,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d273983c5a657a70a3e8f2a01329822f3b8c8172b73826411a55751e404a0a4a"
+@@ -416,8 +320,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "19b17cddbe7ec3f8bc800887bab5e717348c95ea2ca0b1bf0837fb964dc67099"
+-
+-[[package]]
+-name = "pkg-config"
+-version = "0.3.34"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+@@ -428,2 +324,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b"
+@@ -454,6 +348,0 @@
+-name = "r-efi"
+-version = "7.2.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
+-
+-[[package]]
+@@ -471,4 +360 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857"
+-dependencies = [
+- "aho-corasick",
++dependencies = [
+@@ -483,4 +369 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
+-dependencies = [
+- "aho-corasick",
++dependencies = [
+@@ -494,2 +376,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+@@ -522,2 +402,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bb6f170a4041d50a0ce04b0d2e14916d6ca863ea2e422689a5b694395d299ffe"
+@@ -532,2 +410,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"
+@@ -573,0 +451,4 @@
++
++[[package]]
++name = "shlex"
++version = "1.3.0"
+@@ -635,6 +515,0 @@
+-name = "vcpkg"
+-version = "0.2.15"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
+-
+-[[package]]
+@@ -645,10 +519,0 @@
+-
+-[[package]]
+-name = "zstd-sys"
+-version = "2.2.0+zstd.1.6.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c3f4089cda6dda4dc43c43dd9f8964140064fd2f752f3da46c3a483c3c175160"
+-dependencies = [
+- "cc",
+- "pkg-config",
+-]
+--- research/work-items/RE-009-node115-current-evm-snapshot/Cargo.lock
++++ research/work-items/RE-009-node115-current-evm-snapshot/Cargo.lock
+@@ -4,9 +3,0 @@
+-
+-[[package]]
+-name = "aho-corasick"
+-version = "1.1.5"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba"
+-dependencies = [
+- "memchr",
+-]
+@@ -37 +28 @@
+- "rustc-hash 2.1.4",
++ "rustc-hash 2.1.5",
+@@ -390,2 +380,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "cfdf7b466f9a4903edc73f95d6d2bcd5baf8ae620638762244d3f60143643cc5"
+@@ -404 +393 @@
+- "shlex 1.3.0",
++ "shlex 1.3.0 (registry+https://github.com/rust-lang/crates.io-index)",
+@@ -447,2 +435,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bef38d45163c2f1dde094a7dfd33ccf595c92905c8f8f4fdc18d06fb1037718a"
+@@ -537,10 +523,0 @@
+-name = "bzip2-sys"
+-version = "0.1.13+1.0.8"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "225bff33b2141874fe80d71e07d6eec4f85c5c216453dd96388240f96e1acc14"
+-dependencies = [
+- "cc",
+- "pkg-config",
+-]
+-
+-[[package]]
+@@ -553,2 +529,0 @@
+- "jobserver",
+- "libc",
+@@ -561,2 +535,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6fac387a98bb7c37292057cffc56d62ecb629900026402633ae9160df93a8766"
+@@ -599,2 +571,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a"
+@@ -1106,2 +1076,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
+@@ -1296,6 +1265,6 @@
+-version = "1.1.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "379ed44bd4e16d3926160e2b3a78b79ca0952ef5c037f124f554842ba272ef92"
+-dependencies = [
+- "jiff-core 1.1.0",
+- "jiff-static 1.1.0",
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
++dependencies = [
++ "jiff-core 1.1.1",
++ "jiff-static 1.1.1",
+@@ -1321,3 +1290,3 @@
+-version = "1.1.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "0df46fc314b4f458aee614afcd8676ed6cb3637413aa359d47d2646cbc038b79"
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c"
+@@ -1342,5 +1311,5 @@
+-version = "1.1.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "27b729c549d3efb5855b3c80b0ee8ee1850d56330a127382fe2760965741c1f3"
+-dependencies = [
+- "jiff-core 1.1.0",
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b"
++dependencies = [
++ "jiff-core 1.1.1",
+@@ -1380,10 +1348,0 @@
+-]
+-
+-[[package]]
+-name = "jobserver"
+-version = "0.1.35"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
+-dependencies = [
+- "getrandom 0.4.4",
+- "libc",
+@@ -1455,2 +1413,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
+@@ -1461,2 +1417,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "830d08ce1d1d941e6b30645f1a0eb5643013d835ce3779a5fc208261dbe10f55"
+@@ -1473,2 +1427,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+@@ -1477 +1429,0 @@
+- "windows-link",
+@@ -1489,2 +1440,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e"
+@@ -1493,3 +1442,0 @@
+- "bzip2-sys",
+- "cc",
+- "glob",
+@@ -1497,14 +1443,0 @@
+- "libz-sys",
+- "lz4-sys",
+- "zstd-sys",
+-]
+-
+-[[package]]
+-name = "libz-sys"
+-version = "1.1.33"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "fee3f59f4321dab0c78d828942e7aa09d0bd8ad6e78a501977e6bf3d02938045"
+-dependencies = [
+- "cc",
+- "pkg-config",
+- "vcpkg",
+@@ -1529,10 +1461,0 @@
+-name = "lz4-sys"
+-version = "1.11.1+lz4-1.10.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6bd8c0d6c6ed0cd30b3652886bb8711dc4bb01d637a68105a3d5158039b418e6"
+-dependencies = [
+- "cc",
+- "libc",
+-]
+-
+-[[package]]
+@@ -1541,2 +1463,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+@@ -1547,2 +1467,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
+@@ -1639,0 +1559 @@
++ "shlex 1.3.0",
+@@ -1741,2 +1660,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d273983c5a657a70a3e8f2a01329822f3b8c8172b73826411a55751e404a0a4a"
+@@ -1858,2 +1775,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "19b17cddbe7ec3f8bc800887bab5e717348c95ea2ca0b1bf0837fb964dc67099"
+@@ -1942,6 +1857,0 @@
+-name = "pkg-config"
+-version = "0.3.34"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+-
+-[[package]]
+@@ -1980,2 +1889,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b"
+@@ -2217,4 +2125 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857"
+-dependencies = [
+- "aho-corasick",
++dependencies = [
+@@ -2229,4 +2134 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
+-dependencies = [
+- "aho-corasick",
++dependencies = [
+@@ -2240,2 +2141,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+@@ -2246,2 +2145,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e33493cf6d996e9242db4f2002caef48ec9aa8c4f3fff3b18aed10ef3942eec7"
+@@ -2312,2 +2209,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "bb6f170a4041d50a0ce04b0d2e14916d6ca863ea2e422689a5b694395d299ffe"
+@@ -2358,2 +2253,0 @@
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"
+@@ -2363,3 +2257,3 @@
+-version = "2.1.4"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ca420ddf5554e546a707e0ecb8bd311d505ee00b40982a7064b8bdc48aa59336"
++version = "2.1.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf"
+@@ -2541 +2435 @@
+- "jiff 1.1.0",
++ "jiff 1.1.1",
+@@ -2578,0 +2473,4 @@
++
++[[package]]
++name = "shlex"
++version = "1.3.0"
+@@ -2843,6 +2740,0 @@
+-name = "vcpkg"
+-version = "0.2.15"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
+-
+-[[package]]
+@@ -3050,10 +2941,0 @@
+-
+-[[package]]
+-name = "zstd-sys"
+-version = "2.2.0+zstd.1.6.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c3f4089cda6dda4dc43c43dd9f8964140064fd2f752f3da46c3a483c3c175160"
+-dependencies = [
+- "cc",
+- "pkg-config",
+-]

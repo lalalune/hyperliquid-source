@@ -1,0 +1,471 @@
+# RE-009 #3910. Static node #115 comparison.
+# Transcript paths are relative to the repository root.
+# First check the changed files against both source revisions.
+# The last two lines report SHA-256 of the prior and current input lists.
+p=research/work-items/RE-009-i3910-fp-paths
+set -euo pipefail
+before=ff4f64cdc1ce52546e824625647824f2a264e3a4
+after=86493149fb170fc178b3f1a73e99608c458b777a
+for ref in "$before" "$after"; do git rev-parse "$ref"; done
+while read -r file old new; do
+    test "$file" = path && continue
+    test "$(git show "$before:$file" | sha256sum | cut -d' ' -f1)" = "$old"
+    test "$(git show "$after:$file" | sha256sum | cut -d' ' -f1)" = "$new"
+    test "$old" != "$new"
+    grep -Fx "$new  $file" "$p/inputs.sha256"
+done < "$p/prior-pins.tsv"
+awk 'NR==FNR {if (FNR>1) old[$1]=$2; next} $2 in old {$1=old[$2]} {print $1 "  " $2}' "$p/prior-pins.tsv" "$p/inputs.sha256" | sha256sum
+sha256sum < "$p/inputs.sha256"
+
+ff4f64cdc1ce52546e824625647824f2a264e3a4
+86493149fb170fc178b3f1a73e99608c458b777a
+bb5604f7b3d710a9fe7979623ce3901dc46a7114fb7000db121aaf96c0e4f523  src/node115-db/src/db_home/restore.rs
+69b17471cb49a9112a13ee9e0ea604e261ac1ddae55bb16549eb51cb209ab47f  -
+340dfcabeec57fc041e706c026c18834f0addfb5631996dfe1d6edb2c90cd4b6  -
+
+# Linux x86-64 with Rust 1.95.0, one worker, private offline Cargo cache.
+# The scratch output directories must be new.
+export CARGO_BUILD_JOBS=1 RUSTUP_TOOLCHAIN=1.95.0 RAYON_NUM_THREADS=1
+export CARGO_NET_OFFLINE=true OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+uname -s -m
+python3 -B -c 'import platform, capstone, elftools, numpy;print("Python",platform.python_version(), "Capstone",capstone.__version__, "pyelftools",elftools.__version__, "NumPy",numpy.__version__)'
+sha256sum artifacts/node/115/hl-node "$p/inputs.sha256"
+sha256sum --quiet -c "$p/inputs.sha256"
+# This private Cargo home contained a copy of the public offline package cache.
+export CARGO_HOME="$HOME/storage-1223/source32/cargo"
+nice -n 17 bash "$p/build.sh" work/path-check-a
+nice -n 17 bash "$p/build.sh" work/path-check-b
+cmp work/path-check-a/compiler.json work/path-check-b/compiler.json
+sha256sum "$p"/{build.sh,probe.rs,extract.py,verify.py,layout.py,compiler.json,records.json,compiled.bin}
+sha256sum work/path-check-{a,b}/compiler.json
+
+# Isolate the single historical input in a disposable copy of the same checkout.
+# Run in a throwaway directory only. Leave the paths for Cargo and rustc fixed.
+(
+    f=src/node115-db/src/db_home/restore.rs
+    save=$(mktemp -d)
+    cp "$f" "$save/restore.rs"
+    cp "$p/inputs.sha256" "$save/inputs.sha256"
+    trap 'cp "$save/restore.rs" "$f" && cp "$save/inputs.sha256" "$p/inputs.sha256"' EXIT
+    git show "$before:$f" > "$f"
+    awk 'NR==FNR {if (FNR>1) old[$1]=$2; next} $2 in old {$1=old[$2]} {print $1 "  " $2}' "$p/prior-pins.tsv" "$save/inputs.sha256" > "$p/inputs.sha256"
+    sha256sum "$p/inputs.sha256" "$f"
+    nice -n 17 bash "$p/build.sh" work/path-check-prior
+    sha256sum work/path-check-{a,b,prior}/compiler.json
+    cmp work/path-check-a/compiler.json work/path-check-prior/compiler.json
+)
+sha256sum --quiet -c "$p/inputs.sha256"
+
+# Test ordinary cache paths independently on the current source.
+export CARGO_HOME="$HOME/.cargo"
+sha256sum "$p/inputs.sha256" src/node115-db/src/db_home/restore.rs
+nice -n 17 bash "$p/build.sh" work/path-check-default
+sha256sum "$p/compiler.json" work/path-check-default/compiler.json
+
+# These two bytewise comparisons apply to the exact cache paths in this replay.
+cmp "$p/current-compiler.json" work/path-check-a/compiler.json
+cmp "$p/default-compiler.json" work/path-check-default/compiler.json
+sha256sum "$p/current-compiler.json" "$p/default-compiler.json"
+
+
+# Check the string pools taken directly from the two fresh ET_REL pairs.
+python3 -B - <<'PY'
+from pathlib import Path
+from elftools.elf.elffile import ELFFile
+import json
+for mode in ('primary','control'):
+    def pool(run):
+        path=Path('work/path-check-'+run)/mode/'probe.o'
+        with path.open('rb') as src:
+            return ELFFile(src).get_section_by_name('.rodata.str1.1').data()
+    a,b=pool('a'),pool('default')
+    x,y=a.split(b'\x00'),b.split(b'\x00')
+    diffs=[(i,j) for i,j in zip(x,y,strict=True) if i!=j]
+    assert len(diffs)==2
+    for i,j in diffs:
+        assert b'tokio-' in j and i.split(b'/registry/')[1]==j.split(b'/registry/')[1]
+        assert i.startswith(b'/home/user/storage-1223/source32/cargo/registry/')
+        assert j.startswith(b'/home/user/.cargo/registry/')
+    print(mode,len(a),len(b),len(diffs),'Tokio paths differ only in Cargo home')
+PY
+
+# Compare all historical entries against the ordinary-cache capture.
+python3 -B - "$p" <<'PY'
+from pathlib import Path
+from copy import deepcopy
+import json, re, sys
+p=Path(sys.argv[1])
+def names(rows):
+    out=deepcopy(rows)
+    def simplify(s):
+        s=re.sub(r'(?<=\.Lanon\.)[a-f0-9]{32}(?=\.[0-9]+$)','<anon>',s)
+        return re.sub(r'(?<=17h)[a-f0-9]{16}(?=E$)','<rust>',s)
+    for row in out.values():
+        for key in ('descriptor','pool'):
+            row[key]=simplify(row[key])
+        row['pc32_users']=[[simplify(n),off] for n,off in row['pc32_users']]
+    return out
+old=json.loads((p/'compiler.json').read_bytes())
+now=json.loads((p/'default-compiler.json').read_bytes())
+for mode in ('primary','control'):
+    x,y=old[mode]['entries'],now[mode]['entries']
+    assert names(x)==names(y)
+    print(mode,len(x),'entries match outside label hashes with identical pool digests and offsets')
+    for key in sorted(x):
+        assert x[key].keys()==y[key].keys()
+        print(key,sorted(f for f in x[key] if x[key][f]!=y[key][f]))
+PY
+
+# Check each fresh compiler digest separately and replay all remaining fields.
+for which in current-compiler.json default-compiler.json; do
+nice -n 17 python3 -B - "$p" "$which" <<'PY'
+from pathlib import Path
+import json, sys, tempfile
+p=Path(sys.argv[1])
+sys.path.insert(0,str(p))
+import verify as v
+before=(p/'compiler.json').read_bytes()
+after=(p/sys.argv[2]).read_bytes()
+x,y=map(json.loads,(before,after))
+for report in (x,y):
+    v.validate(report)
+for mode in ('primary','control'):
+    assert v.values(x,mode)==v.values(y,mode)
+    assert x[mode]['entries'].keys()==y[mode]['entries'].keys()
+    for key, entry in x[mode]['entries'].items():
+        fresh=y[mode]['entries'][key]
+        for field in ('descriptor_hex','logical','value_hex','sha256','pool_flags'):
+            assert entry[field]==fresh[field]
+        assert [a[1] for a in entry['pc32_users']]==[a[1] for a in fresh['pc32_users']]
+    print(mode, len(v.values(y,mode)), 'values, descriptors and user offsets equal')
+elf=v.Elf()
+assert v.digest(elf.file.data)==v.NODE
+registry=v.Registry(elf)
+with tempfile.TemporaryDirectory() as d:
+    v.PACKET=Path(d)
+    (v.PACKET/'compiler.json').write_bytes(after)
+    report,data=v.evidence(elf,registry)
+old=json.loads((p/'records.json').read_bytes())
+assert old['compiler_sha256']==v.digest(before)
+assert report['compiler_sha256']==v.digest(after)
+assert report==dict(old,compiler_sha256=v.digest(after))
+assert data==(p/'compiled.bin').read_bytes()
+v.check_registry(registry,v.additions(old,data))
+print('PASS prior and current compiler captures',v.digest(before),v.digest(after))
+print('PASS record differs only in compiler_sha256, identical packed bytes',v.digest(data))
+PY
+done
+
+# Platform, artifact, current packet hashes and two fresh build reports
+Linux x86_64
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33 NumPy 2.3.5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+340dfcabeec57fc041e706c026c18834f0addfb5631996dfe1d6edb2c90cd4b6  research/work-items/RE-009-i3910-fp-paths/inputs.sha256
+9081f47196d22505e829cdd03e366229dc69417086db0efa8aec9cf23dce08bf  research/work-items/RE-009-i3910-fp-paths/build.sh
+4a373f19e6c7362e38c75498cca66879d46d0f2865177b4851a4f50dee8bd34d  research/work-items/RE-009-i3910-fp-paths/probe.rs
+14357a2a1c98c1ac68d6f2721be99b26917ad716a220c8a60c0f17b25031c081  research/work-items/RE-009-i3910-fp-paths/extract.py
+c8f3f530876c1d6659d2c77ae8c9213889761cd28554c0a1a039c279f8c51ceb  research/work-items/RE-009-i3910-fp-paths/verify.py
+bc7ada45006d7034b1bba3eb68c2f9c45480d3f8e8aa14831a519e11827fe64c  research/work-items/RE-009-i3910-fp-paths/layout.py
+0a56403dcb5b0a2cfc0736f209e76c457010c3d368790e8f00b4933f84ed87c5  research/work-items/RE-009-i3910-fp-paths/compiler.json
+c747288927d5349e9f8f532f1c2f453b46d70f8308b32cd7129493eabdb7c226  research/work-items/RE-009-i3910-fp-paths/records.json
+3f87673769f4468e8f645082031f041be4e34fc9aa20aae17451bdc51acf627c  research/work-items/RE-009-i3910-fp-paths/compiled.bin
+f22e2bb964f740272c039f51c6b346609fe437c6a269fa9bdeb830a60d0bb060  work/path-check-a/compiler.json
+f22e2bb964f740272c039f51c6b346609fe437c6a269fa9bdeb830a60d0bb060  work/path-check-b/compiler.json
+f22e2bb964f740272c039f51c6b346609fe437c6a269fa9bdeb830a60d0bb060  research/work-items/RE-009-i3910-fp-paths/current-compiler.json
+fbb83019856101145b5d27ea35e77a31b4cb4a70ace52bc8f7aed680d5124e21  research/work-items/RE-009-i3910-fp-paths/default-compiler.json
+
+# Four Linux build excerpts. Dependency progress and repeated warning
+# bodies are omitted. Cargo's warning counts and all comparison output remain.
+
+# First current build (exit 0)
+# Complete stdout and stderr SHA-256 7b619bc682db87827a74bd3b33bee289dae2cfe36c6e6cbc5d12634608c5ff9b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+src/node115-db/checkpoint-hash/Cargo.toml: OK
+src/node115-db/checkpoint-hash/Cargo.lock: OK
+src/node115-db/Cargo.toml: OK
+src/node115-db/src/db_home/restore.rs: OK
+src/node115-base/src/fu.rs: OK
+src/node115-db/vendor/ruint-1.21.1/Cargo.toml: OK
+src/node115-db/vendor/ruint-1.21.1/src/support/serde.rs: OK
+src/node115-db/vendor/ruint-1.21.1/LICENSE: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/Cargo.toml: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/src/bytecode/mod.rs: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/LICENSE: OK
+research/work-items/RE-009-i3910-joins-reference/probe/deps/Cargo.toml: OK
+research/work-items/RE-009-i3910-joins-reference/probe/deps/Cargo.lock: OK
+research/work-items/RE-009-i3910-joins-reference/probe/base/src/lu.rs: OK
+research/work-items/RE-009-i3910-dep-relro/build.sh: OK
+    Finished `release` profile [optimized] target(s) in 14.81s
+primary ruint-1.21.1 => /home/ubuntu/hl/code_Mainnet/z_vendor/ruint
+primary revm-bytecode-41.0.0 => /home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode
+warning: `convert_case` (lib) generated 8 warnings
+warning: `foldhash` (lib) generated 1 warning
+warning: `wyz` (lib) generated 22 warnings
+warning: `radium` (lib) generated 10 warnings
+warning: `bitvec` (lib) generated 298 warnings
+warning: `shlex` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 37.54s
+dbdf9ad089b117d77606aeb8cc245d581eb500f215f1a676f97d2fa9436e56d5  probe.o
+control ruint-1.21.1 => /home/ubuntu/hl/code_Mainnet/z_vendor/ruint-1.21.1
+control revm-bytecode-41.0.0 => /home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode-41.0.0
+warning: `convert_case` (lib) generated 8 warnings
+warning: `foldhash` (lib) generated 1 warning
+warning: `wyz` (lib) generated 22 warnings
+warning: `radium` (lib) generated 10 warnings
+warning: `bitvec` (lib) generated 298 warnings
+warning: `shlex` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 40.72s
+002e1b75b2ff72b250b2f828309307ba64a108514b0034b591ef7fea6a11ed0a  probe.o
+height 20 B 759a14552af02176fe95154b5a9a26129520dc87b950676db3db42f0d9f669cb control 20
+marker 12 B 5ae349bf07f8f5f704e7a4e85b2578ff0531bbebe7399eca9110a7bb415ed4bf control 12
+publication 15 B 1ac1e89ff9243f22d9baf082efa96fccb46a01c08ff4fd813ee455874cf64173 control 15
+spawn 15 B 7bc84f996ef1ddfa628e8f4f436e42b8086cd296ff311a26e8c51f411714c849 control 15
+resume 15 B 7bc84f996ef1ddfa628e8f4f436e42b8086cd296ff311a26e8c51f411714c849 control 15
+bytecode 72 B 63e5d063ad3b54fa2d80f3767f4c267727daa34264edcb8bc4017744daf89d64 control 79
+quantity 65 B 77ecb76493b0a28aec16430212ba054ecc8ab7d165ca9f2a6d97f20c6a5b16a3 control 72
+Rebuilt primary and control elements agree with the saved capture.
+
+# Second current build (exit 0)
+# Complete stdout and stderr SHA-256 b0ef730ad357677ff993ba64a0b20f7dcbca68528a622ed2f10537b567916f92
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+src/node115-db/checkpoint-hash/Cargo.toml: OK
+src/node115-db/checkpoint-hash/Cargo.lock: OK
+src/node115-db/Cargo.toml: OK
+src/node115-db/src/db_home/restore.rs: OK
+src/node115-base/src/fu.rs: OK
+src/node115-db/vendor/ruint-1.21.1/Cargo.toml: OK
+src/node115-db/vendor/ruint-1.21.1/src/support/serde.rs: OK
+src/node115-db/vendor/ruint-1.21.1/LICENSE: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/Cargo.toml: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/src/bytecode/mod.rs: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/LICENSE: OK
+research/work-items/RE-009-i3910-joins-reference/probe/deps/Cargo.toml: OK
+research/work-items/RE-009-i3910-joins-reference/probe/deps/Cargo.lock: OK
+research/work-items/RE-009-i3910-joins-reference/probe/base/src/lu.rs: OK
+research/work-items/RE-009-i3910-dep-relro/build.sh: OK
+    Finished `release` profile [optimized] target(s) in 14.59s
+primary ruint-1.21.1 => /home/ubuntu/hl/code_Mainnet/z_vendor/ruint
+primary revm-bytecode-41.0.0 => /home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode
+warning: `convert_case` (lib) generated 8 warnings
+warning: `foldhash` (lib) generated 1 warning
+warning: `wyz` (lib) generated 22 warnings
+warning: `radium` (lib) generated 10 warnings
+warning: `bitvec` (lib) generated 298 warnings
+warning: `shlex` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 37.42s
+dbdf9ad089b117d77606aeb8cc245d581eb500f215f1a676f97d2fa9436e56d5  probe.o
+control ruint-1.21.1 => /home/ubuntu/hl/code_Mainnet/z_vendor/ruint-1.21.1
+control revm-bytecode-41.0.0 => /home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode-41.0.0
+warning: `convert_case` (lib) generated 8 warnings
+warning: `foldhash` (lib) generated 1 warning
+warning: `wyz` (lib) generated 22 warnings
+warning: `radium` (lib) generated 10 warnings
+warning: `bitvec` (lib) generated 298 warnings
+warning: `shlex` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 39.86s
+002e1b75b2ff72b250b2f828309307ba64a108514b0034b591ef7fea6a11ed0a  probe.o
+height 20 B 759a14552af02176fe95154b5a9a26129520dc87b950676db3db42f0d9f669cb control 20
+marker 12 B 5ae349bf07f8f5f704e7a4e85b2578ff0531bbebe7399eca9110a7bb415ed4bf control 12
+publication 15 B 1ac1e89ff9243f22d9baf082efa96fccb46a01c08ff4fd813ee455874cf64173 control 15
+spawn 15 B 7bc84f996ef1ddfa628e8f4f436e42b8086cd296ff311a26e8c51f411714c849 control 15
+resume 15 B 7bc84f996ef1ddfa628e8f4f436e42b8086cd296ff311a26e8c51f411714c849 control 15
+bytecode 72 B 63e5d063ad3b54fa2d80f3767f4c267727daa34264edcb8bc4017744daf89d64 control 79
+quantity 65 B 77ecb76493b0a28aec16430212ba054ecc8ab7d165ca9f2a6d97f20c6a5b16a3 control 72
+Rebuilt primary and control elements agree with the saved capture.
+
+# Prior restore pin in isolation (exit 0)
+# Complete stdout and stderr SHA-256 2fdabd5206385b1f5937e1bdfb7f0592dea6ec1548199aaed96f2e154c49c00d
+69b17471cb49a9112a13ee9e0ea604e261ac1ddae55bb16549eb51cb209ab47f  research/work-items/RE-009-i3910-fp-paths/inputs.sha256
+1e0dcd70906b6ecfcf2d8b28d5a875f33edb76545d8c0ac083698f6caf4203ba  src/node115-db/src/db_home/restore.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+src/node115-db/checkpoint-hash/Cargo.toml: OK
+src/node115-db/checkpoint-hash/Cargo.lock: OK
+src/node115-db/Cargo.toml: OK
+src/node115-db/src/db_home/restore.rs: OK
+src/node115-base/src/fu.rs: OK
+src/node115-db/vendor/ruint-1.21.1/Cargo.toml: OK
+src/node115-db/vendor/ruint-1.21.1/src/support/serde.rs: OK
+src/node115-db/vendor/ruint-1.21.1/LICENSE: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/Cargo.toml: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/src/bytecode/mod.rs: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/LICENSE: OK
+research/work-items/RE-009-i3910-joins-reference/probe/deps/Cargo.toml: OK
+research/work-items/RE-009-i3910-joins-reference/probe/deps/Cargo.lock: OK
+research/work-items/RE-009-i3910-joins-reference/probe/base/src/lu.rs: OK
+research/work-items/RE-009-i3910-dep-relro/build.sh: OK
+    Finished `release` profile [optimized] target(s) in 17.66s
+primary ruint-1.21.1 => /home/ubuntu/hl/code_Mainnet/z_vendor/ruint
+primary revm-bytecode-41.0.0 => /home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode
+warning: `convert_case` (lib) generated 8 warnings
+warning: `foldhash` (lib) generated 1 warning
+warning: `wyz` (lib) generated 22 warnings
+warning: `radium` (lib) generated 10 warnings
+warning: `bitvec` (lib) generated 298 warnings
+warning: `shlex` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 48.17s
+dbdf9ad089b117d77606aeb8cc245d581eb500f215f1a676f97d2fa9436e56d5  probe.o
+control ruint-1.21.1 => /home/ubuntu/hl/code_Mainnet/z_vendor/ruint-1.21.1
+control revm-bytecode-41.0.0 => /home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode-41.0.0
+warning: `convert_case` (lib) generated 8 warnings
+warning: `foldhash` (lib) generated 1 warning
+warning: `wyz` (lib) generated 22 warnings
+warning: `radium` (lib) generated 10 warnings
+warning: `bitvec` (lib) generated 298 warnings
+warning: `shlex` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 44.47s
+002e1b75b2ff72b250b2f828309307ba64a108514b0034b591ef7fea6a11ed0a  probe.o
+height 20 B 759a14552af02176fe95154b5a9a26129520dc87b950676db3db42f0d9f669cb control 20
+marker 12 B 5ae349bf07f8f5f704e7a4e85b2578ff0531bbebe7399eca9110a7bb415ed4bf control 12
+publication 15 B 1ac1e89ff9243f22d9baf082efa96fccb46a01c08ff4fd813ee455874cf64173 control 15
+spawn 15 B 7bc84f996ef1ddfa628e8f4f436e42b8086cd296ff311a26e8c51f411714c849 control 15
+resume 15 B 7bc84f996ef1ddfa628e8f4f436e42b8086cd296ff311a26e8c51f411714c849 control 15
+bytecode 72 B 63e5d063ad3b54fa2d80f3767f4c267727daa34264edcb8bc4017744daf89d64 control 79
+quantity 65 B 77ecb76493b0a28aec16430212ba054ecc8ab7d165ca9f2a6d97f20c6a5b16a3 control 72
+Rebuilt primary and control elements agree with the saved capture.
+f22e2bb964f740272c039f51c6b346609fe437c6a269fa9bdeb830a60d0bb060  work/path-check-a/compiler.json
+f22e2bb964f740272c039f51c6b346609fe437c6a269fa9bdeb830a60d0bb060  work/path-check-b/compiler.json
+f22e2bb964f740272c039f51c6b346609fe437c6a269fa9bdeb830a60d0bb060  work/path-check-prior/compiler.json
+
+# Current pin with ordinary Cargo home (exit 0)
+# Complete stdout and stderr SHA-256 b24eb25e8e909ba25d826e417f4424965cbce18e87b6ba947117edf157f53927
+340dfcabeec57fc041e706c026c18834f0addfb5631996dfe1d6edb2c90cd4b6  research/work-items/RE-009-i3910-fp-paths/inputs.sha256
+bb5604f7b3d710a9fe7979623ce3901dc46a7114fb7000db121aaf96c0e4f523  src/node115-db/src/db_home/restore.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+src/node115-db/checkpoint-hash/Cargo.toml: OK
+src/node115-db/checkpoint-hash/Cargo.lock: OK
+src/node115-db/Cargo.toml: OK
+src/node115-db/src/db_home/restore.rs: OK
+src/node115-base/src/fu.rs: OK
+src/node115-db/vendor/ruint-1.21.1/Cargo.toml: OK
+src/node115-db/vendor/ruint-1.21.1/src/support/serde.rs: OK
+src/node115-db/vendor/ruint-1.21.1/LICENSE: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/Cargo.toml: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/src/bytecode/mod.rs: OK
+src/node115-db/vendor/revm-bytecode-41.0.0/LICENSE: OK
+research/work-items/RE-009-i3910-joins-reference/probe/deps/Cargo.toml: OK
+research/work-items/RE-009-i3910-joins-reference/probe/deps/Cargo.lock: OK
+research/work-items/RE-009-i3910-joins-reference/probe/base/src/lu.rs: OK
+research/work-items/RE-009-i3910-dep-relro/build.sh: OK
+    Finished `release` profile [optimized] target(s) in 20.61s
+primary ruint-1.21.1 => /home/ubuntu/hl/code_Mainnet/z_vendor/ruint
+primary revm-bytecode-41.0.0 => /home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode
+warning: `convert_case` (lib) generated 8 warnings
+warning: `foldhash` (lib) generated 1 warning
+warning: `wyz` (lib) generated 22 warnings
+warning: `radium` (lib) generated 10 warnings
+warning: `bitvec` (lib) generated 298 warnings
+warning: `shlex` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 48.91s
+6630894954d4e9e4e793a1bdd846a73607d641ede8c30c93f7925ea79ec767cb  probe.o
+control ruint-1.21.1 => /home/ubuntu/hl/code_Mainnet/z_vendor/ruint-1.21.1
+control revm-bytecode-41.0.0 => /home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode-41.0.0
+warning: `convert_case` (lib) generated 8 warnings
+warning: `foldhash` (lib) generated 1 warning
+warning: `wyz` (lib) generated 22 warnings
+warning: `radium` (lib) generated 10 warnings
+warning: `bitvec` (lib) generated 298 warnings
+warning: `shlex` (lib) generated 5 warnings
+    Finished `release` profile [optimized] target(s) in 42.10s
+0fce483e2637c4e69ddef1d3054d2af8323b72f347ee70ef0a6e772fc154ca4b  probe.o
+height 20 B 759a14552af02176fe95154b5a9a26129520dc87b950676db3db42f0d9f669cb control 20
+marker 12 B 5ae349bf07f8f5f704e7a4e85b2578ff0531bbebe7399eca9110a7bb415ed4bf control 12
+publication 15 B 1ac1e89ff9243f22d9baf082efa96fccb46a01c08ff4fd813ee455874cf64173 control 15
+spawn 15 B 7bc84f996ef1ddfa628e8f4f436e42b8086cd296ff311a26e8c51f411714c849 control 15
+resume 15 B 7bc84f996ef1ddfa628e8f4f436e42b8086cd296ff311a26e8c51f411714c849 control 15
+bytecode 72 B 63e5d063ad3b54fa2d80f3767f4c267727daa34264edcb8bc4017744daf89d64 control 79
+quantity 65 B 77ecb76493b0a28aec16430212ba054ecc8ab7d165ca9f2a6d97f20c6a5b16a3 control 72
+Rebuilt primary and control elements agree with the saved capture.
+0a56403dcb5b0a2cfc0736f209e76c457010c3d368790e8f00b4933f84ed87c5  research/work-items/RE-009-i3910-fp-paths/compiler.json
+fbb83019856101145b5d27ea35e77a31b4cb4a70ace52bc8f7aed680d5124e21  work/path-check-default/compiler.json
+
+# Direct pool comparison
+primary 758 716 2 Tokio paths differ only in Cargo home
+control 779 737 2 Tokio paths differ only in Cargo home
+
+# Exact list of label differences with the ordinary cache
+primary 7 entries match outside label hashes with identical pool digests and offsets
+bytecode ['descriptor', 'pc32_users']
+height ['pool']
+marker ['pool']
+publication ['descriptor']
+quantity ['descriptor', 'pc32_users']
+resume ['descriptor']
+spawn ['descriptor']
+control 7 entries match outside label hashes with identical pool digests and offsets
+bytecode ['descriptor', 'pc32_users']
+height ['pool']
+marker ['pool']
+publication ['descriptor']
+quantity ['descriptor', 'pc32_users']
+resume ['descriptor']
+spawn ['descriptor']
+
+# Independent #115 comparisons from both fresh compiler reports
+primary 7 values, descriptors and user offsets equal
+control 7 values, descriptors and user offsets equal
+spawn        0x4326c1  15 raw equal B, 84 RELATIVE slots
+quantity     0x433a33  65 raw equal B,  3 RELATIVE slots
+bytecode     0x4358c8  72 raw equal B,  9 RELATIVE slots
+publication  0x43caab  15 raw equal B,  7 RELATIVE slots
+height       0x7d2284  20 raw equal B,  1 RELATIVE slots
+Compared 187 B, 5877 caller bytes, 9 LEAs, 6 descriptors and 235 rejections
+Registry 133824 code and 180657 data entries including pointer arrays, 5 already present, zero conflicts
+PASS prior and current compiler captures 0a56403dcb5b0a2cfc0736f209e76c457010c3d368790e8f00b4933f84ed87c5 f22e2bb964f740272c039f51c6b346609fe437c6a269fa9bdeb830a60d0bb060
+PASS record differs only in compiler_sha256, identical packed bytes 3f87673769f4468e8f645082031f041be4e34fc9aa20aae17451bdc51acf627c
+primary 7 values, descriptors and user offsets equal
+control 7 values, descriptors and user offsets equal
+spawn        0x4326c1  15 raw equal B, 84 RELATIVE slots
+quantity     0x433a33  65 raw equal B,  3 RELATIVE slots
+bytecode     0x4358c8  72 raw equal B,  9 RELATIVE slots
+publication  0x43caab  15 raw equal B,  7 RELATIVE slots
+height       0x7d2284  20 raw equal B,  1 RELATIVE slots
+Compared 187 B, 5877 caller bytes, 9 LEAs, 6 descriptors and 235 rejections
+Registry 133824 code and 180657 data entries including pointer arrays, 5 already present, zero conflicts
+PASS prior and current compiler captures 0a56403dcb5b0a2cfc0736f209e76c457010c3d368790e8f00b4933f84ed87c5 fbb83019856101145b5d27ea35e77a31b4cb4a70ace52bc8f7aed680d5124e21
+PASS record differs only in compiler_sha256, identical packed bytes 3f87673769f4468e8f645082031f041be4e34fc9aa20aae17451bdc51acf627c
+
+# Separate static replay on the staged checkout
+python3 -B -c 'import platform, capstone, elftools, numpy; print(platform.system(), platform.machine(),platform.python_version(), capstone.__version__, elftools.__version__, numpy.__version__)'
+git rev-parse HEAD
+shasum -a 256 artifacts/node/115/hl-node
+nice -n 17 python3 -B "$p/verify.py"
+
+Darwin arm64 3.12.14 5.0.7 0.33 2.4.4
+55e6c914e837e273f9368d5eaf731c1096efef20
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+spawn        0x4326c1  15 raw equal B, 84 RELATIVE slots
+quantity     0x433a33  65 raw equal B,  3 RELATIVE slots
+bytecode     0x4358c8  72 raw equal B,  9 RELATIVE slots
+publication  0x43caab  15 raw equal B,  7 RELATIVE slots
+height       0x7d2284  20 raw equal B,  1 RELATIVE slots
+Compared 187 B, 5877 caller bytes, 9 LEAs, 6 descriptors and 235 rejections
+Registry 133824 code and 180657 data entries including pointer arrays, 5 already present, zero conflicts
+PASS {'research/work-items/RE-009-i3910-fp-paths/compiled.bin': '3f87673769f4468e8f645082031f041be4e34fc9aa20aae17451bdc51acf627c', 'research/work-items/RE-009-i3910-fp-paths/records.json': 'c747288927d5349e9f8f532f1c2f453b46d70f8308b32cd7129493eabdb7c226'}

@@ -1,0 +1,149 @@
+{
+  "packet_id": "RE-001-node115-function-owners",
+  "artifact_set": "slice1-lower-owners",
+  "issue": "#11362",
+  "slice": "Slice 1 (lower-VA < 0x4000000)",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_commit": "92d195d997e0719b45816af9b8021d23ece8d392",
+  "lower_ceiling_va": "0x4000000",
+  "lower_registered_unknowns": {
+    "total": 271,
+    "bytes": 48610,
+    "by_class": {
+      "lead": 21,
+      "proved": 250
+    },
+    "by_rule": {
+      "copy-provenance": 139,
+      "dependency-identity": 60,
+      "derived-visitor-type": 3,
+      "label-crate-evidence": 35,
+      "packet-symbol": 34
+    },
+    "remaining_unknown": 0
+  },
+  "lower_open_double_claims": {
+    "total": 55,
+    "bytes": 165105,
+    "by_class": {
+      "lead": 25,
+      "proved": 30
+    },
+    "by_rule": {
+      "cgu-and-callee-consensus": 1,
+      "got-callers-node-runtime": 1,
+      "got-slot-callers": 1,
+      "reconciled-callers-dependency": 1,
+      "reconciled-callers-first-party": 3,
+      "reconciled-inlined-location": 10,
+      "reconciled-library-location": 6,
+      "registered-window": 30,
+      "twin-and-callee-orderbook": 2
+    },
+    "unique_owner_assigned": 55
+  },
+  "lower_unregistered_unknowns": {
+    "total": 61,
+    "bytes": 95621,
+    "by_class": {
+      "lead": 28,
+      "proved": 9,
+      "unknown": 24
+    },
+    "by_rule": {
+      "cgu-and-callee-consensus": 1,
+      "cross-band-caller": 1,
+      "got-callers-node-runtime": 1,
+      "got-slot-callers": 15,
+      "got-slot-dominant-fp": 1,
+      "propagated-caller": 2,
+      "rodata-and-got-callers": 2,
+      "rodata-and-vtable-hyper": 1,
+      "rodata-literal": 1,
+      "rodata-order-fields": 3,
+      "statically-indeterminate": 24,
+      "sysroot-drop-glue": 1,
+      "twin-and-callee-orderbook": 2,
+      "vtable-sole-user": 1,
+      "vtable-unanimous": 1,
+      "workspace-inlined-dep": 4
+    },
+    "resolved_with_owner": 37,
+    "statically_indeterminate_with_reason": 24
+  }
+}
+{
+  "packet_id": "RE-001-node115-function-owners",
+  "artifact_set": "slice1-lower-owners",
+  "issue": "#11362",
+  "slice": "Slice 1 (lower-VA < 0x4000000)",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_commit": "92d195d997e0719b45816af9b8021d23ece8d392",
+  "lower_ceiling_va": "0x4000000",
+  "lower_registered_unknowns": {
+    "total": 271,
+    "bytes": 48610,
+    "by_class": {
+      "lead": 21,
+      "proved": 250
+    },
+    "by_rule": {
+      "copy-provenance": 139,
+      "dependency-identity": 60,
+      "derived-visitor-type": 3,
+      "label-crate-evidence": 35,
+      "packet-symbol": 34
+    },
+    "remaining_unknown": 0
+  },
+  "lower_open_double_claims": {
+    "total": 55,
+    "bytes": 165105,
+    "by_class": {
+      "lead": 25,
+      "proved": 30
+    },
+    "by_rule": {
+      "cgu-and-callee-consensus": 1,
+      "got-callers-node-runtime": 1,
+      "got-slot-callers": 1,
+      "reconciled-callers-dependency": 1,
+      "reconciled-callers-first-party": 3,
+      "reconciled-inlined-location": 10,
+      "reconciled-library-location": 6,
+      "registered-window": 30,
+      "twin-and-callee-orderbook": 2
+    },
+    "unique_owner_assigned": 55
+  },
+  "lower_unregistered_unknowns": {
+    "total": 61,
+    "bytes": 95621,
+    "by_class": {
+      "lead": 28,
+      "proved": 9,
+      "unknown": 24
+    },
+    "by_rule": {
+      "cgu-and-callee-consensus": 1,
+      "cross-band-caller": 1,
+      "got-callers-node-runtime": 1,
+      "got-slot-callers": 15,
+      "got-slot-dominant-fp": 1,
+      "propagated-caller": 2,
+      "rodata-and-got-callers": 2,
+      "rodata-and-vtable-hyper": 1,
+      "rodata-literal": 1,
+      "rodata-order-fields": 3,
+      "statically-indeterminate": 24,
+      "sysroot-drop-glue": 1,
+      "twin-and-callee-orderbook": 2,
+      "vtable-sole-user": 1,
+      "vtable-unanimous": 1,
+      "workspace-inlined-dep": 4
+    },
+    "resolved_with_owner": 37,
+    "statically_indeterminate_with_reason": 24
+  }
+}
+SELF_TEST_OK: 1 positive + 5/5 negative controls passed

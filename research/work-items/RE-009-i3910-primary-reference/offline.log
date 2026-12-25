@@ -1,0 +1,278 @@
+RE-009 #3910. Node #115. Linux x86-64 static compiler and reference comparisons only.
+Artifact SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Baseline ff4f64cdc1ce52546e824625647824f2a264e3a4. No linked or captured executable ran.
+Boat 09, one CPU, nice 18, CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 OPENBLAS_NUM_THREADS=1
+The checkout is rendered as $ROOT, the Cargo home as $CARGO_HOME.
+Exploratory failure before allocating entry8 its own output directory
+mkdir: cannot create directory ‘$ROOT/work/test1’: File exists
+Published recipe, fresh directory
+p=research/work-items/RE-009-i3910-primary-reference
+python3 -B "$p/inputs.py" | cmp "$p/inputs.tsv" -
+matched 1,681 files in 82 groups, inputs.tsv SHA-256 cb5864084c88637f2a633500b6e3c07ea6dd6a31aed51a7d692d5c723c7de746
+bash "$p/build.sh" test2
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling proc-macro2 v1.0.107 ($ROOT/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 ($ROOT/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 ($ROOT/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 ($ROOT/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling syn v3.0.10 ($ROOT/src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 ($ROOT/src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 ($ROOT/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling autocfg v1.5.1 ($ROOT/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 ($ROOT/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 ($ROOT/src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling zmij v1.0.23 ($ROOT/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling equivalent v1.0.3 ($ROOT/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling allocator-api2 v0.2.22 ($ROOT/research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/harness/allocator-api2)
+   Compiling hashbrown v0.15.2 ($ROOT/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling byteorder v1.5.0 ($ROOT/src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling serde_json v1.0.154 ($ROOT/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling rmp v0.8.14 ($ROOT/src/node115-db/vendor/rmp-0.8.14)
+warning: `rmp` (lib) generated 1 warning
+   Compiling indexmap v2.7.1 ($ROOT/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling foldhash v0.2.0 ($ROOT/src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0)
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+   Compiling itoa v1.0.19 ($ROOT/src/node-runtime/vendor/itoa-1.0.19)
+   Compiling memchr v2.8.3 ($ROOT/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling rmp-serde v1.3.0 ($ROOT/src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling misc_base v0.0.0 ($ROOT/research/work-items/RE-008-alt-state-type-decoders/harness/misc/base)
+   Compiling misc_state_decode v0.0.0 ($ROOT/research/work-items/RE-008-alt-state-type-decoders/harness/misc/l)
+   Compiling misc_state_decode_bin v0.0.0 ($ROOT/research/work-items/RE-008-alt-state-type-decoders/harness/misc/b)
+    Finished `release` profile [optimized] target(s) in 16.22s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling glob v0.3.4 ($ROOT/src/node115-db/vendor/glob-0.3.4)
+   Compiling clang-sys v1.9.1 ($ROOT/src/node115-db/vendor/clang-sys-1.9.1)
+   Compiling prettyplease v0.2.37 ($ROOT/src/node115-db/vendor/prettyplease-0.2.37)
+   Compiling libc v0.2.192
+   Compiling cfg-if v1.0.5
+   Compiling regex-syntax v0.8.12 ($ROOT/src/node115-db/vendor/regex-syntax-0.8.12)
+   Compiling minimal-lexical v0.2.1 ($ROOT/src/node115-db/vendor/minimal-lexical-0.2.1)
+   Compiling memchr v2.8.4 ($ROOT/src/node115-db/vendor/memchr-2.8.4)
+   Compiling nom v7.1.3 ($ROOT/src/node115-db/vendor/nom-7.1.3)
+   Compiling regex-automata v0.4.19 ($ROOT/src/node115-db/vendor/regex-automata-0.4.19)
+   Compiling libloading v0.8.9 ($ROOT/src/node115-db/vendor/libloading-0.8.9)
+   Compiling syn v2.0.119
+   Compiling bindgen v0.65.1 ($ROOT/src/node115-db/vendor/bindgen-0.65.1)
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling regex v1.13.2 ($ROOT/src/node115-db/vendor/regex-1.13.2)
+   Compiling cexpr v0.6.0 ($ROOT/src/node115-db/vendor/cexpr-0.6.0)
+   Compiling shlex v1.3.0 ($ROOT/src/node115-db/vendor/shlex-1.3.0)
+   Compiling peeking_take_while v0.1.2 ($ROOT/src/node115-db/vendor/peeking_take_while-0.1.2)
+   Compiling lazycell v1.3.0 ($ROOT/src/node115-db/vendor/lazycell-1.3.0)
+   Compiling lazy_static v1.5.1 ($ROOT/src/node115-db/vendor/lazy_static-1.5.1)
+   Compiling shlex v2.0.1
+   Compiling bitflags v1.3.2 ($ROOT/src/node115-db/vendor/bitflags-1.3.2)
+   Compiling find-msvc-tools v0.1.18
+   Compiling rustc-hash v1.1.0 ($ROOT/src/node115-db/vendor/rustc-hash-1.1.0)
+   Compiling cc v1.15.0
+   Compiling serde_core v1.0.230
+   Compiling paste v1.0.15
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling librocksdb-sys v0.11.0+8.1.1 ($ROOT/research/work-items/RE-009-node115-db-table-delete/rocks-sys)
+   Compiling syn v3.0.10
+   Compiling serde v1.0.230
+   Compiling serde_derive v1.0.230
+   Compiling byteorder v1.5.1
+   Compiling rmp v0.8.14
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.38
+   Compiling rocksdb v0.21.0 ($ROOT/src/node115-db/vendor/rocksdb-0.21.0)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rmp-serde v1.3.0
+    Finished `release` profile [optimized] target(s) in 1m 34s
+0000000000000000 000000000000054b T store
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling glob v0.3.4
+   Compiling quote v1.0.47
+   Compiling clang-sys v1.9.1
+   Compiling libc v0.2.191
+   Compiling prettyplease v0.2.37
+   Compiling memchr v2.8.4
+   Compiling minimal-lexical v0.2.1
+   Compiling regex-syntax v0.8.12
+   Compiling cfg-if v1.0.5
+   Compiling libloading v0.8.9
+   Compiling regex-automata v0.4.19
+   Compiling nom v7.1.3
+   Compiling syn v2.0.119
+   Compiling bindgen v0.65.1
+   Compiling cexpr v0.6.0
+   Compiling regex v1.13.2
+   Compiling lazycell v1.3.0
+   Compiling find-msvc-tools v0.1.18
+   Compiling lazy_static v1.5.1
+   Compiling shlex v1.3.0
+   Compiling rustc-hash v1.1.0
+   Compiling bitflags v1.3.2
+   Compiling peeking_take_while v0.1.2
+   Compiling shlex v2.0.1
+   Compiling cc v1.14.0
+   Compiling librocksdb-sys v0.11.0+8.1.1 ($ROOT/work/test2-entry8/deps/rocks-sys)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+warning: `librocksdb-sys` (lib) generated 204 warnings
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rocksdb v0.21.0
+    Finished `release` profile [optimized] target(s) in 1m 27s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling proc-macro2 v1.0.107 ($ROOT/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 ($ROOT/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 ($ROOT/src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 ($ROOT/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling syn v3.0.10 ($ROOT/src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 ($ROOT/src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 ($ROOT/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling autocfg v1.5.1 ($ROOT/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 ($ROOT/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 ($ROOT/src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling allocator-api2 v0.2.22 ($ROOT/research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/harness/allocator-api2)
+   Compiling zmij v1.0.23 ($ROOT/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling equivalent v1.0.3 ($ROOT/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 ($ROOT/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling serde_json v1.0.154 ($ROOT/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling byteorder v1.5.0 ($ROOT/src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 ($ROOT/src/node115-db/vendor/rmp-0.8.14)
+warning: `rmp` (lib) generated 1 warning
+   Compiling indexmap v2.7.1 ($ROOT/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling memchr v2.8.3 ($ROOT/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.19 ($ROOT/src/node-runtime/vendor/itoa-1.0.19)
+   Compiling foldhash v0.2.0 ($ROOT/src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0)
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+   Compiling rmp-serde v1.3.0 ($ROOT/src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling misc_base v0.0.0 ($ROOT/work/test2/coin/harness/misc/base)
+   Compiling misc_state_decode v0.0.0 ($ROOT/work/test2/coin/harness/misc/l)
+   Compiling misc_state_decode_bin v0.0.0 ($ROOT/work/test2/coin/harness/misc/b)
+    Finished `release` profile [optimized] target(s) in 17.32s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+warning: `rmp` (lib) generated 1 warning
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+   Compiling misc_state_decode v0.0.0 ($ROOT/work/test2/coin/harness/misc/l)
+   Compiling misc_state_decode_bin v0.0.0 ($ROOT/work/test2/coin/harness/misc/b)
+    Finished `release` profile [optimized] target(s) in 5.55s
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229 ($ROOT/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229 ($ROOT/src/node-runtime/vendor/serde-1.0.229)
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.16
+   Compiling serde_derive v1.0.229 ($ROOT/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling cpufeatures v0.3.2
+   Compiling paste v1.0.15
+   Compiling autocfg v1.5.2
+   Compiling unicode-segmentation v1.14.0
+   Compiling cfg-if v1.0.5
+   Compiling convert_case v0.10.0
+   Compiling num-traits v0.2.19
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.2
+   Compiling syn v2.0.119
+   Compiling unicode-xid v0.2.6
+   Compiling ruint v1.21.1 ($ROOT/src/node115-db/vendor/ruint-1.21.1)
+   Compiling derive_more-impl v2.1.1
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling zmij v1.0.23
+   Compiling itoa v1.0.19
+   Compiling cpufeatures v0.2.17
+   Compiling ruint-macro v1.2.1
+   Compiling const-hex v1.14.0
+   Compiling sha3 v0.11.0
+   Compiling derive_more v2.1.1
+   Compiling bytes v1.12.2
+   Compiling byteorder v1.5.1
+   Compiling serde_json v1.0.154 ($ROOT/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling rmp v0.8.14 ($ROOT/src/node115-db/vendor/rmp-0.8.14)
+warning: `rmp` (lib) generated 1 warning
+   Compiling alloy-primitives v1.7.3 ($ROOT/src/node115-db/vendor/alloy-primitives-1.7.3)
+   Compiling memchr v2.8.4
+   Compiling evm_ser_wire v0.0.0 ($ROOT/research/work-items/RE-011-node115-evm-block-writers/harness/w)
+   Compiling rmp-serde v1.3.0 ($ROOT/src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling evm_ser v0.0.0 ($ROOT/research/work-items/RE-011-node115-evm-block-writers/harness/l)
+    Finished `release` profile [optimized] target(s) in 22.44s
+patching file evm.rs
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+patching file evm.rs
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+python3 -uB "$p/rebuild.py" work/test2 comparison2
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+snapshot 0x1fba100 92 objects 1 windows, 4576 B, 91 fields: 48 code, 22 data, 4 table, 15 symbol, 2 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 4576 B
+values {(False, True): 37, (True, True): 54}
+entry8 0x51eb190 93 objects 1 windows, 1625 B, 41 fields: 15 code, 2 data, 0 table, 18 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+values {(False, True): 29, (False, False): 3, (True, True): 9}
+store 0x5828a30 265 objects 1 windows, 1355 B, 29 fields: 9 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+values {(False, True): 23, (False, False): 4, (True, True): 2}
+one-layer 0x1fba100 92 objects 1 windows, 4576 B, 91 fields: 46 code, 22 data, 4 table, 15 symbol, 2 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+values {(False, True): 37, (True, True): 52, (True, False): 2}
+isolated 0x1fba100 92 objects 1 windows, 4576 B, 91 fields: 46 code, 22 data, 4 table, 15 symbol, 2 location, 0 cell, 0 position, 2 callees, 0 other; every reference equal in 0 windows, 0 B
+values {(False, True): 37, (True, True): 52, (True, False): 2}
+private 0x5828a30 209 objects 1 windows, 1355 B, 29 fields: 5 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 0 windows, 0 B
+values {(False, True): 21, (False, False): 8}
+guard 0x5828a30 265 objects 1 windows, 1355 B, 29 fields: 8 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+values {(False, True): 22, (False, False): 5, (True, True): 2}
+PASS 3 windows, 7556 B, 161 fields: 72 code, 24 data, 4 table, 49 symbol, 5 location, 3 cell, 0 position, 0 callees, 4 other; every reference equal in 1 windows, 4576 B
+Initial remote replay lacked the earlier decoder extract. The three prior records were then supplied unchanged.
+FileNotFoundError: [Errno 2] No such file or directory: 'research/work-items/RE-009-i3910-archive-decoders/objects.json'
+0621d7bff8d3cc4fbdf62224e5f39a19f8228b2e3213ad23cf62cb7f38349178  research/work-items/RE-009-i3910-archive-decoders/objects.json
+b402efc57fa6f447a99b999454bc1d62af53b39988e2bb0e5dfbd9f0605159c4  research/work-items/RE-009-i3910-archive-private-placement/records.json
+698877785d785545f1245491556b8de8712b5455c23e99deacff881e18a68036  research/work-items/RE-009-i3910-entry8/records.json
+python3 -OB "$p/check.py" --folder comparison2 --self-test
+all direct reference signatures retained
+0x1fba100 1 windows, 4576 B, 91 fields: 48 code, 22 data, 4 table, 15 symbol, 2 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 4576 B {'multiple compatible values': 54, 'multiple masked bodies': 36}
+0x51eb190 1 windows, 1625 B, 41 fields: 15 code, 2 data, 0 table, 18 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B {'no compatible value': 3, 'multiple masked bodies': 5, 'multiple compatible values': 9}
+0x5828a30 1 windows, 1355 B, 29 fields: 9 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B {'no compatible value': 4, 'multiple masked bodies': 2, 'multiple compatible values': 2}
+snapshot chain 3 windows, 1002 B, 29 fields: 14 code, 2 data, 1 table, 12 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 3 windows, 1002 B
+writer child 0x4e3a980 1 windows, 477 B, 10 fields: 2 code, 0 data, 0 table, 2 symbol, 0 location, 1 cell, 0 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+writer child 0x5af60d0 1 windows, 533 B, 18 fields: 3 code, 5 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 10 other; every reference equal in 0 windows, 0 B
+writer child 0x57e1970 1 windows, 206 B, 5 fields: 0 code, 0 data, 0 table, 5 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 206 B
+writer child 0x58287c0 1 windows, 373 B, 18 fields: 3 code, 1 data, 0 table, 13 symbol, 1 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 373 B
+control one-layer 1 windows, 4576 B, 91 fields: 46 code, 22 data, 4 table, 15 symbol, 2 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+control isolated 1 windows, 4576 B, 91 fields: 46 code, 22 data, 4 table, 15 symbol, 2 location, 0 cell, 0 position, 2 callees, 0 other; every reference equal in 0 windows, 0 B
+control private 1 windows, 1355 B, 29 fields: 5 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 0 windows, 0 B
+control guard 1 windows, 1355 B, 29 fields: 8 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+additional rejected writer contexts 8
+PASS node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3 windows, 7556 B, 161 fields: 72 code, 24 data, 4 table, 49 symbol, 5 location, 3 cell, 0 position, 0 callees, 4 other; every reference equal in 1 windows, 4576 B
+corruptions rejected 572 {'destination': 161, 'class': 161, 'switch arm': 4, 'membership': 161, 'callee digest': 72, 'panic line': 5, 'dropped field': 3, 'root digest': 3, 'changed alias': 1, 'divergent copy': 1}
+Local checkout with the same node
+Python 3.12.14
+python3 -B "$p/check.py" --self-test
+0x1fba100 1 windows, 4576 B, 91 fields: 48 code, 22 data, 4 table, 15 symbol, 2 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 4576 B {'multiple compatible values': 54, 'multiple masked bodies': 36}
+0x51eb190 1 windows, 1625 B, 41 fields: 15 code, 2 data, 0 table, 18 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B {'no compatible value': 3, 'multiple masked bodies': 5, 'multiple compatible values': 9}
+0x5828a30 1 windows, 1355 B, 29 fields: 9 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B {'no compatible value': 4, 'multiple masked bodies': 2, 'multiple compatible values': 2}
+snapshot chain 3 windows, 1002 B, 29 fields: 14 code, 2 data, 1 table, 12 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 3 windows, 1002 B
+writer child 0x4e3a980 1 windows, 477 B, 10 fields: 2 code, 0 data, 0 table, 2 symbol, 0 location, 1 cell, 0 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+writer child 0x5af60d0 1 windows, 533 B, 18 fields: 3 code, 5 data, 0 table, 0 symbol, 0 location, 0 cell, 0 position, 0 callees, 10 other; every reference equal in 0 windows, 0 B
+writer child 0x57e1970 1 windows, 206 B, 5 fields: 0 code, 0 data, 0 table, 5 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 206 B
+writer child 0x58287c0 1 windows, 373 B, 18 fields: 3 code, 1 data, 0 table, 13 symbol, 1 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 373 B
+control one-layer 1 windows, 4576 B, 91 fields: 46 code, 22 data, 4 table, 15 symbol, 2 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+control isolated 1 windows, 4576 B, 91 fields: 46 code, 22 data, 4 table, 15 symbol, 2 location, 0 cell, 0 position, 2 callees, 0 other; every reference equal in 0 windows, 0 B
+control private 1 windows, 1355 B, 29 fields: 5 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 8 other; every reference equal in 0 windows, 0 B
+control guard 1 windows, 1355 B, 29 fields: 8 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 5 other; every reference equal in 0 windows, 0 B
+additional rejected writer contexts 8
+PASS node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3 windows, 7556 B, 161 fields: 72 code, 24 data, 4 table, 49 symbol, 5 location, 3 cell, 0 position, 0 callees, 4 other; every reference equal in 1 windows, 4576 B
+corruptions rejected 572 {'destination': 161, 'class': 161, 'switch arm': 4, 'membership': 161, 'callee digest': 72, 'panic line': 5, 'dropped field': 3, 'root digest': 3, 'changed alias': 1, 'divergent copy': 1}

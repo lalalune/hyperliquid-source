@@ -1,0 +1,186 @@
+RE-009 archive Join replay. Boat 11, one Cargo job at nice 19.
+Worktree overlay of pinned packets, unchanged locked manifests, selected current verifier helpers.
+Linux x86-64 node #115. Only the independently compiled probe binary runs.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+PASS probe differs only at module path, legacy and production differ only at Join format
+production 18435699bc18c94cbfd35fb2f96892a7803b0817bfc6f431c8cc8b3ca0788ff5 legacy 4532c2a101ec969423b719f1b13bea77cfd0a69db1edde692200561c0e493da7
+sha256sum -c research/work-items/RE-009-node115-archive-joins/MANIFEST.sha256 (in packet)
+README.md: OK
+Cargo.toml: OK
+Cargo.lock: OK
+check.sh: OK
+probe.rs: OK
+verify_join.py: OK
+rebuilt.hex: OK
+records.json: OK
+validation.txt: OK
+../../../src/node115-db/archive-block/Cargo.toml: OK
+../../../src/node115-db/archive-block/lib.rs: OK
+async_reader.rs: OK
+../../../src/node115-db/archive-block/reader.rs: OK
+../../../src/node115-db/archive-block/stored.rs: OK
+../../../src/node115-db/archive-block/tests/support/admission.rs: OK
+../RE-009-node115-db-shard-guards/verify.py: OK
+prior-link-symbols.json: OK
+prior-symbols.json: OK
+pre-header.json: OK
+replay.py: OK
+../RE-009-node115-archive-admission/probe.rs: OK
+sha256sum -c research/work-items/RE-009-node115-archive-task-ownership/MANIFEST.sha256 (in packet)
+README.md: OK
+check.sh: OK
+verify_task.py: OK
+records.json: OK
+rebuilt.hex: OK
+validation.txt: OK
+../RE-009-node115-archive-joins/check.sh: OK
+../RE-009-node115-archive-joins/verify_join.py: OK
+../RE-009-node115-archive-joins/probe.rs: OK
+../RE-009-node115-archive-joins/async_reader.rs: OK
+../RE-009-node115-archive-joins/Cargo.toml: OK
+../RE-009-node115-archive-joins/Cargo.lock: OK
+pre-header.json: OK
+../RE-009-node115-archive-joins/replay.py: OK
+sha256sum -c research/work-items/RE-009-node115-archive-value-ownership/MANIFEST.sha256 (in packet)
+README.md: OK
+check.sh: OK
+verify_values.py: OK
+Cargo.lock: OK
+Cargo.toml: OK
+rebuilt.hex: OK
+records.json: OK
+bytes-1.12.2.json: OK
+validation.txt: OK
+../RE-009-node115-archive-joins/Cargo.lock: OK
+../RE-009-node115-archive-joins/probe.rs: OK
+../RE-009-node115-archive-joins/verify_join.py: OK
+../../../src/node115-db/archive-block/checked.rs: OK
+../RE-009-node115-archive-joins/async_reader.rs: OK
+../../../src/node115-db/archive-block/wire.rs: OK
+../../../src/node115-db/archive-block/transaction.rs: OK
+CARGO_BUILD_JOBS=1, RUSTFLAGS=-C save-temps, offline release, existing native RocksDB and Snappy archives
+Local Cargo paths override the two missing registry archives with the same versions in src/node115-db/vendor
+libz-sys-1.1.33 and zstd-sys-2.2.0+zstd.1.6.0
+Tool versions and path mapping
+5fd412405de352a2564ece719eea60f9b542b9c4f53251aecc63a5519a2723a4  shadow/tools/byte_progress.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  shadow/tools/elf_index.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  shadow/tools/fde_extents.py
+6d46fe7597aee0426bc2fb0b96bfec218a8b09851ac7ad813790c8cf81daaf27  shadow/tools/bole_rate115.py
+The probe crate remaps the installed standard library source prefix to /rustc/<rustc commit>.
+#!/bin/bash
+set -eu
+c=/usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust
+h=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860
+case " $* " in
+ *' --crate-name block_join '*|*' --crate-name archive_admission '*)
+    exec "$@" --remap-path-prefix="$c=$h" ;;
+ *) exec "$@" ;;
+esac
+Original input pins and process exits
+4532c2a101ec969423b719f1b13bea77cfd0a69db1edde692200561c0e493da7  shadow/src/node115-db/archive-block/async_reader.rs
+a2330ef492301989cfc733cb9bc462eea8863514fdfb951bc6879774d77f9cba  shadow/research/work-items/RE-009-node115-archive-joins/probe.rs
+joins status 1
+    raise ValueError(f"changed open body at {where}")
+ValueError: changed open body at ('unmatched', 1)
+value-ownership status 1
+    raise ValueError(message)
+ValueError: records.json
+Frozen source, strict replay outcomes
+tasks 1
+    Finished `release` profile [optimized] target(s) in 57.77s
+169334b9f34f5d1144dfa45738a302be2f5022f6543c4b416d959c43b037ac4d  /home/user/storage-1223/reader-preserve/out/target/release/block-join
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+PASS 11 caller guards and 276 changed table/string bytes rejected
+ValueError: changed open body at ('unmatched', 1)
+PASS rustc dep-info block_join-c9d394a4223b0676.d selects only research/work-items/RE-009-node115-archive-joins/async_reader.rs
+vals 1
+    Finished `release` profile [optimized] target(s) in 53.47s
+acdceb28070533767de3b6f6bf1db132c8b9b3999d7e6369aba194bf8d155672  /home/user/storage-1223/reader-preserve/out/target/release/block-join
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+ValueError: records.json
+PASS rustc dep-info block_join-f584c284d91786f7.d selects only research/work-items/RE-009-node115-archive-joins/async_reader.rs
+Original source, strict replay outcomes
+joins 1
+    Finished `release` profile [optimized] target(s) in 2m 40s
+da28c1a68375f247771e80eeed9112005456d616f98966de6a988685ea04e448  /home/user/storage-1223/reader-preserve/out/target/release/block-join
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+PASS 11 caller guards and 276 changed table/string bytes rejected
+ValueError: changed open body at ('unmatched', 1)
+value-ownership 1
+    Finished `release` profile [optimized] target(s) in 1m 04s
+80cdbc8848946f85bc466b5fa4273110d317d8c7dbfc0829ec2a9239724babcd  /home/user/storage-1223/reader-preserve/out/target/release/block-join
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+ValueError: records.json
+Direct task comparison
+PASS rustc dep-info block_join-c9d394a4223b0676.d selects only research/work-items/RE-009-node115-archive-joins/async_reader.rs
+join
+True
+0x2b3ddb0 720 720 _ZN5tokio7runtime8blocking4pool14spawn_blocking17hec70f5287d89372fE 0
+0x2e4b3d0 339 339 _ZN96_$LT$tokio..runtime..task..join..JoinHandle$LT$T$GT$$u20$as$u20$core..future..future. 2
+0x29b0880 246 246 _ZN10block_join12async_reader10join_error17h424a674424c3013eE 0
+tasks
+True
+0x2b3ddb0 720 720  0
+0x2b3daa0 744 744  0
+RE-009-node115-archive-task-ownership retained bytes and compared fields verified across builds
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+Two task tables, 20 field controls and two linked result copies verified
+0x2ac5080 BlockReader release from spawn 50 42 raw equal, 2 operands, all byte mutations rejected
+0x2ab7290 Point task cell release 209 171 raw equal, 10 operands, all byte mutations rejected
+0x2ab6390 Range task cell release 266 220 raw equal, 12 operands, all byte mutations rejected
+0x2b16880 Range task take output 226 190 raw equal, 9 operands, all byte mutations rejected
+0x2ab3c40 Point task stage release 236 212 raw equal, 6 operands, all byte mutations rejected
+0x2ab3bf0 Range task core stage release 80 68 raw equal, 3 operands, all byte mutations rejected
+0x2ab3a40 Range task stage release 80 68 raw equal, 3 operands, all byte mutations rejected
+0x2a99020 Range poll vector release 206 182 raw equal, 6 operands, all byte mutations rejected
+0x2aa2690 Range worker result release 307 283 raw equal, 6 operands, all byte mutations rejected
+Paired comparison of compiler files and dependency inputs
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+original joins all retained object bytes identical to prior 9 2083 988174814708e8e4b8f58f710a22d467ff7aea08371519090614009f6d9e57e7
+original joins prior rejected excerpt 0x2b3ddb0 target 747 fresh 720 differences after prior replay rules []
+original joins prior rejected excerpt 0x2e4b3d0 target 354 fresh 339 differences after prior replay rules [(38, '0xa8', '0x98'), (204, '0xa8', '0x98')]
+original joins prior rejected excerpt 0x29b0880 target 227 fresh 246 differences after prior replay rules []
+original joins legacy strict verdict FAILED changed open body at ('unmatched', 1)
+original tasks all retained object bytes identical to prior 9 1660 7918eab1542c4d86dbf7d1e207a0c15f101381d6a0ab9de6e3ccf267e971078b
+RE-009-node115-archive-task-ownership retained bytes and compared fields verified across builds
+original values all retained object bytes identical to prior 35 8052 ac1c6ae19dfc6ebe2bd974a627c0721f3c2a260801fbe3395048a3272940e6c7
+original values legacy strict verdict FAILED differences {'symbol': 93}
+RE-009-node115-archive-value-ownership retained bytes and compared fields verified across builds
+original rustc dep-info block_join-c9d394a4223b0676.d ['../../../src/node115-db/archive-block/async_reader.rs']
+original rustc dep-info block_join-f584c284d91786f7.d ['../RE-009-node115-archive-joins/../../../src/node115-db/archive-block/async_reader.rs']
+frozen joins all retained object bytes identical to prior 9 2083 988174814708e8e4b8f58f710a22d467ff7aea08371519090614009f6d9e57e7
+frozen joins prior rejected excerpt 0x2b3ddb0 target 747 fresh 720 differences after prior replay rules []
+frozen joins prior rejected excerpt 0x2e4b3d0 target 354 fresh 339 differences after prior replay rules [(38, '0xa8', '0x98'), (204, '0xa8', '0x98')]
+frozen joins prior rejected excerpt 0x29b0880 target 227 fresh 246 differences after prior replay rules []
+frozen joins legacy strict verdict FAILED changed open body at ('unmatched', 1)
+frozen tasks all retained object bytes identical to prior 9 1660 7918eab1542c4d86dbf7d1e207a0c15f101381d6a0ab9de6e3ccf267e971078b
+RE-009-node115-archive-task-ownership retained bytes and compared fields verified across builds
+frozen values all retained object bytes identical to prior 35 8052 ac1c6ae19dfc6ebe2bd974a627c0721f3c2a260801fbe3395048a3272940e6c7
+frozen values legacy strict verdict FAILED differences {'symbol': 93}
+RE-009-node115-archive-value-ownership retained bytes and compared fields verified across builds
+frozen rustc dep-info block_join-c9d394a4223b0676.d ['async_reader.rs']
+frozen rustc dep-info block_join-f584c284d91786f7.d ['../RE-009-node115-archive-joins/async_reader.rs']
+compare original to frozen joins literal report bytes equal False
+tmp9o5a6dya retained bytes and compared fields verified across builds
+PASS joins original and frozen reports under pre-existing replay rules
+compare original to frozen tasks literal report bytes equal True
+PASS tasks original and frozen reports under pre-existing replay rules
+compare original to frozen values literal report bytes equal False
+tmpfqxazpmq retained bytes and compared fields verified across builds
+PASS values original and frozen reports under pre-existing replay rules
+PASS 53 retained sections, 11795 bytes, both builds
+Show the rejected linked excerpt at 0x2e4b3d0 with the two TLS offsets
+0x3619a0 ure$GT$4poll17h4abf786ca63c9427E 2 [38, 204]
+0x23 48c7c5a8f0ffff mov rbp, 0xfffffffffffff0a8 0 0 3 4
+0xc9 49c7c7a8f0ffff mov r15, 0xfffffffffffff0a8 0 0 3 4
+0x23 48c7c598f0ffff mov rbp, 0xfffffffffffff098 0 0 3 4
+0xc9 49c7c798f0ffff mov r15, 0xfffffffffffff098 0 0 3 4
