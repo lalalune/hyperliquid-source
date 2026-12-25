@@ -1,0 +1,21 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 Capstone 5.0.7
+PASS fresh compiler projections 3564feee4ae5386ed2cf5cebafdb4b5b67e6d175ac0f6585d6889f74a24e72f2 0b18edde12c97a611e7c2b95c3ec3d75d4b808c352e28d48503716fc1edf44e7
+PASS first frozen projection 00 and cc 73a375162cbda8dee7905558a43c91f847659a919725f50a7dd8e29cef39dfed
+PASS frozen four-method code 46ae8a8cb8c386f502b5b647f26d6df27c2594d83978221d762abcf971dee015
+MODEL l1 Cell LSDA differences [10, 11] FDE 80 of 80 selected False
+MODEL l16 Cell LSDA differences [] FDE 80 of 80 selected True
+MODEL l2 Cell LSDA differences [] FDE 84 of 80 selected False
+MODEL m1 Cell LSDA differences [10, 11] FDE 80 of 80 selected False
+PASS selection.json 2ccfb6234c923295a902c2a3719f00485a81089b22ed5b0fd1c7e87c9ec05fcc
+PASS final-plan.json 5ee6b87ad22881f9c1e374a3d7b1a544a8e9405850c159cc6b7be6662bd36599
+PASS 0x2b183b0 join 462 e514ce9fbb2acabc057b5d93de9626ed71fb933765ed24db50dece46d229020b raw before 395 masked 68 fields 17 FDE 0x117ea20 LSDA 0x262324 index 0xbe62cc
+PASS 0x2b2eef0 shutdown 318 c6c6159f8590eb672eac7b554d97a9a093dee6799f59626a93bd4171f8c20b75 raw before 268 masked 56 fields 14 FDE 0x11810d0 LSDA 0x264518 index 0xbe6724
+PASS 0x2b316b0 set_stage 351 870986bf62098bfca24d5535d150b6db1f58b30bdfb2f117172ce1b2b0f7e2a4 raw before 301 masked 51 fields 12 FDE 0x118198c LSDA 0x264964 index 0xbe6804
+FIRST MISS set_stage one-unit LSDA [10, 12] 16-unit exact with matching Cell and adjacent FDE gap
+PASS 0x2b34b40 complete 663 ed4fd1c1480d3f9766c418a7ac0ea1eb8f150f3e9b7fc0299e764c752d2094ce raw before 552 masked 112 fields 28 FDE 0x1181fb4 LSDA 0x264fc8 index 0xbe68ac
+PASS placement 1794 raw, no masks, 278 new equal bytes, 287 prior mask
+PASS {2: 20, 4: 15, 9: 29, 22: 1, 23: 6} wrong links 522 code mutations 1794 unwind and index mutations 489
+PASS two local cleanup calls, two producer-bound cleanups and two swapped-slot negatives
+LIMIT archive and generic compiler shapes differ. No complete task or worker equivalence
+PASS comparison.json 0056057463c689d16c0a742954e657f11fd8fe8d75e1975a777d2125c5db7d6e
+PASS 4 preserved owners and full priors c650bc3d9a98c18e49939f033748cb331a5ad5257f98acb2d44b84e47663c0d0

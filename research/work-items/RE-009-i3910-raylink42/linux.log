@@ -1,0 +1,88 @@
+Python 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]
+Capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+warning: struct `Owned` is never constructed
+  --> fixed.rs:24:8
+   |
+24 | struct Owned<T, const ID: usize>(T);
+   |        ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `release` is never used
+  --> fixed.rs:27:13
+   |
+27 |     safe fn release(id: usize, field: *mut ());
+   |             ^^^^^^^
+
+warning: 2 warnings emitted
+
+warning: struct `Owned` is never constructed
+  --> fixed.rs:24:8
+   |
+24 | struct Owned<T, const ID: usize>(T);
+   |        ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `release` is never used
+  --> fixed.rs:27:13
+   |
+27 |     safe fn release(id: usize, field: *mut ());
+   |             ^^^^^^^
+
+warning: 2 warnings emitted
+
+7bea0f0d3271ba7b3509483194c3e2b23c035d505e354a1f232a58c0f13bce97  normal.o
+4313b5a541caf870e8c6506e7fe872f89a1f55d00db9b90f5de4d5eff85106a6  swapped.o
+d578a26738ef7256ce23fcd3cf7e8c77d64f309bb07b79625e64616aad77cf21  steps.o
+51a789642d09829c0e8a7b1ffdac381fb234de4539f2f1735054bbcf41c5eb8d  retained.o
+normal 6 receivers 6647 bytes all match
+swapped 6 receivers 6647 bytes all rejected
+ThinLTO 4 maps, typed symbols and layout checked
+steps [523, 516, 536, 516]
+retained [539, 532, 552, 532]
+both fills agree 15175 f6bbe9d7f9516937e940fe3d52c06ce8ad4c152d47fb393bc2d9c7f38e8bc3d3
+22 subjects 268 predictions {'exterior': 164, 'collection': 26, 'sequence': 48, 'receiver': 30}
+forecast.json bb7f47c39ff8c5127e4bb5c147fd095094e711901ba027b6cd7668b48418bebf
+joint 00 / cc forecasts 15175 f9fdc7e78da5aeabba5cee8b9e3c061677975096e58b0576cc7f9a84c96a91e9
+Bridge2 0x188 dword 0x648a248 boolean 0x64884f8
+withheld read, gap removal, width perturbation rejections 22 5 7
+maps outside single gaps 90 / 91 among 180 layout-compatible 90
+lists outside single gaps 63 / 63 among 91 layout-compatible 63
+exterior partitions {'compared': 6, 'multiple or empty': 1, 'no compatible assignment': 2, 'no enclosing descriptor': 1} correct 39 / 39
+0x14193f0 node115-abci-leaf-constructor-14193f0 520 552 552 / 552 fields 9 retired 8
+0x14196d0 node115-abci-leaf-constructor-14196d0 520 552 552 / 552 fields 9 retired 8
+0x141a020 node115-abci-leaf-constructor-141a020 520 552 552 / 552 fields 9 retired 8
+0x141b1e0 node115-fp-abci-low-root-timestamp-141b1e0 413 451 451 / 451 fields 15 retired 10
+0x141b3c0 node115-fp-abci-low-root-141b3c0 150 169 169 / 169 fields 8 retired 5
+0x141b650 node115-fp-abci-low-root-141b650 152 171 171 / 171 fields 8 retired 5
+0x141b7c0 node115-fp-abci-low-root-141b7c0 179 198 198 / 198 fields 8 retired 5
+0x141b9b0 node115-fp-abci-low-root-141b9b0 175 194 194 / 194 fields 8 retired 5
+0x22a00c0 node115-abci-root-thunk-22a00c0 503 531 531 / 531 fields 9 retired 7
+0x3bca370 node115-abci-bound-fields-3bca370 1008 1067 1067 / 1067 fields 15 retired 15
+0x3c56090 node115-fp-i3923-root-map-w2-3c56090 896 951 951 / 951 fields 16 retired 14
+0x3c57ad0 node115-fp-i3923-root-map-w2-3c57ad0 895 946 946 / 946 fields 15 retired 13
+0x3c605b0 node115-fp-i3923-root-map-w2-3c605b0 896 951 951 / 951 fields 16 retired 14
+0x3c69bc0 node115-fp-i3923-root-map-w2-3c69bc0 896 951 951 / 951 fields 16 retired 14
+0x3d24e80 node115-abci-bound-fields-3d24e80 796 843 843 / 843 fields 12 retired 12
+0x3d25f00 node115-abci-bound-fields-3d25f00 888 939 939 / 939 fields 13 retired 13
+0x3d26c30 node115-abci-bound-fields-3d26c30 1638 1728 1728 / 1728 fields 23 retired 23
+0x3d5e820 node115-abci-leaf-forward-3d5e820 266 298 298 / 298 fields 9 retired 8
+0x3d689f0 node115-fp-i3923-root-list-w2-3d689f0 381 408 408 / 408 fields 9 retired 7
+0x43037c0 node115-abci-bound-fields-43037c0 899 939 939 / 939 fields 10 retired 10
+0x44e7090 node115-abci-bound-fields-44e7090 1063 1129 1131 / 1131 fields 17 retired 17
+0x46a3480 node115-abci-address-index-46a3480 605 653 653 / 653 fields 14 retired 12
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'bytes': 15175, 'prior_raw': 14259, 'prior_masks': 233, 'prior_masked_bytes': 932, 'initial_raw': 15173, 'initial_fields': 267, 'initial_bodies': 21, 'revised_raw': 15175, 'revised_fields': 268, 'revised_bodies': 22} residual masks 0
+ELF kinds {9: 109, 2: 108, 4: 51} rejected {'low_bit_flips': 15175, 'endpoint_shifts': 536, 'rotations': 22, 'truncations': 22}
+proposal sha256 4942920b0157cb24f6e6149cbec922bc32bb94809f9e3e26e6d53e44fae4eeae
+4942920b0157cb24f6e6149cbec922bc32bb94809f9e3e26e6d53e44fae4eeae  ../replacements.json
+f9fdc7e78da5aeabba5cee8b9e3c061677975096e58b0576cc7f9a84c96a91e9  research/work-items/RE-009-i3910-raylink42/placed.bin

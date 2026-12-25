@@ -1,0 +1,18 @@
+--- a/src/node115-db/archive-block/reader.rs
++++ b/src/node115-db/archive-block/reader.rs
+@@ -184,6 +184,15 @@
+ 
+         type Inner = UniqueMap<Input, Output>;
+ 
++        use alloy_consensus::{Signed, TxEip1559, TxEip2930, TxEip4844, TxEip7702};
++        black_box([
++            drop_in_place::<Signed<TxEip2930>> as *const (),
++            drop_in_place::<Signed<TxEip1559>> as *const (),
++            drop_in_place::<TxEip4844> as *const (),
++            drop_in_place::<TxEip7702> as *const (),
++        ]);
++
++
+         black_box(drop_in_place::<[(Address, Inner)]> as *const ());
+         black_box(drop_in_place::<IntoIter<Address, Inner>> as *const ());
+         black_box(<IntoIter<Address, Inner> as Iterator>::next as *const ());

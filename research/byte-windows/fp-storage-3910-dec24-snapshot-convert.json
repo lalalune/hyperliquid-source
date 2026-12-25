@@ -10,16 +10,36 @@
       "end": 36397589,
       "target_body_sha256": "62f10afa578c2c1341a8072868a89e585d3262ffe5bbde0c749e74ac0c84013b",
       "source": {
-        "path": "research/work-items/RE-009-node115-agy-storage-relocation-fields/placed.bin",
+        "path": "research/work-items/RE-009-i3910-selector-place/placed.bin",
         "encoding": "binary",
-        "offset": 25080,
+        "offset": 0,
         "length": 421,
         "body_sha256": "62f10afa578c2c1341a8072868a89e585d3262ffe5bbde0c749e74ac0c84013b"
       },
-      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
-      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
-      "evidence": "research/work-items/RE-009-node115-agy-storage-relocation-fields/records.json",
-      "relocations": null
+      "source_kind": "Rust 1.95.0 object with compiler operands placed from separate evidence",
+      "boundary_basis": "Complete #115 .eh_frame FDE and same-length rustc 1.95.0 ThinLTO function section. The placement evidence covers the recorded compiler operands.",
+      "evidence": "research/work-items/RE-009-i3910-selector-place/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-storage-3910-dec24-22b6070",
+        "label": "Storage snapshot rows (key, body) collected into new 208-byte keyed or plain rows by a flag and callback (0x22b6070)",
+        "component": "storage",
+        "target": "node115",
+        "start": 36397168,
+        "end": 36397589,
+        "target_body_sha256": "62f10afa578c2c1341a8072868a89e585d3262ffe5bbde0c749e74ac0c84013b",
+        "source": {
+          "path": "research/work-items/RE-009-node115-agy-storage-relocation-fields/placed.bin",
+          "encoding": "binary",
+          "offset": 25080,
+          "length": 421,
+          "body_sha256": "62f10afa578c2c1341a8072868a89e585d3262ffe5bbde0c749e74ac0c84013b"
+        },
+        "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+        "evidence": "research/work-items/RE-009-node115-agy-storage-relocation-fields/records.json",
+        "relocations": null
+      }
     }
   ]
 }

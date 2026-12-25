@@ -1,0 +1,33 @@
+Before comparison, predicted 2364 bytes c87c9590e5ab4cebd4a7110f74eda4a33237fac3843105dab89bc132924ac41c
+Held-out spans 7 compiler fields 54
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Object equal 2161 linked equal 2153 outside fields 2148 placed equal 2364
+Instructions 538 same-length FDEs 4
+args_drop 0x153e560 135/143 non-field bytes, 11 candidates, nearest equal body
+args_next 0x5caa830 176/204 non-field bytes, 1 candidates, unique GOT entry for matching body
+args_os 0x5c9a530 413/473 non-field bytes, 1 candidates, unique GOT entry for matching body
+format_inner 0x141e3a0 364/408 non-field bytes, 1 candidates, unique GOT entry for matching body
+formatter_pad 0x167fa70 1049/1065 non-field bytes, 1 candidates, unique matching body
+handle_error 0x141e264 13/21 non-field bytes, 1 candidates, unique GOT entry for matching body
+memrchr 0x1681990 253/269 non-field bytes, 1 candidates, unique GOT entry for matching body
+panic 0x1680e60 14/18 non-field bytes, 1 candidates, unique GOT entry for matching body
+panic_in_cleanup 0x1680cab 12/20 non-field bytes, 1 candidates, unique GOT entry for matching body
+personality 0x5cad7b0 1387/1439 non-field bytes, 1 candidates, unique matching body
+simd_mask 0x156b230 241/241 non-field bytes, 11 candidates, nearest equal body
+slice_error_fail 0x16806c0 6/10 non-field bytes, 2 candidates, unique GOT entry for matching body
+slice_index_fail 0x16817e0 164/200 non-field bytes, 1 candidates, unique GOT entry for matching body
+str_display 0x15ebba0 15/19 non-field bytes, 44 candidates, formatter loaded at 0x1564c52
+string_display 0x155c6e0 16/20 non-field bytes, 63 candidates, formatter loaded at 0x1568b4a
+trim 0x150caf0 655/663 non-field bytes, 7 candidates, nearest equal body
+Verified allocator slots, imported memcpy and _Unwind_Resume PLT, 256 Unicode map bytes
+CIE, personality and CFI match, 12 LSDA entries
+0xba41bc header 8 B matched
+0x1051954 fde 84 B matched
+0x17a974 lsda 84 B matched
+0x4326aa source_file 23 B matched
+0x4676f2 needle 6 B matched
+0x4676f8 assert_text 37 B matched
+0x451b60 vector_47 16 B matched
+0x451b70 vector_109 16 B matched
+Rejected four extent controls, changed needle, shifted Locations, missing RELA, bad addend,
+swapped allocator slots, five decoy copies, three EH edits and 2638 byte flips

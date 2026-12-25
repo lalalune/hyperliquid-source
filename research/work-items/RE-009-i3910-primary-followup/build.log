@@ -1,0 +1,149 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3 numpy 2.3.5 Capstone 5.0.7 pyelftools 0.33
+Reusing archive-cross dependencies
+Reusing archive-pair-drop dependencies
+a1e100577dcfef5ab33af88c8f33268053caa52827e9e1540341fc9a34061e43  liballoy_consensus-b5174fad3274e743.rlib
+571ab071baf2828ce9a7fcbac19102499a88784575ea7774a540cabee3d38867  liballoy_primitives-6206713fe8ea24a3.rlib
+a1b5c675ed60ce03c6e6e2e516f649e5cc25f3fda96e3b80af7eabd23bbfd1e5  libonce_cell-b71af9d51dba1fb8.rlib
+Building fixed
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+2ad5fc3684cee2523ba324f0c74e687b4a3ac1f1b4b13d64aa08dcb30da89b56  tracker.rs
+852f07a3586304d0b6b470346c1f227ca2d1d2f696bbf42057cabe869c13409d  src/probe.rs
+291fc4be27a673ff17b1c83e8b8d26107c5f5b4e56882eb6e5ffed34148dec92  src/projection.rs
+a2594ef05c8ead8ecac20597be8d695e18db6944ebd899e14ab6f19a36568ed7  src/evm.rs
+247ac9b23b480add72a6bdd8c34c2ceba30db2911e05fab3cbc613325645929d  src/row.rs
+e3c9734c851f5572e83ed603c51e3c7853e37078f067f060dafe813a243292d1  block.so
+0000000000832272 0000000000000555 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000853104 0000000000000620 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000856304 0000000000001355 t evm_ser::row::put_block
+0000000000898896 0000000000001625 t <alloc::collections::btree::map::entry::Entry<(), tracker::Rows<u64>>>::or_insert_with::<tracker::entry<(), u64>::{closure#0}>
+0000000000928096 0000000000000533 t <evm_ser::evm::m_blockandreceipts::BlockAndReceipts as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+0000000000951456 0000000000000620 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000961744 0000000000000373 t <rocksdb::db::DBCommon<rocksdb::db::SingleThreaded, rocksdb::db::DBWithThreadModeInner>>::write
+0000000000979264 0000000000000620 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000992128 0000000000000261 T chrono::offset::utc::Utc::now
+Building generic
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+83bcae029bc9ded4838750a6776880484f68f8f8991152e4b63c350627951ff7  tracker.rs
+852f07a3586304d0b6b470346c1f227ca2d1d2f696bbf42057cabe869c13409d  src/probe.rs
+291fc4be27a673ff17b1c83e8b8d26107c5f5b4e56882eb6e5ffed34148dec92  src/projection.rs
+a2594ef05c8ead8ecac20597be8d695e18db6944ebd899e14ab6f19a36568ed7  src/evm.rs
+247ac9b23b480add72a6bdd8c34c2ceba30db2911e05fab3cbc613325645929d  src/row.rs
+0d78ae204ef4c0c5e2787d047258382621039cb4b0f04e7ca77ebf0fbe851c25  block.so
+0000000000832272 0000000000000555 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000853104 0000000000000620 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000856304 0000000000001355 t evm_ser::row::put_block
+0000000000903712 0000000000001535 t <alloc::collections::btree::map::entry::Entry<(), tracker::Rows<u64>>>::or_insert_with::<tracker::entry<(), u64>::{closure#0}>
+0000000000928000 0000000000000533 t <evm_ser::evm::m_blockandreceipts::BlockAndReceipts as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+0000000000951360 0000000000000620 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000961648 0000000000000373 t <rocksdb::db::DBCommon<rocksdb::db::SingleThreaded, rocksdb::db::DBWithThreadModeInner>>::write
+0000000000979168 0000000000000620 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000992032 0000000000000261 T chrono::offset::utc::Utc::now
+Building original
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+2ad5fc3684cee2523ba324f0c74e687b4a3ac1f1b4b13d64aa08dcb30da89b56  tracker.rs
+852f07a3586304d0b6b470346c1f227ca2d1d2f696bbf42057cabe869c13409d  src/probe.rs
+291fc4be27a673ff17b1c83e8b8d26107c5f5b4e56882eb6e5ffed34148dec92  src/projection.rs
+a2594ef05c8ead8ecac20597be8d695e18db6944ebd899e14ab6f19a36568ed7  src/evm.rs
+247ac9b23b480add72a6bdd8c34c2ceba30db2911e05fab3cbc613325645929d  src/row.rs
+8f804e6c75137dea9fbf08f28cbe04f6d1892ffc0eea8612c510673f80cc0946  block.so
+0000000000832400 0000000000000555 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000853232 0000000000000620 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000856432 0000000000001355 t evm_ser::row::put_block
+0000000000901760 0000000000001625 t <alloc::collections::btree::map::entry::Entry<(), tracker::Rows<u64>>>::or_insert_with::<tracker::entry<(), u64>::{closure#0}>
+0000000000931168 0000000000000373 t <rocksdb::db::DBCommon<rocksdb::db::SingleThreaded, rocksdb::db::DBWithThreadModeInner>>::write
+0000000000935600 0000000000000620 t core::ptr::drop_in_place::<evm_ser::evm::m_blockandreceipts::BlockAndReceipts>
+0000000000949744 0000000000000533 t <evm_ser::evm::m_blockandreceipts::BlockAndReceipts as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter>>
+0000000000989552 0000000000000261 T chrono::offset::utc::Utc::now
+fixed e3c9734c851f5572e83ed603c51e3c7853e37078f067f060dafe813a243292d1 1 windows, 1355 B, 29 fields: 13 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1355 B
+child 0x51eb190 0xdb750 1 38 / 41
+child 0x1629690 0xf2380 1 6 / 9
+child 0x57e3180 0xd0470 3 18 / 22
+child 0x58287c0 0xeacd0 1 18 / 18
+child 0x5af60d0 0xe2960 1 8 / 18
+child 0x4e3a980 0xd7e30 1 4 / 10
+child 0x57e1970 0xd06e0 4 5 / 5
+child 0x57c48f0 0xe7a30 1 11 / 11
+child 0x5c842e0 0x112b30 1 16 / 16
+child 0x141e264 0x3bb2c 1 2 / 2
+child 0x1680cab 0x45ebb 1 2 / 2
+predicted 1355 b5ee41d8976300df897f28131df763d6aaffb603083bfad18ae286efd870049d
+generic 0d78ae204ef4c0c5e2787d047258382621039cb4b0f04e7ca77ebf0fbe851c25 1 windows, 1355 B, 29 fields: 12 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+mismatch 0xd3 0x51eb190 1535
+original 8f804e6c75137dea9fbf08f28cbe04f6d1892ffc0eea8612c510673f80cc0946 1 windows, 1355 B, 29 fields: 11 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+mismatch 0x225 0x5af60d0 533
+mismatch 0x2f7 0x5af60d0 533
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fixed e3c9734c851f5572e83ed603c51e3c7853e37078f067f060dafe813a243292d1 bodies, bytes, fields, hits (12, 5936, 183, 157)
+resolved +0xd3 0x51eb190 1623 -> 1625 link 0xdb750
+resolved +0x172 0x1629690 264 -> 261 link 0xf2380
+resolved +0x48a 0x57e3180 581 -> 620 link 0xd0470
+resolved +0x539 0x57e3180 581 -> 620 link 0xd0470
+earlier child matches retained {'0x51eb190': 38, '0x58287c0': 18, '0x5af60d0': 8, '0x4e3a980': 4, '0x57e1970': 5}
+before 1 windows, 1355 B, 29 fields: 9 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 4 other; every reference equal in 0 windows, 0 B
+after 1 windows, 1355 B, 29 fields: 13 code, 0 data, 0 table, 16 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1355 B
+dependencies 11 windows, 4581 B, 154 fields: 51 code, 15 data, 0 table, 56 symbol, 6 location, 4 cell, 2 position, 0 callees, 20 other; every reference equal in 6 windows, 1065 B
+0x51eb190 38 / 41 open [('0x303', 'cell'), ('0x5ab', 'cell'), ('0x5ca', 'cell')]
+0x1629690 6 / 9 open [('0xdf', 'other'), ('0xe6', 'position'), ('0xfb', 'position')]
+0x57e3180 18 / 22 open [('0x29', 'other'), ('0x38', 'other'), ('0x66', 'other'), ('0x22d', 'other')]
+0x58287c0 18 / 18 open []
+0x5af60d0 8 / 18 open [('0x34', 'other'), ('0x66', 'other'), ('0x8c', 'other'), ('0xa6', 'other'), ('0xd1', 'other'), ('0xef', 'other'), ('0x115', 'other'), ('0x133', 'other'), ('0x159', 'other'), ('0x195', 'other')]
+0x4e3a980 4 / 10 open [('0x42', 'other'), ('0xc5', 'other'), ('0x13d', 'other'), ('0x163', 'cell'), ('0x177', 'other'), ('0x17f', 'other')]
+0x57e1970 5 / 5 open []
+0x57c48f0 11 / 11 open []
+0x5c842e0 16 / 16 open []
+0x141e264 2 / 2 open []
+0x1680cab 2 / 2 open []
+generic 0d78ae204ef4c0c5e2787d047258382621039cb4b0f04e7ca77ebf0fbe851c25 bodies, bytes, fields, hits (1, 1355, 29, 28)
+generic failed at [('0xd3', 1535)]
+original 8f804e6c75137dea9fbf08f28cbe04f6d1892ffc0eea8612c510673f80cc0946 bodies, bytes, fields, hits (1, 1355, 29, 27)
+original failed at [('0x225', 533), ('0x2f7', 533)]
+all 1355 bytes reproduced with caller poisoned and labels removed b5ee41d8976300df897f28131df763d6aaffb603083bfad18ae286efd870049d
+rejected contradictory UTC witness
+rejected bad compiler byte
+rejected destination
+rejected body
+rejected external symbol
+rejected omitted edge
+rejected historical false positive
+release copies ['0xd0470', '0xe84a0', '0xef140'] other size 555 0xcb310
+rejected second local release
+rejected third local release
+rejected short release
+rejected alternate I/O destructor
+rejected UTC GOT type
+rejected linked mutation with refreshed hash
+PASS

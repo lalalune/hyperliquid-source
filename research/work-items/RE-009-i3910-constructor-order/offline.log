@@ -1,0 +1,80 @@
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 pyelftools 0.33
+compiler run 1 definition counts, router order, release order
+typed                13/13/13  AC CO BL TX NU ST      AC CO ST BL NU TX
+typed-reverse        13/13/13  AC CO BL TX NU ST      AC CO ST BL NU TX
+typed-v0             13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-v0-reverse     13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+erased               13/13/9   AC TX=NU=CO BL ST      AC TX=NU=CO ST BL
+erased-reverse       13/13/9   AC TX=NU=CO BL ST      AC TX=NU=CO ST BL
+erased-v0            13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-v0-reverse    13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-separate      13/13/13  AC CO BL TX NU ST      AC CO ST BL NU TX
+erased-v0-separate   13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-rpc            7/7/7     BL TX NU               BL NU TX
+typed-evm            6/6/6     AC CO ST               AC CO ST
+typed-metadata       13/13/13  AC NU BL ST TX CO      AC CO ST BL NU TX
+typed-name           13/13/13  AC TX CO BL NU ST      AC CO TX ST BL NU
+typed-direct         13/13/13  AC CO BL TX NU ST      AC CO ST BL NU TX
+typed-first          13/13/13  TX BL CO AC ST NU      AC CO ST BL NU TX
+compiler run 2 definition counts, router order, release order
+typed                13/13/13  NU AC ST CO TX BL      AC CO ST BL NU TX
+typed-reverse        13/13/13  NU AC ST CO TX BL      AC CO ST BL NU TX
+typed-v0             13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-v0-reverse     13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+erased               13/13/9   TX=NU=CO AC ST BL      AC TX=NU=CO ST BL
+erased-reverse       13/13/9   TX=NU=CO AC ST BL      AC TX=NU=CO ST BL
+erased-v0            13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-v0-reverse    13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-separate      13/13/13  NU AC ST CO TX BL      AC CO ST BL NU TX
+erased-v0-separate   13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-rpc            7/7/7     NU TX BL               BL NU TX
+typed-evm            6/6/6     AC ST CO               AC CO ST
+typed-metadata       13/13/13  AC ST TX NU CO BL      AC CO ST BL NU TX
+typed-name           13/13/13  TX NU AC ST CO BL      AC CO TX ST BL NU
+typed-direct         13/13/13  NU AC ST CO TX BL      AC CO ST BL NU TX
+typed-first          13/13/13  ST CO TX AC BL NU      AC CO ST BL NU TX
+compiler run 3 definition counts, router order, release order
+typed                13/13/13  ST CO TX BL AC NU      AC CO ST BL NU TX
+typed-reverse        13/13/13  ST CO TX BL AC NU      AC CO ST BL NU TX
+typed-v0             13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-v0-reverse     13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+erased               13/13/9   ST TX=NU=CO BL AC      AC TX=NU=CO ST BL
+erased-reverse       13/13/9   ST TX=NU=CO BL AC      AC TX=NU=CO ST BL
+erased-v0            13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-v0-reverse    13/13/9   AC TX=NU=CO ST BL      AC TX=NU=CO ST BL
+erased-separate      13/13/13  ST CO TX BL AC NU      AC CO ST BL NU TX
+erased-v0-separate   13/13/13  AC TX CO NU ST BL      AC TX CO NU ST BL
+typed-rpc            7/7/7     TX BL NU               BL NU TX
+typed-evm            6/6/6     ST CO AC               AC CO ST
+typed-metadata       13/13/13  AC NU CO TX BL ST      AC CO ST BL NU TX
+typed-name           13/13/13  ST CO BL TX AC NU      AC CO TX ST BL NU
+typed-direct         13/13/13  ST CO TX BL AC NU      AC CO ST BL NU TX
+typed-first          13/13/13  ST BL TX NU AC CO      AC CO ST BL NU TX
+withheld all 326 bytes twice, 135313 indexed entries, 6 routers, 31 releases
+isolated builds, archive and EVM False False
+compiler run 1 archive + independent EVM translations [] release translations []
+isolated builds, archive and EVM False False
+compiler run 2 archive + independent EVM translations [] release translations []
+isolated builds, archive and EVM True False
+compiler run 3 archive + independent EVM translations [] release translations []
+archive parent, second, writer 0x2abe9e0 0x2ac6550 0x2ab4880
+archive parent, second, writer 0x2ca2550 0x2ca8dc0 0x2c9a120
+archive parent, second, writer 0x51c7130 0x51c8060 0x51c3960
+archive parent, second, writer 0x563cfb0 0x5641b60 0x5635ef0
+archive parent, second, writer 0x5a544e0 0x5a59f10 0x5a4d200
+other writers 8 held out in turn, 28 correct including 5 second releases
+unseen writer 0x5b1f1c0 blocks 0x5b0a510 inferred +0x118 0x5b27940 +0x127 0x5b0d4b0
+independent restriction same 48-byte width consistent 13 including 5 second releases
+independent restriction same tree address consistent 6 including 3 second releases
+independent restriction same writer length consistent 14 including 2 second releases
+controls rejected 28 individual role changes, missing members, same-side ties and wrong trees
+controls rejected corrupted disjoint call and swapped compiler symbols
+postcomparison raw, prior, inferred equal [280, 310, 318] of 326
+unplaced ['0x27', '0x3c'] outside-mask equal 318
+postcomparison 0x57c58d0 0x57c6110 0x5b27940 0x5b0d4b0 allowed by release test True full equality True
+postcomparison 0x57c58d0 0x57c6110 0x5b0d4b0 0x5b27940 allowed by release test False full equality False
+postcomparison 0x57c6110 0x57c58d0 0x5b27940 0x5b0d4b0 allowed by release test True full equality False
+postcomparison 0x57c6110 0x57c58d0 0x5b0d4b0 0x5b27940 allowed by release test False full equality False
+controls flipped all 326 bytes, shifted both release operands and rejected shifted or truncated code
+PASS retrospective release inference +8 equal bytes, two opener operands unresolved

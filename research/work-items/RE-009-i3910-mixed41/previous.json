@@ -1,0 +1,571 @@
+[
+ {
+  "boundary_basis": "Complete #115 .eh_frame FDE equals a complete function of the linked hl-node outside its relocation fields; callees, imports and the start of referenced constants correspond",
+  "component": "info-api",
+  "end": 35469135,
+  "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave2-115/comparison.json",
+  "id": "node115-integrated-node-21d3670",
+  "label": "info request FileSnapshot field visitor visit_str (0x21d3670)",
+  "prior_candidate": {
+   "boundary_basis": "Complete #115 .eh_frame FDE equals a complete function of the linked hl-node outside its relocation fields; callees, imports and the start of referenced constants correspond",
+   "component": "info-api",
+   "end": 35469135,
+   "evidence": "research/work-items/RE-002-node115-integrated-node-windows/records.json",
+   "id": "node115-integrated-node-21d3670",
+   "label": "info request FileSnapshot field visitor visit_str (0x21d3670)",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-integrated-node-windows/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "0f7692d856ccc8413bcd99547d8d844dc74253075915606a81d3676e5f0e2224",
+    "encoding": "binary",
+    "length": 223,
+    "offset": 3689,
+    "path": "research/work-items/RE-002-node115-integrated-node-windows/bodies.bin"
+   },
+   "source_kind": "function of the linked src/hl-node executable",
+   "start": 35468912,
+   "target": "node115",
+   "target_body_sha256": "0c03d9cc62f66c23b63601b2e596cb9a8a3880b7413e3e8a58f11628262a25d3"
+  },
+  "relocations": {
+   "path": "research/work-items/RE-011-i3921-info-api-relocations-wave2-115/comparison.json",
+   "pointer": [
+    "records",
+    0,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "664c2c3ec45d3adf93e588a42d61404647d872c368119c62b441ecbd079f8343",
+   "encoding": "binary",
+   "length": 223,
+   "offset": 0,
+   "path": "research/work-items/RE-011-i3921-info-api-relocations-wave2-115/placed.bin"
+  },
+  "source_kind": "function of the linked src/hl-node executable",
+  "start": 35468912,
+  "target": "node115",
+  "target_body_sha256": "0c03d9cc62f66c23b63601b2e596cb9a8a3880b7413e3e8a58f11628262a25d3"
+ },
+ {
+  "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+  "component": "evm",
+  "end": 36617027,
+  "evidence": "research/work-items/RE-008-alt-state-type-decoders/extras.json",
+  "id": "alt-state-extra-22ebab0",
+  "label": "<alt_evm_decode::node::EvmBlock as serde_core::de::Deserialize>::deserialize::<serde_core::de::value::U8Deserializer<rmp_serde::decode::Error>> (.llvm.10639642683160292366) (0x22ebab0)",
+  "relocations": {
+   "path": "research/work-items/RE-008-alt-state-type-decoders/extras.json",
+   "pointer": [
+    "windows",
+    37,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "d736ae3b928f97b3abe76e8bcc2e693b1c9aa6df06712cd96071224f6a9274b4",
+   "encoding": "binary",
+   "length": 147,
+   "offset": 45662,
+   "path": "research/work-items/RE-008-alt-state-type-decoders/extras.bin"
+  },
+  "source_kind": "first-party clean-room rebuild",
+  "start": 36616880,
+  "target": "node115",
+  "target_body_sha256": "5c9bec1860cdd18b9152d353d0d3d5cb0f00b9dbe25126276fe3c79dfbe391e6"
+ },
+ {
+  "boundary_basis": "Complete #115 .eh_frame .text FDE (LSDA not compared) and whole rebuilt drop_in_place symbol; 3 PLT32 fields resolve to the Option payload drop (direct 0x2df6940), the Wv drop glue (direct 0x2dfcf60) and _Unwind_Resume, 6 GOTPCREL fields to the jemalloc sized free, the Wv Drop impl and panic_in_cleanup (R_X86_64_RELATIVE GOT slots in #115)",
+  "component": "consensus",
+  "end": 48209123,
+  "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+  "id": "node115-fp-re008-nested-future-drop-2df9c40",
+  "label": "consensus drop_in_place of a struct { Option<A> with outlined drop 0x2df6940, String, Wv with an upstream Drop impl over a Vec<u8> } (0x2df9c40)",
+  "prior_candidate": {
+   "boundary_basis": "Complete #115 .eh_frame .text FDE (LSDA not compared) and whole rebuilt drop_in_place symbol; 3 PLT32 fields resolve to the Option payload drop (direct 0x2df6940), the Wv drop glue (direct 0x2dfcf60) and _Unwind_Resume, 6 GOTPCREL fields to the jemalloc sized free, the Wv Drop impl and panic_in_cleanup (R_X86_64_RELATIVE GOT slots in #115)",
+   "component": "consensus",
+   "end": 48209123,
+   "evidence": "research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json",
+   "id": "node115-fp-re008-nested-future-drop-2df9c40",
+   "label": "consensus drop_in_place of a struct { Option<A> with outlined drop 0x2df6940, String, Wv with an upstream Drop impl over a Vec<u8> } (0x2df9c40)",
+   "relocations": {
+    "path": "research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json",
+    "pointer": [
+     "records",
+     15,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "07aa469e5762563b8cd5a5bb6a1dab1f592928e292e08ed3622d7823578ce79e",
+    "encoding": "hex",
+    "offset": 1531,
+    "path": "research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/rebuilt.hex"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 48208960,
+   "target": "node115",
+   "target_body_sha256": "96fe81220a498d3bff20ceb6bdc31012f507dca50c08bc9c28290dfd3ac0fc2e"
+  },
+  "relocations": {
+   "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+   "pointer": [
+    "records",
+    137,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "2a3e787116555abd20917c4d3f4ec6e23f0da11413597774c6b0338adee25d39",
+   "encoding": "binary",
+   "length": 163,
+   "offset": 75493,
+   "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin"
+  },
+  "source_kind": "first-party clean-room rebuild",
+  "start": 48208960,
+  "target": "node115",
+  "target_body_sha256": "96fe81220a498d3bff20ceb6bdc31012f507dca50c08bc9c28290dfd3ac0fc2e"
+ },
+ {
+  "boundary_basis": "Complete #115 .text FDE, action signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
+  "component": "action-wire",
+  "dependency": "rust-core",
+  "end": 72207747,
+  "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+  "id": "node115-action-wire-entry-44dcd70",
+  "label": "action-wire error writer write_fmt (0x44dcd70)",
+  "prior_candidate": {
+   "boundary_basis": "Complete #115 .text FDE, action signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
+   "component": "action-wire",
+   "dependency": "rust-core",
+   "end": 72207747,
+   "evidence": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+   "id": "node115-action-wire-entry-44dcd70",
+   "label": "action-wire error writer write_fmt (0x44dcd70)",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+    "pointer": [
+     "records",
+     26,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98",
+    "encoding": "hex",
+    "offset": 9335,
+    "path": "research/work-items/RE-010-node115-action-signer-entry/rebuilt.hex"
+   },
+   "source_kind": "sysroot-crate rebuild",
+   "start": 72207728,
+   "target": "node115",
+   "target_body_sha256": "cf5badbdf185cccab31553b70dc67053f30149b224cd662dc3d3efd50c9fccb0"
+  },
+  "relocations": {
+   "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+   "pointer": [
+    "records",
+    831,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "4699c2acc2949d582ccbdadb26d662b75b0e56ecc24c719ff763e0d7c786d303",
+   "encoding": "binary",
+   "length": 19,
+   "offset": 1034888,
+   "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin"
+  },
+  "source_kind": "sysroot-crate rebuild",
+  "start": 72207728,
+  "target": "node115",
+  "target_body_sha256": "cf5badbdf185cccab31553b70dc67053f30149b224cd662dc3d3efd50c9fccb0"
+ },
+ {
+  "boundary_basis": "Complete #115 .text FDE, action signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
+  "component": "action-wire",
+  "dependency": "vendored-crates",
+  "end": 66350536,
+  "evidence": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+  "id": "node115-action-wire-entry-3f46d80",
+  "label": "action-wire anyhow Eip712Error object_drop_front (0x3f46d80)",
+  "prior_candidate": {
+   "boundary_basis": "Complete #115 .text FDE, action signer call or data reference and rustc 1.95.0 ThinLTO STT_FUNC",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "end": 66350536,
+   "evidence": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+   "id": "node115-action-wire-entry-3f46d80",
+   "label": "action-wire anyhow Eip712Error object_drop_front (0x3f46d80)",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-action-signer-entry/records.json",
+    "pointer": [
+     "records",
+     36,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "5833bab89455366b7fe1bf7789d80706355f25081ddd5a8ded63bf7dbc75b9bc",
+    "encoding": "hex",
+    "offset": 9860,
+    "path": "research/work-items/RE-010-node115-action-signer-entry/rebuilt.hex"
+   },
+   "source_kind": "published-artifact",
+   "start": 66350464,
+   "target": "node115",
+   "target_body_sha256": "b515e6a99766a8c34b4dc62b3d880f2ea28063d29b9beea8ac1f1349fe124c62"
+  },
+  "relocations": {
+   "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/comparison.json",
+   "pointer": [
+    "records",
+    707,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "a27e4dfdb070143d4415669d2e773cfe5e59caa80371d1e227628519590be82d",
+   "encoding": "binary",
+   "length": 72,
+   "offset": 945030,
+   "path": "research/work-items/RE-010-i3912-action-wire-relocations-wave2/placed.bin"
+  },
+  "source_kind": "published-artifact",
+  "start": 66350464,
+  "target": "node115",
+  "target_body_sha256": "b515e6a99766a8c34b4dc62b3d880f2ea28063d29b9beea8ac1f1349fe124c62"
+ },
+ {
+  "boundary_basis": "Complete #115 .text FDE; library generic, identified by code alone",
+  "component": "foundation",
+  "dependency": "vendored-crates",
+  "end": 73801392,
+  "evidence": "research/work-items/RE-010-alt-action-serializers/comparison.json",
+  "id": "node115-alt-action-serialize-4661d50",
+  "label": "serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12SerializeMap15serialize_entry)",
+  "relocations": {
+   "path": "research/work-items/RE-010-alt-action-serializers/comparison.json",
+   "pointer": [
+    "records",
+    2279,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "979378104df90b4cfb7fc63e4ecac4ef76c1bd9313ced41bff006175aab98d85",
+   "encoding": "binary",
+   "offset": 573054,
+   "path": "research/work-items/RE-010-alt-action-serializers/bodies.bin"
+  },
+  "source_kind": "published-crate rebuild",
+  "start": 73801040,
+  "target": "node115",
+  "target_body_sha256": "d648b87f9f2727a7eaa6b66202e229e3b46301c9c13290f62b05a4f7ab3feaf6"
+ },
+ {
+  "boundary_basis": "Full node #115 .text FDE and whole rustc 1.95.0 ThinLTO STT_FUNC for display_str",
+  "component": "abci",
+  "dependency": "rust-core",
+  "end": 90268467,
+  "evidence": "research/work-items/RE-009-node115-abci-hash-batch-identity/core-compiled.json",
+  "id": "node115-abci-display-str-5616320",
+  "label": "Rust 1.95.0 core, capture string formatting (0x5616320)",
+  "relocations": {
+   "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/core-compiled.json",
+   "pointer": [
+    "records",
+    4,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "5d01f9bd8c50d8bfdd46a5d2c950154eb8d0591c816a331f00ca65eced46289c",
+   "encoding": "binary",
+   "length": 19,
+   "offset": 470,
+   "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/core-bodies.bin"
+  },
+  "source_kind": "published-artifact",
+  "start": 90268448,
+  "target": "node115",
+  "target_body_sha256": "560f16b6305b72d04e99faa3ad62d0b35c063625ab2b7cb018223b32412bd4fc"
+ },
+ {
+  "boundary_basis": "Full node #115 .text FDE (575 B); same compiled quoted_duration body as 0x5615f60, all 18 relocation destinations equal",
+  "component": "abci",
+  "end": 22979919,
+  "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json",
+  "id": "node115-fp-abci-quoted-duration-copy-15ea310",
+  "label": "ABCI state diagnostic quoted duration, identical copy (0x15ea310)",
+  "prior_candidate": {
+   "boundary_basis": "Full node #115 .text FDE (575 B); same compiled quoted_duration body as 0x5615f60, all 18 relocation destinations equal",
+   "component": "abci",
+   "end": 22979919,
+   "evidence": "research/work-items/RE-009-node115-abci-quoted-duration-copies/compiled.json",
+   "id": "node115-fp-abci-quoted-duration-copy-15ea310",
+   "label": "ABCI state diagnostic quoted duration, identical copy (0x15ea310)",
+   "relocations": {
+    "path": "research/work-items/RE-009-node115-abci-quoted-duration-copies/compiled.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "2c397e52dadd8f41fbf996d37e2040ced3e40bab95c22e2a982a699453326b4c",
+    "encoding": "binary",
+    "length": 575,
+    "offset": 1694,
+    "path": "research/work-items/RE-009-node115-abci-evm-filter-identity/paired.bin"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 22979344,
+   "target": "node115",
+   "target_body_sha256": "bb855054f549e92758f725b093a0f07d37ba0b7b6523e2327f4f9629f72fe121"
+  },
+  "relocations": {
+   "path": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/comparison.json",
+   "pointer": [
+    "records",
+    0,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "be87cc9b01458185328fc13dd8b7311bb4bca75f7fc162a9a6604a41d20cd02f",
+   "encoding": "binary",
+   "length": 575,
+   "offset": 0,
+   "path": "research/work-items/RE-009-i3923-abci-relocations-wave2-115/placed.bin"
+  },
+  "source_kind": "first-party clean-room rebuild",
+  "start": 22979344,
+  "target": "node115",
+  "target_body_sha256": "bb855054f549e92758f725b093a0f07d37ba0b7b6523e2327f4f9629f72fe121"
+ },
+ {
+  "boundary_basis": "Exact node #115 .text FDE consolidated from RE-008-node115-consensus-staking-logic-byte-matches",
+  "component": "consensus",
+  "end": 43173543,
+  "evidence": "research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json",
+  "id": "node115-fp-w6-consensus-292c660",
+  "label": "consensus <&Validator as Debug>::fmt@0x292c660 (RE-008-node115-consensus-staking-logic-byte-matches)",
+  "prior_candidate": {
+   "boundary_basis": "Exact node #115 .text FDE consolidated from RE-008-node115-consensus-staking-logic-byte-matches",
+   "component": "consensus",
+   "end": 43173543,
+   "evidence": "research/work-items/RE-001-node115-first-party-wave6-consolidation/census.json",
+   "id": "node115-fp-w6-consensus-292c660",
+   "label": "consensus <&Validator as Debug>::fmt@0x292c660 (RE-008-node115-consensus-staking-logic-byte-matches)",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-first-party-wave6-consolidation/census.json",
+    "pointer": [
+     "records",
+     8,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "1101f436881ed0f5ab9ec9297e394de44797937ce65054b4726d4afba8571ed1",
+    "encoding": "binary",
+    "offset": 1407,
+    "path": "research/work-items/RE-001-node115-first-party-wave6-consolidation/bodies.bin"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 43173472,
+   "target": "node115",
+   "target_body_sha256": "86604a655e648c7b2f141430453b88fd99dfa6da3e03734ae3895372557e5fb1"
+  },
+  "relocations": {
+   "path": "research/work-items/RE-008-i3926-consensus-peer-relocations/comparison.json",
+   "pointer": [
+    "records",
+    24,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "01a494dea3a9d4530ccee6615e77515dad0dc6ef2285c27fbeddb7851e7b4616",
+   "encoding": "binary",
+   "length": 71,
+   "offset": 14336,
+   "path": "research/work-items/RE-008-i3926-consensus-peer-relocations/placed.bin"
+  },
+  "source_kind": "first-party clean-room rebuild",
+  "start": 43173472,
+  "target": "node115",
+  "target_body_sha256": "86604a655e648c7b2f141430453b88fd99dfa6da3e03734ae3895372557e5fb1"
+ },
+ {
+  "boundary_basis": "Complete #115 .eh_frame FDE and whole linked Rust function from a rustc 1.95.0 cargo ThinLTO harness; six-name tables, four direct callers and two PC32 table fields",
+  "component": "consensus",
+  "end": 47482239,
+  "evidence": "research/work-items/RE-008-node115-consensus-stage-debug-forwarder/records.json",
+  "id": "node115-re008-consensus-stage-debug-ref-2d48550",
+  "label": "Consensus stage enum <&T as Debug>::fmt (CertifiedTwoChain..Propose) (0x2d48550)",
+  "relocations": {
+   "path": "research/work-items/RE-008-node115-consensus-stage-debug-forwarder/records.json",
+   "pointer": [
+    "records",
+    0,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "2b18042e83bd319858778f4e4715072a6de1c82a2d4d18a5355bffab480df3e8",
+   "encoding": "binary",
+   "offset": 0,
+   "path": "research/work-items/RE-008-node115-consensus-stage-debug-forwarder/bodies.bin"
+  },
+  "source_kind": "first-party clean-room rebuild",
+  "start": 47482192,
+  "target": "node115",
+  "target_body_sha256": "aeb5b0c3d3d870a046e25e7ae1ac885e045815c17e7279cc90d1e73c41f62587"
+ },
+ {
+  "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
+  "component": "abci",
+  "end": 57434766,
+  "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+  "id": "node115-abci-3923-dec24-lthash-36c6100",
+  "label": "LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row",
+  "prior_candidate": {
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, resolved callees, exception table",
+   "component": "abci",
+   "end": 57434766,
+   "evidence": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+   "id": "node115-abci-3923-dec24-lthash-36c6100",
+   "label": "LtHash row expansion: BLAKE3 XOF to 2048 bytes, consumes the encoded row",
+   "relocations": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "60c1a4c0412602bcb6562aab84a7dc62200206791ac29de8987bcfbdc1a98e53",
+    "encoding": "binary",
+    "length": 398,
+    "offset": 0,
+    "path": "research/work-items/RE-009-i3923-abci-dec24-lthash-tables/bodies.bin"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "start": 57434368,
+   "target": "node115",
+   "target_body_sha256": "aec3e5d70e2ce3ab9f5621ead68ce2e0dbcdfb5fe6b470dac91fc680687498f2"
+  },
+  "relocations": {
+   "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+   "pointer": [
+    "records",
+    135,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "e872d93d822ca19a2239ef444d7ce58227c7484206ad95e686239e2f64ca5e6f",
+   "encoding": "binary",
+   "length": 398,
+   "offset": 99239,
+   "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin"
+  },
+  "source_kind": "first-party clean-room rebuild",
+  "start": 57434368,
+  "target": "node115",
+  "target_body_sha256": "aec3e5d70e2ce3ab9f5621ead68ce2e0dbcdfb5fe6b470dac91fc680687498f2"
+ },
+ {
+  "boundary_basis": "Full ELF FDE and STT_FUNC, callback 0x57c3b30 and both split panic locations",
+  "component": "abci",
+  "dependency": "vendored-crates",
+  "end": 95647211,
+  "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+  "id": "node115-abci-zip-bridge-5b37320",
+  "label": "Rayon 1.10.0 zip bridge for 59 ABCI root slots (0x5b37320)",
+  "prior_candidate": {
+   "boundary_basis": "Full ELF FDE and STT_FUNC, callback 0x57c3b30 and both split panic locations",
+   "component": "abci",
+   "dependency": "vendored-crates",
+   "end": 95647211,
+   "evidence": "research/work-items/RE-009-abci-zip-bridge/census.json",
+   "id": "node115-abci-zip-bridge-5b37320",
+   "label": "Rayon 1.10.0 zip bridge for 59 ABCI root slots (0x5b37320)",
+   "relocations": {
+    "path": "research/work-items/RE-009-abci-zip-bridge/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "source": {
+    "body_sha256": "0f9d86f2187f8396f1aceac2bb9cabb6a85f74625a1c50c5c95ad02b1796f34d",
+    "encoding": "binary",
+    "length": 715,
+    "offset": 0,
+    "path": "research/work-items/RE-009-abci-zip-bridge/bodies.bin"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO vendored Rayon zip of mutable slice and owned array",
+   "start": 95646496,
+   "target": "node115",
+   "target_body_sha256": "dcd8fd30dee61469892c9699080d8b4886d5481468c8140030fb11069d686d86"
+  },
+  "relocations": {
+   "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
+   "pointer": [
+    "records",
+    378,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "ac21baaa27293c928b2228a6df899bc6ed508c6347f823421b859fb92341c090",
+   "encoding": "binary",
+   "length": 715,
+   "offset": 322947,
+   "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin"
+  },
+  "source_kind": "Rust 1.95.0 ThinLTO vendored Rayon zip of mutable slice and owned array",
+  "start": 95646496,
+  "target": "node115",
+  "target_body_sha256": "dcd8fd30dee61469892c9699080d8b4886d5481468c8140030fb11069d686d86"
+ },
+ {
+  "boundary_basis": "eh_frame_fde",
+  "component": "node-runtime",
+  "end": 95544665,
+  "evidence": "research/work-items/RE-012-node115-runtime-high-writer-cleanup/records.json",
+  "id": "node115-runtime-high-writer-cleanup-5b1e430",
+  "label": "Writer cleanup drop_in_place::<Branch> (0x5b1e430)",
+  "relocations": {
+   "path": "research/work-items/RE-012-node115-runtime-high-writer-cleanup/records.json",
+   "pointer": [
+    "records",
+    0,
+    "relocations"
+   ]
+  },
+  "source": {
+   "body_sha256": "a94d1b7f6a48a830cbe0950337ea578102abe3652a01816e25aad8329fe47f10",
+   "encoding": "binary",
+   "length": 297,
+   "offset": 0,
+   "path": "research/work-items/RE-012-node115-runtime-high-writer-cleanup/bodies.bin"
+  },
+  "source_kind": "clean-room-rust-1.95.0",
+  "start": 95544368,
+  "target": "node115",
+  "target_body_sha256": "473047bc9d7004925ea0b455357a9ef225f31331e9a02585ac57b178ddb4e2ca"
+ }
+]

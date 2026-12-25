@@ -1,0 +1,39 @@
++ sha256sum retained.rs entry.rs /home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libtikv_jemallocator-3177f1b84e8179aa.rlib
+13996b9babd88fee61e7294e04d2fd536f2b1639d9faa6bc9d287f995b45a8eb  retained.rs
+a9eb7df6cb1fffeca3a9878a037375d70d58da309f79e0c178d3f57fcfcd72e9  entry.rs
+951328b4537e7f2bf7e91c679ba5f067cfd541fe50e28d1e4d456976b03c3bc6  /home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libtikv_jemallocator-3177f1b84e8179aa.rlib
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --crate-name archive_lookup --crate-type lib --emit=obj --out-dir library retained.rs
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --crate-name archive_lookup --crate-type rlib -Cembed-bitcode=yes -o libarchive_lookup.rlib retained.rs
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=4 -Cllvm-args=-threads=1 -L dependency=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps --extern base64=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libbase64-687f7f4cd108e89e.rlib --extern rmp_serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/librmp_serde-4f41994e102cb864.rlib --extern serde=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libserde-22530cfd6917047a.rlib --crate-name root --crate-type bin -Clto=thin -Cembed-bitcode=yes --extern archive_lookup=/home/user/storage-1223/lookup38/linked/libarchive_lookup.rlib --extern tikv_jemallocator=/home/user/storage-1223/spec35/envelope/fresh/target/release/deps/libtikv_jemallocator-3177f1b84e8179aa.rlib -Clinker-flavor=gcc -Clinker=/home/user/storage-1223/lookup38/linked/link.sh -Clink-arg=-fuse-ld=lld -Cstrip=debuginfo -Clink-arg=-Wl,--threads=1 -Clink-arg=-Wl,--emit-relocs entry.rs -o probe
++ sha256sum probe
+2be2e5f9c1f0bdce072b2b860d669bf0da8ce83125a6038c7159cdee20c5b6c9  probe
++ nm -S --radix=d probe
++ grep -E ' [tT] _ZN(9rmp_serde6decode(25Deserializer.*any_inner|7any_num)|4core3ptr45drop_in_place.*rmp_serde)'
+0000000000242768 0000000000000056 t _ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT$17hbee91c5453836811E
+0000000000313872 0000000000000056 t _ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT$17hbee91c5453836811E
+0000000000245456 0000000000002008 t _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h0abe706916e467c7E
+0000000000247472 0000000000005436 t _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h3c85af3b41e507c2E
+0000000000252912 0000000000001996 t _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h5bf5977d35ed271eE
+0000000000254912 0000000000008678 t _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h875486d059020447E
+0000000000263600 0000000000001860 t _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h9b9c8d20f8e39bc6E
+0000000000265472 0000000000006180 t _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h9c74a42adec02c23E
+0000000000271664 0000000000001553 t _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17hf10950c850a722bcE
+0000000000273232 0000000000000218 T _ZN9rmp_serde6decode7any_num17h1185a8a30cb9bb37E
+0000000000273456 0000000000000699 T _ZN9rmp_serde6decode7any_num17h1c6471a7034599e7E
+0000000000274160 0000000000000699 T _ZN9rmp_serde6decode7any_num17h378f565bd2c94974E
+0000000000274864 0000000000000868 T _ZN9rmp_serde6decode7any_num17h45f47e200b3602e5E
+0000000000275744 0000000000000699 T _ZN9rmp_serde6decode7any_num17h4987f11c72d0ab97E
+0000000000276448 0000000000000798 T _ZN9rmp_serde6decode7any_num17h51af870d33d5253bE
+0000000000277248 0000000000000858 T _ZN9rmp_serde6decode7any_num17h569d235b08c6b679E
+0000000000278112 0000000000000740 T _ZN9rmp_serde6decode7any_num17h56e9381a2a426429E
+0000000000278864 0000000000000707 T _ZN9rmp_serde6decode7any_num17h5af33d905604235fE
+0000000000279584 0000000000000825 T _ZN9rmp_serde6decode7any_num17h7fc561740831aa61E
+0000000000280416 0000000000000660 T _ZN9rmp_serde6decode7any_num17h91648e303eeeba5dE
+0000000000281088 0000000000000824 T _ZN9rmp_serde6decode7any_num17h96fb8b85465c8286E
+0000000000281920 0000000000000861 T _ZN9rmp_serde6decode7any_num17h9fc0ee20894a225dE
+0000000000282784 0000000000000655 T _ZN9rmp_serde6decode7any_num17hbf71a64528f1a841E
+0000000000283440 0000000000000734 T _ZN9rmp_serde6decode7any_num17hbfbd72f5f6330faeE
+0000000000284176 0000000000000787 T _ZN9rmp_serde6decode7any_num17hc3494a90c4b25a0cE
+0000000000284976 0000000000000699 T _ZN9rmp_serde6decode7any_num17hd01fd9bb45d6be8bE
+0000000000285680 0000000000000721 T _ZN9rmp_serde6decode7any_num17he8d5f445edfa29d2E
+0000000000286416 0000000000000697 T _ZN9rmp_serde6decode7any_num17he98bd2761c941da4E

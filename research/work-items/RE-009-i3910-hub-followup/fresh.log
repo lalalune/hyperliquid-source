@@ -1,0 +1,40 @@
+Validated 11 independent link captures against the build log
+baseline-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+retalign-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+lmemlxipsccp-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lmemlinline275-evm-hub rejected after both writer methods reach 298-byte reserves
+lmem-evm-hub 1 windows, 1212 B, 49 fields: 26 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lmemsortpair-evm-hub 1 windows, 1212 B, 49 fields: 26 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+lmemsortpairzip-evm-hub 1 windows, 1212 B, 49 fields: 27 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+Helper unwind [('0x43bd910', 'equal'), ('0x43bd910', 'equal'), ('0x37befd0', 'equal'), ('0x36e4490', 'equal')]
+baseline-core-hub 1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+siblingcopycgu8-core-hub 1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+siblingcgu16-core-hub 1 windows, 949 B, 44 fields: 18 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+siblingcgu16dmod-core-hub 1 windows, 949 B, 44 fields: 19 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+Helper unwind [('0x5165970', 'equal'), ('0x4e523b0', 'equal')]
+Frozen audit prior 97 windows, 89314 B, 2555 fields: 820 code, 315 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 309 other; every reference equal in 24 windows, 5825 B
+Frozen audit with changes 97 windows, 89314 B, 2555 fields: 824 code, 316 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 304 other; every reference equal in 24 windows, 5825 B
+Controls {'rejected_same_size_folds': 1, 'rejected_leaf_regressions': 1, 'rejected_writer_links': 1, 'rejected_sort_contexts': 1, 'rejected_helper_changes': 6, 'rejected_false_promotions': 5, 'rejected_mixed_captures': 5, 'rejected_helper_frames': 6, 'rejected_paired_frames': 6, 'rejected_operand_changes': 93, 'rejected_row_changes': 279, 'rejected_collector_contexts': 1, 'rejected_audit_changes': 22}
+Improvements [['0x38b3ad0', 107, '0x646ea90', 'other', 'data'], ['0x38b3ad0', 282, '0x37befd0', 'other', 'code'], ['0x38b3ad0', 1011, '0x36e4490', 'other', 'code'], ['0x4e33ef0', 302, '0x5165970', 'other', 'code'], ['0x4e33ef0', 898, '0x4e523b0', 'other', 'code']]
+Remaining in selected rows [['0x38b3ad0', 38, '0x64f01c0', 'cell'], ['0x38b3ad0', 761, '0x64f01c0', 'cell'], ['0x38b3ad0', 783, '0x64f01c0', 'cell'], ['0x4e33ef0', 35, '0x64f01c0', 'cell'], ['0x4e33ef0', 84, '0x64f06c0', 'cell'], ['0x4e33ef0', 604, '0x64f01c0', 'cell'], ['0x4e33ef0', 626, '0x64f01c0', 'cell']]
+baseline-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+retalign-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+lmemlxipsccp-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lmemlinline275-evm-hub rejected after both writer methods reach 298-byte reserves
+lmem-evm-hub 1 windows, 1212 B, 49 fields: 26 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lmemsortpair-evm-hub 1 windows, 1212 B, 49 fields: 26 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+lmemsortpairzip-evm-hub 1 windows, 1212 B, 49 fields: 27 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+Helper unwind [('0x43bd910', 'equal'), ('0x43bd910', 'equal'), ('0x37befd0', 'equal'), ('0x36e4490', 'equal')]
+baseline-core-hub 1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+siblingcopycgu8-core-hub 1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+siblingcgu16-core-hub 1 windows, 949 B, 44 fields: 18 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+siblingcgu16dmod-core-hub 1 windows, 949 B, 44 fields: 19 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+Helper unwind [('0x5165970', 'equal'), ('0x4e523b0', 'equal')]
+Frozen audit prior 97 windows, 89314 B, 2555 fields: 820 code, 315 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 309 other; every reference equal in 24 windows, 5825 B
+Frozen audit with changes 97 windows, 89314 B, 2555 fields: 824 code, 316 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 304 other; every reference equal in 24 windows, 5825 B
+Controls {'rejected_same_size_folds': 1, 'rejected_leaf_regressions': 1, 'rejected_writer_links': 1, 'rejected_sort_contexts': 1, 'rejected_helper_changes': 6, 'rejected_false_promotions': 5, 'rejected_mixed_captures': 5, 'rejected_helper_frames': 6, 'rejected_paired_frames': 6, 'rejected_operand_changes': 93, 'rejected_row_changes': 279, 'rejected_collector_contexts': 1, 'rejected_audit_changes': 22}
+Improvements [['0x38b3ad0', 107, '0x646ea90', 'other', 'data'], ['0x38b3ad0', 282, '0x37befd0', 'other', 'code'], ['0x38b3ad0', 1011, '0x36e4490', 'other', 'code'], ['0x4e33ef0', 302, '0x5165970', 'other', 'code'], ['0x4e33ef0', 898, '0x4e523b0', 'other', 'code']]
+Remaining in selected rows [['0x38b3ad0', 38, '0x64f01c0', 'cell'], ['0x38b3ad0', 761, '0x64f01c0', 'cell'], ['0x38b3ad0', 783, '0x64f01c0', 'cell'], ['0x4e33ef0', 35, '0x64f01c0', 'cell'], ['0x4e33ef0', 84, '0x64f06c0', 'cell'], ['0x4e33ef0', 604, '0x64f01c0', 'cell'], ['0x4e33ef0', 626, '0x64f01c0', 'cell']]
+Fresh compiler bytes, unwind, helper comparisons and records agree
+c6c9d1c4a213f4f7d666e1fb76a02cbf231ca38a56c41b2fe8e7f0147244ed21 records.json
+6d4ac2621f0f4ddedf1db61e89340bc3c2fd353a5a0710af95d3e0579f7ccbb7 comparison.json

@@ -1,0 +1,39 @@
++ cargo test --locked --offline -j1 --manifest-path src/evm/Cargo.toml --release --test contract_storage_115 --test empty_account_115 --test transaction_execution_115 -- --test-threads=1
+   Compiling node115-token-id-permutation-adapter v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-token-id/permutation-adapter)
+   Compiling node115-token-id v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-token-id)
+   Compiling node115-abci-blake3 v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-abci-blake3)
+   Compiling node115-read-precompile-result v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-read-precompile-result)
+   Compiling node115-sstore-warm v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-sstore-warm)
+   Compiling node115-child-reserve-fold v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-child-reserve-fold)
+   Compiling node115-transient-rollback-branches v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-transient-rollback-branches)
+   Compiling node115-evm-precompile-outcome-names v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-evm-precompile-outcome-names)
+   Compiling node115-evm-tx-type-names v0.1.0 (/home/user/storage-1223/evm37/complete/src/node115-evm-tx-type-names)
+   Compiling evm v0.1.0 (/home/user/storage-1223/evm37/complete/src/evm)
+    Finished `release` profile [optimized] target(s) in 15.69s
+     Running tests/contract_storage_115.rs (target/release/deps/contract_storage_115-14a742a976e01300)
+
+running 3 tests
+test commit_omits_empty_code_and_normalizes_missing_keys ... ok
+test commit_skips_existing_code_even_when_bytes_differ ... ok
+test install_repairs_only_changed_code_and_preserves_account_fields ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/empty_account_115.rs (target/release/deps/empty_account_115-4e6565eaaf4d4a3b)
+
+running 3 tests
+test any_nonempty_field_keeps_the_result_and_allows_slot_writes ... ok
+test empty_result_erases_only_its_prefix_and_skips_all_slot_writes ... ok
+test nonempty_code_resolves_the_key_before_the_emptiness_check ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/transaction_execution_115.rs (target/release/deps/transaction_execution_115-e78f4fd1b4bc94ed)
+
+running 3 tests
+test other_rules_do_not_match ... ok
+test state_hashes_match_115 ... ok
+test transactions_match_115 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+

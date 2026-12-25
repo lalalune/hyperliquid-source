@@ -1,0 +1,49 @@
+{
+  "historical": {
+    "id": "node115-i3927-startup-count-1500e50",
+    "component": "foundation",
+    "target": "node115",
+    "label": "Startup file line count using the command output wrapper",
+    "source_kind": "Rust 1.95.0 ThinLTO integrated startup probe",
+    "boundary_basis": "Complete FDE at the GOT destination and full STT_FUNC",
+    "start": 22023760,
+    "end": 22024843,
+    "target_body_sha256": "4d1da17ffb5d5f3e396684cf9c09b463a5853aae52af570e9f884a1c4280de0e",
+    "evidence": "research/work-items/RE-012-node115-startup-count-1500e50/census.json",
+    "comparison_mode": "extent-mismatch",
+    "source": {
+      "path": "research/work-items/RE-012-node115-startup-count-1500e50/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 1093,
+      "body_sha256": "6df932aff35c59203dc657be46a0c2d133bf5c559bdec7510f2be189ab5635f1"
+    }
+  },
+  "normalized": {
+    "id": "node115-i3927-startup-count-1500e50",
+    "label": "Count the lines of a file with wc -l (0x1500e50)",
+    "component": "foundation",
+    "target": "node115",
+    "start": 22023760,
+    "end": 22024843,
+    "target_body_sha256": "4d1da17ffb5d5f3e396684cf9c09b463a5853aae52af570e9f884a1c4280de0e",
+    "source": {
+      "path": "research/work-items/RE-009-i3910-storage-dec24-file-line-count/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 1083,
+      "body_sha256": "bc08518c246e6a722cf1bc2d666d14e726769ad0a070435fb85ca4df475120a3"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+    "evidence": "research/work-items/RE-009-i3910-storage-dec24-file-line-count/records.json",
+    "relocations": {
+      "path": "research/work-items/RE-009-i3910-storage-dec24-file-line-count/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  }
+}

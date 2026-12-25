@@ -1,0 +1,37 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+16293bcccfe27e3726ca92b0618415e464f8468740319825dc18ad86c4a43444  src/node115-block-handle-codec/src/lib.rs
+54a28b053309e6e89b2969a02f89e16253958068c69d828f5e28312c58798029  src/node115-db/src/block_reader/index_policy.rs
+0ce46a5b1f2aa2a9340bbe65c3c3e6187c461eb7bb6e287736a5902fd715f2a0  src/node115-db/src/block_reader/index_value.rs
+85bdd1339ff25f6d93e04fa28e9e2c7d7a6cd0441e4f8357ca44d0c97023acd8  src/node115-db/src/block_reader/restart_encode.rs
+081dc799f74ad0102a1b80c28b329240b5e5e16c55d6a7926bc6b979113b72c5  src/node115-db/src/block_reader/block_contents/index.rs
+f84b9d0f504bee1801035a0c834619c772cf950ef65f967ff438a9d86a15045d  probe.rs
+2c15c30fd3a0412f06e4e93c3c76fc2aa1c6460b28c6280033c69082b09c8770  rust.sh
+
+running 6 tests
+test delta_is_conditioned_on_nonzero_prefix ... ok
+test first_key_contract ... ok
+test internal_seek_and_trailer_crossings ... ok
+test native_queries ... default queries=52 hits=15 no_handle=2
+v0 queries=40 hits=10 no_handle=2
+v1 queries=40 hits=10 no_handle=2
+v2 queries=40 hits=10 no_handle=2
+v3 queries=40 hits=10 no_handle=2
+v4 queries=40 hits=10 no_handle=2
+v5 queries=40 hits=10 no_handle=2
+first queries=40 hits=10 no_handle=12
+firstfull queries=40 hits=10 no_handle=12
+align queries=43 hits=10 no_handle=2
+total (10, 415, 105, 40)
+ok
+test native_snapshots ... 8 logical indexes, 896 native seeks
+ok
+test strict_restarts_bounds_and_empty ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished
+

@@ -126,12 +126,18 @@ the checksum in the EVM probe's Cargo.lock before extraction.
 ```sh
 export GIT_CONFIG_GLOBAL=/dev/null CARGO_NET_OFFLINE=true COLUMNS=240
 p=research/work-items/RE-009-i3910-archive-lines
-sha256sum --quiet -c "$p/inputs.sha256"
 (cd "$p" && sha256sum --quiet -c MANIFEST.sha256)
 python3 -B "$p/audit.py"
 python3 -B -m unittest discover -s tests -p test_archive_lines_115.py
-python3 -B -u "$p/build.py" --repeat
+bash "$p/replay.sh" --repeat
 ```
+
+[Replay](replay.sh) needs the base revision above in the local Git
+object store. It stages the dependencies from that revision under
+`work/` and checks all 116 original [input hashes](inputs.sha256)
+before importing any probe code. The current archive crate and verifier
+helpers have changed. Running `build.py` directly in a newer checkout
+will still reject mismatched inputs. Only the disposable copy is built.
 
 The static audit verifies the archived sections and call sites. The full
 command also compiles the independent reader, runs its four selected

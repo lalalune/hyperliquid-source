@@ -1,0 +1,27 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Checked 143 Storage FDEs, 116420 bytes, 25901 instructions and 11 configuration sites
+0x16928b0 directory load 0x16928be Once 0x1692981 closure 0x1692b80 join 0x16928d1 pad None
+0x16929b0 directory load 0x16929be Once 0x1692a81 closure 0x1692b80 join 0x16929d1 pad None
+0x3d4c7c0 writer predicate load 0x3d4c974 Once 0x3d4cb04 closure 0x1774bf0 join 0x3d4c987 pad 0x3d4cb82
+0x3d4cbe0 writer predicate load 0x3d4cd94 Once 0x3d4cf24 closure 0x1774bf0 join 0x3d4cda7 pad 0x3d4cfa2
+0x3d4d000 writer predicate load 0x3d4d1b4 Once 0x3d4d344 closure 0x1774bf0 join 0x3d4d1c7 pad 0x3d4d3c2
+0x4e33ef0 default directory load 0x4e33f41 Once 0x4e34207 closure 0x1692b80 join 0x4e33f54 pad 0x4e34255
+0x57c4420 default directory load 0x57c4451 Once 0x57c45b8 closure 0x1692b80 join 0x57c4464 pad 0x57c45d7
+0x57c58d0 writer predicate load 0x57c5a84 Once 0x57c5c14 closure 0x1774bf0 join 0x57c5a97 pad 0x57c5c92
+0x57c5cf0 writer predicate load 0x57c5ea4 Once 0x57c6034 closure 0x1774bf0 join 0x57c5eb7 pad 0x57c60b2
+0x57c6110 writer predicate load 0x57c62c4 Once 0x57c6454 closure 0x1774bf0 join 0x57c62d7 pad 0x57c64d2
+0x5a007c0 default directory load 0x5a007f0 Once 0x5a00a48 closure 0x1692b80 join 0x5a00802 pad 0x5a00aae
+RPC default tag definitions ['0x51cf728', '0x51cfde6']
+Normal RPC branch ['0x57c4420', '0x4e33ef0', '0x5a007c0', '0x5a007c0', '0x57c5cf0', '0x57c58d0', '0x57c6110']
+Initializer stores [['0x17786a3', 16, 8], ['0x17786ac', 0, 16], ['0x17786b4', 24, 16], ['0x17786be', 40, 8], ['0x17786c2', 48, 8], ['0x17786c6', 56, 8], ['0x17786ca', 64, 8], ['0x17786ce', 72, 1]]
+Directory branch cases {'reach name reader': 7, 'recheck diagnostic': 14, 'creation diagnostic': 4}
+Staging dependency 0x1502f90 separate force 0x15032c9 callback 0x15005d0 double failure primary
+Name fallback {'lookup': '0x1773fd0', 'missing': '0x1777a3b', 'array': '0x1777a21', 'home_again': '0x1772faf', 'directory_again': '0x1772fca', 'file_suffix': '/aws_name', 'unwrap_read': '0x177408a', 'unwrap_name': '0x17740b1', 'unwind_resume': ['0x17740f9', '0x1775ed9', '0x1778588', '0x177876a', '0x5c87f67']}
+Name gate {'all_byte_pairs': 65536, 'writer_pairs': 738, 'suppressed_names': {'10': 'Ea2', '19': 'SoloTestnet', '20': 'SoloMainnet', '21': 'LockerTestnet', '22': 'LockerMainnet', '23': 'RpcTestnet', '24': 'RpcSandbox', '25': 'RpcMainnet', '26': 'RpcMainnet2', '32': 'SoloSandbox'}, 'direct_tag_pairs': 474, 'direct_writer_pairs': 207, 'ordinary_error_name': 'NvTestnet'}
+Direct callers 19 Observed kind by router {'0x3d4cbe0': 26, '0x3d4c7c0': 27, '0x3d4d000': 28, '0x57c5cf0': 23, '0x57c58d0': 21, '0x57c6110': 22}
+Rejected 100 mutations {'wrong GOT field': 11, 'wrong guard': 11, 'broken stack chain': 11, 'select other String': 5, 'routing byte offset': 6, 'name mask': 6, 'invert custom guard': 3, 'initializer relocation': 1, 'same-image alternate initializer': 1, 'other LazyLock callback': 1, 'interior pointer': 1, 'substitute shim': 3, 'overlap payload stores': 3, 'invert poison test': 3, 'dispatch shim': 1, 'different poison state': 1, 'read fallback byte': 1, 'parse fallback byte': 1, 'directory branch': 1, 'creation branch': 1, 'directory recheck': 1, 'selected directory store': 1, 'name store': 1, 'display data pointer': 1, 'lose default tag': 2, 'owner output layout': 1, 'shard order': 1, 'shard indexing': 1, 'loop bound': 1, 'change owner in loop': 1, 'direct router kind': 6, 'missing-name dispatch': 1, 'fallback directory selector': 1, 'fallback read error': 1, 'fallback name sentinel': 1, 'staging GOT': 1, 'staging force table': 1, 'staging caller location': 1, 'staging fallback input': 1, 'double error return': 1, 'fallback return': 1, 'staging changes String': 1}
+5dcbff4e2b702436925c0c4a91357153655b4f42d94fd265ae41db48e94b8e62 records.json
+ce2f4ce75f7e6f47fa7c79944ee0d4118d951b5ecce5743c1b53878d9353f00e instructions.tsv
+a29728707b82f9af0d78615faec915cfc9349dbbb57d118100aa535dad715e61 controls.tsv
+ce05e4ff54f4761d76e13320786043abe7ad67a6d7638993e01db8053cb072f8 directory.tsv
+185ad57ea329df1618c764edbe14873ec4b27e8378b714ea46998d91f6b1abc9 names.tsv

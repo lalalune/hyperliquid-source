@@ -1,0 +1,56 @@
+5.81 5.93 5.57 7/727 189444
+Filesystem        1B-blocks         Used  Available Use% Mounted on
+/dev/vda1      314676338688 296420892672 5409538048  99% /home
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+e4e4a554c6ecf6ab20008ac91cfc258a394737a2ad383ee2fc9cfd62f180ff7b  archive_tags.rs
+11a54b6c940a4716c26892511b337e2b9a05a25327ce1b843a4c31c3c06fdaa1  checked.rs
+75af4e0b6a8728932667115ce24ad6927908c00436abc72a97c017a7a49fafd2  lib.rs
+983d1945f01742f00b7696147da079e77543d7668730f14251d2a5f67cbd2ce3  transaction.rs
+d89c10e552ece7c2e063ba53bcf0e1366009bdd33a030a48c018b6d9c85c250d  wire.rs
+e4e4a554c6ecf6ab20008ac91cfc258a394737a2ad383ee2fc9cfd62f180ff7b  tests/archive_tags.rs
+f3561a4d82452afd5c52e68071c66a9e0451b646d1cf6208ee7527eea68be40c  tests/binary_payload.rs
+ca070e9e0de56e740ff5e1deecce427a2f3dcb72025b3f8c3801bf03d4c94895  tests/envelope.rs
+8f7178bb993f395ac02fdc5920516bd3496316919b519c6273a422ea1e2ba793  tests/group.rs
+8c201665a77ff91b065ee22c0b4add7024b21bb24092992d4d1913d61c235de6  tests/map_binary.rs
+00cadc677df66ef4d56e8f19af090fd56cface47b0c074aba1a4e52b66bed9cd  tests/variant_bytes.rs
+8b80960df9ff2f9aec72d7c5d5a57ac2cf908e667ff6d20e2dc06a7085bbb02f  tests/support/admission.rs
+e3efb57f15eca5ee11d4842685f9acb8c4f3fffe0556f20e6277c93d914d095d  /home/user/storage-1223/confirm/work/receipt/target/debug/deps/liballoy_consensus-85ae400bfc83fca7.rlib
+2ab90b658b83be2870abb5139fdbb3441bd296f5610094a00fbf9ca39ab5980d  /home/user/storage-1223/confirm/work/receipt/target/debug/deps/liballoy_eips-829783b79175037c.rlib
+2d040e91e209e404a1c0c4a23a7ca566f24e23d199fb916a8a0e6de0f4be19a6  /home/user/storage-1223/confirm/work/receipt/target/debug/deps/liballoy_primitives-d36ed0804182ad90.rlib
+d46f67a24f307ac5dc0c8c6718405574681e3bdc4594d73b59b41ce1e3b00f49  /home/user/storage-1223/confirm/work/receipt/target/debug/deps/liballoy_serde-8763ebcd1b9589e5.rlib
+0b5032d896162c8ea04de85304ec80ec8edd76063b6dffdc2a124cd23bcf1c79  /home/user/storage-1223/confirm/work/receipt/target/debug/deps/libnode115_base-c9bb50ca14e7cdfd.rlib
+c1a73a98151a481804d479745eb5a820f861cfdae942b1833a6360c6208822bf  /home/user/storage-1223/confirm/work/receipt/target/debug/deps/libonce_cell-dd9e5d74a34307ec.rlib
+68ea3156467624332104e588714ae326a44ff42eab66968854f7f06775761238  /home/user/storage-1223/confirm/work/receipt/target/debug/deps/librmp_serde-48554859e22747ce.rlib
+02b6a299f715a1d88ba3736cd351ed061e7de9d4b8110991f259efa19d7dfa9d  /home/user/storage-1223/confirm/work/receipt/target/debug/deps/libserde-a64571a23b5554ac.rlib
+
+running 13 tests
+test archive_tags::binary_fields_consume_unsigned_elements_instead_of_nested_messages ... ok
+test archive_tags::recognized_identifiers_still_require_one_payload ... ok
+test archive_tags::signed_zero_is_not_an_unsigned_index ... ok
+test archive_tags::unsigned_zero_index_is_the_reth115_variant ... ok
+test binary_payload::binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+test envelope::block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test envelope::map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test envelope::positional_fields_require_the_nil_slot ... ok
+test envelope::unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test map_binary::binary_elements_are_single_bytes_and_cannot_supply_a_pair ... ok
+test map_binary::empty_binary_means_no_pairs_in_compact_and_named_archive_rows ... ok
+test map_binary::readable_mode_and_scalar_rejections_report_the_target_description ... ok
+test variant_bytes::archive_identifier_dispatch ... marker=c4 ascii_unknown=889 lossy_unknown=896 utf8_error=0
+marker=c5 ascii_unknown=889 lossy_unknown=896 utf8_error=0
+marker=c6 ascii_unknown=889 lossy_unknown=896 utf8_error=0
+marker=a0 ascii_unknown=889 lossy_unknown=0 utf8_error=896
+marker=d9 ascii_unknown=889 lossy_unknown=0 utf8_error=896
+marker=da ascii_unknown=889 lossy_unknown=0 utf8_error=896
+marker=db ascii_unknown=889 lossy_unknown=0 utf8_error=896
+ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+8.9M	.

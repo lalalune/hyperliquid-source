@@ -2827,23 +2827,43 @@
       "end": 97010601,
       "target_body_sha256": "3efe331bdc612bff27ad3c487fbff92d57a2e097820c38f87506703794918f30",
       "source": {
-        "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-time35/placed.bin",
         "encoding": "binary",
-        "offset": 70560,
-        "body_sha256": "30e8a67945b828e45c88bdc4e7407c3cc712d0272bee099485f351422debbd00"
+        "offset": 261,
+        "length": 201,
+        "body_sha256": "3efe331bdc612bff27ad3c487fbff92d57a2e097820c38f87506703794918f30"
       },
-      "source_kind": "published-artifact",
-      "boundary_basis": "Unique complete node115 FDE; complete published rustc 1.95.0 rlib function section; only masked hit",
-      "evidence": "research/work-items/RE-002-node115-std-census/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-std-census/census.json",
-        "pointer": [
-          "records",
-          200,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-std"
+      "source_kind": "Rust 1.95.0 std and core ThinLTO compiler section placed with both clock bodies withheld",
+      "boundary_basis": "Complete Linux #115 FDE and ET_REL function. All operands predicted from disjoint helpers, compiler data order, dynamic symbols and pointer records. Zero residual masks.",
+      "evidence": "research/work-items/RE-009-i3910-time35/records.json",
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-std-5c842e0",
+        "label": "rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys3pal4unix4timeNtB2_8Timespec3now",
+        "component": "foundation",
+        "target": "node115",
+        "start": 97010400,
+        "end": 97010601,
+        "target_body_sha256": "3efe331bdc612bff27ad3c487fbff92d57a2e097820c38f87506703794918f30",
+        "source": {
+          "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 70560,
+          "body_sha256": "30e8a67945b828e45c88bdc4e7407c3cc712d0272bee099485f351422debbd00"
+        },
+        "source_kind": "published-artifact",
+        "boundary_basis": "Unique complete node115 FDE; complete published rustc 1.95.0 rlib function section; only masked hit",
+        "evidence": "research/work-items/RE-002-node115-std-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-std-census/census.json",
+          "pointer": [
+            "records",
+            200,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-std-5c82d40",
@@ -6812,23 +6832,43 @@
       "end": 97106173,
       "target_body_sha256": "194a78f867c4de1e3d4d9ad04b1c06238c09b7daec8b3cad7dfbe38a02b13e7c",
       "source": {
-        "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-link41/placed.bin",
         "encoding": "binary",
-        "offset": 99806,
-        "body_sha256": "08061e962db588bbee49c4332ccb24c17a50ea398c529540e02935d919a2064a"
+        "offset": 3708,
+        "length": 205,
+        "body_sha256": "194a78f867c4de1e3d4d9ad04b1c06238c09b7daec8b3cad7dfbe38a02b13e7c"
       },
-      "source_kind": "published-artifact",
-      "boundary_basis": "Unique complete node115 FDE; complete published rustc 1.95.0 rlib function section; only masked hit",
-      "evidence": "research/work-items/RE-002-node115-std-census/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-std-census/census.json",
-        "pointer": [
-          "records",
-          289,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-std"
+      "source_kind": "Rust compiler section with disjoint reference predictions",
+      "boundary_basis": "Whole Linux #115 FDE. 14 functions withheld and compared without masks. Disjoint caller, symbol or table controls.",
+      "evidence": "research/work-items/RE-009-i3910-link41/comparison.json",
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-std-5c9b830",
+        "label": "rustc 1.95.0 _RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio6__print",
+        "component": "foundation",
+        "target": "node115",
+        "start": 97105968,
+        "end": 97106173,
+        "target_body_sha256": "194a78f867c4de1e3d4d9ad04b1c06238c09b7daec8b3cad7dfbe38a02b13e7c",
+        "source": {
+          "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 99806,
+          "body_sha256": "08061e962db588bbee49c4332ccb24c17a50ea398c529540e02935d919a2064a"
+        },
+        "source_kind": "published-artifact",
+        "boundary_basis": "Unique complete node115 FDE; complete published rustc 1.95.0 rlib function section; only masked hit",
+        "evidence": "research/work-items/RE-002-node115-std-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-std-census/census.json",
+          "pointer": [
+            "records",
+            289,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-std-5c9b900",
@@ -7440,23 +7480,43 @@
       "end": 97165457,
       "target_body_sha256": "3333ed74e00ff44fcd1bc7575001e28e401113d8d1b3966e2f1c9cbc66e32df0",
       "source": {
-        "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-link41/placed.bin",
         "encoding": "binary",
-        "offset": 102031,
-        "body_sha256": "7f36c954a1093ab0647e531068759ee7baf9c728f9462d8c4db002cfe158da93"
+        "offset": 3913,
+        "length": 81,
+        "body_sha256": "3333ed74e00ff44fcd1bc7575001e28e401113d8d1b3966e2f1c9cbc66e32df0"
       },
-      "source_kind": "published-artifact",
-      "boundary_basis": "Unique complete node115 FDE; complete published rustc 1.95.0 rlib function section; only masked hit",
-      "evidence": "research/work-items/RE-002-node115-std-census/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-std-census/census.json",
-        "pointer": [
-          "records",
-          305,
-          "relocations"
-        ]
-      },
-      "dependency": "rust-std"
+      "source_kind": "Rust compiler section with disjoint reference predictions",
+      "boundary_basis": "Whole Linux #115 FDE. 14 functions withheld and compared without masks. Disjoint caller, symbol or table controls.",
+      "evidence": "research/work-items/RE-009-i3910-link41/comparison.json",
+      "dependency": "rust-std",
+      "prior_candidate": {
+        "id": "node115-std-5caa040",
+        "label": "rustc 1.95.0 _RNvXs_NvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB9_9BufWriterpE9flush_bufNtB4_8BufGuardNtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop",
+        "component": "foundation",
+        "target": "node115",
+        "start": 97165376,
+        "end": 97165457,
+        "target_body_sha256": "3333ed74e00ff44fcd1bc7575001e28e401113d8d1b3966e2f1c9cbc66e32df0",
+        "source": {
+          "path": "research/work-items/RE-002-node115-std-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 102031,
+          "body_sha256": "7f36c954a1093ab0647e531068759ee7baf9c728f9462d8c4db002cfe158da93"
+        },
+        "source_kind": "published-artifact",
+        "boundary_basis": "Unique complete node115 FDE; complete published rustc 1.95.0 rlib function section; only masked hit",
+        "evidence": "research/work-items/RE-002-node115-std-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-std-census/census.json",
+          "pointer": [
+            "records",
+            305,
+            "relocations"
+          ]
+        },
+        "dependency": "rust-std"
+      }
     },
     {
       "id": "node115-std-5cab160",
@@ -16166,25 +16226,17 @@
       "start": 97012288,
       "end": 97022137,
       "target_body_sha256": "a8dfe0b5daddd1ddc3f7df2373b48ab19981b555cff08d8e9413d31e42338933",
-      "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 89011,
-        "length": 9849,
-        "body_sha256": "92323e6450482957a24fea3123c6701ef6e2ff41912026191a2f285bd02e1930"
-      },
-      "source_kind": "Rust ThinLTO constant and helper references",
-      "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-        "pointer": [
-          "records",
-          113,
-          "relocations"
-        ]
-      },
       "dependency": "rust-std",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-thin39/placed.bin",
+        "encoding": "binary",
+        "length": 9849,
+        "offset": 0,
+        "body_sha256": "a8dfe0b5daddd1ddc3f7df2373b48ab19981b555cff08d8e9413d31e42338933"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO library section with independent static placement",
+      "boundary_basis": "Full compiler section and node #115 FDE. Nine roots hidden before ELF operand prediction. No text masks. Two flag locations use a bounded std .bss run with disjoint observers.",
+      "evidence": "research/work-items/RE-009-i3910-thin39/comparison.json",
       "prior_candidate": {
         "id": "node115-thinlto-5c84a40",
         "label": "std (rustc-1.95.0-sysroot) _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix4unixNtNtB4_6common7Command5spawn.llvm.3643936799275306673",
@@ -16194,20 +16246,20 @@
         "end": 97022137,
         "target_body_sha256": "a8dfe0b5daddd1ddc3f7df2373b48ab19981b555cff08d8e9413d31e42338933",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 153294,
+          "offset": 89011,
           "length": 9849,
-          "body_sha256": "91d31cb504c086392d187451b108fa46f2b195aee10ee3a63a2c5ab4865ccaa8"
+          "body_sha256": "92323e6450482957a24fea3123c6701ef6e2ff41912026191a2f285bd02e1930"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            240,
+            113,
             "relocations"
           ]
         },
@@ -16221,23 +16273,51 @@
           "end": 97022137,
           "target_body_sha256": "a8dfe0b5daddd1ddc3f7df2373b48ab19981b555cff08d8e9413d31e42338933",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 341009,
-            "body_sha256": "581c54d924ad259d9fbf6cf4c1c8c87239c2dde38cfb25ae223cb0b66bef1100"
+            "offset": 153294,
+            "length": 9849,
+            "body_sha256": "91d31cb504c086392d187451b108fa46f2b195aee10ee3a63a2c5ab4865ccaa8"
           },
-          "source_kind": "published-artifact",
-          "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
-          "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              540,
+              240,
               "relocations"
             ]
           },
-          "dependency": "rust-std"
+          "dependency": "rust-std",
+          "prior_candidate": {
+            "id": "node115-thinlto-5c84a40",
+            "label": "std (rustc-1.95.0-sysroot) _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix4unixNtNtB4_6common7Command5spawn.llvm.3643936799275306673",
+            "component": "foundation",
+            "target": "node115",
+            "start": 97012288,
+            "end": 97022137,
+            "target_body_sha256": "a8dfe0b5daddd1ddc3f7df2373b48ab19981b555cff08d8e9413d31e42338933",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 341009,
+              "body_sha256": "581c54d924ad259d9fbf6cf4c1c8c87239c2dde38cfb25ae223cb0b66bef1100"
+            },
+            "source_kind": "published-artifact",
+            "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
+            "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+              "pointer": [
+                "records",
+                540,
+                "relocations"
+              ]
+            },
+            "dependency": "rust-std"
+          }
         }
       }
     },
@@ -16563,25 +16643,17 @@
       "start": 97038256,
       "end": 97038668,
       "target_body_sha256": "84c46151cebbdfc3d1fbaed204844b5c9869f8e6585c00492ca493d5e2641231",
-      "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 99291,
-        "length": 412,
-        "body_sha256": "259f93347f1a5c93b10eca29042259f410f0cb3f05138c7bfb3c4bd2befb68ab"
-      },
-      "source_kind": "Rust ThinLTO constant and helper references",
-      "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-        "pointer": [
-          "records",
-          115,
-          "relocations"
-        ]
-      },
       "dependency": "rust-std",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-thin39/placed.bin",
+        "encoding": "binary",
+        "length": 412,
+        "offset": 12927,
+        "body_sha256": "84c46151cebbdfc3d1fbaed204844b5c9869f8e6585c00492ca493d5e2641231"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO library section with independent static placement",
+      "boundary_basis": "Full compiler section and node #115 FDE. Nine roots hidden before ELF operand prediction. No text masks. Cache placement uses the same bounded std .bss run as spawn.",
+      "evidence": "research/work-items/RE-009-i3910-thin39/comparison.json",
       "prior_candidate": {
         "id": "node115-thinlto-5c8afb0",
         "label": "std (rustc-1.95.0-sysroot) _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture",
@@ -16591,20 +16663,20 @@
         "end": 97038668,
         "target_body_sha256": "84c46151cebbdfc3d1fbaed204844b5c9869f8e6585c00492ca493d5e2641231",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 164611,
+          "offset": 99291,
           "length": 412,
-          "body_sha256": "f062ab94adf3c8eba945bdb02cebc03505be03cade7817f4d90a832e20136d11"
+          "body_sha256": "259f93347f1a5c93b10eca29042259f410f0cb3f05138c7bfb3c4bd2befb68ab"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            243,
+            115,
             "relocations"
           ]
         },
@@ -16618,23 +16690,51 @@
           "end": 97038668,
           "target_body_sha256": "84c46151cebbdfc3d1fbaed204844b5c9869f8e6585c00492ca493d5e2641231",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 359015,
-            "body_sha256": "b960ca955eeecd4edded3193aebb8593b5acdabe14d59bf13fc5acad0f026962"
+            "offset": 164611,
+            "length": 412,
+            "body_sha256": "f062ab94adf3c8eba945bdb02cebc03505be03cade7817f4d90a832e20136d11"
           },
-          "source_kind": "published-artifact",
-          "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
-          "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              547,
+              243,
               "relocations"
             ]
           },
-          "dependency": "rust-std"
+          "dependency": "rust-std",
+          "prior_candidate": {
+            "id": "node115-thinlto-5c8afb0",
+            "label": "std (rustc-1.95.0-sysroot) _RNvMs2_NtCsjrHSEGnQ3l9_3std9backtraceNtB5_9Backtrace7capture",
+            "component": "foundation",
+            "target": "node115",
+            "start": 97038256,
+            "end": 97038668,
+            "target_body_sha256": "84c46151cebbdfc3d1fbaed204844b5c9869f8e6585c00492ca493d5e2641231",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 359015,
+              "body_sha256": "b960ca955eeecd4edded3193aebb8593b5acdabe14d59bf13fc5acad0f026962"
+            },
+            "source_kind": "published-artifact",
+            "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
+            "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+              "pointer": [
+                "records",
+                547,
+                "relocations"
+              ]
+            },
+            "dependency": "rust-std"
+          }
         }
       }
     },
@@ -16865,25 +16965,17 @@
       "start": 97055936,
       "end": 97059551,
       "target_body_sha256": "4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2",
-      "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 99703,
-        "length": 3615,
-        "body_sha256": "e72f356883b3afd0abbcda24149bc23ef348a60fa7d639313c412e55c7c5e2be"
-      },
-      "source_kind": "Rust ThinLTO constant and helper references",
-      "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-        "pointer": [
-          "records",
-          116,
-          "relocations"
-        ]
-      },
       "dependency": "rust-std",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-dirs36/placed.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 3615,
+        "body_sha256": "4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO directory and formatting code linked from disjoint compiler peers and data",
+      "boundary_basis": "Complete STT_FUNC and node #115 FDE. Three bodies hidden together for operand prediction with independent unwind and unmasked raw comparison.",
+      "evidence": "research/work-items/RE-009-i3910-dirs36/comparison.json",
       "prior_candidate": {
         "id": "node115-thinlto-5c8f4c0",
         "label": "std (rustc-1.95.0-sysroot) _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
@@ -16893,20 +16985,20 @@
         "end": 97059551,
         "target_body_sha256": "4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 165023,
+          "offset": 99703,
           "length": 3615,
-          "body_sha256": "8e25e7686ebf1db3994767be1195f8828d4ba25f8a7bb29df6150bda936a20cf"
+          "body_sha256": "e72f356883b3afd0abbcda24149bc23ef348a60fa7d639313c412e55c7c5e2be"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            244,
+            116,
             "relocations"
           ]
         },
@@ -16920,23 +17012,51 @@
           "end": 97059551,
           "target_body_sha256": "4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 371472,
-            "body_sha256": "74ba0048486b1d87dc83d0bb094a76427dcd311432eff4724d5805f8c4d94c33"
+            "offset": 165023,
+            "length": 3615,
+            "body_sha256": "8e25e7686ebf1db3994767be1195f8828d4ba25f8a7bb29df6150bda936a20cf"
           },
-          "source_kind": "published-artifact",
-          "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
-          "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              553,
+              244,
               "relocations"
             ]
           },
-          "dependency": "rust-std"
+          "dependency": "rust-std",
+          "prior_candidate": {
+            "id": "node115-thinlto-5c8f4c0",
+            "label": "std (rustc-1.95.0-sysroot) _RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+            "component": "foundation",
+            "target": "node115",
+            "start": 97055936,
+            "end": 97059551,
+            "target_body_sha256": "4b349f6d6a9c6f11868e4fdd24faf25aa2c056f75a0b5d5963ae1cf1aebaa7e2",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 371472,
+              "body_sha256": "74ba0048486b1d87dc83d0bb094a76427dcd311432eff4724d5805f8c4d94c33"
+            },
+            "source_kind": "published-artifact",
+            "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
+            "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+              "pointer": [
+                "records",
+                553,
+                "relocations"
+              ]
+            },
+            "dependency": "rust-std"
+          }
         }
       }
     },
@@ -17235,25 +17355,17 @@
       "start": 97078192,
       "end": 97078434,
       "target_body_sha256": "86cc8b68520fc854466a58e000e9200a69ed40bbe3543441adbc6baece0907dd",
-      "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 103318,
-        "length": 242,
-        "body_sha256": "34ac8ba7c3f01cacd21ddda5d21dd2a03c141200e3110993d8220691f227c993"
-      },
-      "source_kind": "Rust ThinLTO constant and helper references",
-      "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-        "pointer": [
-          "records",
-          117,
-          "relocations"
-        ]
-      },
       "dependency": "rust-std",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-thin39/placed.bin",
+        "encoding": "binary",
+        "length": 242,
+        "offset": 9849,
+        "body_sha256": "86cc8b68520fc854466a58e000e9200a69ed40bbe3543441adbc6baece0907dd"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO library section with independent static placement",
+      "boundary_basis": "Full compiler section and node #115 FDE. Nine roots hidden before ELF operand prediction. No text masks. Independent compiler peers and ELF imports.",
+      "evidence": "research/work-items/RE-009-i3910-thin39/comparison.json",
       "prior_candidate": {
         "id": "node115-thinlto-5c94bb0",
         "label": "std (rustc-1.95.0-sysroot) _RNvMs_NtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix6commonNtB4_7Command3arg",
@@ -17263,20 +17375,20 @@
         "end": 97078434,
         "target_body_sha256": "86cc8b68520fc854466a58e000e9200a69ed40bbe3543441adbc6baece0907dd",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 168881,
+          "offset": 103318,
           "length": 242,
-          "body_sha256": "62cac0db86a5a16253882f1ab5d37ec7e03f43d6194c251b51564bb48d1d4566"
+          "body_sha256": "34ac8ba7c3f01cacd21ddda5d21dd2a03c141200e3110993d8220691f227c993"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            246,
+            117,
             "relocations"
           ]
         },
@@ -17290,23 +17402,51 @@
           "end": 97078434,
           "target_body_sha256": "86cc8b68520fc854466a58e000e9200a69ed40bbe3543441adbc6baece0907dd",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 379642,
-            "body_sha256": "49bdde52d73ad060399adc05cc8d9e532b05019fffc55f8c7d2372ca110ff7fd"
+            "offset": 168881,
+            "length": 242,
+            "body_sha256": "62cac0db86a5a16253882f1ab5d37ec7e03f43d6194c251b51564bb48d1d4566"
           },
-          "source_kind": "published-artifact",
-          "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
-          "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              560,
+              246,
               "relocations"
             ]
           },
-          "dependency": "rust-std"
+          "dependency": "rust-std",
+          "prior_candidate": {
+            "id": "node115-thinlto-5c94bb0",
+            "label": "std (rustc-1.95.0-sysroot) _RNvMs_NtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix6commonNtB4_7Command3arg",
+            "component": "foundation",
+            "target": "node115",
+            "start": 97078192,
+            "end": 97078434,
+            "target_body_sha256": "86cc8b68520fc854466a58e000e9200a69ed40bbe3543441adbc6baece0907dd",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 379642,
+              "body_sha256": "49bdde52d73ad060399adc05cc8d9e532b05019fffc55f8c7d2372ca110ff7fd"
+            },
+            "source_kind": "published-artifact",
+            "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
+            "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+              "pointer": [
+                "records",
+                560,
+                "relocations"
+              ]
+            },
+            "dependency": "rust-std"
+          }
         }
       }
     },
@@ -17318,25 +17458,17 @@
       "start": 97078448,
       "end": 97079333,
       "target_body_sha256": "8e3ebf27ac9da91dae38ba15c371aa34742561d6a1a5702010c2617bb874460f",
-      "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 103560,
-        "length": 885,
-        "body_sha256": "98bba20412243b1264041a7b2679eb9a2ef71a05d885cd50baae5b2d48d4d7f1"
-      },
-      "source_kind": "Rust ThinLTO constant and helper references",
-      "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-        "pointer": [
-          "records",
-          118,
-          "relocations"
-        ]
-      },
       "dependency": "rust-std",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-thin39/placed.bin",
+        "encoding": "binary",
+        "length": 885,
+        "offset": 10091,
+        "body_sha256": "8e3ebf27ac9da91dae38ba15c371aa34742561d6a1a5702010c2617bb874460f"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO library section with independent static placement",
+      "boundary_basis": "Full compiler section and node #115 FDE. Nine roots hidden before ELF operand prediction. No text masks. Independent compiler peers and ELF imports.",
+      "evidence": "research/work-items/RE-009-i3910-thin39/comparison.json",
       "prior_candidate": {
         "id": "node115-thinlto-5c94cb0",
         "label": "std (rustc-1.95.0-sysroot) _RNvMs_NtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix6commonNtB4_7Command3new",
@@ -17346,20 +17478,20 @@
         "end": 97079333,
         "target_body_sha256": "8e3ebf27ac9da91dae38ba15c371aa34742561d6a1a5702010c2617bb874460f",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 169123,
+          "offset": 103560,
           "length": 885,
-          "body_sha256": "7fcd695976e1e2b42dcd505cc70b2ab562a10301e560c02afcb97614a30d35dd"
+          "body_sha256": "98bba20412243b1264041a7b2679eb9a2ef71a05d885cd50baae5b2d48d4d7f1"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            247,
+            118,
             "relocations"
           ]
         },
@@ -17373,23 +17505,51 @@
           "end": 97079333,
           "target_body_sha256": "8e3ebf27ac9da91dae38ba15c371aa34742561d6a1a5702010c2617bb874460f",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 379884,
-            "body_sha256": "2204e9bf69dee278fbc2a2ce5ea709f20f5b2652cebde7af3d6e18a4a96f2587"
+            "offset": 169123,
+            "length": 885,
+            "body_sha256": "7fcd695976e1e2b42dcd505cc70b2ab562a10301e560c02afcb97614a30d35dd"
           },
-          "source_kind": "published-artifact",
-          "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
-          "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              561,
+              247,
               "relocations"
             ]
           },
-          "dependency": "rust-std"
+          "dependency": "rust-std",
+          "prior_candidate": {
+            "id": "node115-thinlto-5c94cb0",
+            "label": "std (rustc-1.95.0-sysroot) _RNvMs_NtNtNtNtCsjrHSEGnQ3l9_3std3sys7process4unix6commonNtB4_7Command3new",
+            "component": "foundation",
+            "target": "node115",
+            "start": 97078448,
+            "end": 97079333,
+            "target_body_sha256": "8e3ebf27ac9da91dae38ba15c371aa34742561d6a1a5702010c2617bb874460f",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 379884,
+              "body_sha256": "2204e9bf69dee278fbc2a2ce5ea709f20f5b2652cebde7af3d6e18a4a96f2587"
+            },
+            "source_kind": "published-artifact",
+            "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
+            "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+              "pointer": [
+                "records",
+                561,
+                "relocations"
+              ]
+            },
+            "dependency": "rust-std"
+          }
         }
       }
     },
@@ -21258,25 +21418,17 @@
       "start": 97156768,
       "end": 97158005,
       "target_body_sha256": "09eb233d4d2fc55ca993391546ad05afb0b80958ac342d16cb0ef4840a20fdf7",
-      "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 133299,
-        "length": 1237,
-        "body_sha256": "1f561379c6efa3d57fb776de480e69dd49dae1483814427801abfb6c56ad3907"
-      },
-      "source_kind": "Rust ThinLTO constant and helper references",
-      "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-        "pointer": [
-          "records",
-          142,
-          "relocations"
-        ]
-      },
       "dependency": "rust-std",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-thin39/placed.bin",
+        "encoding": "binary",
+        "length": 1237,
+        "offset": 13339,
+        "body_sha256": "09eb233d4d2fc55ca993391546ad05afb0b80958ac342d16cb0ef4840a20fdf7"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO library section with independent static placement",
+      "boundary_basis": "Full compiler section and node #115 FDE. Nine roots hidden before ELF operand prediction. No text masks. Consecutive typed vtables and two ErrorKind table families checked.",
+      "evidence": "research/work-items/RE-009-i3910-thin39/comparison.json",
       "prior_candidate": {
         "id": "node115-thinlto-5ca7ea0",
         "label": "std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4ReprNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
@@ -21286,20 +21438,20 @@
         "end": 97158005,
         "target_body_sha256": "09eb233d4d2fc55ca993391546ad05afb0b80958ac342d16cb0ef4840a20fdf7",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 205535,
+          "offset": 133299,
           "length": 1237,
-          "body_sha256": "2ef57d27124a81d8c50933dfd51b33a25e510e67e4ed019738a170c8167c25b7"
+          "body_sha256": "1f561379c6efa3d57fb776de480e69dd49dae1483814427801abfb6c56ad3907"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            276,
+            142,
             "relocations"
           ]
         },
@@ -21313,23 +21465,51 @@
           "end": 97158005,
           "target_body_sha256": "09eb233d4d2fc55ca993391546ad05afb0b80958ac342d16cb0ef4840a20fdf7",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 434957,
-            "body_sha256": "e6ed3860e46a380ec41591d1bff61ca0b6ac5794886c3410f63c32b27be94212"
+            "offset": 205535,
+            "length": 1237,
+            "body_sha256": "2ef57d27124a81d8c50933dfd51b33a25e510e67e4ed019738a170c8167c25b7"
           },
-          "source_kind": "published-artifact",
-          "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
-          "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              628,
+              276,
               "relocations"
             ]
           },
-          "dependency": "rust-std"
+          "dependency": "rust-std",
+          "prior_candidate": {
+            "id": "node115-thinlto-5ca7ea0",
+            "label": "std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4ReprNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+            "component": "foundation",
+            "target": "node115",
+            "start": 97156768,
+            "end": 97158005,
+            "target_body_sha256": "09eb233d4d2fc55ca993391546ad05afb0b80958ac342d16cb0ef4840a20fdf7",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 434957,
+              "body_sha256": "e6ed3860e46a380ec41591d1bff61ca0b6ac5794886c3410f63c32b27be94212"
+            },
+            "source_kind": "published-artifact",
+            "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
+            "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+              "pointer": [
+                "records",
+                628,
+                "relocations"
+              ]
+            },
+            "dependency": "rust-std"
+          }
         }
       }
     },
@@ -21396,25 +21576,17 @@
       "start": 97158320,
       "end": 97158951,
       "target_body_sha256": "0297e6cda920097c4530b43050f0f0012a136f55b31095962c32d840a8bafb52",
-      "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 134536,
-        "length": 631,
-        "body_sha256": "e3a4f78df742a8468595e46add33b0dafe0f99b4145d56189a866a5b547f69b9"
-      },
-      "source_kind": "Rust ThinLTO constant and helper references",
-      "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-        "pointer": [
-          "records",
-          143,
-          "relocations"
-        ]
-      },
       "dependency": "rust-std",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-thin39/placed.bin",
+        "encoding": "binary",
+        "length": 631,
+        "offset": 14576,
+        "body_sha256": "0297e6cda920097c4530b43050f0f0012a136f55b31095962c32d840a8bafb52"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO library section with independent static placement",
+      "boundary_basis": "Full compiler section and node #115 FDE. Nine roots hidden before ELF operand prediction. No text masks. Complete 42-entry Display table and local arm cells checked.",
+      "evidence": "research/work-items/RE-009-i3910-thin39/comparison.json",
       "prior_candidate": {
         "id": "node115-thinlto-5ca84b0",
         "label": "std (rustc-1.95.0-sysroot) _RNvXs7_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB5_5ErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
@@ -21424,20 +21596,20 @@
         "end": 97158951,
         "target_body_sha256": "0297e6cda920097c4530b43050f0f0012a136f55b31095962c32d840a8bafb52",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 207064,
+          "offset": 134536,
           "length": 631,
-          "body_sha256": "53e3eb1fb1ffe150d2649a01501223a0083df6aa647139dfe291f5ff678b4f7c"
+          "body_sha256": "e3a4f78df742a8468595e46add33b0dafe0f99b4145d56189a866a5b547f69b9"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            278,
+            143,
             "relocations"
           ]
         },
@@ -21451,23 +21623,51 @@
           "end": 97158951,
           "target_body_sha256": "0297e6cda920097c4530b43050f0f0012a136f55b31095962c32d840a8bafb52",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 436486,
-            "body_sha256": "2c80d37cbbc0da5e011e6d6696ee0958791c7fe4200474c2b43d87f795ee8c6b"
+            "offset": 207064,
+            "length": 631,
+            "body_sha256": "53e3eb1fb1ffe150d2649a01501223a0083df6aa647139dfe291f5ff678b4f7c"
           },
-          "source_kind": "published-artifact",
-          "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
-          "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              630,
+              278,
               "relocations"
             ]
           },
-          "dependency": "rust-std"
+          "dependency": "rust-std",
+          "prior_candidate": {
+            "id": "node115-thinlto-5ca84b0",
+            "label": "std (rustc-1.95.0-sysroot) _RNvXs7_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB5_5ErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+            "component": "foundation",
+            "target": "node115",
+            "start": 97158320,
+            "end": 97158951,
+            "target_body_sha256": "0297e6cda920097c4530b43050f0f0012a136f55b31095962c32d840a8bafb52",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 436486,
+              "body_sha256": "2c80d37cbbc0da5e011e6d6696ee0958791c7fe4200474c2b43d87f795ee8c6b"
+            },
+            "source_kind": "published-artifact",
+            "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator CGU section; only masked hit",
+            "evidence": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json",
+              "pointer": [
+                "records",
+                630,
+                "relocations"
+              ]
+            },
+            "dependency": "rust-std"
+          }
         }
       }
     },
@@ -26121,25 +26321,17 @@
       "start": 97145104,
       "end": 97145761,
       "target_body_sha256": "523e9330a90fad9aff9b186750ada9dcff7ced1ba020b16a2125755d37d9c1cf",
-      "source": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
-        "encoding": "binary",
-        "offset": 191884,
-        "length": 657,
-        "body_sha256": "44a409fa2d3f6db123c629380a1c317c7ae047a3893aa2f28c5bb567d79fe9e8"
-      },
-      "source_kind": "Rust ThinLTO constant and helper references",
-      "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
-      "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
-        "pointer": [
-          "records",
-          208,
-          "relocations"
-        ]
-      },
       "dependency": "rust-std",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-thin39/placed.bin",
+        "encoding": "binary",
+        "length": 657,
+        "offset": 10976,
+        "body_sha256": "523e9330a90fad9aff9b186750ada9dcff7ced1ba020b16a2125755d37d9c1cf"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO library section with independent static placement",
+      "boundary_basis": "Full compiler section and node #115 FDE. Nine roots hidden before ELF operand prediction. No text masks. Independent compiler peers and ELF imports.",
+      "evidence": "research/work-items/RE-009-i3910-thin39/comparison.json",
       "prior_candidate": {
         "id": "node115-w2-thinlto-5ca5110",
         "label": "std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs5write5inner",
@@ -26149,20 +26341,20 @@
         "end": 97145761,
         "target_body_sha256": "523e9330a90fad9aff9b186750ada9dcff7ced1ba020b16a2125755d37d9c1cf",
         "source": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-code.bin",
           "encoding": "binary",
-          "offset": 426727,
+          "offset": 191884,
           "length": 657,
-          "body_sha256": "7912d8901814f736fcf6338858991a5b3a26d95c1a6c321aba77757b804226d8"
+          "body_sha256": "44a409fa2d3f6db123c629380a1c317c7ae047a3893aa2f28c5bb567d79fe9e8"
         },
-        "source_kind": "Rust ThinLTO external bindings",
-        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
-        "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+        "source_kind": "Rust ThinLTO constant and helper references",
+        "boundary_basis": "Pinned compiler section and complete ELF FDE. Literal, helper and anonymous data operands are independently derived.",
+        "evidence": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
+          "path": "research/work-items/RE-002-node115-thinlto-constant-references/linked-comparison.json",
           "pointer": [
             "records",
-            707,
+            208,
             "relocations"
           ]
         },
@@ -26176,23 +26368,51 @@
           "end": 97145761,
           "target_body_sha256": "523e9330a90fad9aff9b186750ada9dcff7ced1ba020b16a2125755d37d9c1cf",
           "source": {
-            "path": "research/work-items/RE-002-node115-thinlto-wave2-census/bodies.bin",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-code.bin",
             "encoding": "binary",
-            "offset": 501048,
-            "body_sha256": "dde73ba869bd9fc640508b5b7c52c7dabcff9674e1611a48e18a5c0f8c2f486f"
+            "offset": 426727,
+            "length": 657,
+            "body_sha256": "7912d8901814f736fcf6338858991a5b3a26d95c1a6c321aba77757b804226d8"
           },
-          "source_kind": "published-artifact",
-          "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator dependency monomorphization; only masked hit",
-          "evidence": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+          "source_kind": "Rust ThinLTO external bindings",
+          "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT std and peer evidence.",
+          "evidence": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
           "relocations": {
-            "path": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+            "path": "research/work-items/RE-002-node115-thinlto-external-slots-link/linked-comparison.json",
             "pointer": [
               "records",
-              735,
+              707,
               "relocations"
             ]
           },
-          "dependency": "rust-std"
+          "dependency": "rust-std",
+          "prior_candidate": {
+            "id": "node115-w2-thinlto-5ca5110",
+            "label": "std (rustc-1.95.0-sysroot) _RNvNvNtCsjrHSEGnQ3l9_3std2fs5write5inner",
+            "component": "foundation",
+            "target": "node115",
+            "start": 97145104,
+            "end": 97145761,
+            "target_body_sha256": "523e9330a90fad9aff9b186750ada9dcff7ced1ba020b16a2125755d37d9c1cf",
+            "source": {
+              "path": "research/work-items/RE-002-node115-thinlto-wave2-census/bodies.bin",
+              "encoding": "binary",
+              "offset": 501048,
+              "body_sha256": "dde73ba869bd9fc640508b5b7c52c7dabcff9674e1611a48e18a5c0f8c2f486f"
+            },
+            "source_kind": "published-artifact",
+            "boundary_basis": "complete .eh_frame FDE extent matched to a post-ThinLTO rustc 1.95.0 -C overflow-checks=yes -C lto=thin tikv-jemallocator dependency monomorphization; only masked hit",
+            "evidence": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+            "relocations": {
+              "path": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+              "pointer": [
+                "records",
+                735,
+                "relocations"
+              ]
+            },
+            "dependency": "rust-std"
+          }
         }
       }
     },
@@ -28630,23 +28850,15 @@
       "end": 24102618,
       "target_body_sha256": "f20a731b335ce8397e3f9c12fe8b7050065d6420747ed1565cf5c48f40fcd756",
       "source": {
-        "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
+        "path": "research/work-items/RE-009-i3910-sys40/placed.bin",
         "encoding": "binary",
-        "offset": 7256,
+        "offset": 4806,
         "length": 442,
-        "body_sha256": "6c838a8bcd7d2bbad9cec4841cdf09a74fae56be40bd6a0e69a9c08e01263715"
+        "body_sha256": "f20a731b335ce8397e3f9c12fe8b7050065d6420747ed1565cf5c48f40fcd756"
       },
-      "source_kind": "peer-relocation Rust sysroot placement",
-      "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
-      "evidence": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          20,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All fifteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-sys40/comparison.json",
       "prior_candidate": {
         "id": "node115-rust-tls-rt-rust-std-16fc520",
         "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
@@ -28657,21 +28869,49 @@
         "end": 24102618,
         "target_body_sha256": "f20a731b335ce8397e3f9c12fe8b7050065d6420747ed1565cf5c48f40fcd756",
         "source": {
-          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 43900,
-          "body_sha256": "60c82f32a25129dc49efae6169660f5a8337ecac3272e72873aaa8a579582d2e"
+          "offset": 7256,
+          "length": 442,
+          "body_sha256": "6c838a8bcd7d2bbad9cec4841cdf09a74fae56be40bd6a0e69a9c08e01263715"
         },
-        "source_kind": "published-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy)",
-        "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "source_kind": "peer-relocation Rust sysroot placement",
+        "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
+        "evidence": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
           "pointer": [
             "records",
-            93,
+            20,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-rust-tls-rt-rust-std-16fc520",
+          "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 24102176,
+          "end": 24102618,
+          "target_body_sha256": "f20a731b335ce8397e3f9c12fe8b7050065d6420747ed1565cf5c48f40fcd756",
+          "source": {
+            "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 43900,
+            "body_sha256": "60c82f32a25129dc49efae6169660f5a8337ecac3272e72873aaa8a579582d2e"
+          },
+          "source_kind": "published-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy)",
+          "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+            "pointer": [
+              "records",
+              93,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -29327,7 +29567,7 @@
     },
     {
       "id": "node115-rust-tls-rt-rust-std-4779700",
-      "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
+      "label": "Rust standard library BufWriter file destructor (0x4779700)",
       "component": "foundation",
       "dependency": "rust-std",
       "target": "node115",
@@ -29335,21 +29575,41 @@
       "end": 74946746,
       "target_body_sha256": "f63d87616f03a9c8e8a44bcfa35bbe80ad549a0d3f5d24ba3f21b2204f2f0ec6",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-buf36/placed.bin",
+        "offset": 1406,
+        "length": 442,
         "encoding": "binary",
-        "offset": 95913,
-        "body_sha256": "60c82f32a25129dc49efae6169660f5a8337ecac3272e72873aaa8a579582d2e"
+        "body_sha256": "f63d87616f03a9c8e8a44bcfa35bbe80ad549a0d3f5d24ba3f21b2204f2f0ec6"
       },
-      "source_kind": "published-crate rebuild",
-      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy)",
-      "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
-        "pointer": [
-          "records",
-          189,
-          "relocations"
-        ]
+      "source_kind": "rustc 1.95.0 ThinLTO ET_REL, 17 externally predicted operands",
+      "boundary_basis": "Complete Linux #115 FDE with exact CFI, LSDA and independent compiler extent. Four bodies and their unwind records withheld together.",
+      "evidence": "research/work-items/RE-009-i3910-buf36/comparison.json",
+      "prior_candidate": {
+        "id": "node115-rust-tls-rt-rust-std-4779700",
+        "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 74946304,
+        "end": 74946746,
+        "target_body_sha256": "f63d87616f03a9c8e8a44bcfa35bbe80ad549a0d3f5d24ba3f21b2204f2f0ec6",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 95913,
+          "body_sha256": "60c82f32a25129dc49efae6169660f5a8337ecac3272e72873aaa8a579582d2e"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy)",
+        "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+          "pointer": [
+            "records",
+            189,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -29409,7 +29669,7 @@
     },
     {
       "id": "node115-rust-tls-rt-rust-std-582c410",
-      "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
+      "label": "Rust standard library BufWriter file destructor (0x582c410)",
       "component": "foundation",
       "dependency": "rust-std",
       "target": "node115",
@@ -29417,23 +29677,15 @@
       "end": 92456394,
       "target_body_sha256": "5947a81e26c9740d9918cdaed57aa126bb13a776f95470e1fed8384b9732a8aa",
       "source": {
-        "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
-        "encoding": "binary",
-        "offset": 228997,
+        "path": "research/work-items/RE-009-i3910-buf36/placed.bin",
+        "offset": 0,
         "length": 442,
-        "body_sha256": "464441be96a1761d4288588e041f25cf7114dfe328274496981a65e6472c551c"
+        "encoding": "binary",
+        "body_sha256": "5947a81e26c9740d9918cdaed57aa126bb13a776f95470e1fed8384b9732a8aa"
       },
-      "source_kind": "peer-relocation Rust sysroot placement",
-      "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
-      "evidence": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          392,
-          "relocations"
-        ]
-      },
+      "source_kind": "rustc 1.95.0 ThinLTO ET_REL, 17 externally predicted operands",
+      "boundary_basis": "Complete Linux #115 FDE with exact CFI, LSDA and independent compiler extent. Four bodies and their unwind records withheld together.",
+      "evidence": "research/work-items/RE-009-i3910-buf36/comparison.json",
       "prior_candidate": {
         "id": "node115-rust-tls-rt-rust-std-582c410",
         "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
@@ -29444,21 +29696,49 @@
         "end": 92456394,
         "target_body_sha256": "5947a81e26c9740d9918cdaed57aa126bb13a776f95470e1fed8384b9732a8aa",
         "source": {
-          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 105307,
-          "body_sha256": "60c82f32a25129dc49efae6169660f5a8337ecac3272e72873aaa8a579582d2e"
+          "offset": 228997,
+          "length": 442,
+          "body_sha256": "464441be96a1761d4288588e041f25cf7114dfe328274496981a65e6472c551c"
         },
-        "source_kind": "published-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy)",
-        "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+        "source_kind": "peer-relocation Rust sysroot placement",
+        "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
+        "evidence": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
           "pointer": [
             "records",
-            203,
+            392,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-rust-tls-rt-rust-std-582c410",
+          "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 92455952,
+          "end": 92456394,
+          "target_body_sha256": "5947a81e26c9740d9918cdaed57aa126bb13a776f95470e1fed8384b9732a8aa",
+          "source": {
+            "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 105307,
+            "body_sha256": "60c82f32a25129dc49efae6169660f5a8337ecac3272e72873aaa8a579582d2e"
+          },
+          "source_kind": "published-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator runtime/TLS/CLI/crypto/HTTP dependency (high_entropy_multi_copy)",
+          "evidence": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/census.json",
+            "pointer": [
+              "records",
+              203,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -31430,7 +31710,7 @@
     },
     {
       "id": "node115-rust-vendor-w5-rust-std-2337a10",
-      "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
+      "label": "Rust standard library BufWriter file destructor (0x2337a10)",
       "component": "foundation",
       "dependency": "rust-std",
       "target": "node115",
@@ -31438,21 +31718,41 @@
       "end": 36928498,
       "target_body_sha256": "9024147499014ab5f0b3960c6fb5867b97e9932816460d5530b917efafb2a273",
       "source": {
-        "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin",
+        "path": "research/work-items/RE-009-i3910-buf36/placed.bin",
+        "offset": 442,
+        "length": 482,
         "encoding": "binary",
-        "offset": 170560,
-        "body_sha256": "8828ed163947023bc29006234ddf3de3350173b85dd1fc60c951c07a4732d65c"
+        "body_sha256": "9024147499014ab5f0b3960c6fb5867b97e9932816460d5530b917efafb2a273"
       },
-      "source_kind": "published-crate rebuild",
-      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 Rust vendor dependency (high_entropy_multi_copy)",
-      "evidence": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
-        "pointer": [
-          "records",
-          128,
-          "relocations"
-        ]
+      "source_kind": "rustc 1.95.0 ThinLTO ET_REL, 17 externally predicted operands",
+      "boundary_basis": "Complete Linux #115 FDE with exact CFI, LSDA and independent compiler extent. Four bodies and their unwind records withheld together.",
+      "evidence": "research/work-items/RE-009-i3910-buf36/comparison.json",
+      "prior_candidate": {
+        "id": "node115-rust-vendor-w5-rust-std-2337a10",
+        "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 36928016,
+        "end": 36928498,
+        "target_body_sha256": "9024147499014ab5f0b3960c6fb5867b97e9932816460d5530b917efafb2a273",
+        "source": {
+          "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 170560,
+          "body_sha256": "8828ed163947023bc29006234ddf3de3350173b85dd1fc60c951c07a4732d65c"
+        },
+        "source_kind": "published-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 Rust vendor dependency (high_entropy_multi_copy)",
+        "evidence": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+          "pointer": [
+            "records",
+            128,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -31512,7 +31812,7 @@
     },
     {
       "id": "node115-rust-vendor-w5-rust-std-41d42a0",
-      "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
+      "label": "Rust standard library BufWriter file destructor (0x41d42a0)",
       "component": "foundation",
       "dependency": "rust-std",
       "target": "node115",
@@ -31520,23 +31820,15 @@
       "end": 69026946,
       "target_body_sha256": "78eeadd6f1d633d4918afad44326830a23e20d30ff07e9d94064ce868096b8b5",
       "source": {
-        "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
-        "encoding": "binary",
-        "offset": 125319,
+        "path": "research/work-items/RE-009-i3910-buf36/placed.bin",
+        "offset": 924,
         "length": 482,
-        "body_sha256": "e49bd6e985f1c6bd529c13c0fc5d0e95a6e8b9ec75755a5131ee13107429ecec"
+        "encoding": "binary",
+        "body_sha256": "78eeadd6f1d633d4918afad44326830a23e20d30ff07e9d94064ce868096b8b5"
       },
-      "source_kind": "peer-relocation Rust sysroot placement",
-      "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
-      "evidence": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          220,
-          "relocations"
-        ]
-      },
+      "source_kind": "rustc 1.95.0 ThinLTO ET_REL, 17 externally predicted operands",
+      "boundary_basis": "Complete Linux #115 FDE with exact CFI, LSDA and independent compiler extent. Four bodies and their unwind records withheld together.",
+      "evidence": "research/work-items/RE-009-i3910-buf36/comparison.json",
       "prior_candidate": {
         "id": "node115-rust-vendor-w5-rust-std-41d42a0",
         "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
@@ -31547,21 +31839,49 @@
         "end": 69026946,
         "target_body_sha256": "78eeadd6f1d633d4918afad44326830a23e20d30ff07e9d94064ce868096b8b5",
         "source": {
-          "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin",
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 239081,
-          "body_sha256": "8828ed163947023bc29006234ddf3de3350173b85dd1fc60c951c07a4732d65c"
+          "offset": 125319,
+          "length": 482,
+          "body_sha256": "e49bd6e985f1c6bd529c13c0fc5d0e95a6e8b9ec75755a5131ee13107429ecec"
         },
-        "source_kind": "published-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 Rust vendor dependency (high_entropy_multi_copy)",
-        "evidence": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+        "source_kind": "peer-relocation Rust sysroot placement",
+        "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
+        "evidence": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
           "pointer": [
             "records",
-            227,
+            220,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-rust-vendor-w5-rust-std-41d42a0",
+          "label": "std (rustc-1.95.0-sysroot) _ZN90_$LT$std..io..buffered..bufwriter..BufWriter$LT$W$GT$$u20$as$u20$core..ops..drop..Drop$GT$4",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 69026464,
+          "end": 69026946,
+          "target_body_sha256": "78eeadd6f1d633d4918afad44326830a23e20d30ff07e9d94064ce868096b8b5",
+          "source": {
+            "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 239081,
+            "body_sha256": "8828ed163947023bc29006234ddf3de3350173b85dd1fc60c951c07a4732d65c"
+          },
+          "source_kind": "published-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 ThinLTO + tikv-jemallocator Wave 5 Rust vendor dependency (high_entropy_multi_copy)",
+          "evidence": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+            "pointer": [
+              "records",
+              227,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -32828,23 +33148,15 @@
       "end": 70583777,
       "target_body_sha256": "350c2dccc66c8a1a3c7337e9eb0873ab6be797c883d6acf3afd129d30b9d01ed",
       "source": {
-        "path": "research/work-items/RE-002-i3929-vendor-peer-relocations/placed.bin",
+        "path": "research/work-items/RE-009-i3910-vendor41/placed.bin",
         "encoding": "binary",
-        "offset": 214014,
+        "offset": 6091,
         "length": 69,
-        "body_sha256": "cd995bc1643790dc913fe8145bfa464e92abd8a21dbe89ccaec131daf59b121b"
+        "body_sha256": "350c2dccc66c8a1a3c7337e9eb0873ab6be797c883d6acf3afd129d30b9d01ed"
       },
-      "source_kind": "peer-relocation vendored-crate placement",
-      "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
-      "evidence": "research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          725,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust ET_REL body with independently predicted PC32, PLT32 and GOTPCREL fields",
+      "boundary_basis": "Linux #115 whole function and FDE, 0 LSDA sites, 3 placed fields and 0 open.",
+      "evidence": "research/work-items/RE-009-i3910-vendor41/comparison.json",
       "prior_candidate": {
         "id": "node115-btree-once-w12-435059c",
         "label": "std (rustc-1.95.0-sysroot) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h07ce149fed6705f1E",
@@ -32855,21 +33167,49 @@
         "end": 70583777,
         "target_body_sha256": "350c2dccc66c8a1a3c7337e9eb0873ab6be797c883d6acf3afd129d30b9d01ed",
         "source": {
-          "path": "research/work-items/RE-002-node115-btree-once-wave2-census/bodies.bin",
+          "path": "research/work-items/RE-002-i3929-vendor-peer-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 4873,
-          "body_sha256": "d447159f7d852312a45f7bf85d64cd4abde5e8e5d397ff29bc0d22d3a73f1cfe"
+          "offset": 214014,
+          "length": 69,
+          "body_sha256": "cd995bc1643790dc913fe8145bfa464e92abd8a21dbe89ccaec131daf59b121b"
         },
-        "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO sysroot sort/btree/sync::once Wave-2 monomorphization with .data.rel.ro Location gate",
-        "evidence": "research/work-items/RE-002-node115-btree-once-wave2-census/census.json",
+        "source_kind": "peer-relocation vendored-crate placement",
+        "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
+        "evidence": "research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-btree-once-wave2-census/census.json",
+          "path": "research/work-items/RE-002-i3929-vendor-peer-relocations/comparison.json",
           "pointer": [
-            "windows",
-            96,
+            "records",
+            725,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-btree-once-w12-435059c",
+          "label": "std (rustc-1.95.0-sysroot) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h07ce149fed6705f1E",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 70583708,
+          "end": 70583777,
+          "target_body_sha256": "350c2dccc66c8a1a3c7337e9eb0873ab6be797c883d6acf3afd129d30b9d01ed",
+          "source": {
+            "path": "research/work-items/RE-002-node115-btree-once-wave2-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 4873,
+            "body_sha256": "d447159f7d852312a45f7bf85d64cd4abde5e8e5d397ff29bc0d22d3a73f1cfe"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO sysroot sort/btree/sync::once Wave-2 monomorphization with .data.rel.ro Location gate",
+          "evidence": "research/work-items/RE-002-node115-btree-once-wave2-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-btree-once-wave2-census/census.json",
+            "pointer": [
+              "windows",
+              96,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -36195,7 +36535,7 @@
     },
     {
       "id": "node115-w13-mono-4350673",
-      "label": "std (1.95.0) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h2a89cf9824688868E",
+      "label": "revm default bytecode hash OnceLock cold initializer",
       "component": "foundation",
       "dependency": "rust-std",
       "target": "node115",
@@ -36203,23 +36543,15 @@
       "end": 70583996,
       "target_body_sha256": "f2e915b142af2da2b374675f5ada0f08f48f6c21e17ccb4721484374ba41cc6f",
       "source": {
-        "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
         "encoding": "binary",
-        "offset": 127893,
+        "path": "research/work-items/RE-009-i3910-default42/placed.bin",
+        "offset": 547,
         "length": 73,
-        "body_sha256": "abf2261ab92409a18b6f6934df0eda896cfeb65cf398ff6038218427e979e480"
+        "body_sha256": "f2e915b142af2da2b374675f5ada0f08f48f6c21e17ccb4721484374ba41cc6f"
       },
-      "source_kind": "peer-relocation Rust sysroot placement",
-      "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
-      "evidence": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          233,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 revm-bytecode 41.0.0 two-CGU object with PC-relative relocations placed",
+      "boundary_basis": "Complete compiler function, section and matching #115 FDE. Two exterior constructors, two transaction clones, five log helpers, a diagnostic path, loader slots and matched closures determine the operands.",
+      "evidence": "research/work-items/RE-009-i3910-default42/comparison.json",
       "prior_candidate": {
         "id": "node115-w13-mono-4350673",
         "label": "std (1.95.0) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h2a89cf9824688868E",
@@ -36230,21 +36562,49 @@
         "end": 70583996,
         "target_body_sha256": "f2e915b142af2da2b374675f5ada0f08f48f6c21e17ccb4721484374ba41cc6f",
         "source": {
-          "path": "research/work-items/RE-002-node115-wave13-monomorph-census/bodies.bin",
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
           "encoding": "binary",
-          "offset": 1816,
-          "body_sha256": "475f6a6a3dcf0468a3834b60ee652819e3d6ca0563684f7ef7d9b0dcdf54c9d5"
+          "offset": 127893,
+          "length": 73,
+          "body_sha256": "abf2261ab92409a18b6f6934df0eda896cfeb65cf398ff6038218427e979e480"
         },
-        "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO Wave-13 sysroot/vendor monomorphization with PIE .data.rel.ro Location gate",
-        "evidence": "research/work-items/RE-002-node115-wave13-monomorph-census/census.json",
+        "source_kind": "peer-relocation Rust sysroot placement",
+        "boundary_basis": "Complete source section and node #115 FDE; placed fields predicted from held-out peer templates and unwind-matched local calls prior to comparison.",
+        "evidence": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-wave13-monomorph-census/census.json",
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json",
           "pointer": [
-            "windows",
-            125,
+            "records",
+            233,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-w13-mono-4350673",
+          "label": "std (1.95.0) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h2a89cf9824688868E",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 70583923,
+          "end": 70583996,
+          "target_body_sha256": "f2e915b142af2da2b374675f5ada0f08f48f6c21e17ccb4721484374ba41cc6f",
+          "source": {
+            "path": "research/work-items/RE-002-node115-wave13-monomorph-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 1816,
+            "body_sha256": "475f6a6a3dcf0468a3834b60ee652819e3d6ca0563684f7ef7d9b0dcdf54c9d5"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO Wave-13 sysroot/vendor monomorphization with PIE .data.rel.ro Location gate",
+          "evidence": "research/work-items/RE-002-node115-wave13-monomorph-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-wave13-monomorph-census/census.json",
+            "pointer": [
+              "windows",
+              125,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -41189,48 +41549,68 @@
       "end": 22233050,
       "target_body_sha256": "fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-liner/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 1137,
-        "body_sha256": "05d62ad29688fd07f67eb3174452f7b1a54f79cf1e7264164a44a7fec30f156e"
+        "path": "research/work-items/RE-009-i3910-paths41/placed.bin",
+        "encoding": "binary",
+        "offset": 4622,
+        "length": 346,
+        "body_sha256": "fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-liner/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-liner/records.json",
-        "pointer": [
-          "records",
-          8,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust compiler section linked using disjoint code and data",
+      "boundary_basis": "Complete compiler section and #115 FDE with all 22 bodies withheld. Disjoint caller, data and peer placements.",
+      "evidence": "research/work-items/RE-009-i3910-paths41/comparison.json",
       "dependency": "rust-std",
       "prior_candidate": {
-        "id": "node115-rsc-1533e80",
-        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::io::buffered::bufwriter::BufWriter<..>>::flush_buf _RNvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB4_9BufWriterNtNtBa_2fs4FileE9flush_bufCsfrfESlZ41Yd_15hl_rsc_e_io_lib.llvm.15571074181464157608",
+        "id": "node115-foundation-liner-1533e80",
+        "label": "foundation BufWriter::flush_buf (0x1533e80)",
         "component": "foundation",
-        "dependency": "rust-std",
         "target": "node115",
         "start": 22232704,
         "end": 22233050,
         "target_body_sha256": "fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8",
         "source": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
-          "encoding": "binary",
-          "offset": 23866,
+          "path": "research/work-items/RE-001-node115-foundation-liner/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1137,
           "body_sha256": "05d62ad29688fd07f67eb3174452f7b1a54f79cf1e7264164a44a7fec30f156e"
         },
         "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
-        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-liner/records.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "path": "research/work-items/RE-001-node115-foundation-liner/records.json",
           "pointer": [
             "records",
-            39,
+            8,
             "relocations"
           ]
+        },
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-rsc-1533e80",
+          "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::io::buffered::bufwriter::BufWriter<..>>::flush_buf _RNvMs_NtNtNtCsjrHSEGnQ3l9_3std2io8buffered9bufwriterINtB4_9BufWriterNtNtBa_2fs4FileE9flush_bufCsfrfESlZ41Yd_15hl_rsc_e_io_lib.llvm.15571074181464157608",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 22232704,
+          "end": 22233050,
+          "target_body_sha256": "fd5bae463b4820dc5fc2014b24294ddee43883247220489f977e48f17f52f3f8",
+          "source": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 23866,
+            "body_sha256": "05d62ad29688fd07f67eb3174452f7b1a54f79cf1e7264164a44a7fec30f156e"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+          "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+            "pointer": [
+              "records",
+              39,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -41525,48 +41905,68 @@
       "end": 22362764,
       "target_body_sha256": "eeb1da81585bd68acad2367e3e6df0c57234990415f2c90ca77d95e1894469dc",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
-        "encoding": "hex",
-        "offset": 395,
-        "body_sha256": "0e69e92fdc4e77fa8beba72908a44b8871ab923dce93e882d68d176ad0c3e548"
+        "path": "research/work-items/RE-009-i3910-lists36/placed.bin",
+        "encoding": "binary",
+        "offset": 703,
+        "length": 316,
+        "body_sha256": "eeb1da81585bd68acad2367e3e6df0c57234990415f2c90ca77d95e1894469dc"
       },
-      "source_kind": "sysroot-crate rebuild",
-      "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
-      "evidence": "research/work-items/RE-001-node115-foundation-record-writer/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-record-writer/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
-      },
+      "source_kind": "Independent Rust object with #115 placement inferred from disjoint code and data",
+      "boundary_basis": "Complete #115 FDE and 316-byte Rust object. Placed 12 fields with all five bodies, frame records, search rows and LSDAs hidden. See packet for linkage assumptions.",
+      "evidence": "research/work-items/RE-009-i3910-lists36/records.json",
       "dependency": "rust-std",
       "prior_candidate": {
-        "id": "node115-rsc-1553950",
-        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::lazy_lock::LazyLock<..> _RNvXs0_NtNtCsjrHSEGnQ3l9_3std4sync9lazy_lockINtB5_8LazyLockNtNtB9_9backtrace7CaptureNCNvNtBX_6helper12lazy_resolve0ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCshNS2E87cj73_18hl_rsc2_efg_bt_lib",
+        "id": "node115-foundation-record-writer-1553950",
+        "label": "foundation LazyLock drop (0x1553950)",
         "component": "foundation",
-        "dependency": "rust-std",
         "target": "node115",
         "start": 22362448,
         "end": 22362764,
         "target_body_sha256": "eeb1da81585bd68acad2367e3e6df0c57234990415f2c90ca77d95e1894469dc",
         "source": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
-          "encoding": "binary",
-          "offset": 29228,
+          "path": "research/work-items/RE-001-node115-foundation-record-writer/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 395,
           "body_sha256": "0e69e92fdc4e77fa8beba72908a44b8871ab923dce93e882d68d176ad0c3e548"
         },
         "source_kind": "sysroot-crate rebuild",
-        "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
-        "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+        "boundary_basis": "Complete node #115 ELF FDE, rustc 1.95.0 ET_REL FUNC extent",
+        "evidence": "research/work-items/RE-001-node115-foundation-record-writer/records.json",
         "relocations": {
-          "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "path": "research/work-items/RE-001-node115-foundation-record-writer/records.json",
           "pointer": [
             "records",
-            62,
+            4,
             "relocations"
           ]
+        },
+        "dependency": "rust-std",
+        "prior_candidate": {
+          "id": "node115-rsc-1553950",
+          "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::lazy_lock::LazyLock<..> _RNvXs0_NtNtCsjrHSEGnQ3l9_3std4sync9lazy_lockINtB5_8LazyLockNtNtB9_9backtrace7CaptureNCNvNtBX_6helper12lazy_resolve0ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCshNS2E87cj73_18hl_rsc2_efg_bt_lib",
+          "component": "foundation",
+          "dependency": "rust-std",
+          "target": "node115",
+          "start": 22362448,
+          "end": 22362764,
+          "target_body_sha256": "eeb1da81585bd68acad2367e3e6df0c57234990415f2c90ca77d95e1894469dc",
+          "source": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+            "encoding": "binary",
+            "offset": 29228,
+            "body_sha256": "0e69e92fdc4e77fa8beba72908a44b8871ab923dce93e882d68d176ad0c3e548"
+          },
+          "source_kind": "sysroot-crate rebuild",
+          "boundary_basis": "Complete .eh_frame .text FDE matched to a rustc 1.95.0 ThinLTO sysroot function instantiated over std-only (or derive-only layout stand-in) types, v0 name gated to sysroot crates, every relocation link-resolved in node memory, TLS sites checked as LLD IE-to-LE rewrites with consistent thread-pointer offsets",
+          "evidence": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+          "relocations": {
+            "path": "research/work-items/RE-002-node115-sysroot-residual-census/census.json",
+            "pointer": [
+              "records",
+              62,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -44541,28 +44941,48 @@
       "end": 23669734,
       "target_body_sha256": "ef01b20c0ffc44559f73603ef4ed56a4b9ac712fcdb77778556410cbdde6319f",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+        "path": "research/work-items/RE-009-i3910-sys40/placed.bin",
         "encoding": "binary",
-        "offset": 13528,
+        "offset": 3970,
         "length": 102,
-        "body_sha256": "04b9b6ac2074ba34ce70887c50dfd0869ae8d30f7a78d9a1b8fb83553ddc99ed"
+        "body_sha256": "ef01b20c0ffc44559f73603ef4ed56a4b9ac712fcdb77778556410cbdde6319f"
       },
-      "source_kind": "Rust 1.95.0 sysroot peer placement",
-      "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
-      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          53,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All fifteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-sys40/comparison.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
-        "pointer": [
-          52
-        ]
+        "id": "node115-rsc-1692b80",
+        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<..>>::force::{closure#0}>::{closure#0} _RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once15call_once_forceNCNvMNtBa_9lazy_lockINtB1a_8LazyLockAyja_E5force0E0CsUpEA0pM1x8_17hl_rsc_f_lazy_lib",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 23669632,
+        "end": 23669734,
+        "target_body_sha256": "ef01b20c0ffc44559f73603ef4ed56a4b9ac712fcdb77778556410cbdde6319f",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "encoding": "binary",
+          "offset": 13528,
+          "length": 102,
+          "body_sha256": "04b9b6ac2074ba34ce70887c50dfd0869ae8d30f7a78d9a1b8fb83553ddc99ed"
+        },
+        "source_kind": "Rust 1.95.0 sysroot peer placement",
+        "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
+        "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+          "pointer": [
+            "records",
+            53,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
+          "pointer": [
+            52
+          ]
+        }
       }
     },
     {
@@ -44575,28 +44995,48 @@
       "end": 23669910,
       "target_body_sha256": "0d53eb960eede3411100b8b64a656f3e1f41d3aea8a211205eb7442024c4aa26",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+        "path": "research/work-items/RE-009-i3910-sys40/placed.bin",
         "encoding": "binary",
-        "offset": 13630,
+        "offset": 4072,
         "length": 102,
-        "body_sha256": "3c68cd3d44fa6cae996aeb5b918bb4582bccf1c112b0aaab2f611dd4c1503716"
+        "body_sha256": "0d53eb960eede3411100b8b64a656f3e1f41d3aea8a211205eb7442024c4aa26"
       },
-      "source_kind": "Rust 1.95.0 sysroot peer placement",
-      "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
-      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          54,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All fifteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-sys40/comparison.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
-        "pointer": [
-          53
-        ]
+        "id": "node115-rsc-1692c30",
+        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sync::lazy_lock::LazyLock<..>>::force::{closure#0}>::{closure#0} _RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once15call_once_forceNCNvMNtBa_9lazy_lockINtB1a_8LazyLockAyja_E5force0E0CsUpEA0pM1x8_17hl_rsc_f_lazy_lib",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 23669808,
+        "end": 23669910,
+        "target_body_sha256": "0d53eb960eede3411100b8b64a656f3e1f41d3aea8a211205eb7442024c4aa26",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "encoding": "binary",
+          "offset": 13630,
+          "length": 102,
+          "body_sha256": "3c68cd3d44fa6cae996aeb5b918bb4582bccf1c112b0aaab2f611dd4c1503716"
+        },
+        "source_kind": "Rust 1.95.0 sysroot peer placement",
+        "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
+        "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+          "pointer": [
+            "records",
+            54,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
+          "pointer": [
+            53
+          ]
+        }
       }
     },
     {
@@ -44670,28 +45110,48 @@
       "end": 24204668,
       "target_body_sha256": "1bc928c1400e4feffb8fd3c9165566d0b0baa042afcd3e4c8af840fda8b22c2e",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+        "path": "research/work-items/RE-009-i3910-sys40/placed.bin",
         "encoding": "binary",
-        "offset": 15039,
+        "offset": 4174,
         "length": 316,
-        "body_sha256": "b02b25f2c9942d03da209e64dd5c9e37dd6c8b608b76db4b4daedfbecced20da"
+        "body_sha256": "1bc928c1400e4feffb8fd3c9165566d0b0baa042afcd3e4c8af840fda8b22c2e"
       },
-      "source_kind": "Rust 1.95.0 sysroot peer placement",
-      "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
-      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          64,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All fifteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-sys40/comparison.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
-        "pointer": [
-          61
-        ]
+        "id": "node115-rsc-1715440",
+        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::lazy_lock::LazyLock<..> _RNvXs0_NtNtCsjrHSEGnQ3l9_3std4sync9lazy_lockINtB5_8LazyLockNtNtB9_9backtrace7CaptureNCNvNtBX_6helper12lazy_resolve0ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCshNS2E87cj73_18hl_rsc2_efg_bt_lib",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 24204352,
+        "end": 24204668,
+        "target_body_sha256": "1bc928c1400e4feffb8fd3c9165566d0b0baa042afcd3e4c8af840fda8b22c2e",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "encoding": "binary",
+          "offset": 15039,
+          "length": 316,
+          "body_sha256": "b02b25f2c9942d03da209e64dd5c9e37dd6c8b608b76db4b4daedfbecced20da"
+        },
+        "source_kind": "Rust 1.95.0 sysroot peer placement",
+        "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
+        "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+          "pointer": [
+            "records",
+            64,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
+          "pointer": [
+            61
+          ]
+        }
       }
     },
     {
@@ -45383,28 +45843,48 @@
       "end": 66587692,
       "target_body_sha256": "a70c93292f02cfcd14a8e145873ca78b15866159c0a388be9e08d7848b66f004",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+        "path": "research/work-items/RE-009-i3910-sys40/placed.bin",
         "encoding": "binary",
-        "offset": 505253,
+        "offset": 4490,
         "length": 316,
-        "body_sha256": "8696ac8d5ce67aadcc9a47d2ea45113723a67c282df3c49e2aa9fe053e2f8191"
+        "body_sha256": "a70c93292f02cfcd14a8e145873ca78b15866159c0a388be9e08d7848b66f004"
       },
-      "source_kind": "Rust 1.95.0 sysroot peer placement",
-      "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
-      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          942,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All fifteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-sys40/comparison.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
-        "pointer": [
-          926
-        ]
+        "id": "node115-rsc-3f80af0",
+        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::lazy_lock::LazyLock<..> _RNvXs0_NtNtCsjrHSEGnQ3l9_3std4sync9lazy_lockINtB5_8LazyLockNtNtB9_9backtrace7CaptureNCNvNtBX_6helper12lazy_resolve0ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCshNS2E87cj73_18hl_rsc2_efg_bt_lib",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 66587376,
+        "end": 66587692,
+        "target_body_sha256": "a70c93292f02cfcd14a8e145873ca78b15866159c0a388be9e08d7848b66f004",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "encoding": "binary",
+          "offset": 505253,
+          "length": 316,
+          "body_sha256": "8696ac8d5ce67aadcc9a47d2ea45113723a67c282df3c49e2aa9fe053e2f8191"
+        },
+        "source_kind": "Rust 1.95.0 sysroot peer placement",
+        "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
+        "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+          "pointer": [
+            "records",
+            942,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
+          "pointer": [
+            926
+          ]
+        }
       }
     },
     {
@@ -45702,28 +46182,48 @@
       "end": 74946300,
       "target_body_sha256": "9901781f8f63618464020481d9ebe9176b81c17deda7dc0986e311024ced7824",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+        "path": "research/work-items/RE-009-i3910-sys40/placed.bin",
         "encoding": "binary",
-        "offset": 782447,
+        "offset": 3654,
         "length": 316,
-        "body_sha256": "89189178a68ab14ddcf9ebf1eb22898a48a849b4075e467cfd675f8bfc43aa36"
+        "body_sha256": "9901781f8f63618464020481d9ebe9176b81c17deda7dc0986e311024ced7824"
       },
-      "source_kind": "Rust sysroot external bindings",
-      "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT and standard library evidence.",
-      "evidence": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
-        "pointer": [
-          "records",
-          753,
-          "relocations"
-        ]
-      },
+      "source_kind": "Rust 1.95.0 post-ThinLTO section placed using disjoint references",
+      "boundary_basis": "Full Linux #115 FDE and Rust STT_FUNC. All fifteen bodies withheld. Compiler CFI and exception tables agree after placement.",
+      "evidence": "research/work-items/RE-009-i3910-sys40/comparison.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-002-node115-sysroot-imports-link/previous.json",
-        "pointer": [
-          753
-        ]
+        "id": "node115-rsc-47795c0",
+        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::lazy_lock::LazyLock<..> _RNvXs0_NtNtCsjrHSEGnQ3l9_3std4sync9lazy_lockINtB5_8LazyLockNtNtB9_9backtrace7CaptureNCNvNtBX_6helper12lazy_resolve0ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCshNS2E87cj73_18hl_rsc2_efg_bt_lib",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 74945984,
+        "end": 74946300,
+        "target_body_sha256": "9901781f8f63618464020481d9ebe9176b81c17deda7dc0986e311024ced7824",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+          "encoding": "binary",
+          "offset": 782447,
+          "length": 316,
+          "body_sha256": "89189178a68ab14ddcf9ebf1eb22898a48a849b4075e467cfd675f8bfc43aa36"
+        },
+        "source_kind": "Rust sysroot external bindings",
+        "boundary_basis": "Authenticated FDE and complete compiler section. External symbols use separate allocator, unwind, GOT and standard library evidence.",
+        "evidence": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-comparison.json",
+          "pointer": [
+            "records",
+            753,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/previous.json",
+          "pointer": [
+            753
+          ]
+        }
       }
     },
     {
@@ -45967,28 +46467,48 @@
       "end": 92450652,
       "target_body_sha256": "4a92b3efe00d9d1fb0416c223cf025e5a46aec548c16e45ac6dbf3bd48cbad93",
       "source": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+        "path": "research/work-items/RE-009-i3910-lists36/placed.bin",
         "encoding": "binary",
-        "offset": 1302529,
+        "offset": 387,
         "length": 316,
-        "body_sha256": "8ebd3bc65701b39134eb07bd0c528f93b6aa8c11ef6ebb4e78d4b71e38a52e58"
+        "body_sha256": "4a92b3efe00d9d1fb0416c223cf025e5a46aec548c16e45ac6dbf3bd48cbad93"
       },
-      "source_kind": "Rust 1.95.0 sysroot peer placement",
-      "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
-      "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
-        "pointer": [
-          "records",
-          1761,
-          "relocations"
-        ]
-      },
+      "source_kind": "Independent Rust object with #115 placement inferred from disjoint code and data",
+      "boundary_basis": "Complete #115 FDE and 316-byte Rust object. Placed 12 fields with all five bodies, frame records, search rows and LSDAs hidden. See packet for linkage assumptions.",
+      "evidence": "research/work-items/RE-009-i3910-lists36/records.json",
       "prior_candidate": {
-        "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
-        "pointer": [
-          1744
-        ]
+        "id": "node115-rsc-582ae20",
+        "label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::lazy_lock::LazyLock<..> _RNvXs0_NtNtCsjrHSEGnQ3l9_3std4sync9lazy_lockINtB5_8LazyLockNtNtB9_9backtrace7CaptureNCNvNtBX_6helper12lazy_resolve0ENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropCshNS2E87cj73_18hl_rsc2_efg_bt_lib",
+        "component": "foundation",
+        "dependency": "rust-std",
+        "target": "node115",
+        "start": 92450336,
+        "end": 92450652,
+        "target_body_sha256": "4a92b3efe00d9d1fb0416c223cf025e5a46aec548c16e45ac6dbf3bd48cbad93",
+        "source": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "encoding": "binary",
+          "offset": 1302529,
+          "length": 316,
+          "body_sha256": "8ebd3bc65701b39134eb07bd0c528f93b6aa8c11ef6ebb4e78d4b71e38a52e58"
+        },
+        "source_kind": "Rust 1.95.0 sysroot peer placement",
+        "boundary_basis": "Complete .text FDE. Existing compiler template with corroborated peer relocations.",
+        "evidence": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/comparison.json",
+          "pointer": [
+            "records",
+            1761,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/previous.json",
+          "pointer": [
+            1744
+          ]
+        }
       }
     },
     {

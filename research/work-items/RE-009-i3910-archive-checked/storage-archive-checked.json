@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete .eh_frame FDE, 153 instructions and independent Rust FUNC. Placed 13/16 ELF relocations, leaving three drop operands.",
+      "component": "evm",
+      "end": 69034188,
+      "evidence": "research/work-items/RE-009-i3910-archive-checked/records.json",
+      "id": "node115-evm-archive-checked-41d5d90",
+      "label": "EVM sealed block admission shared by Storage archive decoder 0x1968f20 and EVM MessagePack/JSON readers (0x41d5d90)",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3910-archive-checked/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "0a02f0c83aafc051d184a238f1da6a93027744d11439e4a4d6bd1864c6fcf500",
+        "encoding": "hex",
+        "length": 828,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-archive-checked/placed.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 69033360,
+      "target": "node115",
+      "target_body_sha256": "72919df983d7b7fc0957e541a264f61c100d3310ddf9c65d9acc8a88ba04219d"
+    }
+  ]
+}

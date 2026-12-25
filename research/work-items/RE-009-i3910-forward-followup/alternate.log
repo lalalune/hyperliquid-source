@@ -1,0 +1,205 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+research/work-items/RE-009-i3910-archive-cross/app.rs: OK
+research/work-items/RE-009-i3910-archive-cross/build.sh: OK
+research/work-items/RE-009-i3910-archive-cross/codec.rs: OK
+research/work-items/RE-009-i3910-archive-cross/link.sh: OK
+research/work-items/RE-009-i3910-archive-cross/projection.rs: OK
+research/work-items/RE-009-i3910-archive-cross/row.rs: OK
+research/work-items/RE-009-i3910-archive-cross/table.rs: OK
+research/work-items/RE-009-i3910-archive-cross/tracker.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-block-write/harness/row/src/put.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-row-writes/harness/app/jem_shim.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-row-writes/harness/app/main.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-row-writes/harness/row/src/lib.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-row-writes/harness/row/src/put.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-row-writes/harness/table/src/clock.rs: OK
+research/work-items/RE-009-i3910-storage-dec24-row-writes/harness/table/src/lib.rs: OK
+research/work-items/RE-009-i3910-table-entry-count/count.rs: OK
+research/work-items/RE-009-i3910-writer-match/joint/compose.py: OK
+research/work-items/RE-009-i3910-writer-reference/clock.sh: OK
+research/work-items/RE-009-i3910-writer-reference/forward.py: OK
+research/work-items/RE-009-i3910-writer-reference/writers.py: OK
+research/work-items/RE-009-node115-db-router-callers/index.rs: OK
+research/work-items/RE-011-evm-archive-rmp-5af60d0/evm.patch: OK
+research/work-items/RE-011-node115-evm-block-writers/harness/l/src/evm.rs: OK
+research/work-items/RE-011-node115-evm-block-writers/harness/l/src/fill0.rs: OK
+research/work-items/RE-011-node115-evm-block-writers/harness/l/src/fill1.rs: OK
+research/work-items/RE-011-node115-evm-block-writers/harness/l/src/fill2.rs: OK
+research/work-items/RE-011-node115-evm-block-writers/harness/l/src/fill3.rs: OK
+research/work-items/RE-011-node115-evm-block-writers/harness/l/src/lib.rs: OK
+research/work-items/RE-012-node115-tuple-line-writers/probe/base/src/lib.rs: OK
+research/work-items/RE-012-node115-tuple-line-writers/probe/base/src/metrics.rs: OK
+research/work-items/RE-012-node115-tuple-line-writers/probe/base/src/records.rs: OK
+src/node115-base/src/build_mode.rs: OK
+a1e100577dcfef5ab33af88c8f33268053caa52827e9e1540341fc9a34061e43  liballoy_consensus-b5174fad3274e743.rlib
+571ab071baf2828ce9a7fcbac19102499a88784575ea7774a540cabee3d38867  liballoy_primitives-6206713fe8ea24a3.rlib
+a1b5c675ed60ce03c6e6e2e516f649e5cc25f3fda96e3b80af7eabd23bbfd1e5  libonce_cell-b71af9d51dba1fb8.rlib
+building both
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+ca6f3202ada6ea61e3dee578137d2c38e774fe0b772ecc0abb8ebfc5961e39bc  src/probe.rs
+9a75c9f829ecb567fdfb2da2cb09b6598e342eb313513daa7a54462dc9250a10  src/evm.rs
+291fc4be27a673ff17b1c83e8b8d26107c5f5b4e56882eb6e5ffed34148dec92  src/projection.rs
+ET_REL objects 372
+eb28451e6b2f78ecea5fc1a37ab426c94bccdd1063cdab5351df428240963c91  route.so
+
+route.so:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000000e2460 <route>:
+   e2460:	55                   	push   %rbp
+   e2461:	41 57                	push   %r15
+   e2463:	41 56                	push   %r14
+   e2465:	41 55                	push   %r13
+   e2467:	41 54                	push   %r12
+   e2469:	53                   	push   %rbx
+   e246a:	48 81 ec 08 04 00 00 	sub    $0x408,%rsp
+   e2471:	48 89 f3             	mov    %rsi,%rbx
+   e2474:	49 89 fe             	mov    %rdi,%r14
+   e2477:	31 c0                	xor    %eax,%eax
+   e2479:	48 3b 87 e8 02 00 00 	cmp    0x2e8(%rdi),%rax
+   e2480:	48 89 34 24          	mov    %rsi,(%rsp)
+   e2484:	70 38                	jo     e24be <route+0x5e>
+   e2486:	48 8d 7c 24 08       	lea    0x8(%rsp),%rdi
+   e248b:	ff 15 bf 8c 04 00    	call   *0x48cbf(%rip)        # 12b150 <_DYNAMIC+0x528>
+   e2491:	49 8d be e8 02 00 00 	lea    0x2e8(%r14),%rdi
+   e2498:	8b 44 24 10          	mov    0x10(%rsp),%eax
+   e249c:	89 44 24 28          	mov    %eax,0x28(%rsp)
+   e24a0:	48 8b 44 24 08       	mov    0x8(%rsp),%rax
+   e24a5:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+   e24aa:	48 89 5c 24 30       	mov    %rbx,0x30(%rsp)
+   e24af:	48 8d 74 24 08       	lea    0x8(%rsp),%rsi
+   e24b4:	48 8d 54 24 20       	lea    0x20(%rsp),%rdx
+   e24b9:	e8 82 39 ff ff       	call   d5e40 <_RINvMs0_NtCs26GiaAPYswP_4base7recordsNtB6_6Writer14write_borrowedTNtNtNtCsdmBr3G9IG0h_6chrono5naive8datetime13NaiveDateTimeRNtNtNtCs6xBmxOpumvR_7evm_ser3evm18m_blockandreceipts16BlockAndReceiptsEEB24_>
+   e24be:	48 8b 83 20 02 00 00 	mov    0x220(%rbx),%rax
+   e24c5:	48 89 44 24 18       	mov    %rax,0x18(%rsp)
+   e24ca:	48 8b 83 00 03 00 00 	mov    0x300(%rbx),%rax
+   e24d1:	48 83 f8 02          	cmp    $0x2,%rax
+   e24d5:	0f 85 eb 00 00 00    	jne    e25c6 <route+0x166>
+   e24db:	0f 10 83 09 03 00 00 	movups 0x309(%rbx),%xmm0
+   e24e2:	0f 10 8b 19 03 00 00 	movups 0x319(%rbx),%xmm1
+   e24e9:	0f 29 4c 24 30       	movaps %xmm1,0x30(%rsp)
+   e24ee:	0f 29 44 24 20       	movaps %xmm0,0x20(%rsp)
+   e24f3:	49 8d be f8 00 00 00 	lea    0xf8(%r14),%rdi
+   e24fa:	48 8d 44 24 18       	lea    0x18(%rsp),%rax
+   e24ff:	48 89 44 24 40       	mov    %rax,0x40(%rsp)
+   e2504:	48 8d 74 24 20       	lea    0x20(%rsp),%rsi
+   e2509:	e8 42 a6 fe ff       	call   ccb50 <_RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height>
+   e250e:	48 8b 83 40 03 00 00 	mov    0x340(%rbx),%rax
+   e2515:	48 85 c0             	test   %rax,%rax
+   e2518:	74 71                	je     e258b <route+0x12b>
+   e251a:	48 8b 0c 24          	mov    (%rsp),%rcx
+   e251e:	4c 8b b9 38 03 00 00 	mov    0x338(%rcx),%r15
+   e2525:	4c 69 e8 50 01 00 00 	imul   $0x150,%rax,%r13
+   e252c:	31 ed                	xor    %ebp,%ebp
+   e252e:	48 8d 5c 24 08       	lea    0x8(%rsp),%rbx
+   e2533:	4c 8d 64 24 20       	lea    0x20(%rsp),%r12
+   e2538:	0f 1f 84 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+   e253f:	00
+   e2540:	4c 89 ff             	mov    %r15,%rdi
+   e2543:	e8 c8 68 00 00       	call   e8e10 <_RNvMs9_NtNtCshPgXK3KluiW_15alloy_consensus11transaction8envelopeINtB5_18EthereumTxEnvelopeNtNtB7_7eip48449TxEip4844E7tx_hashCs6xBmxOpumvR_7evm_ser>
+   e2548:	0f 10 00             	movups (%rax),%xmm0
+   e254b:	0f 10 48 10          	movups 0x10(%rax),%xmm1
+   e254f:	0f 29 4c 24 30       	movaps %xmm1,0x30(%rsp)
+   e2554:	0f 29 44 24 20       	movaps %xmm0,0x20(%rsp)
+   e2559:	48 8b 44 24 18       	mov    0x18(%rsp),%rax
+   e255e:	48 89 44 24 08       	mov    %rax,0x8(%rsp)
+   e2563:	48 89 6c 24 10       	mov    %rbp,0x10(%rsp)
+   e2568:	48 89 5c 24 40       	mov    %rbx,0x40(%rsp)
+   e256d:	4c 89 f7             	mov    %r14,%rdi
+   e2570:	4c 89 e6             	mov    %r12,%rsi
+   e2573:	e8 08 ad fe ff       	call   cd280 <_RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place>
+   e2578:	49 81 c7 50 01 00 00 	add    $0x150,%r15
+   e257f:	48 ff c5             	inc    %rbp
+   e2582:	49 81 c5 b0 fe ff ff 	add    $0xfffffffffffffeb0,%r13
+   e2589:	75 b5                	jne    e2540 <route+0xe0>
+   e258b:	49 81 c6 f0 01 00 00 	add    $0x1f0,%r14
+   e2592:	4c 8d 7c 24 20       	lea    0x20(%rsp),%r15
+   e2597:	ba e0 03 00 00       	mov    $0x3e0,%edx
+   e259c:	4c 89 ff             	mov    %r15,%rdi
+   e259f:	48 8b 34 24          	mov    (%rsp),%rsi
+   e25a3:	ff 15 e7 87 04 00    	call   *0x487e7(%rip)        # 12ad90 <memcpy>
+   e25a9:	4c 89 f7             	mov    %r14,%rdi
+   e25ac:	4c 89 fe             	mov    %r15,%rsi
+   e25af:	e8 ac d4 fe ff       	call   cfa60 <_RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block>
+   e25b4:	48 81 c4 08 04 00 00 	add    $0x408,%rsp
+   e25bb:	5b                   	pop    %rbx
+   e25bc:	41 5c                	pop    %r12
+   e25be:	41 5d                	pop    %r13
+   e25c0:	41 5e                	pop    %r14
+   e25c2:	41 5f                	pop    %r15
+   e25c4:	5d                   	pop    %rbp
+   e25c5:	c3                   	ret
+   e25c6:	48 8d bb 00 03 00 00 	lea    0x300(%rbx),%rdi
+   e25cd:	48 89 de             	mov    %rbx,%rsi
+   e25d0:	e8 ab 69 00 00       	call   e8f80 <_RINvMs2_NtCs2VLPH88g0Ix_9once_cell3impINtB6_8OnceCellINtNtNtCsgzaj5OWITyE_16alloy_primitives4bits5fixed10FixedBytesKj20_EE10initializeNCINvMs4_NtB8_4syncINtB2h_8OnceCellBP_E11get_or_initNCNvNtCs6xBmxOpumvR_7evm_ser10projection5route0E0NtNvMs4_B2h_IB2s_pE11get_or_init4VoidEB34_>
+   e25d5:	e9 01 ff ff ff       	jmp    e24db <route+0x7b>
+   e25da:	eb 00                	jmp    e25dc <route+0x17c>
+   e25dc:	49 89 c6             	mov    %rax,%r14
+   e25df:	48 8b 3c 24          	mov    (%rsp),%rdi
+   e25e3:	e8 d8 e8 ff ff       	call   e0ec0 <_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCs6xBmxOpumvR_7evm_ser3evm18m_blockandreceipts16BlockAndReceiptsEBM_>
+   e25e8:	4c 89 f7             	mov    %r14,%rdi
+   e25eb:	e8 20 42 04 00       	call   126810 <_Unwind_Resume@plt>
+   e25f0:	ff 15 02 89 04 00    	call   *0x48902(%rip)        # 12aef8 <_DYNAMIC+0x2d0>
+
+Disassembly of section .plt:
+building typed
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+2a24deaf07f22f5d53beb171090567ea62add068604b1d8b506d09cd59d56c03  src/probe.rs
+7e244f38d6052d2cfa8b126e6c8a6e4150772d223fdff5cddf643d2676c0d355  src/evm.rs
+291fc4be27a673ff17b1c83e8b8d26107c5f5b4e56882eb6e5ffed34148dec92  src/projection.rs
+ET_REL objects 372
+building iterator
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+73c0a4acd61e2eee9c262a40ef1fa8f642795d7b36bf8cdc777c556ee8d9d283  src/probe.rs
+7e244f38d6052d2cfa8b126e6c8a6e4150772d223fdff5cddf643d2676c0d355  src/evm.rs
+291fc4be27a673ff17b1c83e8b8d26107c5f5b4e56882eb6e5ffed34148dec92  src/projection.rs
+ET_REL objects 372
+building batch
+patching file evm.rs
+0000000000000000 000000000000058b T lookup_put_block
+0000000000000000 0000000000000730 T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow10put_height
+0000000000000000 00000000000007af T _RNvNtCs6xBmxOpumvR_7evm_ser7hashrow9put_place
+0000000000000000 00000000000005ad T _RNvNtCs6xBmxOpumvR_7evm_ser3row10put_height
+0000000000000000 000000000000054b T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_block
+0000000000000000 0000000000000711 T _RNvNtCs6xBmxOpumvR_7evm_ser3row9put_place
+0000000000000000 0000000000000196 T route
+0000000000000000 0000000000000105 T _ZN6chrono6offset3utc3Utc3now17h3ec1adaf38faefc2E
+85d98cf51aa26379e952c8ac1eb7b09ceea6dea712ed9175ce5cc7922f4e852c  src/probe.rs
+9a75c9f829ecb567fdfb2da2cb09b6598e342eb313513daa7a54462dc9250a10  src/evm.rs
+291fc4be27a673ff17b1c83e8b8d26107c5f5b4e56882eb6e5ffed34148dec92  src/projection.rs
+ET_REL objects 372

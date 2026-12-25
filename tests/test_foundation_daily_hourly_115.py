@@ -1,5 +1,6 @@
 """Node #115 daily-to-hourly replacement, file checks and unwind order."""
 import copy
+from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
@@ -37,7 +38,19 @@ class HourlySwitch(unittest.TestCase):
         shard = ROOT / "research/byte-windows/foundation-daily-hourly.json"
         row, = json.loads(shard.read_bytes())["windows"]
         self.assertEqual((row["start"], row["end"]), (0x1546000, 0x1546373))
-        self.assertEqual(row["source"]["body_sha256"], self.doc["source_body_sha256"])
+        proof = ROOT / "research/work-items/RE-009-i3910-liner35"
+        prior = json.loads((proof / "prior.json").read_bytes())[1]["row"]
+        self.assertEqual(row["prior_candidate"], prior)
+        self.assertEqual(prior["source"]["body_sha256"], self.doc["source_body_sha256"])
+        digest = "7483d92207c95dd05a7eeff7b5199b3c72f5d390ebd83900eb954006f9019059"
+        self.assertEqual(row["target_body_sha256"], digest)
+        self.assertNotIn("relocations", row)
+        self.assertEqual(row["source"], {
+            "path": "research/work-items/RE-009-i3910-liner35/placed.bin",
+            "encoding": "binary", "offset": 874, "length": 883, "body_sha256": digest,
+        })
+        placed = (proof / "placed.bin").read_bytes()[874:1757]
+        self.assertEqual(sha256(placed).hexdigest(), digest)
         self.assertEqual(len(bytes.fromhex(self.doc["unit"]["source"])), 868)
         self.assertEqual(len(bytes.fromhex(self.doc["predicate"]["source"])), 915)
 

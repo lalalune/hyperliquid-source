@@ -36,6 +36,10 @@
 
 ## Reproduce & Verify
 
+The manifest checks both the current `lib.rs` and the
+[earlier reader input](../RE-009-node115-archive-joins/#replaying-the-original-archive-types).
+The Rust mutants use the current crate unless run in that scratch checkout.
+
 ```sh
 PATH="/opt/homebrew/opt/binutils/bin:$PATH" python3 -Bu research/work-items/RE-009-i3910-block-reader-emulation-115/verify.py --check | diff -u research/work-items/RE-009-i3910-block-reader-emulation-115/offline.log -
 python3 -O research/work-items/RE-009-i3910-block-reader-emulation-115/verify.py --check   # exits non-zero (-O guard)
