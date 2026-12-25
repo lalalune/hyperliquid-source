@@ -170,6 +170,13 @@ def decode(code, base, va):
         else:
             value = imm(1)
         return done("push", a=("i", value), width=2 if width == 2 else 8)
+    if opcode in (0x86, 0x87):
+        reg, rm = modrm()
+        w = 1 if opcode == 0x86 else width
+        if w == 1:
+            byte_reg_check(rm)
+            byte_reg_check(("r", reg))
+        return done("xchg", a=rm, b=("r", reg), width=w)
     if 0x90 <= opcode <= 0x97:
         if opcode == 0x90 and not rex & 1:
             return done("nop")
