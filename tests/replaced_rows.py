@@ -149,6 +149,14 @@ def unfilled(row):
     """
     while re.search(r"(-relocations-(final|wave\d+)/comparison\.json|-relocation-fields/records\.json)$", row.get("evidence", "")) and "prior_candidate" in row:
         prior = row["prior_candidate"]
+        if set(prior) == {"path", "pointer"}:
+            raise AssertionError(row["id"] + ": prior candidate is a pointer unfilled cannot resolve")
+        # Some packets keep only the fields that changed, as chain() allows;
+        # the rest of the row is the one the relocation packet replaced.
+        kept = {k: v for k, v in row.items() if k != "prior_candidate"}
+        if prior.get("component", row["component"]) != row["component"]:
+            kept.pop("dependency", None)  # the tag belongs to the new owner
+        prior = {**kept, **prior}
         moved = owner_moved(prior, row)
         for key in SAME:
             require(prior.get(key) == row.get(key) or moved and key in OWNER, f"{row['id']}: replaced row has another {key}")
