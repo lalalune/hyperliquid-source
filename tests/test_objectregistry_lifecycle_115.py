@@ -58,9 +58,11 @@ def test_get_deleter_star_names_return_none():
     assert cb.get_deleter("*") is None
 
 
-def test_get_deleter_matching_typeinfo_returns_object():
+def test_get_deleter_control_block_typeinfo_returns_none():
+    # 0x61f8180 compares only against GOT 0x64ecdc8 / 0x96c770 ("St19_Sp_make_shared_tag"),
+    # never against the control block's own typeinfo.
     cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE)
-    assert cb.get_deleter(m.CONTROL_BLOCK_TYPEINFO) is cb
+    assert cb.get_deleter(m.CONTROL_BLOCK_TYPEINFO) is None
 
 
 def test_get_deleter_other_typeinfo_returns_none():

@@ -1,10 +1,10 @@
 # Raw log. OUT is a scratch directory (UNWIND_SWEEP_WORK); the --scripts line ran detached with CARGO_BUILD_JOBS=2 and its log follows it.
 $ git rev-parse --short HEAD
-f0f08db722
+4db30b8bc9
 $ python3 research/work-items/RE-002-i11364-unwind-sweep-transport/coverage.py   (before: this packet results.tsv absent)
 (True, False, 'equal', False) 26
 (True, False, 'equal', True) 49
-(True, False, 'none', False) 8
+(True, False, 'none', False) 9
 (True, False, 'none', True) 66
 (True, False, 'padding', True) 5
 (True, True, 'equal', False) 28
@@ -12,33 +12,55 @@ $ python3 research/work-items/RE-002-i11364-unwind-sweep-transport/coverage.py  
 (True, True, 'none', False) 9
 (True, True, 'none', True) 22
 $ CARGO_BUILD_JOBS=2 UNWIND_SWEEP_WORK=$OUT python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport-scripts/verify.py --scripts --report
-RE-001-node115-residual-stream-channels 354 objects {"name": "research/work-items/RE-001-node115-residual-stream-channels", "functions": 6005, "bound": 157, "new_windows": 60, "new_equal": 60, "seconds": 119, "note": "build.sh ok"}
-RE-012-node115-channel-forwarder-workers 578 objects {"name": "research/work-items/RE-012-node115-channel-forwarder-workers", "functions": 13556, "bound": 114, "new_windows": 51, "new_equal": 51, "seconds": 141, "note": "build.sh ok"}
+RE-001-node115-residual-stream-channels 354 objects {"name": "research/work-items/RE-001-node115-residual-stream-channels", "functions": 6005, "bound": 157, "new_windows": 60, "new_equal": 60, "seconds": 96, "note": "build.sh ok"}
+RE-012-node115-channel-forwarder-workers 578 objects {"name": "research/work-items/RE-012-node115-channel-forwarder-workers", "functions": 13556, "bound": 114, "new_windows": 51, "new_equal": 51, "seconds": 130, "note": "build.sh ok"}
+RE-012-i3911-gossip-request-polls 370 objects {"name": "research/work-items/RE-012-i3911-gossip-request-polls", "functions": 2806, "bound": 94, "new_windows": 64, "new_equal": 64, "seconds": 33, "note": "build.sh ok"}
+RE-012-i3911-gossip-exchange-poll 364 objects {"name": "research/work-items/RE-012-i3911-gossip-exchange-poll", "functions": 2800, "bound": 74, "new_windows": 1, "new_equal": 1, "seconds": 34, "note": "build.sh ok"}
+RE-012-i3911-gossip-request-inlined 364 objects {"name": "research/work-items/RE-012-i3911-gossip-request-inlined", "functions": 2784, "bound": 72, "new_windows": 1, "new_equal": 1, "seconds": 33, "note": "build.sh ok"}
+RE-001-node115-bytes-1111-b 775 objects {"name": "research/work-items/RE-001-node115-bytes-1111-b", "functions": 3304, "bound": 75, "new_windows": 30, "new_equal": 26, "seconds": 404, "note": "build.sh ok"}
+RE-002-node115-tcp-traffic-order-link 0 objects {"name": "research/work-items/RE-002-node115-tcp-traffic-order-link", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 1, "note": "build.sh exit 1: error: src/net-utils/src/tcp/asynchronous/reporting.rs: patch does not apply"}
+RE-012-node115-ip-semaphore-constructor 402 objects {"name": "research/work-items/RE-012-node115-ip-semaphore-constructor", "functions": 7734, "bound": 99, "new_windows": 74, "new_equal": 72, "seconds": 65, "note": "build.sh ok"}
+RE-012-i3911-forward-capture 440 objects {"name": "research/work-items/RE-012-i3911-forward-capture", "functions": 9075, "bound": 104, "new_windows": 13, "new_equal": 13, "seconds": 67, "note": "build.sh ok"}
+RE-012-i3911-alert-decoder 565 objects {"name": "research/work-items/RE-012-i3911-alert-decoder", "functions": 22472, "bound": 264, "new_windows": 1, "new_equal": 0, "seconds": 55, "note": "build.sh ok"}
+RE-012-i3911-lz4-decoder 0 objects {"name": "research/work-items/RE-012-i3911-lz4-decoder", "functions": 0, "bound": 0, "new_windows": 0, "new_equal": 0, "seconds": 0, "note": "build.sh exit 101:   No such file or directory (os error 2)"}
+RE-002-node115-config-median-user-state-readers 850 objects {"name": "research/work-items/RE-002-node115-config-median-user-state-readers", "functions": 170884, "bound": 352, "new_windows": 122, "new_equal": 115, "seconds": 569, "note": "build.sh ok"}
 REPORT: {
  "open.equal": {
-  "windows": 19,
-  "fde_bytes": 1024,
-  "lsda_bytes": 867,
+  "windows": 37,
+  "fde_bytes": 2288,
+  "lsda_bytes": 2589,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 2,
+  "fde_bytes": 152,
+  "lsda_bytes": 156,
   "under_8_literal_bytes": 0
  }
 }
 $ python3 research/work-items/RE-002-i11364-unwind-sweep-transport/coverage.py   (after)
-(True, False, 'equal', False) 26
-(True, False, 'equal', True) 68
+(True, False, 'equal', False) 27
+(True, False, 'equal', True) 80
 (True, False, 'none', False) 8
-(True, False, 'none', True) 47
-(True, False, 'padding', True) 5
+(True, False, 'none', True) 33
+(True, False, 'padding', True) 7
 (True, True, 'equal', False) 28
-(True, True, 'equal', True) 27
+(True, True, 'equal', True) 32
 (True, True, 'none', False) 9
-(True, True, 'none', True) 22
+(True, True, 'none', True) 17
 $ python3 -B research/work-items/RE-002-i11364-unwind-sweep-transport-scripts/verify.py
-19 windows rechecked against #115 (0 no longer registered transport)
+39 windows rechecked against #115 (0 no longer registered transport)
 {
  "open.equal": {
-  "windows": 19,
-  "fde_bytes": 1024,
-  "lsda_bytes": 867,
+  "windows": 37,
+  "fde_bytes": 2288,
+  "lsda_bytes": 2589,
+  "under_8_literal_bytes": 0
+ },
+ "open.padding": {
+  "windows": 2,
+  "fde_bytes": 152,
+  "lsda_bytes": 156,
   "under_8_literal_bytes": 0
  }
 }
@@ -47,3 +69,4 @@ control: equal window relabelled padding: rejected
 control: prior already equal: rejected
 control: one equal window dropped: rejected
 control: duplicate window row: rejected
+control: differing window claimed equal: rejected

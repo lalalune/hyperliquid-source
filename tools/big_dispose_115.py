@@ -509,10 +509,13 @@ def _unguarded_partition(pairs, first, last, pivot):
     right while > pivot, swap the out-of-place pair, repeat
     until the scans meet; returns the cut index."""
     lo = first + 1
-    hi = last - 1
+    hi = last
     while True:
         while pair_less(pairs[lo], pivot):
             lo += 1
+        # 0x5f05498: lea -0x10(%rdi),%rax steps hi on every pass,
+        # including the one right after a swap.
+        hi -= 1
         while pair_less(pivot, pairs[hi]):
             hi -= 1
         if lo >= hi:

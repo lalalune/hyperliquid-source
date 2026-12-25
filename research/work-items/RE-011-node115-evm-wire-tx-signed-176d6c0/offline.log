@@ -1,0 +1,175 @@
+$ python3 -B research/work-items/RE-011-node115-evm-wire-tx-signed-176d6c0/compare.py $TMPDIR/tws
+command (in harness/) CARGO_INCREMENTAL=0 cargo +1.95.0 rustc --release --locked --offline --quiet --bin evm_wire_tx_signed -- -A warnings
+target 0x176d6c0 5588 c1d86a5ed177d1bde2a34911a2a1c5f9b356dc325c242b9c4e5c91fbae8e797c
+model From<TransactionSignedWire> 5781 c387c28f97139eeeaf708f7eafaf8b510a4b7fdef4ea9623f6033b9896529436
+instructions target 927 model 938
+aligned equal instructions (numbers masked): 712 of 927, ratio 0.7635
+aligned equal instructions (numbers masked, registers masked): 850 of 927, ratio 0.9115
+aligned equal mnemonics: 889 of 927, ratio 0.9534
+call instructions target 65 model 65
+model only +0x030 mov rcx, qword ptr [rsi + 0x40]
+model only +0x034 mov qword ptr [rsp], rcx
+model only +0x038 mov rcx, qword ptr [rsi + 0x58]
+target only +0x04a mov qword ptr [rsp + 0x58], rcx
+target only +0x04f mov r10, qword ptr [rsi + 0x60]
+target only +0x053 mov rcx, qword ptr [rsi + 0x70]
+target only +0x057 mov qword ptr [rsp + 0x50], rcx
+model only +0x064 mov rax, qword ptr [rsi + 0x78]
+model only +0x068 mov qword ptr [rsp + 0x18], rax
+target only +0x088 mov r9, qword ptr [rsi + 0x98]
+target +0x0c7 mov rax, qword ptr [rsp + 0x38]
+model +0x0ca mov qword ptr [rsp + 0xd8], rdi
+model +0x0d2 mov rsi, qword ptr [rsp]
+target only +0x0d9 mov qword ptr [rsp + 0xe0], rax
+target only +0x0e1 mov qword ptr [rsp + 0xf8], rbx
+target only +0x0e9 mov qword ptr [rsp + 0xf0], r12
+target only +0x0f1 mov rax, qword ptr [rsp + 0x58]
+target only +0x0f6 mov qword ptr [rsp + 0x108], rax
+model only +0x115 mov qword ptr [rsp + 0x108], rdx
+model only +0x11d mov qword ptr [rsp + 0x110], rbx
+model only +0x125 mov qword ptr [rsp + 0x118], rcx
+model only +0x36b movaps xmm0, xmmword ptr [r11]
+model only +0x36f movaps xmm1, xmmword ptr [r11 + 0x10]
+model only +0x374 movaps xmmword ptr [rsp + 0x350], xmm0
+model only +0x37c movaps xmmword ptr [rsp + 0x360], xmm1
+model only +0x384 mov qword ptr [rsp + 0x378], rdi
+model only +0x38c mov rsi, qword ptr [rsp]
+model only +0x390 mov qword ptr [rsp + 0x370], rsi
+model only +0x398 mov rsi, qword ptr [rsp + 0x10]
+model only +0x39d mov qword ptr [rsp + 0x388], rsi
+model only +0x3a5 mov rsi, qword ptr [rsp + 8]
+target +0x379 mov rax, qword ptr [rsi + 0xa0]
+target +0x380 mov rcx, qword ptr [rsi + 0xa8]
+target +0x387 mov rdx, qword ptr [rsi + 0xb0]
+target +0x38e mov qword ptr [rsp + 0x380], rdi
+model +0x3ba mov rbp, rdx
+target +0x3ba movups xmm0, xmmword ptr [rsi + 0x30]
+model +0x3ea mov qword ptr [rsp + 0x3c0], rax
+model +0x3f2 mov rax, qword ptr [rsp + 0x98]
+model +0x3fa mov qword ptr [rsp + 0x3c8], rax
+model +0x402 movaps xmm0, xmmword ptr [r13]
+model +0x407 movaps xmm1, xmmword ptr [r13 + 0x10]
+model +0x40c movaps xmmword ptr [rsp + 0x3d0], xmm0
+model +0x414 movaps xmmword ptr [rsp + 0x3e0], xmm1
+model +0x41c mov rax, qword ptr [r13 + 0x20]
+model +0x420 mov qword ptr [rsp + 0x3f0], rax
+model +0x428 mov qword ptr [rsp + 0x3f8], r10
+model +0x430 mov rax, qword ptr [rsp + 0x3d8]
+model +0x438 mov rcx, qword ptr [rsp + 0x3e0]
+model +0x440 shl rcx, 7
+model +0x444 add rcx, rax
+model +0x447 mov qword ptr [rsp + 0x400], rax
+model +0x44f mov qword ptr [rsp + 0x408], rax
+model +0x457 mov rax, qword ptr [rsp + 0x3d0]
+model +0x45f mov qword ptr [rsp + 0x410], rax
+model +0x467 mov qword ptr [rsp + 0x418], rcx
+model +0x46f lea rdi, [rsp + 0x50]
+model +0x474 lea rsi, [rsp + 0x400]
+model +0x47c call 0x5b130
+model +0x481 lea rax, [rsp + 0x3b8]
+model +0x489 movaps xmm0, xmmword ptr [rsp + 0x340]
+model +0x491 movaps xmm1, xmmword ptr [rsp + 0x350]
+model +0x499 movaps xmm2, xmmword ptr [rsp + 0x360]
+model +0x4a1 movaps xmm3, xmmword ptr [rsp + 0x370]
+model +0x4a9 movaps xmmword ptr [rsp + 0x210], xmm3
+model +0x4b1 movaps xmmword ptr [rsp + 0x200], xmm2
+model +0x4b9 movups xmm2, xmmword ptr [rsp + 0x3e8]
+model +0x4c1 movups xmmword ptr [rsp + 0x148], xmm2
+model +0x4c9 mov ecx, dword ptr [rsp + 0x3f8]
+model +0x4d0 mov dword ptr [rsp + 0x158], ecx
+model +0x4d7 movaps xmmword ptr [rsp + 0x1f0], xmm1
+model +0x4df movaps xmmword ptr [rsp + 0x1e0], xmm0
+model +0x4e7 movups xmm0, xmmword ptr [rax]
+model +0x4ea movups xmmword ptr [rsp + 0x118], xmm0
+model +0x4f2 mov rax, qword ptr [rax + 0x10]
+model +0x4f6 mov qword ptr [rsp + 0x128], rax
+model +0x4fe movups xmm0, xmmword ptr [rsp + 0x50]
+model +0x503 movaps xmmword ptr [rsp + 0x130], xmm0
+model +0x50b mov rax, qword ptr [rsp + 0x60]
+model +0x510 mov qword ptr [rsp + 0x140], rax
+model +0x518 movaps xmm0, xmmword ptr [rsp + 0x1e0]
+model +0x520 movaps xmm1, xmmword ptr [rsp + 0x1f0]
+model +0x528 movaps xmm2, xmmword ptr [rsp + 0x200]
+model +0x530 movaps xmm3, xmmword ptr [rsp + 0x210]
+model +0x538 movaps xmmword ptr [rsp + 0xd0], xmm3
+model +0x540 movaps xmmword ptr [rsp + 0xc0], xmm2
+model +0x548 movaps xmmword ptr [rsp + 0xb0], xmm1
+target only +0x3e0 shl rdx, 7
+target only +0x3e4 add rdx, rcx
+target only +0x3ef mov qword ptr [rsp + 0x1f8], rcx
+target only +0x3f7 mov qword ptr [rsp + 0x200], rax
+target only +0x3ff mov qword ptr [rsp + 0x208], rdx
+target only +0x407 lea rdi, [rsp + 0x60]
+target only +0x40c lea rsi, [rsp + 0x1f0]
+target only +0x414 call 0x176ed40
+target only +0x419 mov rax, qword ptr [rsp + 0x388]
+target only +0x421 movaps xmm0, xmmword ptr [rax + 0x30]
+target only +0x425 movaps xmmword ptr [rsp + 0xd0], xmm0
+target only +0x42d mov rcx, qword ptr [rsp + 0x38]
+target only +0x432 mov qword ptr [rsp + 0xe8], rcx
+target only +0x43a mov rcx, qword ptr [rsp + 8]
+target only +0x43f mov qword ptr [rsp + 0xe0], rcx
+target only +0x447 mov rcx, qword ptr [rsp + 0x50]
+model only +0x59f lea r12, [rsp + 0x160]
+model only +0x5a7 mov rax, qword ptr [r15 + 0x40]
+target only +0x47c mov rcx, qword ptr [rsp + 0x58]
+target only +0x481 mov qword ptr [rsp + 0x108], rcx
+target only +0x489 mov rcx, qword ptr [rsp + 0x370]
+target only +0x491 mov qword ptr [rsp + 0x100], rcx
+target only +0x499 movups xmm0, xmmword ptr [rax + 0xb8]
+target only +0x4a0 movups xmmword ptr [rsp + 0x158], xmm0
+target only +0x4a8 mov rax, qword ptr [rsp + 0x358]
+target only +0x4b0 mov dword ptr [rsp + 0x168], eax
+target only +0x4b7 mov rax, qword ptr [rsp + 0x360]
+target only +0x4bf mov qword ptr [rsp + 0xb0], rax
+target only +0x4c7 mov qword ptr [rsp + 0xb8], r14
+target only +0x4cf movaps xmm0, xmmword ptr [rbp]
+target only +0x4d3 movaps xmmword ptr [rsp + 0xc0], xmm0
+target only +0x4db mov rax, qword ptr [rsp + 0x380]
+target only +0x4e3 mov qword ptr [rsp + 0x128], rax
+target only +0x4eb mov rax, qword ptr [rsp + 0x40]
+target only +0x4f0 mov qword ptr [rsp + 0x130], rax
+target only +0x4f8 mov rax, qword ptr [rsp + 0x378]
+target only +0x500 mov qword ptr [rsp + 0x138], rax
+target only +0x508 movups xmm0, xmmword ptr [rsp + 0x60]
+target only +0x50d movaps xmmword ptr [rsp + 0x140], xmm0
+target only +0x515 mov rax, qword ptr [rsp + 0x70]
+target only +0x51a mov qword ptr [rsp + 0x150], rax
+target only +0x522 lea rbx, [rsp + 0x170]
+model only +0x5c6 movaps xmmword ptr [rsp + 0x190], xmm3
+model only +0x5ce movaps xmmword ptr [rsp + 0x180], xmm2
+model only +0x5d6 movaps xmmword ptr [rsp + 0x170], xmm1
+target only +0x545 movaps xmmword ptr [rsp + 0x180], xmm1
+target only +0x54d movaps xmmword ptr [rsp + 0x190], xmm2
+target only +0x555 movaps xmmword ptr [rsp + 0x1a0], xmm3
+target only +0x55d mov rax, qword ptr [r15 + 0x40]
+target only +0x561 mov qword ptr [rsp + 0x1b0], rax
+target only +0x742 mov rdx, rcx
+model only +0x7f5 mov qword ptr [rsp + 0xa0], r9
+model only +0x7fd mov qword ptr [rsp + 0xa8], r8
+model only +0x805 mov rsi, qword ptr [rsp]
+target only +0x7c3 mov rax, qword ptr [rsp + 0x50]
+target only +0x7c8 mov qword ptr [rsp + 0x110], rax
+target only +0x7ed mov qword ptr [rsp + 0x130], rax
+target only +0xa1d mov rdx, rcx
+target +0xa8d mov rax, qword ptr [rsp + 8]
+target +0xa92 mov qword ptr [rsp + 0xe0], rax
+target +0xa9a mov rax, qword ptr [rsp + 0x38]
+target +0xa9f mov qword ptr [rsp + 0xe8], rax
+target +0xaa7 mov qword ptr [rsp + 0xf0], r12
+model +0xb14 mov rsi, qword ptr [rsp]
+model only +0xb67 mov qword ptr [rsp + 0x110], rbx
+model only +0xb6f mov qword ptr [rsp + 0x118], rcx
+model only +0xb77 mov qword ptr [rsp + 0x120], rax
+model only +0xb7f mov rax, qword ptr [rsp + 0x98]
+target only +0xd1f mov rdx, rcx
+model only +0xddc mov qword ptr [rsp + 0xa0], r9
+model only +0xde4 mov qword ptr [rsp + 0xa8], r8
+model only +0xdec mov rsi, qword ptr [rsp]
+target only +0xd9d mov rax, qword ptr [rsp + 0x50]
+target only +0xda2 mov qword ptr [rsp + 0x110], rax
+target only +0xdc7 mov qword ptr [rsp + 0x130], rax
+target only +0x1596 mov r14, qword ptr [rsp + 8]
+target +0x15c0 mov rdx, r14
+model +0x1680 mov rdx, qword ptr [rsp]
+result length differs by +193

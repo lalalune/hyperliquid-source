@@ -5,17 +5,17 @@ We're rebuilding Hyperliquid's Linux x86-64 node, release #115, as open-source R
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-24 23:11 UTC on [`3ec973d625`](https://github.com/lalalune/hyperliquid-source/commit/3ec973d625a1aced38545d4d46000651ed099323). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-24 23:29 UTC on [`6448cbbc52`](https://github.com/lalalune/hyperliquid-source/commit/6448cbbc52513227c2759146bbcfac1058fc67b6). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
-- **Acceptance gates: 71/92 (77.17%).** 2/23 components are complete.
-- **Byte identity of #115 `.text`: 73,197,918/83,719,936 bytes raw-equal (87.432%)**, +772,906 bytes since the previous update. Compared bytes: 76,535,979 (91.419%).
-- Unwind starts with a comparison window: 133,026/135,313 (98.31%). Commits on `main` in the last hour: 1.
+- **Acceptance gates: 71/92 (77.17%).** The open gate of every component is `identity`. 0/23 components are complete.
+- **Byte identity of #115 `.text`: 73,199,002/83,719,936 bytes raw-equal (87.433%)**, +1,084 bytes since the previous update. Compared bytes: 76,537,190 (91.421%).
+- Unwind starts with a comparison window: 133,027/135,313 (98.31%). Commits on `main` in the last hour: 51.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 4,757,353 | 4,469,404 | 93.95% | 259/6,454 |
+| foundation | 3/4 | 75% | 4,758,564 | 4,470,488 | 93.95% | 259/6,455 |
 | serialization | 4/4 | 100% | 101,429 | 101,429 | 100.00% | 192/192 |
 | storage | 3/4 | 75% | 113,325 | 105,068 | 92.71% | 41/141 |
 | transport | 3/4 | 75% | 160,396 | 150,684 | 93.94% | 86/250 |

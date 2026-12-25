@@ -1,0 +1,28 @@
+RE-006 #3915 RE-006-i3915-callers node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 base 7f21f18d2f99514a8d8d5c84635931ecb883bada
+python3 -B research/work-items/RE-006-i3915-callers/compare.py (check mode)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2 Python 3.12.3 capstone 5.0.7 pyelftools 0.32
+sweep ['test record::tests::clear_reuses_vector ... ok', 'test record::tests::dispatch_words ... ok', 'test record::tests::zero_negative_and_positive_storage ... ok', 'test tests::empty_still_appends ... ok', 'test tests::layout ... ok', 'test tests::multi_node_trees_and_growth ... ok', 'test tests::wraps_alternate_status_duplicate_and_mutation ... ok']
+two clean builds agree sweep 1311 53258af815692acf9562b9b18dfb29782d849e0c6abbd34f13cea0c42660138c
+  9user_next at 0x5135280 5/540 extent mismatch
+  extend_desugared at 0x5b6d440 437/437 non-field differences 0
+  do_reserve_and_handle at 0x5963a10 142/142 non-field differences 0
+  6remove at 0x58e36c0 6/3136 extent mismatch
+  8grow_one at 0x59630a0 100/100 non-field differences 0
+  record..Record$GT at 0x5947550 1483/1091 extent mismatch
+  outlined Iterator::next at 0x5135280 508/540 extent mismatch
+0x591a800 0x591ad1f 289 instructions 1270 / 1311 raw 1259 / 1259 outside RELAs 1311 placed 60 LSDA 1382 controls
+  9user_next at 0x5135280 5/540 extent mismatch
+  extend_desugared at 0x5b6d440 437/437 non-field differences 0
+  do_reserve_and_handle at 0x5963a10 142/142 non-field differences 0
+  6remove at 0x58e2a80 6/3136 extent mismatch
+  8grow_one at 0x59630a0 100/100 non-field differences 0
+  record..Record$GT at 0x5947550 1483/1091 extent mismatch
+  outlined Iterator::next at 0x5135280 508/540 extent mismatch
+0x591ad20 0x591b23f 289 instructions 1270 / 1311 raw 1259 / 1259 outside RELAs 1311 placed 60 LSDA 1382 controls
+Compared 2 whole functions 2622 bytes, no gate claim

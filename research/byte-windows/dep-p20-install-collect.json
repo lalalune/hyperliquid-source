@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p20-installcollect-565dc10",
+   "component": "foundation",
+   "target": "node115",
+   "start": 90561552,
+   "end": 90561912,
+   "label": "<rayon_core::job::StackJob<LatchRef<LockLatch>, in_worker_cold closure of ThreadPool::install, (Vec<T>, &S)> as Job>::execute (0x565dc10)",
+   "target_body_sha256": "96f8cd72bbcbaa8804ec454a3152fb4d71629815d4a225391a67b7e15f4212e9",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p20-install-collect/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 360,
+    "body_sha256": "81942b355aea1cef402ef5b3a1d41d11416404280fefaba6f4960aa9eea99544"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11389-p20-install-collect/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p20-install-collect/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}

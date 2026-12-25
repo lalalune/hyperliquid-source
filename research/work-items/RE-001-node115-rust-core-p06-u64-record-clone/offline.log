@@ -1,25 +1,28 @@
 $ bash build.sh OUT_A   (fresh; cargo +1.95.0, offline, locked)
-    Finished `release` profile [optimized] target(s) in 1m 12s
+    Finished `release` profile [optimized] target(s) in 41.47s
 $ python3 census.py --write OUT_A/release/deps
-('orderbook', '') 2 2900
-windows 2 bytes 2900 {'already registered': 90}
+('orderbook', '') 4 4516
+windows 4 bytes 4516 {'already registered': 102}
 $ python3 census.py --register
-registered research/byte-windows/rust-core-p06-untriggered-order-clone.json 2 windows
+registered research/byte-windows/rust-core-p06-untriggered-order-clone.json 4 windows
 $ bash build.sh OUT_B   (second fresh build)
-    Finished `release` profile [optimized] target(s) in 48.25s
+    Finished `release` profile [optimized] target(s) in 37.41s
 $ python3 census.py --verify --rebuild OUT_B/release/deps
-verified 2 windows 2900 bytes 2790 raw-equal
-$ bash compare.sh OUT_B   (normalized disassembly, node115 0x5205190 vs probe)
+verified 4 windows 4516 bytes 4343 raw-equal
+$ bash compare.sh OUT_B   (normalized disassembly, node115 0x5205190 vs probe clone)
 node115 0x5205190 bytes=1450 insns=314
-probe   0x000000000002f720 bytes=1450 insns=314
+probe   0x000000000002fb90 bytes=1450 insns=314
 differing normalized lines: 0
 differing mnemonics: 0
-$ sibling check: node115 0x3916cd0 vs 0x5205190, normalized
-differing lines: 0
-$ python3 callers.py 0x5205190 0x3916cd0 0x3920540 0x392a5e0   (E8/E9 rel32 scan of .text)
+$ sibling checks (normalized disassembly; addresses, rip displacements and symbols masked)
+0x3916cd0 vs 0x5205190: differing lines 0
+0x38de120 vs 0x5944c30: differing lines 0
+$ python3 callers.py 0x5205190 0x3916cd0 0x3920540 0x392a5e0 0x38de120 0x5944c30   (E8/E9 rel32 scan of .text)
 0x5205190 ['0x521c9ed', '0x521cbab', '0x523b1bd', '0x523b37b']
 0x3916cd0 ['0x392063d', '0x39207fb', '0x392a6dd', '0x392a89b', '0x45093e1', '0x45094b1', '0x450a0c1', '0x450a191', '0x450d327', '0x450d3df', '0x450db97', '0x450dc4f']
 0x3920540 ['0x39160d3', '0x392057b', '0x3920656']
 0x392a5e0 ['0x3916253', '0x392a61b', '0x392a6f6']
+0x38de120 ['0x3db5fc9', '0x3db614f', '0x3dd2939', '0x3dd2abf']
+0x5944c30 ['0x5b8c7c9', '0x5b8c94f', '0x5ba4f19', '0x5ba509f']
 $ python3 overlaps.py (swarm registry overlap check)
-200559 windows 0 overlaps
+203994 windows 0 overlaps

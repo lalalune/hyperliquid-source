@@ -62,6 +62,30 @@ pub fn paired_interval(
     }
 }
 
+/// Select the raw interval at #115 0x636803b or 0x6368683 from slots
+/// supplied in visit order (including nulls). The caller supplies the
+/// strided traversal. A clear +0xac byte causes a visit before each
+/// non-null query and continues visits after queries stop. A set byte
+/// suppresses visits alone. Feed the result to [wait_plan] for flooring.
+#[must_use]
+pub fn scan_interval<T>(
+    wake_flag: u8,
+    slots: impl IntoIterator<Item = Option<T>>,
+    mut visit: impl FnMut(&T),
+    mut query: impl FnMut(&T) -> u64,
+) -> u64 {
+    let mut interval = u64::MAX;
+    for slot in slots.into_iter().flatten() {
+        if wake_flag == 0 {
+            visit(&slot);
+        }
+        if interval > MIN_WAIT_NS {
+            interval = interval.min(query(&slot));
+        }
+    }
+    interval
+}
+
 /// Logical effects of the two wait selections. The stored flag is independent
 /// of whether the condition variable actually receives a deadline.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -114,7 +138,30 @@ pub fn wait_total_ns(total: u64, before: (u64, u64), after: (u64, u64)) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{paired_interval, remainder, wait_deadline, wait_plan, wait_total_ns};
+    use super::{
+        paired_interval, remainder, scan_interval, wait_deadline, wait_plan, wait_total_ns,
+    };
+
+    #[test]
+    fn floor_stops_queries_but_not_visits() {
+        let mut visits = 0;
+        let slots = [None, Some(100_000_000), Some(1)];
+        let interval = scan_interval(
+            0,
+            slots,
+            |_| visits += 1,
+            |&x| {
+                assert_ne!(x, 1);
+                x
+            },
+        );
+        assert_eq!((visits, interval), (2, 100_000_000));
+        assert_eq!(scan_interval(2, slots, |_| panic!(), |&x| x), interval);
+        assert_eq!(
+            scan_interval(0, [None::<u64>], |_| panic!(), |_| panic!()),
+            u64::MAX
+        );
+    }
 
     #[test]
     fn interval_queries_are_lazy_and_unsigned() {

@@ -445,8 +445,12 @@ def create_host(out, config_options, name, dest, translator, registry,
                 second_translator, error_status_builder=status_from_message):
     """The create-by-name host 0x61ca3d0.
 
-    translator(cfg, name, dest_obj) -> (status, translated_name):
-        the registry translator 0x609e510 (by contract).
+    translator(cfg, name, dest_obj) -> (status, translated_name) or
+        (status, translated_name, options):
+        the registry translator 0x609e510 (by contract). The optional
+        third element models the unordered_map at 0xb0(%rsp) (either a
+        dict or its exact u64 element count at 0xc8(%rsp)); omitting it
+        defaults to an empty options map (count 0).
     registry: the Registry the find 0x61c9d70 walks.
     second_translator(intermediate, cfg, obj, cur) -> Status:
         the second translator 0x609e2d0 (by contract).
@@ -472,18 +476,32 @@ def create_host(out, config_options, name, dest, translator, registry,
             raise ValueError("host callbacks must be callable")
     if not isinstance(registry, Registry):
         raise ValueError("registry must be a Registry")
-    trans_status, translated = translator(config_options, name, dest.obj)
+    raw_trans = translator(config_options, name, dest.obj)
+    if type(raw_trans) is not tuple or len(raw_trans) not in (2, 3):
+        raise ValueError(
+            "translator must return (status, translated) or "
+            "(status, translated, options)")
+    if len(raw_trans) == 2:
+        trans_status, translated = raw_trans
+        option_count = 0
+    else:
+        trans_status, translated, options = raw_trans
+        if type(options) is dict:
+            option_count = len(options)
+        else:
+            option_count = _exact(options, "option_count", (1 << 64) - 1)
     if not isinstance(trans_status, Status):
         raise ValueError("translator must return a Status")
     if _exact(trans_status.code, "status code", 0xFF) != 0:
         return status_move(out, trans_status)
     translated = _bytes(translated, "translated name")
-    if not translated:
-        # Empty translated name: release the destination and return
-        # an empty Status.
+    if not translated and option_count == 0:
+        # 0x61ca54d..0x61ca55d: or options_map._M_element_count (0xc8(%rsp))
+        # with translated.size() (0xf8(%rsp)); jump to 0x61ca900 only when
+        # both are zero. 0x61ca900 releases dest and moves trans_status
+        # (0x60(%rsp)) into out via 0x61ca7c4 / 0x61caa58.
         dest.release()
-        out.code, out.subcode, out.state = 0, 0, None
-        return out
+        return status_move(out, trans_status)
     functor = find_registry(registry, translated)
     intermediate = Status()
     if functor is None:

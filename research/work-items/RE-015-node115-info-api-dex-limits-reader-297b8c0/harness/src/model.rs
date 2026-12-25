@@ -20,8 +20,10 @@ pub struct State {
 pub struct Chain {
     pub head: [u64; 0x266],
     pub dexes: sampler::Dexes,
+    pub mid: [u64; 0x666],
+    pub annotations: Vec<AnnotationRow>,
 }
-pub use sampler::{L1Map, PerpDex};
+pub use sampler::{Annotation, AnnotationRow, L1Map, PerpDex};
 
 pub type Address = [u8; 20];
 pub type Reply<T> = Result<T, ActionError>;
@@ -37,13 +39,6 @@ pub struct DexTable {
     pub table: u32,
 }
 
-/// Released in the order of 0x29f4cd0: words 0, 3, 9 and 6.
-pub struct Annotation {
-    pub first: String,
-    pub second: String,
-    pub third: Option<String>,
-    pub list: Vec<String>,
-}
 /// Released as in 0x29ef6b0: 0x40-byte rows with a string at +0x10, then a ring or tree of 0x38-byte entries.
 pub struct Meta {
     pub rows: Vec<MetaRow>,
@@ -90,7 +85,6 @@ macro_rules! readers {
     )*};
 }
 readers! {
-    annotation: String => Option<Annotation>;
     meta: String => Meta;
     sub_accounts: DexUser => Option<Vec<SubAccount>>;
     open_orders: DexUser => Vec<OpenOrder>;
@@ -117,22 +111,4 @@ pub struct DexLimits {
     pub total_oi_cap: f64,
     pub oi_sz_cap_per_perp: f64,
     pub max_transfer_ntl: f64,
-}
-#[inline(never)]
-pub fn dex_limits(query: String, chain: &Chain) -> Reply<Option<DexLimits>> {
-    let query = std::convert::identity(query);
-    let found = chain.dexes.perp_dex(&query);
-    let dex = match found {
-        Ok(d) => d,
-        Err(e) => return Err(e),
-    };
-    Ok(match &dex.limits {
-        Some(l) => Some(DexLimits {
-            coin_to_oi_cap: l.caps.map.iter().map(|(a, c)| (dex.coin(*a), *c)).collect(),
-            total_oi_cap: l.total_oi_cap as f64 / 1e6,
-            oi_sz_cap_per_perp: l.oi_sz_cap_per_perp as f64,
-            max_transfer_ntl: l.max_transfer_ntl as f64 / 1e6,
-        }),
-        None => None,
-    })
 }

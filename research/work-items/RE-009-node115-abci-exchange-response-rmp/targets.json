@@ -1,0 +1,37 @@
+{
+ "objects": "user_result-*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x59229a0",
+   "size": 547,
+   "symbol": "FallibleWriter",
+   "component": "abci",
+   "label": "abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {\"status\": \"ok\"|\"err\", \"response\": ..} (Ok(exchange reply payload) | Err(String)), rmp_serde::Serializer<FallibleWriter> (to_vec / to_vec_named, runtime struct-map flag +0xb) (0x59229a0)",
+   "context": "called from the {user, res} writer 0x54835f0 (node115-abci-nested-response-54835f0); calls the reply payload writer 0x4d8fcd0",
+   "call_sites": [
+    "0x548372c"
+   ]
+  },
+  {
+   "start": "0x5922bd0",
+   "size": 1267,
+   "symbol": "Vech",
+   "component": "abci",
+   "label": "abci rmp_serde derived Serialize of the per-user action result field res: adjacently tagged {\"status\": \"ok\"|\"err\", \"response\": ..} (Ok(exchange reply payload) | Err(String)), rmp_serde::Serializer<Vec<u8>> (struct-map flag +0x1b) (0x5922bd0)",
+   "context": "called from the {user, res} writer 0x5483230 (node115-abci-buffered-response-5483230); calls the reply payload writer 0x4d8ead0",
+   "call_sites": [
+    "0x54832f6",
+    "0x5483369"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "file": "driver.rs",
+   "old": "pub mod status { use serde::Serialize; use crate::Inner; response!(); }\npub use status::Response;",
+   "new": "response!();",
+   "why": "Response in the root module with UserResult (one codegen unit: the writers drop the sret return in RAX)",
+   "min_lost": 2
+  }
+ ]
+}

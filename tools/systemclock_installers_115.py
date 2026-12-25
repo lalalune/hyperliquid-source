@@ -263,9 +263,14 @@ class Wrapper:
         return obj
 
     def dtor_d2(self):
-        """0x6029230: the wrapper D2. Releases the wrapped clock,
-        installs the base vtable and destroys the options vector."""
+        """0x6029230: the wrapper D2. Installs the wrapper vtable,
+        releases the wrapped clock, installs the base vtable and
+        destroys the options vector."""
         events = []
+        # 0x602924a (D2), 0x602912a (Emulated D2), 0x602951a (D0) and
+        # 0x602963a (Emulated D0): mov %rax,(%rdi) stores 0x64cdd88
+        # before the null test and release of the +0x28 control block.
+        self.vtable = WRAPPER_VTABLE
         if self.wrapped is not None:
             events.extend(self.wrapped.release())
             self.wrapped = None
@@ -326,8 +331,9 @@ class EmulatedClock(Wrapper):
 
     def dtor_d2(self):
         """0x6029110: the Emulated D2. Same shape as the wrapper
-        D2: release the wrapped clock, install the base vtable,
-        destroy the options vector."""
+        D2: install the wrapper vtable (0x602912a), release the
+        wrapped clock, install the base vtable, destroy the
+        options vector."""
         return super().dtor_d2()
 
     def dtor_d0(self):

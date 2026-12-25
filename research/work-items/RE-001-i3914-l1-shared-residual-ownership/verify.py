@@ -19,6 +19,8 @@ Anchor forms (underscore stands for a space in text):
   N:addr:path:n    addr references path and is at most n ranges away
   O:addr           addr is the only function that references this one: no other rel32 field anywhere in
                    the unwind-covered code ends at its start, and no relocated pointer holds it
+  DL:a:..:z:path   this function calls a, a calls the next, and so on; the last, z, references a Location
+                   of path (direct calls, jumps and address uses only)
   R:lo:hi          between lo and hi; hi references the raw signature tracker file
                    and lo is called by a function that does
 """
@@ -175,6 +177,9 @@ class Target:
         if kind == 'O':
             self.scan([start])
             return self.referrers[start] == {int(rest, 16)}
+        if kind == 'DL':
+            chain = [start] + [int(x, 16) for x in part[:-1]]
+            return all(self.calls(a, b) for a, b in zip(chain, chain[1:])) and part[-1] in self.files(chain[-1])
         if kind == 'R':
             lo, hi = int(part[0], 16), int(part[1], 16)
             users = [u for u in (0x368d380, 0x537aa60) if self.calls(u, lo) and TRACKER in self.files(u)]
@@ -265,6 +270,8 @@ def controls(target, rows):
         changed('0x2214ca0', start_va='0x412c4c0', end_va='0x412c6b9', anchors='O:0x367b220'),
         changed('0x1ed1180', anchors='S:struct_AgentTracker_with_9_elements'),
         changed('0x38bd690', start_va='0x3be97d0', end_va='0x3be99aa', anchors='S:struct_ExtraAgent'),
+        changed('0x2a8ccc0', anchors='DL:0x29f97e0:0x24e5f90:0x2c32960:l1/src/agent_tracker.rs'),
+        changed('0x2a8ccc0', anchors='DL:0x29f97e0:0x2c32960:l1/src/dex_registry/clearinghouses.rs'),
     ]
     rejected = 0
     for case in cases:
@@ -300,7 +307,7 @@ def main():
     for row in live.get('file_bracket_holdout', ()):
         print(f"  hold-out, Locations used <= {row['location_used_at_most']}: "
               f"{row['same_file']} same file, {row['other_file']} other")
-    print(f'Negative controls rejected ({controls(target, rows)}/13).')
+    print(f'Negative controls rejected ({controls(target, rows)}/15).')
 
 
 if __name__ == '__main__':

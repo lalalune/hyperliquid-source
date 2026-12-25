@@ -396,11 +396,17 @@ def fill_outer(levels, per_level, owner90, owner98):
 
 
 def label_for(marker):
-    """The main routine's level label (main.txt 0x5efa3a0..0x5efa440):
-    "Sum" for marker -1, else "L" + decimal(marker)."""
+    """The main routine's level label (main.txt 0x5efa12d..0x5efa353):
+    "Sum" for marker -1, else "L" + signed 32-bit decimal(marker)."""
+    # 0x5efa12d loads the key as a dword and 0x5efa130 compares that dword
+    # with -1.  0x5efa139..0x5efa144 (shr $0x1f; neg; cmovs) take the sign
+    # and the 32-bit magnitude; 0x5efa1dd..0x5efa200 put '-' before the
+    # digits when the sign bit is set.
+    marker = s32(_exact_int(marker, "marker"))
     if marker == -1:
         return "Sum"
-    return "L" + to_decimal(marker)
+    sign = "-" if marker < 0 else ""
+    return "L" + sign + to_decimal(abs(marker))
 
 
 def compaction_key(label, metric_name):
