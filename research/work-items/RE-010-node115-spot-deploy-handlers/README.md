@@ -2,7 +2,7 @@
 
 - Component: action-dispatch; dependencies: none. Issues: #3924.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `53da82f129`.
+- Base: `origin/main` `03bddc8a0a`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -43,7 +43,7 @@ of the sixteen spot deploy actions. The error record has 0x70 bytes; an error is
 | 12 | token, address, flag | 0x55c7b00 / 0x55c7e10 |
 | 13 | token | 0x55cd070 / 0x55ccf60 |
 | 14 | token, constant 0 | 0x55c3ea0 / 0x55c3680 |
-| 15 | token | 0x55c49c0 / 0x55c46c0 |
+| 15 | token below the token count; the callee disables a quote token (error text "quote token is not currently enabled"; 0x2c53550 in the third copy) | 0x55c49c0 / 0x55c46c0 |
 
 Variants without a stated reply answer with tag 0xe.
 
@@ -79,6 +79,8 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `node115_spot_deploy_handlers::state::enable_quote::<3358>` | `0x55c3ea0` | bound to symbol /^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state12en (RE-010-node115-spot-deploy-handlers) | different body: 178 bytes built, 2067 in the node |
 | `node115_spot_deploy_handlers::state::user_genesis::<430>` | `0x55c8fe0` | bound to symbol /^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state12us (RE-010-node115-spot-deploy-handlers) | different body: 213 bytes built, 3558 in the node |
 | `node115_spot_deploy_handlers::state::user_genesis::<3358>` | `0x55c9dd0` | bound to symbol /^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state12us (RE-010-node115-spot-deploy-handlers) | different body: 213 bytes built, 3558 in the node |
+| `node115_spot_deploy_handlers::state::disable_quote::<430>` | `0x55c46c0` | ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47) (RE-006-i3915-disable-quote) | different body: 155 bytes built, 762 in the node |
+| `node115_spot_deploy_handlers::state::disable_quote::<3358>` | `0x55c49c0` | ExL::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47) (RE-006-i3915-disable-quote) | different body: 155 bytes built, 762 in the node |
 | `node115_spot_deploy_handlers::state::enable_freeze::<430>` | `0x55cb0a0` | token freeze set enabled before genesis, second copy (RE-010-i3919-exchange-relocations-wave3) | different body: 155 bytes built, 816 in the node |
 | `node115_spot_deploy_handlers::state::enable_freeze::<3358>` | `0x55cb3d0` | token freeze set enabled before genesis, third copy (RE-004-spot-freeze-and-links) | different body: 155 bytes built, 816 in the node |
 | `node115_spot_deploy_handlers::state::register_spot::<430>` | `0x55cae20` | SpotDeploy pair guard compact (RE-010-node115-dispatch-spot-pairs) | different body: 188 bytes built, 308 in the node |
@@ -91,8 +93,6 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `node115_spot_deploy_handlers::state::set_full_name::<3358>` | `0x55c5da0` | assets SpotMeta::set_full_name (RE-004-node115-stream-e1-orderbook-assets-logic- (RE-004-i3908-assets-relocations) | different body: 223 bytes built, 206 in the node |
 | `node115_spot_deploy_handlers::state::check_deployer::<430>` | `0x55cf140` | Spot deploy owner check, state with the validator set at +0x3f08: the deployer o (RE-004-node115-spot-deployer-check) | different body: 170 bytes built, 786 in the node |
 | `node115_spot_deploy_handlers::state::check_deployer::<3358>` | `0x55cee20` | Spot deploy owner check, state with the validator set at +0x4a78: the deployer o (RE-004-node115-spot-deployer-check) | different body: 170 bytes built, 786 in the node |
-| `node115_spot_deploy_handlers::state::enable_aligned::<430>` | `0x55c46c0` | ExM::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47) (RE-006-i3915-disable-quote) | different body: 155 bytes built, 762 in the node |
-| `node115_spot_deploy_handlers::state::enable_aligned::<3358>` | `0x55c49c0` | ExL::quote_off (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47) (RE-006-i3915-disable-quote) | different body: 155 bytes built, 762 in the node |
 | `node115_spot_deploy_handlers::state::register_token::<430>` | `0x55c19f0` | bound to symbol /^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14re (RE-010-node115-spot-deploy-handlers) | different body: 291 bytes built, 1413 in the node |
 | `node115_spot_deploy_handlers::state::register_token::<3358>` | `0x55c1f80` | bound to symbol /^_RINvNtCs[0-9A-Za-z]+_28node115_spot_deploy_handlers5state14re (RE-010-node115-spot-deploy-handlers) | different body: 291 bytes built, 1413 in the node |
 | `node115_spot_deploy_handlers::state::set_annotation::<430>` | `0x55c61c0` | exchange Exchange<A>::spot_deploy_set_token_annotation copy 2 (l1/src/exchange/i (RE-001-node115-first-party-wave9-consolidation) | different body: 278 bytes built, 335 in the node |
