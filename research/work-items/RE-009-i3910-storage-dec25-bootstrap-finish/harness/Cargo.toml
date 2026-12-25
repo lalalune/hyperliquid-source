@@ -1,0 +1,21 @@
+[workspace]
+members = ["base", "node"]
+
+[package]
+name = "bootstrap-finish"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+base = { path = "base" }
+node = { path = "node" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.node]
+codegen-units = 9
