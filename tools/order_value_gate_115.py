@@ -561,6 +561,9 @@ class Machine:
         if value is None:
             self.flags = None
             return None
+        count &= 63 if bits == 64 else 31
+        if count == 0:
+            return value
         if kind == 5 and bits == 64:
             if value.a:
                 result = self.form(value.a, value.c, value.k + count)
@@ -576,7 +579,15 @@ class Machine:
             result = (value.v << count) & ((1 << bits) - 1)
         else:
             fail(f"shift form {kind} width {bits} at {self.pc:#x}")
-        self.flags = [None, result == 0, bool(result >> (bits - 1)), None]
+        source = value.v & ((1 << bits) - 1)
+        if kind == 4:
+            cf = bool(source >> (bits - count) & 1) if count <= bits else False
+        else:
+            cf = bool(source >> (count - 1) & 1) if count <= bits else False
+        of = None
+        if count == 1:
+            of = bool(result >> (bits - 1)) != cf if kind == 4 else bool(source >> (bits - 1))
+        self.flags = [cf, result == 0, bool(result >> (bits - 1)), of]
         return const(result)
 
     def multiply(self, left, right, bits):
