@@ -38,19 +38,8 @@ _decode = mat.decode
 
 
 def decode16(code, va):
-    """mat.decode plus the 66-prefixed 16-bit immediates of c7 /0 and 81 /n."""
-    form = _decode(code, va)
-    if form["op"] == 0xc7 and form["p66"]:
-        at = form["len"] - 4
-        form["imm"] = struct.unpack_from("<h", code, at)[0]
-        form["len"] = at + 2
-        form["bytes"] = bytes(code[:form["len"]])
-    elif form["op"] == 0x81 and form["p66"]:
-        at = form["len"] - 4
-        form["imm"] = struct.unpack_from("<h", code, at)[0]
-        form["len"] = at + 2
-        form["bytes"] = bytes(code[:form["len"]])
-    return form
+    """mat.decode already handles 66-prefixed 16-bit immediates of c7 /0 and 81 /n."""
+    return _decode(code, va)
 
 
 mat.decode = decode16
