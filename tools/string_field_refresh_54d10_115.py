@@ -92,6 +92,16 @@ def assign_produced(dest, produced):
     _check(dest, "dest")
     _check(produced, "produced")
     frees = []
+    if dest is produced:
+        # Self-assignment: the produced temp is the destination
+        # itself, so the move path below would free the old heap
+        # buffer and then hand that same buffer back as the new
+        # destination -- a free of the buffer the refreshed field
+        # still points at. Assigning a value to itself changes
+        # nothing and frees nothing, on either form.
+        return {"data": dest["data"], "heap": dest["heap"],
+                "capacity": (_qword("capacity", dest["capacity"])
+                             if dest["heap"] else None)}, frees
     if produced["heap"]:
         # Move path (routine: destination short-form + heap produced,
         # or destination heap + heap produced).
