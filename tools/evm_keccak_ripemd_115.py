@@ -971,16 +971,6 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op in ("btr", "btsr") and row.a[0] == "m" and row.b[0] == "r":
-            # A register index into memory is a signed bit offset from the base
-            # address; it is not masked to the operand width.
-            index = self.get(row.b, width)
-            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
-            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
-            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
-            self.cf = bool(byte & mask)
-            if op == "btsr":
-                self.memory.write(addr, 1, byte | mask)
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
