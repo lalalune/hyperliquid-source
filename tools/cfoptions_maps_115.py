@@ -429,7 +429,25 @@ def _emit(entry, value):
         raise ValueError(f"no enum name for value {value!r}")
     if t == 20:
         return ":".join(value)
-    if t in (9, 10, 23):
+    if t == 10:
+        # Kind 10 serializes through the C "%f" conversion (the
+        # 0x60ba600 dispatch modelled in serializer_115, and the
+        # options dump's %f lines for these same ratio fields):
+        # str(value) emitted Python repr spellings instead --
+        # '0.1' for 0.1, '1e+20', 'True' for a bool, and 'nan'
+        # with the sign dropped for a negative NaN, where glibc
+        # prints '-nan'. A non-number crashed or spelled text
+        # no double field holds.
+        if type(value) not in (int, float):
+            raise ValueError(f"bad type 10 value: {value!r}")
+        try:
+            value = float(value)
+        except OverflowError:
+            raise ValueError(f"bad type 10 value: {value!r}") from None
+        if math.isnan(value):
+            return "-nan" if math.copysign(1.0, value) < 0 else "nan"
+        return "%f" % value
+    if t in (9, 23):
         return str(value)
     raise ValueError(f"type {t} has no built-in scalar emit: {value!r}")
 
