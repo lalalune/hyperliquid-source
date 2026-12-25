@@ -1,0 +1,41 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+04306afb62e89ca9336fd14710c712888f7dba2f4c317dda4cc03334542b3bae  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/Cargo.lock
+3846b69cc12e551459f047460c41e487a054fd746b608efb669de218d742412c  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/Cargo.toml
+410ff0d7920cfdf6f0c6db285815a196fe70bb7013a60e3bd2e892cd344c3888  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/app/src/main.rs
+746d6313bf215a6b06086e4d55dfa091b6d148b6064628bc65db3cbfad353113  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/base/src/fu.rs
+7409a28af2a1dc8b35b1912749f78c18f9b2bb1ef443f3bfa37932554191236a  research/work-items/RE-009-i3910-storage-checkpoint-group/harness/db/src/db_hub.rs
+    Finished `release` profile [optimized] target(s) in 2m 39s
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5 librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9 libsnappy.a
+40bffd0a098387368b16b992abd5f7cf43c0fa2f05cabe5a6d483719554adfda liblz4.so.1
+0a2128bc10841fb29e76d08d945864dfb0b6a66da5df6df5d8299197439e54bb libzstd.so.1
+9b64150b28505a33d6bc3ecf709c279f6de97a1c184dbda65d06ee4537f6d286 libz.so.1
+218c4abdabce31161f3c2778762986d1fe06633705c7eb004a740946a5ccdfff libbz2.so
+e4ac4eda007248ae18855a33095e2bed1cc8b2e2b0bd78f6160e635858bad67d  original/normal.elf
+rust-lld: error: undefined symbol: rocksdb_block_based_options_create
+rust-lld: error: undefined symbol: rocksdb_block_based_options_destroy
+rust-lld: error: undefined symbol: rocksdb_block_based_options_set_block_cache
+rust-lld: error: undefined symbol: rocksdb_block_based_options_set_block_size
+rust-lld: error: undefined symbol: rocksdb_cache_create_lru
+rust-lld: error: undefined symbol: rocksdb_cache_destroy
+rust-lld: error: undefined symbol: rocksdb_checkpoint_create
+rust-lld: error: undefined symbol: rocksdb_checkpoint_object_create
+rust-lld: error: undefined symbol: rocksdb_checkpoint_object_destroy
+rust-lld: error: undefined symbol: rocksdb_close
+rust-lld: error: undefined symbol: rocksdb_column_family_handle_destroy
+rust-lld: error: undefined symbol: rocksdb_env_destroy
+rust-lld: error: undefined symbol: rocksdb_open
+rust-lld: error: undefined symbol: rocksdb_open_column_families
+rust-lld: error: undefined symbol: rocksdb_options_create
+rust-lld: error: undefined symbol: rocksdb_options_destroy
+rust-lld: error: undefined symbol: rocksdb_options_set_block_based_table_factory
+rust-lld: error: undefined symbol: rocksdb_options_set_create_if_missing
+rust-lld: error: undefined symbol: rocksdb_options_set_write_buffer_size
+rust-lld: error: undefined symbol: rocksdb_property_value

@@ -1,0 +1,132 @@
+RE-009 #3910 checkpoint diagnostics | static Linux node #115 | synthetic Rust fixtures only
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+Offline build inputs from 60ec7a248f7f44130c846f712942d8bd621179e3 over root 7f21f18d2f99514a8d8d5c84635931ecb883bada
+94a39b849ae392a5c159d6f0ca74d8a2ee3e9d59627ddee4a704761af26e76ae  research/work-items/RE-009-node115-checkpoint-scan-errors/Cargo.lock
+5b02da96388f5bd4a290168a202e60b7e452abb89f0d0e419e044aba83af7eee  research/work-items/RE-009-node115-checkpoint-scan-errors/Cargo.toml
+9cd11e8848566ac79dadd7f5e13e8efe54c2a614fabc121ac44897c5031e7b52  research/work-items/RE-009-node115-checkpoint-home-selection/Cargo.toml
+b21288752c0e73b2ac683bf8102f0c0cd2b8361173a3fc48ab2d5e938ca72ce0  research/work-items/RE-009-node115-checkpoint-home-selection/markers.rs
+84ced792cf43c8e8d51a05eb1df2c27222af38c654f12f59407e6370c2921903  src/node115-base/src/numeric_paths.rs
+66464a3c722b98828efa34149de3fe80d89833be8ba18a0a1f193778bbf5bde0  src/node115-base/src/limited_display.rs
+46f79473159857b36777e3e034eefc0864a8878cdc4e7d352f6e3efe35762cd4  src/node115-db/src/db_home.rs
+578f67aae41ae764903afc7aae9dc48e2da02568c11e23f3a08ea872f32cf56f  src/node115-db/src/db_home/checkpoint.rs
+df12fa2a0293a41151a0118acb7c4c9b10852e4c843678bb22758c8f18de2168  src/node115-db/src/owned_db_home/build_mode.rs
+f1e1f5b50251e211e38d5a79b3a931aeb67945c75b8108bbc02587db3c39358e  packet/build.sh
+5ba60c81c977c15dee92bcde31bde02ece6f88afd7c73645c1a97a0a2ef02058  packet/scan.rs
+711c14cf82b7f90ade6a638b37e08a176a6075acc6218c94f750aa3c5f81f534  packet/paths.rs
+9415bd147237dec323845fb19dc86f597b97add725cab1bbe4bf496903c0f4f8  packet/objects.py
+5876d812b0198d10e83984ad5c0ca2d1951345fd17deb345806f5846cba82695  packet/audit.py
+Selected negative experiments. Columns give section bytes and the leading six SHA256 digits.
+run-32-275-220-0.1 scan 3656 3f0123 select 518 6e7032 select 4187 18493e mark 403 021a11 entries 585 45a2e7 set 181 1af2b4 debug 205 d07b4f debug 205 d07b4f debug 205 f33607 step 502 50ab8f step 502 50ab8f
+run-32-225-220-0.1 scan 2960 3ad766 select 518 6e7032 select 3467 2a55a6 mark 403 021a11 entries 159 555b58 set 263 44774d debug 205 d07b4f debug 205 d07b4f debug 205 f33607 step 502 50ab8f step 502 50ab8f
+run-32-255-220-0.1 scan 2960 3ad766 select 518 6e7032 select 3467 2a55a6 mark 403 021a11 entries 585 45a2e7 set 263 44774d debug 205 d07b4f debug 205 d07b4f debug 205 f33607 step 502 50ab8f step 502 50ab8f
+run-24-250-200-0.3 scan 2960 3ad766 select 518 6e7032 select 3467 2a55a6 mark 403 021a11 entries 585 45a2e7 set 181 1af2b4 debug 205 d07b4f debug 205 d07b4f debug 205 f33607 step 502 50ab8f step 502 50ab8f
+bash ../packet/build.sh a
+    Finished `release` profile [optimized] target(s) in 3m 09s
+checkpoint outer dir does not exist <home>/checkpoint
+no checkpoints to load: {}
+no checkpoints to load: {"<home>/checkpoint/18446744073709551616", "<home>/checkpoint/3x"}
+unable to load any current checkpoint from ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"] ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"]
+completed [7, 7, 7, 0]
+completed [18446744073709551615, 7, 7, 7, 0]
+PASS both selectors, marker names, aliases, range and rejection cases
+fbeab154f7a9e4f02cea88d9e8bd512cd20d42945975ab38c3e6a3116368f09c  work/checkpoint-context-a/sections.json
+bash ../packet/build.sh b
+    Finished `release` profile [optimized] target(s) in 6m 25s
+checkpoint outer dir does not exist <home>/checkpoint
+no checkpoints to load: {}
+no checkpoints to load: {"<home>/checkpoint/18446744073709551616", "<home>/checkpoint/3x"}
+unable to load any current checkpoint from ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"] ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"]
+completed [7, 7, 7, 0]
+completed [18446744073709551615, 7, 7, 7, 0]
+PASS both selectors, marker names, aliases, range and rejection cases
+fbeab154f7a9e4f02cea88d9e8bd512cd20d42945975ab38c3e6a3116368f09c  work/checkpoint-context-b/sections.json
+Fresh Rust inputs and fixtures checked
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 -B audit.py --registry --sections work/checkpoint-context-a/sections.json
+RE-009 #3910 checkpoint diagnostics, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Object record fbeab154f7a9e4f02cea88d9e8bd512cd20d42945975ab38c3e6a3116368f09c
+Both holdouts agree, disjoint instruction witnesses 69
+0x23377f0 set raw 170, placed 181/181, fields 3, masks 0, FDE 40, alternate bindings 14
+0x25f8440 entries raw 533, placed 585/585, fields 14, masks 0, FDE 76, alternate bindings 16
+0x41c6d50 entries raw 533, placed 585/585, fields 14, masks 0, FDE 76, alternate bindings 16
+0x457dcf0 set raw 169, placed 181/181, fields 3, masks 0, FDE 40, alternate bindings 14
+0x50ede10 entries raw 532, placed 585/585, fields 14, masks 0, FDE 76, alternate bindings 16
+0x5431b10 set raw 169, placed 181/181, fields 3, masks 0, FDE 40, alternate bindings 14
+0x25d3f20 inline raw 3069, placed 3467/3467, fields 102, FDE 84, LSDA 204
+0x4468c20 select raw 448, placed 518/518, fields 18, FDE 80, LSDA 36
+0x4468e30 scan raw 2632, placed 2960/2960, fields 84, FDE 84, LSDA 160
+0x59ffa30 inline raw 3137, placed 3467/3467, fields 102, FDE 84, LSDA 204
+Scan helper forms 15 qualified of 18 excluding separately placed set and writer
+Six existing storage dependencies retain their owners and extents
+51f9b84f9384712a214ce1267bab25c98605ed6147f44bd1d2f796853e95fd31 placed.bin
+1cd6bcf632e7b48f32eb204d5067647f2a695467a08f1e7b50b2986ffaf514a4 comparison.json
+PASS caller and formatter holdouts, runtime table, metadata, mutation controls
+python3 -B audit.py --registry --sections work/checkpoint-context-b/sections.json
+RE-009 #3910 checkpoint diagnostics, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Object record fbeab154f7a9e4f02cea88d9e8bd512cd20d42945975ab38c3e6a3116368f09c
+Both holdouts agree, disjoint instruction witnesses 69
+0x23377f0 set raw 170, placed 181/181, fields 3, masks 0, FDE 40, alternate bindings 14
+0x25f8440 entries raw 533, placed 585/585, fields 14, masks 0, FDE 76, alternate bindings 16
+0x41c6d50 entries raw 533, placed 585/585, fields 14, masks 0, FDE 76, alternate bindings 16
+0x457dcf0 set raw 169, placed 181/181, fields 3, masks 0, FDE 40, alternate bindings 14
+0x50ede10 entries raw 532, placed 585/585, fields 14, masks 0, FDE 76, alternate bindings 16
+0x5431b10 set raw 169, placed 181/181, fields 3, masks 0, FDE 40, alternate bindings 14
+0x25d3f20 inline raw 3069, placed 3467/3467, fields 102, FDE 84, LSDA 204
+0x4468c20 select raw 448, placed 518/518, fields 18, FDE 80, LSDA 36
+0x4468e30 scan raw 2632, placed 2960/2960, fields 84, FDE 84, LSDA 160
+0x59ffa30 inline raw 3137, placed 3467/3467, fields 102, FDE 84, LSDA 204
+Scan helper forms 15 qualified of 18 excluding separately placed set and writer
+Six existing storage dependencies retain their owners and extents
+51f9b84f9384712a214ce1267bab25c98605ed6147f44bd1d2f796853e95fd31 placed.bin
+1cd6bcf632e7b48f32eb204d5067647f2a695467a08f1e7b50b2986ffaf514a4 comparison.json
+PASS caller and formatter holdouts, runtime table, metadata, mutation controls
+Additional offline build against source changes through 0322ece6468d8e050a4cdd7c50ffac8d6f66ef17
+d0909ae540d21f771655e7c65db455bdb43eebabf13860a20c4b0da3d37c94d9  packet/Cargo.lock
+173dfa3546823916f46cef0e14783ddd9076ab2661daf413fdf924bfc97ccdb1  packet/build.sh
+0bb9638587a7930fbe0aef80c67887df0c77255509e9916d0e0545f02763479d  now/src/node115-db/Cargo.toml
+e6f9b88d8730341e6ad41f2a31623f68393f8ac4a7ee8f3ee029427711d70b77  now/src/node115-db/src/db_home/publish.rs
+d7eb8c4bce681b4dd1dfc2c98c649754390775f38f4796d491948ddbb53aa2ef  now/src/node115-db/vendor/shlex-1.3.0/Cargo.toml
+Recheck original lock failure, then reproduce the supplemental lock offline in scratch
+error: cannot update the lock file now/work/lock-check/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 (now/src/node115-db/vendor/shlex-1.3.0)
+PASS generated lock equals packet lock
+bash ../packet/build.sh a
+python3 -B audit.py --registry --sections work/checkpoint-context-a/sections.json
+    Finished `release` profile [optimized] target(s) in 3m 43s
+checkpoint outer dir does not exist <home>/checkpoint
+no checkpoints to load: {}
+no checkpoints to load: {"<home>/checkpoint/18446744073709551616", "<home>/checkpoint/3x"}
+unable to load any current checkpoint from ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"] ["<home>/checkpoint/18446744073709551615", "<home>/checkpoint/10", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/7", "<home>/checkpoint/0"]
+completed [7, 7, 7, 0]
+completed [18446744073709551615, 7, 7, 7, 0]
+PASS both selectors, marker names, aliases, range and rejection cases
+3190c9b79ce1c4259d2275096586d715e06e0833a7c0565d2b62cf32d0ddd376  now/work/checkpoint-context-a/sections.json
+RE-009 #3910 checkpoint diagnostics, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Object record 3190c9b79ce1c4259d2275096586d715e06e0833a7c0565d2b62cf32d0ddd376
+Both holdouts agree, disjoint instruction witnesses 69
+0x23377f0 set raw 170, placed 181/181, fields 3, masks 0, FDE 40, alternate bindings 14
+0x25f8440 entries raw 533, placed 585/585, fields 14, masks 0, FDE 76, alternate bindings 16
+0x41c6d50 entries raw 533, placed 585/585, fields 14, masks 0, FDE 76, alternate bindings 16
+0x457dcf0 set raw 169, placed 181/181, fields 3, masks 0, FDE 40, alternate bindings 14
+0x50ede10 entries raw 532, placed 585/585, fields 14, masks 0, FDE 76, alternate bindings 16
+0x5431b10 set raw 169, placed 181/181, fields 3, masks 0, FDE 40, alternate bindings 14
+0x25d3f20 inline raw 3069, placed 3467/3467, fields 102, FDE 84, LSDA 204
+0x4468c20 select raw 448, placed 518/518, fields 18, FDE 80, LSDA 36
+0x4468e30 scan raw 2632, placed 2960/2960, fields 84, FDE 84, LSDA 160
+0x59ffa30 inline raw 3137, placed 3467/3467, fields 102, FDE 84, LSDA 204
+Scan helper forms 15 qualified of 18 excluding separately placed set and writer
+Six existing storage dependencies retain their owners and extents
+51f9b84f9384712a214ce1267bab25c98605ed6147f44bd1d2f796853e95fd31 placed.bin
+1cd6bcf632e7b48f32eb204d5067647f2a695467a08f1e7b50b2986ffaf514a4 comparison.json
+PASS caller and formatter holdouts, runtime table, metadata, mutation controls

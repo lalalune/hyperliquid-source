@@ -1,0 +1,120 @@
+external
+7Current4save 1074 False _ZN20current_evm_snapshot7Current4save17h701b357373948162E
+---
++++
+@@ -135,3 +135,3 @@
+ mov ecx, 2
+-call local
++call qword ptr [rip]
+ test rbx, rbx
+7sidecar 271 True _ZN20current_evm_snapshot7Current7sidecar17h034d24769d7e7252E
+15account_element 384 True _ZN23node115_checkpoint_hash15account_element17he76a002ea347f24cE
+15storage_element 312 True _ZN23node115_checkpoint_hash15storage_element17hcbc06a85de607452E
+16contract_element 351 True _ZN23node115_checkpoint_hash16contract_element17h698e4badf2645bcfE
+14checkpoint_evm 564 False _ZN20current_evm_snapshot6db_hub14checkpoint_evm17h849ec46e8b4e7c04E
+---
++++
+@@ -10,3 +10,3 @@
+ mov rdi, rsp
+-call local
++call qword ptr [rip]
+ mov rdx, qword ptr [rsp + 8]
+@@ -15,3 +15,3 @@
+ mov esi, 2
+-call local
++call qword ptr [rip]
+ mov r12, qword ptr [rsp + 0x20]
+@@ -68,3 +68,3 @@
+ mov rdx, r15
+-call local
++call qword ptr [rip]
+ mov r15, qword ptr [rsp + 0x20]
+@@ -74,3 +74,3 @@
+16checkpoint_shard 843 False _ZN20current_evm_snapshot6db_hub16checkpoint_shard17h7dd02e6dbe67590fE
+---
++++
+@@ -84,3 +84,3 @@
+ mov rsi, r13
+-call local
++call qword ptr [rip]
+ test rax, rax
+@@ -111,3 +111,3 @@
+ mov rcx, rbx
+-call local
++call qword ptr [rip]
+ mov r14, qword ptr [rsp + 0x10]
+local1
+6direct 841 False _ZN20current_evm_snapshot6direct17hb3a2b0b7cb14c0feE
+---
++++
+@@ -6,6 +6,7 @@
+ push rbx
+-sub rsp, 0x58
+-mov r13d, ecx
+-mov rbx, rdx
+-mov r14, rsi
++sub rsp, 0x68
++mov r13d, r8d
++mov rbx, rcx
++mov r14, rdx
++mov rbp, rsi
+ mov r15, rdi
+@@ -14,5 +15,5 @@
+ mov r12, rax
+-mov ebp, edx
+-mov qword ptr [rsp + 8], r14
+7Current4save 1079 False _ZN20current_evm_snapshot7Current4save17h701b357373948162E
+---
++++
+@@ -127,3 +127,2 @@
+ mov rsi, qword ptr [r15 + 0x1b18]
+-add rsi, 0x10
+ mov r14, qword ptr [rsp + 0x18]
+@@ -131,6 +130,7 @@
+ je local
+-mov rdi, rsi
+-mov rsi, r14
+-mov rdx, rbx
+-mov ecx, 2
++mov rdi, qword ptr [rsi + 0x28]
++mov rsi, qword ptr [rsi + 0x30]
++mov rdx, r14
++mov rcx, rbx
++mov r8d, 2
+ call local
+7sidecar 271 True _ZN20current_evm_snapshot7Current7sidecar17h034d24769d7e7252E
+15account_element 384 True _ZN23node115_checkpoint_hash15account_element17he76a002ea347f24cE
+15storage_element 312 True _ZN23node115_checkpoint_hash15storage_element17hcbc06a85de607452E
+16contract_element 351 True _ZN23node115_checkpoint_hash16contract_element17h698e4badf2645bcfE
+14checkpoint_evm 564 False _ZN20current_evm_snapshot6db_hub14checkpoint_evm17h849ec46e8b4e7c04E
+---
++++
+@@ -10,3 +10,3 @@
+ mov rdi, rsp
+-call local
++call qword ptr [rip]
+ mov rdx, qword ptr [rsp + 8]
+@@ -15,3 +15,3 @@
+ mov esi, 2
+-call local
++call qword ptr [rip]
+ mov r12, qword ptr [rsp + 0x20]
+@@ -68,3 +68,3 @@
+ mov rdx, r15
+-call local
++call qword ptr [rip]
+ mov r15, qword ptr [rsp + 0x20]
+@@ -74,3 +74,3 @@
+16checkpoint_shard 843 False _ZN20current_evm_snapshot6db_hub16checkpoint_shard17h7dd02e6dbe67590fE
+---
++++
+@@ -84,3 +84,3 @@
+ mov rsi, r13
+-call local
++call qword ptr [rip]
+ test rax, rax
+@@ -111,3 +111,3 @@
+ mov rcx, rbx
+-call local
++call qword ptr [rip]
+ mov r14, qword ptr [rsp + 0x10]

@@ -1,0 +1,176 @@
+{
+  "controls": {
+    "changed_byte": 131,
+    "changed_cfa": 1,
+    "changed_cie": 1,
+    "changed_displacement_bit": 32,
+    "changed_lsda": 1,
+    "other_destination": 84
+  },
+  "forecast_sha256": "6eb290fd3e8560484d3d38e56f68aa63a843db1de6e6f50fd374eb33efe6652a",
+  "placed_sha256": "cd447aeed9cdd64521b76749fdc2350e238e186b061b446d587d67d6dadd4c41",
+  "post_reveal": true,
+  "records": [
+    {
+      "accepted": true,
+      "comparison": {
+        "bytes": 131,
+        "equal_non_relocation_bytes": 131,
+        "non_relocation_bytes": 131,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [],
+        "raw_equal": true,
+        "raw_equal_bytes": 131,
+        "relocation_bytes": 0,
+        "relocation_qualified": true
+      },
+      "end": 62409363,
+      "family": "shapes",
+      "fields": [
+        {
+          "addend": -4,
+          "kind": 4,
+          "match": true,
+          "observed": 56938224,
+          "observed_bytes": "a084acff",
+          "offset": 60,
+          "predicted": 56938224,
+          "predicted_bytes": "a084acff",
+          "proof": [
+            "local constructor run, no mixed GOT binding"
+          ],
+          "role": "near_children"
+        }
+      ],
+      "frame": {
+        "comparison": "equal",
+        "compiler": {
+          "cfa": "0400000000420e10410e18440e3083038e0202600e18410e10420e08410e3000",
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "filters": {},
+          "lsda": "ffff010c0040000040086b00483b0000",
+          "personality": "rust_eh_personality",
+          "range": 131,
+          "sites": [
+            [
+              0,
+              64,
+              0,
+              0
+            ],
+            [
+              64,
+              8,
+              107,
+              0
+            ],
+            [
+              72,
+              59,
+              0,
+              0
+            ]
+          ],
+          "start": 62409232,
+          "types": []
+        },
+        "differences": [],
+        "native": {
+          "cfa": "0400000000420e10410e18440e3083038e0202600e18410e10420e08410e3000",
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "cie_va": 17028612,
+          "fde": 19133056,
+          "filters": {},
+          "lsda": "ffff010c0040000040086b00483b0000",
+          "lsda_va": 3099728,
+          "personality": "rust_eh_personality",
+          "range": 131,
+          "sites": [
+            [
+              0,
+              64,
+              0,
+              0
+            ],
+            [
+              64,
+              8,
+              107,
+              0
+            ],
+            [
+              72,
+              59,
+              0,
+              0
+            ]
+          ],
+          "start": 62409232,
+          "types": []
+        }
+      },
+      "id": "node115-fp-elf-root-shape-3b84a10",
+      "predecessor": {
+        "bytes": 131,
+        "equal_non_relocation_bytes": 127,
+        "non_relocation_bytes": 127,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          60,
+          61,
+          62,
+          63
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 127,
+        "relocation_bytes": 4,
+        "relocation_qualified": true
+      },
+      "prior_sha256": "badb74f6eb06c2371e53c80ebf0c5341366139a5d13e97f2dda0a7b52c45bbac",
+      "raw_equal_bytes": 131,
+      "relocations": [],
+      "size": 131,
+      "source_body_sha256": "cd447aeed9cdd64521b76749fdc2350e238e186b061b446d587d67d6dadd4c41",
+      "source_length": 131,
+      "source_offset": 0,
+      "start": 62409232,
+      "target_body_sha256": "cd447aeed9cdd64521b76749fdc2350e238e186b061b446d587d67d6dadd4c41",
+      "trial": {
+        "comparison": {
+          "bytes": 131,
+          "equal_non_relocation_bytes": 131,
+          "non_relocation_bytes": 131,
+          "non_relocation_difference_offsets": [],
+          "raw_difference_offsets": [],
+          "raw_equal": true,
+          "raw_equal_bytes": 131,
+          "relocation_bytes": 0,
+          "relocation_qualified": true
+        },
+        "differences": [],
+        "masks": [],
+        "sha256": "cd447aeed9cdd64521b76749fdc2350e238e186b061b446d587d67d6dadd4c41"
+      }
+    }
+  ],
+  "stage": "stream",
+  "summary": {
+    "attempts": 1,
+    "bytes": 131,
+    "complete": 1,
+    "frame_equal": 1,
+    "frame_padding": 0,
+    "open": 0,
+    "prior": 127,
+    "proposed": 1,
+    "proposed_bytes": 131,
+    "proposed_prior": 127,
+    "proposed_raw": 131,
+    "raw": 131,
+    "sites": 3,
+    "subjects": 1,
+    "successes": 1,
+    "unmasked": 1
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

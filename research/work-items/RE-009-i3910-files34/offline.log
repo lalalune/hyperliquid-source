@@ -1,0 +1,42 @@
+--- wave4.log ---
+PASS: 193/193 storage windows upgraded (84503 B, 0 mismatches, 1212/2247 relocs placed zero-peeking, +4681 raw-eq B, 34/193 newly 100% raw-equal (3550 B), witness_overlap=0, negative controls: 193 trunc, 193x6 shift (1158), 193 bitflip, 193 VA+1, 193 reversibility)
+
+--- replay.log ---
+Verified linked build joined cfc74f0807158996983b29fa35bfe9e7ec08979dfd82bc4f5fbf4315910608a2
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Identical predictions with all 24 intervals erased using 00 and cc
+directories 0x1501290 203 bytes, original 189 previous 193 now 203 fields 4
+parent 0x15020f0 210 bytes, original 186 previous 198 now 210 fields 6
+non_dirs 0x15021d0 203 bytes, original 189 previous 193 now 203 fields 4
+write_error 0x15026e0 132 bytes, original 103 previous 111 now 132 fields 9
+remove 0x1502b80 530 bytes, original 429 previous 429 now 530 fields 27
+move 0x1502da0 482 bytes, original 422 previous 446 now 482 fields 16
+literal 0x43caba 31 raw bytes
+literal 0x446b0f 6 raw bytes
+literal 0x465a0c 2 raw bytes
+Unwind records already registered 15 bytes 459
+Comparison {'bytes': 1760, 'unplaced': 1518, 'previous': 1570, 'now': 1760, 'fields': 66, 'remaining': 53}
+Rejected 3010 {'bit_at_each_byte': 2258, 'wrong_extent': 48, 'wrong_start': 144, 'masked_operand': 66, 'same_shape_aliased_target': 468, 'opposite_source_predicate': 2, 'swapped_collectors': 2, 'swapped_wrappers': 2, 'misaligned_witness': 3, 'wrong_dynamic_addend': 3, 'unterminated_format': 1, 'different_linked_child': 13}
+Live registry {'predecessor': 6}
+PASS six full Foundation bodies, 39 literal bytes and 15 existing unwind records. No execution.
+
+--- check-reg.log ---
+byte_progress windows 6 rows 1760 raw bytes, 0 relocation bytes
+byte_progress data_windows 3 rows 39 raw bytes, 0 relocation bytes
+Live registry {'placed': 6, 'data': 3}
+Changed predecessor and shortened data rejected
+
+--- unit.log ---
+test_changed_mode_is_not_matched (tests.test_node_runtime_node_time_lock_directory_115.NodeTimeLockDirectory.test_changed_mode_is_not_matched) ... ok
+test_manifest (tests.test_node_runtime_node_time_lock_directory_115.NodeTimeLockDirectory.test_manifest) ... ok
+test_rebuild_reproduces_committed_evidence (tests.test_node_runtime_node_time_lock_directory_115.NodeTimeLockDirectory.test_rebuild_reproduces_committed_evidence) ... ok
+test_redirected_operands_are_rejected (tests.test_node_runtime_node_time_lock_directory_115.NodeTimeLockDirectory.test_redirected_operands_are_rejected) ... ok
+test_unchanged_operands_pass (tests.test_node_runtime_node_time_lock_directory_115.NodeTimeLockDirectory.test_unchanged_operands_pass) ... ok
+test_manifest_integrity (tests.test_storage_i3910_relocations_wave4_115.StorageRelocationsWave4Test.test_manifest_integrity) ... ok
+test_rebuild_and_negative_controls (tests.test_storage_i3910_relocations_wave4_115.StorageRelocationsWave4Test.test_rebuild_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 15.153s
+
+OK
+

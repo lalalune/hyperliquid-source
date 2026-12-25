@@ -15,9 +15,8 @@
 //! | `Database::block_hash`            | [`EvmDatabase::block_hash`]  |
 //! | `DatabaseCommit::commit`          | [`EvmDatabaseCommit::commit`]|
 //!
-//! Non-claims: the persisted value encoding of `Ea`/`Ec`/`Es` records and the per-write
-//! `LtHash` element encoding are not recovered, so [`EvmStateAdapter`] commits do not touch
-//! `lt_hashes` (the caller owns checkpoint hashing).
+//! Commits update logical records and their checkpoint accumulators in memory.
+//! The persisted table wire encoding is outside this adapter.
 
 use crate::fork_state::{EvmAccountRecord, EvmStateAdapter};
 use crate::u256::U256;
@@ -73,13 +72,14 @@ pub trait EvmDatabase {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AccountChange {
     pub address: Address,
-    /// `None` deletes the account, and all of its storage if `clear_storage` is set.
+    /// `None` and a normalized empty result both erase the account and its storage.
     pub info: Option<AccountInfo>,
     /// Drop every existing storage slot before applying `storage` (account re-created or destroyed).
     pub clear_storage: bool,
     /// Final values; zero deletes the slot.
     pub storage: Vec<(U256, U256)>,
-    /// Newly deployed runtime code keyed by `info.code_hash`.
+    /// A nonempty deployment uses the supplied hash, deriving it from the code
+    /// only when the hash is zero or `KECCAK_EMPTY`.
     pub new_code: Option<Vec<u8>>,
 }
 
@@ -134,19 +134,32 @@ impl EvmDatabaseCommit for EvmStateAdapter {
             }
         }
         for change in changes.accounts {
-            let Some(info) = change.info else {
+            let Some(mut info) = change.info else {
                 // 0x38c2a40 and 0x38c3240 both delete everything under the address.
                 self.remove_account_and_storage(&change.address);
                 continue;
             };
+            // 0x38c2a87..0x38c2b5c. Empty code is dropped. A supplied nonempty
+            // key bypasses the lazy hash computation, even for an occupied row.
+            if info.code_hash == [0; 32] {
+                info.code_hash = KECCAK_EMPTY;
+            }
+            if let Some(code) = change.new_code.filter(|code| !code.is_empty()) {
+                if info.code_hash == KECCAK_EMPTY {
+                    info.code_hash = keccak256(&code);
+                }
+                self.insert_code(info.code_hash, code);
+            }
+            // 0x38c2cf0 erases the account and its 20-byte prefix. The caller
+            // branches past slot writes at 0x38c3497 on this same result.
+            if info.is_empty() {
+                self.remove_account_and_storage(&change.address);
+                continue;
+            }
             if change.clear_storage {
                 self.clear_account_storage(&change.address);
             }
-            if let Some(code) = change.new_code {
-                debug_assert_eq!(keccak256(&code), info.code_hash);
-                self.insert_code(info.code_hash, code);
-            }
-            let code_hash = if info.code_hash == KECCAK_EMPTY { [0u8; 32] } else { info.code_hash };
+            let code_hash = if info.code_hash == KECCAK_EMPTY { [0; 32] } else { info.code_hash };
             self.set_account(
                 change.address,
                 EvmAccountRecord {
@@ -196,11 +209,11 @@ mod tests {
         assert_eq!(EvmDatabase::storage(&st, &a, &U256::from_u64(8)), U256::ZERO);
         assert!(EvmDatabase::basic(&st, &[2u8; 20]).is_none());
 
-        // Re-create: clear storage, then delete.
+        // A nonempty replacement clears old storage before a later deletion.
         st.commit(StateChanges {
             accounts: vec![AccountChange {
                 address: a,
-                info: Some(AccountInfo::empty()),
+                info: Some(AccountInfo { nonce: 1, ..AccountInfo::empty() }),
                 clear_storage: true,
                 storage: vec![],
                 new_code: None,
@@ -208,7 +221,7 @@ mod tests {
         })
         .unwrap();
         assert_eq!(EvmDatabase::storage(&st, &a, &U256::from_u64(7)), U256::ZERO);
-        assert!(EvmDatabase::basic(&st, &a).unwrap().is_empty());
+        assert_eq!(EvmDatabase::basic(&st, &a).unwrap().nonce, 1);
         st.commit(StateChanges {
             accounts: vec![AccountChange {
                 address: a,

@@ -1,0 +1,21 @@
+[package]
+name = "format35"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "format35"
+path = "probe.rs"
+
+[dependencies]
+tikv-jemallocator = { version = "=0.6.1", optional = true }
+
+[features]
+default = ["jemalloc"]
+jemalloc = ["dep:tikv-jemallocator"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+overflow-checks = true

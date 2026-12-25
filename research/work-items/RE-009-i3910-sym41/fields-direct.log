@@ -1,0 +1,10 @@
+First Rust control with harness/fields.rs and harness/field_main.rs
+Rust 1.95.0, Linux, full.sh trial full -Csymbol-mangling-version=v0
+No separately retained Key::visit_seq in the simple deserialize_identifier consumer.
+Counter({('9visit_seq', 105, 1): 8, ('9visit_seq', 116, 1): 4, ('9any_inner', 2066, 0): 1, ('9any_inner', 1906, 0): 1, ('9any_inner', 1903, 0): 1, ('9any_inner', 2236, 0): 1, ('6custom', 154, 0): 1, ('9any_inner', 1975, 0): 1, ('9any_inner', 2038, 0): 1})
+Correction after reading both complete PIEs with nm -S -C
+The zero counted above concerned the retained library objects only.
+20 Key visit_seq methods at 98 bytes each are present in the consumer
+crate in both plain and explicit retention trials. The 105-byte result
+requires keeping the consumer within the library crate in this experiment.
+See layout.json controls for all 60 symbol and length observations.

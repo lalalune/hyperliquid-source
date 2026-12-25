@@ -1,0 +1,26 @@
+warning: creating a shared reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> local/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling rayon_user_rows v0.1.0 (/home/user/storage-1223/joinpeer43/work/research/work-items/RE-002-node115-rayon-user-rows/harness)
+    Finished `release` profile [optimized] target(s) in 5.05s
+6e88f8885be68a53c39056ce6d0a4d5a1706112796cd3488cee222540b5a6d7c  /home/user/storage-1223/joinpeer43/work/baseline-gc/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.0.rcgu.o
+806b6a5449c59edff298343cffe3c867232146eedc4966bf789f582d17f10cce  /home/user/storage-1223/joinpeer43/work/baseline-gc/root/rayon_user_rows-894765cd90870283.rayon_user_rows.a2b0f9bce783929c-cgu.1.rcgu.o
+f710fccbb59a4f03e7db407625477aa7b85c493048eb5d9106c00c892e5625a1  /home/user/storage-1223/joinpeer43/work/baseline-gc/ordinary
+81M	/home/user/storage-1223/joinpeer43/work

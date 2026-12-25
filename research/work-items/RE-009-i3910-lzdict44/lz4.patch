@@ -1,0 +1,51 @@
+--- a/src/node115-db/src/block_reader/block_contents/lz4.rs
++++ b/src/node115-db/src/block_reader/block_contents/lz4.rs
+@@ -36,12 +36,17 @@
+ 
+ // The size prefix is the destination capacity. The release build returns
+ // the actual number of decoded bytes, which may be smaller (0x616c793).
+-pub(super) fn expand(
++pub(super) fn expand(input: &[u8], size: usize, output: &mut Vec<u8>) -> Result<(), ContentsError> {
++    expand_with_dictionary(input, size, output, &[])
++}
++
++pub(super) fn expand_with_dictionary(
+     mut input: &[u8],
+     size: usize,
+     output: &mut Vec<u8>,
++    dictionary: &[u8],
+ ) -> Result<(), ContentsError> {
+-    if size == 0 && input != [0] {
++    if dictionary.len() > i32::MAX as usize || output.len() > size || (size == 0 && input != [0]) {
+         return Err(InvalidLz4);
+     }
+     loop {
+@@ -62,7 +67,7 @@
+             return Err(InvalidLz4);
+         }
+         let distance = usize::from(u16::from_le_bytes([rest[0], rest[1]]));
+-        if distance == 0 || distance > output.len() {
++        if distance == 0 {
+             return Err(InvalidLz4);
+         }
+         input = &rest[2..];
+@@ -72,6 +77,19 @@
+         if remaining > space - 5 {
+             return Err(InvalidLz4);
+         }
++        // The table dictionary immediately precedes byte zero of this block.
++        // The u16 distance can address at most its last 65,535 bytes.
++        if distance > output.len() {
++            let back = distance - output.len();
++            let start = dictionary.len().checked_sub(back).ok_or(InvalidLz4)?;
++            let count = remaining.min(back);
++            output.extend_from_slice(&dictionary[start..start + count]);
++            remaining -= count;
++            if remaining == 0 {
++                continue;
++            }
++            // The match crossed the boundary. Its next byte is output[0].
++        }
+         // A short distance repeats the bytes just produced by this same match.
+         let start = output.len() - distance;
+         while remaining != 0 {

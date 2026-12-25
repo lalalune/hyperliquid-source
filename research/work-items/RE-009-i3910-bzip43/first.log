@@ -1,0 +1,23 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+b6e8bebe42fbbe4425f2cafee7e09e62f884c54faf2eb2054662df576cc33db4  src/node115-db/src/block_reader/block_contents/bzip2.rs
+05974eb6141b38feebe8e85b52c9c0955276c9d8faacb4d1ac5a6cf1659b66ba  research/work-items/RE-009-i3910-bzip43/harness.rs
+2311b2944d33427608f5a6c193500e351724fd8f5ce3fae03b3eb9818342a6b2  research/work-items/RE-009-i3910-bzip43/expected.txt
+85b836a519e4fa46f095cf4b35bbf448a0e124dd1bfffb1271c23be5d5a1d729  research/work-items/RE-009-i3910-bzip43/vectors.py
+
+running 1 test
+test bzip2::tests::bzip2_protocol_constants ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+libbzip2 1.0.8, 13-Jul-2019
+35 small-hint pairs, BZ_OK without progress at capacity 0..4 on excess, BZ_STREAM_END leaves tail
+randomized final case 279100 bytes, 513 flips, table wraps
+Traceback (most recent call last):
+  File "/home/user/storage-1223/bzip43/research/work-items/RE-009-i3910-bzip43/vectors.py", line 206, in <module>
+    request("bit error" if want == "invalid" else "accepted mutation", damaged, 0, 65536, want)
+  File "/home/user/storage-1223/bzip43/research/work-items/RE-009-i3910-bzip43/vectors.py", line 37, in request
+    assert result == expected, (label, version, limit, len(frame), frame[:32].hex(),
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ('accepted mutation', 0, 65536, 54, '425a6831314159265359df2abc39000007410060803b8020002129a353d10833', 'invalid', "b'aaaabbbbaaaaaaaaaaabaaaabccceeeeefg'")

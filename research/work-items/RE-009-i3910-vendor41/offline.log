@@ -1,0 +1,100 @@
+build.sh: OK
+rebuild.sh: OK
+harness/Cargo.lock: OK
+harness/Cargo.toml: OK
+harness/src/guards.rs: OK
+harness/src/main.rs: OK
+harness/src/properties.rs: OK
+objects.py: OK
+prediction.json: OK
+frames.json: OK
+0x431e4e0 zero decoded exterior RIP users and zero RELATIVE pointers
+0x431e870 zero decoded exterior RIP users and zero RELATIVE pointers
+1975 bytes, decoder 0x19f0b60, cleanup 0x189f500, first 0x2961160, second 0x2961580, first higher False
+1975 bytes, decoder 0x30c6040, cleanup 0x30273d0, first 0x431e9d0, second 0x431e800, first higher True
+1975 bytes, decoder 0x49d7870, cleanup 0x48736b0, first 0x5ac5fe0, second 0x5ac62f0, first higher False
+2038 bytes, decoder 0x1bd9a40, cleanup 0x189f500, first 0x29618b0, second 0x2961240, first higher True
+2038 bytes, decoder 0x3135300, cleanup 0x30273d0, first 0x431e310, second 0x431e8f0, first higher False
+2038 bytes, decoder 0x4abb8d0, cleanup 0x48736b0, first 0x5ac7510, second 0x5ac5d40, first higher True
+2236 bytes, decoder 0x1bae290, cleanup 0x189f500, first 0x2961920, second 0x29613b0, first higher True
+2236 bytes, decoder 0x49f9c10, cleanup 0x48736b0, first 0x5ac75f0, second 0x5ac66f0, first higher True
+0x3244cc0 held out. The narrower sibling groups exhibit both orders.
+PASS fill 0x55, 15 simultaneous holdouts, prediction 8623d304670f1b604a8992363cf242580875a477e0ccd19008b9cef63d1df603
+PASS fill 0xcc, 15 simultaneous holdouts, prediction 8623d304670f1b604a8992363cf242580875a477e0ccd19008b9cef63d1df603
+PASS additional CFI models, 100 denied endpoints and 58 damaged exterior references
+0x1607710 base64 object 1304 prior 1304 forecast 1376 placed 1376/1376 open 0
+0x16955d0 tree_drop object 239 prior 239 forecast 255 placed 255/255 open 0
+0x1698e30 sort object 293 prior 293 forecast 335 placed 335/335 open 0
+0x2320550 debug_a object 189 prior 201 forecast 205 placed 205/205 open 0
+0x3244cc0 any object 2084 prior 2148 forecast 2232 placed 2228/2236 open 2
+0x3d517e0 uint object 605 prior 605 forecast 626 placed 626/626 open 0
+0x3d9ea90 debug_b object 190 prior 201 forecast 205 placed 205/205 open 0
+0x3dc2360 pairs object 605 prior 605 forecast 639 placed 639/639 open 0
+0x3dd6870 strings object 190 prior 190 forecast 214 placed 214/214 open 0
+0x435059c once object 57 prior 61 forecast 69 placed 69/69 open 0
+0x4545340 error_a object 153 prior 165 forecast 177 placed 177/177 open 0
+0x57e9100 error_b object 155 prior 166 forecast 177 placed 177/177 open 0
+0x5b3e950 debug_c object 191 prior 202 forecast 205 placed 205/205 open 0
+0x5c409d0 tree_collect object 390 prior 390 forecast 416 placed 416/416 open 0
+0x5c66fe0 reserve object 101 prior 107 forecast 111 placed 111/111 open 0
+PASS {'source_length': 7246, 'raw_equal': 7238, 'old_raw_equal': 6877, 'raw_equal_gain': 361, 'placed_relocations': 131, 'surviving_relocations': 2, 'newly_placed': 97}
+PASS {'et_rel': {'raw_equal_bytes': 6746, 'relocation_bytes': 532, 'equal_non_relocation_bytes': 6714, 'non_relocation_bytes': 6714}, 'prior': {'raw_equal_bytes': 6877, 'relocation_bytes': 396, 'equal_non_relocation_bytes': 6850, 'non_relocation_bytes': 6850}, 'after': {'raw_equal_bytes': 7238, 'relocation_bytes': 8, 'equal_non_relocation_bytes': 7238, 'non_relocation_bytes': 7238}}
+PASS metadata {'index': 120, 'fde': 968, 'lsda': 180, 'lsda_logical': 168, 'call_sites': 24} one conditional LSDA address, 76 disjoint writer bytes
+PASS controls {'code_bit_flips': 57904, 'metadata_low_bit_flips': 1268, 'wrong_fields': 573}
+0x1607710 foundation vendored-crates research/byte-windows/dep-vendored-crates-01.json prior
+0x16955d0 foundation rust-alloc research/byte-windows/dep-rust-alloc-01.json prior
+0x1698e30 foundation rust-core research/byte-windows/dep-rust-core-01.json prior
+0x2320550 evm rust-alloc research/byte-windows/dep-rust-alloc-01.json prior
+0x3244cc0 foundation vendored-crates research/byte-windows/dep-vendored-crates-05.json prior
+0x3d517e0 foundation vendored-crates research/byte-windows/re-002-node115-thinlto-std-vendor-census-units.json prior
+0x3d9ea90 evm rust-alloc research/byte-windows/dep-rust-alloc-01.json prior
+0x3dc2360 foundation rust-alloc research/byte-windows/dep-rust-alloc-01.json prior
+0x3dd6870 foundation rust-alloc research/byte-windows/dep-rust-alloc-01.json prior
+0x435059c foundation rust-std research/byte-windows/dep-rust-std.json prior
+0x4545340 foundation vendored-crates research/byte-windows/dep-vendored-crates-01.json prior
+0x57e9100 foundation vendored-crates research/byte-windows/dep-vendored-crates-01.json prior
+0x5b3e950 evm rust-alloc research/byte-windows/dep-rust-alloc-01.json prior
+0x5c409d0 foundation rust-alloc research/byte-windows/dep-rust-alloc-01.json prior
+0x5c66fe0 evm rust-alloc research/byte-windows/dep-rust-alloc-01.json prior
+base64 index 0xba7554 8 node115-elf-layout-w2-hdr-ba7554
+base64 fde 0xcbceac 64 node115-unwind-fde-cbceac
+tree_drop index 0xba98cc 8 node115-elf-layout-w2-hdr-ba98b4
+tree_drop fde 0xcc4abc 76 node115-unwind-fde-cc4abc
+sort index 0xba9a74 8 node115-elf-layout-w2-hdr-ba9a74
+sort fde 0x106a204 88 node115-unwind-fde-106a1c8
+sort lsda 0x18d120 41 node115-elf-layout-w1-lsda-18d114
+debug_a index 0xbc1fb4 8 node115-elf-layout-w2-hdr-bc1fb4
+debug_a fde 0xcff960 72 node115-unwind-fde-cff960
+any index 0xbf8e04 8 node115-elf-layout-w3-hdr-bf8e04
+any fde 0x11d8e40 68 node115-unwind-w3-fde-11d8e40
+any lsda 0x2a6964 49 node115-unwind-w3-lsda-2a6964
+uint index 0xc258cc 8 unclaimed
+uint fde 0xe5e5d0 68 unclaimed
+debug_b index 0xc27714 8 node115-elf-layout-w2-hdr-c27714
+debug_b fde 0xe62de0 72 node115-unwind-fde-e62de0
+pairs index 0xc27f44 8 node115-elf-layout-w2-hdr-c27f44
+pairs fde 0x126cd20 84 node115-unwind-fde-126cd20
+pairs lsda 0x30d41c 37 node115-elf-layout-w1-lsda-30d41c
+strings index 0xc2829c 8 node115-elf-layout-w2-hdr-c2829c
+strings fde 0x126ed60 72 node115-unwind-fde-126ed60
+strings lsda 0x30e6ec 15 node115-elf-layout-w1-lsda-30e6ec
+once index 0xc35f14 8 node115-elf-layout-w2-hdr-c35ec4
+once fde 0xe9dd94 32 node115-unwind-fde-e9dc54
+error_a index 0xc4174c 8 node115-elf-layout-w2-hdr-c4174c
+error_a fde 0xece8e0 44 node115-unwind-fde-ece8e0
+error_b index 0xc75bec 8 node115-elf-layout-w2-hdr-c75be4
+error_b fde 0xf95a84 44 node115-unwind-fde-f95a64
+debug_c index 0xc88014 8 node115-elf-layout-w2-hdr-c8800c
+debug_c fde 0xfd277c 72 node115-unwind-fde-fd2734
+tree_collect index 0xc8b4fc 8 node115-elf-layout-w2-hdr-c8b4fc
+tree_collect fde 0x13ca428 68 node115-unwind-fde-13ca428
+tree_collect lsda 0x3fdb00 26 node115-elf-layout-w1-lsda-3fdb00
+reserve index 0xc8bf3c 8 node115-elf-layout-w2-hdr-c8bf34
+reserve fde 0xfe052c 44 node115-unwind-fde-fe0500
+PASS 17 spans against #115, exactly two unresolved code fields, no DATA slots
+PASS prospective post-integration ownership projection
+PASS 15 historical code identities and 76 independently placed writer metadata bytes
+PASS 117 owner, extent, digest, collision and prior controls
+0x3d517e0 626 bytes 605 raw equal 8 fields 0 lsda
+verified 1 functions 626 bytes
+controls rejected: 5 not applicable: 4

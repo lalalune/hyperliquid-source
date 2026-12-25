@@ -10,6 +10,11 @@ spec = importlib.util.spec_from_file_location("snapshot_vectors_115", PACKET / "
 v = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v)
 
+history_spec = importlib.util.spec_from_file_location(
+    "storage_vector_history", ROOT / "research/work-items/RE-009-i3910-vector-link/historical.py")
+history = importlib.util.module_from_spec(history_spec)
+history_spec.loader.exec_module(history)
+
 
 class SnapshotVectors(unittest.TestCase):
     @classmethod
@@ -21,7 +26,7 @@ class SnapshotVectors(unittest.TestCase):
     def test_census(self):
         rows = v.census(self.report["builds"], self.excerpts)
         self.assertEqual(rows, self.report["records"])
-        self.assertEqual(v.shard(rows), json.loads(v.SHARD.read_text()))
+        self.assertEqual(v.shard(rows), history.original(v.SHARD))
         self.assertEqual([sum(r["key"] == k for r in rows) for k in ("200", "208")], [7, 7])
         self.assertEqual(self.report["bindings"], json.loads(json.dumps(v.BINDINGS)))
         for key, build in self.report["builds"].items():

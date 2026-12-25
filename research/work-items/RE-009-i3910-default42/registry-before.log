@@ -1,0 +1,24 @@
+
+[1/1] test_revm_bytecode_default_115.py
+test_changed_code_symbol_extent_or_mask_is_rejected (test_revm_bytecode_default_115.RevmBytecodeDefaultTests.test_changed_code_symbol_extent_or_mask_is_rejected) ... ok
+test_masked_loads_must_read_the_empty_hash (test_revm_bytecode_default_115.RevmBytecodeDefaultTests.test_masked_loads_must_read_the_empty_hash) ... ok
+test_records (test_revm_bytecode_default_115.RevmBytecodeDefaultTests.test_records) ... ok
+test_registry_rows (test_revm_bytecode_default_115.RevmBytecodeDefaultTests.test_registry_rows) ... FAIL
+
+======================================================================
+FAIL: test_registry_rows (test_revm_bytecode_default_115.RevmBytecodeDefaultTests.test_registry_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_revm_bytecode_default_115.py", line 61, in test_registry_rows
+    self.assertEqual(live[w["id"]], w)
+AssertionError: {'id'[482 chars]RE-001-i3906-foundation-relocations-wave6/plac[1640 chars]']}}} != {'id'[482 chars]RE-002-node115-revm-bytecode-default/bodies.bi[526 chars]s']}}
+Diff is 3580 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 4 tests in 8.346s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+Isolated unittest discovery: 1 files attempted; 1 failed.
+FAILED FILE: test_revm_bytecode_default_115.py

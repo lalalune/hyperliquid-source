@@ -54,6 +54,10 @@ matches 0x4231a30. Dynamic payload vtable implementations, exception
 tables, full decoder identity and full storage identity remain open.
 No first-party credit or gate change.
 
+The [wire snapshot](../RE-009-node115-archive-joins/#replaying-the-original-archive-types)
+retains the previous transaction and block source digests alongside the
+current inputs. It includes instructions for an isolated historical replay.
+
 ## Evidence
 
 Change types: non-ui

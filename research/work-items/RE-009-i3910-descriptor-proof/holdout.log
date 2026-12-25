@@ -1,0 +1,30 @@
+Held-out source placements a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x648e1d0 type=8 addend=0x44dbc00 match
+0x648f300 type=8 addend=0x4534020 match
+0x648f318 type=8 addend=0x4545340 match
+0x64b02a0 type=8 addend=0x4f0d8d0 match
+0x64b0c50 type=8 addend=0x57e1950 match
+0x64b0c68 type=8 addend=0x57e9100 match
+0x64cdf68 type=8 addend=0x44539c match
+0x64d7b00 type=8 addend=0x4376fd match
+0x64d7b28 type=8 addend=0x4455d1 match
+0x64d7b58 type=8 addend=0x44a617 match
+Predicted 10/10 RELATIVE records without resolver access to those rows or slots
+Prediction SHA-256 66b6c9ff4062f393aed146ee52227c03ccec65a01b14af157cb5be6a277d2856
+RocksDB initialization before native opens
+0x63f36f0 entry=0x5d83f80 initializer=0x5d83f80
+0x63f36f8 entry=0x5d979f0 initializer=0x5d979f0
+0x63f39b0 entry=0x6093030 initializer=0x6089b50
+0x63f39c0 entry=0x60b1d80 initializer=0x60aa2b0
+0x63f39e0 entry=0x60e1e20 initializer=0x60dec10
+Rust open edges
+0x3d5ed10 0x3d5f2c3 ff15c77c7802 call qword ptr [rip + 0x2787cc7]
+0x3d5ed10 0x3d5f652 ff1578a07802 call qword ptr [rip + 0x278a078]
+0x4524660 0x452487f 4531c0 xor r8d, r8d
+0x4524660 0x4524882 e889a483ff call 0x3d5ed10
+0x57c6530 0x57c69b4 e8871f0600 call 0x5828940
+0x5828940 0x582896e ff151ce6cb00 call qword ptr [rip + 0xcbe61c]
+0x6093030 0x6093034 e9176bffff jmp 0x6089b50
+0x60b1d80 0x60b1d84 e92785ffff jmp 0x60aa2b0
+0x60e1e20 0x60e1e24 e9e7cdffff jmp 0x60dec10
+Native CF options start at +0x290, DB host ID member at +0x250

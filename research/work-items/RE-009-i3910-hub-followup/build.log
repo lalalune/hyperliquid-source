@@ -1,0 +1,132 @@
+One isolated CPU with nice 17
+bash research/work-items/RE-009-i3910-hub-followup/build.sh $WORK --write
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+02d5d8900fb62cd06f29c85484bc869c27b99e500a34ede683c4bbd21edda7d5  librocksdb.a
+7a3cc0202a8f78ca37f8abf2f03207a8195a18209787a7639f67960ae4c282e9  libsnappy.a
+Building baseline-evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 4m 02s
+baseline evm-hub link SHA-256 f5328527edb19e4dfda2355bf7c6c33a995602f8bbb3df11228eb0de29db58d9 113 objects
+1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences [107, 282, 1011]
+9f0cf48e136902078290cd12721dd494283192a3806715a9817006516606753a baseline-evm-hub.json
+Building retalign-evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 14.96s
+retalign evm-hub link SHA-256 34316d3ea442a8515dda12b7e493120db74f2762606d37a62c1bd4b2adef048f 113 objects
+1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences [107, 282, 1011]
+a89b6b3c654dd0eb09d33533b9fbe5029cf5580686179735e2bd3e0aed0e16b4 retalign-evm-hub.json
+Building lmemlxipsccp-evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 12.96s
+lmemlxipsccp evm-hub link SHA-256 ce95542d7baf36f4af5dd3ebebd4536c23a6e5ca5f0ba4a071899768c8e3d62c 113 objects
+1 windows, 1212 B, 49 fields: 25 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences [468, 1011]
+b3ad166674de5eed58daf60d9c3a1778370540e44734df6ae55aefa1197610ab lmemlxipsccp-evm-hub.json
+Building lmemlinline275-evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 15.72s
+lmemlinline275 evm-hub link SHA-256 e1d8aca59b0a9dd01245d7e3f4b8718cc18a7b106e75ae353c3add6e3febffc4 113 objects
+1 windows, 1212 B, 49 fields: 26 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences [1011]
+abc12cfbc56a2767b17305b5d0fcd2e49895b282804fca7ff2b5cd1fdb5a2b04 lmemlinline275-evm-hub.json
+Building lmem-evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 17.64s
+lmem evm-hub link SHA-256 528d85fdfe08e06931481f98577c6ba6773c2634aff9e04d7348550b6f08eb49 113 objects
+1 windows, 1212 B, 49 fields: 26 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences [107, 1011]
+7ad0c75bae238caf26ec85e69aaba6f15419af0b92f19df21580e1412742d764 lmem-evm-hub.json
+Building lmemsortpair-evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 14.50s
+lmemsortpair evm-hub link SHA-256 ff43b2131c3863da3744d363b7d8e8072b22ce982941eb68df980e98fcfe4d27 113 objects
+1 windows, 1212 B, 49 fields: 26 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences [1011]
+b0a781f19b08c7d3b2a68aefd78d0c0d897c802f5ccecc4b2a36f0743004b78c lmemsortpair-evm-hub.json
+Building lmemsortpairzip-evm-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-evm-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 14.29s
+lmemsortpairzip evm-hub link SHA-256 c265f9803fcfcd217bcbd881e64da25ab6aa5c9523159d2fa6cd7fec7be0a3ef 113 objects
+1 windows, 1212 B, 49 fields: 27 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x38b3ad0 differences []
+eda1621386df7adeb5a85b696ce5d754b3db4b974dbf9b94ddbbbc6587a8f2ba lmemsortpairzip-evm-hub.json
+Building baseline-core-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-core-hub/src/node115-db/vendor/shlex-1.3.0)
+71af3e4c26845f53a5f053515c417d8208ffcaf66d9804a9b54c1beea7d6f7dc  research/work-items/RE-009-node115-core-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 22.31s
+baseline core-hub link SHA-256 8e258d35d08fb768e110409141c05ed07f6cb0f647720db514ac25f9cbec42a0 117 objects
+1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x4e33ef0 differences [302, 898]
+0f3b622f06933f691d710867df04c65cb280e18ae0c073744870efd88d6b9c7e baseline-core-hub.json
+Building siblingcopycgu8-core-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-core-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 14.14s
+siblingcopycgu8 core-hub link SHA-256 018ce3802504f82d228db2d994c750a107449fce5d8b106a5d15dae7bf428eb7 116 objects
+1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+0x4e33ef0 differences [302, 898]
+a6b8f7f3de9446c115e9b7b858591100e718841c621bf8a45a67b757aeef62ec siblingcopycgu8-core-hub.json
+Building siblingcgu16-core-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-core-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 12.46s
+siblingcgu16 core-hub link SHA-256 500aeb6530d5d38015ed28e3f4615800256d66b0d9bffa05936e27d39d55065b 124 objects
+1 windows, 949 B, 44 fields: 18 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x4e33ef0 differences [898]
+8d056d599f18fc6cc70cbbda39ed17bbf4e76e3d4319e15703e2900f7d8abb79 siblingcgu16-core-hub.json
+Building siblingcgu16dmod-core-hub
+     Locking 1 package to latest Rust 1.95.0 compatible version
+      Adding shlex v1.3.0 ($WORK/input-core-hub/src/node115-db/vendor/shlex-1.3.0)
+1421e80cf6f10ab7ecf0c2bdf819f9c2e8d2e48a6ca42344573b6996c3e5c21c  research/work-items/RE-009-node115-evm-hub/Cargo.lock
+    Finished `release` profile [optimized] target(s) in 14.50s
+siblingcgu16dmod core-hub link SHA-256 b16f7cd3d13a816cde60ca7d3c83d407b848c623d8715c155940ccab9eff7975 127 objects
+1 windows, 949 B, 44 fields: 19 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+0x4e33ef0 differences []
+164d2884963cff817c245065211f7e31e3a236a80577bf3434e3ff3f79c0b269 siblingcgu16dmod-core-hub.json
+baseline-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+retalign-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 3 other; every reference equal in 0 windows, 0 B
+lmemlxipsccp-evm-hub 1 windows, 1212 B, 49 fields: 25 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lmemlinline275-evm-hub rejected after both writer methods reach 298-byte reserves
+lmem-evm-hub 1 windows, 1212 B, 49 fields: 26 code, 6 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+lmemsortpair-evm-hub 1 windows, 1212 B, 49 fields: 26 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+lmemsortpairzip-evm-hub 1 windows, 1212 B, 49 fields: 27 code, 7 data, 0 table, 9 symbol, 3 location, 3 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+Helper unwind [('0x43bd910', 'equal'), ('0x43bd910', 'equal'), ('0x37befd0', 'equal'), ('0x36e4490', 'equal')]
+baseline-core-hub 1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+siblingcopycgu8-core-hub 1 windows, 949 B, 44 fields: 17 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+siblingcgu16-core-hub 1 windows, 949 B, 44 fields: 18 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+siblingcgu16dmod-core-hub 1 windows, 949 B, 44 fields: 19 code, 10 data, 0 table, 7 symbol, 4 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+Helper unwind [('0x5165970', 'equal'), ('0x4e523b0', 'equal')]
+Frozen audit prior 97 windows, 89314 B, 2555 fields: 820 code, 315 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 309 other; every reference equal in 24 windows, 5825 B
+Frozen audit with changes 97 windows, 89314 B, 2555 fields: 824 code, 316 data, 15 table, 787 symbol, 115 location, 151 cell, 32 position, 11 callees, 304 other; every reference equal in 24 windows, 5825 B
+Controls {'rejected_same_size_folds': 1, 'rejected_leaf_regressions': 1, 'rejected_writer_links': 1, 'rejected_sort_contexts': 1, 'rejected_helper_changes': 6, 'rejected_false_promotions': 5, 'rejected_mixed_captures': 5, 'rejected_helper_frames': 6, 'rejected_paired_frames': 6, 'rejected_operand_changes': 93, 'rejected_row_changes': 279, 'rejected_collector_contexts': 1, 'rejected_audit_changes': 22}
+Improvements [['0x38b3ad0', 107, '0x646ea90', 'other', 'data'], ['0x38b3ad0', 282, '0x37befd0', 'other', 'code'], ['0x38b3ad0', 1011, '0x36e4490', 'other', 'code'], ['0x4e33ef0', 302, '0x5165970', 'other', 'code'], ['0x4e33ef0', 898, '0x4e523b0', 'other', 'code']]
+Remaining in selected rows [['0x38b3ad0', 38, '0x64f01c0', 'cell'], ['0x38b3ad0', 761, '0x64f01c0', 'cell'], ['0x38b3ad0', 783, '0x64f01c0', 'cell'], ['0x4e33ef0', 35, '0x64f01c0', 'cell'], ['0x4e33ef0', 84, '0x64f06c0', 'cell'], ['0x4e33ef0', 604, '0x64f01c0', 'cell'], ['0x4e33ef0', 626, '0x64f01c0', 'cell']]
+c6c9d1c4a213f4f7d666e1fb76a02cbf231ca38a56c41b2fe8e7f0147244ed21 records.json
+6d4ac2621f0f4ddedf1db61e89340bc3c2fd353a5a0710af95d3e0579f7ccbb7 comparison.json

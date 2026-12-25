@@ -1,0 +1,88 @@
+--- a/transaction.rs
++++ b/transaction.rs
+@@ -112,59 +112,46 @@
+     pub to: Address,
+     pub value: U256,
+     pub access_list: AccessList,
+-    #[serde(with = "authorization_list")]
+-    pub authorization_list: Vec<SignedAuthorization>,
++    pub authorization_list: Vec<SignedAuthorizationWire>,
+     pub input: Bytes,
+ }
+
+ // #115 0x5b64580 writes a six-field record. At 0x5b646fb yParity goes to
+ // the unsigned integer writer. Alloy's flattened SignedAuthorization instead
+ // serializes the parity as binary U8 and cannot read the six-element sequence.
+-mod authorization_list {
+-    use super::*;
+-    use alloy_eips::eip7702::Authorization;
+-    use serde::{Deserializer, Serializer};
+
+-    #[derive(Deserialize, Serialize)]
+-    #[serde(rename_all = "camelCase")]
+-    struct SignedAuthorizationWire {
+-        chain_id: U256,
+-        address: Address,
+-        #[serde(with = "alloy_serde::quantity")]
+-        nonce: u64,
+-        y_parity: u8,
+-        r: U256,
+-        s: U256,
++#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
++#[serde(rename_all = "camelCase")]
++pub struct SignedAuthorizationWire {
++    pub chain_id: U256,
++    pub address: Address,
++    #[serde(with = "alloy_serde::quantity")]
++    pub nonce: u64,
++    pub y_parity: u8,
++    pub r: U256,
++    pub s: U256,
++}
++
++impl From<SignedAuthorizationWire> for SignedAuthorization {
++    fn from(auth: SignedAuthorizationWire) -> Self {
++        let inner = alloy_eips::eip7702::Authorization {
++            chain_id: auth.chain_id,
++            address: auth.address,
++            nonce: auth.nonce,
++        };
++        Self::new_unchecked(inner, auth.y_parity, auth.r, auth.s)
+     }
++}
+
+-    pub(super) fn serialize<S: Serializer>(
+-        list: &[SignedAuthorization],
+-        serializer: S,
+-    ) -> Result<S::Ok, S::Error> {
+-        serializer.collect_seq(list.iter().map(|auth| SignedAuthorizationWire {
++impl From<&SignedAuthorization> for SignedAuthorizationWire {
++    fn from(auth: &SignedAuthorization) -> Self {
++        Self {
+             chain_id: auth.inner().chain_id,
+             address: auth.inner().address,
+             nonce: auth.inner().nonce,
+             y_parity: auth.y_parity(),
+             r: auth.r(),
+             s: auth.s(),
+-        }))
+-    }
+-
+-    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+-        deserializer: D,
+-    ) -> Result<Vec<SignedAuthorization>, D::Error> {
+-        let entries = Vec::<SignedAuthorizationWire>::deserialize(deserializer)?;
+-        Ok(entries
+-            .into_iter()
+-            .map(|auth| {
+-                let inner = Authorization {
+-                    chain_id: auth.chain_id,
+-                    address: auth.address,
+-                    nonce: auth.nonce,
+-                };
+-                SignedAuthorization::new_unchecked(inner, auth.y_parity, auth.r, auth.s)
+-            })
+-            .collect())
++        }
+     }
+ }

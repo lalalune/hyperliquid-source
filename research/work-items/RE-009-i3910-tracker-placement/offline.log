@@ -1,0 +1,55 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ar (GNU Binutils for Ubuntu) 2.42
+f63c3cb3ec2e61c9b80d8e537ac721dfc7b973b06d9bc408953c4fcdb71b20ed  build.sh
+9ded5e664efc934ed872797073283ae31ca4bb31dd4a3cd8616d3f830a512be7  RE-009-i3910-table-entry-count/count.rs
+b2ec4a5916b996b2e8e00659ff7f3614555134c9b44c130fc379aa141a303ee3  RE-009-i3910-table-entry-count/table.rs
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  src/node115-base/src/build_mode.rs
+nice -n19 bash build.sh serial-a
+warning: `librocksdb-sys` (lib) generated 204 warnings
+    Finished `release` profile [optimized] target(s) in 1m 28s
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  work/serial-a/probe/build_mode.rs
+9ded5e664efc934ed872797073283ae31ca4bb31dd4a3cd8616d3f830a512be7  work/serial-a/probe/count.rs
+861a2bff90ca88b8443996e063b460faa55acd0174c5bb37ebb1bb08da9f01ef  work/serial-a/probe/table.rs
+nice -n19 bash build.sh serial-b
+warning: `librocksdb-sys` (lib) generated 204 warnings
+    Finished `release` profile [optimized] target(s) in 1m 28s
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  work/serial-b/probe/build_mode.rs
+9ded5e664efc934ed872797073283ae31ca4bb31dd4a3cd8616d3f830a512be7  work/serial-b/probe/count.rs
+861a2bff90ca88b8443996e063b460faa55acd0174c5bb37ebb1bb08da9f01ef  work/serial-b/probe/table.rs
+packet exit 0
+a9ccabd010579594d3ace9b724339e6092057024d39b80ca27980848f3ddcb03  work/serial-a.pkt.tgz
+e1654d26c7457d6b80bf3ecc3198d55246a1bb52598cdc198cce79f0b807ac19  work/serial-b.pkt.tgz
+Python 3.12.14
+Capstone 5.0.7 pyelftools 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a9ccabd010579594d3ace9b724339e6092057024d39b80ca27980848f3ddcb03  work/storage-1223/tracker-placement/serial-a.pkt.tgz
+e1654d26c7457d6b80bf3ecc3198d55246a1bb52598cdc198cce79f0b807ac19  work/storage-1223/tracker-placement/serial-b.pkt.tgz
+6f1628e49f4ed8b7069be7ae845d3c427ec3b7e0
++zsh:15> nice -n15 python3 -B work/storage-1223/tracker-placement/out/research/work-items/RE-009-i3910-tracker-placement/place.py work/storage-1223/tracker-placement/serial-a work/storage-1223/tracker-placement/serial-b
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3704210..0x3704873 raw=1461 outside=1455 fields=45 placed=1635/1635 residual=[] FDE=0x11febf8+84 LSDA=0x2c0050+96
+0x3704880..0x3704e73 raw=1348 outside=1343 fields=45 placed=1523/1523 residual=[] FDE=0x11fec4c+84 LSDA=0x2c00b0+96
+0x3704e80..0x3705487 raw=1369 outside=1363 fields=45 placed=1543/1543 residual=[] FDE=0x11feca0+84 LSDA=0x2c0110+96
+0x51eb7f0..0x51ebd8e raw=1279 outside=1274 fields=41 placed=1438/1438 residual=[] FDE=0x132fd9c+84 LSDA=0x396164+76
+0x51ebd90..0x51ec32e raw=1279 outside=1274 fields=41 placed=1438/1438 residual=[] FDE=0x132fdf0+84 LSDA=0x3961b0+76
+control flips {'code': 7577, 'exception': 892, 'data': 224, 'path': 231} shifted code fields 217 shifted data pointers 8 wrong symbols 9 swapped LSDAs 2
+rejected assignment-order lengths [1519, 1539, 1631] 5001 {'0x3704210': {'offset': 830, 'actual': 136, 'alternate': 137}, '0x3704880': {'offset': 750, 'actual': 136, 'alternate': 137}, '0x3704e80': {'offset': 769, 'actual': 136, 'alternate': 137}}
+independent builds agree on 7577 placed bytes 274720b039da768603d6489f3325a7cdca2ae4b6940c6087dc8ee9634784539e
++zsh:16> nice -n15 python3 -B work/storage-1223/tracker-placement/out/research/work-items/RE-009-i3910-tracker-placement/place.py work/storage-1223/tracker-placement/serial-b work/storage-1223/tracker-placement/serial-a
+RE-009 #3910 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3704210..0x3704873 raw=1461 outside=1455 fields=45 placed=1635/1635 residual=[] FDE=0x11febf8+84 LSDA=0x2c0050+96
+0x3704880..0x3704e73 raw=1348 outside=1343 fields=45 placed=1523/1523 residual=[] FDE=0x11fec4c+84 LSDA=0x2c00b0+96
+0x3704e80..0x3705487 raw=1369 outside=1363 fields=45 placed=1543/1543 residual=[] FDE=0x11feca0+84 LSDA=0x2c0110+96
+0x51eb7f0..0x51ebd8e raw=1279 outside=1274 fields=41 placed=1438/1438 residual=[] FDE=0x132fd9c+84 LSDA=0x396164+76
+0x51ebd90..0x51ec32e raw=1279 outside=1274 fields=41 placed=1438/1438 residual=[] FDE=0x132fdf0+84 LSDA=0x3961b0+76
+control flips {'code': 7577, 'exception': 892, 'data': 224, 'path': 231} shifted code fields 217 shifted data pointers 8 wrong symbols 9 swapped LSDAs 2
+rejected assignment-order lengths [1519, 1539, 1631] 5001 {'0x3704210': {'offset': 830, 'actual': 136, 'alternate': 137}, '0x3704880': {'offset': 750, 'actual': 136, 'alternate': 137}, '0x3704e80': {'offset': 769, 'actual': 136, 'alternate': 137}}
+independent builds agree on 7577 placed bytes 274720b039da768603d6489f3325a7cdca2ae4b6940c6087dc8ee9634784539e
++zsh:17> set +x

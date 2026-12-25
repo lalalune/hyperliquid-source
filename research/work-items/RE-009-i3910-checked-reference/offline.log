@@ -1,0 +1,1133 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline build logs. Paths under the scratch checkout abbreviated to '.'. No node execution.
+One low-priority job at a time. CARGO_HOME points to a private prepopulated cache.
+$ p=research/work-items/RE-009-i3910-checked-reference
+$ CARGO_HOME=$PWD/work/cargo bash "$p/build.sh" work/fresh
+First build excerpt through the original test runs, omitting Cargo compilation lines.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+running 3 tests
+test admission_vectors ... chk_genesis_ok_no_body_w ok
+chk_genesis_ok_overrides_body_w ok
+chk_genesis_reject_hdr_w_none err
+chk_genesis_reject_hdr_w_computed err
+chk_genesis_reject_zero_state err
+chk_nonzero_ok_none_w ok
+chk_nonzero_ok_empty_w ok
+chk_nonzero_ok_nonempty_w ok
+chk_nonzero_ok_mutated_receipts_root ok
+chk_nonzero_reject_hash_mismatch err
+chk_nonzero_reject_state_empty_trie err
+chk_nonzero_reject_nonempty_ommers err
+chk_nonzero_reject_wrong_ommers_hash err
+chk_nonzero_reject_wrong_tx_root err
+chk_nonzero_reject_hdr_w_some_body_none err
+chk_nonzero_reject_hdr_w_none_body_some err
+chk_nonzero_reject_hdr_w_wrong_bytes err
+chk_nonzero_ok_tx_legacy ok
+chk_nonzero_ok_tx_eip2930 ok
+chk_nonzero_ok_tx_eip1559 ok
+chk_nonzero_ok_tx_eip4844 ok
+chk_nonzero_ok_tx_eip7702 ok
+chk_nonzero_reject_tx_eip1559_bad_root err
+ok
+test high_number_and_both_hash_halves ... ok
+test result_and_record_layout ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Expanded comparison on the first clean build.
+$ python3 -B "$p/check.py" --built work/fresh --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 27 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1983 B
+test 0x41d5d90 546 post-ThinLTO objects 1 windows, 828 B, 16 fields: 11 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 828 B
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 26 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+test 0x41d5d90 546 post-ThinLTO objects 1 windows, 828 B, 16 fields: 10 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x183e710: 47/47 immediate, 1812 object and 1807 ELF raw-equal of 1983, 1795 outside RELA, 23 call sites, 145 LSDA bytes
+  0x17fbb40: 4/4 immediate, equal parsed unwind
+  0x22ebab0: 5/5 immediate, equal parsed unwind
+  0x264e450: 5/5 immediate, equal parsed unwind
+  0x264e250: 5/5 immediate, equal parsed unwind
+  0x27270f0: 4/5 immediate, equal parsed unwind
+  0x2648e20: 5/5 immediate, equal parsed unwind
+  0x247ce10: 1/1 immediate, equal parsed unwind
+  0x24f9cd0: 5/5 immediate, equal parsed unwind
+  0x2327e80: 7/7 immediate, equal parsed unwind
+  0x2310540: 6/6 immediate, equal parsed unwind
+  0x188f050: 11/13 immediate, equal parsed unwind
+  0x1681da0: 2/2 immediate, equal parsed unwind
+  0x1896930: 8/8 immediate, equal parsed unwind
+  0x18a86d0: 4/4 immediate, equal parsed unwind
+  0x18a4f00: 6/6 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x18a11d0: 4/4 immediate, equal parsed unwind
+0x41d5d90: 16/16 immediate, 770 object and 766 ELF raw-equal of 828, 764 outside RELA, 8 call sites, 53 LSDA bytes
+  0x176cc20: 11/12 immediate, padding parsed unwind
+  0x1426dc0: 8/12 immediate, padding parsed unwind
+  0x432b940: 10/16 immediate, equal parsed unwind
+  0x43140f0: 10/17 immediate, equal parsed unwind
+  0x1439bc0: 18/36 immediate, equal parsed unwind
+  0x4231a30: 11/13 immediate, equal parsed unwind
+  0x43ccd70: 1/2 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x4232010: 4/4 immediate, equal parsed unwind
+prior 2 windows, 2811 B, 63 fields: 27 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 11 other; every reference equal in 0 windows, 0 B
+decode-reference child 1 windows, 828 B, 16 fields: 3 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 1 callees, 7 other; every reference equal in 0 windows, 0 B
+primary 2 windows, 2811 B, 63 fields: 38 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2811 B
+wide controls 2 windows, 2811 B, 63 fields: 36 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+direct Rust helpers by link 26 windows, 8466 B, 201 fields: 81 code, 22 data, 0 table, 56 symbol, 0 location, 0 cell, 6 position, 4 callees, 32 other; every reference equal in 17 windows, 2024 B
+PASS 11 original and 34 linked record corruptions refused
+
+Clean replay with the frozen comparisons and three additional TLS controls.
+$ CARGO_HOME=$PWD/work/cargo bash "$p/build.sh" work/replay
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling syn v2.0.119
+   Compiling serde_core v1.0.228
+   Compiling typenum v1.20.1
+   Compiling shlex v2.0.1
+   Compiling serde v1.0.228
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.15.0
+   Compiling serde_derive v1.0.228
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.3.2
+   Compiling hybrid-array v0.4.16
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling bytes v1.11.1
+   Compiling sha3-asm v0.1.9
+   Compiling alloy-rlp-derive v0.3.16
+   Compiling unicode-segmentation v1.14.0
+   Compiling arrayvec v0.7.9
+   Compiling alloy-rlp v0.3.16
+   Compiling convert_case v0.10.0
+   Compiling digest v0.10.7
+   Compiling block-buffer v0.12.3
+   Compiling crypto-common v0.2.2
+   Compiling ident_case v1.0.1
+   Compiling ruint-macro v1.2.1
+   Compiling unicode-xid v0.2.6
+   Compiling paste v1.0.15
+   Compiling strsim v0.11.1
+   Compiling derive_more-impl v2.1.1
+   Compiling ruint v1.20.0
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling foldhash v0.2.0
+   Compiling itoa v1.0.19
+   Compiling hashbrown v0.17.2
+   Compiling sha3 v0.11.0
+   Compiling keccak-asm v0.1.6
+   Compiling derive_more v2.1.1
+   Compiling const-hex v1.20.0
+   Compiling alloy-primitives v1.6.1
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling darling_core v0.24.1
+   Compiling zmij v1.0.23
+   Compiling darling_macro v0.24.1
+   Compiling serde_json v1.0.157
+   Compiling darling_core v0.23.0
+   Compiling darling v0.24.1
+   Compiling libc v0.2.192
+   Compiling crc-catalog v2.5.0
+   Compiling memchr v2.8.4
+   Compiling zmij v1.0.23 (./src/node-runtime/vendor/zmij-1.0.23)
+   Compiling crc v3.4.0
+   Compiling serde_with_macros v3.25.0
+   Compiling darling_macro v0.23.0
+   Compiling tracing-attributes v0.1.32
+   Compiling smallvec v1.13.2
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling log v0.4.35
+   Compiling anyhow v1.0.86 (./src/node115-base/vendor/anyhow-1.0.86)
+   Compiling cpufeatures v0.2.17
+   Compiling once_cell v1.21.4
+   Compiling pin-project-lite v0.2.19
+   Compiling node115-time-producer v0.1.0 (./src/node115-time-producer)
+   Compiling tracing-core v0.1.37
+   Compiling node115-date-time-display v0.1.0 (./src/node115-date-time-display)
+   Compiling node115-checkpoint-clock-text v0.1.0 (./src/node115-checkpoint-clock-text)
+   Compiling tracing v0.1.41
+   Compiling alloy-eip7928 v0.4.14
+   Compiling sha2 v0.10.9
+   Compiling nybbles v0.4.8
+   Compiling darling v0.23.0
+   Compiling serde_with v3.25.0
+   Compiling alloy-eip2124 v0.2.0
+   Compiling alloy-serde v2.1.1
+   Compiling alloy-eip7702 v0.6.3
+   Compiling alloy-eip2930 v0.2.3
+   Compiling auto_impl v1.4.0
+   Compiling either v1.19.0
+   Compiling node115-rng-refill v0.1.0 (./src/node115-rng-refill)
+   Compiling node115-owned-cstring v0.1.0 (./src/node115-owned-cstring)
+   Compiling node115-nonce-ring v0.1.0 (./src/node115-nonce-ring)
+   Compiling node115-nonce-text v0.1.0 (./src/node115-nonce-text)
+   Compiling node115-command-construction v0.1.0 (./src/node115-command-construction)
+   Compiling node115-rng-buffer-selection v0.1.0 (./src/node115-rng-buffer-selection)
+   Compiling alloy-eips v2.1.1
+   Compiling node115-latency-ema-projection v0.1.0 (./src/node115-latency-ema-projection)
+   Compiling alloy-tx-macros v2.6.1
+   Compiling alloy-trie v0.9.5
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> ./src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> ./src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling rmp v0.8.15
+   Compiling chrono v0.4.38 (./src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> ./src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-timespec-difference v0.1.0 (./src/node115-timespec-difference)
+   Compiling node115-buffer-hash32 v0.1.0 (./src/node115-buffer-hash32)
+   Compiling node115-tagged-count v0.1.0 (./src/node115-tagged-count)
+   Compiling node115-two-span-projection v0.1.0 (./src/node115-two-span-projection)
+   Compiling node115-bounded-offset v0.1.0 (./src/node115-bounded-offset)
+   Compiling node115-billion-remainder v0.1.0 (./src/node115-billion-remainder)
+   Compiling node115-reverse-word256 v0.1.0 (./src/node115-reverse-word256)
+   Compiling node115-utf8-admission v0.1.0 (./src/node115-utf8-admission)
+   Compiling node115-json-string-scanner v0.1.0 (./src/node115-json-string-scanner)
+   Compiling node115-cpu-quota v0.1.0 (./src/node115-cpu-quota)
+   Compiling node115-f64-powi-leaf v0.1.0 (./src/node115-f64-powi-leaf)
+   Compiling node115-file-write-lifecycle v0.1.0 (./src/node115-file-write-lifecycle)
+   Compiling node115-json-error-position v0.1.0 (./src/node115-json-error-position)
+   Compiling node115-u128-binary64 v0.1.0 (./src/node115-u128-binary64)
+   Compiling node115-wide-byte-select v0.1.0 (./src/node115-wide-byte-select)
+   Compiling node115-reverse-path-components v0.1.0 (./src/node115-reverse-path-components)
+   Compiling node115-recursive-directory-create v0.1.0 (./src/node115-recursive-directory-create)
+   Compiling node115-daycount-date v0.1.0 (./src/node115-daycount-date)
+   Compiling node115-numeric-selector v0.1.0 (./src/node115-numeric-selector)
+   Compiling node115-elf-build-id v0.1.0 (./src/node115-elf-build-id)
+   Compiling node115-byte-prefix-step-projection v0.1.0 (./src/node115-byte-prefix-step-projection)
+   Compiling node115-stable-record-insertion v0.1.0 (./src/node115-stable-record-insertion)
+   Compiling node115-shortstring-intern v0.1.0 (./src/node115-shortstring-intern)
+   Compiling node115-three-digit-decimal v0.1.0 (./src/node115-three-digit-decimal)
+   Compiling node115-host-ip-gates v0.1.0 (./src/node115-host-ip-gates)
+   Compiling byteorder v1.5.1
+   Compiling node115-ready-identity v0.1.0 (./src/node115-ready-identity)
+   Compiling node115-newline-requests v0.1.0 (./src/node115-newline-requests)
+   Compiling node115-gated-byte-consume v0.1.0 (./src/node115-gated-byte-consume)
+   Compiling node115-scalar-reduction v0.1.0 (./src/node115-scalar-reduction)
+   Compiling node115-iso-week-date v0.1.0 (./src/node115-iso-week-date)
+   Compiling node115-base v0.1.0 (./src/node115-base)
+   Compiling rmp-serde v1.3.0
+   Compiling alloy-consensus v2.1.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling checked-reference v0.1.0 (./research/work-items/RE-009-i3910-checked-reference)
+    Finished `release` profile [optimized] target(s) in 1m 34s
+   Compiling proc-macro2 v1.0.107 (./src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (./src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (./src/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (./src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (./src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling num-traits v0.2.19 (./src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (./src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde v1.0.229 (./src/node-runtime/vendor/serde-1.0.229)
+   Compiling paste v1.0.15 (./src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling serde_derive v1.0.229 (./src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling byteorder v1.5.0 (./src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (./src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> ./src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling rmp-serde v1.3.0 (./src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling alt_evm_primitives v0.0.0 (./research/work-items/RE-008-alt-state-type-decoders/harness/evm/p)
+   Compiling once_cell v1.21.4 (./src/node115-db/vendor/once_cell-1.21.4)
+   Compiling alt_u256 v0.0.0 (./research/work-items/RE-008-alt-state-type-decoders/harness/evm/u)
+   Compiling alt_evm_decode v0.0.0 (./research/work-items/RE-008-alt-state-type-decoders/harness/evm/l)
+    Finished `release` profile [optimized] target(s) in 30.50s
+
+running 3 tests
+test admission_vectors ... chk_genesis_ok_no_body_w ok
+chk_genesis_ok_overrides_body_w ok
+chk_genesis_reject_hdr_w_none err
+chk_genesis_reject_hdr_w_computed err
+chk_genesis_reject_zero_state err
+chk_nonzero_ok_none_w ok
+chk_nonzero_ok_empty_w ok
+chk_nonzero_ok_nonempty_w ok
+chk_nonzero_ok_mutated_receipts_root ok
+chk_nonzero_reject_hash_mismatch err
+chk_nonzero_reject_state_empty_trie err
+chk_nonzero_reject_nonempty_ommers err
+chk_nonzero_reject_wrong_ommers_hash err
+chk_nonzero_reject_wrong_tx_root err
+chk_nonzero_reject_hdr_w_some_body_none err
+chk_nonzero_reject_hdr_w_none_body_some err
+chk_nonzero_reject_hdr_w_wrong_bytes err
+chk_nonzero_ok_tx_legacy ok
+chk_nonzero_ok_tx_eip2930 ok
+chk_nonzero_ok_tx_eip1559 ok
+chk_nonzero_ok_tx_eip4844 ok
+chk_nonzero_ok_tx_eip7702 ok
+chk_nonzero_reject_tx_eip1559_bad_root err
+ok
+test high_number_and_both_hash_halves ... ok
+test result_and_record_layout ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 27 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1983 B
+test 0x41d5d90 546 post-ThinLTO objects 1 windows, 828 B, 16 fields: 11 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 828 B
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 26 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+test 0x41d5d90 546 post-ThinLTO objects 1 windows, 828 B, 16 fields: 10 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x183e710: 47/47 immediate, 1812 object and 1807 ELF raw-equal of 1983, 1795 outside RELA, 23 call sites, 145 LSDA bytes
+  0x17fbb40: 4/4 immediate, equal parsed unwind
+  0x22ebab0: 5/5 immediate, equal parsed unwind
+  0x264e450: 5/5 immediate, equal parsed unwind
+  0x264e250: 5/5 immediate, equal parsed unwind
+  0x27270f0: 4/5 immediate, equal parsed unwind
+  0x2648e20: 5/5 immediate, equal parsed unwind
+  0x247ce10: 1/1 immediate, equal parsed unwind
+  0x24f9cd0: 5/5 immediate, equal parsed unwind
+  0x2327e80: 7/7 immediate, equal parsed unwind
+  0x2310540: 6/6 immediate, equal parsed unwind
+  0x188f050: 11/13 immediate, equal parsed unwind
+  0x1681da0: 2/2 immediate, equal parsed unwind
+  0x1896930: 8/8 immediate, equal parsed unwind
+  0x18a86d0: 4/4 immediate, equal parsed unwind
+  0x18a4f00: 6/6 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x18a11d0: 4/4 immediate, equal parsed unwind
+0x41d5d90: 16/16 immediate, 770 object and 766 ELF raw-equal of 828, 764 outside RELA, 8 call sites, 53 LSDA bytes
+  0x176cc20: 11/12 immediate, padding parsed unwind
+  0x1426dc0: 8/12 immediate, padding parsed unwind
+  0x432b940: 10/16 immediate, equal parsed unwind
+  0x43140f0: 10/17 immediate, equal parsed unwind
+  0x1439bc0: 18/36 immediate, equal parsed unwind
+  0x4231a30: 11/13 immediate, equal parsed unwind
+  0x43ccd70: 1/2 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x4232010: 4/4 immediate, equal parsed unwind
+prior 2 windows, 2811 B, 63 fields: 27 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 11 other; every reference equal in 0 windows, 0 B
+decode-reference child 1 windows, 828 B, 16 fields: 3 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 1 callees, 7 other; every reference equal in 0 windows, 0 B
+primary 2 windows, 2811 B, 63 fields: 38 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2811 B
+wide controls 2 windows, 2811 B, 63 fields: 36 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+direct Rust helpers by link 26 windows, 8466 B, 201 fields: 81 code, 22 data, 0 table, 56 symbol, 0 location, 0 cell, 6 position, 4 callees, 32 other; every reference equal in 17 windows, 2024 B
+PASS 11 original and 37 linked record corruptions refused
+0x183e710: 47/47 immediate, 1812 object and 1807 ELF raw-equal of 1983, 1795 outside RELA, 23 call sites, 145 LSDA bytes
+  0x17fbb40: 4/4 immediate, equal parsed unwind
+  0x22ebab0: 5/5 immediate, equal parsed unwind
+  0x264e450: 5/5 immediate, equal parsed unwind
+  0x264e250: 5/5 immediate, equal parsed unwind
+  0x27270f0: 4/5 immediate, equal parsed unwind
+  0x2648e20: 5/5 immediate, equal parsed unwind
+  0x247ce10: 1/1 immediate, equal parsed unwind
+  0x24f9cd0: 5/5 immediate, equal parsed unwind
+  0x2327e80: 7/7 immediate, equal parsed unwind
+  0x2310540: 6/6 immediate, equal parsed unwind
+  0x188f050: 11/13 immediate, equal parsed unwind
+  0x1681da0: 2/2 immediate, equal parsed unwind
+  0x1896930: 8/8 immediate, equal parsed unwind
+  0x18a86d0: 4/4 immediate, equal parsed unwind
+  0x18a4f00: 6/6 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x18a11d0: 4/4 immediate, equal parsed unwind
+0x41d5d90: 16/16 immediate, 770 object and 766 ELF raw-equal of 828, 764 outside RELA, 8 call sites, 53 LSDA bytes
+  0x176cc20: 11/12 immediate, padding parsed unwind
+  0x1426dc0: 8/12 immediate, padding parsed unwind
+  0x432b940: 10/16 immediate, equal parsed unwind
+  0x43140f0: 10/17 immediate, equal parsed unwind
+  0x1439bc0: 18/36 immediate, equal parsed unwind
+  0x4231a30: 11/13 immediate, equal parsed unwind
+  0x43ccd70: 1/2 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x4232010: 4/4 immediate, equal parsed unwind
+prior 2 windows, 2811 B, 63 fields: 27 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 11 other; every reference equal in 0 windows, 0 B
+decode-reference child 1 windows, 828 B, 16 fields: 3 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 1 callees, 7 other; every reference equal in 0 windows, 0 B
+primary 2 windows, 2811 B, 63 fields: 38 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2811 B
+wide controls 2 windows, 2811 B, 63 fields: 36 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+direct Rust helpers by link 26 windows, 8466 B, 201 fields: 81 code, 22 data, 0 table, 56 symbol, 0 location, 0 cell, 6 position, 4 callees, 32 other; every reference equal in 17 windows, 2024 B
+Traceback (most recent call last):
+  File "./research/work-items/RE-009-i3910-checked-reference/check.py", line 485, in <module>
+    main()
+  File "./research/work-items/RE-009-i3910-checked-reference/check.py", line 478, in main
+    require(comparable(r) == comparable(s), r["record"]["start"] + " rebuilt evidence")
+            ^^^^^^^^^^^^^
+  File "./research/work-items/RE-009-i3910-checked-reference/check.py", line 371, in comparable
+    return [row, *(comparable(c) for c in r["children"])]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./research/work-items/RE-009-i3910-checked-reference/check.py", line 371, in <genexpr>
+    return [row, *(comparable(c) for c in r["children"])]
+                   ^^^^^^^^^^^^^
+  File "./research/work-items/RE-009-i3910-checked-reference/check.py", line 371, in comparable
+    return [row, *(comparable(c) for c in r["children"])]
+                                          ~^^^^^^^^^^^^
+KeyError: 'children'
+
+A cross-run comparison assumed leaf helpers had children. It failed after the Linux tests and field checks.
+The replay below uses those same fresh objects with the leaf traversal corrected.
+$ python3 -B "$p/check.py" --built work/replay --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 27 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1983 B
+test 0x41d5d90 546 post-ThinLTO objects 1 windows, 828 B, 16 fields: 11 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 828 B
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 26 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+test 0x41d5d90 546 post-ThinLTO objects 1 windows, 828 B, 16 fields: 10 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x183e710: 47/47 immediate, 1812 object and 1807 ELF raw-equal of 1983, 1795 outside RELA, 23 call sites, 145 LSDA bytes
+  0x17fbb40: 4/4 immediate, equal parsed unwind
+  0x22ebab0: 5/5 immediate, equal parsed unwind
+  0x264e450: 5/5 immediate, equal parsed unwind
+  0x264e250: 5/5 immediate, equal parsed unwind
+  0x27270f0: 4/5 immediate, equal parsed unwind
+  0x2648e20: 5/5 immediate, equal parsed unwind
+  0x247ce10: 1/1 immediate, equal parsed unwind
+  0x24f9cd0: 5/5 immediate, equal parsed unwind
+  0x2327e80: 7/7 immediate, equal parsed unwind
+  0x2310540: 6/6 immediate, equal parsed unwind
+  0x188f050: 11/13 immediate, equal parsed unwind
+  0x1681da0: 2/2 immediate, equal parsed unwind
+  0x1896930: 8/8 immediate, equal parsed unwind
+  0x18a86d0: 4/4 immediate, equal parsed unwind
+  0x18a4f00: 6/6 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x18a11d0: 4/4 immediate, equal parsed unwind
+0x41d5d90: 16/16 immediate, 770 object and 766 ELF raw-equal of 828, 764 outside RELA, 8 call sites, 53 LSDA bytes
+  0x176cc20: 11/12 immediate, padding parsed unwind
+  0x1426dc0: 8/12 immediate, padding parsed unwind
+  0x432b940: 10/16 immediate, equal parsed unwind
+  0x43140f0: 10/17 immediate, equal parsed unwind
+  0x1439bc0: 18/36 immediate, equal parsed unwind
+  0x4231a30: 11/13 immediate, equal parsed unwind
+  0x43ccd70: 1/2 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x4232010: 4/4 immediate, equal parsed unwind
+prior 2 windows, 2811 B, 63 fields: 27 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 11 other; every reference equal in 0 windows, 0 B
+decode-reference child 1 windows, 828 B, 16 fields: 3 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 1 callees, 7 other; every reference equal in 0 windows, 0 B
+primary 2 windows, 2811 B, 63 fields: 38 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2811 B
+wide controls 2 windows, 2811 B, 63 fields: 36 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+direct Rust helpers by link 26 windows, 8466 B, 201 fields: 81 code, 22 data, 0 table, 56 symbol, 0 location, 0 cell, 6 position, 4 callees, 32 other; every reference equal in 17 windows, 2024 B
+PASS 11 original and 37 linked record corruptions refused
+0x183e710: 47/47 immediate, 1812 object and 1807 ELF raw-equal of 1983, 1795 outside RELA, 23 call sites, 145 LSDA bytes
+  0x17fbb40: 4/4 immediate, equal parsed unwind
+  0x22ebab0: 5/5 immediate, equal parsed unwind
+  0x264e450: 5/5 immediate, equal parsed unwind
+  0x264e250: 5/5 immediate, equal parsed unwind
+  0x27270f0: 4/5 immediate, equal parsed unwind
+  0x2648e20: 5/5 immediate, equal parsed unwind
+  0x247ce10: 1/1 immediate, equal parsed unwind
+  0x24f9cd0: 5/5 immediate, equal parsed unwind
+  0x2327e80: 7/7 immediate, equal parsed unwind
+  0x2310540: 6/6 immediate, equal parsed unwind
+  0x188f050: 11/13 immediate, equal parsed unwind
+  0x1681da0: 2/2 immediate, equal parsed unwind
+  0x1896930: 8/8 immediate, equal parsed unwind
+  0x18a86d0: 4/4 immediate, equal parsed unwind
+  0x18a4f00: 6/6 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x18a11d0: 4/4 immediate, equal parsed unwind
+0x41d5d90: 16/16 immediate, 770 object and 766 ELF raw-equal of 828, 764 outside RELA, 8 call sites, 53 LSDA bytes
+  0x176cc20: 11/12 immediate, padding parsed unwind
+  0x1426dc0: 8/12 immediate, padding parsed unwind
+  0x432b940: 10/16 immediate, equal parsed unwind
+  0x43140f0: 10/17 immediate, equal parsed unwind
+  0x1439bc0: 18/36 immediate, equal parsed unwind
+  0x4231a30: 11/13 immediate, equal parsed unwind
+  0x43ccd70: 1/2 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x4232010: 4/4 immediate, equal parsed unwind
+prior 2 windows, 2811 B, 63 fields: 27 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 11 other; every reference equal in 0 windows, 0 B
+decode-reference child 1 windows, 828 B, 16 fields: 3 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 1 callees, 7 other; every reference equal in 0 windows, 0 B
+primary 2 windows, 2811 B, 63 fields: 38 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2811 B
+wide controls 2 windows, 2811 B, 63 fields: 36 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+direct Rust helpers by link 26 windows, 8466 B, 201 fields: 81 code, 22 data, 0 table, 56 symbol, 0 location, 0 cell, 6 position, 4 callees, 32 other; every reference equal in 17 windows, 2024 B
+PASS fresh and recorded references agree, including control and helper differences
+
+Additional checks
+$ python3 -B "$p/callbacks.py" --built work/fresh --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
++24 0x4354360 62 B, +0x1b -> 0x64df880 -> 0x1426dc0, equal unwind
++32 0x43ccdc0 65 B, +0x1a -> 0x64df880 -> 0x1426dc0, equal unwind
+PASS both linked callbacks reach the admission hash, six corruptions refused
+$ python3 -B "$p/callbacks.py" --built work/replay --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
++24 0x4354360 62 B, +0x1b -> 0x64df880 -> 0x1426dc0, equal unwind
++32 0x43ccdc0 65 B, +0x1a -> 0x64df880 -> 0x1426dc0, equal unwind
+PASS both linked callbacks reach the admission hash, six corruptions refused
+$ bash "$p/link.sh" "$PWD/work/fresh" "$map" map
+$ python3 -B "$p/expectation.py" --built work/fresh --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 27 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1983 B
+0x27270f0+0x27 other 0x4c2aa0+24 -> 0x31c4d0, b'a map'
+0x27270f0+0x27 data 0x4c2ac0+24 -> 0x31c4f0, b'a map or a sequence of tuples'
+0x27270f0+0x27 other 0x4c2aa0+24 -> 0x31c4d0, b'a map'
+0x27270f0+0x27 other 0x4c2aa0+24 -> 0x31c4d0, b'a map'
+0x27270f0+0x27 other 0x4c2aa0+24 -> 0x31c4d0, b'a map'
+PASS one changed classification among 47 primary and 87 helper fields, six controls refused
+
+Third clean run with the corrected comparison and replica digest checks.
+$ CARGO_HOME=$PWD/work/cargo bash "$p/build.sh" work/final
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling syn v2.0.119
+   Compiling serde_core v1.0.228
+   Compiling typenum v1.20.1
+   Compiling serde v1.0.228
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.15.0
+   Compiling serde_derive v1.0.228
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+   Compiling syn v3.0.10
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.3.2
+   Compiling hybrid-array v0.4.16
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling bytes v1.11.1
+   Compiling sha3-asm v0.1.9
+   Compiling alloy-rlp-derive v0.3.16
+   Compiling unicode-segmentation v1.14.0
+   Compiling arrayvec v0.7.9
+   Compiling alloy-rlp v0.3.16
+   Compiling convert_case v0.10.0
+   Compiling digest v0.10.7
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.3
+   Compiling ruint-macro v1.2.1
+   Compiling ident_case v1.0.1
+   Compiling unicode-xid v0.2.6
+   Compiling paste v1.0.15
+   Compiling strsim v0.11.1
+   Compiling derive_more-impl v2.1.1
+   Compiling ruint v1.20.0
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling foldhash v0.2.0
+   Compiling itoa v1.0.19
+   Compiling hashbrown v0.17.2
+   Compiling sha3 v0.11.0
+   Compiling keccak-asm v0.1.6
+   Compiling derive_more v2.1.1
+   Compiling const-hex v1.20.0
+   Compiling alloy-primitives v1.6.1
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling darling_core v0.24.1
+   Compiling zmij v1.0.23
+   Compiling darling_macro v0.24.1
+   Compiling serde_json v1.0.157
+   Compiling darling_core v0.23.0
+   Compiling darling v0.24.1
+   Compiling memchr v2.8.4
+   Compiling crc-catalog v2.5.0
+   Compiling zmij v1.0.23 (./src/node-runtime/vendor/zmij-1.0.23)
+   Compiling libc v0.2.192
+   Compiling crc v3.4.0
+   Compiling serde_with_macros v3.25.0
+   Compiling darling_macro v0.23.0
+   Compiling tracing-attributes v0.1.32
+   Compiling smallvec v1.13.2
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling pin-project-lite v0.2.19
+   Compiling once_cell v1.21.4
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.2.17
+   Compiling anyhow v1.0.86 (./src/node115-base/vendor/anyhow-1.0.86)
+   Compiling tracing-core v0.1.37
+   Compiling node115-time-producer v0.1.0 (./src/node115-time-producer)
+   Compiling node115-date-time-display v0.1.0 (./src/node115-date-time-display)
+   Compiling node115-checkpoint-clock-text v0.1.0 (./src/node115-checkpoint-clock-text)
+   Compiling tracing v0.1.41
+   Compiling sha2 v0.10.9
+   Compiling alloy-eip7928 v0.4.14
+   Compiling nybbles v0.4.8
+   Compiling darling v0.23.0
+   Compiling serde_with v3.25.0
+   Compiling alloy-serde v2.1.1
+   Compiling alloy-eip2124 v0.2.0
+   Compiling alloy-eip7702 v0.6.3
+   Compiling alloy-eip2930 v0.2.3
+   Compiling auto_impl v1.4.0
+   Compiling either v1.19.0
+   Compiling node115-nonce-ring v0.1.0 (./src/node115-nonce-ring)
+   Compiling node115-rng-refill v0.1.0 (./src/node115-rng-refill)
+   Compiling node115-owned-cstring v0.1.0 (./src/node115-owned-cstring)
+   Compiling node115-command-construction v0.1.0 (./src/node115-command-construction)
+   Compiling node115-rng-buffer-selection v0.1.0 (./src/node115-rng-buffer-selection)
+   Compiling node115-nonce-text v0.1.0 (./src/node115-nonce-text)
+   Compiling alloy-eips v2.1.1
+   Compiling node115-latency-ema-projection v0.1.0 (./src/node115-latency-ema-projection)
+   Compiling alloy-tx-macros v2.6.1
+   Compiling alloy-trie v0.9.5
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> ./src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> ./src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+   Compiling rmp v0.8.15
+   Compiling chrono v0.4.38 (./src/node115-base/vendor/chrono-0.4.38)
+warning: unexpected `cfg` condition value: `bench`
+   --> ./src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: `chrono` (lib) generated 1 warning
+   Compiling node115-iso-week-date v0.1.0 (./src/node115-iso-week-date)
+   Compiling node115-u128-binary64 v0.1.0 (./src/node115-u128-binary64)
+   Compiling node115-f64-powi-leaf v0.1.0 (./src/node115-f64-powi-leaf)
+   Compiling node115-cpu-quota v0.1.0 (./src/node115-cpu-quota)
+   Compiling node115-recursive-directory-create v0.1.0 (./src/node115-recursive-directory-create)
+   Compiling node115-billion-remainder v0.1.0 (./src/node115-billion-remainder)
+   Compiling node115-file-write-lifecycle v0.1.0 (./src/node115-file-write-lifecycle)
+   Compiling node115-timespec-difference v0.1.0 (./src/node115-timespec-difference)
+   Compiling node115-newline-requests v0.1.0 (./src/node115-newline-requests)
+   Compiling node115-reverse-path-components v0.1.0 (./src/node115-reverse-path-components)
+   Compiling node115-utf8-admission v0.1.0 (./src/node115-utf8-admission)
+   Compiling node115-host-ip-gates v0.1.0 (./src/node115-host-ip-gates)
+   Compiling node115-ready-identity v0.1.0 (./src/node115-ready-identity)
+   Compiling node115-buffer-hash32 v0.1.0 (./src/node115-buffer-hash32)
+   Compiling node115-reverse-word256 v0.1.0 (./src/node115-reverse-word256)
+   Compiling node115-tagged-count v0.1.0 (./src/node115-tagged-count)
+   Compiling node115-two-span-projection v0.1.0 (./src/node115-two-span-projection)
+   Compiling node115-byte-prefix-step-projection v0.1.0 (./src/node115-byte-prefix-step-projection)
+   Compiling node115-numeric-selector v0.1.0 (./src/node115-numeric-selector)
+   Compiling byteorder v1.5.1
+   Compiling node115-bounded-offset v0.1.0 (./src/node115-bounded-offset)
+   Compiling node115-three-digit-decimal v0.1.0 (./src/node115-three-digit-decimal)
+   Compiling node115-wide-byte-select v0.1.0 (./src/node115-wide-byte-select)
+   Compiling node115-shortstring-intern v0.1.0 (./src/node115-shortstring-intern)
+   Compiling node115-gated-byte-consume v0.1.0 (./src/node115-gated-byte-consume)
+   Compiling node115-elf-build-id v0.1.0 (./src/node115-elf-build-id)
+   Compiling node115-scalar-reduction v0.1.0 (./src/node115-scalar-reduction)
+   Compiling node115-json-string-scanner v0.1.0 (./src/node115-json-string-scanner)
+   Compiling node115-stable-record-insertion v0.1.0 (./src/node115-stable-record-insertion)
+   Compiling node115-daycount-date v0.1.0 (./src/node115-daycount-date)
+   Compiling node115-json-error-position v0.1.0 (./src/node115-json-error-position)
+   Compiling node115-base v0.1.0 (./src/node115-base)
+   Compiling rmp-serde v1.3.0
+   Compiling alloy-consensus v2.1.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling checked-reference v0.1.0 (./research/work-items/RE-009-i3910-checked-reference)
+    Finished `release` profile [optimized] target(s) in 1m 36s
+   Compiling proc-macro2 v1.0.107 (./src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (./src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (./src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (./src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (./src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling num-traits v0.2.19 (./src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (./src/node-runtime/vendor/syn-3.0.10)
+   Compiling paste v1.0.15 (./src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling serde v1.0.229 (./src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_derive v1.0.229 (./src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling byteorder v1.5.0 (./src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (./src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> ./src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling rmp-serde v1.3.0 (./src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling alt_evm_primitives v0.0.0 (./research/work-items/RE-008-alt-state-type-decoders/harness/evm/p)
+   Compiling once_cell v1.21.4 (./src/node115-db/vendor/once_cell-1.21.4)
+   Compiling alt_u256 v0.0.0 (./research/work-items/RE-008-alt-state-type-decoders/harness/evm/u)
+   Compiling alt_evm_decode v0.0.0 (./research/work-items/RE-008-alt-state-type-decoders/harness/evm/l)
+    Finished `release` profile [optimized] target(s) in 33.68s
+
+running 3 tests
+test admission_vectors ... chk_genesis_ok_no_body_w ok
+chk_genesis_ok_overrides_body_w ok
+chk_genesis_reject_hdr_w_none err
+chk_genesis_reject_hdr_w_computed err
+chk_genesis_reject_zero_state err
+chk_nonzero_ok_none_w ok
+chk_nonzero_ok_empty_w ok
+chk_nonzero_ok_nonempty_w ok
+chk_nonzero_ok_mutated_receipts_root ok
+chk_nonzero_reject_hash_mismatch err
+chk_nonzero_reject_state_empty_trie err
+chk_nonzero_reject_nonempty_ommers err
+chk_nonzero_reject_wrong_ommers_hash err
+chk_nonzero_reject_wrong_tx_root err
+chk_nonzero_reject_hdr_w_some_body_none err
+chk_nonzero_reject_hdr_w_none_body_some err
+chk_nonzero_reject_hdr_w_wrong_bytes err
+chk_nonzero_ok_tx_legacy ok
+chk_nonzero_ok_tx_eip2930 ok
+chk_nonzero_ok_tx_eip1559 ok
+chk_nonzero_ok_tx_eip4844 ok
+chk_nonzero_ok_tx_eip7702 ok
+chk_nonzero_reject_tx_eip1559_bad_root err
+ok
+test high_number_and_both_hash_halves ... ok
+test result_and_record_layout ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test binary_payload_is_a_sequence_of_unsigned_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 27 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1983 B
+test 0x41d5d90 546 post-ThinLTO objects 1 windows, 828 B, 16 fields: 11 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 828 B
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 26 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+test 0x41d5d90 546 post-ThinLTO objects 1 windows, 828 B, 16 fields: 10 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 0 callees, 1 other; every reference equal in 0 windows, 0 B
+0x183e710: 47/47 immediate, 1812 object and 1807 ELF raw-equal of 1983, 1795 outside RELA, 23 call sites, 145 LSDA bytes
+  0x17fbb40: 4/4 immediate, equal parsed unwind
+  0x22ebab0: 5/5 immediate, equal parsed unwind
+  0x264e450: 5/5 immediate, equal parsed unwind
+  0x264e250: 5/5 immediate, equal parsed unwind
+  0x27270f0: 4/5 immediate, equal parsed unwind
+  0x2648e20: 5/5 immediate, equal parsed unwind
+  0x247ce10: 1/1 immediate, equal parsed unwind
+  0x24f9cd0: 5/5 immediate, equal parsed unwind
+  0x2327e80: 7/7 immediate, equal parsed unwind
+  0x2310540: 6/6 immediate, equal parsed unwind
+  0x188f050: 11/13 immediate, equal parsed unwind
+  0x1681da0: 2/2 immediate, equal parsed unwind
+  0x1896930: 8/8 immediate, equal parsed unwind
+  0x18a86d0: 4/4 immediate, equal parsed unwind
+  0x18a4f00: 6/6 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x18a11d0: 4/4 immediate, equal parsed unwind
+0x41d5d90: 16/16 immediate, 770 object and 766 ELF raw-equal of 828, 764 outside RELA, 8 call sites, 53 LSDA bytes
+  0x176cc20: 11/12 immediate, padding parsed unwind
+  0x1426dc0: 8/12 immediate, padding parsed unwind
+  0x432b940: 10/16 immediate, equal parsed unwind
+  0x43140f0: 10/17 immediate, equal parsed unwind
+  0x1439bc0: 18/36 immediate, equal parsed unwind
+  0x4231a30: 11/13 immediate, equal parsed unwind
+  0x43ccd70: 1/2 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x4232010: 4/4 immediate, equal parsed unwind
+prior 2 windows, 2811 B, 63 fields: 27 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 11 other; every reference equal in 0 windows, 0 B
+decode-reference child 1 windows, 828 B, 16 fields: 3 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 1 callees, 7 other; every reference equal in 0 windows, 0 B
+primary 2 windows, 2811 B, 63 fields: 38 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2811 B
+wide controls 2 windows, 2811 B, 63 fields: 36 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+direct Rust helpers by link 26 windows, 8466 B, 201 fields: 81 code, 22 data, 0 table, 56 symbol, 0 location, 0 cell, 6 position, 4 callees, 32 other; every reference equal in 17 windows, 2024 B
+PASS 11 original and 37 linked record corruptions refused
+PASS both Linux builds have identical primary, control and callback evidence except ELF digests
+0x183e710: 47/47 immediate, 1812 object and 1807 ELF raw-equal of 1983, 1795 outside RELA, 23 call sites, 145 LSDA bytes
+  0x17fbb40: 4/4 immediate, equal parsed unwind
+  0x22ebab0: 5/5 immediate, equal parsed unwind
+  0x264e450: 5/5 immediate, equal parsed unwind
+  0x264e250: 5/5 immediate, equal parsed unwind
+  0x27270f0: 4/5 immediate, equal parsed unwind
+  0x2648e20: 5/5 immediate, equal parsed unwind
+  0x247ce10: 1/1 immediate, equal parsed unwind
+  0x24f9cd0: 5/5 immediate, equal parsed unwind
+  0x2327e80: 7/7 immediate, equal parsed unwind
+  0x2310540: 6/6 immediate, equal parsed unwind
+  0x188f050: 11/13 immediate, equal parsed unwind
+  0x1681da0: 2/2 immediate, equal parsed unwind
+  0x1896930: 8/8 immediate, equal parsed unwind
+  0x18a86d0: 4/4 immediate, equal parsed unwind
+  0x18a4f00: 6/6 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x18a11d0: 4/4 immediate, equal parsed unwind
+0x41d5d90: 16/16 immediate, 770 object and 766 ELF raw-equal of 828, 764 outside RELA, 8 call sites, 53 LSDA bytes
+  0x176cc20: 11/12 immediate, padding parsed unwind
+  0x1426dc0: 8/12 immediate, padding parsed unwind
+  0x432b940: 10/16 immediate, equal parsed unwind
+  0x43140f0: 10/17 immediate, equal parsed unwind
+  0x1439bc0: 18/36 immediate, equal parsed unwind
+  0x4231a30: 11/13 immediate, equal parsed unwind
+  0x43ccd70: 1/2 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x4232010: 4/4 immediate, equal parsed unwind
+prior 2 windows, 2811 B, 63 fields: 27 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 11 other; every reference equal in 0 windows, 0 B
+decode-reference child 1 windows, 828 B, 16 fields: 3 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 1 callees, 7 other; every reference equal in 0 windows, 0 B
+primary 2 windows, 2811 B, 63 fields: 38 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2811 B
+wide controls 2 windows, 2811 B, 63 fields: 36 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+direct Rust helpers by link 26 windows, 8466 B, 201 fields: 81 code, 22 data, 0 table, 56 symbol, 0 location, 0 cell, 6 position, 4 callees, 32 other; every reference equal in 17 windows, 2024 B
+PASS fresh and recorded references agree, including control and helper differences
+$ python3 -B "$p/callbacks.py" --built work/final --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
++24 0x4354360 62 B, +0x1b -> 0x64df880 -> 0x1426dc0, equal unwind
++32 0x43ccdc0 65 B, +0x1a -> 0x64df880 -> 0x1426dc0, equal unwind
+PASS both linked callbacks reach the admission hash, six corruptions refused
+$ python3 -B "$p/expectation.py" --built work/fresh --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+test 0x183e710 89 post-ThinLTO objects 1 windows, 1983 B, 47 fields: 27 code, 6 data, 0 table, 9 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 1 windows, 1983 B
+0x27270f0+0x27 other 0x4c2aa0+24 -> 0x31c4d0, b'a map'
+0x27270f0+0x27 data 0x4c2ac0+24 -> 0x31c4f0, b'a map or a sequence of tuples'
+PASS one changed classification among 47 primary and 87 helper fields, six controls refused
+$ python3 -OB "$p/check.py" --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+PASS both Linux builds have identical primary, control and callback evidence except ELF digests
+0x183e710: 47/47 immediate, 1812 object and 1807 ELF raw-equal of 1983, 1795 outside RELA, 23 call sites, 145 LSDA bytes
+  0x17fbb40: 4/4 immediate, equal parsed unwind
+  0x22ebab0: 5/5 immediate, equal parsed unwind
+  0x264e450: 5/5 immediate, equal parsed unwind
+  0x264e250: 5/5 immediate, equal parsed unwind
+  0x27270f0: 4/5 immediate, equal parsed unwind
+  0x2648e20: 5/5 immediate, equal parsed unwind
+  0x247ce10: 1/1 immediate, equal parsed unwind
+  0x24f9cd0: 5/5 immediate, equal parsed unwind
+  0x2327e80: 7/7 immediate, equal parsed unwind
+  0x2310540: 6/6 immediate, equal parsed unwind
+  0x188f050: 11/13 immediate, equal parsed unwind
+  0x1681da0: 2/2 immediate, equal parsed unwind
+  0x1896930: 8/8 immediate, equal parsed unwind
+  0x18a86d0: 4/4 immediate, equal parsed unwind
+  0x18a4f00: 6/6 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x18a11d0: 4/4 immediate, equal parsed unwind
+0x41d5d90: 16/16 immediate, 770 object and 766 ELF raw-equal of 828, 764 outside RELA, 8 call sites, 53 LSDA bytes
+  0x176cc20: 11/12 immediate, padding parsed unwind
+  0x1426dc0: 8/12 immediate, padding parsed unwind
+  0x432b940: 10/16 immediate, equal parsed unwind
+  0x43140f0: 10/17 immediate, equal parsed unwind
+  0x1439bc0: 18/36 immediate, equal parsed unwind
+  0x4231a30: 11/13 immediate, equal parsed unwind
+  0x43ccd70: 1/2 immediate, equal parsed unwind
+  0x1680cab: 2/2 immediate, equal parsed unwind
+  0x4232010: 4/4 immediate, equal parsed unwind
+prior 2 windows, 2811 B, 63 fields: 27 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 11 other; every reference equal in 0 windows, 0 B
+decode-reference child 1 windows, 828 B, 16 fields: 3 code, 3 data, 0 table, 2 symbol, 0 location, 0 cell, 0 position, 1 callees, 7 other; every reference equal in 0 windows, 0 B
+primary 2 windows, 2811 B, 63 fields: 38 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 0 other; every reference equal in 2 windows, 2811 B
+wide controls 2 windows, 2811 B, 63 fields: 36 code, 9 data, 0 table, 11 symbol, 5 location, 0 cell, 0 position, 0 callees, 2 other; every reference equal in 0 windows, 0 B
+direct Rust helpers by link 26 windows, 8466 B, 201 fields: 81 code, 22 data, 0 table, 56 symbol, 0 location, 0 cell, 6 position, 4 callees, 32 other; every reference equal in 17 windows, 2024 B
+PASS 11 original and 37 linked record corruptions refused
+$ python3 -OB "$p/callbacks.py" --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
++24 0x4354360 62 B, +0x1b -> 0x64df880 -> 0x1426dc0, equal unwind
++32 0x43ccdc0 65 B, +0x1a -> 0x64df880 -> 0x1426dc0, equal unwind
+PASS both linked callbacks reach the admission hash, six corruptions refused
+$ python3 -OB "$p/expectation.py" --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+0x27270f0+0x27 other 0x4c2aa0+24 -> 0x31c4d0, b'a map'
+0x27270f0+0x27 data 0x4c2ac0+24 -> 0x31c4f0, b'a map or a sequence of tuples'
+PASS one changed classification among 47 primary and 87 helper fields, six controls refused
+
+Residual classification against all three Linux builds.
+$ python3 -OB "$p/residuals.py" --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+42 unresolved helper fields: {'table': 3, 'elsewhere': 21, 'absent': 4, 'raw': 3, 'path': 5, 'position': 1, 'callees': 4, 'TLS': 1}
+PASS three damaged native digests refused
+$ python3 -B "$p/residuals.py" --built work/fresh --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+42 unresolved helper fields: {'table': 3, 'elsewhere': 21, 'absent': 4, 'raw': 3, 'path': 5, 'position': 1, 'callees': 4, 'TLS': 1}
+PASS three damaged native digests refused
+PASS fresh matches residuals.tsv
+$ python3 -B "$p/residuals.py" --built work/replay --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+42 unresolved helper fields: {'table': 3, 'elsewhere': 21, 'absent': 4, 'raw': 3, 'path': 5, 'position': 1, 'callees': 4, 'TLS': 1}
+PASS three damaged native digests refused
+PASS replay matches residuals.tsv
+$ python3 -B "$p/residuals.py" --built work/final --self-test
+prior 0x1968f20: 163/172, binary visitor 1685 B, two calls via GOT 0x64e25a8 to 0x41d5d90
+42 unresolved helper fields: {'table': 3, 'elsewhere': 21, 'absent': 4, 'raw': 3, 'path': 5, 'position': 1, 'callees': 4, 'TLS': 1}
+PASS three damaged native digests refused
+PASS final matches residuals.tsv

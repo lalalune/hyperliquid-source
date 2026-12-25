@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Whole #115 FDE and STT_FUNC, matching CFI and LSDA, no residual masks",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "end": 44097805,
+      "evidence": "research/work-items/RE-009-i3910-receipt-open/records.json",
+      "id": "node115-storage-receipt-open-2a0db40",
+      "label": "rocksdb 0.21.0 DB::open_for_read_only::<String> with the default column family",
+      "source": {
+        "body_sha256": "f4c7627281f299ee87dae71d7abe43c82e8e619126f54849a98565da83522daf",
+        "encoding": "hex",
+        "length": 1485,
+        "offset": 0,
+        "path": "research/work-items/RE-009-i3910-receipt-open/placed.hex"
+      },
+      "source_kind": "Rust 1.95.0 rocksdb monomorphization with independent operand placement",
+      "start": 44096320,
+      "target": "node115",
+      "target_body_sha256": "f4c7627281f299ee87dae71d7abe43c82e8e619126f54849a98565da83522daf"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE and STT_FUNC, matching CFI and LSDA, no residual masks",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "end": 44099200,
+      "evidence": "research/work-items/RE-009-i3910-receipt-open/records.json",
+      "id": "node115-storage-receipt-open-2a0e110",
+      "label": "rocksdb 0.21.0 DB::open::<&String> with the default column family",
+      "source": {
+        "body_sha256": "6b2169aec9ca67b0c2ca5de22e1ea8dcd229d714803191660f0eb7740611d2ac",
+        "encoding": "hex",
+        "length": 1392,
+        "offset": 1485,
+        "path": "research/work-items/RE-009-i3910-receipt-open/placed.hex"
+      },
+      "source_kind": "Rust 1.95.0 rocksdb monomorphization with independent operand placement",
+      "start": 44097808,
+      "target": "node115",
+      "target_body_sha256": "6b2169aec9ca67b0c2ca5de22e1ea8dcd229d714803191660f0eb7740611d2ac"
+    }
+  ]
+}

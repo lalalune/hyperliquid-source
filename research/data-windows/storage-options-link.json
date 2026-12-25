@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "windows": [],
+  "data_windows": [
+    {
+      "id": "node115-storage-options-link-106a0f0",
+      "target": "node115",
+      "component": "storage",
+      "label": "Arc database release FDE (0x106a0f0)",
+      "dependency": "rust-alloc",
+      "address": 17211632,
+      "size": 84,
+      "section": ".eh_frame",
+      "target_body_sha256": "2b905b1eeec204b4a762adc18d4467e10c8693d4a92391811cc7246539dff92b",
+      "evidence": "research/work-items/RE-009-i3910-options-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-options-link/data.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 84,
+        "body_sha256": "2b905b1eeec204b4a762adc18d4467e10c8693d4a92391811cc7246539dff92b"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    },
+    {
+      "id": "node115-storage-options-link-18d0a4",
+      "target": "node115",
+      "component": "storage",
+      "label": "Arc database release LSDA (0x18d0a4)",
+      "dependency": "rust-alloc",
+      "address": 1626276,
+      "size": 56,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "52291afd946e6a8a4156ba928b3bcf04438f4a3d67f74c3c0f44b7517072e9c3",
+      "evidence": "research/work-items/RE-009-i3910-options-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-options-link/data.bin",
+        "encoding": "binary",
+        "offset": 84,
+        "length": 56,
+        "body_sha256": "52291afd946e6a8a4156ba928b3bcf04438f4a3d67f74c3c0f44b7517072e9c3"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    },
+    {
+      "id": "node115-storage-options-link-122334c",
+      "target": "node115",
+      "component": "storage",
+      "label": "EVM database ArcInner unwind drop FDE (0x122334c)",
+      "dependency": "rust-core",
+      "address": 19018572,
+      "size": 84,
+      "section": ".eh_frame",
+      "target_body_sha256": "9ddd5fa655aab2c6098f8d2ca004b8ab58d0b7c85119a1fdcceeab4bdc4d1b42",
+      "evidence": "research/work-items/RE-009-i3910-options-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-options-link/data.bin",
+        "encoding": "binary",
+        "offset": 140,
+        "length": 84,
+        "body_sha256": "9ddd5fa655aab2c6098f8d2ca004b8ab58d0b7c85119a1fdcceeab4bdc4d1b42"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    },
+    {
+      "id": "node115-storage-options-link-2d2b64",
+      "target": "node115",
+      "component": "storage",
+      "label": "EVM database ArcInner unwind drop LSDA (0x2d2b64)",
+      "dependency": "rust-core",
+      "address": 2960228,
+      "size": 56,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "f6377a08a24d83a05fe9100cb24486c38bdb56159e0c234a26ebe2ef2351ed8d",
+      "evidence": "research/work-items/RE-009-i3910-options-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-options-link/data.bin",
+        "encoding": "binary",
+        "offset": 224,
+        "length": 56,
+        "body_sha256": "f6377a08a24d83a05fe9100cb24486c38bdb56159e0c234a26ebe2ef2351ed8d"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    },
+    {
+      "id": "node115-storage-options-link-1365b90",
+      "target": "node115",
+      "component": "storage",
+      "label": "Core database ArcInner unwind drop FDE (0x1365b90)",
+      "dependency": "rust-core",
+      "address": 20339600,
+      "size": 84,
+      "section": ".eh_frame",
+      "target_body_sha256": "7874df996c15d7a8ea4715a0453d82df7c7d83122a582a7fa03b5f3a67c7106a",
+      "evidence": "research/work-items/RE-009-i3910-options-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-options-link/data.bin",
+        "encoding": "binary",
+        "offset": 280,
+        "length": 84,
+        "body_sha256": "7874df996c15d7a8ea4715a0453d82df7c7d83122a582a7fa03b5f3a67c7106a"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    },
+    {
+      "id": "node115-storage-options-link-3b9be8",
+      "target": "node115",
+      "component": "storage",
+      "label": "Core database ArcInner unwind drop LSDA (0x3b9be8)",
+      "dependency": "rust-core",
+      "address": 3906536,
+      "size": 56,
+      "section": ".gcc_except_table",
+      "target_body_sha256": "f6377a08a24d83a05fe9100cb24486c38bdb56159e0c234a26ebe2ef2351ed8d",
+      "evidence": "research/work-items/RE-009-i3910-options-link/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-009-i3910-options-link/data.bin",
+        "encoding": "binary",
+        "offset": 364,
+        "length": 56,
+        "body_sha256": "f6377a08a24d83a05fe9100cb24486c38bdb56159e0c234a26ebe2ef2351ed8d"
+      },
+      "source_kind": "Rust 1.95.0 unwind record with address fields placed",
+      "boundary_basis": "Complete compiler FDE or exception section, anchored by #115 .eh_frame record and Rust STT_FUNC"
+    }
+  ]
+}

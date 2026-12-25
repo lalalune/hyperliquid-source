@@ -1,0 +1,3520 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "projection_sha256": "dbe5e8c975942d43ba2f47488c64e0a596e96e8664f4150891424f748ea83c32",
+  "totals": {
+    "length": 5947,
+    "before": 5811,
+    "after": 5947,
+    "old_masks": 39,
+    "fdes": 1132,
+    "lsdas": 262,
+    "lsda_count": 8,
+    "fields": 127
+  },
+  "placed_sha256": "06552ebdce76be161720efeac84971a21908f2eb5533ad6f7012915662dc4c2b",
+  "previous_sha256": "6a4eabc9ebd675b2834f69ee6cc521cccf4dd853bbd39c445a05d224ea9cb3da",
+  "callers": {
+    "sites": {
+      "0x1538460": 3,
+      "0x25fa9c0": 1,
+      "0x247e4e0": 2,
+      "0x5a5d060": 1,
+      "0x1715440": 2,
+      "0x16fc520": 1,
+      "0x2389250": 3,
+      "0x2386c70": 3,
+      "0x2478fc0": 4,
+      "0x3f80af0": 1,
+      "0x47795c0": 2,
+      "0x5941120": 4,
+      "0x52474b0": 4,
+      "0x1692c30": 1,
+      "0x1692b80": 1
+    },
+    "counts": {
+      "storage": 7,
+      "dependency": 24,
+      "slot": 2
+    }
+  },
+  "records": [
+    {
+      "id": "node115-rsc-247e4e0",
+      "dependency": "rust-core",
+      "start": 38266080,
+      "end": 38266929,
+      "length": 849,
+      "source_offset": 0,
+      "source_body_sha256": "9127a46e8a13a52f59671db735c529d89ca33cd26ac1916d7b43b24a830d8ce7",
+      "target_body_sha256": "9127a46e8a13a52f59671db735c529d89ca33cd26ac1916d7b43b24a830d8ce7",
+      "relocations": [],
+      "comparison": {
+        "bytes": 849,
+        "raw_equal_bytes": 849,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 849,
+        "equal_non_relocation_bytes": 849,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+          "digest": "ba864a9da6b50eb54acb739d0d97c81d73568df7212ad9a5b64348a150dc4777",
+          "masks": [
+            835
+          ],
+          "comparison": {
+            "bytes": 849,
+            "raw_equal_bytes": 845,
+            "relocation_bytes": 4,
+            "non_relocation_bytes": 845,
+            "equal_non_relocation_bytes": 845,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              835,
+              836,
+              837,
+              838
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "d57a18cf193e9da57103e8c6409ac99ec619b38ed0a62f7f9099428881465bb9",
+          "masks": [
+            51,
+            694,
+            785,
+            828,
+            835,
+            841
+          ],
+          "comparison": {
+            "bytes": 849,
+            "raw_equal_bytes": 825,
+            "relocation_bytes": 24,
+            "non_relocation_bytes": 825,
+            "equal_non_relocation_bytes": 825,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              51,
+              52,
+              53,
+              54,
+              694,
+              695,
+              696,
+              697,
+              785,
+              786,
+              787,
+              788,
+              828,
+              829,
+              830,
+              831,
+              835,
+              836,
+              837,
+              838,
+              841,
+              842,
+              843,
+              844
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 38265216,
+        "right": 38266944,
+        "cie": 17028612,
+        "fde": 17897920,
+        "fde_sha256": "21281391d479f1365b4e4ae06cf45b5ceeab2a86c1f60466d8f792c2bc2960fc",
+        "length": 108,
+        "cfa_padding_adjustment": 0,
+        "lsda": 2219860,
+        "lsda_length": 15,
+        "lsda_sha256": "69dbae3a9e16659aed911414b96251105c03ff7eb101af4b6fb97bc2379e0803",
+        "preceding_table": null
+      },
+      "exception_sites": [
+        [
+          0,
+          832,
+          0,
+          0
+        ],
+        [
+          832,
+          13,
+          847,
+          0
+        ]
+      ],
+      "fields": [
+        {
+          "offset": 51,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "890f0604",
+          "former_mask": false
+        },
+        {
+          "offset": 694,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "060d0604",
+          "former_mask": false
+        },
+        {
+          "offset": 785,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "ab0c0604",
+          "former_mask": false
+        },
+        {
+          "offset": 828,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "800c0604",
+          "former_mask": false
+        },
+        {
+          "offset": 835,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105053096,
+          "observed": 105053096,
+          "source": "00000000",
+          "encoded": "8113fb03",
+          "former_mask": true
+        },
+        {
+          "offset": 841,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105773104,
+          "observed": 105773104,
+          "source": "00000000",
+          "encoded": "03100604",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-25fa9c0",
+      "dependency": "rust-core",
+      "start": 39823808,
+      "end": 39824305,
+      "length": 497,
+      "source_offset": 849,
+      "source_body_sha256": "6cce47a866f0cc3f8ea39af8047d21f696d7573742d41f1d6c3ecdde4b300d16",
+      "target_body_sha256": "6cce47a866f0cc3f8ea39af8047d21f696d7573742d41f1d6c3ecdde4b300d16",
+      "relocations": [],
+      "comparison": {
+        "bytes": 497,
+        "raw_equal_bytes": 497,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 497,
+        "equal_non_relocation_bytes": 497,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "digest": "ef688edbe8e818c8683ce97bc8f38ef8986f83ddb194efc23d3101fd9e955383",
+          "masks": [
+            475
+          ],
+          "comparison": {
+            "bytes": 497,
+            "raw_equal_bytes": 493,
+            "relocation_bytes": 4,
+            "non_relocation_bytes": 493,
+            "equal_non_relocation_bytes": 493,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              475,
+              476,
+              477,
+              478
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "7ef057dc5fe041a373e3afaa770948223157536b257766509377a6f1e94eee7a",
+          "masks": [
+            163,
+            235,
+            350,
+            475,
+            493
+          ],
+          "comparison": {
+            "bytes": 497,
+            "raw_equal_bytes": 477,
+            "relocation_bytes": 20,
+            "non_relocation_bytes": 477,
+            "equal_non_relocation_bytes": 477,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              163,
+              164,
+              165,
+              166,
+              235,
+              236,
+              237,
+              238,
+              350,
+              351,
+              352,
+              353,
+              475,
+              476,
+              477,
+              478,
+              493,
+              494,
+              495,
+              496
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 39823424,
+        "right": 39824320,
+        "cie": 13266648,
+        "fde": 13816644,
+        "fde_sha256": "b7df539be958aac65e5452e161cfaaaa06b47633b32e3f0b59bab50f33cbbc61",
+        "length": 76,
+        "cfa_padding_adjustment": 0,
+        "lsda": null,
+        "lsda_length": 0,
+        "lsda_sha256": null,
+        "preceding_table": null
+      },
+      "exception_sites": null,
+      "fields": [
+        {
+          "offset": 163,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105779872,
+          "observed": 105779872,
+          "source": "00000000",
+          "encoded": "3968ee03",
+          "former_mask": false
+        },
+        {
+          "offset": 235,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105773560,
+          "observed": 105773560,
+          "source": "00000000",
+          "encoded": "494fee03",
+          "former_mask": false
+        },
+        {
+          "offset": 350,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105779872,
+          "observed": 105779872,
+          "source": "00000000",
+          "encoded": "7e67ee03",
+          "former_mask": false
+        },
+        {
+          "offset": 475,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105061568,
+          "observed": 105061568,
+          "source": "00000000",
+          "encoded": "2171e303",
+          "former_mask": true
+        },
+        {
+          "offset": 493,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772400,
+          "observed": 105772400,
+          "source": "00000000",
+          "encoded": "bf49ee03",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-5a5d060",
+      "dependency": "rust-core",
+      "start": 94752864,
+      "end": 94753361,
+      "length": 497,
+      "source_offset": 1346,
+      "source_body_sha256": "e27d702102ed412f12a8448ae88482d6be8441334bd2810e95dd1ef04b8a021c",
+      "target_body_sha256": "e27d702102ed412f12a8448ae88482d6be8441334bd2810e95dd1ef04b8a021c",
+      "relocations": [],
+      "comparison": {
+        "bytes": 497,
+        "raw_equal_bytes": 497,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 497,
+        "equal_non_relocation_bytes": 497,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "digest": "c703f0628abe3abc829ce171c90fe153df7f5e675a69cd3422ba9aac9a6c12d9",
+          "masks": [
+            475
+          ],
+          "comparison": {
+            "bytes": 497,
+            "raw_equal_bytes": 494,
+            "relocation_bytes": 4,
+            "non_relocation_bytes": 493,
+            "equal_non_relocation_bytes": 493,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              475,
+              476,
+              477
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "7ef057dc5fe041a373e3afaa770948223157536b257766509377a6f1e94eee7a",
+          "masks": [
+            163,
+            235,
+            350,
+            475,
+            493
+          ],
+          "comparison": {
+            "bytes": 497,
+            "raw_equal_bytes": 482,
+            "relocation_bytes": 20,
+            "non_relocation_bytes": 477,
+            "equal_non_relocation_bytes": 477,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              163,
+              164,
+              165,
+              235,
+              236,
+              237,
+              350,
+              351,
+              352,
+              475,
+              476,
+              477,
+              493,
+              494,
+              495
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 94752304,
+        "right": 94753376,
+        "cie": 13266648,
+        "fde": 16533836,
+        "fde_sha256": "33e2e8a8912fe054efb2292aad81bc68e2344c13b99d9ff5c08d88ba73dc9a23",
+        "length": 76,
+        "cfa_padding_adjustment": 0,
+        "lsda": null,
+        "lsda_length": 0,
+        "lsda_sha256": null,
+        "preceding_table": null
+      },
+      "exception_sites": null,
+      "fields": [
+        {
+          "offset": 163,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105779872,
+          "observed": 105779872,
+          "source": "00000000",
+          "encoded": "9941a800",
+          "former_mask": false
+        },
+        {
+          "offset": 235,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105773560,
+          "observed": 105773560,
+          "source": "00000000",
+          "encoded": "a928a800",
+          "former_mask": false
+        },
+        {
+          "offset": 350,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105779872,
+          "observed": 105779872,
+          "source": "00000000",
+          "encoded": "de40a800",
+          "former_mask": false
+        },
+        {
+          "offset": 475,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105607064,
+          "observed": 105607064,
+          "source": "00000000",
+          "encoded": "599da500",
+          "former_mask": true
+        },
+        {
+          "offset": 493,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772400,
+          "observed": 105772400,
+          "source": "00000000",
+          "encoded": "1f23a800",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-w4-thinlto-rust-core-5941120",
+      "dependency": "rust-core",
+      "start": 93589792,
+      "end": 93590088,
+      "length": 296,
+      "source_offset": 1843,
+      "source_body_sha256": "7d88473719f52171f6b7339bba0faee211a97b75787e3cec2465d07a600ae3ae",
+      "target_body_sha256": "7d88473719f52171f6b7339bba0faee211a97b75787e3cec2465d07a600ae3ae",
+      "relocations": [],
+      "comparison": {
+        "bytes": 296,
+        "raw_equal_bytes": 296,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 296,
+        "equal_non_relocation_bytes": 296,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
+          "digest": "e9318efc93f0fc28f0be3cf98f7f4fd492809ab26bc9f2da6bebfa512a73d3dc",
+          "masks": [
+            38,
+            113,
+            226
+          ],
+          "comparison": {
+            "bytes": 296,
+            "raw_equal_bytes": 284,
+            "relocation_bytes": 12,
+            "non_relocation_bytes": 284,
+            "equal_non_relocation_bytes": 284,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              38,
+              39,
+              40,
+              41,
+              113,
+              114,
+              115,
+              116,
+              226,
+              227,
+              228,
+              229
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-thinlto-wave4-census/bodies.bin",
+          "digest": "f5ce5f6beac274c063025efcae9e72b4b971350f17694df31e6de743ab64932a",
+          "masks": [
+            38,
+            85,
+            113,
+            140,
+            206,
+            226,
+            251,
+            274
+          ],
+          "comparison": {
+            "bytes": 296,
+            "raw_equal_bytes": 265,
+            "relocation_bytes": 32,
+            "non_relocation_bytes": 264,
+            "equal_non_relocation_bytes": 264,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              38,
+              39,
+              40,
+              41,
+              85,
+              86,
+              87,
+              88,
+              113,
+              114,
+              115,
+              116,
+              140,
+              141,
+              142,
+              143,
+              206,
+              207,
+              208,
+              226,
+              227,
+              228,
+              229,
+              251,
+              252,
+              253,
+              254,
+              274,
+              275,
+              276,
+              277
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 93589536,
+        "right": 93590592,
+        "cie": 13266648,
+        "fde": 16482548,
+        "fde_sha256": "9a4be6beca576658c3e554341d2970bf1add5485dc7fe7ccfeaf6ed5667122f3",
+        "length": 68,
+        "cfa_padding_adjustment": 0,
+        "lsda": null,
+        "lsda_length": 0,
+        "lsda_sha256": null,
+        "preceding_table": null
+      },
+      "exception_sites": null,
+      "fields": [
+        {
+          "offset": 38,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 9666526,
+          "observed": 9666526,
+          "source": "00000000",
+          "encoded": "946efffa",
+          "former_mask": true
+        },
+        {
+          "offset": 85,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 4646852,
+          "observed": 4646852,
+          "source": "00000000",
+          "encoded": "4bd6b2fa",
+          "former_mask": false
+        },
+        {
+          "offset": 113,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 90267056,
+          "observed": 90267056,
+          "source": "00000000",
+          "encoded": "1b4ccdff",
+          "former_mask": true
+        },
+        {
+          "offset": 140,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 4646853,
+          "observed": 4646853,
+          "source": "00000000",
+          "encoded": "15d6b2fa",
+          "former_mask": false
+        },
+        {
+          "offset": 206,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 104888568,
+          "observed": 104888568,
+          "source": "00000000",
+          "encoded": "0667ac00",
+          "former_mask": false
+        },
+        {
+          "offset": 226,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 90267056,
+          "observed": 90267056,
+          "source": "00000000",
+          "encoded": "aa4bcdff",
+          "former_mask": true
+        },
+        {
+          "offset": 251,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 4646850,
+          "observed": 4646850,
+          "source": "00000000",
+          "encoded": "a3d5b2fa",
+          "former_mask": false
+        },
+        {
+          "offset": 274,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 4646989,
+          "observed": 4646989,
+          "source": "00000000",
+          "encoded": "17d6b2fa",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-2386c70",
+      "dependency": "rust-alloc",
+      "start": 37252208,
+      "end": 37252679,
+      "length": 471,
+      "source_offset": 2139,
+      "source_body_sha256": "5139fde41e5a2fdbf07d8ebdee3aaa265a933915e8e4aa459eea6eca0377c6c8",
+      "target_body_sha256": "5139fde41e5a2fdbf07d8ebdee3aaa265a933915e8e4aa459eea6eca0377c6c8",
+      "relocations": [],
+      "comparison": {
+        "bytes": 471,
+        "raw_equal_bytes": 471,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 471,
+        "equal_non_relocation_bytes": 471,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+          "digest": "b17246317cd7edd07ee85f694787b2477b3f13887b388884293dfa48f4623dfe",
+          "masks": [
+            444,
+            459
+          ],
+          "comparison": {
+            "bytes": 471,
+            "raw_equal_bytes": 463,
+            "relocation_bytes": 8,
+            "non_relocation_bytes": 463,
+            "equal_non_relocation_bytes": 463,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              444,
+              445,
+              446,
+              447,
+              459,
+              460,
+              461,
+              462
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "8c3221a5e99120fe8041bea6b0248253125fac852b775c2fa1477e711013cb8f",
+          "masks": [
+            444,
+            450,
+            459,
+            465
+          ],
+          "comparison": {
+            "bytes": 471,
+            "raw_equal_bytes": 455,
+            "relocation_bytes": 16,
+            "non_relocation_bytes": 455,
+            "equal_non_relocation_bytes": 455,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              444,
+              445,
+              446,
+              447,
+              450,
+              451,
+              452,
+              453,
+              459,
+              460,
+              461,
+              462,
+              465,
+              466,
+              467,
+              468
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 37251648,
+        "right": 37252688,
+        "cie": 17028612,
+        "fde": 17825312,
+        "fde_sha256": "7d834a70c1bdb2da5090a4d7a26176f6a9d38a57f9d1856b7537939b29128063",
+        "length": 40,
+        "cfa_padding_adjustment": 0,
+        "lsda": 2182028,
+        "lsda_length": 15,
+        "lsda_sha256": "886c31b80e622a43d1a5acdb0a9d71c37ffbff4161a4ca04f508014bd8430df2",
+        "preceding_table": null
+      },
+      "exception_sites": [
+        [
+          441,
+          13,
+          469,
+          0
+        ],
+        [
+          454,
+          17,
+          0,
+          0
+        ]
+      ],
+      "fields": [
+        {
+          "offset": 444,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105053120,
+          "observed": 105053120,
+          "source": "00000000",
+          "encoded": "908d0a04",
+          "former_mask": true
+        },
+        {
+          "offset": 450,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105773104,
+          "observed": 105773104,
+          "source": "00000000",
+          "encoded": "fa891504",
+          "former_mask": false
+        },
+        {
+          "offset": 459,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105046808,
+          "observed": 105046808,
+          "source": "00000000",
+          "encoded": "d9740a04",
+          "former_mask": true
+        },
+        {
+          "offset": 465,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105773104,
+          "observed": 105773104,
+          "source": "00000000",
+          "encoded": "eb891504",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-2389250",
+      "dependency": "rust-alloc",
+      "start": 37261904,
+      "end": 37262438,
+      "length": 534,
+      "source_offset": 2610,
+      "source_body_sha256": "25cf5106a02a22d4cc0f261e8239586f21366bd78c67420a4162aafdc336d554",
+      "target_body_sha256": "25cf5106a02a22d4cc0f261e8239586f21366bd78c67420a4162aafdc336d554",
+      "relocations": [],
+      "comparison": {
+        "bytes": 534,
+        "raw_equal_bytes": 534,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 534,
+        "equal_non_relocation_bytes": 534,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+          "digest": "15b040c3895f113a8311df2c364971a9f24f5d602585a16c417cc2999bd7dfed",
+          "masks": [
+            507,
+            522
+          ],
+          "comparison": {
+            "bytes": 534,
+            "raw_equal_bytes": 526,
+            "relocation_bytes": 8,
+            "non_relocation_bytes": 526,
+            "equal_non_relocation_bytes": 526,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              507,
+              508,
+              509,
+              510,
+              522,
+              523,
+              524,
+              525
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "74426951bbd8ed8acfd8eab59776195ecc059afb274dddc888e8212f3d13446d",
+          "masks": [
+            507,
+            513,
+            522,
+            528
+          ],
+          "comparison": {
+            "bytes": 534,
+            "raw_equal_bytes": 518,
+            "relocation_bytes": 16,
+            "non_relocation_bytes": 518,
+            "equal_non_relocation_bytes": 518,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              507,
+              508,
+              509,
+              510,
+              513,
+              514,
+              515,
+              516,
+              522,
+              523,
+              524,
+              525,
+              528,
+              529,
+              530,
+              531
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 37261344,
+        "right": 37262448,
+        "cie": 17028612,
+        "fde": 17826032,
+        "fde_sha256": "0dbd55e2630577ad6055be45df16d7c5e34c69a0ad5abe3cf2ddc2d02da936bf",
+        "length": 40,
+        "cfa_padding_adjustment": 0,
+        "lsda": 2182316,
+        "lsda_length": 15,
+        "lsda_sha256": "5ba3c3878a80e8483c036f6dec812b9d499a472c708ee85180bd446c4a4329a5",
+        "preceding_table": null
+      },
+      "exception_sites": [
+        [
+          504,
+          13,
+          532,
+          0
+        ],
+        [
+          517,
+          17,
+          0,
+          0
+        ]
+      ],
+      "fields": [
+        {
+          "offset": 507,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105053120,
+          "observed": 105053120,
+          "source": "00000000",
+          "encoded": "71670a04",
+          "former_mask": true
+        },
+        {
+          "offset": 513,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105773104,
+          "observed": 105773104,
+          "source": "00000000",
+          "encoded": "db631504",
+          "former_mask": false
+        },
+        {
+          "offset": 522,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105046808,
+          "observed": 105046808,
+          "source": "00000000",
+          "encoded": "ba4e0a04",
+          "former_mask": true
+        },
+        {
+          "offset": 528,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105773104,
+          "observed": 105773104,
+          "source": "00000000",
+          "encoded": "cc631504",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rust-vendor-w5-rust-alloc-2478fc0",
+      "dependency": "rust-alloc",
+      "start": 38244288,
+      "end": 38244543,
+      "length": 255,
+      "source_offset": 3144,
+      "source_body_sha256": "6ee1140bffa3db2a6f6137b3e57e435c41189e552c6a86f33ee6025adf130155",
+      "target_body_sha256": "6ee1140bffa3db2a6f6137b3e57e435c41189e552c6a86f33ee6025adf130155",
+      "relocations": [],
+      "comparison": {
+        "bytes": 255,
+        "raw_equal_bytes": 255,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 255,
+        "equal_non_relocation_bytes": 255,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
+          "digest": "01413b934a49af6801a3236e6523df45a215a258b48096dea0a149bba2e440a2",
+          "masks": [
+            105,
+            178
+          ],
+          "comparison": {
+            "bytes": 255,
+            "raw_equal_bytes": 247,
+            "relocation_bytes": 8,
+            "non_relocation_bytes": 247,
+            "equal_non_relocation_bytes": 247,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              105,
+              106,
+              107,
+              108,
+              178,
+              179,
+              180,
+              181
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin",
+          "digest": "82da5dd878846cf58be2e617af6187c0d730cb4da2d65b84309091acb39cc4a0",
+          "masks": [
+            105,
+            122,
+            139,
+            178
+          ],
+          "comparison": {
+            "bytes": 255,
+            "raw_equal_bytes": 239,
+            "relocation_bytes": 16,
+            "non_relocation_bytes": 239,
+            "equal_non_relocation_bytes": 239,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              105,
+              106,
+              107,
+              108,
+              122,
+              123,
+              124,
+              125,
+              139,
+              140,
+              141,
+              142,
+              178,
+              179,
+              180,
+              181
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 38239616,
+        "right": 38245280,
+        "cie": 13266648,
+        "fde": 13704972,
+        "fde_sha256": "ecdcb0af74c15482d5b5bcf30002af13c64bf72ac8fd71c5422d9bee7463b18c",
+        "length": 76,
+        "cfa_padding_adjustment": 0,
+        "lsda": null,
+        "lsda_length": 0,
+        "lsda_sha256": null,
+        "preceding_table": null
+      },
+      "exception_sites": null,
+      "fields": [
+        {
+          "offset": 105,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 38015504,
+          "observed": 38015504,
+          "source": "00000000",
+          "encoded": "e381fcff",
+          "former_mask": true
+        },
+        {
+          "offset": 122,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105783456,
+          "observed": 105783456,
+          "source": "00000000",
+          "encoded": "62900604",
+          "former_mask": false
+        },
+        {
+          "offset": 139,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "51640604",
+          "former_mask": false
+        },
+        {
+          "offset": 178,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 38015504,
+          "observed": 38015504,
+          "source": "00000000",
+          "encoded": "9a81fcff",
+          "former_mask": true
+        }
+      ]
+    },
+    {
+      "id": "node115-rust-vendor-w5-rust-alloc-52474b0",
+      "dependency": "rust-alloc",
+      "start": 86275248,
+      "end": 86275503,
+      "length": 255,
+      "source_offset": 3399,
+      "source_body_sha256": "4535acf856a67239c6b11de752a87ed84d5a98bcb698ba9d4a2992e28ccb8e68",
+      "target_body_sha256": "4535acf856a67239c6b11de752a87ed84d5a98bcb698ba9d4a2992e28ccb8e68",
+      "relocations": [],
+      "comparison": {
+        "bytes": 255,
+        "raw_equal_bytes": 255,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 255,
+        "equal_non_relocation_bytes": 255,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
+          "digest": "8bc3bb45d51c438e06cda18feb5cbb691d7aac2196b3713a1bd449cced67ccad",
+          "masks": [
+            105,
+            178
+          ],
+          "comparison": {
+            "bytes": 255,
+            "raw_equal_bytes": 247,
+            "relocation_bytes": 8,
+            "non_relocation_bytes": 247,
+            "equal_non_relocation_bytes": 247,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              105,
+              106,
+              107,
+              108,
+              178,
+              179,
+              180,
+              181
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin",
+          "digest": "82da5dd878846cf58be2e617af6187c0d730cb4da2d65b84309091acb39cc4a0",
+          "masks": [
+            105,
+            122,
+            139,
+            178
+          ],
+          "comparison": {
+            "bytes": 255,
+            "raw_equal_bytes": 239,
+            "relocation_bytes": 16,
+            "non_relocation_bytes": 239,
+            "equal_non_relocation_bytes": 239,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              105,
+              106,
+              107,
+              108,
+              122,
+              123,
+              124,
+              125,
+              139,
+              140,
+              141,
+              142,
+              178,
+              179,
+              180,
+              181
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 86274992,
+        "right": 86275504,
+        "cie": 13266648,
+        "fde": 16136176,
+        "fde_sha256": "cbd40a75bd9eb1999b71bde1f38b093c72c1dd24ba327958ff44236b4de1cbd1",
+        "length": 76,
+        "cfa_padding_adjustment": 0,
+        "lsda": null,
+        "lsda_length": 0,
+        "lsda_sha256": null,
+        "preceding_table": null
+      },
+      "exception_sites": null,
+      "fields": [
+        {
+          "offset": 105,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 85849184,
+          "observed": 85849184,
+          "source": "00000000",
+          "encoded": "437ff9ff",
+          "former_mask": true
+        },
+        {
+          "offset": 122,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105783456,
+          "observed": 105783456,
+          "source": "00000000",
+          "encoded": "72ab2901",
+          "former_mask": false
+        },
+        {
+          "offset": 139,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "617f2901",
+          "former_mask": false
+        },
+        {
+          "offset": 178,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 85849184,
+          "observed": 85849184,
+          "source": "00000000",
+          "encoded": "fa7ef9ff",
+          "former_mask": true
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-47795c0",
+      "dependency": "rust-std",
+      "start": 74945984,
+      "end": 74946300,
+      "length": 316,
+      "source_offset": 3654,
+      "source_body_sha256": "9901781f8f63618464020481d9ebe9176b81c17deda7dc0986e311024ced7824",
+      "target_body_sha256": "9901781f8f63618464020481d9ebe9176b81c17deda7dc0986e311024ced7824",
+      "relocations": [],
+      "comparison": {
+        "bytes": 316,
+        "raw_equal_bytes": 316,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 316,
+        "equal_non_relocation_bytes": 316,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+          "digest": "89189178a68ab14ddcf9ebf1eb22898a48a849b4075e467cfd675f8bfc43aa36",
+          "masks": [
+            78,
+            126,
+            190,
+            197,
+            238,
+            270
+          ],
+          "comparison": {
+            "bytes": 316,
+            "raw_equal_bytes": 300,
+            "relocation_bytes": 24,
+            "non_relocation_bytes": 292,
+            "equal_non_relocation_bytes": 292,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              78,
+              79,
+              126,
+              127,
+              190,
+              191,
+              192,
+              193,
+              197,
+              198,
+              199,
+              200,
+              238,
+              239,
+              270,
+              271
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "0e69e92fdc4e77fa8beba72908a44b8871ab923dce93e882d68d176ad0c3e548",
+          "masks": [
+            78,
+            126,
+            168,
+            190,
+            197,
+            208,
+            238,
+            249,
+            270,
+            298,
+            306,
+            312
+          ],
+          "comparison": {
+            "bytes": 316,
+            "raw_equal_bytes": 276,
+            "relocation_bytes": 48,
+            "non_relocation_bytes": 268,
+            "equal_non_relocation_bytes": 268,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              78,
+              79,
+              126,
+              127,
+              168,
+              169,
+              170,
+              171,
+              190,
+              191,
+              192,
+              193,
+              197,
+              198,
+              199,
+              200,
+              208,
+              209,
+              210,
+              211,
+              238,
+              239,
+              249,
+              250,
+              251,
+              252,
+              270,
+              271,
+              298,
+              299,
+              300,
+              301,
+              306,
+              307,
+              308,
+              309,
+              312,
+              313,
+              314,
+              315
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 74945648,
+        "right": 74946304,
+        "cie": 17028612,
+        "fde": 19692664,
+        "fde_sha256": "fe10f8effa2e20ac919baba9f3d484404ad1a75c4c30ad3210abc02438500e5d",
+        "length": 104,
+        "cfa_padding_adjustment": 0,
+        "lsda": 3466540,
+        "lsda_length": 41,
+        "lsda_sha256": "1f133e10a339b47699136fc694f493ee4ca738beecfdbdaf29618e1a7e49025c",
+        "preceding_table": {
+          "start": 3466520,
+          "length": 20,
+          "sites": [
+            [
+              0,
+              141,
+              0,
+              0
+            ],
+            [
+              141,
+              5,
+              189,
+              0
+            ],
+            [
+              146,
+              55,
+              0,
+              0
+            ]
+          ],
+          "sha256": "30301e9d9a0111046964056bfc7ef8a53a370adb8c0efbdf38b1c4f3c3309686"
+        }
+      },
+      "exception_sites": [
+        [
+          77,
+          5,
+          253,
+          0
+        ],
+        [
+          125,
+          5,
+          212,
+          0
+        ],
+        [
+          130,
+          99,
+          0,
+          0
+        ],
+        [
+          229,
+          13,
+          247,
+          1
+        ],
+        [
+          261,
+          13,
+          310,
+          1
+        ],
+        [
+          274,
+          42,
+          0,
+          0
+        ]
+      ],
+      "fields": [
+        {
+          "offset": 78,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 74958320,
+          "observed": 74958320,
+          "source": "00000000",
+          "encoded": "de2f0000",
+          "former_mask": true
+        },
+        {
+          "offset": 126,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 74958320,
+          "observed": 74958320,
+          "source": "00000000",
+          "encoded": "ae2f0000",
+          "former_mask": true
+        },
+        {
+          "offset": 168,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "345ed601",
+          "former_mask": false
+        },
+        {
+          "offset": 190,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 8263838,
+          "observed": 8263838,
+          "source": "00000000",
+          "encoded": "1c8206fc",
+          "former_mask": true
+        },
+        {
+          "offset": 197,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105475240,
+          "observed": 105475240,
+          "source": "00000000",
+          "encoded": "1fd6d101",
+          "former_mask": true
+        },
+        {
+          "offset": 208,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772728,
+          "observed": 105772728,
+          "source": "00000000",
+          "encoded": "2460d601",
+          "former_mask": false
+        },
+        {
+          "offset": 238,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 74958320,
+          "observed": 74958320,
+          "source": "00000000",
+          "encoded": "3e2f0000",
+          "former_mask": true
+        },
+        {
+          "offset": 249,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772224,
+          "observed": 105772224,
+          "source": "00000000",
+          "encoded": "035ed601",
+          "former_mask": false
+        },
+        {
+          "offset": 270,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 74958320,
+          "observed": 74958320,
+          "source": "00000000",
+          "encoded": "1e2f0000",
+          "former_mask": true
+        },
+        {
+          "offset": 298,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "b25dd601",
+          "former_mask": false
+        },
+        {
+          "offset": 306,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 104794704,
+          "observed": 104794704,
+          "source": "00000000",
+          "encoded": "5a73c701",
+          "former_mask": false
+        },
+        {
+          "offset": 312,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772224,
+          "observed": 105772224,
+          "source": "00000000",
+          "encoded": "c45dd601",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-1692b80",
+      "dependency": "rust-std",
+      "start": 23669632,
+      "end": 23669734,
+      "length": 102,
+      "source_offset": 3970,
+      "source_body_sha256": "ef01b20c0ffc44559f73603ef4ed56a4b9ac712fcdb77778556410cbdde6319f",
+      "target_body_sha256": "ef01b20c0ffc44559f73603ef4ed56a4b9ac712fcdb77778556410cbdde6319f",
+      "relocations": [],
+      "comparison": {
+        "bytes": 102,
+        "raw_equal_bytes": 102,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 102,
+        "equal_non_relocation_bytes": 102,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "digest": "04b9b6ac2074ba34ce70887c50dfd0869ae8d30f7a78d9a1b8fb83553ddc99ed",
+          "masks": [
+            86
+          ],
+          "comparison": {
+            "bytes": 102,
+            "raw_equal_bytes": 98,
+            "relocation_bytes": 4,
+            "non_relocation_bytes": 98,
+            "equal_non_relocation_bytes": 98,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              86,
+              87,
+              88,
+              89
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720",
+          "masks": [
+            86,
+            92,
+            98
+          ],
+          "comparison": {
+            "bytes": 102,
+            "raw_equal_bytes": 90,
+            "relocation_bytes": 12,
+            "non_relocation_bytes": 90,
+            "equal_non_relocation_bytes": 90,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              86,
+              87,
+              88,
+              89,
+              92,
+              93,
+              94,
+              95,
+              98,
+              99,
+              100,
+              101
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 23668880,
+        "right": 23669744,
+        "cie": 13266648,
+        "fde": 13388060,
+        "fde_sha256": "91b36cfe0fe13d128dab3b2516b9bbf797b148fa88e5732b013c89af8368f617",
+        "length": 36,
+        "cfa_padding_adjustment": 0,
+        "lsda": null,
+        "lsda_length": 0,
+        "lsda_sha256": null,
+        "preceding_table": null
+      },
+      "exception_sites": null,
+      "fields": [
+        {
+          "offset": 86,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 104892848,
+          "observed": 104892848,
+          "source": "00000000",
+          "encoded": "d65dd704",
+          "former_mask": true
+        },
+        {
+          "offset": 92,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105773104,
+          "observed": 105773104,
+          "source": "00000000",
+          "encoded": "50cce404",
+          "former_mask": false
+        },
+        {
+          "offset": 98,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105775056,
+          "observed": 105775056,
+          "source": "00000000",
+          "encoded": "ead3e404",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-1692c30",
+      "dependency": "rust-std",
+      "start": 23669808,
+      "end": 23669910,
+      "length": 102,
+      "source_offset": 4072,
+      "source_body_sha256": "0d53eb960eede3411100b8b64a656f3e1f41d3aea8a211205eb7442024c4aa26",
+      "target_body_sha256": "0d53eb960eede3411100b8b64a656f3e1f41d3aea8a211205eb7442024c4aa26",
+      "relocations": [],
+      "comparison": {
+        "bytes": 102,
+        "raw_equal_bytes": 102,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 102,
+        "equal_non_relocation_bytes": 102,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "digest": "3c68cd3d44fa6cae996aeb5b918bb4582bccf1c112b0aaab2f611dd4c1503716",
+          "masks": [
+            86
+          ],
+          "comparison": {
+            "bytes": 102,
+            "raw_equal_bytes": 98,
+            "relocation_bytes": 4,
+            "non_relocation_bytes": 98,
+            "equal_non_relocation_bytes": 98,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              86,
+              87,
+              88,
+              89
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "dec70225ad2a98355b4453447d5865d34c2ff3afb78d62d085c3bf084870f720",
+          "masks": [
+            86,
+            92,
+            98
+          ],
+          "comparison": {
+            "bytes": 102,
+            "raw_equal_bytes": 90,
+            "relocation_bytes": 12,
+            "non_relocation_bytes": 90,
+            "equal_non_relocation_bytes": 90,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              86,
+              87,
+              88,
+              89,
+              92,
+              93,
+              94,
+              95,
+              98,
+              99,
+              100,
+              101
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 23669744,
+        "right": 23671328,
+        "cie": 13266648,
+        "fde": 13388120,
+        "fde_sha256": "e0d0ab5bf3065b94037b19b6766582fb25603b1be4f8e13e9744ca80237880ce",
+        "length": 36,
+        "cfa_padding_adjustment": 0,
+        "lsda": null,
+        "lsda_length": 0,
+        "lsda_sha256": null,
+        "preceding_table": null
+      },
+      "exception_sites": null,
+      "fields": [
+        {
+          "offset": 86,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 104892848,
+          "observed": 104892848,
+          "source": "00000000",
+          "encoded": "265dd704",
+          "former_mask": true
+        },
+        {
+          "offset": 92,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105773104,
+          "observed": 105773104,
+          "source": "00000000",
+          "encoded": "a0cbe404",
+          "former_mask": false
+        },
+        {
+          "offset": 98,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105775056,
+          "observed": 105775056,
+          "source": "00000000",
+          "encoded": "3ad3e404",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-1715440",
+      "dependency": "rust-std",
+      "start": 24204352,
+      "end": 24204668,
+      "length": 316,
+      "source_offset": 4174,
+      "source_body_sha256": "1bc928c1400e4feffb8fd3c9165566d0b0baa042afcd3e4c8af840fda8b22c2e",
+      "target_body_sha256": "1bc928c1400e4feffb8fd3c9165566d0b0baa042afcd3e4c8af840fda8b22c2e",
+      "relocations": [],
+      "comparison": {
+        "bytes": 316,
+        "raw_equal_bytes": 316,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 316,
+        "equal_non_relocation_bytes": 316,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "digest": "b02b25f2c9942d03da209e64dd5c9e37dd6c8b608b76db4b4daedfbecced20da",
+          "masks": [
+            78,
+            126,
+            190,
+            197,
+            238,
+            270
+          ],
+          "comparison": {
+            "bytes": 316,
+            "raw_equal_bytes": 300,
+            "relocation_bytes": 24,
+            "non_relocation_bytes": 292,
+            "equal_non_relocation_bytes": 292,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              78,
+              79,
+              126,
+              127,
+              190,
+              191,
+              192,
+              193,
+              197,
+              198,
+              199,
+              200,
+              238,
+              239,
+              270,
+              271
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "0e69e92fdc4e77fa8beba72908a44b8871ab923dce93e882d68d176ad0c3e548",
+          "masks": [
+            78,
+            126,
+            168,
+            190,
+            197,
+            208,
+            238,
+            249,
+            270,
+            298,
+            306,
+            312
+          ],
+          "comparison": {
+            "bytes": 316,
+            "raw_equal_bytes": 276,
+            "relocation_bytes": 48,
+            "non_relocation_bytes": 268,
+            "equal_non_relocation_bytes": 268,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              78,
+              79,
+              126,
+              127,
+              168,
+              169,
+              170,
+              171,
+              190,
+              191,
+              192,
+              193,
+              197,
+              198,
+              199,
+              200,
+              208,
+              209,
+              210,
+              211,
+              238,
+              239,
+              249,
+              250,
+              251,
+              252,
+              270,
+              271,
+              298,
+              299,
+              300,
+              301,
+              306,
+              307,
+              308,
+              309,
+              312,
+              313,
+              314,
+              315
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 24202832,
+        "right": 24204672,
+        "cie": 17028612,
+        "fde": 17274268,
+        "fde_sha256": "4a7d8b4efcd8c9414f65e6d3a073390150e63339afb93ce3c1040f11b712faaa",
+        "length": 104,
+        "cfa_padding_adjustment": 0,
+        "lsda": 1672416,
+        "lsda_length": 41,
+        "lsda_sha256": "1f133e10a339b47699136fc694f493ee4ca738beecfdbdaf29618e1a7e49025c",
+        "preceding_table": null
+      },
+      "exception_sites": [
+        [
+          77,
+          5,
+          253,
+          0
+        ],
+        [
+          125,
+          5,
+          212,
+          0
+        ],
+        [
+          130,
+          99,
+          0,
+          0
+        ],
+        [
+          229,
+          13,
+          247,
+          1
+        ],
+        [
+          261,
+          13,
+          310,
+          1
+        ],
+        [
+          274,
+          42,
+          0,
+          0
+        ]
+      ],
+      "fields": [
+        {
+          "offset": 78,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 24225024,
+          "observed": 24225024,
+          "source": "00000000",
+          "encoded": "6e500000",
+          "former_mask": true
+        },
+        {
+          "offset": 126,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 24225024,
+          "observed": 24225024,
+          "source": "00000000",
+          "encoded": "3e500000",
+          "former_mask": true
+        },
+        {
+          "offset": 168,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "b49fdc04",
+          "former_mask": false
+        },
+        {
+          "offset": 190,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 4713326,
+          "observed": 4713326,
+          "source": "00000000",
+          "encoded": "6c96d6fe",
+          "former_mask": true
+        },
+        {
+          "offset": 197,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 104909632,
+          "observed": 104909632,
+          "source": "00000000",
+          "encoded": "3776cf04",
+          "former_mask": true
+        },
+        {
+          "offset": 208,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772728,
+          "observed": 105772728,
+          "source": "00000000",
+          "encoded": "a4a1dc04",
+          "former_mask": false
+        },
+        {
+          "offset": 238,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 24225024,
+          "observed": 24225024,
+          "source": "00000000",
+          "encoded": "ce4f0000",
+          "former_mask": true
+        },
+        {
+          "offset": 249,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772224,
+          "observed": 105772224,
+          "source": "00000000",
+          "encoded": "839fdc04",
+          "former_mask": false
+        },
+        {
+          "offset": 270,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 24225024,
+          "observed": 24225024,
+          "source": "00000000",
+          "encoded": "ae4f0000",
+          "former_mask": true
+        },
+        {
+          "offset": 298,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "329fdc04",
+          "former_mask": false
+        },
+        {
+          "offset": 306,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 104794704,
+          "observed": 104794704,
+          "source": "00000000",
+          "encoded": "dab4cd04",
+          "former_mask": false
+        },
+        {
+          "offset": 312,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772224,
+          "observed": 105772224,
+          "source": "00000000",
+          "encoded": "449fdc04",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-3f80af0",
+      "dependency": "rust-std",
+      "start": 66587376,
+      "end": 66587692,
+      "length": 316,
+      "source_offset": 4490,
+      "source_body_sha256": "a70c93292f02cfcd14a8e145873ca78b15866159c0a388be9e08d7848b66f004",
+      "target_body_sha256": "a70c93292f02cfcd14a8e145873ca78b15866159c0a388be9e08d7848b66f004",
+      "relocations": [],
+      "comparison": {
+        "bytes": 316,
+        "raw_equal_bytes": 316,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 316,
+        "equal_non_relocation_bytes": 316,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-peer-relocations/placed.bin",
+          "digest": "8696ac8d5ce67aadcc9a47d2ea45113723a67c282df3c49e2aa9fe053e2f8191",
+          "masks": [
+            78,
+            126,
+            190,
+            197,
+            238,
+            270
+          ],
+          "comparison": {
+            "bytes": 316,
+            "raw_equal_bytes": 292,
+            "relocation_bytes": 24,
+            "non_relocation_bytes": 292,
+            "equal_non_relocation_bytes": 292,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              78,
+              79,
+              80,
+              81,
+              126,
+              127,
+              128,
+              129,
+              190,
+              191,
+              192,
+              193,
+              197,
+              198,
+              199,
+              200,
+              238,
+              239,
+              240,
+              241,
+              270,
+              271,
+              272,
+              273
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "0e69e92fdc4e77fa8beba72908a44b8871ab923dce93e882d68d176ad0c3e548",
+          "masks": [
+            78,
+            126,
+            168,
+            190,
+            197,
+            208,
+            238,
+            249,
+            270,
+            298,
+            306,
+            312
+          ],
+          "comparison": {
+            "bytes": 316,
+            "raw_equal_bytes": 268,
+            "relocation_bytes": 48,
+            "non_relocation_bytes": 268,
+            "equal_non_relocation_bytes": 268,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              78,
+              79,
+              80,
+              81,
+              126,
+              127,
+              128,
+              129,
+              168,
+              169,
+              170,
+              171,
+              190,
+              191,
+              192,
+              193,
+              197,
+              198,
+              199,
+              200,
+              208,
+              209,
+              210,
+              211,
+              238,
+              239,
+              240,
+              241,
+              249,
+              250,
+              251,
+              252,
+              270,
+              271,
+              272,
+              273,
+              298,
+              299,
+              300,
+              301,
+              306,
+              307,
+              308,
+              309,
+              312,
+              313,
+              314,
+              315
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 66561280,
+        "right": 66587696,
+        "cie": 17028612,
+        "fde": 19403480,
+        "fde_sha256": "52fa74ec667d61da3ce3c39a81a6c70f3e1f511267841043b2bc1263a5d6cc34",
+        "length": 104,
+        "cfa_padding_adjustment": 0,
+        "lsda": 3246300,
+        "lsda_length": 41,
+        "lsda_sha256": "1f133e10a339b47699136fc694f493ee4ca738beecfdbdaf29618e1a7e49025c",
+        "preceding_table": null
+      },
+      "exception_sites": [
+        [
+          77,
+          5,
+          253,
+          0
+        ],
+        [
+          125,
+          5,
+          212,
+          0
+        ],
+        [
+          130,
+          99,
+          0,
+          0
+        ],
+        [
+          229,
+          13,
+          247,
+          1
+        ],
+        [
+          261,
+          13,
+          310,
+          1
+        ],
+        [
+          274,
+          42,
+          0,
+          0
+        ]
+      ],
+      "fields": [
+        {
+          "offset": 78,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 64553968,
+          "observed": 64553968,
+          "source": "00000000",
+          "encoded": "aef8e0ff",
+          "former_mask": true
+        },
+        {
+          "offset": 126,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 64553968,
+          "observed": 64553968,
+          "source": "00000000",
+          "encoded": "7ef8e0ff",
+          "former_mask": true
+        },
+        {
+          "offset": 168,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "04e95502",
+          "former_mask": false
+        },
+        {
+          "offset": 190,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 8151742,
+          "observed": 8151742,
+          "source": "00000000",
+          "encoded": "0c5784fc",
+          "former_mask": true
+        },
+        {
+          "offset": 197,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105372960,
+          "observed": 105372960,
+          "source": "00000000",
+          "encoded": "67d14f02",
+          "former_mask": true
+        },
+        {
+          "offset": 208,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772728,
+          "observed": 105772728,
+          "source": "00000000",
+          "encoded": "f4ea5502",
+          "former_mask": false
+        },
+        {
+          "offset": 238,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 64553968,
+          "observed": 64553968,
+          "source": "00000000",
+          "encoded": "0ef8e0ff",
+          "former_mask": true
+        },
+        {
+          "offset": 249,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772224,
+          "observed": 105772224,
+          "source": "00000000",
+          "encoded": "d3e85502",
+          "former_mask": false
+        },
+        {
+          "offset": 270,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 64553968,
+          "observed": 64553968,
+          "source": "00000000",
+          "encoded": "eef7e0ff",
+          "former_mask": true
+        },
+        {
+          "offset": 298,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "82e85502",
+          "former_mask": false
+        },
+        {
+          "offset": 306,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 104794704,
+          "observed": 104794704,
+          "source": "00000000",
+          "encoded": "2afe4602",
+          "former_mask": false
+        },
+        {
+          "offset": 312,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772224,
+          "observed": 105772224,
+          "source": "00000000",
+          "encoded": "94e85502",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rust-tls-rt-rust-std-16fc520",
+      "dependency": "rust-std",
+      "start": 24102176,
+      "end": 24102618,
+      "length": 442,
+      "source_offset": 4806,
+      "source_body_sha256": "f20a731b335ce8397e3f9c12fe8b7050065d6420747ed1565cf5c48f40fcd756",
+      "target_body_sha256": "f20a731b335ce8397e3f9c12fe8b7050065d6420747ed1565cf5c48f40fcd756",
+      "relocations": [],
+      "comparison": {
+        "bytes": 442,
+        "raw_equal_bytes": 442,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 442,
+        "equal_non_relocation_bytes": 442,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-002-i3929-sysroot-peer-relocations/placed.bin",
+          "digest": "6c838a8bcd7d2bbad9cec4841cdf09a74fae56be40bd6a0e69a9c08e01263715",
+          "masks": [
+            156,
+            249,
+            319,
+            335
+          ],
+          "comparison": {
+            "bytes": 442,
+            "raw_equal_bytes": 427,
+            "relocation_bytes": 16,
+            "non_relocation_bytes": 426,
+            "equal_non_relocation_bytes": 426,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              157,
+              158,
+              159,
+              249,
+              250,
+              251,
+              252,
+              319,
+              320,
+              321,
+              322,
+              335,
+              336,
+              337,
+              338
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-rust-tls-runtime-census/bodies.bin",
+          "digest": "60c82f32a25129dc49efae6169660f5a8337ecac3272e72873aaa8a579582d2e",
+          "masks": [
+            47,
+            54,
+            156,
+            204,
+            249,
+            303,
+            319,
+            335,
+            347,
+            359,
+            368,
+            382,
+            389,
+            400,
+            424,
+            432,
+            438
+          ],
+          "comparison": {
+            "bytes": 442,
+            "raw_equal_bytes": 375,
+            "relocation_bytes": 68,
+            "non_relocation_bytes": 374,
+            "equal_non_relocation_bytes": 374,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              47,
+              48,
+              49,
+              50,
+              54,
+              55,
+              56,
+              57,
+              157,
+              158,
+              159,
+              204,
+              205,
+              206,
+              207,
+              249,
+              250,
+              251,
+              252,
+              303,
+              304,
+              305,
+              306,
+              319,
+              320,
+              321,
+              322,
+              335,
+              336,
+              337,
+              338,
+              347,
+              348,
+              349,
+              350,
+              359,
+              360,
+              361,
+              362,
+              368,
+              369,
+              370,
+              371,
+              382,
+              383,
+              384,
+              385,
+              389,
+              390,
+              391,
+              392,
+              400,
+              401,
+              402,
+              403,
+              424,
+              425,
+              426,
+              427,
+              432,
+              433,
+              434,
+              435,
+              438,
+              439,
+              440,
+              441
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 24100512,
+        "right": 24102624,
+        "cie": 17028612,
+        "fde": 17266520,
+        "fde_sha256": "890c224260629a8f1dad1a7e82205ae3d1f6031117f819cb0a1f28620f032040",
+        "length": 84,
+        "cfa_padding_adjustment": 0,
+        "lsda": 1666184,
+        "lsda_length": 49,
+        "lsda_sha256": "4d16caec78b14cf0074481648165db75b926451394c5d8ebbd32db6a01a5c241",
+        "preceding_table": null
+      },
+      "exception_sites": [
+        [
+          0,
+          155,
+          0,
+          0
+        ],
+        [
+          155,
+          5,
+          404,
+          0
+        ],
+        [
+          160,
+          184,
+          0,
+          0
+        ],
+        [
+          344,
+          19,
+          414,
+          0
+        ],
+        [
+          363,
+          54,
+          0,
+          0
+        ],
+        [
+          417,
+          11,
+          436,
+          1
+        ],
+        [
+          428,
+          14,
+          0,
+          0
+        ]
+      ],
+      "fields": [
+        {
+          "offset": 47,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105775040,
+          "observed": 105775040,
+          "source": "00000000",
+          "encoded": "6d3ade04",
+          "former_mask": false
+        },
+        {
+          "offset": 54,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105775048,
+          "observed": 105775048,
+          "source": "00000000",
+          "encoded": "6e3ade04",
+          "former_mask": false
+        },
+        {
+          "offset": 156,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 24064960,
+          "observed": 24064960,
+          "source": "00000000",
+          "encoded": "006effff",
+          "former_mask": true
+        },
+        {
+          "offset": 204,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772392,
+          "observed": 105772392,
+          "source": "00000000",
+          "encoded": "782fde04",
+          "former_mask": false
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 104904824,
+          "observed": 104904824,
+          "source": "00000000",
+          "encoded": "5bf2d004",
+          "former_mask": true
+        },
+        {
+          "offset": 303,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772392,
+          "observed": 105772392,
+          "source": "00000000",
+          "encoded": "152fde04",
+          "former_mask": false
+        },
+        {
+          "offset": 319,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 104904824,
+          "observed": 104904824,
+          "source": "00000000",
+          "encoded": "15f2d004",
+          "former_mask": true
+        },
+        {
+          "offset": 335,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 24064960,
+          "observed": 24064960,
+          "source": "00000000",
+          "encoded": "4d6dffff",
+          "former_mask": true
+        },
+        {
+          "offset": 347,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105657552,
+          "observed": 105657552,
+          "source": "00000000",
+          "encoded": "516edc04",
+          "former_mask": false
+        },
+        {
+          "offset": 359,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772400,
+          "observed": 105772400,
+          "source": "00000000",
+          "encoded": "e52ede04",
+          "former_mask": false
+        },
+        {
+          "offset": 368,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105658720,
+          "observed": 105658720,
+          "source": "00000000",
+          "encoded": "cc72dc04",
+          "former_mask": false
+        },
+        {
+          "offset": 382,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772400,
+          "observed": 105772400,
+          "source": "00000000",
+          "encoded": "ce2ede04",
+          "former_mask": false
+        },
+        {
+          "offset": 389,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105658720,
+          "observed": 105658720,
+          "source": "00000000",
+          "encoded": "b772dc04",
+          "former_mask": false
+        },
+        {
+          "offset": 400,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772400,
+          "observed": 105772400,
+          "source": "00000000",
+          "encoded": "bc2ede04",
+          "former_mask": false
+        },
+        {
+          "offset": 424,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772408,
+          "observed": 105772408,
+          "source": "00000000",
+          "encoded": "ac2ede04",
+          "former_mask": false
+        },
+        {
+          "offset": 432,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 104794704,
+          "observed": 104794704,
+          "source": "00000000",
+          "encoded": "7c43cf04",
+          "former_mask": false
+        },
+        {
+          "offset": 438,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772224,
+          "observed": 105772224,
+          "source": "00000000",
+          "encoded": "e62dde04",
+          "former_mask": false
+        }
+      ]
+    },
+    {
+      "id": "node115-rsc-1538460",
+      "dependency": "rust-core",
+      "start": 22250592,
+      "end": 22251291,
+      "length": 699,
+      "source_offset": 5248,
+      "source_body_sha256": "17facf13231741b34331e4472b2e1f0ae54de483a6820989bed7fabf255c1913",
+      "target_body_sha256": "17facf13231741b34331e4472b2e1f0ae54de483a6820989bed7fabf255c1913",
+      "relocations": [],
+      "comparison": {
+        "bytes": 699,
+        "raw_equal_bytes": 699,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 699,
+        "equal_non_relocation_bytes": 699,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "previous": [
+        {
+          "path": "research/work-items/RE-009-i3910-numeric37/placed.bin",
+          "digest": "ac1e23e2ade87276d555ed4dfd9bb0a4d1c8c52a91be3964b87b48bf3d967429",
+          "masks": [
+            580
+          ],
+          "comparison": {
+            "bytes": 699,
+            "raw_equal_bytes": 697,
+            "relocation_bytes": 4,
+            "non_relocation_bytes": 695,
+            "equal_non_relocation_bytes": 695,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              580,
+              581
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-imports-link/linked-code.bin",
+          "digest": "fab85dd673614e60185496640c7da683fc16c0cc31a466194b3927ce5943bda9",
+          "masks": [
+            168,
+            250,
+            403,
+            501,
+            580
+          ],
+          "comparison": {
+            "bytes": 699,
+            "raw_equal_bytes": 687,
+            "relocation_bytes": 20,
+            "non_relocation_bytes": 679,
+            "equal_non_relocation_bytes": 679,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              168,
+              169,
+              250,
+              251,
+              403,
+              404,
+              405,
+              406,
+              501,
+              502,
+              580,
+              581
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        },
+        {
+          "path": "research/work-items/RE-002-node115-sysroot-residual-census/bodies.bin",
+          "digest": "29fd7593b664d17ca964dfa3a5ae6dab27ab7f8abc484dede8d7fd675013376e",
+          "masks": [
+            40,
+            78,
+            85,
+            159,
+            168,
+            203,
+            238,
+            250,
+            274,
+            310,
+            351,
+            360,
+            375,
+            403,
+            416,
+            458,
+            492,
+            501,
+            536,
+            571,
+            580,
+            616,
+            642,
+            651,
+            666,
+            681,
+            689,
+            695
+          ],
+          "comparison": {
+            "bytes": 699,
+            "raw_equal_bytes": 595,
+            "relocation_bytes": 112,
+            "non_relocation_bytes": 587,
+            "equal_non_relocation_bytes": 587,
+            "raw_equal": false,
+            "relocation_qualified": true,
+            "raw_difference_offsets": [
+              40,
+              41,
+              42,
+              43,
+              78,
+              79,
+              80,
+              81,
+              85,
+              86,
+              87,
+              88,
+              159,
+              160,
+              161,
+              162,
+              168,
+              169,
+              203,
+              204,
+              205,
+              206,
+              238,
+              239,
+              240,
+              241,
+              250,
+              251,
+              274,
+              275,
+              276,
+              277,
+              310,
+              311,
+              312,
+              313,
+              351,
+              352,
+              353,
+              354,
+              360,
+              361,
+              362,
+              363,
+              375,
+              376,
+              377,
+              378,
+              403,
+              404,
+              405,
+              406,
+              416,
+              417,
+              418,
+              419,
+              458,
+              459,
+              460,
+              461,
+              492,
+              493,
+              494,
+              495,
+              501,
+              502,
+              536,
+              537,
+              538,
+              539,
+              571,
+              572,
+              573,
+              574,
+              580,
+              581,
+              616,
+              617,
+              618,
+              619,
+              642,
+              643,
+              644,
+              645,
+              651,
+              652,
+              653,
+              654,
+              666,
+              667,
+              668,
+              669,
+              681,
+              682,
+              683,
+              684,
+              689,
+              690,
+              691,
+              692,
+              695,
+              696,
+              697,
+              698
+            ],
+            "non_relocation_difference_offsets": []
+          }
+        }
+      ],
+      "unwind": {
+        "left": 22250368,
+        "right": 22251296,
+        "cie": 17028612,
+        "fde": 17098844,
+        "fde_sha256": "ad012a320afdd72b6da4708e779dededc2c1934a9a8f2f25513b9724d79ff72f",
+        "length": 104,
+        "cfa_padding_adjustment": 0,
+        "lsda": 1542764,
+        "lsda_length": 45,
+        "lsda_sha256": "5a82ccf0d123bbcab60507e7e1d06870718ae218bbe016596a52467964e3fb61",
+        "preceding_table": null
+      },
+      "exception_sites": [
+        [
+          0,
+          167,
+          0,
+          0
+        ],
+        [
+          167,
+          5,
+          464,
+          0
+        ],
+        [
+          246,
+          8,
+          422,
+          0
+        ],
+        [
+          400,
+          20,
+          469,
+          0
+        ],
+        [
+          500,
+          84,
+          693,
+          1
+        ],
+        [
+          584,
+          115,
+          0,
+          0
+        ]
+      ],
+      "fields": [
+        {
+          "offset": 40,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "1470fa04",
+          "former_mask": false
+        },
+        {
+          "offset": 78,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772696,
+          "observed": 105772696,
+          "source": "00000000",
+          "encoded": "e671fa04",
+          "former_mask": false
+        },
+        {
+          "offset": 85,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "e76ffa04",
+          "former_mask": false
+        },
+        {
+          "offset": 159,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "9d6ffa04",
+          "former_mask": false
+        },
+        {
+          "offset": 168,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 22287120,
+          "observed": 22287120,
+          "source": "00000000",
+          "encoded": "048e0000",
+          "former_mask": false
+        },
+        {
+          "offset": 203,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "716ffa04",
+          "former_mask": false
+        },
+        {
+          "offset": 238,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "4e6ffa04",
+          "former_mask": false
+        },
+        {
+          "offset": 250,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 22273712,
+          "observed": 22273712,
+          "source": "00000000",
+          "encoded": "52590000",
+          "former_mask": false
+        },
+        {
+          "offset": 274,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "2a6ffa04",
+          "former_mask": false
+        },
+        {
+          "offset": 310,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "066ffa04",
+          "former_mask": false
+        },
+        {
+          "offset": 351,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105774712,
+          "observed": 105774712,
+          "source": "00000000",
+          "encoded": "b578fa04",
+          "former_mask": false
+        },
+        {
+          "offset": 360,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105774712,
+          "observed": 105774712,
+          "source": "00000000",
+          "encoded": "ac78fa04",
+          "former_mask": false
+        },
+        {
+          "offset": 375,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105774712,
+          "observed": 105774712,
+          "source": "00000000",
+          "encoded": "9d78fa04",
+          "former_mask": false
+        },
+        {
+          "offset": 403,
+          "kind": 2,
+          "addend": -4,
+          "predicted": 105660264,
+          "observed": 105660264,
+          "source": "00000000",
+          "encoded": "71b9f804",
+          "former_mask": false
+        },
+        {
+          "offset": 416,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772400,
+          "observed": 105772400,
+          "source": "00000000",
+          "encoded": "6c6ffa04",
+          "former_mask": false
+        },
+        {
+          "offset": 458,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "726efa04",
+          "former_mask": false
+        },
+        {
+          "offset": 492,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "506efa04",
+          "former_mask": false
+        },
+        {
+          "offset": 501,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 22287120,
+          "observed": 22287120,
+          "source": "00000000",
+          "encoded": "b78c0000",
+          "former_mask": false
+        },
+        {
+          "offset": 536,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "246efa04",
+          "former_mask": false
+        },
+        {
+          "offset": 571,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "016efa04",
+          "former_mask": false
+        },
+        {
+          "offset": 580,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 22256016,
+          "observed": 22256016,
+          "source": "00000000",
+          "encoded": "e8120000",
+          "former_mask": true
+        },
+        {
+          "offset": 616,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772192,
+          "observed": 105772192,
+          "source": "00000000",
+          "encoded": "d46dfa04",
+          "former_mask": false
+        },
+        {
+          "offset": 642,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 104794704,
+          "observed": 104794704,
+          "source": "00000000",
+          "encoded": "6a83eb04",
+          "former_mask": false
+        },
+        {
+          "offset": 651,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105774712,
+          "observed": 105774712,
+          "source": "00000000",
+          "encoded": "8977fa04",
+          "former_mask": false
+        },
+        {
+          "offset": 666,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105774712,
+          "observed": 105774712,
+          "source": "00000000",
+          "encoded": "7a77fa04",
+          "former_mask": false
+        },
+        {
+          "offset": 681,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105774712,
+          "observed": 105774712,
+          "source": "00000000",
+          "encoded": "6b77fa04",
+          "former_mask": false
+        },
+        {
+          "offset": 689,
+          "kind": 4,
+          "addend": -4,
+          "predicted": 104794704,
+          "observed": 104794704,
+          "source": "00000000",
+          "encoded": "3b83eb04",
+          "former_mask": false
+        },
+        {
+          "offset": 695,
+          "kind": 9,
+          "addend": -4,
+          "predicted": 105772224,
+          "observed": 105772224,
+          "source": "00000000",
+          "encoded": "a56dfa04",
+          "former_mask": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,331 @@
+Linux x86-64. Static comparisons only. One offline build job.
+
+$ bash "$p/build.sh" a
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+dc333bd64dae4ef72f22ebfbc7edfb3701a2b3fd3c720001c1ddd74f556f3303  ./work/prune-followup-a/stage/work/scan/Cargo.toml
+35365ef1ad96f18bea6dc38f1ebcda7dac17b814f9953a23cd2868cbb6596d5f  ./work/prune-followup-a/stage/work/scan/Cargo.lock
+20e518600ced88f22fceb055f9db81836029b2306bcbe3695caab1a6c44d9e31  ./work/prune-followup-a/stage/work/scan/db/src/db_home.rs
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling node115-startup-admission v0.1.0 (./work/prune-followup-a/stage/src/node115-startup-admission)
+   Compiling snap v1.1.1 (./work/prune-followup-a/stage/src/node115-db/vendor/snap-1.1.1)
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling anyhow v1.0.86
+   Compiling node115-reverse-path-components v0.1.0 (./work/prune-followup-a/stage/src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (./work/prune-followup-a/stage/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (./work/prune-followup-a/stage/src/node115-checkpoint-discovery)
+   Compiling node115-storage-value-decode v0.1.0 (./work/prune-followup-a/stage/src/node115-storage-value-decode)
+   Compiling node115-block-handle-codec v0.1.0 (./work/prune-followup-a/stage/src/node115-block-handle-codec)
+   Compiling node115-db-hub-byte-key v0.1.0 (./work/prune-followup-a/stage/src/node115-db-hub-byte-key)
+   Compiling twox-hash v2.1.5 (./work/prune-followup-a/stage/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-checkpoint-plan v0.1.0 (./work/prune-followup-a/stage/src/node115-owned-db-open/checkpoint-plan)
+   Compiling shlex v1.3.0 (./work/prune-followup-a/stage/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> ./work/prune-followup-a/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./work/prune-followup-a/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./work/prune-followup-a/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./work/prune-followup-a/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./work/prune-followup-a/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling node115-restore-copy v0.1.0 (./work/prune-followup-a/stage/src/node115-owned-db-open/restore-copy)
+   Compiling node115-indexed-artifact-variant v0.1.0 (./work/prune-followup-a/stage/src/node115-indexed-artifact-variant)
+   Compiling node115-owned-db-open v0.1.0 (./work/prune-followup-a/stage/src/node115-owned-db-open)
+   Compiling node115-db v0.1.0 (./work/prune-followup-a/stage/src/node115-db)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.38
+   Compiling markers v0.1.0 (./work/prune-followup-a/stage/research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling checkpoint-scan v0.1.0 (./work/prune-followup-a/stage/work/scan)
+warning: enum `BuildMode` is never used
+ --> db/src/../../../../src/node115-base/src/build_mode.rs:4:10
+  |
+4 | pub enum BuildMode {
+  |          ^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `as_str` and `parse` are never used
+  --> db/src/../../../../src/node115-base/src/build_mode.rs:11:18
+   |
+10 | impl BuildMode {
+   | -------------- associated items in this implementation
+11 |     pub const fn as_str(self) -> &'static str {
+   |                  ^^^^^^
+...
+19 |     pub fn parse(s: &str) -> Option<Self> {
+   |            ^^^^^
+
+warning: `checkpoint-scan` (bin "checkpoint-scan") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 18.97s
+selector 101 post-LTO objects
+010d2231842e28917e3e2ccb3f0a0729613f38adc6d39098358c912b50ea536e  ./work/prune-followup-a/selector/probe
+$ python3 -B "$p/prune.py" --link work/prune-followup-a --save
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d5dab0 486 bytes 11 four-byte RELAs 0bbbe47ba0f6a9ab9f4945bae79721aa11df6d7d71c6381f721252450d9fa216
+0x41cae90 14641 bytes 271 four-byte RELAs 31251a1fc59852d7dad64bb9d194dd5142d692a0411456229027ea94b691d100
+0x41c9110 1791 bytes 18 four-byte RELAs f9bfccd8226124b4e8f22460115605e979898081f3ae71bba4cc8c03280dffa8
+0x25d3f20 raw object 3069, linked 3072, total 3467, non-RELA 3059/3059
+  fields 84 -> 87 of 102, cells 15, changed ['0x14b', '0x73b', '0x8e4'] sites 32
+  0x2a02000 110 bytes, 4 RELAs, 40e8812be82c7604df514dbc46f07eab8370bf564a2ce9859b72a5306cb86a88
+  0x24495b0 938 bytes, 8 RELAs, bcbaa628b4ddf6773815fb242505f9d969994cc618d6bfc6ad7afc3e322e10b7
+  0x2472d50 196 bytes, 3 RELAs, 7eda5227a92f92beffb8de2f48658d5cb367c7e5fbc95ac32c64f1a94255be7e
+  0x2a020b0 167 bytes, 6 RELAs, 1ac4033cdaecc32874ef8cf4ac6401b762e99504c6d30095af74d78d19e662f2
+  0x29e1900 159 bytes, 8 RELAs, cd4ab21a7283b18a3c7744eee325a470a19c1f4e7be092294c0f8eac796086ea
+0x38c51f0 raw object 1130 linked 1130 total 1268 non-RELA 1120 sites 10
+offset-format calls [3849, 3893, 4380, 4414, 8274, 10457]
+prune alone 1 windows, 1268 B, 37 fields: 18 code, 5 data, 0 table, 9 symbol, 1 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+selector and prune in one link 2 windows, 4735 B, 139 fields: 61 code, 18 data, 0 table, 33 symbol, 8 location, 19 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+rejected 13 controls: caller, LEA, omitted field, collector, format, sixth call, timezone load order, helper masks, CFI, LSDA, different PIE, String cleanup, writable cell
+saved records.json d6aa7874a53d2c555657afe605b52ddff4e106f1f36780c668ea5a54c5518103
+saved proof.json 1d6e2cad65734bb24a7ab60000d84fc7cc0d537b7d7c0060100acd8b5bd20c46
+$ python3 -B "$p/prune.py"
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d5dab0 486 bytes 11 four-byte RELAs 0bbbe47ba0f6a9ab9f4945bae79721aa11df6d7d71c6381f721252450d9fa216
+0x41cae90 14641 bytes 271 four-byte RELAs 31251a1fc59852d7dad64bb9d194dd5142d692a0411456229027ea94b691d100
+0x41c9110 1791 bytes 18 four-byte RELAs f9bfccd8226124b4e8f22460115605e979898081f3ae71bba4cc8c03280dffa8
+0x25d3f20 raw object 3069, linked 3072, total 3467, non-RELA 3059/3059
+  fields 84 -> 87 of 102, cells 15, changed ['0x14b', '0x73b', '0x8e4'] sites 32
+  0x2a02000 110 bytes, 4 RELAs, 40e8812be82c7604df514dbc46f07eab8370bf564a2ce9859b72a5306cb86a88
+  0x24495b0 938 bytes, 8 RELAs, bcbaa628b4ddf6773815fb242505f9d969994cc618d6bfc6ad7afc3e322e10b7
+  0x2472d50 196 bytes, 3 RELAs, 7eda5227a92f92beffb8de2f48658d5cb367c7e5fbc95ac32c64f1a94255be7e
+  0x2a020b0 167 bytes, 6 RELAs, 1ac4033cdaecc32874ef8cf4ac6401b762e99504c6d30095af74d78d19e662f2
+  0x29e1900 159 bytes, 8 RELAs, cd4ab21a7283b18a3c7744eee325a470a19c1f4e7be092294c0f8eac796086ea
+0x38c51f0 raw object 1130 linked 1130 total 1268 non-RELA 1120 sites 10
+offset-format calls [3849, 3893, 4380, 4414, 8274, 10457]
+prune alone 1 windows, 1268 B, 37 fields: 18 code, 5 data, 0 table, 9 symbol, 1 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+selector and prune in one link 2 windows, 4735 B, 139 fields: 61 code, 18 data, 0 table, 33 symbol, 8 location, 19 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+rejected 13 controls: caller, LEA, omitted field, collector, format, sixth call, timezone load order, helper masks, CFI, LSDA, different PIE, String cleanup, writable cell
+
+$ bash "$p/build.sh" b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+dc333bd64dae4ef72f22ebfbc7edfb3701a2b3fd3c720001c1ddd74f556f3303  ./work/prune-followup-b/stage/work/scan/Cargo.toml
+35365ef1ad96f18bea6dc38f1ebcda7dac17b814f9953a23cd2868cbb6596d5f  ./work/prune-followup-b/stage/work/scan/Cargo.lock
+20e518600ced88f22fceb055f9db81836029b2306bcbe3695caab1a6c44d9e31  ./work/prune-followup-b/stage/work/scan/db/src/db_home.rs
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling snap v1.1.1 (./work/prune-followup-b/stage/src/node115-db/vendor/snap-1.1.1)
+   Compiling autocfg v1.5.2
+   Compiling node115-startup-admission v0.1.0 (./work/prune-followup-b/stage/src/node115-startup-admission)
+   Compiling num-traits v0.2.19
+   Compiling node115-reverse-path-components v0.1.0 (./work/prune-followup-b/stage/src/node115-reverse-path-components)
+   Compiling anyhow v1.0.86
+   Compiling node115-replica-end-height v0.1.0 (./work/prune-followup-b/stage/src/node115-replica-end-height)
+   Compiling node115-checkpoint-discovery v0.1.0 (./work/prune-followup-b/stage/src/node115-checkpoint-discovery)
+   Compiling node115-storage-value-decode v0.1.0 (./work/prune-followup-b/stage/src/node115-storage-value-decode)
+   Compiling node115-restore-copy v0.1.0 (./work/prune-followup-b/stage/src/node115-owned-db-open/restore-copy)
+   Compiling node115-indexed-artifact-variant v0.1.0 (./work/prune-followup-b/stage/src/node115-indexed-artifact-variant)
+   Compiling shlex v1.3.0 (./work/prune-followup-b/stage/src/node115-db/vendor/shlex-1.3.0)
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> ./work/prune-followup-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./work/prune-followup-b/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./work/prune-followup-b/stage/src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./work/prune-followup-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> ./work/prune-followup-b/stage/src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+   Compiling twox-hash v2.1.5 (./work/prune-followup-b/stage/src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-db-hub-byte-key v0.1.0 (./work/prune-followup-b/stage/src/node115-db-hub-byte-key)
+   Compiling node115-block-handle-codec v0.1.0 (./work/prune-followup-b/stage/src/node115-block-handle-codec)
+   Compiling node115-owned-db-open v0.1.0 (./work/prune-followup-b/stage/src/node115-owned-db-open)
+   Compiling node115-checkpoint-plan v0.1.0 (./work/prune-followup-b/stage/src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-db v0.1.0 (./work/prune-followup-b/stage/src/node115-db)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling iana-time-zone v0.1.65
+   Compiling chrono v0.4.38
+   Compiling markers v0.1.0 (./work/prune-followup-b/stage/research/work-items/RE-009-node115-checkpoint-home-selection)
+   Compiling checkpoint-scan v0.1.0 (./work/prune-followup-b/stage/work/scan)
+warning: enum `BuildMode` is never used
+ --> db/src/../../../../src/node115-base/src/build_mode.rs:4:10
+  |
+4 | pub enum BuildMode {
+  |          ^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `as_str` and `parse` are never used
+  --> db/src/../../../../src/node115-base/src/build_mode.rs:11:18
+   |
+10 | impl BuildMode {
+   | -------------- associated items in this implementation
+11 |     pub const fn as_str(self) -> &'static str {
+   |                  ^^^^^^
+...
+19 |     pub fn parse(s: &str) -> Option<Self> {
+   |            ^^^^^
+
+warning: `checkpoint-scan` (bin "checkpoint-scan") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 17.41s
+selector 101 post-LTO objects
+525163d4fae03b6159959df36ee4b0eea1eae20b922810b21cdba381e88e9376  ./work/prune-followup-b/selector/probe
+$ python3 -B "$p/prune.py" --link work/prune-followup-b
+Linux x86-64 node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d5dab0 486 bytes 11 four-byte RELAs 0bbbe47ba0f6a9ab9f4945bae79721aa11df6d7d71c6381f721252450d9fa216
+0x41cae90 14641 bytes 271 four-byte RELAs 31251a1fc59852d7dad64bb9d194dd5142d692a0411456229027ea94b691d100
+0x41c9110 1791 bytes 18 four-byte RELAs f9bfccd8226124b4e8f22460115605e979898081f3ae71bba4cc8c03280dffa8
+0x25d3f20 raw object 3069, linked 3073, total 3467, non-RELA 3059/3059
+  fields 84 -> 87 of 102, cells 15, changed ['0x14b', '0x73b', '0x8e4'] sites 32
+  0x2a02000 110 bytes, 4 RELAs, 40e8812be82c7604df514dbc46f07eab8370bf564a2ce9859b72a5306cb86a88
+  0x24495b0 938 bytes, 8 RELAs, bcbaa628b4ddf6773815fb242505f9d969994cc618d6bfc6ad7afc3e322e10b7
+  0x2472d50 196 bytes, 3 RELAs, 7eda5227a92f92beffb8de2f48658d5cb367c7e5fbc95ac32c64f1a94255be7e
+  0x2a020b0 167 bytes, 6 RELAs, 1ac4033cdaecc32874ef8cf4ac6401b762e99504c6d30095af74d78d19e662f2
+  0x29e1900 159 bytes, 8 RELAs, cd4ab21a7283b18a3c7744eee325a470a19c1f4e7be092294c0f8eac796086ea
+0x38c51f0 raw object 1130 linked 1134 total 1268 non-RELA 1120 sites 10
+offset-format calls [3849, 3893, 4380, 4414, 8274, 10457]
+prune alone 1 windows, 1268 B, 37 fields: 18 code, 5 data, 0 table, 9 symbol, 1 location, 4 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+selector and prune in one link 2 windows, 4735 B, 139 fields: 61 code, 18 data, 0 table, 33 symbol, 8 location, 19 cell, 0 position, 0 callees, 0 other; every reference equal in 0 windows, 0 B
+rejected 13 controls: caller, LEA, omitted field, collector, format, sixth call, timezone load order, helper masks, CFI, LSDA, different PIE, String cleanup, writable cell
+full rebuild and portable evidence agree
