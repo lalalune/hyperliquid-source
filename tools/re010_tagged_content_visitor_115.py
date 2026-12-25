@@ -401,6 +401,8 @@ def decode(img, va):
             reg, rm = modrm()  # movups / movaps store
             ins.op, ins.a, ins.b = ('xstore_a' if op2 == 0x29 else 'xstore'), rm, reg
         elif 0xc8 <= op2 <= 0xcf:
+            if opsz == 16 and not W:  # bswap r16 result is undefined (SDM)
+                raise Fault(f'bswap r16 result is undefined at {va:#x}')
             ins.op, ins.a, ins.w = 'bswap', ('r', (op2 - 0xc8) | B << 3), (64 if W else 32)
         elif op2 == 0x0b:
             ins.op = 'ud2'
