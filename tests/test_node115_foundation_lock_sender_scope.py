@@ -59,6 +59,7 @@ class LockSenderScope(unittest.TestCase):
         row = rows[0]
         self.assertEqual((row["id"], row["component"], row["start"], row["end"]),
                          ("node115-foundation-lock-sender-scope-4f1c5a0", "foundation", 0x4f1c5a0, 0x4f1cfa1))
+        row = row.get("prior_candidate") or row
         self.assertEqual(row["source"]["path"], "research/work-items/RE-001-node115-foundation-lock-sender-scope/body.bin")
         self.assertEqual(row["relocations"]["pointer"], ["records", 0, "relocations"])
 

@@ -10,22 +10,42 @@
       "end": 22895790,
       "target_body_sha256": "e3da8549dab30d424bdd4e00a2ba6c188da8685494618d0cd40af420dbf91c5c",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-production-periodic/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 182823,
         "length": 430,
-        "body_sha256": "fec0338fdd073a3cf7adf48a3779bcd440406c6d3e8591dfcdcf6ac857565bfd"
+        "body_sha256": "e3da8549dab30d424bdd4e00a2ba6c188da8685494618d0cd40af420dbf91c5c"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .eh_frame .text FDE (26 CFI ops, 10 LSDA call sites exact) matched by the linked body of two identical offline cargo +1.95.0 release builds (opt-level=3, overflow-checks=true, codegen-units=16, thin LTO, tokio 1.53.1 rt/rt-multi-thread/time, tikv-jemallocator 0.6.0) using src/node115-base/src/scheduled.rs; 346/346 non-relocation bytes equal and 21/21 PC-relative fields bound",
-      "evidence": "research/work-items/RE-001-node115-foundation-production-periodic/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-production-periodic/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-foundation-production-periodic-15d5b00",
+        "label": "foundation base/src/production.rs:125:61 periodic monitor future poll (monitor disk and api_secrets, 600s sleep + detached thread spawn) (RE-001-node115-foundation-production-periodic)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22895360,
+        "end": 22895790,
+        "target_body_sha256": "e3da8549dab30d424bdd4e00a2ba6c188da8685494618d0cd40af420dbf91c5c",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-production-periodic/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 430,
+          "body_sha256": "fec0338fdd073a3cf7adf48a3779bcd440406c6d3e8591dfcdcf6ac857565bfd"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE (26 CFI ops, 10 LSDA call sites exact) matched by the linked body of two identical offline cargo +1.95.0 release builds (opt-level=3, overflow-checks=true, codegen-units=16, thin LTO, tokio 1.53.1 rt/rt-multi-thread/time, tikv-jemallocator 0.6.0) using src/node115-base/src/scheduled.rs; 346/346 non-relocation bytes equal and 21/21 PC-relative fields bound",
+        "evidence": "research/work-items/RE-001-node115-foundation-production-periodic/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-production-periodic/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     }
   ]

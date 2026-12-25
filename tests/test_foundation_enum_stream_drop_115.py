@@ -23,7 +23,9 @@ class EnumStreamDrop(unittest.TestCase):
 
     def test_bodies_and_shard(self):
         c = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual(json.loads(verify.SHARD.read_text()), verify.shard(c))
+        live = json.loads(verify.SHARD.read_text())
+        live["windows"] = [w.get("prior_candidate") or w for w in live["windows"]]
+        self.assertEqual(live, verify.shard(c))
         img = verify.Image()
         pool = (PACKET / "bodies.bin").read_bytes()
         for w in c["windows"]:

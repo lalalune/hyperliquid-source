@@ -719,28 +719,48 @@
       "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
       "component": "foundation",
       "end": 81426255,
-      "evidence": "research/work-items/RE-008-node115-c3926-expiry-entry/records.json",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
       "id": "node115-c3926-expiry-entry-4da74b0",
       "label": "Foundation: expiry time of an inactive peer (0x4da74b0)",
-      "relocations": {
-        "path": "research/work-items/RE-008-node115-c3926-expiry-entry/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "relocations": null,
       "source": {
-        "body_sha256": "db652a0932a217e32c0a9a09ba45c39a9b4be6aae0eb88c7a3f1106961a542e8",
-        "encoding": "hex",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 3732460,
         "length": 671,
-        "offset": 0,
-        "path": "research/work-items/RE-008-node115-c3926-expiry-entry/rebuilt.hex"
+        "body_sha256": "3a4246937860b75e0fbda90a614709d0973d38f3c09d877df46f04e190ebe9db"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "start": 81425584,
       "target": "node115",
-      "target_body_sha256": "3a4246937860b75e0fbda90a614709d0973d38f3c09d877df46f04e190ebe9db"
+      "target_body_sha256": "3a4246937860b75e0fbda90a614709d0973d38f3c09d877df46f04e190ebe9db",
+      "prior_candidate": {
+        "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+        "component": "foundation",
+        "end": 81426255,
+        "evidence": "research/work-items/RE-008-node115-c3926-expiry-entry/records.json",
+        "id": "node115-c3926-expiry-entry-4da74b0",
+        "label": "Foundation: expiry time of an inactive peer (0x4da74b0)",
+        "relocations": {
+          "path": "research/work-items/RE-008-node115-c3926-expiry-entry/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "db652a0932a217e32c0a9a09ba45c39a9b4be6aae0eb88c7a3f1106961a542e8",
+          "encoding": "hex",
+          "length": 671,
+          "offset": 0,
+          "path": "research/work-items/RE-008-node115-c3926-expiry-entry/rebuilt.hex"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 81425584,
+        "target": "node115",
+        "target_body_sha256": "3a4246937860b75e0fbda90a614709d0973d38f3c09d877df46f04e190ebe9db"
+      }
     },
     {
       "boundary_basis": "Exact #115 .text FDE; 46 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",

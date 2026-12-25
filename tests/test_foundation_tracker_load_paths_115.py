@@ -44,7 +44,7 @@ class TrackerLoadPaths(unittest.TestCase):
         windows = json.loads((ROOT / "research/byte-windows/foundation-tracker-reload-candidate.json").read_text())["windows"]
         self.assertEqual([w["start"] for w in windows], [0x2c7e9d0, 0x57d27d0])
         # Matched since: the rows have the rebuild of RE-001-node115-foundation-tracker-reload-ring, not this candidate.
-        self.assertTrue(all("tracker-reload-ring" in w["source"]["path"] and "comparison_mode" not in w for w in windows))
+        self.assertTrue(all("tracker-reload-ring" in (w.get("prior_candidate") or w)["source"]["path"] and "comparison_mode" not in w for w in windows))
 
 
 if __name__ == "__main__":

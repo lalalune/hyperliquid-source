@@ -10,58 +10,24 @@
       "end": 25248765,
       "target_body_sha256": "32b2eea0ccbe9d712efe9cfa6a158f89b28d5375e48bba3dc88ac72fb5252148",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 215879,
         "length": 429,
-        "body_sha256": "0b7678dafee80c2b50d3ab9b19bbe060d1661309c2f192f0c7b02499bdfaa6fc"
+        "body_sha256": "32b2eea0ccbe9d712efe9cfa6a158f89b28d5375e48bba3dc88ac72fb5252148"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
-      "evidence": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      }
-    },
-    {
-      "id": "node115-user-state-visit-seq-2f99210",
-      "label": "<UserState as Deserialize>::__Visitor::visit_seq over a byte string, rmp-serde error type; fields o then t (0x2f99210)",
-      "component": "foundation",
-      "target": "node115",
-      "start": 49910288,
-      "end": 49910717,
-      "target_body_sha256": "4b6847a089f3328101dc225e4a3ecf6d40abc05872a9796b2e0f865942ed7bf6",
-      "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
-        "encoding": "binary",
-        "offset": 349151,
-        "length": 429,
-        "body_sha256": "a0703e9516b04b68b82848f0301684693a70c03836b202249109871b0b89244a"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          677,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
-        "id": "node115-user-state-visit-seq-2f99210",
-        "label": "<UserState as Deserialize>::__Visitor::visit_seq over a byte string, rmp-serde error type; fields o then t (0x2f99210)",
+        "id": "node115-user-state-visit-seq-1814250",
+        "label": "<UserState as Deserialize>::__Visitor::visit_seq over a byte string, rmp-serde error type; fields o then t (0x1814250)",
         "component": "foundation",
         "target": "node115",
-        "start": 49910288,
-        "end": 49910717,
-        "target_body_sha256": "4b6847a089f3328101dc225e4a3ecf6d40abc05872a9796b2e0f865942ed7bf6",
+        "start": 25248336,
+        "end": 25248765,
+        "target_body_sha256": "32b2eea0ccbe9d712efe9cfa6a158f89b28d5375e48bba3dc88ac72fb5252148",
         "source": {
           "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/bodies.bin",
           "encoding": "binary",
@@ -76,9 +42,83 @@
           "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/records.json",
           "pointer": [
             "records",
-            1,
+            0,
             "relocations"
           ]
+        }
+      }
+    },
+    {
+      "id": "node115-user-state-visit-seq-2f99210",
+      "label": "<UserState as Deserialize>::__Visitor::visit_seq over a byte string, rmp-serde error type; fields o then t (0x2f99210)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 49910288,
+      "end": 49910717,
+      "target_body_sha256": "4b6847a089f3328101dc225e4a3ecf6d40abc05872a9796b2e0f865942ed7bf6",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 2027832,
+        "length": 429,
+        "body_sha256": "4b6847a089f3328101dc225e4a3ecf6d40abc05872a9796b2e0f865942ed7bf6"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-user-state-visit-seq-2f99210",
+        "label": "<UserState as Deserialize>::__Visitor::visit_seq over a byte string, rmp-serde error type; fields o then t (0x2f99210)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 49910288,
+        "end": 49910717,
+        "target_body_sha256": "4b6847a089f3328101dc225e4a3ecf6d40abc05872a9796b2e0f865942ed7bf6",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 349151,
+          "length": 429,
+          "body_sha256": "a0703e9516b04b68b82848f0301684693a70c03836b202249109871b0b89244a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+          "pointer": [
+            "records",
+            677,
+            "relocations"
+          ]
+        },
+        "prior_candidate": {
+          "id": "node115-user-state-visit-seq-2f99210",
+          "label": "<UserState as Deserialize>::__Visitor::visit_seq over a byte string, rmp-serde error type; fields o then t (0x2f99210)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 49910288,
+          "end": 49910717,
+          "target_body_sha256": "4b6847a089f3328101dc225e4a3ecf6d40abc05872a9796b2e0f865942ed7bf6",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 429,
+            "body_sha256": "0b7678dafee80c2b50d3ab9b19bbe060d1661309c2f192f0c7b02499bdfaa6fc"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
+          "evidence": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -91,22 +131,42 @@
       "end": 75414541,
       "target_body_sha256": "469309e0a23f67aa8422c8c9784779ae606ef761e6417f7dee298250de1afebe",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 3591788,
         "length": 429,
-        "body_sha256": "0b7678dafee80c2b50d3ab9b19bbe060d1661309c2f192f0c7b02499bdfaa6fc"
+        "body_sha256": "469309e0a23f67aa8422c8c9784779ae606ef761e6417f7dee298250de1afebe"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
-      "evidence": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-user-state-visit-seq-47eba60",
+        "label": "<UserState as Deserialize>::__Visitor::visit_seq over a byte string, rmp-serde error type; fields o then t (0x47eba60)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 75414112,
+        "end": 75414541,
+        "target_body_sha256": "469309e0a23f67aa8422c8c9784779ae606ef761e6417f7dee298250de1afebe",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 429,
+          "body_sha256": "0b7678dafee80c2b50d3ab9b19bbe060d1661309c2f192f0c7b02499bdfaa6fc"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length; struct named by the function",
+        "evidence": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-user-state-visit-seq/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
       }
     }
   ]

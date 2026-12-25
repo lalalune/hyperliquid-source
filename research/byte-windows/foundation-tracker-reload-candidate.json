@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-tracker-reload-candidate-2c7e9d0",
-   "label": "FileModTimeTracker<T>::reload_if_changed for the firewall_ips file (base file_mod_time_tracker.rs; value a layout stand-in) (0x2c7e9d0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 46655952,
-   "end": 46657159,
-   "target_body_sha256": "40c89fd7a7456dc35cdb60482b29a90a2f2e34aa81a5b8af0236131b5189cbc2",
-   "source": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1207,
-    "body_sha256": "211aa7ef5e4e5fba8104433cf4a3b9e35d9c85d42c14c26744ec0af9e490ec8a"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target, not placed",
-   "evidence": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i3906-tracker-reload-candidate-57d27d0",
-   "label": "FileModTimeTracker<T>::reload_if_changed for the firewall_ips file (base file_mod_time_tracker.rs; value a layout stand-in) (0x57d27d0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 92088272,
-   "end": 92089479,
-   "target_body_sha256": "f2c432bbd9547607fa952df966df30bbbf7b5ccfe99fe4894405dbfbb4435bcd",
-   "source": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/bodies.bin",
-    "encoding": "binary",
-    "offset": 1207,
-    "length": 1207,
-    "body_sha256": "211aa7ef5e4e5fba8104433cf4a3b9e35d9c85d42c14c26744ec0af9e490ec8a"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target, not placed",
-   "evidence": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-tracker-reload-candidate-2c7e9d0",
+      "label": "FileModTimeTracker<T>::reload_if_changed for the firewall_ips file (base file_mod_time_tracker.rs; value a layout stand-in) (0x2c7e9d0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 46655952,
+      "end": 46657159,
+      "target_body_sha256": "40c89fd7a7456dc35cdb60482b29a90a2f2e34aa81a5b8af0236131b5189cbc2",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1456815,
+        "length": 1207,
+        "body_sha256": "40c89fd7a7456dc35cdb60482b29a90a2f2e34aa81a5b8af0236131b5189cbc2"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target, not placed",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-tracker-reload-candidate-2c7e9d0",
+        "label": "FileModTimeTracker<T>::reload_if_changed for the firewall_ips file (base file_mod_time_tracker.rs; value a layout stand-in) (0x2c7e9d0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 46655952,
+        "end": 46657159,
+        "target_body_sha256": "40c89fd7a7456dc35cdb60482b29a90a2f2e34aa81a5b8af0236131b5189cbc2",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1207,
+          "body_sha256": "211aa7ef5e4e5fba8104433cf4a3b9e35d9c85d42c14c26744ec0af9e490ec8a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target, not placed",
+        "evidence": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i3906-tracker-reload-candidate-57d27d0",
+      "label": "FileModTimeTracker<T>::reload_if_changed for the firewall_ips file (base file_mod_time_tracker.rs; value a layout stand-in) (0x57d27d0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 92088272,
+      "end": 92089479,
+      "target_body_sha256": "f2c432bbd9547607fa952df966df30bbbf7b5ccfe99fe4894405dbfbb4435bcd",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4297649,
+        "length": 1207,
+        "body_sha256": "f2c432bbd9547607fa952df966df30bbbf7b5ccfe99fe4894405dbfbb4435bcd"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target, not placed",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-tracker-reload-candidate-57d27d0",
+        "label": "FileModTimeTracker<T>::reload_if_changed for the firewall_ips file (base file_mod_time_tracker.rs; value a layout stand-in) (0x57d27d0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 92088272,
+        "end": 92089479,
+        "target_body_sha256": "f2c432bbd9547607fa952df966df30bbbf7b5ccfe99fe4894405dbfbb4435bcd",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/bodies.bin",
+          "encoding": "binary",
+          "offset": 1207,
+          "length": 1207,
+          "body_sha256": "211aa7ef5e4e5fba8104433cf4a3b9e35d9c85d42c14c26744ec0af9e490ec8a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target, not placed",
+        "evidence": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-tracker-reload-ring/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

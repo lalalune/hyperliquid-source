@@ -512,7 +512,13 @@ class Machine:
             raw = sa >> count
             self.cf = bool((sa >> (count - 1)) & 1)
         res = raw & mask
-        self.of = None
+        # OF is defined for a count of 1 (undefined above): SHL
+        # MSB(result) xor CF, SHR MSB(original), SAR 0.
+        if count == 1:
+            self.of = (bool(res >> (bits - 1)) != self.cf if kind == 'shl'
+                       else bool(a >> (bits - 1)) if kind == 'shr' else False)
+        else:
+            self.of = None
         self.nz(res, bits)
         self.wr(ops[0], res)
 
@@ -536,7 +542,9 @@ class Machine:
         wide = (a << bits | b) << count
         self.cf = bool((wide >> (2 * bits)) & 1)
         res = (wide >> bits) & mask
-        self.of = None
+        # SHLD OF is defined for a count of 1: MSB(result) xor
+        # MSB(original destination); undefined above.
+        self.of = bool(res >> (bits - 1)) != bool(a >> (bits - 1)) if count == 1 else None
         self.nz(res, bits)
         self.wr(ops[0], res)
 
@@ -551,7 +559,9 @@ class Machine:
         wide = b << bits | a
         self.cf = bool((a >> (count - 1)) & 1)
         res = (wide >> count) & mask
-        self.of = None
+        # SHRD OF is defined for a count of 1: MSB(result) xor
+        # MSB(original destination); undefined above.
+        self.of = bool(res >> (bits - 1)) != bool(a >> (bits - 1)) if count == 1 else None
         self.nz(res, bits)
         self.wr(ops[0], res)
 

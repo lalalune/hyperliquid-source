@@ -3,7 +3,7 @@
  "bytes": 547440,
  "raw_equal": 424,
  "equal_outside_fields": 0,
- "raw_equal_without_reservation": 412,
+ "raw_equal_without_reservation": 418,
  "data windows reached": 747,
  "fields with a compiled relocation record": 8923,
  "functions with a Location in serde_json": 42,
@@ -178,14 +178,14 @@
   "flag: -import-instr-limit=71": 9,
   "flag: -import-instr-limit=40": 7,
   "flag: -import-instr-limit=60": 5,
-  "an edited library source: serde_json 1.0.152 with #[inline(never)] on serialize_key": 4,
   "flag: -inlinehint-threshold=500": 4,
   "an edited library source: rmp-serde 1.3.0 with #[inline(always)] on UnknownLengthCompound::from": 3,
-  "an edited library source: rmp-serde 1.3.0 with #[inline(never)] on serialize_newtype_struct": 3,
   "flag: -import-instr-limit=38": 2,
   "flag: -no-stack-coloring": 2,
+  "flag: -import-instr-evolution-factor=0.45": 2,
   "an edited library source: rmp 0.8.15 with #[inline(never)] on write_str, write_array_len and write_map_len; rmp-serde 1.3.0 with it on serialize_f64 and serialize_newtype_variant": 1,
-  "flag: -import-instr-limit=70": 1
+  "flag: -import-instr-limit=70": 1,
+  "an edited library source: rmp-serde 1.3.0 with #[inline(never)] on serialize_newtype_struct": 1
  },
  "panic_locations_first_party": {
   "0x63fdcf8": "base/src/cid.rs:39:57, 1 operands, window node115-foundation-location-63fdcf8",
@@ -309,9 +309,9 @@
   ".data, equal": 7,
   ".data.rel.ro, equal": 201,
   ".rodata, equal": 566,
-  "function, equal outside fields": 456,
+  "function, equal outside fields": 415,
   "function, none": 2,
-  "function, raw-equal": 743,
+  "function, raw-equal": 784,
   "import, named": 3
  },
  "points": {
@@ -328,16 +328,10 @@
      "0x5afebd0"
     ],
     "equal bytes, but from an edited library source": [
-     "0x2920320",
-     "0x2922440",
      "0x413b390",
      "0x420ccf0",
-     "0x44d3d10",
-     "0x44d5f70",
      "0x5305ca0",
      "0x53067a0",
-     "0x5afce10",
-     "0x5afe850",
      "0x5afe9a0"
     ]
    }
@@ -361,7 +355,7 @@
    "name": "data destinations",
    "passes": false,
    "open": {
-    "first-party panic Location known only from a probe": [
+    "first-party panic Location compiled in its function, but at a line and column read from #115": [
      "0x63fdcf8",
      "0x63fdd10",
      "0x63fe5a0",

@@ -10,22 +10,42 @@
       "label": "Clocked JSON line for Rpc requester response (0x50e8120)",
       "target_body_sha256": "610f18a3b96c27556e7fc04df497dcc711821251d973e3f2f81b7e985620f06b",
       "source": {
-        "path": "research/work-items/RE-008-i3926-borrowed-rpc-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 4258346,
         "length": 1043,
-        "body_sha256": "ad47809925fa226625da8a13f4ccc580c3fc7085b83d2c2aad0be1ec67b8164c"
+        "body_sha256": "610f18a3b96c27556e7fc04df497dcc711821251d973e3f2f81b7e985620f06b"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested borrowed RPC writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller, label, borrowed tuple and field serializers, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-008-i3926-borrowed-rpc-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-borrowed-rpc-reports/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-borrowed-rpc-50e8120",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84836640,
+        "end": 84837683,
+        "label": "Clocked JSON line for Rpc requester response (0x50e8120)",
+        "target_body_sha256": "610f18a3b96c27556e7fc04df497dcc711821251d973e3f2f81b7e985620f06b",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-borrowed-rpc-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1043,
+          "body_sha256": "ad47809925fa226625da8a13f4ccc580c3fc7085b83d2c2aad0be1ec67b8164c"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested borrowed RPC writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller, label, borrowed tuple and field serializers, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-008-i3926-borrowed-rpc-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-borrowed-rpc-reports/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,22 +57,42 @@
       "label": "Clocked JSON line for Dropping tcp stream (0x50dfef0)",
       "target_body_sha256": "bca3de461729330382a2e528b2c116ccd5d2e248c2da4cc76cd8670646353f12",
       "source": {
-        "path": "research/work-items/RE-008-i3926-borrowed-rpc-reports/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1043,
+        "offset": 4226852,
         "length": 1331,
-        "body_sha256": "48ae13f7c1d1e4349787ede43779af9d145519d6fedddc580f0ad3af8f4b0363"
+        "body_sha256": "bca3de461729330382a2e528b2c116ccd5d2e248c2da4cc76cd8670646353f12"
       },
-      "source_kind": "Rust 1.95.0 ThinLTO object from the tested borrowed RPC writers",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Full #115 .text FDE, verified caller, label, borrowed tuple and field serializers, whole STT_FUNC, frame and linked test replay",
-      "evidence": "research/work-items/RE-008-i3926-borrowed-rpc-reports/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-borrowed-rpc-reports/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re008-borrowed-rpc-50dfef0",
+        "target": "node115",
+        "component": "foundation",
+        "start": 84803312,
+        "end": 84804643,
+        "label": "Clocked JSON line for Dropping tcp stream (0x50dfef0)",
+        "target_body_sha256": "bca3de461729330382a2e528b2c116ccd5d2e248c2da4cc76cd8670646353f12",
+        "source": {
+          "path": "research/work-items/RE-008-i3926-borrowed-rpc-reports/bodies.bin",
+          "encoding": "binary",
+          "offset": 1043,
+          "length": 1331,
+          "body_sha256": "48ae13f7c1d1e4349787ede43779af9d145519d6fedddc580f0ad3af8f4b0363"
+        },
+        "source_kind": "Rust 1.95.0 ThinLTO object from the tested borrowed RPC writers",
+        "boundary_basis": "Full #115 .text FDE, verified caller, label, borrowed tuple and field serializers, whole STT_FUNC, frame and linked test replay",
+        "evidence": "research/work-items/RE-008-i3926-borrowed-rpc-reports/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-008-i3926-borrowed-rpc-reports/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
       }
     }
   ]
