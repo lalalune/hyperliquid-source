@@ -10,6 +10,9 @@ lto = "thin"
 [profile.release.package.hl_bole_l1]
 codegen-units = 256
 
+[profile.release.package.base]
+codegen-units = 256
+
 [patch.crates-io]
 tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
 tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }

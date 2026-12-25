@@ -59,20 +59,35 @@ def compiled(deps):
     sys.exit('State::quote not found under ' + str(deps))
 
 
-def build():
+def build(extra=''):
     tmp = tempfile.mkdtemp(prefix='bole-quote-')
-    env = dict(os.environ, CARGO_TARGET_DIR=tmp, CARGO_INCREMENTAL='0', RUSTFLAGS='-C save-temps')
-    subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--target', 'x86_64-unknown-linux-gnu', '--offline'],
-                   cwd=HERE / 'harness', env=env, check=True, capture_output=True)
-    return Path(tmp) / 'x86_64-unknown-linux-gnu/release/deps'
+    flags = '-C save-temps ' + extra
+    env = dict(os.environ, CARGO_TARGET_DIR=tmp, CARGO_INCREMENTAL='0', RUSTFLAGS=flags.strip())
+    res = subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--target', 'x86_64-unknown-linux-gnu', '--offline'],
+                         cwd=HERE / 'harness', env=env, check=True, capture_output=True, text=True)
+    return Path(tmp) / 'x86_64-unknown-linux-gnu/release/deps', res.stderr
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--deps')
     ap.add_argument('--build', action='store_true')
+    ap.add_argument('--extra-rustflags', default='',
+                    help='diagnostic only: extra RUSTFLAGS for --build, not part of the recipe')
+    ap.add_argument('--inline-remarks', action='store_true',
+                    help='with --build: print LLVM inliner remarks for calls not inlined into State::quote')
     a = ap.parse_args()
-    deps = build() if a.build else Path(a.deps)
+    if a.build:
+        extra = a.extra_rustflags
+        if a.inline_remarks:
+            extra += ' -C llvm-args=-pass-remarks-missed=inline'
+        deps, log = build(extra)
+        if a.inline_remarks:
+            for line in sorted(set(log.splitlines())):
+                if 'not inlined into' in line and SYM in line.split('not inlined into')[1]:
+                    print('remark', line.split(': ', 1)[-1][:400])
+    else:
+        deps = Path(a.deps)
     obj, size, text = compiled(deps)
     relocs = [l.split()[-1] for l in text.splitlines() if 'R_X86_64_PLT32' in l or 'R_X86_64_GOTPCREL' in l]
     mine = body(text)
