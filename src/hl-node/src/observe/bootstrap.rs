@@ -15,7 +15,9 @@ use hl_node::{
     engine::format_hex_32,
     gossip::NativeEvmCheckpointStore,
 };
-use net_utils::{AbciStreamGreeting, EvmKvsMsg, FramedTcpStream, tcp::read_bincode_frame};
+use net_utils::{
+    AbciStreamGreeting, EvmKvsMsg, FramedTcpStream, TcpError, tcp::read_bincode_frame,
+};
 use node_runtime::{
     Chain, EvmCheckpointHome, GossipConfigInner, NodeError, StateQuorum,
     connections::AdmittedState, state_signature_quorum,
@@ -55,6 +57,24 @@ impl Continuation {
     }
 }
 
+// INFERRED #115 RE-012-peer-ingress. The caller owns one return listener
+// pair and deadline per selected root. A failed attempt drops both socket
+// handles before the retry delay. Only a decoded reply keeps a continuation.
+fn state_attempt(
+    req: CatchUpRequest,
+    bind: Option<Ipv4Addr>,
+    left: Duration,
+    deadline: Instant,
+) -> Result<(AbciStreamGreeting, TcpStream), TcpError> {
+    let socket = dial(req.peer, bind, left).map_err(TcpError::Connect)?;
+    eprintln!("{} TCP connected, awaiting state greeting", req.peer);
+    let limit = req.reply_limit.min(GREETING_LIMIT);
+    let mut stream = FramedTcpStream::new(socket.try_clone().map_err(TcpError::Io)?, limit, limit)
+        .map_err(TcpError::Connect)?;
+    let greeting = stream.exchange_until(req.greeting, limit, deadline)?;
+    Ok((greeting, socket))
+}
+
 fn exchange(
     req: CatchUpRequest,
     bind: Option<Ipv4Addr>,
@@ -64,14 +84,33 @@ fn exchange(
         .transpose()
         .map_err(|e| NodeError::Config(format!("gossip bind: {e}")))?;
     let deadline = Instant::now() + req.timeout;
-    let socket = dial(req.peer, bind, req.timeout).map_err(gossip_error)?;
-    eprintln!("{} TCP connected, awaiting state greeting", req.peer);
-    let limit = req.reply_limit.min(GREETING_LIMIT);
-    let mut stream = FramedTcpStream::new(socket.try_clone().map_err(gossip_error)?, limit, limit)
-        .map_err(gossip_error)?;
-    let greeting = stream
-        .exchange_until(req.greeting, limit, deadline)
-        .map_err(gossip_error)?;
+    // 0x2b68281, 0x2b68690, 0x2b68843 and 0x2b68975. Decoded
+    // refusals go back to admission, never through transport retry.
+    let (greeting, socket) = loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(NodeError::PeerTimeout);
+        }
+        let error = match state_attempt(req, bind, left, deadline) {
+            Ok(reply) => break reply,
+            // Preserve the local wire, decompression and allocation guards.
+            Err(error @ TcpError::BincodeDecode(bincode_fork::DecodeError::LimitExceeded)) => {
+                return Err(gossip_error(error));
+            }
+            Err(
+                error @ (TcpError::Connect(_)
+                | TcpError::Write(_)
+                | TcpError::Read(_)
+                | TcpError::BincodeDecode(_)),
+            ) => error,
+            Err(error) => return Err(gossip_error(error)),
+        };
+        // 0x2b68b26..0x2b68baf. Keep the original 60 s outer deadline
+        // across the 2 s delay and redial, distinct from root rotation.
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        eprintln!("{} state greeting exchange failed: {error}", req.peer);
+        std::thread::sleep(remaining.min(Duration::from_secs(2)));
+    };
     Ok((
         greeting,
         Continuation {
