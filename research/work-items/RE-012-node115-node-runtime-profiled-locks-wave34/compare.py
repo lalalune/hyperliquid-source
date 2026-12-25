@@ -83,6 +83,9 @@ def compare(m, CASE):
     fields = []
     for r in m['rel']:
         o = shift(om, r['offset'])
+        if o is None and CASE.get('mode') == 'extent-mismatch':
+            fields.append(dict(offset=r['offset'], node_offset=None, symbol=r['symbol'][:80], target=None, bound=None, agrees=None))
+            continue
         pl02.need(o is not None, 'relocation field outside the aligned instructions', r['offset'])
         v, = struct.unpack_from('<i', body, o)
         d = va + o + v - r['addend']
@@ -95,7 +98,7 @@ def compare(m, CASE):
                            bound=want[0] if len(want) == 1 else None,
                            agrees=(want[0] in ('data equal', t if isinstance(t, str) else hex(t))) if len(want) == 1 else None))
     mm = pl02.masked(mb, m['rel'])
-    tm = pl02.masked(body, [dict(offset=f['node_offset']) for f in fields])
+    tm = pl02.masked(body, [dict(offset=f['node_offset']) for f in fields if f['node_offset'] is not None])
     diff = [i for i in range(min(len(mm), len(tm))) if mm[i] != tm[i]]
     res = dict(address=CASE['address'], end=CASE['end'], model_symbol=m['symbol'], target_bytes=len(body),
                model_bytes=len(mb), raw_equal=sum(a == b for a, b in zip(mb, body)),
@@ -122,7 +125,7 @@ def records(models, results):
                       build='cargo +1.95.0 rustc --release --offline --locked (harness/, thin LTO, cg16, jemalloc)',
                       bodies_sha256=hashlib.sha256(blob).hexdigest(),
                       sources=['harness/src/counted.rs', 'harness/src/l1reads.rs', 'harness/src/l1map.rs',
-                               'harness/src/lock.rs', 'harness/src/chainreads.rs', 'harness/src/installs.rs',
+                               'harness/src/lock.rs', 'harness/src/chainreads.rs', 'harness/src/installs.rs', 'harness/src/freezes.rs',
                                'harness/sampler/src/lib.rs'],
                       records=recs)
 
