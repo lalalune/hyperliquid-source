@@ -122,11 +122,26 @@ class Panic(Exception):
     pinned message and the source location the binary passes."""
 
     def __init__(self, message, file, line, col):
+        # The pinned Location record carries exact UTF-8 message/file
+        # strings and dword line/col fields: refuse bool/float/str
+        # spellings, str subclasses, empty strings, and lone
+        # surrogates (unrenderable as UTF-8) instead of storing a
+        # location no native record can spell. Wide line/col values
+        # wrap at dword width, like every other field read here.
+        for name, text in (("message", message), ("file", file)):
+            if type(text) is not str or not text:
+                raise ValueError(
+                    f"panic {name} must be a non-empty exact string")
+            try:
+                text.encode("utf-8")
+            except UnicodeEncodeError:
+                raise ValueError(
+                    f"panic {name} must be valid UTF-8") from None
         super().__init__(message)
         self.message = message
         self.file = file
-        self.line = line
-        self.col = col
+        self.line = _exact(line, 32, "line")
+        self.col = _exact(col, 32, "col")
 
 
 def pow10_scale(reference):

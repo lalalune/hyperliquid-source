@@ -2,43 +2,8 @@
 //! Integer conversions between token units (`l1/src/spot_meta.rs`).
 
 use std::hint::black_box;
-use std::num::NonZeroU64;
+use crate::spot_meta::SpotMeta;
 use std::sync::LazyLock;
-
-/// Token row (0x158 B stride).
-#[repr(C)]
-pub struct TokenInfo {
-    pub pad00: [u64; 9],           // +0x00
-    pub sz_decimals: u8,           // +0x48
-    pub wei_decimals: u8,          // +0x49
-    pub pad4a: [u8; 0x158 - 0x4a], // +0x4a
-}
-
-const TEN: NonZeroU64 = NonZeroU64::new(10).unwrap();
-
-impl TokenInfo {
-    fn factor(&self) -> Option<NonZeroU64> {
-        let exponent = self.wei_decimals.checked_sub(self.sz_decimals)?;
-        TEN.checked_pow(exponent.into())
-    }
-
-    /// Wei per size unit.
-    fn wei_per_sz(&self) -> NonZeroU64 {
-        self.factor().unwrap()
-    }
-}
-
-#[repr(C)]
-pub struct SpotMeta {
-    pub spot_infos: Vec<[u64; 4]>,   // +0x00
-    pub token_infos: Vec<TokenInfo>, // +0x18
-}
-
-impl SpotMeta {
-    fn token(&self, token: usize) -> &TokenInfo {
-        self.token_infos.get(token).unwrap()
-    }
-}
 
 static FORCED: LazyLock<String> = LazyLock::new(|| black_box(String::new()));
 

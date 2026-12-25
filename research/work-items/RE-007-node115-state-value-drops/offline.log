@@ -1,0 +1,25 @@
+$ packet.py --rebuild
+rebuild: all 7 distinct compiled bodies reproduced
+$ packet.py --check
+    2 functions   1842 bytes  alloc (rustc 1.95.0) DedupSortedIter::next over owned rows with a (u64, 20-byte) key and a pair of maps in the value (layout stand-ins)
+    1 functions   1320 bytes  core (rustc 1.95.0) drop_in_place of an information value: five vectors, a ring-or-B-tree map, a B-tree and two nested values (layout stand-ins)
+    1 functions    993 bytes  core (rustc 1.95.0) drop_in_place of an order-book value: a B-tree, an optional B-tree, three vectors (elements of 0x278 bytes) and a map of vectors (layout stand-ins)
+    1 functions    993 bytes  core (rustc 1.95.0) drop_in_place of an order-book value: a B-tree, an optional B-tree, three vectors (elements of 0x288 bytes) and a map of vectors (layout stand-ins)
+    1 functions    804 bytes  core (rustc 1.95.0) drop_in_place of an order-state value: two ring-or-B-tree maps in an array, two nested values, a vector of 0x110-byte options and a map (layout stand-ins)
+    1 functions    795 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value of the clearinghouse element, copy that calls the box drop (layout stand-ins)
+    1 functions    669 bytes  core (rustc 1.95.0) drop_in_place of the 0xe8-byte value at +0x60 of the clearinghouse element: an IndexMap, two B-trees, a ring-or-B-tree map and a nested value (layout stand-ins)
+check: 8 functions, 7416 bytes, 6872 raw-equal, 0 differences outside 156 relocation fields
+operands: {'registered': 20, 'equal': 110, 'stand-in': 26} ; controls: 395 one-bit changes and 8 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+
+$ python3 -B tools/packet.py . --check   (after the rust-alloc owner correction, 2026-12-23)
+    2 functions   1842 bytes  alloc (rustc 1.95.0) DedupSortedIter::next over owned rows with a (u64, 20-byte) key and a pair of maps in the value (layout stand-ins)
+    1 functions   1320 bytes  core (rustc 1.95.0) drop_in_place of an information value: five vectors, a ring-or-B-tree map, a B-tree and two nested values (layout stand-ins)
+    1 functions    993 bytes  core (rustc 1.95.0) drop_in_place of an order-book value: a B-tree, an optional B-tree, three vectors (elements of 0x278 bytes) and a map of vectors (layout stand-ins)
+    1 functions    993 bytes  core (rustc 1.95.0) drop_in_place of an order-book value: a B-tree, an optional B-tree, three vectors (elements of 0x288 bytes) and a map of vectors (layout stand-ins)
+    1 functions    804 bytes  core (rustc 1.95.0) drop_in_place of an order-state value: two ring-or-B-tree maps in an array, two nested values, a vector of 0x110-byte options and a map (layout stand-ins)
+    1 functions    795 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value of the clearinghouse element, copy that calls the box drop (layout stand-ins)
+    1 functions    669 bytes  core (rustc 1.95.0) drop_in_place of the 0xe8-byte value at +0x60 of the clearinghouse element: an IndexMap, two B-trees, a ring-or-B-tree map and a nested value (layout stand-ins)
+check: 8 functions, 7416 bytes, 6872 raw-equal, 0 differences outside 156 relocation fields
+operands: {'registered': 20, 'equal': 110, 'stand-in': 26} ; controls: 395 one-bit changes and 8 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields

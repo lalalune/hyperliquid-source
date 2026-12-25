@@ -296,7 +296,7 @@ def main():
     rec = model.build_record(0, 3, 1)
     if (rec["+0x00"] != 0 or rec["+0x18"] != 0x606FA80
             or rec["+0x20"] != 0x60780A0 or rec["+0xa8"] != 22
-            or rec["+0xac"] != 3 or rec["+0xb0"] != 1):
+            or rec["+0xac"] != 3 or rec["+0xb0"] != 0x401):
         fail("model build_record mismatch")
     if model.builder_manager_call() != (0, []):
         fail("model builder manager call mismatch")
@@ -307,8 +307,10 @@ def main():
     if model.manager(2) != (None, 0) or model.manager(3) != (None, 0):
         fail("model manager op2/3 mismatch")
     cb = model.CountedBase()
-    if cb.packed() != 0x100000001 or cb.release(True, lambda c: None) is not True:
+    if cb.packed() != 0x100000001 or cb.release(1, lambda c: None) is not True:
         fail("model CountedBase fast path mismatch")
+    if cb.packed() != 0 or not cb.disposed or not cb.destroyed:
+        fail("model CountedBase packed release did not clear both counts")
     host_calls = []
 
     def fake_host(out, cfg, name, slot):

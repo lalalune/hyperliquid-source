@@ -1,0 +1,18 @@
+{
+ "crate": "family_b",
+ "prefix": "node115-abci-bole-pool-json-",
+ "records": [
+  {"type": "BolePool", "component": "exchange", "names": ["BolePool"]},
+  {"type": "BoleUserState", "component": "exchange", "names": ["UserState", "token_to_state"]}
+ ],
+ "configs": [
+  {"name": "first", "features": ["json", "bole"]},
+  {"name": "second", "features": ["json", "bole", "second"]}
+ ],
+ "controls": [
+  {"name": "derived", "features": ["json", "bole", "second", "derived"]},
+  {"name": "wide", "features": ["json", "bole", "second", "wide"]},
+  {"name": "inline-epoch", "features": ["json", "bole", "second", "inline_epoch"]}
+ ],
+ "targets": ["0x2a34bd0", "0x1f4fd20", "0x1f955b0", "0x407eed0", "0x4093ea0"]
+}

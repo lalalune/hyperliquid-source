@@ -34,6 +34,7 @@ from filter_policy_registrations_115 import (
     parse_int,
     split_name,
 )
+import filter_policy_registrations_115 as m
 
 
 class TestRegistrationTable(unittest.TestCase):
@@ -202,9 +203,33 @@ class TestManagerTemplate(unittest.TestCase):
         self.assertIsNone(manager_op(0x612D2A0, MANAGER_OP_CLONE))
         self.assertIsNone(manager_op(0x612D2A0, MANAGER_OP_DESTROY))
 
-    def test_unknown_op(self):
-        with self.assertRaises(ValueError):
-            manager_op(0x612D2A0, 9)
+    def test_other_ops_are_no_ops(self):
+        # 0x612d2a4 test edx / 0x612d2a8 cmp $1: any other dword op
+        # reaches 0x612d2ad (xor eax,eax; ret) like clone/destroy.
+        for op in (4, 9, 0xFFFFFFFF):
+            self.assertIsNone(manager_op(0x612D2A0, op))
+        # The op is a dword: 2**32 is op 0.
+        self.assertEqual(manager_op(0x612D2A0, 1 << 32),
+                         manager_op(0x612D2A0, MANAGER_OP_TYPEINFO))
+
+
+class TestOptionTagWidth(unittest.TestCase):
+    def _entry(self, tag):
+        return FactoryEntry(
+            3, "bloomfilter", ["bloomfilter"], [(":false", tag)],
+            0x612D300, 0x61338A0, "s", "P", 0x40, 0x64D4F20, "T", None)
+
+    def test_tag_is_a_dword(self):
+        # movl $0x2,0x20(%r15) at 0x613832f stores a 32-bit tag, so
+        # bits 8..31 are part of it and 0x102 is not tag 2.
+        parts = ["bloomfilter", "10", "false"]
+        for tag in (0x102, 0x80000002):
+            entry = self._entry(tag)
+            self.assertEqual(entry.option_elements, [(":false", tag)])
+            self.assertFalse(m._option_matches(entry, parts))
+        entry = self._entry((1 << 32) + 2)
+        self.assertEqual(entry.option_elements, [(":false", 2)])
+        self.assertTrue(m._option_matches(entry, parts))
 
 
 class TestNativeWidthExactness(unittest.TestCase):
@@ -244,6 +269,26 @@ class TestNativeWidthExactness(unittest.TestCase):
             create("bloomfilter:nan", slot=slot)
         self.assertEqual(slot, {"policy": "old"})
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [
+            ('REGISTRATIONS', lambda: m.find_factory('bloomfilter')),
+            ('_text', lambda: m.split_name('a:b')),
+            ('_exact', lambda: m.parse_int('3')),
+            ('MANAGER_OP_TYPEINFO', lambda: m.manager_op(m.REGISTRATIONS[0].manager, 0)),
+            ('Policy', lambda: m.create('bloomfilter')),
+            ('find_factory', lambda: m.create('bloomfilter')),
+        ]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,18 @@
+$ python3 -B research/work-items/RE-001-i3912-collect-nested-par-extend-fold/check.py --write > research/work-items/RE-001-i3912-collect-nested-par-extend-fold/check.log   (exit 0)
+$ python3 -B research/work-items/RE-001-i3912-collect-nested-par-extend-fold/check.py | diff - research/work-items/RE-001-i3912-collect-nested-par-extend-fold/check.log
+exit 0
+$ python3 research/work-items/RE-001-i3912-collect-nested-par-extend-fold/callers.py 0x3713530
+0x3713530 0x3ec1c0c call
+$ diff of the stand-in crate against RE-009-i3923-rayon-collect-reduce-vec-115/rayon/src/lib.rs
+5,6c5,6
+< #[repr(C, align(8))] pub struct E { tag: Tag, rest: [u8; 0x6e] }
+< extern "Rust" { fn release(e: &mut E); fn ext(a: &[u64; 4]) -> Vec<Option<E>>; }
+---
+> #[repr(C, align(16))] pub struct E { tag: Tag, rest: [u8; 0x6e] }
+> extern "Rust" { fn release(e: &mut E); fn ext(a: &[u64; 4]) -> Vec<Option<E>>; fn ext2(a: &[u64; 4], f: &bool) -> Option<E>; }
+12a13,17
+> #[repr(C)] pub struct Inner { pub a: [u64; 2], pub xs: Vec<[u64; 4]> }
+> #[repr(C)] pub struct Item { pub pad: [u64; 4], pub r: Box<Inner> }
+> #[no_mangle] pub fn batch2(items: &[Item], flag: &bool) -> Vec<Vec<Option<E>>> {
+>     items.par_iter().map(|it| { let f = *flag; it.r.xs.par_iter().map(|x| unsafe { ext2(x, &f) }).collect::<Vec<_>>() }).collect()
+> }

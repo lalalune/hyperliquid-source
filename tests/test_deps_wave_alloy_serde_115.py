@@ -21,6 +21,10 @@ MOVED_TO_EVM = {
     "node115-deps-wave-alloy-serde-47d5850",
     "node115-deps-wave-alloy-serde-47d5e80",
     "node115-deps-wave-alloy-serde-47d63d0",
+    # 9a21d771d0 (#3918): TxEip2930/4844/7702 wire serializers belong to evm.
+    "node115-deps-wave-alloy-serde-44ed9b0",
+    "node115-deps-wave-alloy-serde-44ee450",
+    "node115-deps-wave-alloy-serde-44eeb50",
 }
 
 

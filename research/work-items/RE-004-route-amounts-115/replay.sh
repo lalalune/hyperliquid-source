@@ -8,7 +8,7 @@ rustc +1.95.0 -vV
 python3 -c 'import sys,capstone,elftools; print(sys.version.split()[0],capstone.__version__,elftools.__version__)'
 (cd "$p" && sha256sum credit.rs)
 sha256sum "$num"
-flags=(--edition 2021 -Copt-level=3 -Coverflow-checks=yes)
+flags=(--remap-path-prefix "$p/l1=l1" --edition 2021 -Copt-level=3 -Coverflow-checks=yes)
 for b in first second; do
     mkdir "$o/$b"
     rustc +1.95.0 "${flags[@]}" -Ccodegen-units=1 -Cembed-bitcode=yes --crate-type rlib "$num" --out-dir "$o/$b"

@@ -152,11 +152,22 @@ def _checked_bytes(value, name):
     raise ValueError(f"{name} must be a contiguous byte buffer")
 
 
+def _exact_int(value, name):
+    # Native words only (u64 timestamp/payload_map/options, u8 type,
+    # u32 cf_id, Status code): masking alone let True spell 1 and an
+    # int subclass mask through its own __and__ (spelling 5 as 0),
+    # while a str crashed with a raw TypeError. Exact ints keep the
+    # existing native-width mask/wrap behaviour.
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact int")
+    return value
+
+
 class Status:
     """A rocksdb::Status value: code + message (empty when OK)."""
 
     def __init__(self, code=K_OK, message=b""):
-        self.code = code
+        self.code = _exact_int(code, "code")
         self.message = _checked_bytes(message, "message")
 
     def ok(self):
@@ -164,7 +175,7 @@ class Status:
 
     def __eq__(self, other):
         return (
-            isinstance(other, Status)
+            type(other) is Status
             and self.code == other.code
             and self.message == other.message
         )
@@ -179,14 +190,16 @@ class Trace:
     """A rocksdb::Trace value: ts u64, type u8, payload_map u64, payload."""
 
     def __init__(self, timestamp=0, type_=0, payload_map=0, payload=b""):
-        self.timestamp = timestamp & 0xFFFFFFFFFFFFFFFF
-        self.type = type_ & 0xFF
-        self.payload_map = payload_map & 0xFFFFFFFFFFFFFFFF
+        self.timestamp = _exact_int(timestamp, "timestamp") \
+            & 0xFFFFFFFFFFFFFFFF
+        self.type = _exact_int(type_, "type") & 0xFF
+        self.payload_map = _exact_int(payload_map, "payload_map") \
+            & 0xFFFFFFFFFFFFFFFF
         self.payload = _checked_bytes(payload, "payload")
 
     def __eq__(self, other):
         return (
-            isinstance(other, Trace)
+            type(other) is Trace
             and self.timestamp == other.timestamp
             and self.type == other.type
             and self.payload_map == other.payload_map
@@ -204,6 +217,8 @@ class Trace:
 def _check_append(cur_len, add_len):
     """std::string append capacity guard: throws length_error when the
     remaining capacity (0x3fffffffffffffff - size) is <= the chunk."""
+    _exact_int(cur_len, "cur_len")
+    _exact_int(add_len, "add_len")
     if MAX_STRING_SIZE - cur_len <= add_len:
         raise LengthError_("basic_string::_M_append: length_error")
 
@@ -217,14 +232,18 @@ def encode_trace(trace, out=b""):
     (low 32 bits of the payload size), then the payload bytes.
     Returns the new bytes object.
     """
+    # Fields may have been mutated after construction, so re-gate
+    # them here: a bool/subclass timestamp or type must not encode.
+    timestamp = _exact_int(trace.timestamp, "timestamp")
+    type_ = _exact_int(trace.type, "type")
     payload = _checked_bytes(trace.payload, "payload")
     out = bytearray(_checked_bytes(out, "out"))
     _check_append(len(out), 8)
-    out += struct.pack("<Q", trace.timestamp & 0xFFFFFFFFFFFFFFFF)
+    out += struct.pack("<Q", timestamp & 0xFFFFFFFFFFFFFFFF)
     _check_append(len(out), 1)
-    out += bytes([trace.type & 0xFF])
+    out += bytes([type_ & 0xFF])
     _check_append(len(out), 4)
-    out += struct.pack("<I", len(trace.payload) & 0xFFFFFFFF)
+    out += struct.pack("<I", len(payload) & 0xFFFFFFFF)
     _check_append(len(out), len(payload))
     out += payload
     return bytes(out)
@@ -241,6 +260,14 @@ def set_payload_map(payload_map, payload_type):
     with kGetCFID (2) then kGetKey (3) and discards both return
     values.  Returns (new_payload_map, changed).
     """
+    # Exact ints only: a bool payload_map/payload_type set
+    # bits from 1, an int subclass masked through its own
+    # __and__, and a str operand crashed with a raw TypeError.
+    # The u64 mask and the mod-64 bts index are preserved.
+    if type(payload_map) is not int or type(payload_type) is not int:
+        raise ValueError(
+            "set_payload_map requires exact int payload_map "
+            "and payload_type")
     new = (payload_map & 0xFFFFFFFFFFFFFFFF) | (1 << (payload_type & 63))
     return new & 0xFFFFFFFFFFFFFFFF, new != payload_map
 
@@ -256,6 +283,12 @@ def encode_varint32(value):
     the emitted bytes are identical to this loop.  Returns the
     1..5 encoded bytes.
     """
+    # Exact int only: True encoded as 1, an int subclass
+    # masked through its own __and__ (spelling 5 as 0), and a
+    # str value crashed with a raw TypeError. The u32 mask
+    # (wide/negative values wrap) is preserved.
+    if type(value) is not int:
+        raise ValueError("encode_varint32 requires exact int value")
     value &= 0xFFFFFFFF
     out = bytearray()
     while value >= 0x80:
@@ -268,6 +301,8 @@ def encode_varint32(value):
 def put_fixed64(payload, value):
     """Model of rocksdb::PutFixed64 (coding.h): append the 8
     little-endian bytes of the u64, with the std::string guard."""
+    payload = _checked_bytes(payload, "payload")
+    value = _exact_int(value, "value")
     _check_append(len(payload), 8)
     return payload + struct.pack("<Q", value & 0xFFFFFFFFFFFFFFFF)
 
@@ -275,6 +310,8 @@ def put_fixed64(payload, value):
 def put_fixed32(payload, value):
     """Model of rocksdb::PutFixed32 (coding.h): append the 4
     little-endian bytes of the u32, with the std::string guard."""
+    payload = _checked_bytes(payload, "payload")
+    value = _exact_int(value, "value")
     _check_append(len(payload), 4)
     return payload + struct.pack("<I", value & 0xFFFFFFFF)
 
@@ -289,6 +326,7 @@ def put_length_prefixed_slice(payload, data):
     while the append copies the full size -- see the module
     docstring.
     """
+    payload = _checked_bytes(payload, "payload")
     data = _checked_bytes(data, "data")
     varint = encode_varint32(len(data) & 0xFFFFFFFF)
     _check_append(len(payload), len(varint))
@@ -329,7 +367,7 @@ class FakeClock(SystemClock):
     """A clock returning a fixed value (tests / case generation)."""
 
     def __init__(self, value=0):
-        self.value = value & 0xFFFFFFFFFFFFFFFF
+        self.value = _exact_int(value, "value") & 0xFFFFFFFFFFFFFFFF
         self.calls = 0
 
     def now_micros(self):
@@ -353,7 +391,7 @@ class FakeWriter(TraceWriter):
     configurable file size and Write status."""
 
     def __init__(self, file_size=0, write_status=None):
-        self.file_size = file_size
+        self.file_size = _exact_int(file_size, "file_size")
         self.write_status = write_status if write_status is not None \
             else Status()
         self.written = []
@@ -361,7 +399,7 @@ class FakeWriter(TraceWriter):
 
     def write(self, data):
         self.write_calls += 1
-        self.written.append(bytes(data))
+        self.written.append(_checked_bytes(data, "data"))
         return self.write_status
 
     def get_file_size(self):
@@ -384,13 +422,18 @@ class Tracer:
                  sampling_period=0, skip_flags=0, options_word3=0,
                  writer=None):
         self.clock = clock
-        self.max_trace_file_size = max_trace_file_size & 0xFFFFFFFFFFFFFFFF
-        self.sampling_period = sampling_period & 0xFFFFFFFFFFFFFFFF
-        self.skip_flags = skip_flags & 0xFFFFFFFFFFFFFFFF
+        self.max_trace_file_size = _exact_int(
+            max_trace_file_size, "max_trace_file_size") \
+            & 0xFFFFFFFFFFFFFFFF
+        self.sampling_period = _exact_int(
+            sampling_period, "sampling_period") & 0xFFFFFFFFFFFFFFFF
+        self.skip_flags = _exact_int(skip_flags, "skip_flags") \
+            & 0xFFFFFFFFFFFFFFFF
         # TraceOptions word 3 (Tracer+0x20): preserve_write_order
         # (bool, padded to a u64 word) -- copied by the constructor
         # but not read by Get.
-        self.options_word3 = options_word3 & 0xFFFFFFFFFFFFFFFF
+        self.options_word3 = _exact_int(options_word3, "options_word3") \
+            & 0xFFFFFFFFFFFFFFFF
         self.writer = writer
         self.counter = 0
 
@@ -400,7 +443,8 @@ class Tracer:
         vtable slot 4) > max_trace_file_size (Tracer+0x08).  Strictly
         greater: a file exactly at the limit does not trip the gate.
         """
-        return self.writer.get_file_size() > self.max_trace_file_size
+        return _exact_int(self.writer.get_file_size(), "file_size") \
+            > self.max_trace_file_size
 
     def should_skip_trace(self, trace_type):
         """Model of Tracer::ShouldSkipTrace (0x61b1930).
@@ -410,7 +454,7 @@ class Tracer:
         """
         if self.file_size_exceeded():
             return True
-        t = trace_type & 0xFF
+        t = _exact_int(trace_type, "trace_type") & 0xFF
         # sub $3, cmp $10 (8-bit): types 3..13 go to the jump table.
         d = (t - 3) & 0xFF
         if d <= 10:

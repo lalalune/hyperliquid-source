@@ -17,7 +17,7 @@ use std::collections::{BTreeSet, VecDeque};
     Addresses(UnvalidatedCollection<Vec<H160>>), Numbers(UnvalidatedCollection<Vec<u64>>), Assets(UnvalidatedCollection<BTreeSet<u32>>),
     Set { users: UnvalidatedCollection<Vec<H160>>, values: UnvalidatedCollection<Vec<u64>> },
 }
-#[derive(Serialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub enum AbstractionKind { Perp, Spot, Token, Pdi, ActivateDexAbstraction, ActivateUnifiedAccount, AllBoleTokens }
+#[derive(Serialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub enum AbstractionKind { Perp(crate::exch::Perp), Spot(crate::exch::Spot), Token(crate::Token), Pdi(crate::trackers::Pdi), ActivateDexAbstraction, ActivateUnifiedAccount, AllBoleTokens }
 #[derive(Serialize)] pub struct KindHolder {
     pub a: crate::L1Map<AbstractionKind, u64>, pub b: std::collections::BTreeMap<AbstractionKind, u64>, pub c: Vec<(AbstractionKind, u64)>,
     pub d: (AbstractionKind, u64), pub e: AbstractionKind, pub f: Vec<AbstractionKind>, pub g: std::collections::BTreeMap<AbstractionKind, crate::Time>,

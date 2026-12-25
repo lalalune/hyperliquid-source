@@ -4,17 +4,17 @@
   "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
  },
  "window_set": {
-  "windows": 71,
-  "bytes": 46261,
-  "distinct_extents": 71,
+  "windows": 85,
+  "bytes": 57466,
+  "distinct_extents": 85,
   "not_complete_fde": [],
   "body_hash_mismatch": [],
   "duplicate_extents": [],
   "overlaps": [],
-  "first_party": 44,
-  "first_party_bytes": 36112,
+  "first_party": 58,
+  "first_party_bytes": 47317,
   "first_party_raw_equal": 38,
-  "first_party_normalized_only": 6,
+  "first_party_normalized_only": 20,
   "dependency_lane": 27,
   "dependency_lane_bytes": 10149,
   "dependency_lane_raw_equal": 27,
@@ -25,13 +25,27 @@
    "vendored-crates": 16
   },
   "raw_equal": 65,
-  "normalized_only": 6,
+  "normalized_only": 20,
   "normalized_only_ids": [
+   "0x14bcbe0",
+   "0x14bceb0",
+   "0x14bdc30",
    "0x14be160",
    "0x14be630",
    "0x14c1cb0",
    "0x14c2880",
+   "0x2674e40",
+   "0x268fcc0",
+   "0x268fe60",
+   "0x26900f0",
+   "0x467f590",
+   "0x467fc30",
+   "0x467fec0",
+   "0x4680060",
    "0x564d360",
+   "0x57c23c0",
+   "0x57c26f0",
+   "0x57c2930",
    "0x57d15b0"
   ],
   "all_relocation_qualified": true
@@ -221,7 +235,6 @@
   "in_window_set": 25,
   "registered_consumers": {
    "action-wire": [
-    "0x3bc9b20",
     "0x43ce420",
     "0x43ceec0",
     "0x43cfec0",
@@ -264,6 +277,17 @@
     "0x4503770"
    ]
   },
+  "unaccounted": []
+ },
+ "decoder_census": {
+  "decoders": 21,
+  "in_window_set": 17,
+  "library_generics": [
+   "0x149ea20",
+   "0x17b6a40",
+   "0x2f35c20",
+   "0x478c610"
+  ],
   "unaccounted": []
  },
  "dispositions": [
@@ -321,7 +345,9 @@
    "static_config_operands": 1,
    "aws_name_rs_213_29_sites": [],
    "direct_calls_into_window_set": [],
-   "registered_components": []
+   "registered_components": [
+    "node-runtime"
+   ]
   },
   {
    "start": "0x2c7f100",
@@ -333,7 +359,9 @@
    "static_config_operands": 1,
    "aws_name_rs_213_29_sites": [],
    "direct_calls_into_window_set": [],
-   "registered_components": []
+   "registered_components": [
+    "foundation"
+   ]
   },
   {
    "start": "0x2e11b00",
@@ -354,6 +382,20 @@
    "registered_components": []
   },
   {
+   "start": "0x3bc9b20",
+   "end": "0x3bca04e",
+   "bytes": 1326,
+   "reason": "consumer: action-wire SendMultiSig struct hash that inlines the Chain name lookup, no window since RE-005-node115-wire-low-wave1-withdrawal",
+   "own_anchor_operands": {},
+   "static_config_force_operands": 0,
+   "static_config_operands": 0,
+   "aws_name_rs_213_29_sites": [],
+   "direct_calls_into_window_set": [],
+   "registered_components": [
+    "action-wire"
+   ]
+  },
+  {
    "start": "0x5a6dd30",
    "end": "0x5a6e1e0",
    "bytes": 1200,
@@ -365,30 +407,31 @@
    "static_config_operands": 1,
    "aws_name_rs_213_29_sites": [],
    "direct_calls_into_window_set": [],
-   "registered_components": []
+   "registered_components": [
+    "node-runtime"
+   ]
   }
  ],
  "masked_twins": {
-  "windows_scanned": 68,
+  "windows_scanned": 82,
   "twin_pairs_by_registered_component": {
    "abci": 4,
-   "action-wire": 12,
-   "assets": 24,
+   "action-wire": 56,
+   "assets": 27,
    "consensus": 19,
-   "dex-registry": 6,
+   "dex-registry": 16,
    "evm": 28,
    "evm-rpc": 4,
-   "exchange": 30,
+   "exchange": 33,
    "fees": 15,
-   "foundation": 383,
-   "in_window_set": 64,
+   "foundation": 457,
+   "in_window_set": 90,
    "l1-shared": 12,
-   "node-runtime": 11,
-   "orderbook": 37,
-   "risk": 24,
-   "serialization": 26,
+   "node-runtime": 13,
+   "orderbook": 43,
+   "risk": 18,
+   "serialization": 4,
    "staking": 24,
-   "storage": 5,
    "transport": 4,
    "vaults": 6
   },

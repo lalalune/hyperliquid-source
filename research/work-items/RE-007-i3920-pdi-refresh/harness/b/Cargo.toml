@@ -1,0 +1,16 @@
+[package]
+name = "pr_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "pr_bin"
+path = "src/main.rs"
+
+[dependencies]
+pr_dex = { path = "../dex" }
+pr_base = { path = "../base" }
+pr_ex = { path = "../ex" }
+tikv-jemallocator = "=0.6.0"

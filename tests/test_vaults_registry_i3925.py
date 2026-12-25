@@ -1,6 +1,7 @@
 """Tests for tools/vaults_registry_i3925.py duplicate/partial-write guards."""
 
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -115,6 +116,25 @@ def test_overlaps_refuses_empty_or_inverted_window():
         assert vreg.overlaps() == [((0, 100, "wide"), (50, 60, "real"))]
 
 
+def test_overlaps_reports_every_nested_pair():
+    # Three mutually overlapping windows have three overlapping
+    # pairs; a sweep that only compares against the
+    # furthest-reaching window drops the mid/inner pair.
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root, inline=[
+            {"id": "wide", "target": "node115", "start": 0, "end": 100},
+            {"id": "mid", "target": "node115", "start": 10, "end": 90},
+            {"id": "inner", "target": "node115", "start": 20, "end": 30},
+            {"id": "after", "target": "node115", "start": 100, "end": 110},
+        ])
+        assert vreg.overlaps() == [
+            ((0, 100, "wide"), (10, 90, "mid")),
+            ((0, 100, "wide"), (20, 30, "inner")),
+            ((10, 90, "mid"), (20, 30, "inner")),
+        ]
+
+
 def test_unknown_argument_is_not_a_clean_overlap_report():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
@@ -128,6 +148,35 @@ def test_unknown_argument_is_not_a_clean_overlap_report():
         assert vreg.main([]) == 2
         assert vreg.main(["--overlaps", "extra"]) == 2
         assert vreg.main(["--overlaps"]) == 1
+
+
+def test_duplicate_shard_spellings_are_refused():
+    # A respelled, symlinked or hardlinked repeat of the one shard
+    # is the same file listed twice: load() would materialize its
+    # windows twice. Each spelling must refuse before any write.
+    variants = ["research/byte-windows/../byte-windows/fp-vaults.json",
+                "research/byte-windows/link.json",
+                "research/byte-windows/hard.json"]
+    for variant in variants:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _setup(root, sharded=[{"id": "a", "v": 1}])
+            (root / "research" / "byte-windows" / "link.json").symlink_to(
+                "fp-vaults.json")
+            os.link(root / SHARD,
+                    root / "research" / "byte-windows" / "hard.json")
+            index = {"schema_version": 1, "shards": [SHARD, variant],
+                     "windows": [], "evidence_sha256": {}}
+            (root / "research" / "byte-windows.json").write_text(
+                json.dumps(index))
+            try:
+                vreg.replace_windows([{"id": "a", "v": 2}])
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "duplicate shard spelling accepted: %s" % variant)
+            assert _shard_windows(root) == [{"id": "a", "v": 1}]
 
 
 def main():

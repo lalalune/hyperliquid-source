@@ -1,0 +1,135 @@
+$ git rev-parse HEAD
+ad74a8ea84e9de4ecd6bd3ad2982cfbc116a232d
+[rc 0]
+$ python3 research/work-items/RE-011-i3917-bridge-function-inventory/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 333,
+   "bytes": 363997,
+   "compared": 333,
+   "raw_equal": 129,
+   "compared_bytes": 363997
+  },
+  "B own-location": {
+   "functions": 2,
+   "bytes": 5018,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C private-callee": {
+   "functions": 2,
+   "bytes": 3672,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "E dispatch-entry": {
+   "functions": 3,
+   "bytes": 4332,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-bridge-callers": {
+   "functions": 3,
+   "bytes": 4250,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 340,
+  "bytes": 377019,
+  "compared": 333,
+  "raw_equal": 129,
+  "normalized_only": 204,
+  "compared_bytes": 363997
+ }
+}
+[rc 0]
+$ python3 research/work-items/RE-011-i3917-bridge-function-inventory/verify.py
+{
+ "rows": 343,
+ "counted": {
+  "functions": 340,
+  "bytes": 377019
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
+[rc 0]
+$ python3 research/work-items/RE-011-i3917-bridge-function-inventory/checks.py
+E rows and their callers
+  0x44d6400 636 callers 0x283cc50 0x285eb90 0x5869820 0x5869b50 0x58c2f60 0x58c32f0 all action-dispatch
+  0x44d69f0 2080 callers 0x296e160 0x2c1edc0 0x551d430 0x552e1c0 0x58c2cc0 0x58c2e10 all action-dispatch
+  0x44d7210 1616 callers 0x2bdbaa0 0x2c103b0 0x54fe9b0 0x553d9f0 0x55f99b0 0x55faa80 all action-dispatch
+earlier mapped inventory rows by place now (functions, bytes)
+  212 157963 inventory A registered 0x154ad50 0x154d390 0x155c8d0 0x155cd10
+  36 8273 registered action-wire 0x288ddf0 0x288dfe0 0x288e1c0 0x288e2b0
+  31 37912 registered bridge:rust-alloc 0x1533700 0x1533a00 0x34c8cd0 0x34e97b0
+  25 8506 registered bridge:vendored-crates 0x293d430 0x293e600 0x293e660 0x293ece0
+  15 17368 registered l1-shared 0x3683980 0x3683bd0 0x36842c0 0x3685970
+  6 9702 not counted, owners.tsv component:bridge lead inventory 0x14ceb60 0x155ca60 0x36879a0 0x3688520
+  5 1627 registered bridge:rust-core 0x36dc810 0x42328a0 0x44e1830 0x4544f20
+  5 6782 registered vaults 0x2862730 0x2863220 0x2863d20 0x2863eb0
+  4 4471 registered foundation 0x1546000 0x1546700 0x3ce0ac0 0x4de2560
+  3 4332 inventory E dispatch-entry 0x44d6400 0x44d69f0 0x44d7210
+  2 5018 inventory B own-location 0x5afedf0 0x5aff7c0
+  2 4413 not counted, owners.tsv component:assets lead inlined-location 0x2c3edb0 0x51fa7a0
+  2 2822 not counted, owners.tsv component:foundation lead inlined-location 0x150b310 0x44d6680
+  2 7462 not counted, owners.tsv component:l1-shared proved own-location 0x368c5b0 0x368d380
+  2 1778 not counted, owners.tsv sysroot:core lead library-location 0x4352850 0x4353290
+  2 559 registered evm-rpc:vendored-crates 0x29a0440 0x29a0530
+  2 7269 registered exchange 0x4de1990 0x53d2ff0
+  1 1884 inventory C private-callee 0x368a570
+  1 12480 not counted, owners.tsv component:abci lead callers-first-party 0x5486720
+  1 7184 not counted, owners.tsv component:node-runtime proved own-location 0x51cf360
+  1 967 registered abci 0x4de1d80
+  1 812 registered action-dispatch 0x283cc50
+  1 394 registered assets 0x51fb310
+  1 324 registered foundation:vendored-crates 0x44e6af0
+  1 740 registered node-runtime 0x51ca4e0
+  1 387 registered staking 0x422e0f0
+issue 3917 items
+  0x5afedf0 inventory B own-location
+  0x5aff7c0 inventory B own-location
+  0x368a570 inventory C private-callee
+  0x368acd0 registered l1-shared
+  0x368b9d0 registered l1-shared
+  0x368c5b0 not counted, owners.tsv component:l1-shared proved own-location
+  0x368d380 not counted, owners.tsv component:l1-shared proved own-location
+  0x3c6f090 inventory A registered
+  0x44f9a70 registered bridge:vendored-crates
+  0x44f9bd0 inventory A registered
+  0x413b940 registered foundation:vendored-crates
+  0x5281fd0 registered foundation:vendored-crates
+  0x21fe290 registered foundation:vendored-crates
+  0x41682a0 registered foundation:vendored-crates
+  0x222f910 registered foundation:vendored-crates
+  0x4199450 registered risk:vendored-crates
+  0x514ef40 not counted, owners.tsv sysroot:alloc lead library-location
+  0x34f2b10 registered bridge:rust-alloc
+  0x30f5f90 inventory A registered
+  0x2f84690 inventory A registered
+  0x40b5b20 inventory A registered
+  0x1e75780 inventory A registered
+A windows whose owners.tsv owner is not bridge 39 22132
+  14 3144 ('proved', 'sysroot:core')
+  8 7526 ('lead', 'crate:rmp_serde')
+  4 3358 ('lead', 'crate:serde_json')
+  3 1620 ('lead', 'component:foundation')
+  3 3626 ('lead', 'sysroot:core')
+  2 622 ('proved', 'sysroot:alloc')
+  2 34 ('lead', 'component:serialization')
+  1 687 ('lead', 'component:action-wire')
+  1 1273 ('lead', 'sysroot:alloc')
+  1 242 ('lead', 'component:node-runtime')
+failures 0
+[rc 0]

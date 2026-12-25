@@ -79,6 +79,14 @@ def _exact_word(value, name):
     return value
 
 
+def _null_to_none(value):
+    # An exact-int spelling of a zero pointer qword is the null the
+    # binary tests for (calloc and the reset leave such zeroes).
+    if type(value) is int and value & ((1 << 64) - 1) == 0:
+        return None
+    return value
+
+
 def cpu_feature_flag(max_leaf, leaf7_ebx):
     """+0x08: 0 when max leaf <= 6; else 1 iff leaf-7 EBX has both
     bits 3 and 8 set (BMI1 + BMI2), else 0. Same probe as the DCtx
@@ -113,13 +121,17 @@ def create_cctx(max_leaf, leaf7_ebx):
 
 class CDict:
     """A CDict object as the reset sees it: +0x20 backing allocation,
-    +0x28 end marker, +0x17a0 custom-free fn, +0x17a8 opaque."""
+    +0x28 end marker, +0x17a0 custom-free fn, +0x17a8 opaque.
+    in_workspace is the address test +0x20 <= this < +0x28: the CDict
+    itself lies inside its backing allocation."""
 
-    def __init__(self, backing=None, end=None, custom_free=None, opaque=None):
+    def __init__(self, backing=None, end=None, custom_free=None, opaque=None,
+                 in_workspace=False):
         self.backing = backing
         self.end = end
         self.custom_free = custom_free
         self.opaque = opaque
+        self.in_workspace = in_workspace
         self.freed = False
         self.zeroed = False
 
@@ -128,17 +140,33 @@ def free_cdict(cdict):
     """0x62187a0 (catalogue ZSTD_freeCDict): null returns 0 at once.
     Otherwise zeroes +0x20..+0x60 and +0x60, releases the backing
     allocation and the CDict itself through the +0x17a0 custom free
-    (opaque +0x17a8) when set, else plain free, and returns 0. The
-    branch structure (which of the two allocations is freed) depends
-    on whether the +0x20 pointer lies inside the CDict object itself
-    (bounds +0x00..+0x28); see records.json."""
+    (opaque +0x17a8) when set, else plain free, and returns 0. A null
+    backing pointer is not freed (0x6218830), and a CDict that lies
+    inside its backing allocation (0x62187cc jae, then 0x6218835 or
+    0x6218862) is released with it, not freed a second time."""
+    # 0x62187a0: test %rdi,%rdi treats any 64-bit zero pointer qword as null.
+    cdict = _null_to_none(cdict)
     if cdict is None:
         return 0
     if type(cdict) is not CDict:
         raise ValueError('free_cdict requires an exact CDict or None')
     if cdict.freed:
         raise ValueError('CDict already freed')
+    # 0x62187ed/0x621883a/0x6218858 test the custom free and 0x6218830
+    # the backing pointer against zero.
+    custom_free = _null_to_none(cdict.custom_free)
+    backing = _null_to_none(cdict.backing)
+    if custom_free is not None and not callable(custom_free):
+        raise ValueError('CDict custom_free must be callable or None')
     cdict.zeroed = True
+    # 0x62187f9/0x6218860 free the backing, 0x6218801 the CDict.
+    if custom_free is not None:
+        # 0x62187c5 saves the opaque before either call.
+        opaque = cdict.opaque
+        if backing is not None:
+            custom_free(opaque, backing)
+        if not cdict.in_workspace:
+            custom_free(opaque, cdict)
     cdict.freed = True
     return 0
 
@@ -164,26 +192,29 @@ def reset_cctx(ctx, free=_default_free):
     # cannot half-release the workspace and then fail on the CDict.
     # The zeroed region reads back as 0, which is the null pointer
     # the binary's second reset sees: it must free nothing.
-    workspace = ctx.get(0xE48)
-    if workspace == 0:
-        workspace = None
-    cdict = ctx.get(0xE68)
-    if cdict == 0:
-        cdict = None
+    # 0x62188a0: test %reg,%reg treats exact 64-bit zero qwords (0, 1<<64) as null, never bool/float.
+    workspace = _null_to_none(ctx.get(0xE48))
+    cdict = _null_to_none(ctx.get(0xE68))
     if cdict is not None and (type(cdict) is not CDict or cdict.freed):
         raise ValueError('reset CDict slot must hold a live exact CDict or null')
-    if workspace is not None and ctx.get(0x370) is not None \
-            and not callable(ctx.get(0x370)):
+    # 0x62188be test %rax,%rax; je 0x6218910: a zero +0x370 qword
+    # selects plain free.
+    custom_free = _null_to_none(ctx.get(0x370))
+    if workspace is not None and custom_free is not None \
+            and not callable(custom_free):
         raise ValueError('custom free must be callable')
     freed = []
     if workspace is not None:
-        custom_free = ctx.get(0x370)
         if custom_free is not None:
             custom_free(ctx.get(0x378), workspace)
         else:
             free(workspace)
         freed.append(workspace)
+    # 0x62188c5 reloads 0xe68(%rbx) after freeing the workspace.
+    cdict = _null_to_none(ctx.get(0xE68))
     if cdict is not None:
+        if type(cdict) is not CDict or cdict.freed:
+            raise ValueError('reset CDict slot must hold a live exact CDict or null')
         free_cdict(cdict)
         freed.append(cdict)
     for off in range(0xE48, 0xE90, 8):
@@ -223,18 +254,20 @@ BOUNDS = MappingProxyType({
     1001: (0, 3),
     1002: (0, 2),
     1004: (0, 0x7FFFFFFF),
+    # 1005..1016: bit = 1 << (param - 0x3ed) at 0x6211848. In 0x29f:
+    # (0, 1); in 0x960: (0, 2); in neither (1015): (0x400, 0x20000).
     1005: (0, 1),
     1006: (0, 1),
     1007: (0, 1),
     1008: (0, 1),
     1009: (0, 1),
-    1010: (0, 1),
+    1010: (0, 2),
     1011: (0, 2),
     1012: (0, 1),
-    1013: (0x400, 0x20000),
+    1013: (0, 2),
     1014: (0, 1),
-    1015: (0, 2),
-    1016: (0x400, 0x20000),
+    1015: (0x400, 0x20000),
+    1016: (0, 2),
 })
 
 
@@ -260,11 +293,18 @@ def range_ok(param, value):
 # The parameter apply worker (0x6211a10).
 # ---------------------------------------------------------------------------
 
+# Params in _APPLY_ARMS whose arm bypasses range_ok when value == 0
+# (test %r8d,%r8d; je <store> in 0x6211a10): 0 resets to default.
+_ZERO_BYPASS_PARAMS = frozenset({
+    101, 102, 103, 104, 105, 107, 161, 162, 163, 164, 1004,
+})
+
 # param -> (field offset in the params struct, kind) where kind is
-# one of: "value" (range-checked dword store), "qword" (range-checked
-# 64-bit store), "bool-ne" ((value != 0) dword store),
-# "bool-eq" ((value == 0) dword store), "checked-bool-ne" (range
-# check first, then a (value != 0) store — param 1012 only).
+# one of: "value" (range-checked dword store; 0 bypasses range_ok for
+# params in _ZERO_BYPASS_PARAMS), "qword" (range-checked 64-bit store),
+# "bool-ne" ((value != 0) dword store), "bool-eq" (stores (value == 0)
+# dword and returns (value != 0)), "checked-bool-ne" (range check first,
+# then a (value != 0) store — param 1012 only).
 # Params 100, 130, 1015 and 10 have special arms handled in apply()
 # directly.
 _APPLY_ARMS = MappingProxyType({
@@ -350,8 +390,9 @@ def apply_param(params, param, value):
         return ERR_PARAM_OUT_OF_BOUND
     offset, kind = arm
     if kind == "value":
-        if not range_ok(param, value):
-            return ERR_RANGE_CHECK
+        if not (value == 0 and param in _ZERO_BYPASS_PARAMS):
+            if not range_ok(param, value):
+                return ERR_RANGE_CHECK
         params[offset] = value
         return value
     if kind == "qword":
@@ -367,9 +408,10 @@ def apply_param(params, param, value):
             return ERR_RANGE_CHECK
         params[offset] = 1 if value != 0 else 0
         return params[offset]
-    # bool-eq
+    # bool-eq (param 202, 0x6211d49..0x6211d5a): stores (value == 0) at
+    # +0x28 via sete, then returns (value != 0) via setne.
     params[offset] = 1 if value == 0 else 0
-    return params[offset]
+    return 1 if value != 0 else 0
 
 
 # ---------------------------------------------------------------------------
@@ -400,13 +442,15 @@ def set_parameter(ctx, param, value):
     if type(ctx) is not dict:
         raise ValueError('ctx must be an exact dict')
     param, value = _s32(param), _s32(value)
-    if _exact_word(ctx.get(0xE18, 0), 'ctx +0xe18 flag') != 0:
+    # 0x6212014 mov 0xe18(%rdi),%eax; test %eax,%eax: a dword flag.
+    if _exact_word(ctx.get(0xE18, 0), 'ctx +0xe18 flag') & 0xFFFFFFFF:
         if param not in _FLAGGED_ACCEPT:
             return ERR_PARAM_UNSUPPORTED
         ctx[0x04] = 1
         return apply_param(ctx.setdefault("params", {}), param, value)
     if param == 400:
-        if value != 0 and _exact_word(ctx.get(0x388, 0), 'ctx +0x388 guard') != 0:
+        # 0x6212074: cmpq $0x0,0x388(%rdi) (64-bit qword)
+        if value != 0 and (_exact_word(ctx.get(0x388, 0), 'ctx +0x388 guard') & ((1 << 64) - 1)) != 0:
             return ERR_PARAM_OUT_OF_BOUND
     elif param not in _UNFLAGGED_ACCEPT:
         return ERR_PARAM_OUT_OF_BOUND
@@ -447,6 +491,7 @@ def make_holder(kind, template, arg3, arg4, create, set_parameter_fn):
         "cctx": ctx,
         "field_58": 0,
         "field_60": 0,
+        "field_68": 0,
     }
 
 
@@ -482,7 +527,9 @@ def add_compression_type_record(owner, emit, create, set_param):
     kind_dword = _byte(owner["kind"])
     status = emit(RECORD_TYPE_COMPRESSION,
                   kind_dword.to_bytes(4, "little"))
-    _exact_word(status, 'emit status')
+    # 0x5f04299 movzbl (%rsp),%edx; test %dl,%dl: only the code byte
+    # is tested, and 0x5f0433c returns that byte as the code.
+    status = _exact_word(status, 'emit status') & 0xFF
     if status != 0:
         owner["kind"] = 0
         return status

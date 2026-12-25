@@ -1,0 +1,17 @@
+[
+ {
+  "role": "drop glue of the rayon StackJob used by Registry::in_worker_cross for a job returning OptStrVec72: only the JobResult field needs drop (Ok: tail call to the OptStrVec72 drop, Panic: Box<dyn Any + Send> drop inlined on both paths)",
+  "rust_type": "core::ptr::drop_in_place::<rayon_core::job::StackJob<SpinLatch, in_worker_cross::<install::<fn() -> R, R>>::{closure}, R>> (rayon-core 1.12.1; R = Leaf72, an opaque stand-in with the niche use of OptStrVec72)",
+  "codegen_units": 16,
+  "symbol": "drop_in_place.*StackJob.*SpinLatch",
+  "bytes": 186,
+  "addresses": [
+   {
+    "start": "0x5a55700",
+    "component": "node-runtime",
+    "dependency": "vendored-crates",
+    "owner_evidence": "only caller 0x59e8950 in 0x59e8790, registered as rayon_core 1.12.1 Registry::in_worker_cross; the Ok arm tail-calls 0x5a50710, registered (RE-012 wave 7) as drop_in_place::<OptStrVec72>, a node-runtime type whose five unit variants use the String capacity niche (JobResult None/Ok/Panic decoded from word 0 minus 0x8000000000000005)"
+   }
+  ]
+ }
+]

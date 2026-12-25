@@ -1,0 +1,32 @@
+$ rustc +1.95.0 -V; run.py --build A; run.py --write A; run.py --build B; run.py --write B; cmp
+rustc 1.95.0 (59807616e 2026-04-14)
+warning: `app` (bin "app") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 39s
+size 817 built 817 relocations 15 raw_equal 739 qualified False unmasked_unequal 19 [126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 146]
+    Finished `release` profile [optimized] target(s) in 2m 39s
+size 817 built 817 relocations 15 raw_equal 739 qualified False unmasked_unequal 19 [126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 146]
+builds-identical
+
+$ run.py --verify
+size 817 built 817 relocations 15 raw_equal 739 qualified False unmasked_unequal 19 [126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 146]
+
+$ target literals
+0x7d27f6 b'unused template keyword'
+0x449f16 017bc0017d00
+
+$ normalised mnemonic diff, target 0x4492f10 vs built object (cmp.sh: addresses and long immediates masked)
+30a31
+> lea    rcx,[r15+0x68]
+34,35c35
+< lea    rax,[r15+0x68]
+< mov    QWORD PTR [rbx+r13*8+0x8],rax
+---
+> mov    QWORD PTR [rbx+r13*8+0x8],rcx
+97c97
+< lea    r15,[rip+0xX]        
+---
+> lea    r15,[rip+X]        
+lines 208 208
+
+$ overlaps.py (after --register)
+199360 windows 0 overlaps

@@ -166,7 +166,7 @@ fn main() {
             bid: 0,
         };
         let entry = PerpMatchEntry {
-            pending: PerpBookOrder { oid: 123, order },
+            pending: PerpBookOrder { oid: 123, order, builder: None },
             price: Px(price as u64),
             requested_lots: requested as u64,
         };
@@ -312,6 +312,7 @@ fn callers() {
         let PerpInsertion::Rejected {
             error: OrderError::Market { reason, .. },
             event,
+            ..
         } = result
         else {
             panic!("unexpected {result:?}")

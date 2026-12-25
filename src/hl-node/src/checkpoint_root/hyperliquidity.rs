@@ -1,14 +1,18 @@
 //! Slot 22. Range maps dispatch 40-byte ring rows through 0x3c6c140.
 //! All present payloads append to the same streams, including across
 //! separate inner vectors. The order guard is a sibling of this map.
-use super::{Stream, bucket_guards, group, signature_trackers::Reader, with_unit, word_leaf};
+use super::{
+    Stream, bucket_guards, group,
+    signature_trackers::{Collection, Reader},
+    with_unit, word_leaf,
+};
 use node115_abci::abci_hash::ReductionRow;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<ReductionRow> {
     let mut reader = Reader::new(inputs);
     let field = &image[0x3fc8..0x3ff8];
-    let records = reader.records(field, 40)?;
+    let records = Collection::LiquidityRanges.rows(&mut reader, field)?;
     let count = records.len() as u64;
     let mut seen = BTreeSet::new();
     let mut keys = Stream::new();
@@ -18,12 +22,11 @@ pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<Reduct
     let mut inner = Stream::new();
     let mut selected = Stream::new();
     let mut raw = Stream::new();
-    for entry in records {
-        if !seen.insert(&entry[..8]) {
+    for (key, b) in records {
+        if !seen.insert(key) {
             return None;
         }
-        keys.append(&entry[..8]);
-        let b = &entry[8..];
+        keys.append(key);
         // 0x45137f9 subtracts the first qword from zero and tests
         // signed overflow. Only i64::MIN takes the absent arm.
         let present = b[..8] != i64::MIN.to_le_bytes();

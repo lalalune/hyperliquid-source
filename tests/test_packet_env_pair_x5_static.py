@@ -229,5 +229,46 @@ class ReadSectionsHxExactTests(_ut.TestCase):
         self.assertTrue(ns["hx"](5).endswith("5"))
 
 
+class AuditTargetExactU64Tests(unittest.TestCase):
+    def _elf(self):
+        data = bytearray(0x300)
+        data[:6] = b"\x7fELF\x02\x01"
+        struct.pack_into("<Q", data, 0x20, 64)
+        struct.pack_into("<Q", data, 0x28, 128)
+        struct.pack_into("<H", data, 0x36, 56)
+        struct.pack_into("<H", data, 0x38, 1)
+        struct.pack_into("<H", data, 0x3a, 64)
+        struct.pack_into("<H", data, 0x3c, 3)
+        struct.pack_into("<H", data, 0x3e, 2)
+        struct.pack_into("<IIQQQQQQ", data, 64,
+                         1, 6, 0, 0, 0, 0x300, 0x300, 0x1000)
+        shstr = b"\x00.text\x00.shstrtab\x00"
+        data[320:320 + len(shstr)] = shstr
+        struct.pack_into("<IIQQQQIIQQ", data, 128 + 64,
+                         1, 1, 6, 0x1000, 0x200, 16, 0, 0, 16, 0)
+        struct.pack_into("<IIQQQQIIQQ", data, 128 + 128,
+                         7, 3, 0, 0, 320, len(shstr), 0, 0, 1, 0)
+        data[0x200] = 0xe8
+        struct.pack_into("<i", data, 0x201, 0x2000 - 0x1005)
+        struct.pack_into("<Q", data, 0x250, 0x1122334455667788)
+        struct.pack_into("<Q", data, 0x258, 1)
+        return bytes(data)
+
+    def test_branch_and_stored_targets_require_exact_u64(self):
+        data = self._elf()
+        self.assertEqual(subject.direct_branch_hits(data, 0x2000),
+                         [{'site': '0x1000', 'kind': 'call'}])
+        self.assertEqual(
+            subject.stored_copies(data, 0x1122334455667788),
+            ['0x250'])
+        for bad in (True, _I(0x2000), '0x2000', -1, 1 << 64, 1.0):
+            with self.assertRaisesRegex(ValueError, 'exact u64'):
+                subject.direct_branch_hits(data, bad)
+        for bad in (True, _I(0x1122334455667788), 'x', -1,
+                    1 << 64, 1.0):
+            with self.assertRaisesRegex(ValueError, 'exact u64'):
+                subject.stored_copies(data, bad)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,63 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+import 0x64df508 memcpy
+import 0x64df568 memmove
+import 0x64ee178 _Unwind_Resume
+independent node115-alt-vote-maps 0x2672ee0 841 795
+independent foundation-vote-value 0x1c5e710 342 295
+caller [{'site': 37359023, 'caller': 37358816, 'opcode': 'call', 'call_hex': 'e84cd798ff'}]
+0x1d2e500 2126 656f52572ecd2dedacaea71e13f23b1b18817af746f05545221af4e50a9b3906 1976 1974 {'object_cfi': '410e10420e18420e20420e28420e30410e38470eb00a83078c068d058e048f0386020304070e38410e30420e28420e20420e18420e10410e08410eb00a0000', 'target_cfi': '410e10420e18420e20420e28420e30410e38470eb00a83078c068d058e048f0386020304070e38410e30420e28420e20420e18420e10410e08410eb00a0000', 'object_lsda': 'ff9b6901630095040000950410d90f00a504ef070000940c0dc10f00c90c05ab0f00ce0ce4010000b20e10cc1000c20e1b0000dd0e10941000ef0e19f20f008a0f10f00f009c0f0dde0f00ae0f08bb0f01cc0f05d30f01f50f178e1001971027c61001be101000007f00000000000000', 'target_lsda': 'ff9b6901630095040000950410d90f00a504ef070000940c0dc10f00c90c05ab0f00ce0ce4010000b20e10cc1000c20e1b0000dd0e10941000ef0e19f20f008a0f10f00f009c0f0dde0f00ae0f08bb0f01cc0f05d30f01f50f178e1001971027c61001be101000007f00000000000000'}
+0xfe 9 memcpy 0x64df508 memcpy
+0x115 9 memcpy 0x64df508 memcpy
+0x1ab 9 memmove 0x64df568 memmove
+extent mismatch 0x2672ee0 (4214, 841)
+0x221 4 _RNvXs_NtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iterINtB4_15DedupSortedIterNtNtCs1VQLGaR7mhK_5probe6action21ValidatorL1VoteActionNtB1x_6RecordINtNtNtBa_3vec9into_iter8IntoIterTB1t_B2l_EEENtNtNtNtCsgEmfK2I1SDS_4core4iter6traits8iterator8Iterator4nextB1x_ 0x2672ee0 40316640
+0x2cf 9 _rjem_malloc 0x64df480 104159280
+0x3eb 9 memcpy 0x64df508 memcpy
+0x492 9 memcpy 0x64df508 memcpy
+0x52b 9 memcpy 0x64df508 memcpy
+0x568 9 memcpy 0x64df508 memcpy
+0x57f 9 memcpy 0x64df508 memcpy
+helper 0x2823750 242 206 True
+0x61d 4 _RNvXse_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterTNtNtCs1VQLGaR7mhK_5probe6action21ValidatorL1VoteActionNtB11_6RecordEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB11_ 0x2823750 42088272
+extent mismatch 0x1c5f5f0 (1067, 82)
+0x64a 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs1VQLGaR7mhK_5probe6action21ValidatorL1VoteActionEBK_.llvm.8406769156887889150 0x1c5f5f0 29750768
+extent mismatch 0x1c5e710 (217, 342)
+0x652 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe6RecordEBI_.llvm.8406769156887889150 0x1c5e710 29746960
+helper 0x1cbf350 1403 1325 True
+0x705 4 .text._RNvMs10_NtNtNtCslNYArtu3iFV_5alloc11collections5btree4nodeINtB6_16BalancingContextNtNtCs1VQLGaR7mhK_5probe6action21ValidatorL1VoteActionNtB1m_6RecordE15bulk_steal_leftB1m_ 0x1cbf350 30143312
+0x73e 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 21094993
+0x747 2 .rodata..Lanon.430623198312a42e4b2b9807facc2d81.1 0x5cd6a8 assertion failed: len > 0
+0x74e 2 .data.rel.ro..Lanon.430623198312a42e4b2b9807facc2d81.4 0x641fa70 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (367, 9)}
+0x759 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730 23596640
+0x769 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 21094993
+0x772 2 .Lanon.430623198312a42e4b2b9807facc2d81.18 0x4585c0 assertion failed: idx < CAPACITY
+0x779 2 .data.rel.ro..Lanon.430623198312a42e4b2b9807facc2d81.19 0x641fae8 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (698, 9)}
+0x784 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730 23596640
+0x796 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 21094993
+0x79f 2 .data.rel.ro..Lanon.430623198312a42e4b2b9807facc2d81.7 0x641fb00 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (240, 77)}
+0x7a5 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830 23596048
+extent mismatch 0x1c5e710 (217, 342)
+0x7b2 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe6RecordEBI_.llvm.8406769156887889150 0x1c5e710 29746960
+0x7bd 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+helper 0x1c56860 83 69 True
+0x7cd 4 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionIBH_TNtNtCs1VQLGaR7mhK_5probe6action21ValidatorL1VoteActionNtB1b_6RecordEEEEB1b_ 0x1c56860 29714528
+0x7d5 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+0x7ea 9 _rjem_sdallocx 0x64df4a0 104193584
+extent mismatch 0x1c5e710 (217, 342)
+0x7fe 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe6RecordEBI_.llvm.8406769156887889150 0x1c5e710 29746960
+extent mismatch 0x1c5f5f0 (1067, 82)
+0x808 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs1VQLGaR7mhK_5probe6action21ValidatorL1VoteActionEBK_.llvm.8406769156887889150 0x1c5f5f0 29750768
+0x810 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+extent mismatch 0x1c5e710 (217, 342)
+0x820 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCs1VQLGaR7mhK_5probe6RecordEBI_.llvm.8406769156887889150 0x1c5e710 29746960
+extent mismatch 0x1c5f5f0 (1067, 82)
+0x82d 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtCs1VQLGaR7mhK_5probe6action21ValidatorL1VoteActionEBK_.llvm.8406769156887889150 0x1c5f5f0 29750768
+helper 0x1c5ad50 118 93 True
+0x83a 4 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iter15DedupSortedIterNtNtCs1VQLGaR7mhK_5probe6action21ValidatorL1VoteActionNtB26_6RecordINtNtNtBP_3vec9into_iter8IntoIterTB22_B2U_EEEEB26_ 0x1c5ad50 29732176
+0x842 4 _Unwind_Resume 0x63f0a50 104794704
+0x848 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+rejected bit mutations 17008 masked redirects 38 boundary controls 4
+single 6678 acec286f41395feb65a9b58056d842808c662c92102dc79d1c58fc75491d9ce1
+high 1934 6cfa8bec7194fd27c7094ee9d4028c3de8642636bb85ac274988f442f665ad83
+census.json 0a8caf0c8a9d831b9d046de205341f6539db4fd0ae02088833127a935e88f08f
+bodies.bin 656f52572ecd2dedacaea71e13f23b1b18817af746f05545221af4e50a9b3906

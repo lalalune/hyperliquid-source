@@ -158,10 +158,27 @@ def read_index(path):
     shards = idx.get("shards", [])
     if type(shards) is not list:
         raise ValueError(f"{label}: shards must be a list")
+    seen = set()
     for shard in shards:
-        _contained(shard, label)
-    if len(set(shards)) != len(shards):
-        raise ValueError(f"{label}: duplicate shard in registry")
+        resolved = _contained(shard, label)
+        # A respelled (``research/../research/x``), symlinked or
+        # hardlinked repeat names the same shard file as an earlier
+        # entry: the exact-string duplicate check this replaces let
+        # it through, so load() materialized its windows twice and
+        # an upserted fresh row read back as a duplicate id.
+        # Identity is the resolved path plus, when the file exists,
+        # its (device, inode) -- the only identity a hardlink
+        # shares with the shard it repeats.
+        identities = {("path", str(resolved))}
+        try:
+            stat = resolved.stat()
+        except OSError:
+            pass
+        else:
+            identities.add(("inode", stat.st_dev, stat.st_ino))
+        if seen & identities:
+            raise ValueError(f"{label}: duplicate shard in registry")
+        seen |= identities
     _validate_windows(idx.get("windows", []), label)
     _validate_records(idx.get("data_windows", []), label)
     if "evidence_sha256" in idx:
@@ -312,12 +329,18 @@ def overlaps(index=None):
                 f"window {w.get('id')!r} has malformed range [{start!r}, {end!r})")
         ws.append((start, end, w["id"]))
     ws.sort()
-    out, reach = [], None
+    # Report every overlapping pair, not only pairs against the
+    # furthest-reaching window so far: with nested windows
+    # wide [0,100), mid [10,90), inner [20,30) a reach-only sweep
+    # reports wide/mid and wide/inner but drops mid/inner, so the
+    # --overlaps count under-reports the conflicts to resolve.
+    # Keep every still-open window (end past the current start);
+    # sorted starts make that exactly the windows overlapping w.
+    out, active = [], []
     for w in ws:
-        if reach and w[0] < reach[1]:
-            out.append((reach, w))
-        if not reach or w[1] > reach[1]:
-            reach = w
+        active = [a for a in active if a[1] > w[0]]
+        out.extend((a, w) for a in active)
+        active.append(w)
     return out
 
 

@@ -104,5 +104,16 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class Surrogate0245Test(unittest.TestCase):
+    def test_refuses_malformed_input_0245(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        import re010_display_name_wire_decode_115 as _mod0245
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            _mod0245.extract('\ud800')
+        with self.assertRaisesRegex(ValueError, "digest"):
+            _mod0245.extract(b'not the pinned artifact')
 if __name__ == '__main__':
     unittest.main()

@@ -82,9 +82,10 @@ would fail the packet check.
   key.len, 397)` via 0x61c34a0 (seed immediate 0x18d at 0x61989f1) into
   `+0x764`; `+0x759 = 1`; append `(hash, arg4)` via 0x6198790;
   `+0x759 = 0`; then the counter path.
-- Counter path: `*(owner+0x760) += 1`; if `*(owner+0x768) != 0` and
-  the run length is a non-zero multiple of `*(owner+0x768)`,
-  `+0x759 = 1`; `*(owner+0x758) = 0`; return.
+- Counter path: `*(owner+0x760) += 1` (u32); if `*(owner+0x768) == 0`
+  (`0x6198a36: test %rcx,%rcx; je 0x6198a45`) or the run length is a
+  multiple of `*(owner+0x768)`, `+0x759 = 1`; `*(owner+0x758) = 0`;
+  return.
 - The dump host 0x6198d40 returns `(buffer, size)`. It has two direct
   callers: 0x618e680 (in FDE 0x618dcb0..0x618eca7) and 0x61a0771 (in
   FDE 0x619fe30..0x61a0bc8, the same enclosing function that calls the
@@ -168,8 +169,8 @@ would fail the packet check.
   `"%c %7lu, %7lu ] %8lu %7.3f%% %7.3f%% "` (`[` with lower 0 for
   bucket 0, `(` with lower BOUNDARIES[i-1] otherwise) then `'#'`
   repeated `round(pct / 5)` times, then `\n`. Percentile walks
-  buckets until the running total strictly exceeds
-  `count * (pct / 100.0)` and interpolates inside the bucket,
+  buckets until the running total reaches or exceeds
+  `count * (pct / 100.0)` (`0x606b2ad: jae 0x606b2fd`) and interpolates inside the bucket,
   clamped to `[min, max]`; an empty bucket returns its lower
   boundary; past the last bucket returns `(double)max`.
 - rocksdb::Hash 0x61c34a0 is NOT pinned here: its authoritative
@@ -255,3 +256,8 @@ manifest, excerpt regeneration, sampled instructions byte-for-byte
 against a fresh objdump run and the raw binary (fixed samples plus
 3 seeded random gate spots), frames rows, the caller census,
 relocations, vtables, literals, boundaries, and the model tests.
+
+## Model update
+
+- `PlainTableIndex.compute_bucket_count()` (`0x6198230`, `bucket-count-6198230.objdump.txt`) checks `bucket_gate` at 64-bit width (`0x6198234`), models `cvttsd2si %xmm1,%rax` (`0x6198274`) returning the 64-bit indefinite integer `0x8000000000000000` (low dword `0`, `+ 1 -> 1`) on `NaN`, `inf`, or values outside signed 64-bit range instead of raising Python `ValueError`/`OverflowError`, and stores the result into `self.bucket_count` (`0x619827c`).
+- `PlainTableIndex.dump()` wraps `self.suffix_size` to 32 bits (`gather-6198290.objdump.txt` `0x619834b..0x6198350`), and `Histogram.record()` masks `value` to unsigned 64 bits (`record.txt` `0x606b130`).

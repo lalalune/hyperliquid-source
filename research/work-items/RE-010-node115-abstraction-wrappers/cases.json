@@ -1,0 +1,55 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Exchange::with_abstraction, the account wrapper of vaultTransfer (0x2c39ab0) and withdraw3 (0x2c3bd50)",
+  "issues": "#3919, #3929",
+  "notes": "Both functions are instances of one generic function of `l1/src/exchange/impl_abstraction.rs` (path from the panic location at 279:28). It runs an action of a user and, depending on the class of the account, brings collateral to the right DEX before the action and takes the rest back afterwards. The two instances differ only in the handler that they call: 0x2c3f5e0 for 0x2c39ab0 (caller 0x283c6b0, vaultTransfer) and 0x2c3edb0 for 0x2c3bd50 (caller 0x246cd10, withdraw3).\n\nObserved in the node code:\n\n1. The row of the user is read (0x2a8a770); byte +0x3c is the class (0 to 4, `UserState.a`).\n2. Only the handler runs when: the class is 4 and bit 0 of +0x7b8 is set; the class is not 4 and bit 0 of +0x7b9 is set; the class is 0 or 1; or the class is 2 and one of these holds: the tag of the kind argument is 0 or 1, the byte +0x42af is not 1, the asset argument is a token, the DEX is 0.\n3. Class 2 otherwise: the word +0x58 of the DEX (0x446b370) is its token; 0x2a83ef0 moves from DEX 0 (token 0) or from spot (any other token) to the DEX, the handler runs, and if +0x42af is still 1 the same move is made backwards. Errors of the moves are dropped.\n4. Classes 3 and 4: the rate check 0x239e390 runs first and its error is returned. The token is the word +0x58 of `dexs[dex]` (an error with tag 0x156 is unwrapped at clearinghouses.rs:11:29) or the token of the asset argument. Then 0x2a88af0 (user, token, place, kind, class == 4), the handler, and for class 4 0x2a88380, for class 3 0x2a83ef0 back to spot with the error dropped.\n5. The result of the handler is returned in every case.\n\nBoth callers pass DEX 0, a kind with tag 0, and references to the user and to the action; they also pass a source location (vault_transfer.rs:27:18, withdraw3.rs:17:22) that the function does not read, so it is `track_caller`.\n\nInferred: all names, the meaning of the flags and of the classes, and that the callees are methods of the first field of the state (`Locus`).\n\nWhat made the code equal, after the constant-DEX instance 0x2c3c800 of RE-001-i3925-vaults-create-vault: (a) the decision is a value (`Route`) and the handler alone is called at one place; with several places the live range of the state pointer is longer and r14 and r15 are exchanged; (b) the DEX of the asset is taken before the row is read, and the class 2 test is `match (dex, flag)` with the kind as a guard; then flag and asset are tested together and after the kind; (c) the move back to spot is a method of another codegen unit that is inlined here: its error is dropped by 0x2aae850, the drop glue of that unit, the other errors by 0x2c94f00.\n\nBuild devices: `weight` functions keep the modules in codegen units of their own. 2, 4, 8, 16 and 32 units give the same code; 1 unit does not. The handlers, the rate check and the methods of `Locus` other than `give_back` are stand-ins with the right signatures and are not compared."
+ },
+ "bindings": {
+  "^_RNvMNtCs[0-9A-Za-z]+_11abstraction5locusNtB2_5Locus3row(\\.llvm\\.\\d+)?$": "0x2a8a770",
+  "^_RNvNtCs[0-9A-Za-z]+_11abstraction5state10check_rate(\\.llvm\\.\\d+)?$": "0x239e390",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrEBK_(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvMNtCs[0-9A-Za-z]+_11abstraction5locusNtB2_5Locus7prepare(\\.llvm\\.\\d+)?$": "0x2a88af0",
+  "^_RNvMNtCs[0-9A-Za-z]+_11abstraction5locusNtB2_5Locus7refresh(\\.llvm\\.\\d+)?$": "0x2a88380",
+  "^_RNvMs_Cs[0-9A-Za-z]+_7base_l1NtB4_4Dexs2at(\\.llvm\\.\\d+)?$": "0x446b370",
+  "^_RNvMNtCs[0-9A-Za-z]+_11abstraction5locusNtB2_5Locus6update(\\.llvm\\.\\d+)?$": "0x2a83ef0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2c39ab0",
+   "build": "main-u16",
+   "symbol": "^_RINvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB5_5state8Exchange16with_abstractionuNCNvB2_14vault_transfer0EB5_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange::with_abstraction for vaultTransfer: account class, flag gates, DEX collateral moves around the handler 0x2c3f5e0",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_11abstraction11abstraction8transfer(\\.llvm\\.\\d+)?$": "0x2c3f5e0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrECs[0-9A-Za-z]+_11abstraction(\\.llvm\\.\\d+)?$": [
+     "0x2aae850",
+     "0x2c94f00"
+    ]
+   }
+  },
+  {
+   "address": "0x2c3bd50",
+   "build": "main-u16",
+   "symbol": "^_RINvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB5_5state8Exchange16with_abstractionuNCNvB2_9withdraw30EB5_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange::with_abstraction for withdraw3: account class, flag gates, DEX collateral moves around the handler 0x2c3edb0",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_11abstraction11abstraction8withdraw(\\.llvm\\.\\d+)?$": "0x2c3edb0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrECs[0-9A-Za-z]+_11abstraction(\\.llvm\\.\\d+)?$": [
+     "0x2aae850",
+     "0x2c94f00"
+    ]
+   }
+  }
+ ]
+}

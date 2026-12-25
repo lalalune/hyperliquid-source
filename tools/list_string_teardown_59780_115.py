@@ -41,13 +41,13 @@ def dispose_string(field):
     """field is ("short",) or ("heap", capacity). Returns the op."""
     if type(field) is not tuple or not field \
             or type(field[0]) is not str:
-        raise ValueError("string field is not a pair: %r" % (field,))
+        raise ValueError("string field is not a pair")
     if field[0] == "short":
         if len(field) != 1:
-            raise ValueError("string field is not a pair: %r" % (field,))
+            raise ValueError("string field is not a pair")
         return "skip_string"
     if field[0] != "heap" or len(field) != 2:
-        raise ValueError("unknown string field kind %r" % (field[0],))
+        raise ValueError("unknown string field kind")
     capacity = _qword("capacity", field[1])
     return ("free_string", (capacity + 1) & MASK64)
 
@@ -91,14 +91,25 @@ def list_string_teardown(holder):
     if type(holder) is not dict or set(holder) != {
             "nodes", "buffer", "count"} or any(
             type(key) is not str for key in holder):
-        raise ValueError("holder is not an exact map: %r" % (holder,))
+        raise ValueError("holder is not an exact map")
     _buffer_kind(holder)
     _byte_count(holder)
     ops = []
     nodes = _field(holder, "nodes")
     if type(nodes) is not list:
-        raise ValueError("nodes is not a list: %r" % (nodes,))
+        raise ValueError("nodes is not a list")
+    seen_heap = set()
     for index, field in enumerate(nodes):
+        # Each list entry is a distinct node with its own string
+        # field: the same heap field object spelled twice is one
+        # string (and node) freed twice, a double-free the drain
+        # never performs. Distinct equal heap fields, and reused
+        # short fields (which free no string), stay valid.
+        if type(field) is tuple and len(field) == 2 and \
+                type(field[0]) is str and field[0] == "heap":
+            if id(field) in seen_heap:
+                raise ValueError("heap string field aliases another node")
+            seen_heap.add(id(field))
         op = dispose_string(field)
         if isinstance(op, tuple):
             ops.append((index, op[0], op[1]))

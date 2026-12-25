@@ -294,17 +294,23 @@ class EntryCheckpointEvidence(unittest.TestCase):
 
 class ExactBucketFormulaTest(unittest.TestCase):
     def test_bucket_formula_requires_exact_int(self):
+        # The operands of the #115 site: movabs rcx, imm64 at 0x595a6e1 (the
+        # register cannot hold 1 << 64), shr rdx, 0xb at 0x595a6f1 and
+        # imul r14, rdx, 0x2710 at 0x595a6f5.
+        multiplier, shift, period = 0x346dc5d63886594b, 11, 10000
         class FakeMultiplier(int):
             def __rmul__(self, other):
                 return 1 << 200
-        with self.assertRaises(ValueError):
-            packet.bucket_formula(True, 1 << 64, 0, 10000)
-        with self.assertRaises(ValueError):
-            packet.bucket_formula(20001, 1 << 64, 0, 10000.0)
-        with self.assertRaises(ValueError):
-            packet.bucket_formula(20001, FakeMultiplier(1), 0, 10000)
-        self.assertEqual(packet.bucket_formula(20001, 1 << 64, 0, 10000), 200000000)
-        self.assertEqual(packet.bucket_formula(0, 1 << 64, 0, 10000), 0)
+        with self.assertRaisesRegex(ValueError, 'unsigned 64-bit range'):
+            packet.bucket_formula(True, multiplier, shift, period)
+        for constants in ((multiplier, shift, 10000.0),
+                          (multiplier, True, period),
+                          (FakeMultiplier(multiplier), shift, period)):
+            with self.subTest(constants=constants):
+                with self.assertRaisesRegex(ValueError, 'bucket constants'):
+                    packet.bucket_formula(20001, *constants)
+        self.assertEqual(packet.bucket_formula(20001, multiplier, shift, period), 20000)
+        self.assertEqual(packet.bucket_formula(0, multiplier, shift, period), 0)
 
 
 class ExactProjectionFieldsTest(unittest.TestCase):
@@ -403,6 +409,17 @@ class ExactCopyProjectionBucketTest(unittest.TestCase):
         self.assertEqual(packet.bucket_formula(20001, multiplier, 11, 10000),
                          20000)
         self.assertEqual(packet.bucket_formula(10001, 0, 11, 10000), 0)
+
+
+class AbciEntryCheckpointSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.as_json({'a': 'x'}), '{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': {'b': '\udfff'}}):
+            with self.assertRaises(ValueError):
+                packet.as_json(bad)
 
 if __name__ == '__main__':
     unittest.main()

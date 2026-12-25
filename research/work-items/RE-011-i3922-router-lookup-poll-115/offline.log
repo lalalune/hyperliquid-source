@@ -1,0 +1,88 @@
+RE-011 #3922. Independent Rust probes. Cargo logs excerpted to tool versions and outcomes.
+Local path prefixes replaced by <work>. Raw comparison and Rust test output retained.
+$ d=round2/research/work-items/RE-011-i3922-router-lookup-poll-115
+$ bash "$d/build.sh" cleanA
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling method_router v0.0.0 (<work>/cleanA/input)
+    Finished `release` profile [optimized] target(s) in 1m 21s
+$ bash "$d/build.sh" cleanB
+   Compiling method_router v0.0.0 (<work>/cleanB/input)
+    Finished `release` profile [optimized] target(s) in 1m 29s
+$ sha256sum clean{A,B}/target/release/method_router
+1dfc0de1ee81f9d3da8d2f6308078c0358dd217293bf2b39ff1b48fcfcb46f19  cleanA/target/release/method_router
+1dfc0de1ee81f9d3da8d2f6308078c0358dd217293bf2b39ff1b48fcfcb46f19  cleanB/target/release/method_router
+$ cargo +1.95.0 test --offline --locked --release
+   Compiling method_router v0.0.0 (<work>/cleanA/input)
+    Finished `release` profile [optimized] target(s) in 8.49s
+     Running unittests src/main.rs (<work>/cleanA/target/release/deps/method_router-60a336a58c7a1efd)
+
+running 3 tests
+test tests::async_suspend_resume_and_cancel ... ok
+test tests::errors_preserve_available_ids ... ok
+test tests::sync_dispatch_and_unsupported_callback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Python 3.12.3
+pyelftools 0.33
+$ python3 -B "$d/compare.py" --build cleanA --build cleanB
+RE-011-i3922-router-lookup-poll-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Checked 2 builds against their linked probes
+0x2e38640..0x2e3941e raw 3296/3550 fields 64 fixed 3294/3294 LSDA sites 27
+0x1d78410..0x1d7857f raw 338/367 fields 8 fixed 335/335 LSDA sites 5
+0x2dd99f0..0x2dd9a69 raw 99/121 fields 6 fixed 97/97 LSDA sites 3
+0x2df9330..0x2df937b raw 59/75 fields 4 fixed 59/59 LSDA sites 2
+Verified state table, both lookup callers, per-call destinations and error selectors
+Rejected 4113 single-bit changes, all field omissions and short, long or shifted bodies
+7a622b5d8dc1466b53a9bbc5cae5b607b2101d9fc43190c03489522bceb780b8 records.json
+94fdc53a75a9240a981181753131c280ea610038b44ff11a82331008d2651bdf bodies.bin
+245162225ea89880e18fe52cc88b7e1ee558f1f7fc01371c357b12980d244235 evm-rpc-router-lookup-poll.json
+
+$ bash "$d/build.sh" negative half-limit
+$ python3 -B "$d/compare.py" --build cleanA --build cleanB --half-limit negative
+   Compiling method_router v0.0.0 (<work>/negative/input)
+    Finished `release` profile [optimized] target(s) in 2m 04s
+RE-011-i3922-router-lookup-poll-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Checked 2 builds against their linked probes
+0x2e38640..0x2e3941e raw 3296/3550 fields 64 fixed 3294/3294 LSDA sites 27
+0x1d78410..0x1d7857f raw 338/367 fields 8 fixed 335/335 LSDA sites 5
+0x2dd99f0..0x2dd9a69 raw 99/121 fields 6 fixed 97/97 LSDA sites 3
+0x2df9330..0x2df937b raw 59/75 fields 4 fixed 59/59 LSDA sites 2
+Verified state table, both lookup callers, per-call destinations and error selectors
+Rejected 4113 single-bit changes, all field omissions and short, long or shifted bodies
+Half-limit control rejected ad6b3c1f4904251cf9ece0126432f7828a632e7682bd02eafb331b3fab63dce6 fixed differences [2538, 2562, 2791, 2807]
+7a622b5d8dc1466b53a9bbc5cae5b607b2101d9fc43190c03489522bceb780b8 records.json
+94fdc53a75a9240a981181753131c280ea610038b44ff11a82331008d2651bdf bodies.bin
+245162225ea89880e18fe52cc88b7e1ee558f1f7fc01371c357b12980d244235 evm-rpc-router-lookup-poll.json
+
+$ python3 -B "$d/compare.py"
+RE-011-i3922-router-lookup-poll-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2e38640..0x2e3941e raw 3296/3550 fields 64 fixed 3294/3294 LSDA sites 27
+0x1d78410..0x1d7857f raw 338/367 fields 8 fixed 335/335 LSDA sites 5
+0x2dd99f0..0x2dd9a69 raw 99/121 fields 6 fixed 97/97 LSDA sites 3
+0x2df9330..0x2df937b raw 59/75 fields 4 fixed 59/59 LSDA sites 2
+Verified state table, both lookup callers, per-call destinations and error selectors
+Rejected 4113 single-bit changes, all field omissions and short, long or shifted bodies
+7a622b5d8dc1466b53a9bbc5cae5b607b2101d9fc43190c03489522bceb780b8 records.json
+94fdc53a75a9240a981181753131c280ea610038b44ff11a82331008d2651bdf bodies.bin
+245162225ea89880e18fe52cc88b7e1ee558f1f7fc01371c357b12980d244235 evm-rpc-router-lookup-poll.json
+
+Static replay after preserving existing registrations and updating the caller checks.
+$ python3 -B research/work-items/RE-011-i3922-router-lookup-poll-115/compare.py
+RE-011-i3922-router-lookup-poll-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2e38640..0x2e3941e raw 3296/3550 fields 64 fixed 3294/3294 LSDA sites 27
+0x1d78410..0x1d7857f raw 338/367 fields 8 fixed 335/335 LSDA sites 5
+0x2dd99f0..0x2dd9a69 raw 99/121 fields 6 fixed 97/97 LSDA sites 3
+0x2df9330..0x2df937b raw 59/75 fields 4 fixed 59/59 LSDA sites 2
+Verified state table, both lookup callers, per-call destinations and error selectors
+Rejected 4113 single-bit changes, all field omissions and short, long or shifted bodies
+7a622b5d8dc1466b53a9bbc5cae5b607b2101d9fc43190c03489522bceb780b8 records.json
+94fdc53a75a9240a981181753131c280ea610038b44ff11a82331008d2651bdf bodies.bin
+3acbb0e5dd917298b5d60b4a4236e3d2d755323811ff691c65a534800b0c8a08 evm-rpc-router-lookup-poll.json

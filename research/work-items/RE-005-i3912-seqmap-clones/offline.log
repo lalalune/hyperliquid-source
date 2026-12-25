@@ -1,0 +1,25 @@
+$ readlink /tmp/node115-re005-i3912-seqmap-clones
+<checkout>
+$ (cd /tmp/node115-re005-i3912-seqmap-clones/research/work-items/RE-005-i3912-seqmap-clones/harness && cargo +1.95.0 build --release --offline --locked --config profile.release.package.family_c.codegen-units=6 --config profile.release.package.family_d.codegen-units=8)   (RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0", CARGO_TARGET_DIR=<scratch>)
+   Compiling family_d v0.0.0 (<checkout>/research/work-items/RE-005-i3912-seqmap-clones/harness/d)
+   Compiling family_b_bin v0.0.0 (<checkout>/research/work-items/RE-005-i3912-seqmap-clones/harness/b)
+error: linking with `cc` failed: exit status: 1
+error: could not compile `family_b_bin` (bin "family_b_bin") due to 1 previous error
+(the final link of family_b_bin fails on the jemalloc symbols, as in the packets this harness is copied from; the compared post-ThinLTO objects are written before it)
+$ python3 research/work-items/RE-005-i3912-seqmap-clones/clones.py --write <scratch>/release/deps --build dcgu8 --reset
+15 windows 6615 bytes 5941 raw-equal 9 bodies {'dcgu8': {'registered': 6, 'operand': 0, 'not clone code': 645, 'stored by an earlier build': 0}}
+  foundation vendored-crates dcgu8 15 windows 6615 bytes
+$ python3 research/work-items/RE-005-i3912-seqmap-clones/clones.py --verify --rebuild <scratch>/release/deps --build dcgu8
+rebuild dcgu8 reproduces 15 windows
+15 windows 6615 bytes 5941 raw-equal 9 bodies {'dcgu8': {'registered': 6, 'operand': 0, 'not clone code': 645, 'stored by an earlier build': 0}}
+  foundation vendored-crates dcgu8 15 windows 6615 bytes
+
+Negative results, earlier builds of the same harness at the same path (family_d codegen-units N, family_c 6), recorded output of
+clones.py --write <objdir> --build dcguN after the dcgu8 windows were stored (first line only):
+dcgu6: 15 windows 6615 bytes 5941 raw-equal 9 bodies (no new window)
+dcgu7: 15 windows 6615 bytes 5941 raw-equal 9 bodies (no new window)
+dcgu9: 15 windows 6615 bytes 5941 raw-equal 9 bodies (no new window)
+dcgu10: 15 windows 6615 bytes 5941 raw-equal 9 bodies (no new window)
+dcgu12: 15 windows 6615 bytes 5941 raw-equal 9 bodies (no new window)
+dcgu1: IndexMapCore::clone and clone_into are inlined into the SeqMap clone (773..2500 B bodies); no 441 B body.
+dcgu4, dcgu16: SeqMap::clone bodies of 88 B (dcgu4) and 35 B (dcgu16) call the map clone out of line; no body equal to a target.

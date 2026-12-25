@@ -78,9 +78,21 @@ def validate_fde(row):
 
 def direct_scan(data, text, target=START):
     """Complete bytewise E8/E9 rel32 scan; hits need instruction-boundary proof."""
-    if target != START:
+    if type(target) is not int or target != START:
         raise ValueError('unexpected scan target')
-    begin, end = text['offset'], text['offset'] + text['size']
+    if type(data) not in (bytes, bytearray, mmap.mmap) or type(text) is not dict:
+        raise ValueError('expected exact data and .text extent')
+    try:
+        address, begin, size = text['address'], text['offset'], text['size']
+    except KeyError:
+        raise ValueError('expected exact data and .text extent') from None
+    if any(type(value) is not int for value in (address, begin, size)):
+        raise ValueError('expected exact data and .text extent')
+    if not 0 <= begin or not 0 <= size or begin + size > len(data):
+        raise ValueError('.text extent outside data')
+    if not 0 <= address or address + size > 2**64:
+        raise ValueError('.text extent outside u64 address space')
+    end = begin + size
     found = []
     for op in (0xe8, 0xe9):
         pos = begin
@@ -88,7 +100,7 @@ def direct_scan(data, text, target=START):
             pos = data.find(bytes([op]), pos, end - 4)
             if pos < 0:
                 break
-            va = text['address'] + pos - begin
+            va = address + pos - begin
             if va + 5 + struct.unpack_from('<i', data, pos + 1)[0] == target:
                 found.append({'va': va, 'opcode': '%02x' % op})
             pos += 1

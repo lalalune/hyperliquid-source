@@ -1,0 +1,153 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+6df77b17e051f2294a9f42529b6661eaafb577db259eefa92d850ad7b1c647ea  src/node-runtime/Cargo.lock
+a6a75802d9bca302aabc1ea7505dedc5f0b538f1cfd3e5fe8f77f494654dca2d  src/hl-node/src/cli.rs
+671dedbf711f5df18e6d56d8410db09dfd19354137024d959ed410375e05c042  src/hl-node/tests/end_options.rs
+running 14 tests
+test end_options::root_marker_preserves_eof_and_does_not_cross_command_boundaries ... ok
+test end_options::root_trailing_values_cannot_select_a_command_or_display_action ... ["--", "run-validator", "--help"] => Err(UnexpectedArgument("run-validator"))
+["--", "help", "--help"] => Err(UnexpectedArgument("help"))
+["--", "--help", "--help"] => Err(UnexpectedArgument("--help"))
+["--", "-V", "--help"] => Err(UnexpectedArgument("-V"))
+["--", "--chain=Local", "--help"] => Err(UnexpectedArgument("--chain=Local"))
+["--", "--", "--help"] => Err(UnexpectedArgument("--"))
+["--", "-", "--help"] => Err(UnexpectedArgument("-"))
+["--", "", "--help"] => Err(UnexpectedArgument(""))
+["--", "--version=x", "--help"] => Err(UnexpectedArgument("--version=x"))
+["--", "-hV", "--help"] => Err(UnexpectedArgument("-hV"))
+["--chain=Local", "--", "run-validator", "--help"] => Err(UnexpectedArgument("run-validator"))
+["--chain=Local", "--", "help", "--help"] => Err(UnexpectedArgument("help"))
+["--chain=Local", "--", "--help", "--help"] => Err(UnexpectedArgument("--help"))
+["--chain=Local", "--", "-V", "--help"] => Err(UnexpectedArgument("-V"))
+["--chain=Local", "--", "--chain=Local", "--help"] => Err(UnexpectedArgument("--chain=Local"))
+["--chain=Local", "--", "--", "--help"] => Err(UnexpectedArgument("--"))
+["--chain=Local", "--", "-", "--help"] => Err(UnexpectedArgument("-"))
+["--chain=Local", "--", "", "--help"] => Err(UnexpectedArgument(""))
+["--chain=Local", "--", "--version=x", "--help"] => Err(UnexpectedArgument("--version=x"))
+["--chain=Local", "--", "-hV", "--help"] => Err(UnexpectedArgument("-hV"))
+["--chain=bad", "--", "run-validator", "--help"] => Err(UnexpectedArgument("run-validator"))
+["--chain=bad", "--", "help", "--help"] => Err(UnexpectedArgument("help"))
+["--chain=bad", "--", "--help", "--help"] => Err(UnexpectedArgument("--help"))
+["--chain=bad", "--", "-V", "--help"] => Err(UnexpectedArgument("-V"))
+["--chain=bad", "--", "--chain=Local", "--help"] => Err(UnexpectedArgument("--chain=Local"))
+["--chain=bad", "--", "--", "--help"] => Err(UnexpectedArgument("--"))
+["--chain=bad", "--", "-", "--help"] => Err(UnexpectedArgument("-"))
+["--chain=bad", "--", "", "--help"] => Err(UnexpectedArgument(""))
+["--chain=bad", "--", "--version=x", "--help"] => Err(UnexpectedArgument("--version=x"))
+["--chain=bad", "--", "-hV", "--help"] => Err(UnexpectedArgument("-hV"))
+["--chain", "Testnet", "--key=label", "--", "run-validator", "--help"] => Err(UnexpectedArgument("run-validator"))
+["--chain", "Testnet", "--key=label", "--", "help", "--help"] => Err(UnexpectedArgument("help"))
+["--chain", "Testnet", "--key=label", "--", "--help", "--help"] => Err(UnexpectedArgument("--help"))
+["--chain", "Testnet", "--key=label", "--", "-V", "--help"] => Err(UnexpectedArgument("-V"))
+["--chain", "Testnet", "--key=label", "--", "--chain=Local", "--help"] => Err(UnexpectedArgument("--chain=Local"))
+["--chain", "Testnet", "--key=label", "--", "--", "--help"] => Err(UnexpectedArgument("--"))
+["--chain", "Testnet", "--key=label", "--", "-", "--help"] => Err(UnexpectedArgument("-"))
+["--chain", "Testnet", "--key=label", "--", "", "--help"] => Err(UnexpectedArgument(""))
+["--chain", "Testnet", "--key=label", "--", "--version=x", "--help"] => Err(UnexpectedArgument("--version=x"))
+["--chain", "Testnet", "--key=label", "--", "-hV", "--help"] => Err(UnexpectedArgument("-hV"))
+["--chain", "--", "run-validator", "--help"] => Err(UnexpectedArgument("run-validator"))
+["--chain", "--", "help", "--help"] => Err(UnexpectedArgument("help"))
+["--chain", "--", "--help", "--help"] => Err(UnexpectedArgument("--help"))
+["--chain", "--", "-V", "--help"] => Err(UnexpectedArgument("-V"))
+["--chain", "--", "--chain=Local", "--help"] => Err(UnexpectedArgument("--chain=Local"))
+["--chain", "--", "--", "--help"] => Err(UnexpectedArgument("--"))
+["--chain", "--", "-", "--help"] => Err(UnexpectedArgument("-"))
+["--chain", "--", "", "--help"] => Err(UnexpectedArgument(""))
+["--chain", "--", "--version=x", "--help"] => Err(UnexpectedArgument("--version=x"))
+["--chain", "--", "-hV", "--help"] => Err(UnexpectedArgument("-hV"))
+["--key", "--", "run-validator", "--help"] => Err(UnexpectedArgument("run-validator"))
+["--key", "--", "help", "--help"] => Err(UnexpectedArgument("help"))
+["--key", "--", "--help", "--help"] => Err(UnexpectedArgument("--help"))
+["--key", "--", "-V", "--help"] => Err(UnexpectedArgument("-V"))
+["--key", "--", "--chain=Local", "--help"] => Err(UnexpectedArgument("--chain=Local"))
+["--key", "--", "--", "--help"] => Err(UnexpectedArgument("--"))
+["--key", "--", "-", "--help"] => Err(UnexpectedArgument("-"))
+["--key", "--", "", "--help"] => Err(UnexpectedArgument(""))
+["--key", "--", "--version=x", "--help"] => Err(UnexpectedArgument("--version=x"))
+["--key", "--", "-hV", "--help"] => Err(UnexpectedArgument("-hV"))
+ok
+test pending_child::attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test pending_child::pending_child_values_preserve_scan_errors_and_command_actions ... ok
+test pending_child::required_values_are_positional_not_options ... ok
+test pending_root::inline_root_values_and_lone_dash_are_data ... ok
+test pending_root::root_display_beats_a_pending_string ... --key -h run-validator => Ok(Help)
+--key -hV run-validator => Ok(Help)
+--key -V run-validator => Ok(Version)
+--key -Vh run-validator => Ok(Version)
+--key --help run-validator => Ok(Help)
+--key --help=ignored run-validator => Ok(Help)
+--key --version run-validator => Ok(Version)
+--key --version=ignored run-validator => Ok(Version)
+ok
+test pending_root::unknown_shorts_cannot_fill_root_values ... ["--chain", "-1", "run-validator"] short miss frontend=true runtime=true
+["--chain", "-x", "run-validator"] short miss frontend=true runtime=true
+["--chain", "-vV", "run-validator"] short miss frontend=true runtime=true
+["--chain", "-xh", "run-validator"] short miss frontend=true runtime=true
+["--chain", "-λ", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-1", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-x", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-vV", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-xh", "run-validator"] short miss frontend=true runtime=true
+["--chain=Testnet", "--key", "-λ", "run-validator"] short miss frontend=true runtime=true
+ok
+test pending_short::pending_child_short_lookup_precedes_validation ... run-validator --replica-cmds-style -1 short miss frontend=true runtime=true
+run-validator --replica-cmds-style -x short miss frontend=true runtime=true
+run-validator --replica-cmds-style -xh short miss frontend=true runtime=true
+run-validator --replica-cmds-style -vV short miss frontend=true runtime=true
+run-validator --replica-cmds-style -λ short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -1 short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -x short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -xh short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -vV short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -λ short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -1 short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -x short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -xh short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -vV short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -λ short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -1 short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -x short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -xh short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -vV short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -λ short miss frontend=true runtime=true
+change-validator-profile --node-ip -1 short miss frontend=true runtime=true
+change-validator-profile --node-ip -x short miss frontend=true runtime=true
+change-validator-profile --node-ip -xh short miss frontend=true runtime=true
+change-validator-profile --node-ip -vV short miss frontend=true runtime=true
+change-validator-profile --node-ip -λ short miss frontend=true runtime=true
+change-validator-profile --name -1 short miss frontend=true runtime=true
+change-validator-profile --name -x short miss frontend=true runtime=true
+change-validator-profile --name -xh short miss frontend=true runtime=true
+change-validator-profile --name -vV short miss frontend=true runtime=true
+change-validator-profile --name -λ short miss frontend=true runtime=true
+change-validator-profile --description -1 short miss frontend=true runtime=true
+change-validator-profile --description -x short miss frontend=true runtime=true
+change-validator-profile --description -xh short miss frontend=true runtime=true
+change-validator-profile --description -vV short miss frontend=true runtime=true
+change-validator-profile --description -λ short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -1 short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -x short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -xh short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -vV short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -λ short miss frontend=true runtime=true
+change-validator-profile --commission-bps -1 short miss frontend=true runtime=true
+change-validator-profile --commission-bps -x short miss frontend=true runtime=true
+change-validator-profile --commission-bps -xh short miss frontend=true runtime=true
+change-validator-profile --commission-bps -vV short miss frontend=true runtime=true
+change-validator-profile --commission-bps -λ short miss frontend=true runtime=true
+change-validator-profile --signer -1 short miss frontend=true runtime=true
+change-validator-profile --signer -x short miss frontend=true runtime=true
+change-validator-profile --signer -xh short miss frontend=true runtime=true
+change-validator-profile --signer -vV short miss frontend=true runtime=true
+change-validator-profile --signer -λ short miss frontend=true runtime=true
+0 mismatches / 100 decisions
+ok
+test pending_short::separate_dash_and_attached_suffix_stay_values ... ok
+test root_chain_scope::a_child_cannot_set_or_replace_the_root_chain ... ok
+test root_chain_scope::both_root_spellings_still_select_the_chain ... ok
+test top_level_key::key_errors_follow_the_option_rules ... ok
+test top_level_key::key_is_an_optional_top_level_value ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+0

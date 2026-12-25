@@ -65,10 +65,16 @@ zeroed by the ctor (exact container identity open), `+0x20`
   `N7rocksdb19EmulatedSystemClockE`) shares the wrapper's slots
   2-13, 15-18 and 25, and overrides 0, 1, 14 and 19-24. Its
   overrides add the emulated offset at `+0x40` (added to the
-  wrapped time; `NowNanos` scales it by 1000), the sleep counter
-  at `+0x38` and the CPU counter at `+0x3c` (each `lock addl $1`
-  per call), and the flags at `+0x48/+0x49` (when `+0x48` is set,
-  `NowMicros`/`NowNanos`/`GetCurrentTime` return the offset alone).
+  wrapped time; `NowNanos` scales it by 1000; `GetCurrentTime`
+  `0x6025eb0` reads base seconds from `+0x30` when `+0x48` is
+  set or from wrapped slot 24 otherwise, then adds signed
+  truncating `+0x40 / 1_000_000` at `0x6025f92..0x6025fae`), the
+  sleep counter at `+0x38` and the CPU counter at `+0x3c` (each
+  32-bit `lock addl $1` per call), and the flags at `+0x48/+0x49`
+  (`SleepForMicroseconds` `0x6025b40` accumulates sign-extended
+  32-bit `micros` into `+0x40` only when `+0x49` or `+0x48` is
+  nonzero, and skips forwarding to wrapped slot 23 when `+0x49`
+  is nonzero).
 - `PosixClock` (stored `0x64ce930`, typeinfo
   `*N7rocksdb12_GLOBAL__N_110PosixClockE`) shares the wrapper's
   slots 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, fills slots 0/1 with its

@@ -1,0 +1,49 @@
+$ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --scan
+0x641d210 'struct AbciStateDe with 1 element' referenced by 0x180bbf0 0x1b44f30
+0x6420348 'struct AbciStateDe with 1 element' referenced by 0x1f3d760
+0x6422448 'struct HashSignatureTracker with 6 elements' referenced by 0x1ef3000 0x1f8c2f0
+0x642d328 'abci_state' referenced by 0x22ed1f0
+0x6451028 '/tmp/abci_state_bad_abci_digest.rmp' referenced by 0x2d23610
+0x6451038 '/tmp/evm_db_bad_abci_digest' referenced by 0x2d23610
+0x64628c0 'struct AbciStateDe with 1 element' referenced by 0x2f909a0 0x3266520
+0x6464970 'struct HashSignatureTracker with 6 elements' referenced by 0x2ff1ad0 0x2ff22a0 0x32fd620 0x33b2a30
+0x646e830 'TAR_COMPLETE' referenced by 0x38c40f0
+0x6476768 'abci_state' referenced by 0x3c12800
+0x647b670 'struct AbciStateDe with 1 element' referenced by 0x404c260
+0x647d6f8 'struct HashSignatureTracker with 6 elements' referenced by 0x4000c30 0x40fd150
+0x6497c68 'struct AbciStateDe with 1 element' referenced by 0x47e33c0 0x4bacee0
+0x6499688 'struct ColdQuorumL1Hash with 3 elements' referenced by 0x47ff590 0x4a49820
+0x6499d88 'struct HashHardQuorum with 3 elements' referenced by 0x483e390 0x483e6e0 0x4a66ab0 0x4b6ceb0
+0x64a4148 'struct ColdQuorumL1Hash with 3 elements' referenced by 0x5265fc0
+0x64aa220 'abci_state' referenced by 0x5485a60 0x5485f80
+0x64b7ea8 '/tmp/abci_state_bad_abci_digest.rmp' referenced by 0x5a04e40 0x5a06600
+0x64b7eb8 '/tmp/evm_db_bad_abci_digest' referenced by 0x5a04e40 0x5a06600
+19 &str constants with a serde length message, referenced only by abci code; 8 distinct texts
+$ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --build $TMPDIR/es
+   Compiling abci_expected_strs v0.1.0 (/home/user/tmp/abci-lead/es)
+    Finished `release` profile [optimized] target(s) in 0.05s
+$ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --objects $TMPDIR/es
+probe &str constants 8 for 19 #115 records
+$ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --verify
+0x641d210 16 B raw_equal True 'struct AbciStateDe with 1 element'
+0x6420348 16 B raw_equal True 'struct AbciStateDe with 1 element'
+0x6422448 16 B raw_equal True 'struct HashSignatureTracker with 6 elements'
+0x642d328 16 B raw_equal True 'abci_state'
+0x6451028 16 B raw_equal True '/tmp/abci_state_bad_abci_digest.rmp'
+0x6451038 16 B raw_equal True '/tmp/evm_db_bad_abci_digest'
+0x64628c0 16 B raw_equal True 'struct AbciStateDe with 1 element'
+0x6464970 16 B raw_equal True 'struct HashSignatureTracker with 6 elements'
+0x646e830 16 B raw_equal True 'TAR_COMPLETE'
+0x6476768 16 B raw_equal True 'abci_state'
+0x647b670 16 B raw_equal True 'struct AbciStateDe with 1 element'
+0x647d6f8 16 B raw_equal True 'struct HashSignatureTracker with 6 elements'
+0x6497c68 16 B raw_equal True 'struct AbciStateDe with 1 element'
+0x6499688 16 B raw_equal True 'struct ColdQuorumL1Hash with 3 elements'
+0x6499d88 16 B raw_equal True 'struct HashHardQuorum with 3 elements'
+0x64a4148 16 B raw_equal True 'struct ColdQuorumL1Hash with 3 elements'
+0x64aa220 16 B raw_equal True 'abci_state'
+0x64b7ea8 16 B raw_equal True '/tmp/abci_state_bad_abci_digest.rmp'
+0x64b7eb8 16 B raw_equal True '/tmp/evm_db_bad_abci_digest'
+19 of 19 records raw-equal, 304 B
+$ python3 research/work-items/RE-009-node115-abci-expected-strs/strs.py --register
+registered 19 data windows 304 B

@@ -1,0 +1,90 @@
+python3 -Bu "$PKT/build.py"
+RE-006-i3915-largeengine a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+destinations ['0x2b6e540', '0x26fe6d0', '0x26f6bd0', '0x2db5950', '0x26d8bf0', '0x24ba080', '0x5ee15f', '0x642faf0', '0x64df770']
+without seed 543 bytes 91cec662a9e464bd5048c7b12bc8c3439e9a2b7922116acf6e79777df1387b6e
+tests ['test l1_map::tests::insert_transfers_vector_ownership_across_promotion ... ok', 'test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok', 'test l1_map::tests::small_and_large_entry_operations_match ... ok', 'test seed_tests::seed_nonzero_counts_in_each_layout ... ok', 'test tests::all_three_saturate ... ok', 'test tests::field_offsets ... ok', 'test tests::only_ten_updates_secondary ... ok']
+with seed 545 bytes 65c827c059c040b8383beadb35259bb753a6641c9e2f20399bcdaebb87853bd2 frame 80
+static 0x23fcb20 515 / 545, linked 545/545 b9354cb23c316ffd3be44588411fdaec4c91b51708c32957e02ba361228a526a
+CIE 0xca6ed8 24 FDE 0xd08688 80
+5 callers, 9 shifted destinations, 3 malformed RELA, 6 non-RELA flips checked
+counter.json 08a961cfd1f78ebfc146794793010b76b5f9848f89b8ab49c6fa34deebcc3086
+ob-largeengine.json d4a1cd335174edb2deeaa438b9e5cf146b2f9ad7be6d3104164aeaaefec62534
+placed.bin b9354cb23c316ffd3be44588411fdaec4c91b51708c32957e02ba361228a526a
+object.bin 65c827c059c040b8383beadb35259bb753a6641c9e2f20399bcdaebb87853bd2
+python3 -Bu "$PKT/engines.py"
+RE-006-i3915-largeengine a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+perp 0x23ebea0 6649360 instructions 2288 engine sites 238 callees 3047 observations 7f667b35f2d1e57a58a61d6dfe03a9d5cdc2c36d16d4870ad561ff0a778092c6
+perp 0x5901dd0 6690229 instructions 1950 engine sites 240 callees 3047 observations 7f667b35f2d1e57a58a61d6dfe03a9d5cdc2c36d16d4870ad561ff0a778092c6
+perp 0x5909b30 6690229 instructions 1950 engine sites 240 callees 3047 observations 7f667b35f2d1e57a58a61d6dfe03a9d5cdc2c36d16d4870ad561ff0a778092c6
+perp 85 790 10447 lines 9b82eafb9b44dae4f9194d7efc56f07fa0491974d12223ae867b370246dd74c8 {'add': 308, 'case': 85, 'maker': 179, 'op': 790, 'perp': 647, 'perp-effects': 140, 'perp-link': 308, 'perp-queue': 264, 'perp-reduce-size': 167, 'perp-remove': 150, 'priority-insert': 3, 'priority-next': 3, 'priority-range': 3} {'add': {'0': 308}, 'perp-remove': {'0': 150}}
+spot 0x23f0a80 1163155 instructions 1560 engine sites 168 callees 1055 observations 579cebf875f88013378deb560fbaa22dd385e0cf119a27f65d3a3e018e512de1
+spot 0x5905cf0 1182138 instructions 1450 engine sites 174 callees 1055 observations 579cebf875f88013378deb560fbaa22dd385e0cf119a27f65d3a3e018e512de1
+spot 0x590da50 1182138 instructions 1450 engine sites 174 callees 1055 observations 579cebf875f88013378deb560fbaa22dd385e0cf119a27f65d3a3e018e512de1
+spot 35 168 1980 lines 5ae8c193ef0dbc1332176a3ce6af5d11f988b3f9d180381b8c5e760a501a7c2e {'add': 106, 'case': 35, 'op': 168, 'spot': 167, 'spot-copy': 321, 'spot-leg': 78, 'spot-link': 106, 'spot-reduce-size': 39, 'spot-remove': 35} {'add': {'0': 106}, 'spot-remove': {'0': 35}}
+engines.json 4c868cafa8f5ea155ce0c1ce91a5d0918ddad78948585c3d526706770195a69d
+python3 -Bu "$PKT/static.py"
+RE-006-i3915-largeengine a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+0x23ebea0 19413 bytes 3585 instructions {'rip32': 97, 'rel32': 104} observed call sites 101 xrefs 4
+0x5901dd0 16153 bytes 2996 instructions {'rip32': 90, 'rel32': 95} observed call sites 89 xrefs 4
+0x5909b30 16153 bytes 2996 instructions {'rip32': 90, 'rel32': 95} observed call sites 89 xrefs 4
+0x23f0a80 18899 bytes 3417 instructions {'rip32': 97, 'rel32': 97, 'register': 8} observed call sites 72 xrefs 3
+0x5905cf0 15921 bytes 2874 instructions {'rip32': 91, 'rel32': 91, 'register': 7} observed call sites 68 xrefs 3
+0x590da50 15921 bytes 2874 instructions {'rip32': 91, 'rel32': 91, 'register': 7} observed call sites 68 xrefs 3
+0x5911890 663 bytes 157 instructions {'rel32': 10, 'rip32': 4} observed call sites - xrefs 2
+0x5911b30 663 bytes 157 instructions {'rel32': 10, 'rip32': 4} observed call sites - xrefs 2
+sibling differences 0x5901dd0 0x5909b30 565 bytes {'rip32': 128, 'shifted_field': 18, 'rel32': 95}
+sibling differences 0x5905cf0 0x590da50 602 bytes {'rip32': 148, 'rel32': 91, 'shifted_field': 8}
+calls.tsv 1179 edf8a0a8034f01ae5ee441abcc33705e2d95b3217f1c4b103442e5218763af01
+static.json b71f1cdd7e4e009039e19ab7216fc6f097a78a80b6381f9277202305bc659d26
+python3 -Bu "$PKT/fixtures.py"
+RE-006-i3915-largeengine a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+0x23fcb20 {'add': 80, 'remove': 118, 'seed': 2, 'instructions': 1757422, 'perp': 48, 'spot': 48} 296 states 321a90f5f4fc139b7b6130271b074aead0709545e986e09f9ec9d6f8790fcca4
+input 47259a4247ee538f93f5583b8a4fd2a8890727bafd88a190129263d3433b743c Rust 321a90f5f4fc139b7b6130271b074aead0709545e986e09f9ec9d6f8790fcca4
+0x5919660 {'add': 80, 'remove': 118, 'seed': 2, 'instructions': 1765717, 'perp': 48, 'spot': 48} 296 states 321a90f5f4fc139b7b6130271b074aead0709545e986e09f9ec9d6f8790fcca4
+0x5919540 {'add': 80, 'remove': 118, 'seed': 2, 'instructions': 1765717, 'perp': 48, 'spot': 48} 296 states 321a90f5f4fc139b7b6130271b074aead0709545e986e09f9ec9d6f8790fcca4
+inverted 0x23fcbf1 limits op 1 different
+inverted 0x23f6746 limits op 7 different
+inverted 0x23f6b03 limits op 8 different
+inverted 0x23ee916 side0-bids577 op 2 different
+inverted 0x23f39cf side0-bids577 op 2 different
+inverted 0x23ee974 side0-bids577 op 1 stopped Halt
+inverted 0x23f3a2a side0-bids577 op 1 stopped Halt
+Rust control truncated-code first difference 3 0b6cac256a63657ba04da96ecdae11282727924d877541c5d63230e50872c3f5
+Rust control primary-wrap first difference 14 040ee594bc799f77a98939b8657aa421cfcfd15983fe9619168ed6c53dde6b7e
+Rust control retain-zero first difference 8 81217ecf972436b2a34f54735c5243d9d2a8d4d14d68af0786ee00c0c78fece3
+Rust control pending-tag first difference 7 11cc90615022081e1a4f682b286926563c193b7e74b205615910419f42c9d36c
+Rust control equal-priority-lifo first difference 209 f5bb28968a5767fe4dea72c0174f4d0ea1f262c64b5aa10c72190a1040cb9af7
+Rust control maker-first first difference 228 54b67b4da039ea76fd1add8676e94c023dcb46090e9d04d90fe5054c1805e226
+cargo +1.95.0 test -j1 --offline --locked --manifest-path src/exchange/Cargo.toml --test whole_call_115 --test spot_call_115
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 39s
+     Running tests/spot_call_115.rs (work/largeengine/target/debug/deps/spot_call_115-716f813f9fdf451b)
+
+running 2 tests
+test place_spot_limit_prints_the_target_lines ... ok
+test edited_spot_vectors_are_detected ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/whole_call_115.rs (work/largeengine/target/debug/deps/whole_call_115-55d35ef479ac1490)
+
+running 11 tests
+test rust_modify_matches_target_call_for_call ... ok
+test rust_trigger_modify_matches_target_call_for_call ... ok
+test rust_trailing_matches_target_call_for_call ... ok
+test rust_trigger_activation_matches_target_call_for_call ... ok
+test edited_trigger_vectors_are_detected ... ok
+test edited_modify_vectors_are_detected ... ok
+test rust_engine_matches_target_call_for_call ... ok
+test edited_activation_cancel_maps_are_detected ... ok
+test edited_activation_vectors_are_detected ... ok
+test edited_trailing_vectors_are_detected ... ok
+test edited_vectors_are_detected ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s

@@ -39,8 +39,17 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
+
+
+def _is_null_qword(value):
+    """Null test for the node pointer qwords (list heads, +0x18
+    child, +0x10 next). The heads loaded at 0x5d5e641/0x5d5e64d go
+    straight to 0x5d4cfd0, whose `test %rdi,%rdi` (0x5d4cfd0) and
+    `test %rbp,%rbp` (0x5d4d031) treat any zero qword as null.
+    """
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 STRINGS_BEFORE_TREES = (0x3B8, 0x398, 0x368)
@@ -57,13 +66,13 @@ class StringField:
 
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
         if type(self.kind) is not str or self.kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (self.kind,))
+            raise ValueError("bad string kind")
         if self.kind != "heap":
             return None
         return (_qword("capacity", self.capacity) + 1) & MASK64
@@ -82,7 +91,7 @@ class Node:
 
 def _check_string(field, heap_seen=None):
     if type(field) is not StringField:
-        raise ValueError("bad string field %r" % (field,))
+        raise ValueError("bad string field")
     field.delete_size()
     if heap_seen is not None and field.kind == "heap":
         # One heap field object models one owned buffer at one
@@ -95,45 +104,70 @@ def _check_string(field, heap_seen=None):
 
 
 def _check_list(head, seen, heap_seen=None):
-    node = head
-    while node is not None:
+    # Explicit stack, not recursion: a child chain deeper than
+    # the interpreter recursion limit is a well-formed tree with
+    # a defined destroy order, but the recursive walk raised
+    # RecursionError on it during validation, before any delete
+    # was emitted. Frames are (node, strings_checked): a node's
+    # strings are checked after its whole child list and before
+    # its next sibling, exactly as the recursive walk ordered
+    # them.
+    stack = [(head, False)]
+    while stack:
+        node, strings_checked = stack.pop()
+        if _is_null_qword(node):
+            continue
+        if strings_checked:
+            _check_string(node.str_b, heap_seen)
+            _check_string(node.str_a, heap_seen)
+            stack.append((node.next, False))
+            continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node")
         if type(node.label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
-        _check_list(node.child, seen, heap_seen)
-        _check_string(node.str_b, heap_seen)
-        _check_string(node.str_a, heap_seen)
-        node = node.next
+        stack.append((node, True))
+        stack.append((node.child, False))
 
 
 def _destroy_list(head, deletes, seen):
-    node = head
-    while node is not None:
+    # Iterative for the same reason as _check_list: child depth
+    # is bounded by the tree, not the interpreter stack. A
+    # (node, True) frame emits the node's own deletes (string B,
+    # string A, the node) after its child list and before its
+    # next sibling, preserving the pinned destroy order.
+    stack = [(head, False)]
+    while stack:
+        node, child_done = stack.pop()
+        if _is_null_qword(node):
+            continue
+        if child_done:
+            size = node.str_b.delete_size()
+            if size is not None:
+                deletes.append(("delete-string-B", node.label, size))
+            size = node.str_a.delete_size()
+            if size is not None:
+                deletes.append(("delete-string-A", node.label, size))
+            deletes.append(("delete-node", node.label, NODE_SIZE))
+            stack.append((node.next, False))
+            continue
         if not isinstance(node, Node):
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r" % (node.label,))
+            raise ValueError("cyclic tree at node")
         seen.add(id(node))
-        _destroy_list(node.child, deletes, seen)
-        size = node.str_b.delete_size()
-        if size is not None:
-            deletes.append(("delete-string-B", node.label, size))
-        size = node.str_a.delete_size()
-        if size is not None:
-            deletes.append(("delete-string-A", node.label, size))
-        deletes.append(("delete-node", node.label, NODE_SIZE))
-        node = node.next
+        stack.append((node, True))
+        stack.append((node.child, False))
 
 
 def destroy_object(obj):
     """Return the ordered delete list for one destructor run.
 
     obj is a dict with keys "trees" (dict offset -> head Node or
-    None, required for 0x318 and 0x2e8) and "strings" (dict offset
+    None/zero qword, required for 0x318 and 0x2e8) and "strings" (dict offset
     -> StringField, required for all eighteen offsets). Shapes are read exactly
     (no subclass or dict-key aliasing) and the whole object is validated before
     any delete is emitted. The input is not mutated.

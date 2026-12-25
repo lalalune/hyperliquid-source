@@ -1,0 +1,119 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+RELATIVE 0x64df4a0 -> 0x635de30
+RELATIVE 0x64e4e78 -> 0x38d26a0
+RELATIVE 0x64e79e0 -> 0x447f950
+FDE 0x12a5560 0x447f950 0x447fab8 LSDA 0x33b1d8
+instructions 100 local direct branches 14
+FDE 0x1354470 0x54d57b0 0x54db474 LSDA 0x3ad598
+instructions 4102 local direct branches 493
+FDE 0x121e884 0x38d26a0 0x38d2788 LSDA 0x2d06c0
+instructions 57 local direct branches 3
+FDE 0x126d028 0x3dc44c0 0x3dc466f LSDA 0x30d620
+instructions 110 local direct branches 12
+FDE 0x12aa968 0x452aec0 0x452b014 LSDA 0x33e770
+instructions 99 local direct branches 15
+0x54d6a48 4c8b6510 mov r12, qword ptr [rbp + 0x10]
+0x54d6a4f 48c1e004 shl rax, 4
+0x54d6a53 4d85e4 test r12, r12
+0x54d6a60 7463 je 0x54d6ac5
+0x54d6a62 4c8b7d08 mov r15, qword ptr [rbp + 8]
+0x54d6a8b 4d89e6 mov r14, r12
+0x54d6aaf 49ffce dec r14
+0x54d6ac5 b808000000 mov eax, 8
+0x54d6a84 4c8b2dede30001 mov r13, qword ptr [rip + 0x100e3ed]
+0x54d6a90 498baf10010000 mov rbp, qword ptr [r15 + 0x110]
+0x54d6a97 4c89ff mov rdi, r15
+0x54d6a9a 41ffd5 call r13
+0x54d6a9d 48896bf8 mov qword ptr [rbx - 8], rbp
+0x54d6aa1 488903 mov qword ptr [rbx], rax
+0x54d6aa4 4883c310 add rbx, 0x10
+0x54d6aa8 4981c720010000 add r15, 0x120
+0x54d6ab2 75dc jne 0x54d6a90
+0x54d6aca 4c89a42470050000 mov qword ptr [rsp + 0x570], r12
+0x54d6ad2 4989c7 mov r15, rax
+0x54d6ad5 4889842478050000 mov qword ptr [rsp + 0x578], rax
+0x54d6add 4c89a42480050000 mov qword ptr [rsp + 0x580], r12
+0x54d6ba3 498d8dc8040000 lea rcx, [r13 + 0x4c8]
+0x54d6bcb e850073efe call 0x38b7320
+0x54d6bee 488d942470050000 lea rdx, [rsp + 0x570]
+0x54d6bf6 4c89ef mov rdi, r13
+0x38d26aa 488db7a8000000 lea rsi, [rdi + 0xa8]
+0x38d26b1 488d7c2418 lea rdi, [rsp + 0x18]
+0x38d26b6 4889da mov rdx, rbx
+0x38d26b9 e802cfe000 call 0x46df5c0
+0x38d26be 488b442418 mov rax, qword ptr [rsp + 0x18]
+0x38d26c3 488b4c2420 mov rcx, qword ptr [rsp + 0x20]
+0x38d26c8 48c744242800000000 mov qword ptr [rsp + 0x28], 0
+0x38d26d1 48c744243002000000 mov qword ptr [rsp + 0x30], 2
+0x38d26df 4889442440 mov qword ptr [rsp + 0x40], rax
+0x38d26e9 48894c2450 mov qword ptr [rsp + 0x50], rcx
+0x38d26f1 488d742428 lea rsi, [rsp + 0x28]
+0x38d26f6 e8c51d4f00 call 0x3dc44c0
+0x3dc44e5 4883c218 add rdx, 0x18
+0x3dc44f4 0f8288000000 jb 0x3dc4582
+0x3dc4500 4c8b3a mov r15, qword ptr [rdx]
+0x3dc4503 4883c210 add rdx, 0x10
+0x3dc4507 4d85ff test r15, r15
+0x3dc450a 74e4 je 0x3dc44f0
+0x3dc4520 4c8938 mov qword ptr [rax], r15
+0x3dc45d0 488b2a mov rbp, qword ptr [rdx]
+0x3dc45d3 4885ed test rbp, rbp
+0x3dc45d6 7518 jne 0x3dc45f0
+0x3dc461e 4a892cf0 mov qword ptr [rax + r14*8], rbp
+0x38d26fb 488b9b08010000 mov rbx, qword ptr [rbx + 0x108]
+0x38d270b 7509 jne 0x38d2716
+0x38d2710 ff152a66c102 call qword ptr [rip + 0x2c1662a]
+0x38d271b 4a891cf0 mov qword ptr [rax + r14*8], rbx
+0x38d271f 49ffc6 inc r14
+0x38d272c 4c89f6 mov rsi, r14
+0x38d272f e88c87c500 call 0x452aec0
+0x38d2734 4989c6 mov r14, rax
+0x452af0c 4883fb01 cmp rbx, 1
+0x452af48 4883fb15 cmp rbx, 0x15
+0x452af77 4c39c6 cmp rsi, r8
+0x452af7a 73e7 jae 0x452af63
+0x452afbe f6c301 test bl, 1
+0x452afc1 0f8550ffffff jne 0x452af17
+0x452af1b 4d8b3c9e mov r15, qword ptr [r14 + rbx*4]
+0x452afe2 4821c1 and rcx, rax
+0x452afe5 4931c7 xor r15, rax
+0x452afe8 49d1ef shr r15, 1
+0x452afeb 4901cf add r15, rcx
+0x38d2751 4d85f6 test r14, r14
+0x38d2754 490f45de cmovne rbx, r14
+0x38d2758 4889d8 mov rax, rbx
+0x2bf42d6 ff1504378f03 call qword ptr [rip + 0x38f3704]
+0x54d0f22 ff15b86a0101 call qword ptr [rip + 0x1016ab8]
+0x54d6bf9 ff15e10d0101 call qword ptr [rip + 0x1010de1]
+caller cleanup 0x54d6bcf 0x54dae6c
+caller cleanup 0x54d6bfe 0x54dab1c
+0x54dae6f 4d85e4 test r12, r12
+0x54dae72 0f8472010000 je 0x54dafea
+0x54dae78 4c89ff mov rdi, r15
+0x54dae7b e95d010000 jmp 0x54dafdd
+0x54dafe4 ff15b6440001 call qword ptr [rip + 0x10044b6]
+0x54dab1f e9c6040000 jmp 0x54dafea
+rustc 1.95.0 (59807616e 2026-04-14)
+built text 554157415641554154534883ec484889742410488b0248890424488b420848894424084c8b6a104d85ed0f84e80000004989fc49c1e504488b6c24084901ed4c8d7c2418eb17662e0f1f8400000000004883c5104c39ed0f84bb0000004c8b7500488b5d08498b8424c80400004885c0745e498b8c24d00400000fb770624189f141c1e10348c7c2ffffffff0f1f40004d85c9742b4c3b74d010410f97c04180d80048ffc24983c1f84180f80174e1410fb6f085f674994883e901730ceb11904889f24883e9017207488b44d068ebaa4c89ff498db424380200004c89f2e8000000004c89ffe800000000488b5424108b4a08894c2420488b0a48894c24184889c74c89fe4889da4c89f14d89e0e800000000e938ffffff488b34244885f6741148c1e604488b7c240831d2ff15000000004883c4485b415c415d415e415f5dc34889c348833c24007415488b342448c1e604488b7c240831d2ff15000000004889dfe800000000
+0x447fa2e e8cd4b85ff call 0x3cd4600
+.rela.text 0xdf type 4 add -4 .text._RNvMs_Cs4Ng7vAU5J7t_9hl_avs_l1NtB4_5L1Map5entry
+0x447fa36 e87560a9ff call 0x3f15ab0
+.rela.text 0xe7 type 4 add -4 .text._RNvMs0_Cs4Ng7vAU5J7t_9hl_avs_l1NtB5_5Entry10or_default
+0x447fa5e e82d650a00 call 0x4525f90
+.rela.text 0x10f type 4 add -4 .text._RNvMCs4Ng7vAU5J7t_9hl_avs_l1NtB2_7Average6update
+0x447fa7c ff151efa0502 call qword ptr [rip + 0x205fa1e]
+.rela.text 0x12e type 9 add -4 _rjem_sdallocx
+0x447faaa ff15f0f90502 call qword ptr [rip + 0x205f9f0]
+.rela.text 0x15c type 9 add -4 _rjem_sdallocx
+0x447fab3 e8980ff701 call 0x63f0a50
+.rela.text 0x164 type 4 add -4 _Unwind_Resume
+.rela.eh_frame 0xa8 type 2 add 0 .text._RNvMs1_Cs4Ng7vAU5J7t_9hl_avs_l1NtB5_6Prices11add_samples
+.rela.eh_frame 0xb1 type 2 add 0 .gcc_except_table._RNvMs1_Cs4Ng7vAU5J7t_9hl_avs_l1NtB5_6Prices11add_samples
+text raw differences [223, 224, 225, 226, 231, 232, 233, 234, 271, 272, 273, 302, 303, 304, 305, 348, 349, 350, 351, 356, 357, 358, 359] outside relocations 0
+LSDA built ffff010be30108c10200eb017d000000 target ffff010bd00143c10200930255000000
+built rows [(227, 8, 321, 0), (235, 125, 0, 0)] raw LSDA differences [4, 6, 10, 11, 12]
+rows [(208, 67, 321, 0), (275, 85, 0, 0)]
+0x447fa91 4889c3 mov rbx, rax
+0x447fa99 7415 je 0x447fab0
+0x447fa9f 48c1e604 shl rsi, 4
+corrupt LSDA rejected ffff010bd00143c00200930255000000 unexpected protected range or landing pad

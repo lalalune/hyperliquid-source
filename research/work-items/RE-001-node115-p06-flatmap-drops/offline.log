@@ -1,0 +1,16 @@
+$ bash build.sh SCRATCH
+14
+$ python3 -B tools/packet.py PACKET --write --objects SCRATCH/objects --lib SCRATCH/lib
+objects 14 functions 75; free FDEs 3; hits 3 / 1043 B ; no contradicted reference 1 / 233 B ; every reference equal 1 / 233 B
+wrote 3 windows; superseded 0 ; matched but not taken: []
+$ python3 -B tools/packet.py PACKET --rebuild --objects SCRATCH/objects
+rebuild: all 3 distinct compiled bodies reproduced
+$ python3 -B tools/packet.py PACKET --check
+    1 functions    208 bytes  core::ptr::drop_in_place::<FlatMap<L1Map IntoIter<K, Vec<T>>, Vec<T>, closure>>: L1Map owning iterator (tag word 3 = fused None, 2 = VecDeque arm with 40-byte rows, else B-tree arm), front and back vec::IntoIter<T> at +0x48 and +0x68 of 0x148-byte elements with drop glue (layout stand-in K = [u8; 12], T = Row328; the body fixes only the 40-byte row)
+    1 functions    602 bytes  core::ptr::drop_in_place::<FlatMap<L1Map IntoIter<[u8; 20], Vec<[u64; 6]>>, Vec<[u64; 6]>, closure>>: L1Map owning iterator (tag word 3 = fused None, 2 = VecDeque arm with 48-byte rows, else B-tree arm), all row drops inline, front and back vec::IntoIter of 48-byte Copy rows at +0x48 and +0x68 (layout stand-in)
+    1 functions    233 bytes  core::ptr::drop_in_place::<FlatMap<vec::IntoIter<Item80>, Vec<[u64; 9]>, closure>>: fused vec::IntoIter of 80-byte items each owning a Vec of 72-byte Copy rows at +0, front and back vec::IntoIter of 72-byte rows at +0x20 and +0x40 (layout stand-in)
+check: 3 functions, 1043 bytes, 944 raw-equal, 0 differences outside 25 relocation fields
+operands: {'registered': 8, 'equal': 17} ; controls: 55 one-bit changes and 3 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ overlaps.py (node115 overlapping windows, empty = none)
+148457 windows 0 overlaps

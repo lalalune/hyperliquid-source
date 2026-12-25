@@ -1,0 +1,15 @@
+[package]
+name = "i890_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[[bin]]
+name = "i890_bin"
+path = "src/main.rs"
+
+[dependencies]
+i890_dex = { path = "../dex" }
+i890_base = { path = "../base" }
+i890_ex = { path = "../ex" }
+tikv-jemallocator = "=0.6.0"

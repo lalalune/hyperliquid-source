@@ -1,0 +1,25 @@
+{
+ "windows": [
+  {
+   "id": "node115-fp-dexreg-tracker-apply-5aed910",
+   "start": "0x5aed910",
+   "end": "0x5aedc44",
+   "probe": "probe",
+   "symbol": "ex_apply"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg fill_plain"
+  ],
+  [
+   "probe",
+   "--cfg fee_plain"
+  ],
+  [
+   "probe",
+   "--cfg no_company"
+  ]
+ ]
+}

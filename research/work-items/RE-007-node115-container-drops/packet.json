@@ -1,0 +1,81 @@
+{
+ "id_prefix": "node115-container-drops-",
+ "shard": "research/byte-windows/dep-rust-core-container-drops.json",
+ "source_kind": "Rust drop glue and map builder code of layout-equivalent probe types, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x5a4c8a0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a 0x420-byte value: two ring-or-B-tree maps, two record writers and a nested value (layout stand-ins)",
+   "component": "node-runtime",
+   "dependency": "rust-core"
+  },
+  "0x29e2a60": {
+   "instance": "core (rustc 1.95.0) drop_in_place of an array of two ring-or-B-tree maps with 16-byte rows (layout stand-ins)",
+   "component": "assets",
+   "dependency": "rust-core"
+  },
+  "0x2ee4040": {
+   "instance": "alloc (rustc 1.95.0) Arc::drop_slow of a 0x60-byte allocation with three vectors (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  "0x2e04460": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a value with a vector of 21-byte items, a B-tree and two ring-or-B-tree maps (layout stand-ins)",
+   "component": "consensus",
+   "dependency": "rust-core"
+  },
+  "0x282abb0": {
+   "instance": "alloc (rustc 1.95.0) vec::IntoIter::drop over 0x20-byte rows that own a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-alloc"
+  },
+  "0x59d1420": {
+   "instance": "alloc (rustc 1.95.0) vec::IntoIter::drop over 0x20-byte rows that own a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-alloc"
+  },
+  "0x2306c20": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a 0x20-byte row that owns a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-core"
+  },
+  "0x277d550": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a 0x20-byte row that owns a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-core"
+  },
+  "0x2c93090": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a 0x20-byte row that owns a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-core"
+  },
+  "0x562dc50": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a 0x20-byte row that owns a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-core"
+  },
+  "0x59500c0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a 0x20-byte row that owns a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-core"
+  },
+  "0x5b18e20": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a 0x20-byte row that owns a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-core"
+  },
+  "0x2c91900": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-core"
+  },
+  "0x562c2f0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of a vector of 0x58-byte enum values (layout stand-ins)",
+   "component": "dex-registry",
+   "dependency": "rust-core"
+  }
+ }
+}

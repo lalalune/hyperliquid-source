@@ -1,0 +1,52 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Account preparation around createVault: the two copies with inlined account lookup and rate check",
+  "issues": "#3920 #3925",
+  "notes": "**What the function does.** `fn(out, state, user, kind, action)`: run an action (here the closure of createVault, 0x559e900 or 0x559ac10, passed by address) with the balances of the\naccount prepared for its class. The callers are the createVault handlers 0x54a4cb0 and 0x54a45a0 of RE-001-i3925-vaults-create-vault. That packet matches the third copy, 0x2c3c800 (891 bytes), which calls\nthe account lookup and the rate check; here both are inlined.\n\n1. The account row is looked up by address (map at state +0x968, long layout +0x14d8); without a row, a shared default is used. The class is the byte at +0x3c.\n2. Class 4 with bit 0 of state +0x7b8 set, another class with bit 0 of +0x7b9 set, and the classes 0, 1 and 2 otherwise: the action runs without any preparation. For class 2 the node still loads the\n   kind and compares the switch at +0x42af (long +0x4e1f), but both ways lead to the same call.\n3. Otherwise two period counters of the user (map at +0x9b0) are recorded with the periods and limits at +0x728 to +0x740. If neither admits the action: error 0x186, and the action is dropped.\n4. If one does, the counters at user +0x30 and state +0xaa8 grow by one (saturating). The first clearinghouse must exist (`unwrap` of error 0x156, `clearinghouses.rs:11:29`); its word at +0x58 is the token.\n5. Balances are prepared (0x5588d90), the action runs, then class 4 gets a refresh (0x5588670) and the others a transfer back to spot (0x5580d10), whose error is dropped. The result of the action is returned.\n\n**Observed**: offsets, constants, order of the calls, call targets, panic locations. **Inferred**: all names; the class and period semantics are those of RE-001-i3925-vaults-create-vault and\nRE-010-i3924-cdeposit-rate-gate, from which the source here is derived.\n\n**What the source shape shows.**\n- One generic function with the action as a type parameter: the closure is passed on by address without a copy, so its body only reads its captures.\n- The function does not return its result pointer in rax: it is private to its codegen unit and only called directly.\n- The error of step 4 is dropped with another copy of the drop glue (0x44e0810) than the error of step 5 (0x5630000). So the lookup comes from another crate.\n\n**Stand-ins**: the maps, the balance functions and the body of the action keep only their call shapes. **Build devices**: `#[inline(never)]` on the function and the stand-ins, `#[inline(always)]` on its\nsteps, a crate for the lookup with a second user of its drop glue, a caller with varied arguments (`vary`). Equal at 4, 8 and 16 codegen units."
+ },
+ "bindings": {
+  "^_RNvMNtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5stateNtB2_8Accounts3get(\\.llvm\\.\\d+)?$": "0x4ef4480",
+  "^_ZN4base7DEFAULT17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64fd9b0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5stateNtB4_8Counters5entry(\\.llvm\\.\\d+)?$": "0x4ef46d0",
+  "^_RNvMs0_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5stateNtB5_5Entry10or_default(\\.llvm\\.\\d+)?$": "0x582c0a0",
+  "^_ZN4base13PeriodCounter6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x420bdc0",
+  "^_ZN4core3ptr35drop_in_place\\$LT\\$l1err\\.\\.L1Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5stateINtB5_5StateKj0_E7prepareB7_(\\.llvm\\.\\d+)?$": "0x5588d90",
+  "^_RNCINvNtCs[0-9A-Za-z]+_29node115_account_mode_wrappers4wrap3oneKj0_E0B6_(\\.llvm\\.\\d+)?$": "0x559e900",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5stateINtB5_5StateKj0_E7refreshB7_(\\.llvm\\.\\d+)?$": "0x5588670",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5stateINtB5_5StateKj0_E6updateB7_(\\.llvm\\.\\d+)?$": "0x5580d10",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_29node115_account_mode_wrappers(\\.llvm\\.\\d+)?$": "0x5630000",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_29node115_account_mode_wrappers4wrap7RequestEBK_(\\.llvm\\.\\d+)?$": "0x56316d0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5stateINtB5_5StateKjb70_E7prepareB7_(\\.llvm\\.\\d+)?$": "0x5588f30",
+  "^_RNCINvNtCs[0-9A-Za-z]+_29node115_account_mode_wrappers4wrap3oneKjb70_E0B6_(\\.llvm\\.\\d+)?$": "0x559ac10",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5stateINtB5_5StateKjb70_E7refreshB7_(\\.llvm\\.\\d+)?$": "0x55883a0",
+  "^_RNvMs1_NtCs[0-9A-Za-z]+_29node115_account_mode_wrappers5stateINtB5_5StateKjb70_E6updateB7_(\\.llvm\\.\\d+)?$": "0x55806e0"
+ },
+ "cases": [
+  {
+   "address": "0x558f9e0",
+   "build": "main-u16",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_29node115_account_mode_wrappers4wrap4withKj0_uNCINvB2_3oneKBY_E0EB4_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "Account preparation around createVault with inlined account lookup and rate check, short state (0x558f9e0)"
+  },
+  {
+   "address": "0x5591200",
+   "build": "main-u16",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_29node115_account_mode_wrappers4wrap4withKjb70_uNCINvB2_3oneKBY_E0EB4_(\\.llvm\\.\\d+)?$",
+   "component": "dex-registry",
+   "label": "Account preparation around createVault with inlined account lookup and rate check, long state (0x5591200)"
+  }
+ ]
+}

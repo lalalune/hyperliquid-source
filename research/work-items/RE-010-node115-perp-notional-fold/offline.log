@@ -1,0 +1,15 @@
+$ python3 verify.py --rebuild --self-test --wire-control
+rebuild: 2 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x294c250
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x294c260
+control rejected: dropped relocation: bytes or extent differ at 0x294c250
+control rejected: wrong GOT slot: destination at 0x294c3e8
+control rejected: wrong callee: destination at 0x294c2bb
+control rejected: duplicate window: duplicate window
+wire control: with a range match for the wire asset id the try_fold bodies are [450] bytes; 0 equal 0x294c250
+2 windows, 910 bytes, 815 raw-equal, 0 differences outside relocation fields
+calls: 12, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x22f6370/650 0x276e000/198 0x29ec3c0/488 0x44e0810/842 0x50eaf10/650 0x5630000/842 0x5b03ae0/198
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)

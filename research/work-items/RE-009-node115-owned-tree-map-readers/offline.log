@@ -1,0 +1,8 @@
+$ census.py --verify OUT/rmp,OUT/second   (second clean build)
+verified 8 windows 55924 bytes 52564 raw-equal against fresh objects
+$ census.py --verify
+verified 8 windows 55924 bytes 52564 raw-equal 
+$ census.py --control OBJECTS   (harness with one change; the unchanged harness)
+wrapper only:      control 6 of 8 functions, 31482 of 55924 bytes
+unix_millis only:  control 0 of 8 functions, 0 of 55924 bytes
+neither:           control 0 of 8 functions, 0 of 55924 bytes

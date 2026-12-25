@@ -1,0 +1,131 @@
+$ git rev-parse origin/main  (working tree: origin/main plus this commit)
+c6e07862d1299fbc680c3e6fd850a694e7ae4468
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-011-i3922-evm-rpc-src-locations/locations.py --scan
+0x6409480 evm_rpc/src/evm_write_forwarder.rs 15 1
+0x640e960 evm_rpc/src/evm_write_forwarder.rs 85 75
+0x640f7b8 evm_rpc/src/expensive_call_limiter.rs 53 23
+0x640f7d0 evm_rpc/src/expensive_call_limiter.rs 46 98
+0x640f7e8 evm_rpc/src/expensive_call_limiter.rs 107 24
+0x642dc48 evm_rpc/src/evm_store.rs 452 61
+0x642dc60 evm_rpc/src/evm_store.rs 627 32
+0x6444e60 evm_rpc/src/expensive_call_limiter.rs 57 50
+0x6444e78 evm_rpc/src/expensive_call_limiter.rs 56 111
+0x6444e90 evm_rpc/src/reth_rpc_helpers_copied.rs 36 29
+0x6444ea8 evm_rpc/src/reth_rpc_helpers_copied.rs 145 54
+0x6444ec0 evm_rpc/src/evm_rpc.rs 514 39
+0x6444ed8 evm_rpc/src/evm_rpc.rs 461 20
+0x6444ef0 evm_rpc/src/evm_store.rs 245 38
+0x6444f08 evm_rpc/src/evm_store.rs 465 39
+0x6444f20 evm_rpc/src/evm_store.rs 406 45
+0x6444f38 evm_rpc/src/evm_store.rs 258 38
+0x6444f50 evm_rpc/src/evm_store.rs 278 66
+0x6444f68 evm_rpc/src/evm_store.rs 277 44
+0x6444f80 evm_rpc/src/evm_store.rs 356 109
+0x6444f98 evm_rpc/src/evm_store.rs 309 49
+0x6444fb0 evm_rpc/src/evm_store.rs 342 49
+0x6444fc8 evm_rpc/src/evm_store.rs 369 66
+0x6444fe0 evm_rpc/src/evm_store.rs 368 98
+0x6444ff8 evm_rpc/src/evm_store.rs 488 42
+0x6445010 evm_rpc/src/evm_store.rs 213 31
+0x6445028 evm_rpc/src/evm_store.rs 225 31
+0x6445040 evm_rpc/src/evm_store.rs 296 44
+0x6445058 evm_rpc/src/evm_store.rs 322 44
+0x6445070 evm_rpc/src/evm_store.rs 155 37
+0x6445088 evm_rpc/src/evm_store.rs 113 27
+0x64455b0 evm_rpc/src/evm_rpc.rs 421 32
+0x64455e8 evm_rpc/src/evm_rpc.rs 430 26
+0x6445620 evm_rpc/src/evm_rpc.rs 322 108
+0x6445658 evm_rpc/src/evm_rpc.rs 367 111
+0x6445690 evm_rpc/src/evm_rpc.rs 332 38
+0x64456c8 evm_rpc/src/evm_rpc.rs 337 108
+0x6445700 evm_rpc/src/evm_rpc.rs 362 104
+0x6445738 evm_rpc/src/evm_rpc.rs 245 49
+0x6445770 evm_rpc/src/evm_rpc.rs 254 49
+0x64457a8 evm_rpc/src/evm_rpc.rs 308 110
+0x64457e0 evm_rpc/src/evm_rpc.rs 317 34
+0x6445818 evm_rpc/src/evm_rpc.rs 347 44
+0x6445850 evm_rpc/src/evm_rpc.rs 357 44
+0x6445888 evm_rpc/src/evm_rpc.rs 385 27
+0x64458c0 evm_rpc/src/evm_rpc.rs 280 87
+0x644a990 evm_rpc/src/evm_rpc.rs 466 34
+0x6452d90 evm_rpc/src/method_router.rs 157 25
+0x6452da8 evm_rpc/src/method_router.rs 198 112
+0x6452dc0 evm_rpc/src/method_router.rs 58 33
+0x6452dd8 evm_rpc/src/method_router.rs 68 55
+0x6452df0 evm_rpc/src/method_router.rs 70 56
+0x6452e08 evm_rpc/src/method_router.rs 73 43
+0x6452e20 evm_rpc/src/method_router.rs 96 36
+0x6452e38 evm_rpc/src/method_router.rs 82 97
+0x6452e50 evm_rpc/src/method_router.rs 128 83
+0x6452e68 evm_rpc/src/evm_rpc.rs 94 1
+57 uncovered Location records name evm_rpc/src files; 0 already covered by a data window
+$ python3 research/work-items/RE-011-i3922-evm-rpc-src-locations/locations.py --build $TMPDIR/locprobe
+   Compiling evm_rpc v0.1.0 ($TMPDIR/locprobe/evm_rpc)
+    Finished `release` profile [optimized] target(s) in 0.12s
+$ python3 research/work-items/RE-011-i3922-evm-rpc-src-locations/locations.py --objects $TMPDIR/locprobe
+probe Location sections 57 for 57 #115 records
+$ python3 research/work-items/RE-011-i3922-evm-rpc-src-locations/locations.py --verify
+0x6409480 24 B raw_equal True evm_rpc/src/evm_write_forwarder.rs 15 1
+0x640e960 24 B raw_equal True evm_rpc/src/evm_write_forwarder.rs 85 75
+0x640f7b8 24 B raw_equal True evm_rpc/src/expensive_call_limiter.rs 53 23
+0x640f7d0 24 B raw_equal True evm_rpc/src/expensive_call_limiter.rs 46 98
+0x640f7e8 24 B raw_equal True evm_rpc/src/expensive_call_limiter.rs 107 24
+0x642dc48 24 B raw_equal True evm_rpc/src/evm_store.rs 452 61
+0x642dc60 24 B raw_equal True evm_rpc/src/evm_store.rs 627 32
+0x6444e60 24 B raw_equal True evm_rpc/src/expensive_call_limiter.rs 57 50
+0x6444e78 24 B raw_equal True evm_rpc/src/expensive_call_limiter.rs 56 111
+0x6444e90 24 B raw_equal True evm_rpc/src/reth_rpc_helpers_copied.rs 36 29
+0x6444ea8 24 B raw_equal True evm_rpc/src/reth_rpc_helpers_copied.rs 145 54
+0x6444ec0 24 B raw_equal True evm_rpc/src/evm_rpc.rs 514 39
+0x6444ed8 24 B raw_equal True evm_rpc/src/evm_rpc.rs 461 20
+0x6444ef0 24 B raw_equal True evm_rpc/src/evm_store.rs 245 38
+0x6444f08 24 B raw_equal True evm_rpc/src/evm_store.rs 465 39
+0x6444f20 24 B raw_equal True evm_rpc/src/evm_store.rs 406 45
+0x6444f38 24 B raw_equal True evm_rpc/src/evm_store.rs 258 38
+0x6444f50 24 B raw_equal True evm_rpc/src/evm_store.rs 278 66
+0x6444f68 24 B raw_equal True evm_rpc/src/evm_store.rs 277 44
+0x6444f80 24 B raw_equal True evm_rpc/src/evm_store.rs 356 109
+0x6444f98 24 B raw_equal True evm_rpc/src/evm_store.rs 309 49
+0x6444fb0 24 B raw_equal True evm_rpc/src/evm_store.rs 342 49
+0x6444fc8 24 B raw_equal True evm_rpc/src/evm_store.rs 369 66
+0x6444fe0 24 B raw_equal True evm_rpc/src/evm_store.rs 368 98
+0x6444ff8 24 B raw_equal True evm_rpc/src/evm_store.rs 488 42
+0x6445010 24 B raw_equal True evm_rpc/src/evm_store.rs 213 31
+0x6445028 24 B raw_equal True evm_rpc/src/evm_store.rs 225 31
+0x6445040 24 B raw_equal True evm_rpc/src/evm_store.rs 296 44
+0x6445058 24 B raw_equal True evm_rpc/src/evm_store.rs 322 44
+0x6445070 24 B raw_equal True evm_rpc/src/evm_store.rs 155 37
+0x6445088 24 B raw_equal True evm_rpc/src/evm_store.rs 113 27
+0x64455b0 24 B raw_equal True evm_rpc/src/evm_rpc.rs 421 32
+0x64455e8 24 B raw_equal True evm_rpc/src/evm_rpc.rs 430 26
+0x6445620 24 B raw_equal True evm_rpc/src/evm_rpc.rs 322 108
+0x6445658 24 B raw_equal True evm_rpc/src/evm_rpc.rs 367 111
+0x6445690 24 B raw_equal True evm_rpc/src/evm_rpc.rs 332 38
+0x64456c8 24 B raw_equal True evm_rpc/src/evm_rpc.rs 337 108
+0x6445700 24 B raw_equal True evm_rpc/src/evm_rpc.rs 362 104
+0x6445738 24 B raw_equal True evm_rpc/src/evm_rpc.rs 245 49
+0x6445770 24 B raw_equal True evm_rpc/src/evm_rpc.rs 254 49
+0x64457a8 24 B raw_equal True evm_rpc/src/evm_rpc.rs 308 110
+0x64457e0 24 B raw_equal True evm_rpc/src/evm_rpc.rs 317 34
+0x6445818 24 B raw_equal True evm_rpc/src/evm_rpc.rs 347 44
+0x6445850 24 B raw_equal True evm_rpc/src/evm_rpc.rs 357 44
+0x6445888 24 B raw_equal True evm_rpc/src/evm_rpc.rs 385 27
+0x64458c0 24 B raw_equal True evm_rpc/src/evm_rpc.rs 280 87
+0x644a990 24 B raw_equal True evm_rpc/src/evm_rpc.rs 466 34
+0x6452d90 24 B raw_equal True evm_rpc/src/method_router.rs 157 25
+0x6452da8 24 B raw_equal True evm_rpc/src/method_router.rs 198 112
+0x6452dc0 24 B raw_equal True evm_rpc/src/method_router.rs 58 33
+0x6452dd8 24 B raw_equal True evm_rpc/src/method_router.rs 68 55
+0x6452df0 24 B raw_equal True evm_rpc/src/method_router.rs 70 56
+0x6452e08 24 B raw_equal True evm_rpc/src/method_router.rs 73 43
+0x6452e20 24 B raw_equal True evm_rpc/src/method_router.rs 96 36
+0x6452e38 24 B raw_equal True evm_rpc/src/method_router.rs 82 97
+0x6452e50 24 B raw_equal True evm_rpc/src/method_router.rs 128 83
+0x6452e68 24 B raw_equal True evm_rpc/src/evm_rpc.rs 94 1
+57 of 57 records raw-equal, 1368 B
+$ python3 research/work-items/RE-011-i3922-evm-rpc-src-locations/locations.py --register
+registered 57 data windows 1368 B
+$ python3 research/work-items/RE-011-i3922-evm-rpc-call-targets/vtables.py --out $TMPDIR  (gaps of the counted inventory after this registration; the call-target packet files are not rewritten)
+data.rel.ro destinations 191, covered by a data window 129, gaps 62

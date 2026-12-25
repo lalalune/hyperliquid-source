@@ -1,0 +1,16 @@
+[package]
+name = "re11_evm_selfdestruct_2991290"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[features]
+default = []
+control_default_local = []
+
+[dependencies]
+up_sd = { path = "../up_sd" }
+revm-context = { version = "=41.0.0", features = ["serde", "optional_block_gas_limit", "optional_eip3607", "optional_no_base_fee"] }
+revm-interpreter = { version = "=41.0.0", features = ["serde"] }
+tikv-jemallocator = "=0.6.0"

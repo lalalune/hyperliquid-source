@@ -21,16 +21,17 @@ DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
 
 def normalize_block_size(n):
-    """Clamp to [0x1000, 0x80000000) then round up to a multiple of 16.
+    """Clamp to [0x1000, 0x80000000] then round up to a multiple of 16.
 
-    n <= 0x1000 -> 0x1000; n >= 0x80000000 -> 0x1000; otherwise the
-    smallest multiple of 16 >= n.
+    n <= 0x1000 -> 0x1000; n >= 0x80000000 -> 0x80000000 (0x605cfb8 adds
+    0x7ffff000 to %rax before returning); otherwise the smallest multiple
+    of 16 >= n.
     """
     n &= (1 << 64) - 1
     if n <= 0x1000:
         return 0x1000
     if n >= 0x80000000:
-        return 0x1000
+        return 0x80000000
     if n & 0xF:
         return (n & ~0xF) + 0x10
     return n
@@ -43,6 +44,10 @@ def normalize_block_size(n):
 _MURMUR_M = 0xC6A4A7935BD1E995
 _MURMUR_R = 47
 _MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & _MASK64) == 0)
 
 
 def _hash_bytes(data, seed):
@@ -115,7 +120,8 @@ def mersenne_step(seed):
     # float seed returns a float) instead of refusing.
     if type(seed) is not int:
         raise ValueError("seed must be an exact integer")
-    v = seed * 0x41A7
+    # 0x605f4d5: mov (%rax),%edx zero-extends the 32-bit thread seed.
+    v = (seed & 0xFFFFFFFF) * 0x41A7
     folded = (v & 0x7FFFFFFF) + (v >> 31)
     folded &= 0xFFFFFFFF
     if folded & 0x80000000:
@@ -124,28 +130,34 @@ def mersenne_step(seed):
 
 
 def advance_seed(seed, step, count):
-    """The insert's rehash seed advance (0x605f340, 0x605f4bc..0x605f529).
+    """The insert's rehash seed advance (0x605f340, 0x605f4bc..0x605f5e1).
 
-    Returns (new_seed, new_size). When count <= 1 the loop is skipped
-    and the size stays 1. Otherwise the seed is multiplied until it
-    reaches step (size = iterations + 1) or the iteration count hits
-    count (size = iterations + 2).
+    Returns (new_seed, height). count is loaded as u16 (0x605f4c1:
+    movzwl (%rbx),%edi) and step as u32 (0x605f4d7: mov 0x4(%rbx),%esi).
+    When count <= 1 the loop is skipped and height stays 1. Otherwise
+    the seed is multiplied until unsigned seed >= step (height = r12d,
+    1..count-1; node allocation is (r12d + 1) * 8) or ecx == count
+    (0x605f5ca: mov %edi,%r12d sets height = count; allocation is
+    (count + 1) * 8).
     """
     # step/count are native words too: a float count never
     # equals the integer iteration counter, so the advance
     # could spin past its cap instead of refusing.
     if type(seed) is not int or type(step) is not int or type(count) is not int:
         raise ValueError("seed, step and count must be exact integers")
+    count &= 0xFFFF
+    step &= 0xFFFFFFFF
     if count <= 1:
         return seed, 1
+    seed &= 0xFFFFFFFF
     r12 = 1
     while True:
         seed = mersenne_step(seed)
         ecx = r12 + 1
         if seed >= step:
-            return seed, ecx
+            return seed, r12
         if ecx == count:
-            return seed, r12 + 2
+            return seed, count
         r12 = ecx
 
 
@@ -203,29 +215,38 @@ class Histogram:
 
     def __init__(self):
         self.buckets = [0] * len(BOUNDARIES)
-        self.min = None
-        self.max = None
+        # 0x606b020: min initialized to ceiling (BOUNDARIES[-1]), max to 0.
+        self.min = BOUNDARIES[-1]
+        self.max = 0
         self.count = 0
         self.sum = 0
         self.sum_sq = 0
 
     def record(self, value):
-        value &= (1 << 64) - 1
-        self.buckets[bucket_index(value)] += 1
-        self.min = value if self.min is None else min(self.min, value)
-        self.max = value if self.max is None else max(self.max, value)
-        self.count += 1
-        self.sum = (self.sum + value) & ((1 << 64) - 1)
-        self.sum_sq = (self.sum_sq + value * value) & ((1 << 64) - 1)
+        value &= _MASK64
+        idx = bucket_index(value)
+        self.buckets[idx] = (self.buckets[idx] + 1) & _MASK64
+        # 0x606b15b..0x606b16b: unsigned comparisons against min (+0x00) and max (+0x08).
+        if value < self.min:
+            self.min = value
+        if value > self.max:
+            self.max = value
+        self.count = (self.count + 1) & _MASK64
+        self.sum = (self.sum + value) & _MASK64
+        self.sum_sq = (self.sum_sq + value * value) & _MASK64
 
     def average(self):
-        return self.sum / self.count if self.count else 0.0
+        # 0x606b540: sum (+0x18) and count (+0x10) convert to double
+        # separately (0x606b55e/0x606b56c) before the divsd at
+        # 0x606b571; exact int/int division rounds the rational
+        # instead and can land 1 ulp away for large qwords.
+        return float(self.sum) / float(self.count) if self.count else 0.0
 
     def stddev(self):
         if not self.count:
             return 0.0
-        avg = self.average()
-        var = self.sum_sq / self.count - avg * avg
+        c = float(self.count)
+        var = (c * float(self.sum_sq) - float(self.sum) * float(self.sum)) / (c * c)
         return math.sqrt(var) if var > 0 else 0.0
 
     def median(self):
@@ -234,27 +255,28 @@ class Histogram:
     def percentile(self, p):
         if not self.count:
             return 0.0
-        # Linear interpolation inside the bucket holding the rank,
-        # matching the renderer's percentile helper (0x606b260).
-        rank = p / 100.0 * self.count
+        # 0x606b260: walk all 109 buckets (empty included) wrapping
+        # cumulative mod 2**64, stop when cumulative >= rank (jae
+        # 0x606b2fd), interpolate (empty bucket -> float(lo)), and
+        # clamp to [min, max].
+        rank = (float(p) / 100.0) * float(self.count)
         seen = 0
         for i, c in enumerate(self.buckets):
-            if c == 0:
-                continue
-            if seen + c >= rank:
+            prev = seen
+            seen = (seen + c) & _MASK64
+            # 0x606b2a4..0x606b2ad / 0x606b2ee..0x606b2fb: cvtsi2sd then
+            # comisd compares (double)cumulative against threshold, not
+            # exact integer seen against float rank.
+            if float(seen) >= rank:
                 lo = 0 if i == 0 else BOUNDARIES[i - 1]
                 hi = BOUNDARIES[i]
-                frac = (rank - seen) / c if c else 0.0
-                value = lo + frac * (hi - lo)
-                # The percentile core (0x606b260) clamps the
-                # interpolated result to [min, max], as the
-                # histogram_stats_115 model of the same routine
-                # pins: a single recorded 100 interpolates to 93
-                # inside its (76, 110] bucket, but every percentile
-                # of that histogram is 100.
+                if c == 0:
+                    value = float(lo)
+                else:
+                    frac = (rank - float(prev)) / float(c)
+                    value = float(lo) + frac * float(hi - lo)
                 return min(max(value, float(self.min)),
                            float(self.max))
-            seen += c
         return float(self.max)
 
     def render(self):
@@ -282,7 +304,8 @@ class Histogram:
             if c == 0:
                 continue
             pct = c * scale
-            cum += c
+            # 0x606b977: add %rax, %r15 wraps cumulative sum mod 2**64.
+            cum = (cum + c) & _MASK64
             cum_pct = cum * scale
             lo = 0 if i == 0 else BOUNDARIES[i - 1]
             # The renderer (0x606b6f0) rounds the bar half up --
@@ -311,6 +334,9 @@ class Arena:
     SIZE = 0x8F0
 
     def __init__(self, size_hint, arg3=0, arg4=0):
+        # 0x605df56 (test %r12,%r12) / 0x605df80 (test %r13,%r13): 64-bit registers.
+        arg3 = arg3 & _MASK64
+        arg4 = arg4 & _MASK64
         self.normalized_size = normalize_block_size(size_hint)
         self.slot_blocks = 2  # two 64-byte blocks (8 slots each)
         self.data_blocks = 2  # two 512-byte blocks
@@ -339,9 +365,10 @@ class Index38:
 
     count/divisor/step mirror the struct fields; array A holds
     count+1 zeroed head slots, array B holds count tail pointers all
-    starting at A; insert appends keys to per-bucket chains ordered by
-    the injected comparator, advancing the shared thread seed and
-    growing the arrays exactly as the binary's arithmetic dictates.
+    starting at A; insert splices keys into the one level-0 list headed
+    at A, ordered by the injected comparator, advancing the shared
+    thread seed and growing the arrays exactly as the binary's
+    arithmetic dictates.
     """
 
     SIZE = 0x38
@@ -357,29 +384,35 @@ class Index38:
         self.array_b = [self.array_a] * count  # tails, all start at A
         self.capacity = 1  # +0x20
         self.size_marker = 1  # +0x30
-        self.chains = {}  # bucket -> ordered list of keys
-
-    def _bucket_for(self, key):
-        return (key * 0x41A7) % 0x7FFFFFFF % max(self.count, 1)
+        self.chains = {0: []}  # level 0: every key, in comparator order
 
     def insert(self, key, comparator):
-        """Insert one key; returns the bucket it landed in."""
-        bucket = self._bucket_for(key)
-        chain = self.chains.setdefault(bucket, [])
-        # Ordered insert by the comparator (negative => key sorts first).
+        """Insert one key into the single comparator-ordered list."""
+        # 0x605f340 never hashes the key: it only reaches the comparator
+        # (0x605f36c, 0x605f3a0, 0x605f3ee) and the new node (0x605f547,
+        # 0x605f552). The 0x41a7 multiply at 0x605f4f3 takes the thread
+        # seed loaded at 0x605f4d5. The full search starts at the one head
+        # (+0x18); the shortcut at 0x605f450 reuses the predecessors saved
+        # at +0x28, which lie in the same list. Each node has height >= 1,
+        # so the splice at 0x605f560..0x605f587 always links level 0.
+        chain = self.chains[0]
+        # Advance while the listed key compares below the new key.
         pos = 0
         while pos < len(chain) and comparator(chain[pos], key) < 0:
             pos += 1
         chain.insert(pos, key)
-        if len(chain) > self.capacity:
-            # Rehash: advance the thread seed, grow the arrays.
-            seed = self.thread_seed.pointer()
-            seed, new_size = advance_seed(seed, self.step, self.count)
-            self.thread_seed.store(seed)
-            if self.capacity < new_size:
-                self.capacity = new_size
-                self.size_marker = new_size
-        return bucket
+        # Every path of 0x605f340 reaches the seed call at 0x605f4bc: the
+        # scan exit (0x605f425), the +0x30 <= 1 exit (0x605f456) and both
+        # tail-fill exits (0x605f4b1/0x605f4b8, 0x605f6d0). No chain length
+        # is tested, so each insert advances the seed and draws a height.
+        seed = self.thread_seed.pointer()
+        seed, new_size = advance_seed(seed, self.step, self.count)
+        self.thread_seed.store(seed)
+        # 0x605f530..0x605f533: cmp %r12d,%eax; jl grows +0x20 only.
+        if self.capacity < new_size:
+            self.capacity = new_size
+        # 0x605f590: mov %r12d,0x30(%rbx) writes the new height unconditionally.
+        self.size_marker = new_size
 
 
 # ---------------------------------------------------------------------------
@@ -397,7 +430,8 @@ class LogGate:
         self.emitted = []
 
     def log(self, fmt, *args):
-        if self.level_fn() > 1:
+        # 0x5fcf006: cmp $0x1,%al; jbe 0x5fcf028 compares unsigned low byte %al.
+        if (self.level_fn() & 0xFF) > 1:
             return False
         rendered = fmt % args if args else fmt
         self.emit_fn(1, rendered)
@@ -438,17 +472,31 @@ def rebuild_and_report(rep, allocator, thread_seed, comparator):
     arena = Arena(rep.size_source(), 0, 0)
     index = Index38(0xC, 0x4, rep.key_obj, allocator, thread_seed)
     hist = Histogram()
+    # 0x605ffa7 / 0x606005b: cmpb $0x0, 0x44(%rbp) tests only the low byte.
+    report_enabled = (
+        bool(rep.report_flag & 0xFF)
+        if type(rep.report_flag) is int
+        else bool(rep.report_flag)
+    )
     for head in rep.buckets:
         count = 0
-        node = head
-        while node is not None:
+        node = None if _is_null_qword(head) else head
+        if node is not None and node.next is node:
+            # 0x60600ec/0x60600ef: a head linked to itself is a sub-index
+            # block, so 0x6060130..0x6060169 walks level 0 of the index
+            # embedded at +0x10 instead of the +0x00 links.
+            for key in node.index.chains[0]:
+                index.insert(key, comparator)
+                count += 1
+            node = None
+        while not _is_null_qword(node):
             index.insert(node.key, comparator)
             count += 1
             node = node.next
-        if rep.report_flag:
+        if report_enabled:
             hist.record(count)
     rendered = ""
-    if rep.report_flag and rep.logger is not None:
+    if report_enabled and not _is_null_qword(rep.logger):
         rendered = hist.render()
         gate = LogGate(rep.logger.level, rep.logger.emit)
         gate.log(LOG_FORMAT, rendered)
@@ -461,6 +509,15 @@ class ChainNode:
     def __init__(self, key, nxt=None):
         self.key = key
         self.next = nxt
+
+
+class IndexBucket:
+    """A converted bucket head: the 0x48-byte block whose +0x00 link is
+    itself (0x605fb9a) and whose +0x10 is an embedded Index38."""
+
+    def __init__(self, index):
+        self.next = self
+        self.index = index
 
 
 class FakeLogger:

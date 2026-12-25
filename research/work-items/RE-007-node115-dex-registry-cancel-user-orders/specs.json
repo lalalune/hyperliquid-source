@@ -1,0 +1,21 @@
+{
+ "windows": [
+  {
+   "id": "node115-fp-dexreg-cancel-user-orders-54dd4f0",
+   "start": "0x54dd4f0",
+   "end": "0x54dd9fa",
+   "probe": "probe",
+   "symbol": "cancel_user_orders"
+  }
+ ],
+ "negatives": [
+  [
+   "probe",
+   "--cfg plain_target"
+  ],
+  [
+   "probe",
+   "--cfg loop_inline"
+  ]
+ ]
+}

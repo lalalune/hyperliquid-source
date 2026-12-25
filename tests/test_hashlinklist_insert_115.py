@@ -31,6 +31,7 @@ from hashlinklist_insert_115 import (
     identity_transform,
     run_transform_chain,
 )
+import hashlinklist_insert_115 as packet
 
 MASK = (1 << 64) - 1
 
@@ -70,7 +71,9 @@ def reference_hash64(data):
     if n <= 16:
         a = r64(0) ^ 0xBE4BA423396CFEB8
         b = r64(n - 8) ^ 0x1CAD21F72C81017C
-        lo, hi = _mum((a + n) & MASK, b)
+        # 0x61c38d3 (mov rcx,rax) precedes 0x61c38d6 (add rsi,rcx):
+        # the multiplicand excludes the length.
+        lo, hi = _mum(a, b)
         return _fin((a + n + b + (lo ^ hi)) & MASK)
     seed = (n * 0x9E3779B185EBCA87) & MASK
     if n > 96:
@@ -368,6 +371,48 @@ def test_convert_threshold_clamped_to_three():
     assert rep.convert_threshold == 3
 
 
+def test_thresholds_and_counts_are_32bit_dwords():
+    # ctor 0x605eb76..0x605ebaf: convert_threshold (+0x20) is clamped
+    # unsigned in 32 bits (cmp %edx,%eax; cmovb %edx,%eax; mov %eax,0x20(%rbx)).
+    rep = _rep(convert_threshold=(1 << 32) + 1)
+    assert rep.convert_threshold == 3
+    rep_hi = _rep(convert_threshold=(1 << 32) + 5)
+    assert rep_hi.convert_threshold == 5
+
+    # host 0x605fa52..0x605fa57: log_threshold (+0x40) is tested as signed
+    # int32 (mov 0x40(%rbx),%eax; test %eax,%eax; jle), so 0x80000000 is
+    # negative (-2**31) and disables logging; (1<<32)+2 wraps to +2.
+    rep_neg = _rep(log_threshold=0x80000000)
+    assert rep_neg.log_threshold == -(1 << 31)
+    seen = []
+    rep_wrap = _rep(convert_threshold=4, log_threshold=(1 << 32) + 2,
+                    log_sink=lambda *a: seen.append(a))
+    assert rep_wrap.log_threshold == 2
+    rep_wrap.insert(Record(b"a"))
+    rep_wrap.insert(Record(b"b"))
+    rep_wrap.insert(Record(b"c"))
+    assert len(seen) == 1 and seen[0][1] == 2
+
+    # host 0x605fa7e..0x605fa89, 0x605fb30..0x605fb43, 0x605fb8d..0x605fba8:
+    # CountNode.count and IndexNode.count increment as 32-bit dwords.
+    rep_cnt = _rep(convert_threshold=5)
+    rep_cnt.insert(Record(b"a"))
+    rep_cnt.insert(Record(b"b"))
+    rep_cnt.buckets[0].count = 0xFFFFFFFF
+    rep_cnt.insert(Record(b"c"))
+    assert rep_cnt.buckets[0].count == 0
+
+    rep_idx = _rep(convert_threshold=0xFFFFFFFF)
+    rep_idx.insert(Record(b"a"))
+    rep_idx.insert(Record(b"b"))
+    rep_idx.buckets[0].count = 0xFFFFFFFF
+    assert rep_idx.insert(Record(b"c")) == ("converted", 0)
+    assert rep_idx.buckets[0].count == 0
+    rep_idx.buckets[0].count = 0xFFFFFFFF
+    assert rep_idx.insert(Record(b"d")) == ("sub-index-insert", 0)
+    assert rep_idx.buckets[0].count == 0
+
+
 def test_native_width_exactness():
     for make in (lambda: hash64("abc"),
                  lambda: hash64([1, 2]),
@@ -478,38 +523,41 @@ def test_deleted_modelled_fields_refuse_cleanly():
     rec = Record(b"k")
     del rec.key
     refuses(lambda: rec.encoded)
-    refuses(lambda: HashLinkListRep(4).insert(rec))
+    refuses(lambda: HashLinkListRep(4, terminal=identity_transform).insert(rec))
     for name in ("transform_nodes", "bucket_count", "buckets"):
-        rep = HashLinkListRep(4)
+        rep = HashLinkListRep(4, terminal=identity_transform)
         delattr(rep, name)
         refuses(lambda r=rep: r.insert(Record(b"k")))
     # Chain-head fields, read on the second insert into a bucket.
     for name in ("count", "convert_threshold", "log_threshold"):
-        rep = HashLinkListRep(1)
+        rep = HashLinkListRep(1, terminal=identity_transform)
         rep.insert(Record(b"a"))
         if name == "count":
+            # A bare record heads the bucket until the second insert.
+            rep.insert(Record(b"b"))
             del rep.buckets[0].count
         else:
             delattr(rep, name)
         refuses(lambda r=rep: r.insert(Record(b"b")))
-    rep = HashLinkListRep(1, log_threshold=1, log_sink=lambda *a: None)
+    rep = HashLinkListRep(1, log_threshold=1, terminal=identity_transform,
+                          log_sink=lambda *a: None)
     rep.insert(Record(b"a"))
     del rep.log_sink
     refuses(lambda: rep.insert(Record(b"b")))
     # A converted bucket's index/count and a chained record's key.
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     for k in (b"a", b"b", b"c", b"d"):
         rep.insert(Record(k))
     head = rep.buckets[0]
     del head.index
     refuses(lambda: rep.insert(Record(b"e")))
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     for k in (b"a", b"b", b"c", b"d"):
         rep.insert(Record(k))
     del rep.buckets[0].count
     refuses(lambda: rep.insert(Record(b"e")))
     # Intact control still inserts.
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     assert rep.insert(Record(b"a"))[0] == "empty-bucket"
 
 
@@ -533,45 +581,79 @@ def test_respelled_stored_field_keys_refuse_cleanly():
     rec = Record(b"k")
     respell(rec, "key")
     refuses(lambda: rec.encoded)
-    refuses(lambda: HashLinkListRep(4).insert(rec))
+    refuses(lambda: HashLinkListRep(4, terminal=identity_transform).insert(rec))
     for name in ("transform_nodes", "bucket_count", "buckets"):
-        rep = HashLinkListRep(4)
+        rep = HashLinkListRep(4, terminal=identity_transform)
         respell(rep, name)
         refuses(lambda r=rep: r.insert(Record(b"k")))
     # Chain-head fields, read on the second insert into a bucket.
     for name in ("convert_threshold", "log_threshold"):
-        rep = HashLinkListRep(1)
+        rep = HashLinkListRep(1, terminal=identity_transform)
         rep.insert(Record(b"a"))
         respell(rep, name)
         refuses(lambda r=rep: r.insert(Record(b"b")))
-    rep = HashLinkListRep(1, log_threshold=1, log_sink=lambda *a: None)
+    rep = HashLinkListRep(1, log_threshold=1, terminal=identity_transform,
+                          log_sink=lambda *a: None)
     rep.insert(Record(b"a"))
     respell(rep, "log_sink")
     refuses(lambda: rep.insert(Record(b"b")))
     # A chain head's count and a chained record's key.
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     rep.insert(Record(b"a"))
     rep.insert(Record(b"b"))
     respell(rep.buckets[0], "count")
     refuses(lambda: rep.insert(Record(b"c")))
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     rep.insert(Record(b"a"))
     rep.insert(Record(b"b"))
     respell(rep.buckets[0].next, "key")
     refuses(lambda: rep.insert(Record(b"c")))
     # A converted bucket's index/count.
     for name in ("index", "count"):
-        rep = HashLinkListRep(1)
+        rep = HashLinkListRep(1, terminal=identity_transform)
         for k in (b"a", b"b", b"c", b"d"):
             rep.insert(Record(k))
         respell(rep.buckets[0], name)
         refuses(lambda r=rep: r.insert(Record(b"e")))
     # log_sink under a nonpositive threshold and a fresh
     # record's next on the empty-bucket arm stay unread.
-    rep = HashLinkListRep(1)
+    rep = HashLinkListRep(1, terminal=identity_transform)
     rep.insert(Record(b"a"))
     respell(rep, "log_sink")
     assert rep.insert(Record(b"b"))[0] == "linked"
     rec = Record(b"a")
     respell(rec, "next")
-    assert HashLinkListRep(1).insert(rec)[0] == "empty-bucket"
+    rep = HashLinkListRep(1, terminal=identity_transform)
+    assert rep.insert(rec)[0] == "empty-bucket"
+
+def test_deleted_module_fields_refused():
+    cases = [
+        ('MASK', lambda: packet.hash64(b'')),
+        ('M32', lambda: packet.encode_varint32(1)),
+        ('_bytes_like', lambda: packet.hex_encode(b'a')),
+        ('_exact', lambda: packet.HashLinkListRep(1)),
+    ]
+    for field, call in cases:
+        saved = getattr(packet, field)
+        delattr(packet, field)
+        try:
+            with pytest.raises(ValueError, match='missing field'):
+                call()
+        finally:
+            setattr(packet, field, saved)
+
+
+def test_zero_pointer_qwords_in_insert():
+    # 0x605fa19 / 0x605fa97 / 0x605fac1 / 0x605fbb0 / 0x5fceff8 test 64-bit pointers against 0.
+    for zero_ptr in (0, 1 << 64):
+        hll = HashLinkListRep(4, convert_threshold=3, log_threshold=1, terminal=identity_transform, log_sink=zero_ptr)
+        hll.buckets = [zero_ptr] * 4
+        r1 = Record(b"alpha")
+        kind1, b = hll.insert(r1)
+        assert kind1 == "empty-bucket"
+        r1.next = zero_ptr
+        r2 = Record(b"beta")
+        # Force same bucket to exercise bare-head wrap + chain splice with zero_ptr terminator.
+        hll.buckets[hll._bucket_index(r2.key)[0]] = r1
+        kind2, _ = hll.insert(r2)
+        assert kind2 == "linked"

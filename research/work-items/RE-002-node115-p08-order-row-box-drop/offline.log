@@ -1,0 +1,15 @@
+# RE-002-node115-p08-order-row-box-drop offline log (2026-12-23T16:40Z); commands run from the repository root, TMPDIR is scratch; nothing is executed but the compiler
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+(exit 0)
+$ bash research/work-items/RE-002-node115-p08-order-row-box-drop/build.sh $TMPDIR/rowbox 2>&1 | tail -2
+
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p08-order-row-box-drop/tools/packet.py research/work-items/RE-002-node115-p08-order-row-box-drop --rebuild --objects $TMPDIR/rowbox/objects
+rebuild: all 2 distinct compiled bodies reproduced
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p08-order-row-box-drop/tools/packet.py research/work-items/RE-002-node115-p08-order-row-box-drop --check
+    2 functions    427 bytes  a boxed 0x2a8-byte order-book row value: an optional 632-byte row of two 288-byte halves (each with two optional [u8; 32] buffers) and an optional niche-encoded kind holding a String [layout-equivalent stand-in types; original names unknown]
+check: 2 functions, 427 bytes, 392 raw-equal, 0 differences outside 10 relocation fields
+operands: {'equal': 10} ; controls: 22 one-bit changes and 2 one-byte shifts rejected
+(exit 0)

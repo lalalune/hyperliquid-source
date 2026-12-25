@@ -1,0 +1,210 @@
+{
+ "work_item": "RE-002-node115-alloc-p04-bs58-decode-with",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0",
+ "totals": {
+  "functions": 1,
+  "windows": 1,
+  "bytes": 376,
+  "relocation_fields": 9
+ },
+ "kinds": {
+  "decode_with": {
+   "windows": 1,
+   "bytes": 376
+  }
+ },
+ "functions": [
+  {
+   "symbol": "_ZN60_$LT$$RF$mut$u20$T$u20$as$u20$bs58..decode..DecodeTarget$GT$11decode_withE",
+   "kind": "decode_with",
+   "length": 376,
+   "source_offset": 0,
+   "exception_table": "",
+   "relocations": [
+    {
+     "offset": 111,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 173,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4bs586decode11decode_intoE"
+    },
+    {
+     "offset": 259,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "constant",
+     "constant": {
+      "path": "bs58/src/decode.rs",
+      "line": 107,
+      "column": 30
+     }
+    },
+    {
+     "offset": 274,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+    },
+    {
+     "offset": 309,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE"
+    },
+    {
+     "offset": 353,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "constant",
+     "constant": {
+      "path": "bs58/src/decode.rs",
+      "line": 106,
+      "column": 21
+     }
+    },
+    {
+     "offset": 359,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    },
+    {
+     "offset": 366,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "constant",
+     "constant": {
+      "path": "bs58/src/decode.rs",
+      "line": 108,
+      "column": 23
+     }
+    },
+    {
+     "offset": 372,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 64612000,
+   "end": 64612376,
+   "function": 0,
+   "source_offset": 0,
+   "target_body_sha256": "f4012419401bc8e6c92b320c9f917a9614343a16a38cf0aa22ca1ce4e8041274",
+   "source_body_sha256": "55179865142bf78971952852cd5c596836b775d569badb0bbca49547f04161b3",
+   "relocations": [
+    {
+     "offset": 111,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 173,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 259,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 274,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 353,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 359,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 372,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 111,
+     "slot": "0x64df750",
+     "imported": "memset"
+    },
+    {
+     "offset": 173,
+     "slot": "0x64e1aa8",
+     "destination": "0x161b4d0"
+    },
+    {
+     "offset": 259,
+     "destination": "0x647a7a0",
+     "location": "bs58/src/decode.rs:107:30"
+    },
+    {
+     "offset": 274,
+     "slot": "0x64df570",
+     "destination": "0x16817e0"
+    },
+    {
+     "offset": 309,
+     "destination": "0x43bd910"
+    },
+    {
+     "offset": 353,
+     "destination": "0x647a770",
+     "location": "bs58/src/decode.rs:106:21"
+    },
+    {
+     "offset": 359,
+     "slot": "0x64df520",
+     "destination": "0x1681da0"
+    },
+    {
+     "offset": 366,
+     "destination": "0x647a788",
+     "location": "bs58/src/decode.rs:108:23"
+    },
+    {
+     "offset": 372,
+     "slot": "0x64df520",
+     "destination": "0x1681da0"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+alloy-eip2124-0.2.0/Cargo.toml afc9fbfaac1fd2a9d290466d9c1e8bfcec9cbe3e98c4ea9ea65470f573646539
+alloy-eip2124-0.2.0/src/forkid.rs 0ebb104046057fcd917efbaf5c818ad31038dafe22ea6d45a7ca126416468952
+crc-3.4.0/src/lib.rs 97d79080ae2f26fdf52af11bf6870360dcdba125306bfc09100b1555bfbeef38
+crc-3.4.0/src/crc32.rs b551bd9523814a6f3dbbfd33d403c4a68cf29303e1b6d31deb11cc0738abeacb
+ISO-HDLC u32 rows=0 u64 rows=1 0x986340 a1eabca5212896cc791fc10209cf1de1140d81a28744fe76bb03bded740f5c9c
+ForkHash input bytes 32 result fc64ec04
+ForkHash input bytes 8 result 97c2c34c
+ForkHash input bytes 8 result 91d1f948
+FDE 0x102acbc 0x6300e20 0x6301379 calls 1 0x63012db
+FDE 0x102ad38 0x6301380 0x6301c5f calls 3 0x6301a5a 0x6301b60 0x6301c4d
+FDE 0x102af1c 0x6302cb0 0x6302ddd calls 1 0x6302db5
+FDE 0x102af74 0x6302fb0 0x630482c calls 9 0x630353e 0x6303c9a 0x6303f93 0x630429a 0x63042da 0x63043d7 0x63043ff 0x630450a 0x6304617
+FDE 0x102b104 0x6305410 0x63055b8 calls 0
+FDE 0x102b118 0x63055c0 0x63055cb calls 0
+FDE 0x102b1b4 0x6305940 0x6307c34 calls 12 0x6306086 0x63060f5 0x63072e8 0x6307374 0x63073a9 0x6307533 0x63075a3 0x63076c9 0x63078b0 0x630798a 0x63079a7 0x6307afd
+0x630543f -> 0x986340 0x6305460 rdx, qword ptr [rsi + rax*8]
+0x63054f6 -> 0x986340 0x6305504 rcx, qword ptr [rdx + rax*8]
+0x63055c6 jmp 0x6305410 absolute qword hits for wrapper/core/table=0
+0x630716d cmp r14, 0x8b1f
+0x6307174 je 0x6307966
+0x6307966 cmp dword ptr [r15 + 0x38], 0
+0x630796b jne 0x6307975
+0x630796d mov dword ptr [r15 + 0x38], 0xf
+0x6307975 xor edx, edx
+0x6307977 xor esi, esi
+0x6307979 xor edi, edi
+0x630797b mov dword ptr [rsp + 0x30], r11d
+0x6307980 mov qword ptr [rsp + 0x38], r8
+0x6307985 xor r14d, r14d
+0x6307988 xor ebx, ebx
+0x630798a call 0x63055c0
+0x630798f lea rsi, [rsp + 0x54]
+0x6307994 mov edx, 2
+0x6307999 mov word ptr [rsp + 0x54], 0x8b1f
+0x63079a0 mov qword ptr [r15 + 0x20], rax
+0x63079a4 mov rdi, rax
+0x63079a7 call 0x63055c0
+0x63079ac mov r13, qword ptr [rsp + 0x38]
+0x63079b1 mov r11d, dword ptr [rsp + 0x30]
+0x63079b6 mov dword ptr [r15 + 8], 0x3f35
+0x63079be mov qword ptr [r15 + 0x20], rax
+rejected xor 0xa at 0x6307995 instruction 0x6307994
+rejected xor 0x1 at 0x63079a8 instruction 0x63079a7

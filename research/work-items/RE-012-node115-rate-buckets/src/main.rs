@@ -1,6 +1,6 @@
 //! #115 reset projection. Reporting and reload internals are deliberately
 //! outside these reset functions. The harness never executes either callback.
-#[path = "../../../../src/net-utils/src/rate_limiter.rs"]
+#[path = "../net_utils/src/rate_limiter.rs"]
 pub mod rate_limiter;
 
 use node115_base::time::NaiveDateTime;

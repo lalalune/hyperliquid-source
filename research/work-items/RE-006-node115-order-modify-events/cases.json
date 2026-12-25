@@ -1,0 +1,56 @@
+{
+ "builds": {
+  "main-u3": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  }
+ },
+ "auto_readme": {
+  "title": "Rewrite of the pending book events of a modified spot order, three copies",
+  "issues": "#3915",
+  "notes": "**What the function does** (offsets from the code of 0x5938ac0; the other two copies differ only in the place of the\nspot books and in the callee addresses).\n\n`fn(events: &mut Vec<Event>, record)`, the record of 0x58 bytes is passed by pointer:\n\n| Record offset | Content | Use |\n| --- | --- | --- |\n| +0x00 | `Option<u64>` | order ID of the replacing order; when absent the ID at +0x30 is used |\n| +0x10 | pointer to a 0x48-byte order | cloned into the argument of the description call |\n| +0x18 | pointer to the exchange state | spot books, block time (+0x60), spot metadata (+0x90) |\n| +0x20 | 16 bytes | only forwarded by reference |\n| +0x30 | `u64` | ID of the replaced order |\n| +0x38 | `f64` | only forwarded by reference (the caller 0x2c22790 obtains it from 0x269d6a0) |\n| +0x40 | 20 bytes | account |\n\n1. `oid = new_oid.unwrap_or(old_oid)`.\n2. `books[order.asset]`: stride 0x120, bounds check with the panic location `l1/src/books.rs:14:16`. The vector is at\n   state +0x4648 in 0x5938ac0 and at +0x3ad8 in 0x2415580 and 0x5938d40.\n3. A 0xc8-byte argument record: the cloned order at +0, an empty vector at +0x48, an absent optional value at +0x60 (niche word\n   `1 << 63`), `&state.spot_meta` at +0x98, `oid` at +0xa0, the 12-byte block time at +0xa8, the account at +0xb4.\n   0x23da5f0 (first copy) or 0x58e9e20 (the other two) returns the 0xa8-byte description from it.\n4. `Vec::retain` over the 0x2c8-byte events (0x23171a0 or 0x5b2bc20, registered before). The closure captures eight references in this\n   order: the side, the 16 bytes, the state, the old ID, `oid`, the description, the `f64`, the optional new ID.\n5. The description is dropped (0x2437740 or 0x5953470), also when `retain` unwinds.\n\nThe order record, from the clone: optional size +0x00, order type +0x10 (time in force at +0x10 with tag 2 at +0x19, or trigger\nprice +0x10, market flag +0x18 and trigger kind +0x19), limit price +0x20, asset +0x28, side +0x30, reduce-only +0x31, optional 16-byte\nclient ID +0x32.\n\n**Observed**: all offsets, sizes, the order of loads and stores, the call targets and the panic location. **Inferred**: every name, that the\noperation is the spot arm of `modify` (the caller 0x2c22790 is described so in RE-006-i3915-spot-modify-whole-call; 0x55581e0 calls the\ncopy 0x5938ac0) and the meaning of the 16 forwarded bytes and of the `f64`, which this function never reads.\n\n**What the source shape shows.** The clone of the order type keeps its branch (tag 2 copies the padding bytes too, the other tags\ndo not), and so does the clone of the optional client ID. With concrete plain field types rustc 1.95 folds both into copies; with a\nunit marker (`PhantomData`) on prices and sizes and an order that is generic over its asset type, it does not. The reference to\nthe spot metadata is taken before the book lookup, the block time is read after the clone. Field declaration order in the\nargument record is time, order, account, metadata, ID, optional value, vector; rustc moves the fields with the largest niches forward.\n\n**Build devices**: three codegen units; `#[inline(never)]` on the function, on the description call and on the closure body;\nthe description call, the closure body, the event payload and the optional trigger value are stand-ins with the observed size and\ndrop shape; a trait gives the two state layouts one source."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking18panic_bounds_check(\\.llvm\\.\\d+)?$": "0x1680cbf",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvMs_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtNtCs[0-9A-Za-z]+_27node115_order_modify_events6modify5EventE6retainNCINvBH_14rewrite_eventsNtNtBJ_5state9LongStateE0EBJ_(\\.llvm\\.\\d+)?$": "0x5b2bc20"
+ },
+ "cases": [
+  {
+   "address": "0x2415580",
+   "build": "main-u3",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_27node115_order_modify_events6modify14rewrite_eventsNtNtB4_5state10ShortStateEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "node115_order_modify_events::modify::rewrite_events::<node115_order_modify_events::state::ShortState> [probe names]",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_27node115_order_modify_events6render6render(\\.llvm\\.\\d+)?$": "0x23da5f0",
+    "^_RINvMs_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtNtCs[0-9A-Za-z]+_27node115_order_modify_events6modify5EventE6retainNCINvBH_14rewrite_eventsNtNtBJ_5state10ShortStateE0EBJ_(\\.llvm\\.\\d+)?$": "0x23171a0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_27node115_order_modify_events6render3RowEBK_(\\.llvm\\.\\d+)?$": "0x2437740"
+   }
+  },
+  {
+   "address": "0x5938ac0",
+   "build": "main-u3",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_27node115_order_modify_events6modify14rewrite_eventsNtNtB4_5state9LongStateEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "node115_order_modify_events::modify::rewrite_events::<node115_order_modify_events::state::LongState> [probe names]",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_27node115_order_modify_events6render6render(\\.llvm\\.\\d+)?$": "0x58e9e20",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_27node115_order_modify_events6render3RowEBK_(\\.llvm\\.\\d+)?$": "0x5953470"
+   }
+  },
+  {
+   "address": "0x5938d40",
+   "build": "main-u3",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_27node115_order_modify_events6modify14rewrite_eventsNtNtB4_5state10ShortStateEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "node115_order_modify_events::modify::rewrite_events::<node115_order_modify_events::state::ShortState> [probe names]",
+   "bindings": {
+    "^_RNvNtCs[0-9A-Za-z]+_27node115_order_modify_events6render6render(\\.llvm\\.\\d+)?$": "0x58e9e20",
+    "^_RINvMs_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtNtCs[0-9A-Za-z]+_27node115_order_modify_events6modify5EventE6retainNCINvBH_14rewrite_eventsNtNtBJ_5state10ShortStateE0EBJ_(\\.llvm\\.\\d+)?$": "0x5b2bc20",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_27node115_order_modify_events6render3RowEBK_(\\.llvm\\.\\d+)?$": "0x5953470"
+   }
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for RE-009-i3910-storage-relocations-wave3 (109 storage windows, 382 zero-peeking relocs, 58 raw-equal)."""
+"""Tests for RE-009-i3910-storage-relocations-wave3 (109 storage windows, 384 zero-peeking relocs, 58 raw-equal)."""
 from __future__ import annotations
 
 import hashlib
@@ -63,7 +63,7 @@ class StorageRelocationsWave3Test(unittest.TestCase):
             stderr=subprocess.PIPE,
         )
         self.assertIn("PASS: 109/109 storage windows upgraded (26238 B, 0 mismatches", proc.stdout)
-        self.assertIn("382/496 relocs placed zero-peeking", proc.stdout)
+        self.assertIn("384/496 relocs placed zero-peeking", proc.stdout)
         self.assertIn("58/109 newly 100% raw-equal (17078 B)", proc.stdout)
         self.assertIn("witness_overlap=0", proc.stdout)
         self.assertIn("109 trunc", proc.stdout)
@@ -76,7 +76,7 @@ class StorageRelocationsWave3Test(unittest.TestCase):
         doc = json.loads((PACKET / "comparison.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["target"]["sha256"], EXPECTED_TARGET_SHA256)
         self.assertEqual(doc["summary"]["window_count"], 109)
-        self.assertEqual(doc["summary"]["placed_relocations"], 382)
+        self.assertEqual(doc["summary"]["placed_relocations"], 384)
         self.assertEqual(doc["summary"]["exact_raw_equal_windows"], 58)
         self.assertEqual(doc["summary"]["exact_raw_equal_window_bytes"], 17078)
         self.assertEqual(doc["summary"]["witness_target_overlap"], 0)

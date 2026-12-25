@@ -1,0 +1,96 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "b521630f1ac7520aee771fcb719c7506a79694733cec697aa1241dcebbb609e7",
+ "records": [
+  {
+   "id": "node115-re010-l1map-dedup-231a4c0",
+   "label": "L1Map::from_iter last-wins Vec::dedup_by over 40-byte rows with a u32 key (no drop) (0x231a4c0)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "start": 36807872,
+   "end": 36808146,
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h3ae56501012ce51aE",
+   "source_offset": 0,
+   "source_body_sha256": "df3200b0056f6a1297841bb43383c77ea1eb9df4960e915881347ff8aee4db3d",
+   "raw_equal_bytes": 274,
+   "relocations": []
+  },
+  {
+   "id": "node115-re010-l1map-dedup-231a970",
+   "label": "L1Map::from_iter last-wins Vec::dedup_by over (u64, V72) rows; V72 = String, Vec<String>, Option<String>; value drop out of line (0x231a970)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "start": 36809072,
+   "end": 36809588,
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h1f75dcd630b8000eE",
+   "source_offset": 274,
+   "source_body_sha256": "8fdcc9cdd8db226ed3dcf2b5f0b58a3c0e95ca1b55e1ca26d2862acce2a9ef26",
+   "raw_equal_bytes": 508,
+   "relocations": [
+    {
+     "offset": 268,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr27drop_in_place$LT$p..V72$GT$17hd58e1b866f35ea76E.llvm.9451314128309531749",
+     "destination": 36770656,
+     "section": ".text",
+     "callee_bytes": 157,
+     "callee_equal": false
+    },
+    {
+     "offset": 480,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr27drop_in_place$LT$p..V72$GT$17hd58e1b866f35ea76E.llvm.9451314128309531749",
+     "destination": 36770656,
+     "section": ".text",
+     "callee_bytes": 157,
+     "callee_equal": false
+    }
+   ]
+  },
+  {
+   "id": "node115-re010-l1map-dedup-231a160",
+   "label": "L1Map::from_iter last-wins Vec::dedup_by over 136-byte (u64, value) rows; value owns one buffer at +0x50 (0x231a160)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "start": 36807008,
+   "end": 36807870,
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h97666e0fc8edc1a7E",
+   "source_offset": 790,
+   "source_body_sha256": "4470cfb30c2cda6a9b457fc689ec9c4c796d3839391f3ddb2f14650ebb8c0419",
+   "raw_equal_bytes": 850,
+   "relocations": [
+    {
+     "offset": 429,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    },
+    {
+     "offset": 452,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": 105772296,
+     "section": ".got"
+    },
+    {
+     "offset": 834,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": 105772192,
+     "section": ".got"
+    }
+   ]
+  }
+ ]
+}

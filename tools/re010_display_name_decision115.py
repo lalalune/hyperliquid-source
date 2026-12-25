@@ -96,6 +96,12 @@ def verify_windows(data: bytes) -> None:
 
 
 def verify_vectors(text: str) -> int:
+    if type(text) is not str:
+        raise ValueError('verify_vectors requires exact str text')
+    try:
+        text.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('verify_vectors text must be UTF-8 text') from None
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
     if reader.fieldnames != [
         "length",

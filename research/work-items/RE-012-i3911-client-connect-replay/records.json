@@ -1,0 +1,1074 @@
+{
+ "cases": [
+  {
+   "address": "127.0.0.1:4001",
+   "case": "ok_first_poll",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "stream_new(127.0.0.1:4001)",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "ok"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;r0",
+   "seconds": 2.0,
+   "stream_after": "new"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "ok_after_pending",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "stream_new(127.0.0.1:4001)",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "ok"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|p|r0",
+   "seconds": 2.0,
+   "stream_after": "new"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "ok_replaces_stream",
+   "connected": true,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "stream_new(127.0.0.1:4001)",
+      "clock",
+      "free(24)",
+      "stream_drop(client)"
+     ],
+     "result": [
+      "ok"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|r0",
+   "seconds": 2.0,
+   "stream_after": "new"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "refused",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "os",
+      "111"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|r111",
+   "seconds": 2.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "refused_keeps_stream",
+   "connected": true,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "os",
+      "111"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|r111",
+   "seconds": 2.0,
+   "stream_after": "old"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "deadline",
+   "connected": false,
+   "desc": "rpc 192.0.2.7:4001",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect rpc 192.0.2.7:4001",
+    "lu::timeout TcpClient connect rpc 192.0.2.7:4001: deadline has elapsed"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "timer",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "free(36)"
+     ],
+     "result": [
+      "message",
+      "lu::timeout TcpClient connect rpc 192.0.2.7:4001: deadline has elapsed"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|Tp",
+   "seconds": 2.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "deadline_keeps_stream",
+   "connected": true,
+   "desc": "peer-a",
+   "durations": [
+    0.5
+   ],
+   "formats": [
+    "TcpClient connect peer-a",
+    "lu::timeout TcpClient connect peer-a: deadline has elapsed"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "timer",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "free(24)"
+     ],
+     "result": [
+      "message",
+      "lu::timeout TcpClient connect peer-a: deadline has elapsed"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|p|Tp",
+   "seconds": 0.5,
+   "stream_after": "old"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "deadline_label_is_display",
+   "connected": false,
+   "desc": "a\"b",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect a\"b",
+    "lu::timeout TcpClient connect a\"b: deadline has elapsed"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "timer",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "free(21)"
+     ],
+     "result": [
+      "message",
+      "lu::timeout TcpClient connect a\"b: deadline has elapsed"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|Tp",
+   "seconds": 2.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "deadline_zero_first_poll",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    0.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a",
+    "lu::timeout TcpClient connect peer-a: deadline has elapsed"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "free(24)"
+     ],
+     "result": [
+      "message",
+      "lu::timeout TcpClient connect peer-a: deadline has elapsed"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "Tc;g;p",
+   "seconds": 0.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "ready_beats_zero_deadline",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    0.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "stream_new(127.0.0.1:4001)",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "ok"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "Tc;g;r0",
+   "seconds": 0.0,
+   "stream_after": "new"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "ready_beats_fired_deadline",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "stream_new(127.0.0.1:4001)",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "ok"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|Tr0",
+   "seconds": 2.0,
+   "stream_after": "new"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "refused_beats_fired_deadline",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "os",
+      "111"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|Tr111",
+   "seconds": 2.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "[::1]:4001",
+   "case": "v6",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "message",
+      "ip not v4"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;r0",
+   "seconds": 2.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "[::1]:4001",
+   "case": "v6_keeps_stream",
+   "connected": true,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "message",
+      "ip not v4"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;r0",
+   "seconds": 2.0,
+   "stream_after": "old"
+  },
+  {
+   "address": "[::1]:4001",
+   "case": "v6_refused",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "os",
+      "111"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;r111",
+   "seconds": 2.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "[::ffff:127.0.0.1]:4001",
+   "case": "v6_mapped",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "message",
+      "ip not v4"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;r0",
+   "seconds": 2.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "socket_error",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "os",
+      "101"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c101",
+   "seconds": 2.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "register_error",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "close(37)",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "os",
+      "28"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g28",
+   "seconds": 2.0,
+   "stream_after": "none"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "readiness_error",
+   "connected": true,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "timer"
+     ],
+     "result": null,
+     "state": 3,
+     "status": "P"
+    },
+    {
+     "log": [
+      "ready(1)",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "os",
+      "5"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;p|x5",
+   "seconds": 2.0,
+   "stream_after": "old"
+  },
+  {
+   "address": "127.0.0.1:4001",
+   "case": "getsockopt_error",
+   "connected": false,
+   "desc": "peer-a",
+   "durations": [
+    2.0
+   ],
+   "formats": [
+    "TcpClient connect peer-a"
+   ],
+   "polls": [
+    {
+     "log": [
+      "clock",
+      "clock",
+      "socket",
+      "register(37,3)",
+      "ready(1)",
+      "getsockopt(37,1,4,4)",
+      "deregister",
+      "close(37)",
+      "registration_drop",
+      "clock",
+      "free(24)"
+     ],
+     "result": [
+      "os",
+      "88"
+     ],
+     "state": 1,
+     "status": "R"
+    }
+   ],
+   "script": "c;g;k88",
+   "seconds": 2.0,
+   "stream_after": "none"
+  }
+ ],
+ "controls": [
+  {
+   "changed_cases": [
+    "ok_after_pending",
+    "ok_replaces_stream",
+    "refused",
+    "refused_keeps_stream",
+    "deadline",
+    "deadline_keeps_stream",
+    "deadline_label_is_display",
+    "deadline_zero_first_poll",
+    "ready_beats_fired_deadline",
+    "refused_beats_fired_deadline",
+    "readiness_error"
+   ],
+   "name": "timer_pending_inverted",
+   "sites": [
+    {
+     "new": "7542",
+     "old": "7442",
+     "va": "0x5ab2ab6"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "ok_after_pending",
+    "ok_replaces_stream",
+    "refused",
+    "refused_keeps_stream",
+    "deadline",
+    "deadline_keeps_stream",
+    "deadline_label_is_display",
+    "deadline_zero_first_poll",
+    "ready_beats_fired_deadline",
+    "refused_beats_fired_deadline",
+    "v6",
+    "v6_keeps_stream",
+    "v6_refused",
+    "v6_mapped",
+    "socket_error",
+    "register_error",
+    "readiness_error",
+    "getsockopt_error"
+   ],
+   "name": "connector_pending_tag",
+   "sites": [
+    {
+     "new": "4983fe02",
+     "old": "4983fe03",
+     "va": "0x5ab2a92"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "ok_first_poll",
+    "ok_after_pending",
+    "ok_replaces_stream",
+    "ready_beats_zero_deadline",
+    "ready_beats_fired_deadline"
+   ],
+   "name": "replace_test_skips_drop",
+   "sites": [
+    {
+     "new": "833f00",
+     "old": "833f02",
+     "va": "0x5ab2c18"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "ok_first_poll",
+    "ok_after_pending",
+    "ok_replaces_stream",
+    "ready_beats_zero_deadline",
+    "ready_beats_fired_deadline"
+   ],
+   "name": "result_tag_bound",
+   "sites": [
+    {
+     "new": "4183fe01",
+     "old": "4183fe02",
+     "va": "0x5ab2bf9"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "ok_first_poll",
+    "ok_after_pending",
+    "ok_replaces_stream",
+    "ready_beats_zero_deadline",
+    "ready_beats_fired_deadline",
+    "v6",
+    "v6_keeps_stream",
+    "v6_mapped"
+   ],
+   "name": "v6_tag_test",
+   "sites": [
+    {
+     "new": "807b2001",
+     "old": "807b2000",
+     "va": "0x5ab414d"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "ok_first_poll",
+    "ok_after_pending",
+    "ok_replaces_stream",
+    "refused",
+    "refused_keeps_stream",
+    "ready_beats_zero_deadline",
+    "ready_beats_fired_deadline",
+    "refused_beats_fired_deadline",
+    "v6",
+    "v6_keeps_stream",
+    "v6_refused",
+    "v6_mapped",
+    "getsockopt_error"
+   ],
+   "name": "so_error_name",
+   "sites": [
+    {
+     "new": "ba03000000",
+     "old": "ba04000000",
+     "va": "0x5ab4021"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "ok_first_poll",
+    "ok_after_pending",
+    "ok_replaces_stream",
+    "ready_beats_zero_deadline",
+    "ready_beats_fired_deadline",
+    "v6",
+    "v6_keeps_stream",
+    "v6_mapped"
+   ],
+   "name": "so_error_zero_test",
+   "sites": [
+    {
+     "new": "4885e4",
+     "old": "4885ed",
+     "va": "0x5ab4036"
+    }
+   ]
+  },
+  {
+   "changed_cases": [
+    "ok_after_pending",
+    "ok_replaces_stream",
+    "refused",
+    "refused_keeps_stream",
+    "deadline",
+    "deadline_keeps_stream",
+    "deadline_label_is_display",
+    "deadline_zero_first_poll",
+    "ready_beats_fired_deadline",
+    "refused_beats_fired_deadline",
+    "readiness_error"
+   ],
+   "name": "readiness_pending_tag",
+   "sites": [
+    {
+     "new": "3c02",
+     "old": "3c03",
+     "va": "0x5ab3fe0"
+    }
+   ]
+  }
+ ],
+ "coverage": {
+  "0x5ab2680": {
+   "bytes": 2009,
+   "end": "0x5ab2e59",
+   "instructions": 399,
+   "instructions_executed": 280
+  },
+  "0x5ab3b90": {
+   "bytes": 2038,
+   "end": "0x5ab4386",
+   "instructions": 428,
+   "instructions_executed": 289
+  }
+ },
+ "real_functions": [
+  "0x5a419f0",
+  "0x5a41f10",
+  "0x5a423a0",
+  "0x5a4b8f0",
+  "0x5a52490",
+  "0x5a5be00",
+  "0x5aa9050",
+  "0x5ab2680",
+  "0x5ab3b90",
+  "0x5c84210"
+ ],
+ "scripted_boundaries": [
+  "0x475b2e0",
+  "0x5cf24b0",
+  "0x5cf22f0",
+  "0x4ee5320",
+  "0x5a518e0",
+  "0x4784d00",
+  "0x5a50650",
+  "0x5c842e0",
+  "0x5ce94c0",
+  "0x5cf2b50",
+  "0x4ece740",
+  "0x4ece1f0",
+  "0x4ece230",
+  "0x141e3a0",
+  "__errno_location",
+  "close",
+  "getsockopt"
+ ],
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "vectors_sha256": "0e9e9c6f353ef41ed68dbb38fcb262bbf0a9757cf8c1a235e93dafafd52cb478"
+}

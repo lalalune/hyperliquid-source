@@ -236,3 +236,182 @@ before (mapped inventory): 6530 functions, 5902571 bytes, 4572971 matched bytes,
 after (owned inventory): 6608 functions, 5296778 bytes, 4572971 matched bytes, 86.3%
 left scope: 137 functions, 805410 bytes
 joined scope: 215 functions, 199617 bytes
+$ git rev-parse --short HEAD
+f315b54424
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/callers.py --write
+callers write: 8234 functions, 8010 with callers
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --write
+{
+ "functions": 8234,
+ "bytes": 9488546,
+ "counted_functions": 6422,
+ "counted_bytes": 5200741,
+ "classes": {
+  "base-location": [
+   111,
+   237296
+  ],
+  "lead-callers-first-party": [
+   146,
+   122595
+  ],
+  "lead-elsewhere": [
+   53,
+   149456
+  ],
+  "lead-inlined-location": [
+   1,
+   871
+  ],
+  "lead-inventory": [
+   128,
+   210549
+  ],
+  "lead-type-unsettled": [
+   18,
+   59585
+  ],
+  "owner-elsewhere": [
+   76,
+   646539
+  ],
+  "proved-own-type": [
+   7,
+   14823
+  ],
+  "registered": [
+   6011,
+   4555022
+  ],
+  "registered_elsewhere": [
+   1676,
+   3481331
+  ],
+  "unknown": [
+   7,
+   10479
+  ]
+ },
+ "replaces_scope_of": [
+  "RE-001-node115-foundation-mapped-inventory"
+ ]
+}
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --self-test
+check ok: {"functions": 8234, "bytes": 9488546, "counted_functions": 6422, "counted_bytes": 5200741, "replaces_scope_of": ["RE-001-node115-foundation-mapped-inventory"]}
+self-test ok: 3 negative controls fail as expected
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --live
+0 of 8234 rows changed registration since the snapshot 
+$ grep -c 'direct callers registered' research/work-items/RE-001-node115-foundation-owned-inventory/candidates.tsv
+7
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/scope.py
+before (mapped inventory): 6607 functions, 6042119 bytes, 4764418 matched bytes, 78.9%
+after (owned inventory): 6636 functions, 5413041 bytes, 4764418 matched bytes, 88.0%
+left scope: 134 functions, 800251 bytes
+joined scope: 163 functions, 171173 bytes
+$ git rev-parse --short HEAD
+b51c0db947
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/callers.py --write
+callers write: 8234 functions, 8010 with callers
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --write
+{
+ "functions": 8234,
+ "bytes": 9488546,
+ "counted_functions": 6385,
+ "counted_bytes": 5158423,
+ "classes": {
+  "base-location": [
+   110,
+   234932
+  ],
+  "lead-callers-first-party": [
+   118,
+   102657
+  ],
+  "lead-elsewhere": [
+   49,
+   127902
+  ],
+  "lead-inlined-location": [
+   1,
+   871
+  ],
+  "lead-inventory": [
+   107,
+   192693
+  ],
+  "lead-type-unsettled": [
+   17,
+   55081
+  ],
+  "owner-elsewhere": [
+   59,
+   568016
+  ],
+  "proved-own-type": [
+   1,
+   3669
+  ],
+  "registered": [
+   6031,
+   4568520
+  ],
+  "registered_elsewhere": [
+   1734,
+   3623726
+  ],
+  "unknown": [
+   7,
+   10479
+  ]
+ },
+ "replaces_scope_of": [
+  "RE-001-node115-foundation-mapped-inventory"
+ ]
+}
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --self-test
+check ok: {"functions": 8234, "bytes": 9488546, "counted_functions": 6385, "counted_bytes": 5158423, "replaces_scope_of": ["RE-001-node115-foundation-mapped-inventory"]}
+self-test ok: 3 negative controls fail as expected
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --live
+0 of 8234 rows changed registration since the snapshot 
+$ grep -c 'direct callers registered' research/work-items/RE-001-node115-foundation-owned-inventory/candidates.tsv
+8
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/scope.py
+before (mapped inventory): 6592 functions, 5933603 bytes, 4776778 matched bytes, 80.5%
+after (owned inventory): 6608 functions, 5372292 bytes, 4776778 matched bytes, 88.9%
+left scope: 113 functions, 700174 bytes
+joined scope: 129 functions, 138863 bytes
+
+--- refresh 2026-12-23 after dependency tags 2196044bdb ---
+$ git rev-parse --short HEAD
+dadcac8841
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/callers.py --write
+callers write: 8234 functions, 8010 with callers
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --write
+   4330898
+  ],
+  "registered_elsewhere": [
+   1913,
+   4370219
+  ],
+  "unknown": [
+   6,
+   4732
+  ]
+ },
+ "replaces_scope_of": [
+  "RE-001-node115-foundation-mapped-inventory"
+ ]
+}
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --self-test
+check ok: {"functions": 8234, "bytes": 9488546, "counted_functions": 6259, "counted_bytes": 4756053, "replaces_scope_of": ["RE-001-node115-foundation-mapped-inventory"]}
+self-test ok: 3 negative controls fail as expected
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/inventory.py --live
+0 of 8234 rows changed registration since the snapshot 
+$ grep -c "direct callers registered" research/work-items/RE-001-node115-foundation-owned-inventory/candidates.tsv
+2
+$ python3 -B research/work-items/RE-001-node115-foundation-owned-inventory/scope.py
+before (mapped inventory): 6542 functions, 5303135 bytes, 4585252 matched bytes, 86.5%
+after (owned inventory): 6558 functions, 5022093 bytes, 4585252 matched bytes, 91.3%
+left scope: 62 functions, 362274 bytes
+joined scope: 78 functions, 81232 bytes
+DONE

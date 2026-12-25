@@ -1,0 +1,28 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2
+  }
+ },
+ "auto_readme": {
+  "title": "JSON reader of an optional contract address (TxKind), second copy",
+  "issues": "#11389",
+  "notes": "Observed: 0x3f865a0 skips white space and looks at the next byte. If it is `n` it reads the rest of `null` and returns the tag 0; a wrong letter gives error code 9, an early end error code 5, both through `Deserializer::error` (0x3ef3450). In every other case it calls 0x3d41ee0, the known reader of a 20-byte fixed array, and returns the tag 1 with the 20 bytes. An error is returned as one pointer. The six calls sit in the readers 0x3ff4fb0 (two), 0x3fdcc90 (two) and 0x40d0530 (two), the known JSON readers of the legacy, EIP-2930 and EIP-1559 transaction records.\nThe matched first copy 0x26e5b70 (435 bytes) returns the address of the result in `rax`; the second copy has no `mov rax, rbx` and therefore returns in two places. LLVM removes the returned pointer when no user of the function can be outside its module or read the value, so here all callers were compiled in the codegen unit of the function.\nInferred: the name. The matched first copy was compiled from alloy-primitives; its `TxKind::deserialize` is `Ok(Option::<Address>::deserialize(d)?.into())`.\nHarness: `src/wire.rs` holds the three transaction records and a stand-in for `TxKind` with the same rule, taken from the crate of RE-011-node115-evm-json-readers (this project). The primitive types (`Address`, `B256`, quantities) come unchanged from the crate `p` of that packet, serde_json 1.0.152 from the vendored sources. The symbol of the equal body is `<PhantomData<TxKind> as DeserializeSeed>::deserialize`, into which the optimizer inlined `TxKind::deserialize`; the field readers of the records call it.\nBuild devices: 2 codegen units, and a filler method on `Address` (`Weight`) that makes the unit of the primitive types so large that everything else shares the other unit. With one unit the copy of the 20 bytes is shorter (400 bytes), with 3 or more the reader is not in the unit of its callers (435 bytes, the code of the first copy). The filler and the unit count say nothing about the build of the node.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the three callers.\n"
+ },
+ "bindings": {
+  "^_RINvXCs[0-9A-Za-z]+_18alt_evm_primitivesINtB3_10FixedBytesKj14_ENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB22_4read7StrReadEECs[0-9A-Za-z]+_12tx_kind_json(\\.llvm\\.\\d+)?$": "0x3d41ee0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs[0-9A-Za-z]+_12tx_kind_json(\\.llvm\\.\\d+)?$": "0x3ef3450",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0"
+ },
+ "cases": [
+  {
+   "address": "0x3f865a0",
+   "build": "main",
+   "symbol": "^_RINvXs3_NtCs[0-9A-Za-z]+_10serde_core2deINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDataNtNtCs[0-9A-Za-z]+_12tx_kind_json4wire6TxKindENtB6_15DeserializeSeed11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB2H_4read7StrReadEEB1n_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloy_primitives::common::TxKind as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> [stand-in record type]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+0x3ccb770 0x3ccbba4 bfbe83d8f354f6d2546dd673e41290014bf486460aca4e756d0241d2465c30fb
+0x4556550 0x4556717 c3ac0d0c96983bd3d5c218105eac47d55766337961e50d3957dbc124f5c4a797
+parent calls 0x3c1941c 0x3c19665
+ring 0 0 vacant ring 0 = vacant ring 0
+ring 1 0 vacant ring 0 = vacant ring 0
+ring 1 1 occupied ring 0 = occupied ring 0
+ring 1 2 vacant ring 1 = vacant ring 1
+ring 7 0 vacant ring 0 = vacant ring 0
+ring 7 1 occupied ring 0 = occupied ring 0
+ring 7 14 vacant ring 7 = vacant ring 7
+ring 31 0 vacant ring 0 = vacant ring 0
+ring 31 1 occupied ring 0 = occupied ring 0
+ring 31 15 occupied ring 7 = occupied ring 7
+ring 31 62 vacant ring 31 = vacant ring 31
+ring 32 0 vacant ring 0 = vacant ring 0
+ring 32 1 occupied ring 0 = occupied ring 0
+ring 32 15 occupied ring 7 = occupied ring 7
+ring 32 64 vacant ring 32 = vacant ring 32
+ring 63 0 vacant ring 0 = vacant ring 0
+ring 63 1 occupied ring 0 = occupied ring 0
+ring 63 15 occupied ring 7 = occupied ring 7
+ring 63 126 vacant ring 63 = vacant ring 63
+ring 64 0 promote = promote
+ring 64 1 occupied ring 0 = occupied ring 0
+ring 64 15 occupied ring 7 = occupied ring 7
+ring 64 128 promote = promote
+tree 31 0 compact = compact
+tree 31 1 compact = compact
+tree 31 15 compact = compact
+tree 31 62 compact = compact
+tree 32 0 vacant tree 1 0 = vacant tree 1 0
+tree 32 1 occupied tree 1 0 = occupied tree 1 0
+tree 32 15 occupied tree 0 0 = occupied tree 0 0
+tree 32 64 vacant tree 4 8 = vacant tree 4 8
+tree 33 0 vacant tree 1 0 = vacant tree 1 0
+tree 33 1 occupied tree 1 0 = occupied tree 1 0
+tree 33 15 occupied tree 0 0 = occupied tree 0 0
+tree 33 66 vacant tree 4 8 = vacant tree 4 8
+tree 47 0 vacant tree 1 0 = vacant tree 1 0
+tree 47 1 occupied tree 1 0 = occupied tree 1 0
+tree 47 15 occupied tree 1 7 = occupied tree 1 7
+tree 47 94 vacant tree 4 11 = vacant tree 4 11
+matched 693 335a9f764c04e03c6a34d7a1517e024ee8f57eadb98200b376d966aba3601b2b
+mutant 0x3ccb7a0 32 33 ('tree', 32, 1) occupied tree 1 0 -> compact
+mutant 0x3ccb8da 63 62 ('ring', 63, 0) vacant ring 0 -> promote
+mutant 0x3ccba71 20 19 ('tree', 32, 0) vacant tree 1 0 -> occupied tree 0 0
+parent tree 32 1 0 0xa8 b'R00'
+parent tree 32 1 1 0x1a2 b'NEW'
+parent tree 32 15 0 0xa8 b'R07'
+parent tree 32 15 1 0x1a2 b'NEW'
+parent tree 32 17 0 0xa8 b'R08'
+parent tree 32 17 1 0x1a2 b'NEW'
+parent tree 32 63 0 0xa8 b'R31'
+parent tree 32 63 1 0x1a2 b'NEW'
+parent tree 32 0 0 0x1a2 b'NEW'
+parent tree 32 0 1 0x1a2 b'NEW'
+parent ring 63 1 0 0xa8 b'R00'
+parent ring 63 1 1 0x1a2 b'NEW'
+parent ring 63 15 0 0xa8 b'R07'
+parent ring 63 15 1 0x1a2 b'NEW'
+parent ring 63 17 0 0xa8 b'R08'
+parent ring 63 17 1 0x1a2 b'NEW'
+parent ring 63 125 0 0xa8 b'R62'
+parent ring 63 125 1 0x1a2 b'NEW'
+parent ring 63 0 0 0x1a2 b'NEW'
+parent ring 63 0 1 0x1a2 b'NEW'

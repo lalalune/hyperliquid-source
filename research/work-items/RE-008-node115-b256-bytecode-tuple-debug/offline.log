@@ -1,0 +1,91 @@
+$ python3 -B research/work-items/RE-008-node115-b256-bytecode-tuple-debug/verify.py 
+0x29f7dd0 814 B, non-relocation 738/738, 19 relocations: <(B256, Bytecode) as Debug>::fmt, core tuple formatter with alloy FixedBytes<32> Debug inlined (0x29f7dd0)
+    +0x5a data '(', 1 B, 0 pointer fields not compared, at 0x46e7c4: equal
+    +0x8d got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)
+    +0xb0 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal
+    +0x10f data '280a', 2 B, 0 pointer fields not compared, at 0x46e7c5: equal
+    +0x15f got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)
+    +0x182 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal
+    +0x1de got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)
+    +0x1fb code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x2a31790 (319 B)
+    +0x219 data ', ', 2 B, 0 pointer fields not compared, at 0x46e7bb: equal
+    +0x238 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x29af3f0 (296 B)
+    +0x24b got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)
+    +0x268 code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x2a31790 (319 B)
+    +0x27d got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)
+    +0x28c data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal
+    +0x29f got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)
+    +0x2d0 data '000000000000000018000000000000000800000000000000', 48 B, 3 pointer fields not compared, at 0x64078f8: equal
+    +0x2e4 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x29af3f0 (296 B)
+    +0x2fd data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal
+    +0x31b data ')', 1 B, 0 pointer fields not compared, at 0x46e84d: equal
+0x3d5c680 814 B, non-relocation 738/738, 19 relocations: <(B256, Bytecode) as Debug>::fmt, core tuple formatter with alloy FixedBytes<32> Debug inlined (0x3d5c680)
+    +0x5a data '(', 1 B, 0 pointer fields not compared, at 0x46e7c4: equal
+    +0x8d got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)
+    +0xb0 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal
+    +0x10f data '280a', 2 B, 0 pointer fields not compared, at 0x46e7c5: equal
+    +0x15f got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)
+    +0x182 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal
+    +0x1de got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)
+    +0x1fb code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x47358a0 (319 B)
+    +0x219 data ', ', 2 B, 0 pointer fields not compared, at 0x46e7bb: equal
+    +0x238 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x4228670 (296 B)
+    +0x24b got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)
+    +0x268 code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x47358a0 (319 B)
+    +0x27d got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)
+    +0x28c data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal
+    +0x29f got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)
+    +0x2d0 data '000000000000000018000000000000000800000000000000', 48 B, 3 pointer fields not compared, at 0x64078f8: equal
+    +0x2e4 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x4228670 (296 B)
+    +0x2fd data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal
+    +0x31b data ')', 1 B, 0 pointer fields not compared, at 0x46e84d: equal
+PASS 2 windows, 1628 B, 1 distinct bodies, 1476 non-relocation bytes equal, every relocation destination decoded
+exit 0
+$ python3 -B research/work-items/RE-008-node115-b256-bytecode-tuple-debug/verify.py --build
+0x29f7dd0 814 B, non-relocation 738/738, 19 relocations: <(B256, Bytecode) as Debug>::fmt, core tuple formatter with alloy FixedBytes<32> Debug inlined (0x29f7dd0)
+    +0x5a data '(', 1 B, 0 pointer fields not compared, at 0x46e7c4: equal
+    +0x8d got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)
+    +0xb0 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal
+    +0x10f data '280a', 2 B, 0 pointer fields not compared, at 0x46e7c5: equal
+    +0x15f got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)
+    +0x182 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal
+    +0x1de got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)
+    +0x1fb code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x2a31790 (319 B)
+    +0x219 data ', ', 2 B, 0 pointer fields not compared, at 0x46e7bb: equal
+    +0x238 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x29af3f0 (296 B)
+    +0x24b got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)
+    +0x268 code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x2a31790 (319 B)
+    +0x27d got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)
+    +0x28c data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal
+    +0x29f got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)
+    +0x2d0 data '000000000000000018000000000000000800000000000000', 48 B, 3 pointer fields not compared, at 0x64078f8: equal
+    +0x2e4 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x29af3f0 (296 B)
+    +0x2fd data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal
+    +0x31b data ')', 1 B, 0 pointer fields not compared, at 0x46e84d: equal
+0x3d5c680 814 B, non-relocation 738/738, 19 relocations: <(B256, Bytecode) as Debug>::fmt, core tuple formatter with alloy FixedBytes<32> Debug inlined (0x3d5c680)
+    +0x5a data '(', 1 B, 0 pointer fields not compared, at 0x46e7c4: equal
+    +0x8d got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)
+    +0xb0 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal
+    +0x10f data '280a', 2 B, 0 pointer fields not compared, at 0x46e7c5: equal
+    +0x15f got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache5CACHE -> slot 0x64dfa60 RELATIVE 0x6500098 (no FDE starts here)
+    +0x182 data '0123456789abcdef', 16 B, 0 pointer fields not compared, at 0x455d40: equal
+    +0x1de got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)
+    +0x1fb code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x47358a0 (319 B)
+    +0x219 data ', ', 2 B, 0 pointer fields not compared, at 0x46e7bb: equal
+    +0x238 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x4228670 (296 B)
+    +0x24b got _RNvNtNtCs6d7GoaNTBIz_10std_detect6detect5cache21detect_and_initialize -> slot 0x64dfa68 RELATIVE 0x5cadd50 (1674 B)
+    +0x268 code _ZN9const_hex4arch3x8612encode_ssse317hdff7ecb2e3e215fbE -> 0x47358a0 (319 B)
+    +0x27d got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)
+    +0x28c data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal
+    +0x29f got _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str -> slot 0x64e00a0 RELATIVE 0x1686bd0 (630 B)
+    +0x2d0 data '000000000000000018000000000000000800000000000000', 48 B, 3 pointer fields not compared, at 0x64078f8: equal
+    +0x2e4 code _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0e4ecafd76b21bf3E -> 0x4228670 (296 B)
+    +0x2fd data '2c0a', 2 B, 0 pointer fields not compared, at 0x46e7c2: equal
+    +0x31b data ')', 1 B, 0 pointer fields not compared, at 0x46e84d: equal
+PASS 2 windows, 1628 B, 1 distinct bodies, 1476 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+exit 0
+$ python3 -B research/work-items/RE-008-node115-b256-bytecode-tuple-debug/verify.py --controls
+committed harness: 2/2 windows match
+control: no variable-length const_hex user (encode_ssse3 specialised to 32): 0/2 windows still match; lost: 0x29f7dd0 0x3d5c680
+control: Bytecode stand-in Debug marked inline(never) (field 1 formatter inlined differently): 0/2 windows still match; lost: 0x29f7dd0 0x3d5c680
+exit 0

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3915-levelperp-58e2a80",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Perpetual pending and resting removal 0x58e2a80",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 93203072,
+      "end": 93206208,
+      "target_body_sha256": "ae7e16c8b741bb8b3bb7931c82d271e359164e42fd9a40c0c96bbe7f56875954",
+      "evidence": "research/work-items/RE-006-i3915-levelperp/records.json",
+      "comparison_mode": "extent-mismatch",
+      "boundary_basis": "Complete #115 FDE, decoded calls and LSDA, Rust STT_FUNC and bounded replay",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-levelperp/unplaced.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 3072,
+        "body_sha256": "0a9ab75a068c050c801802da16f6c114fa0db295dbc8c47f47861623e16c6a6f"
+      }
+    },
+    {
+      "id": "node115-i3915-levelperp-58e36c0",
+      "target": "node115",
+      "component": "orderbook",
+      "label": "Perpetual pending and resting removal 0x58e36c0",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 93206208,
+      "end": 93209344,
+      "target_body_sha256": "1fbc74ef092d6469a9dc7985286fb9c62e682b6c8ceca081fdf2f3181c738e73",
+      "evidence": "research/work-items/RE-006-i3915-levelperp/records.json",
+      "comparison_mode": "extent-mismatch",
+      "boundary_basis": "Complete #115 FDE, decoded calls and LSDA, Rust STT_FUNC and bounded replay",
+      "source": {
+        "path": "research/work-items/RE-006-i3915-levelperp/unplaced.bin",
+        "encoding": "binary",
+        "offset": 3072,
+        "length": 3072,
+        "body_sha256": "8fc8a3a8dfee442f04571a4d126b4bee6b74b7a51ac801db4bea04e1d436361d"
+      }
+    }
+  ]
+}

@@ -75,14 +75,18 @@ def rel32_target(data, call_va):
 
 
 def parse_hex(s):
-    if isinstance(s, str):
+    if type(s) is str:
         try:
-            return int(s.strip(), 16)
+            value = int(s.strip(), 16)
         except ValueError:
             return None
-    if isinstance(s, int):
-        return s
-    return None
+    elif type(s) is int:
+        value = s
+    else:
+        return None
+    # Range/FDE endpoints are native u64 virtual addresses (#115 is
+    # elf64); bool/int/str subclasses and out-of-width values are not.
+    return value if 0 <= value <= 0xFFFFFFFFFFFFFFFF else None
 
 
 def collect(node, out):

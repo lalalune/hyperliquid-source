@@ -18,7 +18,7 @@ MUTATIONS = [
     ("overflow-unchecked", "receipt_blob_gas_used(count)\n                    .ok_or_else(",
      "Some(count << 17)\n                    .ok_or_else("),
     ("blob-gas-per-blob-0x10000", "then_some(blob_count << 17)", "then_some(blob_count << 16)"),
-    ("blob-gas-used-dropped", "{blob_used}{blob_price}", "{blob_price}"),
+    ("blob-gas-used-dropped", '"{blob_used},"from"', '","from"'),
 ]
 
 

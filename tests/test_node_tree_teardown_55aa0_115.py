@@ -251,3 +251,105 @@ def test_exact_slot_keys_required():
     node = Node(payload="p")
     assert _run(node) == [("release", "p"),
                           ("free", node, NODE_SIZE)]
+
+
+def test_numeric_payload_spellings_refuse_before_emit():
+    # Float/complex/Decimal/Fraction payloads are numeric, not
+    # pointer spellings: 0.0/Decimal(0) alias the null +0x30
+    # payload yet were released as live instead of refusing
+    # like True, before any event.
+    from decimal import Decimal
+    from fractions import Fraction
+    for bad in (0.0, 1.5, 0j, Decimal(0), Fraction(0),
+                Decimal(0x5000), Fraction(0x5000)):
+        events = []
+        try:
+            destroy(Node(payload="a", down=Node(payload=bad)),
+                    events.append)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "numeric payload accepted: %r" % (bad,))
+        assert events == [], events
+    node = Node(payload=0x5000)
+    assert _run(node) == [("release", 0x5000),
+                          ("free", node, NODE_SIZE)]
+
+
+def test_refusals_are_static_for_exploding_repr():
+    # Refusals must not render the refused value: formatting it with
+    # %r invokes its __repr__, letting a raising repr replace the
+    # documented ValueError (and running repr side effects).
+    class Evil:
+        calls = 0
+
+        def __repr__(self):
+            type(self).calls += 1
+            raise RuntimeError("repr boom")
+
+    class EvilInt(int):
+        calls = 0
+
+        def __repr__(self):
+            type(self).calls += 1
+            raise RuntimeError("repr boom")
+
+    def refuses(root):
+        Evil.calls = 0
+        EvilInt.calls = 0
+        events = []
+        try:
+            destroy(root, events.append)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed value was not refused")
+        assert events == [], events
+        assert Evil.calls == 0 and EvilInt.calls == 0
+
+    refuses(Evil())                       # non-exact root
+    refuses(Node(down=Evil()))            # non-exact down link
+    refuses(Node(payload=EvilInt(1)))     # numeric payload spelling
+    extra = Node(payload="p")
+    extra.bonus = 1
+    refuses(extra)                        # extra slots
+    cyclic = Node()
+    cyclic.down = cyclic
+    refuses(cyclic)                       # revisited node
+
+    # Well-formed input is unchanged.
+    node = Node(payload="p")
+    assert _run(node) == [("release", "p"),
+                          ("free", node, NODE_SIZE)]
+
+
+def test_zero_qword_root_and_links_are_null():
+    # test %rdi,%rdi at 0x5d55ab3 (root), test %rax,%rax at
+    # 0x5d55ac9 (+0x18) and test %rbx,%rbx at 0x5d55d1c (+0x10).
+    for null in (0, 1 << 64, -(1 << 64)):
+        assert _run(null) == []
+        leaf = Node(payload="l", down=null, next=null)
+        sibling = Node(payload=null, down=null, next=null)
+        root = Node(payload="r", down=leaf, next=sibling)
+        assert _run(root) == [
+            ("release", "l"), ("free", leaf, NODE_SIZE),
+            ("release", "r"), ("free", root, NODE_SIZE),
+            ("free", sibling, NODE_SIZE)]
+
+
+def test_non_null_or_inexact_links_still_refuse():
+    class ZeroInt(int):
+        pass
+
+    for bad in (False, True, 0.0, ZeroInt(0), 1, 0x5000,
+                (1 << 64) + 1, "", b""):
+        for root in (bad, Node(payload="p", down=bad),
+                     Node(payload="p", next=bad)):
+            events = []
+            try:
+                destroy(root, events.append)
+            except ValueError:
+                assert events == [], events
+            else:
+                raise AssertionError("bad link accepted: %r" % (bad,))

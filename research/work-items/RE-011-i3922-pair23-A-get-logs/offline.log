@@ -1,0 +1,201 @@
+RE-011-i3922-pair23-A-get-logs
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Candidate SHA-256 4fdc08cf0e4231769ca8b6155bcc7d9514205707e9fcf33d0f1371b11fbe46d8 src/evm-rpc/src/handlers.rs
+
+$ python3 -B research/work-items/RE-011-i3922-get-logs-scan/verify.py
+ok   FDE 0x2a2cb70..0x2a2f0c7
+ok   FDE 0x16bffa0..0x16c0596
+ok   FDE 0x1450ad0..0x1450bfb
+ok   FDE 0x1452520..0x145264b
+ok   FDE 0x1452650..0x145277e
+ok   FDE 0x1452d50..0x1453136
+ok   FDE 0x1452780..0x14528d7
+ok   FDE 0x144f960..0x144fb4b
+ok   FDE 0x17024e0..0x1702680
+ok   FDE 0x5c84210..0x5c842d6
+ok   FDE 0x15ed960..0x15edb81
+ok   call at 0x2a2d63c -> 0x5c842e0
+ok   call at 0x2a2d6ed -> 0x1452d50
+ok   call at 0x2a2d70a -> 0x1452780
+ok   call at 0x2a2dafe -> 0x5c842e0
+ok   call at 0x2a2db39 -> 0x5c84210
+ok   call at 0x2a2dc3c -> 0x2a0acc0
+ok   call at 0x16c01e4 -> 0x1756f50
+ok   call at 0x16c0497 -> 0x17024e0
+ok   call at 0x1450afe -> 0x1452520
+ok   call at 0x1450b2d -> 0x1452650
+ok   call at 0x1450b6c -> 0x1452650
+ok   call at 0x1450b8f -> 0x1452650
+ok   call at 0x1450bb9 -> 0x1452650
+ok   RELATIVE 0x64e21c8 -> 0x16bffa0
+ok   RELATIVE 0x64dfbb8 -> 0x1450ad0
+ok   RELATIVE 0x64e0f70 -> 0x15ed960
+ok   RELATIVE 0x64e21d0 -> 0x16e0b00
+ok   RELATIVE 0x64dfa78 -> 0x64ffe90
+ok   bytes at 0x2a2d67e: 49 c7 84 24 c8 05 00 00 00 00 10 00
+ok   bytes at 0x2a2d70f: 49 c7 84 24 00 06 00 00 04 00 00 00
+ok   bytes at 0x2a2dbb5: 48 83 c0 04
+ok   bytes at 0x2a2e62b: 40 b5 1a
+ok   bytes at 0x16c006e: 48 83 f9 03
+ok   bytes at 0x16c016e: 48 01 c9
+ok   bytes at 0x16c0171: 48 81 c1 00 01 00 00
+ok   bytes at 0x16c018a: ba 42 00 00 00
+ok   bytes at 0x16c048f: be f8 82 ff ff
+ok   bytes at 0x16c04da: c6 07 24
+ok   bytes at 0x1450bf3: 4d 39 f7 0f 94 c0
+ok   string at 0x448d8a b'\x16Exceeded max limit of \xc0\x00'
+ok   string at 0x47c3cd b'Response is too big'
+ok   u64 at 0x4595c8 = 1048576
+vectors: 34 rows equal to scan_vectors.jsonl
+other foldhash seeds: 34 of 34 rows equal
+mutation budget-1MiB-to-1MiB-minus-1KiB   changes 2 of 34 rows
+mutation chunk-step-5-to-4                changes 4 of 34 rows
+mutation per-log-256-to-255               changes 1 of 34 rows
+mutation per-topic-66-to-65               changes 1 of 34 rows
+mutation earliest-to-tag-3-to-4           changes 1 of 34 rows
+ok   scan.py --check
+coverage 0x16bffa0..0x16c0596: 269 of 318 instructions executed
+coverage 0x1450ad0..0x1450bfb: 83 of 83 instructions executed
+coverage 0x1452520..0x145264b: 71 of 82 instructions executed
+coverage 0x1452650..0x145277e: 72 of 83 instructions executed
+all checks passed
+
+$ python3 -B research/work-items/RE-011-i3922-pair23-A-get-logs/vectors.py > "$w/vectors.jsonl"
+0x2a2db99 (85->84): ['millisecond-borrow', 'microsecond-borrow', 'nanosecond', 'sub-ns-below-half', 'sub-ns-above-half', 'expire-at-threshold', 'expire-second', 'cumulative-time', 'fractional-ms', 'timeout-beats-short-read']
+0x2a2e616 (82->86): ['millisecond-borrow', 'microsecond-borrow', 'nanosecond', 'expire-at-threshold', 'regressed-zero', 'expire-second', 'cumulative-time', 'timeout-beats-short-read']
+0x16c01d4 (73->eb): ['admitted-or', 'wildcard-no-bloom']
+
+$ bash "$w/before_after.sh"
+before exit 101
+
+running 1 test
+test zero_budget_precedes_archive_error_and_releases_permit_for_next_request ... FAILED
+
+failures:
+
+---- zero_budget_precedes_archive_error_and_releases_permit_for_next_request stdout ----
+
+thread 'zero_budget_precedes_archive_error_and_releases_permit_for_next_request' (144631809) panicked at $w/regression.rs:10:9:
+assertion `left == right` failed
+  left: (200, "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"invalid block range\"}}")
+ right: (200, "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32000,\"message\":\"execution aborted (timeout = 0ns)\"}}")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    zero_budget_precedes_archive_error_and_releases_permit_for_next_request
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+after exit 0
+
+running 1 test
+test zero_budget_precedes_archive_error_and_releases_permit_for_next_request ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ cargo +1.95.0 test --offline --locked --manifest-path "$w/trial/src/evm-rpc/Cargo.toml" --test get_logs_scan_115 --test get_logs_limits_115 --test log_json_115 --test receipt_logs_115 --test handlers_and_routing --test integration
+warning: unused import: `read_aws_name_fallback`
+ --> $w/trial/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling evm-rpc v0.1.0 ($w/trial/src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 08s
+     Running tests/get_logs_limits_115.rs ($w/target/debug/deps/get_logs_limits_115-4cf0ba6927da8657)
+
+running 1 test
+test get_logs_matches_the_interpreted_poll ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.82s
+
+     Running tests/get_logs_scan_115.rs ($w/target/debug/deps/get_logs_scan_115-ae882457c94e69d0)
+
+running 2 tests
+test zero_budget_precedes_archive_error_and_releases_permit_for_next_request ... ok
+test get_logs_results_match_the_interpreted_scan ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests/handlers_and_routing.rs ($w/target/debug/deps/handlers_and_routing-114facd3a5b4f600)
+
+running 10 tests
+test all_29_node115_methods_registered_and_exercised ... ok
+test receipt_field_order_both_methods ... ok
+test receipt_blob_gas_price_follows_inner_receipt ... ok
+test block_number_archive_routes ... ok
+test system_archive_presence ... ok
+test block_blob_gas_used ... ok
+test receipt_blob_gas_price ... ok
+test system_transaction_objects ... ok
+test transaction_number_archive_routes ... ok
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/integration.rs ($w/target/debug/deps/integration-96f409bf7d49df8d)
+
+running 5 tests
+test permit_limiter_and_filter_bounds ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test all_29_methods_register_and_reject_duplicates ... ok
+test fee_history_and_store_key_codecs ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/log_json_115.rs ($w/target/debug/deps/log_json_115-ef8f6b7eb3cdd622)
+
+running 2 tests
+test get_logs_reply_carries_the_header_timestamp_and_removed_false ... ok
+test log_json_matches_the_interpreted_writer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_logs_115.rs ($w/target/debug/deps/receipt_logs_115-fc1df884222ad687)
+
+running 5 tests
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test block_receipts_take_the_block_locator_and_position ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+test blob_gas_used_is_derived_from_the_stored_transaction ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+$ cargo +1.95.0 check --offline --locked --manifest-path "$w/trial/src/evm-rpc/Cargo.toml" --tests --target x86_64-unknown-linux-gnu
+warning: unused import: `read_aws_name_fallback`
+ --> $w/trial/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Checking evm-rpc v0.1.0 ($w/trial/src/evm-rpc)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 07s
+
+$ "$w/slot-checks" --nocapture
+
+running 4 tests
+test fixed_arm_precedes_numeric_and_falls_back ... ok
+test actual_storage_handler_uses_decoded_slot ... ok
+prior numeric vectors: 43
+test prior_target_numeric_vectors ... ok
+test boundaries_and_error_order ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+Exploratory failures retained outside the 36 accepted vectors
+budget=0.999999999, clock=[0,1]
+ERR bound: unmodeled unsigned division width (last instruction 0x1686633)
+After a local DIV16 emulation attempt: x86_115.Halt: fractional-ms: undecodable opcode 0xf at 0x167fb7f (last instruction 0x167fb77)
+Perturbing only the comparison against infinity path gave zero changed cases: AssertionError: 0x2a2dbad

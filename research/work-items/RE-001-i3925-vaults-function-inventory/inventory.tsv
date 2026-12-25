@@ -1,0 +1,308 @@
+start	end	bytes	owner	rule	reason	registered	window_id	state
+0x17fc1c0	0x17fcbd8	2584	vaults	ledger	library decoder with the derive code of Vault inlined	vaults	serde-family-b-17fc1c0	raw-equal
+0x17fdca0	0x17fdd7b	219	vaults	ledger	library decoder with the derive code of Ownership inlined	vaults	node115-w20-serde-core-17fdca0	relocation-only
+0x180b900	0x180bbe6	742	vaults	ledger	library decoder with the derive code of SubAccount inlined	vaults	elf-rmp-action-readers-180b900	raw-equal
+0x180f510	0x180f621	273	vaults	registered	no definite ledger owner; registry component kept	vaults	elf-rmp-action-readers-180f510	raw-equal
+0x180f630	0x180fcf4	1732	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	action-wire	node115-alt-action-deserialize-180f630	relocation-only
+0x1811450	0x18117d7	903	vaults	ledger	library decoder with the derive code of SubAccountTracker inlined	vaults	node115-l1-tracker-bytes-1811450	raw-equal
+0x1828160	0x18282cb	363	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-sub-account-tracker-local-bytes-rmp-1828160	raw-equal
+0x184e180	0x184e278	248	vaults	ledger	library decoder with the derive code of ParentVaultState inlined	vaults	node115-w20-serde-core-184e180	relocation-only
+0x18c1e80	0x18c3ede	8286	vaults	ledger	library decoder with the derive code of SubAccountTracker inlined	vaults	node115-json-nbr-18c1e80	relocation-only
+0x1935380	0x19365e3	4707	vaults	ledger	library decoder with the derive code of ParentVaultState inlined	vaults	elf-rmp-message-readers-1935380	raw-equal
+0x1aec430	0x1af01a2	15730	vaults	ledger	library decoder with the derive code of Vault inlined	vaults	node115-l1-vault-twin-1aec430	raw-equal
+0x1afe870	0x1b0075b	7915	vaults	ledger	library decoder with the derive code of SubAccount inlined	vaults	elf-rmp-action-readers-1afe870	raw-equal
+0x1ba0b10	0x1ba1e7c	4972	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-alt-decode12-1ba0b10	raw-equal
+0x1c46fa0	0x1c484ec	5452	vaults	ledger	library decoder with the derive code of Ownership inlined	vaults	elf-rmp-message-readers-1c46fa0	raw-equal
+0x1ea8510	0x1ea8d00	2032	vaults	ledger	library decoder with the derive code of Ownership inlined	vaults	node115-fp-elf-json-struct-reader-1ea8510	raw-equal
+0x1ec1710	0x1ec4453	11587	vaults	ledger	library decoder with the derive code of Vault inlined	vaults	node115-l1-vault-json-1ec1710	raw-equal
+0x1f368f0	0x1f37f1f	5679	vaults	ledger	library decoder with the derive code of SubAccountTracker inlined	vaults	node115-l1-vault-json-1f368f0	raw-equal
+0x1f64650	0x1f64dde	1934	vaults	ledger	library decoder with the derive code of ParentVaultState inlined	vaults	node115-fp-elf-json-struct-reader-1f64650	raw-equal
+0x1f70680	0x1f715f6	3958	vaults	ledger	library decoder with the derive code of SubAccount inlined	vaults	node115-foundation-account-outcome-1f70680	relocation-only
+0x1fc9c30	0x1fca8a1	3185	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-alt-decode12-1fc9c30	raw-equal
+0x21f9730	0x21f9c26	1270	dependency	ledger	library generic, no vault type named; collect_seq, SubAccountTracker	vaults	node115-i3929-rmp-address-address-seq-21f9730	relocation-only
+0x2248b10	0x2249947	3639	dependency	ledger	library generic, no vault type named; collect_seq, SubAccount rows	vaults	node115-state-sequence-writers-2248b10	relocation-only
+0x2263f50	0x2264446	1270	dependency	decision	exact copy (node115-xcopy-2263f50) of the rmp-serde collect_seq generic 0x21f9730, which the ledger files as library generic with no vault type named; window tagged vendored-crates:rmp-serde	vaults	node115-xcopy-2263f50	relocation-only
+0x2327200	0x23272ab	171	sysroot:core	ledger	drop glue of a Vec of 56-byte records with nested 64-byte buffers, freed through jemalloc; callers are SubAccountTracker decoders	foundation	node115-json-nbr-2327200	relocation-only
+0x233e360	0x233e4c1	353	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-alt-decode12-233e360	raw-equal
+0x23c7d60	0x23c7eea	394	action-wire	ledger	derive output of SubAccountTransferAction	action-wire	node115-fp-serde3-vaults-23c7d60	raw-equal
+0x23c7ef0	0x23c8088	408	action-wire	ledger	derive output of SubAccountTransferAction	action-wire	node115-fp-serde2-vaults-23c7ef0	raw-equal
+0x25eb8a0	0x25eb8b9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-103-struct-relationships-25eb8a0	raw-equal
+0x26a1b50	0x26a1b69	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-26a1b50	raw-equal
+0x2747b50	0x2747cae	350	action-wire	ledger	derive output of NetChildVaultPositionsAction	action-wire	node115-fp-serde3-vaults-2747b50	raw-equal
+0x2747cb0	0x2747e20	368	action-wire	ledger	derive output of NetChildVaultPositionsAction	action-wire	node115-fp-serde2-vaults-2747cb0	raw-equal
+0x274bc70	0x274bfb4	836	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-b8-vaults-274bc70	raw-equal
+0x274bfc0	0x274c26e	686	vaults	ledger	SubAccount MessagePack serializer	vaults	node115-l1-subaccount-writers-274bfc0	raw-equal
+0x274c270	0x274c3fb	395	vaults	ledger	SubAccount MessagePack serializer	vaults	node115-l1-subaccount-writers-274c270	raw-equal
+0x274c490	0x274c77c	748	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-ser3-vaults-274c490	raw-equal
+0x274c780	0x274c8ad	301	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-ser5-vaults-274c780	raw-equal
+0x27690d0	0x276927a	426	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-fp-i3913-fees-rmp-w1-27690d0	relocation-only
+0x2773170	0x2773189	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-124-struct-subaccounttracker-2773170	raw-equal
+0x2773850	0x2773869	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-093-struct-parentvaultstate-2773850	raw-equal
+0x2773af0	0x2773b09	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-122-struct-subaccount-2773af0	raw-equal
+0x285fdf0	0x286042f	1599	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-vault-visit-bytes-rmp-285fdf0	raw-equal
+0x2860430	0x2860691	609	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-vault-visit-str-json-2860430	raw-equal
+0x28606a0	0x2860901	609	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-vault-visit-str-rmp-28606a0	raw-equal
+0x2862730	0x2863212	2786	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-alt-decode12-2862730	raw-equal
+0x2863220	0x2863d20	2816	vaults	ledger	VaultRelationship serde	vaults	node115-state-json-readers-2863220	raw-equal
+0x2863d20	0x2863eae	398	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-alt-decode12-2863d20	raw-equal
+0x2863eb0	0x2863f92	226	vaults	ledger	VaultRelationship serde	vaults	node115-harness-rematch-01-2863eb0	raw-equal
+0x2863fa0	0x28641cc	556	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-alt-decode12-2863fa0	raw-equal
+0x28674a0	0x28675d3	307	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-serde-28674a0	raw-equal
+0x28675e0	0x286765e	126	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-enum-vault-relationship-rmp-28675e0	raw-equal
+0x2867660	0x2867727	199	vaults	ledger	VaultRelationship serde	vaults	serde-family-b-2867660	relocation-only
+0x2867730	0x286846f	3391	vaults	ledger	VaultRelationship serde	vaults	node115-i3925-p01-2867730	raw-equal
+0x2868d80	0x2868fdf	607	vaults	ledger	reached from Vault JSON serializer 0x28ba160	vaults	node115-i3925-p01-2868d80	raw-equal
+0x2880d70	0x2880fb3	579	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-serde-2880d70	raw-equal
+0x2880fc0	0x28811f5	565	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-serde3-vaults-2880fc0	raw-equal
+0x2881200	0x28812f8	248	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-w3-field-create-vault-action-json-2881200	raw-equal
+0x2881300	0x28813e2	226	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-w3-field-create-vault-action-rmp-2881300	raw-equal
+0x2881ac0	0x2881d02	578	action-wire	ledger	derive output of VaultModifyAction	action-wire	node115-fp-serde3-vaults-2881ac0	raw-equal
+0x2881d10	0x2881f60	592	action-wire	ledger	derive output of VaultModifyAction	action-wire	node115-fp-serde2-vaults-2881d10	raw-equal
+0x28856a0	0x2885824	388	action-wire	ledger	derive output of VaultTransferAction	action-wire	node115-fp-serde2-vaults-28856a0	raw-equal
+0x2885830	0x28859a6	374	action-wire	ledger	derive output of VaultTransferAction	action-wire	node115-fp-serde3-vaults-2885830	raw-equal
+0x288a910	0x288aa1c	268	action-wire	ledger	derive output of VaultDistributeAction	action-wire	node115-fp-serde2-vaults-288a910	raw-equal
+0x288aa20	0x288ab1e	254	action-wire	ledger	derive output of VaultDistributeAction	action-wire	node115-fp-serde3-vaults-288aa20	raw-equal
+0x288b9a0	0x288bac6	294	action-wire	ledger	derive output of SubAccountModifyAction	action-wire	node115-fp-serde2-vaults-288b9a0	raw-equal
+0x288bad0	0x288bbe4	276	action-wire	ledger	derive output of SubAccountModifyAction	action-wire	node115-fp-serde3-vaults-288bad0	raw-equal
+0x288d880	0x288da6c	492	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-serde-288d880	raw-equal
+0x288da70	0x288dc4e	478	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-serde3-vaults-288da70	raw-equal
+0x288dc50	0x288dd24	212	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-w3-field-subaccount-spot-transfer-json-288dc50	raw-equal
+0x288dd30	0x288ddee	190	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-w3-field-subaccount-spot-transfer-rmp-288dd30	raw-equal
+0x28b9990	0x28b9e21	1169	vaults	ledger	Vault MessagePack serializer	vaults	node115-i3925-vaults-vec-time-28b9990	raw-equal
+0x28b9e30	0x28ba158	808	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3913-fees-rmp-w1-28b9e30	raw-equal
+0x28ba160	0x28ba530	976	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-b8-vaults-28ba160	raw-equal
+0x28ba5b0	0x28ba7ed	573	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-b8-vaults-28ba5b0	raw-equal
+0x28ba7f0	0x28baaae	702	vaults	ledger	vault user-state JSON record, keys o n v l	vaults	node115-i3925-p01-28ba7f0	raw-equal
+0x28baab0	0x28baeef	1087	vaults	ledger	vault user-state record, keys n v l	vaults	node115-i3925-vaults-record-28baab0	raw-equal
+0x28baef0	0x28bb173	643	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3913-fees-rmp-w1-28baef0	raw-equal
+0x28bb8a0	0x28bbe90	1520	vaults	ledger	VaultRelationship JSON serializer	vaults	node115-p12-state-encode-28bb8a0	relocation-only
+0x292cf30	0x292cf49	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-160-struct-vault-292cf30	raw-equal
+0x292cfd0	0x292cfe9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-018-enum-vaultspotmode-292cfd0	raw-equal
+0x292d370	0x292d389	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-292d370	raw-equal
+0x292d690	0x292d6a9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-292d690	raw-equal
+0x292dd30	0x292dd49	25	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-fde-twin-292dd30	raw-equal
+0x292ddb0	0x292ddc9	25	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	action-wire	node115-fp-dbg-w1-vaults-292ddb0	raw-equal
+0x293c870	0x293cfca	1882	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-relationship-vec-293c870	raw-equal
+0x293d110	0x293d19b	139	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-s-direct-293d110	raw-equal
+0x293d5d0	0x293d64e	126	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-leader_commission-direct-293d5d0	raw-equal
+0x293d950	0x293dad7	391	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-f64-vec-immediate-key-293d950	raw-equal
+0x293e6c0	0x293e850	400	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-leader_commission-vec-293e6c0	raw-equal
+0x293e850	0x293e971	289	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-fp-i3913-fees-rmp-w1-293e850	raw-equal
+0x293f740	0x293fa5e	798	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-relationship-direct-293f740	raw-equal
+0x2940610	0x29407af	415	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-vaults-user-states-2940610	raw-equal
+0x2940ae0	0x2940b5e	126	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-lockup_duration-direct-2940ae0	raw-equal
+0x2940df0	0x2940fe4	500	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-s-vec-immediate-key-2940df0	raw-equal
+0x2bc5ac0	0x2bc5bed	301	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-i3925-vaults-mode-enum-json-2bc5ac0	raw-equal
+0x2bc6fd0	0x2bc7193	451	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-fp-ser3-vaults-2bc6fd0	raw-equal
+0x2bdd3b0	0x2bddab2	1794	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-cv-2bdd3b0	relocation-only
+0x2bef4a0	0x2bef7a9	777	vaults	decision	Tag 52 selects Locus.vlt via action +0x50. The selected Vault is the receiver at 0x44ad030. The clearinghouse is context (RE-007-i3920-ownership-decisions).	vaults	node115-fp-dexreg-vault-lookup-2bef4a0	relocation-only
+0x2c3c800	0x2c3cb7b	891	exchange	ledger	caller 0x2bdd3b0	vaults	node115-i3925-cv-2c3c800	relocation-only
+0x2ed7b10	0x2ed7cd6	454	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-fp-ser4-vaults-2ed7b10	raw-equal
+0x2ed8510	0x2ed8656	326	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-fp-ser2-vaults-2ed8510	raw-equal
+0x2f13010	0x2f13175	357	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-i3925-vaults-perp-dex-state-json-2f13010	raw-equal
+0x2f135d0	0x2f13743	371	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-fp-ser4-vaults-2f135d0	raw-equal
+0x2f80510	0x2f80f28	2584	vaults	ledger	library decoder with the derive code of Vault inlined	vaults	serde-family-b-2f80510	raw-equal
+0x2f81d60	0x2f81e3b	219	vaults	ledger	library decoder with the derive code of Ownership inlined	vaults	node115-w20-serde-core-2f81d60	relocation-only
+0x2f906b0	0x2f90996	742	vaults	ledger	library decoder with the derive code of SubAccount inlined	vaults	elf-rmp-action-readers-2f906b0	raw-equal
+0x2f94620	0x2f94731	273	vaults	registered	no definite ledger owner; registry component kept	vaults	elf-rmp-action-readers-2f94620	raw-equal
+0x2f94740	0x2f94e04	1732	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	action-wire	node115-alt-action-deserialize-2f94740	relocation-only
+0x2f96470	0x2f967e2	882	vaults	ledger	library decoder with the derive code of SubAccountTracker inlined	vaults	serde-family-b-2f96470	raw-equal
+0x2fadfe0	0x2fae14b	363	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-sub-account-tracker-local-bytes-rmp-2fadfe0	raw-equal
+0x2fd4b40	0x2fd4c38	248	vaults	ledger	library decoder with the derive code of ParentVaultState inlined	vaults	node115-w20-serde-core-2fd4b40	relocation-only
+0x305e730	0x3060f63	10291	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	action-wire	node115-dcopy-305e730	relocation-only
+0x307c910	0x307e7fb	7915	vaults	ledger	library decoder with the derive code of SubAccount inlined	vaults	elf-rmp-action-readers-307c910	raw-equal
+0x3112830	0x3116353	15139	vaults	ledger	library decoder with the derive code of Vault inlined	vaults	serde-family-b-3112830	raw-equal
+0x318db60	0x318fc6d	8461	vaults	ledger	library decoder with the derive code of SubAccountTracker inlined	vaults	node115-alt-decode8-318db60	raw-equal
+0x31a1270	0x31a24d3	4707	vaults	ledger	library decoder with the derive code of ParentVaultState inlined	vaults	elf-rmp-message-readers-31a1270	raw-equal
+0x3229af0	0x322ae5c	4972	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-alt-decode12-3229af0	raw-equal
+0x332a1f0	0x332b73c	5452	vaults	ledger	library decoder with the derive code of Ownership inlined	vaults	elf-rmp-message-readers-332a1f0	raw-equal
+0x366a620	0x366ac91	1649	vaults	ledger	uncompared l1/sub_account function	vaults	node115-i3925-vaults-create-row-366a620	raw-equal
+0x366aca0	0x366af57	695	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b1-vaults-366aca0	relocation-only
+0x366af60	0x366b035	213	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-fp-w7-vaults-366af60	raw-equal
+0x366b040	0x366b0c6	134	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-fp-w7-vaults-366b040	raw-equal
+0x366b0d0	0x366b350	640	vaults	ledger	SubAccountTracker modify, calls validate_name	vaults	node115-i3925-vaults-rename-366b0d0	raw-equal
+0x366b350	0x366b4f9	425	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b1-vaults-366b350	raw-equal
+0x366b500	0x366b844	836	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-b8-vaults-366b500	raw-equal
+0x366b850	0x366b9ec	412	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3925-vaults-ser-366b850	raw-equal
+0x366b9f0	0x366bcc6	726	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3925-vaults-ser-366b9f0	raw-equal
+0x366bd60	0x366bf9d	573	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-ser2-vaults-366bd60	raw-equal
+0x366bfa0	0x366c0cd	301	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-ser5-vaults-366bfa0	raw-equal
+0x3694920	0x3694ba9	649	vaults	decision	two u64-keyed L1Map lookups (values 0xb0 and 0x28 B) multiplied and divided by 1e14 with optional ceil, error 0x901 on a missing key; only caller 0x44a9687 in vault_amount 0x44a9430; owners table leads vaults by caller, kept (inference)	vaults	node115-i3925-vaults-hv-3694920	relocation-only
+0x36cced0	0x36ccee9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-093-struct-parentvaultstate-36cced0	raw-equal
+0x36ccf50	0x36ccf69	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-124-struct-subaccounttracker-36ccf50	raw-equal
+0x36cd310	0x36cd329	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-122-struct-subaccount-36cd310	raw-equal
+0x36cd390	0x36cd3a9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-36cd390	raw-equal
+0x39586c0	0x3959331	3185	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-alt-decode12-39586c0	raw-equal
+0x39a25e0	0x39a410c	6956	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	foundation	node115-i3925-vault-modification-39a25e0	relocation-only
+0x3a6f630	0x3a71681	8273	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	action-wire	node115-aw-buffered-vault-modification-3a6f630	relocation-only
+0x3b6de70	0x3b6dfd1	353	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-alt-decode13-3b6de70	raw-equal
+0x3dda220	0x3dda5ae	910	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-follower-vector-3dda220	relocation-only
+0x3feb630	0x3feea33	13315	vaults	ledger	library decoder with the derive code of Vault inlined	vaults	node115-i3925-json2-3feb630	relocation-only
+0x3ff2cc0	0x3ff3486	1990	vaults	ledger	library decoder with the derive code of ParentVaultState inlined	vaults	node115-fp-elf-json-struct-reader-3ff2cc0	raw-equal
+0x3ffa080	0x3ffbbed	7021	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	action-wire	node115-i3925-vault-modification-3ffa080	relocation-only
+0x401c770	0x401ddce	5726	vaults	ledger	library decoder with the derive code of SubAccountTracker inlined	vaults	alt-trading-json-401c770	relocation-only
+0x402c950	0x402d18c	2108	vaults	ledger	library decoder with the derive code of Ownership inlined	vaults	node115-fp-elf-json-struct-reader-402c950	raw-equal
+0x408abc0	0x408bb41	3969	vaults	ledger	library decoder with the derive code of SubAccount inlined	vaults	alt-trading-json-408abc0	relocation-only
+0x413fd30	0x4140b67	3639	dependency	ledger	library generic, no vault type named; collect_seq, SubAccount rows	vaults	node115-state-sequence-writers-413fd30	relocation-only
+0x415d040	0x415d536	1270	dependency	ledger	library generic, no vault type named; collect_seq, SubAccountTracker	vaults	node115-i3929-rmp-address-address-seq-415d040	relocation-only
+0x41ca680	0x41ca6f8	120	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-dcopy-41ca680	relocation-only
+0x443ddc0	0x443e3ff	1599	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-vault-visit-bytes-rmp-443ddc0	raw-equal
+0x443e420	0x443e681	609	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-vault-visit-str-rmp-443e420	raw-equal
+0x443e690	0x443e8f1	609	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-vault-visit-str-json-443e690	raw-equal
+0x4443c50	0x4444750	2816	vaults	ledger	VaultRelationship serde	vaults	node115-state-json-readers-4443c50	raw-equal
+0x4444750	0x4445232	2786	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-alt-decode12-4444750	raw-equal
+0x4445240	0x44453ce	398	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-alt-decode12-4445240	raw-equal
+0x44453d0	0x44455fc	556	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-alt-decode12-44453d0	raw-equal
+0x4445600	0x44456e2	226	vaults	ledger	VaultRelationship serde	vaults	node115-harness-rematch-01-4445600	raw-equal
+0x44479e0	0x4447b13	307	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-serde-44479e0	raw-equal
+0x4447b20	0x4447b9e	126	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-enum-vault-relationship-rmp-4447b20	raw-equal
+0x4447ba0	0x4447c67	199	vaults	ledger	VaultRelationship serde	vaults	serde-family-b-4447ba0	relocation-only
+0x4447c70	0x44489af	3391	vaults	ledger	VaultRelationship serde	vaults	node115-i3925-p01-4447c70	raw-equal
+0x444c4b0	0x444c70f	607	vaults	ledger	same shape as 0x2868d80	vaults	node115-i3925-p01-444c4b0	raw-equal
+0x4455e70	0x44560b2	578	action-wire	ledger	derive output of VaultModifyAction	action-wire	node115-fp-serde3-vaults-4455e70	raw-equal
+0x44560c0	0x4456310	592	action-wire	ledger	derive output of VaultModifyAction	action-wire	node115-fp-serde2-vaults-44560c0	raw-equal
+0x4459cc0	0x4459e36	374	action-wire	ledger	derive output of VaultTransferAction	action-wire	node115-fp-serde3-vaults-4459cc0	raw-equal
+0x4459e40	0x4459fc4	388	action-wire	ledger	derive output of VaultTransferAction	action-wire	node115-fp-serde2-vaults-4459e40	raw-equal
+0x445cec0	0x445cfcc	268	action-wire	ledger	derive output of VaultDistributeAction	action-wire	node115-fp-serde2-vaults-445cec0	raw-equal
+0x445cfd0	0x445d0ce	254	action-wire	ledger	derive output of VaultDistributeAction	action-wire	node115-fp-serde3-vaults-445cfd0	raw-equal
+0x4460150	0x4460264	276	action-wire	ledger	derive output of SubAccountModifyAction	action-wire	node115-fp-serde3-vaults-4460150	raw-equal
+0x4460270	0x4460396	294	action-wire	ledger	derive output of SubAccountModifyAction	action-wire	node115-fp-serde2-vaults-4460270	raw-equal
+0x44a2430	0x44a255d	301	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-i3925-vaults-mode-enum-json-44a2430	raw-equal
+0x44a38a0	0x44a3bc4	804	dex-registry	decision	Hip3BackstopLiquidatorParams rmp writer (type-owners: dex-registry); its source is RE-007-node115-dex-registry-rmp-records; only caller 0x3d2efd0 is an abci serialize_field	dex-registry	node115-fp-vaults-rmp-backstop-liquidator-params-44a38a0	raw-equal
+0x44a3bd0	0x44a3d93	451	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-fp-ser3-vaults-44a3bd0	raw-equal
+0x44a6320	0x44a66f0	976	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-b8-vaults-44a6320	raw-equal
+0x44a66f0	0x44a6a20	816	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-vaults-vault-rmp-serialize-44a66f0	raw-equal
+0x44a6a20	0x44a6ead	1165	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-vaults-vault-rmp-serialize-44a6a20	raw-equal
+0x44a6f30	0x44a716d	573	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-b8-vaults-44a6f30	raw-equal
+0x44a7170	0x44a7463	755	vaults	ledger	vault user-state JSON record, keys o n v l	vaults	node115-i3925-vaults-json-44a7170	raw-equal
+0x44a7470	0x44a7733	707	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3913-fees-rmp-w1-44a7470	raw-equal
+0x44a7740	0x44a7b87	1095	vaults	ledger	vault user-state record, keys n v l	vaults	node115-i3925-vaults-record-44a7740	raw-equal
+0x44a8150	0x44a8740	1520	vaults	ledger	VaultRelationship JSON serializer	vaults	node115-p12-state-encode-44a8150	relocation-only
+0x44a9430	0x44a97af	895	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b3-vaults-44a9430	relocation-only
+0x44a97b0	0x44aad40	5520	vaults	ledger	distribute			uncompared
+0x44aad40	0x44ab017	727	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b1-vaults-44aad40	relocation-only
+0x44ab020	0x44ab49b	1147	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b4-vaults-44ab020	relocation-only
+0x44ab4a0	0x44abfaf	2831	vaults	ledger	withdrawal check	vaults	node115-i3925-p01-44ab4a0	relocation-only
+0x44abfb0	0x44ac60e	1630	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b5-vaults-44abfb0	relocation-only
+0x44ac610	0x44acdb8	1960	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b6-vaults-44ac610	relocation-only
+0x44acdc0	0x44ad02c	620	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b1-vaults-44acdc0	relocation-only
+0x44ad030	0x44ad9d4	2468	vaults	ledger	Vault::modify by interpreted vectors and address, no path Location	vaults	node115-i3925-b9-vaults-44ad030	relocation-only
+0x44ad9e0	0x44ae31f	2367	vaults	ledger	share update			uncompared
+0x44ae320	0x44ae805	1253	vaults	ledger	l1/vault or l1/sub_account function	vaults	node115-i3925-b2-vaults-44ae320	relocation-only
+0x44ae810	0x44af2e1	2769	vaults	ledger	deposit core	vaults	node115-i3925-vaults-44ae810	relocation-only
+0x44af2f0	0x44b04b6	4550	vaults	ledger	share split settlement			uncompared
+0x44dbab0	0x44dbb55	165	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w5-vaults-44dbab0	raw-equal
+0x44dc290	0x44dc2a9	25	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-fde-twin-44dc290	raw-equal
+0x44dc830	0x44dc849	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-160-struct-vault-44dc830	raw-equal
+0x44dca30	0x44dca49	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-44dca30	raw-equal
+0x44dca90	0x44dcaa9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-103-struct-relationships-44dca90	raw-equal
+0x44dcb70	0x44dcb89	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-018-enum-vaultspotmode-44dcb70	raw-equal
+0x44dcc10	0x44dcc29	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-44dcc10	raw-equal
+0x44dccf0	0x44dcd09	25	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	action-wire	node115-fp-dbg-w1-vaults-44dccf0	raw-equal
+0x44e1250	0x44e13bb	363	sysroot:core	ledger	drop glue of a vault type; drop glue is filed under sysroot:core	foundation	node115-i3925-vaults-deposit-output-drop-44e1250	raw-equal
+0x44e5c60	0x44e5d3d	221	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w5-vaults-44e5c60	raw-equal
+0x44f5fb0	0x44f670a	1882	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-relationship-vec-44f5fb0	raw-equal
+0x44f6ac0	0x44f6be1	289	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-fp-i3913-fees-rmp-w1-44f6ac0	raw-equal
+0x44f8060	0x44f837e	798	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-relationship-direct-44f8060	raw-equal
+0x44f9110	0x44f9173	99	vaults	decision	rmp serialize_field clone holding the Vault key literal leader_commission; only caller 0x44a66f0 is a Vault serializer	vaults	node115-i3925-vaults-borrowed-44f9110	raw-equal
+0x44f9e90	0x44fa017	391	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-f64-vec-immediate-key-44f9e90	raw-equal
+0x44fa140	0x44fa1e7	167	orderbook	decision	rmp field writer for key c (fixstr 0xa1 0x63) that tails into 0x449a870; only caller 0x4499aa0, the order record writer (keys p n i r O u) called from l1/book slab::Entry::serialize 0x4218d70 0x42190e0; old vaults mapped inventory listed it by proximity	foundation	node115-short-field-pair-44fa140	relocation-only
+0x44fa1f0	0x44fa3be	462	orderbook	decision	rmp struct writer with keys R c p s and Option fields; only caller 0x449add0, an order writer (keys t S r s, side as A/B, l; callers 0x38cbbe0 0x38cbe40 0x449d0b0 and the 0x44f8b80 tail clone) whose sibling callees 0x44fb490 0x44f83e0 0x44fc950 are orderbook; owner is an inference; the old vaults mapped inventory listed it by proximity	foundation	node115-p11-relationships-field-44fa1f0	relocation-only
+0x44fa3c0	0x44fa5b4	500	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-s-vec-immediate-key-44fa3c0	raw-equal
+0x44fad20	0x44faebf	415	vaults	decision	rmp serialize_field clone of the Vault user_states field; only caller 0x44a6a20 is a Vault serializer	vaults	node115-i3925-vaults-user-states-44fad20	raw-equal
+0x44faec0	0x44faf23	99	vaults	decision	rmp serialize_field clone holding the Vault key literal lockup_duration; only caller 0x44a66f0 is a Vault serializer	vaults	node115-i3925-vaults-borrowed-44faec0	raw-equal
+0x44faf30	0x44fb0c0	400	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-leader_commission-vec-44faf30	raw-equal
+0x44fc0b0	0x44fc13b	139	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-s-direct-44fc0b0	raw-equal
+0x4515ea0	0x4515f92	242	vaults	ledger	VaultSpotMode reader inside the VoteGlobalVaultModification decoder	action-wire	node115-dcopy-4515ea0	relocation-only
+0x4690e00	0x4691035	565	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-serde3-vaults-4690e00	raw-equal
+0x4691040	0x4691283	579	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-serde-4691040	raw-equal
+0x4691290	0x4691372	226	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-w3-field-create-vault-action-rmp-4691290	raw-equal
+0x4691380	0x4691478	248	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-w3-field-create-vault-action-json-4691380	raw-equal
+0x4696be0	0x4696d6a	394	action-wire	ledger	derive output of SubAccountTransferAction	action-wire	node115-fp-serde3-vaults-4696be0	raw-equal
+0x4696d70	0x4696f08	408	action-wire	ledger	derive output of SubAccountTransferAction	action-wire	node115-fp-serde2-vaults-4696d70	raw-equal
+0x4697970	0x4697ace	350	action-wire	ledger	derive output of NetChildVaultPositionsAction	action-wire	node115-fp-serde3-vaults-4697970	raw-equal
+0x4697ad0	0x4697c40	368	action-wire	ledger	derive output of NetChildVaultPositionsAction	action-wire	node115-fp-serde2-vaults-4697ad0	raw-equal
+0x4697c40	0x4697e2c	492	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-serde-4697c40	raw-equal
+0x4697e30	0x469800e	478	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-serde3-vaults-4697e30	raw-equal
+0x4698010	0x46980e4	212	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-w3-field-subaccount-spot-transfer-json-4698010	raw-equal
+0x46980f0	0x46981ae	190	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-w3-field-subaccount-spot-transfer-rmp-46980f0	raw-equal
+0x46dba10	0x46dbb9f	399	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-ca-46dba10	relocation-only
+0x47d33a0	0x47d3db8	2584	vaults	ledger	library decoder with the derive code of Vault inlined	vaults	serde-family-b-47d33a0	raw-equal
+0x47d4bf0	0x47d4ccb	219	vaults	ledger	library decoder with the derive code of Ownership inlined	vaults	node115-w20-serde-core-47d4bf0	relocation-only
+0x47e30d0	0x47e33b6	742	vaults	ledger	library decoder with the derive code of SubAccount inlined	vaults	elf-rmp-action-readers-47e30d0	raw-equal
+0x47e6e30	0x47e6f41	273	vaults	registered	no definite ledger owner; registry component kept	vaults	elf-rmp-action-readers-47e6e30	raw-equal
+0x47e6f50	0x47e7614	1732	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	action-wire	node115-alt-action-deserialize-47e6f50	relocation-only
+0x47e8c70	0x47e8ff7	903	vaults	ledger	library decoder with the derive code of SubAccountTracker inlined	vaults	node115-l1-tracker-bytes-47e8c70	raw-equal
+0x4801510	0x480167b	363	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-sub-account-tracker-local-bytes-rmp-4801510	raw-equal
+0x48257c0	0x48258b8	248	vaults	ledger	library decoder with the derive code of ParentVaultState inlined	vaults	node115-w20-serde-core-48257c0	relocation-only
+0x4903120	0x4904383	4707	vaults	ledger	library decoder with the derive code of ParentVaultState inlined	vaults	elf-rmp-message-readers-4903120	raw-equal
+0x498ca00	0x4990772	15730	vaults	ledger	library decoder with the derive code of Vault inlined	vaults	node115-l1-vault-lockup-498ca00	raw-equal
+0x4afeab0	0x4affe1c	4972	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-alt-decode12-4afeab0	raw-equal
+0x4bc4210	0x4bc575c	5452	vaults	ledger	library decoder with the derive code of Ownership inlined	vaults	elf-rmp-message-readers-4bc4210	raw-equal
+0x4c06d70	0x4c08c5b	7915	vaults	ledger	library decoder with the derive code of SubAccount inlined	vaults	elf-rmp-action-readers-4c06d70	raw-equal
+0x4c0b3f0	0x4c0d4fd	8461	vaults	ledger	library decoder with the derive code of SubAccountTracker inlined	vaults	node115-alt-decode8-4c0b3f0	raw-equal
+0x4d60650	0x4d60c8f	1599	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-vault-visit-bytes-rmp-4d60650	raw-equal
+0x4d60c90	0x4d60ef1	609	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-vaults-fv-vault-visit-str-rmp-4d60c90	raw-equal
+0x4d623a0	0x4d62e82	2786	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-alt-decode12-4d623a0	raw-equal
+0x4d62e90	0x4d6311a	650	vaults	ledger	VaultRelationship serde	vaults	node115-l1-vault-reader-4d62e90	raw-equal
+0x4d63120	0x4d6334c	556	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-alt-decode12-4d63120	raw-equal
+0x4d63450	0x4d63583	307	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-serde-4d63450	raw-equal
+0x4d63590	0x4d6360e	126	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-enum-vault-relationship-rmp-4d63590	raw-equal
+0x4d63610	0x4d6386f	607	vaults	ledger	same shape as 0x2868d80	vaults	node115-i3925-p01-4d63610	raw-equal
+0x4d6b780	0x4d6b8a6	294	action-wire	ledger	derive output of SubAccountModifyAction	action-wire	node115-fp-serde2-vaults-4d6b780	raw-equal
+0x4d6df50	0x4d6e0ec	412	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3925-vaults-ser-4d6df50	raw-equal
+0x4d6e0f0	0x4d6e434	836	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-b8-vaults-4d6e0f0	raw-equal
+0x4d6e440	0x4d6e716	726	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3925-vaults-ser-4d6e440	raw-equal
+0x4d6e720	0x4d6e84d	301	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-ser5-vaults-4d6e720	raw-equal
+0x4d6e850	0x4d6eb3c	748	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-ser3-vaults-4d6e850	raw-equal
+0x4d7e5d0	0x4d7ea5d	1165	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-vaults-vault-rmp-serialize-4d7e5d0	raw-equal
+0x4d7ea60	0x4d7ee30	976	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-b8-vaults-4d7ea60	raw-equal
+0x4d7ee30	0x4d7f16c	828	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3913-fees-rmp-w1-4d7ee30	raw-equal
+0x4d7f170	0x4d7f3ad	573	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-i3925-b8-vaults-4d7f170	raw-equal
+0x4d7f3b0	0x4d7f657	679	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-i3913-fees-rmp-w1-4d7f3b0	raw-equal
+0x4d7f660	0x4d7f953	755	vaults	ledger	vault user-state JSON record, keys o n v l	vaults	node115-i3925-vaults-json-4d7f660	raw-equal
+0x4d7f960	0x4d7fda7	1095	vaults	ledger	vault user-state record, keys n v l	vaults	node115-i3925-vaults-record-4d7f960	raw-equal
+0x4d800c0	0x4d806b0	1520	vaults	ledger	VaultRelationship JSON serializer	vaults	node115-p12-state-encode-4d800c0	relocation-only
+0x4d9bf60	0x4d9bf79	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-122-struct-subaccount-4d9bf60	raw-equal
+0x4d9c170	0x4d9c189	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-4d9c170	raw-equal
+0x4d9c2d0	0x4d9c2e9	25	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-fde-twin-4d9c2d0	raw-equal
+0x4d9c3d0	0x4d9c3e9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-4d9c3d0	raw-equal
+0x4d9c4f0	0x4d9c509	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-018-enum-vaultspotmode-4d9c4f0	raw-equal
+0x4d9c590	0x4d9c5a9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-124-struct-subaccounttracker-4d9c590	raw-equal
+0x4d9c670	0x4d9c689	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-160-struct-vault-4d9c670	raw-equal
+0x4d9c8a0	0x4d9c8b9	25	action-wire	decision	VoteGlobalVaultModification is a VoteGlobalAction payload type (type-owners: split, unsettled); the registry files its decoders 0x180f630 0x2f94740 0x47e6f50 0x305e730 and 443 VoteGlobalAction windows under action-wire, so its derive code follows them (inference)	action-wire	node115-fp-dbg-w1-vaults-4d9c8a0	raw-equal
+0x4e0b9b0	0x4e0bb37	391	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-f64-vec-immediate-key-4e0b9b0	raw-equal
+0x4e0c400	0x4e0c590	400	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-leader_commission-vec-4e0c400	raw-equal
+0x4e0c820	0x4e0c9bf	415	vaults	decision	rmp serialize_field clone of the Vault user_states field; only caller 0x4d7e5d0 is a Vault serializer	vaults	node115-i3925-vaults-user-states-4e0c820	raw-equal
+0x4e0cbf0	0x4e0cf0e	798	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-relationship-direct-4e0cbf0	raw-equal
+0x4e0d660	0x4e0d6eb	139	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-s-direct-4e0d660	raw-equal
+0x4e0dab0	0x4e0db2e	126	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-lockup_duration-direct-4e0dab0	raw-equal
+0x4e0de30	0x4e0df51	289	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-fp-i3913-fees-rmp-w1-4e0de30	raw-equal
+0x4e0e390	0x4e0e584	500	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-s-vec-immediate-key-4e0e390	raw-equal
+0x4e0e590	0x4e0ecea	1882	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-i3925-vaults-vault-field-relationship-vec-4e0e590	raw-equal
+0x4e39840	0x4e39859	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-dbg-w1-vaults-4e39840	raw-equal
+0x51adb90	0x51adba9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-103-struct-relationships-51adb90	raw-equal
+0x5358cc0	0x5358f03	579	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-serde-5358cc0	raw-equal
+0x5358f10	0x5358ff2	226	action-wire	ledger	derive output of CreateVaultAction	action-wire	node115-fp-w3-field-create-vault-action-rmp-5358f10	raw-equal
+0x53590c0	0x5359310	592	action-wire	ledger	derive output of VaultModifyAction	action-wire	node115-fp-serde2-vaults-53590c0	raw-equal
+0x535a460	0x535a5e4	388	action-wire	ledger	derive output of VaultTransferAction	action-wire	node115-fp-serde2-vaults-535a460	raw-equal
+0x535b750	0x535b85c	268	action-wire	ledger	derive output of VaultDistributeAction	action-wire	node115-fp-serde2-vaults-535b750	raw-equal
+0x535c180	0x535c318	408	action-wire	ledger	derive output of SubAccountTransferAction	action-wire	node115-fp-serde2-vaults-535c180	raw-equal
+0x535c9e0	0x535cb50	368	action-wire	ledger	derive output of NetChildVaultPositionsAction	action-wire	node115-fp-serde2-vaults-535c9e0	raw-equal
+0x535cb50	0x535cd3c	492	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-serde-535cb50	raw-equal
+0x535cd40	0x535cdfe	190	action-wire	ledger	derive output of SubAccountSpotTransferAction	action-wire	node115-fp-w3-field-subaccount-spot-transfer-rmp-535cd40	raw-equal
+0x53cde80	0x53ce02a	426	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-fp-i3913-fees-rmp-w1-53cde80	relocation-only
+0x54a0510	0x54a063d	301	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-i3925-vaults-mode-enum-json-54a0510	raw-equal
+0x54a1170	0x54a1333	451	vaults	ledger	derive output of a record whose source module is unknown	vaults	node115-fp-ser3-vaults-54a1170	raw-equal
+0x54a45a0	0x54a4ca2	1794	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-cv-54a45a0	relocation-only
+0x54a4cb0	0x54a53b2	1794	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-cv-54a4cb0	relocation-only
+0x54cb650	0x54cb959	777	vaults	decision	Tag 52 selects Locus.vlt via action +0x50. The selected Vault is the receiver at 0x44ad030. The clearinghouse is context (RE-007-i3920-ownership-decisions).	vaults	node115-i3920-vault-54cb650	relocation-only
+0x54cb960	0x54cbc69	777	vaults	decision	Tag 52 selects Locus.vlt via action +0x50. The selected Vault is the receiver at 0x44ad030. The clearinghouse is context (RE-007-i3920-ownership-decisions).	vaults	node115-i3920-vault-54cb960	relocation-only
+0x5597270	0x5597696	1062	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-sd-5597270	relocation-only
+0x55976a0	0x5597a52	946	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-sd-55976a0	relocation-only
+0x5597a60	0x559803a	1498	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-wd-5597a60	relocation-only
+0x55983f0	0x55988e8	1272	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-i3925-mo-55983f0	relocation-only
+0x568dad0	0x568e741	3185	vaults	ledger	library generic registered with a vault type in its symbol	vaults	node115-alt-decode12-568dad0	raw-equal
+0x5b064c0	0x5b065d2	274	vaults	registered	no definite ledger owner; registry component kept	vaults	node115-pvs-pretty-5b064c0	relocation-only
+0x5b08f90	0x5b08fa9	25	vaults	ledger	serde, Debug or drop output of a vault or subaccount type	vaults	node115-fp-w3-exp-093-struct-parentvaultstate-5b08f90	raw-equal
+0x5b4bbc0	0x5b4bc6b	171	sysroot:core	ledger	same drop glue as 0x2327200; caller is a SubAccountTracker decoder	foundation	node115-json-nbr-5b4bbc0	relocation-only

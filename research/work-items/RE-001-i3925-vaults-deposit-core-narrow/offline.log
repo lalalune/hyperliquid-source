@@ -1,0 +1,57 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ bash research/work-items/RE-001-i3925-vaults-deposit-core-narrow/rebuild.sh <empty dir>
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 51.60s
+target 2769 B 606 instructions; rebuild 2766 B 605 instructions; equal in sequence 605; with registers masked 605
+rebuild sha256 bbfe387e71e95fa650fb951128a43ee9eabea178c49a59e58579830b81371b78
+--- node115
++++ rebuild
+@@ -523,3 +523,2 @@
+ mov WORD PTR [rdi+0x10],0x2
+-mov QWORD PTR [rdi],rbx
+ jmp X
+withdraw_check size: 2831 _ZN8p01wg_eq14withdraw_check
+verified 1 windows 2831 bytes 2552 raw-equal; 2551 one-bit changes rejected
+rebuild gives the same 1 bodies
+rc=0
+
+$ bash research/work-items/RE-001-i3925-vaults-deposit-core-narrow/steps.sh <empty dir>
+step 1 baseline:
+target 2769 B 606 instructions; rebuild 2754 B 599 instructions; equal in sequence 504; with registers masked 504
+rebuild sha256 dd036c4432acc80d23ef93611db3cff0d4fe4ba28855241476f97b127b187fd0
+  withdraw_check size: 2831 _ZN8p01wg_eq14withdraw_check
+step 2 transfer_helper:
+target 2769 B 606 instructions; rebuild 2766 B 603 instructions; equal in sequence 485; with registers masked 517
+rebuild sha256 df56c86fa22a54adc16906e899e4f3c2e98d3438f252987176f5906fc94af88d
+  withdraw_check size: 2831 _ZN8p01wg_eq14withdraw_check
+step 3 stubs_do_not_capture_vault:
+target 2769 B 606 instructions; rebuild 2766 B 605 instructions; equal in sequence 560; with registers masked 598
+rebuild sha256 62b8b88259b5745ecb674ce0771167c1210bbee18fe43a5081e590d43e315c0b
+  withdraw_check size: 2831 _ZN8p01wg_eq14withdraw_check
+step 4 context_before_call:
+target 2769 B 606 instructions; rebuild 2766 B 605 instructions; equal in sequence 600; with registers masked 602
+rebuild sha256 3f1c5c2ddda26b57c7adb6d97748f665bf1e3bcd14dffd5a5794e3c84ceb9934
+  withdraw_check size: 2831 _ZN8p01wg_eq14withdraw_check
+step 5 v4_user_first:
+target 2769 B 606 instructions; rebuild 2766 B 605 instructions; equal in sequence 605; with registers masked 605
+rebuild sha256 bbfe387e71e95fa650fb951128a43ee9eabea178c49a59e58579830b81371b78
+  withdraw_check size: 2831 _ZN8p01wg_eq14withdraw_check
+rc=0
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-deposit-core-narrow/compare.py --saved
+target 2769 B 606 instructions; rebuild 2766 B 605 instructions; equal in sequence 605; with registers masked 605
+rebuild sha256 bbfe387e71e95fa650fb951128a43ee9eabea178c49a59e58579830b81371b78
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-deposit-core-narrow/locations.py
+646ebd8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47
+646aa60 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36
+648c1a0 l1/src/vault/mod.rs:401:58
+648c188 l1/src/vault/mod.rs:382:34
+648ba38 l1/src/qtys/mod.rs:847:1
+648ba50 l1/src/qtys/impl_ntl.rs:70:1
+648b9c0 l1/src/qtys/mod.rs:834:1
+64935b0 l1/src/qtys/mod.rs:833:1
+64935e0 l1/src/qtys/mod.rs:834:1
+6493598 l1/src/qtys/impl_ntl.rs:26:1

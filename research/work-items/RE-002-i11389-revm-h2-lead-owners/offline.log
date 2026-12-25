@@ -1,0 +1,87 @@
+$ python3 -B research/work-items/RE-002-i11389-revm-h2-lead-owners/owners.py
+0x433e7a0 22684 crates revm-bytecode,revm-context,revm-context-interface,revm-handler,revm-inspector,revm-interpreter locations 22 callers 0
+0x4345480 22298 crates revm-bytecode,revm-context,revm-context-interface,revm-handler,revm-interpreter locations 21 callers 8
+0x151d0f0 21549 crates h2 locations 34 callers 1
+0x2a66330 17196 crates h2,hyper,tokio locations 32 callers 1
+$ python3 -B research/work-items/RE-002-i11389-revm-h2-lead-owners/owners.py --check
+owners.json reproduces
+0x433e7a0 22684 crates revm-bytecode,revm-context,revm-context-interface,revm-handler,revm-inspector,revm-interpreter locations 22 callers 0
+0x4345480 22298 crates revm-bytecode,revm-context,revm-context-interface,revm-handler,revm-interpreter locations 21 callers 8
+0x151d0f0 21549 crates h2 locations 34 callers 1
+0x2a66330 17196 crates h2,hyper,tokio locations 32 callers 1
+$ python3 -B research/work-items/RE-002-i11389-revm-h2-lead-owners/owners.py --fit <cargo registry src>   (crate sources outside the repo; optional)
+0x433e7a0 revm-bytecode-11.0.1 fit 1 miss 0
+0x433e7a0 revm-bytecode-41.0.0 fit 1 miss 0
+0x433e7a0 revm-bytecode-43.0.0 fit 1 miss 0
+0x433e7a0 revm-context-18.0.3 fit 1 miss 0
+0x433e7a0 revm-context-41.0.0 fit 1 miss 0
+0x433e7a0 revm-context-43.0.3 fit 1 miss 0
+0x433e7a0 revm-context-interface-19.0.3 fit 4 miss 0
+0x433e7a0 revm-context-interface-41.0.0 fit 4 miss 0
+0x433e7a0 revm-context-interface-43.0.2 fit 2 miss 2
+0x433e7a0 revm-handler-20.0.3 fit 10 miss 0
+0x433e7a0 revm-handler-41.0.0 fit 10 miss 0
+0x433e7a0 revm-handler-43.0.3 fit 5 miss 5
+0x433e7a0 revm-inspector-21.0.3 fit 2 miss 0
+0x433e7a0 revm-inspector-41.0.0 fit 2 miss 0
+0x433e7a0 revm-inspector-43.0.3 fit 1 miss 1
+0x433e7a0 revm-interpreter-37.0.3 fit 4 miss 0
+0x433e7a0 revm-interpreter-41.0.0 fit 4 miss 0
+0x433e7a0 revm-interpreter-43.0.2 fit 4 miss 0
+0x4345480 revm-bytecode-11.0.1 fit 1 miss 0
+0x4345480 revm-bytecode-41.0.0 fit 1 miss 0
+0x4345480 revm-bytecode-43.0.0 fit 1 miss 0
+0x4345480 revm-context-18.0.3 fit 2 miss 0
+0x4345480 revm-context-41.0.0 fit 2 miss 0
+0x4345480 revm-context-43.0.3 fit 2 miss 0
+0x4345480 revm-context-interface-19.0.3 fit 4 miss 0
+0x4345480 revm-context-interface-41.0.0 fit 4 miss 0
+0x4345480 revm-context-interface-43.0.2 fit 2 miss 2
+0x4345480 revm-handler-20.0.3 fit 10 miss 0
+0x4345480 revm-handler-41.0.0 fit 10 miss 0
+0x4345480 revm-handler-43.0.3 fit 5 miss 5
+0x4345480 revm-interpreter-37.0.3 fit 4 miss 0
+0x4345480 revm-interpreter-41.0.0 fit 4 miss 0
+0x4345480 revm-interpreter-43.0.2 fit 4 miss 0
+0x151d0f0 h2-0.3.26 fit 34 miss 0
+0x151d0f0 h2-0.3.27 fit 28 miss 6
+0x151d0f0 h2-0.4.11 fit 25 miss 9
+0x151d0f0 h2-0.4.14 fit 21 miss 13
+0x2a66330 h2-0.3.26 fit 17 miss 0
+0x2a66330 h2-0.3.27 fit 17 miss 0
+0x2a66330 h2-0.4.11 fit 8 miss 9
+0x2a66330 h2-0.4.14 fit 6 miss 11
+0x2a66330 hyper-0.14.13 fit 5 miss 8
+0x2a66330 hyper-0.14.14 fit 5 miss 8
+0x2a66330 hyper-0.14.15 fit 6 miss 7
+0x2a66330 hyper-0.14.16 fit 6 miss 7
+0x2a66330 hyper-0.14.17 fit 6 miss 7
+0x2a66330 hyper-0.14.18 fit 6 miss 7
+0x2a66330 hyper-0.14.29 fit 13 miss 0
+0x2a66330 hyper-0.14.32 fit 13 miss 0
+0x2a66330 hyper-1.10.1 fit 2 miss 11
+0x2a66330 hyper-1.13.1 fit 2 miss 11
+0x2a66330 hyper-1.6.0 fit 2 miss 11
+0x2a66330 tokio-1.44.2 fit 2 miss 0
+0x2a66330 tokio-1.45.1 fit 2 miss 0
+0x2a66330 tokio-1.52.3 fit 2 miss 0
+0x2a66330 tokio-1.53.1 fit 2 miss 0
+0x2a66330 tokio-1.54.1 fit 2 miss 0
+0x2a66330 tokio-1.54.2 fit 2 miss 0
+0x2a66330 tokio-1.55.0 fit 2 miss 0
+$ zcat research/work-items/RE-001-node115-function-owners/owners.tsv.gz | grep -E '^0x(433e7a0|4345480|151d0f0|2a66330)\b'
+0x151d0f0	0x152251d	21549	0	lead	crate:h2	library-location	Locations of crate:h2		
+0x2a66330	0x2a6a65c	17196	0	lead	crate:hyper	callers-dependency	all 1 callers		
+0x433e7a0	0x434403c	22684	0	unknown		none	only Locations of several libraries		
+0x4345480	0x434ab9a	22298	0	unknown		none	only Locations of several libraries		
+$ python3 -B research/work-items/RE-002-i11389-revm-h2-lead-owners/owners.py --caller-functions
+0x4345480 site 0x2962151 fn 0x29620e0 984 owners.tsv lead component:assets first-party -
+0x4345480 site 0x2c73778 fn 0x2c71eb0 11193 owners.tsv lead sysroot:std first-party base/src/bucket_guard.rs l1/src/evm/hyper_evm.rs l1/src/exchange/exchange.rs l1/src/qtys/impl_wei.rs l1/src/qtys/mod.rs l1/src/simulate_panic.rs l1/src/spot_meta.rs
+0x4345480 site 0x434c72d fn 0x434bda0 4678 owners.tsv lead component:evm first-party -
+0x4345480 site 0x4353a74 fn 0x4353990 1332 owners.tsv lead component:assets first-party l1/src/spot_meta.rs
+0x4345480 site 0x4353adc fn 0x4353990 1332 owners.tsv lead component:assets first-party l1/src/spot_meta.rs
+0x4345480 site 0x54881a9 fn 0x5486720 12480 owners.tsv lead component:abci first-party base/src/bucket_guard.rs l1/src/evm/hyper_evm.rs l1/src/exchange/exchange.rs l1/src/qtys/impl_wei.rs l1/src/qtys/mod.rs l1/src/simulate_panic.rs l1/src/spot_meta.rs
+0x4345480 site 0x548b2e9 fn 0x54897e0 12544 owners.tsv lead component:abci first-party base/src/bucket_guard.rs l1/src/evm/hyper_evm.rs l1/src/exchange/exchange.rs l1/src/qtys/impl_wei.rs l1/src/qtys/mod.rs l1/src/simulate_panic.rs l1/src/spot_meta.rs
+0x4345480 site 0x5ace3a1 fn 0x5ace330 984 owners.tsv lead component:assets first-party -
+0x151d0f0 site 0x1604d5e fn 0x1604c90 419 owners.tsv proved crate:h2 first-party -
+0x2a66330 site 0x2a64c66 fn 0x2a64be0 571 owners.tsv lead crate:hyper first-party -

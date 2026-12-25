@@ -1,4 +1,5 @@
 import collections
+import hashlib
 import math
 import pathlib
 import struct
@@ -45,6 +46,21 @@ class ImageTests(unittest.TestCase):
             shared.image.exact_fde(T.GATE + 4)
         with self.assertRaises(T.EvidenceError):
             shared.image.offset(shared.image.named[".bss"]["address"] + 8)
+
+    def test_duration_helper_binding(self):
+        # The evaluator and rule list share this hook. Bind it independently
+        # to the full helper compared in RE-011-i3918-precompile-routing/vault-duration.
+        image = Shared.setup().image
+        call = 0x44AB8E9
+        at = image.offset(call)
+        self.assertEqual(image.blob[at:at+2], b"\xff\x15")
+        slot = call + 6 + struct.unpack_from("<i", image.blob, at+2)[0]
+        self.assertEqual(slot, T.SLOT_DURATION)
+        start, end = image.exact_fde(image.relative()[slot])
+        self.assertEqual((start, end), (0x15ED960, 0x15EDB81))
+        body = image.blob[image.offset(start):image.offset(end)]
+        self.assertEqual(hashlib.sha256(body).hexdigest(),
+                         "5df08bc22d9dc4ca7ada201a6f3772b6c2df78611093e2527f575ae01485c42e")
 
     def test_gate_decodes_to_the_end_of_its_frame(self):
         shared = Shared.setup()
@@ -102,11 +118,35 @@ class HandDerivedOutcomes(unittest.TestCase):
         self.assertIn(("time-add", 100, 5, 90000, 0), log)
         self.assertIn(("date-add", 730000, 1), log)
 
-    def test_duration_hook_panics(self):
-        for name in ("duration-negative", "duration-nan", "duration-huge"):
-            self.assertEqual(outcome(name)[0], ("panic", "duration"), name)
-        # a duration above i64::MAX nanoseconds is saturated, so the request date is long before it unlocks
-        self.assertEqual(outcome("duration-saturating")[0], ("err", 0xC))
+    def test_duration_fallback_reaches_time_add(self):
+        # The fallback returns zero or u64::MAX microseconds. The caller
+        # caps the latter at i64::MAX nanoseconds before adding the time.
+        for name in ("duration-negative", "duration-nan"):
+            got, log = outcome(name)
+            self.assertEqual(got[0], "ok", name)
+            self.assertIn(("time-add", 100, 5, 0, 0), log)
+        for name in ("duration-huge", "duration-saturating"):
+            got, log = outcome(name)
+            self.assertEqual(got, ("err", 0xC), name)
+            self.assertIn(("time-add", 100, 5, 9223372036, 854775807), log)
+
+    def test_unlock_at_half_nanosecond_tie(self):
+        shared = Shared.setup()
+        # good_case starts at (730000, 100, 5). The ties after 3600
+        # seconds round down to 976562 ns and up to 2929688 ns.
+        for store in ("deque", "tree"):
+            for k, nanos in ((1, 976562), (3, 2929688)):
+                for offset in (-1, 0, 1):
+                    case = T.good_case(tag=0, store=store, height=0,
+                                       lock_bits=T.bits64(3600 + k / 1024),
+                                       date_in=(730000, 3700, 5 + nanos + offset))
+                    got, log = T.run_case(shared.harness, case)
+                    self.assertEqual((got, log), T.spec_gate(case, shared.constants))
+                    self.assertIn(("time-add", 100, 5, 3600, nanos), log)
+                    if offset < 0:
+                        self.assertEqual(got, ("err", 0xC))
+                    else:
+                        self.assertEqual(got[0], "ok")
 
     def test_kind_and_locked_amount(self):
         self.assertEqual(outcome("tag0-under-locked")[0][1], 0)
@@ -157,9 +197,13 @@ class ModelTests(unittest.TestCase):
     def test_duration_contract(self):
         self.assertEqual(T.model_duration(T.bits64(3600.25)), (3600, 250000000))
         self.assertEqual(T.model_duration(T.bits64(0.0)), (0, 0))
-        for bad in (-0.5, math.nan, math.inf, 2.0 ** 64):
-            with self.assertRaises(T.Panicked):
-                T.model_duration(T.bits64(bad))
+        cutoff = 2.0 ** 64
+        self.assertEqual(T.model_duration(T.bits64(math.nextafter(cutoff, 0))),
+                         ((1 << 64) - 2048, 0))
+        for value in (-0.5, -0.0, math.nan, math.inf, -math.inf, sys.float_info.max):
+            self.assertEqual(T.model_duration(T.bits64(value)), (0, 0))
+        for value in (cutoff, math.nextafter(cutoff, math.inf), 1e300):
+            self.assertEqual(T.model_duration(T.bits64(value)), (18446744073709, 551615000))
 
     def test_time_and_date_contracts(self):
         self.assertEqual(T.model_time_add(86399, 999999999, 0, 1), (0, 0, 86400))
@@ -196,16 +240,20 @@ class RuleListAgreement(unittest.TestCase):
     def test_named_and_random_cases_agree_with_the_bytes(self):
         shared = Shared.setup()
         mismatches, kinds = [], collections.Counter()
+        panics = collections.Counter()
         for index, case in enumerate(T.draw_stream(1200)):
             got, log = T.run_case(shared.harness, case)
             expected = T.spec_gate(case, shared.constants)
             kinds[expected[0][0]] += 1
+            if got[0] == "panic":
+                panics[got[1]] += 1
             if (got, log) != expected:
                 mismatches.append((index, case.name, got, expected[0]))
         self.assertEqual(mismatches, [])
         self.assertGreater(kinds["ok"], 100)
         self.assertGreater(kinds["err"], 400)
-        self.assertGreater(kinds["panic"], 10)
+        # Only exhausted address sets panic in this deterministic stream.
+        self.assertEqual(panics, {"set-exhausted": 10})
 
     def test_every_named_deviation_is_refused(self):
         shared = Shared.setup()
@@ -291,5 +339,53 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+
+class Surrogate0315Test(unittest.TestCase):
+    def test_refuses_malformed_input_0315(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            T.memcmp_result('\ud800', '\ud800')
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            T.memcmp_result(b'a', '\ud800')
+        self.assertEqual(T.memcmp_result(b'\x02', b'\x01'), 1)
+        self.assertEqual(T.memcmp_result(bytearray(b'a'), b'a'), 0)
+
+
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_shadowed_or_dict_stored_slots_refuse(self):
+        # A class attribute shadowing the tag slot, or a tag
+        # parked in a subclass __dict__ beside the unset slot,
+        # supplied the field to spec_gate through attribute
+        # lookup; a plain object crashed raw on the fee read.
+        # Exact stored slots behave the same.
+        class Shadow(T.Case):
+            tag = 1
+
+        class DictCase(T.Case):
+            pass
+
+        def without_tag(cls):
+            # Subclasses add a __dict__, so __class__ cannot be reassigned.
+            source, case = T.fresh_case(default_fee=5), cls.__new__(cls)
+            for name in T.Case.__slots__:
+                if name != "tag":
+                    setattr(case, name, getattr(source, name))
+            return case
+
+        case = T.fresh_case(default_fee=5)
+        self.assertEqual(T.spec_gate(case, {}),
+                         (("err", 0xB), [("fee", bytes(range(1, 21)).hex())]))
+        case = without_tag(Shadow)
+        with self.assertRaises(ValueError):
+            T.spec_gate(case, {})
+        case = without_tag(DictCase)
+        case.__dict__["tag"] = 1
+        with self.assertRaises(ValueError):
+            T.spec_gate(case, {})
+        with self.assertRaises(ValueError):
+            T.spec_gate(object(), {})
 if __name__ == "__main__":
     unittest.main()

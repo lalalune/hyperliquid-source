@@ -1,0 +1,41 @@
+main: 9d073155d1
+$ python3 research/work-items/RE-010-node115-action-wire-locations/locations.py --scan
+0x64304d8 l1/src/action/withdraw3.rs 17 22
+0x643baf0 l1/src/action/user_outcome.rs 55 56
+0x643bb08 l1/src/action/user_outcome.rs 59 26
+0x643bb20 l1/src/action/vault_transfer.rs 27 18
+0x6440748 l1/src/action/vote_global.rs 1504 40
+0x6468c58 l1/src/action/rmp_signable.rs 14 55
+0x6476860 l1/src/action/rmp_signable.rs 14 55
+0x6483fc8 l1/src/action/rmp_signable.rs 14 55
+0x64a4748 l1/src/action/vault_transfer.rs 27 18
+0x64a7f20 l1/src/action/vote_global.rs 1504 40
+0x64abb40 l1/src/action/user_outcome.rs 55 56
+0x64abb58 l1/src/action/user_outcome.rs 59 26
+0x64b6f50 l1/src/action/withdraw3.rs 17 22
+13 Location records name l1/src/action files
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-locations/locations.py --build $TMPDIR/locprobe2
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-locations/locations.py --objects $TMPDIR/locprobe2
+probe Location sections 6 for 13 #115 records
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-locations/locations.py --verify
+0x64304d8 24 B raw_equal True l1/src/action/withdraw3.rs 17 22
+0x643baf0 24 B raw_equal True l1/src/action/user_outcome.rs 55 56
+0x643bb08 24 B raw_equal True l1/src/action/user_outcome.rs 59 26
+0x643bb20 24 B raw_equal True l1/src/action/vault_transfer.rs 27 18
+0x6440748 24 B raw_equal True l1/src/action/vote_global.rs 1504 40
+0x6468c58 24 B raw_equal True l1/src/action/rmp_signable.rs 14 55
+0x6476860 24 B raw_equal True l1/src/action/rmp_signable.rs 14 55
+0x6483fc8 24 B raw_equal True l1/src/action/rmp_signable.rs 14 55
+0x64a4748 24 B raw_equal True l1/src/action/vault_transfer.rs 27 18
+0x64a7f20 24 B raw_equal True l1/src/action/vote_global.rs 1504 40
+0x64abb40 24 B raw_equal True l1/src/action/user_outcome.rs 55 56
+0x64abb58 24 B raw_equal True l1/src/action/user_outcome.rs 59 26
+0x64b6f50 24 B raw_equal True l1/src/action/withdraw3.rs 17 22
+13 of 13 records raw-equal, 312 B
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-locations/locations.py --register
+registered 13 data windows 312 B
+exit 0

@@ -289,6 +289,23 @@ def test_respelled_header_node_field_keys_refuse():
         _chain(["a"]), lambda *a: (3, 4), 0, 0) == (3, 4)
 
 
+def test_exploding_repr_callee_components_refuse():
+    # A non-integer scaled/clamped component whose __repr__ raises
+    # must still refuse with ValueError, not leak the repr error.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    for pair in ((Boom(), 1), (1, Boom())):
+        try:
+            list_scaled_pair_sum(_chain(["a"]), lambda *a: pair, 0, 0)
+            raise AssertionError("exploding-repr component did not raise")
+        except ValueError:
+            pass
+    assert list_scaled_pair_sum(
+        _chain(["a"]), lambda *a: (5, 7), 0, 0) == (5, 7)
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
@@ -296,6 +313,28 @@ def _run():
         test()
         print("ok", test.__name__)
     print("all", len(tests), "tests passed")
+
+
+
+def test_reloads_next_node_after_callee_call():
+    # 0x5f130cf (`mov (%rbx),%rbx`) executes AFTER `call 5f09a50` (0x5f130ca),
+    # so a callee mutating node.next_node redirects the next iteration.
+    header = ListHeader()
+    n3 = ListNode("c", header)
+    n2 = ListNode("b", n3)
+    n1 = ListNode("a", n2)
+    header.first = n1
+    visited = []
+
+    def pair_total(payload, arg1, arg2):
+        visited.append(payload)
+        if payload == "a":
+            n1.next_node = n3
+            return (10, 2)
+        return (5, 3)
+
+    assert list_scaled_pair_sum(header, pair_total, 0, 0) == (15, 5)
+    assert visited == ["a", "c"]
 
 
 if __name__ == "__main__":

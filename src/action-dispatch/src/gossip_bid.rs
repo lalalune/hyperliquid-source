@@ -22,7 +22,7 @@ pub struct Slot {
 }
 
 impl Slot {
-    fn quote(&self, now: Option<Moment>) -> Result<u64, DispatchError> {
+    pub fn quote(&self, now: Option<Moment>) -> Result<u64, DispatchError> {
         use DispatchError::{InvalidAuctionTime, MissingTime, Rejected};
         if self.paid.is_some() {
             return Err(Rejected(0x18c));

@@ -1,0 +1,61 @@
+diff -ru a/deploy.rs b/deploy.rs
+--- a/deploy.rs
++++ b/deploy.rs
+@@ -192,6 +192,11 @@
+ pub mod spot_deploy {
+     use super::*;
+ 
++    pub fn hold<T>(spec: Unvalidated<TokenSpec>, f: fn(T) -> T, t: T) -> (Unvalidated<TokenSpec>, T) {
++        let t = f(t);
++        (spec, t)
++    }
++
+     #[derive(Deserialize)]
+     #[serde(rename_all = "camelCase")]
+     pub struct TokenSpec {
+@@ -214,14 +219,16 @@
+     pub enum SpotDeployAction {
+         RegisterToken(Unvalidated<TokenSpec>),
+         RegisterToken2 {
+-            spec: TokenSpec,
++            spec: Unvalidated<TokenSpec>,
+             max_gas: Unvalidated<u64>,
++            #[serde(default)]
+             full_name: Option<UnvalidatedString>,
+         },
+         UserGenesis {
+             token: Unvalidated<Token>,
+             user_and_wei: UnvalidatedVec<(User, UnvalidatedString)>,
+             existing_token_and_wei: UnvalidatedVec<(Unvalidated<Token>, UnvalidatedString)>,
++            #[serde(default)]
+             blacklist_users: Option<UnvalidatedVec<(User, bool)>>,
+         },
+         Genesis {
+@@ -234,11 +241,12 @@
+             tokens: SideMap<Unvalidated<Token>>,
+         },
+         RegisterHyperliquidity {
+-            spot: Unvalidated<u64>,
++            spot: Unvalidated<usize>,
+             start_px: Decimal,
+             order_sz: Decimal,
+-            n_orders: Unvalidated<u64>,
+-            n_seeded_levels: Option<Unvalidated<u64>>,
++            n_orders: Unvalidated<usize>,
++            #[serde(default)]
++            n_seeded_levels: Option<Unvalidated<usize>>,
+         },
+         RequestEvmContract {
+             token: Unvalidated<Token>,
+diff -ru a/outcome.rs b/outcome.rs
+--- a/outcome.rs
++++ b/outcome.rs
+@@ -10,7 +10,7 @@
+ 
+ /// One value for each side: names of an outcome, or the tokens of a spot pair.
+ #[derive(PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+-pub struct SideMap<T = UnvalidatedString>(pub (T, T));
++pub struct SideMap<T = UnvalidatedString>(pub [T; 2]);
+ 
+ #[derive(PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+ pub struct UnvalidatedOutcomeNameAndDescription(pub UnvalidatedString, pub UnvalidatedString);

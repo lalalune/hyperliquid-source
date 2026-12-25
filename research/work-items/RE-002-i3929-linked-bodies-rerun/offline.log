@@ -591,3 +591,106 @@ layout: our .bss symbols reached at two or more offsets 86 with differing #115 o
 ## llvm-nm (release): empty_operand_list copies, and the function at 0x8701d6 that references 0x10b19b0
 131
 00000000008701c0 t _GLOBAL__sub_I_convenience.cc
+
+## round 6: padding exception (resolve.py constants=full; --no-pad-constants = constants=short). Same a0165e0944 builds:
+f554630097c36d55e43e7ccb5ecfda0378cf96ce500119a55160fe530204505f  work/keep/hl-node-rel-a0165e0944
+152d76962e5cc26d025a5e5491568c3bd43b246b1b16579f1d8938e91c8f9e3b  work/keep/hl-node-thin-a0165e0944
+## checkout 76c7c99a26 (origin/main 7cb16a3b8c + this packet), registry 23,458 first-party windows; python 3.12.3, capstone 5.0.7
+## rerun.py --controls work/keep/hl-node-rel-a0165e0944
+control original resolution: 2183 lost (expected > 0 on a build that links C++)
+control patched self-match: 20811 bodies, 0 lost
+control flip fdeless symbol 0x1071220: 217 lost, 217 expected, ok
+control flip inside host 0xb953c0: 3 lost, 3 expected, ok
+control flip byte 4 of .rodata 0x103a5e b'basic_st' (297 direct referrers), full constants: 2305 lost, 2305 expected, ok
+control flip byte 4 of .rodata 0x103a5e b'basic_st' (297 direct referrers), prefix constants: 0 lost, 0 expected, ok
+control flip byte 0xfc97b after the 1-byte constant 0xfc97a b'\x00 is ' (595 direct referrers), full constants: 25 lost, 25 expected, ok
+control flip byte 0xfc97b after the 1-byte constant 0xfc97a b'\x00 is ' (595 direct referrers), full4 constants: 9461 lost, 9461 expected, ok
+control padding: literal 0x135ad8 b'basic_string: construction from null is not valid\x00\x00\x00\x00\x00\x00\x00' (99 direct referrers), content 49 bytes, next reference +56, flip padding byte 0x135b0f
+control padding, no boundary added, full constants: 2383 lost, 2383 expected, ok
+control padding, no boundary added, short constants: 2383 lost, 2383 expected, ok
+control padding, target boundary 0x135b0f (padding), full constants: 0 lost, 0 expected, ok
+control padding, target boundary 0x135b0f (padding), short constants: 2383 lost, 2383 expected, ok
+control padding, target boundary 0x135b08 (inside the literal), full constants: 2383 lost, 2383 expected, ok
+control flip object byte 0x1074df8 (object 0x1074df8), relocs data: 483 lost, 483 expected, ok
+control flip object byte 0x1074df8 (object 0x1074df8), section data: 0 lost, 0 expected, ok
+control redirect slot 0x1074e10 (object 0x1074df8) 0xfab4b0 -> 0xfab4d0, relocs data: 483 lost, 483 expected, ok
+control redirect slot 0x1074e10 (object 0x1074df8) 0xfab4b0 -> 0xfab4d0, section data: 0 lost, 0 expected, ok
+## padding_control alone, ThinLTO (work/padctl.py: self-match, referrers, padding_control)
+self lost 0 61.90088486671448
+control padding: literal 0xed6ed b'size overflow\x00\x00\x00\x00\x00\x00' (139 direct referrers), content 13 bytes, next reference +19, flip padding byte 0xed6ff
+control padding, no boundary added, full constants: 309 lost, 309 expected, ok
+control padding, no boundary added, short constants: 309 lost, 309 expected, ok
+control padding, target boundary 0xed6ff (padding), full constants: 0 lost, 0 expected, ok
+control padding, target boundary 0xed6ff (padding), short constants: 309 lost, 309 expected, ok
+control padding, target boundary 0xed6f9 (inside the literal), full constants: 309 lost, 309 expected, ok
+failures 0 267.5658669471741
+## rerun.py --run release=... thin-lto=... (written to records.json)
+358 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2717, 'bytes': 2098044, 'masked': 175, 'masked_bytes': 63014, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..SettleOutcomeArgs$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN251_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN270_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3SchemaInput$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN321_$LT$$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..spot_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..spot_deploy..SpotDeployAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN69_$LT$global_constants..chain..Chain$u20$as$u20$core..fmt..Display$GT$3fmtE'] lost []
+release registered first-party windows reached {'masked': 628, 'consistent': 32} of 23458
+thin-lto first-party now {'functions': 2384, 'bytes': 2179727, 'masked': 154, 'masked_bytes': 63719, 'consistent': 18, 'consistent_bytes': 4682}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..SettleOutcomeArgs$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN251_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN270_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3SchemaInput$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN321_$LT$$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..spot_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..spot_deploy..SpotDeployAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN69_$LT$global_constants..chain..Chain$u20$as$u20$core..fmt..Display$GT$3fmtE', '_ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmtE'] lost ['_ZN71_$LT$node115_db..rocks_db..RocksDbShard$u20$as$u20$core..fmt..Debug$GT$3fmtE']
+thin-lto registered first-party windows reached {'masked': 2321, 'consistent': 427} of 23458
+## rerun.py --no-pad-constants --run ... (not written; records.json restored)
+348 recorded first-party body placements replayed on #115
+release first-party now {'functions': 2717, 'bytes': 2098044, 'masked': 175, 'masked_bytes': 63014, 'consistent': 15, 'consistent_bytes': 4493}
+release first-party in original packet {'functions': 1451, 'bytes': 1179928, 'masked': 19, 'masked_bytes': 5836, 'consistent': 4, 'consistent_bytes': 2403}
+release with references corresponding: gained ['_ZN12node115_base4time11unix_millisE', '_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..SettleOutcomeArgs$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN251_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN270_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3SchemaInput$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN321_$LT$$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..spot_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..spot_deploy..SpotDeployAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN69_$LT$global_constants..chain..Chain$u20$as$u20$core..fmt..Display$GT$3fmtE'] lost []
+release registered first-party windows reached {'masked': 628, 'consistent': 32} of 23458
+thin-lto first-party now {'functions': 2384, 'bytes': 2179727, 'masked': 154, 'masked_bytes': 63719, 'consistent': 17, 'consistent_bytes': 4562}
+thin-lto first-party in original packet {'functions': 1325, 'bytes': 1204124, 'masked': 29, 'masked_bytes': 7508, 'consistent': 8, 'consistent_bytes': 2608}
+thin-lto with references corresponding: gained ['_ZN237_$LT$node115_alt_trading_action_deserialize..types.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..types..EthEventId$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN248_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..SettleOutcomeArgs$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN251_$LT$node115_alt_trading_action_deserialize..outcome.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..outcome..RegisterTemplateArgs$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN270_$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3SchemaInput$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN321_$LT$$LT$node115_alt_trading_action_deserialize..vote_global.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..vote_global..VoteGlobalAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..hip3_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..hip3_deploy..Hip3DeployAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN337_$LT$$LT$node115_alt_trading_action_deserialize..deploy..spot_deploy.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$node115_alt_trading_action_deserialize..deploy..spot_deploy..SpotDeployAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$..visit_enum..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_strE', '_ZN69_$LT$global_constants..chain..Chain$u20$as$u20$core..fmt..Display$GT$3fmtE', '_ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmtE'] lost ['_ZN71_$LT$node115_db..rocks_db..RocksDbShard$u20$as$u20$core..fmt..Debug$GT$3fmtE']
+thin-lto registered first-party windows reached {'masked': 2321, 'consistent': 419} of 23458
+## pad_gained.py work/keep/hl-node-rel-a0165e0944
+pairs kept by the padding exception, removed by the round-5 rule: 63 bodies 7
+pairs removed by the padding exception, kept by the round-5 rule: 0
+62 direct: a padded constant
+     ('0xd0adf0', '0x620d9b0', '0x151a40', '0x9809a0', 32, 64, b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x80\xc0\xe0\xf0\xf8\xfc\xfe\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x80\xc0\xe0\xf0\xf8\xfc\xfe\x01\xff\x04\x00\x01\x00\xff\x00\x02\xff\x05\x00\x02\x00\xff\x00\x03\xff\x06\x00\x03\x00\xff\x00\x04\xff\x07\x00\x04\x00\xff\x00')
+     ('0xd7ad20', '0x627c8c0', '0x153f00', '0x982e00', 36, 48, b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x01\x01\x01\x02\x02\x03\x03\x04\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x01\x01\x01\x02\x02\x03\x03\x04\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\\\x8b\x90\x05\x0c\x8c\x90\x05\\\x8c\x90\x05')
+     ('0xf4bd10', '0x632b340', '0x13e018', '0x96c498', 48, 72, b'rustsecp256k1_v0_10_0_context_is_proper(ctx)\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', b'rustsecp256k1_v0_10_0_context_is_proper(ctx)\x00\x00\x00\x00rustsecp256k1_v0_11_cont')
+     ('0x1055690', '0x16cfe80', '0x28a7f9', '0x47cd37', 40, 47, b'description() is deprecated; use Display\x00\x00\x00\x00\x00\x00\x00', b'description() is deprecated; use Displaycalled ')
+     ('0x1055690', '0x1727180', '0x28a7f9', '0x47efbc', 40, 47, b'description() is deprecated; use Display\x00\x00\x00\x00\x00\x00\x00', b'description() is deprecated; use Displaysize ov')
+     ('0x1055690', '0x2e69380', '0x28a7f9', '0x61c92b', 40, 47, b'description() is deprecated; use Display\x00\x00\x00\x00\x00\x00\x00', b'description() is deprecated; use Displaycalled ')
+     ('0x1055690', '0x2e83000', '0x28a7f9', '0x620eba', 40, 47, b'description() is deprecated; use Display\x00\x00\x00\x00\x00\x00\x00', b'description() is deprecated; use Displaycalled ')
+     ('0x1055690', '0x1436790', '0x28a7f9', '0x458c2e', 40, 47, b'description() is deprecated; use Display\x00\x00\x00\x00\x00\x00\x00', b'description() is deprecated; use DisplayInvalid')
+1 indirect: through a callee, object or object slot
+distinct padded constant pairs (ours, #115) met directly: 35
+0x9672a0 pairs round-5 rule [] padding exception []
+## pad_gained.py work/keep/hl-node-thin-a0165e0944
+pairs kept by the padding exception, removed by the round-5 rule: 152 bodies 14
+pairs removed by the padding exception, kept by the round-5 rule: 0
+149 direct: a padded constant
+     ('0x455860', '0x5c4e0a0', '0xed6af', '0x944feb', 11, 13, b'LayoutError\x00\x00', b'LayoutErrorca')
+     ('0x455860', '0x5c4e220', '0xed6af', '0x945021', 11, 13, b'LayoutError\x00\x00', b'LayoutErrorca')
+     ('0x455860', '0x161bbd0', '0xed6af', '0x46af76', 11, 13, b'LayoutError\x00\x00', b'LayoutErrorca')
+     ('0x455860', '0x5c4de70', '0xed6af', '0x944e48', 11, 13, b'LayoutError\x00\x00', b'LayoutErrorca')
+     ('0x710e10', '0x14ce760', '0x106d89', '0x464cab', 5, 7, b'[...]\x00\x00', b'[...]\t\x00')
+     ('0x710e10', '0x41ca900', '0x106d89', '0x7c7014', 5, 7, b'[...]\x00\x00', b'[...]In')
+     ('0x710e10', '0x582a220', '0x106d89', '0x9365e2', 5, 7, b'[...]\x00\x00', b'[...]Co')
+     ('0x710e10', '0x2600610', '0x106d89', '0x5f2605', 5, 7, b'[...]\x00\x00', b'[...]js')
+3 indirect: through a callee, object or object slot
+distinct padded constant pairs (ours, #115) met directly: 92
+0x9672a0 pairs round-5 rule [] padding exception ['0x14ce760', '0x41ca900', '0x582a220', '0x2600610', '0x4769f70', '0x16e4190']
+## trace_pair.py work/keep/hl-node-thin-a0165e0944 LimitedDisplay 0x16e4190
+6 bodies named *LimitedDisplay*; 0 not decoded
+0x710e10 (120 B) _ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h0280ea78ffbf38abE
+  vs #115 0x16e4190 (120 B): first=True final=True
+  +0x1a: ours 0x108db90 ('function', 4787568) | #115 0x64e0120 ('function', 23627552) ok
+  +0x26: ours 0x106ad88 ('object', <Elf>, 172 | #115 0x640afa8 ('object', <Elf>, 104 ok
+  +0x2d: ours 0xd53f3 ('data', '.rodata') | #115 0x43b857 ('data', '.rodata') ok
+  +0x3d: ours 0x108cdf8 ('function', 4755008) | #115 0x64df6f0 ('function', 23594240) ok
+  +0x67: ours 0x106d89 ('data', '.rodata') | #115 0x47d194 ('data', '.rodata') ok
+0x9670a0 (120 B) _ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h880b32021883d8efE: no masked pair with 0x16e4190
+0x967120 (120 B) _ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h95802292057f3b9cE: no masked pair with 0x16e4190
+0x9671a0 (120 B) _ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hc6bf54730fcc750fE: no masked pair with 0x16e4190
+0x967220 (120 B) _ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17hd01ccce132df2975E: no masked pair with 0x16e4190
+0x9672a0 (120 B) _ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h8ea7fab7d2da9ff4E
+  vs #115 0x16e4190 (120 B): first=True final=True
+  +0x1a: ours 0x108db90 ('function', 4787568) | #115 0x64e0120 ('function', 23627552) ok
+  +0x26: ours 0x1074fd0 ('object', <Elf>, 172 | #115 0x640afa8 ('object', <Elf>, 104 ok
+  +0x2d: ours 0xd53f3 ('data', '.rodata') | #115 0x43b857 ('data', '.rodata') ok
+  +0x3d: ours 0x108cdf8 ('function', 4755008) | #115 0x64df6f0 ('function', 23594240) ok
+  +0x67: ours 0x116d5e ('data', '.rodata') | #115 0x47d194 ('data', '.rodata') ok

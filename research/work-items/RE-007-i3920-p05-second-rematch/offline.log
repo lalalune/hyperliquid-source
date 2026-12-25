@@ -1,0 +1,14 @@
+$ bash research/work-items/RE-007-i3920-p05-second-rematch/build.sh $d   (d=fresh empty dir)
+    Finished `release` profile [optimized] target(s) in 57.04s
+$ python3 -B research/work-items/RE-007-i3920-p05-second-rematch/census.py --write $d/release/deps
+('exchange', '') 1 2641
+('foundation', '') 1 3782
+windows 2 bytes 6423 {'already registered': 12326}
+$ python3 -B research/work-items/RE-007-i3920-p05-second-rematch/census.py --names $d/release/deps
+named 2 of 2
+$ python3 -B research/work-items/RE-007-i3920-p05-second-rematch/census.py --verify --rebuild $d/release/deps
+verified 2 windows 6423 bytes 5897 raw-equal
+$ python3 -B -m unittest tests/test_dex_registry_p05_second_rematch_115.py
+Ran 5 tests in 0.241s
+
+OK

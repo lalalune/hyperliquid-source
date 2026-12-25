@@ -1,0 +1,19 @@
+
+running 1 test
+18852 dispatches, 5376 mismatched outcomes or call counts
+
+thread 'inline_tuple_admission' (48855) panicked at tests/address_admission.rs:77:5:
+assertion `left == right` failed
+  left: 5376
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+inline_tuple_admission --- FAILED
+
+failures:
+
+failures:
+    inline_tuple_admission
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test address_admission`

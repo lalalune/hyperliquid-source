@@ -1,0 +1,15 @@
+[workspace]
+[package]
+name = "outcome-eq-units"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[features]
+names-unit = []
+[dependencies]
+base-types = { path = "base-types" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true

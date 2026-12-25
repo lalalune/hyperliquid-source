@@ -34,6 +34,12 @@ from artifacts import ROOT, check, manifest_item
 from elf_index import sections
 from fde_extents import fde_extents
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-info-user-ip-future-115'
@@ -123,6 +129,7 @@ def read_va(data, va, size):
     # Exact types only: a bytes subclass can override __getitem__ to return
     # fabricated instruction bytes, and an int subclass/bool is not a native
     # address or size spelling.
+    _require_fields('sections')
     if type(data) is not bytes or type(va) is not int or type(size) is not int:
         raise ValueError('data, va and size must be exact bytes/int/int')
     if not 0 <= va or size < 0 or va + size > 1 << 64:
@@ -136,6 +143,7 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    _require_fields('read_va')
     if type(expect) is not str or not expect or len(expect) % 2:
         raise ValueError('expect must be a non-empty exact hex str')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
@@ -143,6 +151,7 @@ def fixed(data, va, expect):
 
 
 def rip_target(data, va, prefix, length):
+    _require_fields('read_va', 'struct')
     if type(prefix) is not bytes or type(length) is not int:
         raise ValueError('prefix and length must be exact bytes/int')
     if length < len(prefix) + 4:
@@ -157,6 +166,7 @@ def rip_target(data, va, prefix, length):
 
 
 def relative_relocations(data):
+    _require_fields('sections', 'struct')
     if type(data) is not bytes:
         raise ValueError('data must be exact bytes')
     rel = {}
@@ -170,6 +180,7 @@ def relative_relocations(data):
 
 
 def location(data, rel, va):
+    _require_fields('read_va', 'struct')
     if type(va) is not int or not 0 <= va <= (1 << 64) - 24:
         raise ValueError('va must be an exact qword int')
     if type(rel) is not dict:
@@ -198,6 +209,7 @@ def _exact_field(record, name):
 
 
 def extent(fdes, va):
+    _require_fields('_exact_field')
     if type(va) is not int or not 0 <= va < 1 << 64:
         raise ValueError('va must be an exact qword int')
     if type(fdes) is not list:
@@ -216,6 +228,7 @@ def extent(fdes, va):
 
 
 def lea_refs(data, lo, hi, target):
+    _require_fields('re', 'read_va', 'struct')
     if type(lo) is not int or type(hi) is not int or type(target) is not int:
         raise ValueError('lo, hi and target must be exact ints')
     if not 0 <= lo <= hi <= 1 << 64 or not 0 <= target < 1 << 64:
@@ -230,15 +243,25 @@ def lea_refs(data, lo, hi, target):
 
 
 def jump_table(data, base, count):
+    _require_fields('read_va', 'struct')
     if type(base) is not int or type(count) is not int:
         raise ValueError('base and count must be exact ints')
     if count <= 0 or not 0 <= base or base + 4 * count > 1 << 64:
         raise ValueError('base and count must span a qword address range')
-    return [base + v for v in struct.unpack('<%di' % count, read_va(data, base, 4 * count))]
+    targets = [base + v for v in struct.unpack('<%di' % count, read_va(data, base, 4 * count))]
+    # Entries are signed disp32 offsets from the table base, so a
+    # mutated entry can land below zero (or past the qword top):
+    # that is not an address the native jump can take, and bind()
+    # rendered it into the evidence as a negative hex target.
+    # rip_target already refuses non-qword targets the same way.
+    if any(not 0 <= target < 1 << 64 for target in targets):
+        raise ValueError('jump table entries must be qword addresses')
+    return targets
 
 
 def flag_byte_census(data, lo, hi):
     """Every `[rbx+disp32]` operand (mod 10, rm 011) naming one of FLAG_BYTES, with the two bytes before ModRM."""
+    _require_fields('FLAG_BYTES', 're', 'read_va', 'struct')
     if type(lo) is not int or type(hi) is not int:
         raise ValueError('lo and hi must be exact ints')
     if not 0 <= lo <= hi <= 1 << 64:
@@ -255,6 +278,7 @@ def flag_byte_census(data, lo, hi):
 
 def rsp10_census(data, lo, hi):
     """Every `[rsp+0x10]` operand (mod 01, rm 100, SIB 0x24, disp8 0x10), with the two bytes before ModRM."""
+    _require_fields('re', 'read_va')
     if type(lo) is not int or type(hi) is not int:
         raise ValueError('lo and hi must be exact ints')
     if not 0 <= lo <= hi <= 1 << 64:
@@ -276,6 +300,7 @@ EXPECTED_FLAG_STORES = [('0x2e3f7e4', '0x6da', 'mov word [rbx+0x6da], 0'),
 
 
 def bind(data, fdes):
+    _require_fields('EXPECTED_FLAG_STORES', 'FIXED', 'HANDLER', 'HANDLER_TABLES', 'INNER', 'INNER_TABLE', 'LOC_INNER', 'LOC_OUTER', 'LOC_SLEEP', 'LOC_STD_TIME', 'LOC_TIME', 'LOC_TIMER', 'OUTER', 'OUTER_TABLE', 'PANIC_FMT', 'PANIC_FMT_SLOT', 'POLL', 'POLL_SLOT', 'REFERENCES', 'RELATIVE', 'SECONDS', 'SHA256', 'SPANS', 'STORE_OPCODES', 'TIMER', 'TIMER_SLOT', 'extent', 'fixed', 'flag_byte_census', 'jump_table', 'lea_refs', 'location', 'read_va', 'relative_relocations', 'rip_target', 'rsp10_census', 'struct')
     if type(data) is not bytes or type(fdes) is not list:
         raise ValueError('bind requires exact bytes data and list fdes')
     for va, expect in FIXED.items():
@@ -369,11 +394,35 @@ def bind(data, fdes):
     }
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    _require_fields('_refuse_surrogate_text')
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _require_fields('_refuse_surrogate_text', 'json')
+    _refuse_surrogate_text(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'fde_extents', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:

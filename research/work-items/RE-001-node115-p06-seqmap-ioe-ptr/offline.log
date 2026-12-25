@@ -1,0 +1,23 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ diff of harness/l/src/exch.rs against RE-001-node115-foundation-p07-seqmap-rmp-readers (the only source change)
+21c21
+<     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+---
+>     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> { std::hint::black_box(core::ptr::drop_in_place::<std::io::Error> as *const ());
++ (cd research/work-items/RE-001-node115-p06-seqmap-ioe-ptr/harness && CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --target-dir $TMPDIR/sqb)
+    Finished `release` profile [optimized] target(s) in 2m 23s
++ python3 research/work-items/RE-001-node115-p06-seqmap-ioe-ptr/census.py --packet research/work-items/RE-001-node115-p06-seqmap-ioe-ptr --write $TMPDIR/sqb/release/deps
+('foundation', 'rust-core') 19 5974
+windows 19 bytes 5974 {'operand or attribution check': 2}
++ python3 research/work-items/RE-001-node115-p06-seqmap-ioe-ptr/census.py --packet research/work-items/RE-001-node115-p06-seqmap-ioe-ptr --register
+registered research/byte-windows/p06-seqmap-ioe-ptr.json 19 windows
++ python3 research/work-items/RE-001-node115-p06-seqmap-ioe-ptr/census.py --packet research/work-items/RE-001-node115-p06-seqmap-ioe-ptr --verify --rebuild $TMPDIR/sqb/release/deps
+verified 19 windows 5974 bytes 5282 raw-equal
++ overlaps.py (must print nothing)

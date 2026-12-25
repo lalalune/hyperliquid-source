@@ -1,0 +1,45 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rayon-1.10.0 lock b418a60154510ca1a002a752ca9714984e21e4241e804d32555251faf8b78ffa
+rayon-core-1.12.1 lock 1465873a3dfdaa8ae7cb14b4383657caab0b3e8a0aa9ae8e04b044854c8dfce2
+checked files 125 job.rs 06de0c2add2e303b6383bf11f5f0d75775c1efe6aa7bc16de3992117f1012f09
+3 src/iter/collect/consumer.rs 18 9 assert!(vec.capacity() - start >= len);
+3 src/iter/collect/consumer.rs 18 17 vec.capacity() - start >= len);
+3 src/iter/collect/consumer.rs 97 13 assert!(index <= len);
+3 src/iter/collect/consumer.rs 126 9 assert!(
+3 src/iter/collect/consumer.rs 180 17 left.total_len += right.total_len;
+3 src/iter/collect/consumer.rs 181 17 left.initialized_len += right.release_ownership();
+3 src/iter/collect/mod.rs 100 5 assert!(
+3 src/iter/enumerate.rs 109 19 self.offset + base.len();
+3 src/iter/enumerate.rs 129 25 self.offset + index,
+2 src/iter/find_first_last/mod.rs 147 22 old_lower_bound + ((self.upper_bound - old_lower_bound) / 2);
+2 src/iter/find_first_last/mod.rs 147 41 (self.upper_bound - old_lower_bound) / 2);
+4 src/iter/plumbing/mod.rs 427 25 len - mid,
+1 src/range.rs 286 1 indexed_range_impl! {usize}
+3 src/slice/mod.rs 843 40 split_at(index);
+4 src/slice/mod.rs 984 40 split_at_mut(index);
+4 src/vec.rs 171 34 start + tail_len);
+4 src/vec.rs 197 9 assert!(vec.capacity() - start >= len);
+4 src/vec.rs 221 35 split_at_mut(index);
+0x64df830 -> 0x1680c10 0x46e992 called `Option::unwrap()` on a `None` value
+0x64df848 -> 0x1681e40 0x46eb80 attempt to subtract with overflow
+rustc 1.95.0 (59807616e 2026-04-14) -O -C overflow-checks=yes --emit=obj
+probe bytes 172 4156534883ec184889f3488b0e4885c9745f4989fe488b7b104c8b4b18488b43204c8b4308488b733848897424100f1043280f290424488b31492b307242488b0f4c8b47084989e20fb6d24c89f7415250e8000000004883c4104883c3404889dfe8000000004c89f04883c4185b415ec3488d3d00000000ff1500000000eb0d488d3d00000000ff15000000000f0b4989c64883c3404889dfe8000000004c89f7e800000000ff1500000000 rel32 offsets [82, 98, 116, 122, 131, 137, 154, 162, 168]
+caller 0x35c8800 0x35c8b8d mov edx, 1 -> 0x35c5730
+caller 0x3b86810 0x3b86b8f xor edx, edx -> 0x35c5730
+0x35c5730 4156534883ec184889f3488b064885c07462488b4b08488b30482b3172654989fe488b43104c8b4b184c8b5320488d7b28488b084c8b4008488b471048894424100f10070f2904244889e00fb6d24c89f7504152e8f7c38f004883c4104883c3404889dfe8b70311004c89f04883c4185b415ec3488d3db5fde902ff157fa0f102eb0d488d3d2e36ea02ff1588a0f1020f0b4989c64883c3404889dfe87f0311004c89f7e877b2e202ff15e19cf102
+refs 0x54->0x3ec1b80 0x64->0x36d5b50 0x74->0x6465560 0x7b->0x64df830 0x83->0x6468de8 0x8a->0x64df848 0x9c->0x36d5b50 0xa4->0x63f0a50 0xa9->0x64df4c0
+helper 0x3ec1b80 593 split sites 0x646f030 0x6467a28 cleanup 0x36d5b50 487
+suffix raw equal 58 /91, unmasked equal 55/55, whole body mismatch 175 vs 172
+caller 0x35c9c80 0x35ca00e mov edx, 1 -> 0x35c57e0
+caller 0x3b87c20 0x3b87f9f xor edx, edx -> 0x35c57e0
+0x35c57e0 4156534883ec184889f3488b064885c07462488b4b08488b30482b3172654989fe488b43104c8b4b184c8b5320488d7b28488b084c8b4008488b471048894424100f10070f2904244889e00fb6d24c89f7504152e8d7848f004883c4104883c3404889dfe877ed10004c89f04883c4185b415ec3488d3d05fde902ff15cf9ff102eb0d488d3d7e35ea02ff15d89ff1020f0b4989c64883c3404889dfe83fed10004c89f7e8c7b1e202ff15319cf102
+refs 0x54->0x3ebdd10 0x64->0x36d45c0 0x74->0x6465560 0x7b->0x64df830 0x83->0x6468de8 0x8a->0x64df848 0x9c->0x36d45c0 0xa4->0x63f0a50 0xa9->0x64df4c0
+helper 0x3ebdd10 596 split sites 0x646f030 0x6467a28 cleanup 0x36d45c0 273
+suffix raw equal 58 /91, unmasked equal 55/55, whole body mismatch 175 vs 172
+caller 0x35c8ce0 0x35c9042 mov edx, 1 -> 0x35c5ba0
+caller 0x3b86cd0 0x3b8704f xor edx, edx -> 0x35c5ba0
+0x35c5ba0 4156534883ec184889f3488b064885c07462488b4b08488b30482b3172654989fe488b43104c8b4b184c8b5320488d7b28488b084c8b4008488b471048894424100f10070f2904244889e00fb6d24c89f7504152e857b78f004883c4104883c3404889dfe8274011004c89f04883c4185b415ec3488d3d45f9e902ff150f9cf102eb0d488d3dbe31ea02ff15189cf1020f0b4989c64883c3404889dfe8ef3f11004c89f7e807aee202ff157198f102
+refs 0x54->0x3ec1350 0x64->0x36d9c30 0x74->0x6465560 0x7b->0x64df830 0x83->0x6468de8 0x8a->0x64df848 0x9c->0x36d9c30 0xa4->0x63f0a50 0xa9->0x64df4c0
+helper 0x3ec1350 585 split sites 0x646f030 0x6467a28 cleanup 0x36d9c30 252
+suffix raw equal 58 /91, unmasked equal 55/55, whole body mismatch 175 vs 172
+PASS rejected inverted subtraction guard at 0x35c574c

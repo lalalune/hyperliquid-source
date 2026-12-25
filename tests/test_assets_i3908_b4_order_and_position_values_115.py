@@ -33,8 +33,8 @@ class AssetsI3908B4OrderAndPositionTest(unittest.TestCase):
 
     def test_verifier_passes(self):
         n, total, raw = self.census.verify(quiet=True)
-        self.assertEqual(n, 5)
-        self.assertEqual(total, 1519)
+        self.assertEqual(n, 8)
+        self.assertEqual(total, 2579)
         self.assertEqual(n, self.doc['summary']['windows'])
         self.assertEqual(total, self.doc['summary']['bytes'])
         self.assertEqual(raw, self.doc['summary']['raw_equal_bytes'])
@@ -117,6 +117,7 @@ class AssetsI3908B4OrderAndPositionTest(unittest.TestCase):
         staged = dict(base)
         staged['evidence_sha256'] = ev
         staged['windows'] = wins
+        (ROOT / 'work').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='i3908-b4-stage-', dir=ROOT / 'work') as td:
             reg_path = Path(td) / 'byte-windows.json'
             reg_path.write_text(json.dumps(staged), encoding='utf-8')

@@ -243,11 +243,14 @@ class ListCopyInsert:
             seen.add(cur)
             try:
                 node = _field(self, "alloc")(NODE)
-            except Exception:
+            except BaseException:
                 # Landing pad + shared cleanup: raw-delete every
                 # temp-list node (chain order), no unhook, and
                 # re-raise. The destination is untouched: no
                 # transfer has run and the size add has not run.
+                # The pad runs on every unwind: an allocator
+                # raising KeyboardInterrupt/SystemExit leaked
+                # every temp copy built so far.
                 for built in temp:
                     _field(self, "free")(built, NODE)
                 raise

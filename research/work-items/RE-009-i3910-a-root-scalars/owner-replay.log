@@ -1,0 +1,67 @@
+RE-009 #3910 | storage scalar and ABCI root writer ownership | static offline
+fb4f397ddf1f5141c760ade4036d4f99407dc2b3
+Linux 7.0.0-44-generic x86_64 GNU/Linux
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+91067637f932593348213fb521a4dd83a33717e2d393cc67a27f2869a5f8244d  src/node115-db/src/snapshot_root.rs
+a1d4237dd72976fdca29be9469c7d7b357e410b7fe027b88dc7dd455337af094  research/work-items/RE-009-i3910-a-root-scalars/verify_scalars.py
+a98665a3183170cee42ce337dac0f5fd0dd39b7384ec4f8913ba90264badeda6  research/work-items/RE-009-i3910-a-root-scalars/records.json
+8b659dadd94e8c6eede9604169576d2d50b92187ad475cdd2a152b5559495b4c  research/work-items/RE-009-i3910-a-root-scalars/rebuilt.hex
+c4b38434bae9d7e9ebceb8f8f58f6d415477a310c483a99068f51be7d3f38680  research/work-items/RE-009-node115-abci-low-root-writers/records.json
+c5dc7b02e500b92df38fd3f0c085f2c0f0e48c08d09e3604f15e0500d8b075b3  research/work-items/RE-009-node115-abci-low-root-writers/bodies.bin
+
+Repository root, redacted excerpts. Rust builds warn about vendor cfg mipsel and powerpc64le.
+p=research/work-items/RE-009-i3910-a-root-scalars
+CARGO_HOME="$PWD/work/re009-peer3/empty" python3 -B "$p/verify_scalars.py"
+    check(shard(saved["records"]) == json.loads(SHARD.read_bytes()), "shard")
+ValueError: shard
+
+Base tests before replay
+PYTHONPATH=tests python3 -m unittest -v test_storage_{a_root_scalars,b_writer_{abi,native,specialization},a_tracker_{name,owner}}_115
+----------------------------------------------------------------------
+Ran 25 tests in 11.266s
+
+OK
+
+python3 -B research/work-items/RE-009-node115-abci-low-root-writers/verify.py
+cargo +1.95.0 rustc --release --offline --locked --bin root-writers -- -Clink-arg=-Wl,--emit-relocs,--no-relax
+cargo +1.95.0 rustc --release --offline --locked --bin root-writers -- -Clink-arg=-Wl,--emit-relocs,--no-relax
+two build hashes 43b730a7c6987685c813d84644132bb536e93787f9cbe773fdd0745fa4da2140 43b730a7c6987685c813d84644132bb536e93787f9cbe773fdd0745fa4da2140
+0x1419d40 fixed 1 171 bytes, 144 raw, 139 unmasked equal, 8 bound, 19 rejected
+0x14199b0 fixed 8 169 bytes, 142 raw, 137 unmasked equal, 8 bound, 19 rejected
+0x1419900 float 8 172 bytes, 146 raw, 140 unmasked equal, 8 bound, 19 rejected
+0x141adb0 write_all_cold  432 bytes, 372 raw, 372 unmasked equal, 15 bound, 33 rejected
+recorded raw bodies identical: False destination-qualified replay passed
+verified 19 first-party windows and one unregistered fallback
+
+CARGO_HOME="$PWD/work/re009-peer3/empty" python3 -B "$p/replay_owners.py"
+602b73a547f99fb362e115046b4fe529843a2762f89ca830725f03c2e7c01460  work/storage-a/snapshot-vectors/release/snapshot-scalars
+RE-009-i3910-a-root-scalars a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1419900 ABCI row 15 FDE 0x103d6c4 inbound pointers 12 fields 8
+ABCI vs archived storage {'bytes': 172, 'raw_equal_bytes': 160, 'relocation_bytes': 32, 'non_relocation_bytes': 140, 'equal_non_relocation_bytes': 140, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [79, 80, 108, 109, 120, 121, 131, 132, 162, 163, 168, 169], 'non_relocation_difference_offsets': []}
+0x14199b0 ABCI row 7 FDE 0x103d6ec inbound pointers 36 fields 8
+ABCI vs archived storage {'bytes': 169, 'raw_equal_bytes': 157, 'relocation_bytes': 32, 'non_relocation_bytes': 137, 'equal_non_relocation_bytes': 137, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [76, 77, 105, 106, 117, 118, 128, 129, 159, 160, 165, 166], 'non_relocation_difference_offsets': []}
+0x1419d40 ABCI row 1 FDE 0x103d778 inbound pointers 17 fields 8
+ABCI vs archived storage {'bytes': 171, 'raw_equal_bytes': 154, 'relocation_bytes': 32, 'non_relocation_bytes': 139, 'equal_non_relocation_bytes': 139, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [73, 74, 105, 106, 117, 118, 128, 129, 138, 139, 153, 154, 161, 162, 163, 167, 168], 'non_relocation_difference_offsets': []}
+archived and fresh Rust excerpts identical: False
+0x1419900 slots [12, 25] fresh comparison {'bytes': 172, 'raw_equal_bytes': 145, 'relocation_bytes': 32, 'non_relocation_bytes': 140, 'equal_non_relocation_bytes': 140, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [79, 80, 81, 82, 108, 109, 110, 111, 120, 121, 122, 131, 132, 133, 134, 140, 141, 154, 155, 162, 163, 164, 165, 168, 169, 170, 171], 'non_relocation_difference_offsets': []}
+0x14199b0 slots [17, 24, 55] fresh comparison {'bytes': 169, 'raw_equal_bytes': 142, 'relocation_bytes': 32, 'non_relocation_bytes': 137, 'equal_non_relocation_bytes': 137, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [76, 77, 78, 79, 105, 106, 107, 108, 117, 118, 119, 128, 129, 130, 131, 137, 138, 151, 152, 159, 160, 161, 162, 165, 166, 167, 168], 'non_relocation_difference_offsets': []}
+0x1419d40 slots [23, 38, 46, 50] fresh comparison {'bytes': 171, 'raw_equal_bytes': 144, 'relocation_bytes': 32, 'non_relocation_bytes': 139, 'equal_non_relocation_bytes': 139, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [73, 74, 75, 76, 105, 106, 107, 108, 117, 118, 119, 128, 129, 130, 131, 138, 139, 153, 154, 161, 162, 163, 164, 167, 168, 169, 170], 'non_relocation_difference_offsets': []}
+0x141adb0 slots [] fresh comparison {'bytes': 432, 'raw_equal_bytes': 372, 'relocation_bytes': 60, 'non_relocation_bytes': 372, 'equal_non_relocation_bytes': 372, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [68, 69, 70, 71, 203, 204, 205, 206, 214, 215, 216, 217, 235, 236, 237, 238, 273, 274, 275, 276, 301, 302, 303, 304, 334, 335, 336, 337, 349, 350, 351, 352, 358, 359, 360, 361, 369, 370, 371, 372, 376, 377, 378, 379, 390, 391, 392, 393, 414, 415, 416, 417, 422, 423, 424, 425, 428, 429, 430, 431], 'non_relocation_difference_offsets': []}
+0x141ab00 slots [] fresh comparison {'bytes': 206, 'raw_equal_bytes': 186, 'relocation_bytes': 20, 'non_relocation_bytes': 186, 'equal_non_relocation_bytes': 186, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [104, 105, 106, 107, 131, 132, 133, 134, 178, 179, 180, 181, 194, 195, 196, 197, 202, 203, 204, 205], 'non_relocation_difference_offsets': []}
+
+PYTHONPATH=tests python3 -B -m unittest -v test_storage_{a_root_scalars,b_writer_{abi,native,specialization},a_tracker_{name,owner}}_115
+test_corrupt_each_operand_and_instruction (test_storage_a_root_scalars_115.ScalarVisitors.test_corrupt_each_operand_and_instruction) ... ok
+test_owner_substitution_rejected (test_storage_a_root_scalars_115.ScalarVisitors.test_owner_substitution_rejected) ... ok
+test_scoped_bindings (test_storage_a_root_scalars_115.ScalarVisitors.test_scoped_bindings) ... ok
+test_wrong_got_pointee_and_literal (test_storage_a_root_scalars_115.ScalarVisitors.test_wrong_got_pointee_and_literal) ... ok
+Ran 26 tests in 23.481s
+OK
+
+python3 -B -m unittest discover -s tests -p 'test_storage_a_*115.py' -v
+----------------------------------------------------------------------
+Ran 41 tests in 22.650s
+
+OK

@@ -1,0 +1,105 @@
+{
+  "data_windows": [
+    {
+      "address": 736,
+      "boundary_basis": "Complete section in the ELF64 section header table",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-002-i11363-pair23-A-layout/proof.json",
+      "id": "node115-layout-interp",
+      "label": "x86-64 Linux ELF interpreter name",
+      "relocations": null,
+      "section": ".interp",
+      "size": 28,
+      "source": {
+        "body_sha256": "9097c98ea70f6f3b01d50145eb72bf55ad1f4e9713bccf27bd6405d6254eed00",
+        "encoding": "binary",
+        "length": 28,
+        "offset": 736,
+        "path": "research/work-items/RE-002-i11363-pair23-A-layout/layout.bin"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry",
+      "target": "node115",
+      "target_body_sha256": "9097c98ea70f6f3b01d50145eb72bf55ad1f4e9713bccf27bd6405d6254eed00"
+    },
+    {
+      "address": 764,
+      "boundary_basis": "Complete section in the ELF64 section header table",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-002-i11363-pair23-A-layout/proof.json",
+      "id": "node115-layout-note-abi-tag",
+      "label": "GNU Linux ABI 3.2.0 note",
+      "relocations": null,
+      "section": ".note.ABI-tag",
+      "size": 32,
+      "source": {
+        "body_sha256": "6e48317ad93a8ac2dc04321465ede06d1274543fc8ab172e68171a9d684bb313",
+        "encoding": "binary",
+        "length": 32,
+        "offset": 764,
+        "path": "research/work-items/RE-002-i11363-pair23-A-layout/layout.bin"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry",
+      "target": "node115",
+      "target_body_sha256": "6e48317ad93a8ac2dc04321465ede06d1274543fc8ab172e68171a9d684bb313"
+    },
+    {
+      "address": 14092,
+      "boundary_basis": "Complete section in the ELF64 section header table",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-002-i11363-pair23-A-layout/proof.json",
+      "id": "node115-layout-gnu-version_r",
+      "label": "GNU version requirements",
+      "relocations": null,
+      "section": ".gnu.version_r",
+      "size": 960,
+      "source": {
+        "body_sha256": "dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1",
+        "encoding": "binary",
+        "length": 960,
+        "offset": 0,
+        "path": "research/work-items/RE-001-i11363-w46-elf-verneed-rebuild/rebuilt.bin"
+      },
+      "source_kind": "Rust 1.95.0 verneed object from w46 with placed name offsets",
+      "target": "node115",
+      "target_body_sha256": "dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1"
+    },
+    {
+      "address": 105832792,
+      "boundary_basis": "Complete section in the ELF64 section header table",
+      "component": "foundation",
+      "dependency": "native-libraries",
+      "evidence": "research/work-items/RE-002-i11363-pair23-A-layout/proof.json",
+      "id": "node115-layout-got-plt",
+      "label": "Initial GOT.PLT and 278 lazy stub pointers",
+      "relocations": null,
+      "section": ".got.plt",
+      "size": 2248,
+      "source": {
+        "body_sha256": "b64fbf91389a4dc4bd42659d51a9c9eaf34c2cd8fdf86e260c5524a719daae73",
+        "encoding": "binary",
+        "length": 2248,
+        "offset": 1039,
+        "path": "research/work-items/RE-002-i11363-pair23-A-layout/layout.bin"
+      },
+      "source_kind": "Rust 1.95.0 ELF64 layout writer with observed Linux ABI and section geometry",
+      "target": "node115",
+      "target_body_sha256": "b64fbf91389a4dc4bd42659d51a9c9eaf34c2cd8fdf86e260c5524a719daae73"
+    }
+  ],
+  "evidence_sha256": {
+    "research/work-items/RE-001-i11363-w46-elf-verneed-rebuild/rebuilt.bin": "dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1",
+    "research/work-items/RE-002-i11363-pair23-A-layout/layout.bin": "9c1931c5ee4671b2556a057118be6d8de0098508b2ea7056c2db3329cd1437a1",
+    "research/work-items/RE-002-i11363-pair23-A-layout/proof.json": "34947e01970ec4713c6170148160c2ddf4a438919559c2d0f3e49e4472c197c5"
+  },
+  "schema_version": 1,
+  "targets": {
+    "node115": {
+      "path": "artifacts/node/115/hl-node",
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    }
+  },
+  "windows": []
+}

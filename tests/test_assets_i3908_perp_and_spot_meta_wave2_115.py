@@ -14,8 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-004-i3908-perp-and-spot-meta-wave2"
 
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
+from registered_owner import owner  # noqa: E402
+from window_coverage import unqualified  # noqa: E402
 
 
 def _load_census():
@@ -102,8 +105,15 @@ class AssetsI3908PerpAndSpotMetaWave2Test(unittest.TestCase):
             base_cov = bp.load_coverage(ROOT, str(Path(tf_base.name).relative_to(ROOT)), comps)
         base_assets = base_cov["components"]["assets"]
 
+        # Assets also holds other packets' recorded near misses, so check the rows
+        # that own this packet's functions: same extent, same target body, qualified.
+        node = [w for w in reg["windows"] if w["target"] == "node115"]
+        new_ids = {w["id"] for w in net_new}
+        owners = [owner(node, w["start"], w["end"], w["target_body_sha256"])
+                  for w in delta["windows"] if w["id"] not in new_ids]
+        if owners:
+            self.assertEqual(unqualified(ROOT, reg, owners), [])
         if not net_new:
-            self.assertEqual(base_assets["relocation_qualified_windows"], base_assets["windows"])
             return
 
         staged = json.loads(json.dumps(base_scoped))
@@ -123,7 +133,8 @@ class AssetsI3908PerpAndSpotMetaWave2Test(unittest.TestCase):
             assets_cov = cov["components"]["assets"]
             self.assertEqual(assets_cov["windows"], base_assets["windows"] + len(net_new))
             self.assertEqual(assets_cov["bytes"], base_assets["bytes"] + net_new_bytes)
-            self.assertEqual(assets_cov["relocation_qualified_windows"], assets_cov["windows"])
+            self.assertEqual(assets_cov["relocation_qualified_windows"],
+                             base_assets["relocation_qualified_windows"] + len(net_new))
 
 
 if __name__ == "__main__":

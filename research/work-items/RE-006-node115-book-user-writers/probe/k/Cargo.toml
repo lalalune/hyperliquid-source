@@ -1,0 +1,10 @@
+[package]
+name = "book_ser"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+l1map_ser = { path = "../l" }
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"

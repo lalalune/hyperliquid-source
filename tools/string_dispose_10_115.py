@@ -62,10 +62,10 @@ def _field(obj, name, label):
     try:
         state = object.__getattribute__(obj, "__dict__")
     except AttributeError:
-        raise ValueError("%s is missing field %r" % (label, name)) from None
+        raise ValueError("%s is missing field %s" % (label, name)) from None
     if type(state) is not dict or not any(
             type(key) is str and key == name for key in state):
-        raise ValueError("%s is missing field %r" % (label, name))
+        raise ValueError("%s is missing field %s" % (label, name))
     return state[name]
 
 
@@ -137,13 +137,27 @@ def dispose_record_strings(record):
         inline = _field(field, "inline", "StringField")
         if type(inline) is not bool:
             raise ValueError(
-                "inline flag at %#x must be an exact bool: %r"
-                % (offset, inline))
+                "inline flag at %#x must be an exact bool" % offset)
         if inline:
             snapshot.append(None)
             continue
         capacity = _field(field, "capacity", "StringField")
         pointer = _field(field, "pointer", "StringField")
+        # The heap pointer token is exact: a null/empty/int/
+        # bytes/bool or str-subclass pointer was recorded as a
+        # freed buffer the routine never held (the sibling
+        # string_dispose_4_115 model already refuses these).
+        # Inline pointers stay unread, as the routine leaves them.
+        if type(pointer) is not str or not pointer:
+            raise ValueError("pointer must be a non-empty exact string")
+        try:
+            pointer.encode("utf-8")
+        except UnicodeEncodeError:
+            # A lone surrogate pointer token passed the exact-str
+            # check and was recorded as a freed buffer in text
+            # that cannot be written as UTF-8. Inline pointers
+            # stay unread, as the routine leaves them.
+            raise ValueError("pointer must be exact UTF-8 text")
         snapshot.append((pointer,
                          (_qword("capacity", capacity) + 1) & MASK64))
     return [entry for entry in snapshot if entry is not None]

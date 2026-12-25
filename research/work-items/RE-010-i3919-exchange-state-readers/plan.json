@@ -1,0 +1,345 @@
+{
+ "prefix": "node115-exchange-statewalk-",
+ "crate": "fam_a_decode",
+ "records": [
+  {
+   "type": "FundingTracker",
+   "component": "exchange",
+   "names": [
+    "asset_to_premiums",
+    "default_clamp",
+    "override_impact_usd",
+    "struct FundingTracker"
+   ]
+  },
+  {
+   "type": "SettledOutcomeHistory",
+   "component": "exchange",
+   "names": [
+    "sotq",
+    "sots",
+    "sqp",
+    "sqpq",
+    "sqts",
+    "struct SettledOutcomeHistory"
+   ]
+  },
+  {
+   "type": "UserStates",
+   "component": "risk",
+   "names": [
+    "open_order_tracker",
+    "struct UserStates",
+    "user_to_state",
+    "users_with_positions"
+   ]
+  },
+  {
+   "type": "OutcomeTracker",
+   "component": "exchange",
+   "names": [
+    "struct OutcomeTracker"
+   ]
+  },
+  {
+   "type": "Exchange",
+   "component": "exchange",
+   "names": [
+    "struct Exchange"
+   ]
+  },
+  {
+   "type": "Locus",
+   "component": "exchange",
+   "names": [
+    "struct Locus"
+   ]
+  },
+  {
+   "type": "Level",
+   "component": "orderbook",
+   "names": [
+    "struct Level"
+   ]
+  },
+  {
+   "type": "TwapState",
+   "component": "orderbook",
+   "names": [
+    "struct TwapState"
+   ]
+  },
+  {
+   "type": "SpotUserState",
+   "component": "orderbook",
+   "names": [
+    "struct SpotUserState"
+   ]
+  },
+  {
+   "type": "OrderCore",
+   "component": "orderbook",
+   "names": [
+    "struct OrderCore"
+   ]
+  },
+  {
+   "type": "Book",
+   "component": "orderbook",
+   "names": [
+    "struct Book"
+   ]
+  },
+  {
+   "type": "BookUserState",
+   "component": "orderbook",
+   "names": [
+    "struct BookUserState"
+   ]
+  },
+  {
+   "type": "TriggerOrder",
+   "component": "orderbook",
+   "names": [
+    "struct TriggerOrder"
+   ]
+  },
+  {
+   "type": "Slab",
+   "component": "orderbook",
+   "names": [
+    "struct Slab"
+   ]
+  },
+  {
+   "type": "CValidatorStakes",
+   "component": "staking",
+   "names": [
+    "max_n_validators",
+    "struct CValidatorStakes",
+    "validator_to_stake"
+   ]
+  },
+  {
+   "type": "ReferenceOracleConfigs",
+   "component": "assets",
+   "names": [
+    "ReferenceOracleConfigs",
+    "kto",
+    "struct ReferenceOracleConfigs"
+   ]
+  },
+  {
+   "type": "ReferenceOracleConfig",
+   "component": "assets",
+   "names": [
+    "ReferenceOracleConfig",
+    "struct ReferenceOracleConfig"
+   ]
+  },
+  {
+   "type": "SpotMeta",
+   "component": "assets",
+   "names": [
+    "struct SpotMeta"
+   ]
+  },
+  {
+   "type": "Aqav2TokenInfo",
+   "component": "assets",
+   "names": [
+    "struct Aqav2TokenInfo"
+   ]
+  },
+  {
+   "type": "ReferenceOracle",
+   "component": "assets",
+   "names": [
+    "ReferenceOracle",
+    "ktm",
+    "pxdg",
+    "roc",
+    "struct ReferenceOracle",
+    "utl"
+   ]
+  },
+  {
+   "type": "HashHardQuorum",
+   "component": "foundation",
+   "names": [
+    "struct HashHardQuorum"
+   ]
+  },
+  {
+   "type": "HashSignatureTracker",
+   "component": "abci",
+   "names": [
+    "highest_quorum_height",
+    "qrs",
+    "struct HashSignatureTracker"
+   ]
+  },
+  {
+   "type": "ReferrerState",
+   "component": "fees",
+   "names": [
+    "struct ReferrerState"
+   ]
+  },
+  {
+   "type": "MultiSigTracker",
+   "component": "l1-shared",
+   "names": [
+    "struct MultiSigTracker",
+    "user_to_multi_sig_signers"
+   ]
+  },
+  {
+   "type": "ActionDelayer",
+   "component": "exchange",
+   "names": [
+    "struct ActionDelayer"
+   ]
+  },
+  {
+   "type": "StakingLinkTracker",
+   "component": "staking",
+   "names": [
+    "struct StakingLinkTracker"
+   ]
+  },
+  {
+   "type": "BolePool",
+   "component": "exchange",
+   "names": [
+    "struct BolePool"
+   ]
+  },
+  {
+   "type": "ExchangeMisc",
+   "component": "exchange",
+   "names": [
+    "struct ExchangeMisc"
+   ]
+  },
+  {
+   "type": "Hyperliquidity",
+   "component": "exchange",
+   "names": [
+    "struct Hyperliquidity"
+   ]
+  },
+  {
+   "type": "DelayedAction",
+   "component": "exchange",
+   "names": [
+    "struct DelayedAction"
+   ]
+  },
+  {
+   "type": "SpotClearinghouse",
+   "component": "exchange",
+   "names": [
+    "struct SpotClearinghouse"
+   ]
+  },
+  {
+   "type": "TokenInfo",
+   "component": "assets",
+   "names": [
+    "deploy_gas_wei",
+    "deploy_time",
+    "deployer",
+    "deployer_trading_fee_share",
+    "non_circulating_users",
+    "spec",
+    "spots",
+    "struct TokenInfo"
+   ]
+  },
+  {
+   "type": "PerpMeta",
+   "component": "assets",
+   "names": [
+    "marginTableIdToMarginTable",
+    "pdi",
+    "struct PerpMeta",
+    "universe"
+   ]
+  },
+  {
+   "type": "AgentTracker",
+   "component": "action-dispatch",
+   "names": [
+    "agent_to_user",
+    "struct AgentTracker",
+    "user_to_main_agent"
+   ]
+  },
+  {
+   "type": "Oracle",
+   "component": "assets",
+   "names": [
+    "err_dur_guard",
+    "lmpe",
+    "msoe",
+    "pxs2",
+    "ror",
+    "struct Oracle"
+   ]
+  },
+  {
+   "type": "FeeTracker",
+   "component": "fees",
+   "names": [
+    "fee_schedule",
+    "referrer_states",
+    "struct FeeTracker",
+    "unrewarded_users",
+    "user_states"
+   ]
+  },
+  {
+   "type": "Bridge2",
+   "component": "bridge",
+   "names": [
+    "eth_id_to_deposit_votes",
+    "finished_deposits_data",
+    "finished_withdrawal_to_time",
+    "struct Bridge2",
+    "validator_set_signatures",
+    "withdrawal_finalized_votes",
+    "withdrawal_signatures"
+   ]
+  },
+  {
+   "type": "MainOrHip3",
+   "component": "exchange",
+   "names": [
+    "MainOrHip3",
+    "asset_to_recent_oi",
+    "hip3_backstop_liquidator_state",
+    "struct MainOrHip3"
+   ]
+  }
+ ],
+ "elsewhere": [
+  "0x1c1e610",
+  "0x1e2d9a0",
+  "0x1e36c10",
+  "0x1e8a960",
+  "0x23093f0",
+  "0x2689960",
+  "0x302a250",
+  "0x3d0daa0",
+  "0x3f3cf40",
+  "0x3f57450",
+  "0x3fbe720",
+  "0x47f4d50",
+  "0x47fdcb0",
+  "0x4821520",
+  "0x4824bc0",
+  "0x4e4efb0",
+  "0x5951af0"
+ ]
+}

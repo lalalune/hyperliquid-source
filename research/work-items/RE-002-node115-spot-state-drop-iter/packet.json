@@ -1,0 +1,21 @@
+{
+ "id_prefix": "node115-spot-state-iter-drop-",
+ "shard": "research/byte-windows/dep-rust-core-spot-state-iter-drop.json",
+ "source_kind": "Rust drop glue (core::ptr::drop_in_place) of a layout-equivalent probe struct, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x4dfba20": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x5f0-byte spot clearinghouse state, context where the tree of the 0xa8-byte market rows (+0x318) is dropped as a by-value iterator (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x5a55f50": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x5f0-byte spot clearinghouse state, context where the tree of the 0xa8-byte market rows (+0x318) is dropped as a by-value iterator (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  }
+ }
+}

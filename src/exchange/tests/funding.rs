@@ -346,7 +346,7 @@ fn residual_fault_stops_at_current_dex_before_sample_reset() {
             ch.funding.leverage_users.insert(
                 key,
                 User {
-                    assets: BTreeMap::from([(0, secondary)]),
+                    assets: [(0, secondary)].into(),
                     aggregate: 1000,
                 },
             );

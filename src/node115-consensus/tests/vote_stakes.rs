@@ -58,7 +58,7 @@ fn snapshot(member: bool, ring: bool) -> StakeSet {
 
 fn attempt(history: &StakeHistory, lookup: u64, timeout: bool) -> TryVoteOutcome<()> {
     let mut state = HotStuffVoteState::default();
-    let mut round = RoundState::new(ME, 3000);
+    let mut round = RoundState::<u64>::new(ME, 3000);
     round.timed_out_this_round = timeout;
     state.pending_blocks.insert(
         [4; 32],

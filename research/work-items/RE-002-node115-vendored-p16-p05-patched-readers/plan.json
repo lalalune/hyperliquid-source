@@ -1,0 +1,32 @@
+{
+ "crate": "*",
+ "prefix": "node115-p16-p05p-",
+ "shard": "research/byte-windows/vendored-crates-p16-p05-patched-readers.json",
+ "records": [],
+ "builds": [
+  {
+   "manifest": "research/work-items/RE-001-node115-vendored-p05-json-access/harness/Cargo.toml",
+   "features": "second",
+   "crate": "p05_json",
+   "patch": [
+    {
+     "file": "l/src/votes.rs",
+     "old": "pub fn run(b: &[u8]) { use_it::<VoteGlobalAction>(b);",
+     "new": "/// Key order is not exercised: the row reader never compares keys. These impls only let the action key an L1Map.\nimpl PartialEq for VoteGlobalAction { fn eq(&self, _: &Self) -> bool { true } }\nimpl Eq for VoteGlobalAction {}\nimpl PartialOrd for VoteGlobalAction { fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> { Some(self.cmp(o)) } }\nimpl Ord for VoteGlobalAction { fn cmp(&self, _: &Self) -> std::cmp::Ordering { std::cmp::Ordering::Equal } }\npub fn run(b: &[u8]) { use_it::<L1Map<VoteGlobalAction, ValueState<User, Validator, ()>>>(b); use_it::<VoteGlobalAction>(b);"
+    },
+    {
+     "file": "l/src/oracle_hip3.rs",
+     "old": "    both::<OracleKind>(b);",
+     "new": "    use_it::<VecDeque<(Time, OracleSnapshot)>>(b);\n    both::<OracleKind>(b);"
+    },
+    {
+     "file": "l/src/oracle_hip3.rs",
+     "old": "fn both<T: de::DeserializeOwned>(b: &[u8]) {",
+     "new": "#[derive(De)] pub struct OracleSnapshot { pub pxs2: Vec<OracleKindMap<OraclePx>> }\n\nfn both<T: de::DeserializeOwned>(b: &[u8]) {"
+    }
+   ]
+  }
+ ],
+ "owners": {},
+ "owners_by_start": {}
+}

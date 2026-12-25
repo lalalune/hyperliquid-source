@@ -151,5 +151,18 @@ class JoinHelperElementStaticTest(unittest.TestCase):
                              ['stores_at_eight_displacements']), 76)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('_REG64', lambda: m._reg_of('%rax')), ('hashlib', lambda: m._digest(b'', [], 0, 0)), ('struct', lambda: m._rela_entries(b'', [])), ('_LINE_RE', lambda: m._decode(b'', [], 0, 0))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,37 @@
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ python3 -B research/work-items/RE-008-node115-consensus-execution-row64-max/verify.py 2>&1 | grep -v -E "^ *(Compiling|Finished|warning|-->|\||[0-9]+ \||= note)|^$"
+RE-008-node115-consensus-execution-row64-max a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+two fresh offline builds agree
+caller 0x4dfe6d0 site 0x4dff456 selects later row on <=, stride 0x40
+0x53d7bf0 0x2efc0 {'raw_difference_offsets': [44, 45, 46, 47, 245, 246, 247], 'equal_non_relocation_bytes': 252, 'non_relocation_bytes': 252, 'raw_equal_bytes': 253} rejected 520
+source_dest {'map_cmp': '0x2f5b0', 'set_cmp': '0x2b610'}
+target_dest {'map_cmp': '0x4e034f0', 'set_cmp': '0x51c88a0'}
+field 44 4 R_X86_64_PLT32 map_cmp _RNvXs4_NtCs4K1nxlg4gu_19execution_row64_max5l1mapINtB5_5L1MaphNtB7_3S32ENtNtCsgEmfK2I1SDS
+field 245 4 R_X86_64_PLT32 set_cmp _RINvYINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map4IterAhj14_NtNtB8_7set_val9SetVa
+target callee set_cmp 0x51c88a0 node115-rsc-51c88a0
+target callee map_cmp 0x4e034f0 node115-i3914-l1map-cmp-4e034f0
+records.json and bodies.bin reproduce
+[exit 0]
+
+$ python3 -B -m unittest -v tests/test_consensus_execution_row64_max_115.py
+test_body_and_all_mutations (tests.test_consensus_execution_row64_max_115.ExecutionRow64Max.test_body_and_all_mutations) ... ok
+test_callee_windows_registered (tests.test_consensus_execution_row64_max_115.ExecutionRow64Max.test_callee_windows_registered) ... ok
+test_caller_and_stride (tests.test_consensus_execution_row64_max_115.ExecutionRow64Max.test_caller_and_stride) ... ok
+test_wrong_kind_or_destination (tests.test_consensus_execution_row64_max_115.ExecutionRow64Max.test_wrong_kind_or_destination) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.157s
+
+OK
+[exit 0]
+
+$ cd research/work-items/RE-008-node115-consensus-execution-row64-max/harness && CARGO_HOME=$(mktemp -d -p /home/user/tmp/consensus-p01) CARGO_TARGET_DIR=/home/user/tmp/consensus-p01/e64test cargo +1.95.0 test --offline --locked 2>&1 | grep -E "^test |test result"
+test tests::row_layout_matches_node115 ... ok
+test tests::word_then_map_then_set ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[exit 0]
+

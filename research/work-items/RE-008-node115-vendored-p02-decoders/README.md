@@ -11,10 +11,10 @@ them, come out equal when the known record types are compiled together with the 
 
 ## Observations
 
-* 302 functions (254,646 bytes) match 107 compiled bodies outside their relocation fields. 237,377 bytes are
+* 332 functions (283,509 bytes) match 117 compiled bodies outside their relocation fields. 264,963 bytes are
   raw-equal, the rest lies in masked fields. `offline.log` lists every window.
-* 53 of the functions take a `{pointer, length}` text operand, and each target text equals the harness text in
-  full (6 of them hold `struct UniqueKeyState with 2 elements`, the rest serde and rmp messages). The other 249
+* 61 of the functions take a `{pointer, length}` text operand, and each target text equals the harness text in
+  full (6 of them hold `struct UniqueKeyState with 2 elements`, the rest serde and rmp messages). The other 271
   hold no such operand, so for them only code, layout and the operand classes of the shared census are compared.
 * 67 first-party windows are `visit_map`/`visit_seq` of the `L1Map<K, V>` row reader, 6 are `UniqueKeyState`.
 * An `Option<u64>` timestamp in `OrderCore` (`harness/l/src/book.rs`) gives the order rows of the node; with the
@@ -25,7 +25,7 @@ them, come out equal when the known record types are compiled together with the 
 | Component | Dependency | Windows | Bytes |
 | --- | --- | ---: | ---: |
 | foundation | - | 73 | 76,431 |
-| foundation | vendored-crates | 109 | 124,546 |
+| foundation | vendored-crates | 139 | 153,409 |
 | foundation | rust-alloc | 46 | 39,494 |
 | foundation | rust-core | 74 | 14,175 |
 
@@ -34,6 +34,16 @@ them, come out equal when the known record types are compiled together with the 
 * The generic arguments in `symbol` are stand-ins. Types of equal layout compile to equal bodies, so a window
   credited to `L1Map<K, V>` shows the map decoder and the layout of `K` and `V`, not their names.
 * Field names are established only where a compared text holds them.
+* Field order decides inlining. In a derived sequence reader the readers of the first fields are inlined and
+  those of later fields stay out of line, as in the #115 Exchange, BolePool and Locus readers. The stand-in parent
+  ExchangeTail (harness/l/src/rows.rs) therefore lists eight records first and the records whose
+  next_element::<T> is compared after them. ExchangeTail itself is not claimed.
+* The field reader of a derived struct is shared by all its instances, so it is inlined when the struct has one
+  instance. #115 keeps the field reader of RawSignatureTracker out of line in deserialize_newtype_struct for the
+  VoteGlobalAction tracker (0x17f5f80 and copies); the harness gives it a second instance
+  (RawTracker<ColdHardQuorumPolicy, UserNonce, Hash32, ..>) for that reason. It is a build device, not a claim.
+* ActionDelayer has the six field names #115 reads, but the element of delayed_actions is a stand-in
+  (IgnoredAny); its next_element::<ActionDelayer> window shows the record size only.
 * Call targets are checked only to be function starts. Relocation fields stay masked.
 * Candidates that failed the operand, text or attribution check, or were already registered, are not claimed.
 * No gate changes.

@@ -1,0 +1,142 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 69028976,
+   "end": 69029550,
+   "target_body_sha256": "b01e01a04894e1150f14c98982cbc8993db0f03644093bf9e952935e9443c10e",
+   "source_length": 574,
+   "source_body_sha256": "1eccb24515662be7d0368f92fda92b08ede94089cce2b1cd5c20bbf0fd331437",
+   "symbol": "_ZN9rmp_serde6encode11write_named17h2436eb20fc6670e5E",
+   "relocations": [
+    {
+     "offset": 67,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 136,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 333,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 353,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 516,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 562,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 570,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 67,
+     "kind": 4,
+     "symbol": "_ZN3rmp6encode15write_array_len17h968c22299083acf4E",
+     "node": "0x3d50270"
+    },
+    {
+     "offset": 136,
+     "kind": 4,
+     "symbol": ".text._ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$17serialize_element17h9640009df38989f6E",
+     "node": "0x41d3a50"
+    },
+    {
+     "offset": 187,
+     "kind": 4,
+     "symbol": "_ZN3rmp6encode15write_array_len17h968c22299083acf4E",
+     "node": "0x3d50270"
+    },
+    {
+     "offset": 258,
+     "kind": 4,
+     "symbol": "_ZN3rmp6encode4uint10write_uint17hf0adadbbce398d18E",
+     "node": "0x3d517e0"
+    },
+    {
+     "offset": 304,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 333,
+     "kind": 4,
+     "symbol": "_ZN36node115_alt_trading_action_serialize8payloads12create_vault1_136_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$node115_alt_trading_action_serialize..payloads..create_vault..CreateVaultAction$GT$9serialize17h212379ad6ed6e798E",
+     "node": "0x46c9450"
+    },
+    {
+     "offset": 353,
+     "kind": 4,
+     "symbol": "_ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end17hade0a484c8552eb3E",
+     "node": "0x41d3f60"
+    },
+    {
+     "offset": 516,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 562,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 570,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 574,
+    "raw_equal_bytes": 535,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 534,
+    "equal_non_relocation_bytes": 534,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "rmp_serde::encode::write_named::<Vec<u8>, (Address, CreateVaultAction)>, owned Vec<u8> writer, called by the vault address hash 0x38d2ef0"
+  }
+ ]
+}

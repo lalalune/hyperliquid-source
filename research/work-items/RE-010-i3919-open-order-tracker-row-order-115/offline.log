@@ -1,0 +1,24 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+states written by 0x4158510 and decoded 38 both with and without field names
+bytes list users and assets exactly as the rows lie in memory 38 of 38
+states whose row order is not key order 25 of 38
+same content, different bytes:
+  ascending 0708:1,2,9 b401ca4c756daba7
+  descending 0708:9,2,1 fe6fd50adc8313e7
+  after-release 0708:9,1,2 7140b34021ae4f0f
+same content, different bytes:
+  users-ascending 0708:0;0e0f:0;1516:0 28f6bacd9162b7e2
+  users-descending 1516:0;0e0f:0;0708:0 b98efd68863f6f9b
+  users-after-release 0e0f:0;0708:0;1516:0 f61fd6698f30adc6
+functions not reached none
+instruction mutations detected 5
+  0x41585da users-ascending stopped: read outside every mapping: 0x3331323131313071
+  0x4158623 users-ascending stopped: read outside every mapping: 0x41
+  0x4158603 ascending stopped: ascending 0: bytes follow the rows as they lie
+  0x41663e3 ascending stopped: ascending 0: bytes follow the rows as they lie
+  0x4166403 ascending stopped: ascending 1: bytes follow the rows as they lie
+vectors.tsv sha256 fcc29fd6d04dd99201fdd9071d2edcfd9a400b314d4ad12f5b8c254172cf6a05
+rust test asset_rows_in_three_orders_are_one_keyed_state ... ok
+rust test keyed_content_matches_115_in_every_state ... ok
+rust test result: ok. 3 passed
+rust test user_rows_in_three_orders_are_one_keyed_state ... ok

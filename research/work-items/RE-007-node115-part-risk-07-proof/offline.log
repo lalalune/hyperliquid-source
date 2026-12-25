@@ -1,0 +1,132 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+node115-risk-tier-bounds-3cd80d0 research/work-items/RE-007-risk-tier-selector/records.json
+rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo +1.95.0 test --locked --offline -j2 --manifest-path src/node115-margin-flat-compose/Cargo.toml --target-dir <work> -- --test-threads=1
+rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes --cfg hinted research/work-items/RE-007-risk-tier-selector/range.rs --test -o <work>/tests
+<work>/tests --test-threads=1
+test arithmetic_boundaries_do_not_invent_diagnostic_returns ... ok
+test empty_and_invalid_views_are_explicit_host_boundaries ... ok
+test small_sorted_ring_composition_matches_direct_formulas ... ok
+test wrapped_equal_keys_choose_the_last_logical_row ... ok
+test margin_tiers::tests::empty_variants_fail_at_lookup ... ok
+test margin_tiers::tests::leftmost_value_in_leaf_and_internal_trees ... ok
+test margin_tiers::tests::native_offsets ... ok
+test margin_tiers::tests::wrapped_front_is_borrowed_in_place ... ok
+test tests::every_wrap_and_endpoint ... ok
+test tests::merge_check_on_unsorted_and_duplicate_keys ... ok
+rustc +1.95.0 --print sysroot
+rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes --cfg hinted --remap-path-prefix <sysroot>/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860 --crate-type=lib -Ccodegen-units=16 -Cllvm-args=-simplifycfg-sink-common=false --emit=obj research/work-items/RE-007-risk-tier-selector/range.rs --out-dir <work>
+_ZN5range15recovered_range17h724c346459570781E 554157415641554154534883ec284989f64889fb488b02488b6a10488d72084c8d62184883f80175184885ed742983fd017531488b0e493b0c247228e9cb0000004885ed740c83fd0175194885c07514eb0583f802740d488b0e493b0c240f87a80000004d8b2e4c89e948f7d97138498b76084885f67443488d7b08498b46100f10020f104a100f294c24100f2904244889e14889c2e80000000048c70302000000e9f700000083f802742b4c89f783f8017536e800000000eb3448c743080000000048c743200000000048c70302000000e9c70000004531ff83fd027518498b46184c39f87224eb38e8000000004989c783fd0274e84c89f74c89e683fd017516e8000000004c39f8731648c70300000000e986000000e8000000004c39f872ea498b56184839d00f87810000004c29f8750a4531ff4531ed31c9eb264d037e1031c94d39ef490f43cd4929cf4c89ea4c29fa4889c14829d177084c01f831c94989c5498b46084b8d14bf488d14d04a8d34ad000000004c01ee488d34f0488d0c89488d0cc848c7030100000048895308488973104889431848894b204889d84883c4285b415c415d415e415f5dc3488d0d0000000031ff4889c6ff1500000000
+RELA offset type addend symbol (1=64 2=PC32 4=PLT32 9=GOTPCREL)
+151 4 -4 _ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+181 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h0051b258c41ec850E
+235 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hcf8f5861f01d6674E
+259 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h29a787cb59b3e61cE
+281 4 -4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h9649fb467b4504a4E
+435 2 -4 anon.0e3cedd37f8805c60e6c1cdccb5c5d95.1.llvm.417540570133865187
+446 9 -4 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail
+helper _ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E 1429 55415741564155415453504c8b094c8b4110488d4108488904244883c1184d85c974214183f90175324d85c074214183f8017527488b014c8b142449390274477619eb2a4d85c074064183f801750c488b0424488b00483b0177134531d2488d1d000000004a63048b4801d8ffe0488d3d00000000488d1500000000be63000000ff1500000000488d3d00000000488d1500000000be6d000000ff1500000000488b04244c8b30440fb796c20100004589d741c1e70349c7c3ffffffff4531c94d85ff0f84f70000004e3bb4de70010000400f97c54080dd0049ffc34983c7f84080fd0174da400fb6c585c0751a41b903000000488d05000000004e6334804901c64d89da41ffe64531c9488d05000000004e6334804901c64d89da41ffe6488b04244c8b08440fb796c20100004589d641c1e6034531ff0f1f8400000000004d85f674344e3b8cfe68010000400f97c54080dd004d8d5f014983c6f84d89df4080fd0174da400fb6c585c0751341b9020000004d89daeb4741b901000000eb3f49ffcb41b901000000488d05000000004e6334804901c64d89da41ffe6440fb796c201000041b903000000488d05000000004e6334804901c64d89d341ffe6488d05000000004e6334804901c64d89d341ffe64c8b39440fb79ec20100004e8d24dd000000004a8d04d5000000004929c44531c04d89d60f1f8400000000004d85e40f84c10000004e3bbcf668010000400f97c54080dd0049ffc64983c4f84080fd0174da400fb6c585c00f858f00000041b8030000004d89f34d39da0f838b000000e9a80000004c8b39440fb7b6c20100004d8d5aff4e8d24f5000000004a8d04d5000000004929c441b8010000006666666666662e0f1f8400000000004d85e474644e3bbcde70010000400f97c54080dd0049ffc34983c4f84080fd0174de400fb6c585c0740aeb1e440fb79ec201000041b8020000004d39da7310eb3049ffce4531c04d89f34d39da72224883ea0172424a8bb4d6c80100004531d24a63048b4801d8ffe04d89f34d39da73de4889f34885d274324a8bb4d6c801000048ffca4531d24c8d35000000004b63048e4c01f0ffe04889f848c7070000000048c7471800000000eb224889f848893748c74708000000004c89571048895f1848c74720000000004c895f284883c4085b415c415d415e415f5dc3488b04244c8b20440fb796c20100004589d541c1e50349c7c7ffffffff4531c90f1f40004d85ed0f84060100004e3ba4fe700100000f97c01c0049ffc74983c5f83c0174df0fb6c085c0752541b9030000004a8b9cdbc80100004531db488d05000000004e6324804901c44d89fa41ffe44531c94a8b9cdbc80100004531db488d05000000004e6324804901c44d89fa41ffe4488b04244c8b20440fb796c20100004589d541c1e50331ed41b9010000000f1f004d85ed747a4c3ba4ee680100000f97c01c004c8d7d014983c5f84c89fd3c0174df0fb6c085c0752541b9020000004a8b9cdbc80100004531db488d05000000004e6324804901c44d89fa41ffe449ffcf4d89faeb2a440fb796c201000041b9030000004a8b9cdbc80100004531db488d05000000004e633c804901c741ffe74a8b9cdbc80100004531db488d05000000004e633c804901c741ffe74c8b21440fb79bc20100004589dd41c1e5034531c031ed66666666662e0f1f8400000000004d85ed0f849c0000004c3ba4eb680100000f97c01c004c8d7d014983c5f84c89fd3c0174db0fb6c085c0757041b803000000eb6e4c8b21440fb7bbc20100004589fd41c1e50349c7c3ffffffff41b801000000666666662e0f1f8400000000004d85ed743d4e3ba4db700100000f97c01c0049ffc34983c5f83c0174e30fb6c085c0752141b802000000eb19440fb79bc201000041b802000000eb0949ffcf4531c04d89fb4885d20f84adfdffff4a8bb4d6c801000048ffca4531d24b63048e4c01f0ffe0
+97 2 -4 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+113 2 -4 .rodata..Lanon.29240fb532e1b23a23b1a10c43003aa8.3
+120 2 -4 .data.rel.ro..Lanon.29240fb532e1b23a23b1a10c43003aa8.4
+131 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+138 2 -4 .rodata..Lanon.29240fb532e1b23a23b1a10c43003aa8.0
+145 2 -4 .data.rel.ro..Lanon.29240fb532e1b23a23b1a10c43003aa8.2
+156 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+247 2 12 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+270 2 12 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+397 2 12 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+431 2 12 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+451 2 12 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+778 2 28 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+956 2 44 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+990 2 44 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+1100 2 44 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+1153 2 44 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+1181 2 44 .rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h2538fdcb30c0a382E
+matching FDEs 0x35c14a0
+helper _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h0051b258c41ec850E 228 488b57184885d2743a488b0f4c8b471031c04939c8480f43c14929c04c29c14889d04829c87623488b5708488b3e48393a766b4b8d0480488d14c24885c9752431c0c331c94531c0eb064c01c24889d14b8d148048c1e203480357084c29c14885c974dc488b3631c04883f9017422904889c74989c849d1e84c01c04c8d0c804a3934ca480f47c74c29c14883f90177df488d0c80483b34ca4883d8ffc34883f80273044801c8c331f6660f1f4400004989f04989c149d1e94c01ce4c8d14b64a393cd2490f47f04c29c84883f80177df488d04b6483b3cc24883deff4889f04801c8c3
+matching FDEs 0x4550ee0
+helper _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hcf8f5861f01d6674E 226 488b57184885d27434488b0f4c8b471031c04939c8480f43c14929c04c29c14889d04829c8761d488b5708488b3e48393a73694883f80273734801c8c331c94531c0eb064c01c24889d14b8d148048c1e203480357084c29c14885c9744b488b3631c04883f90174260f1f80000000004889cf48d1ef4c8d04074f8d0c804a3934ca490f42c04829f94883f90177e1488d0c80483934ca4883d000c34b8d0480488d14c24885c975b531c0c331f666904989c049d1e84d8d0c304f8d14894a393cd2490f42f14c29c04883f80177e1488d04b648393cc24883d6004889f04801c8c3
+matching FDEs 0x24c4720 0x45510d0 0x57f2d30
+same helper _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h29a787cb59b3e61cE 1c72125f3f61fa560d5bfff1366c23fe64bfd3adcc51401cb1f20e03c56605f1
+same helper _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h9649fb467b4504a4E abc9154757cda13d6ece0c8ab302775315a91c2d764ffcf666a8cedf0a628eb8
+FDE 0x2dd1b80 0x2dd20b5 insns 285
+0x2dd1c38 e8e32a6fff call 0x24c4720
+FDE 0x4de5ad0 0x4de603e insns 293
+0x4de5b8d e89ed1a000 call 0x57f2d30
+inferred strict 0x45510d0 distance from inclusive 496
+Location 00000000000000004f00000000000000fc03000033000000 0 1 0 anon.0e3cedd37f8805c60e6c1cdccb5c5d95.0.llvm.417540570133865187 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs
+matching Locations 0x63f7148 0x644f690 0x6457208 0x645d0b0 0x645fdd8 0x6484f70 0x6495778 0x6495ff0 0x64976e8 0x64bb250 0x64bfc38 0x64c3960 0x64c4e08 0x64c7ea8
+FDE 0x3be6f50 0x3be71fc insns 200
+0x3be71d1 488d0d98dd8902 lea rcx, [rip + 0x289dd98]
+0x3be71d8 31ff xor edi, edi
+0x3be71da ff1590838f02 call qword ptr [rip + 0x28f8390]
+FDE 0x452c420 0x452c4f4 insns 63
+0x452c4d5 488d0d948af501 lea rcx, [rip + 0x1f58a94]
+0x452c4dc 31ff xor edi, edi
+0x452c4de ff158c30fb01 call qword ptr [rip + 0x1fb308c]
+FDE 0x4534c70 0x4534d30 insns 55
+0x4534d11 488d0d5802f501 lea rcx, [rip + 0x1f50258]
+0x4534d18 31ff xor edi, edi
+0x4534d1a ff1550a8fa01 call qword ptr [rip + 0x1faa850]
+peer Location 0x6484f70 path 0x44d3f6 slot 0x64df570 panic FDE 0x16817e0 002f50151d50c9884dc671db9023071d4db87bb150a52d4b510e653c39a293ba
+FDE 0x38b5300 0x38b54a9 insns 105
+0x38b532d e89e2d4200 call 0x3cd80d0
+FDE 0x38b54b0 0x38b55f3 insns 82
+0x38b54dd e8ee2b4200 call 0x3cd80d0
+FDE 0x3cd80d0 0x3cd8292 insns 135
+0x3cd80f7 7518 jne 0x3cd8111
+0x3cd80fc 7429 je 0x3cd8127
+0x3cd8101 7531 jne 0x3cd8134
+0x3cd810a 7228 jb 0x3cd8134
+0x3cd810c e9cb000000 jmp 0x3cd81dc
+0x3cd8114 740c je 0x3cd8122
+0x3cd8119 7519 jne 0x3cd8134
+0x3cd811e 7514 jne 0x3cd8134
+0x3cd8120 eb05 jmp 0x3cd8127
+0x3cd8125 740d je 0x3cd8134
+0x3cd812e 0f87a8000000 ja 0x3cd81dc
+0x3cd813d 7138 jno 0x3cd8177
+0x3cd8146 7443 je 0x3cd818b
+0x3cd8172 e9f7000000 jmp 0x3cd826e
+0x3cd817a 742b je 0x3cd81a7
+0x3cd8182 7536 jne 0x3cd81ba
+0x3cd8189 eb34 jmp 0x3cd81bf
+0x3cd81a2 e9c7000000 jmp 0x3cd826e
+0x3cd81ad 7518 jne 0x3cd81c7
+0x3cd81b6 7224 jb 0x3cd81dc
+0x3cd81b8 eb38 jmp 0x3cd81f2
+0x3cd81c5 74e8 je 0x3cd81af
+0x3cd81d0 7516 jne 0x3cd81e8
+0x3cd81da 7316 jae 0x3cd81f2
+0x3cd81e3 e986000000 jmp 0x3cd826e
+0x3cd81f0 72ea jb 0x3cd81dc
+0x3cd81f9 0f8781000000 ja 0x3cd8280
+0x3cd8202 750a jne 0x3cd820e
+0x3cd820c eb26 jmp 0x3cd8234
+0x3cd822a 7708 ja 0x3cd8234
+selector target 554157415641554154534883ec284989f64889fb488b02488b6a10488d72084c8d62184883f80175184885ed742983fd017531488b0e493b0c247228e9cb0000004885ed740c83fd0175194885c07514eb0583f802740d488b0e493b0c240f87a80000004d8b2e4c89e948f7d97138498b76084885f67443488d7b08498b46100f10020f104a100f294c24100f2904244889e14889c2e835938eff48c70302000000e9f700000083f802742b4c89f783f8017536e8578d8700eb3448c743080000000048c743200000000048c70302000000e9c70000004531ff83fd027518498b46184c39f87224eb38e8118f87004989c783fd0274e84c89f74c89e683fd017516e8f98e87004c39f8731648c70300000000e986000000e8f38c87004c39f872ea498b56184839d00f87810000004c29f8750a4531ff4531ed31c9eb264d037e1031c94d39ef490f43cd4929cf4c89ea4c29fa4889c14829d177084c01f831c94989c5498b46084b8d14bf488d14d04a8d34ad000000004c01ee488d34f0488d0c89488d0cc848c7030100000048895308488973104889431848894b204889d84883c4285b415c415d415e415f5dc3488d0de9cc7a0231ff4889c6ff15de728002
+0x3cd8166 e835938eff call 0x35c14a0
+field 151 0x35c14a0 35938eff gain 4
+0x3cd8184 e8578d8700 call 0x4550ee0
+field 181 0x4550ee0 578d8700 gain 3
+0x3cd81ba e8118f8700 call 0x45510d0
+field 235 0x45510d0 118f8700 gain 3
+0x3cd81d2 e8f98e8700 call 0x45510d0
+field 259 0x45510d0 f98e8700 gain 3
+0x3cd81e8 e8f38c8700 call 0x4550ee0
+field 281 0x4550ee0 f38c8700 gain 3
+0x3cd8280 488d0de9cc7a02 lea rcx, [rip + 0x27acce9]
+field 435 0x6484f70 e9cc7a02 gain 4
+0x3cd828c ff15de728002 call qword ptr [rip + 0x28072de]
+field 446 0x64df570 de728002 gain 4
+raw / five peer+unique / seven incl inferred 426 444 450 of 450
+rejected low-bit corruptions 450 strict twins 2 alternate Locations 13

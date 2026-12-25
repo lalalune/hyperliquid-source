@@ -404,3 +404,196 @@ The caller still has six stack operand differences. None receive credit.
 No claim about callees beyond failed comparisons, indirect calls, allocator
 internals, vtables, whole-ELF placement, component denominator or gates.
 Next isolate the two drop schedules while retaining all three reserve paths.
+
+## Can a library build recover the one-byte gaps in promotion and insertion?
+
+Source base eab251fb5b, same Linux x86-64 node #115 and tool versions.
+The policy build has three BTreeMap promotions, a voter collector and three VecDeque inserts
+one byte shorter than their target FDEs. Run these checks from the repository root.
+
+```sh
+p=research/work-items/RE-010-i3917-bridge-linked-decisions
+python3 -B "$p/ring.py" >work/ring-replay.log
+cmp "$p/ring.log" work/ring-replay.log
+(cd "$p" && sha256sum -c MANIFEST.sha256)
+```
+
+[ring.py](ring.py) first reproduces the policy evidence as its control.
+For the candidate it exports the same retention function from a Rust
+2021 rlib and links a separate driver with ThinLTO. Both use 16 codegen
+units, optimization level 3, overflow checks and MemorySSA limit 40.
+Dependencies come from the same locked offline release build. The driver
+retains link relocations. Neither image runs. Use `--write` to regenerate
+[ring.bin](ring.bin) and [ring.json](ring.json). See [ring.log](ring.log)
+for the two fresh builds.
+
+**Evidence.** Six call instructions in 0x368c5b0 select five map functions.
+Their displacement fields at +0x6ee, +0x6f8, +0x81f, +0x829, +0x87b and
++0x926 identify the first two entry/default pairs and two calls to one
+insert. Each parent below is itself compared. Coordinates are ELF VAs.
+
+| Promotion field → function | Sort slot → function | Ring field → function | Growth slot → function |
+| --- | --- | --- | --- |
+| 0x3cd0636 → 0x388d4b0 | 0x64e9008 → 0x36e48d0 | 0x3f16348 → 0x454a430 | 0x64ead48 → 0x455e560 |
+| 0x3cd2b5a → 0x38930b0 | 0x64e90a8 → 0x36e7bb0 | 0x3f17458 → 0x45483d0 | 0x64eac78 → 0x4561b20 |
+| 0x3cdf84d → 0x388cc70 | 0x64e5860 → 0x3700af0 | 0x3cdfa29 → 0x454ab30 | 0x64e5f38 → 0x455e1a0 |
+
+The seventh field is reached via 0x368c5b0+0x844 and 0x36872c0+0xd2.
+The collector at 0x451d640 uses 0x64e4e18 to reach 0x36e3320.
+The comparator verifies these two incoming edges despite the changed
+quorum size (531 versus 529). Both 0x36e3320 and 0x3700af0 compare as
+full bodies. Each has a separate drift sort destination.
+
+All seven control calls use E8 and reference the expected sort or growth
+symbol. All seven fail the complete extent test. The library build emits
+FF 15 at the same opcode offsets, and both ELF dynamic maps now resolve
+the corresponding GOT slots. The PIE control changes just the model rlib to
+`-Crelocation-model=pie`, leaving the driver flags and source unchanged.
+All seven calls revert to E8 and all seven bodies are again one byte
+short. The five map parents still compare, as do the sum at 0x4351f60,
+quorum at 0x36872c0 and vector at 0x3dbacc0. The PIE results under
+`pie` are controls and excluded from totals. This isolates the effect
+of the relocation model without identifying the original Cargo graph.
+
+The three ring inserts each call their own wrap-copy helper twice.
+0x457a650, 0x456df50 and 0x456da50 each have nine memmove references.
+The three deque growth functions call through 0x64e6510, 0x64e65f0 and
+0x64e6620 to 0x43bc210, 0x43bbdb0 and 0x43bc590 respectively. All three
+raw growth functions reach one 0x43bd550 counterpart.
+
+Each 100-byte raw growth body doubles the capacity with LEA and selects
+four when the doubled unsigned result is below five. Before calling
+0x43bd550, R8D and R9D carry (8, 104), (8, 96) and (1, 32) respectively.
+These agree with alignment and stride for the withdrawal record, the
+digest and vote pair, and the digest and unit pair in this model. All
+three check the returned tag against one and branch to the error handler
+path before storing the new pointer and capacity. These constants are
+unmasked and distinguish the three otherwise similar bodies.
+
+This first group also covers insertion sorts 0x43752e0, 0x436bd90 and 0x4374530 plus
+cleanup at 0x38f37b0 and 0x38f1c80. Thirteen of these bodies have LSDAs. The earlier
+RELA, data, unwind, truncation, corruption and redirect checks apply.
+
+| Selection | Raw equal bytes | Equal outside RELA | Four-byte fields |
+| --- | ---: | ---: | ---: |
+| Seven formerly short functions | 2387/2630 | 2354/2354 | 69 |
+| First 30 FDEs, excluding recursive sorts | 11203/11914 | 11150/11150 | 191 |
+| 28 distinct layouts, lowest VA per group | 10716/11391 | 10663/10663 | 182 |
+
+### Which sorts do these promotions actually use?
+
+The four promotions and collections lead through separate GOT slots to
+four sort wrappers. Each row below follows one wrapper's direct E8 call.
+Offsets are decimal displacements from the wrapper start to the first byte
+of the four-byte operand. The recorded calls and the two rejected wrapper
+bodies are in `sort_sites`. Every address below is an ELF VA.
+
+| Wrapper + field | Drift sort | Slot → quicksort | Median | Scratch sort |
+| --- | --- | --- | --- | --- |
+| 0x36e48d0 + 178 | 0x3e18110 | 0x64e9ad8 → 0x426e410 | 0x435e9e0 | 0x43996f0 |
+| 0x36e7bb0 + 187 | 0x3df07e0 | 0x64e9820 → 0x42ed490 | 0x4362340 | 0x437eb40 |
+| 0x3700af0 + 158 | 0x3e1a630 | 0x64e9b00 → 0x42c87d0 | 0x435bd60 | 0x43775a0 |
+| 0x36e3320 + 158 | 0x3df8160 | 0x64e98a0 → 0x42e26a0 | 0x4361b20 | 0x43b34e0 |
+
+**Negative controls.** The first two wrappers have the expected 284 and
+263 bytes. Their first error call operands are at +88 and +96 in the
+node, +91 and +99 in the probe. Both calls still resolve through
+0x64df498 and its counterpart. Reject both wrappers. The later drift
+calls line up and have verified PLT32 fields, so they identify the
+callees independently of the mismatch. The last two wrappers match.
+
+All four drift functions use their respective quicksort slot four times.
+Each quicksort uses that same slot once, calls back to its own drift sort,
+and references one median and one scratch sort. All four reference the
+same nine bytes at 0x7c95f1 (`mid > len`) and two compiler Locations
+at 0x64840d0 and 0x64840e8. Both binaries resolve them to quicksort.rs
+at 77:31 and 71:23. Each median has three self references. Only the
+scratch sort at 0x43996f0 calls the four-element helper 0x4366b40.
+Both calls resolve to one 690-byte body with four memcmp operands.
+
+The last two rows have identical layouts in each of the four function
+columns, with distinct addresses and slots. A self-recursive pivot
+can pass in isolation under a different specialization. Binding the
+opposite drift, quicksort slot, pivot or scratch sort at its caller
+fails the comparison. The 0x36e3320 path is also covered by
+RE-010-i3917-bridge-voter-vectors and serves as the twin control.
+These are Rust library instantiations reached by the withdrawal probe.
+No ownership or additional registered implementation bytes are inferred.
+
+| Selection | Raw equal bytes | Equal outside RELA | Four-byte fields |
+| --- | ---: | ---: | ---: |
+| Recursive sort group, 17 FDEs | 24165/24791 | 24103/24103 | 172 |
+| Sort group, 13 distinct layouts | 19151/19633 | 19105/19105 | 132 |
+| Combined build, 47 FDEs | 35368/36705 | 35253/35253 | 363 |
+| Combined build, 41 distinct layouts | 29867/31024 | 29768/29768 | 314 |
+
+All 41 layouts require relocation qualification. Seventeen FDEs have
+LSDAs. Six addresses overlap the policy comparison (the five map
+parents and 0x43bd550). Existing comparisons also include 0x388d4b0,
+0x451d640 and 0x388cc70. Do not add these totals to previous builds.
+The library build changes other callers, including the 0x4351f60 sum and
+0x36872c0 quorum. Bulk insertion, allocator implementations, other
+indirect calls, vtables and component identity remain open. No new
+registration or gate change. Next isolate the library boundary for the
+seven calls while retaining the earlier sum and quorum layouts.
+
+### Can the two wider wrappers match at the same time?
+
+The second PIC experiment restores the original tracker probe's
+`#[inline]` on the hybrid map iterator's `next` method in base.rs.
+It leaves the tree arm outlined. The model, driver and compiler options
+are unchanged. The `inline` object in ring.json contains these records,
+with full source bytes in each `source` field. Offsets here are cumulative
+within this second sequence only. The primary library bytes remain in
+ring.bin. Both experiments use the same seven direct-call controls.
+
+In the second image, the first error fields move to +88 and +96. Both
+complete wrappers now compare, including their CFI and call-site tables.
+All offsets below are decimal and refer to displacement fields relative
+to the indicated ELF VA. Each wrapper has one error call before the
+allocation and one after the drift call in instruction order.
+
+| Wrapper | Error offsets | Drift call | Cleanup call | Cleanup callee |
+| --- | --- | --- | --- | --- |
+| 0x36e48d0 | 88, 229 | +178 → 0x3e18110 | +266 → 0x36d80d0 | +8 → 0x3da3970 |
+| 0x36e7bb0 | 96, 234 | +187 → 0x3df07e0 | +245 → 0x36d59c0 | +46 and +142 → 0x3d86810 |
+
+The 86-byte cleanup at 0x36d80d0 and its twin at 0x38f37b0 both reach
+0x3da3970. The 192-byte pair at 0x36d59c0 and 0x38f1c80 both reach
+0x3d86810. The second member of each pair is called from the corresponding
+promotion. Swapping the two addresses in a pair at the wrapper fails the
+destination check. Matching the cleanup in isolation cannot establish
+which copy a caller uses.
+
+The outer wrapper also calls 0x3da3970 at +186. Its +169 call reaches
+0x4590880, and its +285 call leads to 0x3d8a730, which calls the same
+0x4590880 at +91. Four calls from 0x4590880 lead to 0x452dd80. That
+330-byte body and 0x3d86810 share 0x3911120 and 0x3909ff0 at +151 and
++279. Their +312 calls differ, reaching 0x4536a60 and 0x3d968f0 respectively.
+Both 139-byte destinations now compare, including a single call field
+at +119 to 0x3909ff0. Their probe symbols identify two copies of the
+same L1Map cleanup for the empty voter type. The two direct caller
+fields at +312 select distinct probe addresses. Exchanging either
+destination at the caller fails even though the leaf layouts agree.
+
+A further edge at 0x4590880+270 reaches 0x4533ad0. This 116-byte
+cleanup reaches 0x452dd80 at +46 and +93, then references the unwind
+resume import and the panic cleanup slot at +106 and +112. The three
+newly followed bodies account for two layouts. The calls to 0x3911120,
+0x3909ff0 and 0x393b100 remain references in this comparison.
+
+| Second image | Raw equal bytes | Equal outside RELA | Four-byte fields |
+| --- | ---: | ---: | ---: |
+| Two wider wrappers | 477/547 | 471/471 | 19 |
+| All 40 FDEs | 13175/14067 | 13095/13095 | 243 |
+| 35 distinct layouts | 12237/13063 | 12163/12163 | 225 |
+
+All 35 layouts require relocation qualification. Twenty-one FDEs have
+LSDAs. The final pair of negative controls are the wrappers at 0x36e3320
+and 0x3700af0. Each now measures 258 bytes against 266 in the target.
+Their full probe bytes and both lengths are in `inline.short`. No image
+in this experiment matches all four wrappers. The second image tests
+the wider paths and overlaps the primary comparison. It supplies no
+additive coverage or ownership claim. A remaining question is whether
+the two narrow instantiations can retain their original code generation
+in a separate compilation unit while sharing the map callers.

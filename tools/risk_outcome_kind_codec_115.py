@@ -90,6 +90,8 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int value')
     return x & MASK
 
 
@@ -505,9 +507,12 @@ class Machine:
                 bit = self.regs[ins.reg] & (8 * size - 1)
                 self.cf = bool((self.get(ins.rm, size) >> bit) & 1)
             elif op in ('inc', 'dec'):
-                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
+                a = self.get(ins.rm, size)
+                r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
+                top = 1 << (8 * size - 1)
+                self.of = a == (top - 1 if op == 'inc' else top)
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)
@@ -1302,7 +1307,28 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     f = result['functions']
     keys = list(f[0].keys())
     return {

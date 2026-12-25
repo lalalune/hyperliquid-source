@@ -262,6 +262,10 @@ def require(condition, message):
         raise ValueError('requirement condition must be exact bool')
     if type(message) is not str:
         raise ValueError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('requirement message must be UTF-8 text') from None
     if not condition:
         raise ValueError(message)
 
@@ -504,7 +508,7 @@ def selected_lsda(data, secs, fde):
                      'end_va_exclusive': hex(fde['start'] + start + size),
                      'landing_va': hex(fde['start'] + landing) if landing else '-',
                      'action': action})
-    require(pos == end and rows, 'empty or malformed LSDA call-site table')
+    require(pos == end and bool(rows), 'empty or malformed LSDA call-site table')
     return rows
 
 

@@ -1,0 +1,26 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 record.py --out $TMPDIR/rec --write
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x58c8060 309 32505b219381f84d58be5e9d38ded70cf6e7e02c3f0849a15549085f2124c69c {'bytes': 309, 'raw_equal_bytes': 286, 'relocation_bytes': 28, 'non_relocation_bytes': 281, 'equal_non_relocation_bytes': 281, 'raw_equal': False, 'relocation_qualified': True}
+opcode mutation rejected, destination mutation detected
+  field 67 0x58c80a0 -> 0x91b2f0  anon.520f4af427cd365b25291a0ceb646b79.1.llvm.2706115219466418930
+  field 105 0x58c80c8 -> 0x525ca70  _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_
+  field 140 0x58c80eb -> 0x525f3f0  _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deser
+  field 169 0x58c8107 -> 0x64e6130 0x5962cb0 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h3a00ce21e1dc9b7eE
+  field 225 0x58c813f -> 0x64df4a0 0x635de30 sdallocx
+  field 297 0x58c8187 -> 0x64df4a0 0x635de30 sdallocx
+  field 305 0x58c8190 -> 0x63f0a50  _Unwind_Resume
+0x58cb880 297 2b54199c13f1ca97ba39c41a5af6c9d8bb0e5525636d509ed6b8e17aa3d03673 {'bytes': 297, 'raw_equal_bytes': 278, 'relocation_bytes': 24, 'non_relocation_bytes': 273, 'equal_non_relocation_bytes': 273, 'raw_equal': False, 'relocation_qualified': True}
+opcode mutation rejected, destination mutation detected
+  field 67 0x58cb8c0 -> 0x64e6130 0x5962cb0 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h3a00ce21e1dc9b7eE
+  field 104 0x58cb8e7 -> 0x525ca70  _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_
+  field 131 0x58cb902 -> 0x5ab1510  _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deser
+  field 213 0x58cb953 -> 0x64df4a0 0x635de30 sdallocx
+  field 285 0x58cb99b -> 0x64df4a0 0x635de30 sdallocx
+  field 293 0x58cb9a4 -> 0x63f0a50  _Unwind_Resume
+control {'control': '2 codegen units in crate l', 'body_bytes': [], 'relocation_qualified': {'0x58c8060': False, '0x58cb880': False}}
+control {'control': '5 codegen units in crate l', 'body_bytes': [299, 310], 'relocation_qualified': {'0x58c8060': False, '0x58cb880': False}}
+bodies.bin 3481025104a53be44d31a2d03c956c609594ad871533aa0b834286d476cdfe75
+compiled.json 47eed01068f85275c478312eed5591e1f6721b3671fa774f20779e85190bf077
+exit 0

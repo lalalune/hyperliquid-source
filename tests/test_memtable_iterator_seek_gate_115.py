@@ -287,6 +287,43 @@ def test_native_width_exactness():
     assert out[0] == "inner" and out[3] is None
 
 
+def test_seek_gate_inner_valid_must_be_bool():
+    # inner_valid is the bool the inner seek leaves in the ready
+    # flag, like the chain predicate: a truthy "false" must not
+    # become the ready result on any inner arm (null table,
+    # chain-inner, probe hit). The miss arm runs no inner seek,
+    # so its inner_valid stays unread.
+    levels = [(KNOWN_FN, None), (KNOWN_FN, None),
+              (KNOWN_FN, None), (OTHER, True)]
+    h32 = 0x12345678
+    h = (h32 * 0x9E3779B97F4A7C13) & ((1 << 64) - 1)
+    b0, b1 = mask_bits(h)
+    base = probe_base(5, h32)
+    hit = {base: (1 << b0) | (1 << b1)}
+    for bad in ("false", 1, 0, None, []):
+        for fn in (lambda b=bad: seek_gate(
+                       None, 0, 100, [], {}, 0, 0, 0, 0, 0, 0, b),
+                   lambda b=bad: seek_gate(
+                       object(), 0, 100,
+                       [(OTHER, False)] + [(KNOWN_FN, None)] * 3,
+                       {}, 0, 0, 0, 0, 0, 0, b),
+                   lambda b=bad: seek_gate(
+                       object(), 0, 100, levels, hit, 5, 1, h32,
+                       0, 0, 0, b)):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    "non-bool inner_valid not refused: %r" % (bad,))
+    out = seek_gate(object(), 0, 100, levels, {base: 0}, 5, 1, h32,
+                    0, 0, 0, "unread")
+    assert out[0] == "miss" and out[1] is False
+    out = seek_gate(None, 0, 100, [], {}, 0, 0, 0, 0, 0, 0, True)
+    assert out[1] is True
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

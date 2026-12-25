@@ -44,6 +44,7 @@ class EvmRelocationsWave1Test(unittest.TestCase):
         rec_by_id = {r["id"]: (idx, r) for idx, r in enumerate(comp["records"])}
 
         reg = self.mod.byte_progress.load_registry(ROOT)
+        reg["windows"] = self.mod._restore_moved(reg["windows"])
         ev_cache = {}
         new_wins = []
         for i, w in enumerate(reg["windows"]):

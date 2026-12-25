@@ -1,0 +1,121 @@
+$ python3 verify.py --write --scan --self-test --target-dir $TMPDIR/vb/e
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling serde_core v1.0.230
+   Compiling cc v1.15.0
+   Compiling syn v3.0.10
+   Compiling typenum v1.20.1
+   Compiling syn v2.0.119
+   Compiling serde v1.0.230
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.9
+   Compiling cfg-if v1.0.5
+   Compiling paste v1.0.15
+   Compiling hybrid-array v0.4.16
+   Compiling cpufeatures v0.3.2
+   Compiling serde_derive v1.0.230
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling sha3-asm v0.1.9
+   Compiling secp256k1-sys v0.11.0
+   Compiling arrayvec v0.7.9
+   Compiling unicode-segmentation v1.14.0
+   Compiling convert_case v0.10.0
+   Compiling alloy-rlp-derive v0.3.17
+   Compiling digest v0.10.7
+   Compiling block-buffer v0.12.3
+   Compiling crypto-common v0.2.2
+   Compiling bytes v1.11.1
+   Compiling cpufeatures v0.2.17
+   Compiling ruint-macro v1.2.1
+   Compiling alloy-rlp v0.3.17
+   Compiling unicode-xid v0.2.6
+   Compiling derive_more-impl v2.1.1
+   Compiling ruint v1.18.0
+   Compiling digest v0.11.3
+   Compiling keccak v0.2.4
+   Compiling itoa v1.0.19
+   Compiling foldhash v0.2.0
+   Compiling ident_case v1.0.1
+   Compiling strsim v0.11.1
+   Compiling hashbrown v0.17.2
+   Compiling keccak-asm v0.1.6
+   Compiling sha3 v0.11.0
+   Compiling secp256k1 v0.31.1
+   Compiling derive_more v2.1.1
+   Compiling const-hex v1.20.0
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+   Compiling alloy-primitives v1.7.3
+   Compiling darling_core v0.24.1
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.157
+   Compiling secp256k1-sys v0.10.1
+   Compiling crc-catalog v2.5.0
+   Compiling crunchy v0.2.4
+   Compiling darling_core v0.23.0
+   Compiling memchr v2.8.4
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling serde_with_macros v3.25.0
+   Compiling crc v3.4.0
+   Compiling darling_macro v0.23.0
+   Compiling smallvec v1.16.7
+   Compiling either v1.19.0
+   Compiling tiny-keccak v2.0.2
+   Compiling pin-project-lite v0.2.19
+   Compiling tracing-core v0.1.37
+   Compiling once_cell v1.21.4
+   Compiling tracing v0.1.45
+   Compiling alloy-eip7928 v0.4.14
+   Compiling nybbles v0.4.8
+   Compiling darling v0.23.0
+   Compiling alloy-serde v2.9.1
+   Compiling alloy-eip2124 v0.2.0
+   Compiling serde_with v3.25.0
+   Compiling alloy-eip2930 v0.2.4
+   Compiling alloy-eip7702 v0.6.4
+   Compiling sha2 v0.10.9
+   Compiling auto_impl v1.4.0
+   Compiling syn-solidity v1.8.1
+   Compiling macro-string v0.3.0
+   Compiling proc-macro-error-attr3 v3.1.1
+   Compiling equivalent v1.0.3
+   Compiling dunce v1.0.5
+   Compiling heck v0.5.0
+   Compiling indexmap v2.15.0
+   Compiling proc-macro-error3 v3.1.1
+   Compiling alloy-eips v2.1.1
+   Compiling secp256k1 v0.30.0
+   Compiling alloy-sol-macro-input v1.8.1
+   Compiling alloy-tx-macros v2.1.1
+   Compiling alloy-trie v0.9.5
+   Compiling libc v0.2.192
+   Compiling alloy-sol-macro-expander v1.8.1
+   Compiling alloy-consensus v2.1.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling alloy-sol-macro v1.8.1
+   Compiling alloy-sol-types v1.7.3
+   Compiling alloy-consensus-any v2.1.1
+   Compiling alloy-network-primitives v2.1.1
+   Compiling itertools v0.14.0
+   Compiling alloy-rpc-types-eth v2.1.1
+   Compiling tikv-jemallocator v0.6.0
+   Compiling envlen v0.0.0 (/home/user/tmp/evm-rpc-p01/vb/e/cgu16/ws)
+    Finished `release` profile [optimized] target(s) in 1m 34s
+WROTE 1 records, 1085 B
+PASS: 1/1 windows relocation-qualified, 1085 B, 1014 B raw-equal, 18 relocation fields, 13 symbols to 13 destinations one-to-one, LSDA call sites equal, 0 non-reloc diffs
+SCAN 1085 B, 1 equal FDEs, unregistered ['0x1756750'] _ZN10alloy_eips7eip271813Encodable271811network_len17h3456d5d2d6ed466fE
+SCAN 533 B, 3 equal FDEs, unregistered ['0x2986a70', '0x59f9d70'] _ZN15alloy_consensus11transaction19SignableTransaction19encoded_for_signing17h6db4cec29b7540cdE
+PASS (SELF-TEST): 5/5 negative controls rejected: byte_flip_non_reloc, truncated_body, missing_relocation, swapped_symbol, lsda_row
+(label text in targets.json/records.json corrected afterwards to the network_len symbol name; bodies unchanged)
+$ python3 verify.py --self-test
+PASS: 1/1 windows relocation-qualified, 1085 B, 1014 B raw-equal, 18 relocation fields, 13 symbols to 13 destinations one-to-one, LSDA call sites equal, 0 non-reloc diffs
+PASS (SELF-TEST): 5/5 negative controls rejected: byte_flip_non_reloc, truncated_body, missing_relocation, swapped_symbol, lsda_row
+$ (scratch copy of harness/ with the ruint 1.21.1 / nybbles 0.4.9 / alloy-trie 0.9.9 lock, cargo build --release --offline --locked; nm -S size of network_len)
+version = "0.9.9" version = "0.4.9" version = "1.21.1" 
+ruint 1.21.1 lock, codegen-units=6: network_len=1091 B
+ruint 1.21.1 lock, codegen-units=16: network_len=1091 B

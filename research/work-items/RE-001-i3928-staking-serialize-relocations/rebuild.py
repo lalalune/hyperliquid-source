@@ -273,6 +273,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]
@@ -289,7 +291,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if raw_w["component"] == "staking" or raw_w.get("comparison_mode", "offset-aligned") != "offset-aligned":
             continue
         w = load_original_window(raw_w)
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         if ev_name not in ELIGIBLE_CENSUSES:
             continue
         rels = get_relocs(w)
@@ -325,6 +327,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if w["component"] == "staking"
         and not w.get("dependency")
         and load_original_window(w)["evidence"].split("/")[-2] in ELIGIBLE_CENSUSES
+        # Rows that came to staking by a later owner correction were not part of this trial.
+        and load_original_window(w)["component"] == "staking"
     ]
     frozen_predictions: dict[str, dict[int, tuple[int, str]]] = {}
 

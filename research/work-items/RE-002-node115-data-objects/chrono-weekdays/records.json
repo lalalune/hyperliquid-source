@@ -1,0 +1,413 @@
+{
+  "node115": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": 2,
+  "source": "238b67bbaeadb1db4a14a29cdff15e659ea7e94ab4a97eb89b7cc29bef3a308f",
+  "object": "373a8f48d64321c6bb586a68bfa4636536ae4af883f995334e632beffe5ecb10",
+  "relocations": "\nRelocation section '.rela.long' at offset 0x258 contains 7 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000000  0000000500000001 R_X86_64_64            0000000000000000 _ZN8rust_out5NAMES17h436bb59d319a17f6E + 0\n0000000000000010  0000000500000001 R_X86_64_64            0000000000000000 _ZN8rust_out5NAMES17h436bb59d319a17f6E + 6\n0000000000000020  0000000500000001 R_X86_64_64            0000000000000000 _ZN8rust_out5NAMES17h436bb59d319a17f6E + c\n0000000000000030  0000000500000001 R_X86_64_64            0000000000000000 _ZN8rust_out5NAMES17h436bb59d319a17f6E + 13\n0000000000000040  0000000300000001 R_X86_64_64            0000000000000000 _ZN8rust_out3THU17h8a766a472b4caa84E + 0\n0000000000000050  0000000500000001 R_X86_64_64            0000000000000000 _ZN8rust_out5NAMES17h436bb59d319a17f6E + 1c\n0000000000000060  0000000200000001 R_X86_64_64            0000000000000000 _ZN8rust_out3SAT17hb2a78486a50062d0E + 0\n\nRelocation section '.rela.short' at offset 0x300 contains 7 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000000  0000000400000001 R_X86_64_64            0000000000000000 _ZN8rust_out4ABBR17h5843a337bc8411cfE + 0\n0000000000000010  0000000400000001 R_X86_64_64            0000000000000000 _ZN8rust_out4ABBR17h5843a337bc8411cfE + 3\n0000000000000020  0000000400000001 R_X86_64_64            0000000000000000 _ZN8rust_out4ABBR17h5843a337bc8411cfE + 6\n0000000000000030  0000000400000001 R_X86_64_64            0000000000000000 _ZN8rust_out4ABBR17h5843a337bc8411cfE + 9\n0000000000000040  0000000400000001 R_X86_64_64            0000000000000000 _ZN8rust_out4ABBR17h5843a337bc8411cfE + c\n0000000000000050  0000000400000001 R_X86_64_64            0000000000000000 _ZN8rust_out4ABBR17h5843a337bc8411cfE + f\n0000000000000060  0000000400000001 R_X86_64_64            0000000000000000 _ZN8rust_out4ABBR17h5843a337bc8411cfE + 12\n",
+  "patterns_per_table": 8192,
+  "traces": [
+    {
+      "fde": [
+        "0x150e1d0",
+        "0x1511b01",
+        "0x104bd30"
+      ],
+      "start": "0x150e2a7",
+      "code": "4189ef41c1ef044181e7ff01000089ea83e2074401fa4469ca9324000041c1e910428d0ccd000000004129c9428d040a4889842420010000468d140a41ffc2440fb7d831c9664183fb06418d4307410f43c348898424c8000000440f43d1450fb7d241c1e2044c8d1ddce2ee044d01d34c899c24e80100004c8d1d7ae0ee044d01d34c899c24b0010000",
+      "loads": {
+        "0x150ec39": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86eb240000",
+        "0x150eeb2": "488b8424e80100004c8b30488b5808488b0424488b7424104829f04839c30f8791220000",
+        "0x150f15f": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86511b0000"
+      },
+      "layout": {
+        ".abbr": 4611954,
+        ".names": 4612080,
+        ".thu": 4558488,
+        ".sat": 4560880,
+        ".long": 104842736,
+        ".short": 104842144
+      }
+    },
+    {
+      "fde": [
+        "0x17514e0",
+        "0x1754e11",
+        "0x107f8ec"
+      ],
+      "start": "0x17515b7",
+      "code": "4189ef41c1ef044181e7ff01000089ea83e2074401fa4469ca9324000041c1e910428d0ccd000000004129c9428d040a4889842420010000468d140a41ffc2440fb7d831c9664183fb06418d4307410f43c348898424c8000000440f43d1450fb7d241c1e2044c8d1da4dacb044d01d34c899c24e80100004c8d1d42d8cb044d01d34c899c24b0010000",
+      "loads": {
+        "0x1751f49": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86eb240000",
+        "0x17521c2": "488b8424e80100004c8b30488b5808488b0424488b7424104829f04839c30f8791220000",
+        "0x175246f": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86511b0000"
+      },
+      "layout": {
+        ".abbr": 4721559,
+        ".names": 4721685,
+        ".thu": 4558488,
+        ".sat": 4560880,
+        ".long": 104919240,
+        ".short": 104918648
+      }
+    },
+    {
+      "fde": [
+        "0x2e41fb0",
+        "0x2e458e1",
+        "0x11b3208"
+      ],
+      "start": "0x2e42087",
+      "code": "4189ef41c1ef044181e7ff01000089ea83e2074401fa4469ca9324000041c1e910428d0ccd000000004129c9428d040a4889842420010000468d140a41ffc2440fb7d831c9664183fb06418d4307410f43c348898424c8000000440f43d1450fb7d241c1e2044c8d1d2c0a61034d01d34c899c24e80100004c8d1dca0761034d01d34c899c24b0010000",
+      "loads": {
+        "0x2e42a19": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86eb240000",
+        "0x2e42c92": "488b8424e80100004c8b30488b5808488b0424488b7424104829f04839c30f8791220000",
+        "0x2e42f3f": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86511b0000"
+      },
+      "layout": {
+        ".abbr": 6388746,
+        ".names": 6388872,
+        ".thu": 4558488,
+        ".sat": 4560880,
+        ".long": 105196320,
+        ".short": 105195728
+      }
+    },
+    {
+      "fde": [
+        "0x41cae90",
+        "0x41ce7c1",
+        "0x1296484"
+      ],
+      "start": "0x41caf67",
+      "code": "4189ef41c1ef044181e7ff01000089ea83e2074401fa4469ca9324000041c1e910428d0ccd000000004129c9428d040a4889842420010000468d140a41ffc2440fb7d831c9664183fb06418d4307410f43c348898424c8000000440f43d1450fb7d241c1e2044c8d1d94752b024d01d34c899c24e80100004c8d1d32732b024d01d34c899c24b0010000",
+      "loads": {
+        "0x41cb8f9": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86eb240000",
+        "0x41cbb72": "488b8424e80100004c8b30488b5808488b0424488b7424104829f04839c30f8791220000",
+        "0x41cbe1f": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86511b0000"
+      },
+      "layout": {
+        ".abbr": 8153901,
+        ".names": 8154027,
+        ".thu": 4558488,
+        ".sat": 4560880,
+        ".long": 105391464,
+        ".short": 105390872
+      }
+    },
+    {
+      "fde": [
+        "0x473c830",
+        "0x4740161",
+        "0x12c3b20"
+      ],
+      "start": "0x473c907",
+      "code": "4189ef41c1ef044181e7ff01000089ea83e2074401fa4469ca9324000041c1e910428d0ccd000000004129c9428d040a4889842420010000468d140a41ffc2440fb7d831c9664183fb06418d4307410f43c348898424c8000000440f43d1450fb7d241c1e2044c8d1d1482d5014d01d34c899c24e80100004c8d1db27fd5014d01d34c899c24b0010000",
+      "loads": {
+        "0x473d299": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86eb240000",
+        "0x473d512": "488b8424e80100004c8b30488b5808488b0424488b7424104829f04839c30f8791220000",
+        "0x473d7bf": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86511b0000"
+      },
+      "layout": {
+        ".abbr": 8255373,
+        ".names": 8255499,
+        ".thu": 4558488,
+        ".sat": 4560880,
+        ".long": 105466760,
+        ".short": 105466168
+      }
+    },
+    {
+      "fde": [
+        "0x4ee55d0",
+        "0x4ee8f01",
+        "0x1308ab4"
+      ],
+      "start": "0x4ee56a7",
+      "code": "4189ef41c1ef044181e7ff01000089ea83e2074401fa4469ca9324000041c1e910428d0ccd000000004129c9428d040a4889842420010000468d140a41ffc2440fb7d831c9664183fb06418d4307410f43c348898424c8000000440f43d1450fb7d241c1e2044c8d1dec905b014d01d34c899c24e80100004c8d1d8a8e5b014d01d34c899c24b0010000",
+      "loads": {
+        "0x4ee6039": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86eb240000",
+        "0x4ee62b2": "488b8424e80100004c8b30488b5808488b0424488b7424104829f04839c30f8791220000",
+        "0x4ee655f": "488b8424b0010000488b18488b0424488b7424104829f04883f8020f86511b0000"
+      },
+      "layout": {
+        ".abbr": 9539017,
+        ".names": 9539143,
+        ".thu": 4558488,
+        ".sat": 4560880,
+        ".long": 105506816,
+        ".short": 105506224
+      }
+    }
+  ],
+  "windows": [
+    {
+      "address": 4611954,
+      "section": ".rodata",
+      "size": 21,
+      "offset": 0,
+      "target_body_sha256": "3668f905a011ac58d7ec9b0b3804f9803c9a8e8f13ede03246a5a5fe95751804"
+    },
+    {
+      "address": 4612080,
+      "section": ".rodata",
+      "size": 34,
+      "offset": 21,
+      "target_body_sha256": "1a51849f9a30ca278388713eb14a0f0ad8d331352bd35adbff3559ffebee2b5a"
+    },
+    {
+      "address": 4558488,
+      "section": ".rodata",
+      "size": 8,
+      "offset": 55,
+      "target_body_sha256": "fc2662062ffdef9610020183ea2b087c21d71150d78a7c7463be8a9050bd3ac9"
+    },
+    {
+      "address": 4560880,
+      "section": ".rodata",
+      "size": 8,
+      "offset": 63,
+      "target_body_sha256": "dbe35c7363c2f7ec747b902fb240907fc58ae00b98f107be2d4c7b9cd7f6226e"
+    },
+    {
+      "address": 104842736,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 71,
+      "target_body_sha256": "33bfc5f8eb28f9a51e16109708a36268cf2e83b1fdf2454e9a9b0fc1d30616a8"
+    },
+    {
+      "address": 104842144,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 183,
+      "target_body_sha256": "d0413b619158af7d710b30f9029deb9bd4028ce7c7f8df6f4b1fe945a748b264"
+    },
+    {
+      "address": 77544,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 295,
+      "target_body_sha256": "f8f99b36a2ae6c457309f5cd1adfc10d9849c5709d0d8a1f53b10e8051dab014"
+    },
+    {
+      "address": 78384,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 463,
+      "target_body_sha256": "d2f2c2e151080e6b77025f618beb2e6534ca3db26fad43b458501943d6f1d81b"
+    },
+    {
+      "address": 4721559,
+      "section": ".rodata",
+      "size": 21,
+      "offset": 631,
+      "target_body_sha256": "3668f905a011ac58d7ec9b0b3804f9803c9a8e8f13ede03246a5a5fe95751804"
+    },
+    {
+      "address": 4721685,
+      "section": ".rodata",
+      "size": 34,
+      "offset": 652,
+      "target_body_sha256": "1a51849f9a30ca278388713eb14a0f0ad8d331352bd35adbff3559ffebee2b5a"
+    },
+    {
+      "address": 104919240,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 686,
+      "target_body_sha256": "33bfc5f8eb28f9a51e16109708a36268cf2e83b1fdf2454e9a9b0fc1d30616a8"
+    },
+    {
+      "address": 104918648,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 798,
+      "target_body_sha256": "d0413b619158af7d710b30f9029deb9bd4028ce7c7f8df6f4b1fe945a748b264"
+    },
+    {
+      "address": 176448,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 910,
+      "target_body_sha256": "b3524964bd00d90cd65efd4b5470e38aa9783e1cb2d905729bd017258ee7503d"
+    },
+    {
+      "address": 177288,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 1078,
+      "target_body_sha256": "d3229e98599e613ef212f34d3996469de98338c02493fef8f0e652b9fbf50a7d"
+    },
+    {
+      "address": 6388746,
+      "section": ".rodata",
+      "size": 21,
+      "offset": 1246,
+      "target_body_sha256": "3668f905a011ac58d7ec9b0b3804f9803c9a8e8f13ede03246a5a5fe95751804"
+    },
+    {
+      "address": 6388872,
+      "section": ".rodata",
+      "size": 34,
+      "offset": 1267,
+      "target_body_sha256": "1a51849f9a30ca278388713eb14a0f0ad8d331352bd35adbff3559ffebee2b5a"
+    },
+    {
+      "address": 105196320,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 1301,
+      "target_body_sha256": "33bfc5f8eb28f9a51e16109708a36268cf2e83b1fdf2454e9a9b0fc1d30616a8"
+    },
+    {
+      "address": 105195728,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 1413,
+      "target_body_sha256": "d0413b619158af7d710b30f9029deb9bd4028ce7c7f8df6f4b1fe945a748b264"
+    },
+    {
+      "address": 495456,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 1525,
+      "target_body_sha256": "a7b73130177d749e6385ddcf98cafe40be8586c66202b79c2fbc9544daefa42e"
+    },
+    {
+      "address": 496296,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 1693,
+      "target_body_sha256": "f2c59f95cb174f21e0dab7611824c6af466bc0a36f69aec63c57e897f59c1a1e"
+    },
+    {
+      "address": 8153901,
+      "section": ".rodata",
+      "size": 21,
+      "offset": 1861,
+      "target_body_sha256": "3668f905a011ac58d7ec9b0b3804f9803c9a8e8f13ede03246a5a5fe95751804"
+    },
+    {
+      "address": 8154027,
+      "section": ".rodata",
+      "size": 34,
+      "offset": 1882,
+      "target_body_sha256": "1a51849f9a30ca278388713eb14a0f0ad8d331352bd35adbff3559ffebee2b5a"
+    },
+    {
+      "address": 105391464,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 1916,
+      "target_body_sha256": "33bfc5f8eb28f9a51e16109708a36268cf2e83b1fdf2454e9a9b0fc1d30616a8"
+    },
+    {
+      "address": 105390872,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 2028,
+      "target_body_sha256": "d0413b619158af7d710b30f9029deb9bd4028ce7c7f8df6f4b1fe945a748b264"
+    },
+    {
+      "address": 717504,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 2140,
+      "target_body_sha256": "7b4d5e7564848912b4953977504f5949accea70f1bb844f824b9e4c913058bb0"
+    },
+    {
+      "address": 718344,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 2308,
+      "target_body_sha256": "04811d775849bec00a07d10f66b397f7a029e7fac1ffcd654a80d7cf0df9ddf0"
+    },
+    {
+      "address": 8255373,
+      "section": ".rodata",
+      "size": 21,
+      "offset": 2476,
+      "target_body_sha256": "3668f905a011ac58d7ec9b0b3804f9803c9a8e8f13ede03246a5a5fe95751804"
+    },
+    {
+      "address": 8255499,
+      "section": ".rodata",
+      "size": 34,
+      "offset": 2497,
+      "target_body_sha256": "1a51849f9a30ca278388713eb14a0f0ad8d331352bd35adbff3559ffebee2b5a"
+    },
+    {
+      "address": 105466760,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 2531,
+      "target_body_sha256": "33bfc5f8eb28f9a51e16109708a36268cf2e83b1fdf2454e9a9b0fc1d30616a8"
+    },
+    {
+      "address": 105466168,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 2643,
+      "target_body_sha256": "d0413b619158af7d710b30f9029deb9bd4028ce7c7f8df6f4b1fe945a748b264"
+    },
+    {
+      "address": 817200,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 2755,
+      "target_body_sha256": "6a447275336049b6cf52a22be79118e86f3006485bfb814de15349c96b74ee57"
+    },
+    {
+      "address": 818040,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 2923,
+      "target_body_sha256": "f81cb11cb99772b8a3046611fa65d425fc0beaf26e9c0f5b2eb11605bd209f6b"
+    },
+    {
+      "address": 9539017,
+      "section": ".rodata",
+      "size": 21,
+      "offset": 3091,
+      "target_body_sha256": "3668f905a011ac58d7ec9b0b3804f9803c9a8e8f13ede03246a5a5fe95751804"
+    },
+    {
+      "address": 9539143,
+      "section": ".rodata",
+      "size": 34,
+      "offset": 3112,
+      "target_body_sha256": "1a51849f9a30ca278388713eb14a0f0ad8d331352bd35adbff3559ffebee2b5a"
+    },
+    {
+      "address": 105506816,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 3146,
+      "target_body_sha256": "33bfc5f8eb28f9a51e16109708a36268cf2e83b1fdf2454e9a9b0fc1d30616a8"
+    },
+    {
+      "address": 105506224,
+      "section": ".data.rel.ro",
+      "size": 112,
+      "offset": 3258,
+      "target_body_sha256": "d0413b619158af7d710b30f9029deb9bd4028ce7c7f8df6f4b1fe945a748b264"
+    },
+    {
+      "address": 865296,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 3370,
+      "target_body_sha256": "2435699ab809c7b7bf3b378dc33228c7997fc6649259090e67f9a2546929a083"
+    },
+    {
+      "address": 866136,
+      "section": ".rela.dyn",
+      "size": 168,
+      "offset": 3538,
+      "target_body_sha256": "417875de2789103397068acd7e5e810eae8f65c577132f07041691e84d464c6b"
+    }
+  ],
+  "unique_bytes": 3706,
+  "rejected_flips": 76,
+  "wrong_rela": "a0c33f06000000000800000000000000970b480000000000b0c33f060000000008000000000000009a0b480000000000c0c33f060000000008000000000000009d0b480000000000d0c33f06000000000800000000000000a00b480000000000e0c33f06000000000800000000000000a30b480000000000f0c33f06000000000800000000000000a60b48000000000000c43f06000000000800000000000000a90b480000000000f0c53f06000000000800000000000000f05f46000000000000c63f06000000000800000000000000f65f46000000000010c63f06000000000800000000000000fc5f46000000000020c63f06000000000800000000000000036046000000000030c63f06000000000800000000000000988e45000000000040c63f060000000008000000000000000c6046000000000050c63f06000000000800000000000000f097450000000000"
+}

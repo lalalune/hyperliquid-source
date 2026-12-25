@@ -2,8 +2,10 @@ import collections
 import csv
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -18,6 +20,76 @@ def table(name):
     return list(csv.DictReader(io.StringIO((PACKET / name).read_text()), delimiter='\t'))
 
 
+def packet_module(name):
+    """A module of the packet. Its imports of sibling modules must not leak: other packets also have an owners.py."""
+    spec = importlib.util.spec_from_file_location('function_owners_' + name, PACKET / (name + '.py'))
+    module = importlib.util.module_from_spec(spec)
+    before = {n: sys.modules.pop(n) for n in ('decode', 'features', 'labels') if n in sys.modules}
+    path = list(sys.path)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path[:] = path
+        for n in ('decode', 'features', 'labels'):
+            sys.modules.pop(n, None)
+        sys.modules.update(before)
+    return module
+
+
+class SysrootImpls(unittest.TestCase):
+    """`<A as B>` belongs to the crate that can hold the impl. The labels are registered windows of node #115."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.labels = packet_module('labels')
+
+    def crate(self, label):
+        return self.labels.symbol_crate(label)[0]
+
+    def test_impl_on_a_later_sysroot_type(self):
+        for label, crate in (
+                ('<alloc::vec::Vec<T, A> as core::ops::drop::Drop>::drop (0x2325240): 2 of 4 references agree', 'alloc'),
+                ('rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next', 'alloc'),
+                ('tokio 1.53.1 _ZN72_$LT$alloc..sync..Weak$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop', 'alloc'),
+                ('<std::process::ExitStatus as core::fmt::Debug>::fmt (0x5ca6250)', 'std'),
+                ('<alloc::string::String as std::io::Read>::read', 'std')):
+            self.assertEqual(self.crate(label), crate, label)
+
+    def test_what_stays_with_the_trait_or_core(self):
+        for label in (
+                'constants CGU core::ptr::drop_in_place::<alloc::vec::Vec<u8>>',
+                '<&std::sys::process::unix::unix::ExitStatus as core::fmt::Debug>::fmt (0x5ca6880)',
+                '<std::sys::backtrace::_print_fmt::{closure#1} as core::ops::function::FnOnce<(&std::backtrace_rs::backtrace::Frame,)>>'
+                '::call_once::{shim:vtable#0} (0x5c824e0)',
+                '_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h0123456789abcdefE'):
+            self.assertEqual(self.crate(label), 'core', label)
+
+    def test_a_dependency_keeps_the_impls_of_its_types(self):
+        self.assertEqual(self.crate('<tokio::sync::mpsc::Sender<T> as core::ops::drop::Drop>::drop'), 'tokio')
+        self.assertEqual(self.crate('<core::option::Option<T> as serde_core::de::Deserialize>::deserialize'), 'serde_core')
+
+    def test_provided_method_and_impl_of_the_same_trait_in_v0(self):
+        provided = '_RNvYNtNtCslNYArtu3iFV_5alloc6string6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_fmtCsjrHSEGnQ3l9_3std'  # 0x5cad2b0
+        implemented = provided.replace('_RNvY', '_RNvXs_NtCslNYArtu3iFV_5alloc6string')
+        self.assertEqual(self.crate(provided), 'core')
+        self.assertEqual(self.crate(implemented), 'alloc')
+        # the trait is a back reference, and the self type holds another crate root (0x5cad560, 0x5cad750)
+        self.assertEqual(self.crate('_RNvYNtNtNtNtCsjrHSEGnQ3l9_3std3sys5stdio4unix6StderrNtNtBa_2io5Write9write_fmtBa_'), 'std')
+        self.assertEqual(self.crate('_RNvYNvNtNtNtCsjrHSEGnQ3l9_3std3sys2fs4unix6unlinkINtNtNtCsgEmfK2I1SDS_4core3ops8function2FnTRNtNtNtBS_3ffi5c_str4CStrEE4callBa_'), 'core')
+
+    def test_cut_or_malformed_symbols_give_no_v0_answer(self):
+        whole = '_RNvYNtNtCslNYArtu3iFV_5alloc6string6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_fmtCsjrHSEGnQ3l9_3std'
+        for n in range(3, whole.index('4core') + 5):
+            self.assertIsNone(self.labels.V0(whole[:n]).defining(), whole[:n])
+        for bad in ('_RNvB2_1a', '_RB_', '_RNvB_1a', '_RNvYB', '_RNv9'):
+            self.assertIsNone(self.labels.V0(bad).defining(), bad)
+
+    def test_the_old_rule_fails_these_checks(self):
+        module = packet_module('labels')
+        module.defining_crate = lambda a, b, *_: a if a and a not in module.SYSROOT else b or a
+        self.assertEqual(module.symbol_crate('<alloc::vec::Vec<T, A> as core::ops::drop::Drop>::drop')[0], 'core')
+
+
 class FunctionOwners(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -25,7 +97,9 @@ class FunctionOwners(unittest.TestCase):
         packed = (PACKET / 'owners.tsv.gz').read_bytes()
         if packed.startswith(b'version https://git-lfs'):
             raise unittest.SkipTest('owners.tsv.gz is a Git LFS pointer; run git lfs pull')
-        text = gzip.decompress(packed).decode()
+        cls.stored = {r['start_va']: r for r in csv.DictReader(io.StringIO(gzip.decompress(packed).decode()), delimiter='\t')}
+        cls.labels, owners = packet_module('labels'), packet_module('owners')
+        text = owners.stored('owners.tsv')
         cls.rows = list(csv.DictReader(io.StringIO(text), delimiter='\t'))
         cls.by = {r['start_va']: r for r in cls.rows}
 
@@ -108,6 +182,49 @@ class FunctionOwners(unittest.TestCase):
         for r in verdicts:
             if r['verdict'] == 'moved':
                 self.assertEqual('component:' + moved[r['window_id']]['new_component'], r['owner'])
+
+    def test_patch_moves_sysroot_rows_and_drops_out_of_scope_serialization(self):
+        patch = table("owners-patch.tsv")
+        sysroot_patch = [r for r in patch if self.stored[r["start_va"]]["inventories"] == r["inventories"]]
+        scope_patch = [r for r in patch if self.stored[r["start_va"]]["inventories"] != r["inventories"]]
+        before_sys = [self.stored[r["start_va"]] for r in sysroot_patch]
+        self.assertEqual((len(sysroot_patch), sum(int(r["size"]) for r in sysroot_patch)), (2576, 1160699))
+        self.assertEqual(sum(a["owner"] != b["owner"] for a, b in zip(before_sys, sysroot_patch)), 2405)
+        pairs = collections.Counter((a["owner"], b["owner"]) for a, b in zip(before_sys, sysroot_patch) if a["rule"] == b["rule"] == "registered-symbol")
+        self.assertEqual(pairs, {("sysroot:core", "sysroot:alloc"): 2221, ("sysroot:core", "sysroot:std"): 59, ("sysroot:alloc", "sysroot:core"): 49,
+                                 ("sysroot:std", "sysroot:core"): 23, ("sysroot:rustc_demangle", "sysroot:core"): 1, ("sysroot:alloc", "sysroot:std"): 1})
+        for a, b in zip(before_sys, sysroot_patch):
+            self.assertNotEqual(a, b)
+            self.assertEqual([a[k] for k in ("end_va", "size", "compared", "registered_as", "inventories")], [b[k] for k in ("end_va", "size", "compared", "registered_as", "inventories")])
+            self.assertFalse(b["owner"].startswith("component:"))
+        self.assertEqual({r["start_va"] for r in sysroot_patch} & {"0x4234520", "0x4e62420"}, set())  # symbols cut inside the self type
+        self.assertEqual(len(scope_patch), 34)
+        for b in scope_patch:
+            a = self.stored[b["start_va"]]
+            old_invs = a["inventories"].split()
+            new_invs = b["inventories"].split()
+            self.assertIn("serialization", old_invs)
+            self.assertEqual([x for x in old_invs if x != "serialization"], new_invs)
+            self.assertEqual([a[k] for k in ("end_va", "size", "compared", "class", "owner", "rule")],
+                             [b[k] for k in ("end_va", "size", "compared", "class", "owner", "rule")])
+        ser_inv = ROOT / "research/work-items/RE-005-node115-serialization-mapped-inventory/inventory.tsv"
+        out_of_scope = {r["start_va"] for r in csv.DictReader(io.StringIO(ser_inv.read_text()), delimiter="\t")
+                        if r.get("scope") and r["scope"] != "serialization"}
+        self.assertEqual(len(out_of_scope), 34)
+        rows_by_va = {r["start_va"]: r for r in self.rows}
+        for va in out_of_scope:
+            self.assertNotIn("serialization", rows_by_va[va]["inventories"].split(), va)
+        self.assertEqual(len(table("double-claims.tsv")), 606)
+
+    def test_promoted_functions_were_registered_as_btree_code(self):
+        promoted = table('blind-promoted.tsv')
+        self.assertEqual({r['start_va'] for r in promoted}, {
+            r['start_va'] for r in self.rows if r['class'] == 'proved' and r['compared'] == '0' and self.stored[r['start_va']]['class'] != 'proved'})
+        since = [r for r in promoted if r['owner_since']]
+        self.assertEqual((len(promoted), len(since)), (160, 105))
+        self.assertEqual(collections.Counter(r['owner_since'] for r in since), {'sysroot:alloc': 98, 'crate:bytes': 6, 'component:action-wire': 1})
+        unnamed = [r['start_va'] for r in since if not re.search(r'(?i)btree|b-tree|NodeRef|bulk_push|insert_recursing', r['label_since'])]
+        self.assertEqual(unnamed, ['0x4cc5e00', '0x4d058c0'])  # copies of 0x1ce0aa0 and 0x1d089d0, which do name one
 
     def test_rejected_rules_assign_nothing(self):
         self.assertFalse({r['rule'] for r in self.rows} & {'type-table', 'derived-part'})

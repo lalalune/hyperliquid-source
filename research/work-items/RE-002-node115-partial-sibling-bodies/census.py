@@ -120,7 +120,7 @@ def chain(window):
 def function(label):
     """Generic function named by a candidate label. Type arguments are dropped: the mismatch disproved them."""
     symbol = re.search(r"_ZN\S+", label)
-    require(symbol, "candidate symbol")
+    require(symbol is not None, "candidate symbol")
     name = re.sub(r"17h[0-9a-f]{16}E?$", "", symbol[0])
     if "drop_in_place" in name:
         return "core::ptr::drop_in_place", "rust-core"
@@ -202,7 +202,7 @@ def verify(doc):
         result = compare(source, data[a + shift:b + shift], r["relocations"])
         require(result["relocation_qualified"] and result["raw_equal_bytes"] == r["raw_equal_bytes"]
                 and result["non_relocation_bytes"] == r["literal_bytes"] >= MIN_LITERAL, "comparison")
-        require(match(source, r["sibling_start"], r["relocations"]), "sibling comparison")
+        require(match(source, r["sibling_start"], r["relocations"]) is not None, "sibling comparison")
         require(sum(destination(a, x) == destination(r["sibling_start"], x) for x in r["relocations"]) == r["equal_destinations"], "destinations")
         total.update(windows=1, bytes=b - a, raw_equal_bytes=r["raw_equal_bytes"], relocations=len(r["relocations"]),
                      equal_destinations=r["equal_destinations"], replaced_differences=r["replaced_differences"],

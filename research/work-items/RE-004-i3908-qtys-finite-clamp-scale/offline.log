@@ -63,3 +63,15 @@ two clean builds agree with the committed files; every data operand has equal co
 total 6 windows, 1483 B, 1270 raw-equal bytes
 negative control, upper bound next_down(2^63) as in the superseded source: rejected: data differs at 0x459360: source ffffffffffffdf43 target 000000000000e043
 negative control, totals read after the record is moved: rejected: 0x46dc0b0: 8 non-relocation bytes differ
+
+== 2026-12-23 rebuild on a toolchain with the rust-src component installed (assets-lead)
+$ python3 research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py --rebuild   (packet.json without --remap-path-prefix)
+AssertionError: data differs at 0x44d520: source 2f7573722f6c6f63616c2f7275737475702f746f6f6c636861696e732f312e39352e302d7838365f target 2f72757374632f353938303736313665316661323534303732346266626163313464373937366437
+$ python3 research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py --rebuild   (build.py adds --remap-path-prefix <rustc --print sysroot>/lib/rustlib/src/rust=/rustc/<commit-hash>)
+0x46a6aa0..0x46a6b4a 170 B: 0 non-relocation differences, 138 raw-equal bytes, 8 relocations
+0x46dc0b0..0x46dc2c7 535 B: 0 non-relocation differences, 471 raw-equal bytes, 16 relocations
+0x2bde660..0x2bde713 179 B: 0 non-relocation differences, 143 raw-equal bytes, 9 relocations
+0x54a70a0..0x54a7153 179 B: 0 non-relocation differences, 145 raw-equal bytes, 9 relocations
+0x44811d0..0x44812b0 224 B: 0 non-relocation differences, 201 raw-equal bytes, 6 relocations
+0x44812b0..0x4481374 196 B: 0 non-relocation differences, 172 raw-equal bytes, 6 relocations
+total 6 windows, 1483 B, 1270 raw-equal bytes

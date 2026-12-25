@@ -29,36 +29,10 @@ pub struct SpotMeta {
     pub outcomes: Outcomes,          // +0x48
 }
 
-/// Entry of the insertion-ordered outcome map (24 B).
-#[repr(C)]
-pub struct OutcomeEntry {
-    pub hash: u64,
-    pub token: usize, // +0x08
-    pub value: u64,
-}
-
-#[repr(C)]
-pub struct HashKeys(pub u64, pub u64);
-
-/// Insertion-ordered map from a token number to its outcome.
-#[repr(C)]
-pub struct Outcomes {
-    pub entries: Vec<OutcomeEntry>, // +0x00
-    pub table: [u64; 4],            // +0x18
-    pub keys: HashKeys,             // +0x38
-}
+/// Insertion-ordered map from a token number to its outcome (vendored indexmap 2.10.0).
+pub type Outcomes = indexmap::IndexMap<usize, u64>;
 
 impl SpotMeta {
-    #[inline]
-    pub fn token(&self, token: usize) -> &TokenInfo {
-        self.token_infos.get(token).unwrap()
-    }
-
-    #[inline]
-    pub fn spot(&self, spot: usize) -> &SpotInfo {
-        &self.spot_infos[spot]
-    }
-
     /// Boundary for the GOT slot `0x64e5050` (`0x421b2e0`, body not modelled).
     #[inline(never)]
     pub fn token_name(token: usize, meta: &SpotMeta) -> String {

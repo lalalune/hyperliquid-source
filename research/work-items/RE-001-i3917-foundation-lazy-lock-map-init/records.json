@@ -1,0 +1,125 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "operands": [
+  {
+   "offset": 10,
+   "kind": 22,
+   "addend": -4,
+   "symbol": "_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11RandomState3new4KEYS0s_023___RUST_STD_INTERNAL_VAL"
+  },
+  {
+   "offset": 31,
+   "kind": 2,
+   "addend": -4,
+   "symbol": ".data.rel.ro..Lanon",
+   "constant": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "offset": 50,
+   "kind": 2,
+   "addend": 12,
+   "symbol": ".data.rel.ro..Lanon",
+   "constant": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "offset": 82,
+   "kind": 22,
+   "addend": -4,
+   "symbol": "_RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11RandomState3new4KEYS0s_023___RUST_STD_INTERNAL_VAL"
+  },
+  {
+   "offset": 92,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h<hash>E"
+  }
+ ],
+ "records": [
+  {
+   "start": 22336160,
+   "end": 22336261,
+   "component": "foundation",
+   "name": "_ZN4core3ops8function6FnOnce9call_once",
+   "label": "LazyLock initialiser closure returning RwLock::new(HashMap::new()) with std RandomState; static 0x64f00b0, read by 0x1546aa0 with the parking_lot 0.12 RwLock fast path",
+   "source_offset": 0,
+   "source_body_sha256": "ca7d6ecea00a08cb4acca691915163f2b4a8b71de002ab7d59e5a6c737e68e6b",
+   "target_body_sha256": "4673c610d10e27d2bbd4b9378f0121bd887210f5e9237b2c07e68a7a87138360",
+   "bytes": 101,
+   "equal_outside_operands": 75,
+   "raw_difference_offsets": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    31,
+    32,
+    33,
+    34,
+    50,
+    51,
+    52,
+    53,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    92,
+    93,
+    94
+   ],
+   "relocations": [
+    {
+     "offset": 10,
+     "kind": 22,
+     "addend": -4,
+     "width": 4,
+     "relaxation": "gottpoff-ie-le",
+     "destination": "0xfffffbb0",
+     "role": "tp-0x450: std RandomState KEYS thread-local"
+    },
+    {
+     "offset": 31,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63fdc98",
+     "role": "empty RawTable constant at 0x63fdc98 (ctrl -> 0x450150)"
+    },
+    {
+     "offset": 50,
+     "kind": 2,
+     "addend": 12,
+     "width": 4,
+     "destination": "0x63fdca8",
+     "role": "empty RawTable constant at 0x63fdc98 (ctrl -> 0x450150)"
+    },
+    {
+     "offset": 82,
+     "kind": 22,
+     "addend": -4,
+     "width": 4,
+     "relaxation": "gottpoff-ie-le",
+     "destination": "0xfffffbb0",
+     "role": "tp-0x450: std RandomState KEYS thread-local"
+    },
+    {
+     "offset": 92,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x15d2e70",
+     "role": "std thread_local lazy Storage::get_or_init_slow for KEYS"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "byte_flips_rejected": 101,
+  "omitted_operands_rejected": 5
+ }
+}

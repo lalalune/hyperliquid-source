@@ -1,0 +1,26 @@
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3. Static analysis; the node was read as data and never run.
+
+$ python3 research/work-items/RE-002-i11389-tower-mapfuture-poll-ready/match.py
+source bodies.bin 31c0c3 sha256 251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf (harness <MapFuture<S,F> as Service<R>>::poll_ready, see build.log)
+0x2e4c670 fde_end 0x2e4c673 target 31c0c3 raw_equal True already_registered False
+  vtable 0x6451398 drop       0x0
+  vtable 0x6451398 size       0x0
+  vtable 0x6451398 align      0x1
+  vtable 0x6451398 poll_ready 0x2e4c670 (RELATIVE)
+  vtable 0x6451398 call       0x2e4c7d0 (RELATIVE) -> node115-w2-thinlto-2e4c7d0: tower (0.4.13) _ZN99_$LT$tower..util..map_future..MapFuture$LT$S$C$F$GT$$u20$as$u20$tower_service..Service$LT$
+  vtable 0x6451398 clone_box  0x2e332d0 (RELATIVE) -> node115-re006-service-bracket-2e332d0: HTTP 405 fallback service boxed clone (0x2e332d0)
+0x2e4c680 fde_end 0x2e4c683 target 31c0c3 raw_equal True already_registered False
+  vtable 0x6451368 drop       0x2deb7d0 (RELATIVE) -> node115-core-drop-thunk-2deb7d0: core::ptr::drop_in_place forwarding thunk (drop slot of the vtable at 0x6451368, size 32, align 8): tail jump 
+  vtable 0x6451368 size       0x20
+  vtable 0x6451368 align      0x8
+  vtable 0x6451368 poll_ready 0x2e4c680 (RELATIVE)
+  vtable 0x6451368 call       0x2e4c690 (RELATIVE) -> node115-i3922-router-captures-2e4c690: RPC service call and boxed future construction (0x2e4c690)
+  vtable 0x6451368 clone_box  0x2e332e0 (RELATIVE) -> node115-i3922-router-captures-2e332e0: RPC service clone into box (0x2e332e0)
+2 windows, 6 bytes, 6 raw-equal bytes
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i11389-tower-mapfuture-poll-ready
+registered 2 windows from research/work-items/RE-002-i11389-tower-mapfuture-poll-ready
+
+$ overlaps.py
+149366 windows 0 overlaps

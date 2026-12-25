@@ -502,6 +502,47 @@ class ExactFileOffsetTest(unittest.TestCase):
         self.assertEqual(item.file_offset(bytes(0x1100), secs, 0, 1), 0x100)
 
 
+class JoinsExactFieldKeysTest(unittest.TestCase):
+    JOINS = {'prepared_tag': 0x1a2, 'simple_precheck_flag_offset': 2,
+             'simple_precheck_flag_value': 3,
+             'simple_precheck_key_offsets': [4, 20],
+             'first_bucket_parent_tag': 7,
+             'common_selector_threshold': 2,
+             'high_bit_sentinel': 1 << 63, 'mode_skip_value': 3}
+    ARGS = dict(parent_tag=7, action_tag=0x1a2, category=2, map_marker=0,
+                map_count=0, scan_marker=0, scan_count=0, mode=3,
+                parent_option=0)
+
+    def test_respelled_joins_fields_refused(self):
+        class Resp(str):
+            pass
+
+        joins = self.JOINS
+        self.assertEqual(
+            item.model_simple_case(bytes(20), joins, **self.ARGS),
+            item.model_three_key_writes(bytes(20), joins))
+        # A field this arm never reads stays unread.
+        unread = {k: v for k, v in joins.items()
+                  if k != 'first_bucket_parent_tag'}
+        unread[Resp('first_bucket_parent_tag')] = 7
+        self.assertEqual(item.model_three_key_writes(bytes(20), unread),
+                         item.model_three_key_writes(bytes(20), joins))
+        for field in ('prepared_tag', 'simple_precheck_flag_offset',
+                      'simple_precheck_flag_value',
+                      'simple_precheck_key_offsets'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in joins.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                item.model_three_key_writes(bytes(20), respelled)
+        for field in ('first_bucket_parent_tag', 'prepared_tag',
+                      'common_selector_threshold', 'high_bit_sentinel',
+                      'mode_skip_value'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in joins.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                item.model_simple_case(bytes(20), respelled, **self.ARGS)
+
+
 if __name__ == '__main__':
     unittest.main()
 
@@ -542,14 +583,50 @@ class ExactOperandControls(unittest.TestCase):
         item.check_body(raw, digest)
         item.check_pattern(raw, raw.hex())
         self.assertEqual(item.read_field(raw, raw.hex(), 1, 1), 2)
+
+        class AliasBytes(bytes):
+            pass
+
         for call in (
-                lambda: item.check_body(bytearray(raw), digest),
+                lambda: item.check_body(AliasBytes(raw), digest),
+                lambda: item.check_body(memoryview(raw), digest),
                 lambda: item.check_body(raw, digest.encode()),
-                lambda: item.check_pattern(bytearray(raw), raw.hex()),
+                lambda: item.check_pattern(AliasBytes(raw), raw.hex()),
+                lambda: item.check_pattern(memoryview(raw), raw.hex()),
                 lambda: item.check_pattern(raw, raw.hex().encode()),
-                lambda: item.read_field(bytearray(raw), raw.hex(), 0, 1),
+                lambda: item.read_field(AliasBytes(raw), raw.hex(), 0, 1),
+                lambda: item.read_field(memoryview(raw), raw.hex(), 0, 1),
                 lambda: item.read_field(raw, raw.hex(), True, 1),
                 lambda: item.read_field(raw, raw.hex(), 0, 1.0),
                 lambda: item.read_field(raw, raw.hex(), 0, 1, signed=1)):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 call()
+
+    def test_damaged_bytearray_copies_reach_the_comparison(self):
+        # ItemPreparationEvidence damages bytearray copies of the target bytes.
+        # The intact copy is accepted; the damaged one is refused because the
+        # bytes changed, not because of its type.
+        raw = b'\x01\x02'
+        digest = hashlib.sha256(raw).hexdigest()
+        copy = bytearray(raw)
+        item.check_body(copy, digest)
+        item.check_pattern(copy, raw.hex())
+        self.assertEqual(item.read_field(copy, raw.hex(), 1, 1), 2)
+        copy[1] ^= 1
+        for call in (lambda: item.check_body(copy, digest),
+                     lambda: item.check_pattern(copy, raw.hex()),
+                     lambda: item.read_field(copy, raw.hex(), 1, 1)):
+            with self.assertRaisesRegex(ValueError, 'changed'):
+                call()
+
+
+
+class AbciItemPrepSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(item.json_bytes({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': {'b': '\udfff'}}):
+            with self.assertRaises(ValueError):
+                item.json_bytes(bad)

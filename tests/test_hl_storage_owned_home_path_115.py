@@ -511,5 +511,18 @@ class Loader(unittest.TestCase):
             rig[0].run(tool.CTOR, {tool.RDI: tool.STRUCT})
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('math', lambda: tool.fdiv(1.0, 0.0)), ('struct', lambda: tool.to_bits(1.5)), ('MASK', lambda: tool.to_float(0)), ('QUIET_BIT', lambda: tool.sse_arith('add', 0, 0))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == "__main__":
     unittest.main()

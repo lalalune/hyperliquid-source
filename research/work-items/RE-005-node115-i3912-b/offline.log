@@ -1,0 +1,29 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x5b3ea20..0x5b3fd42 4898 bytes
+FDE 0x5b58140..0x5b5998b 6219 bytes
+FDE 0x5b4aa60..0x5b4ac8b 555 bytes
+FDE 0x523d570..0x523d5b5 69 bytes
+FDE 0x5237560..0x5237bb3 1619 bytes
+FDE 0x5842570..0x5842a2a 1210 bytes
+FDE 0x5963880..0x596397e 254 bytes
+FDE 0x141e750..0x141e7b8 104 bytes
+prior OrderAction raw 531 /555 equal outside [44, 79, 275, 329, 377, 504, 543, 551]
+Rust Star size dex op user place order_size row_size 136 112 0 88 0 88 56
+Rust route .LBB7_6 .LBB7_6 .LBB7_6 .LBB7_3 .LBB7_4 .LBB7_5 .LBB7_5 oracle=high+7 secondary=high
+Action 14,68 and Hip3 17 0x5b3eef8 0x5b3fc65 0x5b587ed
+proxy entries 0x5b58ccf 0x5b58ccf 0x5b58ccf 0x5b59492 0x5b59480 0x5b5951a 0x5b59529
+moves through 0x5b3ef39 order=+8..+0x60
+moves through 0x5b596bf order=+8..+0x60 user=+0x60..+0x74 dex=len/ptr/len
+0x5b3eeff e85cbb0000 call 0x5b4aa60
+0x5b3fc6f e8cc840100 call 0x5b58140
+0x5b5951f e83c15ffff call 0x5b4aa60
+0x5b58ca0 e8cb486eff call 0x523d570
+0x523d58a e8d19fffff call 0x5237560
+0x5b58e9d e8ce96ceff call 0x5842570
+0x5b594b4 e8c7a3e0ff call 0x5963880
+0x5b59572 e809a3e0ff call 0x5963880
+0x5b59544 ff15c6619800 call qword ptr [rip + 0x9861c6]
+GOT 0x64df710 -> 0x141e750, 0x64df508 -> memcpy
+rejected rel32 to 519-byte sibling ('0x5b5951f', '0x51f7d30', '0x5b4aa60')
+rejected proxy order redirected to CancelAll ('0x5b59480', 'cmp qword ptr [r14 + 0x10], r13', 'lea rdi, [rsp + 0x10]')
+restored PASS

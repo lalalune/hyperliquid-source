@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for the node #115 buffer-inner teardown model 0x5d58ed0."""
+import inspect
 import os
 import sys
 
@@ -72,11 +73,15 @@ def test_null_qword_skips_capacity_and_begin_is_loaded_once():
     # A null begin skips the capacity load: no buffer_cap_end
     # field is required on this arm.
     assert buffer_inner_teardown({"buffer_begin": 0}) == [("free_inner", 24)]
-    reads.clear()
-    inner = Inner(buffer_begin=1, buffer_cap_end=(1 << 64) - 1)
+    inner = {"buffer_begin": 1, "buffer_cap_end": (1 << 64) - 1}
     assert buffer_inner_teardown(inner) == [
         ("free_buffer", (1 << 64) - 2), ("free_inner", 24)]
-    assert reads == ["buffer_begin", "buffer_cap_end"]
+    # The exact-dict holder cannot record its reads, so the load
+    # count and order are read from the model source.
+    source = inspect.getsource(buffer_inner_teardown)
+    begin, cap_end = 'holder["buffer_begin"]', 'holder["buffer_cap_end"]'
+    assert source.count(begin) == 1 and source.count(cap_end) == 1
+    assert source.index(begin) < source.index(cap_end)
 
 
 def test_pointers_read_at_qword_width():

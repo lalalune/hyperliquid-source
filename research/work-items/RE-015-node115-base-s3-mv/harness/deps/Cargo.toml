@@ -1,0 +1,16 @@
+[package]
+name = "deps"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+shlex = { path = "../../../../../src/node115-db/vendor/shlex-1.3.0" }
+tikv-jemallocator = "=0.6.1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+overflow-checks = true
+lto = "thin"

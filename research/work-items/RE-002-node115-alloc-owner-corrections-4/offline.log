@@ -48,3 +48,10 @@ $ git checkout origin/main -- research/byte-windows.json research/byte-windows/d
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 kinds {"core trait impl item": 1, "core::ptr::drop_in_place glue": 32}
 total 33 windows 3933 bytes now rust-core; 33 changed in this run; every label names a core item
+$ python3 correct.py   (2026-12-23, main efaa21140a, before this repair)
+ValueError: not registered: node115-i3929-hse-2c8dca0
+$ python3 correct.py   (successor rows accepted, see README)
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+kinds {"core trait impl item": 1, "core::ptr::drop_in_place glue": 32}
+replaced node115-i3929-hse-2c8dca0 by node115-tokio-string-chan-drop-2c8dca0, owner vendored-crates; corrected row kept as prior_candidate
+total 33 windows 3933 bytes now rust-core; 0 changed in this run; every label names a core item

@@ -1,0 +1,19 @@
+$ build.sh DIR1; build.sh DIR2; census.py --verify --rebuild on each
+verified 2 windows 2646 bytes 2492 raw-equal
+verified 2 windows 2646 bytes 2492 raw-equal
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ census.py --write DIR1 (selection; the census.json in this packet)
+('foundation', 'vendored-crates') 2 2646
+windows 2 bytes 2646 {'already registered': 278}
+census.json unchanged
+bodies.bin unchanged
+0x25fabc0 1323 raw_equal 1241 {'constant': 1, 'function': 13, 'got-external': 1, 'got-function': 3, 'relocated-data': 3}
+0x50f4e10 1323 raw_equal 1251 {'constant': 1, 'function': 13, 'got-external': 1, 'got-function': 3, 'relocated-data': 3}
+
+$ negative experiment, recorded 2026-12-23: the same two type changes applied to RE-008-node115-pretty-state-writers/harness,
+  build.sh (units 3, 4, 5) plus psw_sets at codegen units 1 2 3 4 6 7 8 9 10 12 16, census.py --write over all; compared with the committed RE-008 census.json
+windows 13 bytes 15784 {'already registered': 648}
+lost ['0x50823d0'] gained ['0x25fabc0', '0x50f4e10']
+  (with only the Time change: windows 12 bytes 14713, lost [] gained [])

@@ -1,0 +1,49 @@
+{
+ "objects": "hl-*.node.*.rcgu.o",
+ "vendor_root": "/home/ubuntu/hl/code_Mainnet/z_vendor/",
+ "remap": {},
+ "targets": [
+  {
+   "start": "0x2a03490",
+   "size": 469,
+   "symbol": "hashbrown..raw..RawTable$LT$T",
+   "component": "transport",
+   "dependency": "rust-std",
+   "label": "std hashbrown <RawTable<(CodeLocation, Observer)> as Drop>::drop, the profiled-lock Sites map of net_utils ip_semaphore Profile (0x2a03490)",
+   "context": "8 call sites in 4 drops (0x24a9f30 xcopy, 0x2a931a0, 0x2c820f0, 0x2dd79c0 dcopy); 0x24a9f30 drops the Observer (0x24b4310), then this table, then the boxed compute closure, the field order of Profile {acquire, sites, compute} in src/net-utils/src/ip_semaphore/profile.rs. 0x278-byte buckets = 0x18-byte key without drop glue + the 608-byte Observer of RE-001-node115-driver-timing; both Option<Writer> fields call the rolling record writer drop 0x29ed880",
+   "call_sites": [
+    "0x24a9f48",
+    "0x24a9fda",
+    "0x2a931b8",
+    "0x2a9324a",
+    "0x2c82108",
+    "0x2c8219a",
+    "0x2dd79d8",
+    "0x2dd7a6a"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "why": "key is a String, whose drop the table then runs",
+   "file": "node/src/sites.rs",
+   "old": "pub type Sites = HashMap<CodeLocation, Observer,",
+   "new": "pub type Sites = HashMap<String, Observer,",
+   "min_lost": 1
+  },
+  {
+   "why": "name and recent declared in the other order (offsets and drop order change)",
+   "file": "node/src/sites.rs",
+   "old": "    name: String,\n    recent: VecDeque<f64>,\n",
+   "new": "    recent: VecDeque<f64>,\n    name: String,\n",
+   "min_lost": 1
+  },
+  {
+   "why": "no second record writer in the Observer",
+   "file": "node/src/sites.rs",
+   "old": "    second: Option<Writer>,\n",
+   "new": "    second: [u64; 22],\n",
+   "min_lost": 1
+  }
+ ]
+}

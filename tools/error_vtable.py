@@ -261,6 +261,10 @@ def require(condition, message):
         raise ValueError('requirement condition must be exact bool')
     if type(message) is not str:
         raise ValueError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('requirement message must be UTF-8 text') from None
     if not condition:
         raise ValueError(message)
 
@@ -280,6 +284,8 @@ def read(data, va, n):
 
 
 def raw_section_headers(data):
+    if type(data) is not bytes:
+        raise ValueError('raw_section_headers requires exact bytes data')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
     rows = []
@@ -730,6 +736,17 @@ def analyze(data):
 
 
 def decode_export(asm, start, end, blob):
+    # An int-subclass start, a bool/subclass end (otherwise
+    # ignored), a str-subclass asm, or a bytearray/list blob
+    # passed unchecked, so a malformed export could pin bytes
+    # for a range it does not actually describe.
+    if (type(asm) is not str or type(start) is not int
+            or type(end) is not int or type(blob) is not bytes):
+        raise ValueError('decode_export requires exact str asm, '
+                         'int start/end and bytes blob')
+    if not 0 <= start < end or len(blob) != end - start:
+        raise ValueError('decode_export requires 0 <= start < end '
+                         'and len(blob) == end - start')
     import re
     starts, total = set(), 0
     for line in asm.splitlines():

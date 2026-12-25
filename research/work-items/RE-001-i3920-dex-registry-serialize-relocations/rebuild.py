@@ -42,6 +42,8 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import byte_progress as bp  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.append(str(REPO_ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
 
 import capstone  # noqa: E402
 
@@ -214,7 +216,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
 
     registry = bp.load_registry(root, registry_path.resolve().relative_to(Path(root).resolve()).as_posix())
     pinned = registry["evidence_sha256"]
-    wins = registry["windows"]
+    wins = restore(registry["windows"])
 
     # Pure ELF `.got` inversions from `.dynsym` + matched non-first-party windows
     got_lo, got_hi = got["address"], got["address"] + got["size"]
@@ -267,6 +269,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]
@@ -283,7 +287,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if raw_w["component"] == "dex-registry" or raw_w.get("comparison_mode", "offset-aligned") != "offset-aligned":
             continue
         w = load_original_window(raw_w)
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         if ev_name not in ELIGIBLE_CENSUSES:
             continue
         rels = get_relocs(w)

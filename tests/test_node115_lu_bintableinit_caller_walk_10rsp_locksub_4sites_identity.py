@@ -195,7 +195,14 @@ class IdentityTest(unittest.TestCase):
              "windows": [{"start": True, "end": 0x300000}]},
             out, skipped)
         self.assertEqual(out, [])
-        self.assertEqual(skipped, [5])
+        self.assertEqual(skipped, [4])  # "nope" is a name, not a range
+        # Counts, names, addresses and range strings as committed priors write them.
+        out, skipped = [], [0]
+        ins.collect({"exhibits": 242,
+                     "windows": ["mg_entry", "0x1543ce0", 306,
+                                 "0x5eecbb0..0x5eecd7e", "0x20..0x10", None]},
+                    out, skipped)
+        self.assertEqual((out, skipped), ([(0x5eecbb0, 0x5eecd7e)], [2]))
         out, skipped = [], [0]
         ins.collect({"exhibits": "nope"}, out, skipped)
         self.assertEqual((out, skipped), ([], [1]))

@@ -235,6 +235,23 @@ def test_exact_dicts_and_callable_per_element():
     assert list_sum(header, nodes, lambda p: p) == 7
 
 
+def test_exact_documented_key_sets():
+    header, nodes = make_list([1])
+    assert list_sum(header, nodes, lambda p: p) == 1
+    assert field_load({"field_0x18": 3}) == 3
+    bad_header = dict(header, extra=1)
+    bad_nodes = {k: dict(v, extra=1) for k, v in nodes.items()}
+    for fn, args in ((field_load, ({"field_0x18": 3, "extra": 1},)),
+                     (list_sum, (bad_header, nodes, lambda p: p)),
+                     (list_sum, (header, bad_nodes, lambda p: p))):
+        try:
+            fn(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("undocumented key accepted")
+
+
 def test_missing_fields_refuse_instead_of_key_error():
     # A missing documented field is a modelling gap: it
     # refuses with ValueError like a link naming no stored
@@ -268,7 +285,31 @@ def test_missing_fields_refuse_instead_of_key_error():
     assert calls == [5]
 
 
+def test_next_link_loaded_after_callee():
+    # 0x5f13409 mov (%rbx),%rbx follows the call at 0x5f13404: a
+    # callee that relinks the current node steers the walk.
+    header, nodes = make_list([1, 2, 4])
+
+    def unlink_second(payload):
+        if payload == 1:
+            nodes["n0"]["next"] = "n2"
+        return payload
+
+    assert list_sum(header, nodes, unlink_second) == 5
+
+    header, nodes = make_list([1])
+
+    def append_node(payload):
+        if payload == 1:
+            nodes["n1"] = {"payload": 8, "next": HEADER}
+            nodes["n0"]["next"] = "n1"
+        return payload
+
+    assert list_sum(header, nodes, append_node) == 9
+
+
 TESTS = [
+    test_next_link_loaded_after_callee,
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
     test_list_sum_wraps_64_bit,
@@ -286,6 +327,7 @@ TESTS = [
     test_header_token_cannot_be_spoofed,
     test_exact_dicts_and_callable_per_element,
     test_missing_fields_refuse_instead_of_key_error,
+    test_exact_documented_key_sets,
 ]
 
 

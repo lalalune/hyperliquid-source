@@ -137,7 +137,14 @@ INNERS = MappingProxyType({"put": 0x5FBF0B0, "delete": 0x5FBFF40,
           "merge": 0x5FC3B00})
 
 
-def _exact(value, name, mask=(1 << 64) - 1):
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
     if type(value) is not int:
@@ -210,17 +217,21 @@ class Status:
     def __init__(self, code=OK, subcode=0, message=None):
         self.code = _exact(code, "status code", 0xFFFF)
         self.subcode = _exact(subcode, "status subcode", 0xFFFFFFFF)
-        self.message = (None if message is None
+        self.message = (None if _is_null_qword(message)
                         else _text(message, "status message"))
 
     def ok(self):
-        return _exact(self.code, "status code", 0xFFFF) == OK
+        # 0x5e9484d / 0x5e94720 / 0x5fbf812: cmpb $0x0 checks only the low code byte.
+        return (_exact(self.code, "status code", 0xFFFF) & 0xFF) == OK
 
     def copy(self):
-        # The wrappers deep-copy a failure message (strdup helper).
+        # The wrappers deep-copy a failure message through the strdup
+        # helper 0x61cf610, which sizes the copy with strlen
+        # (0x61cf621): bytes from the first NUL on are not copied.
         return Status(self.code, self.subcode,
-                      None if self.message is None
-                      else _text(self.message, "status message"))
+                      None if _is_null_qword(self.message)
+                      else _text(self.message,
+                                 "status message").split("\x00", 1)[0])
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, message=%r)" % (
@@ -331,7 +342,7 @@ class CfObj:
 
 def gate(factory, ts_slice, flag):
     """The gate 0x5e882b0(out, factory, ts_slice, flag)."""
-    if factory is None:
+    if _is_null_qword(factory):
         return invalid_argument(NO_CF_HANDLE_MSG)
     if type(factory) is not Factory:
         raise ValueError("gate needs a Factory and a timestamp Slice")
@@ -364,14 +375,16 @@ def gate(factory, ts_slice, flag):
     # 0x5e88d43 tests EAX, then jns checks bit 31.
     if (result & 0x80000000) == 0:
         return Status()
+    # 0x5e88e3f..0x5e88e50 & 0x5e88f04: std::endl widens 0x0a ('\n') and
+    # puts/flushes it into the stringstream before stringbuf::str() (0x5e88e90).
     return invalid_argument(
         READ_TS_PREFIX + hex_or_copy(ts_data, 1).decode("ascii") +
-        READ_TS_SUFFIX + hex_or_copy(low, 1).decode("ascii"))
+        READ_TS_SUFFIX + hex_or_copy(low, 1).decode("ascii") + "\n")
 
 
 def resolve(cf_obj, ts_slice):
     """The resolver 0x5fb6910(out, cf_obj, ts_slice)."""
-    if cf_obj is None:
+    if _is_null_qword(cf_obj):
         return invalid_argument(NO_CF_HANDLE_MSG)
     if not isinstance(cf_obj, CfObj):
         raise ValueError("resolver needs a CfObj and a timestamp Slice")
@@ -537,8 +550,11 @@ class DbStub:
     instead of performing a real DB write (the callee identity
     is not resolved from the file)."""
 
-    def __init__(self):
+    def __init__(self, write_status=None):
         self.dispatches = []
+        if write_status is not None and type(write_status) is not Status:
+            raise ValueError("write_status must be a Status or None")
+        self.write_status = write_status
 
     def write(self, out, batch, op):
         op = _exact_op(op)
@@ -550,6 +566,11 @@ class DbStub:
             raise ValueError("dispatches must be the exact list")
         self.dispatches.append(
             (op, bytes(batch._rep()), _ts_size(batch.ts_size)))
+        if self.write_status is not None:
+            # Slot 0xe0 writes sret out itself: no strdup on this path.
+            return Status(self.write_status.code,
+                          self.write_status.subcode,
+                          self.write_status.message)
         return Status()
 
 
@@ -576,6 +597,7 @@ def run_operation(op, factory, cf_obj, ts_slice, key1, extra=None,
         out = status.copy()
         batch.destroy()
         return out, batch, db
-    db.write(out, batch, op)
+    # 0x5e94736 (call *0xe0(%rax)): slot 0xe0 writes directly into sret out (%rbp).
+    out = db.write(out, batch, op)
     batch.destroy()
-    return Status(), batch, db
+    return out, batch, db

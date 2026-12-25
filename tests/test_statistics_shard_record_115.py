@@ -343,6 +343,60 @@ def main():
             check('buffer subclass spelling refused', False)
     check('exact bytearray still reads', m.ThreadSeed(bytearray(8)).pointer() == m.ThreadSeed(bytes(8)).pointer())
 
+
+    # Histogram shared init 0x606b020 + record 0x606b130 (record.txt 0x606b15b..0x606b16b):
+    # min starts at BOUNDARIES[-1] (13000000000000000000), max at 0; unsigned cmp %rax,%rbx; jb updates min.
+    h_ceil = m.Histogram()
+    check("empty Histogram min initialized to BOUNDARIES[-1] and max to 0",
+          h_ceil.min == m.BOUNDARIES[-1] and h_ceil.max == 0)
+    h_ceil.record((1 << 64) - 1)
+    check("recording above ceiling keeps min at BOUNDARIES[-1] (0x606b15b..0x606b162)",
+          h_ceil.min == m.BOUNDARIES[-1] and h_ceil.max == (1 << 64) - 1)
+    h_zero = m.Histogram()
+    h_zero.record(0)
+    check("recording 0 updates min to 0 and keeps max at 0 (0x606b164..0x606b16b)",
+          h_zero.min == 0 and h_zero.max == 0)
+
+    # 32-bit shl %cl,%edx; lea -1(%rdx),%eax; and %esi,%eax (0x606fbd2..0x606fbde)
+    check("pick_shard exp=32 wraps shift mod 32 -> 0",
+          m.pick_shard(0xDEADBEEF, 32) == 0)
+    check("pick_shard exp=33 wraps shift mod 32 -> bit 0",
+          m.pick_shard(0xDEADBEEF, 33) == 1)
+    check("pick_shard exp=31 masks low 31 bits of u32",
+          m.pick_shard(0xFFFFFFFF, 31) == 0x7FFFFFFF)
+
+    # 0x606ffd6 / 0x606ffe1 / 0x6070078: override tail-dispatch passes
+    # hist_id at 32-bit dword width and value at 64-bit qword width.
+    got = []
+    seed_ov = m.ThreadSeed(b"\x01" * 8)
+    stats_ov = m.StatisticsImpl(level=0, exponent=2)
+    stats_ov.slot_d8 = lambda s, h, v, c, sd: got.append((h, v)) or "ov"
+    check("override masks hist_id dword and value qword",
+          stats_ov.record_histogram_entry((1 << 32) | 7, -1, 8, seed_ov) == "ov"
+          and got == [(7, (1 << 64) - 1)])
+    for bad_h in (True, 1.5, "7"):
+        try:
+            stats_ov.record_histogram_entry(bad_h, 10, 8, seed_ov)
+            check("override refuses bad hist_id %r" % (bad_h,), False)
+        except ValueError:
+            check("override refuses bad hist_id %r" % (bad_h,), True)
+    for bad_v in (True, 1.5, "10"):
+        try:
+            stats_ov.record_histogram_entry(3, bad_v, 8, seed_ov)
+            check("override refuses bad value %r" % (bad_v,), False)
+        except ValueError:
+            check("override refuses bad value %r" % (bad_v,), True)
+
+    from statistics_shard_record_115 import StatisticsImpl as _StatisticsImpl
+    for _np in (0, 1 << 64):
+        _st = _StatisticsImpl(level=3, exponent=3, delegate=_np)
+        check("record_ticker treats zero qword delegate as null",
+              _st.record_ticker(1, 7, cpu_count=2, seed=0) is True)
+        check("record_histogram treats zero qword delegate as null",
+              _st.record_histogram(1, 42, cpu_count=2, seed=0) is True)
+
+    # Recount here: the checks above run after the first count.
+    failed = [n for n, ok in CHECKS if not ok]
     print("checks: %d passed, %d failed" % (len(CHECKS) - len(failed),
                                             len(failed)))
     return 1 if failed else 0

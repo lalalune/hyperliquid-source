@@ -35,6 +35,15 @@ class WriteProgressTests(unittest.TestCase):
         self.assertEqual(f(4096,4,0,5,0),[1,0,4,0,0,4])
         self.assertEqual(f(4096,4,2,M,0),[4096,4,2,0,3,4])
         self.assertEqual(f(4096,4,3,M,0),[4096,4,3,M,1,4])
+    def test_step_refuses_non_exact_or_out_of_u64_spellings(self):
+        f=self.native.step;M=t.engine.MASK
+        class Lying(int):
+            def __and__(self,other): return 999
+        for args in [(4096,4,0,True,0),(4096,4,0,Lying(1),0),(4096,4,0,1.0,0),
+                     (4096,4,0,-1,0),(4096,4,0,M+1,0),(True,4,0,1,0),
+                     (4096,-1,0,1,0),(4096,4,-1,1,0),(4096,4,0,1,M+1)]:
+            with self.assertRaises(ValueError):f(*args)
+        self.assertEqual(f(4096,4,0,1,M),[4097,3,0,0,0,3])
     def test_retained_source_identity_and_unclosed_scope(self):
         r=json.loads((t.PACKET/'rust-validation.json').read_bytes())
         self.assertEqual(r['source_sha256'],{n:hashlib.sha256((t.CRATE/n).read_bytes()).hexdigest() for n in ('Cargo.toml','Cargo.lock','src/lib.rs')})
@@ -66,5 +75,16 @@ class RequireExactTests(unittest.TestCase):
         mod.require(True,'checked fact')
         with self.assertRaisesRegex(ValueError,'checked fact'):
             mod.require(False,'checked fact')
+
+
+class RequireSurrogate2045Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2045(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                t.require(ok, '\ud800')
+        t.require(True, 'checked fact')
 
 if __name__=='__main__':unittest.main()

@@ -62,8 +62,8 @@ def cie_fde(init=0x5000, rng=0x40, enc=0x1B, cie_id_delta=None,
     if aug == b"zR":
         aug_data = bytes([enc])
     elif aug == b"zPLR":
-        aug_data = (bytes([0x0A]) + struct.pack("<i", 0x1234)
-                    + bytes([0x9B, enc]))
+        aug_data = (bytes([0x9B]) + struct.pack("<i", 0x1234)
+                    + bytes([0x1B, enc]))
     else:
         raise ValueError("unsupported synthetic augmentation: %r" % aug)
     cie_body = (bytes([1]) + aug + b"\x00"
@@ -178,6 +178,37 @@ class IdentityTest(unittest.TestCase):
             mod.parse_eh_fdes(img, (0x4000, 0))
         with self.assertRaises(ValueError):
             mod.parse_eh_fdes(img, (True, 0, 16))
+
+    def test_node115_personality_cie_tiles(self):
+        # The #115 CIE at 0x103d604: "zPLR" with 7 augmentation bytes
+        # 9b 11244b05 1b 1b, so 0x9b (indirect pcrel sdata4) is 4 bytes.
+        cie = bytes.fromhex("1c0000000000000001" "7a504c5200" "017810"
+                            "07" "9b11244b05" "1b1b" "0c070890010000")
+        fde = struct.pack("<IIiI", 20, len(cie) + 4,
+                          0x5000 - (0x4000 + len(cie) + 8), 0x40)
+        img = synthetic_elf(eh=cie + fde + b"\x00" * 8)
+        self.assertEqual(
+            mod.parse_eh_fdes(img,
+                              mod.parse_elf_sections(img)[".eh_frame"]),
+            [(0x5000, 0x5040)])
+        # A personality of any other width no longer tiles the 7 bytes.
+        for enc in (0x9A, 0x9C, 0x90):
+            bad = cie.replace(b"\x9b\x11", bytes([enc, 0x11]))
+            img = synthetic_elf(eh=bad + fde + b"\x00" * 8)
+            with self.assertRaises(ValueError):
+                mod.parse_eh_fdes(
+                    img, mod.parse_elf_sections(img)[".eh_frame"])
+        for enc, size in ((0x00, 8), (0x02, 2), (0x03, 4), (0x04, 8),
+                          (0x0A, 2), (0x0B, 4), (0x0C, 8), (0x1B, 4),
+                          (0x9B, 4)):
+            self.assertEqual(mod._read_encoded(bytes(16), 2, enc, 16),
+                             2 + size)
+            with self.assertRaises(ValueError):
+                mod._read_encoded(bytes(16), 17 - size, enc, 16)
+        self.assertEqual(mod._read_encoded(b"\x80\x01\x00", 0, 0x01, 3), 2)
+        for enc in (0x05, 0x07, 0x08, 0x0D, 0x0F, 0xFF, True):
+            with self.assertRaises(ValueError):
+                mod._read_encoded(bytes(16), 0, enc, 16)
 
     def test_rela_census(self):
         img = synthetic_elf(rela_dyn=(8, 8, 1, 8), rela_plt=(7, 8))

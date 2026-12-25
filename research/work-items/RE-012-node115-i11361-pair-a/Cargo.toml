@@ -1,0 +1,16 @@
+[package]
+name = "exchange-status-probe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "exchange-status-probe"
+path = "probe.rs"
+
+[dependencies]
+global-constants = { path = "../../../src/global-constants" }
+info-api = { path = "../../../src/info-api" }
+node115-checkpoint-clock-text = { path = "../../../src/node115-checkpoint-clock-text" }
+node115-date-time-display = { path = "../../../src/node115-date-time-display" }

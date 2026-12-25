@@ -1,0 +1,16 @@
+old = s[s.index('#[derive(Serialize)] #[serde(bound(serialize = "M: Market"))] pub struct TrailingStopOrder<M: Market> {'):]
+old = old[:old.index('}\n') + 2]
+new = '''pub struct TrailingStopOrder<M: Market> { pub a: Option<M::Px>, pub b: Option<M::Px>, pub c: OrderCore<M>, pub r: RetraceLimit<M> }
+impl<M: Market> Serialize for TrailingStopOrder<M> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let mut st = s.serialize_struct("TrailingStopOrder", 2 + self.a.is_some() as usize + self.b.is_some() as usize)?;
+        if let Some(a) = &self.a { st.serialize_field("a", a)?; }
+        if let Some(b) = &self.b { st.serialize_field("b", b)?; }
+        st.serialize_field("c", &self.c)?;
+        st.serialize_field("r", &self.r)?;
+        st.end()
+    }
+}
+'''
+s = s.replace(old, new); assert 'impl<M: Market> Serialize for TrailingStopOrder' in s

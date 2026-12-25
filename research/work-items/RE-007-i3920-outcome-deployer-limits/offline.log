@@ -1,0 +1,40 @@
+$ cd harness && CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked   (clean target outside the packet)
+   Compiling crossbeam-utils v0.8.23 (src/net-utils/vendor/crossbeam-utils-0.8.23)
+   Compiling crossbeam-epoch v0.9.21 (src/net-utils/vendor/crossbeam-epoch-0.9.21)
+   Compiling rayon-core v1.12.1 (src/net-utils/vendor/rayon-core-1.12.1)
+   Compiling either v1.19.0 (src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling crossbeam-deque v0.8.5 (research/work-items/RE-002-node115-rayon-bridge-jobs/vendor/crossbeam-deque-0.8.5)
+warning: creating a shared reference to mutable static
+   --> src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+   Compiling rayon v1.10.0 (src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0)
+warning: `rayon-core` (lib) generated 2 warnings
+   Compiling od_state v0.0.0 (harness/st)
+   Compiling od_limits v0.0.0 (harness/b)
+    Finished `release` profile [optimized] target(s) in 7.95s
+$ python3 -B build.py --write $T/release/deps
+1 windows 530 bytes 519 raw-equal
+0x2f175e0 530 info-api 519 {'function': 2, 'got-external': 1}
+$ python3 -B build.py --verify --rebuild $T/release/deps
+rebuild reproduces 1 windows
+1 windows 530 bytes 519 raw-equal
+0x2f175e0 530 info-api 519 {'function': 2, 'got-external': 1}
+$ python3 -B build.py --verify
+1 windows 530 bytes 519 raw-equal
+0x2f175e0 530 info-api 519 {'function': 2, 'got-external': 1}

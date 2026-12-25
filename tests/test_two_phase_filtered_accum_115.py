@@ -199,6 +199,19 @@ class TestNativeWidthExactness(unittest.TestCase):
                 bad()
 
 
+    def test_non_callable_virtual_refuses_before_accumulate(self):
+        # A non-callable virtual_chain was only discovered after
+        # accumulate had moved the counters, so the refusal left
+        # a half-updated accumulator a retry would double-count.
+        # The oracle is still untouched when nothing matches.
+        acc = subject.new_acc()
+        with self.assertRaises(ValueError):
+            subject.scan([[elt(f10=1)]], lambda e: True, 5, acc)
+        self.assertEqual(acc, subject.new_acc())
+        result = subject.scan(
+            [[elt(f10=1)]], lambda e: False, 5, subject.new_acc())
+        self.assertEqual(result["phase2"], "complete")
+
     def test_exact_documented_key_sets(self):
         # Extra keys beside the documented element/accumulator
         # shapes refuse before any counter write; an element the
@@ -219,6 +232,81 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(
             subject.scan([], 5, 5, acc={"extra": 1})["phase2"],
             "not-run")
+
+    def test_scan_gate_validates_every_counter_qword(self):
+        # When nothing accumulates, the phase-2 gate read only f98,
+        # so a block whose other counters were bool/int-subclass
+        # spellings -- or missing entirely -- was returned as
+        # well-formed. Every counter is a qword, as accumulate()
+        # reads them; an empty table's accumulator stays unread
+        # (pinned above).
+        class LyingCounter(int):
+            pass
+
+        for key, bad in (("f88", True), ("fc0", LyingCounter(0)),
+                         ("fa0", 1.5)):
+            acc = subject.new_acc()
+            acc["f98"] = 1
+            acc[key] = bad
+            with self.assertRaises(ValueError):
+                subject.scan([[elt()]], lambda e: False,
+                             lambda: subject.SENTINEL, acc=acc)
+        with self.assertRaises(KeyError):
+            subject.scan([[elt()]], lambda e: False,
+                         lambda: subject.SENTINEL, acc={"f98": 1})
+        # Control: a well-formed nonzero-f98 block with no match
+        # still skips phase 2 and is returned untouched.
+        acc = subject.new_acc()
+        acc["f98"] = 1
+        result = subject.scan([[elt()]], lambda e: False,
+                              lambda: subject.SENTINEL, acc=acc)
+        self.assertEqual(result["phase2"], "skipped-f98-nonzero")
+        self.assertEqual(result["acc"], acc)
+
+    def test_predicate_low_byte_al_width_in_both_phases(self):
+        # 0x5f773b3 and 0x5f774f2 test %al,%al: an integer return
+        # with low byte 0 (0x100) is false; low byte 1 (0x101) is true.
+        virtual_calls = []
+        res_zero_al = run(
+            [[elt(f10=7)]],
+            predicate=lambda e: 0x100,
+            virtual=lambda: virtual_calls.append(1) or subject.SENTINEL,
+        )
+        self.assertEqual(virtual_calls, [])
+        self.assertEqual(res_zero_al["acc"]["f88"], 0)
+        self.assertEqual(res_zero_al["acc"]["fc0"], 0)
+        self.assertEqual(res_zero_al["log"]["predicate"], [False, False])
+
+        res_nonzero_al = run(
+            [[elt(f10=7)]],
+            predicate=lambda e: 0x101,
+            virtual=lambda: subject.SENTINEL,
+        )
+        self.assertEqual(res_nonzero_al["acc"]["f88"], 14)
+        self.assertEqual(res_nonzero_al["acc"]["fc0"], 2)
+        self.assertEqual(res_nonzero_al["log"]["predicate"], [True, True])
+
+    def test_phase2_reloads_element_slot_after_predicate(self):
+        # 0x5f774f6..0x5f77508 reloads groups[g_idx][e_idx] after
+        # predicate() returns in phase 2, whereas phase 1 keeps the
+        # element pointer in %r14 across predicate().
+        orig = elt(f10=5)
+        swapped = elt(f10=100, f98=1)
+        groups = [[orig]]
+        calls = [0]
+
+        def pred(e):
+            calls[0] += 1
+            if calls[0] == 1:
+                return False  # skip in phase 1
+            groups[0][0] = swapped
+            return True
+
+        res = run(groups, predicate=pred)
+        self.assertEqual(res["phase2"], "stopped-at-nonzero-f98")
+        self.assertEqual(res["acc"]["f88"], 100)
+        self.assertEqual(res["acc"]["f98"], 1)
+        self.assertEqual(res["log"]["accumulate"], [swapped])
 
 
 if __name__ == "__main__":

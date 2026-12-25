@@ -1,0 +1,46 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Standard link 1 reproduced code, RELA and LSDA
+Standard link 2 reproduced code, RELA and LSDA
+0x14ceb60..0x14cef8c 913 raw matches, 53 fixed differences, unqualified
+_rjem_malloc 0x6355830 0x63558f2 72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af
+handle_alloc_error 0x141e251 0x141e264 8443a2a6c5074055f5abdf1b4b2041c6434ff00ba23ebfcb33a91176170035b9
+raw_vec12handle_error 0x141e264 0x141e279 0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0
+_rjem_sdallocx 0x635de30 0x635ded5 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+panic_in_cleanup 0x1680cab 0x1680cbf 7604c0d4f26a7d70e59c5dcb8a39928bfd7207a5d4439d91d8fb1e50be9846e7
+Eip712$GT$9type_hash 0x14cef90 0x14cf1c1 9b6ec354b8db3bfa8547ee05a9b1f76bca56b4b69ae908d1b70db411529b7d54
+18encode_eip712_type 0x169f9c0 0x16a0363 2fbf00924b30084c38bee493e47229b302515174a62f31b4e929e8316087ceaf
+encoder6encode 0x169e350 0x169e59b 0c19d15c4278d0951eb299052687fe0583fd8c601c1463aebff1df12d95c9a48
+Hasher$GT$6update 0x5cda910 0x5cdad3a e24dbc47639c217bb45897e746eb069fe9e323e4098cd53fda92d4b95afb390f
+Hasher$GT$8finalize 0x5cdad40 0x5cdb03d 94b1e9200106a1fc11ecd749e7eb693d22687fe87059406140f79c6bfdd53596
+48drop_in_place 0x1538a50 0x1538be1 8990999b8476dab3f4348d27b80f1f58943c19840d7b86411ec5203efeaa8bab
+71drop_in_place 0x14c5390 0x14c5450 34103fa785a62e15c985cfdcfc3f7f167ae6c961598a8ff379fbcdd34342566c
+48drop_in_place 0x14c5020 0x14c51b1 9721ab3d2bdcd347d321ac9f6637894ff6fd4bc334fe4342f2f5c3b079774469
+223/224 instructions, 16 paired branches, 26/27 calls, 15/17 LSDA ranges
+RELA +0x1e -> call +0x1c 0x64df480 _rjem_malloc absent
+RELA +0x35 -> call +0x33 0x64e0130 Eip712$GT$9type_hash +0x3ea action 0
+RELA +0x93 -> call +0x91 0x64df4a0 _rjem_sdallocx +0x0 action 0
+RELA +0xf0 -> call +0xee 0x64df480 _rjem_malloc +0x0 action 0
+RELA +0x10b -> call +0x109 0x64df508 memcpy +0x0 action 0
+RELA +0x13d -> call +0x13b 0x64e0138 18encode_eip712_type +0x3a2 action 0
+RELA +0x148 -> call +0x146 0x64df480 _rjem_malloc absent
+RELA +0x197 -> call +0x195 0x64e0138 18encode_eip712_type +0x3d1 action 0
+RELA +0x21a -> call +0x218 0x64e0140 encoder6encode +0x39d action 0
+RELA +0x2c0 -> call +0x2be 0x64e0148 Hasher$GT$6update +0x3a7 action 0
+RELA +0x2db -> call +0x2d9 0x64df508 memcpy +0x0 action 0
+RELA +0x2ee -> call +0x2ec 0x64e0150 Hasher$GT$8finalize +0x3a7 action 0
+RELA +0x31a -> call +0x318 0x64df4a0 _rjem_sdallocx absent
+RELA +0x362 -> call +0x361 0x1538a50 48drop_in_place +0x40b action 0
+RELA +0x377 -> call +0x375 0x64df490 handle_alloc_error +0x0 action 0
+RELA +0x387 -> call +0x385 0x64df498 raw_vec12handle_error +0x3d1 action 0
+RELA +0x397 -> call +0x395 0x64df498 raw_vec12handle_error +0x3a2 action 0
+RELA +0x3bb -> call +0x3b9 0x64df4a0 _rjem_sdallocx absent
+RELA +0x3c5 -> call +0x3c4 0x14c5390 71drop_in_place +0x405 action 1
+RELA +0x3fb -> call +0x3cc 0x63f0a50 _Unwind_Resume +0x0 action 0
+RELA +0x3d4 -> call +0x3d9 0x14c5020 48drop_in_place +0x405 action 1
+RELA +0x3de -> call +0x3e3 0x14c5020 48drop_in_place +0x405 action 1
+RELA +0x3f3 -> call +0x3f7 0x64df4a0 _rjem_sdallocx +0x0 action 0
+RELA +0x3fb -> call +0x400 0x63f0a50 _Unwind_Resume +0x0 action 0
+RELA +0x401 -> call +0x405 0x64df4c0 panic_in_cleanup +0x0 action 0
+RELA +0x41d -> call +0x41c 0x1538a50 48drop_in_place +0x426 action 1
+RELA +0x428 -> call +0x426 0x64df4c0 panic_in_cleanup absent
+Rejected 27 call operand, 17 LSDA action, 17 landing pad and 4 cleanup instruction mutations

@@ -1,0 +1,19 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ ./build.sh OUT
+exit 0 (deps printed: OUT/release/deps)
+    Finished `release` profile [optimized] target(s) in 53.58s
+$ python3 match.py --object OUT/release/deps
+object ArchiveIndex::clone: 507 B, equals rebuilt.bin and named relocations: True
+ArchiveIndex::clone 0x232ae70..0x232b06b: 507 B, raw equal 455, masked 52, unmasked equal True, relocations bound 13/13
+match.json reproduces: True
+exit 0
+$ python3 match.py --verify
+ArchiveIndex::clone 0x232ae70..0x232b06b: 507 B, raw equal 455, masked 52, unmasked equal True, relocations bound 13/13
+match.json reproduces: True
+exit 0
+$ python3 controls.py OUT/release/deps
+control clone-vs-0x232e7d0: target 537 B, rebuilt sizes [507], match False
+control readers-vs-0x232e7d0: target 537 B, rebuilt sizes [537], match True
+control clone-vs-0x232ae70: target 507 B, rebuilt sizes [507], match True
+exit 0

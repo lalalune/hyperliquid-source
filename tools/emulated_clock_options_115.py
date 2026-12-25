@@ -30,12 +30,34 @@ def _flag(value, name):
     return (value & 0xFF) != 0
 
 
+def _i32(value, name):
+    # A signed 32-bit int parameter (movslq %esi,%rax at 0x6025b70).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _u32(value, name):
+    # An unsigned 32-bit dword counter (lock addl $0x1,0x38(%rdi) at 0x6025b44).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFF
+
+
 def _i64(value, name):
     # A signed 64-bit time/offset field, wrapping at qword width.
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     value &= (1 << 64) - 1
     return value - (1 << 64) if value >= (1 << 63) else value
+
+
+def _u64(value, name):
+    # An unsigned 64-bit time counter (NowMicros 0x60259e0 / NowNanos 0x60259a0).
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & ((1 << 64) - 1)
 
 
 def parse_bool(text):
@@ -116,12 +138,15 @@ class EmulatedClockOptions:
     def set_option(self, name, value):
         if type(name) is not str:
             raise KeyError(name)
-        parsed = parse_bool(value)
         if name == "time_elapse_only_sleep":
+            # Map lookup (0x6505960) precedes setter 0x6026ba0 -> parse_bool 0x61d1480.
+            parsed = parse_bool(value)
             # Setter 0x6026ba0 writes BOTH +0x48 and +0x49.
             self.time_elapse_only_sleep = parsed
             self.mock_sleep = parsed
         elif name == "mock_sleep":
+            # Map lookup (0x6505920) precedes setter 0x6026ad0 -> parse_bool 0x61d1480.
+            parsed = parse_bool(value)
             # Setter 0x6026ad0 writes +0x49 only.
             self.mock_sleep = parsed
         else:
@@ -131,14 +156,15 @@ class EmulatedClockOptions:
         """Mirror of slot 23 (0x6025b40)."""
         # Validate every field before the count/offset stores or the
         # real sleep, so a refused spelling changes nothing.
-        duration_us = _i64(duration_us, "duration")
+        # 0x6025b70 sign-extends 32-bit int micros (%esi -> %rax) before
+        # lock add %rax,0x40(%rdi), and the tail-jump passes %esi unchanged.
+        duration_us = _i32(duration_us, "duration")
         mock = _flag(self.mock_sleep, "mock_sleep")
         elapse = _flag(self.time_elapse_only_sleep,
                        "time_elapse_only_sleep")
         offset = _i64(self.offset_us, "offset")
-        # The +0x38 count is a qword field like its +0x30/+0x40
-        # neighbours: the increment wraps at signed 64-bit width
-        # instead of leaving a non-native 2**63 count behind.
+        # 0x6025b44 executes `lock addl $0x1,0x38(%rdi)` (32-bit dword).
+        count = _u32(self.sleep_count, "sleep count")
         # The real-sleep arm needs its callee and the exact
         # real_sleeps list before the count/offset stores, so a
         # refused spelling strands no side effect; the mock arm
@@ -149,8 +175,7 @@ class EmulatedClockOptions:
                                  "sleep_for_microseconds")
             if type(self.real_sleeps) is not list:
                 raise ValueError("real_sleeps must be an exact list")
-        self.sleep_count = _i64(
-            _i64(self.sleep_count, "sleep count") + 1, "sleep count")
+        self.sleep_count = _u32(count + 1, "sleep count")
         if mock or elapse:
             self.offset_us = _i64(offset + duration_us, "offset")
         if not mock:
@@ -179,19 +204,19 @@ class EmulatedClockOptions:
         return _i64(base + _div_1e6(offset), "current time")
 
     def now_micros(self):
-        """Mirror of slot 19 (0x60259e0)."""
+        """Mirror of slot 19 (0x60259e0, returns uint64_t)."""
         offset = _i64(self.offset_us, "offset")
         base = 0 if _flag(self.time_elapse_only_sleep,
-                          "time_elapse_only_sleep") else _i64(
+                          "time_elapse_only_sleep") else _u64(
                               _callee(self.wrapped, "now_micros")(),
                               "now micros")
-        return _i64(base + offset, "now micros")
+        return _u64(base + offset, "now micros")
 
     def now_nanos(self):
-        """Mirror of slot 20 (0x60259a0)."""
+        """Mirror of slot 20 (0x60259a0, returns uint64_t)."""
         offset = _i64(self.offset_us, "offset")
         base = 0 if _flag(self.time_elapse_only_sleep,
-                          "time_elapse_only_sleep") else _i64(
+                          "time_elapse_only_sleep") else _u64(
                               _callee(self.wrapped, "now_nanos")(),
                               "now nanos")
-        return _i64(base + offset * 1000, "now nanos")
+        return _u64(base + offset * 1000, "now nanos")

@@ -1,0 +1,808 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-001-node115-alloc-src-locations/locations.py --scan
+0x63f3cc0 borrow.rs 288 37
+0x63f3cd8 sync.rs 400 50
+0x63f3cf0 raw_vec/mod.rs 28 5
+0x63f3d08 str.rs 414 63
+0x63f3d20 str.rs 415 51
+0x63f3d38 vec/mod.rs 2202 13
+0x63f3d80 fmt.rs 655 14
+0x63f5bd0 collections/btree/navigate.rs 600 48
+0x63f5be8 collections/btree/navigate.rs 198 39
+0x63f71c0 string.rs 2916 14
+0x63f8290 collections/btree/node.rs 367 9
+0x63f82a8 collections/btree/map/entry.rs 416 46
+0x63f82c0 collections/btree/node.rs 670 9
+0x63f82d8 collections/btree/node.rs 694 9
+0x63f82f0 collections/btree/node.rs 698 9
+0x63f8308 collections/btree/node.rs 240 77
+0x63f8320 collections/btree/node.rs 1360 31
+0x63f8338 collections/btree/node.rs 618 9
+0x63f8350 collections/btree/node.rs 1876 5
+0x63f8368 collections/btree/node.rs 1232 35
+0x63f8380 collections/btree/node.rs 1299 36
+0x63f8398 collections/btree/node.rs 1027 9
+0x63f83b0 collections/btree/node.rs 1537 13
+0x63f83c8 collections/btree/node.rs 1538 13
+0x63f83e0 collections/btree/node.rs 1585 22
+0x63f83f8 collections/btree/node.rs 1600 13
+0x63f8410 collections/btree/node.rs 1601 13
+0x63f8428 collections/btree/node.rs 1649 22
+0x63f8440 collections/btree/node.rs 1491 9
+0x63f8458 collections/btree/node.rs 1414 9
+0x63f8578 string.rs 2916 14
+0x63fc0e0 string.rs 2916 14
+0x63fd320 collections/vec_deque/mod.rs 2694 28
+0x63fd338 collections/vec_deque/mod.rs 2703 28
+0x63fd350 collections/vec_deque/mod.rs 971 9
+0x63fd368 collections/vec_deque/mod.rs 972 9
+0x63fd638 collections/btree/navigate.rs 161 36
+0x63fd858 collections/btree/navigate.rs 600 48
+0x63fd870 collections/btree/navigate.rs 534 47
+0x63fd888 collections/btree/navigate.rs 198 39
+0x63fd980 collections/btree/map.rs 269 63
+0x63fd998 collections/btree/map.rs 306 46
+0x63fe378 string.rs 2916 14
+0x63feba0 collections/btree/map/entry.rs 614 42
+0x63ff9a8 string.rs 2916 14
+0x6400328 sync.rs 3261 13
+0x6400658 sync.rs 1930 13
+0x6400aa0 sync.rs 4288 31
+0x6401fe0 str.rs 177 22
+0x6401ff8 str.rs 154 10
+0x64059e8 string.rs 2916 14
+0x6405f80 collections/btree/node.rs 367 9
+0x6405f98 collections/btree/map/entry.rs 416 46
+0x6405fb0 collections/btree/node.rs 670 9
+0x6405fc8 collections/btree/node.rs 694 9
+0x6405fe0 collections/btree/node.rs 698 9
+0x6405ff8 collections/btree/node.rs 240 77
+0x6406010 collections/btree/node.rs 1876 5
+0x6406028 collections/btree/node.rs 1232 35
+0x6406040 collections/btree/node.rs 1299 36
+0x6406058 collections/btree/node.rs 1027 9
+0x6406070 collections/btree/node.rs 1538 13
+0x64060e8 string.rs 2916 14
+0x6406420 string.rs 2916 14
+0x6406af0 string.rs 2916 14
+0x64072f8 str.rs 177 22
+0x6407310 str.rs 154 10
+0x64073b8 collections/btree/navigate.rs 161 36
+0x64073d0 collections/btree/navigate.rs 166 35
+0x64073e8 collections/btree/navigate.rs 600 48
+0x6407400 collections/btree/navigate.rs 534 47
+0x6407418 collections/btree/navigate.rs 546 52
+0x6407430 collections/btree/navigate.rs 198 39
+0x6407478 collections/btree/map.rs 269 63
+0x6407490 collections/btree/map.rs 306 46
+0x64074f0 string.rs 2916 14
+0x6408cd0 vec/spec_from_iter_nested.rs 57 18
+0x6408ce8 str.rs 177 22
+0x6408d00 str.rs 154 10
+0x6408f00 str.rs 177 22
+0x6408f18 str.rs 154 10
+0x64090a8 sync.rs 3261 13
+0x6409290 collections/btree/map/entry.rs 416 46
+0x64092a8 collections/btree/node.rs 670 9
+0x64092c0 collections/btree/node.rs 694 9
+0x64092d8 collections/btree/node.rs 698 9
+0x64092f0 collections/btree/node.rs 240 77
+0x6409308 collections/btree/node.rs 1876 5
+0x6409320 collections/btree/node.rs 1232 35
+0x6409338 collections/btree/node.rs 1299 36
+0x6409350 collections/btree/node.rs 1027 9
+0x6409368 sync.rs 1930 13
+0x640b4e8 collections/vec_deque/mod.rs 2694 28
+0x640b500 collections/vec_deque/mod.rs 2703 28
+0x640b518 collections/vec_deque/mod.rs 971 9
+0x640b530 collections/vec_deque/mod.rs 972 9
+0x640b8b0 collections/btree/navigate.rs 600 48
+0x640b8c8 collections/btree/navigate.rs 198 39
+0x640e450 string.rs 2916 14
+0x640eb80 string.rs 2916 14
+0x6410bc8 collections/btree/node.rs 240 77
+0x6410be0 collections/btree/node.rs 1027 9
+0x6410bf8 collections/btree/node.rs 1299 36
+0x6410c10 collections/btree/node.rs 1876 5
+0x6410c28 collections/btree/map/entry.rs 416 46
+0x6410c70 collections/btree/node.rs 1232 35
+0x6410c88 collections/btree/node.rs 670 9
+0x6410ca0 collections/btree/node.rs 694 9
+0x6410cb8 collections/btree/node.rs 698 9
+0x6419600 string.rs 2916 14
+0x641f910 string.rs 2916 14
+0x641fa58 collections/btree/node.rs 360 9
+0x641fa88 collections/btree/map.rs 2219 70
+0x641faa0 collections/btree/map/entry.rs 416 46
+0x641fab8 collections/btree/node.rs 670 9
+0x641fad0 collections/btree/node.rs 694 9
+0x641fb18 collections/btree/node.rs 1360 31
+0x641fb48 collections/btree/node.rs 1876 5
+0x641fb60 collections/btree/node.rs 1232 35
+0x641fb78 collections/btree/node.rs 1299 36
+0x641fb90 collections/btree/node.rs 1027 9
+0x641fba8 collections/btree/node.rs 1723 13
+0x641fbc0 collections/btree/node.rs 1537 13
+0x641fbf0 collections/btree/node.rs 1585 22
+0x641fc08 collections/btree/node.rs 1600 13
+0x641fc20 collections/btree/node.rs 1601 13
+0x641fc38 collections/btree/node.rs 1649 22
+0x641fc50 collections/btree/node.rs 1491 9
+0x641fc68 collections/btree/node.rs 1414 9
+0x641fc80 collections/btree/search.rs 112 21
+0x641fc98 collections/btree/search.rs 121 21
+0x642c228 string.rs 2916 14
+0x642e318 collections/btree/navigate.rs 161 36
+0x642ed98 collections/btree/navigate.rs 166 35
+0x642fba8 collections/btree/navigate.rs 600 48
+0x642fbc0 collections/btree/navigate.rs 534 47
+0x642fbd8 collections/btree/navigate.rs 546 52
+0x642fbf0 collections/btree/navigate.rs 78 53
+0x642fc08 collections/btree/navigate.rs 79 47
+0x642fc20 collections/btree/navigate.rs 198 39
+0x64304a8 collections/btree/map.rs 269 63
+0x64304c0 collections/btree/map.rs 306 46
+0x6431578 collections/vec_deque/mod.rs 2431 9
+0x6431590 collections/vec_deque/mod.rs 2694 28
+0x64315a8 collections/vec_deque/mod.rs 2703 28
+0x64315c0 collections/vec_deque/mod.rs 971 9
+0x64315d8 collections/vec_deque/mod.rs 972 9
+0x64315f0 collections/vec_deque/mod.rs 1049 56
+0x6431948 collections/vec_deque/mod.rs 3573 40
+0x6431960 collections/vec_deque/mod.rs 3563 40
+0x64330a8 string.rs 2916 14
+0x6437718 str.rs 177 22
+0x6437730 str.rs 154 10
+0x6445c80 sync.rs 3261 13
+0x6446fd8 string.rs 2916 14
+0x64483a0 sync.rs 1930 13
+0x644dac8 string.rs 2916 14
+0x6451310 string.rs 2916 14
+0x645b9b0 collections/btree/navigate.rs 161 36
+0x645ba48 collections/btree/navigate.rs 600 48
+0x645ba60 collections/btree/navigate.rs 534 47
+0x645ba78 collections/btree/navigate.rs 198 39
+0x6460c20 collections/btree/node.rs 367 9
+0x6460c38 collections/btree/map/entry.rs 416 46
+0x6460c50 collections/btree/node.rs 670 9
+0x6460c68 collections/btree/node.rs 694 9
+0x6460c80 collections/btree/node.rs 698 9
+0x6460c98 collections/btree/node.rs 240 77
+0x6460cb0 collections/btree/node.rs 1876 5
+0x6460cc8 collections/btree/node.rs 1232 35
+0x6460ce0 collections/btree/node.rs 1299 36
+0x6460cf8 collections/btree/node.rs 1027 9
+0x6460d10 collections/btree/node.rs 1538 13
+0x6461288 collections/vec_deque/mod.rs 2431 9
+0x64613d8 vec/spec_from_iter_nested.rs 57 18
+0x64613f0 vec/mod.rs 4015 13
+0x6461658 collections/btree/navigate.rs 161 36
+0x64616b8 string.rs 2916 14
+0x64616f0 collections/btree/navigate.rs 600 48
+0x6461708 collections/btree/navigate.rs 534 47
+0x6461720 collections/btree/navigate.rs 198 39
+0x6461738 collections/btree/map.rs 269 63
+0x6461750 collections/btree/map.rs 306 46
+0x64619e0 sync.rs 4288 31
+0x6464ec0 string.rs 2916 14
+0x6465020 collections/btree/node.rs 360 9
+0x6465050 collections/btree/map.rs 2219 70
+0x6465068 collections/btree/map/entry.rs 416 46
+0x6465080 collections/btree/node.rs 670 9
+0x6465098 collections/btree/node.rs 694 9
+0x64650e0 collections/btree/node.rs 1360 31
+0x64650f8 collections/btree/node.rs 618 9
+0x6465110 collections/btree/node.rs 1876 5
+0x6465128 collections/btree/node.rs 1232 35
+0x6465140 collections/btree/node.rs 1299 36
+0x6465158 collections/btree/node.rs 1027 9
+0x6465170 collections/btree/node.rs 1723 13
+0x6465188 collections/btree/node.rs 1537 13
+0x64651b8 collections/btree/node.rs 1585 22
+0x64651d0 collections/btree/node.rs 1600 13
+0x64651e8 collections/btree/node.rs 1601 13
+0x6465200 collections/btree/node.rs 1649 22
+0x6465218 collections/btree/node.rs 1491 9
+0x6465230 collections/btree/node.rs 1414 9
+0x6465248 collections/btree/search.rs 112 21
+0x6465260 collections/btree/search.rs 121 21
+0x6468da0 collections/btree/map/entry.rs 614 42
+0x646aa60 collections/btree/navigate.rs 161 36
+0x646e170 collections/btree/navigate.rs 166 35
+0x646eac0 string.rs 2916 14
+0x646eba8 collections/btree/map.rs 1569 44
+0x646ebc0 collections/btree/navigate.rs 600 48
+0x646ebd8 collections/btree/navigate.rs 534 47
+0x646ebf0 collections/btree/navigate.rs 546 52
+0x646ec08 collections/btree/navigate.rs 94 52
+0x646ec20 collections/btree/navigate.rs 95 51
+0x646ec38 collections/btree/navigate.rs 198 39
+0x646f260 collections/btree/map.rs 269 63
+0x646f278 collections/btree/map.rs 306 46
+0x6476ba8 string.rs 2916 14
+0x6478190 collections/vec_deque/mod.rs 2539 9
+0x647a698 vec/spec_from_iter_nested.rs 57 18
+0x647a758 vec/mod.rs 4015 13
+0x6482128 string.rs 2916 14
+0x648c7a0 str.rs 177 22
+0x648c7b8 str.rs 154 10
+0x648f368 collections/vec_deque/mod.rs 2431 9
+0x648f380 collections/vec_deque/mod.rs 971 9
+0x6493730 string.rs 2916 14
+0x64948e8 string.rs 2916 14
+0x6496110 collections/btree/node.rs 367 9
+0x6496128 collections/btree/map.rs 2219 70
+0x6496140 collections/btree/map/entry.rs 416 46
+0x6496158 collections/btree/node.rs 670 9
+0x6496170 collections/btree/node.rs 694 9
+0x6496188 collections/btree/node.rs 698 9
+0x64961a0 collections/btree/node.rs 240 77
+0x64961b8 collections/btree/node.rs 1360 31
+0x64961d0 collections/btree/node.rs 618 9
+0x64961e8 collections/btree/node.rs 1876 5
+0x6496200 collections/btree/node.rs 1232 35
+0x6496218 collections/btree/node.rs 1299 36
+0x6496230 collections/btree/node.rs 1027 9
+0x6496248 collections/btree/node.rs 1537 13
+0x6496260 collections/btree/node.rs 1538 13
+0x6496278 collections/btree/node.rs 1585 22
+0x6496290 collections/btree/node.rs 1600 13
+0x64962a8 collections/btree/node.rs 1601 13
+0x64962c0 collections/btree/node.rs 1649 22
+0x64962d8 collections/btree/node.rs 1491 9
+0x64962f0 collections/btree/node.rs 1414 9
+0x64963b0 collections/btree/navigate.rs 161 36
+0x64963c8 collections/btree/navigate.rs 600 48
+0x64963e0 collections/btree/navigate.rs 534 47
+0x64963f8 collections/btree/navigate.rs 198 39
+0x64964d0 collections/vec_deque/mod.rs 2431 9
+0x64964e8 collections/vec_deque/mod.rs 971 9
+0x649a308 string.rs 2916 14
+0x649a450 collections/btree/node.rs 360 9
+0x649a480 collections/btree/map.rs 2219 70
+0x649a498 collections/btree/map/entry.rs 416 46
+0x649a4b0 collections/btree/node.rs 670 9
+0x649a4c8 collections/btree/node.rs 694 9
+0x649a510 collections/btree/node.rs 1360 31
+0x649a540 collections/btree/node.rs 1876 5
+0x649a558 collections/btree/node.rs 1232 35
+0x649a570 collections/btree/node.rs 1299 36
+0x649a588 collections/btree/node.rs 1027 9
+0x649a5a0 collections/btree/node.rs 1723 13
+0x649a5b8 collections/btree/node.rs 1537 13
+0x649a5e8 collections/btree/node.rs 1585 22
+0x649a600 collections/btree/node.rs 1600 13
+0x649a618 collections/btree/node.rs 1601 13
+0x649a630 collections/btree/node.rs 1649 22
+0x649a648 collections/btree/node.rs 1491 9
+0x649a660 collections/btree/node.rs 1414 9
+0x649a678 collections/btree/search.rs 112 21
+0x649a690 collections/btree/search.rs 121 21
+0x649dad0 string.rs 2916 14
+0x649f8a0 string.rs 2916 14
+0x64a1558 string.rs 2916 14
+0x64a2068 collections/btree/navigate.rs 161 36
+0x64a2b10 collections/btree/navigate.rs 166 35
+0x64a36e8 collections/btree/navigate.rs 600 48
+0x64a3700 collections/btree/navigate.rs 621 53
+0x64a3730 collections/btree/navigate.rs 546 52
+0x64a3748 collections/btree/navigate.rs 78 53
+0x64a3760 collections/btree/navigate.rs 79 47
+0x64a3778 collections/btree/navigate.rs 94 52
+0x64a3790 collections/btree/navigate.rs 95 51
+0x64a37a8 collections/btree/navigate.rs 198 39
+0x64a37c0 collections/btree/navigate.rs 208 37
+0x64a3ea0 collections/btree/map.rs 269 63
+0x64a3eb8 collections/btree/map.rs 306 46
+0x64a4710 string.rs 2916 14
+0x64aa848 string.rs 2916 14
+0x64b0be8 string.rs 2916 14
+0x64b0cf0 collections/vec_deque/mod.rs 2431 9
+0x64b0d20 collections/vec_deque/mod.rs 972 9
+0x64b0d38 collections/vec_deque/mod.rs 1049 56
+0x64b0fa8 collections/vec_deque/mod.rs 3573 40
+0x64b0fc0 collections/vec_deque/mod.rs 3563 40
+0x64bdc70 collections/btree/map/entry.rs 416 46
+0x64bdc88 collections/btree/node.rs 670 9
+0x64bdca0 collections/btree/node.rs 694 9
+0x64bdcb8 collections/btree/node.rs 698 9
+0x64bdcd0 collections/btree/node.rs 240 77
+0x64bdce8 collections/btree/node.rs 1360 31
+0x64bdd00 collections/btree/node.rs 618 9
+0x64bdd18 collections/btree/node.rs 1876 5
+0x64bdd30 collections/btree/node.rs 1232 35
+0x64bdd48 collections/btree/node.rs 1299 36
+0x64bdd60 collections/btree/node.rs 1027 9
+0x64bdd78 collections/btree/node.rs 1537 13
+0x64bdd90 collections/btree/node.rs 1538 13
+0x64bdda8 collections/btree/node.rs 1585 22
+0x64bddc0 collections/btree/node.rs 1600 13
+0x64bddd8 collections/btree/node.rs 1601 13
+0x64bddf0 collections/btree/node.rs 1649 22
+0x64bde08 collections/btree/node.rs 1491 9
+0x64bde20 collections/btree/node.rs 1414 9
+0x64be560 collections/btree/navigate.rs 161 36
+0x64be578 collections/btree/navigate.rs 600 48
+0x64be590 collections/btree/navigate.rs 534 47
+0x64be5a8 collections/btree/navigate.rs 198 39
+0x64be5c0 collections/btree/map.rs 269 63
+0x64be5d8 collections/btree/map.rs 306 46
+0x64be938 collections/btree/map/entry.rs 614 42
+0x64bec78 string.rs 2916 14
+0x64bed58 string.rs 2916 14
+0x64befc8 string.rs 2916 14
+0x64c0e40 collections/btree/node.rs 367 9
+0x64c0e58 collections/btree/node.rs 698 9
+0x64c0e70 collections/btree/node.rs 240 77
+0x64c0e88 collections/btree/node.rs 1538 13
+0x64c0ed0 collections/btree/navigate.rs 600 48
+0x64c0ee8 collections/btree/navigate.rs 198 39
+0x64c13e0 str.rs 177 22
+0x64c13f8 str.rs 154 10
+0x64c1428 slice.rs 523 50
+0x64c2278 string.rs 2916 14
+0x64c2a70 collections/btree/navigate.rs 161 36
+0x64c2a88 collections/btree/navigate.rs 600 48
+0x64c2aa0 collections/btree/navigate.rs 534 47
+0x64c2ab8 collections/btree/navigate.rs 198 39
+0x64c2be0 collections/btree/node.rs 1491 9
+0x64c2bf8 collections/btree/node.rs 1414 9
+0x64c2c90 collections/btree/node.rs 240 77
+0x64c2ca8 collections/btree/node.rs 1299 36
+0x64c2cc0 collections/btree/navigate.rs 198 39
+0x64c2cd8 collections/btree/node.rs 618 9
+0x64c2fd0 collections/btree/node.rs 1876 5
+0x64c3060 collections/btree/navigate.rs 600 48
+0x64c3140 collections/btree/map/entry.rs 416 46
+0x64c3170 collections/btree/navigate.rs 534 47
+0x64c3560 collections/btree/node.rs 1537 13
+0x64c3578 collections/btree/node.rs 1538 13
+0x64c3590 collections/btree/node.rs 1585 22
+0x64c35a8 collections/btree/node.rs 1600 13
+0x64c35c0 collections/btree/node.rs 1601 13
+0x64c35d8 collections/btree/node.rs 1649 22
+0x64c3690 collections/btree/map/entry.rs 614 42
+0x64c3768 collections/btree/node.rs 1232 35
+0x64c3780 collections/btree/node.rs 1360 31
+0x64c3840 collections/btree/node.rs 694 9
+0x64c5580 collections/btree/node.rs 670 9
+0x64c5598 collections/btree/node.rs 694 9
+0x64c55b0 collections/btree/node.rs 698 9
+0x64c55c8 collections/btree/node.rs 240 77
+0x64c55e0 collections/btree/node.rs 1876 5
+0x64c55f8 collections/btree/node.rs 1232 35
+0x64c5610 collections/btree/node.rs 1299 36
+0x64c5628 collections/btree/navigate.rs 600 48
+0x64c5640 collections/btree/navigate.rs 198 39
+0x64c5718 collections/btree/map.rs 269 63
+0x64c5730 collections/btree/map.rs 306 46
+0x64c6080 sync.rs 1930 13
+0x6408910 already registered as node115-storage-relro-6408910 storage-relro.json
+0x6408928 already registered as node115-storage-relro-6408928 storage-relro.json
+0x6408940 already registered as node115-storage-relro-6408940 storage-relro.json
+0x6408958 already registered as node115-storage-relro-6408958 storage-relro.json
+0x6408a30 already registered as node115-storage-relro-6408a30 storage-relro.json
+0x6408a48 already registered as node115-storage-relro-6408a48 storage-relro.json
+0x6408a60 already registered as node115-storage-relro-6408a60 storage-relro.json
+0x6408a78 already registered as node115-storage-relro-6408a78 storage-relro.json
+0x6408c18 already registered as node115-storage-relro-6408c18 storage-relro.json
+0x641fa70 already registered as node115-storage-relro-641fa70 storage-relro.json
+0x641fae8 already registered as node115-storage-relro-641fae8 storage-relro.json
+0x641fb00 already registered as node115-storage-relro-641fb00 storage-relro.json
+0x641fb30 already registered as node115-foundation-deplocation-641fb30 foundation-dependency-locations.json
+0x641fbd8 already registered as node115-storage-relro-641fbd8 storage-relro.json
+0x642fb90 already registered as node115-foundation-deplocation-642fb90 foundation-dependency-locations.json
+0x64376d0 already registered as node115-foundation-deplocation-64376d0 foundation-dependency-locations.json
+0x64376e8 already registered as node115-foundation-deplocation-64376e8 foundation-dependency-locations.json
+0x6437700 already registered as node115-foundation-deplocation-6437700 foundation-dependency-locations.json
+0x6451d08 already registered as node115-foundation-deplocation-6451d08 foundation-dependency-locations.json
+0x6460d28 already registered as node115-foundation-deplocation-6460d28 foundation-dependency-locations.json
+0x6460d40 already registered as node115-foundation-deplocation-6460d40 foundation-dependency-locations.json
+0x6465038 already registered as node115-storage-relro-6465038 storage-relro.json
+0x64650b0 already registered as node115-storage-relro-64650b0 storage-relro.json
+0x64650c8 already registered as node115-storage-relro-64650c8 storage-relro.json
+0x64651a0 already registered as node115-storage-relro-64651a0 storage-relro.json
+0x648c520 already registered as node115-storage-relro-648c520 storage-relro.json
+0x648f338 already registered as node115-foundation-deplocation-648f338 foundation-dependency-locations.json
+0x648f350 already registered as node115-foundation-deplocation-648f350 foundation-dependency-locations.json
+0x649a468 already registered as node115-storage-relro-649a468 storage-relro.json
+0x649a4e0 already registered as node115-storage-relro-649a4e0 storage-relro.json
+0x649a4f8 already registered as node115-storage-relro-649a4f8 storage-relro.json
+0x649a528 already registered as node115-foundation-deplocation-649a528 foundation-dependency-locations.json
+0x649a5d0 already registered as node115-storage-relro-649a5d0 storage-relro.json
+0x649cd88 already registered as node115-foundation-deplocation-649cd88 foundation-dependency-locations.json
+0x649dd40 already registered as node115-foundation-deplocation-649dd40 foundation-dependency-locations.json
+0x649dd58 already registered as node115-foundation-deplocation-649dd58 foundation-dependency-locations.json
+0x64a36b8 already registered as node115-foundation-deplocation-64a36b8 foundation-dependency-locations.json
+0x64a36d0 already registered as node115-foundation-deplocation-64a36d0 foundation-dependency-locations.json
+0x64a3718 already registered as node115-serialization-diagnostics-64a3718 serialization-diagnostic-objects.json
+0x64b0d08 already registered as node115-foundation-deplocation-64b0d08 foundation-dependency-locations.json
+0x64b80e8 already registered as node115-storage-relro-64b80e8 storage-relro.json
+418 Location records name /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/*.rs; 41 already registered, 377 new
+$ python3 research/work-items/RE-001-node115-alloc-src-locations/locations.py --build $TMPDIR/locprobe
+$ python3 research/work-items/RE-001-node115-alloc-src-locations/locations.py --objects $TMPDIR/locprobe
+probe Location sections 66 for 377 #115 records
+$ sha256sum research/work-items/RE-001-node115-alloc-src-locations/probe.bin
+6830ae5f04cbb453113451d8469a8e53beacd542603b29c277780d512cf74394  research/work-items/RE-001-node115-alloc-src-locations/probe.bin
+$ python3 research/work-items/RE-001-node115-alloc-src-locations/locations.py --verify
+0x63f3cc0 24 B raw_equal True borrow.rs 288 37
+0x63f3cd8 24 B raw_equal True sync.rs 400 50
+0x63f3cf0 24 B raw_equal True raw_vec/mod.rs 28 5
+0x63f3d08 24 B raw_equal True str.rs 414 63
+0x63f3d20 24 B raw_equal True str.rs 415 51
+0x63f3d38 24 B raw_equal True vec/mod.rs 2202 13
+0x63f3d80 24 B raw_equal True fmt.rs 655 14
+0x63f5bd0 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x63f5be8 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x63f71c0 24 B raw_equal True string.rs 2916 14
+0x63f8290 24 B raw_equal True collections/btree/node.rs 367 9
+0x63f82a8 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x63f82c0 24 B raw_equal True collections/btree/node.rs 670 9
+0x63f82d8 24 B raw_equal True collections/btree/node.rs 694 9
+0x63f82f0 24 B raw_equal True collections/btree/node.rs 698 9
+0x63f8308 24 B raw_equal True collections/btree/node.rs 240 77
+0x63f8320 24 B raw_equal True collections/btree/node.rs 1360 31
+0x63f8338 24 B raw_equal True collections/btree/node.rs 618 9
+0x63f8350 24 B raw_equal True collections/btree/node.rs 1876 5
+0x63f8368 24 B raw_equal True collections/btree/node.rs 1232 35
+0x63f8380 24 B raw_equal True collections/btree/node.rs 1299 36
+0x63f8398 24 B raw_equal True collections/btree/node.rs 1027 9
+0x63f83b0 24 B raw_equal True collections/btree/node.rs 1537 13
+0x63f83c8 24 B raw_equal True collections/btree/node.rs 1538 13
+0x63f83e0 24 B raw_equal True collections/btree/node.rs 1585 22
+0x63f83f8 24 B raw_equal True collections/btree/node.rs 1600 13
+0x63f8410 24 B raw_equal True collections/btree/node.rs 1601 13
+0x63f8428 24 B raw_equal True collections/btree/node.rs 1649 22
+0x63f8440 24 B raw_equal True collections/btree/node.rs 1491 9
+0x63f8458 24 B raw_equal True collections/btree/node.rs 1414 9
+0x63f8578 24 B raw_equal True string.rs 2916 14
+0x63fc0e0 24 B raw_equal True string.rs 2916 14
+0x63fd320 24 B raw_equal True collections/vec_deque/mod.rs 2694 28
+0x63fd338 24 B raw_equal True collections/vec_deque/mod.rs 2703 28
+0x63fd350 24 B raw_equal True collections/vec_deque/mod.rs 971 9
+0x63fd368 24 B raw_equal True collections/vec_deque/mod.rs 972 9
+0x63fd638 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x63fd858 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x63fd870 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x63fd888 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x63fd980 24 B raw_equal True collections/btree/map.rs 269 63
+0x63fd998 24 B raw_equal True collections/btree/map.rs 306 46
+0x63fe378 24 B raw_equal True string.rs 2916 14
+0x63feba0 24 B raw_equal True collections/btree/map/entry.rs 614 42
+0x63ff9a8 24 B raw_equal True string.rs 2916 14
+0x6400328 24 B raw_equal True sync.rs 3261 13
+0x6400658 24 B raw_equal True sync.rs 1930 13
+0x6400aa0 24 B raw_equal True sync.rs 4288 31
+0x6401fe0 24 B raw_equal True str.rs 177 22
+0x6401ff8 24 B raw_equal True str.rs 154 10
+0x64059e8 24 B raw_equal True string.rs 2916 14
+0x6405f80 24 B raw_equal True collections/btree/node.rs 367 9
+0x6405f98 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x6405fb0 24 B raw_equal True collections/btree/node.rs 670 9
+0x6405fc8 24 B raw_equal True collections/btree/node.rs 694 9
+0x6405fe0 24 B raw_equal True collections/btree/node.rs 698 9
+0x6405ff8 24 B raw_equal True collections/btree/node.rs 240 77
+0x6406010 24 B raw_equal True collections/btree/node.rs 1876 5
+0x6406028 24 B raw_equal True collections/btree/node.rs 1232 35
+0x6406040 24 B raw_equal True collections/btree/node.rs 1299 36
+0x6406058 24 B raw_equal True collections/btree/node.rs 1027 9
+0x6406070 24 B raw_equal True collections/btree/node.rs 1538 13
+0x64060e8 24 B raw_equal True string.rs 2916 14
+0x6406420 24 B raw_equal True string.rs 2916 14
+0x6406af0 24 B raw_equal True string.rs 2916 14
+0x64072f8 24 B raw_equal True str.rs 177 22
+0x6407310 24 B raw_equal True str.rs 154 10
+0x64073b8 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x64073d0 24 B raw_equal True collections/btree/navigate.rs 166 35
+0x64073e8 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x6407400 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x6407418 24 B raw_equal True collections/btree/navigate.rs 546 52
+0x6407430 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x6407478 24 B raw_equal True collections/btree/map.rs 269 63
+0x6407490 24 B raw_equal True collections/btree/map.rs 306 46
+0x64074f0 24 B raw_equal True string.rs 2916 14
+0x6408cd0 24 B raw_equal True vec/spec_from_iter_nested.rs 57 18
+0x6408ce8 24 B raw_equal True str.rs 177 22
+0x6408d00 24 B raw_equal True str.rs 154 10
+0x6408f00 24 B raw_equal True str.rs 177 22
+0x6408f18 24 B raw_equal True str.rs 154 10
+0x64090a8 24 B raw_equal True sync.rs 3261 13
+0x6409290 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x64092a8 24 B raw_equal True collections/btree/node.rs 670 9
+0x64092c0 24 B raw_equal True collections/btree/node.rs 694 9
+0x64092d8 24 B raw_equal True collections/btree/node.rs 698 9
+0x64092f0 24 B raw_equal True collections/btree/node.rs 240 77
+0x6409308 24 B raw_equal True collections/btree/node.rs 1876 5
+0x6409320 24 B raw_equal True collections/btree/node.rs 1232 35
+0x6409338 24 B raw_equal True collections/btree/node.rs 1299 36
+0x6409350 24 B raw_equal True collections/btree/node.rs 1027 9
+0x6409368 24 B raw_equal True sync.rs 1930 13
+0x640b4e8 24 B raw_equal True collections/vec_deque/mod.rs 2694 28
+0x640b500 24 B raw_equal True collections/vec_deque/mod.rs 2703 28
+0x640b518 24 B raw_equal True collections/vec_deque/mod.rs 971 9
+0x640b530 24 B raw_equal True collections/vec_deque/mod.rs 972 9
+0x640b8b0 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x640b8c8 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x640e450 24 B raw_equal True string.rs 2916 14
+0x640eb80 24 B raw_equal True string.rs 2916 14
+0x6410bc8 24 B raw_equal True collections/btree/node.rs 240 77
+0x6410be0 24 B raw_equal True collections/btree/node.rs 1027 9
+0x6410bf8 24 B raw_equal True collections/btree/node.rs 1299 36
+0x6410c10 24 B raw_equal True collections/btree/node.rs 1876 5
+0x6410c28 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x6410c70 24 B raw_equal True collections/btree/node.rs 1232 35
+0x6410c88 24 B raw_equal True collections/btree/node.rs 670 9
+0x6410ca0 24 B raw_equal True collections/btree/node.rs 694 9
+0x6410cb8 24 B raw_equal True collections/btree/node.rs 698 9
+0x6419600 24 B raw_equal True string.rs 2916 14
+0x641f910 24 B raw_equal True string.rs 2916 14
+0x641fa58 24 B raw_equal True collections/btree/node.rs 360 9
+0x641fa88 24 B raw_equal True collections/btree/map.rs 2219 70
+0x641faa0 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x641fab8 24 B raw_equal True collections/btree/node.rs 670 9
+0x641fad0 24 B raw_equal True collections/btree/node.rs 694 9
+0x641fb18 24 B raw_equal True collections/btree/node.rs 1360 31
+0x641fb48 24 B raw_equal True collections/btree/node.rs 1876 5
+0x641fb60 24 B raw_equal True collections/btree/node.rs 1232 35
+0x641fb78 24 B raw_equal True collections/btree/node.rs 1299 36
+0x641fb90 24 B raw_equal True collections/btree/node.rs 1027 9
+0x641fba8 24 B raw_equal True collections/btree/node.rs 1723 13
+0x641fbc0 24 B raw_equal True collections/btree/node.rs 1537 13
+0x641fbf0 24 B raw_equal True collections/btree/node.rs 1585 22
+0x641fc08 24 B raw_equal True collections/btree/node.rs 1600 13
+0x641fc20 24 B raw_equal True collections/btree/node.rs 1601 13
+0x641fc38 24 B raw_equal True collections/btree/node.rs 1649 22
+0x641fc50 24 B raw_equal True collections/btree/node.rs 1491 9
+0x641fc68 24 B raw_equal True collections/btree/node.rs 1414 9
+0x641fc80 24 B raw_equal True collections/btree/search.rs 112 21
+0x641fc98 24 B raw_equal True collections/btree/search.rs 121 21
+0x642c228 24 B raw_equal True string.rs 2916 14
+0x642e318 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x642ed98 24 B raw_equal True collections/btree/navigate.rs 166 35
+0x642fba8 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x642fbc0 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x642fbd8 24 B raw_equal True collections/btree/navigate.rs 546 52
+0x642fbf0 24 B raw_equal True collections/btree/navigate.rs 78 53
+0x642fc08 24 B raw_equal True collections/btree/navigate.rs 79 47
+0x642fc20 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x64304a8 24 B raw_equal True collections/btree/map.rs 269 63
+0x64304c0 24 B raw_equal True collections/btree/map.rs 306 46
+0x6431578 24 B raw_equal True collections/vec_deque/mod.rs 2431 9
+0x6431590 24 B raw_equal True collections/vec_deque/mod.rs 2694 28
+0x64315a8 24 B raw_equal True collections/vec_deque/mod.rs 2703 28
+0x64315c0 24 B raw_equal True collections/vec_deque/mod.rs 971 9
+0x64315d8 24 B raw_equal True collections/vec_deque/mod.rs 972 9
+0x64315f0 24 B raw_equal True collections/vec_deque/mod.rs 1049 56
+0x6431948 24 B raw_equal True collections/vec_deque/mod.rs 3573 40
+0x6431960 24 B raw_equal True collections/vec_deque/mod.rs 3563 40
+0x64330a8 24 B raw_equal True string.rs 2916 14
+0x6437718 24 B raw_equal True str.rs 177 22
+0x6437730 24 B raw_equal True str.rs 154 10
+0x6445c80 24 B raw_equal True sync.rs 3261 13
+0x6446fd8 24 B raw_equal True string.rs 2916 14
+0x64483a0 24 B raw_equal True sync.rs 1930 13
+0x644dac8 24 B raw_equal True string.rs 2916 14
+0x6451310 24 B raw_equal True string.rs 2916 14
+0x645b9b0 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x645ba48 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x645ba60 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x645ba78 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x6460c20 24 B raw_equal True collections/btree/node.rs 367 9
+0x6460c38 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x6460c50 24 B raw_equal True collections/btree/node.rs 670 9
+0x6460c68 24 B raw_equal True collections/btree/node.rs 694 9
+0x6460c80 24 B raw_equal True collections/btree/node.rs 698 9
+0x6460c98 24 B raw_equal True collections/btree/node.rs 240 77
+0x6460cb0 24 B raw_equal True collections/btree/node.rs 1876 5
+0x6460cc8 24 B raw_equal True collections/btree/node.rs 1232 35
+0x6460ce0 24 B raw_equal True collections/btree/node.rs 1299 36
+0x6460cf8 24 B raw_equal True collections/btree/node.rs 1027 9
+0x6460d10 24 B raw_equal True collections/btree/node.rs 1538 13
+0x6461288 24 B raw_equal True collections/vec_deque/mod.rs 2431 9
+0x64613d8 24 B raw_equal True vec/spec_from_iter_nested.rs 57 18
+0x64613f0 24 B raw_equal True vec/mod.rs 4015 13
+0x6461658 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x64616b8 24 B raw_equal True string.rs 2916 14
+0x64616f0 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x6461708 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x6461720 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x6461738 24 B raw_equal True collections/btree/map.rs 269 63
+0x6461750 24 B raw_equal True collections/btree/map.rs 306 46
+0x64619e0 24 B raw_equal True sync.rs 4288 31
+0x6464ec0 24 B raw_equal True string.rs 2916 14
+0x6465020 24 B raw_equal True collections/btree/node.rs 360 9
+0x6465050 24 B raw_equal True collections/btree/map.rs 2219 70
+0x6465068 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x6465080 24 B raw_equal True collections/btree/node.rs 670 9
+0x6465098 24 B raw_equal True collections/btree/node.rs 694 9
+0x64650e0 24 B raw_equal True collections/btree/node.rs 1360 31
+0x64650f8 24 B raw_equal True collections/btree/node.rs 618 9
+0x6465110 24 B raw_equal True collections/btree/node.rs 1876 5
+0x6465128 24 B raw_equal True collections/btree/node.rs 1232 35
+0x6465140 24 B raw_equal True collections/btree/node.rs 1299 36
+0x6465158 24 B raw_equal True collections/btree/node.rs 1027 9
+0x6465170 24 B raw_equal True collections/btree/node.rs 1723 13
+0x6465188 24 B raw_equal True collections/btree/node.rs 1537 13
+0x64651b8 24 B raw_equal True collections/btree/node.rs 1585 22
+0x64651d0 24 B raw_equal True collections/btree/node.rs 1600 13
+0x64651e8 24 B raw_equal True collections/btree/node.rs 1601 13
+0x6465200 24 B raw_equal True collections/btree/node.rs 1649 22
+0x6465218 24 B raw_equal True collections/btree/node.rs 1491 9
+0x6465230 24 B raw_equal True collections/btree/node.rs 1414 9
+0x6465248 24 B raw_equal True collections/btree/search.rs 112 21
+0x6465260 24 B raw_equal True collections/btree/search.rs 121 21
+0x6468da0 24 B raw_equal True collections/btree/map/entry.rs 614 42
+0x646aa60 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x646e170 24 B raw_equal True collections/btree/navigate.rs 166 35
+0x646eac0 24 B raw_equal True string.rs 2916 14
+0x646eba8 24 B raw_equal True collections/btree/map.rs 1569 44
+0x646ebc0 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x646ebd8 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x646ebf0 24 B raw_equal True collections/btree/navigate.rs 546 52
+0x646ec08 24 B raw_equal True collections/btree/navigate.rs 94 52
+0x646ec20 24 B raw_equal True collections/btree/navigate.rs 95 51
+0x646ec38 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x646f260 24 B raw_equal True collections/btree/map.rs 269 63
+0x646f278 24 B raw_equal True collections/btree/map.rs 306 46
+0x6476ba8 24 B raw_equal True string.rs 2916 14
+0x6478190 24 B raw_equal True collections/vec_deque/mod.rs 2539 9
+0x647a698 24 B raw_equal True vec/spec_from_iter_nested.rs 57 18
+0x647a758 24 B raw_equal True vec/mod.rs 4015 13
+0x6482128 24 B raw_equal True string.rs 2916 14
+0x648c7a0 24 B raw_equal True str.rs 177 22
+0x648c7b8 24 B raw_equal True str.rs 154 10
+0x648f368 24 B raw_equal True collections/vec_deque/mod.rs 2431 9
+0x648f380 24 B raw_equal True collections/vec_deque/mod.rs 971 9
+0x6493730 24 B raw_equal True string.rs 2916 14
+0x64948e8 24 B raw_equal True string.rs 2916 14
+0x6496110 24 B raw_equal True collections/btree/node.rs 367 9
+0x6496128 24 B raw_equal True collections/btree/map.rs 2219 70
+0x6496140 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x6496158 24 B raw_equal True collections/btree/node.rs 670 9
+0x6496170 24 B raw_equal True collections/btree/node.rs 694 9
+0x6496188 24 B raw_equal True collections/btree/node.rs 698 9
+0x64961a0 24 B raw_equal True collections/btree/node.rs 240 77
+0x64961b8 24 B raw_equal True collections/btree/node.rs 1360 31
+0x64961d0 24 B raw_equal True collections/btree/node.rs 618 9
+0x64961e8 24 B raw_equal True collections/btree/node.rs 1876 5
+0x6496200 24 B raw_equal True collections/btree/node.rs 1232 35
+0x6496218 24 B raw_equal True collections/btree/node.rs 1299 36
+0x6496230 24 B raw_equal True collections/btree/node.rs 1027 9
+0x6496248 24 B raw_equal True collections/btree/node.rs 1537 13
+0x6496260 24 B raw_equal True collections/btree/node.rs 1538 13
+0x6496278 24 B raw_equal True collections/btree/node.rs 1585 22
+0x6496290 24 B raw_equal True collections/btree/node.rs 1600 13
+0x64962a8 24 B raw_equal True collections/btree/node.rs 1601 13
+0x64962c0 24 B raw_equal True collections/btree/node.rs 1649 22
+0x64962d8 24 B raw_equal True collections/btree/node.rs 1491 9
+0x64962f0 24 B raw_equal True collections/btree/node.rs 1414 9
+0x64963b0 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x64963c8 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x64963e0 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x64963f8 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x64964d0 24 B raw_equal True collections/vec_deque/mod.rs 2431 9
+0x64964e8 24 B raw_equal True collections/vec_deque/mod.rs 971 9
+0x649a308 24 B raw_equal True string.rs 2916 14
+0x649a450 24 B raw_equal True collections/btree/node.rs 360 9
+0x649a480 24 B raw_equal True collections/btree/map.rs 2219 70
+0x649a498 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x649a4b0 24 B raw_equal True collections/btree/node.rs 670 9
+0x649a4c8 24 B raw_equal True collections/btree/node.rs 694 9
+0x649a510 24 B raw_equal True collections/btree/node.rs 1360 31
+0x649a540 24 B raw_equal True collections/btree/node.rs 1876 5
+0x649a558 24 B raw_equal True collections/btree/node.rs 1232 35
+0x649a570 24 B raw_equal True collections/btree/node.rs 1299 36
+0x649a588 24 B raw_equal True collections/btree/node.rs 1027 9
+0x649a5a0 24 B raw_equal True collections/btree/node.rs 1723 13
+0x649a5b8 24 B raw_equal True collections/btree/node.rs 1537 13
+0x649a5e8 24 B raw_equal True collections/btree/node.rs 1585 22
+0x649a600 24 B raw_equal True collections/btree/node.rs 1600 13
+0x649a618 24 B raw_equal True collections/btree/node.rs 1601 13
+0x649a630 24 B raw_equal True collections/btree/node.rs 1649 22
+0x649a648 24 B raw_equal True collections/btree/node.rs 1491 9
+0x649a660 24 B raw_equal True collections/btree/node.rs 1414 9
+0x649a678 24 B raw_equal True collections/btree/search.rs 112 21
+0x649a690 24 B raw_equal True collections/btree/search.rs 121 21
+0x649dad0 24 B raw_equal True string.rs 2916 14
+0x649f8a0 24 B raw_equal True string.rs 2916 14
+0x64a1558 24 B raw_equal True string.rs 2916 14
+0x64a2068 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x64a2b10 24 B raw_equal True collections/btree/navigate.rs 166 35
+0x64a36e8 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x64a3700 24 B raw_equal True collections/btree/navigate.rs 621 53
+0x64a3730 24 B raw_equal True collections/btree/navigate.rs 546 52
+0x64a3748 24 B raw_equal True collections/btree/navigate.rs 78 53
+0x64a3760 24 B raw_equal True collections/btree/navigate.rs 79 47
+0x64a3778 24 B raw_equal True collections/btree/navigate.rs 94 52
+0x64a3790 24 B raw_equal True collections/btree/navigate.rs 95 51
+0x64a37a8 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x64a37c0 24 B raw_equal True collections/btree/navigate.rs 208 37
+0x64a3ea0 24 B raw_equal True collections/btree/map.rs 269 63
+0x64a3eb8 24 B raw_equal True collections/btree/map.rs 306 46
+0x64a4710 24 B raw_equal True string.rs 2916 14
+0x64aa848 24 B raw_equal True string.rs 2916 14
+0x64b0be8 24 B raw_equal True string.rs 2916 14
+0x64b0cf0 24 B raw_equal True collections/vec_deque/mod.rs 2431 9
+0x64b0d20 24 B raw_equal True collections/vec_deque/mod.rs 972 9
+0x64b0d38 24 B raw_equal True collections/vec_deque/mod.rs 1049 56
+0x64b0fa8 24 B raw_equal True collections/vec_deque/mod.rs 3573 40
+0x64b0fc0 24 B raw_equal True collections/vec_deque/mod.rs 3563 40
+0x64bdc70 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x64bdc88 24 B raw_equal True collections/btree/node.rs 670 9
+0x64bdca0 24 B raw_equal True collections/btree/node.rs 694 9
+0x64bdcb8 24 B raw_equal True collections/btree/node.rs 698 9
+0x64bdcd0 24 B raw_equal True collections/btree/node.rs 240 77
+0x64bdce8 24 B raw_equal True collections/btree/node.rs 1360 31
+0x64bdd00 24 B raw_equal True collections/btree/node.rs 618 9
+0x64bdd18 24 B raw_equal True collections/btree/node.rs 1876 5
+0x64bdd30 24 B raw_equal True collections/btree/node.rs 1232 35
+0x64bdd48 24 B raw_equal True collections/btree/node.rs 1299 36
+0x64bdd60 24 B raw_equal True collections/btree/node.rs 1027 9
+0x64bdd78 24 B raw_equal True collections/btree/node.rs 1537 13
+0x64bdd90 24 B raw_equal True collections/btree/node.rs 1538 13
+0x64bdda8 24 B raw_equal True collections/btree/node.rs 1585 22
+0x64bddc0 24 B raw_equal True collections/btree/node.rs 1600 13
+0x64bddd8 24 B raw_equal True collections/btree/node.rs 1601 13
+0x64bddf0 24 B raw_equal True collections/btree/node.rs 1649 22
+0x64bde08 24 B raw_equal True collections/btree/node.rs 1491 9
+0x64bde20 24 B raw_equal True collections/btree/node.rs 1414 9
+0x64be560 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x64be578 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x64be590 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x64be5a8 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x64be5c0 24 B raw_equal True collections/btree/map.rs 269 63
+0x64be5d8 24 B raw_equal True collections/btree/map.rs 306 46
+0x64be938 24 B raw_equal True collections/btree/map/entry.rs 614 42
+0x64bec78 24 B raw_equal True string.rs 2916 14
+0x64bed58 24 B raw_equal True string.rs 2916 14
+0x64befc8 24 B raw_equal True string.rs 2916 14
+0x64c0e40 24 B raw_equal True collections/btree/node.rs 367 9
+0x64c0e58 24 B raw_equal True collections/btree/node.rs 698 9
+0x64c0e70 24 B raw_equal True collections/btree/node.rs 240 77
+0x64c0e88 24 B raw_equal True collections/btree/node.rs 1538 13
+0x64c0ed0 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x64c0ee8 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x64c13e0 24 B raw_equal True str.rs 177 22
+0x64c13f8 24 B raw_equal True str.rs 154 10
+0x64c1428 24 B raw_equal True slice.rs 523 50
+0x64c2278 24 B raw_equal True string.rs 2916 14
+0x64c2a70 24 B raw_equal True collections/btree/navigate.rs 161 36
+0x64c2a88 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x64c2aa0 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x64c2ab8 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x64c2be0 24 B raw_equal True collections/btree/node.rs 1491 9
+0x64c2bf8 24 B raw_equal True collections/btree/node.rs 1414 9
+0x64c2c90 24 B raw_equal True collections/btree/node.rs 240 77
+0x64c2ca8 24 B raw_equal True collections/btree/node.rs 1299 36
+0x64c2cc0 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x64c2cd8 24 B raw_equal True collections/btree/node.rs 618 9
+0x64c2fd0 24 B raw_equal True collections/btree/node.rs 1876 5
+0x64c3060 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x64c3140 24 B raw_equal True collections/btree/map/entry.rs 416 46
+0x64c3170 24 B raw_equal True collections/btree/navigate.rs 534 47
+0x64c3560 24 B raw_equal True collections/btree/node.rs 1537 13
+0x64c3578 24 B raw_equal True collections/btree/node.rs 1538 13
+0x64c3590 24 B raw_equal True collections/btree/node.rs 1585 22
+0x64c35a8 24 B raw_equal True collections/btree/node.rs 1600 13
+0x64c35c0 24 B raw_equal True collections/btree/node.rs 1601 13
+0x64c35d8 24 B raw_equal True collections/btree/node.rs 1649 22
+0x64c3690 24 B raw_equal True collections/btree/map/entry.rs 614 42
+0x64c3768 24 B raw_equal True collections/btree/node.rs 1232 35
+0x64c3780 24 B raw_equal True collections/btree/node.rs 1360 31
+0x64c3840 24 B raw_equal True collections/btree/node.rs 694 9
+0x64c5580 24 B raw_equal True collections/btree/node.rs 670 9
+0x64c5598 24 B raw_equal True collections/btree/node.rs 694 9
+0x64c55b0 24 B raw_equal True collections/btree/node.rs 698 9
+0x64c55c8 24 B raw_equal True collections/btree/node.rs 240 77
+0x64c55e0 24 B raw_equal True collections/btree/node.rs 1876 5
+0x64c55f8 24 B raw_equal True collections/btree/node.rs 1232 35
+0x64c5610 24 B raw_equal True collections/btree/node.rs 1299 36
+0x64c5628 24 B raw_equal True collections/btree/navigate.rs 600 48
+0x64c5640 24 B raw_equal True collections/btree/navigate.rs 198 39
+0x64c5718 24 B raw_equal True collections/btree/map.rs 269 63
+0x64c5730 24 B raw_equal True collections/btree/map.rs 306 46
+0x64c6080 24 B raw_equal True sync.rs 1930 13
+377 of 377 records raw-equal, 9048 B
+$ diff -r $TMPDIR/locprobe/library research/work-items/RE-001-node115-alloc-src-locations/probe-src/library
+identical

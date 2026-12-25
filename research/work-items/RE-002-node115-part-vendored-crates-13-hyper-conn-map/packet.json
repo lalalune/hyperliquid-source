@@ -1,0 +1,29 @@
+{
+ "prefix": "node115-vc13-hconnmap-",
+ "shard": "research/byte-windows/dep-vendored-crates-p13.json",
+ "package": "p13n",
+ "binary": "p13app",
+ "harness": [
+  "p13n",
+  "p13app"
+ ],
+ "codegen_units": [
+  16
+ ],
+ "only": [
+  45559904
+ ],
+ "versions": {
+  "tokio": "1.53.1",
+  "std": "rustc 1.95.0",
+  "core": "rustc 1.95.0",
+  "alloc": "rustc 1.95.0",
+  "futures_util": "0.3.31"
+ },
+ "attribute": {
+  "node115-vc13-hconnmap-2b73060": {
+   "dependency": "vendored-crates",
+   "label": "futures-util 0.3.31 Map<Fut,F>::poll, outer Map of the hyper 0.14 client connection future (inner Map::poll 0x2b73c20, ProtoClient drop 0x2aa35a0)"
+  }
+ }
+}

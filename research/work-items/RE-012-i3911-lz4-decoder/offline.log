@@ -1,0 +1,32 @@
+RE-012-i3911-lz4-decoder a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds agree
+0x5ab57d5 via 0x64e7790 -> 0x477f8c0 pair 2618 triple and quad 2658
+units {'pair': {'11copy_within': [[0, 114]], '14decompress_lz4': [[1, 2618]], '17compress_internal': [[0, 1766], [0, 1798]], '22extend_from_slice_wild': [[0, 276]]}, 'triple': {'11copy_within': [[1, 114]], '14decompress_lz4': [[0, 2658]], '17compress_internal': [[0, 1407], [0, 1475]], '22extend_from_slice_wild': [[0, 276]]}, 'quad': {'11copy_within': [[2, 114]], '14decompress_lz4': [[1, 2658]], '17compress_internal': [[1, 1407], [1, 1475]], '22extend_from_slice_wild': [[1, 276]]}}
+triple 1265c80da724a49773e71ff7609477d9c33a30543fc43d61b0fc1b032b7f7d63 raw 2476
+quad 5a1b4896df5ce2d0751727f3ac0cbfc7e4f38a88491a6c2037a646989a78d243 raw 2481
+vaddr57 ba0042fd1f24b0dea37565fb2b18e3fc18de87d4f12b60322f55c232df1766b6 raw 2478
+vaddr57 calloc +846 +86f +880 49c1ec174881e5000000f8 48c1e80825f0ff0700 8b5008488b38e8d57f0600e99cf8ff
+0x6355900 link 7890 raw None placed None fields tested 0
+0x635de30 link 165 raw 155 placed 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61 fields tested 4
+vaddr48 calloc +846 +86f +880 49c1ec1a4881e5000000c0 48c1e80925f8ff1f00 488b3848c1e71048c1ff104883e780
+0x6355900 link 7906 raw 7699 placed 2e01f6761abf7af6d94d4e1f8b2b3b87e12828f20f820685681cf218132f39ea fields tested 169
+0x635de30 link 165 raw 157 placed 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61 fields tested 4
+source 0x3c250 5a04a45a8ce6efb965a849e53c91672f2f5520506023bd693c82e3292ee5efcd node 10a9048db35784eedbcd3273dff3b2c159163a9cc0b8fc080c8d4b09a6c7ab92
+raw 2479 fixed 2474 / 2474 fields 46 destinations 38
+603 instructions, CFI and 11 LSDA rows agree
+2658 byte mutations and short, long, rotated bodies rejected
+helper 0x6355900 node/link 7906 7906 fixed [7230, 7230] triple size 3751
+helper 0x477e5c0 node/link 276 276 fixed [236, 236] triple size 276
+helper 0x4775f10 node/link 43 43 fixed [35, 35] triple size 43
+helper 0x16817e0 node/link 200 200 fixed [164, 164] triple size 200
+helper 0x1680e80 node/link 44 44 fixed [40, 40] triple size 44
+helper 0x635de30 node/link 165 165 fixed [149, 149] triple size 152
+helper 0x4753c10 node/link 208 208 fixed [176, 176] triple size 208
+helper 0x477e770 node/link 66 66 fixed [46, 46] triple size 59
+helper 0x1680cbf node/link 61 61 fixed [49, 49] triple size 61
+helper 0x4769f70 node/link 120 120 fixed [100, 100] triple size 120
+helper 0x4769ef0 node/link 120 120 fixed [100, 100] triple size 120
+helper 0x141e3a0 node/link 408 408 fixed [364, 364] triple size 408
+helper 0x4775b40 node/link 110 110 fixed [94, 94] triple size 100
+helper 0x1681da0 node/link 25 25 fixed [17, 17] triple size 25
+helper 0x1681e40 node/link 25 25 fixed [17, 17] triple size 25
+helper 0x141e264 node/link 21 21 fixed [13, 13] triple size 21

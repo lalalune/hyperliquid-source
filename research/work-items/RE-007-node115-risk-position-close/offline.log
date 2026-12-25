@@ -1,0 +1,62 @@
+$ python3 -B research/work-items/RE-007-node115-risk-position-close/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+build rustc +1.95.0 --crate-name store --edition=2024 -O -Coverflow-checks=yes store.rs --crate-type=lib -Ccodegen-units=16 --emit=obj -Cllvm-args=-enable-gvn-hoist -Cllvm-args=-gvn-hoist-max-depth=4 (netting crate of RE-007-risk-netting-115 + close.rs + debit.rs + table.rs), twice
+close FDE 0x4201dd0 0x42020ec target sha256 6d64fd19de0d46aa78f1955170eacc1f76a5814a7e15649df1b5829db22112bb
+close 796 B, target 796 B, raw-equal 746 relocation fields 14 non-relocation diffs 0
+  reloc +0x02c type 4 _ZN5store3map18L1Map$LT$K$C$V$GT$5entry17h2947c0cefea8fc4cE              -> 0x3cd25c0
+  reloc +0x062 type 4 _ZN5store6assets29perp_default_leverage_420adb017he6047fa4c1162806E      -> 0x420adb0
+  reloc +0x10d type 4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12in -> 0x3708e80
+  reloc +0x1b0 type 4 .text._ZN5store6resize17h6b2176b2cce08c85E                               -> 0x4206f70
+  reloc +0x1ec type 4 _ZN5store6notify15update_leverage17hc798ac7bb9231526E                    -> 0x44831a0
+  reloc +0x279 type 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h57 -> 0x4546900
+  reloc +0x2d6 type 2 anon.a9522593e3a14aebc81ae9f67f45ad33.2.llvm.4196589239485293986         -> 0x7c624d
+  reloc +0x2dd type 2 anon.a9522593e3a14aebc81ae9f67f45ad33.3.llvm.4196589239485293986         -> 0x647dc88
+  reloc +0x2e8 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed                          -> 0x64df770
+  reloc +0x2f9 type 2 .data.rel.ro..Lanon.438e2866c236da0e909f25c6fe7db93a.7                   -> 0x64768a8
+  reloc +0x2ff type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed                          -> 0x64df830
+  reloc +0x306 type 2 .rodata..Lanon.438e2866c236da0e909f25c6fe7db93a.0                        -> 0x7c89f5
+  reloc +0x30d type 2 .data.rel.ro..Lanon.438e2866c236da0e909f25c6fe7db93a.2                   -> 0x6483f10
+  reloc +0x318 type 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic                                -> 0x64df730
+  named callees bound: 5entry17h=0x3cd25c0, perp_default_leverage_420adb0=0x420adb0, insert_entry=0x3708e80, insert_mut=0x4546900, 6resize17h=0x4206f70, 15update_leverage17h=0x44831a0
+  control (one match for the tag test) 796 B, non-relocation diffs 3
+debit FDE 0x42020f0 0x4202455 target sha256 e7c3b2751a0ce99e803c5b5f13207515066e6ca2d3e1caadc3e701ce41e7dedc
+debit 869 B, target 869 B, raw-equal 823 relocation fields 13 non-relocation diffs 0
+  reloc +0x031 type 4 _ZN5store3map18L1Map$LT$K$C$V$GT$5entry17h2947c0cefea8fc4cE              -> 0x3cd25c0
+  reloc +0x06c type 4 _ZN5store6assets29perp_default_leverage_420adb017he6047fa4c1162806E      -> 0x420adb0
+  reloc +0x11d type 4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12in -> 0x3708e80
+  reloc +0x20d type 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h57 -> 0x4546900
+  reloc +0x295 type 4 .text._ZN5store6resize17h6b2176b2cce08c85E                               -> 0x4206f70
+  reloc +0x2d1 type 4 _ZN5store6notify15update_leverage17hc798ac7bb9231526E                    -> 0x44831a0
+  reloc +0x2fc type 2 anon.a9522593e3a14aebc81ae9f67f45ad33.2.llvm.4196589239485293986         -> 0x7c624d
+  reloc +0x303 type 2 anon.a9522593e3a14aebc81ae9f67f45ad33.3.llvm.4196589239485293986         -> 0x647dc88
+  reloc +0x30e type 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed                          -> 0x64df770
+  reloc +0x31f type 2 .data.rel.ro..Lanon.438e2866c236da0e909f25c6fe7db93a.7                   -> 0x64768a8
+  reloc +0x325 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed                          -> 0x64df830
+  reloc +0x342 type 2 .data.rel.ro..Lanon.438e2866c236da0e909f25c6fe7db93a.3                   -> 0x6483e50
+  reloc +0x355 type 9 _ZN20leverage_update_sink14quantity_alert17h9aeca0220fdb92b4E            -> 0x64e4ea8
+  named callees bound: 5entry17h=0x3cd25c0, perp_default_leverage_420adb0=0x420adb0, insert_entry=0x3708e80, insert_mut=0x4546900, 6resize17h=0x4206f70, 15update_leverage17h=0x44831a0, quantity_alert=0x64e4ea8
+  control (amount read after the old value) 869 B, non-relocation diffs 5
+set_table FDE 0x4202c80 0x4202ffc target sha256 94035e9a15bbef256c33991ff4ec9ed5eba01e3dcf90c61a53e5d7dcc35046e5
+set_table 892 B, target 892 B, raw-equal 846 relocation fields 13 non-relocation diffs 0
+  reloc +0x031 type 4 _ZN5store3map18L1Map$LT$K$C$V$GT$5entry17h2947c0cefea8fc4cE              -> 0x3cd25c0
+  reloc +0x079 type 4 _ZN5store6assets29perp_default_leverage_420adb017he6047fa4c1162806E      -> 0x420adb0
+  reloc +0x127 type 4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12in -> 0x3708e80
+  reloc +0x21c type 4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h57 -> 0x4546900
+  reloc +0x284 type 4 _ZN5store3map18L1Map$LT$K$C$V$GT$5entry17h83ac3373456deff2E              -> 0x3cc7880
+  reloc +0x2a8 type 4 .text._ZN5store6cached17hea5b2d5899b0fb5cE                               -> 0x3f17df0
+  reloc +0x2e5 type 4 .text._ZN5store6resize17h6b2176b2cce08c85E                               -> 0x4206f70
+  reloc +0x324 type 4 _ZN5store6notify15update_leverage17hc798ac7bb9231526E                    -> 0x44831a0
+  reloc +0x34f type 2 anon.a9522593e3a14aebc81ae9f67f45ad33.2.llvm.4196589239485293986         -> 0x7c624d
+  reloc +0x356 type 2 anon.a9522593e3a14aebc81ae9f67f45ad33.3.llvm.4196589239485293986         -> 0x647dc88
+  reloc +0x361 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed                          -> 0x64df770
+  reloc +0x372 type 2 .data.rel.ro..Lanon.438e2866c236da0e909f25c6fe7db93a.7                   -> 0x64768a8
+  reloc +0x378 type 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed                          -> 0x64df830
+  named callees bound: 5entry17h=0x3cd25c0/0x3cc7880, perp_default_leverage_420adb0=0x420adb0, insert_entry=0x3708e80, insert_mut=0x4546900, 6resize17h=0x4206f70, 15update_leverage17h=0x44831a0, 6cached17h=0x3f17df0
+  control (closure captures the fields of args through one root) 876 B, non-relocation diffs 713
+PASS 3 windows, 2557 B
+
+$ python3 -B research/work-items/RE-007-node115-risk-position-close/verify.py --check
+PASS committed body close 0x4201dd0 796 B, raw-equal 746 non-relocation diffs 0, 14 destinations bound
+PASS committed body debit 0x42020f0 869 B, raw-equal 823 non-relocation diffs 0, 13 destinations bound
+PASS committed body set_table 0x4202c80 892 B, raw-equal 846 non-relocation diffs 0, 13 destinations bound

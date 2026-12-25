@@ -1,0 +1,26 @@
+   Compiling node115-startup-admission v0.1.0 (/var/tmp/hl115/part-node-runtime-14/tree/src/node115-startup-admission)
+   Compiling node115-startup-path-join v0.1.0 (/var/tmp/hl115/part-node-runtime-14/tree/src/node115-startup-path-join)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.88s
+     Running tests/capacity.rs (work/r14build/debug/deps/capacity-426ca117c64b4709)
+
+running 2 tests
+test absolute_child_reuses_base_storage_until_it_overflows ... FAILED
+test separator_and_child_can_trigger_distinct_growth_steps ... ok
+
+failures:
+
+---- absolute_child_reuses_base_storage_until_it_overflows stdout ----
+
+thread 'absolute_child_reuses_base_storage_until_it_overflows' (262894) panicked at tests/capacity.rs:14:9:
+assertion `left == right` failed: child length 1
+  left: 8
+ right: 10
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    absolute_child_reuses_base_storage_until_it_overflows
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test capacity`

@@ -1,0 +1,453 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "risk",
+  "start": 71860128,
+  "end": 71860653,
+  "file_offset": "0x4486fa0",
+  "symbol": "<resting_fee::PerpDex>::resting_fee_rate",
+  "source_inputs": {
+    "Cargo.toml": "c72b035d6e340acd6012be86956a54ed278adb707055130715f5783e9af41b98",
+    "Cargo.lock": "6fd90ef8e7d0ad47b71093f79bb5d8b4f65de3febf5e59060769294323ab7ac5",
+    "src/main.rs": "51c8cad7106a6dea76e3ade510700394456e73b63e227f957c6e1765ed3dd036",
+    "src/map_users.rs": "ff0d040d40ad3a995bf526f686186979525a71e6975fc75d1844e2b056312da2",
+    "src/quote/discounts.rs": "432b45a69a2e6b0164659096b97b62e2e431189a9fe6e15783280717caf64ff6",
+    "src/quote/fixtures.rs": "93e4ad63d4239acda7ce7d9aeba2deb376c78b7720efaf002e96ad16326348db",
+    "src/quote/mod.rs": "c35b55204ba8b23941f229194d4cb1428d7e138a77de1d5e64f2439dc0e58dfb",
+    "src/quote/referral_volume.rs": "e46e66a2fc9df55f5c7a9be9f263e320d11007496c432876829d627c72e49017",
+    "src/quote/volume_fold.rs": "f5e8cf39644e572cf5606adf954a50c9cd9e818e975573c474a77165d14b56a0"
+  },
+  "object_sha256": "058479a9d16837f3fc8987413491d9dc4092920024693e3c3e916036f40146a8",
+  "target_body_sha256": "346857c683e30e7217d4a3a958c3684a77cb2d4042a6a0c6316354062256d83f",
+  "placed_sha256": "346857c683e30e7217d4a3a958c3684a77cb2d4042a6a0c6316354062256d83f",
+  "length": 525,
+  "prior_non_relocation_differences": [
+    91,
+    92,
+    93,
+    94,
+    99,
+    100,
+    101
+  ],
+  "raw_equal": 475,
+  "raw_differences": [
+    98,
+    99,
+    100,
+    101,
+    141,
+    142,
+    143,
+    144,
+    225,
+    226,
+    227,
+    228,
+    274,
+    275,
+    276,
+    277,
+    287,
+    288,
+    289,
+    290,
+    295,
+    296,
+    297,
+    298,
+    315,
+    316,
+    317,
+    318,
+    380,
+    381,
+    382,
+    398,
+    399,
+    400,
+    401,
+    418,
+    419,
+    420,
+    421,
+    494,
+    495,
+    496,
+    497,
+    506,
+    507,
+    509,
+    521,
+    522,
+    523,
+    524
+  ],
+  "outside_equal": 473,
+  "object_relocations": [
+    {
+      "offset": 98,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source": "data:.rodata.cst8",
+      "owner": "0x44859a0",
+      "site": "0x4485c4d",
+      "raw": "f20f10055b36fdfb",
+      "va": "0x4592b0",
+      "bytes": "000000000000f03f"
+    },
+    {
+      "offset": 141,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source": "data:.rodata.cst8",
+      "owner": "0x44859a0",
+      "site": "0x4485c6b",
+      "raw": "f20f10055d37fdfb",
+      "va": "0x4593d0",
+      "bytes": "0000000000001440"
+    },
+    {
+      "offset": 225,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source": "<resting_fee::quote::StakeTracker>::perp_quote",
+      "owner": "0x44859a0",
+      "site": "0x4485d69",
+      "raw": "e832fe78ff",
+      "va": "0x3c15ba0",
+      "callee": "0x3c15ba0",
+      "end": "0x3c16675"
+    },
+    {
+      "offset": 274,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source": "_rjem_sdallocx",
+      "owner": "0x44859a0",
+      "site": "0x4486761",
+      "raw": "ff15398d0502",
+      "va": "0x64df4a0",
+      "callee": "0x635de30",
+      "end": "0x635ded5"
+    },
+    {
+      "offset": 287,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source": "data:.rodata.cst16",
+      "owner": "0x44889f0",
+      "site": "0x4488a7f",
+      "raw": "660f62058987fcfb",
+      "va": "0x451210",
+      "bytes": "00003043000030450000000000000000"
+    },
+    {
+      "offset": 295,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source": "data:.rodata.cst16",
+      "owner": "0x44889f0",
+      "site": "0x4488a87",
+      "raw": "660f5c05e176fcfb",
+      "va": "0x450170",
+      "bytes": "00000000000030430000000000003045"
+    },
+    {
+      "offset": 315,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source": "data:.rodata.cst8",
+      "owner": "0x4525f90",
+      "site": "0x452607a",
+      "raw": "f20f5e05ce2cf3fb",
+      "va": "0x458d50",
+      "bytes": "0000000065cdcd41"
+    },
+    {
+      "offset": 380,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source": "<indexmap::map::IndexMap<u64, resting_fee::AssetSetting>>::hash::<u64>",
+      "owner": "0x44859a0",
+      "site": "0x4485c88",
+      "raw": "e833162900",
+      "va": "0x47172c0",
+      "callee": "0x47172c0",
+      "end": "0x4717433"
+    },
+    {
+      "offset": 398,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "source": "<indexmap::map::core::IndexMapCore<u64, resting_fee::AssetSetting>>::get_index_of::<u64>",
+      "owner": "0x44859a0",
+      "site": "0x4485ca0",
+      "raw": "e86bcca4ff",
+      "va": "0x3ed2910",
+      "callee": "0x3ed2910",
+      "end": "0x3ed2a04"
+    },
+    {
+      "offset": 418,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source": "data:.rodata.cst8",
+      "owner": "0x44859a0",
+      "site": "0x4485c4d",
+      "raw": "f20f10055b36fdfb",
+      "va": "0x4592b0",
+      "bytes": "000000000000f03f"
+    },
+    {
+      "offset": 494,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source": "data:.rodata.cst8",
+      "owner": "0x44859a0",
+      "site": "0x4485c4d",
+      "raw": "f20f10055b36fdfb",
+      "va": "0x4592b0",
+      "bytes": "000000000000f03f"
+    },
+    {
+      "offset": 506,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+      "owner": "0x44859a0",
+      "site": "0x448672b",
+      "raw": "488d05fed30002",
+      "va": "0x6493b30",
+      "file_va": "0x449ca9",
+      "bytes": "3900000000000000fa0200001a000000"
+    },
+    {
+      "offset": 521,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "source": "core::panicking::panic_bounds_check",
+      "owner": "0x44859a0",
+      "site": "0x448673b",
+      "raw": "ff15df8e0502",
+      "va": "0x64df620",
+      "callee": "0x1680cbf",
+      "end": "0x1680cfc"
+    }
+  ],
+  "placed_equal": 525,
+  "placed_relocations": [],
+  "callers": [
+    {
+      "fde": "0x23f5460",
+      "site": "0x23f56e0",
+      "raw": "ff1532040f04"
+    },
+    {
+      "fde": "0x23f5460",
+      "site": "0x23f57c5",
+      "raw": "ff154d030f04"
+    },
+    {
+      "fde": "0x5911dd0",
+      "site": "0x591209b",
+      "raw": "ff15773abd00"
+    },
+    {
+      "fde": "0x5911dd0",
+      "site": "0x591217f",
+      "raw": "ff159339bd00"
+    },
+    {
+      "fde": "0x5912740",
+      "site": "0x5912a0b",
+      "raw": "ff150731bd00"
+    },
+    {
+      "fde": "0x5912740",
+      "site": "0x5912aef",
+      "raw": "ff152330bd00"
+    }
+  ],
+  "unwind": {
+    "cie": "1400000000000000017a5200017810011b0c070890010000",
+    "target_fde": "4c000000105f2100b4b15c030d02000000410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f0386020335010e38410e30420e28420e20420e18420e10410e08410ea0020000",
+    "placed_fde": "4c000000105f2100b4b15c030d02000000410e10420e18420e20420e28420e30410e38470ea00283078c068d058e048f0386020335010e38410e30420e28420e20420e18420e10410e08410ea0020000",
+    "fde_va": "0xebcde4",
+    "fields": [
+      "u32@4 = fde + 4 - cie",
+      "i32@8 = start - (fde + 8)"
+    ],
+    "cie_va": "0xca6ed8",
+    "helper_lengths_source_target": {
+      "<resting_fee::quote::StakeTracker>::perp_quote": [
+        2723,
+        2773
+      ],
+      "<indexmap::map::IndexMap<u64, resting_fee::AssetSetting>>::hash::<u64>": [
+        355,
+        371
+      ],
+      "<indexmap::map::core::IndexMapCore<u64, resting_fee::AssetSetting>>::get_index_of::<u64>": [
+        244,
+        244
+      ],
+      "_rjem_sdallocx": [
+        152,
+        165
+      ],
+      "core::panicking::panic_bounds_check": [
+        61,
+        61
+      ]
+    }
+  },
+  "replay": {
+    "count": 2309,
+    "inputs": "c441f516c76aab62570d76e926e090fe6386a6dc0ff9a3c20f134aaf14161bf9",
+    "outputs": "4f190f1375259cacf7912c38126bb72ae499a1960f2ff930c30485fe13d6f550",
+    "examples": [
+      {
+        "case": 0,
+        "debit": 450000,
+        "rate_bits": "0x3f3d7dbf487fcb92"
+      },
+      {
+        "case": 1,
+        "debit": 100000,
+        "rate_bits": "0x3f1a36e2eb1c432d"
+      },
+      {
+        "case": 2,
+        "debit": 393750,
+        "rate_bits": "0x3f39ce075f6fd220"
+      },
+      {
+        "case": 3,
+        "debit": 500000,
+        "rate_bits": "0x3f40624dd2f1a9fc"
+      },
+      {
+        "case": 4,
+        "debit": 262499,
+        "rate_bits": "0x3f3134009ec7920c"
+      },
+      {
+        "case": 5,
+        "debit": 520000,
+        "rate_bits": "0x3f410a137f38c543"
+      },
+      {
+        "case": 6,
+        "debit": 460000,
+        "rate_bits": "0x3f3e2584f4c6e6da"
+      },
+      {
+        "case": 7,
+        "debit": 161250,
+        "rate_bits": "0x3f2522a6f3f52fc2"
+      },
+      {
+        "case": 8,
+        "debit": 450000,
+        "rate_bits": "0x3f3d7dbf487fcb92"
+      },
+      {
+        "case": 9,
+        "debit": 900000,
+        "rate_bits": "0x3f4d7dbf487fcb92"
+      },
+      {
+        "case": 10,
+        "debit": 1350000,
+        "rate_bits": "0x3f561e4f765fd8ae"
+      },
+      {
+        "case": 11,
+        "debit": 675000,
+        "rate_bits": "0x3f461e4f765fd8ae"
+      },
+      {
+        "case": 12,
+        "debit": 450000,
+        "rate_bits": "0x3f3d7dbf487fcb92"
+      },
+      {
+        "case": 13,
+        "debit": 2000000,
+        "rate_bits": "0x3f60624dd2f1a9fc"
+      },
+      {
+        "case": 14,
+        "debit": 50000,
+        "rate_bits": "0x3f0a36e2eb1c432d"
+      },
+      {
+        "case": 15,
+        "debit": 0,
+        "rate_bits": "0x0"
+      },
+      {
+        "case": 16,
+        "debit": 500000,
+        "rate_bits": "0x3f40624dd2f1a9fc"
+      },
+      {
+        "case": 17,
+        "debit": 9223372036854885807,
+        "rate_bits": "0x42012e0be826d6cf"
+      },
+      {
+        "case": 18,
+        "debit": 18446744073709551615,
+        "rate_bits": "0x42112e0be826d695"
+      },
+      {
+        "case": 19,
+        "debit": 18446744073709551615,
+        "rate_bits": "0x42112e0be826d695"
+      },
+      {
+        "case": 20,
+        "debit": 540000,
+        "rate_bits": "0x3f41b1d92b7fe08b"
+      }
+    ],
+    "extra_map_checks_per_run": 4618,
+    "prior_changed_outputs": 19,
+    "diagnostics_per_run": {
+      "volume overflow 0 at src/quote/mod.rs:147:17": 36,
+      "volume overflow 0 at src/quote/discounts.rs:125:21": 616,
+      "volume overflow 0 at src/quote/discounts.rs:13:17": 332
+    }
+  },
+  "controls": {
+    "short": 1,
+    "preplaced": 1,
+    "prior swapped pair": 1,
+    "target byte": 525,
+    "source instruction": 12,
+    "missing": 13,
+    "duplicate": 13,
+    "offset": 13,
+    "addend": 13,
+    "type": 13,
+    "nonzero placeholder": 13,
+    "referent byte": 88,
+    "different helper": 5,
+    "dynamic referent": 3,
+    "location path": 1
+  }
+}

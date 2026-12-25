@@ -1,4 +1,4 @@
-"""Verify the complete split object and observed control flow in node #115."""
+"""Compare the complete split and track objects with node #115."""
 import json
 from pathlib import Path
 import struct
@@ -20,82 +20,27 @@ DEST = (LOOKUP + SUB + CREDIT + SUB + [0x64e4eb0] + CREDIT + SUB
 NAMES = dict(zip(LOOKUP, ["lookup", "default_user", "token_entry", "default_balance"]))
 NAMES.update({0x3c003c0:"track", 0x4dc0cd0:"pool_entry", 0x4da6840:"default_pool",
               0x64e4ea8:"report", 0x64e4eb0:"payout", 0x64df830:"unwrap_failed"})
-JUMPS = [(119,141),(123,147),(134,168),(136,720),(145,125),(150,685),(162,720),
-         (180,767),(193,213),(228,407),(241,780),(259,411),(390,885),(403,416),
-         (405,434),(414,434),(460,615),(582,838),(595,615),(658,798),(714,168),
-         (761,186),(787,416),(793,434),(833,664),(874,597),(880,615),(914,396)]
-# Source begin, exclusive end, target minus source offset. For diagnosis only.
-REGIONS = [(0,106,0),(131,212,16),(286,384,16),(389,444,27),
-           (467,658,27),(693,788,-8),(788,909,10)]
+SLOTS = (0x64e4ea8, 0x64e4eb0, 0x64df830)
 MD = cs.Cs(cs.CS_ARCH_X86,cs.CS_MODE_64)
 MD.detail = True
 
 
-def decode(body):
-    ins = list(MD.disasm(body,0))
-    need(sum(i.size for i in ins)==len(body),"instruction extent")
-    starts = {i.address for i in ins}
-    jumps = [(i.address,i.operands[0].imm) for i in ins if i.group(cs.CS_GRP_JUMP)]
-    need(all(b in starts for a,b in jumps),"branch target")
-    return ins,jumps
-
-
 def compare(code, rel, raw):
-    src, sj = decode(code)
-    dst, tj = decode(raw)
-    need(tj==JUMPS and len(sj)==24,"branches")
-    rows = []
-    for seq in (src,dst):
-        rows.append([i for i in seq if i.mnemonic=="call" or "rip" in i.op_str])
-    references = []
-    for a,b,r,dest in zip(*rows,rel,DEST,strict=True):
-        off = a.address+(a.disp_offset or a.imm_offset)
-        target = b.address+(b.disp_offset or b.imm_offset)
-        need(off==r["offset"] and r["width"]==4 and r["addend"]==-4,"field")
-        need(code[off:off+4]==bytes(4) and a.bytes[:-4]==b.bytes[:-4],"operation")
-        need(VA+target+4+struct.unpack_from("<i",raw,target)[0]==dest,"destination")
+    """Whole extent comparison, then the observed destination of every operand."""
+    result = elf.bp.compare(code, raw, elf.strip(rel))
+    need(result["relocation_qualified"], "text outside relocations")
+    fields = []
+    for r, dest in zip(rel, DEST, strict=True):
+        off = r["offset"]
+        need(r["width"] == 4 and r["addend"] == -4 and code[off:off+4] == bytes(4), "field")
+        need(VA+off+4+struct.unpack_from("<i", raw, off)[0] == dest, "destination")
         if dest in NAMES:
-            need(NAMES[dest] in r["symbol"] and b.mnemonic=="call","call")
-            need(r["kind"]==(9 if "rip" in b.op_str else 4),"call relocation")
+            need(NAMES[dest] in r["symbol"], "call")
+            need(r["kind"] == (9 if dest in SLOTS else 4), "call relocation")
         else:
-            need(b.mnemonic=="lea" and r["kind"]==2 and ".data.rel.ro" in r["symbol"],"location")
-        references.append(dict(**r,target_offset=target,destination=dest))
-    # Both operands of each direct comparison must have the same instruction
-    # boundaries and encoding. Branch edges and external operands are checked
-    # separately, including all bytes of each displacement.
-    blocks = []
-    for lo,hi,shift in REGIONS:
-        left = [i for i in src if lo<=i.address<hi]
-        right = [i for i in dst if lo+shift<=i.address<hi+shift]
-        need(left[0].address==lo and left[-1].address+left[-1].size==hi,"boundary")
-        for a,b in zip(left,right,strict=True):
-            need(a.address+shift==b.address and a.size==b.size,"paired starts")
-            if a.mnemonic=="call" or "rip" in a.op_str:
-                continue
-            if a.group(cs.CS_GRP_JUMP):
-                need(a.bytes[:a.imm_offset]==b.bytes[:b.imm_offset],"condition")
-            else:
-                if a.address in (140,143,716,719):
-                    op = "mov" if a.address in (140,716) else "add"
-                    pair = ("r15","rbx") if op=="mov" else ("rbx","r15")
-                    need(a.mnemonic==b.mnemonic==op and (a.op_str,b.op_str)==tuple("r13, "+v for v in pair),"commuted sum")
-                else:
-                    need(a.bytes==b.bytes,"operand")
-        blocks.append((lo,hi,shift,len(left)))
-    # The unpaired cap and signed-fee decisions are independent target checks.
-    checks = [
-        "lea rcx, [rbx + r13]", "cmp rcx, r15", "setbe al", "cmp rcx, rbx",
-        "jb 0x8d", "test al, al", "je 0x93", "mov r15, r13",
-        "test rax, rax", "je 0x197", "or rcx, rax", "js 0x30c",
-        "cmp byte ptr [rsi], 0", "je 0x19b", "cmovg r13, rax",
-        "cmp r15, r13", "cmovb r13, r15", "cmp dword ptr [rsp + 0x10], 1"]
-    it = iter(dst)
-    points = []
-    for op in checks:
-        i = next((i for i in it if i.mnemonic+" "+i.op_str==op),None)
-        need(i is not None,op)
-        points.append(i.address)
-    return references,sj,blocks,points
+            need(r["kind"] == 2 and ".data.rel.ro" in r["symbol"], "location")
+        fields.append(dict(**r, target=dest))
+    return result, fields
 
 
 TRACK = 0x3c003c0
@@ -159,14 +104,28 @@ def tracker(t,node,a,b):
                      source_body_sha256=elf.sha(code),target_body_sha256=elf.sha(raw),**result)
 
 
+def debit(folder):
+    """The single object defining split. Without local ThinLTO, units repeat private helpers."""
+    found = []
+    for p in sorted(folder.glob("*.o")):
+        funcs = elf.functions(p.read_bytes())
+        if "split" in funcs:
+            found.append((*funcs["split"][:2],p))
+    need(len(found)==1,"split objects")
+    return found[0]
+
+
 def main():
     t = elf.Target()
     node = uw.load_target()
     print("node #115",elf.TARGET_SHA256,"capstone",cs.__version__)
     a,b = [read_build(Path("work/debit-"+x),"track") for x in "ab"]
-    paths = [build["split"][2] for build in (a,b)]
-    code,rel = a["split"][:2]
-    need((code,rel)==b["split"][:2] and len(code)==909,"builds")
+    (code,rel,first),(again,links_b,second) = [debit(Path("work/debit-"+x)/"debit") for x in "ab"]
+    paths = [first,second]
+    need((code,rel)==(again,links_b) and len(code)==919,"builds")
+    local = elf.bp.compare(a["split"][0], t.read(VA,919), elf.strip(a["split"][1]))
+    print("with local ThinLTO", len(a["split"][0]), "bytes, outside differences",
+          local["non_relocation_difference_offsets"])
     need(t.fde_extent(VA)==919,"extent")
     raw = t.read(VA,919)
     print("source",code.hex())
@@ -189,38 +148,30 @@ def main():
         need(elf.rodata(t,links[v],len(name))==name,"filename")
         need(elf.rodata(t,v+8,16)==struct.pack("<QII",len(name),line,col),"line")
         print("location",hex(v),name,line,col)
-    fields,branches,blocks,points = compare(code,rel,raw)
-    print("paired regions",blocks,"diagnostic bytes",sum(b-a for a,b,_,_ in blocks))
-    print("target checks",points)
-    print("target jumps",JUMPS)
-    print("source jumps",branches)
+    result, fields = compare(code,rel,raw)
+    print("equal outside relocations",result["equal_non_relocation_bytes"],"of",result["non_relocation_bytes"])
     for r in fields:
-        print(r["offset"],r["target_offset"],r["symbol"],hex(r["destination"]))
+        print(r["offset"],r["symbol"],hex(r["target"]))
     fa,fb = [frame(p,"split") for p in paths]
     ft = node.frame(VA)
-    need(fa==fb and fa["range"]==909 and ft["range"]==919,"frames")
-    need(all(fa[k]==ft[k] for k in ("cie","personality","lsda","sites")),"unwind")
-    prefix = fa["cfa"].index(bytes.fromhex("037602"))
-    need(fa["cfa"][:prefix]==ft["cfa"][:prefix] and ft["cfa"][prefix:prefix+3]==bytes.fromhex("039102")
-         and fa["cfa"][prefix+3:]==ft["cfa"][prefix+3:]+bytes(4),"CFA")
-    print("FDE",hex(ft["fde"]),"CIE",ft["cie"].hex(),"CFA",fa["cfa"].hex(),ft["cfa"].hex())
-    instructions = {i.address:i for i in decode(raw)[0]}
-    controls = [r["target_offset"] for r in fields]+[a+instructions[a].imm_offset for a,b in JUMPS]+[106,168,241,286,444,615,899]
-    for off in controls:
+    need(fa==fb and uw.cause(fa,ft) in ("equal","padding"),"unwind")
+    print("FDE",hex(ft["fde"]),"CIE",ft["cie"].hex(),"CFA",fa["cfa"].hex(),ft["cfa"].hex(),uw.cause(fa,ft))
+    masked = {r["offset"]+i for r in rel for i in range(4)}
+    for bit in range(8*len(raw)):
         bad = bytearray(raw)
-        bad[off]^=1
+        bad[bit//8] ^= 1 << bit % 8
         try:
             compare(code,rel,bytes(bad))
-        except (ValueError,cs.CsError):
+        except ValueError:
             continue
-        raise ValueError(f"control escaped at {off}")
+        raise ValueError(f"control escaped at bit {bit}")
     for shift in (-1,1):
         need(t.read(VA+shift,919)!=raw,"shift")
-    print("mutations rejected",len(controls),"shifts 2")
-    r = dict(target="node115",sha256=elf.TARGET_SHA256,start=VA,end=VA+919,fde=ft["fde"],
-             symbol="split",source_length=len(code),source_body_sha256=elf.sha(code),
-             target_body_sha256=elf.sha(raw),callers=callers,fields=fields,
-             source_jumps=branches,target_jumps=JUMPS,diagnostic_regions=blocks,controls=controls)
+    print("mutations rejected",8*len(raw),"relocated bytes",len(masked),"shifts 2")
+    r = dict(target="node115",sha256=elf.TARGET_SHA256,records=[dict(
+             start=VA,end=VA+919,fde=ft["fde"],symbol="split",size=len(code),source_offset=0,
+             source_body_sha256=elf.sha(code),target_body_sha256=elf.sha(raw),relocations=fields)],
+             callers=callers)
     body,r["tracker"] = tracker(t,node,a,b)
     for name,blob in [("bodies.bin",code),("tracker.bin",body),("records.json",(json.dumps(r,indent=2)+"\n").encode())]:
         if sys.argv[1:]==["--write"]:

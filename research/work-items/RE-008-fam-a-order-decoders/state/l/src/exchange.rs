@@ -14,11 +14,16 @@ use std::collections::{BTreeSet, VecDeque};
 #[derive(De)] pub struct StakingLinkTracker { #[serde(default)] pub user_to_staking_link2: L1Map<User, StakingLinkStandIn> }
 #[derive(De)] pub struct StakingLinkStandIn { pub user: User, pub flag: bool }
 #[derive(De)] pub struct ReserveAccumulators(pub L1Map<u64, records::ReserveAccumulator>);
-/// Stand-in: the HyperEVM state is 0x26d8 bytes (offset gap); RE-008-alt-state-type-decoders defines it in a crate
-/// whose dependency versions conflict with this one. The leading `Option<u64>` gives it a widened-tag niche.
-#[derive(De)] pub struct HyperEvmStandIn { pub o: Option<u64>, pub rest: Vec<u64>, #[serde(skip)] pub pad: Pad26b0 }
-pub struct Pad26b0(pub [u64; 0x26b0 / 8]);
-impl Default for Pad26b0 { fn default() -> Self { Pad26b0([0; 0x26b0 / 8]) } }
+/// Stand-in for `HyperEvm`: the Exchange map reader 0x1850600 copies the value of the `HyperEvm` reader 0x18d0d90
+/// into the result with one 0xbb8-byte copy (+0x1108), the size of the `HyperEvm` of RE-008-alt-state-type-decoders
+/// (`harness/evm`, a crate whose dependency versions conflict with this one). The leading `Option<u64>` gives it a
+/// widened-tag niche (as that type's `mrb`), the maps and vectors give it an out-of-line drop like 0x18a8830.
+#[derive(De)] pub struct HyperEvmStandIn {
+    pub o: Option<u64>, pub a: L1Map<u64, String>, pub b: L1Map<u64, String>, pub c: Vec<String>, pub d: VecDeque<String>,
+    #[serde(skip)] pub pad: PadB30,
+}
+pub struct PadB30(pub [u64; 0xb30 / 8]);
+impl Default for PadB30 { fn default() -> Self { PadB30([0; 0xb30 / 8]) } }
 #[derive(De)] pub struct ValidatorHardPolicy { pub q: f64, pub i: f64 }
 #[derive(De)] pub struct L1VoteStakes { pub vas: L1Map<CValidator, Wei>, pub qsf: f64 }
 #[derive(De)] pub struct ActionTracker { pub eti: Time, pub vtr: VoteTracker<HardQuorum, (), (), CValidator, CValidator, ()>, pub qre: bool, pub sta: L1VoteStakes }
@@ -39,8 +44,13 @@ impl Default for PriorityRateDelayParams { fn default() -> Self { Self { d: Dura
 /// Field names from RE-002-node115-elf-rmp-struct-readers (`list.rs`, at 0x1f16c30 and 0x1f5a4b0).
 #[allow(non_snake_case)] #[derive(De)] pub struct EvmUserState { #[serde(default)] pub g: u64, #[serde(default)] pub t: usize, #[serde(default)] pub b: bool, #[serde(default)] pub T: Time }
 #[derive(De)] pub struct ScheduledCancel { #[serde(default)] pub t: Option<Time>, #[serde(default)] pub n: usize }
-/// Stand-in element of `oh`.
-#[derive(De)] pub struct OhStandIn { pub a: u64 }
+/// Stand-in element of `oh`: the node drops `oh` with 0x1d9e0f0, a deque of 40-byte elements that free a vector of
+/// 96-byte items stored at +0x10 of each element.
+#[derive(De)] pub struct OhStandIn { pub a: Option<u64>, pub v: Vec<[u64; 12]> }
+/// RE-002-node115-serde-family-b `exch.rs`; the JSON Exchange reader 0x1f2bd40 builds the same default
+/// (mode 2, no half life, 0.0, 1000).
+#[derive(De)] pub struct Hip3BackstopLiquidatorParams { #[serde(rename = "m", default)] pub mode: LiquidatorMode, pub half_life: Option<Duration>, #[serde(default)] pub max_slippage: f64, #[serde(default = "thousand")] pub max_n_depositors: u64 }
+#[derive(De, Default)] pub enum LiquidatorMode { #[serde(rename = "e")] Enable, #[serde(rename = "x")] Exclude, #[default] #[serde(rename = "d")] Disable }
 
 #[derive(De)]
 pub struct Exchange {
@@ -70,7 +80,7 @@ pub struct Exchange {
     pub spot_disabled: bool,
     pub prune_agent_idx: usize,
     pub max_hlp_withdraw_fraction_per_day: f64,
-    pub hlp_start_of_day_account_value: Option<f64>,
+    pub hlp_start_of_day_account_value: Option<Ntl>,
     pub pvs: ParentVaultState,
     pub register_token_gas_auction: Option<small::GasAuction>,
     #[serde(default)] pub perp_deploy_gas_auction: Option<small::GasAuction>,
@@ -90,30 +100,34 @@ pub struct Exchange {
     #[serde(default = "guard")] pub hip3_stale_mark_px_guard: BucketGuard,
     #[serde(default)] pub disabled_precompiles: BTreeSet<Address>,
     #[serde(default = "missing::unix_epoch")] pub lvt: Time,
-    #[serde(default)] pub hip3_no_cross: bool,
+    #[serde(default = "yes")] pub hip3_no_cross: bool,
     #[serde(default)] pub initial_usdc_evm_system_balance: Wei,
     #[serde(default = "no_stream")] pub validator_l1_stream_tracker: oracle_hip3::ValidatorL1StreamTracker,
     #[serde(default)] pub user_to_evm_to_l1_wei_remaining: L1Map<User, Wei>,
-    #[serde(default)] pub dex_abstraction_enabled: bool,
-    #[serde(default = "no_hil")] pub hil: exch::Hip3BackstopLiquidatorParams,
+    #[serde(default = "yes")] pub dex_abstraction_enabled: bool,
+    #[serde(default = "no_hil")] pub hil: Hip3BackstopLiquidatorParams,
     #[serde(default)] pub oh: VecDeque<OhStandIn>,
     #[serde(default = "no_pt")] pub pt: PriorityTracker,
-    #[serde(default)] pub pmi: Option<bool>,
+    #[serde(default)] pub pmi: Option<User>,
     #[serde(default)] pub pmn: u64,
     pub lhvt: HashSignatureTracker<L1Hash>,
     #[serde(default = "no_advt")] pub advt: HashSignatureTracker<AbciDigest>,
     pub msc: misc::ExchangeMisc,
-    /// Not read by the decoders: 16 bytes at +0x4278 without a niche (inferred from the offset gap).
-    #[serde(skip)] pub unread_4278: [u64; 2],
+    /// Not read by the decoders: 16 bytes without a niche, of which the map reader writes only the first word (0) as
+    /// the default. A cell around an option has that shape; which one is not known.
+    #[serde(skip)] pub unread_4278: std::cell::OnceCell<u64>,
 }
 fn no_votes() -> VoteTracker<NoopHardQuorumPolicy, u64, u64, User, NoVoter, ()> { VoteTracker::new("vtg", NoopHardQuorumPolicy) }
 fn no_reserves() -> ReserveAccumulators { ReserveAccumulators(L1Map::default()) }
-fn guard() -> BucketGuard { BucketGuard::now(60_000) }
+fn guard() -> BucketGuard { BucketGuard::now(3_000) }
+fn yes() -> bool { true }
 // The defaults below are not read from the target; they only let a build exercise the readers.
 fn no_stream() -> oracle_hip3::ValidatorL1StreamTracker {
     oracle_hip3::ValidatorL1StreamTracker { risk_free_rate: oracle_hip3::MedianStreamTracker { v: L1Map::default(), b: BucketGuard::now(60_000), m: None } }
 }
-fn no_hil() -> exch::Hip3BackstopLiquidatorParams { exch::Hip3BackstopLiquidatorParams { mode: None, half_life: None, max_slippage: 0.0, max_n_depositors: 0 } }
+fn no_hil() -> Hip3BackstopLiquidatorParams { Hip3BackstopLiquidatorParams { max_slippage: 0.0, max_n_depositors: 1_000, mode: LiquidatorMode::Disable, half_life: None } }
+fn thousand() -> u64 { 1_000 }
+#[inline(always)]
 fn no_pt() -> PriorityTracker {
     PriorityTracker { gpa: None, gpc: GossipPriorityParams::default(), pgp: exch::SeqMap(Default::default()), prp: PriorityRateDelayParams::default(), mdb: Wei::default() }
 }
@@ -129,7 +143,14 @@ fn no_advt() -> HashSignatureTracker<AbciDigest> {
 mod sizes {
     use super::*;
     use std::mem::offset_of;
-    macro_rules! at { ($($f:ident $o:literal),* $(,)?) => { $(const _: [(); $o] = [(); offset_of!(Exchange, $f)];)* } }
+    /// The offsets below are the abci hash builder's (RE-008-abci-state-fields-115). Its value holds 0x1b20 more bytes
+    /// in the `hyper_evm` range (0x26d8 there, 0xbb8 in the value the readers build), so every field placed after
+    /// `hyper_evm` is 0x1b20 lower in the deserialized `Exchange`; the map reader 0x1850600 stores them there.
+    const fn read(o: usize) -> usize { if o >= 0x37e0 { o - 0x1b20 } else { o } }
+    macro_rules! at { ($($f:ident $o:literal),* $(,)?) => { $(const _: [(); read($o)] = [(); offset_of!(Exchange, $f)];)* } }
+    const _: [(); 0xbb8] = [(); std::mem::size_of::<HyperEvmStandIn>()];
+    /// `pmi` (an optional 20-byte address at +0x2790) ends at 0x27a5 in the map reader's stores.
+    const _: [(); 0x27a8] = [(); std::mem::size_of::<Exchange>()];
     at!(locus 0x0, bridge2 0xba0, c_staking 0xd88, scheduled_freeze_height 0x10e8, hlp_start_of_day_account_value 0x10f8,
         hyper_evm 0x1108, partial_liquidation_cooldown 0x37e0, validator_l1_stream_tracker 0x37f0, hil 0x3830, pt 0x3858,
         msc 0x3908, register_token_gas_auction 0x3a00, perp_deploy_gas_auction 0x3a40, spot_pair_deploy_gas_auction 0x3a80,

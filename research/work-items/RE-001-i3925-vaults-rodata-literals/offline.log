@@ -1,0 +1,61 @@
+$ bash research/work-items/RE-001-i3925-vaults-rodata-literals/build.sh <out>   (rustc/cargo 1.95.0, offline)
+40 RE-007-node115-vaults-identity-batch-8     Finished `release` profile [optimized] target(s) in 20.48s
+41 RE-001-node115-state-json-readers     Finished `release` profile [optimized] target(s) in 1m 03s
+43 RE-001-i3925-vaults-relationship-json     Finished `release` profile [optimized] target(s) in 1m 30s
+44 RE-001-i3925-vaults-user-state-json     Finished `release` profile [optimized] target(s) in 48.51s
+45 RE-007-node115-vaults-identity-batch-1     Finished `release` profile [optimized] target(s) in 45.86s
+46 RE-001-i3925-p01-relationship-pretty-json     Finished `release` profile [optimized] target(s) in 52.30s
+
+Harnesses left out: RE-001-i3925-vaults-mode-enum-json, RE-001-i3925-vaults-action-and-subaccount-serialize, RE-001-i3925-vaults-perp-dex-state-json:
+cargo --offline --locked fails with: error: failed to download `memchr v2.8.3` (attempting to make an HTTP request, but --offline was specified).
+
+$ python3 research/work-items/RE-001-i3925-vaults-rodata-literals/replay.py <out> --discover --register
+40 RE-007-node115-vaults-identity-batch-8/harness cumulative 26 402
+41 RE-001-node115-state-json-readers/harness cumulative 40 596
+43 RE-001-i3925-vaults-relationship-json/harness cumulative 41 620
+44 RE-001-i3925-vaults-user-state-json/harness cumulative 68 1175
+45 RE-007-node115-vaults-identity-batch-1/harness cumulative 71 1419
+46 RE-001-i3925-p01-relationship-pretty-json/harness cumulative 72 1433
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"builds": {"40": 26, "41": 14, "43": 1, "44": 27, "45": 3, "46": 1}, "bytes": 1433, "components": {"action-wire": 12, "bridge": 3, "dex-registry": 3, "exchange": 3, "foundation": 13, "node-runtime": 6, "orderbook": 1, "staking": 4, "storage": 3, "vaults": 24}, "consumers": 34, "distinct_payloads": 31, "instructions": {"lea": 72}, "sections": 72} 003543d941b37c873c65687300c899cf2aa8f7ab99d88c03b49800f20d655095
+All input bytes equal without masks. Both shifts and three bit flips per section rejected.
+
+$ python3 research/work-items/RE-001-i3925-vaults-rodata-literals/replay.py <out>
+40 RE-007-node115-vaults-identity-batch-8/harness cumulative 26 402
+41 RE-001-node115-state-json-readers/harness cumulative 40 596
+43 RE-001-i3925-vaults-relationship-json/harness cumulative 41 620
+44 RE-001-i3925-vaults-user-state-json/harness cumulative 68 1175
+45 RE-007-node115-vaults-identity-batch-1/harness cumulative 71 1419
+46 RE-001-i3925-p01-relationship-pretty-json/harness cumulative 72 1433
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"builds": {"40": 26, "41": 14, "43": 1, "44": 27, "45": 3, "46": 1}, "bytes": 1433, "components": {"action-wire": 12, "bridge": 3, "dex-registry": 3, "exchange": 3, "foundation": 13, "node-runtime": 6, "orderbook": 1, "staking": 4, "storage": 3, "vaults": 24}, "consumers": 34, "distinct_payloads": 31, "instructions": {"lea": 72}, "sections": 72} 003543d941b37c873c65687300c899cf2aa8f7ab99d88c03b49800f20d655095
+All input bytes equal without masks. Both shifts and three bit flips per section rejected.
+
+$ python3 -m unittest tests.test_vaults_rodata_literals_115
+Ran 4 tests in 0.255s
+
+OK
+
+$ python3 research/work-items/RE-001-i3925-vaults-rodata-literals/census.py --without-packet
+('.data', 'uncovered') 6
+('.data.rel.ro', 'uncovered') 164
+('.rodata', 'cov:action-wire') 7
+('.rodata', 'cov:fees') 1
+('.rodata', 'cov:foundation') 15
+('.rodata', 'cov:orderbook') 1
+('.rodata', 'cov:risk') 2
+('.rodata', 'cov:vaults') 105
+('.rodata', 'uncovered') 294
+uncovered 464
+
+$ python3 research/work-items/RE-001-i3925-vaults-rodata-literals/census.py
+('.data', 'uncovered') 6
+('.data.rel.ro', 'uncovered') 164
+('.rodata', 'cov:action-wire') 7
+('.rodata', 'cov:fees') 1
+('.rodata', 'cov:foundation') 18
+('.rodata', 'cov:orderbook') 1
+('.rodata', 'cov:risk') 2
+('.rodata', 'cov:vaults') 131
+('.rodata', 'uncovered') 265
+uncovered 435

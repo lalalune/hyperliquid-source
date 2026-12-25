@@ -1,6 +1,8 @@
 #![no_std]
 #![forbid(unsafe_code)]
 //! Bounded model of node115 shared slab insert return `0x58df360`.
+pub mod journal;
+pub mod splice;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct SlabHeader {

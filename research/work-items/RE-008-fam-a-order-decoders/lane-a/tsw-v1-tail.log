@@ -1,0 +1,30 @@
+    +0xca rebuilt cmp rax, 2 | #115 cmp rax, 2
+    +0xce rebuilt jne 0x196 | #115 jne 0x196
+    +0xd4 rebuilt lea rdx, [r15 + 0x20] | #115 lea rdx, [r15 + 0x20]
+    +0xd8 rebuilt lea rdi, [rsp + 8] | #115 lea rdi, [rsp + 8]
+    +0xdd rebuilt mov rsi, r14 | #115 mov rsi, r14
+    +0xe0 rebuilt call 0xe5 | #115 call 0xffffffffffc0a280
+    +0xe5 rebuilt lea rax, [r13 + 4] | #115 lea rax, [r13 + 4]
+    +0xe9 rebuilt cmp qword ptr [rsp + 8], rax | #115 cmp qword ptr [rsp + 8], rax
+    +0xee rebuilt jne 0x1a5 | #115 jne 0x1a5
+    +0xf4 rebuilt test rbp, rbp | #115 test bpl, bpl
+    +0xf7 rebuilt je 0x136 | #115 je 0x137
+    +0xf9 rebuilt cmp byte ptr [r14 + 0xb], 1 | #115 cmp byte ptr [r14 + 0xb], 0
+    +0xfe rebuilt jne 0x11a | #115 je 0x11b
+    +0x100 rebuilt lea rsi, [rip] | #115 lea rsi, [rip - 0x201cb3f]
+    +0x107 rebuilt mov edx, 1 | #115 mov edx, 1
+    +0x10c rebuilt mov rdi, r14 | #115 mov rdi, r14
+    +0x10f rebuilt call 0x114 | #115 call 0xfffffffffffda770
+    +0x114 rebuilt cmp rax, 2 | #115 cmp rax, 2
+    +0x118 rebuilt jne 0x189 | #115 jne 0x189
+    +0x11a rebuilt mov rdx, qword ptr [r15 + 8] | #115 mov rdx, qword ptr [r15 + 8]
+    +0x11e rebuilt lea rdi, [rsp + 8] | #115 lea rdi, [rsp + 8]
+    +0x123 rebuilt mov rsi, r14 | #115 mov rsi, r14
+    +0x126 rebuilt call 0x12b | #115 call 0xfffffffffffdbc90
+    +0x12b rebuilt mov rax, qword ptr [rsp + 8] | #115 mov rax, qword ptr [rsp + 8]
+    +0x130 rebuilt cmp rax, 2 | #115 cmp rax, 2
+    +0x134 rebuilt jne 0x184 | #115 jne 0x184
+    +0x136 rebuilt cmp qword ptr [rsp + 0x20], 0 | #115 cmp byte ptr [rsp + 0x20], 0
+    +0x13e rebuilt cmp byte ptr [r14 + 0xb], 1 | #115 cmp byte ptr [r14 + 0xb], 0
+    +0x143 rebuilt jne 0x15f | #115 je 0x15f
+0x25dd010 #115 1096 B, rebuilt 969 B

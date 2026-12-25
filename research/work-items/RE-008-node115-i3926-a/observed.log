@@ -1,0 +1,39 @@
+RE-008 #3926 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x57bbfd0 0x57bc24c
+FDE 0x2e07a00 0x2e08745
+FDE 0x2e1a120 0x2e1b59f
+xref 0x2e081f9 0x64e8688 0x57bbfd0
+xref 0x2e1ad86 0x64e8688 0x57bbfd0
+id	step	input	al	round	voted	highest	replaced	fifo	certified	flags	counter	last_tc	timers	min_vote	cell	outbound	effects	pending	committed	batches
+J00	construct	limit=100000	-	1	0	0:g0:1000	-	-	ring:-	0:0	0	none	0:0	0xf6401a:0:0	2:0	-	-	ring:-	0	-
+J01	clock	0xfd55ea:100:0	-	1	0	0:g0:1000	no	-	ring:-	0:0	0	none	0:0	0xf6401a:0:0	2:0	-	-	ring:-	0	-
+J02	allow	p	-	1	0	0:g0:1000	no	-	ring:-	0:0	0	none	0:0	0xf6401a:0:0	2:0	-	-	ring:-	0	-
+J03	addtx	v1/100/1/q/-	no_block	1	0	0:g0:1000	no	-	ring:-	0:0	0	none	0:0	0xf6401a:0:0	2:0	-	decode:v1:ok;drop_batch:v1;liner:add_tx_err;add_tx:err:38:v1:q;request:0:g0;proposer:1:1000	ring:-	0	-
+J04	addtx	v2/110/2/q/0xdc,0x86	no_block	1	0	0:g0:1000	no	-	ring:-	0:0	0	none	0:0	0xf6401a:0:0	2:0	-	decode:v2:ok;free:720;drop_batch:v2;liner:add_tx_err;add_tx:err:38:v2:q;request:0:g0;proposer:1:1000	ring:-	0	-
+J05	addtx	t1/120/3/q/0xdc,0xdc	no_block	1	0	0:g0:1000	no	-	ring:-	0:0	0	none	0:0	0xf6401a:0:0	2:0	-	decode:t1:ok;send_tx:t1;liner:add_tx_ok;add_tx:ok:t1;request:0:g0;proposer:1:1000;inserted:t1:0xfd55ea:100:0:3:q:2	ring:-	0	first:t1/2
+J06	register	b1:0:zero:0xfd55ea:99:900000000:tx=t1	ok:0	1	0	0:g0:1000	no	-	ring:-	0:0	0	none	0:0	0xf6401a:0:0	2:0	-	drop_set;send:b1;free:6528;liner:register_block	tree0:b1/1	0	first:t1/2
+J07	vote	-	batch_refused	1	0	0:g0:1000	no	-	ring:-	0:0	0	none	0:0	0xf6401a:0:0	2:0	-	hash:0;drop_error:38;drop_set	tree0:b1/1	0	first:t1/2
+J08	vote	-	vote	1	1	0:g0:1000	no	-	ring:-	0:0	0	none	0:0	0xfd55ea:100:50000000	2:0	1	hash:0;drop_set;hash:0;stake:0;member;hash:1;sign_vote;proposer:2:0;free:32;drop_justification;drift:0.1;vote:1:0:0:b0:other	tree0:b1/1	0	first:t1/2
+0/2	38
+133/2	38
+134/2	38
+193/2	38
+194/2	46
+195/2	38
+219/2	38
+220/2	46
+221/2	46
+222/2	38
+4294967516/2	46
+4294967517/2	46
+4294967490/2	38
+18446744073709551615/2	38
+220/0,194/0,221/0	38
+220/0,194/1,221/0	38
+220/0,194/2,221/0	46
+220/0,194/3,221/0	38
+220/0,194/255,221/0	38
+134/0,220/0	38
+221/0,134/0	38
+immediate 2->1 0x57bc200 [(194, 2)] 46 38
+immediate 2->1 0x57bc1f3 [(221, 0)] 46 38

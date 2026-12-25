@@ -25,3 +25,32 @@ $ python3 tools/run_tests.py --only tests/test_fees_data_objects_115.py
 OK
 
 Isolated unittest discovery: 1 files attempted; 0 failed.
+
+== 2026-12-19 rerun with explicit -C codegen-units=16 (fees-lead) ==
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/build_compare.py
+{"tag": "fees-data-objects", "objects": 26, "paired_compiled_functions": 460, "node_functions": 4178, "node_functions_with_data": {"equal": 367, "different": 2517, "callee": 61, "open": 6}, "bytes": {"callee .data.rel.ro": 3072, "equal .data": 2440, "equal .data.rel.ro": 6024, "equal .rodata": 19545, "open .rodata": 112}}
+{"tag": "fees-data-objects-original", "objects": 25, "paired_compiled_functions": 443, "node_functions": 4174, "node_functions_with_data": {"equal": 348, "different": 2517, "callee": 60, "open": 6}, "bytes": {"callee .data.rel.ro": 3136, "equal .data": 2440, "equal .data.rel.ro": 4736, "equal .rodata": 16884, "open .rodata": 112}}
+0x6468b98 not reached by a paired function | original: not reached by a paired function
+0x6483fe0 not reached by a paired function | original: not reached by a paired function
+0x6493610 not reached by a paired function | original: not reached by a paired function
+0x64aa3c8 not reached by a paired function | original: not reached by a paired function
+0x64503a0 not reached by a paired function | original: not reached by a paired function
+0x64526c0 not reached by a paired function | original: not reached by a paired function
+0x6452ba8 not reached by a paired function | original: not reached by a paired function
+0x6452bc8 not reached by a paired function | original: not reached by a paired function
+0x6468e00 equal | original: callee
+0x64690b0 equal | original: callee
+0x646a1c0 equal | original: callee
+0x646a1e0 equal | original: callee
+0x929d7c not reached by a paired function | original: not reached by a paired function
+0x6407988 equal | original: equal
+$ python3 -B research/work-items/RE-004-node115-fees-data-objects/check.py
+decoded vtables: 9; panic locations: 4; newly equal fees-only vtables: 4 (0x6468e00 0x64690b0 0x646a1c0 0x646a1e0); 0x36ccc20 equal
+OK
+== control: <&T as Debug>::fmt sizes of harness/main.rs, rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes -C lto=thin, without / with -C codegen-units=16 ==
+flags extra: [] sizes: 0000000000000010 0000000000000015 000000000000007f 00000000000000bf 0000000000000128 0000000000000128 0000000000000128 0000000000000128 000000000000012b 000000000000012b 00000000000001a5 000000000000024e 000000000000041c 
+flags extra: [-C codegen-units=16] sizes: 0000000000000010 0000000000000015 000000000000007f 00000000000000bf 00000000000000cd 0000000000000128 0000000000000128 0000000000000128 0000000000000128 000000000000012b 000000000000012b 00000000000001a5 00000000000001a5 000000000000024e 
+(0x41c = 1,052 B entry inlined; 0xcd = 205 B node size)
+$ python3 tools/run_tests.py --only tests/test_fees_data_objects_115.py
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

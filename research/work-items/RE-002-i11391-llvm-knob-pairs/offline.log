@@ -200,3 +200,171 @@ inlinehint-threshold             packets   40  with windows   37  windows     81
 inlinecold-threshold             packets   20  with windows   14  windows     32 (29201 B)  top [('45', 8), ('0', 5), ('120', 5), ('75', 1), ('90', 1)]
 any llvm-args: 823 {'windows': 2256, 'bytes': 1876162} of 128093 69505768
 knob-census.json OK
+
+## Increment 2 (2026-12-23T08:23:13Z): five further census options (x- variants); set 1 adds them, set 2 rebuilt in full
+## knob_build.sh, set 1 (new variants)
+rustc 1.95.0 (59807616e 2026-04-14)
+kept existing <root>/work/i11391-knob/base
+kept existing <root>/work/i11391-knob/iil100
+kept existing <root>/work/i11391-knob/icold45
+kept existing <root>/work/i11391-knob/it250
+kept existing <root>/work/i11391-knob/it225
+kept existing <root>/work/i11391-knob/it100
+kept existing <root>/work/i11391-knob/it300
+kept existing <root>/work/i11391-knob/iil70
+kept existing <root>/work/i11391-knob/iil50
+kept existing <root>/work/i11391-knob/iil200
+kept existing <root>/work/i11391-knob/icc60
+kept existing <root>/work/i11391-knob/icc90
+kept existing <root>/work/i11391-knob/ihint480
+kept existing <root>/work/i11391-knob/ihint205
+kept existing <root>/work/i11391-knob/icold120
+kept existing <root>/work/i11391-knob/bin-it180
+kept existing <root>/work/i11391-knob/bin-it225
+kept existing <root>/work/i11391-knob/bin-iil70
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 36.91s
+built x-inline-instr-cost=7
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.73s
+built x-simplifycfg-sink-common=false
+Error importing module: Failed to import function syscall due to None
+    Finished `release` profile [optimized] target(s) in 41.55s
+built x-force-import-all
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 39.50s
+built x-rotation-max-header-size=4
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.30s
+built x-inline-call-penalty=25
+## knob_build.sh + wrapper_build.sh, set 2 (OUT=work/i11391-knob2)
+rustc 1.95.0 (59807616e 2026-04-14)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.99s
+built base
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 40.67s
+built iil100
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 37.86s
+built icold45
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.42s
+built it250
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.43s
+built it225
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 32.18s
+built it100
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 41.11s
+built it300
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.69s
+built iil70
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 36.74s
+built iil50
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.54s
+built iil200
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.02s
+built icc60
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 39.18s
+built icc90
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 40.63s
+built ihint480
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.86s
+built ihint205
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 39.50s
+built icold120
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.93s
+built bin-it180
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.07s
+built bin-it225
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 37.80s
+built bin-iil70
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 36.72s
+built x-inline-instr-cost=7
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.33s
+built x-simplifycfg-sink-common=false
+Error importing module: Failed to import function syscall due to None
+    Finished `release` profile [optimized] target(s) in 42.30s
+built x-force-import-all
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.32s
+built x-rotation-max-header-size=4
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 37.38s
+built x-inline-call-penalty=25
+rustc 1.95.0 (59807616e 2026-04-14)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.80s
+built wserde.it225
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.04s
+built wserde.it100
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 39.70s
+built wserde.iil70
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.44s
+built wserde_core.it225
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.00s
+built wserde_json.it225
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.08s
+built wdeps_requests.it225
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 38.10s
+built wchrono.it225
+done
+## knob_compare.py / wrapper_compare.py work/i11391-knob work/i11391-knob2
+identical code: [['base', 'iil100', 'icold45', 'x-inline-call-penalty=25'], ['iil70', 'bin-iil70']]
+base       records 229/250 (-0 +0)  FDEs  28993 (9679337 B)  base-only      0  variant-only    0  same-code True
+iil100     records 229/250 (-0 +0)  FDEs  28993 (9679337 B)  base-only      0  variant-only    0  same-code True
+icold45    records 229/250 (-0 +0)  FDEs  28993 (9679337 B)  base-only      0  variant-only    0  same-code True
+it250      records  39/250 (-190 +0)  FDEs   7264 (2922925 B)  base-only  21729  variant-only    0  same-code False
+it225      records  28/250 (-201 +0)  FDEs   6930 (2679272 B)  base-only  22194  variant-only  131  same-code False
+it100      records  13/250 (-216 +0)  FDEs  24174 (4177927 B)  base-only   5016  variant-only  197  same-code False
+it300      records  27/250 (-202 +0)  FDEs   5792 (2461954 B)  base-only  23277  variant-only   76  same-code False
+iil70      records 225/250 (-4 +0)  FDEs  28101 (8913662 B)  base-only   1053  variant-only  161  same-code False
+iil50      records  56/250 (-181 +8)  FDEs  26834 (5090095 B)  base-only   2389  variant-only  230  same-code False
+iil200     records 227/250 (-2 +0)  FDEs  28977 (9650805 B)  base-only     36  variant-only   20  same-code False
+icc60      records  28/250 (-201 +0)  FDEs  26648 (5220976 B)  base-only   2345  variant-only    0  same-code False
+icc90      records  28/250 (-201 +0)  FDEs  12420 (3447255 B)  base-only  16573  variant-only    0  same-code False
+ihint480   records 227/250 (-2 +0)  FDEs  28942 (9643527 B)  base-only     51  variant-only    0  same-code False
+ihint205   records 186/250 (-43 +0)  FDEs  28575 (8270848 B)  base-only    436  variant-only   18  same-code False
+icold120   records  47/250 (-182 +0)  FDEs  26580 (5422285 B)  base-only   2413  variant-only    0  same-code False
+bin-it180  records  28/250 (-202 +1)  FDEs   7069 (2676119 B)  base-only  22062  variant-only  138  same-code False
+bin-it225  records  37/250 (-192 +0)  FDEs   6995 (2702557 B)  base-only  22131  variant-only  133  same-code False
+bin-iil70  records 225/250 (-4 +0)  FDEs  28101 (8913662 B)  base-only   1053  variant-only  161  same-code False
+x-inline-instr-cost=7 records  35/250 (-203 +9)  FDEs   6807 (2739217 B)  base-only  22296  variant-only  110  same-code False
+x-simplifycfg-sink-common=false records  39/250 (-190 +0)  FDEs  26523 (5093466 B)  base-only   2542  variant-only   72  same-code False
+x-force-import-all records 190/250 (-40 +1)  FDEs  28506 (9090315 B)  base-only    546  variant-only   59  same-code False
+x-rotation-max-header-size=4 records 229/250 (-0 +0)  FDEs  28355 (9183980 B)  base-only    638  variant-only    0  same-code False
+x-inline-call-penalty=25 records 229/250 (-0 +0)  FDEs  28993 (9679337 B)  base-only      0  variant-only    0  same-code True
+wrote knob-pairs.json
+identical code: [['base', 'wserde.it225', 'wserde.it100', 'wserde.iil70', 'wserde_core.it225']]
+base                   records 229/250 (-0 +0)  FDEs  28993 (9679337 B)  base-only      0  variant-only    0  same-code True  prelink-changed -
+wserde.it225           records 229/250 (-0 +0)  FDEs  28993 (9679337 B)  base-only      0  variant-only    0  same-code True  prelink-changed True
+wserde.it100           records 229/250 (-0 +0)  FDEs  28993 (9679337 B)  base-only      0  variant-only    0  same-code True  prelink-changed True
+wserde.iil70           records 229/250 (-0 +0)  FDEs  28993 (9679337 B)  base-only      0  variant-only    0  same-code True  prelink-changed False
+wserde_core.it225      records 229/250 (-0 +0)  FDEs  28993 (9679337 B)  base-only      0  variant-only    0  same-code True  prelink-changed False
+wserde_json.it225      records 229/250 (-0 +0)  FDEs  28989 (9678621 B)  base-only      4  variant-only    0  same-code False  prelink-changed True
+wdeps_requests.it225   records  50/250 (-179 +0)  FDEs   8530 (3584891 B)  base-only  20464  variant-only    1  same-code False  prelink-changed True
+wchrono.it225          records 229/250 (-0 +0)  FDEs  28992 (9678781 B)  base-only      1  variant-only    0  same-code False  prelink-changed True
+wrapper-pairs.json OK
+done 0

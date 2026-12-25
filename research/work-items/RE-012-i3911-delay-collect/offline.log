@@ -1,0 +1,29 @@
+RE-012 #3911 RE-012-i3911-delay-collect offline log (repository root)
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ bash research/work-items/RE-012-i3911-delay-collect/build.sh  (tail: crate tests)
+    Finished `release` profile [optimized] target(s) in 36.76s
+    Finished `release` profile [optimized] target(s) in 38.40s
+    Finished `release` profile [optimized] target(s) in 4.03s
+test rendered_keys ... ok
+test tests::count_after_collision ... ok
+test tests::sort_and_storage_thresholds ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 research/work-items/RE-012-i3911-delay-collect/check.py
+RE-012 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+collect-a 0x477cb30 1788 raw 1704 outside fields 1700 / 1700 22 bindings, 1788 flips rejected
+collect-b 0x477cb30 1788 raw 1704 outside fields 1700 / 1700 22 bindings, 1788 flips rejected
+$ bash research/work-items/RE-012-i3911-delay-collect/control.sh  (negative controls; sources restored on exit)
+key(self), as committed: 1788
+key(&self): 1772
+key(&self), Named => x.to_owned(): 1772
+key(&self), Named => String::from(x): 1772
+key(&self), Named => x.into(): 1772
+$ overlaps.py | wc -l
+0

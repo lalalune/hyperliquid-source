@@ -245,3 +245,987 @@ $ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --writ
     "bytes": 97002
   }
 }
+
+$ git rev-parse HEAD
+eb0c057503c9e4b16f1de33566aff72857a825bd
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   (dependency tag checked before owner comparison)
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 96,
+      "bytes": 61295
+    },
+    "lead-uncompared": {
+      "functions": 33,
+      "bytes": 19648
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 9,
+      "bytes": 16059
+    },
+    "packet-proved-compared": {
+      "functions": 202,
+      "bytes": 140557
+    },
+    "packet-proved-uncompared": {
+      "functions": 1,
+      "bytes": 1811
+    },
+    "proved-compared": {
+      "functions": 222,
+      "bytes": 521261
+    },
+    "proved-uncompared": {
+      "functions": 35,
+      "bytes": 197740
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 20,
+      "bytes": 11119
+    },
+    "registered-with-dependency-tag": {
+      "functions": 64,
+      "bytes": 36951
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 10,
+      "bytes": 7820
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 460,
+    "bytes": 861369
+  },
+  "first_party_upper_bound": {
+    "functions": 598,
+    "bytes": 958371
+  },
+  "open_leads": {
+    "functions": 138,
+    "bytes": 97002
+  }
+}
+
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   (sole-caller-owned verdicts accepted when the caller is tied here)
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 88,
+      "bytes": 57865
+    },
+    "lead-uncompared": {
+      "functions": 12,
+      "bytes": 8841
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 9,
+      "bytes": 16059
+    },
+    "packet-proved-compared": {
+      "functions": 210,
+      "bytes": 143987
+    },
+    "packet-proved-uncompared": {
+      "functions": 22,
+      "bytes": 12618
+    },
+    "proved-compared": {
+      "functions": 222,
+      "bytes": 521261
+    },
+    "proved-uncompared": {
+      "functions": 35,
+      "bytes": 197740
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 20,
+      "bytes": 11119
+    },
+    "registered-with-dependency-tag": {
+      "functions": 64,
+      "bytes": 36951
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 10,
+      "bytes": 7820
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 489,
+    "bytes": 875606
+  },
+  "first_party_upper_bound": {
+    "functions": 598,
+    "bytes": 958371
+  },
+  "open_leads": {
+    "functions": 109,
+    "bytes": 82765
+  }
+}
+
+$ git rev-parse HEAD   (plus the uncommitted fifth residual-ownership pass and six registry moves in this commit)
+cd91c83a24d1277aabfb786467f0ee2b1d964dc1
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 77,
+      "bytes": 54739
+    },
+    "lead-uncompared": {
+      "functions": 11,
+      "bytes": 8404
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 9,
+      "bytes": 16059
+    },
+    "packet-proved-compared": {
+      "functions": 215,
+      "bytes": 145461
+    },
+    "packet-proved-uncompared": {
+      "functions": 21,
+      "bytes": 12353
+    },
+    "proved-compared": {
+      "functions": 223,
+      "bytes": 524287
+    },
+    "proved-uncompared": {
+      "functions": 34,
+      "bytes": 194714
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 20,
+      "bytes": 11119
+    },
+    "registered-with-dependency-tag": {
+      "functions": 68,
+      "bytes": 38477
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 16,
+      "bytes": 9472
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 493,
+    "bytes": 876815
+  },
+  "first_party_upper_bound": {
+    "functions": 590,
+    "bytes": 956017
+  },
+  "open_leads": {
+    "functions": 97,
+    "bytes": 79202
+  }
+}
+
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   (2026-12-22 later run, after moving five RawSignatureTracker decoders to l1-shared)
+      "bytes": 9472
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 495,
+    "bytes": 880920
+  },
+  "first_party_upper_bound": {
+    "functions": 591,
+    "bytes": 959837
+  },
+  "open_leads": {
+    "functions": 96,
+    "bytes": 78917
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
+  }
+}
+$ git rev-parse HEAD
+84713400c475dab6b2e33897c020be3cde93d0c6
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/derive_refs.py --write
+{
+ "l1_shared_types": 18,
+ "derive_strings": 48,
+ "targets": 100,
+ "raw_hits": 454,
+ "functions": 155,
+ "dropped_not_an_operand": 4,
+ "outside_l1_shared": 9,
+ "unregistered": 16
+}
+0x184f030	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-184f030	foundation	vendored-crates	ValidatorHardPolicy
+0x1995520	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-1995520	foundation	vendored-crates	ValidatorHardPolicy
+0x1a5d780	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x1e68620	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1ed1180	11662	proved	component:l1-shared	own-type				AgentTracker
+0x1eeb790	5369	proved	component:l1-shared	own-type				Hyperliquidity
+0x1efc350	1828	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-1efc350	consensus		ValidatorHardPolicy
+0x1f48870	3973	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1f89dd0	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x2fb79c0	1149	lead	component:l1-shared	type-unsettled				MultiSigVecData
+0x2fd5d00	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-2fd5d00	foundation	vendored-crates	ValidatorHardPolicy
+0x3090750	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x31fe860	10349	lead	component:l1-shared	type-unsettled	alt-state-type-31fe860	action-wire		MultiSigVecData
+0x327f3a0	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-327f3a0	foundation	vendored-crates	ValidatorHardPolicy
+0x3f80c30	4352	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f82010	3993	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f83c50	4192	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f84de0	4207	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f86a60	4347	proved	component:l1-shared	own-type				RawSignatureTracker
+0x402f2f0	5401	proved	component:l1-shared	own-type				Hyperliquidity
+0x4049cb0	1969	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-4049cb0	consensus		ValidatorHardPolicy
+0x40b9cd0	11895	proved	component:l1-shared	own-type				AgentTracker
+0x4826980	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-4826980	foundation	vendored-crates	ValidatorHardPolicy
+0x4912500	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-4912500	foundation	vendored-crates	ValidatorHardPolicy
+0x4a22f10	6325	proved	component:l1-shared	own-type				Hyperliquidity
+$ git rev-parse HEAD
+fb8e7c78add4daa04c354ebf8e0c48049aafd4c0
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 78,
+      "bytes": 55639
+    },
+    "lead-uncompared": {
+      "functions": 8,
+      "bytes": 6839
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 10,
+      "bytes": 16439
+    },
+    "packet-proved-compared": {
+      "functions": 222,
+      "bytes": 147943
+    },
+    "packet-proved-uncompared": {
+      "functions": 19,
+      "bytes": 11685
+    },
+    "proved-compared": {
+      "functions": 229,
+      "bytes": 557506
+    },
+    "proved-uncompared": {
+      "functions": 29,
+      "bytes": 165690
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 23,
+      "bytes": 11194
+    },
+    "registered-with-dependency-tag": {
+      "functions": 70,
+      "bytes": 35235
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 16,
+      "bytes": 9472
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 499,
+    "bytes": 882824
+  },
+  "first_party_upper_bound": {
+    "functions": 595,
+    "bytes": 961741
+  },
+  "open_leads": {
+    "functions": 96,
+    "bytes": 78917
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/derive_refs.py --write
+{
+ "l1_shared_types": 18,
+ "derive_strings": 48,
+ "targets": 100,
+ "raw_hits": 454,
+ "functions": 155,
+ "dropped_not_an_operand": 4,
+ "outside_l1_shared": 9,
+ "unregistered": 16,
+ "foreign_check": {
+  "typed_derive_strings": 1356,
+  "l1_shared_windows_checked": 534,
+  "windows_loading_foreign_type": 0
+ }
+}
+0x184f030	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-184f030	foundation	vendored-crates	ValidatorHardPolicy
+0x1995520	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-1995520	foundation	vendored-crates	ValidatorHardPolicy
+0x1a5d780	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x1e68620	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1ed1180	11662	proved	component:l1-shared	own-type				AgentTracker
+0x1eeb790	5369	proved	component:l1-shared	own-type				Hyperliquidity
+0x1efc350	1828	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-1efc350	consensus		ValidatorHardPolicy
+0x1f48870	3973	proved	component:l1-shared	own-type				RawSignatureTracker
+0x1f89dd0	4309	proved	component:l1-shared	own-type				RawSignatureTracker
+0x2fb79c0	1149	lead	component:l1-shared	type-unsettled				MultiSigVecData
+0x2fd5d00	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-2fd5d00	foundation	vendored-crates	ValidatorHardPolicy
+0x3090750	6325	proved	component:l1-shared	own-type				Hyperliquidity
+0x31fe860	10349	lead	component:l1-shared	type-unsettled	alt-state-type-31fe860	action-wire		MultiSigVecData
+0x327f3a0	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-327f3a0	foundation	vendored-crates	ValidatorHardPolicy
+0x3f80c30	4352	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f82010	3993	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f83c50	4192	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f84de0	4207	proved	component:l1-shared	own-type				RawSignatureTracker
+0x3f86a60	4347	proved	component:l1-shared	own-type				RawSignatureTracker
+0x402f2f0	5401	proved	component:l1-shared	own-type				Hyperliquidity
+0x4049cb0	1969	lead	component:l1-shared	type-unsettled	node115-fp-elf-json-struct-reader-4049cb0	consensus		ValidatorHardPolicy
+0x40b9cd0	11895	proved	component:l1-shared	own-type				AgentTracker
+0x4826980	132	lead	component:l1-shared	type-unsettled	node115-w20-serde-core-4826980	foundation	vendored-crates	ValidatorHardPolicy
+0x4912500	5027	proved	crate:rmp_serde	registered-symbol	node115-alt-decode3-4912500	foundation	vendored-crates	ValidatorHardPolicy
+0x4a22f10	6325	proved	component:l1-shared	own-type				Hyperliquidity
+$ git rev-parse HEAD (after BlsRSBytes move to action-wire)
+ddd520c5d29c1fa5582dbb76a6d9b3dfc1bfd8c3
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 78,
+      "bytes": 55639
+    },
+    "lead-uncompared": {
+      "functions": 8,
+      "bytes": 6839
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 10,
+      "bytes": 16439
+    },
+    "packet-proved-compared": {
+      "functions": 217,
+      "bytes": 145656
+    },
+    "packet-proved-uncompared": {
+      "functions": 19,
+      "bytes": 11685
+    },
+    "proved-compared": {
+      "functions": 229,
+      "bytes": 557506
+    },
+    "proved-uncompared": {
+      "functions": 29,
+      "bytes": 165690
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 23,
+      "bytes": 11194
+    },
+    "registered-with-dependency-tag": {
+      "functions": 70,
+      "bytes": 35235
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 16,
+      "bytes": 9472
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 494,
+    "bytes": 880537
+  },
+  "first_party_upper_bound": {
+    "functions": 590,
+    "bytes": 959454
+  },
+  "open_leads": {
+    "functions": 96,
+    "bytes": 78917
+  }
+}
+
+$ git rev-parse HEAD   (l1-shared-lead 2026-12-23 refresh after moving 0x5afa7f0/0x5afadd0 to abci; working tree carries that move)
+4d8fba684c6f98c481e5f8927a14e9dbeb70c63e
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 79,
+      "bytes": 56260
+    },
+    "lead-uncompared": {
+      "functions": 3,
+      "bytes": 3348
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 10,
+      "bytes": 16439
+    },
+    "packet-proved-compared": {
+      "functions": 220,
+      "bytes": 148775
+    },
+    "proved-compared": {
+      "functions": 234,
+      "bytes": 600038
+    },
+    "proved-uncompared": {
+      "functions": 14,
+      "bytes": 78706
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 38,
+      "bytes": 24541
+    },
+    "registered-with-dependency-tag": {
+      "functions": 102,
+      "bytes": 92059
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9167
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 468,
+    "bytes": 827519
+  },
+  "first_party_upper_bound": {
+    "functions": 560,
+    "bytes": 903566
+  },
+  "open_leads": {
+    "functions": 92,
+    "bytes": 76047
+  }
+}
+
+$ git rev-parse HEAD   (l1-shared-lead 2026-12-23 evening refresh; working tree carries the residual-ownership sixth pass)
+09345054da7124dee6d300de2d4638517c4179e0
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 76,
+      "bytes": 54229
+    },
+    "lead-uncompared": {
+      "functions": 3,
+      "bytes": 3348
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 10,
+      "bytes": 16439
+    },
+    "packet-proved-compared": {
+      "functions": 225,
+      "bytes": 152534
+    },
+    "proved-compared": {
+      "functions": 234,
+      "bytes": 600038
+    },
+    "proved-uncompared": {
+      "functions": 14,
+      "bytes": 78706
+    },
+    "registered-claim-moved-out": {
+      "functions": 25,
+      "bytes": 13467
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 42,
+      "bytes": 30051
+    },
+    "registered-with-dependency-tag": {
+      "functions": 104,
+      "bytes": 94157
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9167
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 473,
+    "bytes": 831278
+  },
+  "first_party_upper_bound": {
+    "functions": 562,
+    "bytes": 905294
+  },
+  "open_leads": {
+    "functions": 89,
+    "bytes": 74016
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   (after moving 0x2d22660 0x58de770 to exchange)
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 74,
+      "bytes": 53279
+    },
+    "lead-uncompared": {
+      "functions": 3,
+      "bytes": 3348
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 10,
+      "bytes": 16439
+    },
+    "packet-proved-compared": {
+      "functions": 225,
+      "bytes": 152534
+    },
+    "proved-compared": {
+      "functions": 234,
+      "bytes": 600038
+    },
+    "proved-uncompared": {
+      "functions": 14,
+      "bytes": 78706
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 41,
+      "bytes": 26814
+    },
+    "registered-with-dependency-tag": {
+      "functions": 104,
+      "bytes": 94157
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9167
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 473,
+    "bytes": 831278
+  },
+  "first_party_upper_bound": {
+    "functions": 560,
+    "bytes": 904344
+  },
+  "open_leads": {
+    "functions": 87,
+    "bytes": 73066
+  }
+}
+
+$ git rev-parse HEAD   (2026-12-24 refresh: row states only; bounds unchanged)
+c3a7dcd3506b29144a8974008c3a7b9da9973427
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 75,
+      "bytes": 53825
+    },
+    "lead-uncompared": {
+      "functions": 1,
+      "bytes": 1653
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 11,
+      "bytes": 17588
+    },
+    "packet-proved-compared": {
+      "functions": 225,
+      "bytes": 152534
+    },
+    "proved-compared": {
+      "functions": 234,
+      "bytes": 600038
+    },
+    "proved-uncompared": {
+      "functions": 14,
+      "bytes": 78706
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 44,
+      "bytes": 31568
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 14,
+      "bytes": 7437
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 473,
+    "bytes": 831278
+  },
+  "first_party_upper_bound": {
+    "functions": 560,
+    "bytes": 904344
+  },
+  "open_leads": {
+    "functions": 87,
+    "bytes": 73066
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
+    "functions": 87,
+    "bytes": 73066
+  }
+}
+
+$ git rev-parse HEAD
+a9128cb8d8fa5a933ab9b1f0a78aac899c890a87
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write   (residual-ownership seventh pass: 0x2a8ccc0 -> exchange)
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 75,
+      "bytes": 53825
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 11,
+      "bytes": 17588
+    },
+    "packet-proved-compared": {
+      "functions": 225,
+      "bytes": 152534
+    },
+    "proved-compared": {
+      "functions": 234,
+      "bytes": 600038
+    },
+    "proved-uncompared": {
+      "functions": 14,
+      "bytes": 78706
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 44,
+      "bytes": 31568
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9090
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 473,
+    "bytes": 831278
+  },
+  "first_party_upper_bound": {
+    "functions": 559,
+    "bytes": 902691
+  },
+  "open_leads": {
+    "functions": 86,
+    "bytes": 71413
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 75,
+      "bytes": 53825
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 11,
+      "bytes": 17588
+    },
+    "packet-proved-compared": {
+      "functions": 225,
+      "bytes": 152534
+    },
+    "proved-compared": {
+      "functions": 234,
+      "bytes": 600038
+    },
+    "proved-uncompared": {
+      "functions": 14,
+      "bytes": 78706
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 44,
+      "bytes": 31568
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9090
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 473,
+    "bytes": 831278
+  },
+  "first_party_upper_bound": {
+    "functions": 559,
+    "bytes": 902691
+  },
+  "open_leads": {
+    "functions": 86,
+    "bytes": 71413
+  }
+}
+
+$ git rev-parse HEAD   (rebased onto origin/main ff11645bf7)
+2f162bb3c0ca8f3681adca7ee445b6ebcf4f9149
+$ python3 research/work-items/RE-001-node115-function-owners/l1_shared_moves.py   (tail: verdict and instance moves 0x2a8ccc0 -> exchange, 0x368c5b0 -> l1-shared)
+0x2a8ccc0 node115-due-users-collect-2a8ccc0: verdict exchange (callee-location: C:0x2bdf8f0 DL:0x29f97e0:0x24e5f90:0x2c32960:l1/src/dex_registry/clearinghouses.rs DL:0x29f97e0:0x24e5f90:0x2c32960:l1/src/spot_meta.rs); moved l1-shared -> exchange; registry now exchange
+verdict moves 1 checked
+0x368c5b0 node115-i3917-bridge-withdrawal-final-votes-368c5b0: owner table component:l1-shared proved (own-location: l1/src/raw_signature_tracker.rs:231); moved bridge -> l1-shared; registry now l1-shared
+instance moves 1 checked; siblings 5 l1-shared
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py --write
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 75,
+      "bytes": 53825
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 11,
+      "bytes": 17588
+    },
+    "packet-proved-compared": {
+      "functions": 228,
+      "bytes": 160693
+    },
+    "proved-compared": {
+      "functions": 235,
+      "bytes": 603567
+    },
+    "proved-uncompared": {
+      "functions": 13,
+      "bytes": 75177
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 48,
+      "bytes": 40616
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9090
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 476,
+    "bytes": 839437
+  },
+  "first_party_upper_bound": {
+    "functions": 562,
+    "bytes": 910850
+  },
+  "open_leads": {
+    "functions": 86,
+    "bytes": 71413
+  }
+}
+$ python3 research/work-items/RE-001-i3914-l1-shared-denominator/build.py
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 75,
+      "bytes": 53825
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 11,
+      "bytes": 17588
+    },
+    "packet-proved-compared": {
+      "functions": 228,
+      "bytes": 160693
+    },
+    "proved-compared": {
+      "functions": 235,
+      "bytes": 603567
+    },
+    "proved-uncompared": {
+      "functions": 13,
+      "bytes": 75177
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 48,
+      "bytes": 40616
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 15,
+      "bytes": 9090
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 476,
+    "bytes": 839437
+  },
+  "first_party_upper_bound": {
+    "functions": 562,
+    "bytes": 910850
+  },
+  "open_leads": {
+    "functions": 86,
+    "bytes": 71413
+  }
+}
+
+# 2026-12-25, eighth pass; owner columns from the committed inventory (README, refresh of 2026-12-25)
+rows where the rebuild differs from the committed inventory 4 [('0x2d4a750', 'component:consensus', 'component:l1-shared', 'proved', 'proved'), ('0x452a1c0', 'component:consensus', 'component:l1-shared', 'proved', 'proved'), ('0x51d37f0', 'sysroot:alloc', 'sysroot:alloc', 'lead', 'proved'), ('0x53d64d0', 'component:consensus', 'component:l1-shared', 'proved', 'proved')]
+rebuild gives l1-shared, inventory lacks []
+new rows ['0x3f0ed80\t1376\tregistered-here-owned-elsewhere\tlead\tcomponent:foundation\tcallers-first-party\tnode115-i3917-l1-tracker-signed-check-3f0ed80\tl1-shared\t\t']
+gone []
+Counter({('lead-compared', 'packet-proved-compared'): 39, ('lead-compared', 'reviewed-owned-elsewhere'): 18, ('owned-here-registered-elsewhere', 'reviewed-owned-elsewhere'): 5, ('proved-uncompared', 'proved-compared'): 3, ('registered-here-owned-elsewhere', 'packet-proved-compared'): 1})
+open ['0x1efc350', '0x27740d0', '0x28ae260', '0x28ae690', '0x38d3490', '0x3c4d070', '0x3dbb170', '0x3dc9ec0', '0x4049cb0', '0x421a3c0', '0x421a520', '0x421e9d0', '0x4229240', '0x43099f0', '0x44db400', '0x451d7f0', '0x454f450', '0x46aa250', '0x46e7ec0', '0x53779c0', '0x5377df0', '0x57d5580', '0x5941cf0', '0x5b08b00']
+{
+  "component": "l1-shared",
+  "owners_table": "research/work-items/RE-001-node115-function-owners/owners.tsv.gz",
+  "owners_table_sha256": "37cdb288399fb1639e04582777900bd48b0117839f037353795ad4e49df4a798",
+  "states": {
+    "lead-compared": {
+      "functions": 18,
+      "bytes": 13544
+    },
+    "owned-here-registered-elsewhere": {
+      "functions": 6,
+      "bytes": 4753
+    },
+    "packet-proved-compared": {
+      "functions": 268,
+      "bytes": 197130
+    },
+    "proved-compared": {
+      "functions": 238,
+      "bytes": 614682
+    },
+    "proved-uncompared": {
+      "functions": 10,
+      "bytes": 64062
+    },
+    "registered-claim-moved-out": {
+      "functions": 27,
+      "bytes": 14417
+    },
+    "registered-here-owned-elsewhere": {
+      "functions": 48,
+      "bytes": 40690
+    },
+    "registered-with-dependency-tag": {
+      "functions": 105,
+      "bytes": 95887
+    },
+    "reviewed-owned-elsewhere": {
+      "functions": 38,
+      "bytes": 27071
+    }
+  },
+  "first_party_lower_bound": {
+    "functions": 516,
+    "bytes": 875874
+  },
+  "first_party_upper_bound": {
+    "functions": 540,
+    "bytes": 894171
+  },
+  "open_leads": {
+    "functions": 24,
+    "bytes": 18297
+  }
+}
+

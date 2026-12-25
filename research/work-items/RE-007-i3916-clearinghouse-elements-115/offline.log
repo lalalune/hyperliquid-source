@@ -1,0 +1,117 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reader 0x1beb080..0x1bf03eb, writer 0x4481380, 207 more functions entered (238655 bytes)
+257 inputs, each as the model says
+entry: 52 read, 0 refused
+without: 18 read, 37 refused
+twice: 0 read, 55 refused
+nil: 0 read, 25 refused
+count: 3 read, 28 refused
+hidden: 23 read, 7 refused
+price: 6 read, 3 refused
+81 written results read again with names: same bytes; without names: 69 read again, 9 refused, 3 read as another value
+  entry oracle/pxs2: every field: without names: refused: invalid type: integer `1`, expected a formatted date and time string
+  entry oracle/pxs2: needed fields only: without names: refused: invalid type: integer `1`, expected a formatted date and time string
+  hidden ReferenceOracleConfig c true: without names: read as another value
+  hidden ReferenceOracleConfigChange c true: without names: read as another value
+  hidden ReferenceOracleConfigChange c false: without names: read as another value
+  hidden Hip3 ss empty: without names: refused: invalid length 0, expected struct Hip3BackstopLiquidatorState with 1 element
+  hidden Hip3 df with an entry: without names: refused: invalid type: integer `0`, expected a tuple of size 2
+  hidden Hip3 df with an entry, lct given: without names: refused: invalid type: integer `0`, expected a tuple of size 2
+  hidden Hip3 df, gm as the number 0: without names: refused: invalid type: integer `0`, expected a tuple of size 2
+  price u given as the default: without names: refused: invalid type: integer `1`, expected a formatted date and time string
+  price px for p: without names: refused: invalid type: integer `1`, expected a formatted date and time string
+  price without names: default u, p, d: without names: refused: invalid type: integer `1`, expected a formatted date and time string
+filled in for an entry:
+  meta/universe: marginMode
+  meta/marginTableIdToMarginTable: 1/collateral_token
+  oracle/ror/ktm: 1/m
+  oracle/ror/roc/kto: 1/m, 1/n, 1/r
+  oracle/msoe/e: 1/last_sample_time
+  oracle/lmpe: 1/last_sample_time
+  oracle/mpcg: 1/first_err_time, 1/last_err_time
+  moh: Hip3/schema/oracle_updater, Hip3/schema/fee_recipient, Hip3/schema/asset_to_oi_cap, Hip3/schema/sub_deployers, Hip3/state/deploy_time, Hip3/state/n_reserve_deployments_used, Hip3/state/disabled_state, Hip3/state/m
+a nil entry is refused with:
+  a (both 0x-prefixed or not) hex string or byte array containing 20 bytes: user_states/users_with_positions, user_states/ar
+  a tuple of size 2: meta/marginTableIdToMarginTable, user_states/user_to_state, user_states/asset_to_oi_szi, user_states/open_order_tracker/user_to_data, oracle/ror/ktm, oracle/ror/utl, oracle/ror/roc/kto, oracle/msoe/e, oracle/lmpe, oracle/psro, oracle/pmpo, oracle/pmep, oracle/mpcg, daily_exchange_scaled_and_raw_vlms, override_max_signed_distances_from_oracle, isolated_external, isolated_oracle, moh/Main/asset_to_recent_oi, moh/Main/override_max_oi_per_second
+  an array of length 3: oracle/pxs2
+  struct PerpAssetInfo: meta/universe
+  usize: halted_assets, moh/Main/assets_at_open_interest_cap
+the reader's count of each struct's elements:
+  Clearinghouse: struct Clearinghouse with 19 elements; the writer shows 19
+  meta: struct PerpMeta with 5 elements; the writer shows 5
+  user_states: struct UserStates with 6 elements; the writer shows 6
+  user_states/open_order_tracker: struct OpenOrderTracker with 1 element; the writer shows 1
+  oracle: struct Oracle with 9 elements; the writer shows 9
+  oracle/err_dur_guard: struct ErrDurGuard with 3 elements; the writer shows 3
+  oracle/ror: struct ReferenceOracle with 4 elements; the writer shows 3, hidden 1: pxdg
+  oracle/ror/roc: struct ReferenceOracleConfigs with 2 elements; the writer shows 2
+  oracle/ror/roc/d: struct ReferenceOracleConfig with 5 elements; the writer shows 3, hidden 2: k, c
+  oracle/msoe: struct MidToSpotOracleEmaTracker with 2 elements; the writer shows 2
+  oracle/msoe/g: struct ErrDurGuard with 3 elements; the writer shows 3
+  moh/Main: struct variant MainOrHip3::Main with 4 elements; the writer shows 4
+  moh/Main/reset_recent_oi_bucket_guard: struct BucketGuard with 2 elements; the writer shows 2
+  meta/universe entry: struct PerpAssetInfo with 4 elements; the writer shows 4
+  meta/marginTableIdToMarginTable entry/1: struct MarginTableSerde with 3 elements; the writer shows 3
+  user_states/user_to_state entry/1: takes an empty list; the writer shows 0
+  user_states/open_order_tracker/user_to_data entry/1: takes an empty list; the writer shows 0
+  oracle/pxs2 entry/0: struct OraclePx with 3 elements; the writer shows 2, hidden 1: u
+  oracle/pxs2 entry/1: struct OraclePx with 3 elements; the writer shows 2, hidden 1: u
+  oracle/pxs2 entry/2: struct OraclePx with 3 elements; the writer shows 2, hidden 1: u
+  oracle/ror/ktm entry/1: struct MedianStreamTracker with 3 elements; the writer shows 3
+  oracle/ror/ktm entry/1/b: struct BucketGuard with 2 elements; the writer shows 2
+  oracle/ror/roc/kto entry/1: struct ReferenceOracleConfigChange with 5 elements; the writer shows 3, hidden 2: k, c
+  oracle/msoe/e entry/1: struct DeterministicEma with 5 elements; the writer shows 5
+  oracle/lmpe entry/1: struct DeterministicEma with 5 elements; the writer shows 5
+  oracle/mpcg entry/1: struct ErrDurGuard with 3 elements; the writer shows 3
+  daily_exchange_scaled_and_raw_vlms entry/1: takes an empty list; the writer shows 0
+  moh entry/Hip3: struct variant MainOrHip3::Hip3 with 6 elements; the writer shows 3, hidden 3: hip3_backstop_liquidator_state, ss, df
+  moh entry/Hip3/limits: struct Hip3Limits with 6 elements; the writer shows 6
+  moh entry/Hip3/schema: struct Hip3Schema with 7 elements; the writer shows 7
+  moh entry/Hip3/state: struct Hip3State with 5 elements; the writer shows 5
+hidden, ReferenceOracleConfig k true: read; without names: read again
+hidden, ReferenceOracleConfig c true: read; without names: read as another value
+hidden, ReferenceOracleConfig c and k true: read; without names: read again
+hidden, ReferenceOracleConfig c false: read; without names: read again
+hidden, ReferenceOracleConfig k false: read; without names: read again
+hidden, ReferenceOracleConfigChange k true: read; without names: read again
+hidden, ReferenceOracleConfigChange c true: read; without names: read as another value
+hidden, ReferenceOracleConfigChange k false: read; without names: read again
+hidden, ReferenceOracleConfigChange c false: read; without names: read as another value
+hidden, ReferenceOracleConfigChange c true and k false: read; without names: read again
+hidden, ReferenceOracleConfigChange c nil: read; without names: read again
+hidden, ReferenceOracleConfigChange k nil: read; without names: read again
+hidden, ReferenceOracle pxdg empty: read; without names: read again
+hidden, ReferenceOracle pxdg with an entry: read; without names: read again
+hidden, Hip3 ss empty: read; without names: refused: invalid length 0, expected struct Hip3BackstopLiquidatorState with 1 element
+hidden, Hip3 ss nil: read; without names: read again
+hidden, Hip3 ss twice: refused: duplicate field `ss`; -
+hidden, Hip3 hip3_backstop_liquidator_state nil: refused: invalid type: unit value, expected struct Hip3BackstopLiquidatorState; -
+hidden, Hip3 df as a map: refused: invalid type: map, expected a sequenced map; -
+hidden, Hip3 backstop with an entry: read; without names: read again
+hidden, Hip3 backstop, the deposit as a list: read; without names: read again
+hidden, Hip3 backstop with two entries: read; without names: read again
+hidden, Hip3 backstop, the two the other way: read; without names: read again
+hidden, Hip3 backstop, one user twice: refused: duplicate key; -
+hidden, Hip3 backstop, the deposit nil: refused: invalid type: unit value, expected u64 for NtlPriv; -
+hidden, Hip3 df with an entry: read; without names: refused: invalid type: integer `0`, expected a tuple of size 2
+hidden, Hip3 df with an entry, lct given: read; without names: refused: invalid type: integer `0`, expected a tuple of size 2
+hidden, Hip3 df, gm as the number 0: read; without names: refused: invalid type: integer `0`, expected a tuple of size 2
+hidden, Hip3 df, the entry empty: refused: invalid length 0, expected struct Hip3DeployerFeeState with 2 elements; -
+hidden, Hip3 df, the fee empty: refused: invalid length 0, expected struct Hip3DeployerFee with 2 elements; -
+OraclePx, u given: read; without names: read again
+OraclePx, u given last: read; without names: read again
+OraclePx, u given as the default: read; without names: refused: invalid type: integer `1`, expected a formatted date and time string
+OraclePx, px for p: read; without names: refused: invalid type: integer `1`, expected a formatted date and time string
+OraclePx, p and px: refused: duplicate field `p`
+OraclePx, without names: u, p, d: read; without names: read again
+OraclePx, without names: default u, p, d: read; without names: refused: invalid type: integer `1`, expected a formatted date and time string
+OraclePx, without names: u, p: refused: invalid length 2, expected struct OraclePx with 3 elements
+OraclePx, without names: p, d: refused: invalid type: integer `1`, expected a formatted date and time string
+control: other hasher keys, same bytes; other fill of record words +0 and +8, same bytes
+mutation 0x38b8237 writer 0x38b81c0: `test bpl,bpl; jne` after comparing the time with 0xf6401a, 0, 0: leave `u` out; `price u given` then gives: read; changed: entry oracle/pxs2: every field; price u given as the default; price px for p; price without names: u, p, d; price u given
+mutation 0x1a02739 reader 0x1a02170: `cmp byte [rdi],0x70; jne`: a one-byte name is `p`; `price p and px` then gives: duplicate field `p`; changed: entry oracle/pxs2: every field; price u given as the default; price px for p; price u given
+mutation 0x1a02acb reader 0x1a02170: `cmp ebp,2; je`: two elements without names; `price without names: u, p` then gives: stopped: call of a function outside the listed ones; changed: price without names: u, p, d; price without names: u, p
+mutation 0x1a5ff08 reader 0x1a5f040: the jump that parts the run without `szDecimals`; `without meta/universe: szDecimals` then gives: read; changed: entry meta/universe: every field; without meta/universe: szDecimals
+mutation 0x1b7219f reader 0x1b71080: the jump that parts the run without `daily_px_range`; `without moh: Hip3/limits/daily_px_range` then gives: error kind 0; changed: entry moh: every field; without moh: Hip3/limits/daily_px_range
+mutation 0x18cf821 reader 0x18cee20: the jump that parts the run without `b`; `without oracle/ror/ktm: 1/b` then gives: read; changed: entry oracle/ror/ktm: every field; without oracle/ror/ktm: 1/b
+ok

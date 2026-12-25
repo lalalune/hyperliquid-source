@@ -26,6 +26,9 @@ inline(never). The final crate uses LLVM inline and inline hint thresholds
 255/275 build inlined allocation work. Both matching configurations
 agree after omitting compiler hashes and LLVM suffixes from labels.
 
+The shared harness pins rmp 0.8.15 since 006d790953, so this build does too. The
+bodies and records are byte-identical to those of the earlier rmp 0.8.14 build.
+
 The calls at +205 and +233 share a destination at each site. Between
 them the pointer advances 32 bytes. Comparison with the registered
 16-byte neighbor 0x52fc590 fails only at +223. Check the diagnostic

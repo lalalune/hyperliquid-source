@@ -1,0 +1,23 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+e772ee710ee95d4deb43c5e8cd23f08a5c8fbd7770f52d821efeb3f5e317bf21  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/Cargo.lock
+df908fdcd1617d87e5358aa6904fb28425b4d9e569a9f18c5edceb5e73fc2338  research/work-items/RE-001-node115-foundation-smallmap-content-wave5/Cargo.toml
+6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b  research/work-items/RE-001-clearinghouse-vec-38b1700/../RE-001-node115-l1map-sampler/jem.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.33
+0x3fcf4b2 e849228eff calls 0x38b1700
+Vec control 23f330fac49008b8df3fe847438f8de8d3169fdb01f88e0378e410af739fa359 non-field differences [455, 456, 457, 458, 459, 460, 461, 462, 463]
+visitor 0x38b1700 raw 498 /560 outside 492 fields 17
+helper lengths (object, target) [('0x3f4cb30', [303, 303]), ('0x407a530', [19393, 18835]), ('0x3d93110', [550, 982]), ('0x38fb820', [550, 965]), ('0x38fecb0', [194, 194])]
+CFI equal, FDE lengths 84 84 LSDA ff9b3d0136007f00007f47950400c6014e000094020bb50300e00205cd0300b8030dc70301d5030f8f0401e40334000098040aaa0401a2040e00007f0000000000000000
+Vec control 23f330fac49008b8df3fe847438f8de8d3169fdb01f88e0378e410af739fa359 non-field differences [455, 456, 457, 458, 459, 460, 461, 462, 463]
+visitor 0x38b1700 raw 498 /560 outside 492 fields 17
+helper lengths (object, target) [('0x3f4cb30', [303, 303]), ('0x407a530', [19393, 18835]), ('0x3d93110', [550, 982]), ('0x38fb820', [550, 965]), ('0x38fecb0', [194, 194])]
+CFI equal, FDE lengths 84 84 LSDA ff9b3d0136007f00007f47950400c6014e000094020bb50300e00205cd0300b8030dc70301d5030f8f0401e40334000098040aaa0401a2040e00007f0000000000000000
+two builds agree, shifts, length changes, 560 bit flips and twin rejected
+bodies.bin e7d105e137ab950eb03abfeb8486cdf25466dd520f69ea7cf1584fd6fff7f4d2
+census.json 0480ac3089ecb03bcede4a0ee74c29ec4199f7c22c020b7616b6e1e663cbc59b

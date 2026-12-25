@@ -98,6 +98,16 @@ MAP_ERRORS = {
 }
 
 
+def _status_error(code, literal, name):
+    """("error", code, message) as the Status builder 0x61cf670 joins it.
+
+    A non-empty second slice is preceded by its own ": " (movw 0x203a
+    at 0x61cf72b), including after a literal that already ends in one;
+    an empty slice adds nothing (test r15,r15 at 0x61cf6df).
+    """
+    return ("error", code, literal + (": " + name if name else ""))
+
+
 def entry_by_name(name):
     _text(name, "name")
     for e in TYPE22_ENTRIES:
@@ -196,7 +206,8 @@ def no_equals_path(name, registry, entry_type=22, *, parse_status=None):
     entry_type = _dword(entry_type, "entry type")
     found = registry.get(name)
     if found is None:
-        return ("error", 1, "Could not find option: " + name)
+        # 0x609b9c0: the 23-byte literal 0x43e863 ends in ": ".
+        return _status_error(1, "Could not find option: ", name)
     if entry_type == 22:
         return ("delegate", "0x609a740")
     if entry_type not in (19, 21):
@@ -229,7 +240,8 @@ def apply_arm(name, value, object_present, config_byte3=0,
         if value == "":
             return ("ok", "empty value")
         if not object_present:
-            return ("error", 1, "Could not find configurable: " + name)
+            # 0x60bf42e: the 29-byte literal 0x43fb8a ends in ": ".
+            return _status_error(1, "Could not find configurable: ", name)
     else:
         if value == "":
             return ("ok", "empty value")
@@ -242,19 +254,24 @@ def apply_arm(name, value, object_present, config_byte3=0,
 
 def serialize_type22(name, object_present, config_byte4=0, config_u32_28=0,
                      object_name="BasicStatistics", object_options=None):
-    """Model of the serializer's type-22 arm (entry 0x60bbbf0).
+    """Model of the serializer 0x60bb9a0 for type 22 (arm 0x60bbbf0).
 
     config_byte4 / config_u32_28 are ConfigOptions+0x4 / +0x28 (C++ names open).
     object_options supplies the complete string returned by 0x60971c0.
     When omitted, that call yields a delegate event. The helper receives a
     semicolon ConfigOptions delimiter; its internals remain a call boundary.
-    Returns ("ok", emitted_string).
+    Returns ("ok", emitted_string), or the kNotSupported error for an
+    entry whose flags carry 0x2000.
     """
     object_present = _present(object_present)
     entry = entry_by_name(name)
     if entry is None:
         return ("error", 1, "Could not find option: " + name)
     flags = effective_flags(name)
+    if flags & 0x2000:
+        # test $0x20,%ah at 0x60bb9ea / jne 0x60bbb30: refused before
+        # the custom-serialize test and the type dispatch.
+        return _status_error(3, "Cannot serialize option: ", name)
     if flags & FLAG_BITS:
         if not object_present:
             if flags & 0x100:

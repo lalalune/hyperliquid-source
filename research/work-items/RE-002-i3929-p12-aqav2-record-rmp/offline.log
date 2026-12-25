@@ -1,0 +1,52 @@
+Raw log of the commands behind the README numbers. TMPDIR is a fresh scratch directory; commands run from the repository root (rustc 1.95.0; offline crates.io cache with alloy-primitives 1.6.1, const-hex 1.14.0, primitive-types 0.12.2, impl-serde 0.4.0).
+
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ (cd research/work-items/RE-002-i3929-p12-aqav2-record-rmp && CARGO_TARGET_DIR=$TMPDIR/ab CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 18.01s
+
+$ (cd research/work-items/RE-002-i3929-p12-aqav2-record-rmp && CARGO_TARGET_DIR=$TMPDIR/abt cargo +1.95.0 test --release --offline --locked 2>&1 | grep "test result")
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 research/work-items/RE-002-i3929-p12-aqav2-record-rmp/record.py --write $TMPDIR/ab
+0x2928fd0 info 1043 raw-equal 960 operands {'got-function': 2, 'function': 17, 'constant': 3} literals ['erc', 'ie', 'ts']
+   callees [('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x25e8bf0'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x25e8bf0'), ('_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core.', '0x298c770'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x25e8bf0'), ('_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core.', '0x298c770'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x25e8bf0'), ('_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$', '0x226a340'), ('', '0x293efb0'), ('', '0x293d540'), ('', '0x293ff10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050')]
+0x298c770 address 990 raw-equal 959 operands {'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 5} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317h15fc6467dcb0c40fE', '0x2a31790'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x25e8bf0'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x231e050')]
+0x3c45ec0 info 1043 raw-equal 972 operands {'got-function': 2, 'function': 17, 'constant': 3} literals ['erc', 'ie', 'ts']
+   callees [('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x41c6610'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x41c6610'), ('_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core.', '0x3d3f4f0'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x41c6610'), ('_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core.', '0x3d3f4f0'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x41c6610'), ('_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$', '0x4199740'), ('', '0x3d307e0'), ('', '0x3d32b10'), ('', '0x3d318d0'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910')]
+0x3d3f4f0 address 990 raw-equal 963 operands {'got-other': 1, 'plt-or-data': 1, 'got-function': 1, 'function': 5} literals []
+   callees [('_ZN9const_hex4arch3x8612encode_ssse317h15fc6467dcb0c40fE', '0x47358a0'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x41c6610'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x43bd910')]
+0x5a2aa20 info 1043 raw-equal 960 operands {'got-function': 2, 'function': 17, 'constant': 3} literals ['erc', 'ie', 'ts']
+   callees [('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x57cf5d0'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x57cf5d0'), ('_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core.', '0x4e2e020'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x57cf5d0'), ('_ZN16alloy_primitives4bits5serde107_$LT$impl$u20$serde_core.', '0x4e2e020'), ('_ZN3rmp6encode3str9write_str17h6d600380c49604d6E', '0x57cf5d0'), ('_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$', '0x52f0010'), ('', '0x5aae4a0'), ('', '0x5aaf470'), ('', '0x5aaf780'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10'), ('_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_', '0x5963a10')]
+windows 5 bytes 5109 raw-equal 4814 distinct compiled bodies 2
+
+$ python3 research/work-items/RE-002-i3929-p12-aqav2-record-rmp/record.py --verify --rebuild $TMPDIR/ab
+verified 5 windows 5109 bytes 4814 raw-equal
+
+Control 1: the same source at 16 codegen units (the Address writer comes out at 909 bytes)
+$ (cd research/work-items/RE-002-i3929-p12-aqav2-record-rmp && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 CARGO_TARGET_DIR=$TMPDIR/ab16 CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 20.59s
+
+$ python3 research/work-items/RE-002-i3929-p12-aqav2-record-rmp/record.py --check $TMPDIR/ab16
+0x2928fd0 info 1043 candidate sizes [1043] qualifying 1
+0x298c770 address 990 candidate sizes [909] qualifying 0
+0x3c45ec0 info 1043 candidate sizes [1043] qualifying 1
+0x3d3f4f0 address 990 candidate sizes [909] qualifying 0
+0x5a2aa20 info 1043 candidate sizes [1043] qualifying 1
+
+Control 2: feature no-extra drops struct Extra (serialize_field::<u64> then has one caller, its key is folded in and Info is 1031 bytes)
+$ (cd research/work-items/RE-002-i3929-p12-aqav2-record-rmp && CARGO_TARGET_DIR=$TMPDIR/abx CARGO_INCREMENTAL=0 RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --features no-extra 2>&1 | tail -1)
+    Finished `release` profile [optimized] target(s) in 20.41s
+
+$ python3 research/work-items/RE-002-i3929-p12-aqav2-record-rmp/record.py --check $TMPDIR/abx
+0x2928fd0 info 1043 candidate sizes [1031] qualifying 0
+0x298c770 address 990 candidate sizes [990] qualifying 1
+0x3c45ec0 info 1043 candidate sizes [1031] qualifying 0
+0x3d3f4f0 address 990 candidate sizes [990] qualifying 1
+0x5a2aa20 info 1043 candidate sizes [1031] qualifying 0
+
+$ python3 tools/byte_window_overlaps.py; echo exit $?
+exit 0
+

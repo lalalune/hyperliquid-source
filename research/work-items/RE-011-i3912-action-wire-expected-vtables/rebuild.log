@@ -1,0 +1,7 @@
+$ cd crate && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --target-dir WORK/vtt2 && sha256sum WORK/vtt2/release/action_wire_expected_vtables ../ours.elf
+   Compiling serde_core v1.0.229
+   Compiling action_wire_expected_vtables v0.1.0 (research/work-items/RE-011-i3912-action-wire-expected-vtables/crate)
+    Finished `release` profile [optimized] target(s) in 8.19s
+08c5ed35223de283696b266d539f022a3ca5d15596c63bd698ffd2fefb5597b7  WORK/vtt2/release/action_wire_expected_vtables
+08c5ed35223de283696b266d539f022a3ca5d15596c63bd698ffd2fefb5597b7  ../ours.elf
+rustc: rustc 1.95.0 (59807616e 2026-04-14)

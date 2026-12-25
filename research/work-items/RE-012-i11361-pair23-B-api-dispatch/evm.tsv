@@ -1,0 +1,30 @@
+method	literal	registration_call	registration_fde	tag	callback	outer_poll	inner_poll_or_direct	baseline_line	baseline_state
+eth_blockNumber	0x6023d3	0x2a05f89	0x2cfede0	0	0x2d00810	-	0x2a21c70	981	Engine latest height
+eth_call	0x459618	0x2a05fbf	0x2d02f60	1	0x2d03200	0x2d087e0	0x2a2a0e0	1161	Parse then permit and local EVM execution
+eth_chainId	0x6023e2	0x2a05ff5	0x2cff240	0	0x2d01390	-	-	978	Engine chain, hex
+eth_estimateGas	0x6023ed	0x2a0602b	0x2d02a20	1	0x2d03ba0	0x2d062f0	0x2a225c0	1161	Parse then shared permit and local EVM estimation
+eth_feeHistory	0x6023fc	0x2a06061	0x2d024e0	1	0x2d032b0	0x2d0bee0	0x2a1fd20	939	Range admission then empty result or local history computation
+eth_gasPrice	0x60240a	0x2a06097	0x2cfeec0	0	0x2d011b0	-	0x2a2f0d0	983	Latest regular parent quote or internal error
+eth_getBalance	0x602416	0x2a060cd	0x2cff4e0	0	0x2d009f0	-	0x2a2b890	998	Tip-block guard and account balance
+eth_getBlockByHash	0x602424	0x2a06103	0x2d02e80	1	0x2d03830	0x2d04540	0x2a23350	1024	EVM block by hash or null
+eth_getBlockByNumber	0x602436	0x2a06139	0x2d02b00	1	0x2d038e0	0x2d058b0	0x2a24880	1003	Pending null; EVM block then local digest fallback before missing-height error
+eth_getBlockReceipts	0x60244a	0x2a0616f	0x2d02da0	1	0x2d03410	0x2d0d290	0x2a238e0	1086	Pending or hash miss null; numeric missing-height error
+eth_getBlockTransactionCountByHash	0x60245e	0x2a061a5	0x2d02cc0	1	0x2d03990	0x2d03c50	0x2a28c80	1041	EVM block tx count by hash or null
+eth_getBlockTransactionCountByNumber	0x602480	0x2a061db	0x2d02780	1	0x2d03360	0x2d0a2e0	0x2a29310	1031	Pending null; EVM block tx count or missing-height error
+eth_getCode	0x6024a4	0x2a06211	0x2cff160	0	0x2d00290	-	0x2a2c200	1111	Tip-block guard, code or empty
+eth_getLogs	0x6024af	0x2a06247	0x2d03040	1	0x2d03a40	0x2d06f90	0x2a2cb70	1132	Filter, block range, permit and local scan; no per-client range charge
+eth_getStorageAt	0x450c50	0x2a0627d	0x2cff6a0	0	0x2d018b0	-	0x2a1f3b0	1126	Tip-block guard, slot or zero
+eth_getTransactionByBlockHashAndIndex	0x6024ba	0x2a062b3	0x2d02be0	1	0x2d03620	0x2d0ab90	0x2a29760	1068	Hash and index projection or null
+eth_getTransactionByBlockNumberAndIndex	0x6024df	0x2a062e9	0x2d03120	1	0x2d034c0	0x2d07e10	0x2a29d30	1055	Pending or index miss null; missing-height error
+eth_getTransactionByHash	0x602506	0x2a0631f	0x2d02860	1	0x2d03780	0x2d0b590	0x2a267a0	1048	Indexed transaction projection or null
+eth_getTransactionCount	0x60251e	0x2a06355	0x2cfec20	0	0x2cffd50	-	0x2a25500	1111	Tip-block guard, account nonce then user nonce then zero
+eth_getTransactionReceipt	0x602535	0x2a0638b	0x2d026a0	1	0x2d03570	0x2d09990	0x2a26d40	1077	Indexed receipt or null; projection can fail
+eth_maxPriorityFeePerGas	0x60254e	0x2a063c1	0x2cfefa0	0	0x2d01090	-	-	997	Constant 0x0
+eth_syncing	0x602566	0x2a063f7	0x2cfed00	0	0x2d00f80	-	-	982	Constant false
+eth_bigBlockGasPrice	0x602571	0x2a0642d	0x2cff320	0	0x2d016d0	-	0x2a25e50	983	Latest big-block parent quote or internal error
+eth_getSystemTxsByBlockHash	0x602585	0x2a06463	0x2d025c0	1	0x2d03af0	0x2d0dfd0	0x2a28300	1200	System tx projection by hash or null
+eth_getSystemTxsByBlockNumber	0x6025a0	0x2a06499	0x2d02940	1	0x2d036d0	0x2d05000	0x2a288e0	1187	Pending null; system tx projection or missing-height error
+eth_usingBigBlocks	0x6025bd	0x2a064cf	0x2cff080	0	0x2cff780	-	0x2a24be0	993	User flag
+net_version	0x6025cf	0x2e37815	0x2cff400	0	0x2cffb40	-	-	979	Engine chain, decimal
+web3_clientVersion	0x6025da	0x2e37b33	0x2cff5c0	0	0x2d01520	-	-	980	Engine chain display
+eth_sendRawTransaction	0x4806e7	0x1751305	0x16b3c40	1	0x16b3d20	0x16b3dd0	0x17480e0	1207	Parameter checks and error only; no public forwarding

@@ -58,7 +58,7 @@ pub fn resting_sizes(resting: &Resting, mut user: User, asset: usize, side: Side
 }
 
 fn signed(value: u64) -> i64 {
-    i64::try_from(value).unwrap()
+    crate::qtys::Signed::from_unsigned(value).0
 }
 
 /// Signed position size.

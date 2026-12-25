@@ -1,0 +1,132 @@
+{
+ "id": "node115-p14-jsonrpsee-batch",
+ "shard": "research/byte-windows/fp-p14-jsonrpsee-batch.json",
+ "builds": [
+  {
+   "name": "j",
+   "harness": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/harness",
+   "units": 10,
+   "objects": [
+    ""
+   ],
+   "rustflags": []
+  },
+  {
+   "name": "jb",
+   "harness": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/harness-b",
+   "units": 10,
+   "objects": [
+    ""
+   ],
+   "rustflags": []
+  },
+  {
+   "name": "jc",
+   "harness": "research/work-items/RE-002-node115-part-vendored-crates-14-jsonrpsee-batch/harness-c",
+   "units": 16,
+   "objects": [
+    ""
+   ],
+   "rustflags": [
+    "-C symbol-mangling-version=v0"
+   ],
+   "target": "x86_64-unknown-linux-gnu",
+   "control_edit": [
+    [
+     "src/lib.rs",
+     "serde_json::to_string(&format_args!(\"{}\", x)).unwrap()",
+     "x.to_string()"
+    ]
+   ]
+  }
+ ],
+ "targets": [
+  "0x2f1c480",
+  "0x2f1cec0",
+  "0x2f1b8e0",
+  "0x2f1b5f0",
+  "0x2f1e760",
+  "0x2d110d0",
+  "0x25be200",
+  "0x25bed50"
+ ],
+ "control_edit": [
+  [
+   "Cargo.toml",
+   "itoa = \"=1.0.11\"",
+   "itoa = \"=1.0.19\""
+  ],
+  [
+   "Cargo.toml",
+   "rustc-hash = \"=2.1.0\"",
+   "rustc-hash = \"=2.1.3\""
+  ]
+ ],
+ "report": {
+  "serialize_entry": "serialize_entry",
+  "append": "BatchResponseBuilder.*append",
+  "serialize_u64": "serialize_u64",
+  "contains_key": "contains_key",
+  "rustc_entry": "rustc_entry",
+  "Id_serialize_vec": "jsonrpsee_types6params.*2Id.*Serialize9serialize",
+  "to_raw_value": "to_raw_value"
+ },
+ "ownership": [
+  {
+   "symbol": "BatchResponseBuilder.*append",
+   "label": "jsonrpsee-core 0.26.1 BatchResponseBuilder::append",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11, rustc-hash 2.1.0) through a probe binary at 10 codegen units (harness); the probe call sites are a build device"
+  },
+  {
+   "symbol": "HashMap.*contains_key",
+   "label": "hashbrown HashMap::contains_key::<str> on the jsonrpsee-core 0.26.1 Methods callback map (FxHashMap<&str, MethodCallback>, rustc-hash 2.1.0; caller Methods::verify_method_name)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11, rustc-hash 2.1.0) through a probe binary at 10 codegen units with dependencies at 16 (harness-b); the probe call sites are a build device"
+  },
+  {
+   "symbol": "rustc_entry",
+   "label": "hashbrown HashMap::rustc_entry on the jsonrpsee-core 0.26.1 Methods callback map (FxHashMap<&str, MethodCallback>, rustc-hash 2.1.0; caller Methods::verify_and_insert)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11, rustc-hash 2.1.0) through a probe binary at 10 codegen units with dependencies at 16 (harness-b); the probe call sites are a build device"
+  },
+  {
+   "symbol": "serialize_entry",
+   "label": "serde_core 1.0.228 SerializeMap::serialize_entry::<str, jsonrpsee_types::params::Id> for serde_json Compound<&mut Vec<u8>, CompactFormatter> (Id::serialize inlined; the id field of jsonrpsee Response)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11, rustc-hash 2.1.0) through a probe binary at 10 codegen units (harness); the probe call sites are a build device"
+  },
+  {
+   "symbol": "jsonrpsee_types6params.*2Id.*Serialize9serialize",
+   "label": "jsonrpsee-types 0.26.1 <Id as Serialize>::serialize::<&mut serde_json::Serializer<&mut Vec<u8>>> (format_escaped_str inlined, contents out of line; caller to_raw_value::<Response<()>>)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde 1.0.229, serde_json 1.0.152, itoa 1.0.11) through the RE-002-i11389-jsonrpsee-response-p10 probe (copied as harness-c) plus one serde_json collect_str user (format_args! into to_string) at 16 codegen units, probe package at 4; the probe call sites are a build device"
+  },
+  {
+   "symbol": "to_raw_value.*8Response",
+   "label": "serde_json 1.0.152 value::to_raw_value::<jsonrpsee_types::Response<()>> (jsonrpsee-core 0.26.1 MethodResponse error responses; Response/ErrorObject serialize inlined)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde 1.0.229, serde_json 1.0.152, itoa 1.0.11) through the RE-002-i11389-jsonrpsee-response-p10 probe (copied as harness-c) plus one serde_json collect_str user (format_args! into to_string) at 16 codegen units, probe package at 4; the probe call sites are a build device"
+  },
+  {
+   "symbol": "to_raw_value.*6String",
+   "label": "serde_json 1.0.152 value::to_raw_value::<String> (jsonrpsee-core 0.26.1 error data from format!)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde 1.0.229, serde_json 1.0.152, itoa 1.0.11) through the RE-002-i11389-jsonrpsee-response-p10 probe (copied as harness-c) plus one serde_json collect_str user (format_args! into to_string) at 16 codegen units, probe package at 4; the probe call sites are a build device"
+  },
+  {
+   "symbol": ".",
+   "label": "{name}",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "source_kind": "rustc 1.95.0 ThinLTO build of published crates (jsonrpsee-core/-types 0.26.1, serde_json 1.0.154, itoa 1.0.11, rustc-hash 2.1.0) through a probe binary at 10 codegen units (harness); the probe call sites are a build device"
+  }
+ ]
+}

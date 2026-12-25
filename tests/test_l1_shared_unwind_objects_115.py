@@ -1,0 +1,49 @@
+"""RE-001 #3914: unwind and exception records of l1-shared windows equal those of compiled objects; altered records are refused."""
+import copy
+import hashlib
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-001-i3914-l1-shared-unwind-objects"
+sys.path.insert(0, str(PACKET))
+import ue
+
+
+class L1SharedUnwindObjects115(unittest.TestCase):
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split(None, 1)
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_check(self):
+        done = subprocess.run([sys.executable, str(PACKET / "ue.py")], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn(done.stdout, (PACKET / "offline.log").read_text())
+
+    def test_counts(self):
+        rows = json.loads((PACKET / "records.json").read_text())["records"]
+        self.assertEqual(len(rows), 320)
+        self.assertEqual(len({r["window"] for r in rows}), 320)
+        self.assertTrue(all(all(r["equal"].values()) and not r["object"] for r in rows))
+        self.assertTrue(all(r["body_bytes_differing_outside_relocations"] == ue.KNOWN.get(r["start"], 0) for r in rows))
+
+    def test_control(self):
+        node = ue.Node()
+        rows = json.loads((PACKET / "records.json").read_text())["records"]
+        r = next(x for x in rows if x["node"]["lsda"] and x["node"]["lsda"]["call_sites"])
+        have = node.record(int(r["start"], 16), r["size"])
+        self.assertEqual(have, r["node"])
+        bad = copy.deepcopy(r["node"])
+        bad["lsda"]["call_sites"][0][2] += 1
+        self.assertNotEqual(have, bad)
+        bad = copy.deepcopy(r["node"])
+        bad["fde_instructions"] = bad["fde_instructions"][:-2] + "%02x" % (int(bad["fde_instructions"][-2:], 16) ^ 1)
+        self.assertNotEqual(have, bad)
+
+
+if __name__ == "__main__":
+    unittest.main()

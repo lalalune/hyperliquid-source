@@ -83,3 +83,23 @@ $ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b7-withdra
 windows 8 checked 8 mismatches 0 of which panic-location file only 0
 $ python3 research/work-items/RE-004-i3908-b7-withdraw-and-burn/census.py --verify --rebuild
 Verified 8 complete FDEs, 8 first-party (5243 B, raw_equal=4705 B / 89.74%)
+
+== 2026-12-22 operand-content audit (follow-up: every Location #115 loads)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b7-withdraw-and-burn/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b7-withdraw-and-burn $T/x86_64-unknown-linux-gnu/release/deps
+0x28b5120 671 node115-fp-i3908-b7-assets-28b5120 ok _ZN14hl_i3908_b7_l18withdraw15pending_28b512017h613e98d73f819d07E 18
+0x2a80930 645 node115-fp-i3908-b7-assets-2a80930 ok _ZN14hl_i3908_b7_l18withdraw16withdraw_2a8093017hfd338c0a21d46f02E 18
+0x2bfd0c0 663 node115-fp-i3908-b7-assets-2bfd0c0 ok _ZN14hl_i3908_b7_l16totals16transfer_2bfd0c017hb01db0dd715d7a8fE 18
+0x3bfc100 632 node115-fp-i3908-b7-assets-3bfc100 ok _ZN14hl_i3908_b7_l14burn12burn_3bfc10017h09189776266067bbE 13
+0x537d0a0 671 node115-fp-i3908-b7-assets-537d0a0 ok _ZN14hl_i3908_b7_l18withdraw15pending_28b512017h613e98d73f819d07E 18
+0x537d340 671 node115-fp-i3908-b7-assets-537d340 ok _ZN14hl_i3908_b7_l18withdraw15pending_537d34017h18dc139fb8653183E 18
+0x5479b60 645 node115-fp-i3908-b7-assets-5479b60 ok _ZN14hl_i3908_b7_l18withdraw16withdraw_5479b6017hf760ed34fa07df06E 18
+0x5479df0 645 node115-fp-i3908-b7-assets-5479df0 ok _ZN14hl_i3908_b7_l18withdraw16withdraw_2a8093017hfd338c0a21d46f02E 18
+windows 8 checked 8 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b7-withdraw-and-burn/census.py --verify --rebuild
+   Compiling hl_i3908_b7_bin v0.0.0 (research/work-items/RE-004-i3908-b7-withdraw-and-burn/harness/bin)
+    Finished `release` profile [optimized] target(s) in 25.69s
+Verified 8 complete FDEs, 8 first-party (5243 B, raw_equal=4705 B / 89.74%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-b7-withdraw-and-burn
+RE-004-i3908-b7-withdraw-and-burn first-party locations 15 without harness code 0

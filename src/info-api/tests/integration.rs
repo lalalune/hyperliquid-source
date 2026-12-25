@@ -64,7 +64,12 @@ fn all_55_info_request_variants_round_trip_and_match_field_counts() {
     );
     assert_eq!(
         FileSnapshotKind::L4Snapshots.payload_fields(),
-        &["includeUsers", "includeTriggerOrders"]
+        &[
+            "includeUsers",
+            "includeTriggerOrders",
+            "coin",
+            "includeL4Details"
+        ]
     );
 }
 

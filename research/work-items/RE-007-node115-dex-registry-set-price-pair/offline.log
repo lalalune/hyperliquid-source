@@ -1,0 +1,36 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 verify.py --rebuild   (rustc unexpected-cfg warnings filtered out of this log)
+rebuild reproduces bodies.bin and the relocation lists
+control --cfg px0: 0x54cf1b0 does not depend on this control (qualified: True)
+control --cfg px0: 0x54cf3c0 does not depend on this control (qualified: True)
+control --cfg px0: 0x2bf2a60 does not depend on this control (qualified: True)
+control --cfg px0: 0x5b97860 lengths [314, 316, 353, 590, 631, 639, 649, 675, 988] against 975, not qualified
+control --cfg px0: 0x234d370 lengths [314, 316, 353, 590, 631, 639, 649, 675, 988] against 975, not qualified
+control --cfg no_size_hint: 0x54cf1b0 does not depend on this control (qualified: True)
+control --cfg no_size_hint: 0x54cf3c0 does not depend on this control (qualified: True)
+control --cfg no_size_hint: 0x2bf2a60 does not depend on this control (qualified: True)
+control --cfg no_size_hint: 0x5b97860 lengths [314, 316, 353, 479, 590, 631, 639, 649, 675] against 975, not qualified
+control --cfg no_size_hint: 0x234d370 lengths [314, 316, 353, 479, 590, 631, 639, 649, 675] against 975, not qualified
+control --cfg direct: 0x54cf1b0 lengths [440] against 525, not qualified
+control --cfg direct: 0x54cf3c0 lengths [440] against 525, not qualified
+control --cfg direct: 0x2bf2a60 lengths [440] against 525, not qualified
+control --cfg direct: 0x5b97860 does not depend on this control (qualified: False)
+control --cfg direct: 0x234d370 does not depend on this control (qualified: False)
+0x54cf1b0..0x54cf3bd 525 B: 495 raw equal, 32 relocation, 493 single-byte changes rejected
+0x54cf3c0..0x54cf5cd 525 B: 499 raw equal, 32 relocation, 493 single-byte changes rejected
+0x2bf2a60..0x2bf2c6d 525 B: 493 raw equal, 32 relocation, 493 single-byte changes rejected
+0x5b97860..0x5b97c2f 975 B: 948 raw equal, 32 relocation, 943 single-byte changes rejected
+0x234d370..0x234d73f 975 B: 945 raw equal, 32 relocation, 943 single-byte changes rejected
+PASS 5 windows, 3525 B, 3380 raw equal, 160 relocation
+exit 0
+$ python3 verify.py
+0x54cf1b0..0x54cf3bd 525 B: 495 raw equal, 32 relocation, 493 single-byte changes rejected
+0x54cf3c0..0x54cf5cd 525 B: 499 raw equal, 32 relocation, 493 single-byte changes rejected
+0x2bf2a60..0x2bf2c6d 525 B: 493 raw equal, 32 relocation, 493 single-byte changes rejected
+0x5b97860..0x5b97c2f 975 B: 948 raw equal, 32 relocation, 943 single-byte changes rejected
+0x234d370..0x234d73f 975 B: 945 raw equal, 32 relocation, 943 single-byte changes rejected
+PASS 5 windows, 3525 B, 3380 raw equal, 160 relocation
+exit 0

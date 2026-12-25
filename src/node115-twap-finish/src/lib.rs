@@ -1,6 +1,6 @@
-//! Selected precheck-passed TWAP finish, with real owned tracker mutation.
+//! TWAP finish after a secondary hit or a live tracker lookup.
 //! This logical tree represents valid unique live records; it is not the native
-//! ring/tree ABI. Alternate precheck output, allocation failures, panics and
+//! ring/tree ABI. Secondary storage, allocation failures, panics and
 //! the status-builder implementations are outside this slice.
 use std::collections::BTreeMap;
 pub type User = [u8; 20];
@@ -40,6 +40,8 @@ pub enum Route {
 pub enum Builder {
     PerpetualTag1,
     SpotTag1,
+    PerpetualTag0,
+    SpotTag0,
 }
 #[derive(Debug, PartialEq, Eq)]
 pub enum Stop {
@@ -50,10 +52,10 @@ pub enum Stop {
     MarketOutOfRange { index: u64 },
 }
 #[derive(Debug)]
-pub struct Prepared {
+pub struct Prepared<const N: usize = 0x68> {
     pub builder: Builder,
     pub market_index: Option<u64>,
-    pub body: Body,
+    pub body: [u8; N],
     pub id: u64,
     pub user: User,
     pub moment: [u8; 12],
@@ -81,17 +83,7 @@ pub fn prepare(
     if orders.is_empty() {
         tracker.users.remove(&user);
     }
-    let market_index = match route {
-        Route::Perpetual => {
-            let asset = u64::from_le_bytes(body[..8].try_into().unwrap());
-            let index = asset / 10_000;
-            if index >= market_count {
-                return Err(Stop::MarketOutOfRange { index });
-            }
-            Some(index)
-        }
-        Route::Spot => None,
-    };
+    let market_index = market(route, &body[..8], market_count)?;
     let builder = match route {
         Route::Perpetual => Builder::PerpetualTag1,
         Route::Spot => Builder::SpotTag1,
@@ -106,6 +98,46 @@ pub fn prepare(
         reason,
     })
 }
+
+fn market(route: Route, word: &[u8], count: u64) -> Result<Option<u64>, Stop> {
+    if route == Route::Spot {
+        return Ok(None);
+    }
+    let index = u64::from_le_bytes(word.try_into().unwrap()) / 10_000;
+    if index >= count {
+        return Err(Stop::MarketOutOfRange { index });
+    }
+    Ok(Some(index))
+}
+
+/// Resume a successful secondary take (tag 0) with its original finish context.
+/// Pass the removed record, never the absence sentinel (record[8] == 2).
+/// A failed market bound leaves that removal in effect. No live lookup follows.
+pub fn prepare_secondary(
+    body: [u8; 0x58],
+    user: User,
+    id: u64,
+    route: Route,
+    market_count: u64,
+    moment: [u8; 12],
+    reason: Vec<u8>,
+) -> Result<Prepared<0x58>, Stop> {
+    let market_index = market(route, &body[0x10..0x18], market_count)?;
+    let builder = match route {
+        Route::Perpetual => Builder::PerpetualTag0,
+        Route::Spot => Builder::SpotTag0,
+    };
+    Ok(Prepared {
+        builder,
+        market_index,
+        body,
+        id,
+        user,
+        moment,
+        reason,
+    })
+}
+
 /// Logical event fields corresponding to the native tag-4 defined prefix.
 /// The native allocator/pointer ABI and inactive event tail are not modeled.
 #[derive(Debug, PartialEq, Eq)]
@@ -117,7 +149,7 @@ pub struct Event {
     pub moment: [u8; 12],
     pub user: User,
 }
-impl Prepared {
+impl<const N: usize> Prepared<N> {
     /// Resume after the selected status builder returns normally.
     pub fn complete(self, status: [u8; 0x78]) -> Event {
         Event {
@@ -200,5 +232,26 @@ mod tests {
             Stop::MarketOutOfRange { index: 3 }
         );
         assert!(!t.contains_user(&u));
+    }
+
+    #[test]
+    fn secondary_uses_third_word_only_for_perpetual() {
+        let mut record = [0; 0x58];
+        record[16..24].copy_from_slice(&10_000u64.to_le_bytes());
+        let resume =
+            |route, count| prepare_secondary(record, [7; 20], 3, route, count, [5; 12], vec![9]);
+        assert_eq!(
+            resume(Route::Perpetual, 1).unwrap_err(),
+            Stop::MarketOutOfRange { index: 1 }
+        );
+        let p = resume(Route::Perpetual, 2).unwrap();
+        assert_eq!(
+            (p.builder, p.market_index),
+            (Builder::PerpetualTag0, Some(1))
+        );
+        assert_eq!(p.body, record);
+        let p = resume(Route::Spot, 0).unwrap();
+        assert_eq!((p.builder, p.market_index), (Builder::SpotTag0, None));
+        assert_eq!(p.complete([0; 120]).reason, vec![9]);
     }
 }

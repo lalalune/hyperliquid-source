@@ -1,0 +1,31 @@
+$ python3 research/work-items/RE-007-i3920-dexreg-elig-check-partial/compare.py
+target sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 OK
+rustc 1.95.0 (59807616e 2026-04-14)
+flags: --edition=2021 --crate-type=bin --crate-name main -C opt-level=3 -C overflow-checks=yes -C relocation-model=pie -C codegen-units=1 --emit=obj
+mine: _ZN4main4elig17h5cfddac4ad38c8f6E size 550 B
+target 0x2753840 0x2753a6a 554 B: 139 insns; mine 137 insns; 12 differing normalized lines
+  -je L
+  +jne L
+  -ja L
+  -mov    ecx,eax
+  -jmp L
+  +jb L
+  -jbe L
+  +jae L
+  +add    eax,A
+  +mov    ecx,eax
+  -add    eax,A
+  -jmp L
+target 0x5aed270 0x5aed49a 554 B: 139 insns; mine 137 insns; 12 differing normalized lines
+  -je L
+  +jne L
+  -ja L
+  -mov    ecx,eax
+  -jmp L
+  +jb L
+  -jbe L
+  +jae L
+  +add    eax,A
+  +mov    ecx,eax
+  -add    eax,A
+  -jmp L

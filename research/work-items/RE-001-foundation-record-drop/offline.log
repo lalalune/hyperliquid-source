@@ -1,0 +1,77 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 pyelftools 0.33 capstone 5.0.7
+equal objects {'p.p.d6599cd41deeca59-cgu.0.rcgu.o': 'e9b25602ac9e2791bb58c8b24207cd22d1351f38529a5ae595370d7519b5b474'}
+unwind import 0x64ee178
+flat record 200 bytes, missing last panic_in_cleanup
+0x230eae0 206 vector raw 155 calls [{'site': 36778064, 'caller': 36778016, 'opcode': 'call', 'call_hex': 'e88bbaffff'}, {'site': 36778160, 'caller': 36778016, 'opcode': 'call', 'call_hex': 'e82bbaffff'}, {'site': 37988320, 'caller': 37988272, 'opcode': 'call', 'call_hex': 'e8fb42edff'}, {'site': 37988416, 'caller': 37988272, 'opcode': 'call', 'call_hex': 'e89b42edff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28410e3083058c048e038f02024d0e28410e20420e18420e10420e08450e300000000000', 'target_cfi': '420e10420e18420e20410e28410e3083058c048e038f02024d0e28410e20420e18420e10420e08450e3000', 'object_lsda': 'ff9b35013013087000250966003c06610046086b004e2f00007d09b60101940106bc01019e0108c20101a60108c80101ae012000007f000000000000', 'target_lsda': 'ff9b35013013087000250966003c06610046086b004e2f00007d09b60101940106bc01019e0108c20101a60108c80101ae012000007f000000000000'}
+nested 0x22fa619 0x2ccf910
+nested 0x2315e66 0x244be40
+0x17 4 0x2cdb600 0x2cdb600 2Tx
+0x2a 9 0x64e4cb0 0x5a8b950 5Queue
+0x3e 9 0x64e4ca8 0x5a8c0f0 9AtomicU64
+0x4a 4 0x22fa5f0 0x22fa5f0 4Tail
+0x5d 4 0x2315db0 0x2315db0 4Head
+0x82 9 0x64e4cb0 0x5a8b950 5Queue
+0x96 9 0x64e4ca8 0x5a8c0f0 9AtomicU64
+0xa2 4 0x22fa5f0 0x22fa5f0 4Tail
+0xaa 4 0x2315db0 0x2315db0 4Head
+0xb2 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+0xb8 9 0x64df4c0 0x1680cab panic_in_cleanup
+0xbe 9 0x64df4c0 0x1680cab panic_in_cleanup
+0xc4 9 0x64df4c0 0x1680cab panic_in_cleanup
+0xca 9 0x64df4c0 0x1680cab panic_in_cleanup
+rejected shifts and length +/-1, bit mutations 1648 redirects 14
+rejected peer 0x24b4d50 [74, 93, 162, 170]
+rejected peer 0x2781e60 [74, 93, 162, 170]
+0x24b4d50 206 deque raw 155 calls [{'site': 38462544, 'caller': 38462512, 'opcode': 'call', 'call_hex': 'e8fb680000'}, {'site': 38462591, 'caller': 38462512, 'opcode': 'call', 'call_hex': 'e8cc680000'}, {'site': 38508967, 'caller': 38508704, 'opcode': 'call', 'call_hex': 'e8a4b3ffff'}, {'site': 38803168, 'caller': 38803056, 'opcode': 'call', 'call_hex': 'e86b36fbff'}, {'site': 38803200, 'caller': 38803056, 'opcode': 'call', 'call_hex': 'e84b36fbff'}, {'site': 38803247, 'caller': 38803056, 'opcode': 'call', 'call_hex': 'e81c36fbff'}, {'site': 38803296, 'caller': 38803056, 'opcode': 'call', 'call_hex': 'e8eb35fbff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28410e3083058c048e038f02024d0e28410e20420e18420e10420e08450e300000000000', 'target_cfi': '420e10420e18420e20410e28410e3083058c048e038f02024d0e28410e20420e18420e10420e08450e3000', 'object_lsda': 'ff9b35013013087000250966003c06610046086b004e2f00007d09b60101940106bc01019e0108c20101a60108c80101ae012000007f000000000000', 'target_lsda': 'ff9b35013013087000250966003c06610046086b004e2f00007d09b60101940106bc01019e0108c20101a60108c80101ae012000007f000000000000'}
+nested 0x24aa629 0x2ccf910
+nested 0x24b6db6 0x244be40
+0x17 4 0x2cdb600 0x2cdb600 2Tx
+0x2a 9 0x64e4cb0 0x5a8b950 5Queue
+0x3e 9 0x64e4ca8 0x5a8c0f0 9AtomicU64
+0x4a 4 0x24aa600 0x24aa600 4Tail
+0x5d 4 0x24b6d00 0x24b6d00 4Head
+0x82 9 0x64e4cb0 0x5a8b950 5Queue
+0x96 9 0x64e4ca8 0x5a8c0f0 9AtomicU64
+0xa2 4 0x24aa600 0x24aa600 4Tail
+0xaa 4 0x24b6d00 0x24b6d00 4Head
+0xb2 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+0xb8 9 0x64df4c0 0x1680cab panic_in_cleanup
+0xbe 9 0x64df4c0 0x1680cab panic_in_cleanup
+0xc4 9 0x64df4c0 0x1680cab panic_in_cleanup
+0xca 9 0x64df4c0 0x1680cab panic_in_cleanup
+rejected shifts and length +/-1, bit mutations 1648 redirects 14
+rejected peer 0x230eae0 [74, 93, 162, 170]
+rejected peer 0x2781e60 [74, 93, 162, 170]
+0x2781e60 206 iterator raw 155 calls [{'site': 42095264, 'caller': 42095200, 'opcode': 'call', 'call_hex': 'e8bbcbf5ff'}, {'site': 42095343, 'caller': 42095200, 'opcode': 'call', 'call_hex': 'e86ccbf5ff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28410e3083058c048e038f02024d0e28410e20420e18420e10420e08450e300000000000', 'target_cfi': '420e10420e18420e20410e28410e3083058c048e038f02024d0e28410e20420e18420e10420e08450e3000', 'object_lsda': 'ff9b35013013087000250966003c06610046086b004e2f00007d09b60101940106bc01019e0108c20101a60108c80101ae012000007f000000000000', 'target_lsda': 'ff9b35013013087000250966003c06610046086b004e2f00007d09b60101940106bc01019e0108c20101a60108c80101ae012000007f000000000000'}
+nested 0x2775699 0x2ccf910
+nested 0x27845e6 0x244be40
+0x17 4 0x2cdb600 0x2cdb600 2Tx
+0x2a 9 0x64e4cb0 0x5a8b950 5Queue
+0x3e 9 0x64e4ca8 0x5a8c0f0 9AtomicU64
+0x4a 4 0x2775670 0x2775670 4Tail
+0x5d 4 0x2784530 0x2784530 4Head
+0x82 9 0x64e4cb0 0x5a8b950 5Queue
+0x96 9 0x64e4ca8 0x5a8c0f0 9AtomicU64
+0xa2 4 0x2775670 0x2775670 4Tail
+0xaa 4 0x2784530 0x2784530 4Head
+0xb2 4 0x63f0a50 0x63f0a50 _Unwind_Resume
+0xb8 9 0x64df4c0 0x1680cab panic_in_cleanup
+0xbe 9 0x64df4c0 0x1680cab panic_in_cleanup
+0xc4 9 0x64df4c0 0x1680cab panic_in_cleanup
+0xca 9 0x64df4c0 0x1680cab panic_in_cleanup
+rejected shifts and length +/-1, bit mutations 1648 redirects 14
+rejected peer 0x230eae0 [74, 93, 162, 170]
+rejected peer 0x24b4d50 [74, 93, 162, 170]
+census.json 0f9714528820a0eec05ec535331fca44ef61de2c916d912e54740ca55a60a78a
+bodies.bin fee61fe6e6c49db5780bf01473745bd3bfad895b3c86f7569aaae3687c52deee

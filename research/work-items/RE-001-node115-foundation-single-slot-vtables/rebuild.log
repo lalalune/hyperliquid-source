@@ -1,0 +1,4 @@
+$ cd crate && CARGO_TARGET_DIR=$TMPDIR/ssv-target2 cargo build --release --offline --locked && sha256sum $TMPDIR/ssv-target2/release/foundation_single_slot_vtables ../ours.elf
+fe1b24a6ae1cbf696a9d9aff89a34f6bf7460b7b54a3930dfae3e63bad8f37f6  $TMPDIR/ssv-target2/release/foundation_single_slot_vtables
+fe1b24a6ae1cbf696a9d9aff89a34f6bf7460b7b54a3930dfae3e63bad8f37f6  ../ours.elf
+rustc 1.95.0 (59807616e 2026-04-14)

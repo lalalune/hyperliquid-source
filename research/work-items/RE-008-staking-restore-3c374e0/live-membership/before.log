@@ -1,0 +1,21 @@
+   Compiling node115-staking v0.1.0 (./src/node115-staking)
+error[E0599]: no method named `restore_jailed_signers` found for struct `node115_staking::ValidatorLifecycleState` in the current scope
+  --> tests/restore_membership.rs:43:15
+   |
+43 |         state.restore_jailed_signers();
+   |               ^^^^^^^^^^^^^^^^^^^^^^ method not found in `node115_staking::ValidatorLifecycleState`
+
+error[E0599]: no method named `restore_jailed_signers` found for struct `node115_staking::ValidatorLifecycleState` in the current scope
+  --> tests/restore_membership.rs:45:15
+   |
+45 |         state.restore_jailed_signers();
+   |               ^^^^^^^^^^^^^^^^^^^^^^ method not found in `node115_staking::ValidatorLifecycleState`
+
+error[E0599]: no method named `restore_jailed_signers` found for struct `node115_staking::ValidatorLifecycleState` in the current scope
+  --> tests/restore_membership.rs:65:11
+   |
+65 |     state.restore_jailed_signers();
+   |           ^^^^^^^^^^^^^^^^^^^^^^ method not found in `node115_staking::ValidatorLifecycleState`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-staking` (test "restore_membership") due to 3 previous errors

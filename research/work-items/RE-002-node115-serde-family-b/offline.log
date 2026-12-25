@@ -124,3 +124,45 @@ proved component:l1-shared own-type, Hyperliquidity (file)). The 2026-12-18 risk
 functions.tsv, which still said exchange, and undid that move. functions.tsv and census.json now say l1-shared.
 $ census.py --verify
 verified 225 windows 575301 bytes 536450 raw-equal 
+$ owner correction 2026-12-23 (#3925): VaultRelationship seed readers 0x2867660 (bridge) and 0x4447ba0 (foundation, vendored-crates) -> vaults
+d139df4b57 (vaults function inventory) moved both windows in the shard; extra.tsv and census.json now say vaults.
+$ census.py --verify   (Linux x86-64 build box, Python 3.12, capstone 5.0.7)
+verified 225 windows 575301 bytes 536450 raw-equal 
+$ report.py
+abci ActionDelayer: 3 of 8 functions, 32142 bytes; open: 1813140:1899 1f42c60:9548 2f98060:1963 4030810:9823 47ea830:1899
+abci DelayedAction: 0 of 8 functions, 0 bytes; open: 18138b0:1113 18edd30:9824 1f5ab90:6064 2f98810:1209 31ed0f0:9824 3fd7b40:6104 47eafa0:1407 4acfff0:9824
+action-wire CreateVaultAction: 0 of 5 functions, 0 bytes; open: 2080ee0:6834 20f9610:5293 3a08700:6834 3a88d40:5293 56aa8a0:6834
+action-wire GasAuctionChangeParams: 13 of 13 functions, 40919 bytes; open: none
+action-wire NewPriorityRateDelayParams: 13 of 13 functions, 92328 bytes; open: none
+action-wire ReferenceOracleConfigChange: 8 of 8 functions, 25045 bytes; open: none
+action-wire SetGlobalAction: 0 of 5 functions, 0 bytes; open: 2076110:6293 2095900:6409 3a30950:6412 3a651e0:6515 56cfd70:6412
+assets SpotClearinghouse: 0 of 8 functions, 0 bytes; open: 18689f0:4459 197a6c0:17315 1eeeca0:17243 2ff0360:4587 31b5450:17384 406a900:17755 483d220:4459 4915f50:17315
+assets SpotMeta: 1 of 8 functions, 20058 bytes; open: 18040a0:4444 1c14a50:20869 1e54850:18247 2f88890:4604 40a9490:30958 47db550:4444 48b9160:20869
+dex-registry Hip3BackstopLiquidatorParams: 8 of 8 functions, 24246 bytes; open: none
+dex-registry MedianStreamTracker: 2 of 16 functions, 1228 bytes; open: 186cbb0:715 18cee20:5161 19ada30:4840 1e9c640:4090 1ed02e0:3736 2ff4420:857 2ff4780:739 30f0ee0:5161 334d170:5069 3ffdde0:4220 40d4800:4602 4841730:715 4b68980:4840 4c17d60:5161
+exchange ExchangeMisc: 0 of 8 functions, 0 bytes; open: 1811f10:2593 1a72dd0:11499 1e64c80:14745 2f970d0:2427 31050e0:11761 400cec0:12681 47e97f0:2593 490d9b0:11499
+exchange Hyperliquidity: 0 of 5 functions, 0 bytes; open: 1a5d780:6325 1eeb790:5369 3090750:6325 402f2f0:5401 4a22f10:6325
+exchange OutcomeTracker: 4 of 8 functions, 48260 bytes; open: 1c1e610:20296 1f0e470:17294 40de060:17400 483ae60:3929
+exchange PriorityTracker: 6 of 8 functions, 30162 bytes; open: 1eba6d0:5737 40f0560:5883
+exchange Reserve: 5 of 8 functions, 14169 bytes; open: 1c3f8c0:6824 326d210:6824 4b7c150:6824
+exchange Reserves: 6 of 8 functions, 22755 bytes; open: 1f79e50:4023 40fc190:4021
+fees FeeTracker: 3 of 8 functions, 20260 bytes; open: 1c0f1a0:14259 1ed4320:17357 2f932a0:3222 40ebcb0:18596 4a95b10:14259
+fees FeeTrial: 3 of 8 functions, 1860 bytes; open: 19f23f0:5212 1e72a10:2285 31d8560:5212 4011720:2347 48c18d0:5212
+fees NewFeeSchedule: 0 of 2 functions, 0 bytes; open: 1e41c80:8213 5268f00:8213
+l1-shared Hyperliquidity: 3 of 3 functions, 2925 bytes; open: none
+risk Clearinghouse: 0 of 8 functions, 0 bytes; open: 184b270:4409 1beb080:21355 1f5e410:19132 2fd1aa0:4409 3274e70:21730 407a530:18835 4822800:4409 4b04cf0:21355
+risk MaxLeverage: 3 of 3 functions, 2457 bytes; open: none
+risk Oracle: 0 of 8 functions, 0 bytes; open: 1842f80:2895 1b2a7f0:13338 1f09a80:12082 2fc9be0:3028 31d2240:12959 40f1c60:20553 481aee0:2887 4a88230:13338
+risk ReferenceOracle: 0 of 8 functions, 0 bytes; open: 1868330:1726 1b258c0:9885 1f053d0:8156 2fefc20:1842 323a950:9698 3ff7d80:8953 483cdf0:1064 4c0e870:9885
+vaults Vault: 4 of 8 functions, 22891 bytes; open: 1aec430:15730 1ec1710:11587 3feb630:13315 498ca00:15730
+outside the list, action-wire first-party: 4 functions, 3677 bytes
+outside the list, evm first-party: 2 functions, 270 bytes
+outside the list, exchange first-party: 3 functions, 9779 bytes
+outside the list, exchange vendored-crates: 3 functions, 687 bytes
+outside the list, foundation first-party: 10 functions, 12732 bytes
+outside the list, foundation rust-core: 2 functions, 238 bytes
+outside the list, foundation vendored-crates: 107 functions, 126215 bytes
+outside the list, l1-shared first-party: 2 functions, 766 bytes
+outside the list, node-runtime first-party: 1 functions, 1835 bytes
+outside the list, risk first-party: 3 functions, 16117 bytes
+outside the list, vaults first-party: 3 functions, 1280 bytes

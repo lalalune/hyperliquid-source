@@ -1,0 +1,19 @@
+$ python3 -B verify.py --rebuild --self-test --near
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2427350
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2427360
+control rejected: dropped relocation: bytes or extent differ at 0x2427350
+control rejected: wrong callee size: callee at 0x24273c0
+control rejected: wrong callee: destination at 0x24273c0
+control rejected: duplicate window: duplicate window
+extend 0x233c1b0 from this source (registered in RE-006-node115-user-order-rows, not counted here): equal
+near miss 0x2427bc0 (not claimed): _ZN4core3ops8function5impls79_$LT$impl$u20$core..ops..function..FnMut$LT$A$GT$$u20$for$u20$$RF$mut$u20$F$GT$8call_mut17hce2aec04a12e1effE, 297 bytes, 241 raw-equal, 37 differ outside relocation fields
+orderbook: 1 windows, 276 bytes, 265 raw-equal, 0 differences outside relocation fields
+calls: 1, of which 1 reach a callee this build also reproduces
+callees not reproduced here: 
+$ grep -n "ROTATE: u32 = " src/node115-base/vendor/rustc-hash-2.1.0/src/lib.rs src/node115-base/vendor/rustc-hash-2.1.1/src/lib.rs
+src/node115-base/vendor/rustc-hash-2.1.0/src/lib.rs:178:        const ROTATE: u32 = 20;
+src/node115-base/vendor/rustc-hash-2.1.0/src/lib.rs:180:        const ROTATE: u32 = 15;
+src/node115-base/vendor/rustc-hash-2.1.1/src/lib.rs:178:        const ROTATE: u32 = 26;
+src/node115-base/vendor/rustc-hash-2.1.1/src/lib.rs:180:        const ROTATE: u32 = 15;

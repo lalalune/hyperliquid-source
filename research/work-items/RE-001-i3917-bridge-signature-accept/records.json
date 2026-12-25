@@ -1,0 +1,170 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "operands": [
+  {
+   "offset": 47,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_ZN20signature_pair_probe3add17h<hash>E"
+  },
+  {
+   "offset": 224,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_ZN4base11je_sdallocx17h<hash>E"
+  },
+  {
+   "offset": 279,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h<hash>E"
+  },
+  {
+   "offset": 397,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_ZN4base11je_sdallocx17h<hash>E"
+  },
+  {
+   "offset": 455,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h<hash>E"
+  },
+  {
+   "offset": 502,
+   "kind": 4,
+   "addend": -4,
+   "symbol": ".text._ZN4core3ptr64drop_in_place$LT$base..L1Map$LT$base..Address$C$$LP$$RP$$GT$$GT$17h<hash>E"
+  },
+  {
+   "offset": 510,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume"
+  },
+  {
+   "offset": 516,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+  }
+ ],
+ "records": [
+  {
+   "start": 66118752,
+   "end": 66119272,
+   "component": "l1-shared",
+   "name": "4wrap6accept",
+   "label": "l1-shared RawSignatureTracker vote accept (owner from callee and caller, see README Owner): signature vote accept wrapper: match add(t, signers, weights, set) { Some(_votes) => true, None => false } around the two-kind signature tracker add 0x368eeb0, dropping both vote maps inline; called by 0x3691520",
+   "source_offset": 0,
+   "source_body_sha256": "c5c27b03289da49e6b0cf552c41a4797106f3d5fd599fefa9f9ac0fe7d226b32",
+   "target_body_sha256": "4cd441a4552326266dbaf77864e39a645771e420eb4d19717f2e860c6734248a",
+   "bytes": 520,
+   "equal_outside_operands": 488,
+   "raw_difference_offsets": [
+    47,
+    48,
+    49,
+    50,
+    224,
+    225,
+    226,
+    227,
+    279,
+    280,
+    281,
+    282,
+    397,
+    398,
+    399,
+    400,
+    455,
+    456,
+    457,
+    458,
+    502,
+    503,
+    510,
+    511,
+    512,
+    513,
+    516,
+    517,
+    518,
+    519
+   ],
+   "relocations": [
+    {
+     "offset": 47,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x368eeb0",
+     "role": "callee"
+    },
+    {
+     "offset": 224,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "GOT slot -> 0x635de30"
+    },
+    {
+     "offset": 279,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x39094e0",
+     "role": "callee"
+    },
+    {
+     "offset": 397,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "GOT slot -> 0x635de30"
+    },
+    {
+     "offset": 455,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x39094e0",
+     "role": "callee"
+    },
+    {
+     "offset": 502,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x3f1c650",
+     "role": "callee"
+    },
+    {
+     "offset": 510,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63f0a50",
+     "role": "callee"
+    },
+    {
+     "offset": 516,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4c0",
+     "role": "GOT slot -> 0x1680cab"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "byte_flips_rejected": 520,
+  "omitted_operands_rejected": 8
+ }
+}

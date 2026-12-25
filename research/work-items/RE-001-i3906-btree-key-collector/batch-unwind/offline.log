@@ -1,0 +1,11 @@
+project 0x457c8dd raw 44 placed 59 flips rejected 59
+fill 0x3d3a20e raw 27 placed 35 flips rejected 35
+RE-001 #3906 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+Two builds identical. Full body sizes and LSDA rows [start,length,pad,action]
+project 472 488 [(109, 11, 413, 0), (120, 153, 0, 0), (273, 15, 418, 0), (288, 160, 0, 0), (448, 10, 466, 1), (458, 14, 0, 0)] [(101, 16, 429, 0), (117, 172, 0, 0), (289, 15, 434, 0), (304, 160, 0, 0), (464, 10, 482, 1), (474, 14, 0, 0)]
+fill 161 174 [(68, 11, 126, 0), (79, 82, 0, 0)] [(68, 11, 139, 0), (79, 95, 0, 0)]
+rest 157 157 None None
+set 849 849 None None
+producer 298 None [(98, 147, 247, 0), (250, 10, 292, 1), (260, 38, 0, 0)] None
+caller 481 None None None
+list drop 153/157 raw, 157/157 placed. Rejected narrow row, 157 bit changes and wrong fill pad.

@@ -1,0 +1,32 @@
+# RE-011-i3917-bridge-serde-name-arrays offline log (static analysis; neither ELF is executed)
+# Target artifacts/node/115/hl-node SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-011-i3917-bridge-serde-name-arrays/names.py --scan
+0x643e050 6 of run 6 ['Deposit', 'InvalidatedWithdrawal', 'RequestedWithdrawal', 'FinalizedWithdrawal', 'FinalizedValidatorSetUpdate', 'RequestedValidatorSetUpdateEvent'] referenced by 0x28641d0 0x2864770 0x2864d00 0x2864e60
+0x648a478 2 of run 2 ['i', 'a'] referenced by 0x44d4250
+0x648a528 6 of run 6 ['Deposit', 'InvalidatedWithdrawal', 'RequestedWithdrawal', 'FinalizedWithdrawal', 'FinalizedValidatorSetUpdate', 'RequestedValidatorSetUpdateEvent'] referenced by 0x4445a30 0x4445fd0 0x4446560 0x44466c0
+0x64bc6c0 6 of run 6 ['Deposit', 'InvalidatedWithdrawal', 'RequestedWithdrawal', 'FinalizedWithdrawal', 'FinalizedValidatorSetUpdate', 'RequestedValidatorSetUpdateEvent'] referenced by 0x5ae4080 0x5ae4620
+4 name arrays referenced only by bridge code windows; 2 distinct; 320 B; skipped {'a referencing function is not an untagged bridge window': 978}
+exit 0
+
+$ python3 research/work-items/RE-011-i3917-bridge-serde-name-arrays/names.py --build WORK/nab
+   Compiling bridge_name_arrays v0.1.0 (WORK/nab)
+    Finished `release` profile [optimized] target(s) in 0.08s
+exit 0
+
+$ python3 research/work-items/RE-011-i3917-bridge-serde-name-arrays/names.py --objects WORK/nab
+probe name arrays 2 for 4 #115 records
+exit 0
+
+$ python3 research/work-items/RE-011-i3917-bridge-serde-name-arrays/names.py --verify
+0x643e050 96 B raw_equal True ['Deposit', 'InvalidatedWithdrawal', 'RequestedWithdrawal', 'FinalizedWithdrawal', 'FinalizedValidatorSetUpdate', 'RequestedValidatorSetUpdateEvent']
+0x648a478 32 B raw_equal True ['i', 'a']
+0x648a528 96 B raw_equal True ['Deposit', 'InvalidatedWithdrawal', 'RequestedWithdrawal', 'FinalizedWithdrawal', 'FinalizedValidatorSetUpdate', 'RequestedValidatorSetUpdateEvent']
+0x64bc6c0 96 B raw_equal True ['Deposit', 'InvalidatedWithdrawal', 'RequestedWithdrawal', 'FinalizedWithdrawal', 'FinalizedValidatorSetUpdate', 'RequestedValidatorSetUpdateEvent']
+4 of 4 arrays raw-equal, 320 B
+exit 0
+
+$ python3 research/work-items/RE-011-i3917-bridge-serde-name-arrays/names.py --register
+registered 4 data windows 320 B
+exit 0
+

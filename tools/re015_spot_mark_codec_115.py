@@ -70,6 +70,16 @@ def sx(value, bits):
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -80,12 +90,14 @@ class Image:
         self.rela = rela[0]
 
     def section_of(self, va):
+        _require_fields(self, 'secs')
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        _require_fields(self, 'secs', 'data')
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
@@ -93,6 +105,7 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        _require_fields(self, 'rela', 'data')
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
@@ -190,6 +203,8 @@ def decode(image, va):
         to_reg = op in (0x03, 0x0b, 0x2b, 0x33, 0x3b, 0x8b, 0x8d, 0x63)
         if op == 0x88:
             kw['size'] = 1
+            if not rex and ((reg & 7) >= 4 or (rm[0] == 'reg' and rm[1] >= 4)):
+                raise Reject('legacy high-byte register at 0x%x' % va)
         if op == 0x63:
             if not w:
                 raise Reject('movsxd without REX.W at 0x%x' % va)
@@ -199,12 +214,12 @@ def decode(image, va):
         names = {0: 'add', 1: 'or', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
         if sub not in names:
             raise Reject('unsupported group-1 form at 0x%x' % va)
-        v = sx(imm(1), 8) if op == 0x83 else sx(imm(4), 32)
+        v = sx(imm(1), 8) if op == 0x83 else sx(imm(2), 16) if opsize16 and not w else sx(imm(4), 32)
         kw.update(op=names[sub], rm=rm, imm=v, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        v = imm(8) if w else imm(2) if opsize16 else imm(4)
+        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 2 if opsize16 else 4)
     elif not two and 0xb0 <= op <= 0xb7:
         if not rex and op >= 0xb4:
             raise Reject('legacy high-byte register at 0x%x' % va)
@@ -214,15 +229,19 @@ def decode(image, va):
         if sub != 0:
             raise Reject('unsupported c6/c7 form at 0x%x' % va)
         if op == 0xc6:
+            if not rex and rm[0] == 'reg' and rm[1] >= 4:
+                raise Reject('legacy high-byte register at 0x%x' % va)
             kw.update(op='mov', rm=rm, imm=imm(1), size=1, ext='imm')
         else:
-            n = 2 if opsize16 else 4
+            n = 2 if opsize16 and not w else 4
             v = imm(n)
             if w:
                 v = u64(sx(v, 32))
             kw.update(op='mov', rm=rm, imm=v, ext='imm')
     elif two and op == 0x0fb6:
         reg, rm, _ = modrm()
+        if not rex and rm[0] == 'reg' and rm[1] >= 4:
+            raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
     elif not two and op in (0x74, 0x75, 0x72, 0x73, 0x76, 0x77, 0xeb):
         rel = sx(imm(1), 8)
@@ -363,7 +382,7 @@ class Machine:
                 else:
                     self.put(ins.rm, self.regs[ins.reg], size)
             elif op == 'movimm':
-                self.put(('reg', ins.reg), ins.imm, max(size, 4) if size != 1 else 1)
+                self.put(('reg', ins.reg), ins.imm, size)
             elif op == 'lea':
                 self.put(('reg', ins.reg), self.ea(ins.rm), size)
             elif op == 'movsxd':
@@ -457,8 +476,8 @@ def linear(image, entry, end):
 # ---------------------------------------------------------------- reconstruction
 
 def recon_tag_name(tag):
-    if type(tag) is not int:
-        raise ValueError('recon_tag_name requires exact int tag')
+    if type(tag) is not int or not 0 <= tag <= 255:
+        raise ValueError('recon_tag_name requires exact int tag byte')
     """Arm selection of the serializers: 0 -> Spot, 1 -> Mark, any other byte -> ExternalPerp."""
     return NAMES[tag] if tag < 2 else NAMES[2]
 
@@ -466,6 +485,8 @@ def recon_tag_name(tag):
 def recon_serialize(tag, cap, length):
     if type(tag) is not int or type(cap) is not int or type(length) is not int:
         raise ValueError('recon_serialize requires exact int tag/cap/length')
+    if not 0 <= length <= cap:
+        raise ValueError('recon_serialize requires 0 <= length <= cap')
     """Reconstruction of the serializer: msgpack fixstr of the arm's name appended to a Vec<u8>.
 
     Returns (appended bytes, grow calls as (length, additional), final length, result word).
@@ -832,7 +853,28 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     f = result['functions']
     keys = list(f[0].keys())
     return {

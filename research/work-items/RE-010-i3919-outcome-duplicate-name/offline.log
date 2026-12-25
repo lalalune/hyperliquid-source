@@ -1,0 +1,203 @@
+$ python3 -B research/work-items/RE-010-i3919-outcome-duplicate-name/verify.py   (stdout; cargo warnings on stderr dropped)
+RE-010-i3919-outcome-duplicate-name a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected check_duplicate opcode +0 - difference outside relocation fields
+rejected check_duplicate target +100 - difference outside relocation fields
+rejected check_duplicate target end - difference outside relocation fields
+rejected check_duplicate short - extent
+rejected check_duplicate placed - unplaced field
+rejected check_duplicate missing relocation - relocation layout
+rejected check_duplicate other callee - source symbol at +326: <indexmap::map::core::IndexMapCore<u64, outcome_dup::Outcome>>::get_index_of::<u64>
+rejected check_duplicate other line - Location line and column at +568
+check_duplicate object 554157415641554154534881ec9800000048897c24084c8b4a30488b42384531c0488b7a404989c24885c0410f95c074044c8b524848c7442440010000004c894c24484c8944245048c744245800000000488944246048897c24684c8944247048c74424780000000048898424800000004889bc24880000004c89942490000000488d86900000004889442430488b41084889442418488b6910488b41204889442410488b59284c8bb6980000004c8ba6a0000000488b86c80000004889442428488b86d00000004889442420b801000000eb116666662e0f1f840000000000488b4424404883f802741b31c94883f8010f95c101c9488b54244848894c24404883f8017421837c2450020f8408010000488d7c2450e8000000004885c00f84f5000000488b1048895424384983fc01745e4d85e40f84ce000000488b7c2428488b742420e800000000488b7c24304889c6488d542438e800000000a8010f84a50000004c39e20f83c80000004d85f60f8493000000488d049248c1e0054c01f0483968500f8555ffffffeb190f1f00493b969800000075704c89f0483968500f853affffff4c8b7860488b78484c8b6868488b7424184889eaff15000000004939dd0f8517ffffff85c00f850fffffff4c89ff488b7424104889daff150000000085c00f85f6feffff488b44240866c7009101488d0d000000004889480848c7401026000000eb1a488b44240866c7009301c6400208eb0a488b44240866c700a2014881c4980000005b415c415d415e415f5dc3488d05000000004889d74c89e64889c2ff1500000000
+check_duplicate target 554157415641554154534881ec9800000048897c24084c8b4a30488b42384531c0488b7a404989c24885c0410f95c074044c8b524848c7442440010000004c894c24484c8944245048c744245800000000488944246048897c24684c8944247048c74424780000000048898424800000004889bc24880000004c89942490000000488d86900000004889442430488b41084889442418488b6910488b41204889442410488b59284c8bb6980000004c8ba6a0000000488b86c80000004889442428488b86d00000004889442420b801000000eb116666662e0f1f840000000000488b4424404883f802741b31c94883f8010f95c101c9488b54244848894c24404883f8017421837c2450020f8408010000488d7c2450e825a6bbff4885c00f84f5000000488b1048895424384983fc01745e4d85e40f84ce000000488b7c2428488b742420e816ceb000488b7c24304889c6488d542438e8c47d2c00a8010f84a50000004c39e20f83c80000004d85f60f8493000000488d049248c1e0054c01f0483968500f8555ffffffeb190f1f00493b969800000075704c89f0483968500f853affffff4c8b7860488b78484c8b6868488b7424184889eaff15d8548d024939dd0f8517ffffff85c00f850fffffff4c89ff488b7424104889daff15b6548d0285c00f85f6feffff488b44240866c7009101488d0dae0ebbfc4889480848c7401026000000eb1a488b44240866c7009301c6400208eb0a488b44240866c700a2014881c4980000005b415c415d415e415f5dc3488d05949588024889d74c89e64889c2ff1575508d02
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "check_duplicate",
+      "component": "exchange",
+      "start": 62956384,
+      "end": 62956971,
+      "symbol": "<outcome_dup::State>::check_duplicate",
+      "source_sha256": "952a9cb9f1abf046319648fbbd743b3725b6d1cf8e376e3824e528adb14af797",
+      "target_body_sha256": "7432de525e9f7443ad2b479fd1ba6a6695100eca6f7c735eadf4762b0deb3029",
+      "raw_equal": 557,
+      "non_relocation_equal": 555,
+      "differing_offsets": [
+        279,
+        280,
+        281,
+        282,
+        326,
+        327,
+        328,
+        344,
+        345,
+        346,
+        444,
+        445,
+        446,
+        447,
+        478,
+        479,
+        480,
+        481,
+        503,
+        504,
+        505,
+        506,
+        568,
+        569,
+        570,
+        571,
+        583,
+        584,
+        585,
+        586
+      ],
+      "got_slot": 105807440,
+      "callers": [
+        46533863,
+        90035223,
+        90037143
+      ],
+      "caller_fdes": [
+        [
+          46532576,
+          46534495
+        ],
+        [
+          90033936,
+          90035855
+        ],
+        [
+          90035856,
+          90037775
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 279,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 478,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 503,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 568,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 279,
+          "source": "<alloc::collections::btree::map::Iter<u64, alloc::collections::btree::set_val::SetValZST> as core::iter::traits::iterator::Iterator>::next",
+          "target": "direct call to FDE 0x37c4aa0..0x37c4c77"
+        },
+        {
+          "offset": 326,
+          "source": "<indexmap::map::IndexMap<u64, outcome_dup::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 0x47172c0..0x4717433"
+        },
+        {
+          "offset": 344,
+          "source": "<indexmap::map::core::IndexMapCore<u64, outcome_dup::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 0x3ed2280..0x3ed2374"
+        },
+        {
+          "offset": 444,
+          "source": "bcmp",
+          "target": "GOT 0x64df9f8 -> GLOB_DAT bcmp"
+        },
+        {
+          "offset": 478,
+          "source": "bcmp",
+          "target": "GOT 0x64df9f8 -> GLOB_DAT bcmp"
+        },
+        {
+          "offset": 503,
+          "source": "compiler data, 24 bytes",
+          "target": "literal 0x7bb409: duplicate outcome name and description"
+        },
+        {
+          "offset": 568,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 583,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "503": "6475706c6963617465206f7574636f6d65206e616d652061",
+        "568": "00000000000000005e00000000000000fa0200001a000000"
+      }
+    }
+  ]
+}
+check_duplicate: 557/587 raw equal, 555/555 outside relocation fields
+exit 0
+
+$ CARGO_TARGET_DIR=work/od cargo +1.95.0 test --release --offline --locked --manifest-path research/work-items/RE-010-i3919-outcome-duplicate-name/Cargo.toml   (test lines)
+test tests::layout_matches_node ... ok
+test tests::duplicate_missing_and_ok ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B research/work-items/RE-010-i3919-outcome-duplicate-name/sweep.py
+best           built 587 B, 134 instructions (target 587 B, 134); differing lines 0
+inline_iter    built 587 B, 135 instructions (target 587 B, 134); differing lines 15
+map_get        built 587 B, 132 instructions (target 587 B, 134); differing lines 6
+result_helper  built 595 B, 135 instructions (target 587 B, 134); differing lines 37
+string_eq      built 569 B, 132 instructions (target 587 B, 134); differing lines 104
+string_bitand  built 596 B, 141 instructions (target 587 B, 134); differing lines 59
+new_first      built 587 B, 134 instructions (target 587 B, 134); differing lines 14
+exit 0
+
+$ python3 tests/test_outcome_duplicate_name_115.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 6.492s
+
+OK
+exit 0

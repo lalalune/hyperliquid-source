@@ -1,0 +1,9 @@
+$ build.sh OUT
+$ packet.py --rebuild
+rebuild: all 1 distinct compiled bodies reproduced
+$ packet.py --check
+    2 functions   2026 bytes  book user state written through its wire form, map with keys b, r, U, u; rmp-serde 1.3.0 to_vec_named, &mut Serializer<&mut FallibleWriter> (layout stand-in types), perp copy
+    2 functions   2026 bytes  book user state written through its wire form, map with keys b, r, U, u; rmp-serde 1.3.0 to_vec_named, &mut Serializer<&mut FallibleWriter> (layout stand-in types), spot copy
+check: 4 functions, 4052 bytes, 3750 raw-equal, 0 differences outside 88 relocation fields
+operands: {'registered': 36, 'equal': 52} ; controls: 212 one-bit changes and 4 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields

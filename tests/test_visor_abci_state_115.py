@@ -139,5 +139,52 @@ class VisorAbciStateTests(unittest.TestCase):
         self._rejects(self._patch(0x4564d0 + 15, b'E'))
 
 
+
+class ExactTypeControls(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        for args in ((bytearray(64), []), (bytes(64), FdesList())):
+            with self.assertRaises(ValueError):
+                packet.bind(*args)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+
+
+
+class VisorAbciStateRenderCycleTest(unittest.TestCase):
+    def test_render_refuses_cyclic_evidence(self):
+        # Exact shapes were checked recursively with no cycle
+        # tracking, so a cyclic exact dict/list died with
+        # RecursionError, not ValueError.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
+
+class VisorAbciStateSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}),
+                         b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
 if __name__ == '__main__':
     unittest.main()

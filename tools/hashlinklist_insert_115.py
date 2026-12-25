@@ -35,6 +35,12 @@ Assumptions (recorded explicitly, see the work-item README):
 - std::string storage/SSO is not modeled; only string contents.
 """
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 MASK = (1 << 64) - 1
 M32 = (1 << 32) - 1
 
@@ -46,6 +52,11 @@ _K2 = 0x1CAD21F72C81017C
 _K3 = 0xDB979083E96DD4DE
 _K4 = 0x1F67B3B7A4A44072
 _EMPTY_HASH = 0x5342C3010FE1DD04
+
+
+def _is_null_qword(value):
+    # 0x605fa19 / 0x605fa97 / 0x605fac1 / 0x605fbb0 / 0x5fceff8: test %reg,%reg; je.
+    return value is None or (type(value) is int and (value & MASK) == 0)
 
 
 def _exact(value, name, mask=MASK):
@@ -75,6 +86,7 @@ def _bytes_like(value, name):
 
 def _mum(a, b):
     """128-bit multiply; returns (lo, hi) of a*b."""
+    _require_fields('MASK', '_exact')
     p = _exact(a, "hash operand") * _exact(b, "hash operand")
     return p & MASK, (p >> 64) & MASK
 
@@ -82,6 +94,7 @@ def _mum(a, b):
 def _fin(x):
     """Shared hash finalizer: y = x ^ (x >> 37); z = y * _FIN_MUL;
     return z ^ (z >> 32)."""
+    _require_fields('MASK', '_FIN_MUL', '_exact')
     x = _exact(x, "hash value")
     y = (x ^ (x >> 37)) & MASK
     z = (y * _FIN_MUL) & MASK
@@ -89,6 +102,7 @@ def _fin(x):
 
 
 def _read64(data, off):
+    _require_fields('_bytes_like')
     data = _bytes_like(data, "read buffer")
     if type(off) is not int or off < 0 or off + 8 > len(data):
         raise ValueError("qword read out of range")
@@ -96,6 +110,7 @@ def _read64(data, off):
 
 
 def _read32(data, off):
+    _require_fields('_bytes_like')
     data = _bytes_like(data, "read buffer")
     if type(off) is not int or off < 0 or off + 4 > len(data):
         raise ValueError("dword read out of range")
@@ -108,6 +123,7 @@ def hash64(data):
     Returns the 64-bit hash. Raises ValueError for len > 128
     (helpers 0x61c2890 / 0x61c3230, outside the modeled FDE).
     """
+    _require_fields('MASK', '_EMPTY_HASH', '_GOLDEN', '_K1', '_K2', '_K3', '_K4', '_bytes_like', '_fin', '_mum', '_read32', '_read64')
     data = _bytes_like(data, "hash input")
     n = len(data)
     if n > 128:
@@ -130,7 +146,10 @@ def hash64(data):
     if n <= 16:
         a = _read64(data, 0) ^ _K1
         b = _read64(data, n - 8) ^ _K2
-        lo, hi = _mum((a + n) & MASK, b)
+        # 0x61c38d3 copies the first lane into rax before 0x61c38d6
+        # adds the length to rcx, so the 0x61c38d9 mul sees the lane
+        # without the length; only the sum carries it.
+        lo, hi = _mum(a, b)
         return _fin((a + n + b + (lo ^ hi)) & MASK)
     seed = (n * _GOLDEN) & MASK
     if n <= 32:
@@ -166,6 +185,7 @@ def hash64(data):
 
 def encode_varint32(value):
     """LEB128 varint32 encoding (the inverse of 0x61bd4f0)."""
+    _require_fields('M32', '_exact')
     out = bytearray()
     v = _exact(value, "varint32 value", M32)
     while True:
@@ -187,6 +207,7 @@ def decode_varint32(buf, start=0, limit=None):
     as a Python sentinel. The native decoder returns a null pointer
     without storing. Both insert calls pre-zero their dword output.
     """
+    _require_fields('M32', '_bytes_like')
     buf = _bytes_like(buf, "varint buffer")
     if type(start) is not int or start < 0:
         raise ValueError("varint start must be an exact offset")
@@ -223,6 +244,7 @@ def hex_encode(data, uppercase=True):
     uppercase=True (flag 1): each byte becomes two UPPERCASE hex
     digits. uppercase=False (flag 0): the raw bytes are copied.
     """
+    _require_fields('_bytes_like', '_exact')
     data = _bytes_like(data, "hex input")
     # The flag is one byte: 0x100 reads as the raw-copy arm.
     if type(uppercase) is bool:
@@ -270,6 +292,7 @@ def run_transform_chain(nodes, key):
     builds its stack pairs (rsp+0x30..0x108) and 0x5e9af30 builds
     its own.
     """
+    _require_fields('ChainExhausted', '_bytes_like')
     key = _bytes_like(key, "key")
     length = len(key)
     for k, node in enumerate(nodes):
@@ -292,6 +315,7 @@ def compare_records(a_key, b_key):
     of the caller-supplied key object. Returns negative / zero /
     positive like the binary's comparator.
     """
+    _require_fields('_bytes_like')
     a_key = _bytes_like(a_key, "a key")
     b_key = _bytes_like(b_key, "b key")
     if a_key < b_key:
@@ -309,40 +333,47 @@ class Record(object):
     """
 
     def __init__(self, key):
+        _require_fields('_bytes_like')
         self.key = _bytes_like(key, "record key")
         self.next = None
 
     @property
     def encoded(self):
+        _require_fields('_field', 'encode_varint32')
         key = _field(self, "key")
         return encode_varint32(len(key)) + key
 
     def __repr__(self):
+        _require_fields('_field')
         return "Record(%r)" % (_field(self, "key"),)
 
 
 class CountNode(object):
     """A bucket's 0x10-byte head: next = first key record,
-    count = keys in the chain (incremented per insert)."""
+    count = keys in the chain (32-bit dword at +0x08)."""
 
     def __init__(self, first, count=1):
+        _require_fields('M32', '_exact')
         self.next = first
-        self.count = _exact(count, "chain count")
+        self.count = _exact(count, "chain count", M32)
 
 
 class IndexNode(object):
     """A converted bucket: 0x48-byte block; next is itself
-    (the binary's *(node) == node marker), count tracks entries,
-    index holds the key records in comparator order."""
+    (the binary's *(node) == node marker), count (32-bit dword at
+    +0x08) tracks entries, index holds the key records in
+    comparator order."""
 
     def __init__(self, count):
+        _require_fields('M32', '_exact')
         self.next = self
-        self.count = _exact(count, "index count")
+        self.count = _exact(count, "index count", M32)
         self.index = []
 
     def insert(self, record):
         """Insert one record into the sub-index, ordered by the
         comparator (the observable contract of 0x605f340)."""
+        _require_fields('_field', 'compare_records')
         index = _field(self, "index")
         keys = [_field(r, "key") for r in index]
         record_key = _field(record, "key")
@@ -367,17 +398,20 @@ class HashLinkListRep(object):
 
     def __init__(self, bucket_count, convert_threshold=3, log_threshold=0,
                  transform_nodes=(), terminal=None, log_sink=None):
-        # Counts/thresholds are qword fields at +0x10/+0x20/+0x40;
-        # log_threshold keeps its signed reading (<= 0 disables).
+        # bucket_count (+0x10) is a 64-bit qword; convert_threshold (+0x20,
+        # uint32_t clamped >= 3 at 0x605eb7c..0x605ebaf) and log_threshold
+        # (+0x40, int32_t at 0x605eb76..0x605eb91, <= 0 disables) are 32-bit
+        # dwords.
+        _require_fields('M32', '_exact')
         self.bucket_count = _exact(bucket_count, "bucket count")
         if self.bucket_count == 0:
             raise ValueError("bucket count must be nonzero")
         self.convert_threshold = max(
-            _exact(convert_threshold, "convert threshold"), 3)
-        # Signed qword: wide spellings wrap at 64 bits.
-        wrapped = _exact(log_threshold, "log threshold")
-        self.log_threshold = (wrapped - (1 << 64)
-                              if wrapped >= (1 << 63) else wrapped)
+            _exact(convert_threshold, "convert threshold", M32), 3)
+        # Signed 32-bit dword: wide spellings wrap at 32 bits.
+        wrapped = _exact(log_threshold, "log threshold", M32)
+        self.log_threshold = (wrapped - (1 << 32)
+                              if wrapped >= (1 << 31) else wrapped)
         self.transform_nodes = list(transform_nodes)
         if terminal is not None:
             # The chain ends in its terminal transform; appending it
@@ -389,6 +423,7 @@ class HashLinkListRep(object):
 
     def _bucket_index(self, key):
         """Hash the transformed key, bucket = (count * hash) >> 64."""
+        _require_fields('MASK', '_bytes_like', '_exact', '_field', 'hash64', 'run_transform_chain')
         transformed, tlen = run_transform_chain(
             _field(self, "transform_nodes"), key)
         transformed = _bytes_like(transformed, "transformed key")
@@ -418,57 +453,59 @@ class HashLinkListRep(object):
         The record's .next is set exactly as the binary sets
         *(arg2): the following chain node, or None for a fresh head.
         """
+        _require_fields('CountNode', 'IndexNode', 'M32', 'Record', '_exact', '_field', '_is_null_qword', 'compare_records', 'hex_encode')
         key = _field(record, "key")
         bucket, _tkey = self._bucket_index(key)
         buckets = _field(self, "buckets")
         head = buckets[bucket]
-        if head is None:
+        if _is_null_qword(head):
             record.next = None
             buckets[bucket] = record
             return ("empty-bucket", bucket)
-        if isinstance(head, Record) and _field(head, "next") is None:
+        if isinstance(head, Record) and _is_null_qword(_field(head, "next")):
             # Second insert into a bare-head bucket: wrap it in a
             # 0x10-byte count node (count 1), then fall through.
             head = CountNode(head, 1)
             buckets[bucket] = head
         if isinstance(head, IndexNode):
+            # 0x605fb30..0x605fb43: 32-bit dword increment.
             head.count = (_exact(_field(head, "count"),
-                                 "index count") + 1) & MASK
+                                 "index count", M32) + 1) & M32
             head.insert(record)
             return ("sub-index-insert", bucket)
         # Plain chain head: a CountNode. Threshold checks run on the
-        # pre-insert count, then the count increments. Stored
-        # count/thresholds are re-read exactly before comparing.
-        head_count = _exact(_field(head, "count"), "chain count")
+        # pre-insert 32-bit count (0x605fa52..0x605fa89), then the count
+        # increments as a 32-bit dword.
+        head_count = _exact(_field(head, "count"), "chain count", M32)
         convert_threshold = _exact(_field(self, "convert_threshold"),
-                                   "convert threshold")
+                                   "convert threshold", M32)
         log_wrapped = _exact(_field(self, "log_threshold"),
-                             "log threshold")
-        log_threshold = (log_wrapped - (1 << 64)
-                         if log_wrapped >= (1 << 63) else log_wrapped)
+                             "log threshold", M32)
+        log_threshold = (log_wrapped - (1 << 32)
+                         if log_wrapped >= (1 << 31) else log_wrapped)
         if log_threshold > 0 and head_count == log_threshold:
             log_sink = _field(self, "log_sink")
-            if log_sink is not None:
-                log_sink(bucket, _field(head, "count"),
+            if not _is_null_qword(log_sink):
+                log_sink(bucket, head_count,
                               hex_encode(key, uppercase=True))
         if head_count == convert_threshold:
-            index = IndexNode(_field(head, "count") + 1)
+            # 0x605fb8d..0x605fba8: 32-bit dword increment into IndexNode+0x08.
+            index = IndexNode((head_count + 1) & M32)
             node = _field(head, "next")
-            while node is not None:
+            while not _is_null_qword(node):
                 index.insert(node)
                 node = _field(node, "next")
             index.insert(record)
             buckets[bucket] = index
             return ("converted", bucket)
-        head.count = (_exact(_field(head, "count"),
-                             "chain count") + 1) & MASK
+        head.count = (head_count + 1) & M32
         # Ordered splice: walk from head.next comparing each node's
         # key against the DECODED key via slot 0x10; splice the
         # record before the first node that compares >= 0, or at
         # the end when the chain runs out.
         prev = None
         cur = _field(head, "next")
-        while cur is not None:
+        while not _is_null_qword(cur):
             if compare_records(_field(cur, "key"), key) >= 0:
                 break
             prev = cur

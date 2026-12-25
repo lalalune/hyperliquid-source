@@ -38,8 +38,8 @@ class Re007AdlRankingPacketTest(unittest.TestCase):
         self.assertEqual(result["fixtures"], 12)
         self.assertEqual(result["not_run"], 12)
         self.assertFalse(result["execution_authorized"])
-        self.assertEqual(result["evidence_files_checked"], 8)
-        self.assertEqual(result["snapshot_evidence_files"], 1)
+        self.assertEqual(result["evidence_files_checked"], 6)
+        self.assertEqual(result["snapshot_evidence_files"], 3)
         self.assertGreater(result["byte_window_files_checked"], 1)
         # An LFS pointer where LFS was not fetched; the authenticated target ELF where it was (CI).
         self.assertIn(result["artifact_kind"], ("git_lfs_pointer", "elf"))
@@ -167,6 +167,40 @@ class Re007AdlRankingPacketTest(unittest.TestCase):
                 verify.verify_progress(root, census, None)
             (root / "docs/PROGRESS.md").write_text("| [RE-007-x](x) | other |\n", encoding="utf-8")
             verify.verify_progress(root, census, None)
+            # A row of another function may name the FDE as its caller; a row over any part of it may not.
+            for extent, held in (("0x3ec1350..0x3ec1599", True), ("0x4472001..0x4472010", True),
+                                 ("0x446c200..0x4472001", False), ("0x4472000..0x4472010", False)):
+                (root / "docs/PROGRESS.md").write_text(
+                    f"| [callee of 0x446c200](../RE-007-x) | `{extent}` | rebuild | 1/2 |\n", encoding="utf-8")
+                if held:
+                    verify.verify_progress(root, census, None)
+                    continue
+                with self.assertRaisesRegex(verify.VerificationError, "re007_rows_0x446c200; the boundary gap"):
+                    verify.verify_progress(root, census, None)
+
+    def test_live_inventory_must_still_map_the_fde(self) -> None:
+        live = (REPO_ROOT / verify.INVENTORY / "inventory.tsv").read_text(encoding="utf-8")
+        row = next(line for line in live.splitlines() if line.startswith("0x446c200\t"))
+        with tempfile.TemporaryDirectory() as tmp:
+            table = Path(tmp) / verify.INVENTORY / "inventory.tsv"
+            table.parent.mkdir(parents=True)
+            # Other rows may change with a refresh; this one may not.
+            table.write_text(live.replace("0x17db620", "0x17db621"), encoding="utf-8")
+            verify.verify_inventory(Path(tmp))
+            for old, new in (("0x4472001", "0x4472000"), ("confirmed-location", "lead"),
+                             ("clearinghouse/clearinghouse.rs", "clearinghouse/user_state.rs"), (row, "")):
+                self.assertIn(old, row)
+                table.write_text(live.replace(row, row.replace(old, new)), encoding="utf-8")
+                with self.assertRaisesRegex(verify.VerificationError, "no longer maps 0x446c200"):
+                    verify.verify_inventory(Path(tmp))
+
+    def test_registered_window_inside_the_fde_rejected(self) -> None:
+        self.assertEqual((verify.ADL_START, verify.ADL_END), (0x446C200, 0x4472001))
+        outside = [{"id": "a", "start": 0x446C1F0, "end": 0x446C200}, {"id": "b", "start": 0x4472001, "end": 0x4472010}]
+        verify.verify_no_overlap(outside, PACKET)
+        for start, end in ((0x446C200, 0x4472001), (0x446D000, 0x446D010), (0x4472000, 0x4472010)):
+            with self.assertRaisesRegex(verify.VerificationError, "overlap detected"):
+                verify.verify_no_overlap(outside + [{"id": "c", "start": start, "end": end}], PACKET)
 
     def test_progress_snapshot_is_pinned_to_the_census_commit(self) -> None:
         census = json.loads((PACKET / "census.json").read_text(encoding="utf-8"))
@@ -185,12 +219,17 @@ class Re007AdlRankingPacketTest(unittest.TestCase):
                 verify.verify_repo_evidence(REPO_ROOT, census)
         finally:
             verify.snapshot_blob = original
-        # A snapshot entry must name the census commit.
-        for item in census["evidence_files"]:
-            if item["path"] == "docs/PROGRESS.md":
-                item["snapshot_commit"] = "0" * 40
-        with self.assertRaisesRegex(verify.VerificationError, "must name the census commit"):
-            verify.verify_repo_evidence(REPO_ROOT, census)
+        # Every snapshot entry must name the census commit.
+        verify.snapshot_blob = lambda *args: None
+        try:
+            for path in verify.SNAPSHOT_EVIDENCE_PATHS:
+                item, = (item for item in census["evidence_files"] if item["path"] == path)
+                commit, item["snapshot_commit"] = item["snapshot_commit"], "0" * 40
+                with self.assertRaisesRegex(verify.VerificationError, "must name the census commit"):
+                    verify.verify_repo_evidence(REPO_ROOT, census)
+                item["snapshot_commit"] = commit
+        finally:
+            verify.snapshot_blob = original
 
 
 if __name__ == "__main__":

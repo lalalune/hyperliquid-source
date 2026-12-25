@@ -33,6 +33,15 @@ class CodecTests(unittest.TestCase):
             self.assertEqual((rows[start]["end"] - start, len(same)), (size, copies))
             self.assertIn(name, rows[start]["symbol"])
 
+    def test_peer_result_drops(self):
+        """#11364: the three drops that tail-call 0x3f3b450 are named after the Peer tuple of decode.rs."""
+        rows = {r["start"]: r for r in self.doc["records"]}
+        peer = "Result$LT$$LP$alloc..string..String$C$alloc..string..String$C$core..option..Option"
+        for start in (0x3F1B650, 0x3F219A0, 0x3F25BD0):
+            self.assertIn(peer, rows[start]["symbol"])
+            self.assertEqual((rows[start]["end"] - start, rows[start]["crate"]), (123, "serde_json"))
+        self.assertEqual(self.m["PEER"][0], {0x3F1B650, 0x3F219A0, 0x3F25BD0})
+
     def test_changed_instruction_extent_or_mask(self):
         row = self.doc["records"][0]
         masked = {f["offset"] + i for f in row["relocations"] for i in range(4)}

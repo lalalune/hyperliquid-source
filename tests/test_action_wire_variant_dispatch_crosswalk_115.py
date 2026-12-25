@@ -93,5 +93,50 @@ class ActionWireVariantDispatchCrosswalkTests(unittest.TestCase):
         self.assertEqual(first, second)
 
 
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(packet.Image)
+        img.data = bytes(256)
+        img.file_sections = [dict(type=1, address=0x1000, size=256, offset=0, name=".text")]
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.offset(0x1000, 4), 0)
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        for field, call in (("file_sections", lambda i: i.offset(0x1000, 4)),
+                            ("data", lambda i: i.read(0x1000, 4))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(packet.EvidenceError, "load_image"):
+            packet.load_image(Path('\ud800'))
+        with self.assertRaisesRegex(packet.EvidenceError, "load_image"):
+            packet.load_image('')
+        with self.assertRaisesRegex(packet.EvidenceError, "read_variants"):
+            packet.read_variants(Path('\ud800'))
+        with self.assertRaisesRegex(packet.EvidenceError, "read_variants"):
+            packet.read_variants('')
+        with self.assertRaisesRegex(packet.EvidenceError, "malformed"):
+            packet.check_image(None, [{'rust_variant': '\ud800'}])
+        with self.assertRaisesRegex(packet.EvidenceError, "write_packet"):
+            packet.write_packet(Path('\ud800'))
+        with self.assertRaisesRegex(packet.EvidenceError, "write_packet"):
+            packet.write_packet('')
+        with self.assertRaisesRegex(packet.EvidenceError, "main"):
+            packet.main(['\ud800'])
+        with self.assertRaisesRegex(packet.EvidenceError, "main"):
+            packet.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            packet.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

@@ -40,8 +40,11 @@ def _exact(value, name, mask=0xFFFFFFFF):
 
 def _index(value, length):
     # A slot index: exact, and never a from-the-end spelling.
+    # The refusal is static: formatting the refused value with
+    # %r would let a raising __repr__ leak its own exception in
+    # place of this IndexError.
     if type(value) is not int or value < 0 or value >= length:
-        raise IndexError("slot index out of range: %r" % (value,))
+        raise IndexError("slot index out of range")
     return value
 
 
@@ -67,7 +70,7 @@ class SsoList:
 
     def address_kind(self, i):
         if type(i) is not int or i < 0:
-            raise IndexError("slot index out of range: %r" % (i,))
+            raise IndexError("slot index out of range")
         return "inline" if i <= INLINE_CAPACITY - 1 else "heap"
 
     def slot(self, i):
@@ -174,8 +177,13 @@ def adjust_heap(container, first, hole, length, value, key, tiebreak):
     # from higher nodes assume the subtree below them is a heap.
     while hole > top:
         parent = (hole - 1) // 2
-        if less_than(value, container.slot(first + parent),
-                     key, tiebreak):
+        # __push_heap moves a parent down only when it is strictly
+        # less than the value: an equal parent (same key, tiebreak
+        # bit clear both ways) stays above the value. Testing
+        # "not value < parent" instead also moved equal parents
+        # down, lifting the value past elements it merely ties.
+        if not less_than(container.slot(first + parent), value,
+                         key, tiebreak):
             break
         container.store(first + hole,
                         container.slot(first + parent))
@@ -204,9 +212,9 @@ def introsort_loop(container, lo, hi, depth, key, tiebreak):
     """The 0x5d4c1c0 loop: ranges of 16 or fewer are left for the
     insertion-sort tail; a zero depth falls back to heapsort;
     otherwise the median pivot is selected, the range is
-    partitioned, the left half recurses and the right half is
-    processed the same way (the binary tail-loops the right half;
-    the model recurses, which orders the same way)."""
+    partitioned, the right half [cut, hi) recurses through the
+    self-call at 0x5d4c682 and the left half [lo, cut) is processed
+    by the tail loop back to 0x5d4c239."""
     while hi - lo > THRESHOLD:
         if depth == 0:
             heapsort(container, lo, hi, key, tiebreak)
@@ -214,8 +222,8 @@ def introsort_loop(container, lo, hi, depth, key, tiebreak):
         depth -= 1
         median_to_first(container, lo, hi, key, tiebreak)
         cut = partition(container, lo, hi, key, tiebreak)
-        introsort_loop(container, lo, cut, depth, key, tiebreak)
-        lo = cut
+        introsort_loop(container, cut, hi, depth, key, tiebreak)
+        hi = cut
 
 
 def unguarded_linear_insert(container, index, key, tiebreak):

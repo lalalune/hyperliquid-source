@@ -1,0 +1,33 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-008-i3928-l1map-extend-from-iter-115/verify.py
+from_iter_addr_pair: 0x3c6d480..0x3c6d61c 412 bytes, 384 raw equal, 380/380 outside 8 relocations
+from_iter_u64_drop32: 0x3c6d620..0x3c6d7a5 389 bytes, 344 raw equal, 337/337 outside 13 relocations
+from_iter_addr_set: 0x3c6d7b0..0x3c6d93a 394 bytes, 366 raw equal, 362/362 outside 8 relocations
+from_iter_u64_vec_row: 0x3c6d940..0x3c6dabb 379 bytes, 334 raw equal, 327/327 outside 13 relocations
+controls rejected: 1406 byte changes, 42 destinations, 5 source edits
+$ python3 research/work-items/RE-008-i3928-l1map-extend-from-iter-115/verify.py --static
+from_iter_addr_pair: 0x3c6d480..0x3c6d61c 412 bytes, 384 raw equal, 380/380 outside 8 relocations
+from_iter_u64_drop32: 0x3c6d620..0x3c6d7a5 389 bytes, 344 raw equal, 337/337 outside 13 relocations
+from_iter_addr_set: 0x3c6d7b0..0x3c6d93a 394 bytes, 366 raw equal, 362/362 outside 8 relocations
+from_iter_u64_vec_row: 0x3c6d940..0x3c6dabb 379 bytes, 334 raw equal, 327/327 outside 13 relocations
+controls rejected: 1406 byte changes, 42 destinations
+$ python3 research/work-items/RE-008-i3928-l1map-extend-from-iter-115/callers.py
+0x3c6d480 direct callers ['0x369901b']
+0x3c6d620 direct callers ['0x446d87c']
+0x3c6d7b0 direct callers ['0x3bf6560']
+0x3c6d940 direct callers ['0x4477171']
+
+Negative and intermediate builds (summary of scratch-probe runs, same flags, not rerun by verify.py;
+each L1Map::from_iter body compared with #115; targets 412/389/394/379/379 B):
+- Vec::new + extend written inline in from_iter: 515/353/506/343/343 B; no-drop rows inline
+  extend, drop rows keep one Vec slot and no second drop copy; not equal.
+- Source verify.py control 1 (collect() form, as in batch-26) is one of the 5 source edits rejected by the verify.py run above.
+- helper vecs::collect_extend taking Iterator (into_iter at the call): store order differs for 0x3c6d620.
+- helper taking IntoIterator: 0x3c6d620 337/337; 0x3c6d940 319/327 (row drop could unwind: DropN).
+- row with Vec instead of DropN: 0x3c6d940 327/327.
+- 0x3c6dac0 (64-byte rows with Vec<16 B>): 323/327 with both DropN and Vec rows; #115 calls an
+  out-of-line VecDeque::drop (0x4591000) from its deque drop (invoke) but a nounwind Vec drop. Not solved, not registered.
+- no-drop rows need a source iterator whose inlined next() keeps spec_extend out of line (SrcH): 380/380 and 362/362.

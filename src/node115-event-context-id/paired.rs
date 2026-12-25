@@ -29,3 +29,42 @@ pub fn paired_event_context(
         [0; 32]
     })
 }
+
+/// State prefixes reached via entry R9 in the six paired callers.
+/// The slice lengths cover only the observed reads, not the full state.
+#[derive(Clone, Copy)]
+pub enum PairedState<'a> {
+    ModeB9a(&'a [u8; 0xb9b]),
+    Mode170a(&'a [u8; 0x170b]),
+}
+
+/// Project the identifier and the companion flag at the paired join.
+/// Entry R8 supplies both the discriminator and the optional third word.
+/// The state and record bytes must reflect the values at the observed loads.
+pub fn record_context(record: &[u8; 0x60], state: PairedState<'_>) -> (bool, Option<[u8; 32]>) {
+    const SENTINEL: u64 = 1 << 63;
+    let kind = u64::from_le_bytes(record[..8].try_into().unwrap());
+    if kind > SENTINEL {
+        return (true, None);
+    }
+    let forced = kind == SENTINEL;
+    let prefix: &[u8] = match state {
+        PairedState::ModeB9a(bytes) => bytes,
+        PairedState::Mode170a(bytes) => bytes,
+    };
+    if prefix[..4] != 1_u32.to_le_bytes() {
+        return (forced, Some([0; 32]));
+    }
+    let extra = if forced {
+        0
+    } else {
+        u64::from_le_bytes(record[0x58..].try_into().unwrap())
+    };
+    let id = event_context(
+        prefix[prefix.len() - 1],
+        u64::from_le_bytes(prefix[0x28..0x30].try_into().unwrap()),
+        u64::from_le_bytes(prefix[8..16].try_into().unwrap()),
+        extra,
+    );
+    (forced, Some(id))
+}

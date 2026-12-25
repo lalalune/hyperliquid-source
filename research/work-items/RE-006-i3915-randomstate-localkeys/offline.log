@@ -1,0 +1,34 @@
+$ python3 research/work-items/RE-006-i3915-randomstate-localkeys/localkeys.py --scan
+11 KEYS accessor bodies (fs:-0x450, state byte +0x10)
+ accessor 0x15889b0 slow path 0x15d2e70
+ accessor 0x1668ce0 slow path 0x1671e70
+ accessor 0x1879450 slow path 0x26a0430
+ accessor 0x1d92440 slow path 0x26a0430
+ accessor 0x2a92b80 slow path 0x26a0430
+ accessor 0x3000c80 slow path 0x3f11000
+ accessor 0x3f1a8a0 slow path 0x3f11000
+ accessor 0x484e0a0 slow path 0x4e39080
+ accessor 0x5c55420 slow path 0x5c575e0
+ accessor 0x5ccd610 slow path 0x5ccc6a0
+ accessor 0x5cf3310 slow path 0x5cdf2a0
+0x63feeb0 -> accessor 0x15889b0 lea referrers 2 first 0x1571bae
+0x641ce88 -> accessor 0x1879450 lea referrers 34 first 0x1804ce1
+0x6420040 -> accessor 0x1d92440 lea referrers 22 first 0x1e15b9d
+0x64624c8 -> accessor 0x3000c80 lea referrers 34 first 0x2f8956b
+0x647b330 -> accessor 0x3f1a8a0 lea referrers 14 first 0x3fad326
+0x64978f0 -> accessor 0x484e0a0 lea referrers 34 first 0x47dc191
+6 .data.rel.ro words point at a KEYS accessor
+$ python3 research/work-items/RE-006-i3915-randomstate-localkeys/localkeys.py --build $TMPDIR/lk2
+built with rustc 1.95.0 (59807616e 2026-04-14) RUSTFLAGS -C save-temps -C llvm-args=-inline-threshold=-1000
+$ python3 research/work-items/RE-006-i3915-randomstate-localkeys/localkeys.py --objects $TMPDIR/lk2
+probe LocalKey object: 8 B, R_X86_64_64 to _ZN4core3ops8function6FnOnce9call_once17h90416117c121c5aaE
+ that function relocates against _RNvNCNKNvNvMNtNtCsjrHSEGnQ3l9_3std4hash6randomNtBa_11RandomState3new4KEYS0s_023___RUST_STD_INTERNAL_VAL _ZN3std3sys12thread_local6native4lazy20Storage$LT$T$C$D$GT$16get_or_init_slow17h2720c716eefb1e5fE __tls_get_addr
+for 6 node 115 words
+$ python3 research/work-items/RE-006-i3915-randomstate-localkeys/localkeys.py --verify
+0x63feeb0 8 B raw_equal True accessor 0x15889b0 lea referrers 2
+0x641ce88 8 B raw_equal True accessor 0x1879450 lea referrers 34
+0x6420040 8 B raw_equal True accessor 0x1d92440 lea referrers 22
+0x64624c8 8 B raw_equal True accessor 0x3000c80 lea referrers 34
+0x647b330 8 B raw_equal True accessor 0x3f1a8a0 lea referrers 14
+0x64978f0 8 B raw_equal True accessor 0x484e0a0 lea referrers 34
+6 of 6 words raw-equal, 48 B

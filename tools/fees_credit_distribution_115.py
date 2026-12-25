@@ -59,6 +59,10 @@ def check_digest(data, expected=SHA256):
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a
+    # mutable or subclassed buffer could be parsed as evidence.
+    if type(data) is not bytes:
+        raise EvidenceError('sections requires exact bytes data')
     if data[:6] != b'\x7fELF\x02\x01':
         raise EvidenceError('not an ELF64 little-endian file')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
@@ -226,6 +230,8 @@ class Insn:
 def signed(val, bits):
     if type(val) is not int or type(bits) is not int:
         raise ValueError('signed requires exact int val and bits')
+    if not 1 <= bits <= 64 or not 0 <= val < (1 << bits):
+        raise ValueError('signed requires val within the native width given by bits')
     return val - (1 << bits) if val >> (bits - 1) & 1 else val
 
 
@@ -359,7 +365,7 @@ def decode_one(code, i, va):
         return done('push' if b < 0x58 else 'pop', (gpr(b & 7 | rb << 3, 64),), 64)
     if b in (0x69, 0x6b):
         reg, rm = modrm(width)
-        v = imm(4 if b == 0x69 else 1)
+        v = imm((2 if width == 16 else 4) if b == 0x69 else 1)
         return done('imul', (gpr(reg | rr << 3, width), rm, v))
     if 0x70 <= b <= 0x7f:
         rel = imm(1)[1]
@@ -367,7 +373,7 @@ def decode_one(code, i, va):
     if b in (0x80, 0x81, 0x83):
         bits = 8 if b == 0x80 else width
         reg, rm = modrm(bits)
-        v = imm(4 if b == 0x81 else 1)
+        v = imm((2 if width == 16 else 4) if b == 0x81 else 1)
         return done(ALU[reg], (rm, v), bits)
     if b in (0x84, 0x85):
         bits = 8 if b == 0x84 else width
@@ -392,8 +398,8 @@ def decode_one(code, i, va):
     if b == 0x98 and w:
         return done('cdqe', ())
     if 0xb8 <= b <= 0xbf:
-        v = imm(8 if w else 4)
-        val = v[1] & (U64 if w else 0xffffffff)
+        v = imm(8 if w else 2 if width == 16 else 4)
+        val = v[1] & (U64 if w else 0xffff if width == 16 else 0xffffffff)
         return done('mov', (gpr(b & 7 | rb << 3, width), ('i', val)))
     if b == 0xc1:
         reg, rm = modrm(width)
@@ -407,7 +413,7 @@ def decode_one(code, i, va):
         reg, rm = modrm(width)
         if reg:
             raise EvidenceError(f'{va:#x}: unlisted c7 /{reg}')
-        return done('mov', (rm, imm(4)))
+        return done('mov', (rm, imm(2 if width == 16 else 4)))
     if b in (0xe8, 0xe9):
         rel = imm(4)[1]
         return done('call' if b == 0xe8 else 'jmp', (('t', va + (i - start) + rel),))
@@ -787,14 +793,27 @@ class Machine:
                 self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op in ('shl', 'shr', 'sar'):
-                n = ops[1][1] & 63
+                n = ops[1][1] & (63 if ins.width == 64 else 31)
                 a = self.rd(ops[0])
                 if op == 'sar':
-                    res = signed(a, ins.width) >> n
+                    res = (signed(a, ins.width) >> n) & ((1 << ins.width) - 1)
                 else:
-                    res = a << n if op == 'shl' else a >> n
-                res &= (1 << ins.width) - 1
-                self.nz(res, ins.width)
+                    res = (a << n if op == 'shl' else a >> n) & ((1 << ins.width) - 1)
+                if n:
+                    if op == 'shl':
+                        self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
+                    elif op == 'shr':
+                        self.cf = bool(a >> (n - 1) & 1) if n <= ins.width else False
+                    else:
+                        self.cf = bool(a >> (n - 1) & 1) if n < ins.width else bool(a >> (ins.width - 1) & 1)
+                    if n == 1:
+                        if op == 'shl':
+                            self.of = bool(res >> (ins.width - 1) & 1) != self.cf
+                        elif op == 'shr':
+                            self.of = bool(a >> (ins.width - 1) & 1)
+                        else:
+                            self.of = False
+                    self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'call':
                 self.call(ins)
@@ -1395,6 +1414,8 @@ def double_to_bits(x):
 def u64_to_double(x):
     if type(x) is not int:
         raise ValueError('u64_to_double requires exact int operand')
+    if not 0 <= x <= U64:
+        raise ValueError('u64_to_double requires operand within qword width')
     """`(double)u64` as the code computes it: punpckldq with 0x4330000045300000, subpd with (2^52, 2^84), addsd."""
     lo = bits_to_double(0x4330000000000000 | (x & 0xffffffff))
     hi = bits_to_double(0x4530000000000000 | (x >> 32))

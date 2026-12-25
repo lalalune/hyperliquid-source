@@ -1,0 +1,36 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+70b614a9afb6c95c90f7c95f3f70d9096218b84b1b46c2604b8ee3b7a76ba41c  src/node-runtime/Cargo.lock
+e249049f8983917efa621988d2658db64bc7442f25a0b3f7a6f24934e1f31c0f  src/node-runtime/src/cli.rs
+0ce16b43cd10a151f87f012203743b52a11d6087e977c2860b33522680fec2d9  src/node-runtime/tests/profile_occurrences.rs
+     Running tests/child_scope.rs (work/runtime/debug/deps/child_scope-90750ac29a914a79)
+
+running 2 tests
+test action_dispatch_receives_only_the_action_record ... ok
+test snapshot_switches_are_local_and_counted_by_name ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/profile_occurrences.rs (work/runtime/debug/deps/profile_occurrences-dcf52f35ece1d497)
+
+running 2 tests
+test callbacks_visit_all_values_before_the_duplicate_check ... commission-bps invalid=0 expected=invalid u64 got=failed to parse hl-node args: invalid u64 for --commission-bps: 18446744073709551616
+commission-bps invalid=1 expected=invalid u64 got=failed to parse hl-node args: invalid u64 for --commission-bps: 18446744073709551616
+commission-bps invalid=2 expected=invalid u64 got=failed to parse hl-node args: invalid u64 for --commission-bps: 18446744073709551616
+commission-bps invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+disable-delegations invalid=0 expected=invalid bool got=failed to parse hl-node args: invalid bool for --disable-delegations: False
+disable-delegations invalid=1 expected=invalid bool got=failed to parse hl-node args: invalid bool for --disable-delegations: False
+disable-delegations invalid=2 expected=invalid bool got=failed to parse hl-node args: invalid bool for --disable-delegations: False
+disable-delegations invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+node-ip invalid=0 expected=NodeIpParseError got=failed to parse hl-node args: NodeIpParseError
+node-ip invalid=1 expected=NodeIpParseError got=failed to parse hl-node args: NodeIpParseError
+node-ip invalid=2 expected=NodeIpParseError got=failed to parse hl-node args: NodeIpParseError
+node-ip invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+signer invalid=0 expected=invalid address got=failed to parse hl-node args: invalid address for --signer
+signer invalid=1 expected=invalid address got=failed to parse hl-node args: invalid address for --signer
+signer invalid=2 expected=invalid address got=failed to parse hl-node args: invalid address for --signer
+signer invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+ok
+test scan_errors_precede_callbacks_and_first_bad_value_wins ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,35 @@
+[workspace]
+members = ["node", "bl", "lu"]
+resolver = "3"
+
+[package]
+name = "probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "probe"
+path = "main.rs"
+
+[dependencies]
+node = { path = "node" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 1
+
+[profile.release.package.node]
+codegen-units = 1
+
+[patch.crates-io]
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+tikv-jemalloc-sys = { path = "../../../../research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+zmij = { path = "../../../../src/node-runtime/vendor/zmij-1.0.23" }

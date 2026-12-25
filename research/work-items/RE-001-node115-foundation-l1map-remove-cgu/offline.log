@@ -1,0 +1,25 @@
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-remove-cgu/pad.py   (regenerates src/l1_map_padded.rs)
+b1243d6a0896cdbe0bd826b22e78b46b15eead63a7c214879cbe8dbd7b4b5e1f  research/work-items/RE-001-node115-foundation-l1map-remove-cgu/src/l1_map_padded.rs
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-remove-cgu/rebuild.py --build $TMPDIR/b3 --write --discover
+warning: `l1map-remove-cgu-probe` (bin "l1map_operations_cgu3") generated 2 warnings (run `cargo fix --bin "l1map_operations_cgu3" -p l1map-remove-cgu-probe` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 28.45s
+{"functions": 1, "windows": 3, "bytes": 1737, "relocation_fields": 24, "map_remove": {"windows": 3, "bytes": 1737}}
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-remove-cgu/rebuild.py   (replay from bodies.bin)
+{"functions": 1, "windows": 3, "bytes": 1737, "relocation_fields": 24, "map_remove": {"windows": 3, "bytes": 1737}}
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-remove-cgu/sweep.py $TMPDIR/sw
+codegen-units 1 {'L1Map::remove': [1418]}
+codegen-units 2 {'BTreeMap::remove': [328], 'L1Map::remove': [934]}
+codegen-units 3 {'BTreeMap::remove': [601], 'L1Map::remove': [579]}
+codegen-units 4 {'BTreeMap::remove': [601], 'L1Map::remove': [700]}
+codegen-units 8 {'BTreeMap::remove': [601], 'L1Map::remove': [700]}
+codegen-units 16 {'BTreeMap::remove': [328], 'L1Map::remove': [1051]}
+node115 0x4dddf70 0x4ddf7e0 0x4ddfdc0: 579 bytes each; BTreeMap::remove 0x51d8a70: 601 bytes
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-remove-cgu/register.py
+3 windows 1737 bytes
+$ overlaps.py | tail -1
+163991 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_foundation_l1map_remove_cgu_115.py
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

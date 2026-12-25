@@ -104,6 +104,12 @@ def _hx(value):
 
 
 def _norm(text):
+    if type(text) is not str:
+        raise ValueError('_norm requires exact str text')
+    try:
+        text.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('_norm text must be UTF-8 text') from None
     return ' '.join(text.split())
 
 

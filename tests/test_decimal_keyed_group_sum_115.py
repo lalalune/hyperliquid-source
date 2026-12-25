@@ -195,7 +195,9 @@ def test_parse_bytes_like_views():
     # A non-bytes-like spelling refuses instead of iterating
     # element-wise into a misleading no-digit result.
     for bad in ("12", 12, None, [0x31, 0x32], memoryview(b"1x2x")[::2],
-                 memoryview(b"42").cast("B", [1, 2])):
+                memoryview(b"42").cast("B", [1, 2]),
+                memoryview(b"12").cast("B", [1, 2]),
+                memoryview(b"1").cast("B", [])):
         try:
             parse_decimal_u64(bad)
         except TypeError:

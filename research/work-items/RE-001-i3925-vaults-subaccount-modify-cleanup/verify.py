@@ -212,8 +212,9 @@ def registry_check():
         start, end = item["start"], item["end"]
         if start < VA + SIZE and VA < end:
             overlapping.append(item["id"])
-    assert not overlapping, overlapping
-    print("registry windows overlapping 0x366b0d0..0x366b350: []")
+    # The later exact rebuild (RE-010-i3925-vaults-rename-exits) holds the only window.
+    assert overlapping == ["node115-i3925-vaults-rename-366b0d0"], overlapping
+    print("registry windows overlapping 0x366b0d0..0x366b350:", overlapping)
 
 
 def main():

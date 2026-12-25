@@ -42,6 +42,16 @@ def insertion_sort(pairs):
     """
     if type(pairs) not in (list, tuple):
         raise ValueError("pairs must be an exact list or tuple")
+    if pairs:
+        # MASK is the native qword width: a rebound or deleted
+        # module constant is not that width -- MASK=0 collapsed
+        # every pair to (0, 0), a narrow mask truncated the
+        # compared qwords, and a deleted constant crashed raw.
+        # Checked only for a non-empty range, the arm that
+        # reads it; an empty range stays a no-op.
+        if type(globals().get("MASK")) is not int or \
+                globals().get("MASK") != (1 << 64) - 1:
+            raise ValueError("pair mask constant is not the qword mask")
     out = []
     for pair in pairs:
         if type(pair) is not tuple or len(pair) != 2:

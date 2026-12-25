@@ -1,0 +1,40 @@
+import hashlib
+import json
+import sys
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+PACKET = REPO / "research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-55f8b70"
+sys.path.insert(0, str(REPO / "tools"))
+import elf_index
+
+IDS = {a: "node115-fp-orderbook-p03-timed-spot-place-%x" % a for a in (0x55F8B70, 0x55F9290, 0x2C6B3B0)}
+
+
+class TimedSpotPlace115(unittest.TestCase):
+    # Earlier 1,799 B negative result; the registry windows now use the equal-extent
+    # RE-006-node115-orderbook-p03-timed-spot-place-aligned packet.
+    def test_partial_bodies(self):
+        node = (REPO / "artifacts/node/115/hl-node").read_bytes()
+        self.assertEqual(hashlib.sha256(node).hexdigest(),
+                         "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
+        text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
+        data = json.loads((PACKET / "compiled.json").read_text())
+        blob = (PACKET / "bodies.bin").read_bytes()
+        self.assertEqual(sorted(r["start"] for r in data["records"]), sorted(IDS))
+        for rec in data["records"]:
+            off = text["offset"] + rec["start"] - text["address"]
+            native = node[off:off + rec["end"] - rec["start"]]
+            body = blob[rec["source_offset"]:rec["source_offset"] + rec["source_length"]]
+            self.assertEqual(len(native), 1813)
+            self.assertEqual(len(body), 1799)
+            self.assertEqual(hashlib.sha256(native).hexdigest(), rec["target_body_sha256"])
+            self.assertEqual(hashlib.sha256(body).hexdigest(), rec["source_body_sha256"])
+            self.assertEqual((rec["target_frame"], rec["built_frame"]), ("0x248", "0x248"))
+            masked = rec["instruction_alignment"]["registers_masked"]
+            self.assertEqual((masked["target_instructions"], masked["equal_instructions"]), (353, 327))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-abci-3923-dec24-row-filter-5b399f0",
+   "target": "node115",
+   "component": "abci",
+   "dependency": "vendored-crates",
+   "label": "rayon 1.10.0 bridge_producer_consumer::helper over IndexMap entries (0x98-byte buckets): filter_map to 0x88-byte address rows, closure inlined",
+   "source_kind": "vendored-crate rebuild",
+   "start": 95656432,
+   "end": 95657701,
+   "target_body_sha256": "51e984b3612b60ece8b2eae12025dd6f357c5ee073375de782d90ff9d4601a35",
+   "evidence": "research/work-items/RE-009-i3923-abci-dec24-row-filter/records.json",
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, exception table equal, resolved callees",
+   "source": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-row-filter/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1269,
+    "body_sha256": "a1ce3c0cea4867fa2e4bc26a0de3969cf450730e7b767555695c013eef08ed57"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-009-i3923-abci-dec24-row-filter/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

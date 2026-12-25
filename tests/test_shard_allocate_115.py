@@ -55,11 +55,13 @@ def test_shard_index():
 
 def test_grow_size():
     # F = 400: F >> 1 == 200, 2 * F == 800.
+    # 0x5f11a30..0x5f11a46: cmovb only replaces F with S while S < 2 * F;
+    # when S >= 2 * F, r15 stays F (not 2 * F).
     assert grow_size(400, 199) == 400
     assert grow_size(400, 200) == 200  # boundary: not < F >> 1
     assert grow_size(400, 799) == 799
-    assert grow_size(400, 800) == 800  # boundary: not < 2 * F
-    assert grow_size(400, 5000) == 800
+    assert grow_size(400, 800) == 400  # boundary: not < 2 * F -> keeps F
+    assert grow_size(400, 5000) == 400
     assert grow_size(0, 0) == 0
 
 
@@ -108,6 +110,43 @@ def test_refill_direct_path_gate_equal():
     assert shard.locked is False
 
 
+def test_refill_direct_path_snapshot_stores():
+    # 0x5f11b70 calls 0x5f07200, whose body 0x5f07204..0x5f07227
+    # copies +0x930/+0x940/+0x918 into +0x958/+0x960/+0x968.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+
+    def arena(*a):
+        alloc.member_remaining = 64
+        alloc.member_940, alloc.member_counter = 22, 33
+        return 0x9000
+    alloc.arena_allocate = arena
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    assert alloc.allocate_shard(shard, 128, logger=None) == 0x9000
+    assert alloc.calls == [("arena", 0x60, 128, 0, None), ("post_direct",)]
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (64, 22, 33)
+    # The refreshed +0x958 (64) sends the next refill to grow.
+    shard.locked = True
+    assert alloc.allocate_shard(shard, 128, logger=None) == 0x9000
+    assert alloc.calls[-1] == ("arena", 0x60, 400, 0, 0)
+
+    # 0x5f11b55..0x5f11b70 holds no +0x958 store of its own: a value
+    # the arena callee leaves there reaches the post-direct callee.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+
+    def arena_snap(*a):
+        alloc.snap_remaining = 77
+        return 0x9000
+    alloc.arena_allocate = arena_snap
+    seen = []
+    alloc.post_direct = lambda obj: seen.append(obj.snap_remaining)
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    assert alloc.allocate_shard(shard, 128, logger=None) == 0x9000
+    assert seen == [77] and alloc.snap_remaining == 77
+
+
 def test_refill_direct_path_gate_unequal_goes_grow():
     alloc = ShardAllocator(field40=400, shards=[])
     alloc.snap_remaining = 512
@@ -120,15 +159,34 @@ def test_refill_direct_path_gate_unequal_goes_grow():
     assert shard.remaining == 512 - 128
 
 
+def test_refill_direct_path_second_gate_unequal_goes_grow():
+    # 0x5f11b41..0x5f11b4f: direct path also requires *(this+0x8d8) == *(this+0x8f8).
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+    alloc.gate_a = alloc.gate_b = 0x42
+    alloc.gate_c, alloc.gate_d = 3, 4  # second gate pair unequal -> grow arm
+    seen = []
+    alloc.post_direct = lambda obj: seen.append("post")
+    alloc.arena_allocate = lambda *a: 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    result = alloc.allocate_shard(shard, 128, logger="log")
+    assert result == 0x8000
+    assert seen == []
+    assert alloc.calls == [("arena", 0x60, 512, 0, 0)]
+    assert shard.cursor == 0x8000 + 128
+    assert shard.remaining == 512 - 128
+    assert shard.locked is False
+
+
 def test_refill_grow_smaller_than_size_wraps_literally():
     alloc = ShardAllocator(field40=64, shards=[])
-    alloc.snap_remaining = 1000  # >= 2 * F, so g == 128 < size 200
+    alloc.snap_remaining = 1000  # >= 2 * F, so g == F == 64 < size 200
     alloc.gate_a, alloc.gate_b = 1, 2  # unequal: grow, not direct
     alloc.arena_allocate = lambda *a: 0x8000
     shard = Shard(cursor=0, remaining=0, locked=True)
     result = alloc.allocate_shard(shard, 200, logger=None)
     assert result == 0x8000
-    assert shard.remaining == (128 - 200) & MASK64  # literal wrap
+    assert shard.remaining == (64 - 200) & MASK64  # literal wrap
 
 
 def test_global_path_snapshots_and_unlocks():
@@ -175,7 +233,7 @@ def test_native_width_exactness():
     # Wide field40 wraps: 2**64+64 reads as 64, so the TLS gate
     # compares 16 >= rounded.
     assert entry_route((1 << 64) + 64, 16, 0) == "tls"
-    assert grow_size(1 << 63, (1 << 64) - 1) == 0
+    assert grow_size(1 << 63, (1 << 64) - 1) == (1 << 63)
     # Global path exact-reads the arena result before recording it.
     alloc = ShardAllocator(field40=400, shards=[])
     alloc.arena_allocate = lambda *a: True
@@ -359,6 +417,185 @@ def test_fallback_lock_and_callee_shapes_exact():
         raise AssertionError("non-callable post_direct accepted")
     assert ran == [] and alloc.calls == []
     assert alloc.global_locked is False and shard.locked is False
+
+
+def test_snapshot_member_fields_exact_qwords():
+    # Snapshot copies are qword-to-qword: bool/float/string and
+    # int-subclass member spellings refuse before the arena
+    # allocation runs, on both the global and grow arms, leaving
+    # snapshots, calls and locks untouched; wide values mask.
+    class Sub(int):
+        pass
+    for field in ("member_remaining", "member_940", "member_counter"):
+        for bad in (True, 1.5, "11", Sub(11)):
+            alloc = ShardAllocator(field40=400, shards=[])
+            alloc.member_remaining, alloc.member_940 = 11, 22
+            alloc.member_counter = 33
+            setattr(alloc, field, bad)
+            ran = []
+            alloc.arena_allocate = lambda *a: ran.append(a) or 0x7777
+            try:
+                alloc.allocate_global(64, 0, logger=None)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("bad member spelling accepted")
+            assert ran == [] and alloc.calls == []
+            assert alloc.global_locked is False
+            assert (alloc.snap_remaining, alloc.snap_940,
+                    alloc.snap_counter) == (0, 0, 0)
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.member_remaining = (1 << 64) + 11
+    alloc.member_940, alloc.member_counter = 22, 33
+    alloc.arena_allocate = lambda *a: 0x7777
+    assert alloc.allocate_global(64, 0, logger=None) == 0x7777
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (11, 22, 33)
+    # Grow arm: bad member counter refuses before allocation.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 100  # grow arm, not direct
+    alloc.member_counter = True
+    ran = []
+    alloc.arena_allocate = lambda *a: ran.append(a) or 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad member counter accepted on grow")
+    assert ran == [] and alloc.calls == []
+    assert alloc.global_locked is False
+    assert (shard.cursor, shard.remaining) == (7000, 16)
+    # A callee rewriting a member field to a bad spelling is
+    # caught by the post-allocation refresh, atomically, with
+    # the global lock cleared.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.member_remaining, alloc.member_940 = 11, 22
+    alloc.member_counter = 33
+    def mutate(*a):
+        alloc.member_remaining = 99
+        alloc.member_940 = True
+        return 0x7777
+    alloc.arena_allocate = mutate
+    try:
+        alloc.allocate_global(64, 0, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("callee-mutated member accepted")
+    assert alloc.global_locked is False
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (0, 0, 0)
+
+
+def test_refill_gate_shortcircuit_and_prelock_field40():
+    # 0x5f11a17: snap_remaining < size jumps straight to grow (0x5f11a30)
+    # without reading +0x888/+0x8a8/+0x8d8/+0x8f8.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 64
+    alloc.gate_a = "unread"
+    alloc.gate_c = "unread"
+    alloc.arena_allocate = lambda *a: 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    assert alloc.allocate_shard(shard, 128, logger=None) == 0x8000
+    assert alloc.gate_a == "unread" and alloc.gate_c == "unread"
+    assert shard.cursor == 0x8000 + 128 and shard.remaining == 400 - 128
+
+    # 0x5f11a2a: when gate_a != gate_b, +0x8d8/+0x8f8 are never read.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+    alloc.gate_a, alloc.gate_b = 1, 2
+    alloc.gate_c = "unread"
+    alloc.arena_allocate = lambda *a: 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    assert alloc.allocate_shard(shard, 128, logger=None) == 0x8000
+    assert alloc.gate_c == "unread"
+    assert shard.remaining == 512 - 128
+
+    # The arena callee pushes a block (+0x8a8 store at 0x605d40f): neither
+    # refill arm writes the gate fields it read back over that value.
+    for gate_d in (0, 1):  # equal second pair: direct; unequal: grow
+        alloc = ShardAllocator(field40=400, shards=[])
+        alloc.snap_remaining = 512
+        alloc.gate_d = gate_d
+
+        def push_block(*a, alloc=alloc):
+            alloc.gate_b = 8
+            return 0x8000
+        alloc.arena_allocate = push_block
+        shard = Shard(cursor=7000, remaining=16, locked=True)
+        assert alloc.allocate_shard(shard, 128, logger=None) == 0x8000
+        assert (alloc.gate_a, alloc.gate_b) == (0, 8)
+
+    # Grow arm validates field40 before acquiring global_locked / calling arena.
+    alloc = ShardAllocator(field40=True, shards=[])
+    alloc.snap_remaining = 64
+    ran = []
+    alloc.arena_allocate = lambda *a: ran.append(a) or 0x8000
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad field40 accepted on grow")
+    assert ran == [] and alloc.calls == [] and alloc.global_locked is False
+
+
+
+def test_base_exception_unwinds_release_both_locks():
+    # The cleanup pads modelled with `except Exception` skipped
+    # BaseException unwinds: an arena callee raising
+    # KeyboardInterrupt/SystemExit left the global (and shard)
+    # lock held for good. Every pad now runs on BaseException,
+    # while Terminate from the post-direct callee still bypasses
+    # cleanup entirely.
+    for error in (KeyboardInterrupt(), SystemExit(3)):
+        def boom(*a, error=error):
+            raise error
+        alloc = ShardAllocator(field40=400, shards=[])
+        alloc.arena_allocate = boom
+        try:
+            alloc.allocate_global(64, 0, logger=None)
+        except BaseException as exc:
+            assert exc is error
+        else:
+            raise AssertionError("global BaseException swallowed")
+        assert alloc.global_locked is False
+        for snap in (100, 512):  # grow arm, then direct arm
+            alloc = ShardAllocator(field40=400, shards=[])
+            alloc.snap_remaining = snap
+            alloc.gate_a = alloc.gate_b = 0x42
+            alloc.arena_allocate = boom
+            shard = Shard(cursor=7000, remaining=16, locked=True)
+            try:
+                alloc.allocate_shard(shard, 128, logger=None)
+            except BaseException as exc:
+                assert exc is error
+            else:
+                raise AssertionError("shard BaseException swallowed")
+            assert alloc.global_locked is False
+            assert shard.locked is False
+            assert (shard.cursor, shard.remaining) == (7000, 16)
+    # Post-direct BaseException terminates like any other
+    # exception at 0x5f11b70: no cleanup, both locks stay held.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+    alloc.gate_a = alloc.gate_b = 0x42
+    alloc.arena_allocate = lambda *a: 0x9000
+    def boom_post(obj):
+        raise KeyboardInterrupt()
+    alloc.post_direct = boom_post
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except Terminate:
+        pass
+    else:
+        raise AssertionError("post-direct BaseException unwound")
+    assert alloc.global_locked is True
+    assert shard.locked is True
 
 
 TESTS = [v for k, v in sorted(globals().items())

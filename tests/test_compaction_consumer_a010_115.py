@@ -207,7 +207,11 @@ def test_level_skip():
 def test_ratio_for_level():
     level = {**zero_level(), "f10": 2**30, "f20": 2**30,
              "f28": 2**30, "f30": 2**30}
-    assert ratio_for_level(level, 0) == 0.0  # level 0 is always 0.0
+    # Level 0 keeps rax = owner+0x90 + owner+0x98 (filler.txt 0x5ef22c4..0x5ef2329):
+    # 0.0 only when owner90 + owner98 == 0, else (f30 + f28) / (owner90 + owner98).
+    assert ratio_for_level(level, 0) == 0.0  # default owner90=owner98=0
+    assert ratio_for_level(level, 0, 2**30, 2**30) == 1.0
+    assert ratio_for_level(level, 0, 400, 100) == 2**31 / 500.0
     assert ratio_for_level(level, 1) == 1.0
     assert ratio_for_level(zero_level(), 1) == 0.0  # zero denominator
     assert ratio_for_level({**zero_level(), "f28": 2**30}, 2) == 0.0
@@ -308,7 +312,13 @@ def test_fill_outer():
     assert outer[0][3] == 100.0
     assert outer[0][4] == 5.0
     assert outer[0][5] == 1.0
-    assert outer[0][11] == 0.0  # level 0 ratio is always 0.0
+    assert outer[0][11] == 0.0  # l0 has f28=0, f30=0 -> 0 / 300 == 0.0
+    # Nonzero L0 write bytes use owner90 + owner98 as denominator (0x5ef22e2..0x5ef2329).
+    l0_nz = {**levels[0], "f28": 30, "f30": 70}
+    outer_nz = fill_outer([l0_nz], [per_level[0]], 400, 100)
+    assert outer_nz[0][11] == 100.0 / 500.0
+    assert outer_nz[0][11] == outer_nz[-1][11]
+    assert fill_outer([l0_nz], [per_level[0]], 0, 0)[0][11] == 0.0
     assert outer[0][14] == 2.0
     assert outer[0][16] == 2.0
     assert outer[0][17] == 1.0
@@ -384,30 +394,69 @@ def test_tag_index_and_names():
 
 
 def test_final_summary():
-    owner = {0xB8: 100, 0xD0: 250, 0xE0: 50, 0xE8: 7, 0xF0: 9}
+    # 0x5ef5d40 runs a nested 3x2 loop (i in 0..2, ebp in 0..1):
+    # 0x5ef601d..0x5ef6038 tests ebp, repeats the same i with ebp=1 via
+    # 0x5ef6026 (jmp 0x5ef5d8d), then increments r12d and jumps to
+    # 0x5ef5d8b (xor %ebp,%ebp), emitting all six stall counters
+    # (owner+0xb8..0xe0, tags 0..5) plus the two ongoing-compaction
+    # counters (0xe8, 0xf0) and total-stops / total-delays.
+    owner = {
+        0xB8: 100,  # (0, 0) tag 0: memtable-limit-delays
+        0xC0: 11,   # (0, 1) tag 1: memtable-limit-stops
+        0xC8: 22,   # (1, 0) tag 2: l0-file-count-limit-delays
+        0xD0: 250,  # (1, 1) tag 3: l0-file-count-limit-stops
+        0xD8: 33,   # (2, 0) tag 4: pending-compaction-bytes-delays
+        0xE0: 50,   # (2, 1) tag 5: pending-compaction-bytes-stops
+        0xE8: 7,
+        0xF0: 9,
+    }
     out = final_summary(owner)
     assert out == {
         "memtable-limit-delays": "100",
+        "memtable-limit-stops": "11",
+        "l0-file-count-limit-delays": "22",
         "l0-file-count-limit-stops": "250",
+        "pending-compaction-bytes-delays": "33",
         "pending-compaction-bytes-stops": "50",
         "cf-l0-file-count-limit-delays-with-ongoing-compaction": "7",
         "cf-l0-file-count-limit-stops-with-ongoing-compaction": "9",
-        "total-stops": "300",
-        "total-delays": "100",
+        "total-stops": "311",
+        "total-delays": "155",
     }
+    # 64-bit wrapping accumulation on both total-delays (0x5ef6170) and
+    # total-stops (0x5ef5ffb).
+    wrap_owner = {
+        0xB8: (1 << 64) - 1,
+        0xC0: (1 << 64) - 2,
+        0xC8: 5,
+        0xD0: 4,
+        0xD8: 0,
+        0xE0: 0,
+        0xE8: 0,
+        0xF0: 0,
+    }
+    wrap_out = final_summary(wrap_owner)
+    assert wrap_out["total-delays"] == "4"
+    assert wrap_out["total-stops"] == "2"
 
 
 def test_build_map():
     levels, per_level = _fill_inputs()
-    owner = {0xB8: 100, 0xD0: 250, 0xE0: 50, 0xE8: 7, 0xF0: 9}
+    owner = {
+        0xB8: 100, 0xC0: 11, 0xC8: 22, 0xD0: 250, 0xD8: 33, 0xE0: 50,
+        0xE8: 7, 0xF0: 9,
+    }
     out = build_map(levels, per_level, 100, 200, owner)
-    assert len(out) == 21 * 3 + 7
+    assert len(out) == 21 * 3 + 10
     assert out["compaction.L0.NumFiles"] == "10.000000"
     assert out["compaction.L2.WriteAmp"] == "1.000000"
     assert out["compaction.Sum.NumFiles"] == "14.000000"
     assert out["memtable-limit-delays"] == "100"
-    assert out["total-stops"] == "300"
-    assert out["total-delays"] == "100"
+    assert out["memtable-limit-stops"] == "11"
+    assert out["l0-file-count-limit-delays"] == "22"
+    assert out["pending-compaction-bytes-delays"] == "33"
+    assert out["total-stops"] == "311"
+    assert out["total-delays"] == "155"
 
 
 def test_insert_or_assign():
@@ -416,6 +465,38 @@ def test_insert_or_assign():
     assert out["a"] == "2"
     insert_or_assign(out, "b", "3")
     assert out["b"] == "3"
+
+
+def test_native_widths_level_skip_tag_index_and_name_builder():
+    zero = zero_level()
+    # 0x5ef219b..0x5ef21aa: qword f00/f08 and signed 32-bit elem_count.
+    assert level_skip({**zero, "f00": 1 << 64, "f08": 1 << 64}, 0)
+    assert level_skip(zero, 0xFFFFFFFF)  # s32 == -1 <= 0
+    assert not level_skip(zero, (1 << 32) + 1)  # s32 == 1 > 0
+    # 0x5fc9eb4 (cmp $0x2,%edi; setbe %al) is unsigned 32-bit: negative i
+    # must fail the gate and return "" rather than crashing in part_a(-1).
+    assert name_builder(-1, 0) == ""
+    assert name_builder(-5, 1) == ""
+    assert name_builder((1 << 32) + 1, (1 << 32) + 1) == "l0-file-count-limit-stops"
+    assert name_builder((1 << 32) + 4, 0) == "write-buffer-manager-limit-delays"
+    # 0x5fc9e24..0x5fc9e86 compares 32-bit %edi and %esi.
+    assert tag_index((1 << 32) + 2, (1 << 32) + 1) == 5
+    assert tag_index(-1, 0) == 0xE
+
+
+def test_div_double_signed_zero_and_nan():
+    from compaction_consumer_a010_115 import div_double
+    # x86 IEEE-754 DIVSD computes sign(a / +-0.0) = sign(a) XOR sign(b)
+    # and preserves an input NaN dividend's sign bit.
+    assert div_double(1.0, 0.0) == float("inf")
+    assert div_double(1.0, -0.0) == float("-inf")
+    assert div_double(-1.0, -0.0) == float("inf")
+    assert div_double(-1.0, 0.0) == float("-inf")
+    pos_nan = math.copysign(float("nan"), 1.0)
+    res_nan = div_double(pos_nan, 0.0)
+    assert math.isnan(res_nan) and math.copysign(1.0, res_nan) > 0
+    zero_div = div_double(0.0, 0.0)
+    assert math.isnan(zero_div) and math.copysign(1.0, zero_div) < 0
 
 
 def main():
@@ -427,7 +508,9 @@ def main():
              test_snapshot_add, test_sum_ratio, test_fill_outer,
              test_label_for, test_emit_compaction_stats,
              test_tag_index_and_names, test_final_summary,
-             test_build_map, test_insert_or_assign, test_exact_operands]
+             test_build_map, test_insert_or_assign, test_exact_operands,
+             test_native_widths_level_skip_tag_index_and_name_builder,
+             test_div_double_signed_zero_and_nan]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)

@@ -1,0 +1,51 @@
+2026-12-25T04:45:24Z
+rustc 1.95.0 (59807616e 2026-04-14)
+  Optimized build.
+$ python3 -B research/work-items/RE-008-i3928-jailing-action-identity-attempt/verify.py 
+target 3409 B 739 instructions; compiled 3405 B 738; equal 655; registers and stack slots blanked 730; call sequence equal True (46 calls, 29 bound symbols)
+$ python3 -B research/work-items/RE-008-i3928-jailing-action-identity-attempt/verify.py --static
+static ok: 739 instructions, 46 calls
+$ python3 -B research/work-items/RE-008-i3928-jailing-action-identity-attempt/verify.py -v
+target 3409 B 739 instructions; compiled 3405 B 738; equal 655; registers and stack slots blanked 730; call sequence equal True (46 calls, 29 bound symbols)
+  0x3676a30  _ZN1p7callees28_$LT$impl$u20$p..Tracker$GT$4take17h094b5f273eb5f907E
+  0x368fa30  _ZN1p7callees28_$LT$impl$u20$p..Tracker$GT$3add17h9b5e0df36c8a2696E
+  0x37c8560  _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h2203c7d0d6c5697cE
+  0x39006d0  _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$3get17h6d8a8cb6cf3201d4E
+  0x39038f0  _ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17hf950bb225cd718ffE
+  0x392cc20  _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h46d1f5e2322782dfE
+  0x392ea10  _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h34b329a46389c092E
+  0x3be6f50  _ZN1p7callees28_$LT$impl$u20$p..History$GT$3row17h7dcf93409d00f008E
+  0x3c35a10  _ZN1p7callees29_$LT$impl$u20$p..CStaking$GT$4jail17h83fdcf397dd04c66E
+  0x3cd6600  _ZN1p7callees5entry17h2fcbefb6651b909aE
+  0x3cf03e0  .text._ZN4core3ptr73drop_in_place$LT$base..l1_map..L1Map$LT$base..Address$C$base..Wei$GT$$GT$17hf48868c387ce84aaE
+  0x3d05970  .text._ZN4core3ptr102drop_in_place$LT$core..option..Option$LT$p..Votes$LT$base..Address$C$p..Never$C$base..Time$GT$$GT$$GT$17h56c35788f2adc50eE
+  0x3d6f520  _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hf4e165ae8fd21252E
+  0x3f19e60  _ZN4base6l1_map24VacantEntry$LT$K$C$V$GT$12insert_entry17h75dd4180075bed24E
+  0x3f1a400  _ZN4base6l1_map26OccupiedEntry$LT$K$C$V$GT$3get17h2784466236372d13E
+  0x3f1a470  _ZN4base6l1_map26OccupiedEntry$LT$K$C$V$GT$6insert17hd9f0f8502ef46572E
+  0x3f1a610  _ZN4base6l1_map26OccupiedEntry$LT$K$C$V$GT$8into_mut17he1c8200cc323041aE
+  0x4375f50  _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h12fd8fa4f2609870E
+  0x451d7f0  _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h68b89fc6328
+  0x4552ba0  .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h20cc44a245d11e2dE
+  0x455a9e0  .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17he15893d699720370E
+  0x63f0a50  _Unwind_Resume
+  0x64df4a0  _rjem_sdallocx
+  0x64df4c0  _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  0x64df9f0  _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+  0x64e5be8  protected
+  0x64e7e88  add_seconds
+  0x64e8d08  active_weights
+  0x64e9470  _ZN4core5slice4sort6stable14driftsort_main17h0ac76f3a1f81d048E
+  0x3c3c5a9 [] -> ['movl %ebx, 0x80(%rsp)']
+  0x3c3c62b ['movl %ebx, 0xd0(%rsp)'] -> []
+  0x3c3c655 ['leaq 0xf0(%rsp), %r13'] -> []
+  0x3c3c668 ['movq %rax, 0x88(%rsp)'] -> ['movq %rax, %r15']
+  0x3c3c6ae ['movq %r13, %rdi'] -> ['leaq 0xf0(%rsp), %rdi']
+  0x3c3c6ed ['movq 0x88(%rsp), %rax'] -> []
+  0x3c3c7db [] -> ['movabsq $-0x8000000000000000, %rbx']
+  0x3c3c82a [] -> ['movabsq $-0x8000000000000000, %rdi']
+  0x3c3c8bc [] -> ['movq 0x10(%rsp), %r14']
+  0x3c3c8e7 [] -> ['movq 0x10(%rsp), %r14']
+  0x3c3cb7b ['nopl (%rax,%rax)'] -> ['nopw %cs:(%rax,%rax)']
+  0x3c3cf33 ['movq 0x18(%rsp), %r14', 'movabsq $-0x8000000000000000, %rbp'] -> []
+  0x3c3cf7f ['jmp'] -> []

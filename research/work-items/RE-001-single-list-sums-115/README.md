@@ -99,3 +99,7 @@ chain (model raises; the binary would loop forever), and packet checks.
 - `make doctor` fails on missing providers (pre-existing, same as
   prior cycles); pytest is not installed, so the test file runs under
   plain python3 via its `__main__` runner.
+
+## Model update
+
+- `composite()` in `tools/single_list_sums_115.py` matches `0x5eeb5bb..0x5eeb5d7` (`composite_0x5eeb570.txt`): after calling `G` (`0x5f6ad70`), it reloads `outer+0x788` (`inner`), `inner+0x8e8` (`record`), `record+0xa78`, and `inner+0x8f8` (`list_header`), and invokes window B (`0x5f13100`) on the reloaded list header.

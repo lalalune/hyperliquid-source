@@ -163,48 +163,48 @@ class Field15CallerArgsStaticTest(unittest.TestCase):
         data = self.mutated(0x26e57e3, 3, 0x02)
         with self.assertRaisesRegex(ValueError,
                                     'inline charge mode == 1 test'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_twin_charge_increment_counterfactual(self):
         data = self.mutated(0x26e5802, 3, 0x02)
         with self.assertRaisesRegex(ValueError,
                                     'inline charge increment 1'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_twin_field1_5_target_counterfactual(self):
         data = self.mutated(0x26e583f, 1, 0x6d)
         with self.assertRaisesRegex(ValueError,
                                     'field1-5 call target changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_twin_b_u32_target_counterfactual(self):
         data = self.mutated(0x5aaa475, 1, 0xd7)
         with self.assertRaisesRegex(ValueError, 'u32 call target changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_named_string_counterfactual(self):
         data = self.mutated(0x5f430e, 0, 0x58)
         with self.assertRaisesRegex(ValueError,
                                     'named string bytes changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_bulk_a_charge_increment_counterfactual(self):
         data = self.mutated(0x2cd9771, 4, 0x04)
         with self.assertRaisesRegex(ValueError,
                                     'inline charge increment 0x800'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_bulk_b_helper_target_counterfactual(self):
         data = self.mutated(0x59688a2, 1, 0x0a)
         with self.assertRaisesRegex(ValueError,
                                     'helper call target changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_helper_mode_counterfactual(self):
         data = self.mutated(0x58214b3, 2, 0x02)
         with self.assertRaisesRegex(ValueError,
                                     'helper charge mode == 1 test'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_memcpy_relocation_counterfactual(self):
         data = bytearray(self.data)
@@ -224,7 +224,7 @@ class Field15CallerArgsStaticTest(unittest.TestCase):
     def test_frame_record_counterfactual(self):
         data = self.mutated(0xd45d3c, 24, 0x42)
         with self.assertRaisesRegex(ValueError, 'frame records changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_public_identity_rejection(self):
         output = Path(tempfile.mkdtemp()) / 'packet'
@@ -261,6 +261,77 @@ class PinExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["pin"](*args)
         ns["pin"](b"ab", 0, b"a", "checked pin")
+
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import field1_5_caller_args_static as mod
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                mod.require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                mod.require(True, message)
+        mod.require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            mod.require(False, 'checked fact')
+
+
+class CallTargetExactTests(_ut.TestCase):
+    def test_call_target_exact(self):
+        import struct as _struct
+        src = (_Path(__file__).resolve().parents[1] / "tools" / "field1_5_caller_args_static.py").read_text()
+        tree = _ast.parse(src)
+        nodes = [n for n in tree.body
+                 if isinstance(n, _ast.FunctionDef) and n.name == 'call_target']
+        assert len(nodes) == 1
+        ns = {"struct": _struct}
+        exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                     "field1_5_caller_args_static.py", "exec"), ns)
+        body = b'\xe8' + _struct.pack('<i', 0x10)
+        self.assertEqual(ns["call_target"](body, 0, 0x1000), 0x1015)
+        for args in [(bytearray(body), 0, 0x1000),
+                     (memoryview(body), 0, 0x1000),
+                     (body, True, 0x1000), (body, 0, True),
+                     (body, 0, 4096.0), (body, -5, 0x1000),
+                     (body, 1, 0x1000), (body, 0, -1),
+                     (body, 0, 1 << 64),
+                     (b'\xe8' + _struct.pack('<i', -0x2000), 0, 0x1000)]:
+            with self.assertRaisesRegex(ValueError, "call_target"):
+                ns["call_target"](*args)
+
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('field1_5_caller_args_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
 
 
 if __name__ == '__main__':

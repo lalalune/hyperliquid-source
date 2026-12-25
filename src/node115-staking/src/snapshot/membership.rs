@@ -163,6 +163,7 @@ impl StakingView<'_> {
 
 /// History configuration at staking +0x70 and +0x78, independent of
 /// reward scheduling and of the per-row validator limit.
+#[derive(Clone, Copy)]
 pub struct HistoryPolicy {
     pub interval: u64,
     pub capacity: usize,
@@ -206,5 +207,106 @@ impl ValidatorLifecycleState {
             .iter()
             .filter_map(|(&signer, &stamp)| (stamp < key).then_some(signer))
             .collect()
+    }
+}
+
+impl ValidatorLifecycleState {
+    /// Successful restore (0x3c374e0). The +0xd0 projection uses profile
+    /// signers even for owners outside the selected validator prefix.
+    /// The +0x1e8 lookup tests membership only, without an epoch cutoff.
+    pub fn restore_jailed_signers(&mut self) {
+        let active: BTreeSet<_> = self
+            .validators
+            .values()
+            .map(|validator| validator.profile.signer)
+            .collect();
+        self.jailed_signers
+            .retain(|key| active.contains(key) || self.retired_signers.contains(key));
+    }
+}
+
+/// Inputs to proposer event construction (0x595cb30 through 0x595d5b0).
+#[derive(Debug)]
+pub struct ProposerStakes {
+    pub weights: BTreeMap<Address, u64>,
+    pub total: u64,
+    /// Jailed keys and the additional set at validator-set +0x70.
+    pub combined: BTreeSet<Address>,
+    pub deduction: u64,
+}
+
+impl super::history::StakingHistories {
+    /// Supply historical signer weights as published to the validator set.
+    /// Current owner profiles cannot substitute for that history.
+    pub fn proposer_stakes(
+        &self,
+        jail_anchor: u64,
+        published: &StakeHistory<BTreeMap<Address, u64>>,
+        committed_round: u64,
+        extra: &BTreeSet<Address>,
+    ) -> Result<ProposerStakes, u64> {
+        let jailed = self.jailed_at(jail_anchor, committed_round)?;
+        let (_, row) = published.resolve(committed_round).ok_or(committed_round)?;
+        let mut weights = BTreeMap::new();
+        let mut total = 0u64;
+        for (&signer, &weight) in row {
+            if !jailed.contains(&signer) {
+                weights.insert(signer, weight);
+                total = total.saturating_add(weight);
+            }
+        }
+        // Absent keys also contribute to the divisor at 0x595d5a7.
+        let combined: BTreeSet<_> = jailed.union(extra).copied().collect();
+        let deduction = total
+            .saturating_sub(1_000)
+            .checked_div(combined.len() as u64)
+            .unwrap_or(0);
+        Ok(ProposerStakes {
+            weights,
+            total,
+            combined,
+            deduction,
+        })
+    }
+}
+
+/// Complete logical payload after the round word in the 80-byte history row.
+/// The member set at +0x30 is independent of the ranked owners at +0x10.
+#[derive(Default)]
+pub struct ExecutionStakeRow {
+    pub stake: StakeRow,
+    pub members: BTreeSet<Address>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct ExecutionSigners {
+    pub weights: BTreeMap<Address, u64>,
+    pub members: BTreeSet<Address>,
+}
+
+impl ExecutionStakeRow {
+    /// Project one payload (0x4dff980), before any downstream jail filtering.
+    /// Supply the live profiles, chain-specific protected set and delegation
+    /// context at publication time. The outer walker handles empty stake rows.
+    pub fn project(
+        &self,
+        state: &ValidatorLifecycleState,
+        delegations: &DelegationState,
+    ) -> ExecutionSigners {
+        let selected = state.select_epoch_owners(&self.stake.active, self.stake.limit, delegations);
+        let weights = state.signer_weights(&selected);
+        // 0x37bf896..0x37bf8a2 resolves exactly once. Deduplicate after
+        // remapping, including collisions with an unresolved raw key.
+        let members = self
+            .members
+            .iter()
+            .map(|owner| {
+                state
+                    .validators
+                    .get(owner)
+                    .map_or(*owner, |v| v.profile.signer)
+            })
+            .collect();
+        ExecutionSigners { weights, members }
     }
 }

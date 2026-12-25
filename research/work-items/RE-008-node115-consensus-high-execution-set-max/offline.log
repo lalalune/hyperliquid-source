@@ -34,3 +34,75 @@ test_wrong_kind_and_destination (tests.test_consensus_high_execution_set_max_115
 Ran 4 tests in 0.818s
 
 OK
+
+$ python3 research/work-items/RE-008-node115-consensus-high-execution-set-max/verify.py   (2026-12-23: rust-src installed; verify.py now passes --remap-path-prefix)
+   Compiling find-msvc-tools v0.1.16 (/home/user/w/consensus-lead/src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (/home/user/w/consensus-lead/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling libc v0.2.191 (/home/user/w/consensus-lead/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.12.0 (/home/user/w/consensus-lead/src/node115-consensus/vendor/cc-1.12.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/home/user/w/consensus-lead/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/home/user/w/consensus-lead/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/consensus-lead/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/consensus-lead/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling execution_set_max v0.1.0 (/home/user/w/consensus-lead/research/work-items/RE-008-node115-consensus-high-execution-set-max/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 28.56s
+   Compiling shlex v2.0.1 (/home/user/w/consensus-lead/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.16 (/home/user/w/consensus-lead/src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling libc v0.2.191 (/home/user/w/consensus-lead/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.12.0 (/home/user/w/consensus-lead/src/node115-consensus/vendor/cc-1.12.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/home/user/w/consensus-lead/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/home/user/w/consensus-lead/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/consensus-lead/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/consensus-lead/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+   Compiling execution_set_max v0.1.0 (/home/user/w/consensus-lead/research/work-items/RE-008-node115-consensus-high-execution-set-max/harness)
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 28.72s
+RE-008-node115-consensus-high-execution-set-max a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) GNU readelf (GNU Binutils for Ubuntu) 2.42
+two fresh offline builds agree
+0x53d7b00 0x2ba70 {'raw_difference_offsets': [218, 219, 220, 221], 'equal_non_relocation_bytes': 226, 'raw_equal_bytes': 226} rejected 460
+0x51c88a0 0x2cfa0 {'raw_difference_offsets': [118, 119, 120, 121, 1366, 1367, 1368, 1369, 1372, 1373, 1374, 1375, 1381, 1382, 1383, 1384, 1387, 1388, 1389, 1390, 1396, 1397, 1398, 1399, 1402, 1403, 1404, 1405, 1409, 1410, 1411, 1412, 1415, 1416, 1417, 1418], 'equal_non_relocation_bytes': 1391, 'raw_equal_bytes': 1391} rejected 2854
+source_dest {'iterator': '0x2cfa0', 'memcmp': '0xbbb48', 'unwrap_function': '0x286b0', 'next': '0xb5228', 'unwrap': '0xbba48', 'front': '0xb5258'}
+target_dest {'iterator': '0x51c88a0', 'memcmp': '0x64dfb50', 'unwrap_function': '0x1680c10', 'next': '0x64a3718', 'unwrap': '0x64df830', 'front': '0x64a2068'}

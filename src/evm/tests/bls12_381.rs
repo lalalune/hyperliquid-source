@@ -7,7 +7,7 @@ use evm::bls12_381::{
 use evm::interpreter::PrecompileResult;
 use evm::{
     build_evm_block_and_apply_l1_effects, keccak256, Address, EvmAccountRecord, EvmBlockKind,
-    EvmStateAdapter, ExecError, ExecutorConfig, ExitKind, Fatal, Halt, HyperEvmBlockEnv,
+    EvmStateAdapter, ExecError, ExecutorConfig, ExitKind, Halt, HyperEvmBlockEnv,
     HyperEvmPrecompiles, HyperEvmSpecId, Precompiles, Transaction, TxKind, U256,
 };
 
@@ -282,7 +282,7 @@ fn g1_add_0x0b_vectors_off_subgroup_and_precedence() {
     for bad_len in [0usize, 128, 255, 257] {
         let bad = vec![0u8; bad_len];
         assert_eq!(run_bls12_g1_add(&bad, BLS12_G1_ADD_GAS - 1), PrecompileResult::OutOfGas);
-        assert_eq!(run_bls12_g1_add(&bad, BLS12_G1_ADD_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_bls12_g1_add(&bad, BLS12_G1_ADD_GAS), PrecompileResult::Failed(Some(_))));
     }
 
     // Reject non-zero top-16 pad byte in any of the 4 Fp limbs (ax, ay, bx, by).
@@ -291,23 +291,20 @@ fn g1_add_0x0b_vectors_off_subgroup_and_precedence() {
         for pad_pos in [0usize, 7, 15] {
             let mut mutated = valid.clone();
             mutated[coord * 64 + pad_pos] = 1;
-            assert_eq!(run_bls12_g1_add(&mutated, BLS12_G1_ADD_GAS), PrecompileResult::Failed);
+            assert!(matches!(run_bls12_g1_add(&mutated, BLS12_G1_ADD_GAS), PrecompileResult::Failed(Some(_))));
         }
     }
 
     // Reject coordinate == p.
     let mut eq_p = valid.clone();
     eq_p[0..64].copy_from_slice(&pad64_hex(FP_P_HEX));
-    assert_eq!(run_bls12_g1_add(&eq_p, BLS12_G1_ADD_GAS), PrecompileResult::Failed);
+    assert!(matches!(run_bls12_g1_add(&eq_p, BLS12_G1_ADD_GAS), PrecompileResult::Failed(Some(_))));
 
     // Reject off-curve point (1, 1): 1^2 != 1^3 + 4.
     let mut off_curve = [0u8; 128];
     off_curve[63] = 1;
     off_curve[127] = 1;
-    assert_eq!(
-        run_bls12_g1_add(&concat_bytes(&[&off_curve, &inf]), BLS12_G1_ADD_GAS),
-        PrecompileResult::Failed
-    );
+    assert!(matches!(run_bls12_g1_add(&concat_bytes(&[&off_curve, &inf]), BLS12_G1_ADD_GAS), PrecompileResult::Failed(Some(_))));
 }
 
 #[test]
@@ -398,27 +395,21 @@ fn g1_msm_0x0c_vectors_discounts_subgroup_pippenger_and_precedence() {
 
     // 5. #115 `0x5c10150`: empty / non-multiple-of-160 length checked BEFORE gas (even at gas = 0)!
     for bad_len in [0usize, 1, 159, 161, 319, 321] {
-        assert_eq!(run_bls12_g1_msm(&vec![0u8; bad_len], 0), PrecompileResult::Failed);
+        assert!(matches!(run_bls12_g1_msm(&vec![0u8; bad_len], 0), PrecompileResult::Failed(Some(_))));
     }
 
     // 6. Gas checked BEFORE decoding: malformed 160-byte input at gas 11_999 -> OutOfGas, at 12_000 -> Failed.
     let bad_pair = vec![0xffu8; 160];
     assert_eq!(run_bls12_g1_msm(&bad_pair, BLS12_G1_MUL_GAS - 1), PrecompileResult::OutOfGas);
-    assert_eq!(run_bls12_g1_msm(&bad_pair, BLS12_G1_MUL_GAS), PrecompileResult::Failed);
+    assert!(matches!(run_bls12_g1_msm(&bad_pair, BLS12_G1_MUL_GAS), PrecompileResult::Failed(Some(_))));
 
     // 7. Critical #115 (`0x5c1b980` `ecx = 1`) subgroup check: P_off MUST be rejected even with scalar = 0!
     let p_off = encode_g1_hex(G1_OFF_X_HEX, G1_OFF_Y_HEX);
-    assert_eq!(
-        run_bls12_g1_msm(&concat_bytes(&[&p_off, &scalar_u64(0)]), BLS12_G1_MUL_GAS),
-        PrecompileResult::Failed
-    );
-    assert_eq!(
-        run_bls12_g1_msm(
+    assert!(matches!(run_bls12_g1_msm(&concat_bytes(&[&p_off, &scalar_u64(0)]), BLS12_G1_MUL_GAS), PrecompileResult::Failed(Some(_))));
+    assert!(matches!(run_bls12_g1_msm(
             &concat_bytes(&[&g1, &scalar_u64(1), &p_off, &scalar_u64(0)]),
             100_000,
-        ),
-        PrecompileResult::Failed
-    );
+        ), PrecompileResult::Failed(Some(_))));
 }
 
 #[test]
@@ -459,7 +450,7 @@ fn g2_add_0x0d_vectors_off_subgroup_and_precedence() {
     for bad_len in [0usize, 256, 511, 513] {
         let bad = vec![0u8; bad_len];
         assert_eq!(run_bls12_g2_add(&bad, BLS12_G2_ADD_GAS - 1), PrecompileResult::OutOfGas);
-        assert_eq!(run_bls12_g2_add(&bad, BLS12_G2_ADD_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_bls12_g2_add(&bad, BLS12_G2_ADD_GAS), PrecompileResult::Failed(Some(_))));
     }
 
     // Reject non-zero top-16 pad byte or coordinate == p in each of the 8 Fp limbs.
@@ -467,11 +458,11 @@ fn g2_add_0x0d_vectors_off_subgroup_and_precedence() {
     for coord in 0..8 {
         let mut bad_pad = valid.clone();
         bad_pad[coord * 64 + 15] = 0x01;
-        assert_eq!(run_bls12_g2_add(&bad_pad, BLS12_G2_ADD_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_bls12_g2_add(&bad_pad, BLS12_G2_ADD_GAS), PrecompileResult::Failed(Some(_))));
 
         let mut eq_p = valid.clone();
         eq_p[coord * 64..(coord + 1) * 64].copy_from_slice(&pad64_hex(FP_P_HEX));
-        assert_eq!(run_bls12_g2_add(&eq_p, BLS12_G2_ADD_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_bls12_g2_add(&eq_p, BLS12_G2_ADD_GAS), PrecompileResult::Failed(Some(_))));
     }
 
     // Reject off-curve point (1 + u, 1 + u).
@@ -479,10 +470,7 @@ fn g2_add_0x0d_vectors_off_subgroup_and_precedence() {
     for c in 0..4 {
         off_curve[c * 64 + 63] = 1;
     }
-    assert_eq!(
-        run_bls12_g2_add(&concat_bytes(&[&off_curve, &inf]), BLS12_G2_ADD_GAS),
-        PrecompileResult::Failed
-    );
+    assert!(matches!(run_bls12_g2_add(&concat_bytes(&[&off_curve, &inf]), BLS12_G2_ADD_GAS), PrecompileResult::Failed(Some(_))));
 }
 
 #[test]
@@ -575,27 +563,21 @@ fn g2_msm_0x0e_vectors_discounts_subgroup_pippenger_and_precedence() {
 
     // 6. #115 `0x5c10c20`: empty / non-multiple-of-288 length checked BEFORE gas (even at gas = 0)!
     for bad_len in [0usize, 1, 287, 289, 575, 577] {
-        assert_eq!(run_bls12_g2_msm(&vec![0u8; bad_len], 0), PrecompileResult::Failed);
+        assert!(matches!(run_bls12_g2_msm(&vec![0u8; bad_len], 0), PrecompileResult::Failed(Some(_))));
     }
 
     // 7. Gas checked BEFORE decoding: malformed 288-byte input at gas 22_499 -> OutOfGas, at 22_500 -> Failed.
     let bad_pair = vec![0xffu8; 288];
     assert_eq!(run_bls12_g2_msm(&bad_pair, BLS12_G2_MUL_GAS - 1), PrecompileResult::OutOfGas);
-    assert_eq!(run_bls12_g2_msm(&bad_pair, BLS12_G2_MUL_GAS), PrecompileResult::Failed);
+    assert!(matches!(run_bls12_g2_msm(&bad_pair, BLS12_G2_MUL_GAS), PrecompileResult::Failed(Some(_))));
 
     // 8. Critical #115 (`0x5c1c5d0` `r9d = 1`) subgroup check: Q_off MUST be rejected even with scalar = 0!
     let q_off = encode_g2_hex_concat(G2_OFF_HEX);
-    assert_eq!(
-        run_bls12_g2_msm(&concat_bytes(&[&q_off, &scalar_u64(0)]), BLS12_G2_MUL_GAS),
-        PrecompileResult::Failed
-    );
-    assert_eq!(
-        run_bls12_g2_msm(
+    assert!(matches!(run_bls12_g2_msm(&concat_bytes(&[&q_off, &scalar_u64(0)]), BLS12_G2_MUL_GAS), PrecompileResult::Failed(Some(_))));
+    assert!(matches!(run_bls12_g2_msm(
             &concat_bytes(&[&g2, &scalar_u64(1), &q_off, &scalar_u64(0)]),
             100_000,
-        ),
-        PrecompileResult::Failed
-    );
+        ), PrecompileResult::Failed(Some(_))));
 }
 
 #[test]
@@ -675,17 +657,14 @@ fn map_fp_to_g1_0x10_vectors_branches_subgroups_and_precedence() {
     for bad_len in [0usize, 48, 63, 65] {
         let bad = vec![0u8; bad_len];
         assert_eq!(run_bls12_map_fp_to_g1(&bad, BLS12_MAP_FP_TO_G1_GAS - 1), PrecompileResult::OutOfGas);
-        assert_eq!(run_bls12_map_fp_to_g1(&bad, BLS12_MAP_FP_TO_G1_GAS), PrecompileResult::Failed);
+        assert!(matches!(run_bls12_map_fp_to_g1(&bad, BLS12_MAP_FP_TO_G1_GAS), PrecompileResult::Failed(Some(_))));
     }
 
     // Reject non-zero top-16 pad & u >= p.
     let mut bad_pad = pad64_u64(1);
     bad_pad[15] = 1;
-    assert_eq!(run_bls12_map_fp_to_g1(&bad_pad, BLS12_MAP_FP_TO_G1_GAS), PrecompileResult::Failed);
-    assert_eq!(
-        run_bls12_map_fp_to_g1(&pad64_hex(FP_P_HEX), BLS12_MAP_FP_TO_G1_GAS),
-        PrecompileResult::Failed
-    );
+    assert!(matches!(run_bls12_map_fp_to_g1(&bad_pad, BLS12_MAP_FP_TO_G1_GAS), PrecompileResult::Failed(Some(_))));
+    assert!(matches!(run_bls12_map_fp_to_g1(&pad64_hex(FP_P_HEX), BLS12_MAP_FP_TO_G1_GAS), PrecompileResult::Failed(Some(_))));
 }
 
 #[test]
@@ -796,26 +775,17 @@ fn map_fp2_to_g2_0x11_vectors_branches_subgroups_and_precedence() {
             run_bls12_map_fp2_to_g2(&bad, BLS12_MAP_FP2_TO_G2_GAS - 1),
             PrecompileResult::OutOfGas
         );
-        assert_eq!(
-            run_bls12_map_fp2_to_g2(&bad, BLS12_MAP_FP2_TO_G2_GAS),
-            PrecompileResult::Failed
-        );
+        assert!(matches!(run_bls12_map_fp2_to_g2(&bad, BLS12_MAP_FP2_TO_G2_GAS), PrecompileResult::Failed(Some(_))));
     }
 
     // Reject non-zero top-16 pad or >= p on either c0 or c1.
     for limb in 0..2 {
         let mut bad_pad = vec![0u8; 128];
         bad_pad[limb * 64 + 15] = 0x80;
-        assert_eq!(
-            run_bls12_map_fp2_to_g2(&bad_pad, BLS12_MAP_FP2_TO_G2_GAS),
-            PrecompileResult::Failed
-        );
+        assert!(matches!(run_bls12_map_fp2_to_g2(&bad_pad, BLS12_MAP_FP2_TO_G2_GAS), PrecompileResult::Failed(Some(_))));
         let mut eq_p = vec![0u8; 128];
         eq_p[limb * 64..(limb + 1) * 64].copy_from_slice(&pad64_hex(FP_P_HEX));
-        assert_eq!(
-            run_bls12_map_fp2_to_g2(&eq_p, BLS12_MAP_FP2_TO_G2_GAS),
-            PrecompileResult::Failed
-        );
+        assert!(matches!(run_bls12_map_fp2_to_g2(&eq_p, BLS12_MAP_FP2_TO_G2_GAS), PrecompileResult::Failed(Some(_))));
     }
 }
 
@@ -981,15 +951,15 @@ fn spec_gating_unscaled_dispatch_and_evm_staticcall_end_to_end() {
         100_000,
     )
     .expect("bad G1MSM input halts frame instead of aborting block");
-    assert_eq!(out_fail.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure));
+    assert_eq!(out_fail.receipts[0].1.exit, ExitKind::Halt(Halt::PrecompileFailure(Some(evm::PrecompileError::Bls12381G1MsmInputLength))));
 
-    // 5. 0x0f (BLS12_PAIRING_CHECK) still aborts block honestly with Fatal::UnimplementedPrecompile.
+    // 5. 0x0f (BLS12_PAIRING_CHECK) succeeds on a valid infinity pair and returns 32-byte 1.
     let mut st_pair = EvmStateAdapter::new();
     st_pair.set_account(
         ALICE,
         EvmAccountRecord { nonce: 0, balance: 10u128.pow(20), code_hash: [0; 32] },
     );
-    let err = run_single_tx(
+    let out_pair = run_single_tx(
         &mut st_pair,
         HyperEvmSpecId::Prague,
         false,
@@ -997,8 +967,9 @@ fn spec_gating_unscaled_dispatch_and_evm_staticcall_end_to_end() {
         vec![0u8; 384],
         200_000,
     )
-    .unwrap_err();
-    assert_eq!(err, ExecError::Fatal(Fatal::UnimplementedPrecompile(precompile_addr(0x0f))));
+    .expect("0x0f pairing check on infinity pair must succeed");
+    assert_eq!(out_pair.receipts[0].1.exit, ExitKind::Success);
+    assert_eq!(out_pair.receipts[0].1.output, U256::ONE.to_be_bytes());
 }
 
 #[test]

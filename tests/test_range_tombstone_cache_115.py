@@ -11,6 +11,7 @@ re-derived picker/seed routines. Run:
 
 import os
 import sys
+from unittest import mock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "tools")))
 
@@ -98,6 +99,11 @@ def main():
         n += check("step %#x" % seed,
                    mersenne_step(seed) == _ref_mersenne_step(seed))
     n += check("step 1", mersenne_step(1) == 0x41A7)
+    # 0x605e1de / 0x5f0ad79: mov (%rax),%edx zero-extends 32-bit seed.
+    n += check("step wide seed 2**32 reads low dword 0",
+               mersenne_step(1 << 32) == 0)
+    n += check("step wide seed 2**32+1 reads low dword 1",
+               mersenne_step((1 << 32) + 1) == 0x41A7)
     n += check("step stays in range",
                all(0 < mersenne_step(s) <= 0x7FFFFFFF
                    for s in (1, 7, 12345, 0x7FFFFFFF)))
@@ -124,7 +130,9 @@ def main():
     cb = CountedBase()
     n += check("counted fresh packed", cb.packed() == 0x100000001)
     n += check("counted release fast path disposes", cb.release() is True)
-    n += check("counted fast path zeroes use", cb.use == 0)
+    # 0x5d35117: movq $0x0,0x8(%rdi) zeroes both use and weak dwords.
+    n += check("counted fast path zeroes use and weak",
+               cb.use == 0 and cb.weak == 0 and cb.packed() == 0)
     cb2 = CountedBase()
     cb2.add_ref()
     n += check("counted add_ref", cb2.use == 2)
@@ -133,7 +141,13 @@ def main():
     n += check("counted second release disposes", cb2.release() is True)
     cb3 = CountedBase(use=1, weak=2)
     n += check("counted weak2 no fast path", cb3.release() is True)
-    n += check("counted weak2 use 0", cb3.use == 0)
+    # 0x5d35140 -> 0x5d35070: slow-path dispose decrements weak dword.
+    n += check("counted weak2 use 0 weak 1", cb3.use == 0 and cb3.weak == 1)
+    cb_wrap = CountedBase(use=0, weak=2)
+    n += check("counted use 0 wraps to u32 max",
+               cb_wrap.release() is False and cb_wrap.use == 0xFFFFFFFF)
+    cb_wrap.add_ref()
+    n += check("counted add_ref wraps u32 max to 0", cb_wrap.use == 0)
     cb4 = CountedBase(use=3, weak=1)
     n += check("counted use3 no dispose", cb4.release() is False)
     n += check("counted use3 to 2", cb4.use == 2)
@@ -248,7 +262,9 @@ def main():
                and old2.cleanable.next == "non-flag-next")
 
     # --- Ctor A 0x5f31380 field layout.
-    raw = {"plus8": "L+8", "plus18": "L+0x18"}
+    # 0x5f31444: movdqu 0x18(%r12),%xmm0 loads [list+0x18, list+0x20];
+    # 0x5f3144b: movlpd 0x8(%r12),%xmm0 overwrites low qword only -> [list+0x8, list+0x20].
+    raw = {"plus8": "L+8", "plus18": "L+0x18", "plus20": "L+0x20"}
     cmp = _cmp()
     it_a = iterator_from_list(raw, cmp, 42, "slice", 7)
     n += check("ctorA vtable", it_a["vtable"] == 0x64CCAE0 + 0x10)
@@ -262,9 +278,9 @@ def main():
     n += check("ctorA arg6", it_a["field_78"] == 7)
     n += check("ctorA slice", it_a["field_80"] == "slice")
     n += check("ctorA bounds", it_a["field_88"] == "L+8"
-               and it_a["field_90"] == "L+0x18"
+               and it_a["field_90"] == "L+0x20"
                and it_a["field_98"] == "L+8"
-               and it_a["field_a0"] == "L+0x18")
+               and it_a["field_a0"] == "L+0x20")
     n += check("ctorA tail", it_a["field_a8"] == "self+0xb8"
                and it_a["field_b0"] == 0 and it_a["field_b8"] == 0)
 
@@ -368,6 +384,17 @@ def main():
     n += check("shard40 seed fallback",
                slot_ptr3 == "slot%d" % want3
                and rec3 == (want3 | (1 << 3)))
+    # 0x605e180: test %eax,%eax; js 0x605e1d0 treats bit-31-set
+    # unsigned dword spellings (e.g. 0x80000000) as negative.
+    seed40b = ThreadSeed(b"\x02" * 8)
+    svb = seed40b.pointer()
+    slot_ptr4, rec4 = st.shard_pointer(0x80000000, seed40b, b"\x02" * 8)
+    want4 = mersenne_step(svb) & 0x7
+    n += check("shard40 signed dword 0x80000000 takes seed fallback",
+               slot_ptr4 == "slot%d" % want4
+               and rec4 == (want4 | (1 << 3)))
+    # 0x605e190: shl %cl,%ebx masks shift mod 32 -> shift 32 gives mask 0.
+    n += check("shard shift 32 masks mod 32", pick_shard(0x123, 32) == 0)
 
     # --- Null qword pointers: 0 / 2**64 spell the same null as None
     # for the tree child/sibling, Cleanable head/chain, shared_ptr
@@ -456,15 +483,19 @@ def main():
 
     reads = []
 
-    class TracedNode(TreeNode):
-        def __getattribute__(self, field):
-            if field in ("child", "sibling"):
-                reads.append((self.name, field))
-            return super().__getattribute__(field)
+    # The model reads stored fields through _field, not getattr.
+    read_field = release_tree.__globals__["_field"]
 
-    parent = TracedNode("parent", TracedNode("leaf"), TracedNode("right"))
+    def traced_field(node, field, *args):
+        if field in ("child", "sibling"):
+            reads.append((node.name, field))
+        return read_field(node, field, *args)
+
+    parent = TreeNode("parent", TreeNode("leaf"), TreeNode("right"))
+    with mock.patch.dict(release_tree.__globals__, {"_field": traced_field}):
+        released = release_tree(parent)
     n += check("release_tree reads sibling once after child release",
-               release_tree(parent) == ["leaf", "parent", "right"]
+               released == ["leaf", "parent", "right"]
                and reads == [("parent", "child"), ("leaf", "child"),
                              ("leaf", "sibling"), ("parent", "sibling"),
                              ("right", "child"), ("right", "sibling")])
@@ -580,6 +611,77 @@ def main():
                release_tree(TreeNode(
                    "root", TreeNode("leaf"), TreeNode("right")))
                == ["leaf", "root", "right"])
+
+    # --- Native widths and movups layouts pinned by host-5f0a9c0 & ctor-b-5f315a0.
+    # 1) 0x5f0abaf..0x5f0abbd: movzbl 0x31(%rbx),%eax; xor $1,%eax; mov %al,0x5a(%r14)
+    #    and mov 0x6c(%rbx),%eax; mov %rax,0x60(%r14) (32->64 zero-extend).
+    wide_fields = {"field_10": "o10", "field_31": 0x101, "field_60": "o60",
+                   "field_6c": (1 << 32) | 0x42, "field_c58": "oc58",
+                   "vtable_slot_90": lambda: "slot90"}
+    lst_w = TombstoneList(wide_fields)
+    n += check("list field 5a byte-masks field_31 before xor 1",
+               lst_w.field_5a == 0)
+    wide_fields2 = dict(wide_fields, field_31=0x100, field_6c=-1)
+    lst_w2 = TombstoneList(wide_fields2)
+    n += check("list field 5a byte-masks 0x100 to 0 then xor 1 -> 1",
+               lst_w2.field_5a == 1)
+    n += check("list field 60 zero-extends 32-bit field_6c",
+               lst_w.field_60 == 0x42 and lst_w2.field_60 == 0xFFFFFFFF)
+
+    # 2) 0x5f0ac2d: cmpb $0x0,0xb8(%r13) tests only the low byte of flag_b8.
+    cache_b8 = TombstoneCache([("a", 1)])
+    cache_b8.flag_b8 = 0x100
+    cache_b8_node = cache_b8.cleanable.add("fn-b8", 1, 2)
+    steps_b8 = teardown_cache(cache_b8)
+    n += check("teardown flag_b8 0x100 skips array_fixup",
+               steps_b8 == ["do_cleanup_98", "delete_cache"]
+               and cache_b8.cleanable.head is cache_b8_node
+               and cache_b8.flag_b8 == 0x100)
+
+    # 3) 0x5f0aab6..0x5f0aabc: movzbl 0x30(%rax),%eax; test %al,%al
+    owner_rdy = Owner(0, 1)
+    slot_rdy = SlotObject()
+    slot_rdy.ready = 0x100
+    pre_rdy = TombstoneCache([("r", 1)])
+    slot_rdy.cache = pre_rdy
+    owner_rdy.slots[0] = (slot_rdy, CountedBase())
+    _it_rdy, tr_rdy = owner_rdy.new_range_tombstone_iterator_internal(
+        [], 1, False, _cmp(), None, 0, 1, 1 << 24, b"\x00" * 8)
+    n += check("host ready 0x100 takes mutex path (low byte 0)",
+               "mutex_lock" in tr_rdy and "cache_present_ctor_b" in tr_rdy)
+
+    # 4) 0x5f31675..0x5f3167c: cmpq $0x0,0x8(%rbp) treats 2**64 as empty slice.
+    it_b_q0 = iterator_from_cache(shared, cmp, 1, {"plus8": 1 << 64}, 0)
+    n += check("ctorB slice plus8=2**64 normalized to None",
+               it_b_q0["field_80"] is None)
+
+    # 5) 0x5f3143c/0x5f31440 (ctor A) and 0x5f315ff/0x5f31608 (ctor B):
+    #    movups %xmm0,0x48(%rbx) zeroes +0x48 AND +0x50; ctor A zeroes +0x58/+0x60;
+    #    ctor B copies shared_ptr (ptr, ctrl) to +0x58/+0x60.
+    n += check("ctorA movups zeroed +0x48/+0x50/+0x58/+0x60",
+               it_a["field_48"] == 0 and it_a["field_50"] == 0
+               and it_a["field_58"] == 0 and it_a["field_60"] == 0)
+    n += check("ctorB movups zeroed +0x48/+0x50 and stored shared_ptr at +0x58/+0x60",
+               it_b["field_48"] == 0 and it_b["field_50"] == 0
+               and it_b["field_58"] is obj and it_b["field_60"] is ctrl_b)
+
+    # 0x5f3758a / 0x5f376fb: add %reg,0xe0(%r14) is a 64-bit add.
+    n += check("cache +0xe0 total size wraps mod 2**64",
+               TombstoneCache([(b"a", (1 << 64) - 1),
+                               (b"b", 3)]).total_size_e0 == 2)
+
+    # Deep child/sibling chains release in full: the recursive
+    # walk raised RecursionError a few hundred nodes in.
+    _deep = None
+    for _i in range(2000):
+        _deep = TreeNode(_i, child=_deep)
+    n += check("release_tree deep child chain",
+               release_tree(_deep) == list(range(2000)))
+    _deep = None
+    for _i in reversed(range(2000)):
+        _deep = TreeNode(_i, sibling=_deep)
+    n += check("release_tree deep sibling chain",
+               release_tree(_deep) == list(range(2000)))
 
     print("all %d tests passed" % n)
     return 0

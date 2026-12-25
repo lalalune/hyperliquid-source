@@ -1,0 +1,98 @@
+{
+ "ring": {
+  "why": "The map writers at 0x41... read the iterator tag as a 32-bit value: their ring part is a pair of slices, not std::collections::vec_deque::Iter.",
+  "changes": [
+   [
+    "enum Entries<'a, K, V> { Small(vec_deque::Iter<'a, (K, V)>)",
+    "/// The two slices of a ring, front first.\nstruct Slices<'a, T> { front: std::slice::Iter<'a, T>, back: std::slice::Iter<'a, T> }\nimpl<'a, T> Iterator for Slices<'a, T> {\n    type Item = &'a T;\n    fn next(&mut self) -> Option<&'a T> {\n        match self.front.next() { Some(v) => Some(v), None => { std::mem::swap(&mut self.front, &mut self.back); self.front.next() } }\n    }\n    fn size_hint(&self) -> (usize, Option<usize>) { let n = self.front.len() + self.back.len(); (n, Some(n)) }\n}\nenum Entries<'a, K, V> { Small(Slices<'a, (K, V)>)"
+   ],
+   [
+    "Entries::Small(e.iter())",
+    "Entries::Small({ let (front, back) = e.as_slices(); Slices { front: front.iter(), back: back.iter() } })"
+   ]
+  ]
+ },
+ "unk": {
+  "why": "rmp-serde builds the buffering writer for a sequence of unknown length in UnknownLengthCompound::from. The node loads the configuration after the allocation there. rustc does the same when that function has users in two modules.",
+  "changes": [
+   [
+    "pub mod small;\n",
+    "pub mod small;\n/// A map of unknown length outside the crate root, so that rmp-serde's constructor of the buffering writer has users in two modules.\npub mod unknown {\n    use serde::{ser::SerializeMap, Serialize, Serializer};\n    pub struct Partial(pub u64);\n    impl Serialize for Partial {\n        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {\n            let mut m = s.serialize_map(None)?;\n            if self.0 > 3 { m.serialize_entry(\"k\", &self.0)?; }\n            m.end()\n        }\n    }\n    pub fn run() { super::all::<Partial>(); }\n}\n"
+   ],
+   [
+    "    small::run(); bridge",
+    "    unknown::run(); small::run(); bridge"
+   ]
+  ]
+ },
+ "lay": {
+  "why": "Adds holders for layouts the writers in the target show: a second user outside the module for FundingTracker and Leverage (their writers then return the result pointer as in the node), the UnvalidatedCollection newtype name, a text at offset 16, two skipped flags r and b, 192-byte ring entries. Type names other than UnvalidatedCollection are placeholders.",
+  "changes": [
+   [
+    "pub mod small;\n",
+    "pub mod small;\n/// Layouts that the target's writers show and the type library lacks. Only the layout, the key texts and the newtype names are known; the type names are ours.\npub mod layouts {\n    use super::*;\n    use exch::{Perp, SeqMap};\n    use std::collections::{BTreeSet, VecDeque};\n    #[derive(Ser)] pub struct UnvalidatedCollection<T>(pub T);\n    /// A 24-byte value whose text is at +8; written as the text alone.\n    #[repr(C)] pub struct TaggedText { pub tag: u64, pub text: String }\n    impl Serialize for TaggedText { #[inline] fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.serialize_str(&self.text) } }\n    #[derive(Ser)] pub struct Texts { pub one: TaggedText, pub two: TaggedText, pub n: u64, pub three: TaggedText }\n    #[derive(Ser)] pub struct AccountRow { pub n: String, pub s: User, pub m: User }\n    #[derive(Ser)] pub struct AccountRow2 { pub n: String, pub s: User, pub m: User }\n    #[derive(Ser)] pub struct AccountMap { pub l: SeqMap<User, Vec<AccountRow>>, pub n: u64, pub m: SeqMap<User, Vec<AccountRow>> }\n    #[derive(Ser)] pub struct AccountMap2 { pub m: SeqMap<User, Vec<AccountRow2>>, pub n: u64 }\n    #[derive(Ser)] pub struct Wide { pub a: [u64; 21], pub b: String }\n    #[derive(Ser)] pub struct Wide2 { pub a: [u64; 23] }\n    #[derive(Ser)] pub struct WideRows { pub m: VecDeque<Wide>, pub n: u64, pub q: VecDeque<(Time, Wide2)> }\n    #[derive(Ser)] pub struct Child { pub a: [u64; 18], pub children: Vec<Child> }\n    #[derive(Ser)] pub struct Flags { #[serde(rename = \"r\", skip_serializing_if = \"is_default\")] pub a: bool, #[serde(rename = \"b\", skip_serializing_if = \"is_default\")] pub b: bool }\n    #[derive(Ser)] pub struct ShortDiscount { #[serde(rename = \"r\")] pub rate: trackers::Discount, #[serde(rename = \"b\")] pub from: Ntl }\n    #[derive(Ser)] pub struct ShortDiscount2 { #[serde(rename = \"b\")] pub from: exch::Boms, #[serde(rename = \"r\")] pub rate: Ntl }\n    #[derive(Ser)] pub struct Forty { pub a: u64, pub b: u64, pub c: u64, pub d: u64, pub e: u64 }\n    #[derive(Ser)] pub struct NamedRows(pub Vec<Forty>);\n    #[derive(Ser)] pub struct NamedPairs(pub Vec<(u64, [u64; 4])>);\n    /// Holders outside the module of the held type, so that its writers keep callers in another codegen unit.\n    #[derive(Ser)] pub struct Slot { pub f: trackers::FundingTracker, pub l: exch::Leverage }\n    #[derive(Ser, PartialEq, Eq, PartialOrd, Ord)] pub struct Withdrawal { pub destination: Address, pub usd: u64 }\n    #[derive(Ser)] pub struct FlagRow { pub f: Flags, pub n: u64 }\n    /// 64 bytes, the size of the value of the withdrawal map.\n    pub struct Wide64 { pub a: BTreeSet<User>, pub rest: [u64; 5] }\n    impl Serialize for Wide64 { #[inline] fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { self.a.serialize(s) } }\n    /// More users of the two side maps, so that their entry writers stay out of line.\n    #[derive(Ser)] pub struct Sides { pub a: votes::SideMap<Ntl>, pub b: votes::SideMap<Ntl>, pub c: votes::SideMap<Sz>, pub d: votes::SideMap<Sz> }\n    pub fn run() {\n        all::<Slot>(); all::<Sides>(); all::<Vec<Flags>>(); all::<FlagRow>(); all::<L1Map<Withdrawal, Wide64>>(); all::<Vec<(Withdrawal, Wide64)>>(); all::<L1Map<Withdrawal, BTreeSet<User>>>(); all::<Vec<(Withdrawal, BTreeSet<User>)>>();\n        all::<SeqMap<Address, UnvalidatedCollection<BTreeSet<Nonce>>>>();\n        all::<SeqMap<Address, UnvalidatedCollection<BTreeSet<u32>>>>(); all::<Vec<(Address, UnvalidatedCollection<Vec<u8>>)>>();\n        all::<Texts>(); all::<AccountMap>(); all::<AccountMap2>(); all::<WideRows>(); all::<Child>(); all::<Flags>(); all::<ShortDiscount>(); all::<ShortDiscount2>();\n        all::<NamedRows>(); all::<NamedPairs>();\n        all::<L1Map<exch::BoleToken, votes::SideMap<exch::UserTokenLegState>>>();\n        all::<SeqMap<Perp, Px>>(); all::<SeqMap<Perp, u64>>(); all::<SeqMap<Perp, Oid>>(); all::<SeqMap<Perp, Time>>(); all::<SeqMap<Token, Wei>>(); all::<SeqMap<u64, u64>>(); all::<SeqMap<Oid, Oid>>();\n        all::<L1Map<Token, Wei>>(); all::<L1Map<Perp, Ntl>>(); all::<L1Map<u64, u64>>(); all::<L1Map<Nonce, Time>>(); all::<Vec<(Perp, Sz)>>();\n    }\n}\n"
+   ],
+   [
+    "small::run(); bridge",
+    "layouts::run(); small::run(); bridge"
+   ]
+  ]
+ },
+ "perp": {
+  "why": "UserData writes e (offset 0x48) before a (map length at offset 0x30, left out when empty); PerpData leaves out n and s when both sides are zero.",
+  "changes": [
+   [
+    "#[serde(rename = \"n\")] pub ntls: SideMap<Ntl>, #[serde(rename = \"s\")] pub szs: SideMap<Sz>, #[serde(rename = \"P\"",
+    "#[serde(rename = \"n\", skip_serializing_if = \"is_default\")] pub ntls: SideMap<Ntl>, #[serde(rename = \"s\", skip_serializing_if = \"is_default\")] pub szs: SideMap<Sz>, #[serde(rename = \"P\""
+   ],
+   [
+    "#[derive(Ser, PartialEq, Eq, PartialOrd, Ord)] pub struct SideMap<T>",
+    "#[derive(Ser, Default, PartialEq, Eq, PartialOrd, Ord)] pub struct SideMap<T>"
+   ],
+   [
+    "pub type FastSeqMap<K, V>",
+    "/// The map is left out when it has no entries.\npub fn no_entries<K, V, S>(m: &SeqMap<K, V, S>) -> bool { m.0.is_empty() }\npub type FastSeqMap<K, V>"
+   ],
+   [
+    "pub struct UserData { #[serde(skip_serializing_if = \"is_default\")] pub a: SeqMap<Perp, PerpData>, #[serde(skip_serializing_if = \"is_default\")] pub e: Ntl }",
+    "pub struct UserData { #[serde(skip_serializing_if = \"is_default\")] pub e: Ntl, #[serde(skip_serializing_if = \"exch::no_entries\")] pub a: SeqMap<Perp, PerpData> }"
+   ]
+  ]
+ },
+ "inl": {
+  "why": "The one-line map writer is marked inline, so the sequence writer has one caller and is folded into the entry writer.",
+  "changes": [
+   [
+    "Serialize for SeqMap<K, V, S> { fn serialize",
+    "Serialize for SeqMap<K, V, S> { #[inline] fn serialize"
+   ]
+  ]
+ },
+ "loop": {
+  "why": "The map is written by an explicit serialize_seq loop, not by collect_seq.",
+  "changes": [
+   [
+    "{ indexmap::map::serde_seq::serialize(&self.0, s) }",
+    "{ use serde::ser::SerializeSeq; let mut q = s.serialize_seq(Some(self.0.len()))?; for e in &self.0 { q.serialize_element(&e)?; } q.end() }"
+   ]
+  ]
+ },
+ "side": {
+  "why": "The one-line two-sided newtype writer is marked inline.",
+  "changes": [
+   [
+    "#[derive(Ser, Default, PartialEq, Eq, PartialOrd, Ord)] pub struct SideMap<T>(pub [T; 2]);",
+    "#[derive(Default, PartialEq, Eq, PartialOrd, Ord)] pub struct SideMap<T>(pub [T; 2]);\nimpl<T: Serialize> Serialize for SideMap<T> { #[inline] fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> { s.serialize_newtype_struct(\"SideMap\", &self.0) } }"
+   ]
+  ]
+ },
+ "frozen-users": {
+  "why": "TokenInfo has 0x158 bytes in the node (0x3da5370), so frozen_users is an optional set.",
+  "changes": [
+   [
+    "pub frozen_users: BTreeSet<User>,",
+    "pub frozen_users: Option<BTreeSet<User>>,"
+   ]
+  ]
+ }
+}

@@ -30,7 +30,7 @@ def _qword(name, value):
     # Exact int only: an int subclass can override __and__ so the
     # qword masking returns a size nobody stored.
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -51,7 +51,7 @@ def _field(obj, name, label):
         for key in state:
             if type(key) is str and key == name:
                 return state[key]
-    raise ValueError("%s is missing field %r" % (label, name))
+    raise ValueError("%s is missing field %s" % (label, name))
 
 
 class Node:
@@ -141,6 +141,11 @@ def append(holder):
     return node
 
 
+def _is_null_qword(value):
+    # 0x5d54ba7 / 0x5d54bdf: test %rax,%rax and test %rdi,%rdi treat 64-bit zero pointers as null.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def install_handle(slot, node):
     """Caller fragment (observed at 0x5d6b634): store the append
     return into a fresh cell and the cell into the slot, freeing the
@@ -153,12 +158,12 @@ def install_handle(slot, node):
     # the freed flag after the slot already points at the new
     # cell, leaving a half-installed handle. Subclasses spell
     # the cell/node reads and can drop the freed-flag store.
-    if old is not None and type(old) is not Cell:
+    if not _is_null_qword(old) and type(old) is not Cell:
         raise ValueError("slot must hold None or an exact Cell")
     if type(node) is not Node:
         raise ValueError("handle must hold an exact Node")
     slot.cell = Cell(node)
-    if old is None:
+    if _is_null_qword(old):
         return []
     old.freed = True
     return [("cell", CELL_SIZE)]
@@ -189,7 +194,7 @@ def erase(holder, slot):
     if type(slot) is not Slot:
         raise ValueError("slot must be an exact Slot")
     cell = _field(slot, "cell", "slot")
-    if cell is None:
+    if _is_null_qword(cell):
         return []
     # Validate the handle before the size decrement: a cell
     # holding None, an unlinked node, or the sentinel itself

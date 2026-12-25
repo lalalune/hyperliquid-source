@@ -55,10 +55,21 @@ with patch.object(corpus, "paths", side_effect=with_extra), patch(
     runpy.run_path(sys.argv[1], run_name="__main__")
 """
         census = {"displacement_census": {"range": ["0x5c00000", "0x6400000"]}}
+        # The reset routine's own 40-byte .eh_frame record also
+        # describes a genuine overlapping claim when reported by a peer.
+        frame = load_binary()[0x1037BA8:0x1037BD0]
+        native = {"start": hex(FDE_START), "end": hex(FDE_END),
+                  "fde": ["0x1037ba8", frame.hex()]}
         cases = [(census, True),
-                 ({**census, "function": {"range": [hex(FDE_START), hex(FDE_END)]}}, False)]
+                 ({**census, "function": {"range": [hex(FDE_START), hex(FDE_END)]}}, False),
+                 ({"fde": [hex(FDE_START), hex(FDE_END)]}, False),
+                 ({"rows": [native]}, False)]
         with tempfile.TemporaryDirectory() as directory:
-            extra = os.path.join(directory, "records.json")
+            # A distinct packet whose name begins with the local slug
+            # must still participate in the overlap check.
+            neighbour = os.path.join(directory, "RE-001-node115-lu-record-reset-peer")
+            os.mkdir(neighbour)
+            extra = os.path.join(neighbour, "records.json")
             for record, expected_success in cases:
                 with self.subTest(expected_success=expected_success):
                     with open(extra, "w") as output:
@@ -74,6 +85,27 @@ with patch.object(corpus, "paths", side_effect=with_extra), patch(
                         self.assertNotEqual(result.returncode, 0)
                         self.assertIn("FAIL: no neighbour overlap", result.stdout)
 
+    def test_neighbour_frame_bytes_are_not_endpoints(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        try:
+            from node115_lu_record_reset import _ranges_from
+        finally:
+            sys.path.pop(0)
+        data = load_binary()
+        # RE-010-node115-i3924-pair-b records store the .eh_frame
+        # record VA and raw bytes beside the claimed code extent.
+        raw = data[0x1353710:0x1353764]
+        row = {"start": "0x54a2f90", "end": "0x54a39f8",
+               "fde": ["0x1353710", raw.hex()]}
+        ranges = []
+        _ranges_from({"rows": [row]}, ranges, data=data)
+        self.assertEqual(ranges, [(0x54A2F90, 0x54A39F8)])
+        wrong = raw[:-1] + bytes([raw[-1] ^ 1])
+        with self.assertRaisesRegex(ValueError, "differs from .eh_frame"):
+            _ranges_from({**row, "fde": ["0x1353710", wrong.hex()]}, [], data=data)
+        with self.assertRaisesRegex(ValueError, "declared code range"):
+            _ranges_from({**row, "end": hex(FDE_END)}, [], data=data)
+
     def test_manifest_ok(self):
         manifest = os.path.join(PACKET, "MANIFEST.sha256")
         entries = []
@@ -82,7 +114,7 @@ with patch.object(corpus, "paths", side_effect=with_extra), patch(
                 if line.strip():
                     digest, rel = line.split()
                     entries.append((digest, rel))
-        self.assertEqual(len(entries), 13)
+        self.assertEqual(len(entries), 14)
         for digest, rel in entries:
             p = os.path.normpath(os.path.join(PACKET, rel))
             with open(p, "rb") as f:

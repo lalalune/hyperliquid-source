@@ -36,8 +36,21 @@ struct AccountWrite {
     position: FundedPosition,
     terms: PositionTerms,
     index: Option<(Row, u64)>,
-    notional_change: i64,
+    recent_oi: Option<i64>,
     absolute_size: i64,
+}
+
+// 0x420700b and 0x4207029 report separately. Even a fee-only write
+// removes the old magnitude before adding it back.
+fn replace_size(total: i64, old: i64, new: i64, reports: &mut Vec<Report>) -> i64 {
+    let remaining = total.checked_sub(old).unwrap_or_else(|| {
+        reports.push(Report::Size);
+        i64::MIN
+    });
+    remaining.checked_add(new).unwrap_or_else(|| {
+        reports.push(Report::Size);
+        i64::MAX
+    })
 }
 
 impl PerpDexClearinghouse {
@@ -98,6 +111,7 @@ impl PerpDexClearinghouse {
         index: usize,
         charge: Option<FillCharge>,
         mut absolute_size: i64,
+        recent_oi: Option<i64>,
         reports: &mut Vec<Report>,
     ) -> Result<AccountWrite, OrderError> {
         let side = &fill.sides[index];
@@ -130,11 +144,13 @@ impl PerpDexClearinghouse {
             } else {
                 &mut cash
             };
-            *balance = balance.saturating_sub(charge.net);
+            // 0x4202443 reports before the fee-only size update.
+            *balance = balance.checked_sub(charge.net).unwrap_or_else(|| {
+                reports.push(Report::Accumulator);
+                balance.saturating_sub(charge.net)
+            });
             // 0x4202384 updates the size sum even with two identical sizes.
-            absolute_size = absolute_size
-                .saturating_sub(old_abs)
-                .saturating_add(old_abs);
+            absolute_size = replace_size(absolute_size, old_abs, old_abs, reports);
         }
         // 0x44720f6 folds cross positions starting from post-charge cash.
         let (value, required) = self.cross_margin_from(
@@ -144,8 +160,15 @@ impl PerpDexClearinghouse {
             MarginRequirement::Initial,
             &MarginTableStore::new(),
             cash,
+            || reports.push(Report::Accumulator),
         )?;
-        let floor = cash.saturating_sub(value.saturating_sub(required).max(0));
+        // 0x44728f9 reports even when the positive-part clamp at
+        // 0x4472127 will discard the saturated negative difference.
+        let available = value.checked_sub(required).unwrap_or_else(|| {
+            reports.push(Report::Notional);
+            i64::MIN
+        });
+        let floor = cash.saturating_sub(available.max(0));
         let unit = *self
             .oracle_prices
             .get(asset.local_index() as usize)
@@ -165,12 +188,18 @@ impl PerpDexClearinghouse {
             )
             .map_err(|_| InvalidLayout)?;
         let new_abs = position.size.checked_abs().ok_or(InvalidLayout)?;
-        absolute_size = absolute_size
-            .saturating_sub(old_abs)
-            .saturating_add(new_abs);
+        absolute_size = replace_size(absolute_size, old_abs, new_abs, reports);
         let notional_change = (new_abs - old_abs)
             .checked_mul(fill.price as i64)
             .ok_or(InvalidLayout)?;
+        // 0x44729a7 runs before the next side starts. Keep this write
+        // staged alongside the size total until both plans succeed.
+        let recent_oi = recent_oi.map(|total| {
+            total.checked_add(notional_change).unwrap_or_else(|| {
+                reports.push(Report::Notional);
+                total.saturating_add(notional_change)
+            })
+        });
         let index = self.updated_exposure(
             user,
             asset,
@@ -184,7 +213,7 @@ impl PerpDexClearinghouse {
             balance,
             absolute_size,
             index,
-            notional_change,
+            recent_oi,
             position: FundedPosition {
                 margin_mode: position.mode as u8,
                 isolated_balance: position.accumulator,
@@ -202,7 +231,7 @@ impl PerpDexClearinghouse {
         })
     }
 
-    fn commit_fill_side(&mut self, asset: PerpAsset, write: AccountWrite, main: bool) {
+    fn commit_fill_side(&mut self, asset: PerpAsset, write: AccountWrite) {
         let user = write.user;
         let account = self.funding.accounts.entry(user).or_default();
         account.cross_balance = write.balance;
@@ -215,9 +244,8 @@ impl PerpDexClearinghouse {
         self.funding
             .absolute_sizes
             .insert(asset.0, write.absolute_size);
-        if main {
-            let recent = self.order_caps.recent_oi.entry(asset).or_default();
-            *recent = recent.saturating_add(write.notional_change);
+        if let Some(recent) = write.recent_oi {
+            self.order_caps.recent_oi.insert(asset, recent);
         }
         if let Some((row, aggregate)) = write.index {
             let index = self
@@ -288,16 +316,23 @@ impl Exchange {
             .unwrap_or(0);
         // Different users, one ordered asset accumulator. Check both plans
         // before publishing so malformed inputs never leave a half-written pair.
-        let bid = house.plan_fill_side(fill, 0, fees.charges[0], total, &mut reports)?;
-        let ask =
-            house.plan_fill_side(fill, 1, fees.charges[1], bid.absolute_size, &mut reports)?;
+        let recent = main.then(|| house.order_caps.recent_oi.get(&asset).copied().unwrap_or(0));
+        let bid = house.plan_fill_side(fill, 0, fees.charges[0], total, recent, &mut reports)?;
+        let ask = house.plan_fill_side(
+            fill,
+            1,
+            fees.charges[1],
+            bid.absolute_size,
+            bid.recent_oi,
+            &mut reports,
+        )?;
         let house = &mut self
             .dex_registry
             .get_mut(pdi)
             .map_err(|_| InvalidLayout)?
             .clearinghouse;
-        house.commit_fill_side(asset, bid, main);
-        house.commit_fill_side(asset, ask, main);
+        house.commit_fill_side(asset, bid);
+        house.commit_fill_side(asset, ask);
         house.fill_fee_counters = fees.counters;
         Ok(AppliedPerpFill { fees, reports })
     }

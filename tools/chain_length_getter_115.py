@@ -40,34 +40,40 @@ Python integers (the binary wraps at 64 bits; tests stay inside
 the range where wrapping is invisible).
 """
 
+import numbers
+
 MASK64 = (1 << 64) - 1
 
 
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
-    # A float or int-subclass spelling is neither: 1.0 hashes and
-    # compares equal to node 1, so it would alias that node in the
-    # chain map instead of naming a distinct (missing) pointer.
-    if isinstance(value, bool) or isinstance(value, float):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    # A float, Decimal, Fraction, complex or int-subclass spelling
+    # is neither: 1.0/Decimal(1)/Fraction(1)/1+0j hash and compare
+    # equal to node 1, and Decimal(0)/Fraction(0)/0j compare equal
+    # to the null qword yet are not None, so they would alias that
+    # node (or walk a record filed under the null spelling)
+    # instead of naming a distinct (missing) pointer.
     if type(value) is int:
         masked = value & MASK64
         return masked
-    if isinstance(value, int):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    # Static refusals below: %r on the rejected spelling invoked
+    # its __repr__ (or a contained element's), so a raising repr
+    # replaced this ValueError with its own exception.
+    if isinstance(value, numbers.Number):
+        raise ValueError("%s is not a pointer value" % name)
     # Text tokens are exact text: a str/bytes subclass can lie
     # through __eq__/__ne__ that a distinct node equals the
     # head, ending the walk on a node it never returned to.
     if isinstance(value, (str, bytes)) and type(value) not in (str, bytes):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     # Unhashable containers are not pointer spellings either: a
     # list/dict/set/bytearray head or link reached _lookup and
     # crashed raw with TypeError on hash(node), instead of the
     # ValueError every other malformed spelling gets. Exact
     # text/integer and hashable opaque tokens are unaffected.
     if isinstance(value, (list, dict, set, bytearray)):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     return value
 
 

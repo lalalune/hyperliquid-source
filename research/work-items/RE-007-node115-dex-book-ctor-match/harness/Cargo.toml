@@ -1,0 +1,13 @@
+[package]
+name = "bkc"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+indexmap = "=2.7.1"
+rustc-hash = "=2.1.0"
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+debug = false
+overflow-checks = true

@@ -166,16 +166,18 @@ Arguments: rdi = logger, rsi = format string, plus varargs.
 
 1. Spill the varargs (rdx/rcx/r8/r9 and xmm0..xmm7 when al != 0)
    into a stack args array.
-2. Call the logger's vtable slot 0x40; if the returned level is
-   greater than 1, return without logging.
+2. Call the logger's vtable slot 0x40; compare its unsigned low byte
+   `%al` against `1` (`cmp $0x1,%al; jbe 0x5fcf028`); if `(level & 0xff) > 1`,
+   return without logging.
 3. Otherwise call the logger's vtable slot 0x28 with (level = 1,
    format, args pointer).
 
 ## The size normalizer 0x605cfa0, stated literally
 
 `normalize_block_size(n)`: `n <= 0x1000` returns `0x1000`;
-`n >= 0x80000000` returns `0x1000`; otherwise `n` rounded up to a
-multiple of 16.
+`n >= 0x80000000` returns `0x80000000` (`0x605cfb8` adds `0x7ffff000`
+to `%rax` before `cmp %rax,%rdi; jae 0x605cfb2`); otherwise `n` rounded
+up to a multiple of 16.
 
 ## The counter add 0x605e830, stated literally
 
@@ -235,3 +237,10 @@ byte-for-byte against a fresh objdump run and the raw binary,
 frames, census reproduction (76 verified call sites), relocations,
 vtables, literals, and the model tests
 (`tests/test_chain_histogram_snapshot_115.py`, 282 checks).
+
+## Model update
+
+- `Histogram.__init__()` / `record()` in `tools/chain_histogram_snapshot_115.py` now initialize `min` to `BOUNDARIES[-1]` and `max` to `0` (`0x606b020`), so values above the ceiling keep `min == BOUNDARIES[-1]` per `record.txt` `0x606b15b..0x606b162`.
+- `Histogram.render()` wraps the cumulative bucket count `cum` mod `2**64` (`0x606b977: add %rax, %r15`).
+- `Arena.__init__()` masks `arg3` and `arg4` to unsigned 64-bit values (`arena-ctor-605dd90.objdump.txt` `0x605df56`/`0x605df80`).
+- `rebuild_and_report()` tests `rep.report_flag` at byte width (`host-605feb0.objdump.txt` `0x605ffa7`/`0x606005b: cmpb $0x0, 0x44(%rbp)`).

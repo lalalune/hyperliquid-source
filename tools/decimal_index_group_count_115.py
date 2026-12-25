@@ -124,5 +124,13 @@ def decimal_index_group_count(bound, groups, text):
     diff = (end - begin) & U64_MAX
     if diff >= (1 << 63):
         diff -= 1 << 64
+    # The count is a number of 8-byte elements, so the span must
+    # be a whole multiple of 8: a span like 12 or -10 is a state
+    # no element range can spell, and the arithmetic shift below
+    # would silently floor it onto an honest count (12 as 8,
+    # 4 as the empty range, -10 as -16).
+    if diff % 8 != 0:
+        raise ValueError(
+            "group span is not a whole number of 8-byte elements")
     count = diff >> 3  # arithmetic shift, as the binary's sar
     return True, str(to_i32(count))  # "%d" reads the value as 32-bit int

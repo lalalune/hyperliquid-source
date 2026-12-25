@@ -75,6 +75,18 @@ def test_native_width_exactness():
     assert get_varint64(memoryview(array("H", [0x02AC]))) == (300, 2)
     wide = block_handle_decode(memoryview(array("H", [0x02AC, 0x0005])))
     assert wide["ok"] and wide["offset"] == 300 and wide["size"] == 5
+    # A released memoryview refuses with the same static TypeError
+    # as other malformed data, not a raw ValueError from ndim.
+    released = memoryview(b"\x01\x02")
+    released.release()
+    for fn in (lambda: get_varint64(released),
+               lambda: block_handle_decode(released)):
+        try:
+            fn()
+        except TypeError as exc:
+            assert str(exc) == "data must be exact bytes-like"
+        else:
+            raise AssertionError("released memoryview not refused")
 
 
 def main():

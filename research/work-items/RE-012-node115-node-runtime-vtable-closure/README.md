@@ -10,7 +10,9 @@ The identity gate asks for the component vtables as well as its functions. This 
 `.data.rel.ro` that holds at least one first-party (no dependency tag) node-runtime window or one function that the
 [function inventory](../RE-012-node115-node-runtime-function-inventory/README.md) counts without a window (sets B and
 C), re-derives each from the ELF, and checks every slot target against the registry. [verify.py](verify.py) uses the
-vtable rule of [RE-001 foundation vtable closure](../RE-001-node115-foundation-vtable-closure/README.md) unchanged: a
+vtable rule of [RE-001 foundation vtable closure](../RE-001-node115-foundation-vtable-closure/README.md) as it stood
+before its 2026-12-23 correction. Five rows here with size 0 and alignment above 1 (0x642fc98, 0x64332f8, 0x64aad98,
+0x64ab5a8, 0x64b8410) have the shape that correction removed there; they are **not yet checked** against the ELF. A
 relocated slot followed by two plain words (size below 1 MiB, power-of-two alignment up to 64) starts a vtable; method
 slots run while the next word is relocated, points at an `.eh_frame` function start and does not itself start a vtable.
 
@@ -18,15 +20,15 @@ slots run while the next word is relocated, points at an `.eh_frame` function st
 
 | Measure | Count |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 131 |
-| relocated slots | 193 (19 drop, 174 method) |
-| distinct slot targets | 107 |
-| slot targets without a registered window | 17 |
-| first-party node-runtime windows referenced from `.data.rel.ro` | 84, all inside a listed vtable |
-| inventory functions without a window referenced from `.data.rel.ro` | 11: 9 inside a listed vtable, 2 in tokio task vtables |
+| vtables listed and re-derived from the ELF | 133 |
+| relocated slots | 195 (20 drop, 175 method) |
+| distinct slot targets | 109 |
+| slot targets without a registered window | 14 |
+| first-party node-runtime windows referenced from `.data.rel.ro` | 87, all inside a listed vtable |
+| inventory functions without a window referenced from `.data.rel.ro` | 10: 8 inside a listed vtable, 2 in tokio task vtables |
 
-Slot targets by registered component: node-runtime 170, node-runtime/rust-core 4, foundation/rust-core 2, unregistered
-17. 112 vtables are `size 0, align 1` with one method. The most shared targets are clap validator closures:
+Slot targets by registered component: node-runtime 173, node-runtime/rust-core 5, foundation/rust-core 3, unregistered
+14. 112 vtables are `size 0, align 1` with one method. The most shared targets are clap validator closures:
 `0x564e0f0` (String, 28 vtables), `0x561fb30` (String, 14) and `0x56544b0` (u64, 8), registered as the argument
 validator closures of `node/src/hl_node.rs`.
 
@@ -51,8 +53,10 @@ checked here). If so, rebuilds of these polls must produce futures of these size
 | `0x64b9188` | 96 | 8 | `0x5a5c580` | `0x5a820d0` |
 | `0x64b91a8` | 11,648 | 8 | `0x5a5c610` | `0x5a82670` |
 
-The 17 unregistered slot targets are the nine methods and the eight drop slots `0x2a98d90`, `0x2a9e0f0`, `0x2a9fca0`,
-`0x5a3ede0`, `0x5a579d0`, `0x5a5c3f0`, `0x5a5c580` and `0x5a5c610`. The drop slots are not in the node-runtime
+The 14 unregistered slot targets are the eight methods and the six drop slots `0x2a9e0f0`, `0x2a9fca0`,
+`0x5a3ede0`, `0x5a579d0`, `0x5a5c3f0` and `0x5a5c610`. Since the 2026-12-22 seed, the drop slots `0x2a98d90`
+(node115-fp-serve-future-drop-2a98d90, node-runtime/rust-core) and `0x5a5c580` (node115-core-future-arc-drop-5a5c580,
+foundation/rust-core) were registered, and on 2026-12-24 the method `0x2ae1360` (node115-unit-sweep-2ae1360, node-runtime). The drop slots are not in the node-runtime
 inventory (drop glue is filed under `sysroot:core`), but each must be compared before these vtables are closed.
 
 ## Tokio task vtables

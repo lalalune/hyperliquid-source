@@ -128,8 +128,9 @@ fn cases() -> Vec<Case> {
 
 const OWNER: [u8; 20] = [0x42; 20];
 
-fn handler_reply(reply: &ClearinghouseStateReply) -> String {
+fn handler_reply(reply: &ClearinghouseStateReply, dex: &str) -> String {
     let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 1, 1);
+    snap.perp_dexs = vec![String::new(), "xyz".into()];
     snap.clearinghouse_states.insert(
         OWNER,
         PerpClearinghouseSummary {
@@ -142,9 +143,11 @@ fn handler_reply(reply: &ClearinghouseStateReply) -> String {
     );
     snap.asset_positions
         .insert(OWNER, reply.asset_positions.clone());
+    snap.dex_clearinghouse_states
+        .insert("xyz".into(), [(OWNER, reply.clone())].into());
     let mut server = InfoApiServer::new(snap);
     let request = format!(
-        r#"{{"type":"clearinghouseState","user":"0x{}"}}"#,
+        r#"{{"type":"clearinghouseState","user":"0x{}","dex":"{dex}"}}"#,
         "42".repeat(20)
     );
     let out = server.handle_post(IpAddr::V4(Ipv4Addr::LOCALHOST), request.as_bytes(), 0.001);
@@ -166,8 +169,19 @@ fn node115_clearinghouse_positions_match_writer_and_handler() {
             "{}",
             case.label
         );
+        // Only the nonfinite vector is from a named DEX (xyz:PURR).
+        // Query its registry row to compare the original arm-8 bytes.
+        let dex = if case.label == "nonfinite" {
+            assert_eq!(case.reply.asset_positions[0].coin, "xyz:PURR");
+            let mut empty = case.reply.clone();
+            empty.asset_positions.clear();
+            assert_eq!(handler_reply(&case.reply, ""), clearinghouse_state_json(&empty));
+            "xyz"
+        } else {
+            ""
+        };
         assert_eq!(
-            handler_reply(&case.reply),
+            handler_reply(&case.reply, dex),
             case.node,
             "{} (handler)",
             case.label

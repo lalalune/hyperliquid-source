@@ -1,0 +1,96 @@
+{
+ "controls": [
+  {
+   "at": "0x555dd44",
+   "copy": "0x555f9d4",
+   "copy_inverted": "stops",
+   "original_inverted": "same",
+   "sequence": "modify"
+  },
+  {
+   "at": "0x58f21c2",
+   "copy": "0x58efcf2",
+   "copy_inverted": "differs",
+   "original_inverted": "same",
+   "sequence": "trigger_market"
+  },
+  {
+   "at": "0x590297f",
+   "copy": "0x590a6df",
+   "copy_inverted": "differs",
+   "original_inverted": "same",
+   "sequence": "rest_199"
+  },
+  {
+   "at": "0x5902858",
+   "copy": "0x590a5b8",
+   "copy_inverted": "differs",
+   "original_inverted": "same",
+   "sequence": "close_ro_market"
+  },
+  {
+   "at": "0x591c82f",
+   "copy": "0x591b88f",
+   "copy_inverted": "differs",
+   "original_inverted": "same",
+   "sequence": "sell_follows"
+  },
+  {
+   "at": "0x591cb7d",
+   "copy": "0x591bbdd",
+   "copy_inverted": "differs",
+   "original_inverted": "same",
+   "sequence": "sell_follows"
+  },
+  {
+   "at": "0x591c7dd",
+   "copy": "0x591b83d",
+   "copy_inverted": "differs",
+   "original_inverted": "same",
+   "sequence": "triggers"
+  },
+  {
+   "fields": "original offsets",
+   "result": "stops"
+  }
+ ],
+ "functions": 33840,
+ "instructions": 17731690,
+ "pairs": {
+  "0x555d440": "0x555f0d0",
+  "0x5569000": "0x5568a80",
+  "0x58e0280": "0x58e0fa0",
+  "0x58f1c20": "0x58ef750",
+  "0x58fc770": "0x5900070",
+  "0x5901dd0": "0x5909b30",
+  "0x5919fc0": "0x5919780",
+  "0x591c1e0": "0x591b240"
+ },
+ "sets": {
+  "RE-006-i3915-activation-minimum": {
+   "operations": 448,
+   "same": 53,
+   "sequences": 53,
+   "vectors": "970cb1783d6ec30c8650d54bdde6258bafa8f6107262476944e25a3a9c220904"
+  },
+  "RE-006-i3915-builder-orders": {
+   "operations": 880,
+   "same": 56,
+   "sequences": 56,
+   "vectors": "f6386fd25a7cfaf623763e35b1ede1d230c183df98c4985f7189c9d6c5b48480"
+  },
+  "RE-006-i3915-trailing-modify": {
+   "operations": 485,
+   "same": 31,
+   "sequences": 31,
+   "vectors": "bd583fda7a526640f3e3b225e2f73209dc7b71a76c52d24ec215d456ae9a7b4c"
+  },
+  "RE-006-i3915-trailing-scan": {
+   "operations": 767,
+   "same": 46,
+   "sequences": 46,
+   "vectors": "3dc169c9402271b8280677988e4af84bcc664024d3b23e50e667aa046642f5e4"
+  }
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

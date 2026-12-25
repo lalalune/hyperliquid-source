@@ -1,0 +1,91 @@
+Commands run from research/work-items/RE-002-node115-p11-relationships-field on 2026-12-22 (rustc 1.95.0, CARGO_INCREMENTAL=0 set by the script).
+Compiler warnings and Compiling lines removed; every other output line kept.
+
+$ python3 rebuild.py --build $TMPDIR/rf1 --write
+    Finished `release` profile [optimized] target(s) in 2m 12s
+compiled functions 27918 matched FDEs 3
+{"functions": 3, "bytes": 1386, "raw_equal": 1239, "checked_literals": 12, "callee_extent_equal": 8, "callee_extent_differs": 19, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+registered functions, bytes: 3 1386
+
+$ CONTROL=unpatched python3 rebuild.py --build $TMPDIR/rf2
+    Finished `release` profile [optimized] target(s) in 2m 11s
+matched FDEs 0
+
+$ PROBE_ALL=1 python3 rebuild.py --build $TMPDIR/rf1   (every compiled function, all unregistered FDEs; literal and callee checks apply)
+    Finished `release` profile [optimized] target(s) in 1m 35s
+matched FDEs 60
+0x150c010 1 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x154d210 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x154d270 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x1567a40 6 <std[e28293b1aa0f68bd]::io::error::Error as core[c1f1a4ba060b9bfa]::fmt::Debug>::fmt
+0x15b5c10 1 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x15e2680 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e2790 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e33a0 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e34b0 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e5f30 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e5f40 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e5f50 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e5f60 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e5f70 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e5f90 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e5ff0 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e6020 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e6040 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e6080 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e6090 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x15e60d0 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x1607640 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x1607650 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x1607660 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x1607700 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x16b3b50 1 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x16bf660 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x16bf670 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x16bf6b0 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x16bf6f0 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x16d4500 3 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x1715970 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x1715980 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x1715a20 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x1715a30 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x17a6b40 6 <std[e28293b1aa0f68bd]::io::error::Error as core[c1f1a4ba060b9bfa]::fmt::Debug>::fmt
+0x22a76c0 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x2330440 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x260dfe0 462 <rmp_serde::encode::Compound<W,C> as serde_core::ser::SerializeStruct>::serialize_field::h71e0869da613f941
+0x2b92c00 1 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x2cf1200 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x2d56d70 210 <trading_state_encoders::l1_map::L1Map<K,V> as serde_core::ser::Serialize>::serialize::h0507c1054f559fc5
+0x2e4a970 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x2e4bec0 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x2e4c670 3 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x2e4c680 3 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x36c7110 960 trading_state_encoders::staking::_::<impl serde_core::ser::Serialize for trading_state_encoders::staking::ValidatorState>::serialize::h3c19aab072564459
+0x3b5a620 3 <alloc[fdfd2bd8633a6659]::vec::Vec<u8> as std[e28293b1aa0f68bd]::io::Write>::is_write_vectored
+0x44fa1f0 462 <rmp_serde::encode::Compound<W,C> as serde_core::ser::SerializeStruct>::serialize_field::h71e0869da613f941
+0x4514e70 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x4735ad0 1 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x4735ae0 1 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x4735af0 3 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x4783530 3 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x4d440e0 5 <alloc::collections::btree::set::BTreeSet<T,A> as core::cmp::PartialEq>::eq::h7246406245dc4bfe
+0x520b3a0 462 <rmp_serde::encode::Compound<W,C> as serde_core::ser::SerializeStruct>::serialize_field::h71e0869da613f941
+0x59450a0 3 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x5adf8b0 1 <<alloc[fdfd2bd8633a6659]::boxed::Box<dyn core[c1f1a4ba060b9bfa]::error::Error + core[c1f1a4ba060b9bfa]::marker::Sync + core[c1f1a4ba060b9bfa]::marker::Send> as
+0x5afdc80 690 trading_state_encoders::bridge::_::<impl serde_core::ser::Serialize for trading_state_encoders::bridge::FinishedDeposit>::serialize::h2ade8d3974d09902
+0x5afdf40 403 trading_state_encoders::bridge::_::<impl serde_core::ser::Serialize for trading_state_encoders::bridge::FinishedDeposit>::serialize::h1c5b4699872b0d7c
+
+$ python3 rebuild.py --build $TMPDIR/rf4   (second build in a new directory)
+    Finished `release` profile [optimized] target(s) in 2m 20s
+compiled functions 27918 matched FDEs 3
+build reproduces the stored result
+{"functions": 3, "bytes": 1386, "raw_equal": 1239, "checked_literals": 12, "callee_extent_equal": 8, "callee_extent_differs": 19, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+
+$ python3 rebuild.py   (replay, no build)
+{"functions": 3, "bytes": 1386, "raw_equal": 1239, "checked_literals": 12, "callee_extent_equal": 8, "callee_extent_differs": 19, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}
+
+$ python3 rebuild.py --build $TMPDIR/rf7   (after freezing harness/ inside this packet)
+    Finished `release` profile [optimized] target(s) in 2m 28s
+compiled functions 27918 matched FDEs 3
+build reproduces the stored result
+{"functions": 3, "bytes": 1386, "raw_equal": 1239, "checked_literals": 12, "callee_extent_equal": 8, "callee_extent_differs": 19, "negative_controls_failed_as_expected": 6, "distinct_bodies": 1}

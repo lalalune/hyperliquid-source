@@ -1,7 +1,7 @@
 //! Monomorphisations of serde_json 1.0.154 sequence writers over L1Map-shaped containers.
-use json_seq_ext::{I1, I2, X1, X2, Z1, Z2};
+use json_seq_ext::{S1, S2, I1, I2, U1, U2, X1, X2, Z1, Z2};
 use serde::{Serialize, Serializer};
-use std::collections::{btree_map, BTreeMap, VecDeque};
+use std::collections::{btree_map, BTreeMap, BTreeSet, VecDeque};
 use std::hint::black_box;
 use std::marker::PhantomData;
 
@@ -347,8 +347,12 @@ fn wrapped() {
     emit(VecMap::<H160, Fw<VecMap<H160, P<4>>, 2>>(Vec::new()));
     emit(Rows3::<u64, X2>(Vec::new()));
     emit(VecMap::<u64, P<4>>(Vec::new()));
+    emit(L1Map::<H160, Vec<(H160, u32)>>::Tree(BTreeMap::new()));
+    emit(L1Map::<H160, Vec<(u32, H160)>>::Tree(BTreeMap::new()));
+    scalars!(String; U1 U2);
 }
 fn main() {
+    sets();
     wrapped();
     newtypes();
     pairs();
@@ -367,4 +371,25 @@ fn main() {
         W<3>,
         W<4>
     );
+}
+/// Out-of-line payload of N bytes with byte alignment.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Bn<const N: usize>(pub [u8; N]);
+impl<const N: usize> Serialize for Bn<N> {
+    #[inline(never)]
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(if self.0[0] as usize == N { "a" } else { "b" })
+    }
+}
+/// Sets as pair values (the u32 set writer has a second user, the u64 one does not) and byte-aligned values.
+#[inline(never)]
+fn sets() {
+    both::<H160, BTreeSet<u32>>();
+    both::<u64, BTreeSet<u32>>();
+    emit(Vec::<BTreeSet<u32>>::new());
+    emit(BTreeSet::<u32>::new());
+    both::<H160, Bn<21>>();
+    both::<H160, BTreeSet<u64>>();
+    both::<String, S1>();
+    both::<String, S2>();
 }

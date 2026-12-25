@@ -1,0 +1,46 @@
+RE-008-node115-foundation-rpc-revert-error-display offline log. Commands run from the repository root on 2026-12-23. No captured binary was executed.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ readelf -rW artifacts/node/115/hl-node | grep -E "^00000000064ec268|^00000000064df6f0|^00000000064df4a0"
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064df6f0  0000000000000008 R_X86_64_RELATIVE                         1680500
+00000000064ec268  0000000000000008 R_X86_64_RELATIVE                         5bd84e0
+
+$ python3 -c "d=open(\"artifacts/node/115/hl-node\",\"rb\").read(); print(d[0x941379:0x94138b], d[0x459760:0x459768])"
+b'execution reverted' b'revert: '
+
+$ bash research/work-items/RE-008-node115-foundation-rpc-revert-error-display/build.sh 2>&1 | grep -c Finished
+2
+
+$ python3 research/work-items/RE-008-node115-foundation-rpc-revert-error-display/check.py
+RE-008 rpc-revert-error-display node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+work/rre-a size 394 fields 13 field bytes 52 raw equal 350 equal outside fields 342 rejected flips 342
+work/rre-b size 394 fields 13 field bytes 52 raw equal 350 equal outside fields 342 rejected flips 342
+OK
+
+$ python3 research/work-items/RE-008-node115-foundation-rpc-revert-error-display/bindings.py
+0x1b literal 'execution reverted' 0x0
+0x47 call '_ZN15alloy_sol_types5types9interface21RevertReason$LT$T$GT$6decode17ha50549b7a6fd763bE' 0x5bd9010
+0x8f call '_ZN15alloy_sol_types5types9interface21RevertReason$LT$T$GT$9to_string17h3173d64fde397f4cE' 0x5bd9580
+0xb4 literal 'revert: ' 0x0
+0xc1 call '_ZN4core3str21_$LT$impl$u20$str$GT$18trim_start_matches17h0a425a478b36c8c8E' 0x5bd9aa0
+0xd9 fmt-fn '_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h20918c1dc3ac3c3cE' 0x5bdb6b0
+0xe5 template ': {}' 0x0
+0xf6 got-call '0x64df6f0' 0x0
+0x10d got-call '0x64df4a0' 0x0
+0x13b got-call '0x64df4a0' 0x0
+0x15f got-call '0x64df4a0' 0x0
+0x17e got-call '0x64df4a0' 0x0
+0x186 call '?' 0x63f0a50
+
+$ bash research/work-items/RE-008-node115-foundation-rpc-revert-error-display/control.sh
+control size 378
+
+$ overlaps.py
+175930 windows 0 overlaps
+
+$ python3 /home/user/bin/regcheck.py
+regcheck: 1 windows checked, 0 problems
+

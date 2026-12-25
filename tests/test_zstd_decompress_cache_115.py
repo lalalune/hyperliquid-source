@@ -117,6 +117,10 @@ def main():
     n += check("dctx size", d["size"] == 0x176F8)
     n += check("dctx 0x7638", d["fields"][0x7638] == 0x8000001)
     n += check("dctx 0x75e0", d["fields"][0x75E0] == 1)
+    n += check("dctx movups 0x75b0/0x75b8",
+               d["fields"][0x75B0] == 0 and d["fields"][0x75B8] == 0)
+    n += check("dctx movups 0x75e8/0x75f0",
+               d["fields"][0x75E8] == 0 and d["fields"][0x75F0] == 0)
     n += check("dctx last qword", d["fields"][0x176E8] == 0)
     n += check("dctx feature leaf<=6", d["fields"][0x75E4] == 0)
     n += check("unsigned maximum CPUID leaf", cpu_feature_flag(0x80000000, 0x108) == 1)
@@ -134,7 +138,8 @@ def main():
     n += check("factory vtable", h["vtable"] == 0x64D7438 + 0x10)
     n += check("factory fields", h["field_c"] == 0x2 and h["field_10"] == 0x8000)
     n += check("factory dctx", h["dctx"] is made[0])
-    n += check("factory zeroes", h["field_20"] == 0 and h["field_28"] == 0)
+    n += check("factory zeroes",
+               h["field_20"] == 0 and h["field_28"] == 0 and h["field_30"] == 0)
     n += check("factory size", h["size"] == 0x38)
     n += check("factory rejects 6", make_holder(6, 0, 0, lambda: None) is None)
     n += check("factory rejects 0x40", make_holder(0x40, 0, 0, lambda: None) is None)
@@ -234,6 +239,83 @@ def main():
                cache.get(4) is cache.get(999) and cache.built is True)
     n += check("cpu path seed unread", pick_index(10, None, 3) == 2)
     n += check("teardown None still empty", teardown(None, None) == [])
+
+    # --- deleted fields refuse with ValueError, before mutation.
+    t = build_table(4)
+    del t.entries[0].obj
+    try:
+        claim(t, 0, None, lambda: object())
+    except ValueError:
+        n += check("deleted entry.obj refused", True)
+    else:
+        raise AssertionError("deleted entry.obj accepted")
+    n += check("claim word unmoved", t.entries[0].claim is t.entries[0])
+    t = build_table(4)
+    del t.alive
+    try:
+        teardown(t, lambda o: None)
+    except ValueError:
+        n += check("deleted table.alive refused", True)
+    else:
+        raise AssertionError("deleted table.alive accepted")
+    seed = SeedState(1)
+    del seed.seed
+    try:
+        seed.advance()
+    except ValueError:
+        n += check("deleted seed refused", True)
+    else:
+        raise AssertionError("deleted seed accepted")
+    cache = Cache()
+    del cache.built
+    try:
+        cache.get(4)
+    except ValueError:
+        n += check("deleted cache.built refused", True)
+    else:
+        raise AssertionError("deleted cache.built accepted")
+
+    # teardown-61c1d60.objdump.txt 0x61c1da2: cmpq $0xffffffffffffffff, 0x8(%rbx)
+    # tests the 64-bit qword representation of -1.
+    t_qword = build_table(8)
+    t_qword.entries[0].obj = "u64_owned"
+    t_qword.entries[0].marker = 0xFFFFFFFFFFFFFFFF
+    t_qword.entries[1].obj = "wrapped_owned"
+    t_qword.entries[1].marker = -(1 << 64) - 1
+    t_qword.entries[2].obj = "dword_only_not_owned"
+    t_qword.entries[2].marker = 0xFFFFFFFF
+    freed_q = []
+    out_q = teardown(t_qword, freed_q.append)
+    n += check("teardown qword marker -1 matches 0xffffffffffffffff and wraps mod 2^64",
+               out_q == ["wrapped_owned", "u64_owned"] and freed_q == out_q)
+
+    # claim-61c1e10.objdump.txt 0x61c1e6d (test %rax,%rax) and teardown 0x61c1d9d
+    # (test %rdi,%rdi) treat integer pointer qwords 0 and 1<<64 as NULL.
+    t_null_claim = build_table(8)
+    t_null_claim.entries[0].obj = 0
+    t_null_claim.entries[0].marker = 0
+    t_null_claim.entries[1].obj = 1 << 64
+    t_null_claim.entries[1].marker = 0
+    created_q = []
+
+    def mk_q():
+        tok = f"fresh_{len(created_q)}"
+        created_q.append(tok)
+        return tok
+
+    o0, i0 = claim(t_null_claim, 0, SeedState(1), mk_q)
+    o1, i1 = claim(t_null_claim, 1, SeedState(1), mk_q)
+    n += check("claim treats 0 and 1<<64 entry.obj as NULL and calls create",
+               (o0, i0) == ("fresh_0", 0) and (o1, i1) == ("fresh_1", 1)
+               and t_null_claim.entries[0].marker == -1
+               and t_null_claim.entries[1].marker == -1)
+
+    t_null_td = build_table(8)
+    t_null_td.entries[0].obj = 0
+    t_null_td.entries[1].obj = 1 << 64
+    out_null_td = teardown(t_null_td, None)
+    n += check("teardown skips 0 and 1<<64 pointer qwords without needing free",
+               out_null_td == [] and not t_null_td.alive)
 
     print("all %d tests passed" % n)
     return 0

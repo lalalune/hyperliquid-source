@@ -253,6 +253,44 @@ def main():
     check(error_wrap(mem, OUT, VALUE, env) == 7,
           "unreached drops stay unread")
 
+    # Descriptor setup (0x50df40a..0x50df433) precedes the LSDA-covered
+    # wrap call at 0x50df438: a malformed `out` must be refused before
+    # entering the try block so landing pad 0x50df49d (cleanup) never runs.
+    for bad_out in (True, 1.5, "out", None):
+        mem = bytearray(MEM_SIZE)
+        wr64(mem, VALUE, SIGN)
+        env = Env(0)
+        try:
+            error_wrap(mem, bad_out, VALUE, env)
+        except ValueError:
+            check(True, "malformed out %r refused" % (bad_out,))
+        else:
+            check(False, "malformed out %r accepted" % (bad_out,))
+        check(env.events == [],
+              "malformed out %r runs neither wrap nor cleanup" % (bad_out,))
+
+    # Wrap raising BaseException: landing pad 0x50df49d still
+    # runs cleanup(value) exactly once before the unwind
+    # resumes, instead of skipping it.
+    for error in (KeyboardInterrupt(), SystemExit(3)):
+        mem = bytearray(MEM_SIZE)
+        wr64(mem, VALUE, SIGN | 1)
+        env = Env(0)
+        def wrap(desc_id, descriptor, env=env, error=error):
+            env.events.append(("wrap", desc_id, descriptor))
+            raise error
+        env.wrap = wrap
+        try:
+            error_wrap(mem, OUT, VALUE, env)
+        except BaseException as exc:
+            check(exc is error,
+                  "wrap BaseException propagates by identity")
+        else:
+            check(False, "wrap BaseException swallowed")
+        check([e[0] for e in env.events] == ["wrap", "cleanup"]
+              and env.events[1] == ("cleanup", VALUE),
+              "wrap BaseException runs cleanup(value) once")
+
     print("%d checks pass" % CHECKS[0])
 
 

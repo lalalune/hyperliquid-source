@@ -1,7 +1,10 @@
 //! Native RocksDB implementation of the integrated `node115-db` KV interface.
 
-use node115_db::rocks_db::{DbWriteBatchOp, RocksDbShard, ShardKvStore};
-use rocksdb::{DB, IteratorMode, WriteBatch};
+use node115_db::{
+    db_home::DbHome,
+    rocks_db::{DbWriteBatchOp, RocksDbShard, ShardKvStore},
+};
+use rocksdb::{DB, Direction, IteratorMode, Options, WriteBatch};
 use std::{io, path::Path};
 
 use crate::owned::options_for_shard;
@@ -19,6 +22,65 @@ impl NativeShardKvStore {
         let options = options_for_shard(shard, None);
         let db = DB::open(&options, db_home.join(shard.dir_name())).map_err(io::Error::other)?;
         Ok(Self { db, shard })
+    }
+
+    /// Gossip receipt at 0x2ad9185..0x2ad926e uses the bulk loader, distinct
+    /// from the live shard's block-cache profile. Only the default CF is open.
+    pub fn open_evm_receipt(home: &DbHome, height: u64) -> io::Result<Self> {
+        let shard = RocksDbShard::EvmState;
+        let directory = home.checkpoint_dir_for_height(height);
+        let path = directory.join(shard.dir_name());
+        if home.checkpoint_subdir().is_symlink() || directory.is_symlink() || path.is_symlink() {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        let mut options = Options::default();
+        options.create_if_missing(true);
+        options.prepare_for_bulk_load();
+        let db = DB::open(&options, path).map_err(io::Error::other)?;
+        Ok(Self { db, shard })
+    }
+
+    /// Stage all raw pairs in wire order, then submit once (0x2adbd48).
+    pub fn put_page(
+        &mut self,
+        rows: impl IntoIterator<Item = (Vec<u8>, Vec<u8>)>,
+    ) -> io::Result<()> {
+        let mut batch = WriteBatch::default();
+        for (key, value) in rows {
+            batch.put(key, value);
+        }
+        self.db.write(batch).map_err(io::Error::other)
+    }
+
+    /// Done passes two null ranges to rocksdb_compact_range at 0x2ad965e.
+    pub fn compact_all(&self) {
+        self.db.compact_range::<&[u8], &[u8]>(None, None);
+    }
+
+    /// Ascending raw `(key, value)` scan starting at `prefix` until keys leave `prefix`.
+    pub fn scan_prefix(&self, prefix: &[u8]) -> io::Result<Vec<(Vec<u8>, Vec<u8>)>> {
+        let mut rows = Vec::new();
+        for item in self
+            .db
+            .iterator(IteratorMode::From(prefix, Direction::Forward))
+        {
+            let (key, value) = item.map_err(io::Error::other)?;
+            if !key.starts_with(prefix) {
+                break;
+            }
+            rows.push((key.into_vec(), value.into_vec()));
+        }
+        Ok(rows)
+    }
+
+    /// Discard one stale or failed receipt in an exclusively owned home.
+    /// The receiver drops any open DB before entering the retry path.
+    pub fn remove_evm_receipt(home: &DbHome, height: u64) -> io::Result<()> {
+        if home.checkpoint_subdir().is_symlink() {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        let directory = home.checkpoint_dir_for_height(height);
+        crate::retry::remove_stale(directory.to_str().ok_or(io::ErrorKind::InvalidInput)?)
     }
 
     fn check_family(&self, cf: &str) -> io::Result<()> {

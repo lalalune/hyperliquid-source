@@ -1,0 +1,19 @@
+$ python3 verify.py --rebuild --self-test
+PASS windows=1 bytes=395 raw_equal=359 differences_outside_relocations=0 literals_equal=2 callees_equal=1
+0x2c55890 bytes=395 raw=359 relocations=9 literals=2 callees_equal=1 callees_other=6
+callee not shown equal (symbol, target, compiled sizes, target size): _Unwind_Resume 0x63f0a50 [] None
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN7support11label_taken17h01585608ef0e1be8E GOT [] None
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17hd9136be299398d09E 0x2b6e540 [388] 363
+callee not shown equal (symbol, target, compiled sizes, target size): _ZN8indexmap3map4core5entry24VacantEntry$LT$K$C$V$GT$6insert17h8c19c99555043ff1E 0x26f7950 [445] 993
+callee not shown equal (symbol, target, compiled sizes, target size): _rjem_sdallocx GOT [] None
+controls rejected=6/6
+rebuild reproduced 1/1 bodies
+exit=0
+
+$ python3 negatives.py 1 2 8 16 32   (the recipe uses codegen-units = 4)
+codegen-units=1: set_label lengths [1577] vs target 395, equal=0
+codegen-units=2: set_label lengths [693] vs target 395, equal=0
+codegen-units=8: set_label lengths [439] vs target 395, equal=0
+codegen-units=16: set_label lengths [439] vs target 395, equal=0
+codegen-units=32: set_label lengths [439] vs target 395, equal=0
+exit=0

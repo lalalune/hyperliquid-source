@@ -9,10 +9,11 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tools")]
 from byte_progress import load_registry
 from elf_index import sections
 from fde_extents import fde_extents
+from replaced_rows import ReplacedRows
 
 PACKET = Path("research/work-items/RE-002-node115-collections-peer-relocations")
 # Later recorded dependency retags (defining crate of the recorded symbol); extents and bytes are unchanged.
@@ -26,6 +27,8 @@ def digest(data):
 
 def band(a):
     return 0 if a < 0x2e00000 else 1 if a < 0x4700000 else 2
+# RE-002-node115-tokio-alloy-trie-link identified the owner of this window.
+RELABELLED = {0x144BD00: "HashBuilder drop glue from alloy-genesis (0x144bd00)"}
 
 
 class CollectionReferences(unittest.TestCase):
@@ -59,7 +62,7 @@ class CollectionReferences(unittest.TestCase):
                 self.assertEqual(w["evidence"], str(claim))
                 self.assertEqual(w["source"]["body_sha256"], row["sha256"])
                 self.assertEqual(w["target_body_sha256"], row["sha256"])
-                self.assertIsNone(w["relocations"])
+                self.assertIsNone(w.get("relocations"))
                 for key in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
                     if key == "dependency" and w["id"] in retags:
                         c = retags[w["id"]]
@@ -86,13 +89,14 @@ class CollectionReferences(unittest.TestCase):
             if prior.get("evidence") != str(PACKET / "comparison.json"):
                 continue
             for key in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
-                self.assertEqual(w[key], prior[key])
+                self.assertEqual(w[key], RELABELLED.get(a, prior[key]) if key == "label" else prior[key])
             self.assertTrue(prior["relocations"])
-            self.assertIsNone(w["relocations"])
+            self.assertIsNone(w.get("relocations"))
             self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
             superseded.append(a)
             live[a] = prior
-        self.assertEqual(len(superseded), 835)
+        # Each one is checked above; later linked bodies only add to them.
+        self.assertGreaterEqual(len(superseded), 836)
         self.assertTrue({0x243A180, 0x243AB00, 0x26B56D0, 0x29F2270, 0x29F48D0, 0x2ABDA90, 0x2AC6F60}
                         <= set(superseded))
         self.assertTrue({0x1C64F90, 0x34B0ED0, 0x1CB9350, 0x34C8530, 0x351B730, 0x4C7F7F0,
@@ -107,7 +111,7 @@ class CollectionReferences(unittest.TestCase):
             prior = w.get("prior_candidate", {})
             if prior.get("evidence") in report["sources"]:
                 self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])
-                self.assertIsNone(w["relocations"])
+                self.assertIsNone(w.get("relocations"))
                 unlinked = w.copy()
                 unlinked.update(unlinked.pop("prior_candidate"))
                 self.assertEqual(unlinked["start"], a)
@@ -154,17 +158,69 @@ class CollectionReferences(unittest.TestCase):
             self.assertEqual(pin, w["target_body_sha256"])
             return body
 
-        # These two later copies use compiler bytes from Wave 20 A witnesses.
-        # Neither FDE was in the census at 725a13736b03. Check their own
-        # placements before reconstructing the original disjoint partition.
+        # Two later copies reuse a compiler body of these censuses. Neither FDE
+        # was in the census at 725a13736b03. Check their own placements before
+        # reconstructing the original disjoint partition. The copy search may
+        # name another donor on a rerun, so read the donor from the record and
+        # compare it, like the copy, with the compiler bodies pinned above.
         strict = str(PACKET.parent / "RE-001-node115-exact-copy-registration/strict.json")
         data = (ROOT / strict).read_bytes()
         self.assertEqual(digest(data), db["evidence_sha256"][strict])
         copies = json.loads(data)
         self.assertEqual(copies["target_sha256"], NODE)
         witness_refs = {a: refs for a, _, _, refs in report["witnesses"]}
-        for a, fde, donor in ((0x5BD0470, 0x13C7F30, 0x143A860),
-                               (0x4529A30, 0xECCDDC, 0x2A8D4F0)):
+        by_id = {w["id"]: w for w in db["windows"] if w["target"] == "node115"}
+        rows = ReplacedRows(ROOT, db)
+
+        def shape(fields):
+            return tuple((f["offset"], f.get("kind", f.get("type")), f["addend"]) for f in fields)
+
+        def unlinked(body, fields):
+            body = bytearray(body)
+            for pos, _, _ in fields:
+                body[pos:pos+4] = bytes(4)
+            return digest(body)
+
+        def referents(a, body, fields):
+            return [a + pos - addend + struct.unpack_from("<i", body, pos)[0] for pos, _, addend in fields]
+
+        compiled = set()
+        for w in original.values():
+            ref = w.get("relocations")
+            if w["source"]["path"] in sources and ref and ref["path"] in sources:
+                key, idx, name = ref["pointer"]
+                compiled.add((w["end"] - w["start"], w["source"]["body_sha256"], shape(sources[ref["path"]][key][idx][name])))
+
+        def check_copy(a, fde, row, w):
+            donor, size = row["twin_start"], row["end"] - row["start"]
+            self.assertEqual((row["start"], row["end"], row["bytes"]), (a, w["end"], w["end"] - a))
+            self.assertEqual((w["component"], w["dependency"]), ("foundation", "rust-core"))
+            fields = shape(row["relocations"])
+            self.assertEqual({f["width"] for f in row["relocations"]}, {4})
+            # The donor is another registered function of the same extent and owner.
+            peer = by_id[row["twin"]]
+            self.assertNotEqual(donor, a)
+            self.assertEqual((peer["start"], peer["end"]), (donor, donor + size))
+            self.assertEqual((peer["component"], peer["dependency"]), ("foundation", "rust-core"))
+            keys = ("path", "offset", "body_sha256")
+            peer = rows.pinned(peer, lambda x: [x["source"].get(k) for k in keys] == [row["source"].get(k) for k in keys])
+            rows.compare(peer)
+            self.assertEqual(row["source"], dict(peer["source"], length=size))
+            self.assertEqual(row["source"]["body_sha256"], row["source_body_sha256"])
+            # Copy, donor and both stored bodies are one census body outside its own reference fields.
+            body = target(a, fde, row["target_body_sha256"])
+            other = target(donor, frames[donor]["fde"], peer["target_body_sha256"])
+            stored = [(ROOT / s["path"]).read_bytes()[s["offset"]:s["offset"] + size] for s in (row["source"], w["source"])]
+            self.assertEqual([digest(s) for s in stored], [row["source_body_sha256"], w["source"]["body_sha256"]])
+            for data in (body, other, *stored):
+                self.assertIn((size, unlinked(data, fields), fields), compiled)
+            self.assertEqual(len({unlinked(data, fields) for data in (body, other, *stored)}), 1)
+            old = referents(donor, other, fields)
+            self.assertEqual(old, witness_refs.get(donor, old))
+            self.assertEqual([[pos, "c" if kind == 4 else "d", x, y] for (pos, kind, _), x, y
+                              in zip(fields, old, referents(a, body, fields), strict=True)], row["referents"])
+
+        for a, fde in ((0x5BD0470, 0x13C7F30), (0x4529A30, 0xECCDDC)):
             # Record order can change as the exact-copy census grows. Identify
             # the unique target, then still check its live relocation pointer.
             matches = [(i, r) for i, r in enumerate(copies["records"]) if r["start"] == a]
@@ -174,28 +230,19 @@ class CollectionReferences(unittest.TestCase):
                       and w["start"] < row["end"] and a < w["end"]]
             self.assertEqual(len(owners), 1)
             self.assertEqual(owners[0], original[a])
-            w, peer = original[a], original[donor]
-            self.assertEqual((w["id"], w["evidence"]), (f"node115-xcopy-{a:x}", strict))
+            # A better body may replace this copy. It keeps the copy's row.
+            w = rows.pinned(original[a], lambda x: x["evidence"] == strict)
+            self.assertEqual(w["id"], f"node115-xcopy-{a:x}")
             self.assertEqual(w["relocations"], dict(path=strict, pointer=["records", index, "relocations"]))
-            self.assertEqual((row["start"], row["end"], row["twin_start"], row["twin"]),
-                             (a, w["end"], donor, peer["id"]))
-            self.assertEqual((w["component"], w["dependency"]), ("foundation", "rust-core"))
-            self.assertEqual(w["source"], row["source"])
-            self.assertEqual(w["source"]["body_sha256"], row["source_body_sha256"])
-            self.assertEqual(w["source"], dict(peer["source"], length=w["end"] - a))
-            ref = peer["relocations"]
-            key, idx, fields = ref["pointer"]
-            self.assertEqual(row["relocations"], sources[ref["path"]][key][idx][fields])
-            self.assertEqual(row["bytes"], w["end"] - a)
-            body = bytearray(target(a, fde, row["target_body_sha256"]))
-            refs = []
-            for field, old in zip(row["relocations"], witness_refs[donor], strict=True):
-                pos = field["offset"]
-                dest = a + pos - field["addend"] + struct.unpack_from("<i", body, pos)[0]
-                refs.append([pos, "c" if field["kind"] == 4 else "d", old, dest])
-                body[pos:pos+4] = bytes(4)
-            self.assertEqual(refs, row["referents"])
-            self.assertEqual(digest(body), w["source"]["body_sha256"])
+            if w is original[a]:
+                self.assertEqual(w["source"], row["source"])
+            check_copy(a, fde, row, w)
+            for key, wrong in (("twin_start", row["twin_start"] + 16), ("twin", w["id"]), ("end", row["end"] - 1),
+                               ("source", dict(row["source"], offset=row["source"]["offset"] + 1)),
+                               ("source_body_sha256", digest(b"")), ("target_body_sha256", digest(b"")),
+                               ("relocations", row["relocations"][1:]), ("referents", row["referents"][1:])):
+                with self.assertRaises((AssertionError, KeyError), msg=key):
+                    check_copy(a, fde, dict(row, **{key: wrong}), w)
             del original[a]
 
         templates = {}

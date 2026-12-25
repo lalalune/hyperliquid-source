@@ -1,0 +1,130 @@
+$ python3 verify.py --build
+0x2330450 997 B, non-relocation 925/925, 18 relocations: alloy-consensus (1.7.3) <Signed<TxEip7702> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330450)
+    +0x88 code _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E -> 0x23229b0 (368 B)
+    +0xb9 got _rjem_malloc -> slot 0x64df480 RELATIVE 0x6355830 (194 B)
+    +0xe4 got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x2cd got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x339 code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)
+    +0x34c got _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> slot 0x64df498 RELATIVE 0x141e264 (21 B)
+    +0x355 data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal
+    +0x35c data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal
+    +0x367 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)
+    +0x38b code _ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip7702..TxEip7702$GT$17h74e2735d5e984f00E -> 0x230fec0 (182 B)
+    +0x394 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal
+    +0x39b data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal
+    +0x3a6 got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)
+    +0x3ae got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x3b4 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x3cf got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x3d9 code _ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE -> 0x2309730 (128 B)
+    +0x3e1 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x2330840 751 B, non-relocation 695/695, 14 relocations: alloy-consensus (1.7.3) <Signed<TxEip1559> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330840)
+    +0x6e code _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E -> 0x23229b0 (368 B)
+    +0x201 got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x26b code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)
+    +0x277 data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal
+    +0x27e data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal
+    +0x289 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)
+    +0x2ad code _ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip1559..TxEip1559$GT$17h3538bfcd0bed0bf0E -> 0x230fce0 (144 B)
+    +0x2b6 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal
+    +0x2bd data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal
+    +0x2c8 got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)
+    +0x2d0 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x2d6 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x2e3 code _ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE -> 0x2309730 (128 B)
+    +0x2eb code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x2330b30 703 B, non-relocation 647/647, 14 relocations: alloy-consensus (1.7.3) <Signed<TxEip2930> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330b30)
+    +0x60 code _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E -> 0x23229b0 (368 B)
+    +0x1d5 got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x23b code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)
+    +0x247 data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal
+    +0x24e data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal
+    +0x259 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)
+    +0x27d code _ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip2930..TxEip2930$GT$17heb5b002bb5cde8adE -> 0x230fd70 (144 B)
+    +0x286 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal
+    +0x28d data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal
+    +0x298 got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)
+    +0x2a0 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x2a6 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x2b3 code _ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE -> 0x2309730 (128 B)
+    +0x2bb code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x2330df0 621 B, non-relocation 577/577, 11 relocations: alloy-consensus (1.7.3) <Signed<TxLegacy> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330df0)
+    +0x182 got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x1e2 code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)
+    +0x1ee data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal
+    +0x1f5 data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal
+    +0x200 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)
+    +0x242 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x249 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal
+    +0x250 data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal
+    +0x25b got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)
+    +0x263 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x269 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 4 windows, 3072 B, 4 distinct bodies, 2844 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
+$ python3 verify.py
+0x2330450 997 B, non-relocation 925/925, 18 relocations: alloy-consensus (1.7.3) <Signed<TxEip7702> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330450)
+    +0x88 code _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E -> 0x23229b0 (368 B)
+    +0xb9 got _rjem_malloc -> slot 0x64df480 RELATIVE 0x6355830 (194 B)
+    +0xe4 got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x2cd got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x339 code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)
+    +0x34c got _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> slot 0x64df498 RELATIVE 0x141e264 (21 B)
+    +0x355 data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal
+    +0x35c data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal
+    +0x367 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)
+    +0x38b code _ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip7702..TxEip7702$GT$17h74e2735d5e984f00E -> 0x230fec0 (182 B)
+    +0x394 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal
+    +0x39b data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal
+    +0x3a6 got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)
+    +0x3ae got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x3b4 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x3cf got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x3d9 code _ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE -> 0x2309730 (128 B)
+    +0x3e1 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x2330840 751 B, non-relocation 695/695, 14 relocations: alloy-consensus (1.7.3) <Signed<TxEip1559> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330840)
+    +0x6e code _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E -> 0x23229b0 (368 B)
+    +0x201 got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x26b code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)
+    +0x277 data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal
+    +0x27e data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal
+    +0x289 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)
+    +0x2ad code _ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip1559..TxEip1559$GT$17h3538bfcd0bed0bf0E -> 0x230fce0 (144 B)
+    +0x2b6 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal
+    +0x2bd data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal
+    +0x2c8 got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)
+    +0x2d0 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x2d6 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x2e3 code _ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE -> 0x2309730 (128 B)
+    +0x2eb code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x2330b30 703 B, non-relocation 647/647, 14 relocations: alloy-consensus (1.7.3) <Signed<TxEip2930> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330b30)
+    +0x60 code _ZN67_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h30266319126375c0E -> 0x23229b0 (368 B)
+    +0x1d5 got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x23b code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)
+    +0x247 data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal
+    +0x24e data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal
+    +0x259 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)
+    +0x27d code _ZN4core3ptr69drop_in_place$LT$alloy_consensus..transaction..eip2930..TxEip2930$GT$17heb5b002bb5cde8adE -> 0x230fd70 (144 B)
+    +0x286 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal
+    +0x28d data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal
+    +0x298 got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)
+    +0x2a0 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x2a6 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x2b3 code _ZN4core3ptr46drop_in_place$LT$alloy_eip2930..AccessList$GT$17ha8a73d530eea745fE -> 0x2309730 (128 B)
+    +0x2bb code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+0x2330df0 621 B, non-relocation 577/577, 11 relocations: alloy-consensus (1.7.3) <Signed<TxLegacy> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330df0)
+    +0x182 got memcpy -> slot 0x64df508 GLOB_DAT memcpy
+    +0x1e2 code _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h086866012360c1c1E -> 0x22f38ea (73 B)
+    +0x1ee data 'internal error: entered unreachable code', 40 B, 0 pointer fields not compared, at 0x5ea9e8: equal
+    +0x1f5 data '00000000000000005100000000000000790200001b000000', 24 B, 1 pointer fields not compared, at 0x642dbb8: equal
+    +0x200 got _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> slot 0x64df730 RELATIVE 0x1680e60 (18 B)
+    +0x242 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0x249 data 'internal error: entered unreachable code', 60 B, 0 pointer fields not compared, at 0x5eb26c: equal
+    +0x250 data '000000000000000056000000000000005b00000012000000', 24 B, 1 pointer fields not compared, at 0x642de88: equal
+    +0x25b got _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt -> slot 0x64df6b8 RELATIVE 0x1680e80 (44 B)
+    +0x263 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+    +0x269 got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 4 windows, 3072 B, 4 distinct bodies, 2844 non-relocation bytes equal, every relocation destination decoded
+$ python3 verify.py --controls
+committed harness: 4/4 windows match
+control: one envelope caller only (single-call inlining): 0/4 windows still match; lost: 0x2330450 0x2330840 0x2330b30 0x2330df0
+control: Vec<AccessListItem>::clone address not taken (argument promotion): 1/4 windows still match; lost: 0x2330450 0x2330840 0x2330b30

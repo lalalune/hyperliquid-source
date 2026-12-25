@@ -182,6 +182,7 @@ pub fn removals() {
         Key4 => Three<Option<u64>, BTreeSet<u8>, Words<4>>;
         Key4 => Three<u64, BTreeSet<u8>, Bytes<32>>;
         Bytes<32> => Four<u64, BTreeSet<u8>, Words<3>, bool>;
+        u64 => Three<Option<u64>, Words<5>, NamedRows<10>>;
     }
 }
 

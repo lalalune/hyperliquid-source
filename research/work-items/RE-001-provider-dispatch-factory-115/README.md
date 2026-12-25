@@ -87,3 +87,10 @@ the verification that ran here.
 - The remaining RegisterOptions clusters from #4372's census (2-site
   hosts 0x6029390 / 0x6086e00 / 0x6202a10 / 0x6205790) -- still
   unanalysed.
+
+## Model update
+
+- `ControlBlock.release()` in `tools/provider_dispatch_factory_115.py` now models `0x5d350c0` (`fn-5ffae10.objdump.txt` `0x5ffae81`, `fn-5ffbde0.objdump.txt` `0x5ffbe51`): the `(1, 1)` fast path zeroes both `use_count` and `weak_count` and destroys the control block, while `use == 1, weak != 1` decrements `weak_count` mod `2**32` and destroys the control block only when old `weak_count == 1`.
+- `dispatcher_factory_tail()` (`0x5ffa98b..0x5ffa9a2`) now falls through from the `opts_byte_01 != 0, code != 3` branch into `test %al, %al; je 0x5ffaa38` so `code == 0` routes to `null-configure` (`0x609e2d0`) regardless of `opts_byte_01`.
+- `Status.is_ok()` masks `code` to byte width (`cmpb $0x0, 0x20(%rsp)` at `0x5ffa85f`).
+- `string_from_cstr()` (`0x5ff0333`/`0x5ff033f`) and `dispatch()` (`0x5ffac83`) model C-string `strlen@plt`/`strcmp@plt` NUL termination and UTF-8 byte length for the 15-byte SSO cutoff.

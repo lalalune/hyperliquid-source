@@ -37,8 +37,8 @@ class ExchangeDataInventory(unittest.TestCase):
     def test_link_data_summary(self):
         doc = json.loads((PACKET / "link-data.json").read_text())
         got = {k: v["fields"] for k, v in doc["summary"].items()}
-        self.assertEqual(got["jump table / equal"], 1018)
-        self.assertEqual(got["panic location / differs"], 22)
+        self.assertEqual(got["jump table / equal"], 1031)
+        self.assertEqual(got["panic location / differs"], 24)
         self.assertEqual(got["string table / differs"], 12)
         self.assertNotIn("jump table / differs", got)
 

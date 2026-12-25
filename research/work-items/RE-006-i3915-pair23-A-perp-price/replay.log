@@ -1,0 +1,10 @@
+node115=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases=34 insertions=80 steps=921772 fdes=193
+checks={'rest': 58, 'cross': 34} stubs={'alloc': 866, 'free': 124, 'getrandom': 30, 'memcmp': 352, 'memcpy': 1153, 'memset': 142, 'realloc': 64}
+raw.jsonl sha256=f2942a9b6a140d925b18269c9aad01deec08c625c4e2d9d70ae4397c6fa2b2c3
+vectors.tsv sha256=aea060f3603ac887008540c16f27234294fbc9b59f49876050030277bd575ae6
+mutant=bid_rest_out je=0x5903d03 differs=reply,book
+mutant=ask_self_later je=0x5902ee4 trace-only, no output difference
+mutant=ask_first je=0x5902ee4 differs=reply,book,fills,statuses
+mutant=bid_later je=0x5903883 differs=reply,book,fills,statuses
+mutant=ask_rest_after_fill je=0x5904226 differs=reply,fills,statuses

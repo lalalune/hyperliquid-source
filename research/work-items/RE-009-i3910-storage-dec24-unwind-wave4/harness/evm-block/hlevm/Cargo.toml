@@ -1,0 +1,13 @@
+[package]
+name = "hlevm"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "../../../../RE-011-node115-evm-block-node-176cc20/harness/hlevm/src/lib.rs"
+
+[dependencies]
+rethp = { path = "../rethp" }
+once_cell = "=1.21.4"

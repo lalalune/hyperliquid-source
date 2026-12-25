@@ -100,5 +100,37 @@ class ActionTypeMatcherTest(unittest.TestCase):
         self.assertEqual([c['start'] for c in s['copies']], ['0x2ba1af0', '0x3662730'])
 
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = tm.Image.__new__(tm.Image)
+        img.data = b"12345678"
+        img.secs = [{"name": ".text", "type": 1, "flags": 4,
+                     "address": 0x1000, "size": 8, "offset": 0}]
+        img.by_name = {".text": img.secs[0]}
+        img.relative = {}
+        img.symbolic = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().off(0x1000, 8), 0)
+        for field in ("data", "secs"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.read(0x1000, 8)
+        img = self._image()
+        del img.secs
+        with self.assertRaises(ValueError):
+            img.off(0x1000, 8)
+        img = self._image()
+        del img.by_name
+        with self.assertRaises(ValueError):
+            img.symbol_name(0)
+        img = self._image()
+        del img.relative
+        with self.assertRaises(ValueError):
+            img.variants(0x1000)
+
 if __name__ == '__main__':
     unittest.main()

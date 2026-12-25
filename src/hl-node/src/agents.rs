@@ -125,19 +125,32 @@ impl Agents {
         name: Option<&str>,
     ) -> Result<Result<(), u16>, String> {
         let kind = match chain {
-            // #115 panics for a named agent.
-            ChainName::Local => return Err("approving an agent on the local chain".into()),
-            ChainName::Sandbox => ChainKind::Sandbox,
-            ChainName::Testnet => ChainKind::Testnet,
-            ChainName::Mainnet => ChainKind::Mainnet,
+            // `0x2c75c6c` reads the chain only for a named agent with a key,
+            // and `0x46f3fc0` panics if it is local. Without a name
+            // (`0x2c75b37`) or a key (`0x2c75c56`) no chain is read.
+            ChainName::Local => None,
+            ChainName::Sandbox => Some(ChainKind::Sandbox),
+            ChainName::Testnet => Some(ChainKind::Testnet),
+            ChainName::Mainnet => Some(ChainKind::Mainnet),
         };
-        let allowance = if is_chain_privileged_address(kind, &owner)? {
-            Allowance::ChainMember
-        } else {
-            Allowance::Volume(volume)
+        let allowance = match kind {
+            Some(kind) if is_chain_privileged_address(kind, &owner)? => Allowance::ChainMember,
+            _ => Allowance::Volume(volume),
         };
         let now = moment(time_ms).ok_or("block time out of range")?;
         let request = Approval { owner, key: agent, raw_name: name, has_account, now };
+        if kind.is_none() {
+            // Keep the dispatcher's order: the name, account, deadline
+            // and pending checks in `prepare` report their tags before
+            // the chain is read for an extra agent.
+            match request.prepare(&self.0) {
+                Err(tag) => return Ok(Err(tag)),
+                Ok((Some(_), next)) if next.address != [0; 20] => {
+                    return Err("approving a named agent on the local chain".into());
+                }
+                Ok(_) => {}
+            }
+        }
         Ok(match request.apply(&mut self.0, allowance) {
             (node115_staking::STATUS_OK, _) => Ok(()),
             (tag, _) => Err(tag),
@@ -261,5 +274,32 @@ mod tests {
         assert_eq!(agents.begin_block(later, later), [[89; 20]]);
         assert_eq!(agents.owner(&[89; 20]), None);
         assert_eq!(agents.owner(&[92; 20]), Some([88; 20]));
+    }
+
+    #[test]
+    fn only_a_named_agent_is_refused_on_the_local_chain() {
+        let (owner, agent) = ([88; 20], [89; 20]);
+        let approve = |agents: &mut Agents, chain, key, name| {
+            agents.approve(chain, Agents::SAMPLE_TIME, owner, 0, (key, false), name)
+        };
+        // The primary writer does not read the chain.
+        let mut agents = Agents::new();
+        assert_eq!(approve(&mut agents, ChainName::Local, agent, None), Ok(Ok(())));
+        assert_eq!(agents.owner(&agent), Some(owner));
+        // A named extra agent does, and is refused as a whole.
+        let mut agents = Agents::new();
+        assert!(approve(&mut agents, ChainName::Local, agent, Some("bot")).is_err());
+        assert_eq!(agents.owner(&agent), None);
+        // Removing a named agent does not read the chain either.
+        let mut agents = Agents::new();
+        assert_eq!(approve(&mut agents, ChainName::Testnet, agent, Some("bot")), Ok(Ok(())));
+        assert_eq!(approve(&mut agents, ChainName::Local, [0; 20], Some("bot")), Ok(Ok(())));
+        assert!(agents.named(&owner).is_empty());
+        // A name the parser refuses keeps its tag on the local chain.
+        let mut agents = Agents::new();
+        assert_eq!(
+            approve(&mut agents, ChainName::Local, agent, Some("botvalid_forever")),
+            Ok(Err(0x57))
+        );
     }
 }

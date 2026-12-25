@@ -1,0 +1,29 @@
+# offline checks on Linux x86_64, Python 3.12.3, rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B verify.py
+control too_large: 131 of 151 rows change
+control already_set: 13 of 151 rows change
+control below_height: 12 of 151 rows change
+control window: 4 of 151 rows change
+control window_end: 5 of 151 rows change
+control is_scheduled: 13 of 151 rows change
+control freeze_passed: 10 of 151 rows change
+control freeze_reached: 11 of 151 rows change
+control write_error: 10 of 151 rows change
+control touch_error: 4 of 151 rows change
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+votes=133 dispatchers=3 files=18 panics=2 functions=10 controls=10
+$ cargo test --offline --locked --test freeze_height
+Running tests/freeze_height.rs
+running 5 tests
+test a_decided_vote_does_what_the_three_dispatchers_do ... ok
+gossip built-in roots=2
+test validators_schedule_the_last_height ... ok
+test a_file_that_cannot_be_written_ends_the_process ... ok
+test a_requested_block_that_cannot_be_applied_ends_the_process ... ok
+test a_process_stops_at_the_height_that_the_validators_chose ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.22s
+$ cargo test --offline --locked   # all of hl-node
+122 binaries, 875 passed, 0 failed
+$ cargo test --offline --locked --features fault-injection --test supervised_follower_fault
+test an_ended_follower_warns_waits_twenty_seconds_and_exits_1 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.50s

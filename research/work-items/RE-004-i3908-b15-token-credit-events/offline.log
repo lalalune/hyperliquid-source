@@ -32,3 +32,49 @@ warning: unexpected `cfg` condition value: `powerpc64le`
 warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling hl_i3908_b15_bin v0.0.0 (research/work-items/RE-004-i3908-b15-token-credit-events/harness/bin)
     Finished `release` profile [optimized] target(s) in 36.89s
+
+== 2026-12-22 operand-content audit (follow-up: every Location #115 loads)
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b15-token-credit-events/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b15-token-credit-events $T/x86_64-unknown-linux-gnu/release/deps
+0x54f2dd0 552 node115-fp-i3908-b15-assets-54f2dd0 ok _ZN15hl_i3908_b15_l16reward14reward_54f2dd017ha17cfa747d4cb1f4E 16
+0x54f3000 552 node115-fp-i3908-b15-assets-54f3000 ok _ZN15hl_i3908_b15_l16reward14reward_54f300017h3507f4dbb57e9991E 16
+windows 2 checked 2 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b15-token-credit-events/census.py --verify --rebuild
+   Compiling hl_i3908_b15_bin v0.0.0 (research/work-items/RE-004-i3908-b15-token-credit-events/harness/bin)
+    Finished `release` profile [optimized] target(s) in 26.16s
+Verified 2 complete FDEs, 2 first-party (1104 B, raw_equal=1000 B / 90.58%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-b15-token-credit-events
+RE-004-i3908-b15-token-credit-events first-party locations 2 without harness code 0
+
+== 2026-12-24 unwind records (assets-lead): LSDA call-site table
+Before (committed harness up to 2026-12-23; RE-002-i11364-unwind-sweep-assets records.jsonl): 0x54f2dd0 and copy 0x2c03090 call-site-ranges, 0x54f3000 cfa-and-table.
+#115 LSDA has call-site entries (0x0,+0x94,lp 0) and (0xa8,+0xf3,lp 0) that cover the calls through GOT 0x64e5050 (+0x32) and the sink (+0x162);
+the harness stubs token_name and Sink::send were inferred nounwind, so rustc left those entries out. Both stubs now have a black_box(false) panic path.
+$ CARGO_TARGET_DIR=$T cargo build --release --offline --locked --manifest-path research/work-items/RE-004-i3908-b15-token-credit-events/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.03s
+$ python3 tools/unwind_compare_115.py $T/release/hl_i3908_b15_bin reward_54f2dd0 0x54f2dd0
+symbol _ZN15hl_i3908_b15_l16reward14reward_54f2dd017h<hash>E
+code outside relocation fields not checked (linked image)
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+$ python3 tools/unwind_compare_115.py $T/release/hl_i3908_b15_bin reward_54f3000 0x54f3000
+symbol _ZN15hl_i3908_b15_l16reward14reward_54f300017h<hash>E
+code outside relocation fields not checked (linked image)
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+$ python3 research/work-items/RE-004-i3908-b15-token-credit-events/census.py --verify --rebuild
+    Finished `release` profile [optimized] target(s) in 25.38s
+Verified 2 complete FDEs, 2 first-party (1104 B, raw_equal=1000 B / 90.58%)
+$ python3 tools/panic_locations_115.py research/work-items/RE-004-i3908-b15-token-credit-events
+RE-004-i3908-b15-token-credit-events first-party locations 2 without harness code 0

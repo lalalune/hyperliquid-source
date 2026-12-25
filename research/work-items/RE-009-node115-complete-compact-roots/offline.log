@@ -1,0 +1,39 @@
+Linux x86_64. Static node #115 replay and offline Rust tests.
+Crate sources at 28dee5a90496d91b28bd1afc44da3b858ec5e110 with these additional files
+89dab0fdc2baac927fa937d228a3e611c1a0a6db3b47651c6c8b5d9a851676bf  research/work-items/RE-009-node115-complete-compact-roots/oracle.json
+65a89fe35e7b80ebe1e6aef5de10e74773d897cc35cfece12519a47b003c4788  research/work-items/RE-009-node115-complete-compact-roots/replay.py
+9bb24ec99fe314075522c4345eb0a1f5595607be11a3e9d8e85032cb256739bc  src/hl-node/tests/checkpoint_compact_roots.rs
+
+Independent replay and complete image comparisons.
+compact93.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+662 FDEs, 16 Locus children, 59 Exchange slots, 4 roots
+test all_inputs_match_with_uninitialized_header_caches ... ok
+test all_inputs_match_with_a_cached_header_and_two_absent_headers ... ok
+test all_slots_match_with_92_actions_in_a_wrapping_schedule_or_tree ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+Full offline --no-fail-fast tests. TOTAL lists passed, failed and ignored. EXPLICIT reruns ignored tests separately.
+full93.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+node115-abci
+TOTAL 235 0 1
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ok
+EXPLICIT 1 0 0
+hl-node
+TOTAL 708 0 0

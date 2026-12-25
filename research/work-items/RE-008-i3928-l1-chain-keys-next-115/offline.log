@@ -1,0 +1,19 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-008-i3928-l1-chain-keys-next-115/verify.py
+l1_chain_keys_copied_next: 0x3d3af50..0x3d3b01e 206 bytes, 198 raw equal, 198/198 outside 2 relocations
+l1_chain_keys_copied_size_hint: 0x3d3b230..0x3d3b37b 331 bytes, 331 raw equal, 331/331 outside 0 relocations
+controls rejected: 529 byte changes, 2 destinations, 6 source edits
+$ python3 research/work-items/RE-008-i3928-l1-chain-keys-next-115/verify.py --static
+l1_chain_keys_copied_next: 0x3d3af50..0x3d3b01e 206 bytes, 198 raw equal, 198/198 outside 2 relocations
+l1_chain_keys_copied_size_hint: 0x3d3b230..0x3d3b37b 331 bytes, 331 raw equal, 331/331 outside 0 relocations
+controls rejected: 529 byte changes, 2 destinations
+$ python3 research/work-items/RE-008-i3928-l1-chain-keys-next-115/size_hint_enum_order.py
+enum order swapped: size_hint 331 bytes, 331 raw equal of 331 (control not usable for size_hint)
+$ python3 research/work-items/RE-008-i3928-l1-chain-keys-next-115/callers.py
+0x3d3af50 direct callers ['0x3dc77da', '0x3dc78c0']
+0x3d3b230 direct callers ['0x3dc77f0']
+0x3dc77c0 direct callers ['0x451e5ba']
+0x451e590 direct callers ['0x44760d4']

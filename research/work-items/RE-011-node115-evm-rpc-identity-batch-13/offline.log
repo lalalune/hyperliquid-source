@@ -1,0 +1,6 @@
+WROTE bodies.bin (3222 B) and records.json
+PASS (REBUILD): rebuilt bodies.bin matches committed bytes identically
+CONTROL weight=250: 3222 B, non-reloc diffs 55: rejected
+CONTROL weight=1700: 3337 B, non-reloc diffs None: rejected
+CONTROL inlined extensions clone: same text, 4 LSDA rows differ (cfa-and-table): rejected
+PASS (SELF-TEST): 1/1 window relocation-qualified (3222 B, 2955 B raw-equal, 72 relocs, 30/30 LSDA call sites, 0 non-reloc diffs), controls=4/4 rejected

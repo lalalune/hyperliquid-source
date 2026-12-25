@@ -11,10 +11,10 @@ class FactoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -118,6 +118,19 @@ class FactoryTests(unittest.TestCase):
                 fresh = (dest / name).read_bytes()
                 self.assertEqual(fresh, committed, name)
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('EXPECTED_NAME', lambda: m.name_matches_reference(b'FileChecksumCrc32c')), ('WORD0', lambda: m.name_matches_model(b'FileChecksumCrc32c')), ('VTABLE_ADDRESS_POINT', lambda: m.init_object()), ('STRUCTURED_NAMES', lambda: m.generate_cases(1, 1)), ('hashlib', lambda: m.authenticate(b'x')), ('create', lambda: m.run_cases([(b'', True)]))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
 
 if __name__ == '__main__':
     unittest.main()

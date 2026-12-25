@@ -166,5 +166,30 @@ class PinnedCaseAndOperandTests(unittest.TestCase):
             subject.put(machine, subject.OUT, 1, 3)
 
 
+class MemoryOperandTests(unittest.TestCase):
+    """Bounds/put operands were exact, but the memory layer was
+    not: bool registers aliased r1, wide/bool store values
+    truncated or aliased, and put/Machine accepted fakes."""
+
+    def test_memory_spellings_are_exact(self):
+        image = subject.cpu.Image(subject.TARGET.read_bytes())
+        machine = subject.Machine(image); machine.case = subject.CASES[0]
+        subject.put(machine, subject.OUT, 0x1122334455667788)
+        self.assertEqual(machine.load(subject.OUT, 8), 0x1122334455667788)
+        for fn in (lambda: machine.reload(True, subject.OUT, 8),
+                   lambda: machine.reload('1', subject.OUT, 8),
+                   lambda: machine.reload(16, subject.OUT, 8),
+                   lambda: machine.spill(subject.OUT, True, 8),
+                   lambda: machine.store(subject.OUT, 8, True),
+                   lambda: machine.store(subject.OUT, 1, 0x1ff),
+                   lambda: machine.store(subject.OUT, 8, 1.0),
+                   lambda: subject.put(object(), subject.OUT, 1),
+                   lambda: subject.Machine(object())):
+            with self.assertRaises(ValueError):
+                fn()
+        machine.store(subject.OUT, 8, None)  # unknown stays allowed
+        self.assertEqual(machine.mem, {})
+
+
 if __name__ == '__main__':
     unittest.main()

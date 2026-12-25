@@ -57,6 +57,7 @@ class Image:
     """Section, relocation and FDE views of one ELF byte string, through the shared parsers."""
 
     def __init__(self, blob):
+        _require_fields('eh_frame_records', 'sections')
         self.blob = blob
         self.relative_map = None
         self.sections = sections(blob)
@@ -72,18 +73,21 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        _require_fields('EvidenceError')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
     def fde(self, va):
+        _require_fields('EvidenceError', 'bisect')
         index = bisect.bisect_right(self.starts, va) - 1
         if index < 0 or va >= self.fde_ends[self.starts[index]]:
             raise EvidenceError("address outside every FDE: %#x" % va)
         return self.starts[index], self.fde_ends[self.starts[index]]
 
     def exact_fde(self, va):
+        _require_fields('EvidenceError')
         start, end = self.fde(va)
         if start != va:
             raise EvidenceError("not an FDE start: %#x" % va)
@@ -95,6 +99,7 @@ class Image:
 
     def relocations(self):
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
+        _require_fields('struct')
         rela = self.named[".rela.dyn"]
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
@@ -107,6 +112,7 @@ class Image:
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
+        _require_fields('struct')
         size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
         path = bytes(self.blob[start:start + size]).decode()
@@ -122,6 +128,7 @@ MARK_BASE = 0x7700000000
 
 
 def load_image(path=BINARY, expected=SHA256):
+    _require_fields('EvidenceError', 'Image', 'hashlib', 'pathlib')
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -134,6 +141,7 @@ INDEFINITE = 0xFFF8000000000000
 
 
 def fdiv(left, right):
+    _require_fields('math')
     if type(left) is not float or type(right) is not float:
         raise ValueError('fdiv requires exact float operands')
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
@@ -145,6 +153,7 @@ def fdiv(left, right):
 
 
 def sse_arith(op, left_bits, right_bits):
+    _require_fields('INDEFINITE', 'QUIET_BIT', 'fdiv', 'to_bits', 'to_float')
     if type(op) is not str or type(left_bits) is not int or type(right_bits) is not int:
         raise ValueError('sse_arith requires exact str op and int bit operands')
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
@@ -164,12 +173,14 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    _require_fields('MASK', 'struct')
     if type(bits) is not int:
         raise ValueError('to_float requires exact int bits')
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    _require_fields('struct')
     if type(value) is not float:
         raise ValueError('to_bits requires exact float operand')
     return struct.unpack("<Q", struct.pack("<d", value))[0]
@@ -192,6 +203,7 @@ SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
 
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
+    _require_fields('EvidenceError', 'GROUP1', 'Insn', 'MASK', 'RAX', 'RCX', 'SHIFTS', 'struct')
     window = read(va, 16)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
     while True:
@@ -492,10 +504,10 @@ def decode(read, va):
             return finish("cmpeqsd", ("x", reg), rm, 8)
         if two == 0x2C and repne:
             reg, rm = modrm(True)
-            return finish("cvttsd2si", ("r", reg), rm, 8)
+            return finish("cvttsd2si", ("r", reg), rm, width)
         if two == 0x2A and repne:
             reg, rm = modrm()
-            return finish("cvtsi2sd", ("x", reg), rm, 8)
+            return finish("cvtsi2sd", ("x", reg), rm, width)
         if two == 0x2E and opsize:
             reg, rm = modrm(True)
             return finish("ucomisd", ("x", reg), rm, 8)
@@ -570,6 +582,7 @@ def decode(read, va):
 
 def decode_range(image, start, end):
     """Decode [start, end) linearly; the last instruction must end exactly at end."""
+    _require_fields('EvidenceError', 'decode')
     base = image.offset(start)
     code = image.blob[base:base + (end - start) + 16]
 
@@ -590,6 +603,7 @@ def decode_range(image, start, end):
 
 class Memory:
     def __init__(self, image):
+        _require_fields('HEAP_SIZE', 'STACK_MARK', 'STACK_SIZE', 'STACK_TOP')
         self.image = image
         self.stack = bytearray(STACK_SIZE)
         self.heap = bytearray(HEAP_SIZE)
@@ -604,6 +618,7 @@ class Memory:
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        _require_fields('HEAP_BASE', 'HEAP_SIZE', 'OVERLAY_LOW', 'STACK_TOP')
         if self.stack_base <= addr and addr + count <= STACK_TOP:
             return self.stack, addr - self.stack_base
         if HEAP_BASE <= addr and addr + count <= HEAP_BASE + HEAP_SIZE:
@@ -616,18 +631,21 @@ class Memory:
         return int.from_bytes(self.bytes_at(addr, count), "little")
 
     def write(self, addr, count, value):
+        _require_fields('Halt', 'MASK')
         buffer, at = self.locate(addr, count)
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + count] = (value & MASK.get(count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
 
     def put_bytes(self, addr, data):
+        _require_fields('Halt')
         buffer, at = self.locate(addr, len(data))
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + len(data)] = data
 
     def bytes_at(self, addr, count):
+        _require_fields('EvidenceError', 'Halt')
         buffer, at = self.locate(addr, count)
         if buffer is not None:
             return bytes(buffer[at:at + count])
@@ -644,6 +662,7 @@ class Memory:
 
 class Machine:
     def __init__(self, image, patches=None):
+        _require_fields('Memory', 'POISON', 'STEP_LIMIT')
         self.image = image
         self.patches = patches or {}
         self.memory = Memory(image)
@@ -669,6 +688,7 @@ class Machine:
         return data
 
     def address(self, operand):
+        _require_fields('MASK')
         _, base, index, scale, disp, _ = operand
         value = disp
         if base is not None:
@@ -678,6 +698,7 @@ class Machine:
         return value & MASK[8]
 
     def get(self, operand, width):
+        _require_fields('MASK')
         kind = operand[0]
         if kind == "r":
             return self.regs[operand[1]] & MASK[width]
@@ -688,6 +709,7 @@ class Machine:
         return self.memory.read(self.address(operand), width)
 
     def put(self, operand, width, value):
+        _require_fields('MASK')
         value &= MASK[width]
         if operand[0] == "h":
             self.regs[operand[1]] = (self.regs[operand[1]] & ~0xFF00) | value << 8
@@ -709,11 +731,14 @@ class Machine:
         return bool(result) != bool(code & 1)
 
     def set_logic(self, result, width):
+        _require_fields('MASK', 'SIGN')
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
+        _require_fields('MASK', 'SIGN')
         mask = MASK[width]
         if subtract:
             result = (left - right - carry) & mask
@@ -726,18 +751,22 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
+        _require_fields('RSP')
         self.regs[RSP] -= 8
         self.memory.write(self.regs[RSP], 8, value)
 
     def pop(self):
+        _require_fields('RSP')
         value = self.memory.read(self.regs[RSP], 8)
         self.regs[RSP] += 8
         return value
 
     def stub(self, hook):
+        _require_fields('POISON', 'RDX', 'VOLATILE')
         self.keep_rdx = False
         hook(self)
         for reg in VOLATILE:
@@ -747,6 +776,7 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
 
     def run(self, entry, args, stack=()):
+        _require_fields('CALLEE_SAVED', 'Halt', 'POISON', 'RAX', 'RETURN_SENTINEL', 'RSP', 'STACK_TOP', 'decode')
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
@@ -780,6 +810,7 @@ class Machine:
         return self.regs[RAX]
 
     def step(self, row):
+        _require_fields('Halt', 'MASK', 'RAX', 'RCX', 'RDX', 'SIGN')
         op = row.op
         width = row.width
         if op == "mov":
@@ -847,16 +878,25 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op == "ror":
+        elif op in ("rol", "ror"):
             bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
+            count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
-        elif op == "rol":
-            bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
-            value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+            rotate = count % bits
+            if op == "rol":
+                result = (value << rotate | value >> (bits - rotate)) & MASK[width] if rotate else value
+            else:
+                result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated; OF is defined for count 1.
+                # SF/ZF/PF are not affected by rotates.
+                self.cf = bool(result & 1) if op == "rol" else bool(result & SIGN[width])
+                if count == 1:
+                    if op == "rol":
+                        self.of = bool(result & SIGN[width]) != self.cf
+                    else:
+                        self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":
@@ -891,18 +931,30 @@ class Machine:
         elif op == "not":
             self.put(row.a, width, ~self.get(row.a, width))
         elif op == "imul1":
-            left, right = self.regs[RAX], self.get(row.a, 8)
-            left -= (left >> 63) << 64
-            right -= (right >> 63) << 64
+            bits = 8 * width
+            left = self.regs[RAX] & MASK[width]
+            right = self.get(row.a, width)
+            left -= (left >> (bits - 1)) << bits
+            right -= (right >> (bits - 1)) << bits
             product = left * right
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = (product >> 64) & MASK[8]
-            self.cf = self.of = not -(1 << 63) <= product < 1 << 63
+            if width == 1:
+                # Byte imul is AX = AL * src; RDX plays no part.
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (product & MASK[2])
+            else:
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> bits)
+            self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
         elif op == "mul":
-            product = self.regs[RAX] * self.get(row.a, 8)
-            self.regs[RAX] = product & MASK[8]
-            self.regs[RDX] = product >> 64
-            self.cf = self.of = self.regs[RDX] != 0
+            if width == 1:
+                # Byte mul is AX = AL * src; RDX plays no part.
+                product = (self.regs[RAX] & MASK[1]) * self.get(row.a, 1)
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | product
+                self.cf = self.of = product > MASK[1]
+            else:
+                product = (self.regs[RAX] & MASK[width]) * self.get(row.a, width)
+                self.put(("r", RAX), width, product)
+                self.put(("r", RDX), width, product >> (8 * width))
+                self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
             bits = 8 * width
             left, right = self.get(row.b, width), row.target & MASK[width]
@@ -968,11 +1020,19 @@ class Machine:
             divisor = self.get(row.a, width)
             if divisor == 0:
                 raise Halt("division by zero at %#x" % row.va)
-            dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
+            if width == 1:
+                # Byte div is AL = AX / src, AH = AX % src; RDX untouched.
+                dividend = self.regs[RAX] & MASK[2]
+            else:
+                dividend = (self.regs[RDX] & MASK[width]) << (8 * width) | (self.regs[RAX] & MASK[width])
             quotient, remainder = divmod(dividend, divisor)
             if quotient > MASK[width]:
                 raise Halt("division overflow at %#x" % row.va)
-            self.regs[RAX], self.regs[RDX] = quotient, remainder
+            if width == 1:
+                self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | (remainder << 8) | quotient
+            else:
+                self.put(("r", RAX), width, quotient)
+                self.put(("r", RDX), width, remainder)
         elif op == "movsxd":
             value = self.get(row.b, 4)
             self.put(row.a, 8, value - (1 << 32) if value & SIGN[4] else value)
@@ -981,14 +1041,17 @@ class Machine:
         return row.next
 
     def low(self, operand):
+        _require_fields('MASK')
         if operand[0] == "x":
             return self.xmm[operand[1]] & MASK[8]
         return self.memory.read(self.address(operand), 8)
 
     def set_low(self, register, bits):
+        _require_fields('MASK')
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
+        _require_fields('Halt', 'MASK', 'SIGN', 'sse_arith', 'to_bits', 'to_float')
         if op == "movss":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.memory.read(self.address(row.b), 4)
@@ -1027,13 +1090,14 @@ class Machine:
             self.cf = unordered or left < right
         elif op == "cvttsd2si":
             value = to_float(self.low(row.b))
-            if value != value or not -9223372036854775808.0 <= value < 9223372036854775808.0:
-                self.put(row.a, 8, 1 << 63)
+            bound = float(1 << (8 * row.width - 1))
+            if value != value or not -bound <= value < bound:
+                self.put(row.a, row.width, 1 << (8 * row.width - 1))
             else:
-                self.put(row.a, 8, int(value))
+                self.put(row.a, row.width, int(value))
         elif op == "cvtsi2sd":
-            value = self.get(row.b, 8)
-            self.set_low(row.a[1], to_bits(float(value - (1 << 64) if value & SIGN[8] else value)))
+            value = self.get(row.b, row.width)
+            self.set_low(row.a[1], to_bits(float(value - (1 << (8 * row.width)) if value & SIGN[row.width] else value)))
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
@@ -1154,6 +1218,12 @@ import argparse  # noqa: E402
 import json  # noqa: E402
 import random  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 DISPATCH_FN = 0x50D3F40
 PAIR_FN = 0x55C1110
 SEARCH_FN = 0x43CD290
@@ -1215,12 +1285,14 @@ class Env:
         self.mem, self.case, self.log, self.counts = mem, case, [], {}
 
     def rng(self, name):
+        _require_fields('random')
         number = self.counts.get(name, 0)
         self.counts[name] = number + 1
         return random.Random("%d:%s:%d" % (self.case["seed"], name, number)), number
 
     def result(self, name, payload=None, tag_ok=OK):
         """A 0x70-byte result block: tag OK with `payload` at +8, or an error tag when the case fails this call."""
+        _require_fields('ERR_TAGS', 'RESULT_SIZE')
         rnd, number = self.rng(name)
         block = bytearray(rnd.getrandbits(8) for _ in range(RESULT_SIZE))
         if "%s:%d" % (name, number) in self.case["fail"]:
@@ -1238,6 +1310,7 @@ class Env:
         return self.result("lookup_a", rnd.getrandbits(64))
 
     def asset(self, ptr, length, value):
+        _require_fields('M64')
         rnd, _ = self.rng("asset")
         self.log.append(("asset", ptr, length, value))
         pick = rnd.choice([0, 1, 0x270F, 0x2710, 0x2711, 0x5F45A5F, 0x5F45A60, 0x1_0000_0000, M64, "small", "mid", "big"])
@@ -1261,11 +1334,13 @@ class Env:
         self.log.append(("btree_insert", mapaddr, key, value))
 
     def lookup_b(self, table, ptr, length):
+        _require_fields('DEXES')
         rnd, _ = self.rng("lookup_b")
         self.log.append(("lookup_b", table, ptr, length))
         return self.result("lookup_b", DEXES + 0x1000 * rnd.randrange(3))
 
     def post(self, state, cap, ptr, length):
+        _require_fields('DEXES', 'M64')
         rnd, _ = self.rng("post")
         self.log.append(("post", state, cap, ptr, length))
         block = bytearray(self.result("post", DEXES + 0x1000 * rnd.randrange(3)))
@@ -1291,6 +1366,7 @@ class Env:
         return self.result("finish", None)
 
     def vec_of(self, dex, first, third):
+        _require_fields('VECS')
         rnd, _ = self.rng("vec_of")
         self.log.append(("vec_of", dex, first, third))
         count = rnd.choice([0, 0, 1, 2, 3, 5])
@@ -1323,6 +1399,7 @@ class Env:
         return self.result("cdd30", None)
 
     def account(self, table, address):
+        _require_fields('KECCAK_EMPTY')
         rnd, _ = self.rng("account")
         self.log.append(("account", table, address))
         block = bytearray(rnd.getrandbits(8) for _ in range(0x50))
@@ -1337,11 +1414,13 @@ class Env:
         return rnd.getrandbits(64)
 
     def table_find(self, table, hashed, key, entries, count):
+        _require_fields('SETSLOT')
         rnd, _ = self.rng("table_find")
         self.log.append(("table_find", table, hashed, key, entries, count))
         return SETSLOT if rnd.random() < 0.35 else 0
 
     def map_find(self, mapaddr, key):
+        _require_fields('DEQUE', 'NODE', 'struct', 'u')
         rnd, _ = self.rng("map_find")
         self.log.append(("map_find", mapaddr, key))
         block = bytearray(rnd.getrandbits(8) for _ in range(0x30))
@@ -1354,11 +1433,13 @@ class Env:
         return bytes(block)
 
     def tree_insert(self, handle):
+        _require_fields('DEQUE', 'NODE', 'struct')
         rnd, _ = self.rng("tree_insert")
         self.log.append(("tree_insert", handle))
         return struct.pack("<QQQQ", rnd.choice([NODE, 0]), DEQUE, rnd.randrange(4), rnd.getrandbits(64))
 
     def ring_insert(self, deque, index, entry):
+        _require_fields('M64', 'u')
         self.log.append(("ring_insert", deque, index, entry))
         self.mem.write(deque + 0x18, 8, (u(self.mem, deque + 0x18) + 1) & M64)
 
@@ -1377,6 +1458,7 @@ def tag_of(block):
 
 
 def finish_out(out, block):
+    _require_fields('RESULT_SIZE')
     if type(out) is not bytearray or (type(block) is not bytes and type(block) is not bytearray):
         raise ValueError('finish_out requires exact bytearray output and bytes or bytearray input')
     if len(out) < RESULT_SIZE or len(block) < RESULT_SIZE:
@@ -1394,6 +1476,7 @@ def free_buffer(env, cap, ptr):
 def pair_model(env, out, state, param, image):
     """0x55c1110: register a pair after the identity, ownership, code-hash and uniqueness checks. `param` holds the 0x58 parameter bytes:
     index at 0, then four 20-byte values at 8, 0x1c, 0x30, 0x44."""
+    _require_fields('Crash', 'OK', 'finish_out', 'image_bytes', 'insert_model', 'record_model', 'set_has_model', 'struct', 'tag_of', 'u')
     mem = env.mem
     index = int.from_bytes(param[:8], "little")
     a, b, c, d = (param[at:at + 20] for at in (8, 0x1C, 0x30, 0x44))
@@ -1445,6 +1528,7 @@ def pair_model(env, out, state, param, image):
 
 def set_has_model(env, base, key):
     """0x4ef42f0: membership of a 20-byte key in an index map: empty, one entry compared in place, or hashed and probed."""
+    _require_fields('u')
     mem = env.mem
     count = u(mem, base + 0x10)
     if count == 0:
@@ -1457,6 +1541,7 @@ def set_has_model(env, base, key):
 
 def record_model(mem, handle):
     """0x4da8da0 and its twin 0x4da8e10: the record a map handle (tree pointer, ring or node, index) designates."""
+    _require_fields('Crash', 'M64', 'struct', 'u')
     node, ring, index = struct.unpack("<QQQ", handle[:24])
     if node:
         return (node + index * 0xA0) & M64
@@ -1471,6 +1556,7 @@ def record_model(mem, handle):
 
 def insert_model(env, handle, content):
     """0x4da8390: store a new record through a vacant handle; returns the four result words that 0x4da8e10 then resolves."""
+    _require_fields('struct')
     if int.from_bytes(handle[:8], "little"):
         return env.tree_insert(handle[:0x28])
     ring, index, extra = struct.unpack("<QQQ", handle[8:0x20])
@@ -1484,6 +1570,7 @@ def image_bytes(image, va, count):
 
 
 def search_model(hay, spec):
+    _require_fields('struct')
     if type(hay) is not bytes or type(spec) is not bytes:
         raise ValueError('search_model requires exact bytes haystack and spec')
     """0x43cd290: next match of a one-to-four byte needle, as the char searcher over `hay` with the finger and back finger of `spec`.
@@ -1507,6 +1594,7 @@ def search_model(hay, spec):
 
 
 def arm_index(tag):
+    _require_fields('M64', 'NICHE')
     if type(tag) is not int:
         raise ValueError('arm_index requires exact int tag')
     """Jump-table slot for a tag word: values 0x800000000000000d..0x13 map to 0..6, anything at or below 0x800000000000000c is the default arm 5."""
@@ -1515,6 +1603,7 @@ def arm_index(tag):
 
 def dispatch_model(env, out, state, action, image):
     """0x50d3f40: route one deploy action on its tag word. The seven jump-table arms, the 0x12 alias and the default arm."""
+    _require_fields('M32', 'OK', 'SENTINEL', 'SEP_DELIM', 'arm_index', 'finish_out', 'free_buffer', 'pair_model', 'search_model', 'struct', 'tag_of', 'u')
     mem = env.mem
     tag = u(mem, action)
     index = arm_index(tag)
@@ -1626,6 +1715,7 @@ def dispatch_model(env, out, state, action, image):
 
 
 def function_rows(image, start):
+    _require_fields('decode_range')
     return decode_range(image, start, image.exact_fde(start)[1])
 
 
@@ -1648,6 +1738,7 @@ def pick_length(rnd):
 
 def build(mem, case):
     """Lay the case out in the heap; everything is derived from the case seed so the interpreter run and the model run start identical."""
+    _require_fields('ACTION', 'DEQUE', 'DEXES', 'ELEMS', 'NAME', 'NODE', 'OUT', 'OUT_FILL', 'PARAM', 'RING', 'SENTINEL', 'SETENT', 'SETSLOT', 'SPEC', 'STATE', 'USED', 'random', 'struct')
     rnd = random.Random(case["seed"] * 7919 + 11)
     mem.reset(USED)
     mem.put_bytes(OUT, bytes([OUT_FILL]) * 0x80)
@@ -1723,6 +1814,7 @@ def build(mem, case):
 
 
 def make_search_case(rnd, number):
+    _require_fields('M64')
     size = rnd.choice([1, 1, 1, 2, 3, 4])
     needle = bytes(rnd.choice(b"abc:\xc3\xa9") for _ in range(size))
     alphabet = bytes(set(needle)) + rnd.choice([b"a", b"ab", b"\x00\xff", bytes(range(32, 40))])
@@ -1735,6 +1827,7 @@ def make_search_case(rnd, number):
 
 
 def make_case(rnd, number, kind):
+    _require_fields('ARM_TAGS', 'M64', 'NICHE', 'make_search_case', 'pick_length')
     if kind == "search":
         return make_search_case(rnd, number)
     case = dict(seed=rnd.getrandbits(40), kind=kind, number=number)
@@ -1767,6 +1860,7 @@ def make_case(rnd, number, kind):
 # ---------------------------------------------------------------------------------------------------------------------------------------
 
 def install(machine, env):
+    _require_fields('Crash', 'DIRECT', 'FAKE', 'GOT', 'M32', 'PAIR_FN', 'RAX', 'RCX', 'RDI', 'RDX', 'RSI', 'SEARCH_FN', 'struct', 'u')
     mem = machine.memory
     regs = lambda m: m.regs  # noqa: E731
 
@@ -1887,6 +1981,7 @@ MODEL_MEMORY = {}
 
 
 def run_real(machine, case):
+    _require_fields('ACTION', 'Crash', 'DISPATCH_FN', 'Env', 'OUT', 'PAIR_FN', 'PARAM', 'RDI', 'RDX', 'RSI', 'SEARCH_FN', 'SPEC', 'STATE', 'USED', 'build', 'install')
     mem = machine.memory
     build(mem, case)
     env = Env(mem, case)
@@ -1907,6 +2002,7 @@ def run_real(machine, case):
 
 
 def run_model(image, case):
+    _require_fields('ACTION', 'Crash', 'Env', 'MODEL_MEMORY', 'Memory', 'OUT', 'OUT_FILL', 'PARAM', 'SPEC', 'STATE', 'USED', 'build', 'dispatch_model', 'pair_model', 'search_model', 'struct', 'u')
     mem = MODEL_MEMORY.get("m")
     if mem is None:
         mem = MODEL_MEMORY["m"] = Memory(image)
@@ -1937,6 +2033,7 @@ def run_model(image, case):
 
 def compare(image, machine, case):
     """First disagreement between the interpreter run on the bytes and the model (or None), plus the executed addresses."""
+    _require_fields('EvidenceError', 'Halt', 'run_model', 'run_real')
     try:
         got = run_real(machine, case)
     except (Halt, EvidenceError) as exc:
@@ -1968,6 +2065,7 @@ SEEDS = dict(dispatch=0x115A, pair=0x115B, search=0x115C)
 
 
 def mutant_list(image, executed):
+    _require_fields('FUNCTIONS', 'code_bytes', 'function_rows')
     found = []
     for start, name in FUNCTIONS:
         for index, row in enumerate(function_rows(image, start)):
@@ -1991,6 +2089,7 @@ def mutant_list(image, executed):
 
 
 def detect(image, case_lists, patch):
+    _require_fields('KINDS', 'MUTANT_STEPS', 'Machine', 'compare')
     machine = Machine(image, {patch[0] + patch[1]: patch[2]})
     machine.step_limit = MUTANT_STEPS
     for stage, lists in enumerate(case_lists, 1):
@@ -2011,6 +2110,7 @@ class Prefixed:
 
 
 def tag_text(blob):
+    _require_fields('HEAP_BASE', 'OUT')
     if type(blob) is not bytes:
         raise ValueError('tag_text requires exact bytes blob')
     return "%#x" % int.from_bytes(blob[OUT - HEAP_BASE:OUT - HEAP_BASE + 2], "little")
@@ -2028,6 +2128,7 @@ def main(argv=None):
 
 
 def evidence(image, out):
+    _require_fields('CASES', 'CONTRACTS', 'DETECT', 'DIRECT', 'DISPATCH_FN', 'FUNCTIONS', 'GOT', 'KINDS', 'LAYOUT', 'M64', 'Machine', 'NICHE', 'SECOND', 'SEEDS', 'SHA256', 'TABLE_ENTRIES', 'TABLE_VA', 'code_bytes', 'compare', 'detect', 'equivalent_reason', 'function_rows', 'hashlib', 'image_bytes', 'json', 'make_case', 'mutant_list', 'random', 'route', 'run_model', 'struct', 'tag_text')
     total, routes, results, sample, executed, hits = 0, {}, {}, [], set(), {}
     detect_sets, second_sets = {}, {}
     for kind in KINDS:
@@ -2132,6 +2233,7 @@ def evidence(image, out):
 def equivalent_reason(image, patch, executed):
     """Reasons are decided from the decoded bytes: a mutated instruction of the twin accessor only changes a return value that the one
     caller drops (the instruction after the call does not read rax)."""
+    _require_fields('DIRECT', 'PAIR_FN', 'RAX', 'RDI', 'function_rows')
     if patch[4] == "record-at-twin":
         rows = function_rows(image, PAIR_FN)
         for index, row in enumerate(rows):

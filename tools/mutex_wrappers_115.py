@@ -44,7 +44,11 @@ def run_wrapper(op, mutex, result, error_text):
     # __eq__/__hash__ match "lock" while __str__ prints something
     # else would report a fatal path for an op that never ran.
     if type(op) is not str or op not in OPS:
-        raise ValueError("unknown op: %r" % (op,))
+        # Static refusal: formatting the rejected op with %r
+        # invoked its __repr__, so a raising repr replaced this
+        # ValueError with its own exception (and any repr side
+        # effect ran on the refusal path itself).
+        raise ValueError("unknown op")
     # The error text is the strerror slice the fatal path prints:
     # a non-string (or lying str subclass) must refuse before any
     # event is built, not format into a report the binary's
@@ -55,8 +59,16 @@ def run_wrapper(op, mutex, result, error_text):
     # embedded NUL would end the native string before the tail
     # the model reports, and a lone surrogate has no UTF-8 byte
     # spelling at all, so neither can be the printed slice.
+    # A strerror message is also a single printable line: an
+    # embedded newline/CR would forge extra report lines (the
+    # format already supplies the one trailing newline), and
+    # other C0/DEL controls (ESC, tab, ...) are not strerror
+    # text either, so refuse them on both paths alike.
     if "\x00" in error_text:
         raise ValueError("error_text must not contain a NUL byte")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in error_text):
+        raise ValueError("error_text must not contain control "
+                         "characters")
     try:
         error_text.encode()
     except UnicodeEncodeError:

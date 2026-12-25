@@ -53,7 +53,8 @@ def _begin_nonnull(holder):
 def nested_array_teardown(holder):
     """holder: None (inner null), or {"elements": [...],
     "begin_nonnull": bool, "buffer_bytes": int}. Each element is
-    None or {"string_alloc": bool, "capacity": int} where
+    null (None or a zero qword) or
+    {"string_alloc": bool, "capacity": int} where
     string_alloc means the string pointer differs from
     element+0x10. Returns the ordered op list."""
     # The inner pointer at [holder+0x00] is a qword: a plain 0
@@ -71,13 +72,13 @@ def nested_array_teardown(holder):
     # buffer_bytes reload, spelling a holder the routine never
     # held (e.g. begin_nonnull flipping on the second read).
     if type(holder) is not dict:
-        raise ValueError("holder is not a map: %r" % (holder,))
+        raise ValueError("holder is not a map")
     try:
         elements = holder["elements"]
     except KeyError:
         raise ValueError("holder is missing 'elements'")
     if type(elements) is not list:
-        raise ValueError("elements is not a list: %r" % (elements,))
+        raise ValueError("elements is not a list")
     begin = _begin_nonnull(holder)
     ops = []
     walked = False
@@ -85,14 +86,16 @@ def nested_array_teardown(holder):
         if not begin:
             raise ValueError("null begin with elements")
         walked = True
-        if element is None:
+        # The slot is a qword pointer (0x5d58f38), and `test rbp,rbp;
+        # je` at 0x5d58f3b skips every zero spelling, not only None.
+        if element is None or (type(element) is int
+                               and element & MASK64 == 0):
             continue
         if type(element) is not dict or not {
                 "string_alloc"} <= set(element) <= {
                 "string_alloc", "capacity"} or any(
                 type(key) is not str for key in element):
-            raise ValueError("element is not an exact map: %r"
-                             % (element,))
+            raise ValueError("element is not an exact map")
         if type(element["string_alloc"]) is not bool:
             raise ValueError("string_alloc must be a bool")
         if element["string_alloc"]:

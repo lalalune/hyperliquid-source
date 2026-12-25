@@ -1,0 +1,50 @@
+{
+ "bindings": {
+  "Timespec3now": "0x5c842e0",
+  "Timespec12sub_timespec": "0x5c84210",
+  "RawRwLock16lock_shared_slow": "0x5bb1a60",
+  "RawRwLock18unlock_shared_slow": "0x5bb2110",
+  "sampler13sample_one_in": "0x1562120",
+  "sampler6record": "0x4771f70",
+  "sampler4MODE": "0x64f06c0",
+  "4lock6REPORT$": "0x64f01c0",
+  "5futexNt[A-Za-z0-9]*_4Once4call": "0x5c87d50",
+  "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+  "^anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.0$": "0x63fe250",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.2$": "0x63fe278",
+  "6option13unwrap_failed$": "0x1680c10",
+  "panicking16panic_in_cleanup$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2a51460",
+   "symbol": "snapshot_policy$",
+   "component": "node-runtime",
+   "label": "GossipArtifacts policy snapshot profiled read (CGU 1)",
+   "bindings": {
+    "8BTreeMap.*Clone5clone": "0x245c8c0",
+    "8VecDeque.*Clone5clone": "0x24ea7d0",
+    "drop_in_placeTNtNt.*12GossipPolicy": "0x29e5d40",
+    "drop_in_placeTTNtNt.*12GossipPolicy": "0x29e9640",
+    "drop_in_placeNtNt.*12GossipPolicy": "0x29f4ca0",
+    "^anon\\.[0-9a-f]+\\.7\\.llvm": "0x64304c0"
+   }
+  },
+  {
+   "address": "0x4fc08b0",
+   "symbol": "snapshot_policy$",
+   "component": "node-runtime",
+   "label": "GossipArtifacts policy snapshot profiled read (CGU 2)",
+   "bindings": {
+    "8BTreeMap.*Clone5clone": "0x522c0f0",
+    "8VecDeque.*Clone5clone": "0x584b8e0",
+    "drop_in_placeTNtNt.*12GossipPolicy": "0x4f2fb00",
+    "drop_in_placeTTNtNt.*12GossipPolicy": "0x4f31610",
+    "drop_in_placeNtNt.*12GossipPolicy": "0x4f35f00",
+    "^anon\\.[0-9a-f]+\\.7\\.llvm": "0x64a3eb8"
+   }
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+
+=== candidate rayon/
+
+== 0x3713530..0x37136cb plumbing6Folder12consume_iter
+plumbing6Folder12consume_iter instances [257, 411, 452]
+text bytes 365/411 raw-equal; outside 12 relocation fields 363/363 equal
+  0x0ab R_X86_64_PLT32    -> 0x3d9d160  rayon::iter::extend::<impl rayon::iter::ParallelExtend<T> for alloc::vec::Vec<T>>::par_ext   target FDE 12 bytes, candidate symbol 12 bytes
+  0x133 R_X86_64_PC32     -> 0x79c49d  anon.04f741cc7175827904671447004b921e.0.llvm.1902052727899156522  data 34 bytes equal b'too many values pushed to consumer'
+  0x13a R_X86_64_PC32     -> 0x6467920  anon.04f741cc7175827904671447004b921e.2.llvm.1902052727899156522  Location src/iter/collect/consumer.rs:126:9 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon/src/iter/collect/consumer.rs; path pointer and length masked)
+  0x145 R_X86_64_GOTPCREL -> 0x64df6b8  core[c1f1a4ba060b9bfa]::panicking::panic_fmt  GOT slot -> 0x1680e80 target FDE 44 bytes, candidate symbol 44 bytes
+  0x154 R_X86_64_PLT32    -> 0x452c850  core::ptr::drop_in_place<alloc::vec::Vec<core::option::Option<node115_collector_rayon::E>>   target FDE 226 bytes, candidate symbol 226 bytes
+  0x161 R_X86_64_PLT32    -> 0x36d3e10  core::ptr::drop_in_place<rayon::iter::collect::consumer::CollectResult<alloc::vec::Vec<cor   target FDE 320 bytes, candidate symbol 320 bytes
+  0x169 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+  0x16f R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+  0x17c R_X86_64_PLT32    -> 0x36cf2f0  core::ptr::drop_in_place<alloc::vec::Vec<core::option::Option<node115_collector_rayon::E>>   target FDE 226 bytes, candidate symbol 226 bytes
+  0x189 R_X86_64_PLT32    -> 0x36d3e10  core::ptr::drop_in_place<rayon::iter::collect::consumer::CollectResult<alloc::vec::Vec<cor   target FDE 320 bytes, candidate symbol 320 bytes
+  0x191 R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x197 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+CFI rows target 16 candidate 16; equal after rebasing pc: True
+LSDA at 0x2c0de0: 6 call sites, header and call-site table bytes equal: True; actions [0, 1]
+  ttype encoding 0x9b; whole LSDA 48 bytes raw-equal: True (ff9b290123a0010fcb0200b00219f30200ce020aed0201d8020de70201f602179503018d030e00007f00000000000000)
+   0 rsp+8 u u u u u u c-8
+   1 rsp+16 u u u u u u c-8
+   3 rsp+24 u u u u u u c-8
+   5 rsp+32 u u u u u u c-8
+   7 rsp+40 u u u u u u c-8
+   9 rsp+48 u u u u u u c-8
+   a rsp+56 u u u u u u c-8
+   11 rsp+192 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   120 rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   121 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   123 rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   125 rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   127 rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   129 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   12a rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   12b rsp+192 c-56 c-16 c-48 c-40 c-32 c-24 c-8

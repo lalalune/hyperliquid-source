@@ -1,0 +1,13 @@
+$ python3 build.py $WORK
+    Finished `release` profile [optimized] target(s) in <time>
+$ python3 census.py --probe $WORK/target/x86_64-unknown-linux-gnu/release/deps
+OutcomeTracker compiled sizes [1243] target size 1243 matched 3 of 3
+$ python3 census.py --write $WORK/target/x86_64-unknown-linux-gnu/release/deps
+windows 3 bytes 3729 raw-equal 3155 bodies 1
+$ python3 census.py --verify $WORK/target/x86_64-unknown-linux-gnu/release/deps
+rebuilt 3 windows
+{'windows': 3, 'bytes': 3729, 'raw_equal': 3155} self-test refusals 3
+$ python3 build.py $WORK-neg --control
+    Finished `release` profile [optimized] target(s) in <time>
+$ python3 census.py --probe $WORK-neg/target/x86_64-unknown-linux-gnu/release/deps
+OutcomeTracker compiled sizes [1071] target size 1243 matched 0 of 3

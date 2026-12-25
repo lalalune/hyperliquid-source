@@ -387,7 +387,7 @@ def check_model():
         "OFF_CACHE_HOLDER_CTRL": 0x60, "OFF_LIST_PTR": 0x68,
         "OFF_READ_SEQ": 0x70, "OFF_ARG6": 0x78,
         "OFF_UPPER_BOUND": 0x80, "OFF_FRAG": 0x88, "OFF_SEQ": 0x90,
-        "LIST_FRAG_END": 0x08, "LIST_SEQ_BASE": 0x18,
+        "LIST_FRAG_END": 0x08, "LIST_SEQ_BASE": 0x20,
         "CACHE_SEQ_BASE": 0x20, "CACHE_LIST_PTR": 0x28,
         "LIST_ONCE_FLAG": 0x48, "LIST_INDEX_HEADER": 0x58,
         "LIST_INDEX_COUNT": 0x78,

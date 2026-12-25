@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ python3 research/work-items/RE-008-node115-abci-vec-retain/verify.py
+vec_retain_row148: 0x3d98540..0x3d98658 280 bytes, 260 raw equal, 260/260 outside 5 relocations
+controls rejected: 260 byte changes, 5 destinations, 3 source edits
+exit 0
+$ python3 research/work-items/RE-008-node115-abci-vec-retain/verify.py --static
+vec_retain_row148: 0x3d98540..0x3d98658 280 bytes, 260 raw equal, 260/260 outside 5 relocations
+controls rejected: 260 byte changes, 5 destinations
+exit 0
+$ python3 research/work-items/RE-008-node115-abci-vec-retain/callers.py
+0x3d98540 direct callers ['0x3bec413']
+    0x3bec413 in 0x3bec320 2682 B: lead component:abci inventory | only this inventory lists it
+exit 0
+$ python3 research/work-items/RE-008-node115-abci-vec-retain/negatives.py
+V3 as (Vec<[u8; 4]>, String): drop cannot unwind: built 237 B vs 280 B; relocation symbols ['_ZN4core3ptr25drop_in_place$LT$p..E$GT$', 'memcpy']
+V3 as (Vec<[u8; 4]>, String): drop cannot unwind: rejected
+without drop_one and drop_vec: built 285 B vs 280 B; relocation symbols ['_Unwind_Resume', 'memcpy', 'memmove', 'r45drop_in_place$LT$$LP$u64$C$u64$C$p..E$RP$$GT$']
+without drop_one and drop_vec: rejected
+exit 0

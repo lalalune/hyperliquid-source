@@ -8,9 +8,11 @@ happens to the previously installed object, and which code reaches it?
 
 ## Answer (established semantics)
 
-The routine rebuilds a destination struct from two source pairs and installs
-a freshly allocated 0x58-byte object, releasing the previously installed
-object. In order:
+The routine rebuilds a destination struct from two source pairs, zeroes
+the 16-byte `dest+0x20..+0x2f` slot (`view` + `owner`), and installs a
+freshly allocated 0x58-byte object (reloading `dest+0x28` after the
+16-byte zero-store, so any pre-existing `dest+0x28` owner is overwritten
+without being released). In order:
 
 1. Copy the 16-byte source pair A from `(rsi)` to `dest+0x00`. If the copied
    second word (`dest+0x08`) is non-null, increment its packed refcount low
@@ -19,7 +21,10 @@ object. In order:
    release helper `0x5d350c0`).
 2. Copy the 16-byte source pair B from `(rdx)` to `dest+0x10`. If the copied
    second word (`dest+0x18`) is non-null, increment its refcount the same way.
-3. Zero `dest+0x20` (the old subobject view is cleared before install).
+3. Zero 16 bytes at `dest+0x20..+0x2f` via `pxor %xmm0,%xmm0; movups
+   %xmm0,0x20(%rbx)` (`0x5d5617a..0x5d56183`), clearing BOTH `dest+0x20`
+   (the subobject view) AND `dest+0x28` (the owner pointer) before
+   allocation.
 4. Allocate a 0x58-byte object with operator new. Its `+0x00` slot is the
    table at `0x64c9830` (`0x64c9820 + 0x10`); its `+0x08` slot is the qword
    loaded from `0x459b20`, whose value in this binary is `0x100000001` —
@@ -35,13 +40,13 @@ object. In order:
 7. Call the lazy singleton accessor `0x5fe2680` and store `[singleton]` at
    `new+0x50` (the singleton's first slot is the address `first+0x10`, where
    `first` is the singleton's 0x10-byte record; see below).
-8. Install: `dest+0x20 = new+0x10` (a non-owning view of the new subobject),
-   `dest+0x28 = new`. The previous `dest+0x28` value, if non-null, is passed
-   to the shared release helper `0x5d350c0` by tail jump; if it was null the
-   routine returns. The previous `dest+0x20` view is overwritten with no
-   release call of its own — consistent with it being a non-owning alias of
-   the previous owner's `+0x10` subobject, which the owner's destruction
-   covers. This aliasing is an inference, recorded as such.
+8. Install (`0x5d561f1..0x5d56204`): reload `%rdi = dest+0x28`, then store
+   `dest+0x20 = new+0x10` and `dest+0x28 = new`. If the reloaded `%rdi` is
+   non-null, tail-jump to the shared release helper `0x5d350c0`; otherwise
+   return directly. Because step 3 (`movups %xmm0, 0x20(%rbx)`) already
+   zeroed `dest+0x28`, a pre-existing owner at `dest+0x28` on entry is
+   overwritten/dropped rather than passed to `0x5d350c0` (the reload yields
+   null unless subobject initialization mutates `dest+0x28`).
 
 ## The subobject initializer 0x5fe7210 (216 bytes, pinned whole)
 
@@ -128,7 +133,7 @@ for the destination and once for the subobject).
 - What the singleton records A and B represent, and what `B+0x10`
   (unwritten on the init path) holds after later use.
 - Why the destination keeps both a `+0x20` view and a `+0x28` owner for the
-  same object (aliasing inference above, not proven).
+  same object.
 - The callers' argument values at the 7 call sites (not traced here).
 
 ## Evidence

@@ -1,0 +1,918 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave17",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "129ca5758dc75d42744ec34b4c9a6f692e69509ae07b43612f3f46b088c0a8ed",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w17-2a0e110",
+   "key": "open",
+   "label": "rocksdb 0.21.0 DB::open with a borrowed path (0x2a0e110)",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "start": 44097808,
+   "end": 44099200,
+   "compiled_symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$4openE",
+   "source_offset": 0,
+   "length": 1392,
+   "source_body_sha256": "8e58fdd61a445ee88bed0a0928e81ac346e53378b41d7ea0511eae9a83651327",
+   "target_body_sha256": "6b2169aec9ca67b0c2ca5de22e1ea8dcd229d714803191660f0eb7740611d2ac",
+   "raw_equal_bytes": 1239,
+   "relocation_bytes": 156,
+   "relocations": [
+    {
+     "offset": 207,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 305,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 342,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 354,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 370,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 404,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 482,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 523,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 536,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 579,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 606,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 635,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 651,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 662,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 730,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 762,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 811,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 844,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 878,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 908,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 998,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1092,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1113,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1132,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1156,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1167,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1185,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1203,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1251,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1261,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1293,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1304,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1325,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1355,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1368,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1376,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1382,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1388,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 207,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iterE",
+     "destination": "235ccf0"
+    },
+    {
+     "offset": 225,
+     "symbol": "_ZN7rocksdb8ffi_util8to_cpathE",
+     "destination": "24561e0"
+    },
+    {
+     "offset": 305,
+     "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+     "destination": "5c8f4c0"
+    },
+    {
+     "offset": 342,
+     "symbol": "_RNvXNtNtCsjrHSEGnQ3l9_3std2io5errorNtB2_5ErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+     "destination": "5ca5610"
+    },
+    {
+     "offset": 354,
+     "symbol": "anon.9",
+     "destination": "44d94f"
+    },
+    {
+     "offset": 370,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "destination": "141e3a0"
+    },
+    {
+     "offset": 404,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$E",
+     "destination": "29eca70"
+    },
+    {
+     "offset": 482,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$E",
+     "destination": "230ddf0"
+    },
+    {
+     "offset": 523,
+     "symbol": "section+2a80",
+     "destination": "6026d8"
+    },
+    {
+     "offset": 536,
+     "symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_rawE",
+     "destination": "2a0e800"
+    },
+    {
+     "offset": 579,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 606,
+     "symbol": "memcpy",
+     "destination": "64df508"
+    },
+    {
+     "offset": 635,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 651,
+     "symbol": "section+2a6e",
+     "destination": "6026c8"
+    },
+    {
+     "offset": 662,
+     "symbol": "section+2a60",
+     "destination": "6026ba"
+    },
+    {
+     "offset": 730,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nextE",
+     "destination": "2441210"
+    },
+    {
+     "offset": 762,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 811,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nextE",
+     "destination": "2441210"
+    },
+    {
+     "offset": 844,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 878,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$E",
+     "destination": "230ddf0"
+    },
+    {
+     "offset": 908,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 998,
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iterE",
+     "destination": "5c409d0"
+    },
+    {
+     "offset": 1092,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 1113,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 1132,
+     "symbol": "rocksdb_close",
+     "destination": "5d35a10"
+    },
+    {
+     "offset": 1156,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1167,
+     "symbol": "rocksdb_close",
+     "destination": "5d35a10"
+    },
+    {
+     "offset": 1185,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4dropE",
+     "destination": "2473df0"
+    },
+    {
+     "offset": 1203,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$E",
+     "destination": "29eca70"
+    },
+    {
+     "offset": 1251,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1261,
+     "symbol": "_ZN4core3ptr85drop_in_place$LT$alloc..vec..Vec$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$$GT$E",
+     "destination": "29f2fb0"
+    },
+    {
+     "offset": 1293,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$E",
+     "destination": "230ddf0"
+    },
+    {
+     "offset": 1304,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    },
+    {
+     "offset": 1325,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$E",
+     "destination": "230ddf0"
+    },
+    {
+     "offset": 1355,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1368,
+     "symbol": "_ZN4core3ptr90drop_in_place$LT$alloc..vec..Vec$LT$rocksdb..column_family..ColumnFamilyDescriptor$GT$$GT$E",
+     "destination": "29f38e0"
+    },
+    {
+     "offset": 1376,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    },
+    {
+     "offset": 1382,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    },
+    {
+     "offset": 1388,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    }
+   ]
+  },
+  {
+   "id": "node115-nr-dec24-w17-2a0db40",
+   "key": "read_only",
+   "label": "rocksdb 0.21.0 DB::open_for_read_only with an owned path (0x2a0db40)",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "start": 44096320,
+   "end": 44097805,
+   "compiled_symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$18open_for_read_onlyE",
+   "source_offset": 1392,
+   "length": 1485,
+   "source_body_sha256": "2d2d2108bf17910246c2ef859cd2391f83dd270cf01ff443f4f0a7b8e46513fb",
+   "target_body_sha256": "f4c7627281f299ee87dae71d7abe43c82e8e619126f54849a98565da83522daf",
+   "raw_equal_bytes": 1328,
+   "relocation_bytes": 160,
+   "relocations": [
+    {
+     "offset": 212,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 225,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 309,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 346,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 358,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 374,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 409,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 482,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 536,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 579,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 606,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 635,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 651,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 662,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 730,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 761,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 810,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 846,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 894,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 924,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 945,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1035,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1136,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1157,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1176,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1200,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1211,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1229,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1247,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1304,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1314,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1342,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1353,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1390,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1420,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1433,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1461,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1469,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1475,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1481,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 212,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iterE",
+     "destination": "235ccf0"
+    },
+    {
+     "offset": 225,
+     "symbol": "_ZN7rocksdb8ffi_util8to_cpathE",
+     "destination": "2455f90"
+    },
+    {
+     "offset": 309,
+     "symbol": "_RNvMsF_NtCsjrHSEGnQ3l9_3std2fsNtB5_10DirBuilder7__create",
+     "destination": "5c8f4c0"
+    },
+    {
+     "offset": 346,
+     "symbol": "_RNvXNtNtCsjrHSEGnQ3l9_3std2io5errorNtB2_5ErrorNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+     "destination": "5ca5610"
+    },
+    {
+     "offset": 358,
+     "symbol": "anon.9",
+     "destination": "44d94f"
+    },
+    {
+     "offset": 374,
+     "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+     "destination": "141e3a0"
+    },
+    {
+     "offset": 409,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$E",
+     "destination": "29eca70"
+    },
+    {
+     "offset": 482,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$E",
+     "destination": "230ddf0"
+    },
+    {
+     "offset": 536,
+     "symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$8open_rawE",
+     "destination": "2a0e800"
+    },
+    {
+     "offset": 579,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 606,
+     "symbol": "memcpy",
+     "destination": "64df508"
+    },
+    {
+     "offset": 635,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 651,
+     "symbol": "section+2a6e",
+     "destination": "6026c8"
+    },
+    {
+     "offset": 662,
+     "symbol": "section+2a60",
+     "destination": "6026ba"
+    },
+    {
+     "offset": 730,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nextE",
+     "destination": "2441210"
+    },
+    {
+     "offset": 761,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 810,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nextE",
+     "destination": "2441210"
+    },
+    {
+     "offset": 846,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 894,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$E",
+     "destination": "230ddf0"
+    },
+    {
+     "offset": 924,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 945,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1035,
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iterE",
+     "destination": "5c409d0"
+    },
+    {
+     "offset": 1136,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 1157,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 1176,
+     "symbol": "rocksdb_close",
+     "destination": "5d35a10"
+    },
+    {
+     "offset": 1200,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1211,
+     "symbol": "rocksdb_close",
+     "destination": "5d35a10"
+    },
+    {
+     "offset": 1229,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4dropE",
+     "destination": "2473df0"
+    },
+    {
+     "offset": 1247,
+     "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$E",
+     "destination": "29eca70"
+    },
+    {
+     "offset": 1304,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1314,
+     "symbol": "_ZN4core3ptr85drop_in_place$LT$alloc..vec..Vec$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$$GT$E",
+     "destination": "29f2fb0"
+    },
+    {
+     "offset": 1342,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$E",
+     "destination": "230ddf0"
+    },
+    {
+     "offset": 1353,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    },
+    {
+     "offset": 1390,
+     "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$E",
+     "destination": "230ddf0"
+    },
+    {
+     "offset": 1420,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1433,
+     "symbol": "_ZN4core3ptr90drop_in_place$LT$alloc..vec..Vec$LT$rocksdb..column_family..ColumnFamilyDescriptor$GT$$GT$E",
+     "destination": "29f38e0"
+    },
+    {
+     "offset": 1461,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 1469,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    },
+    {
+     "offset": 1475,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    },
+    {
+     "offset": 1481,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    }
+   ]
+  }
+ ]
+}

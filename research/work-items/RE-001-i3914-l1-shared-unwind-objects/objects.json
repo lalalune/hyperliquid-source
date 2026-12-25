@@ -1,0 +1,72 @@
+[
+ {
+  "objdir": "agent-seq",
+  "packet": "RE-001-agent-seq-180fd00",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; mkdir -p OBJDIR/agent-seq; cp work/NAME/full/seq_bin.libseq.seq.*-cgu.0.rcgu.o.rcgu.o OBJDIR/agent-seq/"
+ },
+ {
+  "objdir": "hyperliquidity",
+  "packet": "RE-001-hyperliquidity-1a5d780",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-hyperliquidity-1a5d780/build.sh NAME; mkdir -p OBJDIR/hyperliquidity; cp work/NAME/hyper/hyp_bin.libhyp.hyp.*-cgu.00.rcgu.o.rcgu.o OBJDIR/hyperliquidity/"
+ },
+ {
+  "objdir": "std-logic",
+  "packet": "RE-010-node115-action-logic-byte-matches",
+  "build": "(the std_logic build of RE-001-i3914-l1-shared-jump-tables/verify.py with -C save-temps added to the second command) mkdir -p W OBJDIR/std-logic; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-name e2b_lib --crate-type=lib -C lto=thin research/work-items/RE-010-node115-action-logic-byte-matches/std_logic/e2b_lib.rs -o W/libe2b_lib.rlib; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-name action_logic_std --extern e2b_lib=W/libe2b_lib.rlib -C lto=thin -C save-temps research/work-items/RE-010-node115-action-logic-byte-matches/std_logic/main.rs -o W/std_logic; cp W/std_logic.action_logic_std.*-cgu.0.rcgu.o OBJDIR/std-logic/"
+ },
+ {
+  "objdir": "stream-e2",
+  "packet": "RE-007-node115-stream-e2-logic-byte-matches",
+  "build": "mkdir -p OBJDIR/stream-e2; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-type=rlib --crate-name=node115_stream_e2_logic_byte_matches --emit=obj -o OBJDIR/stream-e2/e2.o research/work-items/RE-007-node115-stream-e2-logic-byte-matches/lib.rs"
+ },
+ {
+  "objdir": "vote",
+  "packet": "RE-001-agent-vote-57d5580",
+  "build": "(RE-001-agent-vote-57d5580/build.sh, side first only, with -C save-temps added to the final rustc) tmp=$(bash build.sh); mkdir -p OBJDIR/vote; cp $tmp/first/search.round.*-cgu.1.rcgu.o OBJDIR/vote/"
+ },
+ {
+  "objdir": "p02",
+  "packet": "RE-008-node115-vendored-p02-decoders",
+  "build": "CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked (in research/work-items/RE-008-node115-vendored-p02-decoders/harness); mkdir -p OBJDIR/p02; cp W/release/deps/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/p02/"
+ },
+ {
+  "objdir": "p07",
+  "packet": "RE-001-node115-foundation-p07-json-second-band-b",
+  "build": "RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked --features second --manifest-path research/work-items/RE-001-node115-vendored-p05-json-access/harness/Cargo.toml --target-dir W (the build.sh of RE-001-node115-foundation-p07-json-second-band with v0 mangling added, so the instance is named); mkdir -p OBJDIR/p07; cp the W/release/deps/p05_json_bin-*p05_json*.rcgu.o objects that define a ColdHardQuorumPolicy visitor to OBJDIR/p07/"
+ },
+ {
+  "objdir": "json-agent",
+  "packet": "RE-001-json-agent-1ed1180",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-agent-pending-3029af0/build.sh NAME; bash research/work-items/RE-001-json-agent-1ed1180/build.sh NAME; mkdir -p OBJDIR/json-agent; cp work/NAME/json_agent/owned/seq_bin.libseq.seq.*-cgu.1.rcgu.o.rcgu.o OBJDIR/json-agent/"
+ },
+ {
+  "objdir": "trading",
+  "packet": "RE-010-alt-trading-state-json-decoders",
+  "build": "cd research/work-items/RE-010-alt-trading-state-json-decoders/harness; CARGO_TARGET_DIR=TARGET RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked -p alt_trading_json_decode_bin; mkdir -p OBJDIR/trading; cp TARGET/release/deps/*alt_trading_json_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/trading/"
+ },
+ {
+  "objdir": "batch31",
+  "packet": "RE-008-node115-consensus-identity-batch-31",
+  "build": "cd research/work-items/RE-008-node115-consensus-identity-batch-31; CARGO_TARGET_DIR=TARGET RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml; mkdir -p OBJDIR/batch31; cp TARGET/x86_64-unknown-linux-gnu/release/deps/consensus_rmp_batch31-*.rcgu.o OBJDIR/batch31/"
+ },
+ {
+  "objdir": "abi",
+  "packet": "RE-010-node115-l1-shared-abi-decode",
+  "build": "cd research/work-items/RE-010-node115-l1-shared-abi-decode; CARGO_TARGET_DIR=TARGET RUSTFLAGS=\"-C save-temps\" cargo +1.95.0 build --release --offline --locked --manifest-path harness/Cargo.toml; mkdir -p OBJDIR/abi; cp TARGET/release/deps/core_writer_decoders-*.o OBJDIR/abi/"
+ },
+ {
+  "objdir": "rmpact",
+  "packet": "RE-002-node115-elf-rmp-action-readers",
+  "build": "bash research/work-items/RE-002-node115-elf-rmp-action-readers/build.sh OUT; mkdir -p OBJDIR/rmpact; cp OUT/objects/*.o OBJDIR/rmpact/"
+ },
+ {
+  "objdir": "jsonstr",
+  "packet": "RE-002-node115-elf-json-struct-readers",
+  "build": "bash research/work-items/RE-002-node115-elf-json-struct-readers/build.sh OUT; for k in first second; do mkdir -p OBJDIR/jsonstr/$k; cp OUT/$k/objects/*.o OBJDIR/jsonstr/$k/; done"
+ },
+ {
+  "objdir": "vts",
+  "packet": "RE-008-node115-vote-tracker-rmp-serialize",
+  "build": "cd research/work-items/RE-008-node115-vote-tracker-rmp-serialize/harness; CARGO_TARGET_DIR=TARGET RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked -q --target x86_64-unknown-linux-gnu; mkdir -p OBJDIR/vts; cp TARGET/x86_64-unknown-linux-gnu/release/deps/vote_tracker_rmp-*.rcgu.o OBJDIR/vts/"
+ }
+]

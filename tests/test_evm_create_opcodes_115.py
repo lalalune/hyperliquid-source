@@ -296,5 +296,67 @@ class SpecDomainsTest(unittest.TestCase):
             tool.model_handler(tool.make_case(k), SH)
 
 
+import struct as _struct
+
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = tool.Image.__new__(tool.Image)
+        data = bytearray(0x100)
+        _struct.pack_into("<I", data, 0, 0)
+        data[16:20] = b"foo\0"
+        _struct.pack_into("<Q", data, 0x40, 0x1122334455667788)
+        img.data = bytes(data)
+        img.secs = [{"name": ".dynsym", "offset": 0},
+                    {"name": ".dynstr", "offset": 16},
+                    {"name": ".text", "address": 0x1000, "offset": 0, "size": 0x100}]
+        img.mapped = [(0x1000, 0, 0x100, ".text")]
+        img.relative, img.imports = {}, {0x2000: 0}
+        img.text = img.secs[2]
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self._image()
+        self.assertEqual(img.import_name(0x2000), "foo")
+        self.assertEqual(img.section_of(0x1000), (".text", 0))
+        self.assertEqual(img.read(0x1000, 4), img.data[:4])
+        self.assertEqual(img.word(0x1040), 0x1122334455667788)
+        self.assertEqual(img.code(0x1000, 4), img.data[:4])
+        for field, call in (("secs", lambda i: i.import_name(0x2000)),
+                            ("imports", lambda i: i.import_name(0x2000)),
+                            ("data", lambda i: i.import_name(0x2000)),
+                            ("mapped", lambda i: i.section_of(0x1000)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("mapped", lambda i: i.read(0x1000, 4)),
+                            ("relative", lambda i: i.word(0x1040)),
+                            ("text", lambda i: i.code(0x1000, 4)),
+                            ("data", lambda i: i.code(0x1000, 4))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+
+class Surrogate1145Test(unittest.TestCase):
+    def test_refuses_malformed_input_1145(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(tool.ToolError, "generate"):
+            tool.generate(tool.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(tool.ToolError, "generate"):
+            tool.generate('')
+        with self.assertRaisesRegex(tool.ToolError, "generate"):
+            tool.generate('\ud800')
+        with self.assertRaisesRegex(tool.ToolError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(tool.ToolError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tool.ToolError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

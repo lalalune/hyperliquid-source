@@ -129,15 +129,19 @@ class TargetEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(evidence.BINARY.read_bytes())
-        cls.image = evidence.Image(cls.data)
+        cls.image = evidence.Image(bytes(cls.data))
 
     @contextmanager
     def patch_offset(self, offset, replacement):
         saved = self.data[offset:offset + len(replacement)]
         self.data[offset:offset + len(replacement)] = replacement
+        # Each decode sees an immutable snapshot with this mutation applied.
+        original = self.image.data
+        self.image.data = bytes(self.data)
         try:
             yield
         finally:
+            self.image.data = original
             self.data[offset:offset + len(replacement)] = saved
 
     def test_digest_and_indexed_fde_bounds(self):
@@ -416,6 +420,66 @@ class ExactPercentileInputs(unittest.TestCase):
         self.assertEqual(evidence.model_reward_selection([50.0], [(1, 7), (9, 9)], 10),
                          [9])
         self.assertEqual(evidence.model_reward_selection([50], [(1, 7)], 1), [7])
+
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = evidence.Image.__new__(evidence.Image)
+        img.data = bytes(0x1100)
+        img.secs = [{"name": ".text", "type": 1, "flags": 6,
+                     "address": 0, "offset": 0x100, "size": 0x1000}]
+        img.ordered = [0]
+        img.selected = {0: ("fn", {"end": 0x100})}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().offset(0, 4), 0x100)
+        self.assertEqual(self._image().read(0, 4), bytes(4))
+        self.assertEqual(self._image().owner(0)[0], "fn")
+        for field, call in (("secs", lambda i: i.offset(0, 4)),
+                            ("data", lambda i: i.read(0, 4)),
+                            ("secs", lambda i: i.read(0, 4)),
+                            ("ordered", lambda i: i.owner(0)),
+                            ("selected", lambda i: i.owner(0)),
+                            ("secs", lambda i: i.read_relocations())):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+class ExactDecodeOperandTests(unittest.TestCase):
+    def test_decode_requires_exact_qword_va_and_exact_bytes(self):
+        # bool/float/int-subclass VAs and bytearray/bytes-subclass windows
+        # previously decoded (True at VA 1, 256.0 to a float target), as did
+        # negative/over-qword VAs and targets past the qword range.
+        class Va(int):
+            pass
+        class Raw(bytes):
+            pass
+        decoders = (
+            (evidence.decode_rel32, bytes.fromhex('e805000000')),
+            (evidence.decode_indirect_slot, bytes.fromhex('ff150a000000')),
+            (evidence.decode_lea, bytes.fromhex('488d0509000000')),
+            (evidence.decode_branch, bytes.fromhex('75fc')),
+        )
+        for decode, raw in decoders:
+            for va, window in ((True, raw), (256.0, raw), (Va(256), raw),
+                               (-256, raw), (1 << 64, raw),
+                               (256, bytearray(raw)), (256, Raw(raw))):
+                with self.subTest(decode=decode.__name__, va=va,
+                                  window=type(window).__name__):
+                    with self.assertRaises(ValueError):
+                        decode(va, window)
+        with self.assertRaises(ValueError):
+            evidence.decode_branch((1 << 64) - 1, bytes.fromhex('7502'))
+        with self.assertRaises(ValueError):
+            evidence.decode_rel32(0, bytes.fromhex('e8f6ffffff'))
+
+    def test_exact_decode_operands_unchanged(self):
+        self.assertEqual(evidence.decode_rel32(0x100, bytes.fromhex('e805000000')), 0x10a)
+        self.assertEqual(evidence.decode_indirect_slot(0x100, bytes.fromhex('ff150a000000')), 0x110)
+        self.assertEqual(evidence.decode_lea(0x100, bytes.fromhex('488d0509000000')), 0x110)
+        self.assertEqual(evidence.decode_branch(0x100, bytes.fromhex('75fc')), ('jne', 0xfe))
 
 if __name__ == '__main__':
     unittest.main()

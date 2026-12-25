@@ -1,0 +1,44 @@
+{
+ "builds": {
+  "arc": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5
+  }
+ },
+ "auto_readme": {
+  "title": "Last reference of a lock-protected text table and of an LRU cache (0x5a8da20, 0x4ecece0)",
+  "issues": "#3926, #11389, #11390",
+  "notes": "**What it is.** Two last-reference paths of shared values of the consensus and startup tasks.\n\n- 0x5a8da20 frees a 0x730-byte shared allocation: the value of an observed lock (a file name at +0x6c0, numbered text rows at +0x6d8 in a ring of\n  40-byte rows or a tree, a boxed error at +0x710 whose first word is its table), then the lock's name (+0x20), its registration (+0x140, through\n  the GOT to 0x15516f0), the two 680-byte observers (+0x168, +0x410, 0x5a39fb0) and the optional 48-byte-bucket record (+0x38, none when the\n  nanoseconds at +0x138 are 1,000,000,000). 21 call sites in startup and signer tasks reach it through one slot.\n- 0x4ecece0 is `Drop for LruCache` of lru 0.16.3 on hashbrown 0.16.1 with 88-byte nodes (72 bytes of key and value). Its only caller is 0x5a8bec0,\n  the last-reference path of the 0x1498-byte allocation that RE-008-node115-agy-consensus-b2 covers.\n\n**Observed**: offsets, sizes, drop order, call targets, panic locations. **Inferred**: all names; the split of the 72 bytes into key and value; the\nfields without drop glue. The lock record is the model of RE-012-i3927-node-runtime-dec24-wave3, which matched the same value behind another owner\n(0x2aa6610, 0x2c90dc0).\n\n**What the source shape shows.**\n- The capacity of the ring stays in a register across the loops that free the rows. LLVM can only do that before `__rust_dealloc` is resolved to\n  jemalloc, so the glue of the ring and the shared allocation were in one codegen unit.\n- The function loads the allocation from its argument (`mov rbx, [rdi]`), so its callers are in other units.\n\n**Build devices**: stand-ins with an out-of-line `Drop` that may unwind for the registration (crate `lock`), the observers and the record writer;\n`#[inline(never)]` users; a weight for the unit of `vec_deque`, one for the unit of the users and a filler function. The partition was found by\n`hlm search` and says nothing about the node's units beyond the two points above."
+ },
+ "bindings": {
+  "^anon\\.[0-9a-f]+\\.4(\\.llvm\\.\\d+)?$": "0x649d610",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memset(\\.llvm\\.\\d+)?$": "memset",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryTNtNtBb_6string6StringyEE10dying_nextCs[0-9A-Za-z]+_34node115_consensus_shared_lock_arcs(\\.llvm\\.\\d+)?$": "0x51e3a10",
+  "^_ZN58_\\$LT\\$lock\\.\\.Registered\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x15516f0",
+  "^_RNvXs_NtCs[0-9A-Za-z]+_34node115_consensus_shared_lock_arcs6opaqueINtB4_11OpaqueNicheKj66_Kj54_ENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB6_(\\.llvm\\.\\d+)?$": "0x5a39fb0",
+  "^_RNvXNtCs[0-9A-Za-z]+_34node115_consensus_shared_lock_arcs6opaqueINtB2_6OpaqueKj64_Kj15_ENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB4_(\\.llvm\\.\\d+)?$": "0x5a4d200",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6option6OptionNtNtCs[0-9A-Za-z]+_34node115_consensus_shared_lock_arcs6shared5StampEEB16_(\\.llvm\\.\\d+)?$": "0x5a5b1e0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x4ecece0",
+   "build": "arc",
+   "symbol": "^_RNvXsa_Cs[0-9A-Za-z]+_3lruINtB5_8LruCacheAyj3_Ayj6_ENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_34node115_consensus_shared_lock_arcs(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<lru::LruCache<K, V> as Drop>::drop, 88-byte nodes, lru 0.16.3 [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x5a8da20",
+   "build": "arc",
+   "symbol": "^_RNvMsn_NtCs[0-9A-Za-z]+_5alloc4syncINtB5_3ArcINtNtCs[0-9A-Za-z]+_34node115_consensus_shared_lock_arcs6shared4LockNtBJ_7TrackedEE9drop_slowBL_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "alloc::sync::Arc<Lock<Tracked>>::drop_slow, 0x730-byte allocation [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

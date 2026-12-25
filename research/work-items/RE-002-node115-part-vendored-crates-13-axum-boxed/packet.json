@@ -1,0 +1,35 @@
+{
+ "prefix": "node115-vc13-axumboxed-",
+ "shard": "research/byte-windows/fp-vendored-crates-p13.json",
+ "package": "p13n",
+ "binary": "p13app",
+ "harness": [
+  "p13n",
+  "p13app"
+ ],
+ "codegen_units": [
+  16
+ ],
+ "only": [
+  44428336
+ ],
+ "versions": {
+  "http": "0.2.12",
+  "axum_core": "0.3.4",
+  "std": "rustc 1.95.0",
+  "core": "rustc 1.95.0",
+  "alloc": "rustc 1.95.0",
+  "evm_rpc": "first-party"
+ },
+ "attribute": {
+  "node115-vc13-axumboxed-2a5ec30": {
+   "component": "evm-rpc",
+   "dependency": null,
+   "source_kind": "rustc 1.95.0 ThinLTO build of a first-party stand-in function over published crates",
+   "label": "evm-rpc helper: http::Response<String> into axum::response::Response via into_parts and Response::from_parts(parts, axum_core::body::boxed(body)) (caller 0x2e3cb60, evm_rpc/src/method_router.rs)"
+  }
+ },
+ "first_party": {
+  "_ZN4p13n3bxd9via_parts17h": "evm_rpc"
+ }
+}

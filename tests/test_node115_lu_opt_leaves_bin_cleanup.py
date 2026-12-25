@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET = os.path.join(
@@ -133,8 +134,8 @@ def main():
              run_tmp_verifier().returncode != 0)
         shutil.rmtree(tampered)
         shutil.copytree(PACKET, tampered)
-        # 4c. Injected overlap: extend bin_cleanup's claimed range into
-        # the following bin_remove FDE (the fake prior's range).
+        # 4c. Extending the pinned range must fail the packet identity
+        # check before the verifier can compare any neighbouring ranges.
         rpath = os.path.join(tampered, "records.json")
         rj = json.load(open(rpath))
         for ex in rj["exhibits"]:
@@ -144,10 +145,28 @@ def main():
                 ex["size"] = 0x63ec800 - 0x63ec690
         json.dump(rj, open(rpath, "w"), indent=1)
         rr = run_tmp_verifier()
-        test("tamper injected-overlap fails verifier",
-             rr.returncode != 0)
-        test("tamper injected-overlap cites overlap",
-             "overlap" in rr.stdout)
+        test("tamper altered range fails identity",
+             rr.returncode != 0 and "records.json values are not exact"
+             in rr.stdout + rr.stderr)
+        # 4d. Keep the original packet intact. Move only the synthetic
+        # neighbour across bin_cleanup's last byte to reach disjointness.
+        shutil.rmtree(tampered)
+        shutil.copytree(PACKET, tampered)
+        entry = next(ex for ex in rec["exhibits"] if ex["name"] == "bin_cleanup")
+        end = entry["end"]
+        if isinstance(end, str):
+            end = int(end, 16)
+        for start in (end, end - 1):
+            with open(os.path.join(fake, "records.json"), "w") as out:
+                json.dump({"exhibits": [{"start": start, "end": end + 1}]}, out)
+            rr = run_tmp_verifier()
+            if start == end:
+                test("adjacent prior range is disjoint", rr.returncode == 0)
+            else:
+                test("tamper injected-overlap fails verifier", rr.returncode != 0)
+                test("tamper injected-overlap cites prior and exact range",
+                     "overlap with RE-001-node115-fake-prior range %#x..%#x"
+                     % (start, end + 1) in rr.stdout)
 
     print("%d passed, %d failed" % (passed, failed))
     return 1 if failed else 0
@@ -162,6 +181,14 @@ _spec.loader.exec_module(TOOL_MOD)
 
 
 class CheckExactTests(unittest.TestCase):
+    def test_packet_checks(self):
+        # The TestCase routes this file to unittest, which never runs main().
+        try:
+            status = main()
+        except SystemExit as stop:
+            status = stop.code
+        self.assertFalse(status, "packet checks failed")
+
     def test_check_exact_bool_and_str(self):
         for condition in (1, 0, "false", "", None, [1]):
             with self.assertRaisesRegex(TypeError, "exact bool condition and str message"):

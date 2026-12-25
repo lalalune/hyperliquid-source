@@ -1,0 +1,96 @@
+$ bash research/work-items/RE-004-i3908-p02p-perp-price-candidate/replay.sh --operands
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3534b3cea38af6750d30b2c581df88299c698e7967f7f862e7c20d16cd07c026  research/work-items/RE-004-i3908-p02p-perp-price-candidate/perp.rs
+71ed3b70d4f34a949808a12b9c4c46c22e3aa0242286ea101413ab950407eab9  research/work-items/RE-004-i3908-p02p-perp-price-candidate/units.rs
+7b850269b5b3248ab7ffa10c8863d3df1493dc7bb5757c5b7c7383a18885d4b3  research/work-items/RE-004-i3913-a-trial-rates/Cargo.lock
+build reproduces bodies.bin 88cd3b36239f0d6bdaded988e32809b136aa5155d250d4182f67c9b2c0ce05dc
+  +0x14 kind 2 .LCPI2_0 | 0x451210 .rodata 00003043000030450000000000000000
+  +0x1c kind 2 .LCPI2_1 | 0x450170 .rodata 00000000000030430000000000003045
+  +0x8f kind 2 .LCPI2_2 | 0x450180 .rodata ffffffffffffff7fffffffffffffff7f
+  +0x9b kind 2 .LCPI2_3 | 0x459ba0 .rodata 1656e79eaf03d23c4763486c50657270
+  +0x15b kind 4 _ZN12rust_decimal7decimal16base2_to_decimal17h02c20a19e8284e52E | 0x5c43c60 function of 1453 B
+  +0x18b kind 2 anon.28c5c041bddaf5cf2d618eadba9a2a1d.30 | 0x4553c0 .rodata 00000000000000000000000000000000
+  +0x196 kind 2 anon.28c5c041bddaf5cf2d618eadba9a2a1d.30 | 0x4553c0 .rodata 00000000000000000000000000000000
+  +0x1d4 kind 4 _ZN4core3ptr35drop_in_place$LT$units..Failure$GT$17heef8ff638948759dE | 0x42320d0 function of 842 B
+  +0x26f kind 9 _ZN5units5scale17hc3b820c8dc05b86fE | 0x64e6468 .got -> 0x421e9d0
+  +0x29d kind 4 .text._ZN4core3ptr35drop_in_place$LT$units..Failure$GT$17h99d15a37a1f5 | 0x3d57b80 function of 842 B
+  +0x31c kind 4 .text._ZN4core3ptr35drop_in_place$LT$units..Failure$GT$17h99d15a37a1f5 | 0x3d57b80 function of 842 B
+  +0x407 kind 2 .data.rel.ro..Lanon.a9f47a6be2e1af5ffdd001fc8ac9099c.1 | 0x64768a8 .data.rel.ro -> 0x437df7
+  +0x40d kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed | 0x64df830 .got -> 0x1680c10
+  +0x414 kind 2 .data.rel.ro..Lanon.a9f47a6be2e1af5ffdd001fc8ac9099c.2 | 0x6478258 .data.rel.ro -> 0x437df7
+  +0x41a kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_ov | 0x64df848 .got -> 0x1681e40
+0x4525b70 1054 B raw-equal 910 relocations 15 differences outside relocations 84 at ['0x389', '0x38a', '0x38b', '0x38c', '0x38d', '0x38e', '0x38f', '0x390', '0x391', '0x392', '0x393', '0x394', '0x395', '0x396', '0x397', '0x398', '0x399', '0x39a', '0x39b', '0x39c', '0x39d', '0x39e', '0x39f', '0x3a0', '0x3a1', '0x3a2', '0x3a3', '0x3a4', '0x3a7', '0x3a9', '0x3b0', '0x3b2', '0x3b9', '0x3bb', '0x3bf', '0x3c0', '0x3c1', '0x3c2', '0x3c3', '0x3c4', '0x3c5', '0x3c6', '0x3c7', '0x3c8', '0x3c9', '0x3ca', '0x3cb', '0x3cc', '0x3cd', '0x3ce', '0x3cf', '0x3d0', '0x3d1', '0x3d3', '0x3d4', '0x3d5', '0x3d6', '0x3d7', '0x3d8', '0x3d9', '0x3da', '0x3db', '0x3dc', '0x3dd', '0x3de', '0x3df', '0x3e0', '0x3e1', '0x3e2', '0x3e3', '0x3e4', '0x3e5', '0x3e6', '0x3e9', '0x3ea', '0x3eb', '0x3ec', '0x3ed', '0x3ee', '0x3ef', '0x3f0', '0x3f1', '0x3f2', '0x3f4']
+functions 1, bytes 1054, raw-equal 910 (unmatched same-extent candidate)
+build reproduces bodies.bin 88cd3b36239f0d6bdaded988e32809b136aa5155d250d4182f67c9b2c0ce05dc
+0x4525b70 1054 B raw-equal 910 relocations 15 differences outside relocations 84 at ['0x389', '0x38a', '0x38b', '0x38c', '0x38d', '0x38e', '0x38f', '0x390', '0x391', '0x392', '0x393', '0x394', '0x395', '0x396', '0x397', '0x398', '0x399', '0x39a', '0x39b', '0x39c', '0x39d', '0x39e', '0x39f', '0x3a0', '0x3a1', '0x3a2', '0x3a3', '0x3a4', '0x3a7', '0x3a9', '0x3b0', '0x3b2', '0x3b9', '0x3bb', '0x3bf', '0x3c0', '0x3c1', '0x3c2', '0x3c3', '0x3c4', '0x3c5', '0x3c6', '0x3c7', '0x3c8', '0x3c9', '0x3ca', '0x3cb', '0x3cc', '0x3cd', '0x3ce', '0x3cf', '0x3d0', '0x3d1', '0x3d3', '0x3d4', '0x3d5', '0x3d6', '0x3d7', '0x3d8', '0x3d9', '0x3da', '0x3db', '0x3dc', '0x3dd', '0x3de', '0x3df', '0x3e0', '0x3e1', '0x3e2', '0x3e3', '0x3e4', '0x3e5', '0x3e6', '0x3e9', '0x3ea', '0x3eb', '0x3ec', '0x3ed', '0x3ee', '0x3ef', '0x3f0', '0x3f1', '0x3f2', '0x3f4']
+functions 1, bytes 1054, raw-equal 910 (unmatched same-extent candidate)
+0x4525b70 1054 B raw-equal 910 relocations 15 differences outside relocations 84 at ['0x389', '0x38a', '0x38b', '0x38c', '0x38d', '0x38e', '0x38f', '0x390', '0x391', '0x392', '0x393', '0x394', '0x395', '0x396', '0x397', '0x398', '0x399', '0x39a', '0x39b', '0x39c', '0x39d', '0x39e', '0x39f', '0x3a0', '0x3a1', '0x3a2', '0x3a3', '0x3a4', '0x3a7', '0x3a9', '0x3b0', '0x3b2', '0x3b9', '0x3bb', '0x3bf', '0x3c0', '0x3c1', '0x3c2', '0x3c3', '0x3c4', '0x3c5', '0x3c6', '0x3c7', '0x3c8', '0x3c9', '0x3ca', '0x3cb', '0x3cc', '0x3cd', '0x3ce', '0x3cf', '0x3d0', '0x3d1', '0x3d3', '0x3d4', '0x3d5', '0x3d6', '0x3d7', '0x3d8', '0x3d9', '0x3da', '0x3db', '0x3dc', '0x3dd', '0x3de', '0x3df', '0x3e0', '0x3e1', '0x3e2', '0x3e3', '0x3e4', '0x3e5', '0x3e6', '0x3e9', '0x3ea', '0x3eb', '0x3ec', '0x3ed', '0x3ee', '0x3ef', '0x3f0', '0x3f1', '0x3f2', '0x3f4']
+functions 1, bytes 1054, raw-equal 910 (unmatched same-extent candidate)
+
+$ objdump -D -b binary -m i386:x86-64 -M intel --start-address=0x37c --stop-address=0x3f5 research/work-items/RE-004-i3908-p02p-perp-price-candidate/bodies.bin   (rebuild, offsets in the function)
+ 37c:	24 70                	and    al,0x70
+ 37e:	66 0f 29 84 24 60 01 	movapd XMMWORD PTR [rsp+0x160],xmm0
+ 385:	00 00 
+ 387:	eb 00                	jmp    0x389
+ 389:	48 89 df             	mov    rdi,rbx
+ 38c:	66 c7 03 ad 00       	mov    WORD PTR [rbx],0xad
+ 391:	8b 4c 24 08          	mov    ecx,DWORD PTR [rsp+0x8]
+ 395:	89 4b 02             	mov    DWORD PTR [rbx+0x2],ecx
+ 398:	0f b7 4c 24 0c       	movzx  ecx,WORD PTR [rsp+0xc]
+ 39d:	66 89 4b 06          	mov    WORD PTR [rbx+0x6],cx
+ 3a1:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+ 3a5:	0f 28 84 24 10 01 00 	movaps xmm0,XMMWORD PTR [rsp+0x110]
+ 3ac:	00 
+ 3ad:	66 0f 28 8c 24 20 01 	movapd xmm1,XMMWORD PTR [rsp+0x120]
+ 3b4:	00 00 
+ 3b6:	66 0f 28 94 24 30 01 	movapd xmm2,XMMWORD PTR [rsp+0x130]
+ 3bd:	00 00 
+ 3bf:	66 0f 28 9c 24 40 01 	movapd xmm3,XMMWORD PTR [rsp+0x140]
+ 3c6:	00 00 
+ 3c8:	0f 29 43 10          	movaps XMMWORD PTR [rbx+0x10],xmm0
+ 3cc:	66 0f 29 4b 20       	movapd XMMWORD PTR [rbx+0x20],xmm1
+ 3d1:	66 0f 29 53 30       	movapd XMMWORD PTR [rbx+0x30],xmm2
+ 3d6:	66 0f 29 5b 40       	movapd XMMWORD PTR [rbx+0x40],xmm3
+ 3db:	0f 28 84 24 50 01 00 	movaps xmm0,XMMWORD PTR [rsp+0x150]
+ 3e2:	00 
+ 3e3:	0f 29 43 50          	movaps XMMWORD PTR [rbx+0x50],xmm0
+ 3e7:	66 0f 28 84 24 60 01 	movapd xmm0,XMMWORD PTR [rsp+0x160]
+ 3ee:	00 00 
+ 3f0:	66 0f 29 43 60       	movapd XMMWORD PTR [rbx+0x60],xmm0
+
+$ objdump -d -M intel --start-address=0x4525eec --stop-address=0x4525f65 artifacts/node/115/hl-node   (node, same offsets + 0x4525b70)
+ 4525eec:	24 70                	and    al,0x70
+ 4525eee:	66 0f 29 84 24 60 01 	movapd XMMWORD PTR [rsp+0x160],xmm0
+ 4525ef5:	00 00 
+ 4525ef7:	eb 00                	jmp    4525ef9
+ 4525ef9:	0f b7 4c 24 0c       	movzx  ecx,WORD PTR [rsp+0xc]
+ 4525efe:	48 89 df             	mov    rdi,rbx
+ 4525f01:	66 89 4b 06          	mov    WORD PTR [rbx+0x6],cx
+ 4525f05:	8b 4c 24 08          	mov    ecx,DWORD PTR [rsp+0x8]
+ 4525f09:	89 4b 02             	mov    DWORD PTR [rbx+0x2],ecx
+ 4525f0c:	0f 28 84 24 10 01 00 	movaps xmm0,XMMWORD PTR [rsp+0x110]
+ 4525f13:	00 
+ 4525f14:	66 0f 28 8c 24 20 01 	movapd xmm1,XMMWORD PTR [rsp+0x120]
+ 4525f1b:	00 00 
+ 4525f1d:	66 0f 28 94 24 30 01 	movapd xmm2,XMMWORD PTR [rsp+0x130]
+ 4525f24:	00 00 
+ 4525f26:	66 0f 28 9c 24 40 01 	movapd xmm3,XMMWORD PTR [rsp+0x140]
+ 4525f2d:	00 00 
+ 4525f2f:	0f 29 43 10          	movaps XMMWORD PTR [rbx+0x10],xmm0
+ 4525f33:	66 0f 29 4b 20       	movapd XMMWORD PTR [rbx+0x20],xmm1
+ 4525f38:	66 0f 29 53 30       	movapd XMMWORD PTR [rbx+0x30],xmm2
+ 4525f3d:	66 0f 29 5b 40       	movapd XMMWORD PTR [rbx+0x40],xmm3
+ 4525f42:	0f 28 84 24 50 01 00 	movaps xmm0,XMMWORD PTR [rsp+0x150]
+ 4525f49:	00 
+ 4525f4a:	0f 29 43 50          	movaps XMMWORD PTR [rbx+0x50],xmm0
+ 4525f4e:	66 0f 28 84 24 60 01 	movapd xmm0,XMMWORD PTR [rsp+0x160]
+ 4525f55:	00 00 
+ 4525f57:	66 0f 29 43 60       	movapd XMMWORD PTR [rbx+0x60],xmm0
+ 4525f5c:	66 c7 03 ad 00       	mov    WORD PTR [rbx],0xad
+ 4525f61:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax

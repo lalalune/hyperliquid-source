@@ -30,27 +30,54 @@ def make_list(seqs, frag_end=0x2000, seq_base=0x3000):
 
 
 def ref_probe(keys, lower, snapshot):
-    """Independent linear reference for the probe gate: True iff the
-    first key >= lower is >= snapshot (or no key >= lower means False
-    when no key exists at all -- the binary returns False then)."""
+    """Independent linear reference for the probe gate (0x5f31250):
+    True iff an indexed key exists in [lower, snapshot] (lower_bound(lower)
+    is <= snapshot, matching `cmp 0x20(%rsi), %r12; setae %al`)."""
     cands = [k for k in keys if k >= lower]
     if not cands:
         return False
-    return min(cands) >= snapshot
+    return min(cands) <= snapshot
 
 
 def ref_split(keys, snapshots):
-    """Independent linear reference for the split map keys."""
+    """Independent linear reference for the split map keys (0x5f33950):
+    iterates snapshots plus the trailing kMaxSequenceNumber (0x00ffffffffffffff)
+    stripe."""
     out = []
     lower = 0
-    for s in snapshots:
+    for s in list(snapshots) + [m.SPLIT_MAX_SEQNUM]:
         if ref_probe(keys, lower, s) and s not in out:
             out.append(s)
-        lower = s + 1
-    return out
+        lower = (s + 1) & m.MASK64
+    return sorted(out)
+
+
+
+def test_deleted_module_fields():
+    cases = [
+        ('MASK64', lambda: m._qword(1, "x")),
+        ('_count', lambda: m.SharedPtr(None, None)),
+        ('OFF_ARG6', lambda: m.Iterator({}).arg6),
+        ('SharedPtr', lambda: m._exact_shared(None, object, "x")),
+        ('SPLIT_MAX_SEQNUM', lambda: m.compaction_new_iterator(None, 0x1000)),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                check("missing field" in str(exc),
+                      "deleted %s refused with ValueError" % field)
+            else:
+                check(False, "deleted %s refused" % field)
+        finally:
+            setattr(m, field, saved)
 
 
 def main():
+    test_deleted_module_fields()
     # -- layout constants -------------------------------------------------
     check(m.ITERATOR_SIZE == 0xC8, "iterator is 0xc8 bytes")
     check(m.LIST_SIZE == 0xE8, "list is 0xe8 bytes")
@@ -70,7 +97,8 @@ def main():
     check(it[m.OFF_UPPER_BOUND] == "ub", "ctor A stores the slice at +0x80")
     check(it[m.OFF_FRAG] == 0x2000, "ctor A copies list+0x08 to +0x88")
     check(it[0x98] == 0x2000, "ctor A shadows the frag pointer at +0x98")
-    check(it[m.OFF_SEQ] == 0x3000, "ctor A copies list+0x18 to +0x90")
+    check(m.LIST_SEQ_BASE == 0x20, "list seq pointer source is list+0x20")
+    check(it[m.OFF_SEQ] == 0x3000, "ctor A copies list+0x20 to +0x90")
     check(it[0xA0] == 0x3000, "ctor A shadows the seq pointer at +0xa0")
     check(it[0x38] == ICMP, "ctor A stores icmp at +0x38")
     check(it[0x28] == ICMP + 0x8, "ctor A stores icmp+0x8 at +0x28")
@@ -86,7 +114,7 @@ def main():
     check(it2.cache_holder is None, "ctor List leaves the Cache holder null")
     check(it2[m.OFF_LIST_PTR] is fl, "ctor List stores the list at +0x68")
     check(it2[m.OFF_FRAG] == 0x2000, "ctor List copies list+0x08 to +0x88")
-    check(it2[m.OFF_SEQ] == 0x3000, "ctor List copies list+0x18 to +0x90")
+    check(it2[m.OFF_SEQ] == 0x3000, "ctor List copies list+0x20 to +0x90")
     check(it2.arg6 == 0, "ctor List stores arg6 at +0x78")
     check(sp.use_count == 3, "ctor List does not mutate the source holder")
 
@@ -114,12 +142,18 @@ def main():
     check(it3.list_holder is None and it3.cache_holder is not None, "ctor Cache writes only the Cache holder")
 
     # -- SharedPtr release ---------------------------------------------------
-    check(m.SharedPtr(fl, 0x5000, 1, 1).release() == "dispose",
-          "packed 0x100000001 releases with the fast dispose")
-    check(m.SharedPtr(fl, 0x5000, 2, 1).release() == "decrement",
-          "use_count 2 releases with a decrement")
-    check(m.SharedPtr(fl, 0x5000, 1, 2).release() == "dispose",
-          "use_count 1 with weak 2 still disposes")
+    sp_fast = m.SharedPtr(fl, 0x5000, 1, 1)
+    check(sp_fast.release() == "dispose"
+          and (sp_fast.use_count, sp_fast.weak_count) == (0, 0),
+          "packed 0x100000001 releases with the fast dispose and zeroes both counts")
+    sp_dec = m.SharedPtr(fl, 0x5000, 2, 1)
+    check(sp_dec.release() == "decrement"
+          and (sp_dec.use_count, sp_dec.weak_count) == (1, 1),
+          "use_count 2 releases with a decrement (2 -> 1)")
+    sp_cold = m.SharedPtr(fl, 0x5000, 1, 2)
+    check(sp_cold.release() == "dispose"
+          and (sp_cold.use_count, sp_cold.weak_count) == (0, 1),
+          "use_count 1 with weak 2 disposes and decrements weak (2 -> 1)")
     check(m.SharedPtr(fl, 0x5000, 1, 1).packed() == m.PACKED_COUNTS,
           "packed() matches the binary constant")
 
@@ -132,13 +166,14 @@ def main():
     fl_empty = make_list([])
     check(fl_empty.ensure_index() == [], "empty seq array gives an empty index")
 
-    # -- probe gate: fixed cases ----------------------------------------------
+    # -- probe gate: fixed cases (0x5f31250: ContainsRange(lower, snapshot)) --
     keys = [10, 20, 30]
     fl3 = make_list(keys)
-    check(m.probe(fl3, 0, 5) is True, "no key in [0,5): probe true")
-    check(m.probe(fl3, 0, 10) is True, "key == snapshot: probe true")
-    check(m.probe(fl3, 0, 11) is False, "key 10 in [0,11): probe false")
-    check(m.probe(fl3, 11, 25) is False, "key 20 in [11,25): probe false")
+    check(m.probe(fl3, 0, 5) is False, "no key in [0,5]: probe false")
+    check(m.probe(fl3, 0, 10) is True, "key 10 == snapshot: probe true")
+    check(m.probe(fl3, 0, 11) is True, "key 10 in [0,11]: probe true")
+    check(m.probe(fl3, 11, 25) is True, "key 20 in [11,25]: probe true")
+    check(m.probe(fl3, 11, 19) is False, "no key in [11,19]: probe false")
     check(m.probe(fl3, 21, 30) is True, "key 30 == snapshot: probe true")
     check(m.probe(fl3, 31, 100) is False, "no key >= lower: probe false")
     check(m.probe(fl_empty, 0, 5) is False, "empty index: probe false")
@@ -153,24 +188,37 @@ def main():
         check(m.probe(flr, lo, snap) == ref_probe(ks, lo, snap),
               "probe matches the linear reference (keys=%r lo=%d snap=%d)" % (ks, lo, snap))
 
-    # -- SplitBySnapshot --------------------------------------------------------
+    # -- SplitBySnapshot (0x5f33950) --------------------------------------------
     fl4 = make_list([10, 20, 30])
     sm = m.split_by_snapshot(fl4, ICMP, [5, 15, 25, 35], "ub")
-    # [0,5): no key -> create (arg6 0, seq 5); [6,15): key 10 -> skip;
-    # [16,25): key 20 -> skip; [26,35): key 30 -> skip
-    check(sorted(sm) == [5], "split map keys match the gate (case 1)")
-    check(sm[5].read_seq == 5 and sm[5].arg6 == 0, "split iterator for 5 has seq 5 arg6 0")
-    sm2 = m.split_by_snapshot(fl4, ICMP, [10, 20, 30], "ub")
-    # [0,10): no key -> create; [11,20): no key -> create (arg6 11); [21,30): no key -> create (arg6 21)
-    check(sorted(sm2) == [10, 20, 30], "split map keys match the gate (case 2)")
-    check(sm2[20].arg6 == 11 and sm2[30].arg6 == 21, "arg6 advances to prev+1")
-    check(sm2[10].arg6 == 0, "first split passes arg6 0")
-    check(all(sm2[s][m.OFF_UPPER_BOUND] == "ub" for s in sm2), "upper bound is carried through")
-    check(m.split_by_snapshot(fl4, ICMP, [], "ub") == {}, "no snapshots -> empty map")
-    check(m.split_by_snapshot(fl_empty, ICMP, [1, 2, 3], "ub") == {}, "no keys -> empty map")
+    # [0,5]: none; [6,15]: 10; [16,25]: 20; [26,35]: 30; [36,max]: none
+    check(sorted(sm) == [15, 25, 35], "split map keys match the gate (case 1)")
+    check(sm[15].read_seq == 15 and sm[15].arg6 == 6,
+          "split iterator for 15 has seq 15 arg6 6")
+    check(sm[25].read_seq == 25 and sm[25].arg6 == 16,
+          "split iterator for 25 has seq 25 arg6 16")
+    check(sm[35].read_seq == 35 and sm[35].arg6 == 26,
+          "split iterator for 35 has seq 35 arg6 26")
+    sm2 = m.split_by_snapshot(fl4, ICMP, [10, 20], "ub")
+    # [0,10]: 10; [11,20]: 20; [21,0x00ffffffffffffff]: 30 (trailing stripe!)
+    check(sorted(sm2) == [10, 20, m.SPLIT_MAX_SEQNUM],
+          "split map includes trailing kMaxSequenceNumber stripe")
+    check(sm2[10].arg6 == 0 and sm2[20].arg6 == 11
+          and sm2[m.SPLIT_MAX_SEQNUM].arg6 == 21,
+          "arg6 advances to prev+1 through trailing stripe")
+    check(all(sm2[s][m.OFF_UPPER_BOUND] == "ub" for s in sm2),
+          "upper bound is carried through")
+    # Empty snapshots still probes [0, 0x00ffffffffffffff] -> one stripe when non-empty.
+    sm_empty_snaps = m.split_by_snapshot(fl4, ICMP, [], "ub")
+    check(sorted(sm_empty_snaps) == [m.SPLIT_MAX_SEQNUM],
+          "no snapshots still emits trailing kMaxSequenceNumber stripe")
+    check(sm_empty_snaps[m.SPLIT_MAX_SEQNUM].arg6 == 0,
+          "trailing stripe with no snapshots has arg6 0")
+    check(m.split_by_snapshot(fl_empty, ICMP, [1, 2, 3], "ub") == {},
+          "no keys -> empty map")
     # duplicate snapshot: first wins
-    sm3 = m.split_by_snapshot(fl4, ICMP, [10, 10, 20], "ub")
-    check(sorted(sm3) == [10, 20], "duplicate snapshot keeps the first iterator")
+    sm3 = m.split_by_snapshot(fl4, ICMP, [10, 10, 20, 30], "ub")
+    check(sorted(sm3) == [10, 20, 30], "duplicate snapshot keeps the first iterator")
     # random cross-check of the split keys
     for _ in range(200):
         ks = sorted(rng.sample(range(0, 200), rng.randint(0, 15)))
@@ -199,19 +247,36 @@ def main():
     check(itb[m.OFF_UPPER_BOUND] == "ub", "table path passes ReadOptions+0x58 as the slice")
     check(itb.list_holder is fl, "table path builds via ctor List")
     itb2 = m.block_table_new_iterator(spb, ICMP, None, "ub")
-    check(itb2.read_seq == m.MAX_SEQNUM, "absent snapshot passes seq -1")
+    check(itb2.read_seq == m.SPLIT_MAX_SEQNUM,
+          "absent snapshot passes 56-bit kMaxSequenceNumber (0x60fcefe)")
 
     # -- CompactionRangeDelAggregator::NewIterator --------------------------------
     itc = m.compaction_new_iterator(fl, ICMP)
-    check(itc.read_seq == m.MAX_SEQNUM, "compaction path passes seq -1")
+    check(itc.read_seq == m.SPLIT_MAX_SEQNUM,
+          "compaction path passes 56-bit kMaxSequenceNumber (0x5f293a3)")
+
+    # -- aliasing shared_ptr (non-null ptr with null ctrl): 0x5f314e0 / 0x5f31608
+    sp_alias = m.SharedPtr(fl, None, 0, 0)
+    cp_alias = sp_alias.copy()
+    check(cp_alias.ptr is fl and cp_alias.ctrl is None,
+          "SharedPtr.copy preserves non-null ptr when ctrl is None")
+    it_alias = m.ctor_list(sp_alias, ICMP, 11, None, 0)
+    check(it_alias.list_holder is fl and it_alias[m.OFF_LIST_HOLDER_CTRL] is None,
+          "ctor_list preserves aliasing ptr when ctrl is None")
+    spc_alias = m.SharedPtr(cache, None, 0, 0)
+    itc_alias = m.ctor_cache(spc_alias, ICMP, 12, None, 0)
+    check(itc_alias.cache_holder is cache and itc_alias[m.OFF_CACHE_HOLDER_CTRL] is None,
+          "ctor_cache preserves aliasing ptr when ctrl is None")
     check(itc.arg6 == 0, "compaction path passes arg6 0")
     check(itc[m.OFF_UPPER_BOUND] is None, "compaction path passes a null slice")
     check(itc.list_holder is fl, "compaction path builds via ctor List")
 
     check(make_list([(1 << 64) + 10, 10, 20]).ensure_index() == [10, 20],
           "seqnum index reads seqnums as qwords")
-    check(m.probe(make_list([10, 20]), 0, (1 << 64) + 5) is True,
+    check(m.probe(make_list([10, 20]), 0, (1 << 64) + 15) is True,
           "probe snapshot above bit 63 wraps")
+    check(m.probe(make_list([10, 20]), 0, (1 << 64) + 5) is False,
+          "probe snapshot wrapping below keys is false")
     itw = m.ctor_a(make_list([10], frag_end=(1 << 64) + 0x2000,
                              seq_base=(1 << 64) + 0x3000),
                    (1 << 64) - 4, (1 << 64) + 100, "ub", (1 << 64) + 7)
@@ -221,8 +286,8 @@ def main():
           "icmp and icmp+8 read as qwords")
     check(itw[m.OFF_FRAG] == 0x2000 and itw[m.OFF_SEQ] == 0x3000,
           "frag and seq pointers read as qwords")
-    smw = m.split_by_snapshot(make_list([10]), ICMP, [(1 << 64) + 5], "ub")
-    check(sorted(smw) == [5] and smw[5].read_seq == 5,
+    smw = m.split_by_snapshot(make_list([10]), ICMP, [(1 << 64) + 15], "ub")
+    check(sorted(smw) == [15] and smw[15].read_seq == 15,
           "split snapshot above bit 63 wraps")
     check(m.block_table_new_iterator(None, True, True, "ub") is None,
           "null list never reads icmp or seq")
@@ -251,7 +316,7 @@ def main():
                   "refused split builds no index")
         else:
             check(False, "malformed snapshots refused")
-    check(m.probe(fl_refused, 0, 5) is True
+    check(m.probe(fl_refused, 0, 15) is True
           and fl_refused.index == [10, 20],
           "valid probe still builds the index once")
     # -- ctors take exact holder/object spellings ---------------------
@@ -299,6 +364,17 @@ def main():
     check(m.block_table_new_iterator(
         m.SharedPtr(None, None, 0, 0), True, True, "ub") is None,
         "exact null holder still returns null unread")
+    # 0x5f314e0 / 0x5d350c0 / 0x60fcef9 test 64-bit pointer qwords against 0.
+    for zero_ptr in (0, 1 << 64):
+        sp = m.SharedPtr("obj", zero_ptr, use_count=5, weak_count=2)
+        cp = sp.copy()
+        check(cp.ptr == "obj" and cp.ctrl == 0 and cp.use_count == 0,
+              f"SharedPtr.copy treats {zero_ptr:#x} ctrl as NULL")
+        check(sp.release() == "noop" and sp.use_count == 5,
+              f"SharedPtr.release treats {zero_ptr:#x} ctrl as NULL")
+        check(m.block_table_new_iterator(
+            m.SharedPtr(zero_ptr, 0, 0, 0), ICMP, 42, "ub") is None,
+            f"block_table_new_iterator treats {zero_ptr:#x} ptr as NULL")
     print("%d tests passed" % CHECKS[0])
     return 0
 

@@ -21,6 +21,8 @@ dispatches to the registry factory 0x5ff9fe0. The factory has no direct
 E8 caller and no lea site: it is reached only through vtable slot 21.
 """
 
+import numbers
+
 FACTORY = 0x5FFABD0
 DISPATCHER = 0x5FFA710
 WRAPPER = 0x5FFAE10
@@ -115,7 +117,7 @@ class Status:
         code = _field(self, "code")
         if type(code) is not int:
             raise ValueError("status code must be an exact integer")
-        return code == K_OK
+        return (code & 0xFF) == K_OK
 
 
 class ControlBlock:
@@ -130,9 +132,37 @@ class ControlBlock:
     def release(self):
         if type(self) is not ControlBlock:
             raise ValueError("control must be an exact ControlBlock")
-        self.use_count = _field(self, "use_count") - 1
-        if self.use_count == 0:
+        raw_use = _field(self, "use_count")
+        raw_weak = _field(self, "weak_count")
+        if type(raw_use) is not int or type(raw_weak) is not int:
+            raise ValueError("control refcounts must be exact integers")
+        use = raw_use & 0xFFFFFFFF
+        weak = raw_weak & 0xFFFFFFFF
+        dispose = getattr(self, "dispose", None)
+        if use == 1 and weak == 1:
+            # 0x5d350c0 (1,1) fast path: movq $0x0, 0x8(%rdi) zeroes both
+            # counts before _M_dispose and _M_destroy.
+            self.use_count = 0
+            self.weak_count = 0
+            if callable(dispose):
+                dispose()
             self.destroyed = True
+            return True
+        self.use_count = (use - 1) & 0xFFFFFFFF
+        self.weak_count = weak
+        if use == 1:
+            # 0x5d350c0 -> 0x5d35070 slow last-use path: _M_dispose (*0x10)
+            # runs first, then 0x5d3508a reloads and decrements weak_count (+0x0c);
+            # _M_destroy runs iff post-dispose old weak_count == 1.
+            if callable(dispose):
+                dispose()
+            raw_post = _field(self, "weak_count")
+            if type(raw_post) is not int:
+                raise ValueError("control refcounts must be exact integers")
+            post_weak = raw_post & 0xFFFFFFFF
+            self.weak_count = (post_weak - 1) & 0xFFFFFFFF
+            if post_weak == 1:
+                self.destroyed = True
             return True
         return False
 
@@ -141,7 +171,9 @@ def _is_null_pointer(value):
     """True when a shared_ptr qword (ptr at +0x20, control at
     +0x28) reads as null: None, or a plain integer 0 (or a wide
     spelling wrapping to it), exactly as the binary tests it.
-    Opaque cipher/control objects stay live."""
+    Non-int numeric spellings (bool, float, int subclasses) are refused."""
+    if isinstance(value, numbers.Number) and type(value) is not int:
+        raise ValueError("pointer slot must not be a non-int number: %r" % (value,))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -178,9 +210,9 @@ class Holder:
     """The holder whose cipher shared_ptr lives at +0x20/+0x28."""
 
     def __init__(self, cipher=None):
-        if cipher is not None and type(cipher) is not SharedPtr:
+        if not _is_null_pointer(cipher) and type(cipher) is not SharedPtr:
             raise ValueError("cipher must be an exact SharedPtr")
-        self.cipher = cipher if cipher is not None else SharedPtr()
+        self.cipher = SharedPtr() if _is_null_pointer(cipher) else cipher
 
     def store_cipher(self, new):
         # Exact holder/cipher shapes, validated before the swap:
@@ -221,7 +253,9 @@ def dispatch(name, block_size, holder):
     if type(name) is not str:
         raise ValueError("name must be an exact string")
     block_size = _qword(block_size, "block_size")
-    if name == "ROT13":
+    # 0x5ffac83: call strcmp@plt against "ROT13" stops at the first NUL byte.
+    cstr = name.split("\x00", 1)[0]
+    if cstr == "ROT13":
         cipher = ROT13BlockCipher(block_size)
         cipher.register_group(GROUP_NAME, MAP_BLOCK)
         control = ControlBlock(use_count=1, weak_count=1)
@@ -229,7 +263,9 @@ def dispatch(name, block_size, holder):
         wrapped = SharedPtr(cipher, control)
         holder.store_cipher(wrapped)
         return (Status(K_OK), ("rot13", cipher, control))
-    return (Status(K_OK), ("delegate", name, block_size))
+    # 0x5ffad7c: call 0x5ff0300 copies the name through strlen@plt, so the
+    # dispatcher receives only the bytes before the first NUL.
+    return (Status(K_OK), ("delegate", cstr, block_size))
 
 
 class ConfigOptions:
@@ -254,7 +290,10 @@ def string_from_cstr(text):
     # elements that are not the cstr's characters.
     if type(text) is not str:
         raise ValueError("text must be an exact string")
-    return {"text": text, "heap": len(text) > 15}
+    # 0x5ff0333: call strlen@plt stops at the first NUL byte and counts
+    # bytes; 0x5ff033f: cmp $0xf, %rax selects heap above 15 bytes.
+    cstr = text.split("\x00", 1)[0]
+    return {"text": cstr, "heap": len(cstr.encode("utf-8")) > 15}
 
 
 def registry_dispatcher(name, opts, holder, configure):
@@ -309,7 +348,9 @@ def dispatcher_factory_tail(code, opts_byte_01):
     code = _byte(code, "code")
     if opts_byte_01 != 0 and code == 3:
         return "swallow-to-ok"
-    if opts_byte_01 == 0 and code == 0:
+    # 0x5ffa996..0x5ffa9a2: opts_byte_01 != 0 with code != 3 falls through
+    # to 0x5ffa9a0 (test %al, %al; je 0x5ffaa38 -> null-configure 0x609e2d0).
+    if code == 0:
         return "null-configure"
     return "propagate"
 

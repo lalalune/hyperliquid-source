@@ -1,0 +1,37 @@
+$ python3 research/work-items/RE-007-risk-mark-115/replay.py --write
+RE-007 #3916 RE-007-risk-mark-115 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 7f21f18d2f99514a8d8d5c84635931ecb883bada rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 Capstone 5.0.6 pyelftools 0.32
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_NET_OFFLINE=true RAYON_NUM_THREADS=1 RUSTFLAGS= -Csave-temps -Csymbol-mangling-version=v0 --remap-path-prefix=$ROOT=/src
+Baseline complete fold 636/647 bytes, not aligned
+$ cargo +1.95.0 rustc --release --locked --offline --manifest-path research/work-items/RE-007-risk-mark-115/Cargo.toml -- -Ccodegen-units=4
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+Build 1 complete fold SHA-256 a5ff5de1519cd14309e94f98ec91c6b5459b909cc8afcf270ab38993609ed9e1
+$ cargo +1.95.0 rustc --release --locked --offline --manifest-path research/work-items/RE-007-risk-mark-115/Cargo.toml -- -Ccodegen-units=4
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+Build 2 complete fold SHA-256 a5ff5de1519cd14309e94f98ec91c6b5459b909cc8afcf270ab38993609ed9e1
+$ cargo +1.95.0 test --release --locked --offline --manifest-path research/work-items/RE-007-risk-mark-115/Cargo.toml -- --test-threads=1
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+running 3 tests
+test tests::full_id_membership_local_lookup_and_payload_bits ... ok
+test tests::ordered_split_reduction_and_growth ... ok
+test tests::reject_bad_rows_after_skip_in_book_then_oracle_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+PASS fold 0x24e5d00..0x24e5f87, 647 bytes, 165 instructions, 616 raw, 615/615 outside 8 fields
+PASS all 33 LSDA bytes, 5 rows, 4 landing pads and all 8 target referents
+PASS negative controls {'instructions': 4, 'masked_referents': 8, 'extent_overlap_and_start': 3}
+PASS selected body, relocations and exception bytes identical across two clean builds

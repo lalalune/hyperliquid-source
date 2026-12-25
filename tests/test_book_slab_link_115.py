@@ -435,5 +435,30 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(T.HEAP_BASE, 8),
                          0x1122334455667788)
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(T.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
+
+class SaturatingCounterGuard(unittest.TestCase):
+    def test_sat_inc_dec_require_exact_u64(self):
+        self.assertEqual(T.sat_inc(0), 1)
+        self.assertEqual(T.sat_inc(M64), M64)
+        self.assertEqual(T.sat_dec0(0), 0)
+        self.assertEqual(T.sat_dec0(M64), M64 - 1)
+        for bad in (True, False, -1, M64 + 1, 1.5, "1"):
+            with self.assertRaises(ValueError):
+                T.sat_inc(bad)
+            with self.assertRaises(ValueError):
+                T.sat_dec0(bad)
+
+
 if __name__ == "__main__":
     unittest.main()

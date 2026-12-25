@@ -9,16 +9,20 @@ pub mod add_tx;
 pub mod batch_lookup;
 pub mod certified;
 pub mod commit_step;
+pub mod event;
+pub mod execution_state;
 pub mod proposal_order;
 pub mod proposal_ring;
 mod proposal_time;
 pub mod register;
 pub mod request;
 pub mod size_stats;
+pub mod vote_tracker;
 use proposal_order::ProposalBatch;
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::admission::vote::{SignedVote, VoteAdmissionError, admit_signed_vote};
 use crate::block_rules::{BlockJustification, BlockProposerProvider, ConsensusBlock};
 use crate::nested_certificate::Certificate;
 use crate::round_progression::{
@@ -384,15 +388,19 @@ pub struct HotStuffVoteState {
     /// State+0x128 (FIFO at +0x108, limit 100,000 from 0x2e1c069): (broadcaster, nonce) of each
     /// committed batch -> its hash (`0x2cad030`).
     pub committed_nonces: BTreeMap<(Address, u64), [u8; 32]>,
-    /// The first address set of the broadcaster check `0x57bbfd0` (state+0x300): a batch whose
-    /// broadcaster is in it passes. The second set (+0x318, passing only some action kinds) is not
-    /// modeled: it holds nothing.
+    /// First address set of `0x57bbfd0` (state+0x300). Membership suffices for any batch.
     pub allowed_broadcasters: BTreeSet<Address>,
+    /// Second set (state+0x318). Membership requires a nonempty eligible action list.
+    pub restricted_broadcasters: BTreeSet<Address>,
     /// The check's action fast path, tried first (`0x57bbfe1..0x57bc024`): when the byte at
     /// state+0x338 is zero (`Some`), a batch with at least one action, every action of kind 0xdc
     /// (dword +0x10) whose qword +0x38 equals the qword at state+0x330 (the value held here),
     /// passes without either set (trace I of RE-008-node115-consensus-multistep-trace).
     pub broadcaster_fast_path: Option<u64>,
+    /// State+0x0: signatures of received votes by round and item.
+    pub vote_tracker: vote_tracker::VoteTracker,
+    /// State+0x6d0: when this node formed each round's QC.
+    pub qc_times: vote_tracker::QcTimes,
 }
 
 /// Batch value fields read on the transaction path: nonce (+0x18), broadcaster (+0x20) and, in the
@@ -406,6 +414,9 @@ pub struct BatchMeta {
     pub arrival: Option<PackedDateTime>,
     pub weight: u64,
     pub fast_path: Option<u64>,
+    /// Policy-independent action test at 0x57bc1a6. Membership is checked afresh
+    /// on admission, on vote, and after committed nonces change.
+    pub secondary_eligible: bool,
 }
 
 /// The commit drops a first-map batch whose arrival is more than 20 s (`.rodata 0x459b70`,
@@ -485,22 +496,97 @@ impl HotStuffVoteState {
         qc_times: &BTreeMap<u64, PackedDateTime>,
         admit: impl FnOnce(&crate::VoteSigningPayload) -> Result<(), E>,
     ) -> Result<Option<u64>, E> {
-        // BPL survives admission. A recent row bypasses both round checks.
-        let recent = qc_times
-            .get(&vote.round)
-            .is_some_and(|&time| rounds.clock < packed_add_subsecond(time, 20_000_000));
+        let recent = Self::vote_is_recent(rounds, vote.round, qc_times);
         if !recent && vote.round < rounds.round {
             return Ok(None);
         }
         admit(vote)?;
-
-        // 0x2e0e9bf stores even when the second guard discards the vote.
-        let seen = self.signer_rounds.entry(vote.voter).or_default();
-        *seen = (*seen).max(rounds.round.min(vote.round));
-        if !recent && vote.round < rounds.last_voted_round {
+        if !self.note_voter(rounds, vote, recent) {
             return Ok(None);
         }
         Ok(Some(vote.validator_set_round))
+    }
+
+    /// The flag in BPL, which survives admission: a row less than 20 ms old for the vote's round
+    /// bypasses both round checks.
+    fn vote_is_recent<Q>(
+        rounds: &RoundState<Q>,
+        round: u64,
+        qc_times: &BTreeMap<u64, PackedDateTime>,
+    ) -> bool {
+        qc_times
+            .get(&round)
+            .is_some_and(|&time| rounds.clock < packed_add_subsecond(time, 20_000_000))
+    }
+
+    /// 0x2e0e97c..0x2e0e9d2. The store at 0x2e0e9bf happens even when the second guard
+    /// discards the vote.
+    fn note_voter<Q>(
+        &mut self,
+        rounds: &RoundState<Q>,
+        vote: &crate::VoteSigningPayload,
+        recent: bool,
+    ) -> bool {
+        let seen = self.signer_rounds.entry(vote.voter).or_default();
+        *seen = (*seen).max(rounds.round.min(vote.round));
+        recent || vote.round >= rounds.last_voted_round
+    }
+
+    /// The vote arm from the admitted vote (0x2e0dea7) to the QC it completes, if any
+    /// (RE-008-node115-vote-signature-tracker). The QC is recorded in `qc_times` and not yet
+    /// processed. A missing stake set drops the vote.
+    pub fn record_admitted_vote<Q>(
+        &mut self,
+        rounds: &RoundState<Q>,
+        signed: &SignedVote,
+        recent: bool,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+    ) -> Option<Certificate> {
+        let vote = &signed.vote;
+        if !self.note_voter(rounds, vote, recent) {
+            return None;
+        }
+        let set = stakes.stake_set(context, vote.validator_set_round)?;
+        let item = vote_tracker::VoteItem {
+            block_hash: vote.block_hash,
+            parent_round: vote.parent_round,
+            validator_set_round: vote.validator_set_round,
+        };
+        let sigs =
+            self.vote_tracker.record(set, vote.round, item, vote.voter, signed.signature)?;
+        self.qc_times.insert(vote.round, rounds.clock);
+        // 0x2e10191..0x2e10206: the pair comes from the vote, the rest from the tracker's key.
+        Some(Certificate {
+            sigs,
+            pair: [vote.hardfork_version, vote.hardfork_round],
+            f30: vote.round,
+            f38: vote.parent_round,
+            f40: vote.validator_set_round,
+            hash: vote.block_hash,
+        })
+    }
+
+    /// The whole vote arm 0x2e0b61c: staleness, admission (0x27865d0), collection, and for a
+    /// completed QC its processing (0x2e08750). `None` means no QC. After an advancing QC the
+    /// target attempts a proposal (0x2e10258); it does not commit here.
+    pub fn handle_signed_vote(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        signed: SignedVote,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        primitives: &impl crate::AdmissionPrimitives,
+        proposers: &impl ProposerProvider,
+    ) -> Result<Option<ProcessQcOutcome>, VoteAdmissionError> {
+        let recent = Self::vote_is_recent(rounds, signed.vote.round, &self.qc_times.rows);
+        if !recent && signed.vote.round < rounds.round {
+            return Ok(None);
+        }
+        let signed = admit_signed_vote(signed, context, stakes, primitives)?;
+        Ok(self
+            .record_admitted_vote(rounds, &signed, recent, context, stakes)
+            .map(|qc| self.process_certificate(rounds, proposers, qc)))
     }
 
     /// Follow the synchronous call at 0x2e11a27 through the two exits
@@ -541,6 +627,21 @@ impl HotStuffVoteState {
         rounds.leader_timer_enabled = false;
         rounds.clock = clock;
         rounds.secondary_timeout_flag = true; // 0x2e09adb, before the call at 0x2e09af3
+        self.attempt_proposal(rounds, context, stakes, proposers, last_proposed_round, rows)
+    }
+
+    /// The proposal attempt 0x2e13ea0 at the state clock. Without transactions it builds a block
+    /// only after the leader timer.
+    pub fn attempt_proposal<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        proposers: &P,
+        last_proposed_round: &mut u64,
+        rows: Vec<ProposalBatch>,
+    ) -> (ProposalStep<P::Error>, Option<UnsignedProposal>) {
+        let clock = rounds.clock;
         let step = self.proposal_step(rounds, *last_proposed_round, context, stakes, proposers);
 
         // QC refresh can rearm the timer and clear +0x8d1 before 0x2e1522c.
@@ -887,9 +988,9 @@ impl HotStuffVoteState {
     /// Reconstructs `0x2e07a00` (`try_vote`) in exact native predicate order. The clock is
     /// `round_state.clock` (`state+0xb9c`); a vote updates the last voted round and the
     /// earliest vote time of `round_state`.
-    pub fn try_vote<P: BlockProposerProvider>(
+    pub fn try_vote<Q, P: BlockProposerProvider>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         active_validators: &impl VoteMembership,
         proposers: &P,
     ) -> TryVoteOutcome<P::Error> {
@@ -903,11 +1004,35 @@ impl HotStuffVoteState {
         )
     }
 
+    /// The same with the request helper `0x2e20050` as `request(rounds, committed round, hash,
+    /// reason)`: 3 for a block with an unknown batch, 4 for a missing parent. No vote follows one.
+    fn try_vote_with<Q, P: BlockProposerProvider>(
+        &mut self,
+        round_state: &mut RoundState<Q>,
+        active_validators: &impl VoteMembership,
+        proposers: &P,
+        mut request: impl FnMut(&mut RoundState<Q>, u64, [u8; 32], u8),
+    ) -> TryVoteOutcome<P::Error> {
+        let mut asked = None;
+        let outcome = self.vote_with_lookup(
+            round_state,
+            active_validators,
+            proposers,
+            |state, key| state.batch_size(key).copied(),
+            |size| size,
+            |hash, reason| asked = Some((hash, reason)),
+        );
+        if let Some((hash, reason)) = asked {
+            request(round_state, self.committed_round, hash, reason);
+        }
+        outcome
+    }
+
     /// Use the physical batch collections instead of pre-resolved size maps.
     /// Availability alone never needs the backing object's size.
-    pub fn try_vote_from_store<P: BlockProposerProvider>(
+    pub fn try_vote_from_store<Q, P: BlockProposerProvider>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         active_validators: &impl VoteMembership,
         proposers: &P,
         store: &batch_lookup::BatchStore,
@@ -923,9 +1048,9 @@ impl HotStuffVoteState {
         )
     }
 
-    fn vote_with_lookup<P: BlockProposerProvider, T>(
+    fn vote_with_lookup<Q, P: BlockProposerProvider, T>(
         &mut self,
-        round_state: &mut RoundState,
+        round_state: &mut RoundState<Q>,
         active_validators: &impl VoteMembership,
         proposers: &P,
         lookup: impl Fn(&Self, &[u8; 32]) -> Option<T>,
@@ -1155,7 +1280,7 @@ mod tests {
         // Packed times on 1970-01-01.
         let at = |secs, nanos| (PACKED_UNIX_EPOCH.0, secs, nanos);
 
-        let mut rs = RoundState::new(addr(1), 1);
+        let mut rs = RoundState::<u64>::new(addr(1), 1);
         rs.vote_pacing_enabled = true;
         rs.clock = at(10, 0);
         let mut vs = HotStuffVoteState::default();

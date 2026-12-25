@@ -261,6 +261,22 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(fr.HEAP_BASE, 8),
                          0x1122334455667788)
 
+class HashOfOffsetGuard(unittest.TestCase):
+    def test_hash_of_key_range_and_offset_va(self):
+        self.assertEqual(fr.Harness.hash_of(0), 0x1234)
+        self.assertIsInstance(fr.Harness.hash_of(fr.MASK[8]), int)
+        for key in (-1, fr.MASK[8] + 1, 1 << 64):
+            with self.assertRaises(ValueError):
+                fr.Harness.hash_of(key)
+        img = object.__new__(fr.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16,
+                       "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
 
 if __name__ == "__main__":
     unittest.main()

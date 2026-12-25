@@ -1,0 +1,30 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ diff -r research/work-items/RE-008-node115-vendored-p02-decoders/harness research/work-items/RE-001-node115-l1map-rmp-visitors-vote-actions/harness
+diff -r research/work-items/RE-008-node115-vendored-p02-decoders/harness/l/src/lib.rs research/work-items/RE-001-node115-l1map-rmp-visitors-vote-actions/harness/l/src/lib.rs
+146c146
+<                 let mut rows = Vec::with_capacity(cautious::<(K, V)>(a.size_hint()));
+---
+>                 let mut rows = crate::prealloc::rows_with_hint::<(K, V)>(a.size_hint());
+151c151
+<                 let mut rows = Vec::with_capacity(cautious::<(K, V)>(a.size_hint()));
+---
+>                 let mut rows = crate::prealloc::rows_with_hint::<(K, V)>(a.size_hint());
+572a573
+> mod prealloc;
+Only in research/work-items/RE-001-node115-l1map-rmp-visitors-vote-actions/harness/l/src: prealloc.rs
+$ export CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$PWD/work/target-l1map-voteact RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0"
+$ (cd research/work-items/RE-001-node115-l1map-rmp-visitors-vote-actions/harness && CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo +1.95.0 build --release --offline --target x86_64-unknown-linux-gnu)   (final link fails on _rjem_* as in RE-008; objects are written before it)
+    Finished `release` profile [optimized] target(s) in 1m 57s
+$ python3 research/work-items/RE-001-node115-l1map-rmp-visitors-vote-actions/visitors.py --write DEPS   (run before registration; output copied from that run)
+6 windows 6376 bytes 5942 raw-equal 6 bodies 0 with all callee sizes equal {'registered': 209, 'operand': 0, 'no duplicate-key text': 0}
+$ python3 research/work-items/RE-001-node115-l1map-rmp-visitors-vote-actions/visitors.py --verify --rebuild DEPS
+rebuild reproduces 6 windows; 35971 compiled functions
+6 windows 6376 bytes 5942 raw-equal 6 bodies 0 with all callee sizes equal {'registered': 209, 'operand': 0, 'no duplicate-key text': 0}
+$ python3 -c 'import json; [print(hex(w["start"]), w["end"]-w["start"], w["raw_equal_bytes"], w["callee_sizes"], w["symbol"][:200]) for w in json.load(open("research/work-items/RE-001-node115-l1map-rmp-visitors-vote-actions/census.json"))["windows"]]'
+0x597a430 1309 1231 [7, 1, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::votes::ValidatorL1VoteAction, alt_state_decode::rows::ActionTracker> as serde_core::de::Visitor>::v
+0x59800e0 1008 938 [4, 3, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<(), alt_state_decode::UniqueKeyState<alt_state_decode::votes::VoteGlobalAction, alt_state_decode::User, alt_state_dec
+0x5988230 1212 1118 [5, 6, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::votes::VoteGlobalAction, alt_state_decode::ValueState<alt_state_decode::User, alt_state_decode::Use
+0x59a2590 1055 998 [4, 1, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::votes::ValidatorL1VoteAction, alt_state_decode::rows::ActionTracker> as serde_core::de::Visitor>::v
+0x59aadb0 880 817 [3, 3, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<(), alt_state_decode::UniqueKeyState<alt_state_decode::votes::VoteGlobalAction, alt_state_decode::User, alt_state_dec
+0x59b0890 912 840 [5, 3, 2] <<alt_state_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<alt_state_decode::votes::VoteGlobalAction, alt_state_decode::ValueState<alt_state_decode::User, alt_state_decode::Use

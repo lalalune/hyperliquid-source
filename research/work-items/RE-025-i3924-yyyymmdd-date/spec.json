@@ -1,0 +1,19 @@
+{
+ "id": "i3924-yyyymmdd-date",
+ "component": "foundation",
+ "source_kind": "first-party clean-room rebuild over chrono 0.4.38 and anyhow 1.0.86",
+ "windows": [
+  {
+   "start": "0x1506a30",
+   "end": "0x1506b9d",
+   "symbol": "_ZN5pdate4date13from_yyyymmdd",
+   "label": "foundation date from packed yyyymmdd u32: range check 20101234 < v < 29991234 (LimitedDisplay anyhow msg), then NaiveDate::from_ymd_opt or anyhow!(invalid date)"
+  },
+  {
+   "start": "0x150d330",
+   "end": "0x150d51b",
+   "symbol": "_ZN13yyyymmdd_date4date14parse_yyyymmdd",
+   "label": "foundation parse decimal text as u32 (ParseIntError into anyhow), then the yyyymmdd date helper 0x1506a30 through its GOT slot"
+  }
+ ]
+}

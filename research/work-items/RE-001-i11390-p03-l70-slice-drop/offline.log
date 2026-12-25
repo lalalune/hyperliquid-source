@@ -1,0 +1,21 @@
+$ python3 -B research/work-items/RE-001-i11390-p03-l70-slice-drop/packet.py --packet research/work-items/RE-001-i11390-p03-l70-slice-drop --write FIRST_BUILD/cgu8/deps
+0x24b2fa0 276 raw 249 split 0 {'got function not in build': 2, 'function differs': 1, 'function equal': 2, 'plt': 1, 'got function equal': 1}
+    0x28 _rjem_sdallocx 0x635de30 got function not in build
+    0x7f _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop 0x24822a0 function differs (1829 bytes here, 1871 in target)
+    0xdb _rjem_sdallocx 0x635de30 got function not in build
+0x24fd330 262 raw 226 split 0 {'function equal': 5, 'got function equal': 3, 'plt': 1}
+windows 2 bytes 538 raw-equal 475
+$ sh research/work-items/RE-001-i11390-p03-l70-slice-drop/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+21
+    Finished `cgu8` profile [optimized] target(s) in 53.09s
+verified 2 windows 538 bytes 475 raw-equal; 474 one-bit changes rejected
+rebuild gives the same 2 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-l70-slice-drop/packet.py --packet research/work-items/RE-001-i11390-p03-l70-slice-drop --verify
+verified 2 windows 538 bytes 475 raw-equal; 474 one-bit changes rejected
+$ rel32 call/jmp sites
+24b2fa0 ['0x236faf8', '0x236fb03', '0x236fb5f', '0x236fbeb', '0x236fbf6', '0x236fc2f', '0x28ae116', '0x28ae121', '0x28ae18f', '0x2931b6d', '0x2931b78', '0x2931bba'] 30
+24fd330 ['0x1c5760a', '0x1c587ca', '0x1c5a034', '0x1c5dc5d', '0x23077ca', '0x2324814', '0x2354321', '0x2354390', '0x2436fe6', '0x2480a36', '0x24b26fa', '0x24b303a'] 20
+$ registered windows of the callees
+0x24b26a0 [(38479520, 38479716, 'node115-p02-state-drop-24b26a0', 'core (rustc 1.95.0) core::ptr::drop_in_place<(u64,S3<core::option::Option<u64>,[u64; 5],L1<[u64; 6],S2<L1<Q<[u8; 20]>,[u64; 9]>,L1<Q<[u8; 20]>,[u64; 9', 
+0x24822a0 [(38281888, 38283759, 'node115-rsc-24822a0', 'core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec', 'dep-rust-c

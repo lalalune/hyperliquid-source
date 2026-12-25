@@ -1,0 +1,138 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "operands": [
+  {
+   "offset": 22,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_malloc"
+  },
+  {
+   "offset": 45,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "memcpy"
+  },
+  {
+   "offset": 89,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error"
+  }
+ ],
+ "records": [
+  {
+   "start": 62805808,
+   "end": 62805901,
+   "component": "action-wire",
+   "name": "5bytes9bytes_err",
+   "label": "Error::Bytes(bytes.to_vec()) cold helper of the action-wire byte decoder 0x3be5340: copies a non-empty slice into the 0x86 variant of the shared 0x70-byte Error",
+   "caller": "0x3be5340",
+   "call_site": "0x3be55f7",
+   "source_offset": 0,
+   "source_body_sha256": "6a372d1fa4012998a780cb0d80ed8fc87c7a857ed42beea25f301270f993586b",
+   "target_body_sha256": "ccf941adaeebc2117844093998421e3d5fcfab41e5941cd712c45678a0e7df4e",
+   "bytes": 93,
+   "equal_outside_operands": 81,
+   "raw_difference_offsets": [
+    22,
+    23,
+    24,
+    25,
+    45,
+    46,
+    47,
+    48,
+    89,
+    90,
+    91,
+    92
+   ],
+   "relocations": [
+    {
+     "offset": 22,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "GOT slot -> 0x6355830"
+    },
+    {
+     "offset": 45,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df508",
+     "role": "GOT memcpy"
+    },
+    {
+     "offset": 89,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df498",
+     "role": "GOT slot -> 0x141e264"
+    }
+   ]
+  },
+  {
+   "start": 63886256,
+   "end": 63886349,
+   "component": "action-wire",
+   "name": "5bytes9bytes_err",
+   "label": "Error::Bytes(bytes.to_vec()) cold helper of the action-wire byte decoder 0x3be5340: copies a non-empty slice into the 0x86 variant of the shared 0x70-byte Error",
+   "caller": "0x3be5340",
+   "call_site": "0x3be558a",
+   "source_offset": 0,
+   "source_body_sha256": "6a372d1fa4012998a780cb0d80ed8fc87c7a857ed42beea25f301270f993586b",
+   "target_body_sha256": "26d8eb600bd90f9dbf77d906caae4b92df8d2df19d42282eea07705407bf6e8b",
+   "bytes": 93,
+   "equal_outside_operands": 81,
+   "raw_difference_offsets": [
+    22,
+    23,
+    24,
+    25,
+    45,
+    46,
+    47,
+    48,
+    89,
+    90,
+    91,
+    92
+   ],
+   "relocations": [
+    {
+     "offset": 22,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "GOT slot -> 0x6355830"
+    },
+    {
+     "offset": 45,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df508",
+     "role": "GOT memcpy"
+    },
+    {
+     "offset": 89,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df498",
+     "role": "GOT slot -> 0x141e264"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "byte_flips_rejected": 186,
+  "omitted_operands_rejected": 6
+ }
+}

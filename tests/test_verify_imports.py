@@ -1,6 +1,9 @@
 import contextlib
 
 
+import hashlib
+
+
 import io
 
 
@@ -50,7 +53,12 @@ class VerifyImportsTests(unittest.TestCase):
         self.git('commit', '-q', '-m', 'one')
         self.commit = self.git('rev-parse', 'HEAD')
         (self.root / 'provenance').mkdir()
-        (self.root / 'provenance/imports.json').write_text(json.dumps({'files': []}))
+        # An empty registry is refused, so the source controls run behind one
+        # imported file that verifies.
+        (self.root / 'pinned.txt').write_bytes(b'pinned')
+        (self.root / 'provenance/imports.json').write_text(json.dumps({'files': [
+            {'path': 'pinned.txt', 'size': 6,
+             'sha256': hashlib.sha256(b'pinned').hexdigest()}]}))
         self.sources = self.root / 'provenance/sources.json'
         self.write_source(self.commit)
 
@@ -107,11 +115,24 @@ class VerifyImportsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_imports.verify(self.root)
 
+    def test_hardlinked_duplicate_import_rejected(self):
+        # A hardlink alias resolves to a different path, so the
+        # path duplicate check missed one file pinned twice.
+        import os
+        os.link(self.root / 'pinned.txt', self.root / 'pinned-alias.txt')
+        entry = {'size': 6,
+                 'sha256': hashlib.sha256(b'pinned').hexdigest()}
+        (self.root / 'provenance/imports.json').write_text(json.dumps(
+            {'files': [{'path': 'pinned.txt', **entry},
+                       {'path': 'pinned-alias.txt', **entry}]}))
+        with self.assertRaisesRegex(ValueError, 'Duplicate path'):
+            verify_imports.verify(self.root)
+
     def test_duplicate_key_in_sources_rejected(self):
         self.sources.write_text(
             '{"repositories": [{"path": "refs/sub", '
             f'"commit": "{"0" * 40}", "commit": "{self.commit}"}}]}}')
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, 'Duplicate key in provenance manifest: commit'):
             verify_imports.verify(self.root)
 
     def test_missing_git_binary_is_a_message(self):
@@ -164,10 +185,14 @@ class VerifyImportsTests(unittest.TestCase):
                     verify_imports.verify(self.root)
                 self.assertEqual(str(caught.exception), 'Invalid sources manifest')
 
-    def test_empty_repository_list_passes(self):
+    def test_empty_repository_list_is_not_a_verified_registry(self):
+        # It used to report 'all pinned source repositories' after checking
+        # none. The type refusal above must stay a different message.
         self.sources.write_text(json.dumps({'repositories': []}))
-        with contextlib.redirect_stdout(io.StringIO()):
+        with self.assertRaises(ValueError) as caught:
             verify_imports.verify(self.root)
+        self.assertEqual(str(caught.exception),
+                         'Invalid sources manifest: no pinned repositories recorded')
 
 
 class RepositoryManifestCoverageTests(unittest.TestCase):

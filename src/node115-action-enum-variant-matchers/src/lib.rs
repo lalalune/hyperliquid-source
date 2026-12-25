@@ -1,5 +1,7 @@
 //! Exact name-to-tag mappings for three node #115 action enum visitors.
 
+pub use node115_msgpack_number_identifier::{Decoded, ResultValue, Unexpected};
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ActionVariantSet {
     Perp,
@@ -207,6 +209,19 @@ impl ActionVariantSet {
         }
     }
 
+    /// Decode the numeric branch of the same identifier decoder as from_bytes.
+    /// Inputs are the normalized marker, inline data and remaining payload.
+    /// Positive fixints use marker zero. Perp aliases share one numeric index.
+    pub fn decode_number(self, marker: u8, data: u8, payload: &[u8]) -> Decoded {
+        use node115_msgpack_number_identifier::{decode, Copy};
+        let dispatcher = match self {
+            Self::Perp => Copy::N3,
+            Self::Short114 => Copy::N4,
+            Self::Tag18 => Copy::N5,
+        };
+        decode(dispatcher, marker, data, payload)
+    }
+
     pub const fn visit_word(tag: u8) -> u16 {
         0x09 | ((tag as u16) << 8)
     }
@@ -215,6 +230,7 @@ impl ActionVariantSet {
 #[cfg(test)]
 mod tests {
     use super::{ActionVariantSet, PERP_WIRE_NAMES, SHORT114_WIRE_NAMES, TAG18_WIRE_NAMES};
+    use super::{ResultValue, Unexpected};
     use std::collections::BTreeMap;
 
     const CASES: &str =
@@ -270,6 +286,52 @@ mod tests {
             checked += 1;
         }
         assert_eq!(checked, 4_271);
+    }
+
+    #[test]
+    fn numeric_identifiers_agree_with_both_name_visitors() {
+        for line in NAMES.lines().skip(1) {
+            let c = columns(line);
+            let variants = set(c[0]);
+            let index = c[2].parse::<u8>().unwrap();
+            let tag = variants.from_bytes(c[3].as_bytes()).unwrap();
+            let wide = u64::from(index).to_be_bytes();
+            for (marker, width) in [(0, 0), (0xcc, 1), (0xcd, 2), (0xce, 4), (0xcf, 8)] {
+                let data = if width == 0 { index } else { 0xff };
+                let decoded = variants.decode_number(marker, data, &wide[8 - width..]);
+                assert_eq!(
+                    decoded.value,
+                    ResultValue::Variant(u64::from(tag)),
+                    "{line}"
+                );
+                assert_eq!(decoded.consumed, width);
+            }
+        }
+    }
+
+    #[test]
+    fn numeric_bound_is_variant_count_and_preserves_wide_errors() {
+        use ActionVariantSet::*;
+        for (variants, count) in [(Perp, 16), (Short114, 114), (Tag18, 18)] {
+            for unsigned in [u64::from(count), 1 << 32, u64::MAX] {
+                let result = variants.decode_number(0xcf, 0, &unsigned.to_be_bytes());
+                assert_eq!(result.consumed, 8);
+                assert_eq!(
+                    result.value,
+                    ResultValue::InvalidValue {
+                        unsigned,
+                        variant_count: count,
+                    }
+                );
+            }
+            let short = variants.decode_number(0xcd, 0, &[0]);
+            assert_eq!(short.consumed, 1);
+            assert!(matches!(short.value, ResultValue::UnexpectedEof { .. }));
+            assert_eq!(
+                variants.decode_number(0xd0, 0, &[9]).value,
+                ResultValue::InvalidType(Unexpected::Signed(9))
+            );
+        }
     }
 
     #[test]

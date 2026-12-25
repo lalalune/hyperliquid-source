@@ -4,8 +4,8 @@ Issue #3927. Target: Linux x86-64 node 115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 A source model of the `hl-node` command line (`probe/`), built with rustc 1.95.0,
-structopt 0.3.26 and clap 2.34.0, gives 23 functions that are equal to node 115
-outside their PC-relative operands: 60,910 bytes, of which 57,114 are equal as
+structopt 0.3.26 and clap 2.34.0, gives 24 functions that are equal to node 115
+outside their PC-relative operands: 61,258 bytes, of which 57,410 are equal as
 they stand. This covers the code that the derive writes for the top level, for
 the subcommands and for the run options. It is a partial match of the program:
 the probe is a small binary with stand-in types, not a rebuild of `hl-node`.
@@ -40,10 +40,13 @@ copies); `0x1636460`, `0x165ae70`, `0x165b6d0`, `0x165ea30`, `0x165f470` and
 
 ## Method
 
-`build.sh` builds the probe three times. The layouts differ only in the number of
+`build.sh` builds the probe four times. Three layouts differ only in the number of
 codegen units of one crate, which decides what the compiler inlines: `default`,
-`node1` (the `node` crate in one unit) and `clap32` (clap in 32 units). Each record
-names the layout it comes from. No single layout gives all 23 functions.
+`node1` (the `node` crate in one unit) and `clap32` (clap in 32 units). The fourth,
+`safe`, names the app `hl-node` on the existing attribute line 18 (line layout kept)
+and replaces `hl/src/main.rs` with `safe-main.rs`, which calls
+`Args::from_args_safe()` from a never-inlined function whose address is taken. Each
+record names the layout it comes from. No single layout gives all 24 functions.
 
 `verify.py` compares whole FDEs. It masks the 4-byte PC-relative operands and then
 resolves each one by itself on both sides. `records.json` holds the result:
@@ -57,14 +60,14 @@ resolves each one by itself on both sides. `records.json` holds the result:
 
 ## Controls
 
-- All 56,306 bit flips tried on the compared bytes are rejected.
-- 2,170 resolved destinations were moved by 8 bytes. None is accepted, except 32
+- All 56,602 bit flips tried on the compared bytes are rejected.
+- 2,192 resolved destinations were moved by 8 bytes. None is accepted, except 32
   that move between GOT slots `0x64e1d10` and `0x64e1d18`. Both slots hold
   `0x1660100`, so they cannot be told apart.
 
 ## Open
 
-- 66 operands are unresolved and marked so in `records.json`. Forty are calls to
+- 68 operands are unresolved and marked so in `records.json`. Forty are calls to
   clap `0x1638840` (adding an argument), which has no equal body yet.
 - The probe was written from node 115: argument names, help text, order, line
   numbers and the number of error variants were read from the target.
@@ -83,3 +86,20 @@ python3 verify.py
 ```
 
 `offline.log` is the raw output of the last two commands.
+
+## Added 2026-12-22: 0x2b7b640, StructOpt::from_args_safe
+
+- Observed: 0x2b7b640 (348 B, one caller at 0x2cde533) allocates the 7-byte string
+  `hl-node` (0x92a890), calls clap `Parser::with_name` 0x163a4b0, `Args::augment_clap`
+  0x564d700, a clap matches call 0x165de90 and `Args::from_clap` 0x564cce0, drops the
+  `ArgMatches` (0x2ab8cc0) and returns `Result<Args, clap::Error>` (Err tag 0x10, the
+  caller tests it) with the result pointer in RAX.
+- The `safe` layout gives a 348-byte body equal outside operands (296 raw-equal, 11/13
+  operands resolved; the two drop calls to 0x2ab8cc0 stay open because the compiled
+  drop differs). Without the address-taken static the body is 345 bytes and lacks the
+  final `mov rax, rbx` (internal fastcc without sret return).
+- Inferred: the node calls `Args::from_args_safe()`; the app name is `hl-node` (either
+  `name = "hl-node"` or the package name; not distinguishable here). The wrapper
+  `hl::args` and its static are build devices, not claims about the node. The window is
+  filed under node-runtime (the owner table: its only caller is first-party) with the
+  vendored-crates dependency tag, as structopt default trait method.

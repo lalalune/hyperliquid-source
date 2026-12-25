@@ -12,30 +12,7 @@ impl Hash for Address {
 }
 
 
-#[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Wei(pub u64);
-impl std::ops::SubAssign for Wei {
-    fn sub_assign(&mut self, rhs: Self) {
-        match self.0.checked_sub(rhs.0) {
-            Some(v) => self.0 = v,
-            None => {
-                quantity_alert(0, Location::caller());
-                self.0 = self.0.saturating_sub(rhs.0);
-            }
-        }
-    }
-}
-impl std::ops::AddAssign for Wei {
-    fn add_assign(&mut self, rhs: Self) {
-        match self.0.checked_add(rhs.0) {
-            Some(v) => self.0 = v,
-            None => {
-                quantity_alert(0, Location::caller());
-                self.0 = self.0.saturating_add(rhs.0);
-            }
-        }
-    }
-}
+pub use crate::qtys::Wei;
 
 #[derive(Default)]
 pub struct SpotBalance { pub total: Wei, pub hold: Wei, pub entry_ntl: u64 }
@@ -109,7 +86,7 @@ impl Sc {
         let bal = Self::bal(&mut self.user_states, user, token);
         let old = bal.total;
         if is_debit {
-            bal.total = Wei(bal.total.0.checked_sub(amount.0).unwrap());
+            bal.total = crate::spot_clearinghouse::types::debit(bal.total, amount);
             bal.hold -= amount;
         } else {
             note_holder(&mut self.holders, user, token);

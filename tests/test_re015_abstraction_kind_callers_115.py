@@ -37,6 +37,19 @@ class TestAbstractionKindCallers(unittest.TestCase):
                         ValueError, 'extract requires exact bytes binary'):
                     module.extract(bogus)
 
+    def test_deleted_module_fields_refused(self):
+        with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
+            module.extract(b'not the pinned artifact')
+        for field in ('TARGET_SHA256', 'EXPECTED', 'sections',
+                      'eh_frame_records'):
+            saved = getattr(module, field)
+            delattr(module, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    module.extract(b'not the pinned artifact')
+            finally:
+                setattr(module, field, saved)
+
 
 if __name__ == '__main__':
     unittest.main()

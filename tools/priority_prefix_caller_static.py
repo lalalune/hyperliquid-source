@@ -82,6 +82,8 @@ LIMITS=('Bin supply contract of the three priority-prefix entries only: the thre
 
 
 def read(data,va,n):
+    if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
+        raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -121,6 +123,14 @@ def supply_route(marker,remaining,length,dl):
     short payload produces the pinned error record; otherwise dl selects the
     byte-fed entry (dl == 0) or the alternate slice decoder (dl != 0).
     """
+    # Native widths: remaining/length are qword counts and dl is the
+    # low byte of rdx; bool/float/subclass, negative, >u64 counts or
+    # a dl outside 0..255 cannot occur in #115 and must not route.
+    if (type(marker) is not str or marker not in MARKERS
+            or type(remaining) is not int or not 0 <= remaining <= 0xFFFFFFFFFFFFFFFF
+            or type(length) is not int or not 0 <= length <= 0xFFFFFFFFFFFFFFFF
+            or type(dl) is not int or not 0 <= dl <= 0xFF):
+        raise ValueError('supply_route requires exact marker, exact u64 remaining/length and exact u8 dl')
     header=MARKERS[marker]
     if remaining<header:
         return ('short_header',None)

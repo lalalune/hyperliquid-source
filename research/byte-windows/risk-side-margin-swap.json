@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-risk-side-margin-swap-4483920",
+   "component": "risk",
+   "target": "node115",
+   "start": 71842080,
+   "end": 71842730,
+   "label": "User margin aggregate with one position margin swapped: 0 for a reserved user (0x421a520) or an unknown user (20-byte key), the aggregate when the asset has no position, otherwise aggregate + side bound / leverage - position margin (saturating, reported) (0x4483920)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "de9c2b8ff2df37d35478815068d42d2b605c9eb59ea0782dac0ed715fe921939",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of side_margin_l1::swapped_margin",
+   "evidence": "research/work-items/RE-007-i3916-risk-side-margin-swap/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3916-risk-side-margin-swap/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 650,
+    "body_sha256": "6b575cc64ef675e3b1d76b7c0d073af2bd04e9d5ee2b304ceb0e2ac087bc399c"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3916-risk-side-margin-swap/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

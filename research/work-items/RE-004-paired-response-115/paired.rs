@@ -33,6 +33,8 @@ pub struct Book {
 }
 #[path = "../../../src/node115-base/src/l1_map.rs"]
 mod map;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 type Prices = [Option<NonZeroU64>; 2];
 type PriceResult = Result<Prices, Error>;
 fn merge(a: Prices, b: Prices) -> Prices {
@@ -137,7 +139,7 @@ pub enum Response {
 #[inline(never)]
 pub fn quote(m: &Meta, i: usize, books: &Vec<Book>) -> Response {
     let c = &m.classes;
-    let Some(key) = c.lookup(m.pairs[i][0]) else {
+    let Some(key) = c.lookup(m.spot(i)[0]) else {
         return Response::Err(Error::Unpaired);
     };
     let z = match paired(c, key, Some(i), m, books) {
@@ -186,7 +188,7 @@ struct Side([usize; 3], std::sync::atomic::AtomicUsize);
 
 #[inline]
 fn peer(c: &Classes, pair: usize, m: &Meta) -> Result<usize, Error> {
-    let token = m.pairs[pair][0];
+    let token = m.spot(pair)[0];
     let key = c.lookup(token).ok_or(Error::Unpaired)?;
     let sides = &c.get(key).ok_or(Error::Missing)?.sides;
     let other = sides

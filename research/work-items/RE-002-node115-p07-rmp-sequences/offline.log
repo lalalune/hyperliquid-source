@@ -1,0 +1,68 @@
+$ bash research/work-items/RE-002-node115-p07-rmp-sequences/build.sh work/p07-12 12
+1
+1
+1
+warning: patch `allocator-api2 v0.2.22 (/home/user/w/vendored-crates-p07/research/work-items/RE-001-node115-alt-indexmap-dupkey-visitors/harness/allocator-api2)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde v1.0.229 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/serde-1.0.229)
+   Compiling num-traits v0.2.19 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 (/home/user/w/vendored-crates-p07/src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling find-msvc-tools v0.1.16 (/home/user/w/vendored-crates-p07/src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (/home/user/w/vendored-crates-p07/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling syn v3.0.10 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/syn-3.0.10)
+   Compiling cc v1.12.0 (/home/user/w/vendored-crates-p07/src/node115-consensus/vendor/cc-1.12.0)
+   Compiling zmij v1.0.23 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling libc v0.2.191 (/home/user/w/vendored-crates-p07/src/net-utils/vendor/libc-0.2.191)
+   Compiling anyhow v1.0.86
+   Compiling serde_json v1.0.154 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling byteorder v1.5.0 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/home/user/w/vendored-crates-p07/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling rmp v0.8.14 (/home/user/w/vendored-crates-p07/src/node115-db/vendor/rmp-0.8.14)
+   Compiling serde_derive v1.0.229 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling itoa v1.0.11 (/home/user/w/vendored-crates-p07/research/work-items/RE-012-node115-tuple-line-writers/probe/itoa-1.0.11)
+   Compiling memchr v2.8.3 (/home/user/w/vendored-crates-p07/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling equivalent v1.0.3 (/home/user/w/vendored-crates-p07/src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (/home/user/w/vendored-crates-p07/src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling cpufeatures v0.3.1 (/home/user/w/vendored-crates-p07/src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling cfg-if v1.0.5 (/home/user/w/vendored-crates-p07/src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling const-hex v1.20.0 (/home/user/w/vendored-crates-p07/src/node115-db/vendor/const-hex-1.20.0)
+   Compiling rustc-hash v2.1.1 (/home/user/w/vendored-crates-p07/src/node115-base/vendor/rustc-hash-2.1.1)
+   Compiling rmp-serde v1.3.0 (/home/user/w/vendored-crates-p07/work/p07-12/src/rmp-serde)
+   Compiling indexmap v2.7.1 (/home/user/w/vendored-crates-p07/src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling impl-serde v0.4.0 (/home/user/w/vendored-crates-p07/work/p07-12/src/impl-serde)
+   Compiling chrono v0.4.38 (/home/user/w/vendored-crates-p07/src/node115-base/vendor/chrono-0.4.38)
+   Compiling fu v0.0.0 (/home/user/w/vendored-crates-p07/work/p07-12/src/fu)
+   Compiling tikv-jemallocator v0.6.0 (/home/user/w/vendored-crates-p07/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling trading_state_encoders v0.0.0 (/home/user/w/vendored-crates-p07/work/p07-12/src/l)
+    Finished `release` profile [optimized] target(s) in 37.18s
+exit 0
+$ python3 research/work-items/RE-002-node115-p07-rmp-sequences/census.py --scan work/p07-12 state 12
+{"harness": "RE-002-node115-p07-rmp-sequences/state", "units": "12", "functions": 4681, "distinct": 2846}
+0x22055b0 bytes 1264 literal 1184 score 4992 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h7269f0beb70e6f8fE
+0x223dbe0 bytes 1733 literal 1641 score 7992 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17ha3ede34c253a46bcE
+0x4498c50 bytes 1670 literal 1514 score -36 _ZN26trading_state_encoders_one4book1_107_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders_one..book..OrderDescription$GT$9serialize17h25c3221b37ddcbfaE
+exit 0
+$ python3 research/work-items/RE-002-node115-p07-rmp-sequences/census.py --select work/p07-12.pkl
+verified {"bytes": 2997, "bytes vendored-crates": 2997, "distinct bodies": 2, "raw_equal_bytes": 2847, "references equal": 27, "references open": 5, "references same function": 11, "replaced": 0, "windows": 2, "windows vendored-crates": 2}
+0x22055b0 1264 1193 l1-shared rmp-serde 1.3.0 collect_seq of ValueState field hvs, sequence of (B20 hash newtype, ()), in UniqueKeyState<VoteGlobalAction, _, B20, ()> (0x22055b0)
+0x223dbe0 1733 1654 abci rmp-serde 1.3.0 collect_seq of spot deploy token_name_to_canonical_deployer, sequence of (TokenName, User) (0x223dbe0)
+exit 0
+$ python3 research/work-items/RE-002-node115-p07-rmp-sequences/census.py --register
+verified {"bytes": 2997, "bytes vendored-crates": 2997, "distinct bodies": 2, "raw_equal_bytes": 2847, "references equal": 27, "references open": 5, "references same function": 11, "replaced": 0, "windows": 2, "windows vendored-crates": 2}
+0x22055b0 1264 1193 l1-shared rmp-serde 1.3.0 collect_seq of ValueState field hvs, sequence of (B20 hash newtype, ()), in UniqueKeyState<VoteGlobalAction, _, B20, ()> (0x22055b0)
+0x223dbe0 1733 1654 abci rmp-serde 1.3.0 collect_seq of spot deploy token_name_to_canonical_deployer, sequence of (TokenName, User) (0x223dbe0)
+registered 2 new windows, replaced 0
+exit 0
+$ python3 research/work-items/RE-002-node115-p07-rmp-sequences/census.py
+verified {"bytes": 2997, "bytes vendored-crates": 2997, "distinct bodies": 2, "raw_equal_bytes": 2847, "references equal": 27, "references open": 5, "references same function": 11, "replaced": 0, "windows": 2, "windows vendored-crates": 2}
+0x22055b0 1264 1193 l1-shared rmp-serde 1.3.0 collect_seq of ValueState field hvs, sequence of (B20 hash newtype, ()), in UniqueKeyState<VoteGlobalAction, _, B20, ()> (0x22055b0)
+0x223dbe0 1733 1654 abci rmp-serde 1.3.0 collect_seq of spot deploy token_name_to_canonical_deployer, sequence of (TokenName, User) (0x223dbe0)
+exit 0

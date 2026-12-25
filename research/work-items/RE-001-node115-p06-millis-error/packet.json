@@ -1,0 +1,15 @@
+{
+ "id_prefix": "node115-p06-millis-error-",
+ "shard": "research/byte-windows/p06-millis-error.json",
+ "source_kind": "Rust 1.95.0 ThinLTO build of node115-base time::from_unix_millis behind the RE-005 Error model",
+ "min_bytes": 10,
+ "symbol": "millis_time",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x3d4f490": {
+   "instance": "unix milliseconds to NaiveDateTime for the ApproveAgent valid_until parser: Ok(base::time::from_unix_millis(ms)?) into Result<NaiveDateTime, Error>, the anyhow error of invalid_millis becoming Error variant 137 (tag 0x89); Ok is the niche tag 0x1a2",
+   "component": "action-dispatch"
+  }
+ }
+}

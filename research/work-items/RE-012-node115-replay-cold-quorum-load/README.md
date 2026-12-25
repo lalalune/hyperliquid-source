@@ -2,8 +2,8 @@
 
 - Component: `node-runtime` (`node/src/node.rs:1012:9` track_caller read, `node/src/node.rs:1013:14` unwrap).
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Status: **partial**. The model is not byte-equal (967 vs 970 bytes). No byte window is registered and no gate changes.
-  The remaining difference is localized to two causes (below).
+- Status: **partial**. The model has the target length (970 bytes, 184 instructions) but is not byte-equal: one
+  instruction is scheduled differently (below). No byte window is registered and no gate changes.
 
 ## Scope
 
@@ -49,8 +49,8 @@
 `global_constants::STATIC_CONFIG` is the repo reconstructed crate (`src/global-constants`). Every other type and
 callee is a stand-in that reproduces the layout and call form from the observations, not upstream code:
 `read_json_opt` (generic, `#[track_caller]`, two callers), `make_parts` (can unwind, two callers), `ColdQuorum`,
-`Kind` (three variants in the niche order of observation 6), `LivePayload` (its drop can unwind) and `spare` for the
-unknown slot at +0x90. Allocator: tikv-jemallocator. Build flags: `RUSTC_BOOTSTRAP=1 RUSTFLAGS=-Zshare-generics=no`,
+`Kind` (three variants in the niche order of observation 6), `LivePayload` (its drop can unwind; `drop_live` gives its
+drop glue a second caller, a build device, not a claim about the node) and `spare` for the unknown slot at +0x90. Allocator: tikv-jemallocator. Build flags: `RUSTC_BOOTSTRAP=1 RUSTFLAGS=-Zshare-generics=no`,
 rustc 1.95.0, thin LTO, 4 CGUs. Every crate resolves from vendored copies under `src/` (`model/Cargo.lock` has no
 registry sources).
 
@@ -58,7 +58,7 @@ registry sources).
 
 | Body | Target insns | Model insns | Aligned equal (normalized) | Residual hunks | Raw equal |
 | --- | --- | --- | --- | --- | --- |
-| replay cold-quorum load | 184 | 183 | 181 | 4 | no (967 vs 970 bytes) |
+| replay cold-quorum load | 184 | 184 | 183 | 2 | no (970 vs 970 bytes, one instruction moved) |
 
 Normalization masks RIP displacements and direct branch/call targets only; stack offsets, registers and immediates
 are compared. Four mutation controls are rejected. `experiments.py` rebuilds one-change variants; their numbers are
@@ -66,14 +66,18 @@ in `offline.log`.
 
 ## Remaining difference (localized)
 
-1. **Alloc-failure pad drop glue.** #115 inlines `drop_in_place::<ArcInner<_>>` into the pad and calls the payload
-   glue `0x5a50710` with `rsp+0xd0` (computed as `lea r12` before `handle_alloc_error`). The model calls an outlined
-   `drop_in_place::<ArcInner<Option<Inner>>>` with `rsp+0xc0`, because LLVM inlines the stand-in payload glue into
-   the `ArcInner` glue. Whether the payload glue stays outlined depends on the real payload types and their other
-   callers, which the stand-ins do not reproduce. (2 hunks.)
-2. **Scheduling of the `n` reload.** #115 reloads `n` from `rsp+0x10` before copying the config into the `ArcInner`;
-   the model reloads it after. Field-expression order and variant field declaration order did not move it in scratch
-   trials (not logged). (2 hunks, the same instruction moved.)
+1. **Alloc-failure pad drop glue: closed.** #115 inlines `drop_in_place::<ArcInner<_>>` into the pad and calls the
+   payload glue `0x5a50710` with `rsp+0xd0`; the `Live` variant is dropped by a separate function (`0x5a5c000`, a tail
+   jump from `0x5a50710`). The earlier model inlined the `LivePayload` glue (one caller) into the `Kind` glue, so the
+   `ArcInner` glue stayed outlined and the pad called it with `rsp+0xc0`. A second never-inlined user of that glue
+   (`drop_live`) keeps it outlined, and the pad now matches. The experiment "LivePayload drop with one caller" in
+   `offline.log` restores the old form.
+2. **Scheduling of the `n` reload (open).** #115 reloads `n` from `rsp+0x10` between the copy of `c` and the copy of
+   the config into the `ArcInner`; the model reloads it after the config copy. This is the only instruction that
+   differs (2 hunks: one deletion, one insertion). Without effect in scratch builds (not logged): building the variant
+   before `Inner`, `n` first in the variant literal, the whole expression in the return value, `Arc::new` or `Some`
+   first, `c`/`spare`/`n` in a nested struct. Declaring `n` before the config moves `n` to data+0x90 (wrong layout);
+   a tuple variant with a struct payload grows the body to 1,082 bytes; `Option<NonZeroU64>` for `spare` adds a store.
 
 ## Unknowns
 
@@ -84,6 +88,6 @@ in `offline.log`.
 ## Reproduce
 
     bash build.sh OUT
-    python3 -B verify.py --model OUT/hl --check
+    python3 -B verify.py --model OUT/hl --check   (same length and instructions; RIP displacements depend on the path)
     python3 -B verify.py --check
     python3 -B experiments.py OUTDIR

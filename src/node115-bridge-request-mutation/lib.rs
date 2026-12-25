@@ -192,3 +192,37 @@ mod tests {
         }
     }
 }
+
+/// Static inputs to the request wrapper's panic paths, before hooks or unwinding.
+/// The duplicate detail is the formatter's string argument, separate from the
+/// unwrap message. No bytes from inactive fields of the native error are needed.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Diagnostic {
+    pub message: &'static str,
+    pub detail: Option<&'static str>,
+    pub file: &'static str,
+    pub line: u32,
+    pub column: u32,
+}
+
+impl Stop {
+    pub fn diagnostic(self) -> Option<Diagnostic> {
+        let (message, detail, line, column) = match self {
+            Self::BeforeDuplicateUnwrap => (
+                "called `Result::unwrap()` on an `Err` value",
+                Some("Signature tracker value already exists"),
+                145,
+                95,
+            ),
+            Self::BeforeBalancePanic => ("bridge2 withdrawal balance bug", None, 147, 68),
+            Self::AfterAggregateStore => return None,
+        };
+        Some(Diagnostic {
+            message,
+            detail,
+            file: "l1/src/bridge2.rs",
+            line,
+            column,
+        })
+    }
+}

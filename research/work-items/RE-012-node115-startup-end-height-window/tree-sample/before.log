@@ -1,0 +1,11 @@
+   Compiling node115-bulk-path-tree v0.1.0 (src/node115-bulk-path-tree)
+error[E0432]: unresolved imports `node115_bulk_path_tree::HeightError`, `node115_bulk_path_tree::replica_end_height`
+ --> tests/sampling.rs:1:30
+  |
+1 | use node115_bulk_path_tree::{HeightError, Listing, PathTree, replica_end_height};
+  |                              ^^^^^^^^^^^                     ^^^^^^^^^^^^^^^^^^ no `replica_end_height` in the root
+  |                              |
+  |                              no `HeightError` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node115-bulk-path-tree` (test "sampling") due to 1 previous error

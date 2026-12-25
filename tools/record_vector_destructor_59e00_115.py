@@ -24,9 +24,9 @@ Record-vector destructor:
 
 Refcounted release contract (shared by the inlined releases, the
 shared-vector elements and helper 0x5d350c0): a null control
-pointer skips; a count equal to the sentinel 0x100000001 or a
-count of 1 destroys (virtual dispatch); any other count
-decrements. The plain-vs-atomic choice (flag byte at 0x64ed290)
+pointer skips; a count qword equal to the sentinel 0x100000001 or
+a low dword (use count) of 1 destroys (virtual dispatch); any other
+count decrements. The plain-vs-atomic choice (flag byte at 0x64ed290)
 does not change the observable op.
 
 Inputs are abstract: a control pointer is None or its count
@@ -39,6 +39,7 @@ RECORD_STRIDE = 0x300
 DELETE_PLT = 0x63F0D80
 
 MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
 
 
 def _qword(name, value):
@@ -58,7 +59,11 @@ def release(ctrl):
     if ctrl is None:
         return "skip"
     ctrl = _qword("count", ctrl)
-    if ctrl == SENTINEL or ctrl == 1:
+    # Only the sentinel compare is qword-wide. The decrement is
+    # 32-bit (`mov 0x8(%rbx),%eax` / `lock xadd %eax`) and destroys on
+    # `cmp $0x1,%eax` (0x5d59e6e, 0x5d59ead, 0x5d59f5b, 0x5d59fbb;
+    # helper 0x5d350ec), whatever the weak count at +0x0c holds.
+    if ctrl == SENTINEL or (ctrl & MASK32) == 1:
         return "destroy"
     return "decrement"
 
@@ -72,7 +77,12 @@ def _census_heap_elements(elements, seen):
     Malformed elements are left for the caller's own validation.
     """
     for el in elements:
-        if type(el) is dict and el.get("inline") is False:
+        # Only an exact str "inline" key spells the short-form
+        # flag; a respelled key is left for the caller's own
+        # validation to refuse, not censused as a heap slot.
+        if type(el) is dict and any(
+                type(key) is str and key == "inline"
+                for key in el) and el["inline"] is False:
             if id(el) in seen:
                 raise ValueError(
                     "heap string element aliased into two slots")
@@ -91,7 +101,8 @@ def string_vector(elements, buffer_size):
     _census_heap_elements(elements, set())
     ops = []
     for el in elements:
-        if type(el) is not dict or set(el) != {"inline", "capacity"}:
+        if type(el) is not dict or set(el) != {"inline", "capacity"} or any(
+                type(key) is not str for key in el):
             raise ValueError("string element must carry exactly "
                              "'inline' and 'capacity'")
         if type(el["inline"]) is not bool:
@@ -132,15 +143,22 @@ def destroy_record(rec):
     +0x210, +0x1f8, +0x1d8, +0x130 in phase order; "last" is
     phase 13.
     """
+    # A str-subclass key hash/eq-matches a member name, so the
+    # key-set pin alone would read the six members (and the
+    # nested field names below, via .get()) from keys that are
+    # not the documented field names. Only exact str keys spell
+    # them; an absent optional field still spells its skip.
     if type(rec) is not dict or set(rec) != {
-            "inlined", "strings", "helpers", "shared", "plain", "last"}:
+            "inlined", "strings", "helpers", "shared", "plain", "last"} or any(
+            type(key) is not str for key in rec):
         raise ValueError("record must carry exactly its six members")
     for member, fields in (
             ("inlined", {"0x2f8", "0x2e8", "0x298"}),
             ("helpers", {"0x2c0", "0x210", "0x1f8", "0x1d8", "0x130"}),
             ("plain", {"0xb0", "0x70"})):
         if type(rec[member]) is not dict or \
-                not set(rec[member]) <= fields:
+                not set(rec[member]) <= fields or any(
+                    type(key) is not str for key in rec[member]):
             raise ValueError("%s carries an unknown field" % member)
     for member in ("strings", "shared"):
         if type(rec[member]) is not tuple or len(rec[member]) != 2:

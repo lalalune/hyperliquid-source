@@ -1,0 +1,11 @@
+[package]
+name = "cons"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["preserve_order", "raw_value", "unbounded_depth"] }
+hashbrown = { version = "=0.15.2", default-features = false, features = ["inline-more"] }
+indexmap = { version = "=2.7.1", features = ["serde"] }

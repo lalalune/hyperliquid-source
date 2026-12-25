@@ -1,0 +1,233 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-user-states-pretty",
+ "locked": {
+  "serde": "1.0.229",
+  "serde_core": "1.0.229",
+  "serde_json": "1.0.154",
+  "indexmap": "2.10.0",
+  "itoa": "1.0.11",
+  "tikv-jemallocator": "0.6.0"
+ },
+ "windows": [
+  {
+   "id": "node115-risk-clearinghouse-pretty-4482170",
+   "function": "<Clearinghouse as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book13clearinghouse1__NtB5_13ClearinghouseNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1Y_15PrettyFormatterEEB7_",
+   "start": "0x4482170",
+   "component": "risk",
+   "role": "Clearinghouse pretty JSON writer (19 fields: meta, user_states, oracle, total_net_deposit, ... isolated_oracle, moh, znfn)",
+   "attribution": "Writes the Clearinghouse keys meta, user_states, oracle, total_net_deposit, total_non_bridge_deposit, perform_auto_deleveraging, adl_shortfall_remaining, bridge2_withdraw_fee, daily_exchange_scaled_and_raw_vlms, halted_assets, override_max_signed_distances_from_oracle, max_withdraw_leverage, last_set_global_time, lnsgt, usdc_ntl_scale, isolated_external, isolated_oracle, moh, znfn (the field set of the RE-001 state readers Clearinghouse model); calls the UserStates writer 0x446b620 for user_states."
+  },
+  {
+   "id": "node115-risk-user-states-pretty-446b620",
+   "function": "<UserStates as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8trackerss4_1__NtB5_10UserStatesNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1S_15PrettyFormatterEEB7_",
+   "start": "0x446b620",
+   "component": "risk",
+   "role": "Clearinghouse UserStates pretty JSON writer (user_to_state, users_with_positions, check_all_users_for_liquidatables, asset_to_oi_szi, open_order_tracker, ar)",
+   "attribution": "Writes the UserStates keys user_to_state, users_with_positions, check_all_users_for_liquidatables, asset_to_oi_szi, open_order_tracker, ar; only caller 0x4482279 in the Clearinghouse writer 0x4482170 (key user_states)."
+  },
+  {
+   "id": "node115-risk-cum-funding-pretty-448b410",
+   "function": "<CumFunding as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book7funding1__NtB5_10CumFundingNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1O_15PrettyFormatterEEB7_",
+   "start": "0x448b410",
+   "component": "risk",
+   "role": "Position CumFunding pretty JSON writer (a, o, c; each skipped when zero)",
+   "attribution": "Writes the CumFunding keys a, o, c (all_time, since_open, since_change of the RE-001 Position model), each an i64 through serialize_i64 0x41d5380; only caller 0x448b0c3 in the Position writer 0x448ae20 (key f)."
+  },
+  {
+   "id": "node115-risk-perp-user-state-pretty-3beac00",
+   "function": "<PerpUserState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8trackerss2_1__NtB5_13PerpUserStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x3beac00",
+   "component": "risk",
+   "role": "Perp UserState pretty JSON writer (u, p, D, l, S, r; each skipped when equal to its default)",
+   "attribution": "Writes the perp UserState keys u (i64 through serialize_i64 0x41d5380), p (PositionMap writer 0x4206910), D (entry 0x464d090), l (chrono NaiveDateTime through collect_str 0x4592eb0), S (ScaledAndRawVlm writer 0x36752b0), r (u64 entry 0x465f980); skip tests call L1Map eq 0x3d24a20 and 0x3d22800 and compare the date field with the epoch 0xf6401a; only caller 0x466425d in the user_to_state entry 0x4663f30 called by the UserStates writer 0x446b620."
+  },
+  {
+   "id": "node115-risk-perp-user-state-pretty-4d6fee0",
+   "function": "<PerpUserState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8trackerss2_1__NtB5_13PerpUserStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x4d6fee0",
+   "component": "risk",
+   "role": "Perp UserState pretty JSON writer (u, p, D, l, S, r; each skipped when equal to its default), second instance",
+   "attribution": "Second instance of the same writer (same shape, 1790 B), calling the same callee kinds at other addresses: L1Map eq 0x4e05fe0 and 0x4e076b0, serialize_key 0x510d230, serialize_i64 0x51325f0, PositionMap writer 0x517ce20, ScaledAndRawVlm writer 0x4d77590."
+  },
+  {
+   "id": "node115-risk-outcome-spec-pretty-4490790",
+   "function": "<OutcomeSpec as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book7outcomes_1__NtB5_11OutcomeSpecNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1R_15PrettyFormatterEEB7_",
+   "start": "0x4490790",
+   "component": "risk",
+   "role": "Outcome spec pretty JSON writer (r, n, d, k; type name inferred)",
+   "attribution": "Writes the keys r (TemplateRole writer 0x4490a70: StandaloneOutcome {side_names}, Question, QuestionOutcome {parent}), n and d (String entry 0x4663600, fields +0 and +0x18), k (entry 0x466a8c0, field +0x30, a tree-or-deque map); r lives at +0x50. Only caller 0x46002ee in the pretty tree-or-deque collect_seq 0x45ffef0, so it is the value type of an L1Map. The type name OutcomeSpec is inferred from the TemplateRole variants; the key set and offsets are observed."
+  },
+  {
+   "id": "node115-risk-outcome-spec-pretty-547c280",
+   "function": "<OutcomeSpec as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book7outcomes_1__NtB5_11OutcomeSpecNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1R_15PrettyFormatterEEB7_",
+   "start": "0x547c280",
+   "component": "risk",
+   "role": "Outcome spec pretty JSON writer (r, n, d, k; type name inferred), second instance",
+   "attribution": "Second instance of the 0x4490790 writer (same shape, 451 B) calling the same callee kinds at other addresses: serialize_key 0x510d230, TemplateRole writer 0x547cd90, String entry 0x509b8a0, map entry 0x506dde0, SerializeStruct::end 0x5672c70; only caller 0x50467ae."
+  },
+  {
+   "id": "node115-exchange-outcome-deployer-pretty-3c0ab30",
+   "function": "<DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8deployers0_1__NtB5_13DeployerStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x3c0ab30",
+   "component": "exchange",
+   "role": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred)",
+   "attribution": "Writes the keys at (+0x40, in place), ndo (+0x38), vnm (+0), a (+0x4c) and sd (+0x18) of the outcome deployer row, the same field set as the MessagePack writer 0x3c0ad30 (RE-010-i3919-outcome-deployer-serialize). Callees: serialize_key 0x4713ba0, Time writer 0x4592eb0, u64 entry 0x4648c20, String entry 0x4663600, bool entry 0x4649840, sd serialize_field 0x3d2d520, SerializeStruct::end 0x3d2dd80; only caller 0x461819d."
+  },
+  {
+   "id": "node115-exchange-outcome-deployer-pretty-275af60",
+   "function": "<DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8deployers0_1__NtB5_13DeployerStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x275af60",
+   "component": "exchange",
+   "role": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), second instance",
+   "attribution": "Writes the keys at (+0x40, in place), ndo (+0x38), vnm (+0), a (+0x4c) and sd (+0x18) of the outcome deployer row, the same field set as the MessagePack writer 0x3c0ad30 (RE-010-i3919-outcome-deployer-serialize). Callees: serialize_key 0x26077c0, Time writer 0x2506190, u64 entry 0x2590810, String entry 0x25a0750, bool entry 0x25a2440, sd serialize_field 0x282d330, SerializeStruct::end 0x282d950; only caller 0x256264d."
+  },
+  {
+   "id": "node115-exchange-outcome-deployer-pretty-4d7b7d0",
+   "function": "<DeployerState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book8deployers0_1__NtB5_13DeployerStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1V_15PrettyFormatterEEB7_",
+   "start": "0x4d7b7d0",
+   "component": "exchange",
+   "role": "Outcome deployer row pretty JSON writer (at, ndo, vnm, a, sd; type name inferred), third instance",
+   "attribution": "Writes the keys at (+0x40, in place), ndo (+0x38), vnm (+0), a (+0x4c) and sd (+0x18) of the outcome deployer row, the same field set as the MessagePack writer 0x3c0ad30 (RE-010-i3919-outcome-deployer-serialize). Callees: serialize_key 0x510d230, Time writer 0x4fcd720, u64 entry 0x507d670, String entry 0x509b8a0, bool entry 0x5072220, sd serialize_field 0x4e0a900, SerializeStruct::end 0x4e0b200; only caller 0x505457d."
+  },
+  {
+   "id": "node115-exchange-reserve-accumulator-pretty-420f0c0",
+   "function": "<ReserveAccumulator as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book7reserves1_1__NtB5_18ReserveAccumulatorNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1Z_15PrettyFormatterEEB7_",
+   "start": "0x420f0c0",
+   "component": "exchange",
+   "role": "ReserveAccumulator pretty JSON writer (spot, order_ntl, max_px, ema)",
+   "attribution": "Writes the keys spot (+0x30, in place through the argument-promoted serialize_u64 0x4504e20), order_ntl (+0x38, u64 entry 0x4649110), max_px (+0x40, f64 entry 0x4643ed0) and ema (+0, EmaTrackerCompact writer 0x3bf10b0), the field set of the ReserveAccumulator MessagePack writers (RE-008-node115-reserve-accumulator-serialize, component exchange). Other callees: serialize_key 0x4713ba0, SerializeStruct::end 0x4308380; only caller 0x45ff33d in 0x45fef80."
+  },
+  {
+   "id": "node115-risk-perp-meta-pretty-3c40400",
+   "function": "<PerpMeta as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book4metas4_1__NtB5_8PerpMetaNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1L_15PrettyFormatterEEB7_",
+   "start": "0x3c40400",
+   "component": "risk",
+   "role": "Clearinghouse meta (PerpMeta) pretty JSON writer (universe, pdi, marginTableIdToMarginTable, collateralToken, collateralTokenName)",
+   "attribution": "Writes the keys universe (+0, Vec entry 0x4642890), pdi (+0x50, in place through the argument-promoted serialize_u64 0x4504e20), marginTableIdToMarginTable (+0x30, map entry 0x46495e0), collateralToken (+0x58, entry 0x4646890) and collateralTokenName (+0x18, String entry 0x4647370); serialize_key 0x4713ba0, SerializeStruct::end 0x3d2dd80. Only caller 0x4482213 in the Clearinghouse writer 0x4482170 (key meta)."
+  },
+  {
+   "id": "node115-pretty-deque-u64-element-3d53640",
+   "function": "<&mut {closure in serde_core::ser::Serializer::collect_seq<&VecDeque<Qid>>} as core::ops::FnMut<(Qid,)>>::call_mut (pretty JSON element writer of a u64 newtype deque)",
+   "symbol": "_RNvXs1_NtNtNtCs_4core3ops8function5implsQNCINvNvNtNtNtNtBb_4iter6traits8iterator8Iterator12try_for_each4callRNtNtCs_4book4qids3QidINtNtBb_6result6ResultuNtNtCs_10serde_json5error5ErrorENCINvYQINtNtB2R_3ser10SerializerQINtNtCs_5alloc3vec3VechENtB3E_15PrettyFormatterENtNtCs_10serde_core3ser10Serializer11collect_seqRINtNtNtB46_11collections9vec_deque8VecDequeB1U_EE0E0INtB7_5FnMutTuB1T_EE8call_mutB1Y_",
+   "start": "0x3d53640",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "role": "collect_seq element closure of a pretty JSON u64 newtype deque (element type not established)",
+   "attribution": "Writes newline or comma-newline and the indent, then one u64 through the argument-promoted serialize_u64 0x37be790 (writer, value) and sets has_value; same shape as the registered sibling 0x3d53940 (RE-001-node115-pretty-deque-ids), which calls 0x3d169d0 instead. Callers 0x4665c8c and 0x4665ccf in the deque entry 0x4665b40."
+  },
+  {
+   "id": "node115-pretty-deque-u64-element-3d534c0",
+   "function": "<&mut {closure in serde_core::ser::Serializer::collect_seq<&VecDeque<Qid>>} as core::ops::FnMut<(Qid,)>>::call_mut (pretty JSON element writer of a u64 newtype deque)",
+   "symbol": "_RNvXs1_NtNtNtCs_4core3ops8function5implsQNCINvNvNtNtNtNtBb_4iter6traits8iterator8Iterator12try_for_each4callRNtNtCs_4book4qids3QidINtNtBb_6result6ResultuNtNtCs_10serde_json5error5ErrorENCINvYQINtNtB2R_3ser10SerializerQINtNtCs_5alloc3vec3VechENtB3E_15PrettyFormatterENtNtCs_10serde_core3ser10Serializer11collect_seqRINtNtNtB46_11collections9vec_deque8VecDequeB1U_EE0E0INtB7_5FnMutTuB1T_EE8call_mutB1Y_",
+   "start": "0x3d534c0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "role": "collect_seq element closure of a pretty JSON u64 newtype deque, second instance (element type not established)",
+   "attribution": "Same shape as 0x3d53640, calling the u64 writer copy 0x43cdf40. Callers 0x461523c and 0x461526f in the deque entry 0x4615140."
+  },
+  {
+   "id": "node115-orderbook-priority-key-pretty-4494d10",
+   "function": "<PriorityKey as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book4prios_1__NtB5_11PriorityKeyNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1O_15PrettyFormatterEEB7_",
+   "start": "0x4494d10",
+   "component": "orderbook",
+   "role": "Order-book PriorityKey pretty JSON writer (r, o)",
+   "attribution": "Writes the keys r (+8, through the out-of-line PriorityRate writer 0x4221260 with the field pointer and the serializer, result checked) and o (+0, in place through the argument-promoted serialize_u64 0x37be790), then ends the object inline; serialize_key 0x4713ba0. Callers 0x4496677 in the PriorityDequeEntry writer 0x4496550 (orderbook, RE-002-node115-trading-state-encoders, whose PriorityKey { r: PriorityRate, o: Oid } this follows) and 0x45f823d in 0x45f7f30."
+  },
+  {
+   "id": "node115-risk-open-order-perp-data-pretty-4484470",
+   "function": "<PerpData as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book11open_orders1__NtB5_8PerpDataNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB7_",
+   "start": "0x4484470",
+   "component": "risk",
+   "role": "Open-order tracker PerpData pretty JSON writer (n, s, P, p, l; n, s and P skipped when zero)",
+   "attribution": "Writes the keys n (+8, 16 bytes, entry 0x4656720), s (+0x18, 16 bytes, entry 0x464b6d0), P (+0x28, i64 in place through serialize_i64 0x41d5380), p (+0, price entry 0x464a3c0) and l (+0x30, u32 entry 0x4648d30); serialize_key 0x4713ba0. Only caller 0x466803d in the user_to_data entry 0x4667d20 of the open-order tracker (UserStates key open_order_tracker)."
+  },
+  {
+   "id": "node115-risk-open-order-perp-data-pretty-517d8b0",
+   "function": "<PerpData as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book11open_orders1__NtB5_8PerpDataNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB7_",
+   "start": "0x517d8b0",
+   "component": "risk",
+   "role": "Open-order tracker PerpData pretty JSON writer, second instance",
+   "attribution": "Second instance of the same writer (same shape, 819 B), calling the same callee kinds at other addresses: serialize_key 0x510d230, serialize_i64 0x51325f0, entries 0x508dce0, 0x5096e90, 0x5079bc0, 0x5086250. Only caller 0x50004ec in 0x50001f0."
+  },
+  {
+   "id": "node115-staking-row-cme-pretty-4222950",
+   "function": "<StakeRow as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> (type name inferred)",
+   "symbol": "_RINvXNvNtCs_4book3stks0_1__NtB5_8StakeRowNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1K_15PrettyFormatterEEB7_",
+   "start": "0x4222950",
+   "component": "staking",
+   "role": "Staking sequence element pretty JSON writer (keys c, m, e; type name not established)",
+   "attribution": "Writes the keys c (+0) and m (+8) through the shared entry 0x46505b0 and e (+0x10) in place through the argument-promoted serialize_u64 0x4504e20, then ends the object inline (extend_from_slice 0x3d984d0); serialize_key 0x4713ba0. Only caller: the collect_seq 0x4622c10, reached from the entry 0x466aac0 of the staking writer 0x4223ef0 (registered under staking)."
+  },
+  {
+   "id": "node115-orderbook-book-pretty-38ccce0",
+   "function": "<Book<K, V, O, A, U> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book5obooksd_1__INtB5_4BookNtB5_4PKeyNtB5_5LevelNtB5_5OrderNtB5_5AssetyENtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB2s_15PrettyFormatterEEB7_",
+   "start": "0x38ccce0",
+   "component": "orderbook",
+   "role": "Order-book Book pretty JSON writer (halfs, oid_to_key, cloid_tracker, bod, asset, user_states, last_trade_px, total_sz)",
+   "attribution": "Callees in this copy: halfs entry 0x4654660, oid_to_key entry 0x4669a80, BookOrders writer 0x4217f90, asset entry 0x46459a0, user_states serialize_field 0x3918370. Only caller 0x45f7d5f in the serialize_entry 0x45f7bf0. Writes the keys halfs (+0, the [Levels; 2] serialize_entry), oid_to_key (SeqMap<u64, usize> entry), cloid_tracker (CloidTracker writer 0x434e0d0), bod (BookOrders writer), asset (entry), user_states (L1Map serialize_field), last_trade_px (Px entry 0x464a3c0) and total_sz (u64 entry 0x4646890), then SerializeStruct::end 0x3918430; serialize_key 0x4713ba0. Book layout follows RE-007-node115-dex-book-ctor-match. The model has two instances of a generic Book<K, V, O, A, U> whose bodies compile to the same bytes; which concrete book type (perp or spot) each target copy serves is not established, so the instance named for each window is a choice."
+  },
+  {
+   "id": "node115-orderbook-book-pretty-38cd8c0",
+   "function": "<Book<K, V, O, A, U> as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book5obooksd_1__INtB5_4BookNtB5_5PKey2NtB5_6Level2NtB5_6Order2NtNtB7_4prio6Cloid2xENtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB2D_15PrettyFormatterEEB7_",
+   "start": "0x38cd8c0",
+   "component": "orderbook",
+   "role": "Order-book Book pretty JSON writer (halfs, oid_to_key, cloid_tracker, bod, asset, user_states, last_trade_px, total_sz), second instance",
+   "attribution": "Callees in this copy: halfs entry 0x464be20, oid_to_key entry 0x4669a80, BookOrders writer 0x4218880, asset entry 0x464cc40, user_states serialize_field 0x39183f0. Only caller 0x461591f in the serialize_entry 0x46157b0. Writes the keys halfs (+0, the [Levels; 2] serialize_entry), oid_to_key (SeqMap<u64, usize> entry), cloid_tracker (CloidTracker writer 0x434e0d0), bod (BookOrders writer), asset (entry), user_states (L1Map serialize_field), last_trade_px (Px entry 0x464a3c0) and total_sz (u64 entry 0x4646890), then SerializeStruct::end 0x3918430; serialize_key 0x4713ba0. Book layout follows RE-007-node115-dex-book-ctor-match. The model has two instances of a generic Book<K, V, O, A, U> whose bodies compile to the same bytes; which concrete book type (perp or spot) each target copy serves is not established, so the instance named for each window is a choice."
+  },
+  {
+   "id": "node115-risk-reference-oracle-pretty-3670400",
+   "function": "<ReferenceOracle as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book4refos5_1__NtB5_15ReferenceOracleNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1T_15PrettyFormatterEEB7_",
+   "start": "0x3670400",
+   "component": "risk",
+   "role": "Reference-oracle state pretty JSON writer (ktm, utl, roc, pxdg)",
+   "attribution": "Only caller 0x38b8cd7 in the registered risk OracleState writer 0x38b8ba0 (node115-fp-ser4-risk-38b8ba0), which is why the window is risk and not serde_json (owners.tsv locates it there by address only). Writes the keys ktm (+0, out-of-line serialize_entry 0x46683d0, 1 caller) and utl (+0x20, serialize_entry 0x4665020, 2 callers), then roc (+0x40) and pxdg (+0x78) through serialize_key 0x4713ba0, an inline :  and their out-of-line Serialize (0x4207c20, 0x3c6e510); pxdg is skipped when the word at +0x90 is zero; end 0x37ba8a0. Field types are layout stand-ins: ktm and utl are L1Map-shaped (an upstream generic map whose writer is inlined into its entry), roc and pxdg derived structs with a second caller from RefoCompany. The real field types are not recovered."
+  },
+  {
+   "id": "node115-staking-epoch-tracker-pretty-36c6290",
+   "function": "<EpochTracker as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book6epochss6_1__NtB5_12EpochTrackerNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1S_15PrettyFormatterEEB7_",
+   "start": "0x36c6290",
+   "component": "staking",
+   "role": "Staking epoch tracker pretty JSON writer (epoch_states, active_epoch, cur_epoch_state, cur_epoch, epoch_duration_seconds, allowed_validators)",
+   "attribution": "Only caller 0x3d2d42a in the serialize_field wrapper 0x3d2d3d0 (called from 0x3c2f733). Writes epoch_states (+0, out-of-line entry 0x4648100 that inlines an L1Map writer), active_epoch (+0x58) and cur_epoch (+0x60) in place through serialize_u64 0x43cdf40, cur_epoch_state (+0x20) through the EpochState writer 0x36c6dc0 (registered as staking by RE-002-i3929-p12-trading-state-rematch), and epoch_duration_seconds (+0x50) and allowed_validators (+0x68) through the out-of-line serialize_field calls 0x37ba820 and 0x37ba420; end 0x37ba8a0. epoch_duration_seconds is NonZeroU64: with u64 rustc places it after cur_epoch, the observed offset needs a niche. Validator, ValidatorState and the L1Map key type are stand-ins; EpochCount/EpochCompany and NzCompany are harness companions."
+  },
+  {
+   "id": "node115-staking-epoch-state-pretty-36c6dc0",
+   "function": "<EpochState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book6epochss5_1__NtB5_10EpochStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1Q_15PrettyFormatterEEB7_",
+   "start": "0x36c6dc0",
+   "component": "staking",
+   "role": "Staking EpochState pretty JSON writer (validator_states, start_time); registered first by RE-002-i3929-p12-trading-state-rematch, not registered here",
+   "attribution": "Callers 0x36c63bb (EpochTracker writer) and 0x463154d (the epoch_states element writer). Writes validator_states (+0, out-of-line entry 0x4661eb0) and start_time (+0x20, chrono NaiveDateTime through collect_str 0x4592eb0)."
+  },
+  {
+   "id": "node115-exchange-pt-state-pretty-3bf00b0",
+   "function": "<GpState as serde_core::ser::Serialize>::serialize::<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>>",
+   "symbol": "_RINvXNvNtCs_4book3gpxs8_1__NtB5_7GpStateNtNtCs_10serde_core3ser9Serialize9serializeQINtNtCs_10serde_json3ser10SerializerQINtNtCs_5alloc3vec3VechENtB1J_15PrettyFormatterEEB7_",
+   "start": "0x3bf00b0",
+   "component": "exchange",
+   "role": "Pretty JSON writer of the Exchange state field pt (keys gpa, gpc, pgp, prp, mdb); the type name GpState is a stand-in",
+   "attribution": "Only caller 0x3d2d77a in the serialize_field wrapper 0x3d2d720 (key pt), whose only caller 0x3c2fcf5 is in the registered exchange ExchangeState writer 0x3c2f460 (node115-fp-ser4-exchange-3c2f460), so the window is exchange (it was on the vendored-crates-lead/p16 lists by address). Writes gpa (+0x88, out-of-line entry 0x4663510: null when the first word is i64::MIN, else the sequence writer 0x45fa980), gpc (+0xa0, inline key, writer 0x3bf0420 with key gm through the u64 entry 0x4648c20), pgp (+0x40, out-of-line entry 0x46626a0, a User-keyed sequence), prp (+0, inline key, writer 0x3bef4a0 with keys d, D, r (f64 entry 0x4643ed0), b, A (Option<f64> entry 0x46676a0) and a (bool entry 0x4649840)) and mdb (+0xa8, shared u64 entry 0x46505b0); end 0x3d2dd80. Field types follow the callee kinds; GpaRow and PgpRow are stand-ins and GpxCompany a harness companion."
+  }
+ ]
+}

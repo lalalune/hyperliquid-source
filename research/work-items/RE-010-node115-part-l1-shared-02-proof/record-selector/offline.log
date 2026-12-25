@@ -1,0 +1,422 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+pyelftools 0.33
+3a11635910e441de105f0403bafd4b6e65c683d40770afcae9d80c3ab3ba2cea  research/work-items/RE-010-node115-part-l1-shared-02-proof/record-selector/../verify.py
+2760cd52cc2cdbcd2b79614dc2fec21a3cbe4fd005b646be44acf1bba74e4860  src/node115-event-context-id/lib.rs
+bc6605096009c75057fe99e5b6489020fe86e3746dda9f3c0c9040ddba027b6e  src/node115-event-context-id/paired.rs
+6cc33ae80375a7e70101eac60c990fd47013107f58e80c1ad1d4cafec6bae5d8  src/node115-event-context-id/Cargo.lock
+ae9eb5063db9fbffde87a6af3135cdd1315761fc80e4624dba7a553c3bd574ac  src/node115-event-context-id/tests/behavior_emulation_115.rs
+87f00ea49ce7274926710b507e904ac35c3414887686f1673c4041564c76fa35  research/work-items/RE-010-node115-l1-shared-behavior-emulation/vectors.tsv
+RE-010 #3914 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+FDE 0x1108214 [0x23e88a0,0x23ea307)
+calls 0x23e8fb4 0x23e90d2 mode=0xb9a r14+0x58 join=0x23e94ad
+selector 0x23e8f70 ['rdx', 'rbx', 'r13'] ['high', 'index', 'state'] reachable 1083 / 1237
+0x23e88b1 4d89cd mov r13, r9 {'r13': 'state'}
+0x23e88b4 4d89c6 mov r14, r8 {'r14': 'record'}
+0x23e8971 49bf0000000000000080 movabs r15, 0x8000000000000000 {'r15': 'high'}
+0x23e8a52 4c89742468 mov qword ptr [rsp + 0x68], r14 {104: 'record'}
+0x23e8a6e 498b1e mov rbx, qword ptr [r14] {'rbx': 'index'}
+0x23e8a8a 4c89f2 mov rdx, r14 {'rdx': 'record'}
+0x23e8b08 4c89ee mov rsi, r13 {'rsi': 'state'}
+0x23e8b10 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23e8b96 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23e8bd1 48895c2418 mov qword ptr [rsp + 0x18], rbx {24: 'index'}
+0x23e8c08 488b5c2418 mov rbx, qword ptr [rsp + 0x18] {'rbx': 'index'}
+0x23e8c4b 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23e8c5a 4889942468010000 mov qword ptr [rsp + 0x168], rdx {360: 'high'}
+0x23e8c62 498b1e mov rbx, qword ptr [r14] {'rbx': 'index'}
+0x23e8c70 488b442468 mov rax, qword ptr [rsp + 0x68] {'rax': 'record'}
+0x23e8e57 4c8b742468 mov r14, qword ptr [rsp + 0x68] {'r14': 'record'}
+0x23e8e8d 4d89e9 mov r9, r13 {'r9': 'state'}
+0x23e8e95 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23e8eb5 4889d8 mov rax, rbx {'rax': 'index'}
+0x23e8ecf 48895c2418 mov qword ptr [rsp + 0x18], rbx {24: 'index'}
+0x23e8ee2 4889d7 mov rdi, rdx {'rdi': 'high'}
+0x23e8eed 48895c2418 mov qword ptr [rsp + 0x18], rbx {24: 'index'}
+0x23e8f6b 488b5c2418 mov rbx, qword ptr [rsp + 0x18] {'rbx': 'index'}
+0x23e8f70 488d041a lea rax, [rdx + rbx] {}
+0x23e8fb4 e8474ce301 call 0x421dc00 {}
+0x23e8fc2 4c89f1 mov rcx, r14 {'rcx': 'record'}
+0x23e9008 48895c2418 mov qword ptr [rsp + 0x18], rbx {24: 'index'}
+0x23e900d 4989d9 mov r9, rbx {'r9': 'index'}
+0x23e904c 4889d0 mov rax, rdx {'rax': 'high'}
+0x23e90b6 4d8b4658 mov r8, qword ptr [r14 + 0x58] {'r8': 'extra'}
+0x23e90d2 e8294be301 call 0x421dc00 {}
+0x23e92b6 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23e93e0 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23e954c 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23e9556 4889442440 mov qword ptr [rsp + 0x40], rax {64: 'high'}
+0x23e9568 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23e95a0 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23e95c2 4889442440 mov qword ptr [rsp + 0x40], rax {64: 'high'}
+0x23e95d2 488b4c2418 mov rcx, qword ptr [rsp + 0x18] {'rcx': 'index'}
+0x23e95f3 498b06 mov rax, qword ptr [r14] {'rax': 'index'}
+0x23e95f6 4889442418 mov qword ptr [rsp + 0x18], rax {24: 'index'}
+0x23e9605 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23e961e 4989d6 mov r14, rdx {'r14': 'high'}
+0x23e9676 4c89f0 mov rax, r14 {'rax': 'record'}
+0x23e9713 488b4c2418 mov rcx, qword ptr [rsp + 0x18] {'rcx': 'index'}
+0x23e99e6 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23e9a3c 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23e9b0a 48b90000000000000080 movabs rcx, 0x8000000000000000 {'rcx': 'high'}
+0x23e9bf6 488b442468 mov rax, qword ptr [rsp + 0x68] {'rax': 'record'}
+0x23e9e95 4c8b742468 mov r14, qword ptr [rsp + 0x68] {'r14': 'record'}
+0x23e9f3d 4c8b742468 mov r14, qword ptr [rsp + 0x68] {'r14': 'record'}
+0x23e9f94 4c89ea mov rdx, r13 {'rdx': 'state'}
+0x23ea003 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23ea029 4c8b742468 mov r14, qword ptr [rsp + 0x68] {'r14': 'record'}
+rejected high ['0x23e8973', '0x23e8b12', '0x23e8b98', '0x23e8c4d', '0x23e8e97', '0x23e92b8', '0x23e93e2', '0x23e954e', '0x23e956a', '0x23e95a2', '0x23e9607', '0x23e99e8', '0x23e9a3e', '0x23e9b0c', '0x23ea005']
+rejected extra ['0x23e90b9']
+FDE 0x1108268 [0x23ea310,0x23ebe9f)
+calls 0x23eaa34 0x23eaba0 mode=0xb9a rax+0x58 join=0x23eaf68
+selector 0x23ea9e9 ['rdx', 'r14', 'r15'] ['high', 'index', 'state'] reachable 1125 / 1284
+0x23ea321 4d89cf mov r15, r9 {'r15': 'state'}
+0x23ea324 4d89c6 mov r14, r8 {'r14': 'record'}
+0x23ea3d9 49bd0000000000000080 movabs r13, 0x8000000000000000 {'r13': 'high'}
+0x23ea4bb 4c89742448 mov qword ptr [rsp + 0x48], r14 {72: 'record'}
+0x23ea4cc 498b1e mov rbx, qword ptr [r14] {'rbx': 'index'}
+0x23ea4ea 4c89f2 mov rdx, r14 {'rdx': 'record'}
+0x23ea565 4c89fe mov rsi, r15 {'rsi': 'state'}
+0x23ea56d 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23ea625 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23ea663 48895c2418 mov qword ptr [rsp + 0x18], rbx {24: 'index'}
+0x23ea69a 488b5c2418 mov rbx, qword ptr [rsp + 0x18] {'rbx': 'index'}
+0x23ea6d8 4889942458010000 mov qword ptr [rsp + 0x158], rdx {344: 'high'}
+0x23ea6e0 498b1e mov rbx, qword ptr [r14] {'rbx': 'index'}
+0x23ea6ee 488b442448 mov rax, qword ptr [rsp + 0x48] {'rax': 'record'}
+0x23ea8d5 4c8b742448 mov r14, qword ptr [rsp + 0x48] {'r14': 'record'}
+0x23ea908 4d89f9 mov r9, r15 {'r9': 'state'}
+0x23ea910 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23ea92b 4889d8 mov rax, rbx {'rax': 'index'}
+0x23ea95b 4889d5 mov rbp, rdx {'rbp': 'high'}
+0x23ea96c 48895c2418 mov qword ptr [rsp + 0x18], rbx {24: 'index'}
+0x23ea9e4 4c8b742418 mov r14, qword ptr [rsp + 0x18] {'r14': 'index'}
+0x23ea9e9 4a8d0432 lea rax, [rdx + r14] {}
+0x23eaa34 e8c731e301 call 0x421dc00 {}
+0x23eaa3e 48895c2418 mov qword ptr [rsp + 0x18], rbx {24: 'index'}
+0x23eaa4c 4c89f1 mov rcx, r14 {'rcx': 'record'}
+0x23eab19 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23eab7f 488b442448 mov rax, qword ptr [rsp + 0x48] {'rax': 'record'}
+0x23eab84 4c8b4058 mov r8, qword ptr [rax + 0x58] {'r8': 'extra'}
+0x23eaba0 e85b30e301 call 0x421dc00 {}
+0x23ead7c 49bc0000000000000080 movabs r12, 0x8000000000000000 {'r12': 'high'}
+0x23eb04c 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23eb056 4889442430 mov qword ptr [rsp + 0x30], rax {48: 'high'}
+0x23eb068 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23eb07d 488b442448 mov rax, qword ptr [rsp + 0x48] {'rax': 'record'}
+0x23eb0a5 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x23eb0c4 4889442430 mov qword ptr [rsp + 0x30], rax {48: 'high'}
+0x23eb0d1 488b4c2418 mov rcx, qword ptr [rsp + 0x18] {'rcx': 'index'}
+0x23eb0f5 498b06 mov rax, qword ptr [r14] {'rax': 'index'}
+0x23eb0fc 4889442418 mov qword ptr [rsp + 0x18], rax {24: 'index'}
+0x23eb107 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x23eb120 4989d6 mov r14, rdx {'r14': 'high'}
+0x23eb16f 4c89f0 mov rax, r14 {'rax': 'record'}
+0x23eb210 488b4c2418 mov rcx, qword ptr [rsp + 0x18] {'rcx': 'index'}
+0x23eb4a3 49bc0000000000000080 movabs r12, 0x8000000000000000 {'r12': 'high'}
+0x23eb6d1 488b442448 mov rax, qword ptr [rsp + 0x48] {'rax': 'record'}
+0x23eba09 4c8b742448 mov r14, qword ptr [rsp + 0x48] {'r14': 'record'}
+0x23eba5e 4c89fa mov rdx, r15 {'rdx': 'state'}
+0x23ebad8 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+rejected high ['0x23ea3db', '0x23ea56f', '0x23ea627', '0x23ea912', '0x23eab1b', '0x23ead7e', '0x23eb04e', '0x23eb06a', '0x23eb0a7', '0x23eb109', '0x23eb4a5', '0x23ebada']
+rejected extra ['0x23eab87']
+FDE 0x138a644 [0x58fabd0,0x58fc76e)
+calls 0x58fb3ed 0x58fb7d3 mode=0x170a rax+0x58 join=0x58fb8dc
+selector 0x58fb3a8 ['rbx', 'r13', 'rbp'] ['high', 'index', 'state'] reachable 1191 / 1333
+0x58fabe1 4c89cd mov rbp, r9 {'rbp': 'state'}
+0x58fac9c 49bf0000000000000080 movabs r15, 0x8000000000000000 {'r15': 'high'}
+0x58fad7a 4c89442418 mov qword ptr [rsp + 0x18], r8 {24: 'record'}
+0x58fad91 4d8b28 mov r13, qword ptr [r8] {'r13': 'index'}
+0x58fadd4 4d89fb mov r11, r15 {'r11': 'high'}
+0x58fae29 4889ee mov rsi, rbp {'rsi': 'state'}
+0x58fae31 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58fae5a 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58faea2 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58faeb0 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58faecd 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58faf25 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58faf2a 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58faf34 48899c2468010000 mov qword ptr [rsp + 0x168], rbx {360: 'high'}
+0x58faf3c 4d8b2c24 mov r13, qword ptr [r12] {'r13': 'index'}
+0x58faf88 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58fafdb 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58fb1b4 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58fb1e9 4989e9 mov r9, rbp {'r9': 'state'}
+0x58fb1f1 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58fb209 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58fb215 4c89e8 mov rax, r13 {'rax': 'index'}
+0x58fb22b 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58fb23d 4989df mov r15, rbx {'r15': 'high'}
+0x58fb25d 4c89e1 mov rcx, r12 {'rcx': 'record'}
+0x58fb296 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58fb29b 4c89ee mov rsi, r13 {'rsi': 'index'}
+0x58fb2e9 4989de mov r14, rbx {'r14': 'high'}
+0x58fb2f1 4889d9 mov rcx, rbx {'rcx': 'high'}
+0x58fb31e 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58fb32e 488b4c2418 mov rcx, qword ptr [rsp + 0x18] {'rcx': 'record'}
+0x58fb3a8 4a8d042b lea rax, [rbx + r13] {}
+0x58fb3af 4d89ec mov r12, r13 {'r12': 'index'}
+0x58fb3ed e80e2892fe call 0x421dc00 {}
+0x58fb47a 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58fb619 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58fb749 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58fb7b3 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58fb7b8 4c8b4058 mov r8, qword ptr [rax + 0x58] {'r8': 'extra'}
+0x58fb7d3 e8282492fe call 0x421dc00 {}
+0x58fb7ed 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58fb800 4d8b2c24 mov r13, qword ptr [r12] {'r13': 'index'}
+0x58fb80f 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x58fb82c 4889542470 mov qword ptr [rsp + 0x70], rdx {112: 'high'}
+0x58fb83f 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58fb96e 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58fb988 49bd0000000000000080 movabs r13, 0x8000000000000000 {'r13': 'high'}
+0x58fb992 4c896c2430 mov qword ptr [rsp + 0x30], r13 {48: 'high'}
+0x58fb99f 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58fb9b2 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58fb9dd 48b90000000000000080 movabs rcx, 0x8000000000000000 {'rcx': 'high'}
+0x58fba06 48894c2430 mov qword ptr [rsp + 0x30], rcx {48: 'high'}
+0x58fba10 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58fba15 4d89ec mov r12, r13 {'r12': 'index'}
+0x58fba18 4989cd mov r13, rcx {'r13': 'high'}
+0x58fba32 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58fbae3 4d89ec mov r12, r13 {'r12': 'index'}
+0x58fbafe 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58fbb86 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58fbe2f 4d89ef mov r15, r13 {'r15': 'index'}
+0x58fbeca 4d89fd mov r13, r15 {'r13': 'index'}
+0x58fbf2f 4889ea mov rdx, rbp {'rdx': 'state'}
+0x58fbf9f 488b4c2418 mov rcx, qword ptr [rsp + 0x18] {'rcx': 'record'}
+0x58fbfad 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58fc024 4c8b642428 mov r12, qword ptr [rsp + 0x28] {'r12': 'index'}
+0x58fc1d6 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58fc302 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58fc358 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+rejected high ['0x58fac9e', '0x58fae33', '0x58faeb2', '0x58faf2c', '0x58fb1f3', '0x58fb47c', '0x58fb74b', '0x58fb811', '0x58fb98a', '0x58fb9a1', '0x58fb9df', '0x58fbfaf', '0x58fc304', '0x58fc35a']
+rejected extra ['0x58fb7bb']
+FDE 0x138a698 [0x58fc770,0x58fe4cb)
+calls 0x58fd033 0x58fd3ef mode=0xb9a r13+0x58 join=0x58fd501
+selector 0x58fcfe0 ['rdx', 'r12', 'r15'] ['high', 'index', 'state'] reachable 1239 / 1393
+0x58fc781 4d89cf mov r15, r9 {'r15': 'state'}
+0x58fc784 4d89c5 mov r13, r8 {'r13': 'record'}
+0x58fc845 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x58fc92c 4c896c2460 mov qword ptr [rsp + 0x60], r13 {96: 'record'}
+0x58fc933 4d8b6500 mov r12, qword ptr [r13] {'r12': 'index'}
+0x58fc976 4989d5 mov r13, rdx {'r13': 'high'}
+0x58fc9d2 4c89fe mov rsi, r15 {'rsi': 'state'}
+0x58fc9da 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x58fca90 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x58fcaa8 4c89642420 mov qword ptr [rsp + 0x20], r12 {32: 'index'}
+0x58fcb05 4889942478010000 mov qword ptr [rsp + 0x178], rdx {376: 'high'}
+0x58fcb0d 4d8b6500 mov r12, qword ptr [r13] {'r12': 'index'}
+0x58fcb6b 488b442460 mov rax, qword ptr [rsp + 0x60] {'rax': 'record'}
+0x58fcbc5 4c8b642420 mov r12, qword ptr [rsp + 0x20] {'r12': 'index'}
+0x58fcd98 4c8b6c2460 mov r13, qword ptr [rsp + 0x60] {'r13': 'record'}
+0x58fcdcb 4d89f9 mov r9, r15 {'r9': 'state'}
+0x58fcdd3 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x58fcdf2 4c89e0 mov rax, r12 {'rax': 'index'}
+0x58fcf0b 49bc0000000000000080 movabs r12, 0x8000000000000000 {'r12': 'high'}
+0x58fcf67 4c89642420 mov qword ptr [rsp + 0x20], r12 {32: 'index'}
+0x58fcfe0 4a8d0422 lea rax, [rdx + r12] {}
+0x58fcfe7 4c89e5 mov rbp, r12 {'rbp': 'index'}
+0x58fd033 e8c80b92fe call 0x421dc00 {}
+0x58fd242 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x58fd372 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58fd3d3 4d8b4558 mov r8, qword ptr [r13 + 0x58] {'r8': 'extra'}
+0x58fd3ef e80c0892fe call 0x421dc00 {}
+0x58fd411 498b7500 mov rsi, qword ptr [r13] {'rsi': 'index'}
+0x58fd41f 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x58fd43b 4889742420 mov qword ptr [rsp + 0x20], rsi {32: 'index'}
+0x58fd446 4889942480000000 mov qword ptr [rsp + 0x80], rdx {128: 'high'}
+0x58fd45f 488b442460 mov rax, qword ptr [rsp + 0x60] {'rax': 'record'}
+0x58fd5fc 49bd0000000000000080 movabs r13, 0x8000000000000000 {'r13': 'high'}
+0x58fd606 4c89ac24a0000000 mov qword ptr [rsp + 0xa0], r13 {160: 'high'}
+0x58fd616 4c8b442420 mov r8, qword ptr [rsp + 0x20] {'r8': 'index'}
+0x58fd61b 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58fd657 48b90000000000000080 movabs rcx, 0x8000000000000000 {'rcx': 'high'}
+0x58fd681 48898c24a0000000 mov qword ptr [rsp + 0xa0], rcx {160: 'high'}
+0x58fd68e 4989cd mov r13, rcx {'r13': 'high'}
+0x58fd765 4d89c4 mov r12, r8 {'r12': 'index'}
+0x58fd81c 4c8b6c2460 mov r13, qword ptr [rsp + 0x60] {'r13': 'record'}
+0x58fdab0 4c8b642420 mov r12, qword ptr [rsp + 0x20] {'r12': 'index'}
+0x58fdba9 4c89fa mov rdx, r15 {'rdx': 'state'}
+0x58fdc1e 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x58fdcad 4c8b442420 mov r8, qword ptr [rsp + 0x20] {'r8': 'index'}
+0x58fde49 4c8b6c2460 mov r13, qword ptr [rsp + 0x60] {'r13': 'record'}
+0x58fdf78 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58fdfd3 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58fe254 4c8b442420 mov r8, qword ptr [rsp + 0x20] {'r8': 'index'}
+rejected high ['0x58fc847', '0x58fc9dc', '0x58fca92', '0x58fcdd5', '0x58fcf0d', '0x58fd244', '0x58fd374', '0x58fd421', '0x58fd5fe', '0x58fd61d', '0x58fd659', '0x58fdc20', '0x58fdf7a', '0x58fdfd5']
+rejected extra ['0x58fd3d6']
+FDE 0x138a6ec [0x58fe4d0,0x590006e)
+calls 0x58feced 0x58ff0d3 mode=0xb9a rax+0x58 join=0x58ff1dc
+selector 0x58feca8 ['rbx', 'r13', 'rbp'] ['high', 'index', 'state'] reachable 1191 / 1333
+0x58fe4e1 4c89cd mov rbp, r9 {'rbp': 'state'}
+0x58fe59c 49bf0000000000000080 movabs r15, 0x8000000000000000 {'r15': 'high'}
+0x58fe67a 4c89442418 mov qword ptr [rsp + 0x18], r8 {24: 'record'}
+0x58fe691 4d8b28 mov r13, qword ptr [r8] {'r13': 'index'}
+0x58fe6d4 4d89fb mov r11, r15 {'r11': 'high'}
+0x58fe729 4889ee mov rsi, rbp {'rsi': 'state'}
+0x58fe731 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58fe75a 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58fe7a2 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58fe7b0 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58fe7cd 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58fe825 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58fe82a 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58fe834 48899c2468010000 mov qword ptr [rsp + 0x168], rbx {360: 'high'}
+0x58fe83c 4d8b2c24 mov r13, qword ptr [r12] {'r13': 'index'}
+0x58fe888 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58fe8db 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58feab4 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58feae9 4989e9 mov r9, rbp {'r9': 'state'}
+0x58feaf1 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58feb09 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58feb15 4c89e8 mov rax, r13 {'rax': 'index'}
+0x58feb2b 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58feb3d 4989df mov r15, rbx {'r15': 'high'}
+0x58feb5d 4c89e1 mov rcx, r12 {'rcx': 'record'}
+0x58feb96 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58feb9b 4c89ee mov rsi, r13 {'rsi': 'index'}
+0x58febe9 4989de mov r14, rbx {'r14': 'high'}
+0x58febf1 4889d9 mov rcx, rbx {'rcx': 'high'}
+0x58fec1e 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58fec2e 488b4c2418 mov rcx, qword ptr [rsp + 0x18] {'rcx': 'record'}
+0x58feca8 4a8d042b lea rax, [rbx + r13] {}
+0x58fecaf 4d89ec mov r12, r13 {'r12': 'index'}
+0x58feced e80eef91fe call 0x421dc00 {}
+0x58fed7a 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58fef19 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58ff049 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58ff0b3 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58ff0b8 4c8b4058 mov r8, qword ptr [rax + 0x58] {'r8': 'extra'}
+0x58ff0d3 e828eb91fe call 0x421dc00 {}
+0x58ff0ed 4c8b642418 mov r12, qword ptr [rsp + 0x18] {'r12': 'record'}
+0x58ff100 4d8b2c24 mov r13, qword ptr [r12] {'r13': 'index'}
+0x58ff10f 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x58ff12c 4889542470 mov qword ptr [rsp + 0x70], rdx {112: 'high'}
+0x58ff13f 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58ff26e 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58ff288 49bd0000000000000080 movabs r13, 0x8000000000000000 {'r13': 'high'}
+0x58ff292 4c896c2430 mov qword ptr [rsp + 0x30], r13 {48: 'high'}
+0x58ff29f 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58ff2b2 488b442418 mov rax, qword ptr [rsp + 0x18] {'rax': 'record'}
+0x58ff2dd 48b90000000000000080 movabs rcx, 0x8000000000000000 {'rcx': 'high'}
+0x58ff306 48894c2430 mov qword ptr [rsp + 0x30], rcx {48: 'high'}
+0x58ff310 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58ff315 4d89ec mov r12, r13 {'r12': 'index'}
+0x58ff318 4989cd mov r13, rcx {'r13': 'high'}
+0x58ff332 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58ff3e3 4d89ec mov r12, r13 {'r12': 'index'}
+0x58ff3fe 4c896c2428 mov qword ptr [rsp + 0x28], r13 {40: 'index'}
+0x58ff486 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58ff72f 4d89ef mov r15, r13 {'r15': 'index'}
+0x58ff7ca 4d89fd mov r13, r15 {'r13': 'index'}
+0x58ff82f 4889ea mov rdx, rbp {'rdx': 'state'}
+0x58ff89f 488b4c2418 mov rcx, qword ptr [rsp + 0x18] {'rcx': 'record'}
+0x58ff8ad 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x58ff924 4c8b642428 mov r12, qword ptr [rsp + 0x28] {'r12': 'index'}
+0x58ffad6 4c8b6c2428 mov r13, qword ptr [rsp + 0x28] {'r13': 'index'}
+0x58ffc02 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x58ffc58 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+rejected high ['0x58fe59e', '0x58fe733', '0x58fe7b2', '0x58fe82c', '0x58feaf3', '0x58fed7c', '0x58ff04b', '0x58ff111', '0x58ff28a', '0x58ff2a1', '0x58ff2df', '0x58ff8af', '0x58ffc04', '0x58ffc5a']
+rejected extra ['0x58ff0bb']
+FDE 0x138a740 [0x5900070,0x5901dcb)
+calls 0x5900933 0x5900cef mode=0x170a r13+0x58 join=0x5900e01
+selector 0x59008e0 ['rdx', 'r12', 'r15'] ['high', 'index', 'state'] reachable 1239 / 1393
+0x5900081 4d89cf mov r15, r9 {'r15': 'state'}
+0x5900084 4d89c5 mov r13, r8 {'r13': 'record'}
+0x5900145 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x590022c 4c896c2460 mov qword ptr [rsp + 0x60], r13 {96: 'record'}
+0x5900233 4d8b6500 mov r12, qword ptr [r13] {'r12': 'index'}
+0x5900276 4989d5 mov r13, rdx {'r13': 'high'}
+0x59002d2 4c89fe mov rsi, r15 {'rsi': 'state'}
+0x59002da 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x5900390 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x59003a8 4c89642420 mov qword ptr [rsp + 0x20], r12 {32: 'index'}
+0x5900405 4889942478010000 mov qword ptr [rsp + 0x178], rdx {376: 'high'}
+0x590040d 4d8b6500 mov r12, qword ptr [r13] {'r12': 'index'}
+0x590046b 488b442460 mov rax, qword ptr [rsp + 0x60] {'rax': 'record'}
+0x59004c5 4c8b642420 mov r12, qword ptr [rsp + 0x20] {'r12': 'index'}
+0x5900698 4c8b6c2460 mov r13, qword ptr [rsp + 0x60] {'r13': 'record'}
+0x59006cb 4d89f9 mov r9, r15 {'r9': 'state'}
+0x59006d3 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x59006f2 4c89e0 mov rax, r12 {'rax': 'index'}
+0x590080b 49bc0000000000000080 movabs r12, 0x8000000000000000 {'r12': 'high'}
+0x5900867 4c89642420 mov qword ptr [rsp + 0x20], r12 {32: 'index'}
+0x59008e0 4a8d0422 lea rax, [rdx + r12] {}
+0x59008e7 4c89e5 mov rbp, r12 {'rbp': 'index'}
+0x5900933 e8c8d291fe call 0x421dc00 {}
+0x5900b42 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x5900c72 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x5900cd3 4d8b4558 mov r8, qword ptr [r13 + 0x58] {'r8': 'extra'}
+0x5900cef e80ccf91fe call 0x421dc00 {}
+0x5900d11 498b7500 mov rsi, qword ptr [r13] {'rsi': 'index'}
+0x5900d1f 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x5900d3b 4889742420 mov qword ptr [rsp + 0x20], rsi {32: 'index'}
+0x5900d46 4889942480000000 mov qword ptr [rsp + 0x80], rdx {128: 'high'}
+0x5900d5f 488b442460 mov rax, qword ptr [rsp + 0x60] {'rax': 'record'}
+0x5900efc 49bd0000000000000080 movabs r13, 0x8000000000000000 {'r13': 'high'}
+0x5900f06 4c89ac24a0000000 mov qword ptr [rsp + 0xa0], r13 {160: 'high'}
+0x5900f16 4c8b442420 mov r8, qword ptr [rsp + 0x20] {'r8': 'index'}
+0x5900f1b 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x5900f57 48b90000000000000080 movabs rcx, 0x8000000000000000 {'rcx': 'high'}
+0x5900f81 48898c24a0000000 mov qword ptr [rsp + 0xa0], rcx {160: 'high'}
+0x5900f8e 4989cd mov r13, rcx {'r13': 'high'}
+0x5901065 4d89c4 mov r12, r8 {'r12': 'index'}
+0x590111c 4c8b6c2460 mov r13, qword ptr [rsp + 0x60] {'r13': 'record'}
+0x59013b0 4c8b642420 mov r12, qword ptr [rsp + 0x20] {'r12': 'index'}
+0x59014a9 4c89fa mov rdx, r15 {'rdx': 'state'}
+0x590151e 48ba0000000000000080 movabs rdx, 0x8000000000000000 {'rdx': 'high'}
+0x59015ad 4c8b442420 mov r8, qword ptr [rsp + 0x20] {'r8': 'index'}
+0x5901749 4c8b6c2460 mov r13, qword ptr [rsp + 0x60] {'r13': 'record'}
+0x5901878 48b80000000000000080 movabs rax, 0x8000000000000000 {'rax': 'high'}
+0x59018d3 48bb0000000000000080 movabs rbx, 0x8000000000000000 {'rbx': 'high'}
+0x5901b54 4c8b442420 mov r8, qword ptr [rsp + 0x20] {'r8': 'index'}
+rejected high ['0x5900147', '0x59002dc', '0x5900392', '0x59006d5', '0x590080d', '0x5900b44', '0x5900c74', '0x5900d21', '0x5900efe', '0x5900f1d', '0x5900f59', '0x5901520', '0x590187a', '0x59018d5']
+rejected extra ['0x5900cd6']
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+.......
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

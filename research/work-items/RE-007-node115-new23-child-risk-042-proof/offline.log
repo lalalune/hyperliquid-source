@@ -1,0 +1,55 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+recon::main +0x313 GOTPCREL -4 -> risk_state_codecs::exercise_all
+serde_json
+object 415741564154534883ec284989f64889fbbfa0000000ff15000000004885c00f84ee00000048c744241000000000488d0d0000000048894c241848c74424200e00000048c70424020000004889442408488d35000000004889e7ba0b0000004c89f1e8000000004885c075204983c618488d35000000004889e7ba0b0000004c89f1e8000000004885c0745b48894308c6031c488b7c24084c8b7c24104883c71049ffc76666662e0f1f8400000000004983ff0174114c8d775049ffcfe8000000004c89f7ebe9488b04244885c07434488b7c240848c1e004488d348031d2ff1500000000eb1d488b442410488943280f1004240f1143180f10442418c6031a0f1143084889d84883c4285b415c415e415fc3bf08000000bea0000000ff15000000004889c34889e7e800000000eb44ff15000000004889c30f1f800000000049ffcf74114d8d66504c89f7e8000000004d89e6ebea488b04244885c07415488b7c240848c1e004488d348031d2ff15000000004889dfe800000000ff1500000000
+0x28983a0 FDE=386 raw_diff=59 mask=60 outside=0
+ +18 type=9 A=-4 -> 0x64df480 _rjem_malloc
+ +31 type=2 A=-4 -> 0x5ff6f1 RawMarginTable
+ +53 type=2 A=-4 -> 0x5fe78d description
+ +63 type=4 A=-4 -> 0x25107c0 serialize_field<String>
+ +73 type=2 A=-4 -> 0x5ff6ff marginTiers
+ +83 type=4 A=-4 -> 0x2513d20 serialize_field<Vec<RawMarginTier>>
+ +be type=4 A=-4 -> 0x230ca40 drop_in_place
+ +e1 type=9 A=-4 -> 0x64df4a0 _rjem_sdallocx
+ +11f type=9 A=-4 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+ +12a type=4 A=-4 -> 0x2933c50 drop_in_place
+ +132 type=9 A=-4 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+ +14d type=4 A=-4 -> 0x230ca40 drop_in_place
+ +170 type=9 A=-4 -> 0x64df4a0 _rjem_sdallocx
+ +178 type=4 A=-4 -> 0x63f0a50 _Unwind_Resume
+ +17e type=9 A=-4 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+ table offsets: description=+0 marginTiers=+24
+0x25c8880 FDE=233 raw_diff=18 mask=20 outside=0
+ bridge 0x25c889d->0x28983a0 rel32=fefa2c00 rsi, rcx
+rejected corrupt bridge displacement inside relocation mask
+0x28c25c0 FDE=3843 raw_diff=621 mask=632 outside=0
+ slot[4] 0x5fbdf4->0x28c293b keys 0x455470 0x5fee91 0x5fe660 0x5fed3b calls 0x28c295d->0x2611df0 0x28c29b9->0x25c5400 0x28c29de->0x25c8880 guards jo->0x28c3057 jne->0x28c29ef
+0x28c34d0 FDE=3843 raw_diff=621 mask=632 outside=0
+ slot[4] 0x5fbe3c->0x28c384b keys 0x455470 0x5fee91 0x5fe660 0x5fed3b calls 0x28c386d->0x2612340 0x28c38c9->0x25c5400 0x28c38ee->0x25c8880 guards jo->0x28c3f67 jne->0x28c38ff
+rmp_serde
+object 415741564154534883ec484989f64889fbbfa0000000ff15000000004885c00f8410010000488944241048c744241800000000488d0500000000488944242048c74424080200000048c74424280e000000488d1500000000488d7c2430488d742408b90b0000004d89f0e80000000049bf04000000000000804c397c243075494983c618488d1500000000488d7c2430488d742408b90b0000004d89f0e8000000004c397c24307520488b442418488943280f104424080f1143180f10442420c6031a0f114308eb5d488b442440488943180f104424300f114308c6031c488b7c24104c8b7c24184883c71049ffc7904983ff0174114c8d775049ffcfe8000000004c89f7ebe9488b4424084885c07415488b7c241048c1e004488d348031d2ff15000000004889d84883c4485b415c415e415fc3bf08000000bea0000000ff15000000004889c3488d7c2408e800000000eb41ff15000000004889c30f1f0049ffcf74114d8d66504c89f7e8000000004d89e6ebea488b4424084885c07415488b7c241048c1e004488d348031d2ff15000000004889dfe800000000ff1500000000
+0x2898900 FDE=419 raw_diff=59 mask=60 outside=0
+ +18 type=9 A=-4 -> 0x64df480 _rjem_malloc
+ +36 type=2 A=-4 -> 0x5ff6f1 RawMarginTable
+ +54 type=2 A=-4 -> 0x5fe78d description
+ +6b type=4 A=-4 -> 0x250fe70 serialize_field<String>
+ +87 type=2 A=-4 -> 0x5ff6ff marginTiers
+ +9e type=4 A=-4 -> 0x2513ec0 serialize_field<Vec<RawMarginTier>>
+ +fe type=4 A=-4 -> 0x230ca40 drop_in_place
+ +122 type=9 A=-4 -> 0x64df4a0 _rjem_sdallocx
+ +141 type=9 A=-4 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+ +14e type=4 A=-4 -> 0x2933c50 drop_in_place
+ +156 type=9 A=-4 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+ +16d type=4 A=-4 -> 0x230ca40 drop_in_place
+ +191 type=9 A=-4 -> 0x64df4a0 _rjem_sdallocx
+ +199 type=4 A=-4 -> 0x63f0a50 _Unwind_Resume
+ +19f type=9 A=-4 -> 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+ table offsets: description=+0 marginTiers=+24
+0x25c7f40 FDE=268 raw_diff=18 mask=20 outside=0
+ bridge 0x25c7f62->0x2898900 rel32=99092d00 rsi, r8
+rejected corrupt bridge displacement inside relocation mask
+0x28c43e0 FDE=3447 raw_diff=497 mask=508 outside=0
+ slot[4] 0x5fbe84->0x28c4761 keys 0x455470 0x5fee91 0x5fe660 0x5fed3b calls 0x28c478e->0x26125a0 0x28c4812->0x25c6f50 0x28c483c->0x25c7f40 guards je->0x28c4eaf jne->0x28c5088
+0x28c5160 FDE=3447 raw_diff=495 mask=508 outside=0
+ slot[4] 0x5fbecc->0x28c54e1 keys 0x455470 0x5fee91 0x5fe660 0x5fed3b calls 0x28c550e->0x2612010 0x28c5592->0x25c6f50 0x28c55bc->0x25c7f40 guards je->0x28c5c2f jne->0x28c5e08

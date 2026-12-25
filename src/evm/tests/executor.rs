@@ -439,15 +439,48 @@ fn eip_7623_floor_applies_from_prague_on() {
 
 #[test]
 fn unimplemented_precompile_aborts_the_block_and_restores_state() {
+    struct UnimplementedStub(Address);
+    impl evm::Precompiles for UnimplementedStub {
+        fn is_precompile(&self, address: &Address) -> bool {
+            *address == self.0
+        }
+        fn run(
+            &mut self,
+            address: &Address,
+            _input: &[u8],
+            _gas_limit: u64,
+        ) -> Result<evm::interpreter::PrecompileResult, Fatal> {
+            Err(Fatal::UnimplementedPrecompile(*address))
+        }
+    }
+
     let mut st = EvmStateAdapter::new();
     fund(&mut st, ALICE, 10u128.pow(20));
     let before = st.clone();
     let ok = call_tx(0, BOB, 7, vec![], 21_000);
-    let mut kzg = [0u8; 20];
-    kzg[19] = 0x0a;
-    let bad = call_tx(1, kzg, 0, vec![], 100_000);
-    let err = run(&mut st, EvmBlockKind::Small, HyperEvmSpecId::Prague, &[ok, bad]).unwrap_err();
-    assert_eq!(err, ExecError::Fatal(Fatal::UnimplementedPrecompile(kzg)));
+    let mut stub_addr = [0u8; 20];
+    stub_addr[19] = 0xfe;
+    let bad = call_tx(1, stub_addr, 0, vec![], 100_000);
+
+    let snap = st.checkpoint();
+    let env = HyperEvmBlockEnv::build(
+        10,
+        1_700_000_000,
+        EvmBlockKind::Small,
+        0,
+        HyperEvmSpecId::Prague,
+        0,
+        10,
+        10,
+    );
+    let mut exec = evm::BlockExecutor::new(&mut st, env, ExecutorConfig::default());
+    let mut pre = UnimplementedStub(stub_addr);
+    let warm = [stub_addr];
+    assert!(exec.transact(&ok, &mut pre, &warm).unwrap().success());
+    let err = exec.transact(&bad, &mut pre, &warm).unwrap_err();
+    assert_eq!(err, ExecError::Fatal(Fatal::UnimplementedPrecompile(stub_addr)));
+    drop(exec);
+    st.rollback(snap);
     assert_eq!(st, before, "the transfer from the first transaction was rolled back");
 }
 
@@ -626,6 +659,60 @@ fn system_contracts_emit_the_events_that_become_l1_effects() {
     )
     .unwrap();
     assert!(plain.is_empty(), "{plain:?}");
+}
+
+#[test]
+fn core_writer_decodes_noncanonical_bytes_offset_and_reverts_truncated() {
+    let mut st = EvmStateAdapter::new();
+    install_system_contracts(&mut st);
+    fund(&mut st, ALICE, 10u128.pow(20));
+
+    // The same v1 action 7 frame as above, but the `bytes` tail sits at ABI
+    // offset 64 (one padding word) instead of the canonical 32. The call is
+    // valid ABI, so it must emit the canonical RawAction log and produce the
+    // L1 effect, not a verbatim copy the block scan drops.
+    let mut raw = h("01 000007");
+    raw.extend(U256::from_u64(1000).to_be_bytes());
+    raw.extend(U256::from_u64(1).to_be_bytes());
+    let mut data = h("17938e13");
+    data.extend(U256::from_u64(64).to_be_bytes());
+    data.extend(U256::ZERO.to_be_bytes());
+    data.extend(U256::from_u64(raw.len() as u64).to_be_bytes());
+    let mut padded = raw.clone();
+    padded.resize(96, 0);
+    data.extend(padded);
+    let mut action = call_tx(0, evm::system::CORE_WRITER_ADDRESS, 0, data, 500_000);
+    action.hash = [0xa1; 32];
+
+    // Selector only, and a length word promising bytes that are not there:
+    // both are malformed ABI and must revert rather than log garbage.
+    let selector_only = call_tx(1, evm::system::CORE_WRITER_ADDRESS, 0, h("17938e13"), 500_000);
+    let mut short = h("17938e13");
+    short.extend(U256::from_u64(32).to_be_bytes());
+    short.extend(U256::from_u64(raw.len() as u64).to_be_bytes());
+    short.extend(&raw[..8]);
+    let truncated = call_tx(2, evm::system::CORE_WRITER_ADDRESS, 0, short, 500_000);
+
+    let (out, effects) = run(
+        &mut st,
+        EvmBlockKind::Small,
+        HyperEvmSpecId::Prague,
+        &[action, selector_only, truncated],
+    )
+    .unwrap();
+    let exits: Vec<_> = out.receipts.iter().map(|(_, r)| r.exit).collect();
+    assert_eq!(exits, [ExitKind::Success, ExitKind::Revert, ExitKind::Revert]);
+    assert_eq!(
+        effects,
+        vec![L1Effect::CoreWriterAction {
+            tx_index: 0,
+            context: [0xa1; 32],
+            user: ALICE,
+            version: 1,
+            action_id: 7,
+            payload: raw[4..].to_vec(),
+        }]
+    );
 }
 
 #[test]

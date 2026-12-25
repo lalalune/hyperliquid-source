@@ -71,6 +71,26 @@ class HlNodeDockerDelivery115Tests(unittest.TestCase):
         self.assertIsNotNone(self.mod.check_license_spdx(None, is_vendored=True))
         self.assertIsNotNone(self.mod.check_license_spdx(None, is_vendored=False))
 
+    def test_changed_logs_are_rejected(self):
+        log = (PACKET / "container-acceptance.log").read_text(encoding="utf-8")
+        trades = (PACKET / "container-trades.log").read_text(encoding="utf-8")
+        self.assertEqual(self.mod.check_logs(log, trades), [])
+        binary = log.split("binary_sha256_2=")[1][:64]
+        root = trades.split("height 4 root ")[2][:66]
+        for old, new in (
+            (f"binary_sha256_2={binary}", "binary_sha256_2=" + "0" * 64),
+            ("image_2=", "image_3="),
+            ("libssl.so.3 => /lib/", "libssl.so.3 => not found "),
+            ("native notice: librocksdb-sys-", "NO NOTICE: librocksdb-sys-"),
+            ("Container exit code after SIGKILL: 137", "Container exit code after SIGKILL: 0"),
+            ("exit code: 4", "exit code: 0"),
+        ):
+            self.assertIn(old, log)
+            self.assertTrue(self.mod.check_logs(log.replace(old, new), trades), old)
+        head, tail = trades.rsplit("height 4 root " + root, 1)
+        for bad in (head + "height 4 root 0x" + "0" * 64 + tail, trades.replace("PASS", "FAIL"), trades.replace("image sha256:", "image sha256:0")):
+            self.assertTrue(self.mod.check_logs(log, bad))
+
 
 if __name__ == "__main__":
     unittest.main()

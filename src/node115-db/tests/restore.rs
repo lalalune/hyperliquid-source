@@ -425,3 +425,130 @@ fn copy_status_tests_the_entire_wait_word() {
         );
     }
 }
+
+#[test]
+fn replay_distinguishes_fatal_copy_sites_from_ignored_publication_errors() {
+    use node115_db::db_home::RestoreFailure;
+
+    for (mode, fail_at, location) in [
+        (CheckpointMode::Zero, 1, (291, 88)),
+        (CheckpointMode::Checkpoint, 1, (291, 88)),
+        (CheckpointMode::Checkpoint, 2, (302, 106)),
+    ] {
+        let (_tree, row, home) = fixture(37);
+        let mut calls = 0;
+        let failure = home
+            .replay_evm_checkpoint(
+                &row,
+                mode,
+                &mut Staging::new(home.root().to_str().unwrap()),
+                |_| {
+                    calls += 1;
+                    if calls == fail_at {
+                        Err(io::Error::from_raw_os_error(13))
+                    } else {
+                        Ok(())
+                    }
+                },
+                |_| panic!("fatal copy reached publication"),
+                |_| panic!("fatal copy reached retry"),
+            )
+            .unwrap_err();
+        assert_eq!(failure.unwrap_location(), Some(location));
+        assert_eq!(calls, fail_at);
+        assert_eq!(failure.into_io_error().raw_os_error(), Some(13));
+        println!("{mode:?} copy {calls} -> {location:?} errno 13");
+    }
+
+    let (_tree, row, home) = fixture(38);
+    let mut staging = Staging::new(home.root().to_str().unwrap());
+    let mut moves = 0;
+    let mut delays = Vec::new();
+    let error = home
+        .replay_evm_checkpoint(
+            &row,
+            CheckpointMode::Checkpoint,
+            &mut staging,
+            |_| Ok(()),
+            |_| {
+                moves += 1;
+                fs::create_dir_all(home.lt_hashes_path(38))?;
+                Err(io::Error::other("marker failed"))
+            },
+            |d| delays.push(d.as_secs()),
+        )
+        .unwrap_err();
+    assert_eq!(moves, 1);
+    assert_eq!(delays, [1, 5, 30]);
+    assert_eq!(error.unwrap_location(), Some((310, 34)));
+    assert!(matches!(error, RestoreFailure::Sidecar(_)));
+    assert!(!home.root().join("cp_checkpoint_height").exists());
+    println!("marker ignored, sidecar -> (310, 34), waits {delays:?}");
+
+    let (_tree, row, home) = fixture(39);
+    let mut staging = Staging::new(home.root().to_str().unwrap());
+    let failure = home
+        .replay_evm_checkpoint(
+            &row,
+            CheckpointMode::Checkpoint,
+            &mut staging,
+            |_| fs::remove_dir_all(row.path.join("EvmState")),
+            |_| panic!("backup preflight reached publication"),
+            |_| panic!("unexpected retry"),
+        )
+        .unwrap_err();
+    assert_eq!(failure.unwrap_location(), Some((302, 106)));
+    assert_eq!(failure.into_io_error().kind(), io::ErrorKind::NotADirectory);
+    let failure = home
+        .replay_evm_checkpoint(
+            &row,
+            CheckpointMode::Zero,
+            &mut staging,
+            |_| panic!("missing source reached copy"),
+            |_| panic!("missing source reached publication"),
+            |_| panic!("unexpected retry"),
+        )
+        .unwrap_err();
+    assert_eq!(failure.unwrap_location(), Some((291, 88)));
+    assert!(matches!(failure, RestoreFailure::PrepareLive(_)));
+    println!("missing backup source -> (302, 106), live rejection checked");
+}
+
+#[test]
+fn live_preflight_orders_home_before_source_in_both_modes() -> io::Result<()> {
+    for mode in [CheckpointMode::Zero, CheckpointMode::Checkpoint] {
+        let (_tree, row, home) = fixture(41);
+        let blocked = home.root().with_extension("file");
+        fs::write(&blocked, b"blocked")?;
+        let nested = DbHome::new(&blocked.join("home")).unwrap();
+        fs::remove_dir_all(row.path.join("EvmState"))?;
+        for (db, expected) in [(&nested, (286, 44)), (&home, (291, 88))] {
+            let failure = db
+                .replay_evm_checkpoint(
+                    &row,
+                    mode,
+                    &mut Staging::new(db.root().to_str().unwrap()),
+                    |_| panic!("preflight reached copy"),
+                    |_| panic!("preflight reached publication"),
+                    |_| panic!("preflight reached retry"),
+                )
+                .unwrap_err();
+            println!("mode {mode:?} preflight {:?}", failure.unwrap_location());
+            assert_eq!(failure.unwrap_location(), Some(expected));
+            let error = failure.into_io_error();
+            assert_eq!(error.kind(), io::ErrorKind::NotADirectory);
+            if expected == (286, 44) {
+                assert!(!home.root().exists());
+                let cause = std::error::Error::source(&error)
+                    .and_then(|e| e.downcast_ref::<io::Error>())
+                    .unwrap();
+                assert_eq!(cause.raw_os_error(), Some(20));
+            } else {
+                assert!(home.root().is_dir());
+            }
+            let reference = db.prepare_evm_restore_command(&row.path).unwrap_err();
+            assert_eq!(reference.to_string(), error.to_string());
+        }
+    }
+    Ok(())
+}

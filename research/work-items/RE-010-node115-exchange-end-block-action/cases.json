@@ -1,0 +1,67 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-010 node #115: one action that the node runs itself at the end of a block (three copies)",
+  "issues": "#3919, #3924, #3929",
+  "notes": "## What the function does\n\n`0x2c70fe0`, `0x5601970` and `0x5601be0` are one function in three copies for two layouts of the exchange state: the chain byte is at `+0xb9a` (`0x2c70fe0`, `0x5601be0`) or at `+0x170a` (`0x5601970`). The block-end function `0x2c71250` calls `0x2c70fe0` at two places. Arguments: result pointer, state, user (20 bytes), action (0xf0 bytes, moved), and a 32-byte value.\n\n1. If the state has an action counter (`Option<u64>` at `+0`), the transaction hash is computed from the chain byte, the time at `+0x28`, the counter and sub-index 0 (`0x421dc00`), else 32 zero bytes are stored. Nothing reads this hash afterwards.\n2. The action runs through the timed dispatcher (`0x2c69220`, `0x55f4760`, `0x55f4d60`) with flag 0, no number, and a source record of tag 0 and the 32-byte value.\n3. The answer has its tag in byte 0. Tag 15 is an error of 112 bytes at `+0x10`: it becomes a text (`0x25f77a0`, `0x4e4c690`), is dropped, and the reply is tag 15 with this text. Every other answer goes to `0x36aec00`, which writes the reply.\n4. The action counter goes up by one and stops at the largest value; without a counter it becomes 1.\n5. The lazily initialized build mode (`0x64f01c0`) is read; nothing uses the value.\n6. The result is a row of 0x130 bytes: action, reply at `+0xf0` (40 bytes), user at `+0x118`.\n\n## What the code shows about the source (inference)\n\n* The conversion of the answer is a function of its own that was inlined: the function has two separate blocks that abort on a panic during cleanup.\n* The unused hash is still written to the stack. In the harness this happens, with the node's argument registers, when the dispatcher passes the hash on to an inner public function that ignores it. With an inner function that is private, or as a plain unused value, the stores disappear; when a public dispatcher ignores the hash itself, the stores stay but the call has one more argument.\n* The chain byte is an argument of the hash method and is read before the counter is tested. Read inside the test, the code is the same but the exception table is not: the load would lie before the range of the call.\n* The counter update is a `match` with an in-place change. Eight spellings were compiled: at least one other gave the same code as this one, the rest gave other code.\n\n## Harness and build devices\n\n* `harness/errm` is the layout stand-in of the shared error (112 bytes, 418 variants), `harness/base` holds the build mode with a stand-in initializer.\n* The action, the answer and the reply are layout stand-ins with the right size and tag; their other fields only give the drop functions some size.\n* `run`, `central`, `describe`, `data` and `action_hash` are stand-ins, their bodies are not modelled. `run_signed` stands for the second caller of the dispatcher (`0x22ec9b0`), `end_block` for the callers of the function, `forget` and `forget_parts` are second users of drop functions and of `describe`."
+ },
+ "bindings": {
+  "^_ZN2l15short12block_action11action_hash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421dc00",
+  "^_ZN2l15short12block_action4data17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36aec00",
+  "^_ZN4base10BUILD_MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN2l14long12block_action11action_hash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x421dc00",
+  "^_ZN2l14long12block_action3run17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x55f4760",
+  "^_ZN2l14long12block_action8describe17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e4c690",
+  "^_ZN2l14long12block_action4data17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36aec00",
+  "^_ZN4core3ptr50drop_in_place\\$LT\\$l1\\.\\.long\\.\\.block_action\\.\\.Reply\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x563a9c0",
+  "^_ZN4core3ptr51drop_in_place\\$LT\\$l1\\.\\.long\\.\\.block_action\\.\\.Action\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5632f20"
+ },
+ "cases": [
+  {
+   "address": "0x2c70fe0",
+   "build": "main",
+   "symbol": "^_ZN2l15short12block_action16run_block_action17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::short::block_action::run_block_action [probe names]",
+   "bindings": {
+    "^_ZN2l15short12block_action3run17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2c69220",
+    "^_ZN2l15short12block_action8describe17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x25f77a0",
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2df6730",
+    "^_ZN4core3ptr51drop_in_place\\$LT\\$l1\\.\\.short\\.\\.block_action\\.\\.Reply\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2c9f490",
+    "^_ZN4core3ptr52drop_in_place\\$LT\\$l1\\.\\.short\\.\\.block_action\\.\\.Action\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2c97a00"
+   }
+  },
+  {
+   "address": "0x5601970",
+   "build": "main",
+   "symbol": "^_ZN2l14long12block_action16run_block_action17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::long::block_action::run_block_action [probe names]",
+   "bindings": {
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5951270"
+   }
+  },
+  {
+   "address": "0x5601be0",
+   "build": "main",
+   "symbol": "^_ZN2l15short12block_action16run_block_action17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "l1::short::block_action::run_block_action [probe names]",
+   "bindings": {
+    "^_ZN2l15short12block_action3run17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x55f4d60",
+    "^_ZN2l15short12block_action8describe17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4e4c690",
+    "^_ZN4core3ptr32drop_in_place\\$LT\\$errm\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5951270",
+    "^_ZN4core3ptr51drop_in_place\\$LT\\$l1\\.\\.short\\.\\.block_action\\.\\.Reply\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x563a9c0",
+    "^_ZN4core3ptr52drop_in_place\\$LT\\$l1\\.\\.short\\.\\.block_action\\.\\.Action\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5632f20"
+   }
+  }
+ ]
+}

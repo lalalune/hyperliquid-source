@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-foundation-ranked-collector-457c740",
+      "target": "node115",
+      "component": "foundation",
+      "label": "Selected keys to ranked set, unmatched scheduling (0x457c740)",
+      "source_kind": "Rust 1.95.0 ThinLTO unplaced compiler section",
+      "start": 72861504,
+      "end": 72861976,
+      "target_body_sha256": "5624ed8f8ca72478c1d5818a9c2c2293ac629eeacc1da25196d64b26851c183a",
+      "evidence": "research/work-items/RE-001-i3906-btree-key-collector/producer-result/records.json",
+      "boundary_basis": "readelf FDE and complete project symbol",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/producer-result/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 472,
+        "body_sha256": "f1a37cb7f78e54a7731ffb6f9a3e4dbe1a04590f3bb21d77dbe0936cd2effc82"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-btree-key-collector/producer-result/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

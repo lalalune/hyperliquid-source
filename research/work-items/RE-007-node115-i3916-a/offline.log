@@ -1,0 +1,72 @@
+RE-007 #3916 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 research/work-items/RE-007-node115-i3916-a/replay.py
+0x446c200 0x4472001 ef1188179ce0c34ee813bdc8880b31c4f502203717c75570878ff16480346e2d
+0x3903e70 0x3904062 ef4d6a444476774955ef6c1d439261cda2f546c4bd247c13971588bc51f61f9e
+0x4472010 0x4472b92 ac92f91ef9286db95a0e53714de60de7b3dc91f4e07b1811026440f07179adc4
+0x42040f0 0x42044cc b7bafa93e5c44912f2a63972c8ea912df42b2132e1efa167fa6b35388c02c2dd
+0x448bc30 0x448c925 27f592f1886fce8741b2aa4efdab6a57116ed3682a1681ba215907fee9e1409e
+446dd1b je 0x4470e28
+446de08 je 0x4470e28
+446df29 je 0x446df6c
+446df31 cmovs rcx, r8
+446df43 cmovns rdx, rdi
+446df47 cmp rcx, rdx
+446df4a jbe 0x446dfb2
+446df7c call 0x3903e70
+446dfc2 call 0x3903e70
+3903fac dec qword ptr [r14 + 0x10]
+446dfeb cmove rax, rdx
+446dff8 je 0x446e02e
+446e094 cmp byte ptr [rax + 0x508], 1
+446e0a0 jne 0x446ebac
+446e6c0 call 0x4472010
+446e6c5 cmp word ptr [rsp + 0x7a0], 0x1a2
+446e6cf jne 0x4470cd6
+446eb53 cmovne r8, rax
+446eb7a call 0x4472010
+446eb7f cmp word ptr [rsp + 0x7a0], 0x1a2
+446eb99 jne 0x4470d73
+446ebb9 mul rcx
+446ebbc seto dl
+446ebbf lea rsi, [r13 - 2]
+446ebc6 seta sil
+446ebcd jne 0x4470bad
+446ed88 add rbx, qword ptr [rsp + 0x18]
+446ed8d jo 0x446edbb
+446eda1 jne 0x446dd10
+446eddb cmovno rbx, r14
+447255b call 0x42040f0
+42043b1 call 0x448bc30
+448bdf7 imul rdx, r15
+448be04 sub r9, rdx
+test integration::cross_positions_reuse_rightmost ... ok
+match flat Closed 0 1 0 [] []
+match empty Exhausted 9 0 0 [] []
+match skip Closed 0 0 2 [0:2:-9,1:2:9] [1:0:9:1:-9:9:18]
+match multi Closed 0 1 6 [0:12:-3,2:12:3,0:12:-4,1:12:4] [4:0:7:2:-3:3:36,5:0:4:1:-8:4:48]
+match reverse Closed 0 1 10 [0:5:4,1:5:-4] [9:1:5:0:-4:4:20]
+match short Exhausted -1 0 10 [] [9:1:3:0:-4:3:15]
+match counter Closed 0 0 18446744073709551615 [] [18446744073709551615:0:1:1:-1:1:0]
+match first First 5 0 2 [0:1:-2] []
+match second Second 5 1 2 [0:1:-5,1:1:5] []
+match limit Closed 0 0 1 [] [0:0:1:1:-1:1:9223372036854775806]
+match reserved Notional 1 0 1 [0:9223372036854775807:-1,1:9223372036854775807:1] []
+match wrap Notional 2 0 1 [] []
+match min-peer Closed 0 1 1 [0:0:-9223372036854775807,1:0:9223372036854775807] [0:1:-9223372036854775808:0:9223372036854775807:9223372036854775807:0]
+match min-outer Closed 0 0 2 [] [0:0:-9223372036854775808:2:9223372036854775807:9223372036854775807:0,1:0:-1:1:1:1:0]
+match same-min Exhausted -9223372036854775808 0 1 [0:0:-9223372036854775808,1:0:9223372036854775807] [0:0:-9223372036854775808:1:-9223372036854775808:9223372036854775808:0]
+match same-max Exhausted 9223372036854775807 0 1 [] [0:0:9223372036854775807:1:1:1:1]
+ <= self.residual =>  < self.residual
+control skip Closed 0 1 2 [0:2:-9,1:2:9] [1:0:9:1:-9:9:18]
+sequence.saturating_add => sequence.wrapping_add
+control counter Closed 0 0 0 [] [18446744073709551615:0:1:1:-1:1:0]
+mode == 1 => mode != 0
+control counter Closed 0 0 18446744073709551615 [0:0:-1,1:0:1] [18446744073709551615:0:1:1:-1:1:0]
+n < i64::MAX => n <= i64::MAX
+control reserved Closed 0 0 1 [0:9223372036854775807:-1,1:9223372036854775807:1] [0:0:1:1:-1:1:9223372036854775807]
+delta.saturating_neg => delta.wrapping_neg
+control same-min Exhausted -9223372036854775808 0 1 [0:0:-9223372036854775808,1:0:-9223372036854775808] [0:0:-9223372036854775808:1:-9223372036854775808:9223372036854775808:0]
+residual.saturating_add => residual.wrapping_add
+control same-max Exhausted -9223372036854775808 0 1 [] [0:0:9223372036854775807:1:1:1:1]
+if !outer_first => if outer_first
+control reverse Closed 0 1 10 [0:5:4,1:5:-4] [9:0:-4:1:5:4:20]

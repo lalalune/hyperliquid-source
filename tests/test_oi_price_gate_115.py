@@ -245,5 +245,54 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(gate.HEAP_BASE, 8),
                          0x1122334455667788)
 
+
+class Surrogate0845Test(unittest.TestCase):
+    def test_refuses_malformed_input_0845(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            blob = b""
+            mapped = []
+        _evidence = {"_sites": [(1, 2, "call", 3, 4)],
+                      "_results": [{"function": 1, "va": 2, "kind": "imm", "result": "killed", "by": "case"}],
+                      "_lines": ["0\tlabel\tok"],
+                      "_controls": [{"control": "c", "kind": "k", "detected": 1, "by": "case"}],
+                      "_measure": {"cases": 1}, "cases": 1}
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            gate.analyse('\ud800')
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            gate.analyse(_Img(), full='\ud800')
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            gate.analyse(_Img(), verbose='\ud800')
+        with self.assertRaisesRegex(ValueError, "render"):
+            gate.render('\ud800')
+        with self.assertRaisesRegex(ValueError, "render"):
+            gate.render(dict(_evidence, _lines=['\ud800']))
+        with self.assertRaisesRegex(ValueError, "render"):
+            gate.render(dict(_evidence, _results=['\ud800']))
+        with self.assertRaisesRegex(ValueError, "render"):
+            gate.render(dict(_evidence, note='\ud800'))
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            gate.write_outputs('\ud800', {})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            gate.write_outputs('', {})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            gate.write_outputs('.', {'\ud800': 'x'})
+        with self.assertRaisesRegex(ValueError, "write_outputs"):
+            gate.write_outputs('.', {'a.txt': '\ud800'})
+        with self.assertRaisesRegex(ValueError, "main"):
+            gate.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            gate.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            gate.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            gate.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        _files = gate.render(_evidence)
+        self.assertIn("evidence.json", _files)
+        self.assertIn("label", _files["cases.tsv"])
+        self.assertIsNone(gate.write_outputs('.', {}))
 if __name__ == "__main__":
     unittest.main()

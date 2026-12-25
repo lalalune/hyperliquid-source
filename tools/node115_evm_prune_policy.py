@@ -183,6 +183,15 @@ POOL_SPECS = [
 ]
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data, expected_sha=SHA115):
         if hashlib.sha256(data).hexdigest() != expected_sha:
@@ -192,6 +201,7 @@ class Image:
         self._relocs = None
 
     def offset(self, va, size=1, executable=False):
+        _require_fields(self, 'secs', 'data')
         if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
             raise ValueError('invalid virtual address or size')
         matches = [s for s in self.secs if s['type'] != 8 and s['flags'] & 2
@@ -210,6 +220,7 @@ class Image:
         return bytes(self.data[off:off + size])
 
     def relocation(self, slot):
+        _require_fields(self, '_relocs', 'secs', 'data')
         if self._relocs is None:
             rels = [s for s in self.secs if s['name'] == '.rela.dyn' and s['type'] == 4]
             if len(rels) != 1 or rels[0]['size'] % 24:

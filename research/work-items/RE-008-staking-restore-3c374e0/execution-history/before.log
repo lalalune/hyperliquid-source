@@ -1,0 +1,5 @@
+error[E0599]: no method named `capture_execution` found for struct `StakeHistory<V>` in the current scope
+  --> tests/execution_history.rs:32:7
+   |
+32 |     h.capture_execution(0, None, &d, &members, 8);
+   |       ^^^^^^^^^^^^^^^^^ method not found in `StakeHistory<ExecutionStakeRow>`

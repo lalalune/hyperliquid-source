@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-009-i3910-storage-owned-dir-arc-drop",
+  "issue": "#3910",
+  "component": "storage",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": {
+    "rustc": "1.95.0 (59807616e 2026-04-14)",
+    "edition": "2021",
+    "profile": "release (lto=thin, overflow-checks=true, symbol-mangling-version=v0)",
+    "allocator": "tikv-jemallocator =0.6.0"
+  },
+  "window": {
+    "id": "node115-fp-storage-owned-dir-arc-drop-1696780",
+    "start": 23684992,
+    "end": 23685223,
+    "size": 231,
+    "compiled_symbol": "_RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc4sync8ArcInnerNtCs_2db10OwnedDbDirEEB1l_",
+    "source_body_sha256": "4bd503e1280205186f56a375d4638047f9ac5a2d4f12ef571e6e3dc23e74541d",
+    "placed_body_sha256": "618cbe7602c9f6b040d54ed8d768efbe5c3948709cb76a11a1f728ffd4df2b76",
+    "target_body_sha256": "08332e86a6add26814a33121765997fd74ffe73bafbf28179eac017b3ecbd578",
+    "unplaced_raw_equal_bytes": 175,
+    "placed_raw_equal_bytes": 219,
+    "non_reloc_diffs": 0,
+    "relocations_total": 14,
+    "relocations_placed": 11,
+    "relocations_unplaced": 3,
+    "fde_offset": 3944368,
+    "lsda_va": 1626052,
+    "lsda_size": 32,
+    "lsda_sha256": "db18d11bce957e1bc7bd9b06ffc11b02fe102c3b4d8b32034ca3cdfbd179eff8",
+    "lsda_exact_match": true,
+    "relocations": [
+      {
+        "offset": 14,
+        "kind": 2,
+        "width": 4,
+        "addend": 20,
+        "role": "build_mode_state",
+        "symbol": "_RNvCs_4base10BUILD_MODE",
+        "placed": false,
+        "observed_target": "0x64f01d8",
+        "resolution": "startup cell 0x64f01c0 (no registered window; left unplaced)"
+      },
+      {
+        "offset": 39,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "symbol": "_rjem_sdallocx",
+        "placed": true,
+        "placed_target": "0x64df4a0",
+        "resolution": "unique .got slot -> node115-native-w3-tls-0320 (0x635de30)"
+      },
+      {
+        "offset": 52,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "singleton_drop",
+        "symbol": "_RNvXs_Cs_4baseNtB4_9SingletonNtNtNtCs_4core3ops4drop4Drop4drop",
+        "placed": true,
+        "placed_target": "0x64e10a0",
+        "resolution": "unique .got slot -> node115-fp-foundation-registration-1570bf0 (0x1570bf0)"
+      },
+      {
+        "offset": 81,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "symbol": "_rjem_sdallocx",
+        "placed": true,
+        "placed_target": "0x64df4a0",
+        "resolution": "unique .got slot -> node115-native-w3-tls-0320 (0x635de30)"
+      },
+      {
+        "offset": 98,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "role": "build_mode_cell",
+        "symbol": "_RNvCs_4base10BUILD_MODE",
+        "placed": false,
+        "observed_target": "0x64f01c0",
+        "resolution": "startup cell 0x64f01c0 (no registered window; left unplaced)"
+      },
+      {
+        "offset": 117,
+        "kind": 2,
+        "width": 4,
+        "addend": 20,
+        "role": "build_mode_state",
+        "symbol": "_RNvCs_4base10BUILD_MODE",
+        "placed": false,
+        "observed_target": "0x64f01d8",
+        "resolution": "startup cell 0x64f01c0 (no registered window; left unplaced)"
+      },
+      {
+        "offset": 124,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "role": "lazylock_vtable",
+        "symbol": "anon.a12812a7a63f6a448221052bfd78bbbc.0",
+        "placed": true,
+        "placed_target": "0x63fe250",
+        "resolution": "registered window node115-storage-relro-63fe250"
+      },
+      {
+        "offset": 131,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "role": "lazylock_loc",
+        "symbol": "anon.a12812a7a63f6a448221052bfd78bbbc.2",
+        "placed": true,
+        "placed_target": "0x63fe278",
+        "resolution": "registered window node115-storage-relro-63fe278"
+      },
+      {
+        "offset": 147,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "once_call",
+        "symbol": "_RNvMs0_NtNtNtNtCs_3std3sys4sync4once5futexNtB5_4Once4call",
+        "placed": true,
+        "placed_target": "0x64df9f0",
+        "resolution": "unique .got slot -> node115-std-5c87d50 (0x5c87d50)"
+      },
+      {
+        "offset": 176,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "symbol": "_rjem_sdallocx",
+        "placed": true,
+        "placed_target": "0x64df4a0",
+        "resolution": "unique .got slot -> node115-native-w3-tls-0320 (0x635de30)"
+      },
+      {
+        "offset": 188,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "role": "drop_singleton",
+        "symbol": ".text._RINvNtCs_4core3ptr13drop_in_placeNtCs_4base9SingletonECs_2db",
+        "placed": true,
+        "placed_target": "0x1696730",
+        "resolution": "registered window node115-sysroot-storage-owner-1696730"
+      },
+      {
+        "offset": 196,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "panic_in_cleanup",
+        "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+        "placed": true,
+        "placed_target": "0x64df4c0",
+        "resolution": "unique .got slot -> node115-std-1680cab (0x1680cab)"
+      },
+      {
+        "offset": 219,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "symbol": "_rjem_sdallocx",
+        "placed": true,
+        "placed_target": "0x64df4a0",
+        "resolution": "unique .got slot -> node115-native-w3-tls-0320 (0x635de30)"
+      },
+      {
+        "offset": 227,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "role": "unwind_resume",
+        "symbol": "_Unwind_Resume",
+        "placed": true,
+        "placed_target": "0x63f0a50",
+        "resolution": ".plt stub for _Unwind_Resume"
+      }
+    ],
+    "surviving_relocations": [
+      {
+        "offset": 14,
+        "kind": 2,
+        "width": 4,
+        "addend": 20,
+        "role": "build_mode_state",
+        "symbol": "_RNvCs_4base10BUILD_MODE",
+        "placed": false,
+        "observed_target": "0x64f01d8",
+        "resolution": "startup cell 0x64f01c0 (no registered window; left unplaced)"
+      },
+      {
+        "offset": 98,
+        "kind": 2,
+        "width": 4,
+        "addend": -4,
+        "role": "build_mode_cell",
+        "symbol": "_RNvCs_4base10BUILD_MODE",
+        "placed": false,
+        "observed_target": "0x64f01c0",
+        "resolution": "startup cell 0x64f01c0 (no registered window; left unplaced)"
+      },
+      {
+        "offset": 117,
+        "kind": 2,
+        "width": 4,
+        "addend": 20,
+        "role": "build_mode_state",
+        "symbol": "_RNvCs_4base10BUILD_MODE",
+        "placed": false,
+        "observed_target": "0x64f01d8",
+        "resolution": "startup cell 0x64f01c0 (no registered window; left unplaced)"
+      }
+    ]
+  },
+  "source_negative_control": {
+    "cfg": "ctl_inline_once",
+    "compiled_size": 219,
+    "target_size": 231,
+    "reason": "Direct LazyLock access in db crate introduces stack alloca before TailCallElim, turning trailing _rjem_sdallocx tail jmp into call+epilogue (219 B != 231 B)."
+  }
+}

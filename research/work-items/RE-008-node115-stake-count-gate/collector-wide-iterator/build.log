@@ -1,0 +1,48 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+7976ec7fd97d16797ca371e850e39caacd504ad9f69f58f4bd3686bd8a48aef9  src/node115-stake-count-gate/collector_keys.rs
+
+running 1 test
+test projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: variants `Ring` and `Tree` are never constructed
+  --> work/wide115/../../src/node115-stake-count-gate/collector_keys.rs:10:5
+   |
+ 9 | pub enum Keys<'a> {
+   |          ---- variants in this enum
+10 |     Ring(vec_deque::Iter<'a, Row>),
+   |     ^^^^
+11 |     Tree(Tree<'a>),
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: variants `Ring` and `Tree` are never constructed
+  --> work/wide115/../../src/node115-stake-count-gate/collector_keys.rs:10:5
+   |
+ 9 | pub enum Keys<'a> {
+   |          ---- variants in this enum
+10 |     Ring(vec_deque::Iter<'a, Row>),
+   |     ^^^^
+11 |     Tree(Tree<'a>),
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted

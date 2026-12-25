@@ -11,7 +11,7 @@ ids!(usize: Outcome, SettledOutcome, Question, SettledQuestion, Perp, Spot);
 ids!(u64: FpDecimal, ReserveIndex, ScaledVlm, RawVlm);
 #[derive(De, Clone, Copy, Default)] pub struct Share(pub Wei);
 #[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)] pub struct Hip3Deployer(pub Address);
-#[derive(De, Clone, Copy, PartialEq, Eq, Hash)] pub struct Cloid(pub H128);
+#[derive(De, Clone, Copy, PartialEq, Eq, Hash)] pub struct Cloid(pub H128Hex);
 /// An insertion-ordered map stored as a sequence of pairs; a repeated key is an error.
 pub struct SeqMap<K, V, S = std::hash::RandomState>(pub IndexMap<K, V, S>);
 impl<K, V, S: Default> Default for SeqMap<K, V, S> { fn default() -> Self { SeqMap(IndexMap::with_hasher(S::default())) } }

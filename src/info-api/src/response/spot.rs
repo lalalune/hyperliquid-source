@@ -195,8 +195,13 @@ fn borrow_values(values: &Option<BTreeMap<u64, String>>) -> Option<TokenValues<'
 impl SpotStateReply {
     /// The reply bytes, through [`write_spot_state`].
     pub fn to_json(&self) -> String {
-        let balances: Vec<Balance<'_>> = self
-            .balances
+        self.to_json_for_query(None)
+    }
+
+    /// A pre-margin balance slice selects the bypass at 0x296a68c.
+    pub(crate) fn to_json_for_query(&self, before_margin: Option<&[BalanceReply]>) -> String {
+        let balances: Vec<Balance<'_>> = before_margin
+            .unwrap_or(&self.balances)
             .iter()
             .map(|b| Balance {
                 coin: &b.coin,
@@ -219,14 +224,15 @@ impl SpotStateReply {
                 total: &e.total,
             })
             .collect();
-        let borrow = borrow_values(&self.token_to_portfolio_borrow_ratio);
-        let supply = borrow_values(&self.token_to_portfolio_supply_ratio);
-        let available = borrow_values(&self.token_to_available_after_maintenance);
+        let margin = before_margin.is_none().then_some(self);
+        let borrow = margin.and_then(|s| borrow_values(&s.token_to_portfolio_borrow_ratio));
+        let supply = margin.and_then(|s| borrow_values(&s.token_to_portfolio_supply_ratio));
+        let available = margin.and_then(|s| borrow_values(&s.token_to_available_after_maintenance));
         let state = SpotState {
             portfolio_margin_enabled: self.portfolio_margin_enabled,
             balances: &balances,
             evm_escrows: &evm_escrows,
-            portfolio_margin_ratio: self.portfolio_margin_ratio.as_deref(),
+            portfolio_margin_ratio: margin.and_then(|s| s.portfolio_margin_ratio.as_deref()),
             token_to_portfolio_borrow_ratio: borrow.as_ref(),
             token_to_portfolio_supply_ratio: supply.as_ref(),
             token_to_available_after_maintenance: available.as_ref(),

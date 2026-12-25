@@ -1,0 +1,18 @@
+$ sh research/work-items/RE-001-i11390-p03-user-refref-debug/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 5.40s
+verified 2 windows 148 bytes 124 raw-equal; 124 one-bit changes rejected
+rebuild gives the same 2 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-user-refref-debug/packet.py --packet research/work-items/RE-001-i11390-p03-user-refref-debug --write NEW_DIRECTORY/target/release/deps
+0x24a77e0 74 raw 62 split 0 {'got function differs': 1, 'data equal': 1, 'got function equal': 1}
+    0x25 _ZN50_$LT$uaddr..Addr$u20$as$u20$core..fmt..Display$GT$3fmt 0x150d0c0 got function differs (25 bytes here, 51 in target)
+0x53d4e60 74 raw 62 split 0 {'got function differs': 1, 'data equal': 1, 'got function equal': 1}
+    0x25 _ZN50_$LT$uaddr..Addr$u20$as$u20$core..fmt..Display$GT$3fmt 0x150d0c0 got function differs (25 bytes here, 51 in target)
+windows 2 bytes 148 raw-equal 124
+$ python3 -B research/work-items/RE-001-i11390-p03-user-refref-debug/packet.py --packet research/work-items/RE-001-i11390-p03-user-refref-debug --verify
+verified 2 windows 148 bytes 124 raw-equal; 124 one-bit changes rejected
+$ python3 -B research/work-items/RE-001-i11390-p03-user-refref-debug/observe.py  (data slots and rel32 call/jmp sites in #115)
+data slot 6433278 -> 24a77e0
+data slot 64a1728 -> 53d4e60
+rel32 call/jmp to 24a77e0 from []
+rel32 call/jmp to 53d4e60 from []

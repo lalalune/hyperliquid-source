@@ -1,0 +1,14 @@
+{
+ "prefix": "node115-i11390-p03-",
+ "shard": "research/byte-windows/dep-rust-core-p03.json",
+ "windows": [
+  {
+   "start": "0x24ae7b0",
+   "symbol": "drop_in_place.*Mutex.LT.lru..LruCache",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "dependency_identity": "vendored-crates:lru",
+   "label": "core::ptr::drop_in_place::<std::sync::Mutex<lru::LruCache<K, V>>> (lru 0.16.3, hashbrown 0.16.1; calls LruCache Drop 0x24e7690, then frees the 16-byte-entry table; key and value are the hb16 stand-ins Key20/Val48)"
+  }
+ ]
+}

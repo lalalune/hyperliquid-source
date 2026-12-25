@@ -139,7 +139,7 @@ class TestDrainHelper(unittest.TestCase):
                   encoding="utf-8") as f:
             entries = [ln.split() for ln in f.read().splitlines()
                        if ln.strip()]
-        self.assertEqual(len(entries), 11, "MANIFEST entry count")
+        self.assertEqual(len(entries), 12, "MANIFEST entry count")
         covered = set()
         for digest, rel in entries:
             p = os.path.normpath(os.path.join(PACKET, rel))
@@ -152,7 +152,8 @@ class TestDrainHelper(unittest.TestCase):
                 "accum.hex", "accum.objdump.txt",
                 "stub.hex", "stub.objdump.txt",
                 "../../../tools/node115_lu_drain_helper.py",
-                "../../../tests/test_node115_lu_drain_helper.py"}
+                "../../../tests/test_node115_lu_drain_helper.py",
+                "../../../tests/test_node115_lu_drain_helper_identity.py"}
         self.assertEqual(covered, want, "MANIFEST coverage mismatch")
 
 

@@ -19,7 +19,8 @@ use std::num::NonZeroU64;
 
 use super::state_file::{EXCHANGE_FIELDS, StateFile};
 use super::state_guards::{BucketGuard, Guard, GuardError, decode, read_nonzero, read_u64};
-use super::state_scalars::{Cursor, ScalarError, Unexpected, ntl};
+use super::state_records::refuse;
+use super::state_scalars::{Cursor, ScalarError, Token, Unexpected, ntl};
 
 /// The `Exchange` indices of the gas auction fields, in file order.
 pub const EXCHANGE_GAS_AUCTIONS: [usize; 3] = [28, 29, 30];
@@ -57,11 +58,14 @@ pub fn gas_auction_code(g: &Option<GasAuction>) -> String {
 /// A `Wei` (0x2f782f0): the `Ntl` rule of the scalars packet, with its own
 /// `invalid value {} for WeiPriv when visiting i64` (0x448f62). A bin byte
 /// is the value itself.
-fn read_wei(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
+pub(super) fn read_wei(cursor: &mut Cursor<'_>, byte: Option<u8>) -> Result<u64, GuardError> {
     if let Some(b) = byte {
         return Ok(u64::from(b));
     }
     let (marker, token) = cursor.token()?;
+    if matches!(token, Token::Str | Token::Bin | Token::Map | Token::Ext) {
+        return refuse(cursor, marker, token);
+    }
     ntl(cursor, marker, token).map_err(|e| match e {
         ScalarError::NtlNegative(v) => GuardError::WeiNegative(v),
         e => e.into(),

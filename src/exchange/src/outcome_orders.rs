@@ -162,6 +162,8 @@ impl Exchange {
         }
         // 0x3c059f0 returns the two last trades in outcome side order.
         // Its first word also acts as the option tag at 0x3c1178b.
+        // With side one selected that word is side zero's inverted price, so
+        // a missing side-zero trade gives OUTCOME_UNIT (0x3c06b03), not zero.
         if other_last >= OUTCOME_UNIT || (first == asset && last == 0) {
             return Ok(prices);
         }

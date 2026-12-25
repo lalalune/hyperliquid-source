@@ -1,0 +1,5 @@
+control	network	addresses	first difference
+a third of the stake is enough	split	0x4d3e2ee	split 0 p1,p2,p3,p4,p8,p12,p13,p14 for p1,p2,p3,p5,p6
+the same, and a commit across a skipped round	split	0x4d3e2ee,0x2e15d4a	Mismatch: split: nodes disagree: [['p1', 'p2', 'p3', 'p4'], ['p1', 'p2', 'p3', 'p4'], ['p1', 'p2', 'p6'], ['p1', 'p2', 'p6']]
+no timeout is sent when the timer ends	crash	0x2e09a35	crash 0 p1,p2,p3 for p1,p2,p3,p4,p7,p8,p10
+a newer QC in a timeout for another round is ignored	lossy2	0x2e0c03b	lossy2 0 p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11 for p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p14

@@ -63,6 +63,15 @@ def sx(value, bits):
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
@@ -74,12 +83,14 @@ class Image:
         self.cache = {}
 
     def section_of(self, va):
+        _require_fields(self, 'secs')
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        _require_fields(self, 'secs', 'data')
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
@@ -87,6 +98,7 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        _require_fields(self, 'rela', 'data')
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
@@ -407,8 +419,12 @@ class Machine:
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'shl':
-                r = (self.get(ins.rm, 1) << (ins.imm & 31)) & 0xff
-                self.zf = r == 0
+                count = ins.imm & 31
+                a = self.get(ins.rm, 1)
+                r = (a << count) & 0xff
+                if count:
+                    cf = bool((a >> (8 - count)) & 1) if count <= 8 else False
+                    self.setflags(r, 1, cf)
                 self.put(ins.rm, r, 1)
             elif op == 'setne':
                 self.put(ins.rm, 0 if self.zf else 1, 1)
@@ -1060,7 +1076,28 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(x) for x in r) + '\n' for r in rows)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     fn_header = ('struct', 'entry', 'fde_end', 'fde_bytes', 'decoded_instructions', 'decoded_bytes', 'sha256',
                  'call_sites')
     return {

@@ -212,3 +212,10 @@ regeneration of all 7 excerpts, the 8 FDE ranges, raw-binary spot
 bytes, the literals, the caller census (including the 654/484 shared
 helper counts and the 44 base-predicate relocs), semantic-only
 records, and the 24 model tests.
+
+## Model update
+
+- `SharedPtr.release_after_copy()` in `tools/options_map_host_e510_115.py` now zeroes both `use_count` and `weak_count` on the `0x100000001` fast path, matching `fn-609e510-host.objdump.txt` `0x609ef4f: movq $0x0, 0x8(%rbp)`.
+- `base_predicate()` (`0x5d2e79f`/`0x5d2e7c5`) and `name_gate()` (`0x609e675`/`0x609e6a8`) now model `strlen@plt` C-string NUL termination on `Name()` and `NickName()` while keeping `std::string` full-length `memcmp@plt` semantics for `name`/`out_name`.
+- `configure_host()` (`0x609e637`, `0x609e819..0x609e828`, `0x609e8a0..0x609e8af`) masks Status codes to byte width (`& 0xFF`).
+- `SharedPtr.combined()`, `SharedPtr.release_after_copy()`, and `release_helper()` (`0x609e96e`, `0x609e999`, `0x5d3508a`) mask live `use_count`/`weak_count` reads to 32-bit dwords.

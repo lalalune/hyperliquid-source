@@ -145,8 +145,11 @@ slots; only their identities are recorded.
 - `tools/locked_ticker_read_115.py` models the three accessors, the
   getter, the builder and the HistogramImpl snapshot end to end
   (lock discipline including the exception paths, temp lifecycle,
-  shard sums, percentile struct and rendered text);
-  `tests/test_locked_ticker_read_115.py` runs 111 checks directly
+  shard sums and histogram merges honoring u32 `hist_id` zero-extension
+  at `0x6070512`/`0x607061c`/`0x607070c` and the `1 << (shard_bits & 63)`
+  loop bound at `0x607046e..0x6070477`/`0x607059a..0x60705ac`, percentile
+  struct and rendered text);
+  `tests/test_locked_ticker_read_115.py` runs the checks directly
   (pytest is not installed on this VM).
 
 ## Unknowns

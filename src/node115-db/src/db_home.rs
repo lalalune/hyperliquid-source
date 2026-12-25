@@ -25,12 +25,14 @@ mod checkpoint;
 mod exact;
 pub use checkpoint::CheckpointHome;
 
+#[path = "../../node115-base/src/metadata_probe.rs"]
+mod metadata_probe;
 mod maintenance;
 mod retention;
 pub use retention::checkpoint_removal_paths;
 
 mod restore;
-pub use restore::{COPY_HEIGHT_FILE, RestoreCopyOutcome, RestoreWrites};
+pub use restore::{COPY_HEIGHT_FILE, RestoreCopyOutcome, RestoreFailure, RestoreWrites};
 
 pub mod publish;
 pub use publish::Staging;
@@ -177,7 +179,11 @@ impl DbHome {
         &self,
         selected_checkpoint_dir: &Path,
     ) -> io::Result<Command> {
-        prepare_first_copy(selected_checkpoint_dir, &self.root)
+        node115_restore_copy::prepare_first_copy_with_mode(
+            selected_checkpoint_dir,
+            &self.root,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        )
     }
 
     /// Prepare the second mode-1 copy after the historical tree was restored to the live home.
@@ -190,18 +196,13 @@ impl DbHome {
         let checkpoint = self.checkpoint_dir_for_height(selected.height);
         let marker =
             crate::rocks_db::RocksDbShard::EvmState.checkpoint_complete_marker_path(&checkpoint);
-        if marker.is_file() {
+        let initialize = crate::owned_db_home::OwnedDbDir::initialize_build_mode;
+        // 0x4468494 and 0x1502920 decide the kind on a second lookup.
+        if metadata_probe::is_file(&marker, initialize) {
             return Ok(None);
         }
 
-        let mut source = selected.path.as_os_str().to_os_string();
-        source.push("/EvmState");
-        if !Path::new(&source).is_dir() {
-            return Err(io::Error::new(
-                io::ErrorKind::NotADirectory,
-                "checkpoint EvmState directory unavailable",
-            ));
-        }
+        let source = Self::checked_evm_source(selected)?;
         let destination = checkpoint.join(EVM_STATE_SUBDIR);
         match fs::symlink_metadata(&destination) {
             Ok(_) => {
@@ -217,10 +218,31 @@ impl DbHome {
             Err(error) => return Err(error),
         }
 
-        fs::create_dir_all(&checkpoint)?;
+        Self::evm_copy_command(&source, &destination).map(Some)
+    }
+
+    fn checked_evm_source(selected: &CheckpointCandidate) -> io::Result<PathBuf> {
+        let initialize = crate::owned_db_home::OwnedDbDir::initialize_build_mode;
+        let mut source = selected.path.as_os_str().to_os_string();
+        source.push("/EvmState");
+        if !metadata_probe::is_dir(Path::new(&source), initialize) {
+            return Err(io::Error::new(
+                io::ErrorKind::NotADirectory,
+                restore::LimitedDisplay(format_args!("copy_dir_with_options {}", Path::new(&source).display()))
+                    .to_string(),
+            ));
+        }
+        Ok(source.into())
+    }
+
+    fn evm_copy_command(source: &Path, destination: &Path) -> io::Result<Command> {
+        node115_restore_copy::ensure_parent(
+            destination,
+            crate::owned_db_home::OwnedDbDir::initialize_build_mode,
+        )?;
         let mut command = Command::new("cp");
         command.arg("-al").arg(source).arg(destination);
-        Ok(Some(command))
+        Ok(command)
     }
 
     /// Complete result of the marker scan at 0x4468e30, before selection.

@@ -12,6 +12,7 @@ from tools.action_dispatch_callsite_graph_115 import (
     verify_direct_call,
     write_outputs,
 )
+from tools import action_dispatch_callsite_graph_115 as graph
 
 
 class ActionDispatchCallsiteGraphTests(unittest.TestCase):
@@ -53,10 +54,11 @@ class ActionDispatchCallsiteGraphTests(unittest.TestCase):
         site = 0x20F06D3
         offset = text["offset"] + site - text["address"]
         raw = bytearray(self.binary[offset:offset + 5])
-        verify_direct_call(raw, site, 0x2B817D0)
+        verify_direct_call(bytes(raw), site, 0x2B817D0)
         raw[1] ^= 1
-        with self.assertRaises(EvidenceError):
-            verify_direct_call(bytes(raw), site, 0x2B817D0)
+        for damaged in (raw, bytes(raw)):
+            with self.assertRaisesRegex(EvidenceError, "call target mismatch"):
+                verify_direct_call(damaged, site, 0x2B817D0)
 
     def test_router_caller_fde_boundary_is_recorded(self):
         rows, _ = build_rows(self.binary)
@@ -70,11 +72,14 @@ class ExactTypeControls(unittest.TestCase):
         import struct
         class Site(int):
             pass
+        class Raw(bytes):
+            pass
         raw = b"\xe8" + struct.pack("<i", 0x200 - 0x105)
         verify_direct_call(raw, 0x100, 0x200)
         with self.assertRaises(EvidenceError):
             build_rows(b"not the node binary")
-        for fn, args in ((verify_direct_call, (bytearray(raw), 0x100, 0x200)),
+        for fn, args in ((verify_direct_call, (Raw(raw), 0x100, 0x200)),
+                         (verify_direct_call, (memoryview(raw), 0x100, 0x200)),
                          (verify_direct_call, (raw, True, 0x200)),
                          (verify_direct_call, (raw, Site(0x100), 0x200)),
                          (verify_direct_call, (raw, 0x100, 512.0)),
@@ -82,7 +87,8 @@ class ExactTypeControls(unittest.TestCase):
                          (build_rows, (bytearray(b"x"),)),
                          (write_outputs, (bytearray(b"x"),)),
                          (write_outputs, (b"x", "out"))):
-            with self.assertRaises(ValueError):
+            with self.subTest(fn=fn.__name__, args=repr(args)), \
+                    self.assertRaisesRegex(ValueError, "requires exact"):
                 fn(*args)
 
     def test_direct_call_qword_bounds(self):
@@ -105,6 +111,19 @@ class PinnedCensusTests(unittest.TestCase):
             EXPECTED[0x2B817D0] = ()
         self.assertEqual(FOCAL["action_decoder"], 0x2B817D0)
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('DIGEST', lambda: graph.direct_calls(b'')), ('hashlib', lambda: graph.direct_calls(b'')), ('sections', lambda: graph.direct_calls(b'')), ('FOCAL', lambda: graph.direct_calls(b'')), ('struct', lambda: graph.verify_direct_call(b'\xe8\x00\x00\x00\x00', 0, 5)), ('EvidenceError', lambda: graph.verify_direct_call(b'\x00' * 5, 0, 0)), ('FIELDS', lambda: graph.write_outputs(b'', Path('/tmp'))), ('csv', lambda: graph.write_outputs(b'', Path('/tmp'))), ('json', lambda: graph.write_outputs(b'', Path('/tmp')))]
+        for field, call in cases:
+            saved = getattr(graph, field)
+            delattr(graph, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(graph, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

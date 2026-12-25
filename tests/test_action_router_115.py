@@ -191,5 +191,59 @@ class ModelDomainControls(unittest.TestCase):
                                    (ar.model(3, 1, ar.NOWS[0], ar.PTRS[0])[0], b'x')))
         self.assertFalse(ar.compare(((('now', 1.0),), b'x', True), ((('now', 1),), b'x')))
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = ar.Image.__new__(ar.Image)
+        img.parts = [(0x1000, b"12345678")]
+        img.patches = {}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().byte(0x1000), 0x31)
+        for field in ("parts", "patches"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.read(0x1000, 8)
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.byte(0x1000)
+
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "load"):
+            ar.load(Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "load"):
+            ar.load('')
+        with self.assertRaisesRegex(ValueError, "main"):
+            ar.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            ar.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            ar.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            ar.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(ar.valid_tags()[:2], [0, 1])
+
+
+class NowNanosecondDomainControls(unittest.TestCase):
+    def test_model_refuses_out_of_range_nanoseconds(self):
+        # accepts() already rejects these; model() must not fabricate
+        # a trace for them (1e9 aliases the untimed sentinel).
+        for nows in (((1, 1000000000), (2, 0)),
+                     ((1, -1), (2, 0)),
+                     ((1, 0), (2, 2000000000))):
+            self.assertFalse(ar.accepts(0x86, nows))
+            with self.assertRaisesRegex(ValueError, "nanoseconds"):
+                ar.model(0x86, 1, nows, ar.PTRS[0])
+        self.assertEqual(ar.model(0x86, 1, ar.NOWS[0], ar.PTRS[0])[0][-1][0],
+                         'record')
 if __name__ == '__main__':
     unittest.main()

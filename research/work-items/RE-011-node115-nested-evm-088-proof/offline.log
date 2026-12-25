@@ -1,0 +1,61 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+admission/lib.rs parent no-opt symbol _ZN22node115_read_admission12input_charge17hca3554bcd98e8294E absent in optimized object
+RELA 0x6c 9 -4 _rjem_malloc
+RELA 0x83 9 -4 _rjem_malloc
+RELA 0xbb 9 -4 _rjem_sdallocx
+RELA 0xcc 9 -4 _ZN5bytes5bytes21PROMOTABLE_ODD_VTABLE17h8d3c818aa4a566b2E
+RELA 0xd4 9 -4 _ZN5bytes5bytes22PROMOTABLE_EVEN_VTABLE17h16c2e9b85cf2bf1eE
+RELA 0x122 9 -4 _ZN5bytes5bytes20promotable_even_drop17h247e63ecd16cd139E
+RELA 0x15a 9 -4 _ZN5bytes5bytes19promotable_odd_drop17h003f82aa6f870560E
+RELA 0x17c 9 -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+RELA 0x18c 9 -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+RELA 0x1a1 9 -4 _rjem_sdallocx
+RELA 0x1a9 4 -4 _Unwind_Resume
+compiler .text 554157415641554154534883ec284881f9d007000077194989ce4989cd49c1e5054a8d04294805e80300004c39c0762748b801000000000000804889470848c707000000004889f84883c4285b415c415d415e415f5dc34d89c44989ff488b4630488b6828bf20000000ff15000000004885c00f84f70000004889c3bf20000000ff15000000004885c00f84f00000004d01ee480fcd48c700200000000f57c00f110348c743100000000048896b18be200000004889c731d2ff15000000004889d84883c801f6c301488b0d00000000480f440d00000000480f45c348895c241048c744241820000000488944242048894c24084981c6080800004d39e67628488d7c242048b801000000000000804989470849c70700000000f6c3017538488b0500000000eb36488b442408488b4c2410488b5424184c89ff49895710488b5424204989571849890749894f084d897720e9eefeffff488b0500000000ba200000004889deffd04c89ffe9d5feffffbf01000000be20000000ff1500000000bf08000000be20000000ff15000000000f0b4989c6be200000004889df31d2ff15000000004c89f7e800000000
+FDE 0x121f6f8 0x38df640 1291 LSDA 0x2d0f24
+FDE 0x121fa40 0x38e3cf0 1275 LSDA 0x2d129c
+FDE 0x121fce0 0x38e7c90 1291 LSDA 0x2d15b4
+RELATIVE 0x64df480 0x6355830 _rjem_malloc
+RELATIVE 0x64df4a0 0x635de30 _rjem_sdallocx
+RELATIVE 0x64df8c8 0x64040c0 _ZN5bytes5bytes21PROMOTABLE_ODD_VTABLEE
+RELATIVE 0x64df8c0 0x64040e8 _ZN5bytes5bytes22PROMOTABLE_EVEN_VTABLEE
+RELATIVE 0x64e1ad0 0x161c4c0 _ZN5bytes5bytes20promotable_even_dropE
+RELATIVE 0x64e1ac8 0x161c3f0 _ZN5bytes5bytes19promotable_odd_dropE
+RELATIVE 0x64df498 0x141e264 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+PLT 0x63f0a50 0x64ee178 _Unwind_Resume
+odd drop 0x64040e0 -> 0x161c3f0
+even drop 0x6404108 -> 0x161c4c0
+FDE 0x121f9f0 0x38e3b40 429 LSDA 0x2d1288
+0x6c _rjem_malloc 0x64df480 d0b8bf02
+0x83 _rjem_malloc 0x64df480 b9b8bf02
+0xbb _rjem_sdallocx 0x64df4a0 a1b8bf02
+0xcc _ZN5bytes5bytes21PROMOTABLE_ODD_VTABLEE 0x64df8c8 b8bcbf02
+0xd4 _ZN5bytes5bytes22PROMOTABLE_EVEN_VTABLEE 0x64df8c0 a8bcbf02
+0x122 _ZN5bytes5bytes20promotable_even_dropE 0x64e1ad0 6adebf02
+0x15a _ZN5bytes5bytes19promotable_odd_dropE 0x64e1ac8 2adebf02
+0x17c _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498 d8b7bf02
+0x18c _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498 c8b7bf02
+0x1a1 _rjem_sdallocx 0x64df4a0 bbb7bf02
+0x1a9 _Unwind_Resume 0x63f0a50 63cdb002
+raw equal 385/429, predicted 44/44, unexplained 0
+admission CFG
+0x38e3b4e cmp rcx, 0x7d0
+0x38e3b55 ja 0x38e3b70
+0x38e3b57 mov r14, rcx
+0x38e3b5a mov r13, rcx
+0x38e3b5d shl r13, 5
+0x38e3b61 lea rax, [rcx + r13]
+0x38e3b65 add rax, 0x3e8
+0x38e3b6b cmp rax, r8
+0x38e3b6e jbe 0x38e3b97
+LSDA ffff0110008003000080031092030090031d0000 [[0, 384, 0, 0], [384, 16, 402, 0], [400, 29, 0, 0]]
+0x38e3cd2 mov r14, rax
+0x38e3cd5 mov esi, 0x20
+0x38e3cda mov rdi, rbx
+0x38e3cdd xor edx, edx
+0x38e3cdf call qword ptr [rip + 0x2bfb7bb]
+0x38e3ce5 mov rdi, r14
+0x38e3ce8 call 0x63f0a50
+rejected resume displacement peer prediction
+rejected cleanup offset landing pad

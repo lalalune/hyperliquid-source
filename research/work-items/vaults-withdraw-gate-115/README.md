@@ -30,11 +30,11 @@ Working directory: repository root, platform Linux x86-64, Python 3 standard lib
 python3 tools/artifacts.py verify
 python3 tools/vault_withdraw_gate_115.py --out research/work-items/vaults-withdraw-gate-115
 (cd research/work-items/vaults-withdraw-gate-115 && sha256sum -c MANIFEST.sha256)
-python3 -m unittest tests.test_vault_withdraw_gate_115
+python3 -B -m pytest -q tests/test_vault_withdraw_gate_115.py tests/test_vault_withdraw_duration_tie_even_115.py
 ```
 
 The regeneration takes about 100 s and 310 MB; the output is byte identical under different hash seeds and time zones (two runs with
-`PYTHONHASHSEED=1 TZ=Asia/Seoul` and `PYTHONHASHSEED=777 TZ=America/Los_Angeles` were compared with `diff -r`). The 26 tests take about 105 s.
+`PYTHONHASHSEED=1 TZ=Asia/Seoul` and `PYTHONHASHSEED=777 TZ=America/Los_Angeles` were compared with `diff -r`). The two focused test files now contain 34 tests.
 The input digest is checked first and the tool stops on a mismatch.
 
 ## Evidence
@@ -61,7 +61,7 @@ Coordinates are ELF virtual addresses. All numbers come from the ELF bytes throu
   3. unless the tag is 1: the lock duration (f64 seconds, converted by the duration hook, saturated to i64 nanoseconds, split by `/1e9`)
      is added to the record's time of day; carried whole days go to the date hook; a date hook result of 0 or an out-of-range carry selects the
      latest date constant `(2147473118, 86399, 999999999)`; the request date-time must be at or after the result, compared as (signed day,
-     seconds, fraction), otherwise `0xc`. A negative, NaN or too large duration panics inside the duration hook.
+     seconds, fraction), otherwise `0xc`. The duration retry and rounding rules appear below.
   4. the amount is the mode-1 argument `r8`, or the available amount from the hook for every other mode value; the ratio is
      `(amount / 1e6) / (base / 1e6)` in binary64 (the u64 conversions use the 2^52 / 2^84 magic pair and are exactly rounded).
   5. ratio above the record fraction, or below `1e-8`, gives `0xe` (with a once-log hook call first when the flag word `0x64f01d8` is non-zero).
@@ -105,6 +105,38 @@ the evaluator and compared with it case by case.
   removed hooks, tampered constants, flipped record and key bytes); 248 byte edits in `mutants.tsv` (86 condition codes, 92 field displacements,
   70 immediates of reached instructions, scored on 464 cases - the 64 named ones and every 30th random one - all killed).
 - Memory: the harness allocates a 640 KB heap image so that the 511- and 1,023-member sets and a 140-entry tree fit; the tool stays under 310 MB.
+
+## Duration hook correction for #18140 and #18141
+
+The call at `0x44ab8e9` follows the lock load from +0x78. Its slot
+`0x64e0f70` has a RELATIVE relocation to `[0x15ed960,0x15edb81)`.
+The binding test checks that call, the FDE and all 545 unmasked bytes
+against [the independent helper comparison](../RE-011-i3918-precompile-routing/vault-duration/).
+The gate evaluator and rule list use the same hook, so their agreement
+alone cannot validate its arithmetic.
+
+For nonnegative seconds below 2^64, the helper rounds the exact binary
+fraction to the nearest nanosecond. At a tie, `0x15edacd` and `0x15edb4d`
+use the retained low bit to choose the even result. The tests cover
+2,048 ties and both adjacent binary64 values. With a stored time of
+100 seconds and 5 ns, a lock of 3600 + 1/1024 seconds expires at 3700
+seconds and 976567 ns. Both map layouts refuse one nanosecond earlier
+with tag `0xc` and admit at equality. The 3/1024 case checks rounding up.
+
+Negative values and exponents at least 0x43f reach `0x15ed96e`.
+The retry multiplies by 1,000,000, rounds through slot `0x64e1890`,
+then clears nonfinite results and clamps the unsigned microseconds.
+Every finite positive product on this path exceeds u64::MAX. The result
+is either zero or 18446744073709 seconds and 551615000 ns. The gate
+caps total nanoseconds at i64::MAX before calling time-add at `0x44ab944`.
+See [the deposit lock analysis](../RE-010-node115-vault-withdrawal/deposit-lock/).
+Exceptional values are synthetic controls with unknown reachability.
+
+The prior tests expected a panic. [Offline results](duration-18140.log)
+preserve the failures on the original model and the tie-only update.
+The original ledger at `7567116b5c963cc54b1dd307da9224746e5f5a35`
+counted 393 duration panics. All 6,310 calls now reach time-add. The
+110 address-set exhaustion panics remain unchanged.
 
 ## Results and limitations
 

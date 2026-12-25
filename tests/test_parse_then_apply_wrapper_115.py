@@ -1,6 +1,8 @@
 """Tests for the node #115 parse-then-apply wrapper model (RE-001)."""
 import os
 import sys
+from decimal import Decimal
+from fractions import Fraction
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -254,7 +256,7 @@ def test_numeric_arg5_spellings_refuse_on_value_parse_path():
     class EvilInt(int):
         pass
 
-    for bad in (False, True, 0.0, 1.5, EvilInt(0)):
+    for bad in (False, True, 0.0, 1.5, EvilInt(0), Decimal(0), Fraction(0), complex(0), Decimal(1)):
         try:
             parse_then_apply("max_open_files=1", TYPE_INFO, arg5=bad)
         except ValueError:
@@ -264,3 +266,41 @@ def test_numeric_arg5_spellings_refuse_on_value_parse_path():
     st, applied, ov, destroyed = parse_then_apply(
         "rate_limiter=x", TYPE_INFO, arg5=False)
     assert st.ok and applied == {}
+
+
+def test_status_ok_byte_width_0x60c1c33():
+    # fn-60c1bb0-wrapper.objdump.txt 0x60c1c33: cmpb $0x0,(%rsp)
+    # fn-60c18b0-apply-loop.objdump.txt 0x60c1962/0x60c1a81: movzbl 0x40(%rsp),%eax; test %al,%al
+    from parse_then_apply_wrapper_115 import Status
+    assert Status(0x100).ok is True
+    assert Status(0x101).ok is False
+    st = Status(0)
+    st.code = 0x200
+    assert st.ok is True
+    st.code = 0x204
+    assert st.ok is False
+
+
+test_status_ok_byte_width_0x60c1c33()
+
+
+def test_parse_kv_and_verification_native_widths():
+    import parse_then_apply_wrapper_115 as mod
+    # OptionTypeInfo::verification_ (+0xd4) is a 32-bit dword: (1<<32)|4 skips.
+    st, applied, _ov = apply_loop(
+        {"opt": "val"},
+        {"opt": {"verification": (1 << 32) | 4}},
+        0, None, None,
+    )
+    assert st.ok and applied == {}
+    # parse_kv_text must check low Status byte (cmpb $0x0,(%rsp) at 0x60c1c33).
+    orig_parse = mod.parse
+    try:
+        mod.parse = lambda _t: (0x100, "", {"k": "v"})
+        st2, entries2 = mod.parse_kv_text("k=v")
+        assert st2.ok and entries2 == {"k": "v"}
+    finally:
+        mod.parse = orig_parse
+
+
+test_parse_kv_and_verification_native_widths()

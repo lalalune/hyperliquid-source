@@ -1,0 +1,4 @@
+$ python3 research/work-items/RE-008-node115-runtime-coroutine-drop-202/verify.py
+0x2ac25f0 drop_in_place of an async block (state +0x6f9; state 3: futures +0x3c8, +0x300, String +0x2d0, upvar +0x178; state 0: upvar +0x10) 202 bytes, 168 raw, 9 edges
+0x2ca6190 drop_in_place of an async block (state +0x6f9; state 3: futures +0x3c8, +0x300, String +0x2d0, upvar +0x178; state 0: upvar +0x10) 202 bytes, 168 raw, 9 edges
+PASS #115 node-runtime coroutine drop pair, 2 FDEs, 404 bytes, 404 corruption controls, two fresh builds, source control differs

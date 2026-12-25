@@ -1,0 +1,12 @@
+[package]
+name="pr"
+version="0.1.0"
+edition="2021"
+[dependencies]
+axum={version="=0.6.20",default-features=false}
+tower={version="=0.4.13",features=["util"]}
+hyper={version="0.14",features=["full"]}
+[profile.release]
+lto="thin"
+codegen-units=16
+debug=false

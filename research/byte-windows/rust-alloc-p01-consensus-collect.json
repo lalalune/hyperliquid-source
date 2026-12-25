@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-consensus-collect-2378130",
+   "label": "alloc <Vec<T> as SpecFromIterNested<T, Map<slice::Iter<'_, U>, F>>>::from_iter (consensus caller 0x2e098e0; 40-byte U, 360-byte T with drop glue, fold called out of line; std-only monomorphization, type arguments are a layout-equivalent representative) _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hd27723b509e4709dE",
+   "component": "consensus",
+   "dependency": "rust-alloc",
+   "target": "node115",
+   "start": 37191984,
+   "end": 37192219,
+   "target_body_sha256": "1fd63e62836e065d5d201affeb2ee1de0f9a34be9b8acfa315b0c482702d0a1e",
+   "source": {
+    "path": "research/work-items/RE-002-node115-consensus-collect-2378130/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 235,
+    "body_sha256": "15b6e22bcd7fb3348c47a52b064b31fa42e188d401b5471aa4b777436572f8ee"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build (2 codegen units) of a slice map collect into Vec<360-byte element> with layout-equivalent stand-in types, jemalloc",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+   "evidence": "research/work-items/RE-002-node115-consensus-collect-2378130/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-consensus-collect-2378130/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

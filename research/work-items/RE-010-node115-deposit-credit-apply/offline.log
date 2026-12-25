@@ -1,0 +1,43 @@
+$ python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+credit 0x54ee070..0x54ee685 raw 1425/1557, 39 operands placed
+credit 0x54ee690..0x54eecac raw 1435/1564, 38 operands placed
+2 FDEs 3121 bytes
+exit 0
+$ python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+credit 0x54ee070..0x54ee685 raw 1425/1557, 39 operands placed
+credit 0x54ee690..0x54eecac raw 1435/1564, 38 operands placed
+2 FDEs 3121 bytes
+exit 0
+$ DEPOSIT_CREDIT_CGU=1 python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py --rebuild  (negative control: other codegen units)
+ValueError: credit 0x54ee070 timed: ['two addresses for .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h0a631cca75d81987E']
+exit 1
+$ DEPOSIT_CREDIT_CGU=2 python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py --rebuild  (negative control: other codegen units)
+ValueError: credit 0x54ee690 recording: ['placed text']
+exit 1
+$ DEPOSIT_CREDIT_CGU=3 python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py --rebuild  (negative control: other codegen units)
+ValueError: credit 0x54ee070 timed: ['placed text']
+exit 1
+$ DEPOSIT_CREDIT_CGU=4 python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py --rebuild  (negative control: other codegen units)
+ValueError: credit 0x54ee070 timed: ['placed text']
+exit 1
+$ DEPOSIT_CREDIT_CGU=5 python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py --rebuild  (negative control: other codegen units)
+ValueError: credit 0x54ee070 timed: ['placed text']
+exit 1
+$ DEPOSIT_CREDIT_CGU=7 python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py --rebuild  (negative control: other codegen units)
+ValueError: records.json differs
+exit 1
+$ DEPOSIT_CREDIT_CGU=8 python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py --rebuild  (negative control: other codegen units)
+ValueError: credit 0x54ee070 timed: ['placed text']
+exit 1
+$ DEPOSIT_CREDIT_CGU=16 python3 -B research/work-items/RE-010-node115-deposit-credit-apply/verify.py --rebuild  (negative control: other codegen units)
+ValueError: credit 0x54ee070 timed: ['placed text']
+exit 1
+$ python3 -B -m unittest tests.test_action_dispatch_deposit_credit_apply_115
+....
+----------------------------------------------------------------------
+Ran 4 tests in 2.723s
+
+OK
+exit 0

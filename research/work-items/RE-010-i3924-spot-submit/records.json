@@ -1,0 +1,289 @@
+{
+ "records": [
+  {
+   "build_cfg": "",
+   "id": "node115-i3924-spot-submit-2c00460",
+   "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, central exchange copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x2c00460)",
+   "component": "exchange",
+   "source_kind": "first-party rebuild",
+   "start": 46138464,
+   "end": 46139357,
+   "target_body_sha256": "f48ae708cfd57bdf840399de79fc8b59598b7ee8e895db8beebfaf3bdb5bcd15",
+   "source_body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38",
+   "source_offset": 0,
+   "source_length": 893,
+   "raw_equal_bytes": 849,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvMCs4ybQ11uN9Sd_2spNtB2_5State6submit@0",
+   "relocations": [
+    {
+     "offset": 101,
+     "kind": 9,
+     "symbol": "_ZN3ext8index_of17ha0b4e021eb720c71E",
+     "addend": -4,
+     "node_target": 105795832
+    },
+    {
+     "offset": 139,
+     "kind": 9,
+     "symbol": "_ZN3ext5parse17h5e91a8f4342225eeE",
+     "addend": -4,
+     "node_target": 105795168
+    },
+    {
+     "offset": 224,
+     "kind": 9,
+     "symbol": "_ZN3ext6to_wei17hc9c4abcf442f0103E",
+     "addend": -4,
+     "node_target": 105800808
+    },
+    {
+     "offset": 376,
+     "kind": 4,
+     "symbol": ".text._RNvMCs4ybQ11uN9Sd_2spNtB2_5State5apply",
+     "addend": -4,
+     "node_target": 46125920
+    },
+    {
+     "offset": 424,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 450,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    },
+    {
+     "offset": 581,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "addend": -4,
+     "node_target": 105772160
+    },
+    {
+     "offset": 608,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 869,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.ca1b783f48b84ee883c3887fcec4dd89.3",
+     "addend": -4,
+     "node_target": 105343192
+    },
+    {
+     "offset": 875,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "addend": -4,
+     "node_target": 105773104
+    },
+    {
+     "offset": 889,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    }
+   ]
+  },
+  {
+   "build_cfg": "",
+   "id": "node115-i3924-spot-submit-54ec710",
+   "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, timed-router copy (halted flag +0x42ac) [callees are stand-ins; the error enum, request and state are layout models] (0x54ec710)",
+   "component": "exchange",
+   "source_kind": "first-party rebuild",
+   "start": 89048848,
+   "end": 89049741,
+   "target_body_sha256": "ceb7dcb91cf0573e5c8abf9a80ef7e67e13f2fcaa5654fe056a75f32b1dac817",
+   "source_body_sha256": "0b6b4ab40a2f364bed8f155b00aaa4115d0c316aeaa693d014756eaf51fb0b38",
+   "source_offset": 893,
+   "source_length": 893,
+   "raw_equal_bytes": 859,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvMCs4ybQ11uN9Sd_2spNtB2_5State6submit@0",
+   "relocations": [
+    {
+     "offset": 101,
+     "kind": 9,
+     "symbol": "_ZN3ext8index_of17ha0b4e021eb720c71E",
+     "addend": -4,
+     "node_target": 105795832
+    },
+    {
+     "offset": 139,
+     "kind": 9,
+     "symbol": "_ZN3ext5parse17h5e91a8f4342225eeE",
+     "addend": -4,
+     "node_target": 105795168
+    },
+    {
+     "offset": 224,
+     "kind": 9,
+     "symbol": "_ZN3ext6to_wei17hc9c4abcf442f0103E",
+     "addend": -4,
+     "node_target": 105800808
+    },
+    {
+     "offset": 376,
+     "kind": 4,
+     "symbol": ".text._RNvMCs4ybQ11uN9Sd_2spNtB2_5State5apply",
+     "addend": -4,
+     "node_target": 89036304
+    },
+    {
+     "offset": 424,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 450,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    },
+    {
+     "offset": 581,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "addend": -4,
+     "node_target": 105772160
+    },
+    {
+     "offset": 608,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 869,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.ca1b783f48b84ee883c3887fcec4dd89.3",
+     "addend": -4,
+     "node_target": 105343192
+    },
+    {
+     "offset": 875,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "addend": -4,
+     "node_target": 105773104
+    },
+    {
+     "offset": 889,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    }
+   ]
+  },
+  {
+   "build_cfg": "recording",
+   "id": "node115-i3924-spot-submit-54eca90",
+   "label": "l1 spot submit core (spot_meta.rs; rustc 1.95.0): halted -> Err 0x108, token index by name (None -> Err 0x107 with the name copied), amount parse, spot info .get(index).unwrap(), wei conversion with the info decimals, request {from, to, token, wei, via: None, mode, extra: None, kind 3} to the apply step, whose Ok payload is dropped, recording-router copy (halted flag +0x4e1c) [callees are stand-ins; the error enum, request and state are layout models] (0x54eca90)",
+   "component": "exchange",
+   "source_kind": "first-party rebuild",
+   "start": 89049744,
+   "end": 89050637,
+   "target_body_sha256": "72ea0ba76a8b32949af7b1d958dc83cf794b6c6020ed03bbe6ae866bcb39c1e7",
+   "source_body_sha256": "656110e9425292674d18d5aed9c153301a641e29f9bf9d8616be4b9b5c233124",
+   "source_offset": 1786,
+   "source_length": 893,
+   "raw_equal_bytes": 859,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RNvMCs4ybQ11uN9Sd_2spNtB2_5State6submit@0",
+   "relocations": [
+    {
+     "offset": 101,
+     "kind": 9,
+     "symbol": "_ZN3ext8index_of17ha0b4e021eb720c71E",
+     "addend": -4,
+     "node_target": 105795832
+    },
+    {
+     "offset": 139,
+     "kind": 9,
+     "symbol": "_ZN3ext5parse17h5e91a8f4342225eeE",
+     "addend": -4,
+     "node_target": 105795168
+    },
+    {
+     "offset": 224,
+     "kind": 9,
+     "symbol": "_ZN3ext6to_wei17hc9c4abcf442f0103E",
+     "addend": -4,
+     "node_target": 105800808
+    },
+    {
+     "offset": 376,
+     "kind": 4,
+     "symbol": ".text._RNvMCs4ybQ11uN9Sd_2spNtB2_5State5apply",
+     "addend": -4,
+     "node_target": 89023760
+    },
+    {
+     "offset": 424,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "addend": -4,
+     "node_target": 105772192
+    },
+    {
+     "offset": 450,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    },
+    {
+     "offset": 581,
+     "kind": 9,
+     "symbol": "_rjem_malloc",
+     "addend": -4,
+     "node_target": 105772160
+    },
+    {
+     "offset": 608,
+     "kind": 9,
+     "symbol": "memcpy",
+     "addend": -4,
+     "node_target": 105772296
+    },
+    {
+     "offset": 869,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.ca1b783f48b84ee883c3887fcec4dd89.3",
+     "addend": -4,
+     "node_target": 105343192
+    },
+    {
+     "offset": 875,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "addend": -4,
+     "node_target": 105773104
+    },
+    {
+     "offset": 889,
+     "kind": 9,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "addend": -4,
+     "node_target": 105772184
+    }
+   ]
+  }
+ ]
+}

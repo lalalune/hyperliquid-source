@@ -13,7 +13,7 @@ hooks resolve that option by name?
   a 0xb8-byte record: offset at +0x00 (esi), 16 zero bytes at
   +0x08, the create-hook pair at +0x18/+0x20, zeroes at +0x28..+0xa8,
   type 22 at +0xa8, verification at +0xac (edx), flags at +0xb0
-  (ecx). The hooks are the std::function manager `0x606fa80` and the
+  (ecx | 0x400). The hooks are the std::function manager `0x606fa80` and the
   invoker `0x60780a0`, copied from the GOT RELATIVE slots
   0x64eda58/0x64eda60 — link-time constants, not computed. The
   builder first fills an identical record as a stack temporary at
@@ -105,3 +105,22 @@ beyond their observed roles; the runtime content of the
 registrar-built global string at 0x6508980; whether the "id" fast
 path means "reset to default" or "release and return empty" in the
 caller's terms.
+
+## Correction: record flags
+
+- `builder-6071520.objdump.txt`: `6071526: 80 cd 04 or $0x4,%ch` sets bit
+  `0x400` in the incoming flags; `6071532: mov %ecx,%ebp` keeps the result and
+  `6071604: mov %ebp,0xc0(%rsp)` / `6071686: mov %ebp,0xb0(%rbx)` store it.
+  The installer's raw flags `1` therefore produce a stored `0x401`.
+- `build_record()` in `tools/optiontypeinfo_statistics_115.py` now applies the
+  OR. The model check at +0xb0 expects 0x401.
+
+## Counted release replay for #17906
+
+At 0x6078121 the invoker compares the packed counts to 0x100000001.
+The fast path uses no atomicity selector. The other path loads the
+selector through 0x64ed290 at 0x6078130 and compares a byte at
+0x6078137. The model takes that input as an integer byte. Passing a
+Python boolean prevented verification from reaching the fast path.
+The replay now passes 1, checks both counters after release, and keeps
+the exact-integer guard intact. [Offline log](release.log).

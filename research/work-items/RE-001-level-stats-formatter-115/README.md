@@ -76,3 +76,7 @@ numbers computed end to end?
   materialized work/hl-node-115.bin instead); pytest is not installed,
   so the pytest-style file ran under plain python3 via its `__main__`
   runner.
+
+## Append-to-`*out` and `0x3fffffffffffffff` guard sync
+
+`tools/level_stats_formatter_115.py::format_levels` models appending the header (`0x5eecc35..0x5eecc4b`) and each formatted level line (`0x5eeccc4..0x5eecce1`) onto the caller's `*out` string with the `0x3fffffffffffffff` (`MAX_STRING_SIZE`, loaded at `0x5eecbb6`) guard raising `OverflowError` (`_ZSt20__throw_length_errorPKc` at `0x5eecd5a..0x5eecd74`).

@@ -1,0 +1,34 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+deref 4883ec188b050000000085c0751648833d00000000007447488d05000000004883c418c3c644240f01488d44240f4889442410488d3d00000000488d0d000000004c8d0500000000488d54241031f6ff150000000048833d000000000075b9488d3d00000000ff1500000000
+deref RELA 6 2 -4 _ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref4ONCE17hed301f5fa2010816E
+deref RELA 17 2 -5 _ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17hb53259f2e96df7bdE
+deref RELA 27 2 -4 _ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17hb53259f2e96df7bdE
+deref RELA 54 2 -4 _ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref4ONCE17hed301f5fa2010816E
+deref RELA 61 2 -4 anon.4
+deref RELA 68 2 -4 anon.29
+deref RELA 81 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+deref RELA 88 2 -5 _ZN85_$LT$secp256k1..context..global..GlobalContext$u20$as$u20$core..ops..deref..Deref$GT$5deref7CONTEXT17hb53259f2e96df7bdE
+deref RELA 98 2 -4 anon.30
+deref RELA 104 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+vtable 00000000000000000800000000000000080000000000000000000000000000000000000000000000 R_X86_64_64 +24 shim +32 closure
+shim 50488b07488904244889e7e80000000058c3 PLT32 +12 -4 _ZN3std4sync4once4Once9call_once28_$u7b$$u7b$closure$u7d$$u7d$17hfdf5d70dbbc70b84E
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+closure independent size 297 target 312
+rejected peer closure 0x5c4e0c0 at fixed shim VA
+shim 0x5c4e380 raw 14 /18 PLT32 -> 0x5c4e240
+callback pair -> static 0x64da2c0 pointer 0x64ffaa0
+Location 48 18 0x64c1e60 file 0x430dbd
+Location 61 39 0x64c1e78 file 0x430dbd
+GOT 0x64df9d8 -> 0x632b660 rustsecp256k1_v0_10_0_ecdsa_recoverable_signature_parse_compact
+GOT 0x64df9e0 -> 0x632b7b0 rustsecp256k1_v0_10_0_ecdsa_recover
+GOT 0x64df9e8 -> 0x632b480 rustsecp256k1_v0_10_0_ec_pubkey_serialize
+GOT 0x64df7c8 -> 0x633a380 KECCAK_ASM_SHA3_absorb
+GOT 0x64df7d0 -> 0x633a460 KECCAK_ASM_SHA3_squeeze
+GOT 0x64df9f0 -> 0x5c87d50 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+GOT 0x64df830 -> 0x1680c10 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+caller raw 1029 / 1089 diff runs (4 each) [82, 99, 242, 257, 341, 548, 926, 950, 1029, 1036, 1043, 1056, 1063, 1079, 1085]
+13 independent fields; paired ONCE 0x64fe3f4 initial 03000000
+branch 0x14354a8 -> 0x14357a3
+branch 0x14354b8 -> 0x14357e4
+branch 0x14357de -> 0x14354be
+rejected 15 individual displacement flips and fast branch opcode flip

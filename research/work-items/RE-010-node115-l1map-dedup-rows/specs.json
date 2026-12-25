@@ -1,0 +1,35 @@
+[
+ {
+  "label": "L1Map::from_iter last-wins Vec::dedup_by over 40-byte rows with a u32 key (no drop)",
+  "symbol": [
+   "dedup_by"
+  ],
+  "starts": [
+   "0x231a4c0"
+  ],
+  "component": "foundation",
+  "dependency": "rust-alloc"
+ },
+ {
+  "label": "L1Map::from_iter last-wins Vec::dedup_by over (u64, V72) rows; V72 = String, Vec<String>, Option<String>; value drop out of line",
+  "symbol": [
+   "dedup_by"
+  ],
+  "starts": [
+   "0x231a970"
+  ],
+  "component": "foundation",
+  "dependency": "rust-alloc"
+ },
+ {
+  "label": "L1Map::from_iter last-wins Vec::dedup_by over 136-byte (u64, value) rows; value owns one buffer at +0x50",
+  "symbol": [
+   "dedup_by"
+  ],
+  "starts": [
+   "0x231a160"
+  ],
+  "component": "foundation",
+  "dependency": "rust-alloc"
+ }
+]

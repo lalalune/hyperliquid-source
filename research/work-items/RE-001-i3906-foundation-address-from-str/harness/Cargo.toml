@@ -1,0 +1,25 @@
+[workspace]
+
+[package]
+name = "address-from-str-probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "address_from_str_probe"
+path = "src/main.rs"
+
+[dependencies]
+addr_lib = { path = "addr_lib" }
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true

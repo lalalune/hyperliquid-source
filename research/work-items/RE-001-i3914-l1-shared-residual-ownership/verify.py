@@ -17,6 +17,18 @@ Anchor forms (underscore stands for a space in text):
   M:addr           same code as addr once relative displacements are masked
   B:lo:hi:path     lo and hi reference path, this lies between, at most 20 ranges apart
   N:addr:path:n    addr references path and is at most n ranges away
+  O:addr           addr is the only function that references this one: no other rel32 field anywhere in
+                   the unwind-covered code ends at its start, and no relocated pointer holds it
+  DL:a:..:z:path   this function calls a, a calls the next, and so on; the last, z, references a Location
+                   of path (direct calls, jumps and address uses only)
+  A:x+y            x and y are all the functions that branch to this one or take its address: every scan hit
+                   (see O) is decoded and coincidental ones drop out; calls through its .got slot
+                   count, and no relocated pointer outside .got may hold it
+  UP:a:..:z        a is the only such referrer of this function, the next the only one of a, and so on to z
+  US:a:..:z:text   as UP, and z loads read-only text starting with text
+  SH:callee:x+y    this function branches to callee, and x, y and this one are all its referrers (as A)
+  PS:slot:x+y:path the pointer at slot holds this function, x and y are all the functions that reference
+                   slot, and one of them references a Location of path
   R:lo:hi          between lo and hi; hi references the raw signature tracker file
                    and lo is called by a function that does
 """
@@ -40,6 +52,42 @@ class Target:
         self.index = {s: i for i, (s, _) in enumerate(self.fdes)}
         self.located = self.image.locations()
         self.cache = {}
+        self.referrers = {}
+
+    def scan(self, starts):
+        """Every function whose bytes hold a rel32 field ending at one of starts, plus relocated pointers.
+
+        Any four bytes are read as a displacement that ends right after them (call, jmp, jcc, lea and
+        mov forms all end so), so the scan over-reports referrers and the O anchor can only fail safe.
+        """
+        import bisect
+        import numpy as np
+        todo = sorted(set(starts) - set(self.referrers))
+        if not todo:
+            return
+        begins = [s for s, _ in self.fdes]
+        low, high = begins[0], max(self.extent.values())
+        at = self.image.offset(low)
+        blob = np.frombuffer(self.image.data[at:at + high - low], dtype=np.uint8)
+        found = {t: set() for t in todo}
+        want = np.array(todo, dtype=np.int64)
+        step = 1 << 24
+        for chunk in range(0, len(blob) - 4, step):
+            end = min(len(blob) - 4, chunk + step)
+            b = blob[chunk:end + 4].astype(np.int64)
+            disp = b[:-4] | (b[1:-3] << 8) | (b[2:-2] << 16) | (b[3:-1] << 24)
+            disp = np.where(disp >= 1 << 31, disp - (1 << 32), disp)
+            dest = low + chunk + np.arange(end - chunk) + 4 + disp
+            for k in np.nonzero(np.isin(dest, want))[0]:
+                va = low + chunk + int(k)
+                i = bisect.bisect_right(begins, va) - 1
+                owner = begins[i] if i >= 0 and va < self.extent[begins[i]] else None
+                found[int(dest[k])].add(owner)
+        for slot, value in self.image.relative.items():
+            if value in found:
+                found[value].add(('pointer', slot))
+        for t in todo:
+            self.referrers[t] = found[t] - {t}
 
     def row(self, start):
         if start not in self.cache:
@@ -57,18 +105,78 @@ class Target:
         return {path for path, _ in self.locs(start)}
 
     def has_text(self, start, text):
+        """The function loads text: a rip-relative reference to .rodata, or to a relocated &str slot, starts with it.
+
+        Derive strings such as struct T with n elements are reached through a relocated &str slot. An
+        earlier form also accepted text that only followed the referenced bytes within 256 bytes; that
+        matched by adjacency and is gone (sixth pass).
+        """
         want = text.replace('_', ' ').encode()
         for ref in self.row(start)[3]:
-            if self.image.within(ref, '.rodata'):
-                at = self.image.offset(ref)
-                got = self.image.data[at:at + 256].replace(b'_', b' ')
-                if got.startswith(want) or (want.startswith(b'struct ') and want in got):
-                    return True
+            if not self.image.within(ref, '.rodata'):
+                ref = self.image.relative.get(ref)
+                if ref is None or not self.image.within(ref, '.rodata'):
+                    continue
+            at = self.image.offset(ref)
+            if self.image.data[at:at + len(want)].replace(b'_', b' ') == want:
+                return True
         return False
 
     def calls(self, caller, start):
         row = self.row(caller)
         return start in row[1] or start in row[2]
+
+    def prepare(self, rows):
+        """One scan for everything the referrer anchors of rows will ask about."""
+        want, slots = set(), set()
+        for row in rows:
+            for anchor in (row['anchors'] or '').split():
+                kind, _, rest = anchor.partition(':')
+                part = rest.split(':')
+                if kind in ('O', 'A', 'UP', 'US'):
+                    want.add(int(row['start_va'], 16))
+                if kind in ('UP', 'US'):
+                    want |= {int(x, 16) for x in part[:-1 if kind == 'UP' else -2]}
+                if kind == 'SH':
+                    want.add(int(part[0], 16))
+                if kind == 'PS':
+                    slots |= {int(part[0], 16) + n for n in (0, 1, 2, 4)}
+        got = {slot for slot, value in self.image.relative.items() if value in want and self.image.within(slot, '.got')}
+        self.scan(want | got | slots)
+
+    def users(self, start):
+        """The functions that branch to start, take its address or go through its .got slot.
+
+        None when a relocated pointer outside .got holds it: then the users are not known.
+        """
+        self.scan([start])
+        hits = self.referrers[start]
+        found = {h for h in hits if isinstance(h, int) and self.calls(h, start)}
+        for slot in (h[1] for h in hits if isinstance(h, tuple)):
+            if not self.image.within(slot, '.got'):
+                return None
+            self.scan([slot])
+            found |= {h for h in self.referrers[slot] if isinstance(h, int) and self.loads(h, slot)}
+        return found
+
+    def loads(self, start, slot):
+        """Some instruction of the function has a rip-relative memory operand at slot (call, jmp, mov, lea)."""
+        import capstone
+        from capstone import x86
+        engine = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+        engine.detail = True
+        at = self.image.offset(start)
+        return any(op.type == x86.X86_OP_MEM and op.mem.base == x86.X86_REG_RIP
+                   and ins.address + ins.size + op.mem.disp == slot
+                   for ins in engine.disasm(self.image.data[at:at + self.extent[start] - start], start)
+                   for op in ins.operands)
+
+    def readers(self, slot):
+        """The functions that reference the data address slot, with up to four immediate bytes after the field."""
+        tails = [slot + n for n in (0, 1, 2, 4)]
+        self.scan(tails)
+        hits = {h for t in tails for h in self.referrers[t] if isinstance(h, int)}
+        return {h for h in hits if slot in self.row(h)[3] or slot in self.row(h)[2]}
 
     def masked(self, start):
         import capstone
@@ -126,6 +234,26 @@ class Target:
         if kind == 'N':
             near = int(part[0], 16)
             return part[1] in self.files(near) and abs(self.index[near] - self.index[start]) <= int(part[2])
+        if kind == 'O':
+            self.scan([start])
+            return self.referrers[start] == {int(rest, 16)}
+        if kind == 'DL':
+            chain = [start] + [int(x, 16) for x in part[:-1]]
+            return all(self.calls(a, b) for a, b in zip(chain, chain[1:])) and part[-1] in self.files(chain[-1])
+        if kind == 'A':
+            return self.users(start) == {int(x, 16) for x in rest.split('+')}
+        if kind in ('UP', 'US'):
+            links = [int(x, 16) for x in (part[:-1] if kind == 'US' else part)]
+            chain = [start] + links
+            sole = all(self.users(a) == {b} for a, b in zip(chain, links))
+            return sole and (kind == 'UP' or self.has_text(links[-1], part[-1]))
+        if kind == 'SH':
+            callee, peers = int(part[0], 16), {int(x, 16) for x in part[1].split('+')}
+            return start not in peers and callee in self.row(start)[1] and self.users(callee) == peers | {start}
+        if kind == 'PS':
+            slot, users = int(part[0], 16), {int(x, 16) for x in part[1].split('+')}
+            return (self.image.relative.get(slot) == start and self.readers(slot) == users
+                    and any(part[2] in self.files(u) for u in users))
         if kind == 'R':
             lo, hi = int(part[0], 16), int(part[1], 16)
             users = [u for u in (0x368d380, 0x537aa60) if self.calls(u, lo) and TRACKER in self.files(u)]
@@ -143,6 +271,7 @@ def load(path=PACKET / 'verdicts.tsv'):
 
 def check(target, rows):
     count = 0
+    target.prepare(rows)
     for row in rows:
         start = int(row['start_va'], 16)
         if target.extent.get(start) != int(row['end_va'], 16):
@@ -211,6 +340,19 @@ def controls(target, rows):
         changed('0x3d96e50', anchors='CC:0x3ed2e10:0x3be7fc0'),
         changed('0x368acd0', end_va='0x368b9c5'),
         changed('0x368acd0', anchors=''),
+        changed('0x2214ca0', anchors='O:0x289efe0'),
+        changed('0x2214ca0', start_va='0x412c4c0', end_va='0x412c6b9', anchors='O:0x367b220'),
+        changed('0x1ed1180', anchors='S:struct_AgentTracker_with_9_elements'),
+        changed('0x38bd690', start_va='0x3be97d0', end_va='0x3be99aa', anchors='S:struct_ExtraAgent'),
+        changed('0x2a8ccc0', anchors='DL:0x29f97e0:0x24e5f90:0x2c32960:l1/src/agent_tracker.rs'),
+        changed('0x2a8ccc0', anchors='DL:0x29f97e0:0x2c32960:l1/src/dex_registry/clearinghouses.rs'),
+        changed('0x5373810', anchors='A:0x537aa60'),
+        changed('0x5373810', anchors='A:0x537aa60+0x537b870+0x5378220'),
+        changed('0x46e83c0', anchors='A:0x46f3fc0'),
+        changed('0x3d973d0', anchors='UP:0x3be7fc0'),
+        changed('0x28961e0', anchors='US:0x2578e10:0x2897360:main_agent_to_user'),
+        changed('0x3688f90', anchors='SH:0x3cd0950:0x368acd0'),
+        changed('0x46e83c0', anchors='PS:0x64fdb30:0x46f3fc0:l1/src/chain_ext.rs'),
     ]
     rejected = 0
     for case in cases:
@@ -246,7 +388,7 @@ def main():
     for row in live.get('file_bracket_holdout', ()):
         print(f"  hold-out, Locations used <= {row['location_used_at_most']}: "
               f"{row['same_file']} same file, {row['other_file']} other")
-    print(f'Negative controls rejected ({controls(target, rows)}/9).')
+    print(f'Negative controls rejected ({controls(target, rows)}/22).')
 
 
 if __name__ == '__main__':

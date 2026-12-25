@@ -53,8 +53,10 @@ a shorter limit message. Its original evidence is retained. The signed
 offsets at 0x47b390 lead from 0x16940b0 to +0x1b, +0xf3, +0x87, +0xbd
 and +0x51 in tag order. The five formats are at 0x44112c, 0x44e538,
 0x431809, 0x447e15 and 0x43ef2c. Tag 1 displays the daily limit and
-tag 4 displays decode text. Tag 2 takes a single-word error, consistent
-with the 0x1695cd0 adapter and the anyhow result. The display table,
+tag 4 displays decode text. Tag 2 takes a single-word error. Its
+adapter 0x1695cd0 jumps to 0x14566a0, the Debug formatter of anyhow::Error, so
+the text includes the causes of the error (corrected by
+[RE-009-i3910-storage-reference-check](../RE-009-i3910-storage-reference-check/README.md)). The display table,
 complete strings and output are tested separately. This establishes
 no enforcement policy or daily counter. The two text payloads use
 String as a projection. Exact upstream payload type names remain open.
@@ -114,3 +116,32 @@ The selected sources and original records come from `aa3f809232a9bc21b84802f8733
 The Linux replay initially failed the final report comparison. All four compiler byte files were identical. The differences were compiler-generated symbol identifiers and link displacements in five already rejected excerpts. [The report check](replay.py) compares the original records after removing Rust hash suffixes, anonymous symbol hashes and LLVM unit identifiers from symbol names. In the length-mismatched `unmatched` and `spawns` excerpts alone it also skips external direct call and jump operands and final RIP-relative displacements. Their sizes, all remaining instruction bytes and native references stay checked. No matched body receives an additional mask. No rejected excerpt receives credit.
 
 The [header check](../RE-009-node115-archive-header-layout/check.sh) rebuilds the existing admission probe in this same Cargo graph. It leaves the earlier admission records intact. The new header and admission comparisons still fail as complete bodies.
+
+## bytes pin of the archive-block crate (#3910)
+
+`src/node115-db/archive-block/Cargo.toml` now patches `bytes` to the vendored 1.11.1
+(`src/node115-l1-block-number-precompile/vendor/bytes-1.11.1`) instead of 1.12.2, so the
+manifest digest in [MANIFEST.sha256](MANIFEST.sha256) is re-pinned. Reason: #115 links a
+`bytes` release older than 1.12.0. At 0x26b51e8 the range-scan pair drop passes `&mut data`
+(`add rdi, 0x60`) to the Bytes vtable drop
+([RE-009-i3910-archive-pair-drop](../RE-009-i3910-archive-pair-drop/README.md)). Lane
+i11390 found the same 1.11 drop signature independently
+([RE-002-node115-btree-bytes-rows](../RE-002-node115-btree-bytes-rows/README.md)).
+
+The `Cargo.toml` and `Cargo.lock` of this packet are unchanged and still resolve bytes 1.12.2.
+Only the root `[patch]` table of a build applies, so the change does not reach `check.sh`.
+On the #3910 lane box the offline registry lacks alloy-primitives, so `check.sh` stops at
+dependency resolution there. Instead, a copy of this packet with the path-patch table of
+archive-block was built twice (`--offline --locked`, Rust 1.95.0, same profile and
+RUSTFLAGS) and checked with the unmodified `verify_join.py`:
+
+- bytes 1.12.2: output identical to [validation.txt](validation.txt), and the report check
+  passes against the committed records (9 bodies, 8 windows, 1,786 B; unmatched 720, 339
+  and 246 B).
+- bytes 1.11.1: the 9 matched bodies and the caller checks are unchanged. The unmatched
+  `JoinHandle::poll` excerpt 0x2e4b3d0 changes from 339 to 498 B (the target has 354 B), so the
+  report check stops on that open body. It stays unmatched; no window gains or loses credit.
+
+The two executables differ from the one in validation.txt only because the copy is built at
+another path. The runs, and the archive-block and hl-node test runs with bytes 1.11.1, are in
+[bytes-pin.log](../RE-009-i3910-archive-pair-drop/bytes-pin.log).

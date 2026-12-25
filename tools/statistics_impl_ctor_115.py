@@ -16,8 +16,11 @@ rocksdb::StatisticsImpl ("N7rocksdb14StatisticsImplE").
 
 Shard-store layout (builder 0x60716d0):
 - out+0x00 = records base (alloc+0x40), out+0x08 = bucket exponent.
-- bucket count = 1 << exponent; exponent is 3 when ncpu <= 8, else
-  the smallest e >= 4 with (1 << e) >= ncpu.
+- bucket count = 1 << exponent; %eax from hardware_concurrency() is
+  compared as a signed 32-bit int (cmp $0x8,%eax; jle 0x607187c ->
+  exponent 3 for int32 <= 8 including 0x80000000..0xffffffff; smallest
+  e in 4..30 with (1 << e) >= int32 for 9..0x40000000; non-terminating
+  for 0x40000001..0x7fffffff).
 - allocation size = count * 0xce40 + 0x40, via posix_memalign(64);
   count > 0x9ee009ee009e throws bad_array_new_length.
 - each shard is 0xce40 bytes: a 0x598-byte zeroed header, then 53
@@ -69,12 +72,26 @@ CTOR_RECORD_NAME = "StatisticsOptions"
 
 
 def bucket_exponent(ncpu):
-    """Exponent e: 3 when ncpu <= 8, else smallest e >= 4 with (1<<e) >= ncpu."""
-    ncpu = _exact(ncpu, "ncpu")
-    if ncpu <= 8:
+    """Exponent e chosen by 0x60716ed..0x6071713 from 32-bit hardware_concurrency().
+
+    %eax is compared as a signed 32-bit int: int32(%eax) <= 8 (including
+    0x80000000..0xffffffff) takes jle 0x607187c -> exponent 3. For
+    9..0x40000000, returns the smallest e in 4..30 with (1 << e) >= int32.
+    For 0x40000001..0x7fffffff, 32-bit `shl %cl,%esi; cmp %eax,%esi; jl`
+    never terminates (1 << 31 is negative and cl wraps mod 32), so refuse
+    with ValueError.
+    """
+    ncpu32 = _exact(ncpu, "ncpu", MASK32)
+    signed = ncpu32 - (1 << 32) if ncpu32 >= 0x80000000 else ncpu32
+    if signed <= 8:
         return 3
+    if signed > 0x40000000:
+        raise ValueError(
+            "hardware_concurrency %#x does not terminate in 0x6071708..0x6071713"
+            % ncpu32
+        )
     e = 4
-    while (1 << e) < ncpu:
+    while (1 << e) < signed:
         e += 1
     return e
 

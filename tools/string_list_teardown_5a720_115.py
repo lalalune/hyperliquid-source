@@ -39,7 +39,9 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a capacity/count field at native qword width."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        # Never embed the operand: a lone surrogate spelling
+        # made the refusal text itself unencodable as UTF-8.
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -52,7 +54,7 @@ def dispose_string(string):
     if type(string) is not dict or any(
             type(key) is not str for key in string) or not (
             {"inline"} <= set(string) <= {"inline", "capacity"}):
-        raise ValueError("string is not an exact map: %r" % (string,))
+        raise ValueError("string is not an exact map")
     if type(string["inline"]) is not bool:
         raise ValueError("inline must be a bool")
     if string["inline"]:
@@ -70,7 +72,7 @@ def destroy_node(node):
     """
     if type(node) is not dict or set(node) != {"a", "b"} or any(
             type(key) is not str for key in node):
-        raise ValueError("node is not an exact map: %r" % (node,))
+        raise ValueError("node is not an exact map")
     ops = []
     size = dispose_string(node["a"])
     if size is not None:
@@ -82,6 +84,11 @@ def destroy_node(node):
     return ops
 
 
+def _is_null_qword(value):
+    # 0x5d5a720 holder+0x00 begin pointer: a 64-bit zero qword aliases null.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def destroy_holder(nodes, begin, count):
     """Ordered ops for one holder teardown.
 
@@ -91,6 +98,8 @@ def destroy_holder(nodes, begin, count):
     freed). count: the element count at holder+0x08.
     """
     count = _qword("count", count)
+    if _is_null_qword(begin):
+        begin = None
     if begin is not None and type(begin) is not str:
         raise ValueError("invalid buffer representation")
     if begin not in (None, "inline", "heap"):
@@ -98,7 +107,7 @@ def destroy_holder(nodes, begin, count):
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:
-        raise ValueError("nodes is not a list: %r" % (nodes,))
+        raise ValueError("nodes is not a list")
     ops = []
     for node in nodes:
         ops.extend(destroy_node(node))

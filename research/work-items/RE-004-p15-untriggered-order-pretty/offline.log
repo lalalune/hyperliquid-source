@@ -1,0 +1,47 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-004-p15-untriggered-order-pretty/check.py --out $TMPDIR/uop   (lines "census []" left out)
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2263 B  53 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h033ac10bb6fcea75E
+       census ['0x38d0970', '0x38d1250']
+       0x38d0970 orderbook UntriggeredOrder<M>::serialize for serde_json PrettyFormatter (externally tagged: t = TrailingStop with TrailingStopOrder {a, b, c, r} inlined, s = Trigger calling TriggerOrder 0x449ca10), element writer of the pair-store collect_seq 0x4628bc0 (call at 0x4628f7d): 2051 of 2051 bytes outside relocation fields equal, 2082 raw-equal of 2263
+       0x38d1250 orderbook UntriggeredOrder<M>::serialize for serde_json PrettyFormatter (externally tagged: t = TrailingStop with TrailingStopOrder {a, b, c, r} inlined, s = Trigger calling TriggerOrder 0x449ca10), element writer of the pair-store collect_seq 0x4619400 (call at 0x46197bd): 2051 of 2051 bytes outside relocation fields equal, 2083 raw-equal of 2263
+ 496 B   8 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h095d91fc1400c972E
+       census ['0x23fafe0', '0x23fb9b0', '0x38d0780', '0x38d1b30', '0x5918460', '0x5919250']
+   3 B   0 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h13477d02b460650cE
+       census ['0x146ad60', '0x162c680', '0x163b670', '0x164c230', '0x1655140', '0x166a370', '0x2999600', '0x2ce1c50', '0x2e4bf30', '0x3b5a620', '0x4335a00', '0x4f06540', '0x5ca7750', '0x5ca8920', '0x5d006c0']
+1025 B  26 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h15f61383ccaf3b53E
+1635 B  46 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h1f147f5d6ee0f55cE
+ 225 B   8 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h1fd6c117ca01f6f8E
+       census ['0x23fb1d0', '0x23fb8c0', '0x38d05a0', '0x38d0690']
+2263 B  53 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h210641ba3e88425fE
+       census ['0x38d0970', '0x38d1250']
+ 225 B   8 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h462eb0356b8c7f87E
+       census ['0x23fb1d0', '0x23fb8c0', '0x38d05a0', '0x38d0690']
+1635 B  46 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h784b665b9c439e5fE
+1460 B  47 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h8637550f807430edE
+ 225 B   8 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h9d69de8e1753da9fE
+       census ['0x23fb1d0', '0x23fb8c0', '0x38d05a0', '0x38d0690']
+1025 B  26 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17ha72b4ad536531322E
+ 496 B   8 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17hca56cb5fac6af8bdE
+       census ['0x23fafe0', '0x23fb9b0', '0x38d0780', '0x38d1b30', '0x5918460', '0x5919250']
+ 496 B   8 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17hcc2a5121d544d3f0E
+       census ['0x23fafe0', '0x23fb9b0', '0x38d0780', '0x38d1b30', '0x5918460', '0x5919250']
+ 225 B   8 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17hd4d1c1ff1f3e24b0E
+       census ['0x23fb1d0', '0x23fb8c0', '0x38d05a0', '0x38d0690']
+1460 B  47 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17hf113425ae9402976E
+ 496 B   8 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17hf15b9cc5c1f6bdf8E
+       census ['0x23fafe0', '0x23fb9b0', '0x38d0780', '0x38d1b30', '0x5918460', '0x5919250']
+   3 B   0 relocations _ZN22trading_state_encoders4book1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$trading_state_encoders..book..UntriggeredOrder$LT$M$GT$$GT$9serialize17h5c02915779ebe733E
+       census ['0x146ad60', '0x162c680', '0x163b670', '0x164c230', '0x1655140', '0x166a370', '0x2999600', '0x2ce1c50', '0x2e4bf30', '0x3b5a620', '0x4335a00', '0x4f06540', '0x5ca7750', '0x5ca8920', '0x5d006c0']
+bodies.bin 944937b331189a9dabc68b8bc9180ed3b79163deee5545afc68f37dc646c1e89
+records.json 77861865228ade9d7ddfe9b56df56d9d42e0c8e904c5325ec04d47d5b2fea52f
+exit 0
+$ overlaps.py
+148563 windows 0 overlaps
+
+Negative control: sizes of UntriggeredOrder<M>::serialize instances in the post-LTO objects of the UNCHANGED harness
+$ CARGO_TARGET_DIR=$TMPDIR/ocp RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 cargo +1.95.0 build --quiet --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-p02g-order-core-pretty/harness/Cargo.toml
+$ for o in $TMPDIR/ocp/x86_64-unknown-linux-gnu/release/deps/*_bin-*.rcgu.o.rcgu.o; do nm -S $o; done | grep UntriggeredOrder.*9serialize | awk {print strtonum(0x$2)} | sort -n | uniq
+0 3 225 496 688 812 1237 1529 
+(no 2263-byte instance; the changed copy above gives two)

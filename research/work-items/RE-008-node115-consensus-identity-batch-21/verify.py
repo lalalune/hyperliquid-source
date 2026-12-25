@@ -17,6 +17,10 @@ spec.loader.exec_module(base)
 from verify import Object, Target, SHA, ROOT, check, sha
 
 PC32, PLT32, GOTPCREL = base.PC32, base.PLT32, base.GOTPCREL
+_SYSROOT = subprocess.check_output(["rustc", "+1.95.0", "--print", "sysroot"], text=True).strip()
+_COMMIT = re.search(r"commit-hash: (\S+)", subprocess.check_output(["rustc", "+1.95.0", "-vV"], text=True))[1]
+# With rust-src installed rustc names inlined std code by its local path; map it back to the /rustc/<commit> name of #115.
+REMAP = f"--remap-path-prefix={_SYSROOT}/lib/rustlib/src/rust=/rustc/{_COMMIT}"
 RUSTC = ["rustc", "+1.95.0", "--edition=2021", "-Copt-level=3", "-Coverflow-checks=yes", "-Clto=thin"]
 UPSTREAM = RUSTC+["-Ccodegen-units=1", "--crate-type=rlib", "--crate-name=rules", "--out-dir=out", "rules.rs"]
 NODE = RUSTC+["--crate-type=bin", "--crate-name=node", "-Csave-temps", "-Ccodegen-units=16",
@@ -78,7 +82,7 @@ def build(units=16):
         for source in (HERE / "source").iterdir():
             shutil.copy(source, tmp)
         for args in (UPSTREAM, NODE):
-            subprocess.run([a.replace("units=16", f"units={units}") for a in args], check=True, cwd=tmp)
+            subprocess.run([a.replace("units=16", f"units={units}") for a in args[:2]] + [REMAP] + [a.replace("units=16", f"units={units}") for a in args[2:]], check=True, cwd=tmp)
         return [Object(f.read_bytes()) for f in sorted((tmp / "out").glob("*.rcgu.o"))]
 
 

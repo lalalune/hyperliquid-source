@@ -1,0 +1,96 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+python3 research/work-items/RE-002-node115-dep-vendored-crates-revm-inspector-proof/verify.py work/insp.crate
+handler 190 30 FrameInput::Empty => unreachable!(),
+handler 206 17 panic!("FrameInput::Call expected {frame_input:?}");
+handler 212 17 panic!("FrameInput::Create expected {frame_input:?}");
+handler 296 51 let log = context.journal_mut().logs().last().unwrap().clone();
+traits 121 56 let logs = ctx.journal_mut().logs()[logs_i..].to_vec();
+archive verified 2e470b2a5e177918944d8cd26174455b61b8fbfbbe7fe411d28b4097e410d11e
+FDE 0xcf9994 0x22d8eb0 0x22d906e 446
+FDE 0x10eefd8 0x22d9070 0x22d949c 1068
+FDE 0xcf99d8 0x22d94a0 0x22d95f5 341
+FDE 0x115cfa0 0x2962aa0 0x296754d 19117
+FDE 0x115fb38 0x29837a0 0x298632d 11149
+FDE 0x1299b7c 0x4326360 0x4328efc 11164
+FDE 0x1299bd0 0x4328f00 0x43290ac 428
+FDE 0x129a9e8 0x433e7a0 0x434403c 22684
+FDE 0x13b1d98 0x5adf700 0x5adf8ac 428
+FDE 0x13cc9e0 0x5c842e0 0x5c843a9 201
+Location 0x22d905c 0x642ce40 handler 190 30
+Location 0x22d94dc 0x642ce70 handler 212 17
+Location 0x22d95e5 0x642ce58 handler 206 17
+Location 0x2985bdd 0x64434e8 traits 121 56
+Location 0x432877b 0x6486710 handler 190 30
+Location 0x4328812 0x64866f8 traits 121 56
+Location 0x4328839 0x6486758 handler 212 17
+Location 0x4328849 0x6486740 handler 206 17
+Location 0x432906f 0x6486728 handler 296 51
+Location 0x43433a9 0x6486740 handler 206 17
+Location 0x43433b9 0x6486758 handler 212 17
+Location 0x5adf86f 0x64bc5e8 handler 296 51
+frame_end edge 0x2964e90 -> 0x22d94a0
+frame_end edge 0x29838ab -> 0x22d94a0
+frame_end edge 0x29856fe -> 0x22d94a0
+0x22d94af cmp rax, qword ptr [rcx]
+0x22d94b5 jno 0x22d94ec
+0x22d94b7 cmp eax, 2
+0x22d94ba je 0x22d95c0
+0x22d94e6 call qword ptr [rip + 0x42061cc]
+0x22d94ec cmp eax, 1
+0x22d94ef jne 0x22d95c9
+0x22d94f5 cmp byte ptr [rsi + 0x20], 0
+0x22d94f9 jne 0x22d95c0
+0x22d950d call 0x5c842e0
+0x22d9512 mov qword ptr [rsp + 0x20], rax
+0x22d9531 call 0x5c84210
+0x22d9536 cmp byte ptr [rsp], 0
+0x22d9542 je 0x22d9563
+0x22d954c jne 0x22d95a3
+0x22d95a1 je 0x22d954e
+0x22d95bd mov byte ptr [rbx + 0x20], al
+0x22d95ef call qword ptr [rip + 0x42060c3]
+0x5c842ed -> clock_gettime
+fetch 0x22d90dc ebx step 0x22d9106
+LOG 0x22d9110 [160, 161, 162, 163, 164] 0x22d92a1 0x22d92ac 0x64e4e48 -> 0x5adf700
+rejected modified cmp 5 -> 4 0x22d9113
+0x5adf711 movzx eax, byte ptr [rdi + 0x110]
+0x5adf718 dec al
+0x5adf71a cmp al, 0x37
+0x5adf71c jb 0x5adf844
+0x5adf722 mov rax, qword ptr [rsi + 0x280]
+0x5adf729 test rax, rax
+0x5adf72c je 0x5adf86f
+dynamic 0x5adf7dc qword ptr [rax]
+dynamic 0x5adf841 qword ptr [rax + 0x20]
+fetch 0x4340ae7 r15d step 0x4340b11
+LOG 0x4340b17 [160, 161, 162, 163, 164] 0x4340b45 0x4340b4b 0x64ea6e8 -> 0x4328f00
+rejected modified cmp 5 -> 4 0x4340b1b
+0x4328f11 movzx eax, byte ptr [rdi + 0x110]
+0x4328f18 dec al
+0x4328f1a cmp al, 0x37
+0x4328f1c jb 0x4329044
+0x4328f22 mov rax, qword ptr [rsi + 0x280]
+0x4328f29 test rax, rax
+0x4328f2c je 0x432906f
+dynamic 0x4328fdc qword ptr [rax]
+dynamic 0x4329041 qword ptr [rax + 0x20]
+disp32 0x4328f7a 0x5adf77a ff1518651b02 ff1518fd9f00 0x141e264
+disp32 0x4328f96 0x5adf796 ff15e4641b02 ff15e4fc9f00 0x6355830
+disp32 0x4328fbe 0x5adf7be ff1544651b02 ff1544fd9f00 memcpy
+disp32 0x4329027 0x5adf827 ff1573641b02 ff1573fc9f00 0x635de30
+disp32 0x432906f 0x5adf86f 488d3db2d61502 488d3d72cd9d00 ('handler', 296, 51)
+disp32 0x4329076 0x5adf876 ff15b4671b02 ff15b4ff9f00 0x1680c10
+disp32 0x4329084 0x5adf884 ff150e641b02 ff150efc9f00 0x141e264
+disp32 0x432909e 0x5adf89e ff15fc631b02 ff15fcfb9f00 0x635de30
+disp32 0x43290a7 0x5adf8a7 e8a4790c02 e8a4119100 0x63f0a50
+target pair raw equal 400 /428 resolved fields 9
+rustc +1.95.0 --edition 2021 -O research/work-items/RE-002-node115-dep-vendored-crates-revm-inspector-proof/replay.rs -o work/inspector-replay && work/inspector-replay
+action=None len=0 panic=true seen=[]
+action=None len=1 panic=false seen=["0"]
+action=None len=2 panic=false seen=["1"]
+action=Some(false) len=0 panic=true seen=[]
+action=Some(false) len=1 panic=false seen=["0"]
+action=Some(false) len=2 panic=false seen=["1"]
+action=Some(true) len=0 panic=false seen=[]
+action=Some(true) len=1 panic=false seen=[]
+action=Some(true) len=2 panic=false seen=[]

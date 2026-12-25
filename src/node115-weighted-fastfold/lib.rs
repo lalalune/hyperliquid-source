@@ -5,8 +5,12 @@
 /// Fold both valid row spans with checked u64 sums, then apply the strict wide gate.
 /// This is not a validator-set interpretation, original iterator ABI or consensus API.
 pub fn weighted_gate(first_status: u64, basis: u64, first: &[u64], second: &[u64]) -> bool {
+    gate_rows(first_status, basis, first.iter().chain(second).copied())
+}
+
+fn gate_rows(first_status: u64, basis: u64, rows: impl Iterator<Item = u64>) -> bool {
     let mut total = 0u64;
-    for &weight in first.iter().chain(second.iter()) {
+    for weight in rows {
         let Some(next) = total.checked_add(weight) else {
             return false;
         };

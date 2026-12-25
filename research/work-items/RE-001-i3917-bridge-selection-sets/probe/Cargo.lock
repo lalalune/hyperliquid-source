@@ -3,6 +3,14 @@
 version = 4
 
 [[package]]
+name = "acopy"
+version = "0.1.0"
+dependencies = [
+ "keys",
+ "support",
+]
+
+[[package]]
 name = "addrs"
 version = "0.1.0"
 dependencies = [
@@ -11,8 +19,68 @@ dependencies = [
 ]
 
 [[package]]
+name = "addrs2"
+version = "0.1.0"
+dependencies = [
+ "keys",
+ "support",
+]
+
+[[package]]
+name = "fx"
+version = "0.1.0"
+
+[[package]]
 name = "keys"
 version = "0.1.0"
+
+[[package]]
+name = "nrefs"
+version = "0.1.0"
+dependencies = [
+ "keys",
+ "support",
+]
+
+[[package]]
+name = "oids"
+version = "0.1.0"
+dependencies = [
+ "keys",
+ "support",
+]
+
+[[package]]
+name = "pairb"
+version = "0.1.0"
+dependencies = [
+ "pairl",
+ "support",
+]
+
+[[package]]
+name = "pairl"
+version = "0.1.0"
+dependencies = [
+ "fx",
+ "keys",
+]
+
+[[package]]
+name = "quads"
+version = "0.1.0"
+dependencies = [
+ "keys",
+ "support",
+]
+
+[[package]]
+name = "refs"
+version = "0.1.0"
+dependencies = [
+ "keys",
+ "support",
+]
 
 [[package]]
 name = "sets"

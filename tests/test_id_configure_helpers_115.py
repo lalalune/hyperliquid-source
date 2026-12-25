@@ -33,6 +33,7 @@ from tools.id_configure_helpers_115 import (
     slot9_entry_arg5,
     slot9_path,
 )
+from tools import id_configure_helpers_115 as tool
 
 # The .bss string content is not pinned; tests use a stand-in value and
 # exercise the comparison logic, not the runtime content.
@@ -308,6 +309,19 @@ class TestExactShapes(unittest.TestCase):
         self.assertTrue(Status(0).is_ok())
         self.assertFalse(Status(0xFF).is_ok())
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('MASK64', lambda: tool.find_uses_linear_scan(1)), ('_exact_str', lambda: tool.map_find({}, 'k')), ('NULL_OBJECT_CODE', lambda: tool.nullchecked_entry(True, False)), ('FIND_LINEAR_MAX_ELEMENTS', lambda: tool.find_uses_linear_scan(1))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

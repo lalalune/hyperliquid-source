@@ -1,0 +1,36 @@
+RE-006-node115-i3915-step2-b #3915 73eb63e2fdfedda0ee6f19f0279163ceaad502af Linux x86_64
+python3 -B research/work-items/RE-006-node115-i3915-step2-b/verify.py
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+hl-node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+one CPU, sequential fresh builds: rustc +1.95.0 -Aunused-unsafe --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Ccodegen-units=3 --crate-type=staticlib -Clto=thin -Csave-temps level.rs
+build 1 large 3175 d5f153f36af08bff4847482496bcd334e21e872fb643ff0e05dd6635229b2201 56 RELA be0d6575fd774a027b5e60b04a15a83c2e14a190ecac2e18f7a49b3a31bc6016
+build 1 small 3175 83eb7d741904587b347ca7b55b3a4c15c4f523c448a34db22dc63a599fcb6f80 56 RELA 1748cba227b3b9fe24d68b105710f876d19fab2e6ff3b626d535c3602d20f732
+build 2 large 3175 d5f153f36af08bff4847482496bcd334e21e872fb643ff0e05dd6635229b2201 56 RELA be0d6575fd774a027b5e60b04a15a83c2e14a190ecac2e18f7a49b3a31bc6016
+build 2 small 3175 83eb7d741904587b347ca7b55b3a4c15c4f523c448a34db22dc63a599fcb6f80 56 RELA 1748cba227b3b9fe24d68b105710f876d19fab2e6ff3b626d535c3602d20f732
+large 0x58e1400 incoming 0x58e0f4c target 2868 Rust 3175 raw unequal, placed unequal, RELA 56 no alignment
+raw d5f153f36af08bff4847482496bcd334e21e872fb643ff0e05dd6635229b2201 placed ca46f9bc14286a1805306975e93cff238f350f9f807e9fc2eba8d0ac2cf11971
+large relocation controls 56 shifted fields, omitted final field, wrong addend
+large 152 paired fixtures, equal traces and state
+large distinct caller PCs (target/Rust) 499 553
+large before unlink code 266 -> 266, returned code 266 -> 10, returned size 93 -> 93
+large active-set JE inversions detected 4 of 4
+large wrong slot quantity: 47, expected 37, rejected
+small 0x58e1f40 incoming 0x58e0aec target 2868 Rust 3175 raw unequal, placed unequal, RELA 56 no alignment
+raw 83eb7d741904587b347ca7b55b3a4c15c4f523c448a34db22dc63a599fcb6f80 placed 9356c826c099dd678c0e1ef0fbfa7f0c011438535600786b88b9bce5bfc765e1
+small relocation controls 56 shifted fields, omitted final field, wrong addend
+small 152 paired fixtures, equal traces and state
+small distinct caller PCs (target/Rust) 499 553
+small before unlink code 266 -> 266, returned code 266 -> 10, returned size 93 -> 93
+small active-set JE inversions detected 4 of 4
+small wrong slot quantity: 47, expected 37, rejected
+records.json 419209 9fdce0648e01b4ba0e7f64d29a79deb9282608f604777ae7fef535a0864d6e77
+unplaced.bin 6350 f0f81f34ad2ed9b4f208a7d8240d3789acd5488b5c665bca75ea7ff991e6ba11
+candidates.json 2018 e4f2699f5d662a1ea25a1147d3945b42f1974d6b7dd674d756925f4176ce10ce
+PASS repeated whole symbols, relocations, traces, controls and retained evidence

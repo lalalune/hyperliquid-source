@@ -1,0 +1,121 @@
+{
+ "schema_version": 1,
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 49015248,
+   "end": 49015815,
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+   "build": "encoders",
+   "type": null,
+   "source_offset": 0,
+   "source_body_sha256": "75322d0a54f2299da7896d7b59c1aa7accae3f924af150db448feec0939d30c9",
+   "callee_sizes_equal": 5,
+   "callee_sizes_differ": [
+    {
+     "offset": 355,
+     "symbol": "_ZN10serde_core3ser10Serializer11collect_seq",
+     "compiled": [
+      2920
+     ],
+     "target": 2749
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 106,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 377,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 384,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 395,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 467,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 500,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 545,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "refers": [
+    [
+     "symbol",
+     "_ZN10serde_json3ser27format_escaped_str_contents"
+    ],
+    [
+     "symbol",
+     "_ZN10serde_core3ser10Serializer11collect_seq"
+    ],
+    [
+     "bytes",
+     "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465"
+    ],
+    [
+     "data",
+     null
+    ],
+    [
+     "symbol",
+     "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+    ],
+    [
+     "symbol",
+     "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle"
+    ],
+    [
+     "symbol",
+     "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle"
+    ],
+    [
+     "symbol",
+     "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle"
+    ],
+    [
+     "symbol",
+     "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle"
+    ]
+   ]
+  }
+ ]
+}

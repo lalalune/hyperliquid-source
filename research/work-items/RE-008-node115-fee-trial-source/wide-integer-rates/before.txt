@@ -1,0 +1,33 @@
+   Compiling node115-fee-trial v0.1.0 (src/node115-fee-trial)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.85s
+     Running tests/contract.rs (src/node115-fee-trial/target/debug/deps/contract-16590fd6800247a6)
+
+running 2 tests
+test wide_integer_rates ... FAILED
+test wide_integer_admission_order ... FAILED
+
+failures:
+
+---- wide_integer_rates stdout ----
+
+thread 'wide_integer_rates' (28344) panicked at tests/contract.rs:343:13:
+assertion `left == right` failed: 999999999999999999
+  left: None
+ right: Some(4876203697187506176)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- wide_integer_admission_order stdout ----
+
+thread 'wide_integer_admission_order' (28343) panicked at tests/contract.rs:360:5:
+assertion `left == right` failed
+  left: UnsupportedString { field: 0 }
+ right: Status(344)
+
+
+failures:
+    wide_integer_admission_order
+    wide_integer_rates
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test contract`

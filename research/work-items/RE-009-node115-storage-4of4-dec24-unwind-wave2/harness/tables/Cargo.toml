@@ -1,0 +1,116 @@
+# Dependency crates of the EVM table probes, from this repository only. verify.py compiles the probes itself.
+[workspace]
+
+[package]
+name = "tables-deps"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloy-primitives = { version = "=1.7.3", features = ["serde"] }
+base64 = "=0.20.0"
+node115-abci = { path = "../../../../../src/node115-abci" }
+rayon = "=1.10.0"
+revm-bytecode = { version = "=41.0.0", features = ["serde"] }
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+rocksdb = { version = "=0.21.0", default-features = false }
+serde = { version = "=1.0.228", features = ["derive"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 256
+
+[patch.crates-io]
+alloy-primitives = { path = "../../../../../src/node115-db/vendor/alloy-primitives-1.7.3" }
+alloy-rlp = { path = "../../../../../src/node115-db/vendor/alloy-rlp-0.3.17" }
+arrayvec = { path = "../../../../../src/hl-node/vendor/arrayvec-0.7.9" }
+autocfg = { path = "../../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+base64 = { path = "../../../../../src/node115-db/vendor/base64-0.20.0" }
+bindgen = { path = "../../../../../src/node115-db/vendor/bindgen-0.65.1" }
+bitflags = { path = "../../../../../src/node115-db/vendor/bitflags-1.3.2" }
+bitvec = { path = "../../../../../src/node115-db/vendor/bitvec-1.1.1" }
+block-buffer = { path = "../../../../../src/node115-db/vendor/block-buffer-0.12.1" }
+byteorder = { path = "../../../../../src/node115-db/vendor/byteorder-1.5.1" }
+bytes = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+cexpr = { path = "../../../../../src/node115-db/vendor/cexpr-0.6.0" }
+cfg-if = { path = "../../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+clang-sys = { path = "../../../../../src/node115-db/vendor/clang-sys-1.9.1" }
+const-hex = { path = "../../../../../src/node115-db/vendor/const-hex-1.20.0" }
+convert_case = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0" }
+cpufeatures = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/cpufeatures-0.3.2" }
+crossbeam-deque = { path = "../../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+crypto-common = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2" }
+derive_more = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1" }
+derive_more-impl = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1" }
+digest = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/digest-0.11.3" }
+either = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+equivalent = { path = "../../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+fastrand = { path = "../../../../../src/node115-db/vendor/fastrand-2.5.0" }
+foldhash = { path = "../../../../../src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0" }
+funty = { path = "../../../../../src/node115-db/vendor/funty-2.0.0" }
+glob = { path = "../../../../../src/node115-db/vendor/glob-0.3.4" }
+hashbrown = { path = "../../../../../src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2" }
+hybrid-array = { path = "../../../../../src/node115-db/vendor/hybrid-array-0.4.15" }
+indexmap = { path = "../../../../../src/node115-db/vendor/indexmap-2.14.2" }
+itoa = { path = "../../../../../src/node-runtime/vendor/itoa-1.0.19" }
+keccak = { path = "../../../../../src/node115-db/vendor/keccak-0.2.2" }
+lazy_static = { path = "../../../../../src/node115-db/vendor/lazy_static-1.5.1" }
+lazycell = { path = "../../../../../src/node115-db/vendor/lazycell-1.3.0" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+libloading = { path = "../../../../../src/node115-db/vendor/libloading-0.8.9" }
+librocksdb-sys = { path = "../../../../../research/work-items/RE-009-node115-db-table-delete/rocks-sys" }
+memchr = { path = "../../../../../src/node115-db/vendor/memchr-2.8.4" }
+minimal-lexical = { path = "../../../../../src/node115-db/vendor/minimal-lexical-0.2.1" }
+nom = { path = "../../../../../src/node115-db/vendor/nom-7.1.3" }
+num-traits = { path = "../../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+once_cell = { path = "../../../../../src/node115-db/vendor/once_cell-1.21.4" }
+paste = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/paste-1.0.15" }
+peeking_take_while = { path = "../../../../../src/node115-db/vendor/peeking_take_while-0.1.2" }
+phf = { path = "../../../../../src/node115-db/vendor/phf-0.13.1" }
+phf_generator = { path = "../../../../../src/node115-db/vendor/phf_generator-0.13.1" }
+phf_macros = { path = "../../../../../src/node115-db/vendor/phf_macros-0.13.1" }
+phf_shared = { path = "../../../../../src/node115-db/vendor/phf_shared-0.13.1" }
+prettyplease = { path = "../../../../../src/node115-db/vendor/prettyplease-0.2.37" }
+proc-macro2 = { path = "../../../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../../../src/node-runtime/vendor/quote-1.0.47" }
+radium = { path = "../../../../../src/node115-db/vendor/radium-0.7.0" }
+rayon = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/rayon-1.10.0" }
+rayon-core = { path = "../../../../../src/net-utils/vendor/rayon-core-1.12.1" }
+regex = { path = "../../../../../src/node115-db/vendor/regex-1.13.2" }
+regex-automata = { path = "../../../../../src/node115-db/vendor/regex-automata-0.4.19" }
+regex-syntax = { path = "../../../../../src/node115-db/vendor/regex-syntax-0.8.12" }
+revm-bytecode = { path = "../../../../../src/node115-db/vendor/revm-bytecode-41.0.0" }
+revm-primitives = { path = "../../../../../src/node115-db/vendor/revm-primitives-41.0.0" }
+rmp = { path = "../../../../../src/node115-db/vendor/rmp-0.8.14" }
+rmp-serde = { path = "../../../../../src/node-runtime/vendor/rmp-serde-1.3.0" }
+rocksdb = { path = "../../../../../src/node115-db/vendor/rocksdb-0.21.0" }
+ruint = { path = "../../../../../src/node115-db/vendor/ruint-1.21.1" }
+ruint-macro = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1" }
+rustc-hash = { path = "../../../../../src/node115-db/vendor/rustc-hash-1.1.0" }
+rustc_version = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/rustc_version-0.4.1" }
+semver = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/semver-1.0.28" }
+serde = { path = "../../../../../src/node115-db/vendor/serde-1.0.228" }
+serde_core = { path = "../../../../../src/node115-db/vendor/serde_core-1.0.228" }
+serde_derive = { path = "../../../../../src/node115-db/vendor/serde_derive-1.0.228" }
+serde_json = { path = "../../../../../src/node115-db/vendor/serde_json-1.0.157" }
+sha3 = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/sha3-0.11.0" }
+shlex-1-3-0 = { package = "shlex", path = "../../../../../src/node115-db/vendor/shlex-1.3.0" }
+siphasher = { path = "../../../../../src/node115-db/vendor/siphasher-1.0.4" }
+syn = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+tap = { path = "../../../../../src/node115-db/vendor/tap-1.0.1" }
+tikv-jemalloc-sys = { path = "../../../../../research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+typenum = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/typenum-1.20.1" }
+unicode-ident = { path = "../../../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+unicode-segmentation = { path = "../../../../../src/node115-db/vendor/unicode-segmentation-1.13.3" }
+unicode-xid = { path = "../../../../../src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6" }
+wyz = { path = "../../../../../src/node115-db/vendor/wyz-0.5.1" }
+zmij = { path = "../../../../../src/node-runtime/vendor/zmij-1.0.23" }

@@ -118,6 +118,27 @@ FRAMES = {0x4fcb795: 0x4fcb590, 0x4fcae48: 0x4fcac10, 0x5618710: 0x56186c0,
           0x5618630: 0x56185e0, 0x59ec2a8: 0x59ec200}
 
 
+
+def _pinned(name, expected):
+    # RELOCS/FRAMES are the pinned fill slot and runner
+    # frames: dropped, the report claimed the fill and
+    # runner-to-wrapper chains with no relocation/frame
+    # evidence; deleted, they crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_keys(name, keys):
+    # FIXED/CHAINS values are verified against the binary,
+    # but dropping a table returned the full counter
+    # report with that evidence missing (empty callers
+    # beside the runner-to-wrapper claim).
+    value = globals().get(name)
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def call_census(data, targets):
     """One scan of .text for E8 rel32 calls landing on any of targets."""
     base, code = text(data)
@@ -135,6 +156,11 @@ def call_census(data, targets):
 def frame_of(fdes):
     if type(fdes) is not list:
         raise ValueError('frame_of requires exact list fdes')
+    if type(fdes) is not list:
+        raise ValueError('frame_of requires exact list fdes')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
@@ -149,6 +175,24 @@ def frame_of(fdes):
 
 
 def bind(data, fdes):
+    _pinned_keys('FIXED', {
+                         0x5a055de, 0x5a055e6, 0x5a055f2, 0x5a055f7, 0x5a055f9,
+                         0x5a05601, 0x5a0561a, 0x5a0563a, 0x5a0563c, 0x5a06e1e,
+                         0x5a06e2a, 0x5a06e2e, 0x5a06e30, 0x5a06e37, 0x5a06e4f,
+                         0x4fc174c, 0x4fc1753, 0x5a6c0b2, 0x5a6c0dc, 0x5a6c0e0,
+                         0x5a6c0fc, 0x5a6c369, 0x5a6c3b6, 0x5a6c3c2, 0x5a6c3c8,
+                         0x5a6c3d6, 0x5a6c518, 0x5a6c520, 0x5a6c52f, 0x5a6c5cb,
+                         0x5a6c5d3, 0x5a6c5f0, 0x5a08f92, 0x5a08fb4, 0x38c65a1,
+                         0x38c65aa, 0x38c65ad, 0x4fcb5b0, 0x4fcac4d})
+    _pinned_keys('CHAINS', {0x5a06600, 0x56186c0, 0x5a04e40,
+                            0x56185e0, 0x59ec200})
+    _pinned('RELOCS', {0x64e80e8: 0x38c6590})
+    _pinned('FRAMES', {0x4fcb795: 0x4fcb590, 0x4fcae48: 0x4fcac10,
+                       0x5618710: 0x56186c0, 0x5618630: 0x56185e0,
+                       0x59ec2a8: 0x59ec200})
+    if type(globals().get('REFERENCES')) is not tuple or \
+            [row[0] for row in REFERENCES] != [0x5a0561d, 0x5a05fc9, 0x5a0563e, 0x5a06e52, 0x5a06e73, 0x5a6c364, 0x5a6c3d0, 0x5a6c104, 0x5a6c5f8, 0x5a08fbc]:
+        raise ValueError('REFERENCES constant is not the pinned value')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:

@@ -8,14 +8,13 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
     let mut router = MethodRouter::new();
     router.register("eth_feeHistory", "eth_feeHistory").unwrap();
     let state = ServerState {
+        vault_summaries: VaultSummaries::default(),
         engine: Arc::new(RwLock::new(engine)),
         serve_info: false,
         serve_evm_rpc: true,
         shutdown: Arc::new(AtomicBool::new(false)),
         evm_router: router,
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-        info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
-        started_at: Instant::now(),
     };
     let cases = [
         (
@@ -44,7 +43,7 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
         ),
         (
             r#"[5,"latest",[]]"#,
-            r#""error":{"code":-32000,"message":"eth_feeHistory requires EVM state that is not loaded"}"#,
+            r#""error":{"code":-32602,"message":"invalid block range"}"#,
         ),
     ];
     let replies = cases.map(|(params, expected)| {

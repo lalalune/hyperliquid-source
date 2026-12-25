@@ -1,0 +1,25 @@
+coord/mtime32.tar.gz: OK
+ca7a36d91a753209e67dd48b682f05dfa6dbcff2
+artifacts/node/115/hl-node: OK
+Wed Dec 23 12:12:13 AM UTC 2026
+baseline
+1 work/red
+thread 'config_watcher_keeps_the_initial_whole_second' (361582) panicked at tests/file_mod_time.rs:20:9:
+assertion `left == right` failed
+  left: SystemTime { tv_sec: 0, tv_nsec: 0 }
+forced=pre status=101
+assertion `left != right` failed: clock collision
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+forced=post status=0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+Exact patch, unmodified system clock
+coord/mtime32b.tar.gz: OK
+ca7a36d91a753209e67dd48b682f05dfa6dbcff2
+artifacts/node/115/hl-node: OK
+Wed Dec 23 12:13:28 AM UTC 2026
+a0a07bac09c6b1c08f9c1c1c78855761d31a96c2a8b959eeb23027062b93de94  src/node115-base/tests/file_mod_time.rs
+foundation tests passed=266 failed=0
+repeated=500
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS-exact-mtime32

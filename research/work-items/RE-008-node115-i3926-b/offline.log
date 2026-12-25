@@ -1,0 +1,33 @@
+RE-008 #3926 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 python3 research/work-items/RE-008-node115-i3926-b/replay.py
+0x5a7f6f0 0x5a8024b 0x13aa768 caller
+0x58193b0 0x581958e 0xf9b8e0 node115-channels-58193b0
+0x5ce91b0 0x5ce94b1 0x13d32cc node115-tokio-builder-5ce91b0
+0x5ce5310 0x5ce56ec 0x13d2a28 node115-ovf-vendor-5ce5310
+0x5bb59d0 0x5bb606d 0x13c5f60 node115-timed-acquire-5bb59d0
+0x5bb5650 0x5bb59c5 0xfd7390 node115-thinlto-5bb5650
+0x5a7f905 e8a69ad9ff -> 0x58193b0
+0x5a7f936 ff15dc0ba600 -> 0x5ce91b0
+0x5a7f94c e85f9ad9ff -> 0x58193b0
+0x5a7f9a6 e865592600 -> 0x5ce5310
+0x5a7f9f0 e81b592600 -> 0x5ce5310
+0x5a8005d ff159501a600 -> 0x5bb59d0
+0x5a800f0 ff150201a600 -> 0x5bb59d0
+0x5ce5542 ff15f0b97f00 -> 0x5bb5650
+(0, 0, 0, '', 0) CFG=Rust pop,try,release,credit,unlock,publish
+(0, 0, 1, '1', 0) CFG=Rust pop,try,release,assign,last,take,unlock,unlock_slow,publish
+(0, 1, 0, '2', 1) CFG=Rust pop,try,lock_slow,release,assign,unlock,publish
+(1, 0, 1, '11', 3) CFG=Rust pop,register,pop,try,release,assign,unlink,take,buffer,assign,unlock,unlock_slow,wake,publish
+(1, 1, 1, '01', 3) CFG=Rust pop,register,pop,try,lock_slow,release,assign,unlink,take,buffer,assign,last,take,buffer,unlock,unlock_slow,wake,wake,publish
+equal event traces 232
+rejected 0x5a7f9a7 0x5a7f9a6
+rejected 0x5a7f9f1 0x5a7f9f0
+rejected 0x5a8005f 105775607
+rejected 0x5a800ec ('0x5a800eb', 'mov', 'edx, 0x3b9aca01', 'mov edx, 0x3b9aca00')
+rejected 0x5a7f9de ('0x5a7f9d5', 'lock cmpxchg', 'byte ptr [r12 + 0x10001c0], cl', 'lock cmpxchg byte ptr [r12 + 0x1c0], cl')
+rejected 0x5ce53c9 ('0x5ce53c6', 'mov', 'rdx, qword ptr [rbx + 0x11]', 'mov rdx, qword ptr [rbx + 0x10]')
+rejected 0x5ce53fd ('0x5ce53f8', 'lock cmpxchg', 'qword ptr [rdx + 0x21], r8', 'lock cmpxchg qword ptr [rdx + 0x20], r8')
+rejected 0x5ce54c9 ('0x5ce54c4', 'lock xadd', 'qword ptr [r14 + 0x21], rcx', 'lock xadd qword ptr [r14 + 0x20], rcx')
+rejected 0x5ce553a ('0x5ce5538', 'call', 'qword ptr [rax + 9]', 'call qword ptr [rax + 8]')
+rejected 0x5ce5544 105779001
+branch mutant jae
+rejected equality branch pop,try,release,assign,unlock,publish vs pop,try,release,assign,last,take,buffer,unlock,wake,publish

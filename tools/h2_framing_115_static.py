@@ -24,6 +24,10 @@ TARGET = ROOT / 'artifacts/node/115/hl-node'
 PACKET = ROOT / 'research/work-items/RE-012-h2-framing-115'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('require condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('require message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -97,7 +101,7 @@ class Image:
     def decode(self, start, end):
         raw = self.read(start, end - start)
         decoded = list(self.md.disasm(raw, start))
-        require(decoded and sum(i.size for i in decoded) == len(raw), 'incomplete decode')
+        require(bool(decoded) and sum(i.size for i in decoded) == len(raw), 'incomplete decode')
         starts = {i.address for i in decoded}
         for ins in decoded:
             if ins.group(CS_GRP_JUMP) and ins.operands[0].type == X86_OP_IMM:
@@ -252,7 +256,7 @@ def analyze(data, *, identity=True):
     for name,row in spec['anchors'].items():
         raw=bytes.fromhex(row['bytes']);require(image.read(row['start'],len(raw))==raw,'semantic anchor differs: '+name)
     # Actual selected entry pointer, not a guessed text xref.
-    bd=image.binding(0x64e0c00);require(bd and bd['kind']==8 and bd['addend']==0x5cff0b0,'decoder slot binding')
+    bd=image.binding(0x64e0c00);require(bool(bd) and bd['kind']==8 and bd['addend']==0x5cff0b0,'decoder slot binding')
     require(len(selected_writer(image,0x64e0c00,8))==1,'decoder slot writer');bindings['0x64e0c00']=bd
     return dict(target_sha256=SHA256,incoming_census=incoming_census(image),bodies=bodies,bindings=bindings,data=mapped,
         complete_bytes=sum(v['bytes']for v in bodies.values()),instructions=sum(len(v['instructions'])for v in bodies.values()),
@@ -278,7 +282,7 @@ def native_rows(text,start,end):
             require(i+1<len(rows) and rows[i+1][0]==a+1,'unpaired LOCK prefix')
             raw+=rows[i+1][1];joins.append(hex(a));i+=1
         out.append((a,raw));i+=1
-    require(out and out[0][0]==start and out[-1][0]+len(out[-1][1])==end,'incomplete native export')
+    require(bool(out) and out[0][0]==start and out[-1][0]+len(out[-1][1])==end,'incomplete native export')
     require(all(a+len(x)==b for (a,x),(b,_) in zip(out,out[1:])),'native gap')
     return out,joins
 

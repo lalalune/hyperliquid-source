@@ -5,6 +5,7 @@ committed output. --write: store new output. Equal instructions do not prove typ
 """
 import argparse
 import json
+import re
 import os
 from pathlib import Path
 import struct
@@ -20,13 +21,24 @@ from functions import ARGS, CALLS, FUNCTIONS, MARKS, SHA, SLOTS  # noqa: E402
 PC32, PLT, GOT = 2, 4, 9
 
 
+LCPI = r"\.LCPI\d+_\d+"  # constant-pool label numbers follow function order in the object, not the code
+
+
+def std_remap():
+    """Map an installed rust-src back to the virtual /rustc/<commit> path that #115 and the committed objects use."""
+    info = subprocess.run(["rustc", "+1.95.0", "-vV"], capture_output=True, text=True, check=True).stdout
+    commit = next(l.split()[1] for l in info.splitlines() if l.startswith("commit-hash:"))
+    root = subprocess.run(["rustc", "+1.95.0", "--print", "sysroot"], capture_output=True, text=True, check=True).stdout.strip()
+    return f"--remap-path-prefix={root}/lib/rustlib/src/rust=/rustc/{commit}"
+
+
 def build():
     """Pick each compared body through the calls of its exported probe function."""
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as out:
         subprocess.run(["cargo", "+1.95.0", "rustc", "--quiet", "--release", "--offline", "--locked",
                         "--manifest-path", HERE / "probe/Cargo.toml", "-p", "ret", "--lib", "--target-dir", out,
                         "--", "-Csave-temps"], check=True, cwd=ROOT, stderr=subprocess.DEVNULL,
-                       env={**os.environ, "RUSTFLAGS": "-C link-arg=-Wl,--unresolved-symbols=ignore-all"})
+                       env={**os.environ, "RUSTFLAGS": "-C link-arg=-Wl,--unresolved-symbols=ignore-all " + std_remap()})
         every, shared = {}, {}
         for path in sorted(Path(out, "release/deps").glob("ret.*.rcgu.o")):
             for name, body, rows in functions_in(path.read_bytes(), shared):
@@ -180,7 +192,7 @@ def main(argv=None):
         (HERE / "bodies.bin").write_bytes(bodies)
         (HERE / "records.json").write_text(text)
     require((HERE / "bodies.bin").read_bytes() == bodies, "bodies.bin differs")
-    require((HERE / "records.json").read_text() == text, "records.json differs")
+    require(re.sub(LCPI, ".LCPI", (HERE / "records.json").read_text()) == re.sub(LCPI, ".LCPI", text), "records.json differs")
     for r in document["records"]:
         print(f"{r['start']:#x} {r['bytes']} bytes, {r['equal_outside_operands']} equal outside "
               f"{len(r['relocations'])} operands: {r['label']}")

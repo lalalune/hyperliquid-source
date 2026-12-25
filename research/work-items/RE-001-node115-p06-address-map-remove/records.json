@@ -1,0 +1,155 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p06-address-map-remove-3bf12b0",
+   "start": 62853808,
+   "end": 62854973,
+   "instance": "exchange: remove a state::Address from an L1Map<Address, (BTreeMap<Address, ()>, u64)>, Err(Error tag 0x127) when absent, else drop the removed value and return the Ok niche 0x1a2; called through GOT slot 0x64e7930 from exchange handlers",
+   "probe_symbol": "node115_p06_address_map_remove::address_map_remove",
+   "same_code": [
+    "node115_p06_address_map_remove::address_map_remove"
+   ],
+   "symbol": "_ZN30node115_p06_address_map_remove18address_map_remove17h90d581026a5b27d7E",
+   "source_offset": 0,
+   "source_body_sha256": "aa35ddbdcab88a9da48fd9bc62e2bce34627bcbd7620dea83e44d488248915ce",
+   "relocations": [
+    {
+     "offset": 84,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 240,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 446,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 698,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 804,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 951,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1026,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1147,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1155,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1161,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 84,
+     "outcome": "equal",
+     "detail": "import memcmp",
+     "symbol": "memcmp",
+     "field_target": 105773904
+    },
+    {
+     "offset": 240,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::vec_deque::VecDeque<T,A>::binary_search_by",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h6a24269b1cc54ad5E",
+     "field_target": 72697360
+    },
+    {
+     "offset": 446,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::btree::map::entry::OccupiedEntry<K,V,A>::remove_kv",
+     "symbol": "_ZN5alloc11collections5btree3map5entry30OccupiedEntry$LT$K$C$V$C$A$GT$9remove_kv17h374461e2aac8c920E",
+     "field_target": 57745616
+    },
+    {
+     "offset": 698,
+     "outcome": "equal",
+     "detail": "callee <alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_i",
+     "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h253b521f47556abeE",
+     "field_target": 64810624
+    },
+    {
+     "offset": 804,
+     "outcome": "registered",
+     "detail": "callee drop; destination 0x393c300 is registered window node115-rsc-393c300",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h6f7aff6c770a0064E",
+     "field_target": 60015360,
+     "window": "node115-rsc-393c300"
+    },
+    {
+     "offset": 951,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x39094e0 is registered window node115-w20-sysroot-mono-39094e0",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he835e085155c9855E",
+     "field_target": 59806944,
+     "window": "node115-w20-sysroot-mono-39094e0"
+    },
+    {
+     "offset": 1026,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::vec_deque::VecDeque<T,A>::wrap_copy",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9wrap_copy17h754f274f87712097E",
+     "field_target": 72816592
+    },
+    {
+     "offset": 1147,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17he0efe79249b1106eE",
+     "field_target": 59989840
+    },
+    {
+     "offset": 1155,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1161,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}

@@ -317,13 +317,15 @@ def test_reached_addresses_resolve_exactly_and_unreachable_stay_unread():
         pass
     else:
         raise AssertionError("lying token named a record")
-    # A complex token does not dereference object 1.
+    # A complex spelling does not dereference object 1: like the
+    # float spelling it refuses with ValueError instead of naming
+    # (or missing) a record by identity.
     try:
         distinct_key_sum(
             "h", {"h": {"next": "n1", "entries": []},
                   "n1": {"next": "h", "entries": [{"obj": 1 + 0j}]}},
             {1: {"key": 1, "field10": 10}})
-    except KeyError:
+    except ValueError:
         pass
     else:
         raise AssertionError("complex token aliased object 1")
@@ -398,6 +400,46 @@ def test_none_record_does_not_hide_reached_collision():
         raise AssertionError("None record not refused as non-dict")
 
 
+
+def test_decimal_fraction_complex_pointer_spellings_refuse():
+    # Decimal/Fraction/complex spellings hash/compare equal to the
+    # integer address they alias exactly as floats do, and a zero
+    # spelling is not None: Decimal(0) head/next/entry-object used
+    # to pass _ptr as a live token, reading a record filed under
+    # that spelling instead of refusing like 0.0. A reached
+    # integral Decimal/Fraction/complex map key likewise refuses.
+    from decimal import Decimal
+    from fractions import Fraction
+
+    nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(7, 100, 0)])})
+    assert distinct_key_sum("h", nodes, objects) == 162
+    bad_cases = [
+        lambda bad=bad: distinct_key_sum(
+            bad, {bad: {"next": bad, "entries": []}}, {})
+        for bad in (Decimal(0), Fraction(0), complex(0),
+                    Decimal(1), Fraction(1), 1 + 0j)
+    ] + [
+        lambda: distinct_key_sum(
+            "h", {"h": {"next": Decimal(0), "entries": []}}, {}),
+        lambda: distinct_key_sum(
+            "h", {"h": {"next": "n1", "entries": []},
+                  "n1": {"next": "h", "entries": [{"obj": Fraction(0)}]}},
+            {}),
+        lambda: distinct_key_sum(
+            1, {Decimal(1): {"next": 1, "entries": []}}, {}),
+        lambda: distinct_key_sum(
+            1, {Fraction(1): {"next": 1, "entries": []}}, {}),
+        lambda: distinct_key_sum(
+            1, {1 + 0j: {"next": 1, "entries": []}}, {}),
+    ]
+    for bad in bad_cases:
+        try:
+            bad()
+        except ValueError:
+            continue
+        raise AssertionError("numeric pointer spelling accepted")
+
+
 TESTS = [
     test_none_record_does_not_hide_reached_collision,
     test_respelled_field_keys_refuse_and_duplicate_field10_unread,
@@ -422,6 +464,7 @@ TESTS = [
     test_packet_excerpts_present,
     test_node_and_object_pointers_at_qword_width,
     test_null_pointers_fault_instead_of_reading_null_records,
+    test_decimal_fraction_complex_pointer_spellings_refuse,
 ]
 
 

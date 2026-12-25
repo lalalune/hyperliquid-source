@@ -1,0 +1,167 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 92383920,
+   "end": 92384425,
+   "symbol": "_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h0f45003fbe8dffa1E",
+   "target_body_sha256": "5ee90c04bc76c53019bc962efeceac4e4f4786ff91eb1f8cd7c957870d02625b",
+   "source_offset": 0,
+   "source_length": 505,
+   "source_body_sha256": "900f3ba51e45c20195c8cd56ff12e685ada51813204d102584b1db8e81b2bb4c",
+   "relocations": [
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 448,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 487,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 495,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 501,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "links": [
+    {
+     "offset": 141,
+     "kind": "R_X86_64_GOTPCREL",
+     "symbol": "_rjem_malloc",
+     "node_va": "0x64df480",
+     "got_destination": "0x6355830"
+    },
+    {
+     "offset": 448,
+     "kind": "R_X86_64_GOTPCREL",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "node_va": "0x64df490",
+     "got_destination": "0x141e251"
+    },
+    {
+     "offset": 457,
+     "kind": "R_X86_64_PC32",
+     "symbol": "anon.5718101fd61cb0efe51f199ce655b49f.6.llvm.15396327508270825578",
+     "node_va": "0x64b68e0"
+    },
+    {
+     "offset": 463,
+     "kind": "R_X86_64_GOTPCREL",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "node_va": "0x64df520",
+     "got_destination": "0x1681da0"
+    },
+    {
+     "offset": 487,
+     "kind": "R_X86_64_GOTPCREL",
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h1e1d10bde265e227E",
+     "node_va": "0x64e4cb8",
+     "got_destination": "0x5a8e7c0"
+    },
+    {
+     "offset": 495,
+     "kind": "R_X86_64_PLT32",
+     "symbol": "_Unwind_Resume",
+     "node_va": "0x63f0a50"
+    },
+    {
+     "offset": 501,
+     "kind": "R_X86_64_GOTPCREL",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node_va": "0x64df4c0",
+     "got_destination": "0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 505,
+    "source_bytes": 505,
+    "relocation_bytes": 28,
+    "raw_equal_bytes": 472,
+    "non_relocation_bytes": 477,
+    "differing_non_relocation_bytes": 12,
+    "differing_offsets": [
+     386,
+     387,
+     388,
+     389,
+     390,
+     391,
+     392,
+     393,
+     394,
+     395,
+     396,
+     397
+    ],
+    "same_length": true,
+    "relocation_qualified": false,
+    "instruction_differences": [
+     {
+      "op": "insert",
+      "node": [],
+      "rebuild": [
+       "+0x182 movups xmm0, xmmword ptr [rsi]"
+      ]
+     },
+     {
+      "op": "delete",
+      "node": [
+       "0x581ac3b movups xmm0, xmmword ptr [rsi]"
+      ],
+      "rebuild": []
+     }
+    ]
+   },
+   "all_bodies": {
+    "count": 14,
+    "distinct": 1,
+    "differing_non_relocation_bytes": [
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     12
+    ]
+   }
+  }
+ ]
+}

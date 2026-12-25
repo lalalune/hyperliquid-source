@@ -136,6 +136,30 @@ for it here.
 Inference, not established: the `inline-maps` merge stands in for the target's unit layout; which node crate gives
 the token writer its third caller remains unknown.
 
+**`ValidatorProfile` text and the current-source record (2026-12-23, #3912).** Observed in #115: the two
+`ValidatorProfile::serialize` copies 0x57cb520..0x57cb616 and 0x57cb780..0x57cb897 (registered from
+[RE-005-i3912-validator-set-rmp](../RE-005-i3912-validator-set-rmp/README.md)) make five calls each: one formatting
+call through the GOT slot 0x64df6e8 with the template at 0x447160 (`c0012dc0012dc000`, three arguments joined by `-`),
+the string writer (0x57cf5d0 / 0x57cf860) and two deallocation or unwind calls. Neither calls the hex writer
+that `hex::serialize_raw` 0x2631270 calls through the GOT slot 0x64e4d08; the address arguments reach alternate lower hex through
+format callbacks (that packet's census). 3f1130ee52 wrote both addresses with `hex::to_hex_raw` before formatting.
+Its bodies make seven calls (closest 333 B and 366 B, mnemonic-sequence ratio 0.791 and 0.818 to the targets). It
+also moved the bridge-deposit chain out of the rebuild (step 8 above). `types.rs` now formats the power and two
+`ProfileAddress` arguments, each `0x` and two lowercase digits per byte. The output text is unchanged; the test
+`validator_profile_hex_serialize` passes, with a new leading-zero case. The bodies now make five calls (closest 210 B and 243 B, ratio 0.901 and 0.916).
+Neither copy matches yet: the target is 36 B longer, and copying `*self` first (ratio 0.967 and 0.972) loses
+0x291bde0 and 0x592e950 again, so that form is not used. With the 14 layouts on main 56d919e15c the source gives
+4,190 records (log step 9). Against the restored record of 1994295e2c it loses 0x2631270, 0x291f850 and 0x36ab460. All three are registered from
+their own packets' bodies (RE-002 wave 3, RE-011 bridge event id, RE-005 tagged arm). It gains 17, all already registered elsewhere or
+here. It recovers 0x291bde0 and 0x592e950 (`L1ValidatorVoteBridgeDepositAction`, 949 B each) and 0x45a7400,
+which main without the change loses. Of the 2,584 registered windows whose source or prior candidate is this packet's `bodies.bin`, the
+current source leaves 17 (8,536 B) unreproduced. The restored record leaves 18 (10,022 B), and main without the change leaves 18 (9,495 B).
+`--build` now requires the pinned digests of this result (`CURRENT`) and exactly these
+losses and gains (`SOURCE_CHANGES`). Controls in step 9: the build without the change, the `*self` variant, a dropped record, a
+changed `source_offset` and a changed body byte are rejected. No registry change. Open: the 17 unreproduced windows (among them
+`CDepositAction2` 0x46ab040, `TwapCancelAction` 0x46ac260 and `AgentSendAsset` 0x46ca720). The restored record does not give them
+either; they rest on the archived bodies only.
+
 ### Correction of the first record
 
 The first record listed 2,453 functions as the result of one source. They came from two: the build directory

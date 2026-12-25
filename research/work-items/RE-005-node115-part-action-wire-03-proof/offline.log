@@ -1,0 +1,104 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+rustc 1.95.0 (59807616e 2026-04-14)
+0015b55c 0000000000000010 0015b560 FDE cie=00000000 pc=00000000036c2030..00000000036c204e
+004f5a18 0000000000000050 0015f2f0 FDE cie=0039672c pc=0000000002d3cc30..0000000002d3dd46
+2d3cc30 55                   push rbp
+2d3cc31 4157                 push r15
+2d3cc33 4156                 push r14
+2d3cc35 4155                 push r13
+2d3cc37 4154                 push r12
+2d3cc39 53                   push rbx
+2d3cc3a 4881ecb8020000       sub rsp, 0x2b8
+2d3cc41 4889cb               mov rbx, rcx
+2d3cc44 4989d7               mov r15, rdx
+2d3cc47 4989f5               mov r13, rsi
+2d3cc4a 4989fe               mov r14, rdi
+2d3cc4d 4c8d6610             lea r12, [rsi + 0x10]
+2d3cc51 817e10ba000000       cmp dword ptr [rsi + 0x10], 0xba
+2d3cc58 0f8536010000         jne 0x2d3cd94
+2d3cc5e 498b855d010000       mov rax, qword ptr [r13 + 0x15d]
+2d3cc65 488984248d020000     mov qword ptr [rsp + 0x28d], rax
+2d3cc6d 410f108550010000     movups xmm0, xmmword ptr [r13 + 0x150]
+2d3cc75 0f29842480020000     movaps xmmword ptr [rsp + 0x280], xmm0
+2d3cc7d 498b8d48010000       mov rcx, qword ptr [r13 + 0x148]
+2d3cc84 410f105d00           movups xmm3, xmmword ptr [r13]
+2d3cc89 418b455c             mov eax, dword ptr [r13 + 0x5c]
+2d3cc8d 89842470020000       mov dword ptr [rsp + 0x270], eax
+2d3cc94 f3410f6f454c         movdqu xmm0, xmmword ptr [r13 + 0x4c]
+2d3cc9a 660f7f842460020000   movdqa xmmword ptr [rsp + 0x260], xmm0
+2d3cca3 498b7d30             mov rdi, qword ptr [r13 + 0x30]
+2d3cca7 66bd2101             mov bp, 0x121
+2d3ccab 813fba000000         cmp dword ptr [rdi], 0xba
+2d3ccb1 7436                 je 0x2d3cce9
+2d3ccb3 f30f6f03             movdqu xmm0, xmmword ptr [rbx]
+2d3ccb7 660f6e4b10           movd xmm1, dword ptr [rbx + 0x10]
+2d3ccbc 660f6e942470020000   movd xmm2, dword ptr [rsp + 0x270]
+2d3ccc5 660f74842460020000   pcmpeqb xmm0, xmmword ptr [rsp + 0x260]
+2d3ccce 660f74d1             pcmpeqb xmm2, xmm1
+2d3ccd2 660fdbc2             pand xmm0, xmm2
+2d3ccd6 660fd7c0             pmovmskb eax, xmm0
+2d3ccda 3dffff0000           cmp eax, 0xffff
+2d3ccdf 0f84e3030000         je 0x2d3d0c8
+2d3cce5 66bd2b01             mov bp, 0x12b
+2d3cce9 8b442408             mov eax, dword ptr [rsp + 8]
+2d3cced 89442448             mov dword ptr [rsp + 0x48], eax
+2d3ccf1 0fb744240c           movzx eax, word ptr [rsp + 0xc]
+2d3ccf6 668944244c           mov word ptr [rsp + 0x4c], ax
+2d3ccfb 8b842420010000       mov eax, dword ptr [rsp + 0x120]
+2d3cd02 89442418             mov dword ptr [rsp + 0x18], eax
+2d3cd06 0fb7842424010000     movzx eax, word ptr [rsp + 0x124]
+2d3cd0e 668944241c           mov word ptr [rsp + 0x1c], ax
+2d3cd13 0f10842470010000     movups xmm0, xmmword ptr [rsp + 0x170]
+2d3cd1b 410f114660           movups xmmword ptr [r14 + 0x60], xmm0
+2d3cd20 0f10842466010000     movups xmm0, xmmword ptr [rsp + 0x166]
+2d3cd28 410f114656           movups xmmword ptr [r14 + 0x56], xmm0
+2d3cd2d 0f10842456010000     movups xmm0, xmmword ptr [rsp + 0x156]
+2d3cd35 410f114646           movups xmmword ptr [r14 + 0x46], xmm0
+2d3cd3a 0f10842446010000     movups xmm0, xmmword ptr [rsp + 0x146]
+2d3cd42 410f114636           movups xmmword ptr [r14 + 0x36], xmm0
+2d3cd47 0f10842436010000     movups xmm0, xmmword ptr [rsp + 0x136]
+2d3cd4f 410f114626           movups xmmword ptr [r14 + 0x26], xmm0
+2d3cd54 f30f6f842426010000   movdqu xmm0, xmmword ptr [rsp + 0x126]
+2d3cd5d f3410f7f4616         movdqu xmmword ptr [r14 + 0x16], xmm0
+2d3cd63 0fb744244c           movzx eax, word ptr [rsp + 0x4c]
+2d3cd68 6641894606           mov word ptr [r14 + 6], ax
+2d3cd6d 8b442448             mov eax, dword ptr [rsp + 0x48]
+2d3cd71 41894602             mov dword ptr [r14 + 2], eax
+2d3cd75 8b442418             mov eax, dword ptr [rsp + 0x18]
+2d3cd79 41894610             mov dword ptr [r14 + 0x10], eax
+2d3cd7d 0fb744241c           movzx eax, word ptr [rsp + 0x1c]
+2d3cd82 6641894614           mov word ptr [r14 + 0x14], ax
+2d3cd87 6641892e             mov word ptr [r14], bp
+2d3cd8b 49894e08             mov qword ptr [r14 + 8], rcx
+2d3cd8f e913050000           jmp 0x2d3d2a7
+2d3d0c8 0f299c2420020000     movaps xmmword ptr [rsp + 0x220], xmm3
+2d3d0d0 48898c2418010000     mov qword ptr [rsp + 0x118], rcx
+2d3d0d8 410fb6879a0b0000     movzx eax, byte ptr [r15 + 0xb9a]
+2d3d0e0 88442444             mov byte ptr [rsp + 0x44], al
+2d3d0e4 4889bc24f0000000     mov qword ptr [rsp + 0xf0], rdi
+2d3d0ec ff156ea77a03         call qword ptr [rip + 0x37aa76e]
+2d3d0f2 2406                 and al, 6
+2d3d0f4 3c02                 cmp al, 2
+2d3d0f6 0f85edfbffff         jne 0x2d3cce9
+2d3d0fc 48899c24f8000000     mov qword ptr [rsp + 0xf8], rbx
+2d3d104 4c89742438           mov qword ptr [rsp + 0x38], r14
+2d3d109 498d4d38             lea rcx, [r13 + 0x38]
+2d3d10d 8b4110               mov eax, dword ptr [rcx + 0x10]
+2d3d110 89842490000000       mov dword ptr [rsp + 0x90], eax
+2d3d117 f30f6f01             movdqu xmm0, xmmword ptr [rcx]
+2d3d11b 660f7f842480000000   movdqa xmmword ptr [rsp + 0x80], xmm0
+2d3d124 498b9f18400000       mov rbx, qword ptr [r15 + 0x4018]
+36c2030 488b07               mov rax, qword ptr [rdi]
+36c2033 482d86000000         sub rax, 0x86
+36c2039 b914000000           mov ecx, 0x14
+36c203e 480f43c8             cmovae rcx, rax
+36c2042 488d0517bd0dfd       lea rax, [rip - 0x2f242e9]
+36c2049 0fb60401             movzx eax, byte ptr [rcx + rax]
+36c204d c3                   ret
+00000000064e7860  0000000000000008 R_X86_64_RELATIVE                         36c2030
+0x79dd60 0302030303030303030203020303030302020303010203030300030303020203030302030303030302020303030202020202020203020203040402040202020203030202030204040302030202020303030302030202020202030303
+Rust vs static CFG 14490 [('Err(OutsideRecoveredDomain)', 3), ('Ok(LookupAccount)', 84), ('Ok(OtherAction)', 9660), ('Ok(RejectInnerAction)', 183), ('Ok(SignerMismatch)', 4560)]
+class bit 1 flipped at 0 differences 1 [(186, 134, 20)]
+class bit 1 flipped at 20 differences 135 [(186, 0, 20)]
+class bit 1 flipped at 52 differences 0 []

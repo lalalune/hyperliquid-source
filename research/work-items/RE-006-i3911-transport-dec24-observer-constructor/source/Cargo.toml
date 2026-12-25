@@ -1,0 +1,22 @@
+[workspace]
+members = ["observer"]
+[package]
+name = "observer-constructor"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+[[bin]]
+name = "probe"
+path = "main.rs"
+[dependencies]
+observer = { path = "observer" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+[patch.crates-io]
+autocfg = { path = "../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+chrono = { path = "../../../../src/node115-base/vendor/chrono-0.4.38" }
+num-traits = { path = "../../../../src/node-runtime/vendor/num-traits-0.2.19" }

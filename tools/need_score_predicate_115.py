@@ -87,6 +87,8 @@ def need_sum(first, second, base):
     _exact("second", second)
     _exact("base", base)
     diff = _s64(int.__sub__(first, second))
+    # 0x5dbd6e2 is a bare sar $0x4: no block tests the low four bits,
+    # so a partial 16-byte span floors toward minus infinity.
     return int.__and__(int.__add__(diff >> 4, base), MASK64)
 
 

@@ -1,0 +1,154 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+4702ae025c601b08f1c47b147051a0b50087cd6bb870f76238614b7e8f9f01b2  src/node115-bulk-path-tree/Cargo.lock
+1686f636127e78a4b10274cb75d9c6cc5aa4673e722e4a7b2c1b322918ae4e8e  src/node115-bulk-path-tree/src/lib.rs
+89aab47adca6088519a272e6d5f03a52ad44e0d3ee61c53f60140e5a5fbf231d  src/node115-bulk-path-tree/tests/discovery.rs
+RE-012 #3927 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+FDE 0x595b520 0x595bc3a 415 d298bb67edfe512bd9ae945244d879f4f9e3315c5987d7bf574e80461bd10be1
+FDE 0x5152d00 0x515313a 235 3d4d86d307b5f20defe150fb9d49b0fca4cd77d3237f466d8dc784e849b2b180
+0x595b553 ff150f54b800 call qword ptr [rip + 0xb8540f]
+0x64e0968 RELATIVE 0x1501290
+0x595b6a5 ff152553b800 call qword ptr [rip + 0xb85325]
+0x64e09d0 RELATIVE 0x15021d0
+0x595b55e 837c240801 cmp dword ptr [rsp + 8], 1
+0x595b563 750d jne 0x595b572
+0x595b58a 0f84e6010000 je 0x595b776
+0x595b5c0 0fb7b012010000 movzx esi, word ptr [rax + 0x112]
+0x595b5c7 488b84f018010000 mov rax, qword ptr [rax + rsi*8 + 0x118]
+0x595b66e 0fb78812010000 movzx ecx, word ptr [rax + 0x112]
+0x595b678 0f84f8000000 je 0x595b776
+0x595b67e 488d0c49 lea rcx, [rcx + rcx*2]
+0x595b682 488d04c8 lea rax, [rax + rcx*8]
+0x595b686 4883c0f0 add rax, -0x10
+0x595b698 488b7008 mov rsi, qword ptr [rax + 8]
+0x595b69c 488b5010 mov rdx, qword ptr [rax + 0x10]
+0x595b6b0 837c245001 cmp dword ptr [rsp + 0x50], 1
+0x595b6b5 0f8440010000 je 0x595b7fb
+0x595b726 e8d5757fff call 0x5152d00
+0x5152d17 48ffc8 dec rax
+0x5152f38 498d47ff lea rax, [r15 - 1]
+0x5153035 488d0440 lea rax, [rax + rax*2]
+0x595b736 0f8015020000 jo 0x595b951
+0x595b746 4983ff04 cmp r15, 4
+0x595b74a 0f828a010000 jb 0x595b8da
+0x595b750 8b052ee7affa mov eax, dword ptr [rip - 0x55018d2]
+0x595b756 433b443efc cmp eax, dword ptr [r14 + r15 - 4]
+0x595b75b 0f8579010000 jne 0x595b8da
+0x595b774 ebaa jmp 0x595b720
+0x595b93c 4d85ff test r15, r15
+0x459e84 2e6c7a34 b'.lz4'
+rejected 0x595b686 final byte 0xf8
+rejected 0x595b746 final byte 0x3
+rejected 0x595b774 final byte 0xab
+rejected 0x459e84 final byte 0x35
+PASS: 7 alternative instructions rejected; 0 witness mismatches
+PASS: 621 instructions verified against the pinned artifact
+{
+  "issue": 3927,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 16,
+  "selected_bytes": 2795,
+  "selected_instructions": 689,
+  "semantic_facts": 83,
+  "semantic_corruptions_rejected": [
+    "swap first and nested wrapper",
+    "swap nested and first wrapper",
+    "wrong text converter",
+    "wrong open error tag",
+    "reversed nested open error edge",
+    "metadata failure sets unknown flag",
+    "wrong mode mask",
+    "regular type substituted for directory",
+    "wrong text failure tag",
+    "wrong flag field",
+    "reverse first directory admission",
+    "reverse later directory admission",
+    "reverse first nondirectory admission",
+    "reverse later nondirectory admission",
+    "accept forbidden overlong UTF8 lead"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (src/node115-bulk-path-tree/target/debug/deps/node115_bulk_path_tree-5bb0823a3fc70729)
+
+running 3 tests
+test tests::checks_native_split_and_rotation_boundaries ... ok
+test tests::keeps_last_equal_allocation_and_checks_sorted_input ... ok
+test tests::right_edge_repair_preserves_key_order_and_balances_every_level ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (src/node115-bulk-path-tree/target/debug/deps/adversarial_115-80cc0bda253ab9c1)
+
+running 3 tests
+test deduplicates_runs_across_node_split_boundaries ... ok
+test empty_and_singleton_trees ... ok
+test rejects_out_of_order_at_all_positions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (src/node115-bulk-path-tree/target/debug/deps/discovery-883376121a3fee7d)
+
+running 2 tests
+test right_edge_then_reverse_skip_moves_the_original_path ... ok
+test stages_stop_without_looking_in_an_earlier_directory ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reverse_selection.rs (src/node115-bulk-path-tree/target/debug/deps/reverse_selection-4a8fe285f52ed9de)
+
+running 2 tests
+test every_rank_including_promoted_separators_can_win ... ok
+test exact_suffix_and_first_survivor ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_bulk_path_tree
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-bulk-path-tree v0.1.0 (src/node115-bulk-path-tree)
+    Finished `release` profile [optimized] target(s) in 0.48s
+     Running unittests src/lib.rs (src/node115-bulk-path-tree/target/release/deps/node115_bulk_path_tree-6ecc6f22a3a06d51)
+
+running 3 tests
+test tests::checks_native_split_and_rotation_boundaries ... ok
+test tests::keeps_last_equal_allocation_and_checks_sorted_input ... ok
+test tests::right_edge_repair_preserves_key_order_and_balances_every_level ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (src/node115-bulk-path-tree/target/release/deps/adversarial_115-2b7b0219dcd35fd7)
+
+running 3 tests
+test deduplicates_runs_across_node_split_boundaries ... ok
+test empty_and_singleton_trees ... ok
+test rejects_out_of_order_at_all_positions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (src/node115-bulk-path-tree/target/release/deps/discovery-07886baad0e00e56)
+
+running 2 tests
+test right_edge_then_reverse_skip_moves_the_original_path ... ok
+test stages_stop_without_looking_in_an_earlier_directory ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reverse_selection.rs (src/node115-bulk-path-tree/target/release/deps/reverse_selection-f8335bb525eb9166)
+
+running 2 tests
+test every_rank_including_promoted_separators_can_win ... ok
+test exact_suffix_and_first_survivor ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_bulk_path_tree
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

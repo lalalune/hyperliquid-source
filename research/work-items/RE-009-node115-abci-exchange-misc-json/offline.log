@@ -1,0 +1,99 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+-- build em
+verified 2 windows 32145 bytes 30136 raw-equal
+control builds without the by-value uses match []
+-- build em2
+verified 2 windows 32145 bytes 30136 raw-equal
+control builds without the by-value uses match []
+0x1e64c80 14745 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::misc::ExchangeMisc
+   1 0x1d6e4e0 serde_core (1.0.229) _ZN10serde_core2de9SeqAccess12next_element17h20db2bea7db6182fE
+   1 0x1d6f350 serde_core 1.0.229 _ZN10serde_core2de9SeqAccess12next_element17h2d6312ec59d577b8E
+   1 0x1d6ff60 serde_core::de::SeqAccess::next_element::h10fa4e7dea0ad3fe (0x1d6ff60)
+   1 0x1d70bd0 serde_core 1.0.229: serde_core::de::SeqAccess::next_element
+   1 0x1d720e0 serde_core::de::SeqAccess::next_element::h2324e6ef833a13b9 (0x1d720e0)
+   1 0x1d72730 serde_core 1.0.229: serde_core::de::SeqAccess::next_element
+  27 0x1d75420 serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE
+   1 0x1d75560 serde_json (1.0.140) _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value17h0ea134f00b4187d4E.llvm.506976532894490
+   1 0x1d76fd0 serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17h06c70e1bdef48907E
+   1 0x1d77620 serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number17h355f68318a36248cE
+   1 0x1d77b70 serde_json 1.0.154: serde_json::de::Deserializer<R>::end_map [serde_json 1.0.154 raw_value+unbounded_depth monomorph]
+   1 0x1d77cf0 serde_json 1.0.154: serde_json::de::Deserializer<R>::end_seq [serde_json 1.0.154 raw_value+unbounded_depth monomorph]
+   4 0x1d94c90 rustc 1.95.0 _ZN4core3ptr109drop_in_place$LT$core..result..Result$LT$alloy_rpc_types_eth..block..Block$C$serde_json..error..Error$GT$$GT$17h74ed9b212f
+   4 0x1d9e5a0 core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<core::result:
+   3 0x1d9ea40 core (rustc-1.95.0-sysroot) _ZN4core3ptr199drop_in_place$LT$hl_w20_unb_probe..MapOrDeque$LT$hl_w20_unb_probe..gen..U$LT$1329_usize$GT$$C$hl_w20_unb_pr
+   2 0x1daeb80 core (rustc-1.95.0-sysroot) _ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$17hd67dadf5caa15cf4E
+   1 0x1dafd20 exact copy of node115-nr-w9-2ab6ad0 (0x2ab6ad0); every callee and data referent is equivalent. Source window: drop_in_place::<S614> (0x2ab6ad0)
+   3 0x1db4b00 layout-equivalent stand-in, concrete type not established; clap 4 is not linked in #115 (its clap is z_vendor/clap 2.x, no clap_builder or clap_lex): 
+   1 0x1db9350 serde_json 1.0.154: <serde_json::de::MapAccess<R> as serde_core::de::MapAccess>::next_key_seed::has_next_key [serde_json 1.0.154 raw_value+unbounded_d
+   6 0x1dbe700 serde_json 1.0.154: <serde_json::de::SeqAccess<R> as serde_core::de::SeqAccess>::next_element_seed::has_next_element [serde_json 1.0.154 raw_value+unb
+   1 0x1e33050 serde_json 1.0.157 _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$15deserialize_seq17h8aefd127
+   1 0x1e3e040 serde_json (1.0.154) _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deseriali
+   1 0x1e3e440 Decoder generic reached from an Action payload (_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT
+   4 0x1e3e5e0 serde_json (1.0.140) _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deseriali (one of 2 identical bodies)
+   2 0x1f1f790 <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h311e8a0e6023bab3 (0x1f1f790)
+   1 0x1f906c0 JSON struct reader (0x1f906c0) (node #115 instance: BucketGuard) [relabelled by RE-002-node115-data-objects: node has "struct BucketGuard with 2 eleme
+   2 0x22a2da0 serde_core::de::impls::<impl serde_core::de::Deserialize for core::option::Option<T>>::deserialize::h5be417194577cc0d (0x22a2da0)
+   1 0x22a8110 <core::option::Option<(u64, bool)> as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> (0x22a
+   2 0x2445700 rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+   1 0x2447f90 rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+   1 0x244ee30 rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+   3 0x246e3a0 alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0027c2953
+   1 0x2895850 json_struct_readers::stand_ins::_::<impl serde_core::de::Deserialize for json_struct_readers::stand_ins::New<T>>::deserialize, type name not confirmed
+   1 0x2ba62b0 ExchangeMisc field visitor visit_str_json (0x2ba62b0)
+   2 0x2cf1300 serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
+   1 0x2cf8390 serde_json 1.0.154: serde_json::error::Error::fix_position
+   1 0x2d5f680 JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d5f680)
+   2 0x2d6f0f0 JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x2d6f0f0)
+  14 0x2e31fb0 serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h8d2e9ae6a27e54bfE
+   2 0x63f0a50 no window
+0x40de060 17400 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<fam_a_decode::oracle_hip3::Outco
+   6 0x392f8e0 core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collec
+   1 0x3932d00 alloc 1.95.0 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0b981906bd67f23fE
+   1 0x393e140 alloc (rustc-1.95.0-sysroot) btree_map::IntoIter::drop for a row layout read from the node [stand-in types] (0x393e140)
+   1 0x3bde300 OutcomeTracker FieldVisitor::visit_str (21 short keys + Ignore, JSON error tag) (0x3bde300)
+   1 0x3c703a0 JSON reader of the 64-entry pair map (SmallMap::deserialize, 0x3c703a0)
+   1 0x3da54c0 Vec four-buffer element loop, stride 160 (layout probe, owner unresolved)
+   1 0x3eecf60 serde_core 1.0.229 _ZN10serde_core2de9SeqAccess12next_element17h07aca907c84cc053E
+   1 0x3eed5c0 serde_core 1.0.229 _ZN10serde_core2de9SeqAccess12next_element17h07aca907c84cc053E
+   6 0x3eedd60 serde_core (1.0.229) _ZN10serde_core2de9SeqAccess12next_element17h20db2bea7db6182fE
+   1 0x3eeec00 serde_core 1.0.229: serde_core::de::SeqAccess::next_element
+   1 0x3eef240 serde_core 1.0.229 _ZN10serde_core2de9SeqAccess12next_element17h07aca907c84cc053E
+   1 0x3eefb00 serde_core 1.0.229: serde_core::de::SeqAccess::next_element
+   1 0x3eefcf0 serde_core 1.0.229: serde_core::de::SeqAccess::next_element
+   2 0x3ef1130 serde_core::de::SeqAccess::next_element::h125184a86e85bde4 (0x3ef1130)
+   1 0x3ef1550 serde_core 1.0.229 _ZN10serde_core2de9SeqAccess12next_element17h07aca907c84cc053E
+  45 0x3ef1a90 serde_json _ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17hc9bdd91bd5c8706dE
+   1 0x3ef1b00 serde_json (1.0.140) _ZN10serde_json2de21Deserializer$LT$R$GT$12ignore_value17h0ea134f00b4187d4E.llvm.506976532894490
+   1 0x3ef2ab0 serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17h06c70e1bdef48907E
+  14 0x3ef3110 serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$18deserialize_number17h355f68318a36248cE
+   1 0x3ef34a0 serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$7end_map17h3b05ef4edae47062E
+   1 0x3ef3560 serde_json (1.0.154) _ZN10serde_json2de21Deserializer$LT$R$GT$7end_seq17h22f5fe9ef0f9a8feE
+   4 0x3f13310 std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::thread::local::LocalKey<..>>::with:
+  10 0x3f20dd0 indexmap (2.7.1) _ZN4core3ptr60drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$u8$GT$$GT$17h19261f79f515812fE
+   4 0x3f259e0 rustc 1.95.0 _ZN4core3ptr107drop_in_place$LT$core..result..Result$LT$hl_node115_rmp_json_lib..SDrop8$C$serde_json..error..Error$GT$$GT$17h74e55bedc2e6
+   4 0x3f2b210 indexmap (2.7.1) _ZN4core3ptr110drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_lib..P$LT$hl_w20_vd_lib..E5$C$14_usize$GT$$GT$$GT$17hb26c1
+   1 0x3f2bda0 indexmap (2.7.1) _ZN4core3ptr110drop_in_place$LT$indexmap..map..IndexMap$LT$u32$C$hl_w20_vd_lib..P$LT$hl_w20_vd_lib..Big$C$1_usize$GT$$GT$$GT$17h55e7e
+   5 0x3f2d8d0 foundation node115-foundation-l1map-drop-w1-3f2d8d0 (0x3f2d8d0)
+   1 0x3f2dc70 alloy_consensus 2.1.1 _ZN4core3ptr92drop_in_place$LT$alloc..vec..Vec$LT$alloy_consensus..transaction..eip2930..TxEip2930$GT$$GT$17h6cf180cbcf44c236E
+   2 0x3f2f590 indexmap (2.7.1) _ZN4core3ptr149drop_in_place$LT$core..option..Option$LT$indexmap..map..IndexMap$LT$u16$C$hl_w21_ihb_lib_hb_small..V1$LT$hl_w21_ihb_li
+   2 0x3f38b20 core (rustc-1.95.0-sysroot) _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h741de73791df3b10E [layout-equivalent type parameters; original 
+   1 0x3f42440 no window
+   5 0x3f42b80 core (rustc 1.95.0 sysroot) drop_in_place for an L1Map of 152-byte rows whose values own nested heap data [stand-in types] (0x3f42b80)
+   1 0x3f479f0 serde_json (1.0.154) _ZN80_$LT$serde_json..de..MapAccess$LT$R$GT$$u20$as$u20$serde_core..de..MapAccess$GT$13next_key_seed12has_next_key17hc5f1dd7adf48
+   6 0x3f4cb30 serde_json (1.0.154) _ZN80_$LT$serde_json..de..SeqAccess$LT$R$GT$$u20$as$u20$serde_core..de..SeqAccess$GT$17next_element_seed16has_next_element17h01a4
+   2 0x3fbc520 serde_json 1.0.154: <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_f64
+   1 0x3fc1440 <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_seq::hbc2cee6f4166f563 (0x3fc1440)
+   1 0x3fc5260 <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_seq::hbc2cee6f4166f563 (0x3fc5260)
+   1 0x3fc5570 serde_json deserialize_seq, QuestionSpec 120-byte buckets (0x3fc5570)
+   1 0x3fca380 <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_seq::<<family_b::exch::SeqMap<_, _, _> as 
+   1 0x3fccfe0 <&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_seq::h22b5903ea3d3c977 (0x3fccfe0)
+   4 0x3fd2570 serde_json (1.0.140) _ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deseriali (one of 2 identical bodies)
+   1 0x409edc0 serde_json 1.0.154 StrRead deserialize_struct inlining the derived visitor of harness record TemplateTracker (0x409edc0)
+   1 0x458bff0 alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x458bff0)
+   1 0x458e210 alloc (rustc-1.95.0-sysroot) drop for an L1Map row layout [stand-in types] (0x458e210)
+   5 0x45a8f80 serde_core (1.0.229) _ZN10serde_core2de5Error14invalid_length17hdcf7413dea69d3eeE
+   1 0x4671240 serde_json (1.0.154) _ZN10serde_json5error5Error12fix_position17h7945cb37fc4edd5cE
+  27 0x46f32c0 serde_json (1.0.154) _ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h8d2e9ae6a27e54bfE
+   3 0x63f0a50 no window

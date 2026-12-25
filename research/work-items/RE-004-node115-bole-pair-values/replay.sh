@@ -9,7 +9,7 @@ rustc +1.95.0 -Vv
 python3 -c 'import platform,capstone,elftools; print(platform.python_version(),capstone.__version__,elftools.__version__)'
 sha256sum artifacts/node/115/hl-node "$p/probe.rs" "$p/verify.py"
 rustfmt +1.95.0 --edition 2021 --check "$p/probe.rs"
-flags=(--edition=2021 -Copt-level=3 -Coverflow-checks=yes --crate-type cdylib
+flags=(--remap-path-prefix "$p/=" --edition=2021 -Copt-level=3 -Coverflow-checks=yes --crate-type cdylib
        -Clto=thin -Csave-temps -Cllvm-args=-threads=2)
 for pass in a b changed single; do
     mkdir "$out/$pass"
@@ -25,6 +25,7 @@ assert s.count(borrow + supply) == 1
 open(sys.argv[2], "w").write(s.replace(borrow + supply, supply + borrow))
 PY
         src="$out/probe.rs"
+        cp -r "$p/l1" "$out/l1"
     elif [[ $pass == single ]]; then
         units=1
     fi

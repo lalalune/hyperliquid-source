@@ -1,0 +1,131 @@
+$ bash research/work-items/RE-012-node115-window-buckets-ctor/build.sh SCRATCH/build
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.192
+   Compiling cc v1.15.0
+   Compiling autocfg v1.5.2
+   Compiling num-traits v0.2.19
+   Compiling chrono v0.4.38
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling window_buckets v0.1.0 (/home/user/w/transport-p01/research/work-items/RE-012-node115-window-buckets-ctor)
+    Finished `release` profile [optimized] target(s) in 59.77s
+rebuilt 695 bytes 169 instructions; target 681 bytes 167 instructions
+equal instructions after masking: 119
++mov ax,0x154
+-jbe X
+-mov WORD PTR [rdi],0x154
+-jmp X
++ja X
+-mov WORD PTR [rdi],0x155
++mov ax,0x155
+-xor ebx,ebx
++xor r11d,r11d
+-mov r8,rdx
++mov rcx,rdx
+-mov rcx,rax
+-mov r10d,DWORD PTR [r8]
+-mov eax,DWORD PTR [r8+0x4]
+-mov edx,DWORD PTR [r8+0x8]
+-mov r8d,r10d
+-sar r8d,0xd
+-lea r11d,[r8-0x1]
+-test r8d,r8d
++mov rbx,rax
++mov r8d,DWORD PTR [rcx]
++mov eax,DWORD PTR [rcx+0x4]
++mov edx,DWORD PTR [rcx+0x8]
++mov ecx,r8d
++sar ecx,0xd
++lea r10d,[rcx-0x1]
++test ecx,ecx
+-mov ebx,0x1
+-sub ebx,r8d
+-imul r8,rbx,0x51eb851f
+-shr r8,0x27
+-inc r8d
+-imul ebx,r8d,0x190
+-add r11d,ebx
+-imul ebx,r8d,0xfffdc54f
+-mov r8,QWORD PTR [rsp+0x58]
+-shr r10d,0x4
+-and r10d,0x1ff
+-add r10d,ebx
+-imul ebx,r11d,0x5b5
+-sar ebx,0x2
+-movsxd r11,r11d
+-imul r11,r11,0x51eb851f
+-mov r14,r11
++mov r11d,0x1
++sub r11d,ecx
++imul rcx,r11,0x51eb851f
++shr rcx,0x27
++inc ecx
++imul r11d,ecx,0x190
++add r10d,r11d
++imul r11d,ecx,0xfffdc54f
++mov rcx,QWORD PTR [rsp+0x58]
++shr r8d,0x4
++and r8d,0x1ff
++add r8d,r11d
++imul r11d,r10d,0x5b5
++sar r11d,0x2
++movsxd r10,r10d
++imul r10,r10,0x51eb851f
++mov r14,r10
+-sar r11,0x25
+-add r11d,r14d
+-sub r10d,r11d
+-sar r11d,0x2
+-add r10d,ebx
+-add r10d,r11d
+-add r10d,0xfff506c5
+-movsxd r10,r10d
+-imul r10,r10,0x15180
+-add r10,rax
++sar r10,0x25
++add r10d,r14d
++sub r8d,r10d
++sar r10d,0x2
++add r8d,r11d
++add r8d,r10d
++add r8d,0xfff506c5
++movsxd r8,r8d
++imul r8,r8,0x15180
++add r8,rax
+-imul rdx,r10,0x3e8
++imul rdx,r8,0x3e8
+-mov rbx,rax
+-mov ebx,eax
+-cmp rcx,rbx
+-cmova rbx,rcx
+-test r8,r8
++cmp rax,rbx
++cmova rbx,rax
++test rcx,rcx
+-cmovne rbp,r8
++cmovne rbp,rcx
+-data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
++nop DWORD PTR [rax+rax*1+0x0]
+-mov WORD PTR [rdi],0x1a2
++mov ax,0x1a2
++mov WORD PTR [rdi],ax
+$ python3 -B research/work-items/RE-012-node115-window-buckets-ctor/variants.py SCRATCH/variants
+== final: rebuilt 695 bytes 169 instructions; target 681 bytes 167 instructions | equal instructions after masking: 119
+== window-branch: rebuilt 695 bytes 172 instructions; target 681 bytes 167 instructions | equal instructions after masking: 132
+== window-mul-first: rebuilt 708 bytes 173 instructions; target 681 bytes 167 instructions | equal instructions after masking: 120
+== vec-from-elem: rebuilt 721 bytes 176 instructions; target 681 bytes 167 instructions | equal instructions after masking: 70
+== bucket-72-bytes: rebuilt 688 bytes 167 instructions; target 681 bytes 167 instructions | equal instructions after masking: 94
+== no-overflow-checks: rebuilt 695 bytes 169 instructions; target 681 bytes 167 instructions | equal instructions after masking: 119
+== gas-auction-question-mark: rebuilt 695 bytes 169 instructions; target 681 bytes 167 instructions | equal instructions after masking: 119
+== gas-auction-flat-enum: rebuilt 702 bytes 171 instructions; target 681 bytes 167 instructions | equal instructions after masking: 122
+== gas-auction-flat-enum-below-reordered: rebuilt 702 bytes 171 instructions; target 681 bytes 167 instructions | equal instructions after masking: 122
+== gas-auction-flat-enum-repr-u16: rebuilt 702 bytes 171 instructions; target 681 bytes 167 instructions | equal instructions after masking: 122
+== gas-auction-flat-enum-struct-variant: rebuilt 681 bytes 169 instructions; target 681 bytes 167 instructions | equal instructions after masking: 119
+== gas-auction-flat-enum-repeat-take: rebuilt 702 bytes 171 instructions; target 681 bytes 167 instructions | equal instructions after masking: 121
+$ python3 -B research/work-items/RE-012-node115-window-buckets-ctor/xrefs.py
+R_X86_64_RELATIVE slot 0x64e6b58 -> 0x420fe10
+call [rip] at 0x28d1fa5 via slot 0x64e6b58
+call [rip] at 0x539151b via slot 0x64e6b58
+call [rip] at 0x539c33b via slot 0x64e6b58
+direct call/jmp rel32 sites: 0

@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "slow-engine"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[features]
+plain = []
+
+[profile.release]
+overflow-checks = true
+codegen-units = 1
+lto = "off"

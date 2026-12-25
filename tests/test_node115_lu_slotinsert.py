@@ -109,7 +109,7 @@ class SlotInsertTests(unittest.TestCase):
                 with open(full, "rb") as fh:
                     self.assertEqual(hashlib.sha256(fh.read()).hexdigest(), digest)
                 n += 1
-        self.assertEqual(n, 15)
+        self.assertEqual(n, 16)
 
 
 

@@ -66,7 +66,7 @@ def _field(obj, name, label):
     if type(state) is not dict or not any(
             type(key) is str and key == name for key in state):
         raise ValueError("%s is missing field %r" % (label, name))
-    return state[name]
+    return getattr(obj, name)
 
 
 def _require_field(obj, name, label):
@@ -110,14 +110,16 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
 
 
 def pick_shard(source_value, exponent):
-    """Shard index: source & ((1 << exponent) - 1)."""
+    """Shard index: source & ((1 << (exponent & 31)) - 1) (32-bit shl/sub/and)."""
     # The source is the picker's/seed's exact-int result and the
     # exponent the owner's exact-int shift; a bool exponent used to
     # silently mask to one bit, and bool/subclass/float spellings
     # of either operand are not the native values modelled here.
     if type(source_value) is not int or type(exponent) is not int:
         raise ValueError("shard source and exponent must be exact ints")
-    return source_value & ((1 << exponent) - 1)
+    # 0x5f0aa59 / 0x605e190: shl %cl,%r14d/%ebx masks shift mod 32.
+    mask = ((1 << (exponent & 31)) - 1) & 0xFFFFFFFF
+    return (source_value & mask) & 0xFFFFFFFF
 
 
 # ---------------------------------------------------------------------------
@@ -191,17 +193,18 @@ class ThreadSeed:
 def mersenne_step(seed):
     """One LCG advance: (seed * 0x41a7) mod 0x7fffffff, Mersenne fold.
 
-    The binary computes x = seed * 0x41a7, then
-    (x & 0x7fffffff) + (x >> 31), subtracting 0x7fffffff once when
-    the sum is negative as a signed 32-bit value. A true 0 result is
-    kept as 0x7fffffff by the fold (bit 31 of 0x7fffffff is 0, so no
-    subtract fires for it).
+    The binary loads the 32-bit seed with zero-extension (mov (%rax),%edx
+    at 0x605e1de / 0x5f0ad79), computes x = (seed & 0xffffffff) * 0x41a7,
+    then 32-bit folded = ((x & 0x7fffffff) + (x >> 31)) & 0xffffffff,
+    subtracting 0x7fffffff once when bit 31 is set (cmovs). A true 0
+    result is kept as 0x7fffffff by the fold (bit 31 of 0x7fffffff is 0,
+    so no subtract fires for it).
     """
-    x = (seed * 0x41A7) & 0xFFFFFFFFFFFFFFFF
-    folded = (x & 0x7FFFFFFF) + (x >> 31)
+    x = ((seed & 0xFFFFFFFF) * 0x41A7) & 0xFFFFFFFFFFFFFFFF
+    folded = ((x & 0x7FFFFFFF) + (x >> 31)) & 0xFFFFFFFF
     if folded & 0x80000000:
-        folded -= 0x7FFFFFFF
-    return folded & 0xFFFFFFFF
+        folded = (folded - 0x7FFFFFFF) & 0xFFFFFFFF
+    return folded
 
 
 # ---------------------------------------------------------------------------
@@ -233,8 +236,8 @@ class CountedBase:
     (use=1, weak=1), i.e. the qword 0x100000001."""
 
     def __init__(self, use=1, weak=1):
-        self.use = use
-        self.weak = weak
+        self.use = use & 0xFFFFFFFF
+        self.weak = weak & 0xFFFFFFFF
 
     def packed(self):
         return ((_field(self, "weak", "counted base") & 0xFFFFFFFF) << 32) \
@@ -242,24 +245,30 @@ class CountedBase:
 
     def add_ref(self):
         """The host/ctor-B increment: plain or locked by the global
-        flag; the count effect is the same either way."""
-        self.use = _field(self, "use", "counted base") + 1
+        flag (32-bit addl / lock addl); wraps mod 2**32."""
+        self.use = (_field(self, "use", "counted base") + 1) & 0xFFFFFFFF
 
     def release(self):
         """_M_release. Returns True when the object must be disposed
         (the use count reached 0), False otherwise.
 
-        Fast path: the packed qword equals 0x100000001 (use 1,
-        weak 1) disposes at once without a decrement. Otherwise the
-        use count is decremented (locked iff the global flag is 0)
-        and disposal follows iff the old count was 1.
+        Fast path (0x5d35117): the packed qword equals 0x100000001
+        (use 1, weak 1) zeroes the full +0x8 qword (both use and weak)
+        and disposes at once without a decrement. Otherwise the 32-bit
+        use count is decremented (locked iff the global flag is 0) and
+        when the old dword count was 1, disposal jumps to 0x5d35070,
+        which disposes and decrements the 32-bit weak count.
         """
         if self.packed() == 0x100000001:
             self.use = 0
+            self.weak = 0
             return True
-        old = _field(self, "use", "counted base")
-        self.use = old - 1
-        return old == 1
+        old = _field(self, "use", "counted base") & 0xFFFFFFFF
+        self.use = (old - 1) & 0xFFFFFFFF
+        if old == 1:
+            self.weak = (_field(self, "weak", "counted base") - 1) & 0xFFFFFFFF
+            return True
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -320,27 +329,42 @@ class TreeNode:
 
 def release_tree(node, freed=None):
     """Release the tree rooted at node: null returns at once;
-    otherwise the +0x18 child subtree is released first (recursion
-    at 0x5f05a41), then the node itself is freed (0x28 bytes) and
+    otherwise the +0x18 child subtree is released first
+    (0x5f05a41), then the node itself is freed (0x28 bytes) and
     the +0x10 sibling is released. Returns the freed node names in
     release order."""
     if freed is None:
         freed = []
-    if _is_null_qword(node):
-        return freed
-    # Refuse deleted sibling/name slots before freeing anything,
-    # without reading them early (see _require_field).
-    _require_field(node, "sibling", "tree node")
-    _require_field(node, "name", "tree node")
-    child = _field(node, "child", "tree node")
-    if not _is_null_qword(child):
-        release_tree(child, freed)
-    # 0x5f05a49 reads +0x10 after the child returns at 0x5f05a46
-    # and before deleting the current node at 0x5f05a52.
-    sibling = _field(node, "sibling", "tree node")
-    freed.append(_field(node, "name", "tree node"))
-    if not _is_null_qword(sibling):
-        release_tree(sibling, freed)
+    # Explicit stack instead of Python recursion: the recursive
+    # form died with RecursionError on a child (or sibling) chain
+    # a few hundred nodes deep, freeing only a prefix, while the
+    # host walk has no such depth bound. (node, expanded): an
+    # unexpanded node is validated and queues its free step under
+    # its child chain; the free step reads the sibling only then,
+    # preserving the pinned read order below.
+    stack = [(node, False)]
+    while stack:
+        current, expanded = stack.pop()
+        if _is_null_qword(current):
+            continue
+        if expanded:
+            # 0x5f05a49 reads +0x10 after the child returns at
+            # 0x5f05a46 and before deleting the current node at
+            # 0x5f05a52.
+            sibling = _field(current, "sibling", "tree node")
+            freed.append(_field(current, "name", "tree node"))
+            if not _is_null_qword(sibling):
+                stack.append((sibling, False))
+            continue
+        # Refuse deleted sibling/name slots before freeing
+        # anything, without reading them early (see
+        # _require_field).
+        _require_field(current, "sibling", "tree node")
+        _require_field(current, "name", "tree node")
+        child = _field(current, "child", "tree node")
+        stack.append((current, True))
+        if not _is_null_qword(child):
+            stack.append((child, False))
     return freed
 
 
@@ -374,8 +398,14 @@ class TombstoneList:
         self.field_48 = owner["field_10"]
         self.field_50 = owner["vtable_slot_90"]()
         self.field_58 = 0
-        self.field_5a = owner["field_31"] ^ 1
-        self.field_60 = owner["field_6c"]
+        # 0x5f0abaf..0x5f0abbd: movzbl 0x31(%rbx),%eax; xor $1,%eax;
+        # mov %al,0x5a(%r14), and mov 0x6c(%rbx),%eax; mov %rax,0x60(%r14)
+        # (32->64 zero-extension of the dword at owner+0x6c).
+        field_31 = owner["field_31"]
+        self.field_5a = ((field_31 & 0xFF) ^ 1) & 0xFF
+        field_6c = owner["field_6c"]
+        self.field_60 = (field_6c & 0xFFFFFFFF
+                         if type(field_6c) is int else field_6c)
         self.field_68 = 0
         self.field_6c = 0
         self.field_70 = 0
@@ -386,6 +416,43 @@ class TombstoneList:
         """The host destroys the temporary list through its vtable
         slot 1 after the cache is built."""
         self.destroyed = True
+
+
+def _internal_key_parts(key):
+    """(user key, packed trailer) as the cache ctor compares them.
+
+    A native internal key is user_key + an 8-byte little-endian
+    trailer (0x5f375ab/0x5f375b4 strip it, 0x5f37646 loads it). Any
+    other spelling is a symbolic user key with no trailer to compare.
+    """
+    if type(key) is bytes and len(key) >= 8:
+        return key[:-8], int.from_bytes(key[-8:], "little")
+    return key, 0
+
+
+def _count_before_unsorted(entries):
+    """The +0xd8 count left by the cache ctor's first walk.
+
+    0x5f37a40 bumps the count only after an entry passes the order
+    check. The first entry whose predecessor compares greater (user
+    key ascending, 0x5f37a08 jg; equal user keys trailer descending,
+    0x5f3764f jae not taken) leaves the walk for 0x5f37655. That arm
+    zeroes and re-sums +0xe0 over the whole list but never writes
+    +0xd8. User keys are compared in Python order, i.e. bytewise.
+    """
+    count = 0
+    last_user = last_trailer = None
+    for key, _size in entries:
+        user, trailer = _internal_key_parts(key)
+        if count != 0:
+            if last_user == user:
+                if last_trailer < trailer:
+                    break
+            elif last_user > user:
+                break
+        last_user, last_trailer = user, trailer
+        count += 1
+    return count
 
 
 class TombstoneCache:
@@ -406,16 +473,18 @@ class TombstoneCache:
 
     def __init__(self, entries):
         """entries: the list's (key, size) pairs, in iteration order.
-        The cache ctor's iteration counts them at +0xd8 and sums
-        their sizes at +0xe0."""
+        The cache ctor sums all their sizes at +0xe0; +0xd8 counts
+        them only up to the first out-of-order key."""
         self.field_68 = "self+0x58"
         self.field_70 = "self+0x58"
         self.field_80_head = "self+0x80"
         self.cleanable = Cleanable()
         self.flag_b8 = 0
         self.index = []  # the +0xc0/+0xc8/+0xd0 vector (entry layout open)
-        self.count_d8 = len(entries)
-        self.total_size_e0 = sum(size for _key, size in entries)
+        self.count_d8 = _count_before_unsorted(entries)
+        # 0x5f3758a / 0x5f376fb: 64-bit add into +0xe0, wrapping.
+        self.total_size_e0 = sum(
+            size for _key, size in entries) & _MASK64
         self.bound_08 = None  # populated by the iteration/finalize (open)
         self.bound_20 = None
         self.finalized = False
@@ -454,11 +523,14 @@ def teardown_cache(cache):
         if off not in buffers:
             raise ValueError("cache buffers missing %r" % off)
         buffer_values[off] = buffers[off]
-    if flag_b8:
+    # 0x5f0ac2d: cmpb $0x0,0xb8(%r13) tests only the low byte.
+    flag_b8_set = ((flag_b8 & 0xFF) != 0
+                   if type(flag_b8) is int else bool(flag_b8))
+    if flag_b8_set:
         _require_field(cleanable, "head", "cleanable")
         _require_field(cleanable, "next", "cleanable")
     steps = []
-    if flag_b8:
+    if flag_b8_set:
         steps.append("array_fixup")
         cleanable.do_cleanup()
         # The host's inlined fixup, not generic DoCleanup, zeroes the
@@ -501,10 +573,11 @@ def iterator_from_list(lst, comparator, seq, slice_arg, arg6):
     The comparator subobject at +0x8 is built by 0x61bd0c0; the
     iterator stores the comparator's +0x8 qword twice (+0x28/+0x30)
     and (comparator, comparator+0x8) at +0x38/+0x40; +0x68 = list,
-    +0x70 = seq, +0x78 = arg6, +0x80 = slice; the bounds pairs at
-    +0x88/+0x98 = list+0x8 and +0x90/+0xa0 = list+0x18; +0xa8 =
-    &this+0xb8, +0xb0 = 0, +0xb8 = 0; the shared_ptr at +0x58 is
-    null (raw-list iterator)."""
+    +0x70 = seq, +0x78 = arg6, +0x80 = slice; 0x5f31444..0x5f31459
+    loads movdqu 0x18(%r12),%xmm0 then overwrites only the low qword
+    with movlpd 0x8(%r12),%xmm0, storing +0x88/+0x98 = list+0x8 and
+    +0x90/+0xa0 = list+0x20; +0xa8 = &this+0xb8, +0xb0 = 0, +0xb8 = 0;
+    the shared_ptr at +0x58 is null (raw-list iterator)."""
     it = {
         "vtable": ITER_VTABLE,
         "comparator": comparator,
@@ -513,15 +586,15 @@ def iterator_from_list(lst, comparator, seq, slice_arg, arg6):
         "field_30": comparator["plus8"],
         "field_38": comparator,
         "field_40": comparator["plus8"],
-        "field_48": 0, "field_58": 0,
+        "field_48": 0, "field_50": 0, "field_58": 0, "field_60": 0,
         "shared_ptr": None,
         "list": lst, "cache": None,
         "field_68": lst,
         "field_70": seq,
         "field_78": arg6,
         "field_80": slice_arg,
-        "field_88": lst["plus8"], "field_90": lst["plus18"],
-        "field_98": lst["plus8"], "field_a0": lst["plus18"],
+        "field_88": lst["plus8"], "field_90": lst["plus20"],
+        "field_98": lst["plus8"], "field_a0": lst["plus20"],
         "field_a8": "self+0xb8", "field_b0": 0, "field_b8": 0,
     }
     return it
@@ -550,7 +623,7 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
         ctrl.add_ref()
     if _is_null_qword(slice_arg):
         slice_arg = None
-    elif slice_arg.get("plus8", 1) == 0:
+    elif _is_null_qword(slice_arg.get("plus8", 1)):
         slice_arg = None
     it = {
         "vtable": ITER_VTABLE,
@@ -560,7 +633,8 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
         "field_30": comparator["plus8"],
         "field_38": comparator,
         "field_40": comparator["plus8"],
-        "field_48": 0, "field_58": 0,
+        "field_48": 0, "field_50": 0,
+        "field_58": ptr, "field_60": ctrl,
         "shared_ptr": (ptr, ctrl),
         "list": None, "cache": cache,
         "field_68": cache,
@@ -622,9 +696,9 @@ class Owner:
         locking). Returns (iterator, trace) where trace is the
         ordered list of steps taken."""
         trace = []
-        if flag:
+        if flag & 0xFF:
             # Fast path: fresh list iterator, no slot involved.
-            lst = {"plus8": "fresh-list+0x8", "plus18": "fresh-list+0x18"}
+            lst = {"plus8": "fresh-list+0x8", "plus20": "fresh-list+0x20"}
             it = iterator_from_list(lst, comparator, seq, slice_arg, arg6)
             trace.append("flag_path_ctor_a")
             return it, trace
@@ -642,7 +716,10 @@ class Owner:
         trace.append("locker_claim")
         if ctrl is not None:
             ctrl.add_ref()
-        if obj.ready:
+        # 0x5f0aab6..0x5f0aabc: movzbl 0x30(%rax),%eax; test %al,%al
+        ready_set = ((obj.ready & 0xFF) != 0
+                     if type(obj.ready) is int else bool(obj.ready))
+        if ready_set:
             trace.append("ready_ctor_b")
             it = iterator_from_cache((obj, ctrl), comparator, seq,
                                      slice_arg, arg6)
@@ -701,17 +778,18 @@ class ShardTable40:
         self.tls_record = None
 
     def shard_pointer(self, source_value, thread_seed, tid_bytes):
-        """0x605e170: picker, or the advanced seed on -1; mask to the
-        shard; bts the exponent bit into the index; record it in TLS;
+        """0x605e170: picker, or the advanced seed when signed 32-bit
+        %eax < 0 (test %eax,%eax; js 0x605e1d0); mask to the shard;
+        bts the exponent bit (mod 64) into the index; record it in TLS;
         return the slot pointer."""
-        src = source_value
-        if src < 0:
+        src = source_value & 0xFFFFFFFF
+        if src & 0x80000000:
             if thread_seed is None:
                 thread_seed = ThreadSeed(tid_bytes)
             v = mersenne_step(thread_seed.pointer())
             thread_seed.store(v)
             src = v
         idx = pick_shard(src, self.shift)
-        record = idx | (1 << self.shift)
+        record = idx | (1 << (self.shift & 63))
         self.tls_record = record
         return self.slots[idx], record

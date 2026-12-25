@@ -9,6 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use action_dispatch::multisig_signers::MultiSigSigners;
 use action_wire::Address;
+use node115_abci::state::state_maps::UserMap;
+use node115_abci::state::state_trackers::MultiSigSigners as StateSigners;
 
 use crate::ledgers::{put, take};
 
@@ -95,6 +97,30 @@ impl MultiSigUsers {
         }
         self.0.insert(user, Signers { members, threshold });
         Ok(())
+    }
+
+    /// Field 35 of a #115 state file, as #115 reads it
+    /// (`RE-012-i11358-state-file-trackers`,
+    /// `RE-012-i11358-state-file-multi-sig-tracker`). That reader checks neither
+    /// the threshold nor the member count, so neither is checked here.
+    pub fn from_state(users: UserMap<StateSigners>) -> Self {
+        Self(
+            users
+                .into_iter()
+                .map(|(user, s)| {
+                    let members = s.authorized_users.into_iter().map(|m| m.0).collect();
+                    (user.0, Signers { members, threshold: s.threshold })
+                })
+                .collect(),
+        )
+    }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
     }
 
     pub(crate) fn encode(&self) -> Vec<u8> {

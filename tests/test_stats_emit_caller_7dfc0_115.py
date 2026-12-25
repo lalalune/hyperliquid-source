@@ -19,7 +19,7 @@ from stats_emit_caller_7dfc0_115 import (
     AbortError, HashTable, LoggerSink, LogicError, Registry,
     StatsEmitCaller, StdString, VersionNode, VersionRelease,
     log_dispatch, mutex_unlock, new_obj, string_assign,
-    trim_trailing_digits, IDENTITY, SENTINEL,
+    trim_invoke, trim_trailing_digits, IDENTITY, SENTINEL,
     FORMAT_DUMP, FORMAT_DUMPING, FORMAT_MALLOC, FORMAT_MALLOC_DUMP,
     FILE_NAME, PRODUCE_NAME,
 )
@@ -190,7 +190,8 @@ def test_registry_factories_run_for_both_slices():
     obj["factories"] = {"factory-first": factory,
                         "factory-second": factory}
     runner, _calls, _freed = _run(obj, hooks)
-    assert seen[0][1] == b"first-slice"
+    # No trailing digits: 0x5eeea46 jumps with %rcx = 0, an empty suffix.
+    assert seen[0][1] == b""
     assert runner.dump_string.data == b""  # disposed by cleanup
     assert len(seen) == 1  # no flagged nodes for the second slice
 
@@ -199,7 +200,8 @@ def test_second_slice_factory_per_flagged_node():
     seen = []
     n1 = VersionNode(flag=1, subobject=object(), produce_obj=object())
     n2 = VersionNode(flag=0, subobject=object(), produce_obj=object())
-    obj = new_obj()
+    obj = new_obj(registry_slice_first=b"first-slice1",
+                  registry_slice_second=b"second-slice22")
     obj["versions_chain"]["head"] = _chain([n1, n2])
 
     def factory(o, name, dump):
@@ -212,8 +214,28 @@ def test_second_slice_factory_per_flagged_node():
     hooks = {"registry_lookup": registry.lookup}
     _runner, _calls, _freed = _run(obj, hooks)
     # First slice once; second slice once per flagged node (n1 only).
-    assert [s[1] for s in seen] == [b"first-slice", b"second-slice"]
+    # Each call receives its slice's trailing-digit suffix.
+    assert [s[1] for s in seen] == [b"1", b"22"]
     assert seen[1][0] is n1.subobject
+
+
+def test_trim_invoke_passes_digit_suffix():
+    # 0x5eeea2f: lea (%r10,%r8,1),%rdx is the address just past the
+    # trimmed name; %rcx is the trailing-digit count at 0x5eeea46.
+    dump = StdString()
+    target = object()
+    for name, suffix in ((b"level-files12", b"12"),
+                         (b"level-files007", b"007"),
+                         (b"a1b2", b"2"),
+                         (b"level-files", b""),
+                         (b"42", b"42"),
+                         (b"", b""),
+                         ("level-files3", b"3")):
+        seen = []
+        result = trim_invoke(target, "entry", name, dump,
+                             {"entry": lambda *a: seen.append(a) or 7})
+        assert result == 7
+        assert seen == [(target, suffix, dump)], (name, seen)
 
 
 def test_malloc_branch_noop_hook_emits_nothing_extra():
@@ -247,6 +269,13 @@ def test_string_assign_sso_and_heap_and_null():
     string_assign(long_s, "x" * 20)
     assert long_s.is_heap()
     assert long_s.dispose() == b"x" * 20
+    # 0x5d4abb3 calls strlen@plt, stopping at the first NUL byte.
+    nul_s = StdString()
+    string_assign(nul_s, b"Block\x00Cache" + b"x" * 20)
+    assert nul_s.data == b"Block"
+    assert not nul_s.is_heap()
+    string_assign(nul_s, "\x00ignored")
+    assert nul_s.data == b""
     try:
         string_assign(StdString(), None)
     except LogicError as exc:
@@ -261,9 +290,26 @@ def test_version_release_counts():
     assert rel(VersionNode(refcount=1)) == 1
     assert rel(VersionNode(refcount=2)) == 0
     freed = []
-    rel2 = VersionRelease(teardown=lambda n: freed.append(n),
-                          conditional_free=lambda n: True)
-    assert rel2(VersionNode(refcount=2)) == 1
+    cond_calls = []
+    rel2 = VersionRelease(
+        teardown=lambda n: freed.append(n),
+        conditional_free=lambda n: (cond_calls.append(n), True)[1],
+    )
+    # 0x5d91210..0x5d9121a: old==2 with null +0x920 (link_prev) returns 0
+    # immediately without clearing +0x930 (link_next) or calling 0x5d8bc70.
+    unlinked = VersionNode(refcount=2)
+    sentinel_next = object()
+    unlinked.link_next = sentinel_next
+    assert rel2(unlinked) == 0
+    assert unlinked.link_next is sentinel_next
+    assert len(cond_calls) == 0
+    # With non-null +0x920 (link_prev), unlinks both and invokes conditional_free.
+    linked = VersionNode(refcount=2)
+    linked.link_prev = object()
+    linked.link_next = object()
+    assert rel2(linked) == 1
+    assert linked.link_prev is None and linked.link_next is None
+    assert cond_calls == [linked]
     assert len(freed) == 0
     rel3 = VersionRelease(teardown=lambda n: freed.append(n))
     assert rel3(VersionNode(refcount=1)) == 1
@@ -283,17 +329,29 @@ def test_mutex_unlock_statuses():
 
 
 def test_log_dispatch_gate_and_level5():
+    # 0x5fcf106 cmp %bl,%al; 0x5fcf108 ja 0x5fcf122 drops when
+    # unsigned byte sink.get_level() > level (severity threshold).
     sink = LoggerSink(level=2)
-    log_dispatch(3, sink, "[%s] x", FILE_NAME)
-    assert sink.calls == []
     log_dispatch(1, sink, FORMAT_DUMPING, FILE_NAME)
-    assert sink.calls[0][0] == "general"
-    assert sink.calls[0][2] == FORMAT_DUMPING
-    assert sink.calls[0][3][0] == FILE_NAME
-    log_dispatch(5, LoggerSink(level=5), "[%s] y", FILE_NAME)
-    sink5 = LoggerSink(level=5)
-    log_dispatch(5, sink5, "[%s] y", FILE_NAME)
-    assert sink5.calls[0][0] == "level5"
+    assert sink.calls == []
+    log_dispatch(2, sink, FORMAT_DUMPING, FILE_NAME)
+    assert sink.calls[0] == ("general", 2, FORMAT_DUMPING, (FILE_NAME,))
+    log_dispatch(3, sink, "[%s] x", FILE_NAME)
+    assert sink.calls[1] == ("general", 3, "[%s] x", (FILE_NAME,))
+    # Level 5 passes a level-2 sink and dispatches to slot +0x18.
+    log_dispatch(5, sink, "[%s] y", FILE_NAME)
+    assert sink.calls[2] == ("level5", "[%s] y", (FILE_NAME,))
+    # Higher sink threshold drops level 5; low byte masking matches %bl/%al.
+    sink6 = LoggerSink(level=6)
+    log_dispatch(5, sink6, "[%s] dropped", FILE_NAME)
+    assert sink6.calls == []
+    sink_byte = LoggerSink(level=0x102)
+    log_dispatch(0x101, sink_byte, "[%s] low", FILE_NAME)
+    assert sink_byte.calls == []
+    log_dispatch(0x103, sink_byte, "[%s] hi", FILE_NAME)
+    assert sink_byte.calls == [("general", 3, "[%s] hi", (FILE_NAME,))]
+    log_dispatch(0x105, sink_byte, "[%s] l5", FILE_NAME)
+    assert sink_byte.calls[1] == ("level5", "[%s] l5", (FILE_NAME,))
     log_dispatch(1, None, FORMAT_DUMPING, FILE_NAME)
 
 
@@ -375,6 +433,85 @@ def test_sentinel_marker_nodes_are_not_released():
     # recorded, not interpreted.
     assert len(calls["release"]) >= 1
     assert calls["refresh"] == [n1.subobject]
+
+
+def test_native_operand_widths():
+    # 0x60d530f/0x60d5316 test 32-bit %eax; bool is refused.
+    assert mutex_unlock(1 << 32) is None
+    assert mutex_unlock((1 << 32) + 0x10) is None
+    assert mutex_unlock((1 << 32) + 0x6E) is None
+    try:
+        mutex_unlock(False)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool status must raise ValueError")
+
+    # 0x5d911f0: lock xadd %eax,0x38(%rdi) operates at 32-bit width.
+    freed = []
+    rel = VersionRelease(teardown=lambda n: freed.append(n))
+    n = VersionNode(refcount=(1 << 32) + 1)
+    assert rel(n) == 1
+    assert n.refcount == 0 and freed == [n]
+    n_wrap = VersionNode(refcount=-0x80000000)
+    assert rel(n_wrap) == 0
+    assert n_wrap.refcount == 0x7FFFFFFF
+
+    # 0x5d7e010 (skip_flag), 0x5d7e0b9/0x5d7e29c (cur.flag), 0x5d7e328
+    # (malloc_flag) test only the low byte; 0x5d7e099 compares 32-bit marker.
+    n_flag = VersionNode(marker=(1 << 32) + SENTINEL, flag=0x100,
+                         subobject=object(), produce_obj=object())
+    obj = new_obj(skip_flag=0x100, malloc_flag=0x100)
+    obj["versions_chain"]["head"] = _chain([n_flag])
+    malloc_ran = []
+    _runner, calls, _freed = _run(obj, {"malloc_hook": lambda d: malloc_ran.append(d)})
+    assert calls["acquire"] != []       # skip_flag low byte is 0 -> did not skip
+    assert calls["refresh"] == []       # cur.flag low byte is 0 -> skipped node
+    assert calls["release"] == []       # marker low dword is SENTINEL -> no release
+    assert malloc_ran == []             # malloc_flag low byte is 0 -> no malloc hook
+
+
+def test_zero_pointer_qwords():
+    for z in (0, 1 << 64):
+        # 0x5d4aba1: null cstr pointer qword raises LogicError
+        try:
+            string_assign(StdString(), z)
+        except LogicError:
+            pass
+        else:
+            raise AssertionError("string_assign must reject zero qword %r" % (z,))
+        # 0x5d91217: null +0x920 link_prev qword returns 0 without conditional_free
+        called = []
+        rel = VersionRelease(conditional_free=lambda n: called.append(n) or True)
+        node = VersionNode(refcount=2)
+        node.link_prev = z
+        node.link_next = object()
+        assert rel(node) == 0 and called == [] and node.link_next is not None
+        # 0x5fcf0f7: null sink pointer qword is a no-op
+        assert log_dispatch(1, z, FORMAT_DUMPING, FILE_NAME) is None
+        # 0x5eeea01: null entry pointer qword is a no-op
+        f_calls = []
+        assert trim_invoke(object(), z, b"abc1", StdString(),
+                           {0: lambda *a: f_calls.append(a), z: lambda *a: f_calls.append(a)}) is None
+        assert f_calls == []
+        # 0x5d7e0dc: null sink skips produce in _walk
+        v = VersionNode(marker=1, refcount=2, flag=1, subobject=object(), produce_obj=object())
+        obj = new_obj(sink=z)
+        obj["versions_chain"]["head"] = _chain([v])
+        produced = []
+        _r, _c, _f = _run(obj, {"produce": lambda o, n: produced.append(n) or object()})
+        assert produced == []
+        # 0x5d7e13d: null key returned by produce skips insert and dispatch
+        v2 = VersionNode(marker=1, refcount=2, flag=1, subobject=object(), produce_obj=object())
+        obj2 = new_obj()
+        obj2["versions_chain"]["head"] = _chain([v2])
+        dispatched = []
+        runner2, _c2, _f2 = _run(obj2, {
+            "produce": lambda o, n: z,
+            "key_slot": lambda k: 0x1234,
+            "key_dispatch": lambda k, s: dispatched.append(k),
+        })
+        assert runner2.table.inserted == [] and dispatched == []
 
 
 TESTS = [v for k, v in sorted(globals().items())

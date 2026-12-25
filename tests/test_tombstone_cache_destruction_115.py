@@ -148,9 +148,10 @@ trk2 = m.AllocTracker(manager=wbm, amount=10)
 eq(trk2.free_mem(), "freed", "free_mem first call")
 check(trk2.done, "free_mem calls done_allocating first")
 check(trk2.freed, "free_mem sets freed")
-eq(wbm.first, 90, "free_mem subtracts from first counter")
+eq(wbm.first, 100, "free_mem preserves +0x00 gate")
+eq(wbm.memory_used, 90, "free_mem subtracts from +0x10 counter")
 eq(trk2.free_mem(), "already_freed", "free_mem idempotent")
-eq(wbm.first, 90, "free_mem second call changes nothing")
+eq(wbm.memory_used, 90, "free_mem second call changes nothing")
 
 trk3 = m.AllocTracker(manager=None, amount=5)
 eq(trk3.done_allocating(), "no_manager", "done_allocating no manager")
@@ -164,7 +165,8 @@ check(not trk4.done, "tracker starts not done")
 eq(trk4.free_mem(), "freed", "free_mem with lazy done")
 check(trk4.done, "free_mem set done lazily")
 eq(wbm2.second, 25, "lazy done subtracted from second counter")
-eq(wbm2.first, 25, "free_mem subtracted from first counter")
+eq(wbm2.first, 40, "free_mem preserved +0x00 gate")
+eq(wbm2.memory_used, 25, "free_mem subtracted from +0x10 counter")
 
 # --- WriteBufferManager --------------------------------------------------
 wbm3 = m.WriteBufferManager(first=80, second=80, has_cache=True)
@@ -197,6 +199,18 @@ chain2 = m.SharedPtrChain(m.Cache(entries=[("a", 1)]), use_count=3, weak_count=1
 eq(chain2.inner_dispose(), "decremented", "inner dispose decrement path")
 eq(chain2.use_count, 2, "inner dispose decrements the use count")
 check(not chain2.destroyed, "inner dispose decrement does not destroy")
+
+# Cold last-use path (0x5f0a2ca..0x5f0a314 -> jmp 0x5d35070): use=1 with weak=2
+# must still dispose the cache, decrement weak_count (2 -> 1), and leave the
+# control block undestroyed while the remaining weak observer is live.
+chain_cold = m.SharedPtrChain(m.Cache(entries=[("a", 1)]), use_count=1, weak_count=2)
+res_cold = chain_cold.inner_dispose()
+check(isinstance(res_cold, list) and res_cold[0] == "cache_dispose",
+      "inner dispose cold path disposes cache when use=1, weak=2")
+check("cache_destroy" not in res_cold and not chain_cold.destroyed,
+      "inner dispose cold path does not destroy control block while weak>0")
+eq((chain_cold.use_count, chain_cold.weak_count), (0, 1),
+   "inner dispose cold path leaves use=0, weak=1")
 
 # --- RB-erase --------------------------------------------------------------
 def node(i, left=None, right=None):
@@ -250,7 +264,7 @@ check(order.index("destroy_b40_rbtree") < order.index("rep_slot_88_calls"),
       "memtable dtor tree before reps")
 
 # --- ConcurrentArena -----------------------------------------------------------
-arena = {"blocks": [1, 2]}
+arena = {"blocks": 0x7f0000001000}  # non-null blocks pointer at +0x48
 eq(m.concurrent_arena_d1(arena),
    ["install_arena_vtable", "arena_dtor", "delete_array_blocks"],
    "arena D1 with blocks")
@@ -299,7 +313,8 @@ def test_native_width_counters_flags_and_counts():
        "wide-zero first: amount unread")
     wbm = m.WriteBufferManager(first=5, second=3)
     eq(wbm.free_mem(5), "atomic_sub_first", "free_mem arm")
-    eq(wbm.first, 0, "counter sub wraps at qword width")
+    eq(wbm.first, 5, "free_mem preserves +0x00 gate")
+    eq(wbm.memory_used, 0, "counter sub wraps at qword width")
     wbm = m.WriteBufferManager(first=0, has_cache=1 << 64)
     eq(wbm.free_mem(True), "atomic_sub_first",
        "wide-zero gate is no cache; amount unread at zero first")
@@ -515,3 +530,66 @@ def test_respelled_fields_refused_before_mutation():
 
 
 test_respelled_fields_refused_before_mutation()
+
+
+def test_wbm_freemem_checks_0x00_subtracts_0x10():
+    # wbm-freemem-606a890.objdump.txt:
+    #   606a8b0: mov (%rdi),%rax          # check +0x00 (first / buffer_size gate)
+    #   606a8b3: test %rax,%rax
+    #   606a8b6: je 606a8a4
+    #   606a8b8: lock sub %rsi,0x10(%rdi) # subtract from +0x10 (memory_used), NOT +0x00!
+    wbm = m.WriteBufferManager(first=10, second=50, has_cache=False, memory_used=10)
+    eq(wbm.free_mem(10), "atomic_sub_first", "free_mem runs when +0x00 != 0")
+    eq(wbm.first, 10, "free_mem leaves +0x00 gate untouched (0x606a8b8)")
+    eq(wbm.memory_used, 0, "free_mem subtracts from +0x10 memory_used (0x606a8b8)")
+    eq(wbm.done_allocating_amount(5), "atomic_sub_second",
+       "subsequent done_allocating_amount still active after +0x10 drains to 0")
+    eq(wbm.second, 45, "second counter (+0x18) decremented")
+    eq(wbm.free_mem(1), "atomic_sub_first",
+       "second free_mem still executes lock sub on +0x10")
+    eq(wbm.memory_used, (1 << 64) - 1, "+0x10 subtraction wraps at 64-bit width")
+    print("wbm +0x00 gate / +0x10 lock-sub checks pass")
+
+
+test_wbm_freemem_checks_0x00_subtracts_0x10()
+
+
+def test_rb_erase_deep_chains():
+    # Degenerate chains far deeper than the recursion limit
+    # erase in full, in right-first order; the recursive erase
+    # raised RecursionError part-way through such a chain even
+    # though validation (already iterative) accepted it.
+    depth = 5000
+    chain = None
+    for i in reversed(range(depth)):
+        chain = {"id": i, "left": None, "right": chain}
+    eq(m.rb_erase(chain, 0x30), list(reversed(range(depth))),
+       "rb-erase deep right chain")
+    chain = None
+    for i in range(depth):
+        chain = {"id": i, "left": chain, "right": None}
+    eq(m.rb_erase(chain, 0x60), list(reversed(range(depth))),
+       "rb-erase deep left chain")
+
+
+test_rb_erase_deep_chains()
+
+
+def test_null_pointer_qwords_in_dispose_and_alloc_tracker():
+    # dispose-5f061b0 (0x5f061c2), doneallocating-605e860 (0x605e86b), and
+    # freemem-605e8a0 (0x605e8b1) test 64-bit pointer registers against 0.
+    for zero_ptr in (0, 1 << 64):
+        c = m.Cache()
+        c.entries = zero_ptr
+        eq(m.dispose(c, flag_set=1), ["return_null_list"],
+           f"dispose treats entries={zero_ptr:#x} as NULL")
+        tr = m.AllocTracker(manager=zero_ptr, amount=128)
+        eq(tr.done_allocating(), "no_manager",
+           f"done_allocating treats manager={zero_ptr:#x} as NULL")
+        eq(tr.done, False, "done_allocating leaves done False on NULL manager")
+        eq(tr.free_mem(), "no_manager",
+           f"free_mem treats manager={zero_ptr:#x} as NULL")
+        eq(tr.freed, False, "free_mem leaves freed False on NULL manager")
+
+
+test_null_pointer_qwords_in_dispose_and_alloc_tracker()

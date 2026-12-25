@@ -92,3 +92,12 @@ personality binding, dynamic memcpy, allocator and unwinder internals,
 uninterpreted payloads and linked layout remain outside identity.
 Next compare the related spot pair consumer at 0x3d19aa0, including its
 two inlined metadata lookups and the still partial map at 0x46decb0.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads the panic Location `l1/src/spot_meta.rs:590:25` in 0x449bd50; the harness had that code in `cap.rs`.
+It is now `Meta::base` in `l1/src/spot_meta.rs` (a `[path]` module, placed on that line and column) and
+`replay.sh` passes `--remap-path-prefix PACKET/=` so rustc writes the file name as node 115 does.
+The replay passes without --generate: bodies.bin and census.json are unchanged; offline.log differs only in the cap.rs digest.
+After the change `tools/panic_locations_115.py` reports 0 first-party Locations without harness code.

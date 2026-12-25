@@ -72,3 +72,5 @@ make catalogue-check
 
 Next resolve merged constant pools using their entry strides and the
 individual referring operands.
+
+Owner update 2026-12-23: 5 data windows whose only consumer is an EvmContract decoder moved with that consumer from evm to assets (evm ownership pass 6, RE-001 moved-windows.tsv). records.json component fields and the fp-evm / fp-assets shards were updated; bytes are unchanged. replay.py now passes an exact bool to require() for the object-file check (tools/byte_progress.py refuses lists since bad2042874).

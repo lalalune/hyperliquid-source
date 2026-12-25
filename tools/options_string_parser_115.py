@@ -35,28 +35,44 @@ def trim(text):
     return text.strip(SPACE) or text[-1:]
 
 
+def _char_index(text, byte_offset):
+    # ``byte_offset`` indexes the UTF-8 byte sequence the parser
+    # walks, not the str's characters: convert it, refusing an
+    # offset past the end or inside a multi-byte character.
+    encoded = text.encode()
+    if byte_offset > len(encoded):
+        raise ValueError("start is past the end of the text")
+    try:
+        return len(encoded[:byte_offset].decode())
+    except UnicodeDecodeError:
+        raise ValueError(
+            "start is not a UTF-8 character boundary") from None
+
+
+def _byte_offset(text, char_index):
+    return len(text[:char_index].encode())
+
+
 def next_token(text, start):
-    """0x60b97f0 with delimiter ';'. Returns (error or None, value, end); end is None when the value ran to the end of the text."""
+    """0x60b97f0 with delimiter ';'. Returns (error or None, value, end); end is None when the value ran to the end of the text. ``start`` and ``end`` are byte offsets into the UTF-8 text."""
     text = _text(text)
     # ``start`` is a byte offset into the text: a negative spelling
     # would index from the end and tokenize the tail instead of
-    # refusing, and True would alias offset 1.
+    # refusing, and True would alias offset 1. It was also read
+    # as a character index, so a multi-byte value shifted every
+    # returned boundary left of the byte position the caller
+    # resumes from.
     if type(start) is not int or start < 0:
         raise ValueError("start must be a non-negative exact integer")
+    start = _char_index(text, start)
     size = len(text)
-    # An offset past the end is not a position in the text (only
-    # ``size`` itself spells the end): it previously returned the
-    # same empty-token success as the end, fabricating a token
-    # boundary the caller never had.
-    if start > size:
-        raise ValueError("start is past the end of the text")
     while start < size and text[start] in SPACE:
         start += 1
     if start >= size:
         return None, "", None
     if text[start] != "{":
         end = text.find(";", start)
-        return (None, trim(text[start:]), None) if end < 0 else (None, trim(text[start:end]), end)
+        return (None, trim(text[start:]), None) if end < 0 else (None, trim(text[start:end]), _byte_offset(text, end))
     depth, close = 1, start + 1
     while close < size:
         depth += {"{": 1, "}": -1}.get(text[close], 0)
@@ -70,7 +86,7 @@ def next_token(text, start):
         end += 1
     if end < size and text[end] != ";":
         return AFTER_NESTED, "", None
-    return None, trim(text[start + 1:close]), end
+    return None, trim(text[start + 1:close]), _byte_offset(text, end)
 
 
 def parse(text):
@@ -88,9 +104,9 @@ def parse(text):
         key = trim(text[at:sign])
         if not key:
             return INVALID_ARGUMENT, EMPTY_KEY, entries
-        error, value, end = next_token(text, sign + 1)
+        error, value, end = next_token(text, _byte_offset(text, sign + 1))
         if error:
             return INVALID_ARGUMENT, error, entries
         entries[key] = value
-        at = None if end is None else end + 1
+        at = None if end is None else _char_index(text, end) + 1
     return OK, "", entries

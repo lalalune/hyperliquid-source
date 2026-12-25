@@ -447,7 +447,8 @@
    "reads": 73,
    "writes": [
     {
-     "site": "0x634c035",
+     "site": "0x634c043",
+     "lea": "0x634c035",
      "instruction": "movb $0x0,(%r8)",
      "fde": [
       "0x6349be0",
@@ -455,7 +456,8 @@
      ]
     },
     {
-     "site": "0x634d08c",
+     "site": "0x634d09a",
+     "lea": "0x634d08c",
      "instruction": "movb $0x1,(%rbx)",
      "fde": [
       "0x6349be0",
@@ -472,7 +474,7 @@
     }
    ],
    "rela_addends": 0,
-   "method": "Full .text objdump grep for comment '# 6713606' (76 lines); each lea site classified by a 256-byte linear window with register-overwrite and call-clobber tracking; first-pass classifier false positives from register reuse (0x635a874, 0x635c781) caught by hand and fixed. A store through a spilled/reloaded register or beyond the window would be missed; none was found in the windows, and all three writers sit within 8 bytes of their lea.",
+   "method": "Full .text objdump grep for comment '# 6713606' (76 lines); each lea site classified by a 256-byte linear window with register-overwrite and call-clobber tracking; first-pass classifier false positives from register reuse (0x635a874, 0x635c781) caught by hand and fixed. A store through a spilled/reloaded register or beyond the window would be missed; none was found in the windows, and the two indirect stores are 14 bytes after their respective lea. The third store is RIP-relative. The sites array indexes references, while writes indexes store instructions.",
    "sites": [
     {
      "site": "0x63497a2",

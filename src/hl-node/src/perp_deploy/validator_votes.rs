@@ -1,0 +1,69 @@
+//! What a decided `validatorL1Vote` changes of a DEX (`0x2913750`). Validators
+//! need no authority here, no stake is asked for, and the time of the last
+//! settlement does not delay a halt (`RE-010-node115-l1-vote-apply`).
+
+use super::*;
+
+impl Market {
+    /// `0x2bee760`. The market has no positions here that it would settle.
+    fn halt(slot: &mut PerpDexSlot<Self>, id: u64, now: ExchangeTime) {
+        if slot.clearinghouse.halted.insert(id)
+            && let DexMetadata::Hip3 { state, .. } = &mut slot.metadata
+        {
+            state.last_settlement_time = now.into();
+        }
+    }
+}
+
+impl Deployment {
+    /// `D`
+    pub(crate) fn halt_by_vote(
+        &mut self,
+        coin: &str,
+        perps: &PerpLedger,
+        now: ExchangeTime,
+    ) -> Result<Result<(), u16>, String> {
+        let (pdi, index) = match self.find_coin(coin, perps) {
+            Ok(found) => found,
+            Err(tag) => return Ok(Err(tag)),
+        };
+        if pdi.is_main() {
+            return Err(format!("a vote halts {coin}, and halts of the main DEX are not implemented"));
+        }
+        let slot = self.registry.get_mut(pdi).map_err(|e| format!("{e:?}"))?;
+        let id = slot.asset_entries[index].word_110;
+        Market::halt(slot, id, now);
+        Ok(Ok(()))
+    }
+
+    /// `P`. Nothing resumes when the DEX is enabled again.
+    pub(crate) fn disable_by_vote(
+        &mut self,
+        name: &str,
+        disabled: bool,
+        now: ExchangeTime,
+    ) -> Result<Result<(), u16>, String> {
+        let count = |market: &Market| market.house.metadata.assets.records.len() as u64;
+        let result = self.registry.apply_validator_disabled(name, disabled, count, |registry, id| {
+            let slot = registry.get_mut(Pdi(id as usize / 10_000)).expect("the DEX of the vote");
+            Market::halt(slot, id, now);
+        });
+        match result {
+            Ok(()) => Ok(Ok(())),
+            Err(RegistryError::DexNameTooLong) => Ok(Err(TAG_COIN_TOO_LONG)),
+            Err(RegistryError::DexRegistrationMismatch) => Ok(Err(TAG_UNKNOWN_DEX)),
+            Err(error) => Err(format!("{error:?}")),
+        }
+    }
+
+    /// `G`, which has no market on the main DEX.
+    pub(crate) fn fee_mode_by_vote(&self, coin: &str, perps: &PerpLedger) -> Result<Result<(), u16>, String> {
+        if registry::dex_name_from_symbol(coin).is_empty() {
+            return Ok(Err(TAG_UNKNOWN_DEX));
+        }
+        match self.find_coin(coin, perps) {
+            Err(tag) => Ok(Err(tag)),
+            Ok(_) => Err(format!("a vote sets the fee of {coin}, which is not implemented")),
+        }
+    }
+}

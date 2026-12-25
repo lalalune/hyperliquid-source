@@ -17,8 +17,24 @@ def require(condition, message):
         raise ValueError('requirement condition must be exact bool')
     if type(message) is not str:
         raise ValueError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('requirement message must be UTF-8 text') from None
     if not condition:
         raise ValueError(message)
+
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
 
 class Image:
     def __init__(self, data, verify_identity=True):
@@ -29,6 +45,12 @@ class Image:
         self.cies, self.fdes = eh_frame_records(data, self.sections)
 
     def offset(self, va, size):
+        _require_fields(self, "sections")
+        if type(va) is not int or type(size) is not int:
+            raise ValueError('Image.offset requires exact int va and size')
+        # Exact ints must also stay within qword width, no wrap.
+        require(0 <= va < 1 << 64 and 0 <= size < 1 << 64
+                and va + size <= 1 << 64, 'unique file-backed VA')
         matches = [s['offset'] + va - s['address'] for s in self.sections
                    if s['type'] != 8 and s['address'] <= va
                    and va + size <= s['address'] + s['size']]
@@ -36,10 +58,12 @@ class Image:
         return matches[0]
 
     def read(self, va, size):
+        _require_fields(self, "data", "sections")
         p = self.offset(va, size)
         return self.data[p:p + size]
 
     def relative_writers(self, slot):
+        _require_fields(self, "data", "sections")
         writers = []
         for s in self.sections:
             if s['name'] != '.rela.dyn':

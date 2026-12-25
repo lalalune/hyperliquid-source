@@ -1,0 +1,35 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--config",
+    "profile.release.package.firewall_reader.codegen-units=7"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "JSON reader of the peer firewall map, second copy",
+  "issues": "#3906",
+  "notes": "Observed: 0x596ceb0 is a `visit_map` over `serde_json`'s `MapAccess<StrRead>`. Its one caller is 0x4d9d3b0 (RE-001-node115-l1map-json-readers), the `L1Map::deserialize` that the reader of the peer firewall list calls. It starts with an empty vector, without a length hint. Each key comes from 0x525c7d0 as four bytes, each value from 0x525c9b0 as 32 bytes: a capacity, a pointer and a length, then a flag. A row has 40 bytes. The vector grows through 0x5962770 (`RawVec::grow_one`), which is called through a slot. On an error the rows are dropped one by one, then the buffer is freed. At the end the rows go to `from_unique_rows` 0x4daca80; its `None` gives the error \"duplicate key\" through 0x4fb4000.\nThe first copy 0x27aed00 (541 bytes, RE-001-node115-foundation-l1-map-serde-visitors) reads the row pointer again for every row. Here the pointer stays in a stack slot and is only read again after a growth.\nInferred: all type and field names. `FirewallEntry` (a name and a flag) is the model of RE-001-node115-firewall-ext-27e5f40.\nHarness: the types and the reads are those of RE-001-node115-l1map-json-readers (this project), the map is an unchanged copy (`harness/state_map`) of crate `m` of RE-001-node115-foundation-l1-map-serde-visitors, so that the packet does not depend on the path of another one. The readers are compiled as a library (`harness/r`) with a small driver. In a library the vector growth is a shared generic that is called through a slot, as in the node; the same source compiled as the executable calls it directly, and that one call was the only difference.\nBuild devices: the library crate, 7 codegen units for it, a second reader of each of the four maps, and one filler function (`fill.rs`). A search over optional code and unit counts found them. They say nothing about the units or the calls of the node.\nNot claimed: the target of a call or data reference beyond the recorded bindings, and the callers.\n"
+ },
+ "bindings": {
+  "^_ZN80_\\$LT\\$serde_json\\.\\.de\\.\\.MapAccess\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.MapAccess\\$GT\\$13next_key_seed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x525c7d0",
+  "^_ZN80_\\$LT\\$serde_json\\.\\.de\\.\\.MapAccess\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.MapAccess\\$GT\\$15next_value_seed17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x525c9b0",
+  "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5962770",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN9state_map3map18L1Map\\$LT\\$K\\$C\\$V\\$GT\\$16from_unique_rows17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4daca80",
+  "^_ZN66_\\$LT\\$serde_json\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4fb4000",
+  "^_ZN4core3ptr120drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$\\$LP\\$core\\.\\.net\\.\\.ip_addr\\.\\.Ipv4Addr\\$C\\$firewall_reader\\.\\.types\\.\\.FirewallEntry\\$RP\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x594c890",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x596ceb0",
+   "build": "main",
+   "symbol": "^_ZN184_\\$LT\\$state_map\\.\\.read\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$state_map\\.\\.map\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$GT\\$\\.\\.deserialize\\.\\.Rows\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_map17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "L1Map<Ipv4Addr, FirewallEntry> JSON visit_map over StrRead, row growth through a slot [model names]"
+  }
+ ]
+}

@@ -27,6 +27,10 @@ RANGES = [(PRIMARY, 0x564d6d8, 'output'),
 
 
 def need(value, message):
+    # A non-bool condition (1, 'false') passed unchecked, and a
+    # non-str message was accepted as the failure text.
+    if type(value) is not bool or type(message) is not str:
+        raise ValueError('need requires exact bool condition and str message')
     if not value:
         raise ValueError(message)
 
@@ -45,6 +49,10 @@ class Image:
         self.cies, self.fdes = eh_frame_records(data, self.sections)
 
     def offset(self, va, length):
+        # bool/int-subclass/float va or length aliased a native extent
+        # (True read one byte) instead of naming an exact ELF address.
+        need(type(va) is int and type(length) is int and va >= 0,
+             'ELF VA and length must be exact non-negative int')
         need(length >= 0, 'Negative read')
         hits = [s for s in self.sections if s['type'] != 8
                 and s['address'] <= va and va + length <= s['address'] + s['size']]
@@ -56,6 +64,8 @@ class Image:
         return self.data[p:p + length]
 
     def extent(self, start, end):
+        need(type(start) is int and type(end) is int and 0 <= start <= end,
+             'Extent bounds must be exact non-negative int')
         hits = [f for f in self.fdes if f['start'] == start]
         need(len(hits) == 1 and hits[0]['end'] == end, 'Changed selected FDE')
         f = hits[0]
@@ -85,6 +95,10 @@ class Image:
     def symbol(self, index):
         sym = next(s for s in self.sections if s['name'] == '.dynsym')
         strings = next(s for s in self.sections if s['name'] == '.dynstr')
+        # index=-1 read the 24 bytes before .dynsym and still returned a
+        # name; True/subclass indices aliased entry 1.
+        need(type(index) is int and index >= 0,
+             'Symbol index must be exact non-negative int')
         need(index * 24 + 24 <= sym['size'], 'Symbol index outside table')
         pos = sym['offset'] + index * 24
         name = struct.unpack_from('<I', self.data, pos)[0]

@@ -46,7 +46,7 @@ Coordinates are ELF virtual addresses in `.text`, `.rodata` and `.rela.dyn`; fun
 
 ## Implementation and comparison
 
-Rust implementation: not yet implemented. The comparison model is `spec_advance` in `tools/twap_advance_115.py`; the chrono helpers are stubbed with the stated contracts (time add with carry, date add as packed ordinal arithmetic, time difference with floor nanos), the same functions drive the stubs and the specification, so the packet proves the control flow, the field offsets and the arithmetic of the bodies, not the chrono helpers.
+Rust implementation: not yet implemented. The comparison model is `spec_advance` in `tools/twap_advance_115.py`; the chrono helpers are stubbed with the stated contracts (time add with carry, date add in calendar days as in `0x16290d0` behind slot `0x64e0aa0` but without the year flags in the low four bits, time difference in calendar days with floor nanos, which is what `0x162a290` behind slot `0x64e0fc0` computes for nanos below 1e9; its leap-second adjustment is not modelled), the same functions drive the stubs and the specification, so the packet proves the control flow, the field offsets and the arithmetic of the bodies, not the chrono helpers.
 
 Negative controls (90 counted, 90 detected):
 - 12 wrong specifications (`variants.tsv`): added step 31, no user insert, no carry range test, panic on date failure (the node #94 rule), catch-up at equal, unsigned date compare, floor instead of ceil, wrapping counter, finish above not at total, steps without the `+1`, finish at the step count, other entry layout. Each disagrees with the bytes on at least 45 cases.

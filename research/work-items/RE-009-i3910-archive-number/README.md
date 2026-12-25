@@ -80,6 +80,18 @@ The check resolves both to the transaction probe's CIE and zeroes only
 the peer. All 80 LSDA bytes at 0x22caa0 agree. Build-dependent symbol
 hashes and the anonymous EOF label are normalized after cross-object joins.
 
+## Source repin (2026-12-23)
+
+[archive-index-u64-read](../RE-009-i3910-archive-index-u64-read/) (1a62119b61) later added
+`lookup_u64` and `read_u64` to `src/node115-db/archive-block/index.rs` and routed
+`block_number` through `read_u64`. Against that file the old patch failed (hunk 2), and the
+generic `read<u64>` instance this packet compares was no longer emitted.
+[lookup.patch](lookup.patch) now applies to the current file and routes `block_number` back to
+`read`. The other changes are the same, and the unused `read_u64` stays in place.
+[repin.log](repin.log) records the rebuild: its census lines equal the second run in
+offline.log (1041/1041, 897 outside relocations, LSDA 80/80, transaction 950/950), and
+`--write` reproduces census.json and bodies.bin byte for byte.
+
 ## Reproduce
 
 From repository root on Linux x86-64, Python 3.12, pyelftools 0.33,

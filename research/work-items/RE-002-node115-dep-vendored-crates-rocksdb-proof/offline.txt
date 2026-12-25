@@ -1,0 +1,34 @@
+RE-002 #3929 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32
+rustc version 1.95.0 (59807616e 2026-04-14)
+Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)
+db 0x646eda8 629 60
+db_iterator 0x64301c0 109 51
+db_iterator 0x64938a8 109 51
+db_iterator 0x649e8d0 109 51
+db_options 0x64c0f00 3065 13
+db_options 0x64c0f18 3195 9
+db_options 0x64c0f30 56 86
+db_options 0x64c0f48 650 9
+wave5 lock librocksdb-sys 0.11.0+8.1.1 d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e
+wave5 lock rocksdb 0.21.0 bb6f170a4041d50a0ce04b0d2e14916d6ca863ea2e422689a5b694395d299ffe
+rustc 1.95.0 (59807616e 2026-04-14)
+independent probe 248 bytes 10 fields, native order agrees, panic_in_cleanup False
+LSDA +start,length,+pad,action [(196, 13, 211, 0), (214, 10, 232, 1), (224, 14, 0, 0)]
++ 34 type=9 rocksdb_readoptions_create 0x64e61a0 0x5d34c90
++ 50 type=9 rocksdb_create_iterator 0x64e5bb8 0x5d34520
++ 96 type=9 rocksdb_iter_seek_to_last 0x64e5b98 0x5d34830
++109 type=9 rocksdb_iter_seek_to_first 0x64e5ba0 0x5d34820
++138 type=9 rocksdb_iter_seek_for_prev 0x64e5ba8 0x5d34890
++151 type=9 rocksdb_iter_seek 0x64e5bb0 0x5d34840
++199 type=2 Location 0x64301c0
++205 type=9 unwrap_failed 0x64df830 0x1680c10
++220 type=4 drop 0x2437f20
++228 type=4 _Unwind_Resume 0x63f0a50
++234 type=9 panic_in_cleanup 0x64df4c0 0x1680cab
+0x2a0da50 67 instructions 194 raw 238 linked 685869887c4ccca829ab14825e968e9c1b8a069aa30505079d6ecb34374b5982
++ 23 type=9 rocksdb_readoptions_destroy 0x64e5b88 0x5d34d20
++ 48 type=9 _rjem_sdallocx 0x64df4a0 0x635de30
++ 81 type=9 _rjem_sdallocx 0x64df4a0 0x635de30
+0x2437f20 30 instructions 81 raw 93 linked b97aaa5665232bc88f4d9de3f2974624b5705c8919f5af9f2af100f9ecb7f3ea
+rejected exception edge
+rejected wrong GOT target rocksdb_iter_seek_to_last

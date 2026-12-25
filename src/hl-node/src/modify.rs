@@ -54,6 +54,12 @@ impl Request {
         self.rows.len()
     }
 
+    /// 0x2c0a101 reads the replacement's flag. At 0x2c12161 the batch
+    /// length error precedes the restriction check, even for a mixed batch.
+    pub fn bypasses_restriction(&self) -> bool {
+        (self.is_batch && self.rows.len() > 10_000) || self.rows.iter().all(|(_, order)| order[0x36] != 0)
+    }
+
     /// The asset of each new order.
     pub fn assets(&self) -> impl Iterator<Item = u32> + '_ {
         self.rows.iter().map(|(_, order)| u32::from_le_bytes(order[32..36].try_into().expect("four bytes")))

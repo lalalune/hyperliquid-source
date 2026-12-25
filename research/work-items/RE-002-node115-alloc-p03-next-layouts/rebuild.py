@@ -27,7 +27,12 @@ scan = ops.functions
 
 # Builds: name, cargo features, codegen units. A codegen-unit count changes which helpers share a unit with their
 # single caller and are inlined into it; the node shows several such splits. "trees" leaves only the tree constructors.
-BUILDS = [("full-16", "", 16), ("full-4", "", 4), ("full-8", "", 8)]
+BUILDS = [("full-16", "", 16), ("full-4", "", 4), ("full-8", "", 8), ("kv-16", "kv", 16), ("kv-4", "kv", 4),
+          ("rows-4", "rows", 4), ("rows-16", "rows", 16),
+          ("rows2-2", "rows2", 2),
+          ("tables-16", "tables", 16),
+          ("search-16", "search", 16),
+          ("evr-3", "evr", 3)]
 
 
 def compile_probe(directory):
@@ -67,7 +72,7 @@ def kind(symbol):
     own = re.match(r'_RNvMs\w*_Nt15alloc_p03_nexts6l1_map.*E\d+([a-z_]+?)B\w*_$', symbol)
     if own:
         return 'map_'+own[1]
-    for name in ('insertion_sort_shift_left', 'partition_point', 'bulk_build_from_sorted_iter', 'drop_key_val', 'insert_recursing', 'insert_entry', 'bulk_steal_right', 'bulk_steal_left',
+    for name in ('search_tree', 'dedup_by', 'insertion_sort_shift_left', 'partition_point', 'bulk_build_from_sorted_iter', 'drop_key_val', 'insert_recursing', 'insert_entry', 'bulk_steal_right', 'bulk_steal_left',
                  'bulk_push', 'binary_search_by', 'clone_subtree', 'drop_in_place', 'driftsort_main', 'quicksort',
                  'merge_tracking_child_edge', 'split_off', 'insert_mut', 'from_iter', 'shrink_to', 'wrap_copy', 'dying_next', 'into_vecdeque',
                  'try_fold', 'fold', 'remove_kv_tracking', 'remove_leaf_kv', 'remove', 'insert', 'sort', 'merge',

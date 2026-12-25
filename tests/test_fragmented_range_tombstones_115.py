@@ -112,8 +112,30 @@ def test_introsort_loop():
                   "introsort+final n=%d trial=%d" % (n, trial))
     # Reverse-sorted input (the partition's worst shape).
     rev = [(n, 0) for n in range(50, 0, -1)]
-    check(m.final_insertion_sort(m.introsort_loop(rev, m.depth_limit(50))) == sorted(rev),
+    part_rev = m.introsort_loop(rev, m.depth_limit(50))
+    check(part_rev != rev, "introsort_loop actually partitions >16 reverse input")
+    check(min(part_rev[:16]) == (1, 0),
+          "introsort_loop places global minimum inside first 16 entries")
+    check(m.final_insertion_sort(part_rev) == sorted(rev),
           "introsort reverse-sorted")
+    # Exact 0x5f053d0 partition trace on 17-element reverse input:
+    # median of (idx 1=16, idx 8=9, idx 16=1) is 9, swapped into idx 0,
+    # then Hoare partition over [1, 17) splits <=9 on [0,9) and >=10 on [9,17).
+    rev17 = [(n, 0) for n in range(17, 0, -1)]
+    part17 = m.introsort_loop(rev17, m.depth_limit(17))
+    check(part17 == [(9, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0),
+                     (7, 0), (8, 0), (17, 0), (10, 0), (11, 0), (12, 0),
+                     (13, 0), (14, 0), (15, 0), (16, 0)],
+          "introsort_loop matches 0x5f053d0 median-to-first + Hoare partition")
+    # Verify the __final_insertion_sort unguarded invariant holds across random >16 inputs:
+    # the global minimum is always within the first 16 entries after introsort_loop.
+    for n in (17, 25, 40, 100):
+        sample = rand_entries(rng, n, dup=False)
+        part = m.introsort_loop(sample, m.depth_limit(n))
+        check(sorted(part) == sorted(sample),
+              "introsort_loop preserves multiset n=%d" % n)
+        check(min(part[:16]) == min(sample),
+              "introsort_loop satisfies unguarded insertion invariant n=%d" % n)
     # All-equal input.
     eq = [(7, 7)] * 40
     check(m.final_insertion_sort(m.introsort_loop(eq, m.depth_limit(40))) == eq,
@@ -223,6 +245,28 @@ def test_cache_teardown():
           "not-ready teardown frees the array directly")
 
 
+def test_teardown_null_index_begin():
+    # The cache ctor zeroes +0xc0/+0xc8 (0x5f374ec) and +0xd0
+    # (0x5f374e1); teardown frees +0xc0 only when it is non-null
+    # (0x5f0a590 test %rbp,%rbp; 0x5f0a593 je 0x5f0a5a8).
+    for ready in (0, 1):
+        seen = []
+        cache = m.TombstoneCache(ready=ready)
+        cache.cleanable.fn = lambda a, b: seen.append("head")
+        trace = []
+        cache.teardown({}, trace)
+        check("free_index_array" not in trace,
+              "null index begin is never freed")
+        check(seen == ["head"] and trace[-1] == "delete_cache",
+              "null index begin still runs the rest of the teardown")
+        # An allocated array is freed, even once its end is reset.
+        cache = m.TombstoneCache(index_entries=[(5, 9)], ready=ready)
+        trace = []
+        cache.teardown({9: lambda arg: None}, trace)
+        check(trace.count("free_index_array") == 1,
+              "allocated index array is freed once")
+
+
 def test_build_iterator():
     owner = {"+0x10": "user_cmp", "+0x31": 0, "+0x60": "f60",
              "+0x6c": "f6c", "+0xa58": "rep", "+0xc58": "c58"}
@@ -258,8 +302,8 @@ def test_host():
     built = []
     trace, new_cache = m.construct_fragmented_range_tombstones(
         owner, lambda it: built.append(it) or m.TombstoneCache(), {})
-    check(trace == ["build_iterator", "build_cache", "install_cache",
-                    "destroy_iterator", "free_scratch"],
+    check(trace == ["build_iterator", "build_cache", "destroy_iterator",
+                    "free_scratch", "install_cache"],
           "host rebuild trace without an old cache")
     check(owner.cache is new_cache, "host installs the new cache")
     check(built and built[0]["+0x00"].startswith("vtable 0x64cc648"),
@@ -300,6 +344,35 @@ def test_native_width():
               "+0xc58": 0}
     check(m.build_iterator(fields, "r")["+0x5a"] == 1,
           "owner +0x31 read as byte before xor")
+    # 0x5f0a4c4..0x5f0a4c7: mov 0x6c(%rbx),%eax; mov %rax,0x60(%rbp)
+    # zero-extends 32-bit owner+0x6c into 64-bit iterator+0x60.
+    fields_wide = dict(fields, **{"+0x6c": (1 << 32) | 0x42})
+    check(m.build_iterator(fields_wide, "r")["+0x60"] == 0x42,
+          "owner +0x6c zero-extended from 32 to 64 bits")
+    # 0x61bd0e4..0x61bd0ea: DoCleanup returns immediately when head fn (+0x0) is null.
+    seen_null_head = []
+    c_null = m.Cleanable()
+    c_null.chain = [(lambda a, b: seen_null_head.append((a, b)), "X", "Y")]
+    c_null.do_cleanup([])
+    check(seen_null_head == [] and len(c_null.chain) == 1,
+          "Cleanable.do_cleanup skips chain when head fn is null")
+    # 0x5f0a6a8 (movb $0, 0xb8(%r12)), 0x5f0a799 (reset end=begin),
+    # 0x5f0a7a1..0x5f0a80b (null head skips chain; zero +0x98/+0xb0 only).
+    seen_td = []
+    td_cache = m.TombstoneCache(index_entries=[(5, 9)], ready=1)
+    td_cache.cleanable.arg1 = "keep-a1"
+    td_cache.cleanable.arg2 = "keep-a2"
+    td_cache.cleanable.chain = [(lambda a, b: seen_td.append((a, b)), "C", "D")]
+    td_trace = []
+    td_cache.teardown({9: lambda arg: seen_td.append(("dtor", arg))}, td_trace)
+    check(td_cache.ready == 0, "teardown clears ready byte +0xb8")
+    check(td_cache.index == [], "teardown resets index end to begin (+0xc8)")
+    check(seen_td == [("dtor", 5)],
+          "teardown skips +0xb0 chain when +0x98 head fn is null")
+    check(td_cache.cleanable.fn is None and td_cache.cleanable.chain == []
+          and td_cache.cleanable.arg1 == "keep-a1"
+          and td_cache.cleanable.arg2 == "keep-a2",
+          "teardown zeroes +0x98/+0xb0 without clearing +0xa0/+0xa8")
     owner = m.Owner(fields, already_built=256, old_cache=None)
     trace, _ = m.construct_fragmented_range_tombstones(
         owner, lambda it: m.TombstoneCache(), {})
@@ -354,7 +427,87 @@ def test_exact_entry_and_count():
             check(False, label)
 
 
+
+def test_deleted_module_fields():
+    cases = [
+        ("MASK64", lambda: m._qword(1, "x")),
+        ("MASK8", lambda: m._byte(1, "x")),
+        ("_byte", lambda: m._flag_byte(1, "x")),
+        ("READOPTS_INIT", lambda: m.default_readopts()),
+        ("compare_entry", lambda: m._less((1, 2), (1, 3))),
+        ("_less", lambda: m.insertion_sort([(1, 2)])),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                check("missing field" in str(exc),
+                      "deleted %s refused with ValueError" % field)
+            else:
+                check(False, "deleted %s refused" % field)
+        finally:
+            setattr(m, field, saved)
+
+
+
+def test_release_tree_deep_chains():
+    # A child chain (and a sibling chain) far deeper than the
+    # interpreter recursion limit must release in full, in the
+    # documented child, node, sibling order; the recursive walk
+    # raised RecursionError part-way through such a chain.
+    depth = 5000
+    node = None
+    for i in range(depth):
+        node = {"name": i, "child": node, "sibling": None}
+    trace = []
+    m.release_tree(node, trace)
+    check([t[1] for t in trace] == list(range(depth)),
+          "deep child chain releases innermost first, in full")
+    node = None
+    for i in reversed(range(depth)):
+        node = {"name": i, "child": None, "sibling": node}
+    trace = []
+    m.release_tree(node, trace)
+    check([t[1] for t in trace] == list(range(depth)),
+          "deep sibling chain releases in order, in full")
+
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x61bd0e7 / 0x5f059c3 / 0x5f0a570 / 0x5f0a590 / 0x5f0a7a1:
+    # zero 64-bit pointer qwords (0 and 1<<64) act as null pointers.
+    for null_ptr in (0, 1 << 64):
+        c = m.Cleanable()
+        c.fn = null_ptr
+        c.chain = [(lambda a, b: (_ for _ in ()).throw(AssertionError("ran chain")), 1, 2)]
+        tr = []
+        c.do_cleanup(tr)
+        check(tr == [], "Cleanable.do_cleanup skips zero qword head fn")
+
+        tr2 = []
+        m.release_tree({"name": "root", "child": null_ptr, "sibling": null_ptr}, tr2)
+        check(tr2 == [("node", "root")], "release_tree treats zero qword child/sibling as null")
+
+        tc = m.TombstoneCache(index_entries=None, ready=True)
+        tc.index = null_ptr
+        tc.cleanable.fn = null_ptr
+        tc.tree_60 = null_ptr
+        tc.buffers = {"+0x00": null_ptr, "+0x18": null_ptr, "+0x30": null_ptr}
+        tr3 = []
+        tc.teardown({}, tr3)
+        check("free_index_array" not in tr3 and ("free_buffer", "+0x00") not in tr3,
+              "TombstoneCache.teardown skips zero qword index/cleanable/tree/buffers")
+
+        fields = {"+0x10": 1, "+0x31": 0, "+0x60": 2, "+0x6c": 3, "+0xa58": 4, "+0xc58": 5}
+        owner = m.Owner(fields, already_built=False, old_cache=null_ptr)
+        tr4, nc = m.construct_fragmented_range_tombstones(owner, lambda it: m.TombstoneCache(), {})
+        check("delete_cache" not in tr4 and isinstance(nc, m.TombstoneCache),
+              "construct skips teardown when old_cache is zero pointer qword")
+
+
 def main():
+    test_deleted_module_fields()
     test_readopts()
     test_compare()
     test_depth_limit()
@@ -366,11 +519,14 @@ def main():
     test_dedup()
     test_cleanable()
     test_release_tree()
+    test_release_tree_deep_chains()
     test_cache_teardown()
+    test_teardown_null_index_begin()
     test_build_iterator()
     test_host()
     test_native_width()
     test_exact_entry_and_count()
+    test_zero_pointer_qwords_treated_as_null()
     print("%d tests passed" % CHECKS[0])
     return 0
 

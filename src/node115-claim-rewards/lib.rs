@@ -78,3 +78,73 @@ pub fn claim(
     }
     Ok(out)
 }
+
+/// Apply the account-word update for one successful writer pair, after its
+/// balance call. Supply the post-balance mark and the selected token name.
+/// A refused conversion contributes zero. Metadata faults stand in for panic.
+pub fn credit_account(
+    account: &mut i64,
+    (key, amount): (u64, u64),
+    mark: u64,
+    name: &[u8],
+    metadata: &[Metadata],
+) -> Result<(), Fault> {
+    let value = if key == 0 {
+        amount / 100
+    } else if mark == 0 {
+        0
+    } else {
+        let token = metadata.get(key as usize).ok_or(Fault::MissingMetadata)?;
+        let scale = power10(token.width, token.decimals)?;
+        let quotient = u128::from(amount) * u128::from(mark) / (100 * u128::from(scale));
+        if quotient >= u128::from(u64::MAX / 100) {
+            0
+        } else if key == 1 || name == b"HYPE" {
+            quotient as u64
+        } else {
+            (quotient as u64).min(10_000_000_000_000_000)
+        }
+    };
+    // All three branches bound this increment well below i64::MAX.
+    *account = account.saturating_add((value / 10_000) as i64);
+    Ok(())
+}
+
+/// The handler indexes this table directly with the full width byte.
+/// Rounding each multiplication matters from width 25 onward.
+const EVENT_SCALES: [f64; 256] = {
+    let mut scales = [1.0; 256];
+    let mut i = 1;
+    while i < scales.len() {
+        scales[i] = scales[i - 1] * 10.0;
+        i += 1;
+    }
+    scales
+};
+
+/// Quantity passed to the event sink after account credit. The argument is
+/// the original writer pair, including when its account conversion failed.
+pub fn event_quantity((key, amount): (u64, u64), metadata: &[Metadata]) -> Result<f64, Fault> {
+    let token = metadata.get(key as usize).ok_or(Fault::MissingMetadata)?;
+    Ok(amount as f64 / EVENT_SCALES[token.width as usize])
+}
+
+mod label;
+pub use label::{LabelContext, TokenLabel, event_label};
+
+mod event;
+pub use event::{ClaimEvent, EventState};
+
+mod sink;
+pub use sink::{Delivery, EventSink};
+
+mod writer;
+pub use writer::{ImmediateWriter, LedgerBackend, WriterSlot};
+
+mod ledger;
+
+mod time;
+pub use time::LedgerTime;
+
+mod date;
+pub use date::LedgerDate;

@@ -70,5 +70,35 @@ class ReplayTimerDelayPointer115Tests(unittest.TestCase):
             subject.verify(b'not node115')
 
 
+class TamperedPinnedConstantsTests(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2045(self):
+        # A rebound SHA/SOURCE_COMMIT was reported as the node
+        # #115 identity; FDE_SPECS={} crashed raw on the anchor
+        # read; a deleted SHA crashed the digest gate raw.
+        saved = (subject.SHA, subject.SOURCE_COMMIT, subject.FDE_SPECS)
+        try:
+            for field, bad in (('SHA', '0' * 64),
+                               ('SOURCE_COMMIT', '0' * 40),
+                               ('FDE_SPECS', {})):
+                setattr(subject, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        subject.verify(b'not node115')
+                finally:
+                    setattr(subject, field,
+                            saved[('SHA', 'SOURCE_COMMIT',
+                                   'FDE_SPECS').index(field)])
+            del subject.SHA
+            with self.assertRaisesRegex(ValueError, 'not the pinned value'):
+                subject.verify(b'not node115')
+        finally:
+            subject.SHA, subject.SOURCE_COMMIT, \
+                subject.FDE_SPECS = saved
+        # Intact constants keep the original outcome.
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            subject.verify(b'not node115')
+
+
 if __name__ == '__main__':
     unittest.main()

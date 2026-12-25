@@ -34,22 +34,47 @@ note, and the owners-table verdict for comparison.
 
 | Set | Functions | Bytes | Compared |
 | --- | ---: | ---: | ---: |
-| A registered | 678 | 401,926 | 672 (186 raw-equal) |
-| B own-location | 41 | 203,751 | 0 |
+| A registered | 802 | 555,330 | 796 (197 raw-equal) |
+| B own-location | 33 | 191,794 | 0 |
 | B own-location-majority | 15 | 228,510 | 0 |
-| B own-location-upward | 11 | 51,946 | 0 |
-| C private callee | 145 | 80,989 | 0 |
-| C own-type-serde | 1 | 913 | 0 |
-| **Counted** | **891** | **968,035** | **672** |
-| library, only node-runtime callers | 17 | 15,430 | not counted |
-| open | 25 | 64,259 | not counted |
+| B own-location-upward | 6 | 33,589 | 0 |
+| C private callee | 10 | 16,198 | 0 |
+| C own-type-serde | 0 | 0 | 0 |
+| **Counted** | **866** | **1,025,421** | **796** |
+| library, only node-runtime callers | 0 | 0 | not counted |
+| open | 6 | 46,420 | not counted |
 
-`total_function_windows` for node-runtime is 891. 672 are compared (394,440 B): 186 raw-equal and 486 equal
-outside relocation fields. 219 functions (573,595 B) are not compared; 67 of them (484,207 B) hold node/src
-Locations. Six A windows have no comparison credit. The listener bind polls `0x2a64130` and `0x2b905a0` have a
-registered rebuild of the wrong size. `0x2abfa20`, `0x5637fd0`, `0x53cad70` and `0x53cb060` were registered after
-the catalogue snapshot this run read (`research/catalogue/byte-coverage.json` from dc589611e5) and gain credit when
-the catalogue is regenerated.
+`total_function_windows` for node-runtime is 866. 796 are compared (543,088 B): 197 raw-equal and 599 equal
+outside relocation fields. 70 functions (482,333 B) are not compared; 54 of them (453,893 B) hold node/src
+Locations. Six A windows have no comparison credit: the listener bind polls `0x2a64130` and `0x2b905a0` and the
+wave34 lock `0x4fc4770` are registered but have no comparison in research/catalogue/byte-coverage.json, and `0x4fc6ad0`,
+`0x4fc92c0` and `0x4fcac10` are unmatched same-extent candidates. Since the 890 refresh (66fafcc71f), A grew by 26 rows
+and lost one: former C rows 0x2502780, 0x2502b50, 0x2502f40, 0x4d6d450, 0x4d6d890 and the VisorTimeLock visit_seq
+0x4847fc0 (the only C own-type-serde row; verify.py now probes it as such so its control stays non-vacuous), former B rows
+0x2ae3cc0, 0x4d56d10, 0x5444cb0, 0x595b520, 0x59ed8f0, former open rows 0x2754e50, 0x2c7ee90 and the eight profiled read/write
+lock constructors of wave19 (0x2503a40-0x25055d0, 0x567bd50, 0x567c260), the former library row 0x595a6b0 (replica line
+writer), and new rows 0x2a94660 (the dcopy, now registered node-runtime), 0x4fc99a0, 0x595ac30 and 0x5a6dd30;
+node115-xcopy-277fc00 left A (the copy job re-owned it to storage). 42 rows left the table, nearly all after registrations
+with a `dependency` tag (rust-core drop glue, vendored rocksdb/tokio/rmp-serde code, foundation rmp-serde option readers)
+that the A rule does not count: 37 C, the library rows 0x2b149d0/0x52e56d0, the open row 0x4d9a8d0 (foundation) and the B row
+0x5961a30 (visor time-lock file numbers, registered node-runtime with a rust-alloc tag: an in-place Vec::from_iter whose
+node/src filter closure is inlined). The open row 0x25034f0 (1,347 B) sits next to the wave19 constructors and is still
+unregistered. Since the 891 refresh (e928f2d3de), A grew by 13 rows
+net: the async future drops 0x2a973a0, 0x2ac67f0, 0x2ca8ff0, the wave34 locks 0x4fc3dc0, 0x4fc4770, 0x4fc92c0, the release record reader 0x15a20a0,
+the former C rows 0x2aa2510, 0x2aa5eb0, 0x2c83b40, 0x2c8e280, 0x2c90c60, the former B row 0x2ae1360 and the two
+gossip_rpc_request polls 0x2ae0100/0x2cb1eb0 (former B rows, moved from transport in 354452a9e5); 0x2a94660 (transport
+dcopy) and 0x5a44990 (consensus dcopy) left A. Rows registered to other components left the table: B 0x2b69d20,
+0x5a6a640 (transport exchange polls), C 0x235ccf0 (foundation), 0x2c8a330 (transport), 0x3dcded0 (l1-shared), 0x51eab50
+(now node-runtime with a rust-alloc tag, so library), 0x5a45720 (rust-core tag), open 0x2c7e9d0, 0x2c7f100, 0x57d27d0
+(foundation FileModTimeTracker instances) and library 0x27400b0 (evm-rpc); 0x57e77f0 is a new C row. Fix in this refresh: summarize() counted any same-extent window as
+compared; it now requires relocation_qualified or raw_equal (the old rule would have said 762). Since the 744 refresh
+(e11f7bf5e5), A grew by 18 rows: the eleven serde_json Map deserialize_any readers of the artifact types
+(b4d96b0914, 0x1578650-0x157bf20 and 0x4e26290-0x4e296b0), the GasPaid JSON writers 0x3bef8c0/0x547a3f0 (f1160baa1a),
+the profiled-lock windows 0x4fc4e60/0x4fc62e0/0x4fc6ad0/0x4fcac10 (wave34), the exact copy node115-xcopy-2437740
+(its owner moved back to node-runtime), and the drop 0x2abfeb0 (former C); node115-xcopy-51b5f10 left A, the tokio
+library row 0x581a2d0, the alloc open row 0x5ba2240 and the C row 0x50ee2b0 left the table, and 0x54403d0/0x5acc1a0 are new C rows. Since the 741 refresh (754f6a933d), A grew by 3 new rows: the coroutine drop 0x5a3a360 (node115-nr-coroutine-drop-313-5a3a360, caller 0x5a5e290) and the differing-callee copies node115-dcopy-2dd8990/node115-dcopy-2dde540 (137 B each, owner node-runtime from their own callers; owners.tsv names consensus for all three, recorded in inventory.tsv). Since the 870 refresh (fb284c47da), one B own-location row moved to A: the gossip config loader 0x5644fd0 (4,139 B, node/src/gossip_config.rs:60), registered by 8bbea9d4e7. Since the 869 refresh (6f961674e5), A grew by 3 rows: the binary download 0x15a12e0 (registered under node-runtime, new to the table) and the coroutine drops 0x2ac25f0/0x2ca6190 (former C); the rmp_serde and tokio library rows 0x2244970/0x2e4b110 and the alloc open row 0x51d6870 left after their dependency registrations. Since the 857 refresh (b4116fd18e), A grew by 13 rows: 16 new registrations (former C, library and open rows, among them the IpOverrides rmp_serde readers 0x1bb2790/0x49eea80, the profiled read 0x4fc1160 moved here by the info-api caller walk, and the gossip connect drops 0x2c83740/0x5a3c2b0) less 3 rows that left (the copy job re-owned node115-xcopy-5953470; 0x2360050 and 0x5ba1c90 are no longer reached). Comparison counts read research/catalogue/byte-coverage.json, which was regenerated locally with make catalogue before the run (the committed copy predated these registrations; it is not committed here). Since the 851 refresh (abb2fd0d56), A grew by 31 rows (new registrations of former B, C, library and open rows), and two
+exact-copy windows left it: the hourly copy job now takes a copy's owner from its own callers, so
+`node115-xcopy-2437740` is info-api and `node115-xcopy-51b4620` is bridge.
 
 ## Checks that do not use the rules
 
@@ -61,8 +86,8 @@ caller rule of some C row, and moving one C start by 4 bytes is rejected. [check
 - 98 of the 99 functions of the Location closure
   ([RE-012 closure](../RE-012-node115-node-runtime-closure/README.md)) are in A or B. The other one,
   `0x564a680` (101 B, `hl_node.rs`), is registered under abci and stays there.
-- 13 A windows (572 B) are proved by the owners table to be copies of foundation windows; see the owner review
-  below. They are counted here because they are registered under node-runtime.
+- 15 A windows (842 B) are proved by the owners table to be copies of other owners' windows (13 / 572 B foundation,
+  2 / 270 B sysroot:core); see the owner review below. They are counted here because they are registered under node-runtime.
 
 ## Drop glue tagged rust-core (2026-12-18)
 
@@ -74,6 +99,11 @@ RE-001 files drop glue under `sysroot:core` (its *Conventions*), and the registr
 they are no longer first-party credit or part of this inventory; they are rows of RE-001 `moved-windows.tsv`. Ids,
 extents, labels, sources and evidence are unchanged. Their code is the drop of node-runtime values (the stand-in
 type names hide which); that is an inference from their callers, not checked per window.
+
+2026-12-23: `0x2a98d90` (33 B, `node115-fp-serve-future-drop-2a98d90`, registered 2026-12-22 by
+RE-001-node115-foundation-serve-future-drop) is the drop glue of the node startup serve async block; the owners table
+proves it `sysroot:core` (rule `drop-slot`, checks.py). Following the rule above it now carries `dependency:
+rust-core` and keeps component node-runtime; id, extent, label, source and evidence are unchanged.
 
 ## Owner review of the foundation copies (2026-12-18)
 

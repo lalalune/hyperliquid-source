@@ -1,0 +1,26 @@
+RE-002 #3929 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+z_vendor/serde/src/private/de.rs file offset 0x443cc3
+z_vendor/serde/src/private/ser.rs file offset 0x43ad68
+00000000064df9f8  0000000b00000006 R_X86_64_GLOB_DAT      0000000000000000 bcmp@GLIBC_2.2.5 + 0
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0
+.text._ZN100_$LT$serde..private..de..content..TagContentOtherFieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$11visit_bytes17h043a985de20b1f44E 41574156415453504989ce4989d74989f44889fb483b4e087514498b34244c89ff4c89f2ff150000000085c07423b0024d3b742418751c498b7424104c89ff4c89f2ff150000000083f801b0021c00eb0231c0884301c603094883c4085b415c415e415fc3 {38: (9, -4, 'bcmp'), 68: (9, -4, 'bcmp')}
+.text._ZN100_$LT$serde..private..de..content..TagContentOtherFieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h23740623ceb4a405E 41574156415453504989ce4989d74989f44889fb483b4e087514498b34244c89ff4c89f2ff150000000085c07423b0024d3b742418751c498b7424104c89ff4c89f2ff150000000083f801b0021c00eb0231c0884301c603094889d84883c4085b415c415e415fc3 {38: (9, -4, 'bcmp'), 68: (9, -4, 'bcmp')}
+.text._ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17he77386b4eab0124aE a8ce566dfa74f5c28bb20a4006b89a505cec6b48746923c30837d101a4b8a6cf relocations 31
+caller PLT32 (4, -4, '.text._ZN10serde_core2de7Visitor20visit_borrowed_bytes17h281623924c9e9e61E') (4, -4, '_ZN100_$LT$serde..private..de..content..TagContentOtherFieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17h23740623ceb4a405E')
+literal candidates [['0x17fbcd0', '0x2f80200', '0x47d30d0'], ['0x1f9dd80', '0x39406e0', '0x567c7c0'], ['0x1c46820', '0x31f09f0', '0x4bae360']]
+0x17fbcd0 raw differences [38, 39, 40, 41, 68, 69, 70, 71] linked 41574156415453504989ce4989d74989f44889fb483b4e087514498b34244c89ff4c89f2ff15fe3cce0485c07423b0024d3b742418751c498b7424104c89ff4c89f2ff15e03cce0483f801b0021c00eb0231c0884301c603094883c4085b415c415e415fc3 equal 101
+memcmp slot rejected at both calls
+rejected corrupt first GOT displacement full linked mismatch
+0x1f9dd80 raw differences [38, 39, 40, 41, 68, 69, 70, 71] linked 41574156415453504989ce4989d74989f44889fb483b4e087514498b34244c89ff4c89f2ff154e1c540485c07423b0024d3b742418751c498b7424104c89ff4c89f2ff15301c540483f801b0021c00eb0231c0884301c603094889d84883c4085b415c415e415fc3 equal 104
+memcmp slot rejected at both calls
+rejected corrupt first GOT displacement full linked mismatch
+0x1c46820 + 1103 0x17fbcd0 compiler e800000000 predicted rel32 5d50bbff other ranks rejected
+0x1c46820 + 1370 0x1f9dd80 compiler e800000000 predicted rel32 02703500 other ranks rejected
+remaining unequal offsets [326, 327, 328, 444, 445, 446, 1495, 1496, 1497, 1644, 1645, 1646] equal 1898
+0x31f09f0 + 1103 0x2f80200 compiler e800000000 predicted rel32 bdf3d8ff other ranks rejected
+0x31f09f0 + 1370 0x39406e0 compiler e800000000 predicted rel32 92f77400 other ranks rejected
+remaining unequal offsets [326, 327, 328, 444, 445, 446, 1495, 1496, 1497, 1644, 1645, 1646] equal 1898
+0x4bae360 + 1103 0x47d30d0 compiler e800000000 predicted rel32 1d49c2ff other ranks rejected
+0x4bae360 + 1370 0x567c7c0 compiler e800000000 predicted rel32 02dfac00 other ranks rejected
+remaining unequal offsets [326, 327, 328, 444, 445, 446, 1495, 1496, 1497, 1644, 1645, 1646] equal 1898
+PASS

@@ -55,7 +55,7 @@ pub fn parse_amount_3c4a730(meta: &Meta, token: usize, text: &String) -> Result<
     if !exceeds(&value, &ZERO) {
         return Err(L1Err::ZeroAmount);
     }
-    let decimals = meta.token_infos.get(token).unwrap().wei_decimals;
+    let decimals = meta.token(token).wei_decimals;
     Ok(to_units(value, false, decimals)?)
 }
 

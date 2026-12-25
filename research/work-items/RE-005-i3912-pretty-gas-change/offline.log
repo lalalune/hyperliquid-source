@@ -1,0 +1,32 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+4b4abe151459e35fbe7d2e7fe987fe1bd55fc47020b0c09c97d4035fe35a5e83  research/work-items/RE-005-i3912-pretty-gas-change/driver.rs
+eec84b70c294abe420ddc11de1a4d09318c55f257c7f17fcc8bb52e7c8e556f5  research/work-items/RE-005-i3912-pretty-gas-change/boxed.rs
+0000000000433568 0000000000001360 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+0000000000433552 0000000000001393 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+4b4abe151459e35fbe7d2e7fe987fe1bd55fc47020b0c09c97d4035fe35a5e83  research/work-items/RE-005-i3912-pretty-gas-change/driver.rs
+eec84b70c294abe420ddc11de1a4d09318c55f257c7f17fcc8bb52e7c8e556f5  research/work-items/RE-005-i3912-pretty-gas-change/boxed.rs
+0000000000433568 0000000000001360 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+0000000000433552 0000000000001393 t <serde::private::ser::content::SerializeTupleVariantAsMapValue<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter>> as serde_core::ser::SerializeTupleVariant>::serialize_field::<tagged_arm_rmp::GasAuctionChange>
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 1360 154f8bd830ebea25d9ee19942995ca735acb8230b9ec0523aa597851c8ca770a
+VoteGlobalAction F caller and m field cross-checked
+0x4675050 ordinary Box rejected 1393 vs 1360
+0x4675050 1210 of 1360 raw, 1204 of 1204 outside RELA, CFI and 125 LSDA bytes equal
+0x43bbb80 target 100 compiled 94 differences extent mismatch
+0x466fd10 target 251 compiled 251 differences []
+0x43bc0c0 target 100 compiled 94 differences extent mismatch
+0x4670310 target 252 compiled 252 differences []
+0x3d90d10 target 1005 compiled 1101 differences extent mismatch
+0x45a7a30 target 285 compiled 381 differences extent mismatch
+0x141e251 target 19 compiled 19 differences []
+0x141e264 target 21 compiled 21 differences []
+0x46ecd10 target 1005 compiled 1101 differences extent mismatch
+0x1680cab target 20 compiled 20 differences []
+0x46ef1c0 target 192 compiled 176 differences extent mismatch
+0x5cad7b0 target 1439 compiled 1439 differences []
+One bit per byte tested. Masked mutations change resolved operands. Both length controls rejected.

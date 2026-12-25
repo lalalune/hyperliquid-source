@@ -157,5 +157,52 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact'):
             packet.render(ResultDict(a=1))
 
+
+class FrameDirectBaseExactTypeControls(unittest.TestCase):
+    def test_frame_entries_exact(self):
+        class EntryDict(dict):
+            pass
+        self.assertEqual(packet.frame([{'start': 0, 'end': 16}], 5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fdes in ([EntryDict(start=0, end=16)],
+                     [{'start': True, 'end': 16}],
+                     [{'start': 0, 'end': True}]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.frame(fdes, 5)
+    def test_direct_and_base_exact(self):
+        class TargetSet(set):
+            pass
+        for targets in (TargetSet({0x200}), {True}, [0x200]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.direct_calls(bytes(64), targets)
+        for disp in (TargetSet({8}), {True}, [8]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.base_operands(bytes(64), 3, disp)
+
+
+class BucketGuardConstantsRenderExactTest(unittest.TestCase):
+    def test_render_requires_exact_nested_evidence(self):
+        # Only the top-level dict was exact-checked: fabricated
+        # nested values rendered as if they were bind evidence.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        # Committed evidence holds finite doubles.
+        self.assertEqual(packet.render({'a': 1.5}), b'{\n  "a": 1.5\n}\n')
+        for bad in ({'a': float('inf')}, {'a': (1,)}, {1: 'a'},
+                    {'a': b'x'}, {'a': float('nan')}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
 if __name__ == '__main__':
     unittest.main()

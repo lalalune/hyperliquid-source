@@ -3,7 +3,7 @@
 
 use std::hint::black_box;
 
-use crate::meta::{Outcomes, SpotMeta};
+use crate::meta::SpotMeta;
 
 /// Powers of ten by repeated multiplication (table `0x7cab68`).
 static POW10: [f64; 256] = {
@@ -22,38 +22,6 @@ fn leg_rounded(amount: u64, token: usize, px: u64, up: bool, meta: &SpotMeta) ->
     assert!(black_box(token) < 1 << 40);
     black_box((amount, px, up, meta.token_infos.len()));
     black_box(None)
-}
-
-/// Boundary for `0x47172c0` (body not modelled).
-#[inline(never)]
-fn hash_token(k0: u64, k1: u64, token: usize) -> u64 {
-    black_box((k0, k1));
-    black_box(token as u64)
-}
-
-/// Boundary for `0x3ed2180` (body not modelled).
-#[inline(never)]
-fn probe(map: &Outcomes, hash: u64, token: &usize) -> Option<usize> {
-    assert!(black_box(*token) < 1 << 40);
-    black_box((map.entries.len(), hash));
-    black_box(None)
-}
-
-impl Outcomes {
-    #[inline]
-    fn index_of(&self, token: &usize) -> Option<usize> {
-        match self.entries.as_slice() {
-            [] => None,
-            [only] => (*token == only.token).then_some(0),
-            _ => probe(self, hash_token(self.keys.0, self.keys.1, *token), token),
-        }
-    }
-
-    #[inline]
-    fn get(&self, token: &usize) -> Option<&u64> {
-        let index = self.index_of(token)?;
-        Some(&self.entries[index].value)
-    }
 }
 
 impl SpotMeta {
@@ -103,10 +71,47 @@ pub fn shown_leg_3d1a320(meta: &SpotMeta, amount: i64, side: bool, px: u64, spot
     Shown { value, coin: SpotMeta::token_name(token, meta) }
 }
 
+/// Other users of the outcome map type, so its lookup helpers stay out of line as in `0x3d1a200` (b4).
+#[inline(never)]
+pub fn other_entry(meta: &mut SpotMeta, token: usize) -> u64 {
+    *meta.outcomes.entry(token).or_insert(0)
+}
+
+#[inline(never)]
+pub fn other_raw(meta: &SpotMeta, hash: u64, token: usize) -> u64 {
+    use indexmap::map::RawEntryApiV1;
+    meta.outcomes.raw_entry_v1().from_key_hashed_nocheck(hash, &token).map_or(0, |row| *row.1)
+}
+
+/// Second map type over the same key.
+#[repr(C)]
+pub struct Rows {
+    pub rows: indexmap::IndexMap<usize, [u64; 4]>,
+}
+
+#[inline(never)]
+pub fn rows_contains(rows: &Rows, key: usize) -> bool {
+    rows.rows.contains_key(&key)
+}
+
+#[inline(never)]
+pub fn rows_entry(rows: &mut Rows, key: usize) -> u64 {
+    rows.rows.entry(key).or_insert([0; 4])[1]
+}
+
+#[inline(never)]
+pub fn rows_raw(rows: &Rows, hash: u64, key: usize) -> u64 {
+    use indexmap::map::RawEntryApiV1;
+    rows.rows.raw_entry_v1().from_key_hashed_nocheck(hash, &key).map_or(0, |row| row.1[0])
+}
+
 #[inline(never)]
 pub fn anchor() {
+    black_box(rows_contains as fn(&Rows, usize) -> bool);
+    black_box(rows_entry as fn(&mut Rows, usize) -> u64);
+    black_box(rows_raw as fn(&Rows, u64, usize) -> u64);
+    black_box(other_raw as fn(&SpotMeta, u64, usize) -> u64);
+    black_box(other_entry as fn(&mut SpotMeta, usize) -> u64);
     black_box(leg_rounded as fn(u64, usize, u64, bool, &SpotMeta) -> Option<u64>);
     black_box(shown_leg_3d1a320 as fn(&SpotMeta, i64, bool, u64, usize) -> Shown);
-    black_box(probe as fn(&Outcomes, u64, &usize) -> Option<usize>);
-    black_box(hash_token as fn(u64, u64, usize) -> u64);
 }

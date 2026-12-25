@@ -91,6 +91,11 @@ class LoopcallerTests(unittest.TestCase):
         self.assertEqual(data[off(0x63B83AC)], 0xE8)
         rel = struct.unpack_from("<i", data, off(0x63B83AC) + 1)[0]
         self.assertEqual(0x63B83AC + 5 + rel, 0x63D9070)
+        # Canary-mismatch call to __stack_chk_fail@plt ends the FDE.
+        self.assertEqual(data[off(0x63B8512)], 0xE8)
+        rel = struct.unpack_from("<i", data, off(0x63B8512) + 1)[0]
+        self.assertEqual(0x63B8512 + 5 + rel, 0x63F0D70)
+        self.assertEqual(0x63B8512 + 5, 0x63B8517)
         # Sequence-stamp store: mov %rsi,0x8(%r14) at 0x63b82b4.
         self.assertEqual(data[off(0x63B82B4):off(0x63B82B4) + 4],
                          bytes.fromhex("49897608"))
@@ -144,7 +149,7 @@ class LoopcallerTests(unittest.TestCase):
     def test_manifest_covers_packet(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [line.split() for line in f if line.strip()]
-        self.assertEqual(len(entries), 17)
+        self.assertEqual(len(entries), 18)
         for digest, path in entries:
             with open(os.path.normpath(os.path.join(PACKET, path)), "rb") as f:
                 self.assertEqual(hashlib.sha256(f.read()).hexdigest(), digest, path)

@@ -25,9 +25,13 @@ RIP-relative operand of any FDE body or a RELATIVE relocation), at least 4 and a
 for a short constant: when that next address is n < 4 bytes away in ours and #115 also references the
 address n bytes after its own operand, both literals end there and only those n bytes are compared (a
 3-byte field name such as "dex" is followed by an unrelated literal whose first byte depends on the
-string pool order). Apart from that exception the rule is never looser than the original one.
-constants='full4' keeps the 4-byte floor for every constant; constants='prefix' keeps the original
-4-byte rule.
+string pool order). A constant is also bounded by #115's own next referenced .rodata address, at m bytes,
+when 4 <= m < n (our extent), our bytes before m are not all zero and our bytes from m to n are all zero:
+alignment padding after a literal that #115 lays out more tightly ("[...]" followed by 5 zero bytes in
+ours, 3 in #115). Only the m bytes are then compared. These two exceptions are the only places where the
+rule is looser than the full extent of ours, and both need a boundary in each file. constants='short'
+keeps the short exception without the padding one (the round-5 rule); constants='full4' keeps the 4-byte
+floor for every constant and no exception; constants='prefix' keeps the original 4-byte rule.
 
 With data='relocs', an address in .data.rel.ro or .data (directly or through a .got slot) is named
 ('object', elf, va). Two objects correspond when, over the extent of ours (to the next such address our
@@ -216,16 +220,29 @@ def short_extent(lb, ours, va, target, vb):
     return n if vb + n in ends else None
 
 
+def padded_extent(lb, ours, va, target, vb, n):
+    """m when #115's next referenced .rodata address is 4 <= m < n bytes after vb and our n-byte extent
+    holds a nonzero byte before m and only zero bytes from m on; else None."""
+    bounds = rodata_bounds(lb, target)
+    m = bounds[bisect.bisect_right(bounds, vb)] - vb
+    if not 4 <= m < n:
+        return None
+    ext = ours.bytes_at(va, n)
+    return m if any(ext[:m]) and not any(ext[m:]) else None
+
+
 def same_rodata(lb, ours, va, target, vb, constants):
     """The .rodata constant rule for a non-jump-table operand or an object slot (constants != 'prefix')."""
-    n = short_extent(lb, ours, va, target, vb) if constants == 'full' else None
+    n = short_extent(lb, ours, va, target, vb) if constants in ('full', 'short') else None
     if n is None:
         n = constant_extent(lb, ours, va)
+        if constants == 'full':
+            n = padded_extent(lb, ours, va, target, vb, n) or n
     return ours.bytes_at(va, n) == target.bytes_at(vb, n)
 
 
 def install(lb, constants='full', data='relocs'):
-    if constants not in ('full', 'full4', 'prefix') or data not in ('relocs', 'section'):
+    if constants not in ('full', 'short', 'full4', 'prefix') or data not in ('relocs', 'section'):
         raise ValueError((constants, data))
     original_names, original_same, original_constant = lb.Elf.names, lb.same_reference, lb.same_constant
     original_match = lb.match

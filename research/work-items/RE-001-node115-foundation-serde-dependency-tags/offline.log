@@ -1,0 +1,15 @@
+$ git rev-parse --short HEAD
+4504b722db
+$ python3 -B research/work-items/RE-001-node115-foundation-serde-dependency-tags/tag.py --apply   (registry before this commit)
+foundation windows with these label prefixes already tagged: {'vendored-crates': 872}
+64 of 65 untagged windows to tag, 325051 B
+by shard: {'research/byte-windows/fp-foundation.json': 57, 'research/byte-windows/serde-family-b.json': 3, 'research/byte-windows/foundation-p07-json-second-band-b.json': 4}
+tagged 64
+$ python3 -B research/work-items/RE-001-node115-foundation-serde-dependency-tags/tag.py   (registry after)
+foundation windows with these label prefixes already tagged: {'vendored-crates': 936}
+0 of 1 untagged windows to tag, 0 B
+by shard: {}
+$ python3 -B research/work-items/RE-001-node115-foundation-serde-dependency-tags/tag.py   (2026-12-23 re-application on 2edfec1bf7: the 7 rows in serde-family-b and p07 second-band shards applied cleanly, the 57 fp-foundation rows re-tagged with tag.tag_text from review.tsv after taking main side of the shard)
+foundation windows with these label prefixes already tagged: {'vendored-crates': 950}
+0 of 1 untagged windows to tag, 0 B
+by shard: {}

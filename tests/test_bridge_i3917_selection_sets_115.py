@@ -26,9 +26,15 @@ class SelectionSets(unittest.TestCase):
                 if old is not None:
                     sys.modules[name] = old
         listed = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows/bridge-p01.json").read_text())["windows"]}
-        self.assertEqual(len(rows), 11)
+        self.assertEqual(len(rows), 29)
         for row in rows:
-            self.assertEqual(listed[row["id"]], row)
+            w = listed[row["id"]]
+            orig = w
+            while isinstance(orig, dict) and orig != row and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+                self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                                 (w["start"], w["end"], w["target_body_sha256"]))
+            self.assertEqual(orig, row)
 
 
 if __name__ == "__main__":

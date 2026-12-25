@@ -1,0 +1,14 @@
+[package]
+name = "ust-info-consumer"
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "ust-info-consumer"
+path = "consumer.rs"
+
+[dependencies]
+info-api = { path = "../../../src/info-api" }
+global-constants = { path = "../../../src/global-constants" }

@@ -1,0 +1,74 @@
+{
+ "builds": {
+  "ring-u4": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--bin",
+    "ring"
+   ],
+   "target": "ring",
+   "units": 4
+  },
+  "deque-u10": {
+   "manifest": "harness/Cargo.toml",
+   "cargo": [
+    "--bin",
+    "deque"
+   ],
+   "target": "deque",
+   "units": 10
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: rmp-serde sequence writer of (address, 80-byte record) pairs, second and third copy",
+  "issues": "#11389, #3929",
+  "notes": "Both functions are copies of `0x2241880`, which RE-002-i3929-rmp-map-seqs matched: `rmp_serde::Serializer::collect_seq` over an ordered map of\n20-byte address keys and 80-byte records, 104 bytes for each ring element. The node has one copy for each of its three saved states.\nThe node writes the key as hexadecimal text and passes the record to a writer of its own (`0x3c0ad30` and `0x3c0af60` in `0x41674a0`).\n\n| Function | Test of the iterator tag | Build |\n| --- | --- | --- |\n| `0x2241880` (matched before) | `cmp qword ptr [rdx], 2` | |\n| `0x41674a0` | `cmp dword ptr [rdx], 2` | `ring`, 4 units |\n| `0x527b5d0` | `cmp qword ptr [rdx], 2`; part of the buffer growth is inline (two calls of `finish_grow`) | `deque`, 10 units |\n\nThe list of maps in `harness/src/rows.rs` and the map types come from the crates `s37x8`, `base` and `vals` of that packet, cut down to what is used and\nput into one crate. New are the iterator in `ring.rs`, which holds the two slices of the ring instead of a `vec_deque::Iter`, and the unit counts.\nRE-002-node115-state-sequence-writers got both forms of the test from one iterator by a change of the unit count, so the node need not have two iterators.\n\nBuild devices: the unit counts; the other maps in `rows.rs` decide which writers become inline; the three structs with a flattened field keep the\nwriter for buffered output in the program. The record has ten 64-bit numbers here. Only its size and that its writer is a separate function are established.\n"
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_4ring(\\.llvm\\.\\d+)?$": "0x3d50270",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtNtCs[0-9A-Za-z]+_4ring4maps4AddrNtNtNtB17_4vals1w3W10ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB17_(\\.llvm\\.\\d+)?$": "0x37c4200",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_4ring(\\.llvm\\.\\d+)?$": "0x43bd910",
+  "^_ZN10impl_serde9serialize10to_hex_raw17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2eabb50",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_4ring(\\.llvm\\.\\d+)?$": "0x41c6110",
+  "^_RINvXNvNtNtCs[0-9A-Za-z]+_4ring4vals1ws_1__NtB5_3W10NtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB1J_14FallibleWriterEEB9_(\\.llvm\\.\\d+)?$": "0x3c0ad30",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_4ring(\\.llvm\\.\\d+)?$": "0x41d3f60",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_4ring(\\.llvm\\.\\d+)?$": "0x41c6610",
+  "^_RINvXNvNtNtCs[0-9A-Za-z]+_4ring4vals1ws_1__NtB5_3W10NtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB9_(\\.llvm\\.\\d+)?$": "0x3c0af60",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_4ring(\\.llvm\\.\\d+)?$": "0x41d4150",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_4ring(\\.llvm\\.\\d+)?$": "0x41acea0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_5deque(\\.llvm\\.\\d+)?$": "0x57ceba0",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtNtCs[0-9A-Za-z]+_5deque4maps4AddrNtNtNtB17_4vals1w3W10ENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB17_(\\.llvm\\.\\d+)?$": "0x51354a0",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_5deque(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_5deque(\\.llvm\\.\\d+)?$": "0x57cf860",
+  "^_RINvXNvNtNtCs[0-9A-Za-z]+_5deque4vals1ws_1__NtB5_3W10NtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB1K_14FallibleWriterEEB9_(\\.llvm\\.\\d+)?$": "0x4d7b9d0",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_5deque(\\.llvm\\.\\d+)?$": "0x5324f50",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_5deque(\\.llvm\\.\\d+)?$": "0x57cf5d0",
+  "^_RINvXNvNtNtCs[0-9A-Za-z]+_5deque4vals1ws_1__NtB5_3W10NtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB9_(\\.llvm\\.\\d+)?$": "0x4d7bc00",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_5deque(\\.llvm\\.\\d+)?$": "0x5325140",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_5deque(\\.llvm\\.\\d+)?$": "0x5963650",
+  "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_5deque(\\.llvm\\.\\d+)?$": "0x5306e90"
+ },
+ "cases": [
+  {
+   "address": "0x41674a0",
+   "build": "ring-u4",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_4ring4iter2ItNtNtB2l_4maps4AddrNtNtNtB2l_4vals1w3W10EEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<ring::iter::It<ring::maps::Addr, ring::vals::w: [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x527b5d0",
+   "build": "deque-u10",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_5deque4iter2ItNtNtB2l_4maps4AddrNtNtNtB2l_4vals1w3W10EEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<deque::iter::It<deque::maps::Addr, deque::vals: [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

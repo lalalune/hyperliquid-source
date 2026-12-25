@@ -8,7 +8,7 @@
 //! Binary-backed anchors:
 //! - `0x433dc40..0x433e79c` (`2,908 B`): dual-block gas limits (`3,000,000` / `30,000,000`),
 //!   `revm::SpecId` hardfork table (`0x45a5af`: `"ParisCancunPragueOsakaAmsterdam"`),
-//!   Cancun/EIP-4844 threshold (`cmp $0xe, %r15b` at `0x433df33`), Osaka EIP-7825 max tx gas cap
+//!   the `SpecId` byte of the context (`+0x148`, 11 = Cancun on every chain), Osaka EIP-7825 max tx gas cap
 //!   `Some(0x1000000)` (`16,777,216` at `0x433e0e1..0x433e0ed`), and base-fee floor
 //!   `100_000_000` wei (`0.1 gwei` at `0x433e599` / `0x433e5d0`).
 //! - `0x38c2690..0x38c2a3e` (`942 B`): `EvmDb` loader reading `/lt_hashes.json` (`0x44f3cb`)
@@ -80,18 +80,23 @@ pub const CORE_WRITER_JUMP_TABLE_TARGETS: [(u32, u64); 17] = [
     (17, 0x38bfc35),
 ];
 
-/// HyperEVM `revm::SpecId` subset observed at `0x433df33`, `0x433e00f`, and `0x433e1cd`.
+/// Forks of the interpreter, with the numbers of `revm::SpecId`. #115 stores the byte at `+0x148` of the
+/// context that `0x433dc40` builds.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 #[repr(u8)]
 pub enum HyperEvmSpecId {
-    Paris = 0x0c,
-    Cancun = 0x0e,
-    Prague = 0x0f,
-    Osaka = 0x10,
-    Amsterdam = 0x11,
+    Paris = 9,
+    Cancun = 11,
+    Prague = 12,
+    Osaka = 13,
+    Amsterdam = 14,
 }
 
 impl HyperEvmSpecId {
+    /// The fork #115 runs. `0x433dc40` gives byte 11 for all four chains, both lanes and every tested
+    /// block number and time, from 0 to the year 2096 (`RE-011-i3918-transaction-execution`).
+    pub const NODE_115: Self = Self::Cancun;
+
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Paris => "Paris",
@@ -102,12 +107,12 @@ impl HyperEvmSpecId {
         }
     }
 
-    /// Mirrors `0x433df33` (`cmp $0xe, %r15b; setae 0x125(%rsp)`): Cancun+ feature flag.
+    /// Shanghai and Cancun rules.
     pub const fn has_cancun_features(self) -> bool {
         (self as u8) >= (Self::Cancun as u8)
     }
 
-    /// Mirrors `0x433e0e1..0x433e0ed`: Osaka+ EIP-7825 per-transaction gas cap `Some(16_777_216)`.
+    /// `0x433e0e1..0x433e0ed`, reached when the chain has an "Osaka" entry whose time has come: Osaka+ EIP-7825 per-transaction gas cap `Some(16_777_216)`.
     pub const fn tx_gas_limit_cap(self) -> Option<u64> {
         if (self as u8) >= (Self::Osaka as u8) {
             Some(OSAKA_TX_GAS_LIMIT_CAP)
@@ -259,7 +264,7 @@ impl EvmStateAdapter {
             self.accounts.insert(
                 spec.address,
                 EvmAccountRecord {
-                    nonce: 1,
+                    nonce: 0,
                     balance: 0,
                     code_hash,
                 },
@@ -398,6 +403,12 @@ impl EvmStateAdapter {
         out
     }
 
+    /// Delete the account record and leave its slots, as #115 does with an account that a transaction
+    /// touched and left empty (`0x38c2d1b`).
+    pub fn remove_account(&mut self, addr: &[u8; 20]) {
+        self.accounts.remove(addr);
+    }
+
     /// Delete an account together with all of its storage slots.
     pub fn remove_account_and_storage(&mut self, addr: &[u8; 20]) {
         self.accounts.remove(addr);
@@ -416,17 +427,18 @@ impl EvmStateAdapter {
         }
     }
 
-    /// Record the hash of a completed block for `BLOCKHASH`, keeping the last 256 blocks.
+    /// Record the hash of a completed block for `BLOCKHASH`. Kept are this block and the 256
+    /// before it, as #115 does (`0x29a96b7`, split at the number less 256 by `0x29a9729`).
     pub fn record_block_hash(&mut self, number: u64, hash: [u8; 32]) {
         self.block_hashes.insert(number, hash);
         let newest = *self.block_hashes.keys().next_back().unwrap_or(&number);
         self.block_hashes
-            .retain(|&n, _| newest.saturating_sub(n) < crate::db_adapter::BLOCK_HASH_WINDOW);
+            .retain(|&n, _| newest.saturating_sub(n) <= crate::db_adapter::BLOCK_HASH_WINDOW);
     }
 
-    /// Recorded hash of block `number`, or zero when unknown or pruned.
-    pub fn recorded_block_hash(&self, number: u64) -> [u8; 32] {
-        self.block_hashes.get(&number).copied().unwrap_or([0u8; 32])
+    /// Recorded hash of block `number`, or `None` when unknown or pruned.
+    pub fn recorded_block_hash(&self, number: u64) -> Option<[u8; 32]> {
+        self.block_hashes.get(&number).copied()
     }
 
     pub fn account_count(&self) -> usize {
@@ -470,6 +482,17 @@ pub fn dispatch_read_precompile(
     };
     if gas_limit < preflight {
         return ReadPrecompileOutput::OutOfGas;
+    }
+    // Inline tuple decoders run after input gas and before state access.
+    use crate::address_reads::{decode_address, decode_margin_input};
+    let valid = match suffix {
+        0x0802 => crate::address_reads::decode_vault_input(input).is_some(),
+        0x0803..=0x0805 | 0x0810 => decode_address(input).is_some(),
+        0x080f => decode_margin_input(input).is_some(),
+        _ => true,
+    };
+    if !valid {
+        return ReadPrecompileOutput::Error("Invalid input".into());
     }
     let decoded_integer = match decode_integer_read(suffix, input) {
         Some(Ok(v)) => Some(v),
@@ -522,12 +545,12 @@ mod tests {
     #[test]
     fn record_block_hash_near_u64_max_retains_window_without_overflow() {
         let mut st = EvmStateAdapter::default();
-        st.record_block_hash(u64::MAX - 256, [0x11; 32]);
-        st.record_block_hash(u64::MAX - 255, [0x22; 32]);
+        st.record_block_hash(u64::MAX - 257, [0x11; 32]);
+        st.record_block_hash(u64::MAX - 256, [0x22; 32]);
         st.record_block_hash(u64::MAX, [0x33; 32]);
 
-        assert_eq!(st.recorded_block_hash(u64::MAX - 256), [0u8; 32]);
-        assert_eq!(st.recorded_block_hash(u64::MAX - 255), [0x22; 32]);
-        assert_eq!(st.recorded_block_hash(u64::MAX), [0x33; 32]);
+        assert_eq!(st.recorded_block_hash(u64::MAX - 257), None);
+        assert_eq!(st.recorded_block_hash(u64::MAX - 256), Some([0x22; 32]));
+        assert_eq!(st.recorded_block_hash(u64::MAX), Some([0x33; 32]));
     }
 }

@@ -1,0 +1,54 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ python3 research/work-items/RE-008-i3928-try-process-collect-115/verify.py
+try_process_string_tmpl: 0x3d5bfe0..0x3d5c17b 411 bytes, 371 raw equal, 367/367 outside 11 relocations
+try_process_string: 0x3d5c180..0x3d5c2d3 339 bytes, 317 raw equal, 315/315 outside 6 relocations
+try_process_string_string_u64: 0x3d5c2e0..0x3d5c453 371 bytes, 348 raw equal, 347/347 outside 6 relocations
+try_process_string_string: 0x3d5c460..0x3d5c5c7 359 bytes, 336 raw equal, 335/335 outside 6 relocations
+controls rejected: 1364 byte changes, 29 destinations, 4 source edits
+exit 0
+$ python3 research/work-items/RE-008-i3928-try-process-collect-115/verify.py --static
+try_process_string_tmpl: 0x3d5bfe0..0x3d5c17b 411 bytes, 371 raw equal, 367/367 outside 11 relocations
+try_process_string: 0x3d5c180..0x3d5c2d3 339 bytes, 317 raw equal, 315/315 outside 6 relocations
+try_process_string_string_u64: 0x3d5c2e0..0x3d5c453 371 bytes, 348 raw equal, 347/347 outside 6 relocations
+try_process_string_string: 0x3d5c460..0x3d5c5c7 359 bytes, 336 raw equal, 335/335 outside 6 relocations
+controls rejected: 1364 byte changes, 29 destinations
+exit 0
+$ python3 research/work-items/RE-008-i3928-try-process-collect-115/callers.py
+0x3d5bfe0 direct callers ['0x44c1f87']
+    0x44c1f87 in 0x44c1cf0 1082 B: unknown - none | no evidence of its own and no direct caller found
+0x3d5c180 direct callers ['0x3be2643']
+    0x3be2643 in 0x3be2390 1295 B: lead component:exchange inventory | only this inventory lists it
+0x3d5c2e0 direct callers ['0x2c45570', '0x55a7c11', '0x55a9151']
+    0x2c45570 in 0x2c44c50 5156 B: lead component:dex-registry inlined-location | most Locations; they can be inlined
+    0x55a7c11 in 0x55a72e0 5430 B: lead component:dex-registry inlined-location | most Locations; they can be inlined
+    0x55a9151 in 0x55a8820 5430 B: lead component:dex-registry inlined-location | most Locations; they can be inlined
+0x3d5c460 direct callers ['0x448e0ee']
+    0x448e0ee in 0x448df70 1077 B: unknown - none | no evidence of its own and no direct caller found
+exit 0
+$ python3 research/work-items/RE-008-i3928-try-process-collect-115/negatives.py
+variant: unchanged probe.rs
+    try_process_string_tmpl 0x3d5bfe0 size 411 target 411 equal
+    try_process_string 0x3d5c180 size 339 target 339 equal
+    try_process_string_string_u64 0x3d5c2e0 size 371 target 371 equal
+    try_process_string_string 0x3d5c460 size 359 target 359 equal
+variant: E variant V40 Box<dyn Error> replaced by a unit variant
+    try_process_string_tmpl 0x3d5bfe0 size 411 target 411 DIFFERENT
+    try_process_string 0x3d5c180 size 333 target 339 DIFFERENT
+    try_process_string_string_u64 0x3d5c2e0 size 365 target 371 DIFFERENT
+    try_process_string_string 0x3d5c460 size 353 target 359 DIFFERENT
+variant: E variants V2..V39 without payloads
+    try_process_string_tmpl 0x3d5bfe0 size 411 target 411 equal
+    try_process_string 0x3d5c180 size 339 target 339 equal
+    try_process_string_string_u64 0x3d5c2e0 size 371 target 371 equal
+    try_process_string_string 0x3d5c460 size 359 target 359 equal
+variant: E V0 payload [u128; 6] replaced by [u64; 12] (align 8)
+    try_process_string_tmpl 0x3d5bfe0 size 410 target 411 DIFFERENT
+    try_process_string 0x3d5c180 size 322 target 339 DIFFERENT
+    try_process_string_string_u64 0x3d5c2e0 size 370 target 371 DIFFERENT
+    try_process_string_string 0x3d5c460 size 358 target 359 DIFFERENT
+exit 0

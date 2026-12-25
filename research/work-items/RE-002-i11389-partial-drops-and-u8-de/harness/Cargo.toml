@@ -1,0 +1,17 @@
+[package]
+name = "i11389-partial-drops-u8-de"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = "=1.0.228"
+serde_core = "=1.0.228"
+rmp-serde = "=1.3.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

@@ -128,7 +128,11 @@ Arguments: `rdi` node, `rsi` bound, `rdx` upper bound. In order:
    Otherwise read the current key view (slot `0x48`) and parse it
    again with `0x606eb60`; the parsed suffix is moved into the
    saved-key slot (`rsp+0xb8`, a `std::string`: ptr `+0xb8`, len
-   `+0xc0`, inline buffer `+0xc8`).
+   `+0xc0`, inline buffer `+0xc8`). At `0x606f276..0x606f283`, the
+   parsed sequence (`0xb0(%rsp)`) is compared against `node+0x8`
+   (the first entry's sequence); `jne 0x606f615` breaks out of the
+   loop directly to the merge whenever the sequence changes, so one
+   snapshot collects only entries sharing the initial sequence.
 9. Version-key gate: when the saved key is exactly the 35-byte
    `__persistent_stats_format_version__` (memcmp over
    `min(35, len)` equal AND `len == 35`), advance via slot `0x38`
@@ -140,13 +144,16 @@ Arguments: `rdi` node, `rsi` bound, `rdx` upper bound. In order:
     `K`/`M`/`G`/`T` suffix shifts; throws on no digits or overflow)
     into the sequence.
 11. Lower-bound walk over the local map plus the helper `0x5d6c600`:
-    an exact duplicate key is dropped (the first occurrence wins;
-    the freshly allocated node is freed). Otherwise allocate a
-    0x48-byte map node: key string at `+0x20` (SSO inline at `+0x30`
-    when `len <= 15`, heap via `_M_create` when longer, NUL at
-    `+0x30+len`), value `u64` = the sequence at `+0x40`. Insert with
-    `_Rb_tree_insert_and_rebalance` at the position the helper
-    returned and increment the count.
+    on an exact duplicate key, both the fast path (`0x606f3ff jns
+    0x606f4c7`) and the post-alloc collision path (`0x606f608 mov
+    %r14,%rbp; call _ZdlPvm; jmp 0x606f4c7`) jump to `0x606f4c7`
+    where `0x606f4d4 mov %rax,0x40(%rbp)` overwrites the existing
+    node's value (`std::map::operator[]` — last occurrence wins).
+    Otherwise allocate a 0x48-byte map node: key string at `+0x20`
+    (SSO inline at `+0x30` when `len <= 15`, heap via `_M_create`
+    when longer, NUL at `+0x30+len`), insert with
+    `_Rb_tree_insert_and_rebalance` and store value `u64` = the
+    sequence at `+0x40`.
 12. Advance via slot `0x38` and repeat from step 8.
 
 Merge (when the iterator is exhausted): the node's map is REPLACED
@@ -254,3 +261,14 @@ and the model tests in `tests/test_stats_snapshot_insert_115.py`.
 
 The mnemonics in the excerpts (`endbr64` included) are genuine
 instructions present in the target binary, not placeholders.
+
+## Evidence
+
+- `slot2_a.txt` (`0x606c180`): `606c184: 0f b6 47 60 movzbl 0x60(%rdi),%eax`
+- `slot2_b.txt` (`0x606ddf0`): `606ddf4: 0f b6 47 60 movzbl 0x60(%rdi),%eax`
+- `Status::code_` (`+0x00`) is a single byte tested at byte width.
+
+## Model update
+
+- `Status.ok()` in `tools/stats_snapshot_insert_115.py` now masks `self.code` at 8-bit width (`& 0xFF`).
+- `SnapshotNode.flag` and `SnapshotNode.slot2_flag()` now zero-extend `+0x60` at 8-bit width (`& 0xFF`) to match `movzbl 0x60(%rdi), %eax`.

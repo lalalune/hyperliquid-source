@@ -1,0 +1,147 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 57421872,
+  "end": 57422064,
+  "object_sha256": "5dda614eb1503d4af47cd9f8035dbd95f00e1107b23de993316a594e1ea13fdb",
+  "target_sha256": "c783cc04fa96d3158612ec7eb642f035c5550c28cebf1749fae8f12137db55d3",
+  "source_sha256": "3f15d61437ffc585a5d5d0e7b1bef7ed01ea2dafd559256c4f2f6ba39d527a47",
+  "callers": [
+    {
+      "fde": [
+        46567968,
+        46569363
+      ],
+      "site": 46568470,
+      "raw": "ff157cea8703",
+      "operand": 105807512,
+      "destination": 62836128
+    },
+    {
+      "fde": [
+        90130272,
+        90131798
+      ],
+      "site": 90130780,
+      "raw": "ff153635ef00",
+      "operand": 105807512,
+      "destination": 62836128
+    },
+    {
+      "fde": [
+        90131808,
+        90133200
+      ],
+      "site": 90132310,
+      "raw": "ff153c2fef00",
+      "operand": 105807512,
+      "destination": 62836128
+    },
+    {
+      "fde": [
+        62836128,
+        62838933
+      ],
+      "site": 62836380,
+      "raw": "e88f61adff",
+      "operand": 57421872,
+      "destination": 57421872
+    }
+  ],
+  "relocations": [
+    {
+      "offset": 23,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "",
+      "section": ".rodata._ZN3sec7seconds17h7eb6ffb5fcb2bd16E",
+      "value": 0
+    },
+    {
+      "offset": 105,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_ZN3ext7helpers6single17h4e3ce7f259656a21E",
+      "section": "",
+      "value": 0,
+      "slot": 105811472,
+      "callee": 64132368
+    },
+    {
+      "offset": 141,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_ZN3ext7helpers5batch17h9080bb75e4cf877cE",
+      "section": "",
+      "value": 0,
+      "slot": 105811480,
+      "callee": 69033024
+    },
+    {
+      "offset": 183,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_ZN3ext7helpers5order17hc1d1b40850de3bcaE",
+      "section": "",
+      "value": 0,
+      "slot": 105811488,
+      "callee": 58432416
+    }
+  ],
+  "switches": "6282f2023182f2027482f2024582f2024582f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2025082f2023182f2029e82f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2028682f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2021582f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f2023182f202",
+  "comparison": {
+    "bytes": 192,
+    "raw_equal_bytes": 176,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 176,
+    "equal_non_relocation_bytes": 176,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      23,
+      24,
+      25,
+      26,
+      105,
+      106,
+      107,
+      108,
+      141,
+      142,
+      143,
+      144,
+      183,
+      184,
+      185,
+      186
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "mutations": 284,
+  "frames": [
+    {
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "00410e10830202530e08410e105c0e08410e10510e08410e10510e08410e10570e08410e10510e08",
+      "personality": null,
+      "lsda": "",
+      "size": 192
+    },
+    {
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "cfa": "00410e10830202530e08410e105c0e08410e10510e08410e10510e08410e10570e08410e10510e08",
+      "personality": null,
+      "lsda": "",
+      "size": 192
+    }
+  ],
+  "inputs": {
+    "research/work-items/RE-010-node115-action-delay-seconds/dispatch.rs": "bf7ed34daf533e25ba619bdf95b6ac5b957d7bb3108925428a828a3db172b28e",
+    "research/work-items/RE-010-node115-action-delay-seconds/helpers.rs": "2641ebbba41b78e9c31fd46ad352a588d8c4a632faa52bf4e3bfcfe97eb11eb9",
+    "research/work-items/RE-010-node115-action-delay-seconds/verify.py": "299e5fe91c28c14350b8c81baeec79344890f41e42edbbbc4346dfd39d6f162f",
+    "research/work-items/RE-010-node115-action-delay-seconds/probes.py": "36f568b5155e763d5d59b905096f108fdc91b3425a487974d7dbf1bf19e12c60",
+    "research/work-items/RE-010-node115-action-delay-seconds/rebuilt.hex": "a12cdf8183b040ebae196b752a3a7884ce57033830e001e4947d4b11b2e7dd99",
+    "research/work-items/RE-010-node115-action-delay-seconds/records.json": "0974bc5e127f0db4f9799792472c2078a53ad6c8615e4a04ce22ac9ba3f6a2c2",
+    "src/action-wire/src/delay.rs": "28b5054233a485cd02b96f97967aff6e8ca235e81e518a335d5049fcf22dcf68",
+    "src/action-wire/src/delay/seconds.rs": "7719c4b7ea508b04b409bf4c9de13ba86c74284ebd0a20935eb2b23142c3ce1a",
+    "src/action-wire/src/variants.rs": "9289ad1b50bd54394b8d5222ff9f356abc05b6cd9046cab050f1967edde0dea0"
+  }
+}

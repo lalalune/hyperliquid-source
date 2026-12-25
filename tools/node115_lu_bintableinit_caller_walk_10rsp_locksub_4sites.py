@@ -174,9 +174,12 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        _text(value, what + " string")
+        # Prior records quote terminal output and 128-bit constants; only
+        # this packet's own records are held to printable text and u64.
+        if exact:
+            _text(value, what + " string")
     elif type(value) is int:
-        if not -(1 << 63) <= value <= _U64:
+        if exact and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact:
         # This packet records no null/bool/float fact; those spellings
@@ -772,10 +775,12 @@ def collect(obj, out, skipped):
     """Collect claimed exhibit/window ranges; malformed ones are counted.
 
     ``skipped`` is the one-element counter list the nested version
-    used.  A non-list/dict exhibits/windows value, a non-dict item, a
-    reversed or otherwise malformed claimed range, and a cyclic or
-    non-JSON record all count as skipped instead of being silently
-    dropped or collected as-is.
+    used.  Committed priors also write a count under exhibits/windows
+    and list range strings, bare addresses, function names or indices
+    there: a range string is collected, the others claim no range.  Any
+    other exhibits/windows value or item, a reversed or otherwise
+    malformed claimed range, and a cyclic or non-JSON record all count
+    as skipped instead of being silently dropped or collected as-is.
     """
     if type(out) is not list:
         raise ValueError("collect out must be an exact list")
@@ -796,15 +801,21 @@ def _collect(obj, out, skipped):
                     items = v
                 elif type(v) is dict:
                     items = list(v.values())
+                elif type(v) is int:
+                    continue
                 else:
                     skipped[0] += 1
                     continue
                 for e in items:
-                    if type(e) is not dict:
+                    if type(e) is int or type(e) is str and ".." not in e:
+                        continue
+                    if type(e) is not dict and type(e) is not str:
                         skipped[0] += 1
                         continue
                     try:
-                        if "range" in e:
+                        if type(e) is str:
+                            out.append(_claimed_range(e))
+                        elif "range" in e:
                             out.append(_claimed_range(e["range"]))
                         elif "start" in e and "end" in e:
                             out.append(_range_pair(num(e["start"]),

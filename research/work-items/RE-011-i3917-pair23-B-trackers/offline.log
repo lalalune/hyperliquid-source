@@ -1,0 +1,21 @@
+From repository root with p=research/work-items/RE-011-i3917-pair23-B-trackers (staged under task overlay)
+python3 -B "$p/verify.py" --write
+RE-011-i3917-pair23-B-trackers node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+unlinked.bin fb69fe64b6c3df69c59848d321561ed62562417a8140d49550514fda1d439650
+records.json cf9b4e3d5bb807d6534337d2be693d10722860ff7f8d0efe6f2d7df5e62aa87d
+Two Linux object builds agree. Complete FDEs, raw and outside RELA, frame:
+0x3f1a200 206/213 205 fixed bytes 2 fields equal
+0x3705490 439/483 439 fixed bytes 11 fields padding
+0x34f2b10 4858/5086 4858 fixed bytes 57 fields padding
+0x34ab8e0 148/155 147 fixed bytes 2 fields equal
+0x34aecb0 148/155 147 fixed bytes 2 fields equal
+0x36dc040 148/155 147 fixed bytes 2 fields equal
+0x3905690 unmatched node 938 Rust 938
+0x454d120 extent mismatch node 320 Rust 319
+Rejected [('0x1324', 'wrong direct callee'), ('0x13a9', 'wrong direct callee'), ('0x118', 'GOT slot'), ('0x11f7', 'Location payload'), ('0x1324', 'wrong destructor copy'), ('0x0', 'body mismatch')]
+Caller traces and two distinct pairs checked. No captured executable ran.

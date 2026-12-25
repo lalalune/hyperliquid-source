@@ -36,5 +36,21 @@ class TestPinnedInstructions(unittest.TestCase):
                 module.extract(bad)
 
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        # A deleted pinned field used to crash extract() with a raw
+        # NameError instead of the ValueError refusal used for every
+        # other malformed input (cf. sibling #115 caller modules).
+        for field in ('TARGET_SHA256', 'INSTRUCTIONS', 'CALL_SITE',
+                      'HELPER', 'FDE', 'sections', 'eh_frame_records'):
+            saved = getattr(module, field)
+            delattr(module, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    module.extract(b'')
+            finally:
+                setattr(module, field, saved)
+
+
 if __name__ == '__main__':
     unittest.main()

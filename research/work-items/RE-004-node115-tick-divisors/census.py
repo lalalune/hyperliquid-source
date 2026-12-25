@@ -21,7 +21,8 @@ from fde_extents import eh_frame_records
 WINDOW_PREFIX = "node115-re004-tick-divisor-"
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 FLAGS = ["rustc", "+1.95.0", "-O", "--edition", "2021", "--crate-type", "lib",
-         "-C", "overflow-checks=yes", "--emit", "obj"]
+         "-C", "overflow-checks=yes", "--emit", "obj",
+         "--remap-path-prefix", "research/work-items/RE-004-node115-tick-divisors/l1=l1"]
 # (slot, symbol fragment, resolved VA) or (Location, source, line, column)
 UNWRAP = (0x64df830, "unwrap_failed", 0x1680c10)
 SUB = (0x64df848, "panic_const_sub_overflow", 0x1681e40)

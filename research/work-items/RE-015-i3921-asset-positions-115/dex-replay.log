@@ -1,0 +1,50 @@
+# RE-015 #3921. Query the registered xyz row for the nonfinite position.
+# The fixture is xyz:PURR. Main must exclude it and xyz must reproduce the unchanged reply.
+# Before, 89acc84fd6456d9e2c9f818745c6e536d984332e
+thread 'node115_clearinghouse_positions_match_writer_and_handler' (1019843) panicked at tests/asset_positions_115.rs:169:9:
+assertion `left == right` failed: nonfinite (handler)
+  left: "{\"marginSummary\":{\"accountValue\":\"1000.5\",\"totalNtlPos\":\"250.25\",\"totalRawUsd\":\"1000.5\",\"totalMarginUsed\":\"12.0\"},\"crossMarginSummary\":{\"accountValue\":\"750.0\",\"totalNtlPos\":\"0.0\",\"totalRawUsd\":\"750.0\",\"totalMarginUsed\":\"0.0\"},\"crossMaintenanceMarginUsed\":\"1.5\",\"withdrawable\":\"1000.0\",\"assetPositions\":[],\"time\":1710000000001}"
+ right: "{\"marginSummary\":{\"accountValue\":\"1000.5\",\"totalNtlPos\":\"250.25\",\"totalRawUsd\":\"1000.5\",\"totalMarginUsed\":\"12.0\"},\"crossMarginSummary\":{\"accountValue\":\"750.0\",\"totalNtlPos\":\"0.0\",\"totalRawUsd\":\"750.0\",\"totalMarginUsed\":\"0.0\"},\"crossMaintenanceMarginUsed\":\"1.5\",\"withdrawable\":\"1000.0\",\"assetPositions\":[{\"type\":\"oneWay\",\"position\":{\"coin\":\"xyz:PURR\",\"szi\":\"7.0\",\"leverage\":{\"type\":\"cross\",\"value\":1},\"entryPx\":\"inf\",\"positionValue\":\"-inf\",\"unrealizedPnl\":\"NaN\",\"returnOnEquity\":\"0.5\",\"liquidationPx\":\"-inf\",\"marginUsed\":\"2.0\",\"maxLeverage\":1,\"cumFunding\":{\"allTime\":\"NaN\",\"sinceOpen\":\"inf\",\"sinceChange\":\"-inf\"}}}],\"time\":1710000000001}"
+# After
+91fe2c9b4287ff3d3dac0ca88a65990f4a4c0470
+$ python3 -B research/work-items/RE-015-i3921-asset-positions-115/verify.py
+#115 ELF sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+replay.py output equals observations.txt
+replies.tsv re-derived from #115, sha256 99b8f7bf2ef61ea4a24005702e1d584c5fb3f6aacc414fa35413dc1537906865
+positions.tsv re-derived from #115, sha256 f9ca99b5865315b288de99ead59e19a6525d0ea029978c2e6529b447fe9d10a1
+test node115_position_vectors_cover_both_leverage_kinds_and_null_prices ... ok
+test node115_flat_row_is_written_by_the_node_writer_and_dropped_by_info_api ... ok
+test node115_clearinghouse_positions_match_writer_and_handler ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+verify: ok
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --no-fail-fast
+test result: ok. 96 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

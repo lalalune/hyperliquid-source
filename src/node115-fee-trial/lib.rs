@@ -55,10 +55,20 @@ pub enum Outcome {
 }
 
 /// The native short decimal branch for optional sign, digits and optional dot.
-/// At least one digit before the dot is required in this bounded domain.
+/// A leading dot needs a digit immediately after it. Once any digit has
+/// been read, underscores consume input without changing coefficient or scale.
 /// Other native decimal forms and the floating-parser fallback are excluded.
 pub fn short_decimal(text: &str) -> Option<f64> {
     if text.is_empty() || text.len() > 17 {
+        return None;
+    }
+    rate_decimal(text)
+}
+
+/// Exact decimal subset admitted by the fee converter. A missing value
+/// leaves the native floating fallback or an untraced form unresolved.
+pub fn rate_decimal(text: &str) -> Option<f64> {
+    if text.is_empty() || text.len() > 100 {
         return None;
     }
     let bytes = text.as_bytes();
@@ -70,19 +80,32 @@ pub fn short_decimal(text: &str) -> Option<f64> {
     if start == bytes.len() {
         return None;
     }
-    let mut n = 0u64;
+    let mut n = 0u128;
     let mut scale = 0u32;
     let mut dot = false;
     let mut digits = 0;
     for &c in &bytes[start..] {
-        if c == b'.' && !dot && digits > 0 {
+        // Both long folds check for remaining input immediately after
+        // digit 28, before classifying even a trailing separator.
+        if scale == 28 {
+            return None;
+        }
+        if c == b'_' && digits > 0 {
+            continue;
+        }
+        if c == b'.' && !dot {
             dot = true;
             continue;
         }
         if !c.is_ascii_digit() {
             return None;
         }
-        n = n * 10 + u64::from(c - b'0');
+        // The native wide fold rejects a nonzero fourth 32-bit limb.
+        // The prior coefficient is at most 96 bits, so this fits u128.
+        n = n * 10 + u128::from(c - b'0');
+        if n >> 96 != 0 {
+            return None;
+        }
         digits += 1;
         if dot {
             scale += 1;
@@ -91,30 +114,80 @@ pub fn short_decimal(text: &str) -> Option<f64> {
     if digits == 0 {
         return None;
     }
+    Some(decimal_value(n, scale, negative))
+}
+
+#[inline(always)]
+fn decimal_value(n: u128, scale: u32, negative: bool) -> f64 {
     let magnitude = if scale == 0 {
-        n as f64
+        (n as i128) as f64
     } else {
-        let denominator = 10u64.pow(scale);
-        let fraction = (n % denominator) as f64 / denominator as f64;
-        let integer = (n / denominator) as f64;
-        if fraction == 0.0 {
+        let denominator = 10u128.pow(scale);
+        let whole = n / denominator;
+        let remainder = n - whole * denominator;
+        let integer = (whole as i128) as f64;
+        if remainder == 0 {
             integer
         } else {
-            // Native scales <=16 have exact binary64 powers of ten.
+            // For scale <= 28 all intermediate powers before the last
+            // multiply in 63f0080 are exact (at most 10^16).
             let power = denominator as f64;
+            let fraction = (remainder as i128) as f64 / power;
             let scaled = (integer + fraction) * power;
-            let truncated = scaled as u64;
-            let rounded = truncated + u64::from(scaled - truncated as f64 >= 0.5);
-            rounded as f64 / power
+            // 63efe40 adds the predecessor of 0.5 then truncates.
+            // At 2^52 and above binary64 values are already integral.
+            let rounded = if scaled < 4503599627370496.0 {
+                (scaled + f64::from_bits(0x3fdf_ffff_ffff_ffff)) as u64 as f64
+            } else {
+                scaled
+            };
+            rounded / power
         }
     };
-    // Short native parsing normalizes all zero coefficients to positive zero.
-    Some(if negative && n != 0 {
+    // Native parsing normalizes all zero coefficients to positive zero.
+    if negative && n != 0 {
         -magnitude
     } else {
         magnitude
-    })
+    }
 }
+
+// 5c43c60 with both precision switches enabled. Nonintegral finite
+// binary64 values always have a negative power of two here.
+fn fractional_fallback(x: f64) -> f64 {
+    let bits = x.to_bits();
+    let biased = ((bits >> 52) & 0x7ff) as u32;
+    let mut n = u128::from(bits & ((1 << 52) - 1));
+    if biased != 0 {
+        n |= 1 << 52;
+    }
+    let mut scale = 0;
+    for _ in 0..1075 - biased.max(1) {
+        // An odd limb can preserve the half as 5/10 unless the
+        // multiply would exceed the three native words.
+        if n & 1 != 0 && n * 5 < 1 << 96 {
+            n *= 5;
+            scale += 1;
+        } else {
+            n >>= 1;
+        }
+    }
+    // First cap scale, then precision. Both passes round one digit
+    // at a time. The scale pass exits on zero before rounding.
+    while scale > 28 || (scale > 0 && n >= 1 << 52) {
+        if n < 10 {
+            return 0.0;
+        }
+        n = (n + 5) / 10;
+        scale -= 1;
+    }
+    while scale > 0 && n.is_multiple_of(10) {
+        n /= 10;
+        scale -= 1;
+    }
+    decimal_value(n, scale, x.is_sign_negative())
+}
+
 fn minimum(base: f64, adjusted: f64) -> f64 {
     if adjusted.is_nan() || base < adjusted {
         base
@@ -150,10 +223,24 @@ pub fn start(
         if text.len() > 100 {
             return Outcome::Status(0x158);
         }
-        let Some(value) = short_decimal(text) else {
-            return Outcome::UnsupportedString { field };
+        requested[field] = if let Some(value) = rate_decimal(text) {
+            value
+        } else {
+            // 43099f0 retries the original bytes as binary64.
+            // 2^96 takes the divide-by-five branch and restores as 2^96 - 6,
+            // which rounds back to 2^96. The next binary64 overflows.
+            match text.parse::<f64>() {
+                Ok(x) if x.is_finite() && x.abs() <= (1u128 << 96) as f64 => {
+                    let integer = (x as i128) as f64;
+                    if integer == x {
+                        integer
+                    } else {
+                        fractional_fallback(x)
+                    }
+                }
+                _ => return Outcome::Status(0xb0),
+            }
         };
-        requested[field] = value;
     }
     let mut exact = false;
     let mut prefix = false;
@@ -195,7 +282,10 @@ pub fn start(
     }
     let factor = 1.0 - discount;
     let adjusted = requested.map(|v| if v > 0.0 { v * factor } else { v });
-    if !(0..4).any(|i| original[i] - adjusted[i] > 0.0) {
+    // #115 3c187bb..3c187e0 evaluates both packed differences before
+    // reducing. A direct comparison loses overflow on extreme rates.
+    let benefits = core::array::from_fn::<_, 4, _>(|i| (original[i] - adjusted[i]).max(0.0) != 0.0);
+    if !benefits.into_iter().fold(false, |a, b| a | b) {
         return Outcome::Status(0x14b);
     }
     let trial = Trial {

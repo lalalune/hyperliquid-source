@@ -169,3 +169,74 @@ fn startup_compares_end_height_as_unsigned() {
         }
     ));
 }
+
+#[test]
+fn completed_count_checks_status_then_all_stdout_then_first_token() {
+    use node115_replica_end_height::{CountError, parse_count_output};
+    assert!(matches!(
+        parse_count_output(0x80000000, b"4 \xff"),
+        Err(CountError::Status(0x80000000))
+    ));
+    assert!(matches!(
+        parse_count_output(0, b"4 \xff"),
+        Err(CountError::Utf8(_))
+    ));
+    assert!(matches!(
+        parse_count_output(0, "\u{1680}\t\n".as_bytes()),
+        Err(CountError::Empty)
+    ));
+    assert_eq!(
+        parse_count_output(0, "\u{3000}+00042\u{202f}999999999999999999999".as_bytes()).unwrap(),
+        42
+    );
+    assert_eq!(parse_count_output(0, b"0").unwrap(), 0);
+    assert_eq!(
+        parse_count_output(0, b"18446744073709551615").unwrap(),
+        u64::MAX
+    );
+}
+
+#[test]
+fn decimal_errors_distinguish_the_current_byte_from_later_bytes() {
+    use node115_replica_end_height::{CountError, parse_count_output};
+    use std::num::IntErrorKind::{InvalidDigit, PosOverflow};
+    for (token, kind) in [
+        ("+", InvalidDigit),
+        ("-1", InvalidDigit),
+        ("bad 42", InvalidDigit),
+        ("1844674407370955162x", InvalidDigit),
+        ("18446744073709551620", PosOverflow),
+        ("18446744073709551616x", PosOverflow),
+    ] {
+        let Err(CountError::Number(error)) = parse_count_output(0, token.as_bytes()) else {
+            panic!("expected numeric error for {token}");
+        };
+        assert_eq!(error.kind(), &kind, "{token}");
+    }
+}
+
+#[test]
+fn count_replay_uses_selected_path_once_and_never_retries_older_files() {
+    use node115_replica_end_height::{CountError, directory_end_height_with_output};
+    let f = Fixture::new();
+    f.write("d/1", b"\n");
+    f.write("d/7", b"");
+    f.write("d/8.lz4", b"");
+    let replay = |stdout: &[u8]| {
+        directory_end_height_with_output(f.root(), |path| {
+            assert_eq!(path, f.root().join("d/7"));
+            (0, stdout)
+        })
+    };
+    assert_eq!(replay(b"4 path").unwrap(), 11);
+    assert_eq!(replay(b"18446744073709551615").unwrap(), u64::MAX);
+    assert!(matches!(
+        replay(b"18446744073709551616"),
+        Err(Error::LineCount(CountError::Number(_)))
+    ));
+    f.write("d/z", b"");
+    assert!(matches!(
+        directory_end_height_with_output(f.root(), |_| panic!("unexpected count")),
+        Err(Error::Filename(_))
+    ));
+}

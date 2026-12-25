@@ -1,0 +1,13 @@
+[package]
+name = "pushprobe"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["full", "parking_lot"] }
+tikv-jemallocator = "=0.6.0"
+msg = { path = "msg" }
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

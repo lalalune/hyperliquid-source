@@ -1,0 +1,29 @@
+RE-001 #3925 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cargo test --offline --locked --manifest-path src/vaults/Cargo.toml --target-dir work/vault-cap  --test ledger_cap_115 --test max_withdrawable_115 --test withdraw_gate_115 --test lifecycle_limits_115
+running 1 test
+test ledger_cap_and_gate_report_saturations_in_call_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 2 tests
+test deposit_bounds_precede_invalid_name_and_description ... ok
+test leader_reserve_increases_on_the_first_truncated_unit_above_the_floor ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test max_withdrawable_matches_interpreted_binary_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test withdraw_gate_replays_node115_tsv_bit_for_bit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+cargo test --offline --locked --manifest-path src/vaults/Cargo.toml --target-dir work/vault-cap --release --test ledger_cap_115 --test max_withdrawable_115 --test withdraw_gate_115 --test lifecycle_limits_115
+running 1 test
+test ledger_cap_and_gate_report_saturations_in_call_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test deposit_bounds_precede_invalid_name_and_description ... ok
+test leader_reserve_increases_on_the_first_truncated_unit_above_the_floor ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test max_withdrawable_matches_interpreted_binary_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test withdraw_gate_replays_node115_tsv_bit_for_bit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

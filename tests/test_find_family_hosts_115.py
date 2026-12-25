@@ -116,6 +116,43 @@ def test_release_none_is_noop():
     shared_release(None)
 
 
+def test_value_destroy_runs_counted_release():
+    # Value dtor 0x5e33fb0 calls counted_release 0x5d350c0 on
+    # the +0x48 control: (1, 1) zeroes both counts, disposes
+    # and destroys the block.
+    control = SharedControl(object())
+    Value(shared=control).destroy()
+    assert control.use_count == 0
+    assert control.weak_count == 0
+    assert control.disposed
+    assert control.destroyed
+    # Last use with weak references left: dispose, drop the
+    # weak count, keep the block.
+    control = SharedControl(object())
+    control.weak_count = 3
+    Value(shared=control).destroy()
+    assert control.use_count == 0
+    assert control.weak_count == 2
+    assert control.disposed
+    assert not control.destroyed
+    # A surviving owner keeps both counts' other half intact.
+    control = SharedControl(object())
+    control.acquire()
+    Value(shared=control).destroy()
+    assert control.use_count == 1
+    assert control.weak_count == 1
+    assert not control.disposed
+    assert not control.destroyed
+
+
+def test_acquire_wraps_at_dword():
+    # Value copy 0x60b9ddf: addl $1 at control+0x08.
+    control = SharedControl(object())
+    control.use_count = 0xFFFFFFFF
+    control.acquire()
+    assert control.use_count == 0
+
+
 def test_options_record_append():
     obj = TableOptions(PLAIN_OBJECT_SIZE, PLAIN_VTABLE)
     assert options_record_append(obj, "PlainTableOptions",

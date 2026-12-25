@@ -1,0 +1,30 @@
+# build.sh twap 16
+functions 552 distinct 494
+0x22e56a0 1518
+0x57c9f60 1518
+# build.sh hip3 16
+functions 511 distinct 462
+0x2753840 554
+0x5aed270 554
+# build.sh deque 3
+functions 63 distinct 60
+0x237f8f0 987
+# build.sh records 16
+functions 533 distinct 484
+0x2771210 521
+0x5612bc0 533
+0x5afcf60 533
+0x5afd4b0 507
+# build.sh rows 4
+functions 1032 distinct 974
+0x4667d20 1706
+# build.sh state 3
+functions 4306 distinct 2738
+0x517d1f0 1122
+# NO_PATCH=1: matches among the uncompared functions
+twap-16 functions 550 matches 0
+deque-3 functions 64 matches 0
+records-16 functions 527 matches 0
+rows-4 functions 1030 matches 0
+# one changed literal byte in each record
+accepted 0 of 11

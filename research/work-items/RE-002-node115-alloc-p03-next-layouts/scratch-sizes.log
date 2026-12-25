@@ -1,0 +1,35 @@
+scratch builds: features u64rows (u64 => L1Map<u64, [u32; 19]>) plus vN; DIR = vN-UNITS; v1 for loop + drop_in_place pointer, v3 map and tree drops, v4 = v1+v2+v3 (v2 = v1 + tree_rows/tree_pop), v5 for loop only, v6 tree_rows/tree_pop only; plain 16/4 = u64rows only
+16 [(358, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+4 [(358, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v1-16 [(1156, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v1-4 [(405, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v3-16 [(358, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v3-4 [(358, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v4-16 [(1156, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v4-4 [(1228, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v4-2 [(467, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v4-1 []
+v5-16 [(358, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v5-4 [(358, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v6-16 [(1156, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v6-4 [(1228, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v6-2 [(467, '<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<u64, alloc_p03_nexts::l1_ma')]
+v6-1 []
+feature rows2 scratch builds (key Tagged { A, B(u64, u8) }, before the final enum): DIR = r2-UNITS
+r2-2 [(708, [u8; 20] => Pair<L1Map<u64, [u32; 9]>, u64>), (742, Tagged => Pair<L1Map<u64, [u32; 9]>, [u64; 3]>)]
+r2-4 [(1427, [u8; 20] row), (1478, Tagged row)]
+r2-16 [(1349, Tagged row), (1376, [u8; 20] row)]
+r2c-2 (Tagged { A, B(u64, u8), C }): 742 bytes, instruction diff against node 0x36571a0 = cmp dl,0x1 / jne +0x14 (node jne +0x0a), 1 differing byte at +0x1c1
+r2e-2 (Tagged { A(u8), B(u64, u8) }): 742 bytes, 0 differing bytes outside relocation fields
+feature search scratch build (16 units), 48-byte key variants for node 0x35bf190 (552 bytes); search_tree sizes from nm -S:
+  Key48: 565
+  KeyB: 552
+  KeyC: 565
+  tuple ([u8; 20], Option<u64>, i64): 553
+  Key48 = {addr: [u8; 20], x: Option<u64>, y: i64} derived Ord; KeyB = x: enum Opt { No, Yes(u64) } (the packet AddrKey);
+  KeyC = Key48 with Ord via partial_cmp().unwrap(); tuple = ([u8; 20], Option<u64>, i64). KeyB: mnemonics equal to the node, only the GOT slot differs.
+feature evr scratch builds, DedupSortedIter::next for [u8; 20] => R<(u64,), [u64; 5]> (node 0x36537b0, 711 bytes):
+  only g::<(u64,), [u64; 5]> beside the default keep(): 1432 (3 units), 1379 (16 units)
+  plus the four harness instantiations: 1327 (3 and 4 units), 1379 (16 units)
+  default keep() content cfg-ed out, allocator still in the library: 679 (3 units)
+  allocator in the binary: 711 (3 units), mnemonics equal to the node

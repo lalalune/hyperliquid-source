@@ -14,3 +14,184 @@ functions 254 bytes 472272 distinct bodies 83 raw-equal bytes 448478
 operands {'got': 999, 'location': 471, 'bytes': 17, 'callee': 4250, 'stand-in': 654}
 compared callees with equal code 4246 with other code 4
 controls {'flipped bits refused': 526, 'shifted starts refused': 508, 'omitted relocations refused': 6391}
+
+2026-12-23 (issue #11389): harness/src/main.rs adds L1Map<H160, Vec<(H160, u32)>> and L1Map<H160, Vec<(u32, H160)>>;
+0x2572700 is the new window.
+$ python3 rebuild.py --build NEW_DIR --write
+targets refused by the operand check: []
+reasons: {}
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 255 bytes 473601 distinct bodies 84 raw-equal bytes 449741
+operands {'got': 999, 'location': 471, 'bytes': 17, 'callee': 4260, 'stand-in': 661}
+compared callees with equal code 4256 with other code 4
+controls {'flipped bits refused': 529, 'shifted starts refused': 510, 'omitted relocations refused': 6408}
+
+$ python3 rebuild.py --build NEW_DIR    (second clean build)
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 255 bytes 473601 distinct bodies 84 raw-equal bytes 449741
+operands {'got': 999, 'location': 471, 'bytes': 17, 'callee': 4260, 'stand-in': 661}
+compared callees with equal code 4256 with other code 4
+controls {'flipped bits refused': 529, 'shifted starts refused': 510, 'omitted relocations refused': 6408}
+
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 255 bytes 473601 distinct bodies 84 raw-equal bytes 449741
+operands {'got': 999, 'location': 471, 'bytes': 17, 'callee': 4260, 'stand-in': 661}
+compared callees with equal code 4256 with other code 4
+controls {'flipped bits refused': 529, 'shifted starts refused': 510, 'omitted relocations refused': 6408}
+
+2026-12-23 (issue #11389): ext adds U1(u32) and U2(u32); main.rs adds scalars!(String; U1 U2);
+0x25760e0 and 0x2559c60 are the new windows.
+$ python3 rebuild.py --build NEW_DIR --write
+targets refused by the operand check: []
+reasons: {}
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 257 bytes 477271 distinct bodies 86 raw-equal bytes 453194
+operands {'got': 1009, 'location': 474, 'bytes': 18, 'callee': 4298, 'stand-in': 665}
+compared callees with equal code 4294 with other code 4
+controls {'flipped bits refused': 534, 'shifted starts refused': 514, 'omitted relocations refused': 6464}
+
+$ python3 rebuild.py --build NEW_DIR    (second clean build)
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 257 bytes 477271 distinct bodies 86 raw-equal bytes 453194
+operands {'got': 1009, 'location': 474, 'bytes': 18, 'callee': 4298, 'stand-in': 665}
+compared callees with equal code 4294 with other code 4
+controls {'flipped bits refused': 534, 'shifted starts refused': 514, 'omitted relocations refused': 6464}
+
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 257 bytes 477271 distinct bodies 86 raw-equal bytes 453194
+operands {'got': 1009, 'location': 474, 'bytes': 18, 'callee': 4298, 'stand-in': 665}
+compared callees with equal code 4294 with other code 4
+controls {'flipped bits refused': 534, 'shifted starts refused': 514, 'omitted relocations refused': 6464}
+
+2026-12-23 (issue #11389): main.rs adds Bn<N> and sets(): both::<H160, BTreeSet<u32>>, both::<u64, BTreeSet<u32>>,
+emit(Vec<BTreeSet<u32>>), emit(BTreeSet<u32>), both::<H160, Bn<21>>. 0x462c640, 0x5007fd0 and 0x502b5f0 are the new windows.
+$ python3 rebuild.py --build NEW_DIR --reuse --write
+targets refused by the operand check: []
+reasons: {}
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 260 bytes 482386 distinct bodies 89 raw-equal bytes 458080
+operands {'got': 1015, 'location': 478, 'bytes': 18, 'callee': 4343, 'stand-in': 675}
+compared callees with equal code 4336 with other code 7
+controls {'flipped bits refused': 541, 'shifted starts refused': 520, 'omitted relocations refused': 6529}
+
+$ python3 rebuild.py --build NEW_DIR    (second clean build)
+   Compiling proc-macro2 v1.0.107 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde-1.0.229)
+   Compiling zmij v1.0.23 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.154 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling syn v3.0.10 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/syn-3.0.10)
+   Compiling memchr v2.8.3 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.11 (/home/user/w/vendored-crates-p10/src/node115-risk-question-entry/vendor/itoa-1.0.11)
+   Compiling serde_derive v1.0.229 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling json-seq-ext v0.1.0 (/home/user/w/vendored-crates-p10/research/work-items/RE-002-i3929-json-collect-seq-p10/harness/ext)
+   Compiling json-collect-seq v0.1.0 (/home/user/w/vendored-crates-p10/research/work-items/RE-002-i3929-json-collect-seq-p10/harness)
+    Finished `release` profile [optimized] target(s) in 1m 36s
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 260 bytes 482386 distinct bodies 89 raw-equal bytes 458080
+operands {'got': 1015, 'location': 478, 'bytes': 18, 'callee': 4343, 'stand-in': 675}
+compared callees with equal code 4336 with other code 7
+controls {'flipped bits refused': 541, 'shifted starts refused': 520, 'omitted relocations refused': 6529}
+
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 260 bytes 482386 distinct bodies 89 raw-equal bytes 458080
+operands {'got': 1015, 'location': 478, 'bytes': 18, 'callee': 4343, 'stand-in': 675}
+compared callees with equal code 4336 with other code 7
+controls {'flipped bits refused': 541, 'shifted starts refused': 520, 'omitted relocations refused': 6529}
+
+2026-12-23 (issue #11389): sets() adds both::<H160, BTreeSet<u64>>. 0x2531640 is the new window.
+$ python3 rebuild.py --build NEW_DIR --reuse --write
+targets refused by the operand check: []
+reasons: {}
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 261 bytes 484256 distinct bodies 90 raw-equal bytes 459856
+operands {'got': 1018, 'location': 480, 'bytes': 18, 'callee': 4360, 'stand-in': 677}
+compared callees with equal code 4352 with other code 8
+controls {'flipped bits refused': 543, 'shifted starts refused': 522, 'omitted relocations refused': 6553}
+
+$ python3 rebuild.py --build NEW_DIR    (second clean build)
+   Compiling proc-macro2 v1.0.107 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde-1.0.229)
+   Compiling zmij v1.0.23 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling syn v3.0.10 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde_json v1.0.154 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling itoa v1.0.11 (/home/user/w/vendored-crates-p10/src/node115-risk-question-entry/vendor/itoa-1.0.11)
+   Compiling memchr v2.8.3 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling serde_derive v1.0.229 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling json-seq-ext v0.1.0 (/home/user/w/vendored-crates-p10/research/work-items/RE-002-i3929-json-collect-seq-p10/harness/ext)
+   Compiling json-collect-seq v0.1.0 (/home/user/w/vendored-crates-p10/research/work-items/RE-002-i3929-json-collect-seq-p10/harness)
+    Finished `release` profile [optimized] target(s) in 1m 57s
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 261 bytes 484256 distinct bodies 90 raw-equal bytes 459856
+operands {'got': 1018, 'location': 480, 'bytes': 18, 'callee': 4360, 'stand-in': 677}
+compared callees with equal code 4352 with other code 8
+controls {'flipped bits refused': 543, 'shifted starts refused': 522, 'omitted relocations refused': 6553}
+
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 261 bytes 484256 distinct bodies 90 raw-equal bytes 459856
+operands {'got': 1018, 'location': 480, 'bytes': 18, 'callee': 4360, 'stand-in': 677}
+compared callees with equal code 4352 with other code 8
+controls {'flipped bits refused': 543, 'shifted starts refused': 522, 'omitted relocations refused': 6553}
+
+2026-12-23 (issue #11389): ext adds S1(String) and S2(String); sets() adds both::<String, S1> and both::<String, S2>.
+0x2531d90 is the new window.
+$ python3 rebuild.py --build NEW_DIR --reuse --write
+targets refused by the operand check: []
+reasons: {}
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 262 bytes 486034 distinct bodies 91 raw-equal bytes 461538
+operands {'got': 1018, 'location': 480, 'bytes': 18, 'callee': 4382, 'stand-in': 680}
+compared callees with equal code 4374 with other code 8
+controls {'flipped bits refused': 546, 'shifted starts refused': 524, 'omitted relocations refused': 6578}
+
+$ python3 rebuild.py --build NEW_DIR    (second clean build)
+   Compiling proc-macro2 v1.0.107 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde-1.0.229)
+   Compiling zmij v1.0.23 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.154 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling syn v3.0.10 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/syn-3.0.10)
+   Compiling memchr v2.8.3 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/memchr-2.8.3)
+   Compiling itoa v1.0.11 (/home/user/w/vendored-crates-p10/src/node115-risk-question-entry/vendor/itoa-1.0.11)
+   Compiling serde_derive v1.0.229 (/home/user/w/vendored-crates-p10/src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling json-seq-ext v0.1.0 (/home/user/w/vendored-crates-p10/research/work-items/RE-002-i3929-json-collect-seq-p10/harness/ext)
+   Compiling json-collect-seq v0.1.0 (/home/user/w/vendored-crates-p10/research/work-items/RE-002-i3929-json-collect-seq-p10/harness)
+    Finished `release` profile [optimized] target(s) in 1m 50s
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 262 bytes 486034 distinct bodies 91 raw-equal bytes 461538
+operands {'got': 1018, 'location': 480, 'bytes': 18, 'callee': 4382, 'stand-in': 680}
+compared callees with equal code 4374 with other code 8
+controls {'flipped bits refused': 546, 'shifted starts refused': 524, 'omitted relocations refused': 6578}
+
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 262 bytes 486034 distinct bodies 91 raw-equal bytes 461538
+operands {'got': 1018, 'location': 480, 'bytes': 18, 'callee': 4382, 'stand-in': 680}
+compared callees with equal code 4374 with other code 8
+controls {'flipped bits refused': 546, 'shifted starts refused': 524, 'omitted relocations refused': 6578}

@@ -7,8 +7,16 @@
 //! `research/work-items/RE-006-i3915-spot-modify-whole-call/verify.py`.
 //! Here `Exchange::modify_spot_limit` and `Exchange::place_spot_limit` run
 //! the same operations and have to print the same lines.
+//!
+//! `data/spot_builder_orders_115.tsv` comes from
+//! `research/work-items/RE-006-i3915-spot-builder-orders/verify.py`: the same
+//! calls with spot fee rates and orders that carry a builder. It adds `paid`
+//! lines (the builder of a fill side and what its fee record pays it) and
+//! `fee` lines (the builder of each resting order) and `credit` lines (the
+//! builder fees credited to each user).
 use exchange::{
     action_dispatch::accounts::AccountState,
+    action_wire::user::orders::{Builder, BuilderShare},
     assets::{NoopOverflowSink, Side, SpotAsset, SpotPairMeta, SpotTokenMeta, Token},
     clock::ExchangeTime,
     orchestrator::Exchange,
@@ -17,13 +25,13 @@ use exchange::{
     spot_fill::SpotFill,
     spot_modify::SpotModifyError,
     spot_orders::SpotOrder,
-    spot_remainder::SpotExecutionContext,
     trading::{OrderContext, OrderError, PreparedType},
     Address,
 };
-use std::fmt::Write;
+use std::{collections::BTreeMap, fmt::Write};
 
 const VECTORS: &str = include_str!("data/spot_modify_call_115.tsv");
+const BUILDER_VECTORS: &str = include_str!("data/spot_builder_orders_115.tsv");
 /// Clearinghouse +0x510 for base token 1 (`MAX_SUPPLY` of the replay).
 const MAX_SUPPLY: u64 = 200_000_000_000;
 /// External asset of pair 0 (`0x46aac00`).
@@ -54,6 +62,21 @@ fn client(id: Option<[u8; 16]>) -> String {
     id.map_or("-".into(), |v| hex(&v))
 }
 
+/// Recipient, fee or amount, and shares.
+fn carried(b: &Builder, amount: u64) -> String {
+    let shares: Vec<String> = b
+        .shares
+        .iter()
+        .map(|s| format!("{}:{}", name(&s.builder), s.share))
+        .collect();
+    let shares = if shares.is_empty() {
+        "-".into()
+    } else {
+        shares.join(",")
+    };
+    format!("{} {amount} {shares}", name(&b.builder))
+}
+
 fn fill(f: &SpotFill) -> String {
     let side = |k: usize| {
         let p = &f.sides[k];
@@ -82,6 +105,10 @@ struct Replay {
     ex: Exchange,
     context: OrderContext,
     accounts: AccountState,
+    /// Builder of the following `place` operations.
+    builder: Option<Builder>,
+    /// Builders of the resting orders.
+    builders: BTreeMap<u64, Builder>,
 }
 
 impl Replay {
@@ -120,6 +147,12 @@ impl Replay {
             rows.entry(0).or_default().total = quote;
             rows.entry(1).or_default().total = base;
         }
+        // `rates=taker,maker,0`: the fee tracker words +0x78 and +0x80.
+        if let Some(v) = extra.iter().find_map(|e| e.strip_prefix("rates=")) {
+            let f: Vec<&str> = v.split(',').collect();
+            let bits = |s: &str| f64::from_bits(u64::from_str_radix(s, 16).unwrap());
+            accounts.sub_accounts.default_rates = [0.00045, 0.00015, bits(f[0]), bits(f[1])];
+        }
         let now = ExchangeTime::from_words([EPOCH_DAY, 25, 0]).unwrap();
         let mut replay = Self {
             ex,
@@ -135,6 +168,8 @@ impl Replay {
                 base_counter: 1,
             },
             accounts,
+            builder: None,
+            builders: BTreeMap::new(),
         };
         replay.set_clock(now);
         replay
@@ -153,6 +188,23 @@ impl Replay {
             self.set_clock(ExchangeTime::from_words(words).unwrap());
             return vec![];
         }
+        if f[0] == "builder" {
+            let shares = |s: &str| -> Vec<BuilderShare> {
+                s.split(',')
+                    .filter_map(|v| v.split_once(':'))
+                    .map(|(u, n)| BuilderShare {
+                        builder: user(u),
+                        share: n.parse().unwrap(),
+                    })
+                    .collect()
+            };
+            self.builder = (f[1] != "-").then(|| Builder {
+                builder: user(f[1]),
+                fee: int(2),
+                shares: shares(f[3]),
+            });
+            return vec![];
+        }
         if f[0] == "modify" {
             return self.modify(&f);
         }
@@ -169,23 +221,20 @@ impl Replay {
             }),
         };
         self.context.user = who;
-        let builders = Default::default();
         let placed = self
             .ex
-            .place_spot_limit(
+            .place_spot_order(
                 &PlacementRequest {
                     index: 0,
                     user: who,
                     order: &order,
-                    builder: None,
+                    builder: self.builder.as_ref(),
                     bid: 0,
                 },
                 &self.context,
-                SpotExecutionContext {
-                    accounts: &mut self.accounts,
-                    mode: 0,
-                    maker_builders: &builders,
-                },
+                &mut self.accounts,
+                &mut self.builders,
+                0,
                 false,
                 &mut NoopOverflowSink,
             )
@@ -211,6 +260,14 @@ impl Replay {
             Err(other) => vec![format!("reply other {other:?}")],
         };
         out.extend(placed.fills.iter().map(fill));
+        for (i, f) in placed.fills.iter().enumerate() {
+            for (k, side) in f.sides.iter().enumerate() {
+                let Some(b) = &side.builder else { continue };
+                let paid = f.settlement.expect("settled").charges[k].builder_amount;
+                let paid = paid.map_or("-".into(), |v| carried(b, v));
+                out.push(format!("paid {i} {k} {} | {paid}", carried(b, b.fee)));
+            }
+        }
         out.extend(self.state());
         out
     }
@@ -247,6 +304,7 @@ impl Replay {
             f[8] == "1",
             &self.context,
             &mut self.accounts,
+            &mut self.builders,
             &mut NoopOverflowSink,
         );
         let mut head = match &result {
@@ -357,6 +415,16 @@ impl Replay {
                 ));
             }
         }
+        if let Some(book) = self.ex.spot_orders.books.get(&ASSET) {
+            for (oid, b) in &self.builders {
+                if book.get_order(*oid).is_some() {
+                    out.push(format!("fee {oid} {}", carried(b, b.fee)));
+                }
+            }
+        }
+        for ((who, token), amount) in &self.ex.fee_ledger.secondary_credits {
+            out.push(format!("credit {} {token} {amount}", name(who)));
+        }
         out
     }
 }
@@ -414,6 +482,18 @@ fn modify_spot_limit_prints_the_target_lines() {
 }
 
 #[test]
+fn spot_builder_orders_print_the_target_lines() {
+    let (operations, failed) = differences(BUILDER_VECTORS);
+    assert!(operations > 800, "{operations}");
+    assert!(
+        failed.is_empty(),
+        "{} of {operations} differ:\n{}",
+        failed.len(),
+        failed.join("\n")
+    );
+}
+
+#[test]
 fn edited_spot_modify_vectors_are_detected() {
     let edits: [(&str, &str, &str); 6] = [
         // An entry notional written by the settled journal.
@@ -439,23 +519,44 @@ fn edited_spot_modify_vectors_are_detected() {
         ("reply modify 0x63 4039000000000000", "4039", "4038"),
     ];
     for (line, from, to) in edits {
-        let row = VECTORS
-            .lines()
-            .position(|l| l.starts_with(line))
-            .expect(line);
-        let edited: Vec<String> = VECTORS
-            .lines()
-            .enumerate()
-            .map(|(i, l)| {
-                if i == row {
-                    l.replacen(from, to, 1)
-                } else {
-                    l.to_owned()
-                }
-            })
-            .collect();
-        assert_ne!(edited[row], VECTORS.lines().nth(row).unwrap(), "{line}");
-        let (_, failed) = differences(&(edited.join("\n") + "\n"));
-        assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+        detected(VECTORS, line, from, to);
+    }
+}
+
+/// An edit of the first line that starts with `line` must make exactly its
+/// operation differ.
+fn detected(vectors: &str, line: &str, from: &str, to: &str) {
+    let row = vectors
+        .lines()
+        .position(|l| l.starts_with(line))
+        .expect(line);
+    let edited: Vec<String> = vectors
+        .lines()
+        .enumerate()
+        .map(|(i, l)| {
+            if i == row {
+                l.replacen(from, to, 1)
+            } else {
+                l.to_owned()
+            }
+        })
+        .collect();
+    assert_ne!(edited[row], vectors.lines().nth(row).unwrap(), "{line}");
+    let (_, failed) = differences(&(edited.join("\n") + "\n"));
+    assert_eq!(failed.len(), 1, "{line}: {failed:?}");
+}
+
+#[test]
+fn edited_spot_builder_vectors_are_detected() {
+    // What an ask pays its builder, that a bid pays none, the builder of a
+    // replacement and a credited share.
+    let edits = [
+        ("paid 0 1 C 50 - | C 625000 -", "625000", "625001"),
+        ("paid 0 0 C 50 D:25000 | -", "| -", "| C 1 -"),
+        ("fee 103 C 30 D:30000,E:70000", "C 30", "C 90"),
+        ("credit E 0 1113322", "1113322", "1113321"),
+    ];
+    for (line, from, to) in edits {
+        detected(BUILDER_VECTORS, line, from, to);
     }
 }

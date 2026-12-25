@@ -138,5 +138,41 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+class FrameEntryExactTypeControls(unittest.TestCase):
+    def test_frame_starts_entries_exact(self):
+        class EntryDict(dict):
+            pass
+        self.assertEqual(packet.frame_starts([{'start': 0, 'end': 16}])(5), (0, 16))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fdes in ([EntryDict(start=0, end=16)],
+                     [{'start': True, 'end': 16}],
+                     [{'start': 0, 'end': True}]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.frame_starts(fdes)
+
+
+class MempoolTxsRecordRenderExactTest(unittest.TestCase):
+    def test_render_requires_exact_nested_evidence(self):
+        # Only the top-level dict was exact-checked: fabricated
+        # nested values rendered as if they were bind evidence.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        for bad in ({'a': 1.5}, {'a': (1,)}, {1: 'a'},
+                    {'a': b'x'}, {'a': float('nan')}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,55 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# writers and service anchors
+reserve upsert 0x36a1330: VoteGlobal body and its two copies: 3 call sites
+  0x28d7d04 in FDE 0x28cd7a0..0x28d8ac4
+  0x5396dac in FDE 0x538cd30..0x5397b4d
+  0x53a1bcc in FDE 0x5397b50..0x53a296d
+reserve upsert: no direct call: 0 call sites
+reserve entry search 0x3cc6ac0: the upsert and the write-back driver 0x3ce15b0: 2 call sites
+  0x36a135a in FDE 0x36a1330..0x36a1c1b
+  0x3ce15c7 in FDE 0x3ce15b0..0x3ce1711
+vacant-entry insert 0x3f1a150, only in the upsert: 1 call sites
+  0x36a1b67 in FDE 0x36a1330..0x36a1c1b
+tree insert 0x370e210: under the driver and the vacant-entry insert: 2 call sites
+  0x3ce1628 in FDE 0x3ce15b0..0x3ce1711
+  0x3f1a186 in FDE 0x3f1a150..0x3f1a1f4
+write-back driver 0x3ce15b0: stores a complete record from its caller: 10 call sites
+  0x2a89795 in FDE 0x2a89500..0x2a8a000
+  0x2c653ec in FDE 0x2c64870..0x2c6597a
+  0x2c655ac in FDE 0x2c64870..0x2c6597a
+  0x369a411 in FDE 0x369a3d0..0x369a47f
+  0x369b693 in FDE 0x369b650..0x369b76c
+  0x3f10bc9 in FDE 0x3f10ac0..0x3f10c10
+  0x55a0a75 in FDE 0x55a07e0..0x55a12e0
+  0x55a1575 in FDE 0x55a12e0..0x55a1de0
+  0x55e44ec in FDE 0x55e3770..0x55e4ad0
+  0x55e46ac in FDE 0x55e3770..0x55e4ad0
+0x2a40de8 cmp r13, qword ptr [r15 + 0xb8] ; token at or above the token count: error 0xfa
+0x2a414cc mov rsi, qword ptr [r15 + 0x6d0] ; reserve map, exchange +0x6c8
+0x2a415c4 mov word ptr [rsp + 0x20], 0xf1 ; no reserve: error 0xf1, subtype 0
+0x2974528 cmp r13d, 0x1a2 ; service: only tag 0x1a2 is a reply
+0x297452f jne 0x2975650 ; service: any other tag is an error
+0x2975675 jmp 0x29754e4 ; service: error join
+0x29754f8 mov r13d, 0x39 ; service: error reply tag (selector index 55)
+0x297453f mov r13d, 0x2a ; service: borrowLendReserveState reply tag (index 40)
+0x2974629 mov r13d, 0x29 ; service: borrowLendUserState reply tag (index 39)
+0x297469c mov r13d, 0x2b ; service: allBorrowLendReserveStates reply tag (index 41)
+# replies
+borrowLendReserveState	tree	token 0 of 2	Err 0xf1 subtype 0	500	null
+borrowLendReserveState	tree	token 1 of 2	Err 0xf1 subtype 0	500	null
+borrowLendReserveState	tree	token 2 of 2	Err 0xfa token=2	500	null
+borrowLendReserveState	tree	token 18446744073709551615 of 2	Err 0xfa token=18446744073709551615	500	null
+borrowLendReserveState	tree	token 0 of 0	Err 0xfa token=0	500	null
+allBorrowLendReserveStates	tree	-	Ok	200	[]
+borrowLendUserState	tree	no row	Ok	200	{"tokenToState":[],"health":"healthy","healthFactor":null}
+borrowLendReserveState	deque	token 0 of 2	Err 0xf1 subtype 0	500	null
+borrowLendReserveState	deque	token 1 of 2	Err 0xf1 subtype 0	500	null
+borrowLendReserveState	deque	token 2 of 2	Err 0xfa token=2	500	null
+borrowLendReserveState	deque	token 18446744073709551615 of 2	Err 0xfa token=18446744073709551615	500	null
+borrowLendReserveState	deque	token 0 of 0	Err 0xfa token=0	500	null
+allBorrowLendReserveStates	deque	-	Ok	200	[]
+borrowLendUserState	deque	no row	Ok	200	{"tokenToState":[],"health":"healthy","healthFactor":null}
+# controls
+control token bound jae -> jb: rejected (vectors differ)
+control reserve map +0x6d0 -> +0xb8, not empty (reserve): rejected (run failed: FAILED: a reserve was found)
+control ring length +0x6e0 -> +0xb8 (all): rejected (run failed: read outside every mapping: 0x8)

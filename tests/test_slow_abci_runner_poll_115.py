@@ -76,6 +76,34 @@ class SlowAbciRunnerPollTests(unittest.TestCase):
         # [r14+0xb30] = 525600 -> 525601
         self._rejects(self._patch(0x5649c4b + 7, struct.pack('<I', 525601)))
 
+    def test_slot_and_imm32_operands_are_exact_native_width(self):
+        # slot_calls / imm32_sites took their address/value
+        # unchecked: a float spelling of the slot and a lying
+        # int subclass censused its calls, True packed as the
+        # imm32 1, and float / out-of-width dwords raised
+        # struct.error instead of refusing as non-native.
+        class LyingEq(int):
+            def __eq__(self, other):
+                return True
+            __hash__ = int.__hash__
+
+        class Sub(int):
+            pass
+
+        self.assertEqual(packet.slot_calls(self.data, 0x64e7458),
+                         [0x2aed2f5, 0x2cb8915])
+        self.assertEqual(packet.slot_calls(self.data, 0), [])
+        self.assertEqual(packet.imm32_sites(self.data, 525600),
+                         [0x434b990, 0x5649c52, 0x5649c92])
+        self.assertIsInstance(packet.imm32_sites(self.data, 0xffffffff), list)
+        for bad in (True, float(0x64e7458), LyingEq(0),
+                    Sub(0x64e7458), -1, 1 << 64):
+            with self.assertRaises(ValueError):
+                packet.slot_calls(self.data, bad)
+        for bad in (True, 525600.0, Sub(525600), -1, 1 << 32):
+            with self.assertRaises(ValueError):
+                packet.imm32_sites(self.data, bad)
+
     def test_lock_helper_string_rejected(self):
         # base/src/lock_id.rs -> base/src/lock_idDrs at the 0x4f19fa0 reference
         target = packet.rip_target(self.data, 0x4f1a239, b'\x48\x8d\x05', 7)
@@ -93,6 +121,30 @@ class ExactTypeControls(unittest.TestCase):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
+
+
+class SlowAbciRunnerPollRenderExactTest(unittest.TestCase):
+    def test_render_requires_exact_nested_evidence(self):
+        # Only the top-level dict was exact-checked: fabricated
+        # nested values rendered as if they were bind evidence.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        for bad in ({'a': 1.5}, {'a': (1,)}, {1: 'a'},
+                    {'a': b'x'}, {'a': float('nan')}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
 
 if __name__ == '__main__':
     unittest.main()

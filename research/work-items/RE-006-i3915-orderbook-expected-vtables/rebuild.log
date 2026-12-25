@@ -1,3 +1,30 @@
-$ cd crate && cargo build --release --offline --locked && sha256sum target/release/ob_expected_vtables ../ours.elf
-d1e34e174c3231403714958689e7390bb48469161d8e6d10dd967ea1ccad6e35  target/release/ob_expected_vtables
-d1e34e174c3231403714958689e7390bb48469161d8e6d10dd967ea1ccad6e35  ../ours.elf
+$ cp -r crate $TMPDIR/vb3 && cd $TMPDIR/vb3 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && readelf -p .comment target/release/ob_expected_vtables | grep rustc && sha256sum target/release/ob_expected_vtables
+  [     0]  rustc version 1.95.0 (59807616e 2026-04-14)
+2c823da9c4c7d67d0fa8273b922a07ed01862e9da3268126b9c8c95156f329b3  target/release/ob_expected_vtables
+
+$ cp -r crate $TMPDIR/vb4 && cd $TMPDIR/vb4 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && sha256sum target/release/ob_expected_vtables; (cd $P && sha256sum ours.elf)
+2c823da9c4c7d67d0fa8273b922a07ed01862e9da3268126b9c8c95156f329b3  target/release/ob_expected_vtables
+2c823da9c4c7d67d0fa8273b922a07ed01862e9da3268126b9c8c95156f329b3  ours.elf
+$ cp -r crate $TMPDIR/vb8 && cd $TMPDIR/vb8 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && sha256sum target/release/ob_expected_vtables
+  [     0]  rustc version 1.95.0 (59807616e 2026-04-14)
+294b124ba93359af72186a1b85cd1b411949c9ebdc9b6d580f24b51e0688eb05 target/release/ob_expected_vtables
+$ cp -r crate $TMPDIR/vb9 && cd $TMPDIR/vb9 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && sha256sum target/release/ob_expected_vtables
+  [     0]  rustc version 1.95.0 (59807616e 2026-04-14)
+294b124ba93359af72186a1b85cd1b411949c9ebdc9b6d580f24b51e0688eb05 target/release/ob_expected_vtables
+294b124ba93359af72186a1b85cd1b411949c9ebdc9b6d580f24b51e0688eb05  ours.elf
+$ cp -r crate $TMPDIR/vb10 && cd $TMPDIR/vb10 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && readelf -p .comment target/release/ob_expected_vtables | grep rustc && sha256sum target/release/ob_expected_vtables
+  [     0]  rustc version 1.95.0 (59807616e 2026-04-14)
+39157a7bcd4d4ce3b202d80785a9625e1496bd9481bc7c43f5269893ea88aa32  target/release/ob_expected_vtables
+$ cp -r crate $TMPDIR/vb11 && cd $TMPDIR/vb11 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && sha256sum target/release/ob_expected_vtables; (cd $P && sha256sum ours.elf)
+39157a7bcd4d4ce3b202d80785a9625e1496bd9481bc7c43f5269893ea88aa32  target/release/ob_expected_vtables
+39157a7bcd4d4ce3b202d80785a9625e1496bd9481bc7c43f5269893ea88aa32  ours.elf
+$ cp -r crate $TMPDIR/vb17 && cd $TMPDIR/vb17 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && readelf -p .comment target/release/ob_expected_vtables | grep rustc && sha256sum target/release/ob_expected_vtables; (cd $P && sha256sum ours.elf)
+  [     0]  rustc version 1.95.0 (59807616e 2026-04-14)
+ea07d5a5bb564bf70d12cbe892d69a1c7ea65caeb2a53104d66eab62da6326ce target/release/ob_expected_vtables
+ea07d5a5bb564bf70d12cbe892d69a1c7ea65caeb2a53104d66eab62da6326ce  ours.elf
+$ cp -r crate $TMPDIR/vb15 && cd $TMPDIR/vb15 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && sha256sum target/release/ob_expected_vtables; (cd $P && sha256sum ours.elf)
+6cb2ed1c44bda4581b72a1ba24435eb842a7d540714995d7eab89da5c47a3741  target/release/ob_expected_vtables
+6cb2ed1c44bda4581b72a1ba24435eb842a7d540714995d7eab89da5c47a3741  ours.elf
+$ cp -r crate $TMPDIR/vb16 && cd $TMPDIR/vb16 && CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked && sha256sum target/release/ob_expected_vtables; (cd $P && sha256sum ours.elf)
+ca32b2c1feaac9530d196e6b0037210d92ee36a240ae0a20884c65f7a488d7b9  target/release/ob_expected_vtables
+ca32b2c1feaac9530d196e6b0037210d92ee36a240ae0a20884c65f7a488d7b9  ours.elf

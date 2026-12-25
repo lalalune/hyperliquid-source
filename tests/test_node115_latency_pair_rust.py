@@ -41,3 +41,64 @@ class LatencyPairRustTests(unittest.TestCase):
             with mock.patch.object(subprocess,'check_output',side_effect=AssertionError('compiler called')):
                 with self.assertRaisesRegex(ValueError,'pinned node115 identity'):subject.build(bad,root/'rustc',root/'out')
             self.assertFalse((root/'out').exists())
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+def _load_need():
+    # Extract need() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "node115_latency_pair_rust.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "need"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "node115_latency_pair_rust.py", "exec"), ns)
+    return ns
+
+
+class NeedExactTests(_ut.TestCase):
+    def test_need_exact(self):
+        ns = _load_need()
+        for args in [(1, "x"), ("false", "x"), ([1], "x"), (True, 123), (False, None)]:
+            with self.assertRaisesRegex(ValueError, "exact bool condition and str message"):
+                ns["need"](*args)
+        ns["need"](True, "checked fact")
+
+
+
+def _load_model():
+    # Extract model() by AST with stubbed native/generic: importing
+    # the verifier may run it against the materialised hl-node.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "node115_latency_pair_rust.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "model"]
+    assert len(nodes) == 1
+
+    class _Native:
+        @staticmethod
+        def corrected_pair(s, n):
+            return (s, n)
+
+    class _Generic:
+        @staticmethod
+        def to_bits(v):
+            return int(v * 1000)
+
+    ns = {"native": _Native, "generic": _Generic}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "node115_latency_pair_rust.py", "exec"), ns)
+    return ns["model"]
+
+
+class ModelLaneExactTests(_ut.TestCase):
+    def test_lane_must_be_exact_int_0_or_1(self):
+        model = _load_model()
+        self.assertEqual(model(0, 2, 0), "2000")
+        self.assertEqual(model(1, 120, 0), "60000\t120000")
+        for lane in (2, -1, True, False, 0.0, 1.0, "0", "x", None):
+            with self.assertRaisesRegex(ValueError, "lane must be exact int 0 or 1"):
+                model(lane, 2, 0)

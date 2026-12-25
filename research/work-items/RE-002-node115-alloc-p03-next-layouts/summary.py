@@ -9,6 +9,8 @@ HERE = Path(__file__).resolve().parent
 report = json.loads((HERE / "records.json").read_text())
 rows = collections.defaultdict(lambda: [0, 0, 0, set()])
 for r in report["records"]:
+    if r["start"] in register.ELSEWHERE:
+        continue
     f = report["functions"][r["function"]]
     crate, label = register.attribution(f)
     name = label.split(") ", 1)[-1].split(" for a row layout")[0]

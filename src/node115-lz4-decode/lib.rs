@@ -40,6 +40,49 @@ fn extended(input: &[u8], cursor: &mut usize, base: usize) -> Result<usize, Deco
 /// Requires a 64-bit host for the target's usize arithmetic. Allocation and
 /// boxed errors deliberately use this library's API, not the captured ABI.
 pub fn decode(input: &[u8], maximum: u64) -> Result<Vec<u8>, DecodeError> {
+    decode_inner(input, maximum, &mut None)
+}
+
+/// The two counts reported by the adapter on an output capacity failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OutputTooSmall {
+    /// Announced capacity, independent of the allocator's usable size.
+    pub actual: usize,
+    /// Total bytes through the first failing run, including earlier output.
+    pub expected: usize,
+}
+
+impl std::fmt::Display for OutputTooSmall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "decompress_lz4 failure: provided output is too small for the decompressed data, actual {}, expected {}",
+            self.actual, self.expected
+        )
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DecodeFailure {
+    OutputTooSmall(OutputTooSmall),
+    Other(DecodeError),
+}
+
+/// Like [`decode`], retaining the adapter's capacity diagnostic on failure.
+/// The expected count does not predict the size of any subsequent runs.
+pub fn decode_detailed(input: &[u8], maximum: u64) -> Result<Vec<u8>, DecodeFailure> {
+    let mut counts = None;
+    decode_inner(input, maximum, &mut counts).map_err(|kind| match counts {
+        Some(detail) => DecodeFailure::OutputTooSmall(detail),
+        None => DecodeFailure::Other(kind),
+    })
+}
+
+fn decode_inner(
+    input: &[u8],
+    maximum: u64,
+    counts: &mut Option<OutputTooSmall>,
+) -> Result<Vec<u8>, DecodeError> {
     assert!(usize::BITS == 64, "node115 contract requires a 64-bit host");
     let prefix: [u8; 4] = input
         .get(..4)
@@ -67,6 +110,10 @@ pub fn decode(input: &[u8], maximum: u64) -> Result<Vec<u8>, DecodeError> {
             return Err(DecodeError::Literal);
         }
         if literals > capacity - output.len() {
+            *counts = Some(OutputTooSmall {
+                actual: capacity,
+                expected: output.len() + literals,
+            });
             return Err(DecodeError::Output);
         }
         output.extend_from_slice(&block[cursor..cursor + literals]);
@@ -85,6 +132,10 @@ pub fn decode(input: &[u8], maximum: u64) -> Result<Vec<u8>, DecodeError> {
             length = extended(block, &mut cursor, 19)?;
         }
         if length > capacity - output.len() {
+            *counts = Some(OutputTooSmall {
+                actual: capacity,
+                expected: output.len() + length,
+            });
             return Err(DecodeError::Output);
         }
         if distance > output.len() {

@@ -1,0 +1,241 @@
+FDE 0x2931e00..0x293214a    842 B sha256 921fd12c6572405da57c02e054d2450d50a3038d906aa7e9c91a483fe142d86c  action-error drop of the lookup result (Some schema path)
+FDE 0x2947ff0..0x29486f9   1801 B sha256 b611e9eef5fa7f3d35d3aea01c0e0517fcaf44d7308b7108143a79c9e655104a
+FDE 0x446af70..0x446b06e    254 B sha256 ea932113db77b2c0a07db6a3cb870d3b3a9ddf9c4254d9749b7516fc0dab20cd
+table 0x5fe5ac[0] = 0x2948061  selection arm of raw 0 (registerAsset)
+table 0x5fe5ac[1] = 0x2948061  selection arm of raw 1 (registerAsset2): the same arm
+table 0x5fe5ac[17] = 0x29481e7  selection arm of raw 17: name at value +0x78, joins the raw 11 lookup
+table 0x5fe5ac[11] = 0x294801b  selection arm of raw 11 (route-checks packet)
+anchor 0x2948061 mov rcx, qword ptr [rsi + 0x88]              raw 0/1: DEX name length at value +0x88
+anchor 0x2948068 cmp rcx, 0x65                                raw 0/1: length bound
+anchor 0x294806c jb 0x2948292                                 raw 0/1: length <= 100 continues
+anchor 0x2948076 mov word ptr [rbx], 0x158                    raw 0/1: longer -> 0x158
+anchor 0x2948298 mov rdx, qword ptr [rsi + 0x80]              raw 0/1: name pointer at value +0x80
+anchor 0x29482a5 call qword ptr [rip + 0x3b9e7bd] -> 0x64e6a68 raw 0/1: row by name (0x446af70)
+anchor 0x29482b4 jne 0x29484d4                                raw 0/1: lookup error -> schema test
+anchor 0x294853d xor esi, esi                                 raw 0/1: schema test starts from 0
+anchor 0x294853f cmp rsi, qword ptr [r14 + 8]                 0 - word +8 overflows only for i64::MIN (None)
+anchor 0x2948543 jno 0x29485a6                                raw 0/1: Some schema -> continue without a row
+anchor 0x29485a6 movzx r14d, byte ptr [r14 + 0x3d]            raw 0/1: flag = value byte +0x3d
+anchor 0x294861a call 0x2931e00                               raw 0/1: drop the lookup error
+anchor 0x294861f jmp 0x2948382                                raw 0/1: build the one-element selection
+anchor 0x2948545 movzx esi, byte ptr [rsp + 0x74]             raw 0/1, None schema: copy the lookup error out
+anchor 0x29481e7 mov ecx, 0x78                                raw 17: name String at value +0x78
+anchor 0x29481f5 cmp rcx, 0x64                                raw 17: length bound
+anchor 0x2948217 jne 0x294823b                                raw 17 (and 11): lookup error copied out, no schema test
+anchor 0x29482ef cmp r14, qword ptr [r15 + r12 + 0x378]       row found: Main row -> flag 0
+anchor 0x294830d cmp qword ptr [r15 + 0x408], rax             row found: flag = row +0x408 != i64::MIN+1
+anchor 0x294839b mov qword ptr [rsp], 6                       one element, tag 6
+anchor 0x446af8d mov cx, 0x156                                row by name: not found -> 0x156
+anchor 0x446afc0 cmp rbp, qword ptr [r12 + 0x378]             row by name: skips the Main row
+anchor 0x446aff3 je 0x446b02a                                 row by name: empty name on an empty table panics
+steps 218821; instructions executed per body: 0x2443a40:76, 0x26d5bb0:39, 0x2931e00:15, 0x2947ff0:173, 0x2a8ab70:33, 0x2b6e750:35, 0x2bdb5b0:24, 0x2bdbaa0:48, 0x2c12690:171, 0x2c1c680:170, 0x2c202b0:66, 0x2c206b0:129, 0x2c94f00:13, 0x36c30f0:18, 0x4200710:145, 0x4200a50:130, 0x4200d90:46, 0x446af70:55, 0x44e0810:15
+row-flag1-unset/raw0                 central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+row-flag1-unset/raw0                 multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+row-flag1-unset/raw0                 nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+row-flag1-unset/raw0                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+row-flag1-same/raw0                  central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+row-flag1-same/raw0                  multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+row-flag1-same/raw0                  nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+row-flag1-same/raw0                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 0
+row-flag1-other/raw0                 central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+row-flag1-other/raw0                 multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+row-flag1-other/raw0                 nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+row-flag1-other/raw0                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 1
+row-flag0-unset/raw0                 central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+row-flag0-unset/raw0                 multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+row-flag0-unset/raw0                 nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+row-flag0-unset/raw0                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+row-flag0-other/raw0                 central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+row-flag0-other/raw0                 multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+row-flag0-other/raw0                 nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+row-flag0-other/raw0                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 0
+main-unset/raw0                      central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+main-unset/raw0                      multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+main-unset/raw0                      nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+main-unset/raw0                      router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+row-no-account/raw0                  central  0xf:0x36 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+row-no-account/raw0                  multisig 0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+row-no-account/raw0                  nested   0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+row-no-account/raw0                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d -
+row-schema0/raw0                     central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+row-schema0/raw0                     multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+row-schema0/raw0                     nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+row-schema0/raw0                     router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+row0-schema1/raw0                    central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+row0-schema1/raw0                    multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+row0-schema1/raw0                    nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+row0-schema1/raw0                    router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-none/raw0                        central  0xf:0x156 | two-hop=none select=0x156 | +0x3d 2
+new-none/raw0                        multisig 0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d 2
+new-none/raw0                        nested   0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d 2
+new-none/raw0                        router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-none-no-account/raw0             central  0xf:0x156 | two-hop=none select=0x156 | +0x3d -
+new-none-no-account/raw0             multisig 0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d -
+new-none-no-account/raw0             nested   0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d -
+new-none-no-account/raw0             router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d -
+new-schema0-unset/raw0               central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+new-schema0-unset/raw0               multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+new-schema0-unset/raw0               nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+new-schema0-unset/raw0               router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-schema1-unset/raw0               central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+new-schema1-unset/raw0               multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+new-schema1-unset/raw0               nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+new-schema1-unset/raw0               router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-schema0-same/raw0                central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+new-schema0-same/raw0                multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+new-schema0-same/raw0                nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+new-schema0-same/raw0                router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 1
+new-schema1-same/raw0                central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+new-schema1-same/raw0                multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+new-schema1-same/raw0                nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+new-schema1-same/raw0                router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 0
+new-schema0-other/raw0               central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+new-schema0-other/raw0               multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+new-schema0-other/raw0               nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+new-schema0-other/raw0               router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 0
+new-schema1-other/raw0               central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+new-schema1-other/raw0               multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+new-schema1-other/raw0               nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+new-schema1-other/raw0               router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 1
+new-schema-no-account/raw0           central  0xf:0x36 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+new-schema-no-account/raw0           multisig 0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+new-schema-no-account/raw0           nested   0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+new-schema-no-account/raw0           router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d -
+new-schema-system-user/raw0          central  adapter: rdi=out rsi=value rdx=S rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d -
+new-schema-system-user/raw0          multisig adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d -
+new-schema-system-user/raw0          nested   adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d -
+new-schema-system-user/raw0          router   adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state | clock adapter | +0x3d -
+new-schema-alias/raw0                central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+new-schema-alias/raw0                multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+new-schema-alias/raw0                nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+new-schema-alias/raw0                router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-schema-set/raw0                  central  0xf:0x120 | two-hop=none set:identity | +0x3d 2
+new-schema-set/raw0                  multisig 0xf:0x120 | two-hop=none classifier=0 set:identity | +0x3d 2
+new-schema-set/raw0                  nested   0xf:0x120 | two-hop=none classifier=0 set:identity | +0x3d 2
+new-schema-set/raw0                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+name-100-new-schema/raw0             central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+name-100-new-schema/raw0             multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+name-100-new-schema/raw0             nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+name-100-new-schema/raw0             router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+name-101-none/raw0                   central  0xf:0x158 | two-hop=none select=0x158 | +0x3d 2
+name-101-none/raw0                   multisig 0xf:0x158 | two-hop=none classifier=0 select=0x158 | +0x3d 2
+name-101-none/raw0                   nested   0xf:0x158 | two-hop=none classifier=0 select=0x158 | +0x3d 2
+name-101-none/raw0                   router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+name-101-schema/raw0                 central  0xf:0x158 | two-hop=none select=0x158 | +0x3d 2
+name-101-schema/raw0                 multisig 0xf:0x158 | two-hop=none classifier=0 select=0x158 | +0x3d 2
+name-101-schema/raw0                 nested   0xf:0x158 | two-hop=none classifier=0 select=0x158 | +0x3d 2
+name-101-schema/raw0                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+row-flag1-unset/raw1                 central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+row-flag1-unset/raw1                 multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+row-flag1-unset/raw1                 nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+row-flag1-unset/raw1                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+row-flag1-same/raw1                  central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+row-flag1-same/raw1                  multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+row-flag1-same/raw1                  nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+row-flag1-same/raw1                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 0
+row-flag1-other/raw1                 central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+row-flag1-other/raw1                 multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+row-flag1-other/raw1                 nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+row-flag1-other/raw1                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 1
+row-flag0-unset/raw1                 central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+row-flag0-unset/raw1                 multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+row-flag0-unset/raw1                 nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+row-flag0-unset/raw1                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+row-flag0-other/raw1                 central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+row-flag0-other/raw1                 multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+row-flag0-other/raw1                 nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+row-flag0-other/raw1                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 0
+main-unset/raw1                      central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+main-unset/raw1                      multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+main-unset/raw1                      nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+main-unset/raw1                      router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+row-no-account/raw1                  central  0xf:0x36 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+row-no-account/raw1                  multisig 0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+row-no-account/raw1                  nested   0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+row-no-account/raw1                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d -
+row-schema0/raw1                     central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+row-schema0/raw1                     multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+row-schema0/raw1                     nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+row-schema0/raw1                     router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+row0-schema1/raw1                    central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+row0-schema1/raw1                    multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+row0-schema1/raw1                    nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+row0-schema1/raw1                    router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-none/raw1                        central  0xf:0x156 | two-hop=none select=0x156 | +0x3d 2
+new-none/raw1                        multisig 0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d 2
+new-none/raw1                        nested   0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d 2
+new-none/raw1                        router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-none-no-account/raw1             central  0xf:0x156 | two-hop=none select=0x156 | +0x3d -
+new-none-no-account/raw1             multisig 0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d -
+new-none-no-account/raw1             nested   0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d -
+new-none-no-account/raw1             router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d -
+new-schema0-unset/raw1               central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+new-schema0-unset/raw1               multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+new-schema0-unset/raw1               nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+new-schema0-unset/raw1               router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-schema1-unset/raw1               central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+new-schema1-unset/raw1               multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+new-schema1-unset/raw1               nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+new-schema1-unset/raw1               router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-schema0-same/raw1                central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 1
+new-schema0-same/raw1                multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 1
+new-schema0-same/raw1                nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 1
+new-schema0-same/raw1                router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 1
+new-schema1-same/raw1                central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+new-schema1-same/raw1                multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+new-schema1-same/raw1                nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+new-schema1-same/raw1                router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 0
+new-schema0-other/raw1               central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+new-schema0-other/raw1               multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+new-schema0-other/raw1               nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 0
+new-schema0-other/raw1               router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 0
+new-schema1-other/raw1               central  0xf:0x1a0 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+new-schema1-other/raw1               multisig 0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+new-schema1-other/raw1               nested   0xf:0x1a0 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a0 | +0x3d 1
+new-schema1-other/raw1               router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 1
+new-schema-no-account/raw1           central  0xf:0x36 | two-hop=none select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+new-schema-no-account/raw1           multisig 0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+new-schema-no-account/raw1           nested   0xf:0x36 | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x36 | +0x3d -
+new-schema-no-account/raw1           router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d -
+new-schema-system-user/raw1          central  adapter: rdi=out rsi=value rdx=S rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d -
+new-schema-system-user/raw1          multisig adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d -
+new-schema-system-user/raw1          nested   adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d -
+new-schema-system-user/raw1          router   adapter: rdi=router frame rsi=inner+8 rdx=S rcx=state | clock adapter | +0x3d -
+new-schema-alias/raw1                central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+new-schema-alias/raw1                multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+new-schema-alias/raw1                nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+new-schema-alias/raw1                router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+new-schema-set/raw1                  central  0xf:0x120 | two-hop=none set:identity | +0x3d 2
+new-schema-set/raw1                  multisig 0xf:0x120 | two-hop=none classifier=0 set:identity | +0x3d 2
+new-schema-set/raw1                  nested   0xf:0x120 | two-hop=none classifier=0 set:identity | +0x3d 2
+new-schema-set/raw1                  router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+name-100-new-schema/raw1             central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+name-100-new-schema/raw1             multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+name-100-new-schema/raw1             nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+name-100-new-schema/raw1             router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+name-101-none/raw1                   central  0xf:0x158 | two-hop=none select=0x158 | +0x3d 2
+name-101-none/raw1                   multisig 0xf:0x158 | two-hop=none classifier=0 select=0x158 | +0x3d 2
+name-101-none/raw1                   nested   0xf:0x158 | two-hop=none classifier=0 select=0x158 | +0x3d 2
+name-101-none/raw1                   router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+name-101-schema/raw1                 central  0xf:0x158 | two-hop=none select=0x158 | +0x3d 2
+name-101-schema/raw1                 multisig 0xf:0x158 | two-hop=none classifier=0 select=0x158 | +0x3d 2
+name-101-schema/raw1                 nested   0xf:0x158 | two-hop=none classifier=0 select=0x158 | +0x3d 2
+name-101-schema/raw1                 router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+raw17-row-flag1-unset/raw17          central  adapter: rdi=out rsi=value rdx=Z rcx=state | two-hop=none select=0x1a2 check1=0x1a2 check2=0x1a2 adapter | +0x3d 0
+raw17-row-flag1-unset/raw17          multisig adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock adapter | +0x3d 0
+raw17-row-flag1-unset/raw17          nested   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | two-hop=none classifier=0 select=0x1a2 check1=0x1a2 check2=0x1a2 router clock router clock adapter | +0x3d 0
+raw17-row-flag1-unset/raw17          router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+raw17-new-word8-not-none/raw17       central  0xf:0x156 | two-hop=none select=0x156 | +0x3d 2
+raw17-new-word8-not-none/raw17       multisig 0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d 2
+raw17-new-word8-not-none/raw17       nested   0xf:0x156 | two-hop=none classifier=0 select=0x156 | +0x3d 2
+raw17-new-word8-not-none/raw17       router   adapter: rdi=router frame rsi=inner+8 rdx=Z rcx=state | clock adapter | +0x3d 2
+central and multisig outcomes, check users and +0x3d equal on 50/50 vectors
+central and nested outcomes, check users and +0x3d equal on 50/50 vectors
+raw 0 and raw 1 records equal (after the label) on 24 vectors x 4 modes
+router from its own entry reaches the adapter on 50/50 vectors
+control flag byte +0x3d -> +0x3e (0x29485a6)                   20/100 records change
+control Some-schema test jno -> jo (0x2948543)                 48/100 records change
+control raw 0/1 name bound 0x65 -> 0x66 (0x2948068)            8/100 records change
+control selection entry 0 -> raw 17 arm 0x29481e7              20/100 records change
+control row flag setne -> sete (0x2948314)                     15/50 records change
+OK

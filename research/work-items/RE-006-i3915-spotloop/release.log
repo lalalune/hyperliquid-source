@@ -1,0 +1,14 @@
+RE-006 #3915 spot maker result, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+engine calls 0x5909953 0x59116b3 sdallocx 0x64df4a0 -> 0x635de30
+16 units 232 one unit twice 195 raw 180 RELA 5 placed 195 masked after placement 0
+corruption rejected 195 source flips 15 RELA edits, removal, wrong slot, truncation
+release cases 2160 deallocations 2112 instructions 49 jumps rejected 9
+verified release.json release.bin ob-spotloop.json

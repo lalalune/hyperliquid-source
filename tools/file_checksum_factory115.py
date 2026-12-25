@@ -59,6 +59,12 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 TARGET = ROOT / "artifacts" / "node" / "115" / "hl-node"
 DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 PACKET = ROOT / 'research' / 'work-items' / 're-002-node115-file-checksum-factory-115'
@@ -121,12 +127,14 @@ for pos in range(18):
 
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
+    _require_fields('DIGEST', 'hashlib')
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
 
 
 def unique_sections(data):
+    _require_fields('sections')
     secs = sections(data)
     seen = {}
     for sec in secs:
@@ -167,6 +175,7 @@ def name_matches_model(name):
     18 creates only when both 8-byte words and the trailing 2 bytes
     equal the immediates; any other length returns null.
     """
+    _require_fields('NAME_LENGTH', 'TAIL', 'WORD0', 'WORD1', '_exact_name', 'struct')
     name = _exact_name(name)
     if len(name) == 0:
         return True
@@ -182,6 +191,7 @@ def name_matches_model(name):
 
 def name_matches_reference(name):
     """Independent reference: plain length + equality check."""
+    _require_fields('EXPECTED_NAME', '_exact_name')
     name = _exact_name(name)
     if len(name) == 0:
         return True
@@ -190,6 +200,7 @@ def name_matches_reference(name):
 
 def create(name):
     """Model of CreateFileChecksumGenerator: True iff a generator is made."""
+    _require_fields('name_matches_model')
     return name_matches_model(name)
 
 
@@ -200,6 +211,7 @@ def init_object():
     (0x64d7960 + 0x10), crc_ = 0, string pointer = object+0x20 (SSO),
     string length = 0, first SSO byte = 0.
     """
+    _require_fields('OBJECT_SIZE', 'VTABLE_ADDRESS_POINT')
     return {
         'vptr': VTABLE_ADDRESS_POINT,
         'crc_u32_at_0x8': 0,
@@ -211,6 +223,7 @@ def init_object():
 
 
 def window_hashes(data, secs):
+    _require_fields('WINDOWS', 'file_offset', 'hashlib')
     out = {}
     for label, start, end in WINDOWS:
         off = file_offset(secs, start, end - start)
@@ -219,12 +232,14 @@ def window_hashes(data, secs):
 
 
 def body_hash(data, secs, start, end):
+    _require_fields('file_offset', 'hashlib')
     off = file_offset(secs, start, end - start)
     return hashlib.sha256(data[off:off + (end - start)]).hexdigest()
 
 
 def fde_extent(data, start):
     """Return the .eh_frame extent starting at start, or None."""
+    _require_fields('eh_frame_records')
     _, fdes = eh_frame_records(data)
     for rec in fdes:
         if rec['start'] == start:
@@ -234,6 +249,7 @@ def fde_extent(data, start):
 
 def verify(data):
     """Authenticate the binary and check every pinned byte of the packet."""
+    _require_fields('CENSUS_BODY', 'EXPECTED_NAME', 'FUNCTION_END', 'FUNCTION_START', 'NEW_PLT', 'NEW_PLT_END', 'TAIL', 'WORD0', 'WORD1', 'authenticate', 'body_hash', 'create', 'fde_extent', 'struct', 'unique_sections', 'window_hashes')
     authenticate(data)
     secs = unique_sections(data)
     if secs['.text']['address'] != 0x1419300 or secs['.rodata']['address'] != 0x430400:
@@ -269,6 +285,7 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     SSO boundary and longer inputs) with random bytes, plus mutations
     of the expected name at a random position.
     """
+    _require_fields('EXPECTED_NAME', 'STRUCTURED_NAMES', 'random')
     rng = random.Random(seed)
     cases = list(STRUCTURED_NAMES)
     while len(cases) < count:
@@ -295,6 +312,7 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases):
     """Run the model against the independent reference; return rows."""
+    _require_fields('OBJECT_SIZE', 'VTABLE_ADDRESS_POINT', 'create', 'init_object', 'name_matches_reference')
     rows = []
     for name in cases:
         out = create(name)
@@ -314,6 +332,7 @@ def run_cases(cases):
 
 
 def case_aggregate(rows):
+    _require_fields('hashlib', 'struct')
     hasher = hashlib.sha256()
     for name, created in rows:
         hasher.update(struct.pack('<Q', len(name)))
@@ -324,6 +343,7 @@ def case_aggregate(rows):
 
 def generate(data, dest):
     """Write the evidence packet files into dest (deterministic)."""
+    _require_fields('CASE_SEED', 'DIGEST', 'EXPECTED_NAME', 'FUNCTION_END', 'FUNCTION_START', 'NAME_LENGTH', 'NEW_PLT', 'NEW_PLT_END', 'OBJECT_SIZE', 'Path', 'VTABLE_ADDRESS_POINT', 'WINDOWS', 'case_aggregate', 'create', 'generate_cases', 'init_object', 'json', 'run_cases', 'verify')
     checked = verify(data)
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)

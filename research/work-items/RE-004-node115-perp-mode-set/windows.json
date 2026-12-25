@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-perp-mode-set",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_assets_modeset_l1] codegen-units=256 (base crate default 16); tikv-jemallocator 0.6.0 global allocator from src/node115-risk-spot-keyed-refresh/vendor; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 1,
+    "unique_bodies": 1,
+    "bytes": 758,
+    "raw_equal_bytes": 695,
+    "relocation_bytes": 72,
+    "non_relocation_bytes": 686,
+    "bodies_bin_sha256": "e5db3f64e8e152ae55f2d9fb92ff694242f1ddb00d4a58eab485c67cce3f7905"
+  },
+  "windows": [
+    {
+      "id": "node115-fp-assets-perp-mode-set-4472ba0",
+      "label": "perp asset mode setter: if the asset entry of the 0x44789d0 map is present and empty, store mode (<= 6) at universe[asset % 10000] +0x1d of dex asset / 10000; errors 0x41/0x64 dropped (RE-004 reconstruction)",
+      "component": "assets",
+      "target": "node115",
+      "start": 71773088,
+      "end": 71773846,
+      "target_body_sha256": "fd5cbc6af185af32ae602413e8d4eb387fa877414ba8fbece36872daee6733b5",
+      "source": {
+        "path": "research/work-items/RE-004-node115-perp-mode-set/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "e5db3f64e8e152ae55f2d9fb92ff694242f1ddb00d4a58eab485c67cce3f7905"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-perp-mode-set)",
+      "evidence": "research/work-items/RE-004-node115-perp-mode-set/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-perp-mode-set/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 36,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 178,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 344,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 369,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 539,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 550,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 583,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 594,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 625,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 655,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 663,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 682,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 713,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 721,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 727,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 740,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 748,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 754,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-fp-assets-perp-mode-set-4472ba0",
+      "start_hex": "0x4472ba0",
+      "end_hex": "0x4472e96",
+      "lead": "no Location of its own; referenced only through GOT slot 0x64e6ba0; callee 0x44789d0 (unregistered); writes the perp universe row",
+      "compiled_symbol": "_ZN20hl_assets_modeset_l14mode16set_mode_4472ba017h672354b9d00bbff6E",
+      "bytes": 758,
+      "raw_equal_bytes": 695,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 686,
+      "relocation_count": 18,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        36,
+        37,
+        38,
+        39,
+        178,
+        179,
+        180,
+        344,
+        345,
+        346,
+        369,
+        370,
+        371,
+        372,
+        539,
+        540,
+        541,
+        550,
+        551,
+        552,
+        583,
+        584,
+        585,
+        594,
+        595,
+        596,
+        625,
+        626,
+        627,
+        628,
+        655,
+        656,
+        657,
+        663,
+        664,
+        665,
+        666,
+        682,
+        683,
+        684,
+        713,
+        714,
+        715,
+        716,
+        721,
+        722,
+        723,
+        724,
+        727,
+        728,
+        729,
+        730,
+        740,
+        741,
+        742,
+        748,
+        749,
+        750,
+        751,
+        754,
+        755,
+        756,
+        757
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

@@ -612,5 +612,44 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected bytes: checked fact"):
             TOOL_MOD.expect(b"x", b"y", "checked fact")
 
+
+class DeletedFieldControls(_ut.TestCase):
+    def _image(self):
+        img = TOOL_MOD.Image.__new__(TOOL_MOD.Image)
+        img.data = b"12345678"
+        img.secs = [{"name": ".text", "type": 1, "flags": 4,
+                     "address": 0x1000, "size": 8, "offset": 0}]
+        img.functions = {"r": ({"start": 0x1000, "end": 0x1008}, "x")}
+        img.relocations = []
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().read(0x1000, 8), b"12345678")
+        self.assertEqual(self._image().owner(0x1000, 0x1008)[0], "r")
+        for field in ("data", "secs"):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                img.read(0x1000, 8)
+        img = self._image()
+        del img.functions
+        with self.assertRaises(ValueError):
+            img.owner(0x1000, 0x1008)
+        img = self._image()
+        del img.relocations
+        with self.assertRaises(ValueError):
+            img.indirect(0x1000)
+
+
+class RequireSurrogate2245Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2245(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import re010_claim_rewards_115 as _mod2245
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2245.require(ok, '\ud800')
+        _mod2245.require(True, 'checked fact')
+
 if __name__ == "__main__":
     _ut.main()

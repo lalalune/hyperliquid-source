@@ -1,0 +1,625 @@
+{
+  "node115": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": 2,
+  "rust": "2e05dcebf06618a25022017e1acdbd009da8e373d2e55144de995c6edb260560",
+  "object": "0abce738892f47ff53a68742dc6dd1c4d05cc5e10deebab57a8ad4260e65ecac",
+  "compiled": "a68431dafc3ea79ecc7641b371fdef73cca6769fbe20a95d9d15f1cca9c980a2",
+  "listing": "\no:     file format elf64-x86-64\n\n\nDisassembly of section .text.packed:\n\n0000000000000000 <packed>:\n   0:\t0f b7 cf             \tmovzwl %di,%ecx\n   3:\t31 c0                \txor    %eax,%eax\n   5:\t81 f9 dc 02 00 00    \tcmp    $0x2dc,%ecx\n   b:\t77 10                \tja     1d <packed+0x1d>\n   d:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 14 <packed+0x14>\n\t\t\t10: R_X86_64_PC32\t.rodata.ordinal-0x4\n  14:\t0f b6 04 01          \tmovzbl (%rcx,%rax,1),%eax\n  18:\t01 c8                \tadd    %ecx,%eax\n  1a:\tc1 e8 06             \tshr    $0x6,%eax\n  1d:\tc3                   \tret\n",
+  "calendar_days": 731,
+  "rejected_data_controls": 30,
+  "rejected_wrong_copy": 36,
+  "windows": [
+    {
+      "fde": [
+        "0x150e1d0",
+        "0x1511b01",
+        "0x104bd30"
+      ],
+      "address": 4611221,
+      "size": 733,
+      "target_body_sha256": "a68431dafc3ea79ecc7641b371fdef73cca6769fbe20a95d9d15f1cca9c980a2",
+      "sites": [
+        {
+          "va": "0x150ea59",
+          "dest": 4611221,
+          "pc32": "3572f5fe",
+          "trace": [
+            "150ea4e 3ddc020000 cmp eax, 0x2dc",
+            "150ea53 0f87e42f0000 ja 0x1511a3d",
+            "150ea59 488d0d3572f5fe lea rcx, [rip - 0x10a8dcb]",
+            "150ea60 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "150ea64 01c1 add ecx, eax",
+            "150ea66 89c8 mov eax, ecx",
+            "150ea68 c1e806 shr eax, 6",
+            "150ea6b 0f84e92f0000 je 0x1511a5a"
+          ]
+        },
+        {
+          "va": "0x150ed3e",
+          "dest": 4611221,
+          "pc32": "506ff5fe",
+          "trace": [
+            "150ed33 3ddc020000 cmp eax, 0x2dc",
+            "150ed38 0f87ff2c0000 ja 0x1511a3d",
+            "150ed3e 488d0d506ff5fe lea rcx, [rip - 0x10a90b0]",
+            "150ed45 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "150ed49 01c1 add ecx, eax",
+            "150ed4b 89c8 mov eax, ecx",
+            "150ed4d c1e806 shr eax, 6",
+            "150ed50 0f84042d0000 je 0x1511a5a"
+          ]
+        },
+        {
+          "va": "0x150f1df",
+          "dest": 4611221,
+          "pc32": "af6af5fe",
+          "trace": [
+            "150f1d4 3ddc020000 cmp eax, 0x2dc",
+            "150f1d9 0f875e280000 ja 0x1511a3d",
+            "150f1df 488d0daf6af5fe lea rcx, [rip - 0x10a9551]",
+            "150f1e6 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "150f1eb 4101c6 add r14d, eax",
+            "150f1ee 4489f3 mov ebx, r14d",
+            "150f1f1 d1eb shr ebx, 1",
+            "150f1f3 83e31f and ebx, 0x1f"
+          ]
+        },
+        {
+          "va": "0x150f719",
+          "dest": 4611221,
+          "pc32": "7565f5fe",
+          "trace": [
+            "150f70e 3ddc020000 cmp eax, 0x2dc",
+            "150f713 0f8724230000 ja 0x1511a3d",
+            "150f719 488d0d7565f5fe lea rcx, [rip - 0x10a9a8b]",
+            "150f720 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "150f725 4402b4245c010000 add r14b, byte ptr [rsp + 0x15c]",
+            "150f72d 41d0ee shr r14b, 1",
+            "150f730 4180e61f and r14b, 0x1f",
+            "150f734 410fb6c6 movzx eax, r14b"
+          ]
+        },
+        {
+          "va": "0x150f9cd",
+          "dest": 4611221,
+          "pc32": "c162f5fe",
+          "trace": [
+            "150f9c2 3ddd020000 cmp eax, 0x2dd",
+            "150f9c7 0f8370200000 jae 0x1511a3d",
+            "150f9cd 488d0dc162f5fe lea rcx, [rip - 0x10a9d3f]",
+            "150f9d4 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "150f9d9 4101c6 add r14d, eax",
+            "150f9dc 4181fe7f020000 cmp r14d, 0x27f",
+            "150f9e3 7712 ja 0x150f9f7",
+            "150f9e5 83fb02 cmp ebx, 2"
+          ]
+        },
+        {
+          "va": "0x150fcc6",
+          "dest": 4611221,
+          "pc32": "c85ff5fe",
+          "trace": [
+            "150fcbb 3ddc020000 cmp eax, 0x2dc",
+            "150fcc0 0f87771d0000 ja 0x1511a3d",
+            "150fcc6 488d0dc85ff5fe lea rcx, [rip - 0x10aa038]",
+            "150fccd 0fb61c08 movzx ebx, byte ptr [rax + rcx]",
+            "150fcd1 01c3 add ebx, eax",
+            "150fcd3 89d8 mov eax, ebx",
+            "150fcd5 c1e806 shr eax, 6",
+            "150fcd8 8d48f6 lea ecx, [rax - 0xa]"
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x17514e0",
+        "0x1754e11",
+        "0x107f8ec"
+      ],
+      "address": 4720826,
+      "size": 733,
+      "target_body_sha256": "a68431dafc3ea79ecc7641b371fdef73cca6769fbe20a95d9d15f1cca9c980a2",
+      "sites": [
+        {
+          "va": "0x1751d69",
+          "dest": 4720826,
+          "pc32": "4aebd2fe",
+          "trace": [
+            "1751d5e 3ddc020000 cmp eax, 0x2dc",
+            "1751d63 0f87e42f0000 ja 0x1754d4d",
+            "1751d69 488d0d4aebd2fe lea rcx, [rip - 0x12d14b6]",
+            "1751d70 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "1751d74 01c1 add ecx, eax",
+            "1751d76 89c8 mov eax, ecx",
+            "1751d78 c1e806 shr eax, 6",
+            "1751d7b 0f84e92f0000 je 0x1754d6a"
+          ]
+        },
+        {
+          "va": "0x175204e",
+          "dest": 4720826,
+          "pc32": "65e8d2fe",
+          "trace": [
+            "1752043 3ddc020000 cmp eax, 0x2dc",
+            "1752048 0f87ff2c0000 ja 0x1754d4d",
+            "175204e 488d0d65e8d2fe lea rcx, [rip - 0x12d179b]",
+            "1752055 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "1752059 01c1 add ecx, eax",
+            "175205b 89c8 mov eax, ecx",
+            "175205d c1e806 shr eax, 6",
+            "1752060 0f84042d0000 je 0x1754d6a"
+          ]
+        },
+        {
+          "va": "0x17524ef",
+          "dest": 4720826,
+          "pc32": "c4e3d2fe",
+          "trace": [
+            "17524e4 3ddc020000 cmp eax, 0x2dc",
+            "17524e9 0f875e280000 ja 0x1754d4d",
+            "17524ef 488d0dc4e3d2fe lea rcx, [rip - 0x12d1c3c]",
+            "17524f6 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "17524fb 4101c6 add r14d, eax",
+            "17524fe 4489f3 mov ebx, r14d",
+            "1752501 d1eb shr ebx, 1",
+            "1752503 83e31f and ebx, 0x1f"
+          ]
+        },
+        {
+          "va": "0x1752a29",
+          "dest": 4720826,
+          "pc32": "8aded2fe",
+          "trace": [
+            "1752a1e 3ddc020000 cmp eax, 0x2dc",
+            "1752a23 0f8724230000 ja 0x1754d4d",
+            "1752a29 488d0d8aded2fe lea rcx, [rip - 0x12d2176]",
+            "1752a30 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "1752a35 4402b4245c010000 add r14b, byte ptr [rsp + 0x15c]",
+            "1752a3d 41d0ee shr r14b, 1",
+            "1752a40 4180e61f and r14b, 0x1f",
+            "1752a44 410fb6c6 movzx eax, r14b"
+          ]
+        },
+        {
+          "va": "0x1752cdd",
+          "dest": 4720826,
+          "pc32": "d6dbd2fe",
+          "trace": [
+            "1752cd2 3ddd020000 cmp eax, 0x2dd",
+            "1752cd7 0f8370200000 jae 0x1754d4d",
+            "1752cdd 488d0dd6dbd2fe lea rcx, [rip - 0x12d242a]",
+            "1752ce4 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "1752ce9 4101c6 add r14d, eax",
+            "1752cec 4181fe7f020000 cmp r14d, 0x27f",
+            "1752cf3 7712 ja 0x1752d07",
+            "1752cf5 83fb02 cmp ebx, 2"
+          ]
+        },
+        {
+          "va": "0x1752fd6",
+          "dest": 4720826,
+          "pc32": "ddd8d2fe",
+          "trace": [
+            "1752fcb 3ddc020000 cmp eax, 0x2dc",
+            "1752fd0 0f87771d0000 ja 0x1754d4d",
+            "1752fd6 488d0dddd8d2fe lea rcx, [rip - 0x12d2723]",
+            "1752fdd 0fb61c08 movzx ebx, byte ptr [rax + rcx]",
+            "1752fe1 01c3 add ebx, eax",
+            "1752fe3 89d8 mov eax, ebx",
+            "1752fe5 c1e806 shr eax, 6",
+            "1752fe8 8d48f6 lea ecx, [rax - 0xa]"
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x2e41fb0",
+        "0x2e458e1",
+        "0x11b3208"
+      ],
+      "address": 6388013,
+      "size": 733,
+      "target_body_sha256": "a68431dafc3ea79ecc7641b371fdef73cca6769fbe20a95d9d15f1cca9c980a2",
+      "sites": [
+        {
+          "va": "0x2e42839",
+          "dest": 6388013,
+          "pc32": "ed507dfd",
+          "trace": [
+            "2e4282e 3ddc020000 cmp eax, 0x2dc",
+            "2e42833 0f87e42f0000 ja 0x2e4581d",
+            "2e42839 488d0ded507dfd lea rcx, [rip - 0x282af13]",
+            "2e42840 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "2e42844 01c1 add ecx, eax",
+            "2e42846 89c8 mov eax, ecx",
+            "2e42848 c1e806 shr eax, 6",
+            "2e4284b 0f84e92f0000 je 0x2e4583a"
+          ]
+        },
+        {
+          "va": "0x2e42b1e",
+          "dest": 6388013,
+          "pc32": "084e7dfd",
+          "trace": [
+            "2e42b13 3ddc020000 cmp eax, 0x2dc",
+            "2e42b18 0f87ff2c0000 ja 0x2e4581d",
+            "2e42b1e 488d0d084e7dfd lea rcx, [rip - 0x282b1f8]",
+            "2e42b25 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "2e42b29 01c1 add ecx, eax",
+            "2e42b2b 89c8 mov eax, ecx",
+            "2e42b2d c1e806 shr eax, 6",
+            "2e42b30 0f84042d0000 je 0x2e4583a"
+          ]
+        },
+        {
+          "va": "0x2e42fbf",
+          "dest": 6388013,
+          "pc32": "67497dfd",
+          "trace": [
+            "2e42fb4 3ddc020000 cmp eax, 0x2dc",
+            "2e42fb9 0f875e280000 ja 0x2e4581d",
+            "2e42fbf 488d0d67497dfd lea rcx, [rip - 0x282b699]",
+            "2e42fc6 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "2e42fcb 4101c6 add r14d, eax",
+            "2e42fce 4489f3 mov ebx, r14d",
+            "2e42fd1 d1eb shr ebx, 1",
+            "2e42fd3 83e31f and ebx, 0x1f"
+          ]
+        },
+        {
+          "va": "0x2e434f9",
+          "dest": 6388013,
+          "pc32": "2d447dfd",
+          "trace": [
+            "2e434ee 3ddc020000 cmp eax, 0x2dc",
+            "2e434f3 0f8724230000 ja 0x2e4581d",
+            "2e434f9 488d0d2d447dfd lea rcx, [rip - 0x282bbd3]",
+            "2e43500 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "2e43505 4402b4245c010000 add r14b, byte ptr [rsp + 0x15c]",
+            "2e4350d 41d0ee shr r14b, 1",
+            "2e43510 4180e61f and r14b, 0x1f",
+            "2e43514 410fb6c6 movzx eax, r14b"
+          ]
+        },
+        {
+          "va": "0x2e437ad",
+          "dest": 6388013,
+          "pc32": "79417dfd",
+          "trace": [
+            "2e437a2 3ddd020000 cmp eax, 0x2dd",
+            "2e437a7 0f8370200000 jae 0x2e4581d",
+            "2e437ad 488d0d79417dfd lea rcx, [rip - 0x282be87]",
+            "2e437b4 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "2e437b9 4101c6 add r14d, eax",
+            "2e437bc 4181fe7f020000 cmp r14d, 0x27f",
+            "2e437c3 7712 ja 0x2e437d7",
+            "2e437c5 83fb02 cmp ebx, 2"
+          ]
+        },
+        {
+          "va": "0x2e43aa6",
+          "dest": 6388013,
+          "pc32": "803e7dfd",
+          "trace": [
+            "2e43a9b 3ddc020000 cmp eax, 0x2dc",
+            "2e43aa0 0f87771d0000 ja 0x2e4581d",
+            "2e43aa6 488d0d803e7dfd lea rcx, [rip - 0x282c180]",
+            "2e43aad 0fb61c08 movzx ebx, byte ptr [rax + rcx]",
+            "2e43ab1 01c3 add ebx, eax",
+            "2e43ab3 89d8 mov eax, ebx",
+            "2e43ab5 c1e806 shr eax, 6",
+            "2e43ab8 8d48f6 lea ecx, [rax - 0xa]"
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x41cae90",
+        "0x41ce7c1",
+        "0x1296484"
+      ],
+      "address": 8153168,
+      "size": 733,
+      "target_body_sha256": "a68431dafc3ea79ecc7641b371fdef73cca6769fbe20a95d9d15f1cca9c980a2",
+      "sites": [
+        {
+          "va": "0x41cb719",
+          "dest": 8153168,
+          "pc32": "30b15ffc",
+          "trace": [
+            "41cb70e 3ddc020000 cmp eax, 0x2dc",
+            "41cb713 0f87e42f0000 ja 0x41ce6fd",
+            "41cb719 488d0d30b15ffc lea rcx, [rip - 0x3a04ed0]",
+            "41cb720 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "41cb724 01c1 add ecx, eax",
+            "41cb726 89c8 mov eax, ecx",
+            "41cb728 c1e806 shr eax, 6",
+            "41cb72b 0f84e92f0000 je 0x41ce71a"
+          ]
+        },
+        {
+          "va": "0x41cb9fe",
+          "dest": 8153168,
+          "pc32": "4bae5ffc",
+          "trace": [
+            "41cb9f3 3ddc020000 cmp eax, 0x2dc",
+            "41cb9f8 0f87ff2c0000 ja 0x41ce6fd",
+            "41cb9fe 488d0d4bae5ffc lea rcx, [rip - 0x3a051b5]",
+            "41cba05 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "41cba09 01c1 add ecx, eax",
+            "41cba0b 89c8 mov eax, ecx",
+            "41cba0d c1e806 shr eax, 6",
+            "41cba10 0f84042d0000 je 0x41ce71a"
+          ]
+        },
+        {
+          "va": "0x41cbe9f",
+          "dest": 8153168,
+          "pc32": "aaa95ffc",
+          "trace": [
+            "41cbe94 3ddc020000 cmp eax, 0x2dc",
+            "41cbe99 0f875e280000 ja 0x41ce6fd",
+            "41cbe9f 488d0daaa95ffc lea rcx, [rip - 0x3a05656]",
+            "41cbea6 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "41cbeab 4101c6 add r14d, eax",
+            "41cbeae 4489f3 mov ebx, r14d",
+            "41cbeb1 d1eb shr ebx, 1",
+            "41cbeb3 83e31f and ebx, 0x1f"
+          ]
+        },
+        {
+          "va": "0x41cc3d9",
+          "dest": 8153168,
+          "pc32": "70a45ffc",
+          "trace": [
+            "41cc3ce 3ddc020000 cmp eax, 0x2dc",
+            "41cc3d3 0f8724230000 ja 0x41ce6fd",
+            "41cc3d9 488d0d70a45ffc lea rcx, [rip - 0x3a05b90]",
+            "41cc3e0 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "41cc3e5 4402b4245c010000 add r14b, byte ptr [rsp + 0x15c]",
+            "41cc3ed 41d0ee shr r14b, 1",
+            "41cc3f0 4180e61f and r14b, 0x1f",
+            "41cc3f4 410fb6c6 movzx eax, r14b"
+          ]
+        },
+        {
+          "va": "0x41cc68d",
+          "dest": 8153168,
+          "pc32": "bca15ffc",
+          "trace": [
+            "41cc682 3ddd020000 cmp eax, 0x2dd",
+            "41cc687 0f8370200000 jae 0x41ce6fd",
+            "41cc68d 488d0dbca15ffc lea rcx, [rip - 0x3a05e44]",
+            "41cc694 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "41cc699 4101c6 add r14d, eax",
+            "41cc69c 4181fe7f020000 cmp r14d, 0x27f",
+            "41cc6a3 7712 ja 0x41cc6b7",
+            "41cc6a5 83fb02 cmp ebx, 2"
+          ]
+        },
+        {
+          "va": "0x41cc986",
+          "dest": 8153168,
+          "pc32": "c39e5ffc",
+          "trace": [
+            "41cc97b 3ddc020000 cmp eax, 0x2dc",
+            "41cc980 0f87771d0000 ja 0x41ce6fd",
+            "41cc986 488d0dc39e5ffc lea rcx, [rip - 0x3a0613d]",
+            "41cc98d 0fb61c08 movzx ebx, byte ptr [rax + rcx]",
+            "41cc991 01c3 add ebx, eax",
+            "41cc993 89d8 mov eax, ebx",
+            "41cc995 c1e806 shr eax, 6",
+            "41cc998 8d48f6 lea ecx, [rax - 0xa]"
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x473c830",
+        "0x4740161",
+        "0x12c3b20"
+      ],
+      "address": 8254640,
+      "size": 733,
+      "target_body_sha256": "a68431dafc3ea79ecc7641b371fdef73cca6769fbe20a95d9d15f1cca9c980a2",
+      "sites": [
+        {
+          "va": "0x473d0b9",
+          "dest": 8254640,
+          "pc32": "f0230afc",
+          "trace": [
+            "473d0ae 3ddc020000 cmp eax, 0x2dc",
+            "473d0b3 0f87e42f0000 ja 0x474009d",
+            "473d0b9 488d0df0230afc lea rcx, [rip - 0x3f5dc10]",
+            "473d0c0 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "473d0c4 01c1 add ecx, eax",
+            "473d0c6 89c8 mov eax, ecx",
+            "473d0c8 c1e806 shr eax, 6",
+            "473d0cb 0f84e92f0000 je 0x47400ba"
+          ]
+        },
+        {
+          "va": "0x473d39e",
+          "dest": 8254640,
+          "pc32": "0b210afc",
+          "trace": [
+            "473d393 3ddc020000 cmp eax, 0x2dc",
+            "473d398 0f87ff2c0000 ja 0x474009d",
+            "473d39e 488d0d0b210afc lea rcx, [rip - 0x3f5def5]",
+            "473d3a5 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "473d3a9 01c1 add ecx, eax",
+            "473d3ab 89c8 mov eax, ecx",
+            "473d3ad c1e806 shr eax, 6",
+            "473d3b0 0f84042d0000 je 0x47400ba"
+          ]
+        },
+        {
+          "va": "0x473d83f",
+          "dest": 8254640,
+          "pc32": "6a1c0afc",
+          "trace": [
+            "473d834 3ddc020000 cmp eax, 0x2dc",
+            "473d839 0f875e280000 ja 0x474009d",
+            "473d83f 488d0d6a1c0afc lea rcx, [rip - 0x3f5e396]",
+            "473d846 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "473d84b 4101c6 add r14d, eax",
+            "473d84e 4489f3 mov ebx, r14d",
+            "473d851 d1eb shr ebx, 1",
+            "473d853 83e31f and ebx, 0x1f"
+          ]
+        },
+        {
+          "va": "0x473dd79",
+          "dest": 8254640,
+          "pc32": "30170afc",
+          "trace": [
+            "473dd6e 3ddc020000 cmp eax, 0x2dc",
+            "473dd73 0f8724230000 ja 0x474009d",
+            "473dd79 488d0d30170afc lea rcx, [rip - 0x3f5e8d0]",
+            "473dd80 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "473dd85 4402b4245c010000 add r14b, byte ptr [rsp + 0x15c]",
+            "473dd8d 41d0ee shr r14b, 1",
+            "473dd90 4180e61f and r14b, 0x1f",
+            "473dd94 410fb6c6 movzx eax, r14b"
+          ]
+        },
+        {
+          "va": "0x473e02d",
+          "dest": 8254640,
+          "pc32": "7c140afc",
+          "trace": [
+            "473e022 3ddd020000 cmp eax, 0x2dd",
+            "473e027 0f8370200000 jae 0x474009d",
+            "473e02d 488d0d7c140afc lea rcx, [rip - 0x3f5eb84]",
+            "473e034 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "473e039 4101c6 add r14d, eax",
+            "473e03c 4181fe7f020000 cmp r14d, 0x27f",
+            "473e043 7712 ja 0x473e057",
+            "473e045 83fb02 cmp ebx, 2"
+          ]
+        },
+        {
+          "va": "0x473e326",
+          "dest": 8254640,
+          "pc32": "83110afc",
+          "trace": [
+            "473e31b 3ddc020000 cmp eax, 0x2dc",
+            "473e320 0f87771d0000 ja 0x474009d",
+            "473e326 488d0d83110afc lea rcx, [rip - 0x3f5ee7d]",
+            "473e32d 0fb61c08 movzx ebx, byte ptr [rax + rcx]",
+            "473e331 01c3 add ebx, eax",
+            "473e333 89d8 mov eax, ebx",
+            "473e335 c1e806 shr eax, 6",
+            "473e338 8d48f6 lea ecx, [rax - 0xa]"
+          ]
+        }
+      ]
+    },
+    {
+      "fde": [
+        "0x4ee55d0",
+        "0x4ee8f01",
+        "0x1308ab4"
+      ],
+      "address": 9538284,
+      "size": 733,
+      "target_body_sha256": "a68431dafc3ea79ecc7641b371fdef73cca6769fbe20a95d9d15f1cca9c980a2",
+      "sites": [
+        {
+          "va": "0x4ee5e59",
+          "dest": 9538284,
+          "pc32": "8c2ca3fb",
+          "trace": [
+            "4ee5e4e 3ddc020000 cmp eax, 0x2dc",
+            "4ee5e53 0f87e42f0000 ja 0x4ee8e3d",
+            "4ee5e59 488d0d8c2ca3fb lea rcx, [rip - 0x45cd374]",
+            "4ee5e60 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "4ee5e64 01c1 add ecx, eax",
+            "4ee5e66 89c8 mov eax, ecx",
+            "4ee5e68 c1e806 shr eax, 6",
+            "4ee5e6b 0f84e92f0000 je 0x4ee8e5a"
+          ]
+        },
+        {
+          "va": "0x4ee613e",
+          "dest": 9538284,
+          "pc32": "a729a3fb",
+          "trace": [
+            "4ee6133 3ddc020000 cmp eax, 0x2dc",
+            "4ee6138 0f87ff2c0000 ja 0x4ee8e3d",
+            "4ee613e 488d0da729a3fb lea rcx, [rip - 0x45cd659]",
+            "4ee6145 0fb60c08 movzx ecx, byte ptr [rax + rcx]",
+            "4ee6149 01c1 add ecx, eax",
+            "4ee614b 89c8 mov eax, ecx",
+            "4ee614d c1e806 shr eax, 6",
+            "4ee6150 0f84042d0000 je 0x4ee8e5a"
+          ]
+        },
+        {
+          "va": "0x4ee65df",
+          "dest": 9538284,
+          "pc32": "0625a3fb",
+          "trace": [
+            "4ee65d4 3ddc020000 cmp eax, 0x2dc",
+            "4ee65d9 0f875e280000 ja 0x4ee8e3d",
+            "4ee65df 488d0d0625a3fb lea rcx, [rip - 0x45cdafa]",
+            "4ee65e6 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "4ee65eb 4101c6 add r14d, eax",
+            "4ee65ee 4489f3 mov ebx, r14d",
+            "4ee65f1 d1eb shr ebx, 1",
+            "4ee65f3 83e31f and ebx, 0x1f"
+          ]
+        },
+        {
+          "va": "0x4ee6b19",
+          "dest": 9538284,
+          "pc32": "cc1fa3fb",
+          "trace": [
+            "4ee6b0e 3ddc020000 cmp eax, 0x2dc",
+            "4ee6b13 0f8724230000 ja 0x4ee8e3d",
+            "4ee6b19 488d0dcc1fa3fb lea rcx, [rip - 0x45ce034]",
+            "4ee6b20 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "4ee6b25 4402b4245c010000 add r14b, byte ptr [rsp + 0x15c]",
+            "4ee6b2d 41d0ee shr r14b, 1",
+            "4ee6b30 4180e61f and r14b, 0x1f",
+            "4ee6b34 410fb6c6 movzx eax, r14b"
+          ]
+        },
+        {
+          "va": "0x4ee6dcd",
+          "dest": 9538284,
+          "pc32": "181da3fb",
+          "trace": [
+            "4ee6dc2 3ddd020000 cmp eax, 0x2dd",
+            "4ee6dc7 0f8370200000 jae 0x4ee8e3d",
+            "4ee6dcd 488d0d181da3fb lea rcx, [rip - 0x45ce2e8]",
+            "4ee6dd4 440fb63408 movzx r14d, byte ptr [rax + rcx]",
+            "4ee6dd9 4101c6 add r14d, eax",
+            "4ee6ddc 4181fe7f020000 cmp r14d, 0x27f",
+            "4ee6de3 7712 ja 0x4ee6df7",
+            "4ee6de5 83fb02 cmp ebx, 2"
+          ]
+        },
+        {
+          "va": "0x4ee70c6",
+          "dest": 9538284,
+          "pc32": "1f1aa3fb",
+          "trace": [
+            "4ee70bb 3ddc020000 cmp eax, 0x2dc",
+            "4ee70c0 0f87771d0000 ja 0x4ee8e3d",
+            "4ee70c6 488d0d1f1aa3fb lea rcx, [rip - 0x45ce5e1]",
+            "4ee70cd 0fb61c08 movzx ebx, byte ptr [rax + rcx]",
+            "4ee70d1 01c3 add ebx, eax",
+            "4ee70d3 89d8 mov eax, ebx",
+            "4ee70d5 c1e806 shr eax, 6",
+            "4ee70d8 8d48f6 lea ecx, [rax - 0xa]"
+          ]
+        }
+      ]
+    }
+  ]
+}

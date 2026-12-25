@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-001-i11390-p03-json-bucket-drop/packet.py --packet research/work-items/RE-001-i11390-p03-json-bucket-drop --write FIRST_BUILD/release/deps
+0x2314c40 289 raw 257 split 0 {'got function not in build': 3, 'function differs': 3, 'plt': 1, 'got function equal': 1}
+    0x1e _rjem_sdallocx 0x635de30 got function not in build
+    0x7e _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ 0x2309610 function differs (473 bytes here, 273 in target)
+    0xa5 _ZN4core3ptr110drop_in_place$LT$indexmap..map..core..IndexMapCore$LT$alloc..string..String$C$serde_json..value 0x22fb7c0 function differs (252 bytes here, 205 in target)
+    0xcf _rjem_sdallocx 0x635de30 got function not in build
+    0xee _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$ 0x2309610 function differs (473 bytes here, 273 in target)
+    0x10f _rjem_sdallocx 0x635de30 got function not in build
+windows 1 bytes 289 raw-equal 257
+$ sh research/work-items/RE-001-i11390-p03-json-bucket-drop/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+21
+    Finished `release` profile [optimized] target(s) in 44.60s
+verified 1 windows 289 bytes 257 raw-equal; 257 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-json-bucket-drop/packet.py --packet research/work-items/RE-001-i11390-p03-json-bucket-drop --verify
+verified 1 windows 289 bytes 257 raw-equal; 257 one-bit changes rejected
+$ rel32 call/jmp sites to 0x2314c40
+2314c40 ['0x22fd4bc', '0x232455c'] 2
+$ registered windows of callees and the caller
+0x2309610 [(36738576, 36738849, 'node115-json-io-cleanups-2309610', 'rustc 1.95.0 _ZN4core3ptr45drop_in_place$LT$serde_json..value..Value$GT$17h2508ed0fe6d566deE.llvm.15978880480965210258', 'dep-rust-core-01.json')]
+0x22fb7c0 [(36681664, 36681869, 'node115-w20-vendored-deps-22fb7c0', 'indexmap (2.7.1) _ZN4core3ptr109drop_in_place$LT$indexmap..map..IndexMap$LT$u64$C$hl_w20_vd_lib..P$LT$hl_w20_vd_lib..E5$C$7_usize$GT$$GT$$GT$17hcd1224
+0x22fd4bc [(36688848, 36689132, 'node115-p02-state-drop-22fd3d0', 'core (rustc 1.95.0) core::ptr::drop_in_place<alloc::vec::Vec<indexmap::Bucket<alloc::string::String,serde_json::value::Value>>> [layout-equivalent rep', 

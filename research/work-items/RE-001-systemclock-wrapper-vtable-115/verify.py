@@ -566,8 +566,12 @@ def main():
         fail("model emulated offset mismatch")
     emu2.call_slot(21)
     emu2.call_slot(23, 7)
-    if emu2.cpu_count != 1 or emu2.sleep_count != 1 or emu2.emulated_offset != 47:
+    if emu2.cpu_count != 1 or emu2.sleep_count != 1 or emu2.emulated_offset != 40:
         fail("model emulated counters mismatch")
+    emu2.sleep_advances = True
+    emu2.call_slot(23, 7)
+    if emu2.sleep_count != 2 or emu2.emulated_offset != 47:
+        fail("model emulated sleep_advances mismatch")
     if wrap.call_slot(25, None) != "PosixClock time":
         fail("model TimeToString mismatch")
     if "SystemClockWrapper" not in json.dumps(records):

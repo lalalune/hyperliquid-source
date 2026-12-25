@@ -2,9 +2,12 @@
 """Static verifier for RE-001-node115-lu-workers (packet #209).
 
 Reads binary bytes only; never executes the node. Checks:
-binary size + SHA-256, excerpt regeneration (hex + objdump),
-strict mnemonic counts, key-byte sites, whole-.text census
-(E8/E9/LEA/GOT), prior-range disjointness, MANIFEST hashes.
+binary size + SHA-256, excerpts (hex + objdump rows) against the
+image bytes, strict mnemonic counts, key-byte sites, worker FDE
+ranges in .eh_frame, whole-.text census (E8/E9/LEA/GOT),
+prior-range disjointness, MANIFEST hashes. The exhibits are GNU
+objdump text, so the disassembly is regenerated and compared only
+when objdump is GNU; the output says when it was not.
 Exit 0 on success, 1 on any failure. No pipes are involved.
 """
 
@@ -14,6 +17,8 @@ import re
 import struct
 import subprocess
 import sys
+
+from fde_extents import eh_frame_records
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET_DIR = os.path.join(ROOT, "research", "work-items",
@@ -83,6 +88,9 @@ EXPECTED_CENSUS = {
     0x63C1930: ([0x635FC71, 0x63610A4], [], []),
 }
 
+# Worker FDE extents recorded in EVIDENCE.md.
+FDE_RANGES = [(0x63C19A0, 0x63C1AF4), (0x63C1930, 0x63C199D)]
+
 # Prior packets' claimed exhibit ranges (must not overlap ours).
 PRIOR_RANGES = [
     (0x635DE30, 0x635DEC6), (0x5A8E3C0, 0x5A8E493),
@@ -136,7 +144,29 @@ def objdump_body(start, end):
     return body
 
 
+def have_gnu_objdump():
+    try:
+        out = subprocess.run(["objdump", "--version"],
+                             capture_output=True, text=True).stdout
+    except FileNotFoundError:
+        return False
+    return out.startswith("GNU objdump")
+
+
+def exhibit_bytes(lines, start):
+    """Bytes shown by stored objdump rows, which must run on from start."""
+    shown = b""
+    for line in lines:
+        addr, row = line.split("\t")[:2]
+        if int(addr.strip().removesuffix(":"), 16) != start + len(shown):
+            raise ValueError("row does not follow the previous one: %r" % line)
+        shown += bytes.fromhex(row)
+    return shown
+
+
 def section_headers(data):
+    if type(data) is not bytes:
+        raise ValueError('section_headers requires exact bytes data')
     e_shoff = struct.unpack_from("<Q", data, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 0x3A)
     sections = []
@@ -224,6 +254,7 @@ def check_manifest():
 
 def run_checks(data):
     failures = []
+    gnu_objdump = have_gnu_objdump()
     if len(data) != EXPECTED_SIZE:
         failures.append("binary size %d != %d" % (len(data), EXPECTED_SIZE))
     if hashlib.sha256(data).hexdigest() != EXPECTED_SHA:
@@ -235,13 +266,17 @@ def run_checks(data):
             claimed = bytes.fromhex("".join(f.read().split()))
         if claimed != raw:
             failures.append("hex mismatch: %s" % name)
-        body = objdump_body(start, end)
         with open(os.path.join(PACKET_DIR, name + ".objdump.txt"),
                   encoding="utf-8") as f:
             shipped = f.read().splitlines()
-        if shipped != body:
+        try:
+            if exhibit_bytes(shipped, start) != raw:
+                failures.append("objdump bytes mismatch: %s" % name)
+        except ValueError as exc:
+            failures.append("objdump rows %s: %s" % (name, exc))
+        if gnu_objdump and shipped != objdump_body(start, end):
             failures.append("objdump mismatch: %s" % name)
-        got_strict = sum(1 for ln in body if STRICT_RE.match(ln))
+        got_strict = sum(1 for ln in shipped if STRICT_RE.match(ln))
         if got_strict != strict:
             failures.append("strict count %s: %d != %d"
                             % (name, got_strict, strict))
@@ -256,6 +291,10 @@ def run_checks(data):
         got = va + 5 + struct.unpack("<i", raw[1:5])[0]
         if got != tgt:
             failures.append("call target %#x -> %#x != %#x" % (va, got, tgt))
+    fdes = {(f["start"], f["end"]) for f in eh_frame_records(data)[1]}
+    for start, end in FDE_RANGES:
+        if (start, end) not in fdes:
+            failures.append("no FDE %#x..%#x" % (start, end))
     e8, e9, lea, got = census(data)
     for tgt, (exp_e8, exp_e9, exp_lea) in EXPECTED_CENSUS.items():
         if e8[tgt] != exp_e8 or e9[tgt] != exp_e9 or lea[tgt] != exp_lea:
@@ -289,6 +328,9 @@ def main():
              sum(len(v[0]) for v in EXPECTED_CENSUS.values()), manifest_msg))
     print("verifier: exhibit totals %d bytes, %d strict mnemonics"
           % (total_bytes, total_strict))
+    if not have_gnu_objdump():
+        print("verifier: disassembly text not regenerated (no GNU objdump); "
+              "exhibit bytes checked against the image")
     return 0
 
 

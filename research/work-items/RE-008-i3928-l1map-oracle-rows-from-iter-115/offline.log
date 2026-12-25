@@ -1,0 +1,31 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-oracle-rows-from-iter-115/verify.py
+from_iter_oracle_rows: 0x3bcb6c0..0x3bcb806 326 bytes, 298 raw equal, 294/294 outside 8 relocations
+controls rejected: 294 byte changes, 8 destinations, 2 source edits
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-oracle-rows-from-iter-115/verify.py --static
+from_iter_oracle_rows: 0x3bcb6c0..0x3bcb806 326 bytes, 298 raw equal, 294/294 outside 8 relocations
+controls rejected: 294 byte changes, 8 destinations
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-oracle-rows-from-iter-115/callers.py
+0x3bcb6c0 direct callers ['0x38b4285']
+    0x38b4285 in 0x38b3f90 1462 B: lead component:dex-registry registered-claim | component of the window; its label names no type or path that agrees
+0x3db4e40 direct callers ['0x3bcb6e3']
+    0x3bcb6e3 in 0x3bcb6c0 326 B: lead component:staking inventory | only this inventory lists it
+exit 0
+$ python3 research/work-items/RE-008-i3928-l1map-oracle-rows-from-iter-115/negatives.py
+variant: unchanged probe.rs | size 326 target 326 | equal
+    sort callee _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h1513
+    sort callee _ZN4core5slice4sort6stable14driftsort_main17hd5ded58cfc62692dE
+variant: sort_unstable_by instead of sort_by | size 326 target 326 | equal
+    sort callee _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hbc7c
+    sort callee _ZN4core5slice4sort8unstable7ipnsort17h4cb66cec9ef90507E
+variant: Vec::new + extend instead of collect | size 353 target 326 | DIFFERENT
+    sort callee _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h1513
+    sort callee _ZN4core5slice4sort6stable14driftsort_main17hd5ded58cfc62692dE
+exit 0

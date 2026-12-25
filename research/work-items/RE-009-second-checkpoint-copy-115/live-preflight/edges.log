@@ -1,0 +1,144 @@
+RE-009 #3910 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x648b868 000000000000000011000000000000001e0100002c000000 286 44
+0x648b8c0 000000000000000011000000000000002301000058000000 291 88
+0x648b8f0 000000000000000011000000000000002e0100006a000000 302 106
+0x648b920 000000000000000011000000000000003601000022000000 310 34
+0x446827f 8b05537f0802 state 0x64f01d8
+0x4468546 8b058c7c0802 state 0x64f01d8
+0x44687b4 8b051e7a0802 state 0x64f01d8
+cargo test --manifest-path src/node115-db/Cargo.toml --locked --offline --test restore replay_distinguishes -- --nocapture
+
+running 1 test
+Zero copy 1 -> (291, 88) errno 13
+Checkpoint copy 1 -> (291, 88) errno 13
+Checkpoint copy 2 -> (302, 106) errno 13
+marker ignored, sidecar -> (310, 34), waits [1, 5, 30]
+missing backup source -> (302, 106), live rejection checked
+test replay_distinguishes_fatal_copy_sites_from_ignored_publication_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+
+cargo test --manifest-path src/node115-db/Cargo.toml --locked --offline --test restore --release replay_distinguishes -- --nocapture
+
+running 1 test
+Zero copy 1 -> (291, 88) errno 13
+Checkpoint copy 1 -> (291, 88) errno 13
+Checkpoint copy 2 -> (302, 106) errno 13
+marker ignored, sidecar -> (310, 34), waits [1, 5, 30]
+missing backup source -> (302, 106), live rejection checked
+test replay_distinguishes_fatal_copy_sites_from_ignored_publication_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+
+0xe11a0 node115_db::db_home::DbHome::prepare_evm_restore_command
+   e11ee:	ff 15 14 c6 09 00    	call   QWORD PTR [rip+0x9c614]        # 17d808 => 0xdc0d0
+0xdc0d0 node115_restore_copy::prepare_first_copy_with_mode
+   dc113:	48 8b 05 5e 15 0a 00 	mov    rax,QWORD PTR [rip+0xa155e]        # 17d678 => 0xe8d60
+   dc11f:	ff d0                	call   rax
+0xe8d60 core::ops::function::Fn::call
+   e8d69:	ff 15 81 3f 09 00    	call   QWORD PTR [rip+0x93f81]        # 17ccf0 => 0xeb7e0
+0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode
+   eb7e1:	48 8d 3d 98 50 09 00 	lea    rdi,[rip+0x95098]        # 180880 => 0x180880
+0x180880 node115_db::owned_db_home::directory::BUILD_MODE
+0x44682cf ff156b860702 0x64e0940 0x5c8f4c0
+0x44682d5 4885c00f859e060000 0x446897c direct
+0x4468984 e8078209fd 0x1500b90 direct
+0x446899c 4c8d05c52e0202 0x648b868 direct
+0x44689ad ff15ed6c0702 0x64df6a0 0x1680c30
+0x4468379 ff1599860702 0x64e0a18 0x15028f0
+0x446837f 4885c00f85f4040000 0x446887c direct
+0x4468700 ff1512830702 0x64e0a18 0x15028f0
+0x4468706 4885c00f856d010000 0x446887c direct
+0x446888f 4c8d052a300202 0x648b8c0 direct
+0x44688a0 ff15fa6d0702 0x64df6a0 0x1680c30
+cargo test --manifest-path src/node115-db/Cargo.toml --locked --offline --test restore live_preflight -- --nocapture
+
+running 1 test
+mode Zero preflight Some((286, 44))
+mode Zero preflight Some((291, 88))
+mode Checkpoint preflight Some((286, 44))
+mode Checkpoint preflight Some((291, 88))
+test live_preflight_orders_home_before_source_in_both_modes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+
+cargo test --manifest-path src/node115-db/Cargo.toml --locked --offline --test restore --release live_preflight -- --nocapture
+
+running 1 test
+mode Zero preflight Some((286, 44))
+mode Zero preflight Some((291, 88))
+mode Checkpoint preflight Some((286, 44))
+mode Checkpoint preflight Some((291, 88))
+test live_preflight_orders_home_before_source_in_both_modes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.00s
+
+
+0x720a0 72121:	48 8b 05 c8 ab 10 00 	mov    rax,QWORD PTR [rip+0x10abc8]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 72128:	ff d0                	call   rax
+0x720a0 721c4:	48 8b 05 35 ab 10 00 	mov    rax,QWORD PTR [rip+0x10ab35]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 721d3:	ff d0                	call   rax
+0x720a0 729a8:	48 8b 05 41 a3 10 00 	mov    rax,QWORD PTR [rip+0x10a341]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 729af:	ff d0                	call   rax
+0x720a0 72f16:	48 8b 05 d3 9d 10 00 	mov    rax,QWORD PTR [rip+0x109dd3]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 72f1d:	ff d0                	call   rax
+0x72ff0 73081:	48 8b 05 68 9c 10 00 	mov    rax,QWORD PTR [rip+0x109c68]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 73088:	ff d0                	call   rax
+0x72ff0 73124:	48 8b 05 d5 9b 10 00 	mov    rax,QWORD PTR [rip+0x109bd5]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 73133:	ff d0                	call   rax
+0x72ff0 73908:	48 8b 05 e1 93 10 00 	mov    rax,QWORD PTR [rip+0x1093e1]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7390f:	ff d0                	call   rax
+0x72ff0 73e6e:	48 8b 05 7b 8e 10 00 	mov    rax,QWORD PTR [rip+0x108e7b]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 73e75:	ff d0                	call   rax
+0x73f50 73fba:	48 8b 05 2f 8d 10 00 	mov    rax,QWORD PTR [rip+0x108d2f]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 73fc1:	ff d0                	call   rax
+0x73f50 7405d:	48 8b 05 9c 8c 10 00 	mov    rax,QWORD PTR [rip+0x108c9c]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 7406c:	ff d0                	call   rax
+0x73f50 74841:	48 8b 05 a8 84 10 00 	mov    rax,QWORD PTR [rip+0x1084a8]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 74848:	ff d0                	call   rax
+0x73f50 74da7:	48 8b 05 42 7f 10 00 	mov    rax,QWORD PTR [rip+0x107f42]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 74dae:	ff d0                	call   rax
+0x74e80 74ef9:	48 8b 05 f0 7d 10 00 	mov    rax,QWORD PTR [rip+0x107df0]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 74f00:	ff d0                	call   rax
+0x74e80 74f9c:	48 8b 05 5d 7d 10 00 	mov    rax,QWORD PTR [rip+0x107d5d]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 74fab:	ff d0                	call   rax
+0x74e80 75780:	48 8b 05 69 75 10 00 	mov    rax,QWORD PTR [rip+0x107569]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 75787:	ff d0                	call   rax
+0x74e80 75cde:	48 8b 05 0b 70 10 00 	mov    rax,QWORD PTR [rip+0x10700b]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 75ce5:	ff d0                	call   rax
+0x75dc0 75e2a:	48 8b 05 bf 6e 10 00 	mov    rax,QWORD PTR [rip+0x106ebf]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 75e31:	ff d0                	call   rax
+0x75dc0 75ecd:	48 8b 05 2c 6e 10 00 	mov    rax,QWORD PTR [rip+0x106e2c]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 75edc:	ff d0                	call   rax
+0x75dc0 766b1:	48 8b 05 38 66 10 00 	mov    rax,QWORD PTR [rip+0x106638]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 766b8:	ff d0                	call   rax
+0x75dc0 76c17:	48 8b 05 d2 60 10 00 	mov    rax,QWORD PTR [rip+0x1060d2]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 76c1e:	ff d0                	call   rax
+0x76cf0 76d71:	48 8b 05 78 5f 10 00 	mov    rax,QWORD PTR [rip+0x105f78]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 76d78:	ff d0                	call   rax
+0x76cf0 76e14:	48 8b 05 e5 5e 10 00 	mov    rax,QWORD PTR [rip+0x105ee5]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 76e23:	ff d0                	call   rax
+0x76cf0 775f8:	48 8b 05 f1 56 10 00 	mov    rax,QWORD PTR [rip+0x1056f1]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 775ff:	ff d0                	call   rax
+0x76cf0 77b66:	48 8b 05 83 51 10 00 	mov    rax,QWORD PTR [rip+0x105183]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 77b6d:	ff d0                	call   rax
+0x77c40 77cb9:	48 8b 05 30 50 10 00 	mov    rax,QWORD PTR [rip+0x105030]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 77cc0:	ff d0                	call   rax
+0x77c40 77d5c:	48 8b 05 9d 4f 10 00 	mov    rax,QWORD PTR [rip+0x104f9d]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 77d6b:	ff d0                	call   rax
+0x77c40 78540:	48 8b 05 a9 47 10 00 	mov    rax,QWORD PTR [rip+0x1047a9]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 78547:	ff d0                	call   rax
+0x77c40 78a9e:	48 8b 05 4b 42 10 00 	mov    rax,QWORD PTR [rip+0x10424b]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 78aa5:	ff d0                	call   rax
+0x78b80 78bf9:	48 8b 05 f0 40 10 00 	mov    rax,QWORD PTR [rip+0x1040f0]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 78c00:	ff d0                	call   rax
+0x78b80 78c9c:	48 8b 05 5d 40 10 00 	mov    rax,QWORD PTR [rip+0x10405d]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 78cab:	ff d0                	call   rax
+0x78b80 79480:	48 8b 05 69 38 10 00 	mov    rax,QWORD PTR [rip+0x103869]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 79487:	ff d0                	call   rax
+0x78b80 799de:	48 8b 05 0b 33 10 00 	mov    rax,QWORD PTR [rip+0x10330b]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 799e5:	ff d0                	call   rax
+0x79ac0 79b39:	48 8b 05 b0 31 10 00 	mov    rax,QWORD PTR [rip+0x1031b0]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 79b40:	ff d0                	call   rax
+0x79ac0 79bdc:	48 8b 05 1d 31 10 00 	mov    rax,QWORD PTR [rip+0x10311d]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 79beb:	ff d0                	call   rax
+0x79ac0 7a3c0:	48 8b 05 29 29 10 00 	mov    rax,QWORD PTR [rip+0x102929]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7a3c7:	ff d0                	call   rax
+0x79ac0 7a91e:	48 8b 05 cb 23 10 00 	mov    rax,QWORD PTR [rip+0x1023cb]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7a925:	ff d0                	call   rax
+0x7aa00 7aa6a:	48 8b 05 7f 22 10 00 	mov    rax,QWORD PTR [rip+0x10227f]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7aa71:	ff d0                	call   rax
+0x7aa00 7ab0d:	48 8b 05 ec 21 10 00 	mov    rax,QWORD PTR [rip+0x1021ec]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 7ab1c:	ff d0                	call   rax
+0x7aa00 7b2f1:	48 8b 05 f8 19 10 00 	mov    rax,QWORD PTR [rip+0x1019f8]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7b2f8:	ff d0                	call   rax
+0x7aa00 7b857:	48 8b 05 92 14 10 00 	mov    rax,QWORD PTR [rip+0x101492]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7b85e:	ff d0                	call   rax
+0x7b930 7b992:	48 8b 05 57 13 10 00 	mov    rax,QWORD PTR [rip+0x101357]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7b999:	ff d0                	call   rax
+0x7b930 7ba35:	48 8b 05 c4 12 10 00 	mov    rax,QWORD PTR [rip+0x1012c4]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 7ba44:	ff d0                	call   rax
+0x7b930 7c219:	48 8b 05 d0 0a 10 00 	mov    rax,QWORD PTR [rip+0x100ad0]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7c220:	ff d0                	call   rax
+0x7b930 7c777:	48 8b 05 72 05 10 00 	mov    rax,QWORD PTR [rip+0x100572]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7c77e:	ff d0                	call   rax
+0x7c850 7c8e1:	48 8b 05 08 04 10 00 	mov    rax,QWORD PTR [rip+0x100408]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7c8e8:	ff d0                	call   rax
+0x7c850 7c984:	48 8b 05 75 03 10 00 	mov    rax,QWORD PTR [rip+0x100375]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 7c993:	ff d0                	call   rax
+0x7c850 7d168:	48 8b 05 81 fb 0f 00 	mov    rax,QWORD PTR [rip+0xffb81]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7d16f:	ff d0                	call   rax
+0x7c850 7d6ce:	48 8b 05 1b f6 0f 00 	mov    rax,QWORD PTR [rip+0xff61b]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7d6d5:	ff d0                	call   rax
+0x7d7b0 7d81a:	48 8b 05 cf f4 0f 00 	mov    rax,QWORD PTR [rip+0xff4cf]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7d821:	ff d0                	call   rax
+0x7d7b0 7d8bd:	48 8b 05 3c f4 0f 00 	mov    rax,QWORD PTR [rip+0xff43c]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 7d8cc:	ff d0                	call   rax
+0x7d7b0 7e0a1:	48 8b 05 48 ec 0f 00 	mov    rax,QWORD PTR [rip+0xfec48]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7e0a8:	ff d0                	call   rax
+0x7d7b0 7e607:	48 8b 05 e2 e6 0f 00 	mov    rax,QWORD PTR [rip+0xfe6e2]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7e60e:	ff d0                	call   rax
+0x7e6e0 7e759:	48 8b 05 90 e5 0f 00 	mov    rax,QWORD PTR [rip+0xfe590]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7e760:	ff d0                	call   rax
+0x7e6e0 7e7fc:	48 8b 05 fd e4 0f 00 	mov    rax,QWORD PTR [rip+0xfe4fd]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 7e80b:	ff d0                	call   rax
+0x7e6e0 7efe0:	48 8b 05 09 dd 0f 00 	mov    rax,QWORD PTR [rip+0xfdd09]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7efe7:	ff d0                	call   rax
+0x7e6e0 7f565:	48 8b 05 84 d7 0f 00 	mov    rax,QWORD PTR [rip+0xfd784]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7f56c:	ff d0                	call   rax
+0x7f640 7f6d1:	48 8b 05 18 d6 0f 00 	mov    rax,QWORD PTR [rip+0xfd618]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7f6d8:	ff d0                	call   rax
+0x7f640 7f774:	48 8b 05 85 d5 0f 00 	mov    rax,QWORD PTR [rip+0xfd585]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 7f783:	ff d0                	call   rax
+0x7f640 7ff58:	48 8b 05 91 cd 0f 00 	mov    rax,QWORD PTR [rip+0xfcd91]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 7ff5f:	ff d0                	call   rax
+0x7f640 804e5:	48 8b 05 04 c8 0f 00 	mov    rax,QWORD PTR [rip+0xfc804]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 804ec:	ff d0                	call   rax
+0x805c0 8062a:	48 8b 05 bf c6 0f 00 	mov    rax,QWORD PTR [rip+0xfc6bf]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 80631:	ff d0                	call   rax
+0x805c0 806cd:	48 8b 05 2c c6 0f 00 	mov    rax,QWORD PTR [rip+0xfc62c]        # 17cd00 0xe0cd0 node115_db::db_home::DbHome::checked_evm_source 806dc:	ff d0                	call   rax
+0x805c0 80eb1:	48 8b 05 38 be 0f 00 	mov    rax,QWORD PTR [rip+0xfbe38]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 80eb8:	ff d0                	call   rax
+0x805c0 81417:	48 8b 05 d2 b8 0f 00 	mov    rax,QWORD PTR [rip+0xfb8d2]        # 17ccf0 0xeb7e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode 8141e:	ff d0                	call   rax
+debug restore_using instances 16

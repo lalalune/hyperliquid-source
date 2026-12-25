@@ -1,0 +1,85 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde cec4bc 1debf40+485 instructions=129
+fde 10be944 1e07570+2215 instructions=491
+fde 10bebe0 1e0c420+2558 instructions=549
+fde ced410 1e21040+397 instructions=99
+fde cedce8 1e3e7c0+298 instructions=79
+fde 10c1a20 1e41440+888 instructions=226
+fde cedd28 1e41b20+352 instructions=90
+fde 11221f0 25d8cb0+843 instructions=204
+prior caller raw differences 57 affected rel32 offsets 0x9a 0xa6 0x103 0x113 0x123 0x132 0x15a 0x169 0x250 0x2e3 0x2f0 0x2fd 0x30c 0x32d 0x33f
+25d8d49 e8f28284ff call 0x1e21040
+25d8d4e 0fb6442448 movzx eax, byte ptr [rsp + 0x48]
+25d8d53 488d0d9a7201fe lea rcx, [rip - 0x1fe8d66]
+25d8d5a 48630481 movsxd rax, dword ptr [rcx + rax*4]
+25d8d5e 4801c8 add rax, rcx
+25d8d61 ffe0 jmp rax
+switch 5efff4 0x25d8f41 0x25d8d63 0x25d8f41 0x25d8df6
+25d8db2 e8893181ff call 0x1debf40
+25d8db7 0fb60424 movzx eax, byte ptr [rsp]
+25d8dbb 488b742408 mov rsi, qword ptr [rsp + 8]
+25d8dc0 488d0d3d7201fe lea rcx, [rip - 0x1fe8dc3]
+25d8dc7 48630481 movsxd rax, dword ptr [rcx + rax*4]
+25d8dcb 4801c8 add rax, rcx
+25d8dce ffe0 jmp rax
+switch 5f0004 0x25d8dd0 0x25d8e41 0x25d8e07 0x25d8e2a
+25d8de1 e83a3683ff call 0x1e0c420
+25d8e44 e8775986ff call 0x1e3e7c0
+25d8e18 e853e782ff call 0x1e07570
+25d8d63 4983c6fe add r14, -2
+25d8f56 ff15a479f003 call qword ptr [rip + 0x3f079a4]
+25d8f06 83fe7d cmp esi, 0x7d
+1e0c692 e8a94d0300 call 0x1e41440
+1e0c76a e8d14c0300 call 0x1e41440
+1e07815 e806a30300 call 0x1e41b20
+1e078dc e83fa20300 call 0x1e41b20
+1e41531 e8ea050000 call 0x1e41b20
+1e4158a e891050000 call 0x1e41b20
+1e3e82d 4183f96e cmp r9d, 0x6e
+1e3e857 4080fe75 cmp sil, 0x75
+1e3e86f 4180f86c cmp r8b, 0x6c
+1e3e887 80f96c cmp cl, 0x6c
+25d8f45 488d35149be403 lea rsi, [rip + 0x3e49b14]
+bare tags 0,2 expected: struct variant
+reader tag 0 StandaloneOutcome
+reader tag 1 Question
+reader tag 2 QuestionOutcome
+25d8dd0 488d15419fe503 lea rdx, [rip + 0x3e59f41]
+1e0cae3 488d354e5e6104 lea rsi, [rip + 0x4615e4e]
+1e0c579 48837c24200a cmp qword ptr [rsp + 0x20], 0xa
+1e0c584 48ba736964655f6e616d movabs rdx, 0x6d616e5f65646973
+1e0c595 483565730000 xor rax, 0x7365
+side_names struct variant TemplateRole::StandaloneOutcome with 1 element
+25d8e07 488d151a9fe503 lea rdx, [rip + 0x3e59f1a]
+1e07b75 488d35acad6104 lea rsi, [rip + 0x461adac]
+1e076f0 48837c242006 cmp qword ptr [rsp + 0x20], 6
+1e076fa ba70617265 mov edx, 0x65726170
+1e07705 356e740000 xor eax, 0x746e
+parent struct variant TemplateRole::QuestionOutcome with 1 element
+rustc 1.95.0 (59807616e 2026-04-14) x86_64-unknown-linux-gnu
+default 6 passed
+json 9 passed
+test all_three_variants_round_trip_with_exact_tags_and_words ... ok
+test case_whitespace_nul_and_truncation_rejected ... ok
+test distinct_tagged_words_across_all_variants ... ok
+test invalid_utf8_produces_lossy_replacement_error ... ok
+test matches_every_byte_visitor_case_interpreted_from_node115 ... ok
+test string_visitor_preserves_borrowed_unknown_text ... ok
+test bare_identifier_dispatch ... ok
+test object_dispatch_and_cursor ... ok
+test reject_corrupt_payloads ... ok
+fresh read size 5994 target caller 843 (different inlining)
+read+c5f R_X86_64_PC32 -4 parent
+c5c 488d0d00000000 lea rcx, [rip]
+read+1223 R_X86_64_PC32 -4 side_names
+1220 488d0500000000 lea rax, [rip]
+read+1387 R_X86_64_PC32 -4 side_names
+1384 488d0500000000 lea rax, [rip]
+read+13f3 R_X86_64_PC32 -4 parent
+13f0 488d0500000000 lea rax, [rip]
+data+0 00000000000000001100000000000000 R_X86_64_64 0 StandaloneOutcome
+data+10 00000000000000000800000000000000 R_X86_64_64 40 Question
+data+20 00000000000000000f00000000000000 R_X86_64_64 0 QuestionOutcome
+data+0 00000000000000003d00000000000000 R_X86_64_64 0 struct variant TemplateRole::StandaloneOutcome with 1 element
+data+0 00000000000000003b00000000000000 R_X86_64_64 0 struct variant TemplateRole::QuestionOutcome with 1 element
+PASS

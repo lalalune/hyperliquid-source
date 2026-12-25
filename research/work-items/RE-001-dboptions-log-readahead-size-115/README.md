@@ -180,3 +180,8 @@ This VM has no cargo/rustc, no git-lfs and no Ghidra/Java, so
 own `verify.py` and the Python model tests above were run instead. The
 node #115 binary is materialized locally and all binds were checked
 against it.
+
+## Model update
+
+- `DBOptions.__init__()` in `tools/dboptions_log_readahead_size_115.py` matches `0x60b2fa6: movl $0x1010000,0x1d0(%rbx)` (`dboptions-ctor-60b2db0.objdump.txt`): `+0x1d2` (`allow_concurrent_memtable_write`) and `+0x1d3` (`enable_write_thread_adaptive_yield`) default to `True`, while `+0x1d0` (`enable_pipelined_write`) and `+0x1d1` (`unordered_write`) default to `False`.
+- `build_db_options()` matches `BuildDBOptions` (`0x60c2e20`, `builddboptions-60c2e20.objdump.txt`): in addition to `log_readahead_size` (`+0x1a0 -> +0x220`) and `max_open_files` (from `MutableDBOptions`), it copies the other modelled immutable packed and tail fields (`+0x197/+0x198/+0x199 -> +0x218/+0x219/+0x138`, `+0x158..+0x15c -> +0x1c0, +0x1d0..+0x1d3`, `+0x1b8/+0x1bc/+0x1c0/+0x1c8/+0x1d0/+0x1f0/+0x1f8/+0x238 -> +0x238/+0x23c/+0x240/+0x248/+0x250/+0x270/+0x288/+0x289`), while leaving uncopied fields (`avoid_unnecessary_blocking_io` `+0x21a`, `compaction_service` `+0x278`) at their defaults.

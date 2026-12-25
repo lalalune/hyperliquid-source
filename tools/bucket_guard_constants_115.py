@@ -25,6 +25,7 @@ Addresses are ELF virtual addresses; FDE ends are exclusive.
 """
 import argparse
 import json
+import math
 import struct
 import sys
 from pathlib import Path
@@ -144,6 +145,11 @@ def relocations(data):
 def frame(fdes, va):
     if type(fdes) is not list or type(va) is not int:
         raise ValueError('frame requires exact list fdes and int va')
+    if type(fdes) is not list or type(va) is not int:
+        raise ValueError('frame requires exact list fdes and int va')
+    if any(type(f) is not dict or type(f.get('start')) is not int
+           or type(f.get('end')) is not int for f in fdes):
+        raise ValueError('frame requires exact dict FDE entries')
     rows = [(f['start'], f['end']) for f in fdes if f['start'] <= va < f['end']]
     if len(rows) != 1:
         raise ValueError(f'expected one FDE at {va:#x}')
@@ -153,6 +159,8 @@ def frame(fdes, va):
 def direct_calls(data, targets):
     if type(data) is not bytes:
         raise ValueError('direct calls requires exact bytes data')
+    if type(data) is not bytes or type(targets) is not set or any(type(t) is not int for t in targets):
+        raise ValueError('direct calls requires exact bytes data and set of int targets')
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     out, start = {t: [] for t in targets}, 0
@@ -169,6 +177,8 @@ def direct_calls(data, targets):
 def base_operands(raw, base, disp):
     if type(raw) is not bytes or type(base) is not int:
         raise ValueError('base operands requires exact bytes raw and int base')
+    if type(raw) is not bytes or type(base) is not int or type(disp) is not set or any(type(d) is not int for d in disp):
+        raise ValueError('base operands requires exact bytes raw, int base and set of int disp')
     """Every byte offset that could start a ModRM [base+disp] operand (base 3 = rbx/r11, 4 = rsp SIB).
 
     The scan runs over every offset, not over decoded instructions, so it
@@ -311,6 +321,46 @@ def bind(data, fdes):
 def render(result):
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
+
+    # These are the floating-point constants decoded by bind for #115.
+    # Reject floats at every other location, including nested records.
+    measured = {
+        ('record', 'limit_compare', 'seconds'): 600.0,
+    }
+
+    def check(value, active=(), path=()):
+        if type(value) is float and measured.get(path) == value:
+            return
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (NaN, tuples, bytes, non-text keys,
+        # subclass values) were emitted by json.dumps as if they
+        # were the exact evidence bind produces, and a cyclic
+        # exact dict/list reached the encoder instead of refusing
+        # here. Require exact acyclic evidence values throughout;
+        # a shared acyclic sub-record still renders in each place
+        # it appears.
+        if type(value) in (str, int, bool, type(None)):
+            return
+        # The packet holds measured finite doubles.
+        if type(value) is float and math.isfinite(value):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for index, item in enumerate(value):
+                check(item, active + (id(value),), path + (index,))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(item, active + (id(value),), path + (key,))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 

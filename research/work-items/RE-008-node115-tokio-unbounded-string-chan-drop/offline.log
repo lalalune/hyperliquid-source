@@ -1,0 +1,25 @@
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ python3 -B research/work-items/RE-008-node115-tokio-unbounded-string-chan-drop/verify.py --write
+0x2c8dca0 227 B, non-relocation 211/211, 4 relocations: tokio 1.53.1 drop_in_place<ArcInner<tokio::sync::mpsc::chan::Chan<String, tokio::sync::mpsc::unbounded::Semaphore>>>: drains the list::Rx (pop 0x2cce7a0), frees the 0x320-byte blocks, drops the rx AtomicWaker (0x2c8dca0)
+    +0x2f got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4a code _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h67bf30dc43cca229E.llvm.1590451301052374835 -> 0x2cce7a0 (447 B)
+    +0xd9 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xdf got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 1 windows, 227 B, 1 distinct bodies, 211 non-relocation bytes equal, every relocation destination decoded; harness rebuilt
++ python3 -B research/work-items/RE-008-node115-tokio-unbounded-string-chan-drop/verify.py
+0x2c8dca0 227 B, non-relocation 211/211, 4 relocations: tokio 1.53.1 drop_in_place<ArcInner<tokio::sync::mpsc::chan::Chan<String, tokio::sync::mpsc::unbounded::Semaphore>>>: drains the list::Rx (pop 0x2cce7a0), frees the 0x320-byte blocks, drops the rx AtomicWaker (0x2c8dca0)
+    +0x2f got _rjem_sdallocx -> slot 0x64df4a0 RELATIVE 0x635de30 (165 B)
+    +0x4a code _ZN5tokio4sync4mpsc4list11Rx$LT$T$GT$3pop17h67bf30dc43cca229E.llvm.1590451301052374835 -> 0x2cce7a0 (447 B)
+    +0xd9 code _Unwind_Resume -> PLT stub 0x63f0a50 of the same dynamic symbol
+    +0xdf got _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> slot 0x64df4c0 RELATIVE 0x1680cab (20 B)
+PASS 1 windows, 227 B, 1 distinct bodies, 211 non-relocation bytes equal, every relocation destination decoded
++ python3 -B research/work-items/RE-008-node115-tokio-unbounded-string-chan-drop/verify.py --controls
+committed harness: 1/1 windows match
+control: no unbounded String channel (drop glue for Chan<String, unbounded::Semaphore> never instantiated): 0/1 windows still match; lost: 0x2c8dca0
++ python3 -B research/work-items/RE-002-i3929-harness-same-extent-census/census.py --verify   (after replacing node115-i3929-hse-2c8dca0)
+VERIFIED: 1482 same-extent windows, 370,491 B, 1014 relocation-qualified, 321,020 raw-equal B; 33 superseded by same-extent windows
++ overlaps.py | grep -c -E "2c8dca0"
+0

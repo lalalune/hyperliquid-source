@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh build.sh A; sh build.sh B   (fresh target directories; harness/ as committed)
+$ python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps
+432bb90 403 bytes: qualified True, raw-equal 363, closest body length 403
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+1 windows, 403 bytes, 363 raw-equal, 1 compiled bodies, 4 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+1 windows, 403 bytes, 363 raw-equal, 1 compiled bodies, 4 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py
+1 windows, 403 bytes, 363 raw-equal, 1 compiled bodies, 4 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ objdump -d -M intel --start-address=0x432bb90 --stop-address=0x432bd23 artifacts/node/115/hl-node   (observations)
+ 432bba5: mov edi,0x44 ; call [GOT 0x64df480 -> 0x6355830]      allocate the 68-byte result
+ 432bbbc: mov DWORD PTR [rax],0xbb9c05a9                          bytes a9 05 9c bb = selector of transfer(address,uint256)
+ 432bc1f..432bc28: bswap of the four U256 limbs (big-endian amount word); address copied from [rsi+0x20..0x34]
+ 432bc9d: result Vec {cap 0x44, ptr, len 0x44}
+$ objdump -d artifacts/node/115/hl-node | grep -E 'call +432bb90'   (callers; no GOT slot holds 0x432bb90)
+ 434c830:	call   432bb90
+ 4353e61:	call   432bb90
+$ owners.tsv.gz row: 0x432bb90 0x432bd23 403 0 unknown - none (no evidence of its own; its callers have different owners)
+$ git grep start 70433680 origin/main research/byte-windows*: no window (checked before registering)

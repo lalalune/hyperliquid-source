@@ -152,6 +152,11 @@ impl Exchange {
             let key = (removed.asset, removed.order.oid);
             if let Some(description) = self.open_orders.perp_triggered.remove(&key) {
                 status.description = description;
+                // 0x5913430: an order of kind 10 leaving takes one off the
+                // trailing counts (RE-006-i3915-trailing-scan, `rest_then_fill`).
+                if description == node115_orderbook::OrderDescription::TrailingStopMarket {
+                    self.open_orders.perp_trailing.release(removed.order.user);
+                }
             }
             statuses.push(status);
             self.release_removed_perp_rest(&removed, true, &mut report)?;
@@ -345,6 +350,7 @@ impl Exchange {
             order.asset,
             &sweep.progress.users.closed_or_flipped,
             None,
+            ex.perp_books.get_mut(&order.asset),
             |user| {
                 accounts
                     .get(&user)

@@ -422,6 +422,24 @@ def unwrap_original_census_window(w: dict) -> dict:
 # This unplaced formatter was in the 0972a7f01 Exchange scan. The live
 # registry assigns it to Storage. It supplied neither a witness nor a placement.
 SHARD_DISPLAY_ID = "node115-fp-w5-exchange-1696db0"
+# Inputs of that row in the 0972a7f01 scan, as in the registry at 42f46792e2. RE-009-node115-storage-4of4-dec24-raw-equal-wave4
+# has since re-registered the formatter to Storage with its own source and evidence, so the live row no longer carries them.
+HISTORICAL_DISPLAY_INPUTS = {
+    "start": 23686576,
+    "end": 23686654,
+    "target_body_sha256": "757e8deed086c2d7fd4354f596a248f49742263d31c19456ab704a28b43fab35",
+    "source": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/bodies.bin",
+        "encoding": "binary",
+        "offset": 898,
+        "body_sha256": "44933cc1e750bdff855c60a360f9319715be8b7f331a2e679e6b3a9bb2e82b1c",
+    },
+    "evidence": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+    "relocations": {
+        "path": "research/work-items/RE-001-node115-first-party-wave5-consolidation/census.json",
+        "pointer": ["records", 5, "relocations"],
+    },
+}
 
 
 def historical_scan(wins: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -434,6 +452,8 @@ def historical_scan(wins: list[dict]) -> tuple[list[dict], list[dict]]:
     held_out: list[dict] = []
     for w in wins:
         if w["id"] == SHARD_DISPLAY_ID:
+            if w.get("evidence", "").startswith("research/work-items/RE-009-node115-storage-4of4-dec24-raw-equal-wave4/"):
+                w = {**w, **HISTORICAL_DISPLAY_INPUTS}  # the live row is the later Storage re-registration
             # Allow the original registry and the corrected Storage attribution.
             owner = (w["component"], w["label"])
             if owner not in {
@@ -453,7 +473,7 @@ def historical_scan(wins: list[dict]) -> tuple[list[dict], list[dict]]:
         cur = unwrap_original_census_window(w)
         if cur.get("evidence", "").startswith(BATCH1_REL):
             continue
-        ev_name = cur.get("evidence", "").split("/")[-2]
+        _ev_parts = cur.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         if ev_name in ELIGIBLE_CENSUS_NAMES:
             raw_exchange_windows.append(cur)
 
@@ -532,6 +552,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]
@@ -664,7 +686,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         for k in w["relocations"]["pointer"][:-1]:
             owner = owner[k]
         lbl = w["label"]
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         ri = region_idx(s)
         preds: dict[int, tuple[int, str]] = {}
 

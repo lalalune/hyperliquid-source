@@ -54,7 +54,11 @@ impl AccountState {
             .unwrap_or(0)
     }
 
-    fn proposal_base(&self, supply: &ProposalSupply) -> Result<u64, DispatchError> {
+    fn proposal_base(
+        &self,
+        supply: &ProposalSupply,
+        report_underflow: Option<fn()>,
+    ) -> Result<u64, DispatchError> {
         let overflow = DispatchError::Rejected(0xc3);
         let mut excluded = 0u64;
         for (user, spot) in &supply.excluded {
@@ -85,11 +89,20 @@ impl AccountState {
                 .checked_add(0x2461_39ca_8000)
                 .ok_or(overflow)?;
         }
-        Ok(supply
+        // 0x3c47daf and 0x3c4837e floor silently. Only the borrow at
+        // 0x3c483f3 reports, before either proposal string is checked.
+        let remaining = supply
             .issued
             .saturating_sub(supply.removed)
-            .saturating_sub(excluded)
-            .saturating_sub(supply.staking_deduction))
+            .saturating_sub(excluded);
+        Ok(remaining
+            .checked_sub(supply.staking_deduction)
+            .unwrap_or_else(|| {
+                if let Some(report) = report_underflow {
+                    report();
+                }
+                0
+            }))
     }
 
     pub(crate) fn governance_propose<R>(
@@ -106,6 +119,7 @@ impl AccountState {
                 .proposal_supply
                 .as_ref()
                 .ok_or(DispatchError::MissingProposalSupply)?,
+            context.report_proposal_supply_underflow,
         )?;
         let title = action.text(8)?;
         let description = std::str::from_utf8(action.bounded_string(0x20, 1000)?)
@@ -218,17 +232,17 @@ mod supply_projection {
             excluded: vec![(user, 50), ([2; 20], 10), ([3; 20], 0)],
             ..ProposalSupply::default()
         };
-        assert_eq!(state.proposal_base(&supply), Ok(910));
+        assert_eq!(state.proposal_base(&supply, None), Ok(910));
 
         // Synthetic iterator output at this private projection boundary.
         // The native running sum at 0x3c48304 has no address lookup.
         supply.excluded.push((user, 50));
-        assert_eq!(state.proposal_base(&supply), Ok(830));
+        assert_eq!(state.proposal_base(&supply, None), Ok(830));
 
         let half = ([4; 20], 1u64 << 63);
         supply.excluded = vec![half, half];
         assert_eq!(
-            state.proposal_base(&supply),
+            state.proposal_base(&supply, None),
             Err(DispatchError::Rejected(0xc3))
         );
     }

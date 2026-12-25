@@ -157,6 +157,24 @@ class TestDispatchConstruct(unittest.TestCase):
         self.assertEqual(
             len(rec["census"]["helper_resolve_names_distinct"]), 54)
 
+    def test_check_rejects_non_exact_arguments(self):
+        class StrSubclass(str):
+            pass
+
+        saved = list(V.FAILURES)
+        try:
+            for args in [("x", 1), ("x", "yes"), (123, True),
+                         ("x", True, 123), (StrSubclass("x"), True),
+                         ("", True), (" x ", True),
+                         ("x", True, StrSubclass("d"))]:
+                with self.assertRaises(ValueError, msg=repr(args)):
+                    V.check(*args)
+            V.check("valid", True, "d")
+            V.check("valid fail", False)
+            self.assertEqual(V.FAILURES, saved + ["valid fail"])
+        finally:
+            V.FAILURES[:] = saved
+
     def test_verifier_passes(self):
         proc = subprocess.run([sys.executable, VERIFIER],
                               capture_output=True, text=True)

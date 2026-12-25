@@ -2,9 +2,9 @@
 
 Risk, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Reference 65f1d5255b. One **unmatched** first-party FDE [0x22e6390,0x22e6785),
-1,013 bytes against a 1,044-byte Rust symbol. No masks or aligned-byte
-credit for the caller. No gate change.
+One first-party FDE [0x22e6390,0x22e6785), 1,013 bytes. The Rust symbol has
+the same extent and all 861 bytes outside its 38 relocations are equal.
+Relocation qualified. No gate change.
 
 ## Observations
 
@@ -13,7 +13,7 @@ the spot_clearinghouse/types.rs:159:50 Location. The verifier checks its
 RELATIVE addend and the qtys Locations. ELF VAs throughout. A direct
 call at 0x2c2620c in the FDE starting at 0x2c25160 passes a 21-byte
 copy through R8. A pushed argument is unused here. The
-[log](offline.log) includes the caller slice and both complete debit bodies.
+[log](offline.log) includes the caller slice and both complete bodies.
 
 This resembles the [previous debit](../RE-007-risk-spot-debit/) in
 arithmetic and distribution. It has **three separate hash calls**.
@@ -47,8 +47,8 @@ amount. The second path calls 0x3d4e900 via slot 0x64e4eb0 on the
 remainder, tests for tag one, and uses address +8 and amount +32.
 Both paths call 0x3c003c0 before crediting. The final remainder goes
 through 0x2dbaf90 and 0x24247b0 at ledger +0x530. Credits saturate on
-carry. The [records](records.json) pair the 38 reference operands by
-role and order and retain all 24 target branch edges.
+carry. The [records](records.json) give each of the 38 operands with the
+address observed in the target.
 
 ## Implementation and comparison
 
@@ -61,12 +61,23 @@ and metadata payout are unresolved. The tracker uses the same temporary
 inline hint on the MIT L1Map entry as the earlier packet. The test
 configuration substitutes fixed map rows, bypassing the hash.
 
-Two clean builds agree on the body and RELAs. The caller uses different
-registers from +0x11 and the object combines carry and comparison
-flags where #115 uses LEA and two comparisons. Block positions and CFA
-differ. No claim of full linkage, callee closure, matching data, LSDA,
-vtable coverage or original dependency versions. No indirect vtable
-call identified in the wrapper.
+Two clean builds agree on the body and RELAs. All 8,104 single-bit changes
+of the target body are rejected, relocated bytes included. CIE and call
+frame program agree up to DW_CFA_nop padding. Neither FDE has an LSDA.
+
+An earlier version gave 1,044 bytes and an extent mismatch. The three
+source changes described in the [previous debit](../RE-007-risk-spot-debit/)
+(balance tested by value, tracker key by value, early-return first credit)
+also apply here. One more was needed: the user lookup takes its key by
+value and hashes that parameter. In both recipient lookups the copy for the
+entry call then precedes the hash call (0x22e64f3 before 0x22e6511 and
+0x22e65d1 before 0x22e65e8). The debited user is copied after its hash, at
+0x22e63d8, in source and target alike. These shapes are inferences from code generation.
+
+The debit object uses 16 units and -Clto=off. The helpers below come from
+an object with rustc's default local ThinLTO. No claim of full linkage,
+callee closure, matching data, vtable coverage or original dependency
+versions.
 
 | Same-build helper | Raw equal | Four-byte RELAs | After placement |
 |---|---:|---:|---:|
@@ -85,21 +96,20 @@ the ledger alias is unknown.
 ## Reproduce
 
 Linux x86-64, rustc and cargo 1.95.0, Python 3.12 and Capstone 5.0.7.
-From the repository root run the following offline checks. Build flags,
-source hashes and commands are in [run.sh](run.sh) and offline.log.
-The existing locked keyed-refresh graph supplies tikv-jemallocator.
-Only Rust fixture tests execute. Nine cover arithmetic, carry, sign,
-credit order, layout and tracker boundaries. The static verifier rejects
-79 changes to references, branch displacements and route instructions.
+From the repository root run the following offline checks. The locked risk
+graph supplies tikv-jemallocator. Only Rust fixture tests execute. Nine
+cover arithmetic, carry, sign, credit order, layout and tracker boundaries.
 
 ```sh
 p=research/work-items/RE-007-risk-spot-keyed-debit
-(cd "$p" && sha256sum -c MANIFEST.sha256)
+sha256sum -c "$p/MANIFEST.sha256"
+for i in a b; do
+    cargo +1.95.0 build --manifest-path src/node115-risk-question-rmp/Cargo.toml --release --locked --offline -j5 --target-dir work/ob-deps-$i
+done
 bash "$p/run.sh" >work/keyed-debit.log
-cmp work/keyed-debit.log "$p/offline.log"
+diff <(sed -n '/^RE-007/,$p' work/keyed-debit.log) <(sed -n '/^RE-007/,$p' "$p/offline.log")
 python3 -B "$p/register.py"
 ```
 
-Next test whether the cap predicate can retain the unsigned LEA and
-two comparisons across a crate boundary. The user construction at
-0x26f7480 also remains open.
+The map operations behind the opaque adapters, including the user
+construction at 0x26f7480, remain open.

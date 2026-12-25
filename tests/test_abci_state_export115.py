@@ -102,7 +102,8 @@ class StateExportTests(unittest.TestCase):
         slot = 0x111
         row = record(slot, 8, 0x222)
         def sec(size, typ=4):
-            return [{'name': '.rela.dyn', 'type': typ, 'offset': 0, 'size': size}]
+            return [{'name': '.rela.dyn', 'type': typ, 'flags': 2, 'address': 0x2000,
+                     'offset': 0, 'size': size}]
         self.assertEqual(m.selected_relocations(row, sec(24), {slot})[slot]['target'], 0x222)
         with self.assertRaises(ValueError):
             m.selected_relocations(row + row, sec(48), {slot})
@@ -327,7 +328,7 @@ class ExactReadAndRouteRowsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.read('x' * 512, [self._sec()], 0x1000, 4)
         with self.assertRaises(ValueError):
-            m.digest(bytearray(b'abc'))
+            m.digest(memoryview(b'abc'))
         with self.assertRaises(ValueError):
             m.selected_relocations(data, [self._sec()], [0x2000])
         edge = b'\xe8' + struct.pack('<i', -0x2000) + bytes(0x100)
@@ -416,6 +417,19 @@ class SectionExactStoredFieldsTest(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 m.file_offset([respell(good, field)], 0x1010, 8)
 
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('hashlib', lambda: m.digest(b'')), ('DIGEST', lambda: m.authenticate(b'')), ('WINDOWS', lambda: m.selected_windows(b'', [])), ('TABLES', lambda: m.selected_tables(b'', [])), ('csv', lambda: m.rows_tsv([], [])), ('io', lambda: m.rows_tsv([], [])), ('json', lambda: m.generate(b'', '/tmp'))]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
 
 if __name__ == '__main__':
     unittest.main()

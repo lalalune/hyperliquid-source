@@ -5,6 +5,8 @@ and calling every test_* function; verify.py does exactly that.
 """
 import os
 import sys
+from decimal import Decimal
+from fractions import Fraction
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from lazy_cache_adapter_548a0_115 import (  # noqa: E402
@@ -504,3 +506,91 @@ def test_out_writes_truncate_to_native_width():
             pass
         else:
             raise AssertionError("non-exact writes container accepted")
+
+
+def test_inexact_numeric_record_spellings_refuse():
+    # Slot +0x60 is a pointer qword: bool/int-subclass and
+    # float/complex/Decimal/Fraction spellings of 0/1 hash and
+    # compare as the null qword / qword 1, so they must refuse
+    # instead of taking the cached arm (status 11, no build) for
+    # a slot holding no record. Exact-int wide-zero nulls and
+    # opaque tokens keep their arms (covered above).
+    class IntSub(int):
+        pass
+
+    for spelling in (False, True, IntSub(0), IntSub(1), 0.0, 1.0,
+                     0j, Decimal(0), Decimal(1), Fraction(0),
+                     Fraction(1)):
+        holder = _fresh_holder()
+        holder.cache.record = spelling
+        out = Out("o")
+        events = []
+        try:
+            adapter(out, holder, _x(), [7], None, events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r"
+                                 % (spelling,))
+        assert out.writes == {}
+        assert holder.cache.record is spelling
+        assert holder.cache.present == 0
+        assert holder.cache.key == bytearray(25)
+
+
+def test_cache_landing_pads_base_exception_unwinds():
+    # All three landing pads (allocate, build, notify) release
+    # and resume on BaseException unwinds too; catching only
+    # Exception skipped the free/release/resume entirely.
+    from unittest.mock import patch
+
+    for failure in (KeyboardInterrupt(), SystemExit(3)):
+        # Allocate stage: no free, release/resume, Y unconsumed.
+        slot, events, moved = CacheSlot(), [], [27]
+
+        def reject(size, failure=failure):
+            raise failure
+
+        try:
+            cache_ensure(Out("o"), slot, 11, _x(), moved, None,
+                         events, allocate=reject)
+        except BaseException as caught:
+            assert caught is failure
+        else:
+            raise AssertionError("allocate base exception swallowed")
+        assert events[-2:] == [("release",), ("resume",)]
+        assert all(e[0] != "free_record" for e in events)
+        assert slot.record is None and slot.present == 0
+        assert moved == [27]
+        # Build stage: the unpublished allocation is freed first.
+        slot, events, moved = CacheSlot(), [], [27]
+        try:
+            with patch("lazy_cache_adapter_548a0_115.build_record",
+                       side_effect=failure):
+                cache_ensure(Out("o"), slot, 11, _x(), moved, None,
+                             events)
+        except BaseException as caught:
+            assert caught is failure
+        else:
+            raise AssertionError("build base exception swallowed")
+        assert events[-3:] == [("free_record", 0x30),
+                               ("release",), ("resume",)]
+        assert slot.record is None and slot.present == 0
+        assert moved == [27]
+        # Notify stage: the published record is kept, no free.
+        slot, events, moved = CacheSlot(), [], [27]
+
+        def notify(out, record, failure=failure):
+            raise failure
+
+        try:
+            cache_ensure(Out("o"), slot, 11, _x(), moved, notify,
+                         events)
+        except BaseException as caught:
+            assert caught is failure
+        else:
+            raise AssertionError("notify base exception swallowed")
+        assert events[-2:] == [("release",), ("resume",)]
+        assert all(e[0] != "free_record" for e in events)
+        assert slot.record.moved == 27 and slot.present == 1
+        assert moved == [0]

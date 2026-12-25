@@ -1,0 +1,53 @@
+$ git rev-parse HEAD
+17b87b3b289a5f75c7cbda088b70cc109917a28b
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-007-node115-dex-registry-subdeployer-owners/verify.py   (after --write on the pre-move registry, then --apply)
+0x275bd60 node115-fp-ser-dex-registry-27 E      exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTe
+0x275bf40 node115-fp-ser-dex-registry-27 E      exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTe
+0x275c010 node115-fp-ser-dex-registry-27 E      exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTe
+0x275c1f0 node115-fp-ser-dex-registry-27 E2     exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 names in a 5-entry slice, 5-arm jump table [registerAndAssociateNamedOutcomeFromTemplate, registerStandaloneOut
+0x2d1b8c0 node115-fp-ser2-dex-registry-2 G      action-wire  caller walk: level 2 reaches 0x29032d0:action-wire through 1 non-first-party caller(s)
+0x2eded10 node115-fp-ser-dex-registry-2e E      exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTe
+0x2f15640 node115-fp-ser2-dex-registry-2 G      action-wire  caller walk: level 2 reaches 0x2f10d70:action-wire through 1 non-first-party caller(s)
+0x3c0b800 node115-fp-ser-dex-registry-3c E      exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTe
+0x3c0b9e0 node115-fp-ser-dex-registry-3c E      exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTe
+0x3c0bab0 node115-fp-ser-dex-registry-3c E2     exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 names in a 5-entry slice, 5-arm jump table [registerAndAssociateNamedOutcomeFromTemplate, registerStandaloneOut
+0x4d7c850 node115-fp-ser-dex-registry-4d E      exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTe
+0x4d7ca30 node115-fp-ser-dex-registry-4d E      exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTe
+0x4d7cb00 node115-fp-ser-dex-registry-4d E2     exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 names in a 5-entry slice, 5-arm jump table [registerAndAssociateNamedOutcomeFromTemplate, registerStandaloneOut
+0x4d7cd80 node115-fp-ser-dex-registry-4d E      exchange     VARIANTS 0x643ae90,0x6476260,0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTe
+0x5362880 node115-fp-ser2-dex-registry-5 G      action-wire  caller walk: level 2 reaches 0x50c5a90:action-wire through 1 non-first-party caller(s)
+0x53629d0 node115-outcome-subdeployer-53 S      action-wire  twins 0x469d9d0:action-wire, 0x2d1c2c0:action-wire; enum callee OutcomeSubDeployerActionVariant; keys []
+0x5363610 node115-outcome-subdeployer-53 S      action-wire  twins 0x469d780:action-wire, 0x2d1bd20:action-wire; enum callee OutcomeSubDeployerActionVariant; keys [allowed, user, variant]
+SUMMARY move       action-wire  windows   5 bytes   2334
+SUMMARY move       exchange     windows  12 bytes   5376
+moved windows registered under the decided owner: 17 of 17
+pinned 17, live 17, changed 0, no longer selected 0
+RESULT PASS
+$ jump-table arm counts of the E2 rows and their 5-name siblings
+0x275c1f0 table 0x5f5754 arms 5
+0x3c0bab0 table 0x7b3770 arms 5
+0x4d7cb00 table 0x91468c arms 5
+0x4d7ca30 table 0x914678 arms 5
+0x4d7c850 table 0x914664 arms 5
+$ 5-variant names written by 0x4d7ca30 (lea + length)
+0x91686f registerAndAssociateNamedOutcomeFromTemplate
+0x9168e9 settleQuestion
+0x9168b7 registerStandaloneOutcomeFromTemplate
+0x9168dc settleOutcome
+0x91689b registerQuestionFromTemplate
+$ python3 -B research/work-items/RE-007-node115-dex-registry-subdeployer-owners/negative.py   (subset search without the arm count, names of 0x4d7cb00)
+  slice 0x643ae90 x5 -> {('OutcomeSubDeployerActionVariant', 'prefix'): 1}
+  slice 0x643fe38 x13 -> {('OutcomeDeployOperation', 'exact'): 4}
+  slice 0x6476260 x5 -> {('OutcomeSubDeployerActionVariant', 'prefix'): 1}
+  slice 0x648b0c8 x13 -> {('OutcomeDeployOperation', 'exact'): 4}
+  slice 0x649c398 x5 -> {('OutcomeSubDeployerActionVariant', 'prefix'): 1}
+  slice 0x64a0fc0 x13 -> {('OutcomeDeployOperation', 'exact'): 3}
+$ python3 -B research/work-items/RE-007-node115-dex-registry-subdeployer-owners/callers.py   (direct callers of the 3 unresolved JSON writers)
+0x2d1b8c0 <- 0x2522832 in 0x25227f0 foundation/vendored-crates serde/rmp-serde generic instance, caller not established (_Z
+0x2d1b8c0 <- 0x2522896 in 0x25227f0 foundation/vendored-crates serde/rmp-serde generic instance, caller not established (_Z
+0x2f15640 <- 0x2eae312 in 0x2eae2d0 foundation/vendored-crates serde/rmp-serde generic instance, caller not established (_Z
+0x2f15640 <- 0x2eae376 in 0x2eae2d0 foundation/vendored-crates serde/rmp-serde generic instance, caller not established (_Z
+0x5362880 <- 0x5039bb2 in 0x5039b70 foundation/vendored-crates serde/rmp-serde generic instance, caller not established (_Z
+0x5362880 <- 0x5039c16 in 0x5039b70 foundation/vendored-crates serde/rmp-serde generic instance, caller not established (_Z

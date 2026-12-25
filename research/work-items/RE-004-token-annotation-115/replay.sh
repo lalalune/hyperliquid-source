@@ -17,7 +17,7 @@ chrono=("$d"/libchrono-*.rlib)
 base_lib=("$d"/libnode115_base-*.rlib)
 alloc=("$j"/libtikv_jemallocator-*.rlib)
 test "${#chrono[@]}:${#base_lib[@]}:${#alloc[@]}" = 1:1:1
-flags=(--edition 2024 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16
+flags=(--remap-path-prefix "$p/=" --edition 2024 -C opt-level=3 -C overflow-checks=yes -C codegen-units=16
        -L "dependency=$d" --extern "chrono=${chrono[0]}" --extern "node115_base=${base_lib[0]}"
        -L "dependency=$j" --extern "tikv_jemallocator=${alloc[0]}" -A dead_code)
 for b in first second; do

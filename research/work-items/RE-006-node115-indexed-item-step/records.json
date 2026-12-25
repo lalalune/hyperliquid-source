@@ -1,0 +1,234 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "52c24fedf3347a674616fa36f675524f15bee71f43d749a8b1ea902b3cd84140",
+ "records": [
+  {
+   "id": "node115-re006-idxstep-2c32660",
+   "label": "Indexed item step over a 0x50-byte item list: Option<Vec> and index checks (0x197, 0x198), amount (GOT), optional max (0x18e), holder check (GOT, 0x18f), then the apply call (state layout A) (0x2c32660)",
+   "component": "action-dispatch",
+   "dependency": null,
+   "start": 46343776,
+   "end": 46344544,
+   "symbol": "_ZN7idxstep6step_a4step17h1f0da4315c9c6524E",
+   "source_offset": 0,
+   "source_body_sha256": "471d2150b714f6a525d21ccffe812a4963c20a241675ffe381526617b4887906",
+   "raw_equal_bytes": 745,
+   "relocations": [
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN7idxstep2ev4make17hb49e5a44abc95027E",
+     "destination": 69327872,
+     "section": ".text",
+     "callee_bytes": 1393,
+     "callee_equal": false
+    },
+    {
+     "offset": 103,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$idxstep..Err$GT$17he37a019210c1bcb4E",
+     "destination": 46747392,
+     "section": ".text",
+     "callee_bytes": 842,
+     "callee_equal": false
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$idxstep..Err$GT$17he37a019210c1bcb4E",
+     "destination": 69411024,
+     "section": ".text",
+     "callee_bytes": 842,
+     "callee_equal": false
+    },
+    {
+     "offset": 189,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7idxstep6amount17h5954bfe1eeecde62E",
+     "destination": 105802440,
+     "section": ".got"
+    },
+    {
+     "offset": 585,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7idxstep8can_hold17h5e53ac20f4c0e21cE",
+     "destination": 105800864,
+     "section": ".got"
+    },
+    {
+     "offset": 656,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN7idxstep2ev5apply17h5a152ff3f69fb0a7E",
+     "destination": 42684704,
+     "section": ".text",
+     "callee_bytes": 671,
+     "callee_equal": false
+    }
+   ]
+  },
+  {
+   "id": "node115-re006-idxstep-5575080",
+   "label": "Indexed item step over a 0x50-byte item list: Option<Vec> and index checks (0x197, 0x198), amount (GOT), optional max (0x18e), holder check (GOT, 0x18f), then the apply call (state layout A, second apply callee) (0x5575080)",
+   "component": "action-dispatch",
+   "dependency": null,
+   "start": 89608320,
+   "end": 89609088,
+   "symbol": "_ZN7idxstep6step_b4step17h0cff35728ea80376E",
+   "source_offset": 0,
+   "source_body_sha256": "471d2150b714f6a525d21ccffe812a4963c20a241675ffe381526617b4887906",
+   "raw_equal_bytes": 747,
+   "relocations": [
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN7idxstep2ev4make17hb49e5a44abc95027E",
+     "destination": 69327872,
+     "section": ".text",
+     "callee_bytes": 1393,
+     "callee_equal": false
+    },
+    {
+     "offset": 103,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$idxstep..Err$GT$17he37a019210c1bcb4E",
+     "destination": 90374144,
+     "section": ".text",
+     "callee_bytes": 842,
+     "callee_equal": false
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$idxstep..Err$GT$17he37a019210c1bcb4E",
+     "destination": 69411024,
+     "section": ".text",
+     "callee_bytes": 842,
+     "callee_equal": false
+    },
+    {
+     "offset": 189,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7idxstep6amount17h5954bfe1eeecde62E",
+     "destination": 105802440,
+     "section": ".got"
+    },
+    {
+     "offset": 585,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7idxstep8can_hold17h5e53ac20f4c0e21cE",
+     "destination": 105800864,
+     "section": ".got"
+    },
+    {
+     "offset": 656,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN7idxstep2ev7apply_b17h450168726efdc35dE",
+     "destination": 87543968,
+     "section": ".text",
+     "callee_bytes": 671,
+     "callee_equal": false
+    }
+   ]
+  },
+  {
+   "id": "node115-re006-idxstep-5575380",
+   "label": "Indexed item step over a 0x50-byte item list: Option<Vec> and index checks (0x197, 0x198), amount (GOT), optional max (0x18e), holder check (GOT, 0x18f), then the apply call (state layout L: flag +0x170a, items +0x4450) (0x5575380)",
+   "component": "action-dispatch",
+   "dependency": null,
+   "start": 89609088,
+   "end": 89609856,
+   "symbol": "_ZN7idxstep6step_l4step17hca9d7f80347d330bE",
+   "source_offset": 768,
+   "source_body_sha256": "181b33b2fb95f27e588f29866caad92cfb9fc7895e2ed83cd6df8cff8b1f4c7b",
+   "raw_equal_bytes": 747,
+   "relocations": [
+    {
+     "offset": 71,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN7idxstep2ev4make17hb49e5a44abc95027E",
+     "destination": 69327872,
+     "section": ".text",
+     "callee_bytes": 1393,
+     "callee_equal": false
+    },
+    {
+     "offset": 103,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$idxstep..Err$GT$17he37a019210c1bcb4E",
+     "destination": 90374144,
+     "section": ".text",
+     "callee_bytes": 842,
+     "callee_equal": false
+    },
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr33drop_in_place$LT$idxstep..Err$GT$17he37a019210c1bcb4E",
+     "destination": 69411024,
+     "section": ".text",
+     "callee_bytes": 842,
+     "callee_equal": false
+    },
+    {
+     "offset": 189,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7idxstep6amount17h5954bfe1eeecde62E",
+     "destination": 105802440,
+     "section": ".got"
+    },
+    {
+     "offset": 585,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN7idxstep8can_hold17h5e53ac20f4c0e21cE",
+     "destination": 105800864,
+     "section": ".got"
+    },
+    {
+     "offset": 656,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN7idxstep2ev7apply_l17h261b36bd9ae84e52E",
+     "destination": 87544640,
+     "section": ".text",
+     "callee_bytes": 671,
+     "callee_equal": false
+    }
+   ]
+  }
+ ]
+}

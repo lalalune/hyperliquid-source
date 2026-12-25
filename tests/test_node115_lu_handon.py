@@ -106,7 +106,7 @@ class TestHandon(unittest.TestCase):
         for line in manifest:
             digest, _, path = line.partition("  ")
             entries[path] = digest
-        self.assertEqual(len(entries), 15)
+        self.assertEqual(len(entries), 16)
         for path, digest in entries.items():
             target = (PACKET / path).resolve()
             self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(),
@@ -126,6 +126,18 @@ class FailExactTests(_ut.TestCase):
     def test_fail_exact_str_message(self):
         for message in (123, None, b"x", ["x"]):
             with self.assertRaisesRegex(ValueError, "exact str message"):
+                TOOL_MOD.fail(message)
+        with self.assertRaises(SystemExit):
+            TOOL_MOD.fail("checked fact")
+
+
+class FailSurrogate1945Test(_ut.TestCase):
+    def test_fail_refuses_surrogate_message_1945(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so printing the failure record crashed with
+        # UnicodeEncodeError instead of refusing cleanly.
+        for message in ('\ud800', '\udfff', 'bad \ud800 fact'):
+            with self.assertRaises(ValueError):
                 TOOL_MOD.fail(message)
         with self.assertRaises(SystemExit):
             TOOL_MOD.fail("checked fact")

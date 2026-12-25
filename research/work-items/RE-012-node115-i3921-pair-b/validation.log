@@ -1,0 +1,26 @@
+$ git rev-parse HEAD
+ad09a43daae7968257e53642b9a83bf38569deaf
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux x86_64
+Python 3.14.10
+$ TMPDIR=$PWD/work/i3921-pair-b python3 -B research/work-items/RE-012-node115-i3921-pair-b/verify.py --audit
+RE-012-node115-i3921-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+two builds identical f87ade760f5fab2cf2001e9e87a3b6848edc36301f91aae7f06f4e35e2055f7c 00572918f69cb18ef2134b7250197433a08bd419921b86c1cc9d1e5b5ade09bf
+rejected relative control: 49-byte accessor, 220-byte table
+0x2ed5297 488d0d8ac676fd -> 0x641928
+0x2ed52a2 488d0dafba5803 -> 0x6460d58
+text 38 -> 46/46; RELATIVE 55/55; controls {'.names +0 stride 1': 1526, '.lengths +0 stride 8': 55, '.data.rel.ro +0 stride 8': 55, '.rela.dyn +0 stride 24': 55, '.rela.dyn +8 stride 24': 55, '.rela.dyn +16 stride 24': 55, '.text +26 stride 11': 2}
+.names 0x64132d 1526 4c3199734c9356c03a8fd6a11a2e3334fec18fd1508d9c1464045bc9d1717718
+.lengths 0x641928 440 9acd285894cdda92eacccbf7bf240a337adf551de5985d179d863146e5df105d
+.data.rel.ro 0x6460d58 440 360d579dbd14759b41afdf7fb5e80c0101e15150ae401d59f92a1e32d129f7cb
+.rela.dyn 0x8bff8 1320 bb7f7522e82b7fea3e6e86c259c347b1325c484f940c8f4d999d3445513d0f7b
+.text 0x2ed5280 46 3a756ce7d8b6b1a9318959b80c4817f5cae914b7079b1d405fce78d778adbfa3
+excluded pointer array: No comparable non-relocation data bytes
+compare_data 3 raw-equal candidates 3286 bytes
+data registry 33149 rows, zero overlaps
+PASS: 3726/3726 raw data bytes, no masks
+$ git rev-parse HEAD
+ad09a43daae7968257e53642b9a83bf38569deaf

@@ -178,3 +178,115 @@ fn crossed_release_precedes_wait_and_no_enclosing_future_claim() {
     assert_eq!(m.poll(&mut io), SlicePoll::NextLoop);
     assert!(io.events.is_empty());
 }
+
+fn stamp(year: i32, ordinal: i32, second: u32, nanos: u32) -> RestartStamp {
+    RestartStamp {
+        date: (year << 13) | (ordinal << 4) | 7,
+        second,
+        nanos,
+    }
+}
+
+#[test]
+fn packed_restart_crosses_year_and_reset_boundary() {
+    let start = stamp(-1, 365, 86_399, 500_000_000);
+    for (ns, expected) in [(499_999_999, 8), (500_000_000, 8), (500_000_001, 0)] {
+        let ready = ReadyInputs::from_stamps(start, stamp(0, 1, 599, ns), 2, true).unwrap();
+        let mut io = script(0, 0.0, false);
+        io.receive = Poll::Ready(ready);
+        let mut machine = Machine::receiving(Counters { at_b0: 7, at_b8: 1 });
+        assert_eq!(machine.poll(&mut io), SlicePoll::Pending);
+        assert_eq!(
+            machine.counters(),
+            Counters {
+                at_b0: expected,
+                at_b8: 0
+            }
+        );
+        assert_eq!(io.releases, 1);
+    }
+}
+
+#[test]
+fn leap_correction_borrow_and_bad_day() {
+    let a = stamp(2000, 366, 59, 1_500_000_000);
+    let b = stamp(2000, 366, 60, 0);
+    assert_eq!(b.difference(a), Some((0, 500_000_000)));
+    assert_eq!(a.difference(b), Some((-1, 500_000_000)));
+    assert_eq!(
+        ReadyInputs::from_stamps(b, a, 1, false)
+            .unwrap()
+            .elapsed_for_comparison
+            .to_bits(),
+        0
+    );
+    assert_eq!(
+        a.difference(stamp(2000, 366, 59, 0)),
+        Some((1, 500_000_000))
+    );
+    let bad = stamp(-400, 0, 0, 0);
+    assert!(bad.difference(a).is_none());
+    assert!(a.difference(bad).is_none());
+}
+
+#[test]
+fn every_packed_year_transition() {
+    for year in -262144..262143 {
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let last = stamp(year, 365 + i32::from(leap), 86399, 999_999_999);
+        assert_eq!(stamp(year + 1, 1, 0, 0).difference(last), Some((0, 1)));
+    }
+}
+
+fn elapsed_for_restart(now: RestartStamp, start: RestartStamp) -> Option<f64> {
+    ReadyInputs::from_stamps(start, now, 2, false).map(|ready| ready.elapsed_for_comparison)
+}
+
+#[test]
+fn restart_day_rollover_and_exception_edges() {
+    for (year, last) in [
+        (-401, 365),
+        (-400, 366),
+        (-1, 365),
+        (0, 366),
+        (1900, 365),
+        (2000, 366),
+    ] {
+        let before = stamp(year, last, 86399, 750_000_000);
+        let after = stamp(year + 1, 1, 0, 250_000_000);
+        assert_eq!(elapsed_for_restart(after, before), Some(0.5));
+        assert_eq!(elapsed_for_restart(before, after).unwrap().to_bits(), 0);
+        let exceptional = stamp(-400, 0, 0, 0);
+        assert_eq!(elapsed_for_restart(exceptional, before), None);
+        assert_eq!(elapsed_for_restart(after, exceptional), None);
+    }
+}
+
+#[test]
+fn extended_fraction_adjustment_uses_time_of_day() {
+    let extended = stamp(2024, 1, 59, 1_500_000_000);
+    assert_eq!(
+        elapsed_for_restart(stamp(2024, 1, 60, 0), extended),
+        Some(0.5)
+    );
+    assert_eq!(
+        elapsed_for_restart(extended, stamp(2024, 1, 59, 0)),
+        Some(1.5)
+    );
+    let tomorrow = stamp(2024, 2, 59, 1_500_000_000);
+    assert_eq!(
+        elapsed_for_restart(tomorrow, stamp(2024, 1, 60, 0)),
+        Some(86399.5)
+    );
+}
+
+#[test]
+fn nanosecond_crossing_drives_restart_counter() {
+    let start = stamp(1999, 365, 86100, 1);
+    for (nanos, expected) in [(0, 8), (1, 8), (2, 0)] {
+        let elapsed = elapsed_for_restart(stamp(2000, 1, 300, nanos), start).unwrap();
+        let mut m = Machine::receiving(Counters { at_b0: 7, at_b8: 0 });
+        m.poll(&mut script(2, elapsed, false));
+        assert_eq!(m.counters().at_b0, expected);
+    }
+}

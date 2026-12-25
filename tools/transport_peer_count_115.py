@@ -51,6 +51,8 @@ class Image:
                              key=lambda s: s["address"])
 
     def offset(self, va):
+        if type(va) is not int:
+            raise ValueError('Image.offset requires exact int va')
         for s in self.mapped:
             if s["address"] <= va < s["address"] + s["size"]:
                 return va - s["address"] + s["offset"]
@@ -61,7 +63,13 @@ class Image:
         return bytes(self.blob[base:base + (end - start)])
 
     def u64(self, va):
-        return struct.unpack_from("<Q", self.blob, self.offset(va))[0]
+        if type(va) is not int:
+            raise ValueError('Image.u64 requires exact int va')
+        for s in self.mapped:
+            if s["address"] <= va and va + 8 <= s["address"] + s["size"]:
+                return struct.unpack_from("<Q", self.blob,
+                                          va - s["address"] + s["offset"])[0]
+        raise EvidenceError("qword outside file-backed sections: %#x" % va)
 
 
 def load_image(path=BINARY, expected=SHA256):
@@ -357,7 +365,7 @@ class Machine:
     def fresh(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.f = dict(c=0, z=0, s=0, o=0)
+        self.f = dict(c=0, z=0, s=0, o=0, p=0)
         self.mem = Memory()
         self.mem.map(STACK_TOP - STACK_SIZE, STACK_SIZE)
         self.regs[4] = STACK_TOP - 64
@@ -414,12 +422,14 @@ class Machine:
             r = {"and": a & b, "or": a | b, "xor": a ^ b, "test": a & b}[op] & m
             self.f["c"] = self.f["o"] = 0
         self.f["z"], self.f["s"] = int(r == 0), int(bool(r & s))
+        self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
         return r
 
     def cond(self, cc):
         f = self.f
         return {"o": f["o"], "no": not f["o"], "b": f["c"], "ae": not f["c"], "e": f["z"], "ne": not f["z"],
                 "be": f["c"] or f["z"], "a": not (f["c"] or f["z"]), "s": f["s"], "ns": not f["s"],
+                "p": f["p"], "np": not f["p"],
                 "l": f["s"] != f["o"], "ge": f["s"] == f["o"], "le": f["z"] or f["s"] != f["o"],
                 "g": not f["z"] and f["s"] == f["o"]}[cc]
 
@@ -498,6 +508,7 @@ class Machine:
             r = (v << n if op == "shl" else v >> n) & MASK[w]
             if n:
                 self.f["z"], self.f["s"] = int(r == 0), int(bool(r & SIGN[w]))
+                self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
             self.put(i.a, r, w, i)
         elif op == "neg":
             v = self.get(i.a, w, i)
@@ -990,6 +1001,14 @@ def render(image, result):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise EvidenceError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise EvidenceError("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--out", required=True, type=pathlib.Path)
     args = parser.parse_args(argv)

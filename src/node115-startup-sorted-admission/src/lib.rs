@@ -13,3 +13,6 @@ pub fn admit_sorted_listing<E>(
     admitted.sort_by(|left, right| left.as_bytes().cmp(right.as_bytes()));
     Ok(admitted)
 }
+
+mod collect;
+pub use collect::collect_sorted_paths;

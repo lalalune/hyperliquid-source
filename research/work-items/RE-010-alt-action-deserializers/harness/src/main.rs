@@ -17,7 +17,19 @@ fn m(b: &[u8]) -> Result<Action, rmp_serde::decode::Error> {
 fn r(b: std::io::BufReader<std::fs::File>) -> Result<Action, rmp_serde::decode::Error> {
     rmp_serde::from_read(b)
 }
+use node115_alt_trading_action_deserialize::types::{Address, Asset};
+use std::collections::BTreeSet;
+#[inline(never)]
+fn ca(s: BTreeSet<Address>) -> Vec<Address> {
+    s.into_iter().collect()
+}
+#[inline(never)]
+fn cs(s: BTreeSet<Asset>) -> Vec<Asset> {
+    s.into_iter().collect()
+}
 fn main() {
+    black_box(ca as fn(_) -> _);
+    black_box(cs as fn(_) -> _);
     black_box(a as fn(_) -> _);
     black_box(s as fn(_) -> _);
     black_box(v as fn(_) -> _);

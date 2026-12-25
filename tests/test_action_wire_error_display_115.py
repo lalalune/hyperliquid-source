@@ -188,5 +188,52 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(awed.Image)
+        img.data = bytes(256)
+        img.secs = [dict(type=1, address=0x1000, size=256, offset=0, name='.text')]
+        img.rel = {0x1000: 7}
+        img.patch = {}
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.section_of(0x1000)['name'], '.text')
+        self.assertEqual(img.byte(0x1000), 0)
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.q(0x1000), 7)
+        for field, call in (('secs', lambda i: i.section_of(0x1000)),
+                            ('data', lambda i: i.read(0x1000, 4)),
+                            ('patch', lambda i: i.byte(0x1000)),
+                            ('rel', lambda i: i.q(0x1000))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
+
+class Surrogate0945Test(unittest.TestCase):
+    def test_refuses_malformed_input_0945(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "display_text"):
+            awed.display_text(None, None, 0, hole='\ud800')
+        with self.assertRaisesRegex(ValueError, "display_text"):
+            awed.display_text(None, None, 0, hole=b'{}')
+        with self.assertRaisesRegex(ValueError, "main"):
+            awed.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            awed.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            awed.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            awed.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(awed.esc(b'a'), 'a')
+        with self.assertRaisesRegex(ValueError, "build"):
+            awed.build('\ud800')
 if __name__ == '__main__':
     unittest.main()

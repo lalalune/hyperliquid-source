@@ -1,0 +1,13 @@
+error[E0599]: no method named `apply_resizing` found for enum `Movement` in the current scope
+  --> research/work-items/RE-001-i3925-vaults-membership/resizing-writer/probe.rs:30:14
+   |
+29 |           let result = movement
+   |  ______________________-
+30 | |             .apply_resizing(
+   | |             -^^^^^^^^^^^^^^ method not found in `Movement`
+   | |_____________|
+   |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

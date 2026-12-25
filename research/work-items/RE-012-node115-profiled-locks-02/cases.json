@@ -1,0 +1,43 @@
+{
+ "bindings": {
+  "Timespec3now": "0x5c842e0",
+  "Timespec12sub_timespec": "0x5c84210",
+  "RawRwLock16lock_shared_slow": "0x5bb1a60",
+  "RawRwLock18unlock_shared_slow": "0x5bb2110",
+  "RawRwLock19lock_exclusive_slow": "0x5bb2440",
+  "RawRwLock21unlock_exclusive_slow": "0x5bb35f0",
+  "RawMutex9lock_slow": "0x5bb59d0",
+  "RawMutex11unlock_slow": "0x5bb5650",
+  "sampler13sample_one_in": "0x1562120",
+  "sampler6record": "0x4771f70",
+  "sampler5drain": "0x47718a0",
+  "sampler4MODE": "0x64f06c0",
+  "4lock6REPORT$": "0x64f01c0",
+  "5futexNt[A-Za-z0-9]*_4Once4call": "0x5c87d50",
+  "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+  "^anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.0$": "0x63fe250",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.2$": "0x63fe278",
+  "panicking16panic_in_cleanup$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^memcpy$": "memcpy",
+  "7raw_vec12handle_error$": "0x141e264",
+  "RNtCs[A-Za-z0-9]+_6anyhow5ErrorNtB6_7Display3fmt": "0x4e395b0",
+  "tracker.*5Short.*7Display3fmt": "0x582a220",
+  "sampler6report": "0x150b310",
+  "^anon\\.[0-9a-f]+\\.3\\.llvm": "0x64b0c18"
+ },
+ "cases": [
+  {"address": "0x2a5ac50", "symbol": "^_RNC.*r_2a5ac50", "component": "consensus", "label": "whole-state inequality, second instance", "bindings": {"5model.*4Four.*PartialEq2eq$": "0x2e3bd90", "5model.*5Three.*PartialEq2eq$": "0x246d490"}},
+  {"address": "0x4fc5780", "symbol": "r_4fc5780$", "component": "node-runtime", "label": "leading byte buffer clone"},
+  {"address": "0x4fbebe0", "symbol": "^_RNC.*r_4fbebe0", "component": "foundation", "label": "watched address list membership"},
+  {"address": "0x4fc72a0", "symbol": "^_RNC.*r_4fc72a0", "component": "foundation", "label": "watched address filter, positive answer", "bindings": {"sampler6listed": "0x4d566f0"}},
+  {"address": "0x4fbfa10", "symbol": "^_RNC.*r_4fbfa10", "component": "foundation", "label": "watched address filter, user admission", "bindings": {"sampler5admit": "0x4d56d10"}},
+  {"address": "0x4fbf270", "symbol": "^_RNC.*r_4fbf270", "component": "foundation", "label": "watched address filter with pending list", "bindings": {"sampler7verdict": "0x4d56a00", "RawVec.*8grow_one": "0x59628c0"}},
+  {"address": "0x4fccd50", "symbol": "4lock5enter.*w_4fccd50", "component": "node-runtime", "label": "queue map retain under the write lock", "bindings": {"5model6retain$": "0x4de2560"}},
+  {"address": "0x2a5cc50", "symbol": "4lock5enter.*w_2a5cc50", "component": "node-runtime", "label": "shared pointer replacement under the write lock", "bindings": {"4sync16Arc.*9drop_slow": "0x2ee4040"}},
+  {"address": "0x2a5c2e0", "symbol": "4lock5enter.*w_2a5c2e0", "component": "node-runtime", "label": "row vector replacement under the write lock", "bindings": {"3VecNt.*5model3Row.*4Drop": "0x23297e0", "drop_in_place.*w_2a5c2e0": "0x29ed5a0"}}
+ ]
+}

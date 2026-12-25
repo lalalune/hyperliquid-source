@@ -1,0 +1,31 @@
+$ python3 -B research/work-items/RE-009-i3923-signed-action-selector-115/check.py --write > research/work-items/RE-009-i3923-signed-action-selector-115/check.log   (exit 0)
+$ python3 -B research/work-items/RE-009-i3923-signed-action-selector-115/check.py | diff - research/work-items/RE-009-i3923-signed-action-selector-115/check.log; echo exit $?   (exit 0)
+exit 0
+$ cat research/work-items/RE-009-i3923-signed-action-selector-115/check.log   (exit 0)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+
+=== candidate crate/
+
+== 0x38d96c0..0x38d9c54 decode_action
+decode_action instances [1428]
+text bytes 1407/1428 raw-equal; outside 6 relocation fields 1404/1404 equal
+  0x034 R_X86_64_PLT32    -> 0x38f6320  .text._ZN4core3ptr54drop_in_place$LT$node115_signed_action_selector..E$GT$17h104588ef7dc61  expected target FDE 842 bytes, candidate symbol 0 bytes
+  0x06b R_X86_64_PLT32    -> 0x36ac420  .text._ZN30node115_signed_action_selector5dec_x17h16608b3cfdb6ec8aE  expected target FDE 1762 bytes, candidate symbol 0 bytes
+  0x16a R_X86_64_PLT32    -> 0x36b6980  .text._ZN30node115_signed_action_selector3des17hb2e1524915ee71c2E  expected target FDE 8964 bytes, candidate symbol 0 bytes
+  0x1e2 R_X86_64_PLT32    -> 0x3c262a0  .text._ZN30node115_signed_action_selector5dec_y17hff9187ab2da1ba30E  expected target FDE 1331 bytes, candidate symbol 0 bytes
+  0x4dc R_X86_64_PLT32    -> 0x38f74f0  .text._ZN4core3ptr59drop_in_place$LT$node115_signed_action_selector..Action$GT$17h63e39e12  expected target FDE 4108 bytes, candidate symbol 0 bytes
+  0x4f7 R_X86_64_GOTPCREL -> 0x64df508  memcpy  GOT slot -> no RELATIVE target FDE None bytes, candidate symbol None bytes
+CFI rows target 12 candidate 12; equal after rebasing pc: True
+LSDA: target none; candidate section present: False
+   0 rsp+8 u u u u c-8
+   1 rsp+16 u u u u c-8
+   3 rsp+24 u u u u c-8
+   5 rsp+32 u u u u c-8
+   6 rsp+40 u u u u c-8
+   d rsp+688 c-40 c-16 c-32 c-24 c-8
+   133 rsp+40 c-40 c-16 c-32 c-24 c-8
+   134 rsp+32 c-40 c-16 c-32 c-24 c-8
+   136 rsp+24 c-40 c-16 c-32 c-24 c-8
+   138 rsp+16 c-40 c-16 c-32 c-24 c-8
+   139 rsp+8 c-40 c-16 c-32 c-24 c-8
+   13a rsp+688 c-40 c-16 c-32 c-24 c-8

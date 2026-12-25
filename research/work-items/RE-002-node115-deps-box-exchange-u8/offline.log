@@ -1,0 +1,36 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ rm -rf TMPDIR/bxA TMPDIR/bxB
+
+[exit 0]
+$ bash research/work-items/RE-002-node115-deps-box-exchange-u8/build.sh TMPDIR/bxA
+   Compiling deps_bx v0.0.0 (/home/user/w/vendored-crates-p06/research/work-items/RE-002-node115-deps-box-exchange-u8)
+    Finished `release` profile [optimized] target(s) in 10.47s
+[exit 0]
+$ python3 research/work-items/RE-002-node115-deps-box-exchange-u8/census.py --write TMPDIR/bxA
+verified 0x2b81720 172 153 0 True
+verified 0x3b926b0 172 153 0 True
+[exit 0]
+$ python3 research/work-items/RE-002-node115-deps-box-exchange-u8/census.py
+verified 0x2b81720 172 153 0 True
+verified 0x3b926b0 172 153 0 True
+[exit 0]
+$ bash research/work-items/RE-002-node115-deps-box-exchange-u8/build.sh TMPDIR/bxB
+   Compiling deps_bx v0.0.0 (/home/user/w/vendored-crates-p06/research/work-items/RE-002-node115-deps-box-exchange-u8)
+    Finished `release` profile [optimized] target(s) in 10.60s
+[exit 0]
+$ second build TMPDIR/bxB: select() result equal to committed bodies.bin and census.json: True
+
+Negative control: the same recipe with an explicit -C codegen-units=16 (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16)
+$ rm -rf TMPDIR/bxC && RUSTFLAGS="-C save-temps" CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=TMPDIR/bxC cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-002-node115-deps-box-exchange-u8/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 11.33s
+[exit 0]
+$ nm -S --defined-only TMPDIR/bxC/release/bxp | grep -c "Box\$LT\$T\$GT\$\$GT\$11deserialize"
+0
+[exit 1]
+$ nm -S --defined-only TMPDIR/bxC/release/bxp | grep "4poke\|AbciStateDe.*visit_seq" | cut -d" " -f1,2
+00000000000200b0 0000000000000074
+0000000000026d80 00000000000000df
+[exit 0]
+With explicit units the 172-byte instance is not emitted on its own: poke (0xdf) inlines it and the AbciStateDe visit_seq is 0x74 bytes.

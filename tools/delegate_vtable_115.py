@@ -41,8 +41,9 @@ Slot contracts (0x10..0x98), each pinned by a whole-function excerpt:
       zeroed Status; otherwise forwards to Configurable 0x6099030.
   0x18 ConfigureOption: returns 1 when the value's +0x2c byte is <= 1
       or out == delegate, 0 when the delegate is null; on a name
-      mismatch rewrites the option name to "id", then forwards to
-      Configurable 0x60996a0 when +0x2c > 2, else returns 1.
+      mismatch writes "id" to the mismatch string and returns 0; on
+      a match forwards to Configurable 0x60996a0 when +0x2c > 2,
+      else returns 1.
   0x20 init: initializes a std::string (pointer rdi+0x10, length 0).
   0x28 parse/apply records: walks 0x30-byte records; the worker
       0x60b9e00 fires when (HIGH dword of *(record+0xd0) - 4) > 1
@@ -69,10 +70,10 @@ Slot contracts (0x10..0x98), each pinned by a whole-function excerpt:
       0x60bedc0; kind != 0 and the flag clear reports
       "Option not changeable: " + name through 0x61cf670 (code 4).
   0x58 validate: calls 0x60bf980, then 0x60bf7c0; blanks the target
-      name when both reject; always returns 1.
-  0x60 serialize: kind (+0x28) 1 or an empty delegate name composes
-      <options name> + "id" + "=" + <delegate name> + <value name>;
-      otherwise forwards to Configurable 0x60985e0.
+      name when only the second accepts; returns 0 when both reject.
+  0x60 serialize: kind (+0x28) 1 or an empty id yields the bare id;
+      otherwise a non-empty Configurable 0x60985e0 string composes
+      <prefix> + "id" + "=" + <id> + <delimiter> + <value>.
   0x68 dotted-name: strips the delegate's Name() + '.' prefix from
       the input name; otherwise falls back to Configurable 0x6095a60
       (a std::string copy); a null Name() throws std::logic_error.
@@ -275,16 +276,23 @@ def is_instance_of(cls, candidate):
 
     MockEnv and CompositeEnvWrapper override the canonical
     (0x5fd6240): "CompositeEnv" returns 1, anything else tail-jumps
-    to the canonical. SystemClockWrapper has a NULL Name(), so only
-    its NickName "" can match.
+    to the canonical. An empty candidate returns 0 before either
+    name is read (0x5d2e774 cmpq $0x0,0x8(%rsi) / je), so "" names
+    never match. Any other candidate calls slot 0x70 first (0x5d2e792);
+    on SystemClockWrapper that slot is __cxa_pure_virtual (relocation
+    at 0x64cddf8), which does not return, so this raises.
     """
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x80 for %s" % cls)
     if cls in ("MockEnv", "CompositeEnvWrapper") \
             and candidate == "CompositeEnv":
         return 1
+    if candidate == "":
+        return 0
     n = name(cls)
-    if n is not None and len(candidate) == len(n) and candidate == n:
+    if n is None:
+        raise ValueError("slot 0x70 is pure virtual for %s" % cls)
+    if len(candidate) == len(n) and candidate == n:
         return 1
     nick = nickname(cls)
     if len(candidate) == len(nick) and candidate == nick:
@@ -327,7 +335,10 @@ def wrapped_object(cls, fields):
     # never read fields at all.
     for key in fields:
         if type(key) is int and key == off:
-            return fields[key]
+            # The three readers are 64-bit loads (0x5fcc3f4,
+            # 0x5fd4e74, 0x606fa34): 1 << 64 is a null pointer.
+            value = fields[key]
+            return value & MASK64 if type(value) is int else value
     return 0
 
 
@@ -365,7 +376,8 @@ def dotted_name(cls, candidate):
         raise ValueError('dotted_name requires exact str class name and candidate')
     """Dotted-name lookup (slot 0x68): strip the delegate's Name()
     + '.' prefix from candidate and return the remainder; return
-    None when the name does not start with that prefix (the binary
+    None when the name does not start with that prefix or has
+    nothing after it (0x609da18 cmp %r8,%r9 / jae; the binary
     then falls back to Configurable 0x6095a60, a std::string copy).
     Raises when Name() is NULL (SystemClockWrapper: the binary
     throws std::logic_error)."""
@@ -373,7 +385,7 @@ def dotted_name(cls, candidate):
     if n is None:
         raise ValueError("Name() is NULL for %s" % cls)
     prefix = n + "."
-    if candidate.startswith(prefix):
+    if len(prefix) < len(candidate) and candidate.startswith(prefix):
         return candidate[len(prefix):]
     return None
 
@@ -390,37 +402,48 @@ def get_option_id(option_name, delegate_name):
     return None
 
 
-def configure_option(value_flags, delegate, this_name, delegate_name):
+def configure_option(value_flags, delegate, this_name, delegate_name,
+                     this=None):
     if type(value_flags) is not int or type(this_name) is not str or type(delegate_name) is not str:
         raise ValueError('configure_option requires exact int value_flags and str names')
-    """ConfigureOption (slot 0x18) guards, in order.
+    """ConfigureOption / AreEquivalent (slot 0x18, 0x609dc40) guards, in order.
 
     value_flags is the value struct's +0x2c byte; delegate is the
-    delegate object (None when null); this_name/delegate_name are
-    the two names compared through slot 0x78. Returns
-    (action, code, new_name):
-      ("return", 1, None) -- value_flags <= 1, or out == delegate,
-          or the names match;
-      ("return", 0, None) -- the delegate is null;
-      ("forward", None, "id") -- the names mismatch and
-          value_flags > 2: the option name is rewritten to "id"
-          and the binary forwards to Configurable 0x60996a0;
-      ("return", 1, "id") -- the names mismatch and
-          value_flags <= 2: the name is rewritten to "id" and it
-          returns 1.
+    delegate object (None or 64-bit zero when null); this_name and
+    delegate_name are the two names compared through slot 0x78.
+    this is the object the slot is called on (rdi); None means the
+    caller does not say, and it is taken to differ from delegate.
+    Returns (action, code, new_name):
+      ("return", 1, None) -- value_flags <= 1, or delegate is this
+          (0x609dc72 cmp %rdx,%rdi / je 0x609dd12), or the names
+          match with value_flags <= 2;
+      ("return", 0, None) -- the delegate is null (0x609dc7b);
+      ("return", 0, "id") -- the names mismatch (0x609dd01 je 0x609ddcd):
+          the mismatch name is overwritten with "id" and 0 is returned;
+      ("forward", None, None) -- the names match and value_flags > 2
+          (0x609dd0a cmpb $0x2 / ja 0x609dd40 -> jmp 0x60996a0).
     """
     # cmpb $0x1,0x2c(%rsi) / jbe and cmpb $0x2,0x2c(%r12) / ja:
     # only the low byte of the +0x2c flags is ever compared.
     value_flags &= 0xFF
     if value_flags <= 1:
         return ("return", 1, None)
-    if delegate is None:
+    # cmp %rdx,%rdi / je: a pointer compare, ahead of the null test
+    # and of both slot-0x78 calls, so it wins over the > 2 forward.
+    if this is not None:
+        if type(this) is int and type(delegate) is int:
+            same = (this & MASK64) == (delegate & MASK64)
+        else:
+            same = this is delegate
+        if same:
+            return ("return", 1, None)
+    if delegate is None or (type(delegate) is int and (delegate & MASK64) == 0):
         return ("return", 0, None)
-    if this_name == delegate_name:
-        return ("return", 1, None)
+    if this_name != delegate_name:
+        return ("return", 0, "id")
     if value_flags > 2:
-        return ("forward", None, "id")
-    return ("return", 1, "id")
+        return ("forward", None, None)
+    return ("return", 1, None)
 
 
 def set_option(kind_byte, changeable, option_name):
@@ -446,26 +469,39 @@ def set_option(kind_byte, changeable, option_name):
 def validate(kind_ok, fallback_ok, target_name):
     if type(kind_ok) is not bool or type(fallback_ok) is not bool or type(target_name) is not str:
         raise ValueError('validate requires exact bool validators and str target name')
-    """Validate (slot 0x58): calls the kind validator 0x60bf980,
-    then 0x60bf7c0. Returns (1, name): always 1; the target name is
-    blanked (replaced with "") only when both validators reject."""
-    if kind_ok or fallback_ok:
+    """Validate (slot 0x58): calls the kind validator 0x60bf980 and
+    returns 1 with the name untouched when it accepts. Otherwise
+    calls 0x60bf7c0: when that accepts, the target name is blanked
+    (replaced with "", 0x6095793) and 1 is returned; when it rejects
+    too, `je 0x6095753` returns its zero al, name untouched."""
+    if kind_ok:
         return 1, target_name
-    return 1, ""
+    if fallback_ok:
+        return 1, ""
+    return 0, target_name
 
 
-def serialize_id(options_name, delegate_name, value_name, kind):
-    if type(options_name) is not str or type(delegate_name) is not str or type(value_name) is not str or type(kind) is not int:
+def serialize_id(options_name, delegate_name, value_name, kind, delimiter):
+    if type(options_name) is not str or type(delegate_name) is not str \
+            or type(value_name) is not str or type(kind) is not int \
+            or type(delimiter) is not str:
         raise ValueError('serialize_id requires exact str names and int kind')
-    """Serialize (slot 0x60) id composition: when the value kind
-    (+0x28) is 1 or the delegate name is empty, the out string is
-    <options name> + "id" + "=" + <delegate name> + <value name>;
-    otherwise return None, meaning the binary forwards to
-    Configurable 0x60985e0."""
+    """Serialize (slot 0x60) id composition.
+
+    options_name is the caller's prefix string (rcx), delegate_name
+    the slot-0x78 id, value_name the string Configurable 0x60985e0
+    produces and delimiter the config string at +0x08. When the kind
+    (+0x28) is 1 or the id is empty, 0x60985e0 is never called and
+    the value string stays empty. An empty value string assigns the
+    bare id to out (0x609df09); otherwise out is
+    prefix + "id" + "=" + id + delimiter + value."""
     # cmpl $0x1,0x28(%r12): the +0x28 kind is compared as a dword.
     if kind & 0xFFFFFFFF == 1 or delegate_name == "":
-        return options_name + "id" + "=" + delegate_name + value_name
-    return None
+        value_name = ""
+    if value_name == "":
+        return delegate_name
+    return (options_name + "id" + "=" + delegate_name + delimiter
+            + value_name)
 
 
 def parse_gate_28(kind_qword, flag_40_clear, sub_a0_nonnull):
@@ -514,7 +550,7 @@ def posix_clock_now(tv_sec, tv_usec):
         raise ValueError('posix_clock_now requires exact int tv_sec and tv_usec')
     """PosixClock slot 0x98 (0x5fe1540): gettimeofday, returned as
     tv_sec * 1,000,000 + tv_usec (microseconds since the epoch)."""
-    return (tv_sec & MASK64) * 1000000 + tv_usec
+    return (tv_sec * 1000000 + tv_usec) & MASK64
 
 
 def emulated_clock_now(flag_set, wrapped_now, offset):
@@ -539,7 +575,10 @@ def unwrap_chain(slot98_chain):
     to the innermost slot-0x98.
 
     slot98_chain is the list of slot-0x98 function addresses from
-    the outermost wrapper inward. Returns the address the binary
+    the outermost wrapper inward. Entry 0 is the called wrapper
+    itself; entries 1..8 are the eight compares (0x5d4d4a2..
+    0x5d4d533) and entry 9 is the unconditional tail-jump
+    (0x5d4d53f). Returns the address the binary
     tail-jumps to: the first level whose slot-0x98 is not the
     unwrap itself, or the innermost level's slot-0x98 when every
     level in the chain is the unwrap (None for an empty chain).

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "start": 59654640,
+      "end": 59656316,
+      "target": "node115",
+      "evidence": "research/work-items/RE-011-node115-i3918-step2-a/records.json",
+      "target_body_sha256": "8210ddbb1e6c27a54874a0996c89578c4406aef25fb53e34509d3fab95ce678e",
+      "relocations": null,
+      "id": "node115-evm-position-read-38e41f0",
+      "component": "evm",
+      "label": "HyperEVM position read 0x0813 (0x38e41f0)",
+      "source_kind": "first-party clean-room rebuild",
+      "comparison_mode": "extent-mismatch",
+      "boundary_basis": "Full #115 FDE selected by dispatch row 0x646e500 and complete one-CGU ThinLTO Rust STT_FUNC",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3918-step2-a/raw.bin",
+        "encoding": "binary",
+        "offset": 3414,
+        "length": 1708,
+        "body_sha256": "b66515d4d34094aafd3e94cafdaf39d6ab5367d94285991b7f4dc8bafac51155"
+      }
+    },
+    {
+      "start": 59641952,
+      "end": 59643734,
+      "target": "node115",
+      "evidence": "research/work-items/RE-011-node115-i3918-step2-a/records.json",
+      "target_body_sha256": "167d0c206c8cf0a0601f62ffa22d3580a4e49519658e57783323c6ac799d1691",
+      "relocations": null,
+      "id": "node115-evm-position-read-38e1060",
+      "component": "evm",
+      "label": "HyperEVM position read 0x0800 (0x38e1060)",
+      "source_kind": "first-party clean-room rebuild",
+      "comparison_mode": "extent-mismatch",
+      "boundary_basis": "Full #115 FDE selected by dispatch row 0x646e4e0 and complete one-CGU ThinLTO Rust STT_FUNC",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3918-step2-a/raw.bin",
+        "encoding": "binary",
+        "offset": 5122,
+        "length": 1806,
+        "body_sha256": "617fe886380f8dfb75f30cf6522be48883d3e9c10beb08dc0c0333edb4a8ea14"
+      }
+    },
+    {
+      "start": 59742032,
+      "end": 59742245,
+      "target": "node115",
+      "evidence": "research/work-items/RE-011-node115-i3918-step2-a/records.json",
+      "target_body_sha256": "41d0442f02e007b7efb47f57631f71aaefa21a33c769acbd3b2f0bba8c509046",
+      "relocations": null,
+      "id": "node115-dep-alloy-sol-types-error-drop-38f9750",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "label": "alloy-sol-types Error drop glue (0x38f9750)",
+      "source_kind": "alloy-sol-types 1.6.1 Rust ThinLTO with independently placed relocations",
+      "boundary_basis": "Complete #115 FDE and three-CGU STT_FUNC reached by both position reads",
+      "source": {
+        "path": "research/work-items/RE-011-node115-i3918-step2-a/placed.bin",
+        "encoding": "binary",
+        "offset": 3514,
+        "length": 213,
+        "body_sha256": "41d0442f02e007b7efb47f57631f71aaefa21a33c769acbd3b2f0bba8c509046"
+      }
+    }
+  ]
+}

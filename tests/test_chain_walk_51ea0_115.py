@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import chain_walk_51ea0_115 as m
 from chain_walk_51ea0_115 import (MAX_NODES, SENTINEL_ADDRESS, Node,
                                   TempString, chain_walk)
 
@@ -237,9 +238,18 @@ def main():
     check("fifth node unconditional",
           calls[-1] == ("virtual", "n4", "heap-ptr"))
 
-    # 6. Heap temp: delete size is capacity + 1; inline: no free.
+    # 6. Heap temp: delete size is (capacity + 1) & MASK64 (0x5d51f79 lea 0x1(%rax),%rsi); inline: no free.
     _r, events, _c = run(bytearray(16), source_with(chain([3])))
     check("heap delete size", events[-1] == "delete temp pointer size 8")
+
+    # Capacity == MASK64 wraps to delete size 0 via 64-bit lea 0x1(%rax),%rsi.
+    events_wrap = []
+    chain_walk(bytearray(16), source_with(chain([3])), SENTINEL,
+               lambda a, s: "v",
+               lambda slot, value: TempString("heap-ptr", m.MASK64, False),
+               lambda d, n, t: None, events_wrap)
+    check("heap delete size wraps at 64 bits",
+          events_wrap[-1] == "delete temp pointer size 0")
 
     def run_inline(dest, source):
         events = []
@@ -333,6 +343,34 @@ def main():
         check("source dict subclass refused", True)
 
     print("%d checks pass" % len(CHECKS))
+
+
+
+def test_deleted_module_fields_refused():
+    def walk():
+        return m.chain_walk(
+            bytearray(16), source_with(chain([SENTINEL])), SENTINEL,
+            lambda a, s: "v",
+            lambda a, s: m.TempString("p", 7, False),
+            lambda d, n, t: None, [])
+    cases = [
+        ("MASK64", lambda: m.TempString("p", 7, False)),
+        ("_exact", lambda: m.TempString("p", 7, False)),
+        ("MAX_NODES", walk),
+        ("TempString", walk),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), (field, exc)
+            else:
+                raise AssertionError("deleted field accepted: %s" % field)
+        finally:
+            setattr(m, field, saved)
 
 
 if __name__ == "__main__":

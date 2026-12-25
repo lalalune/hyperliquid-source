@@ -1,0 +1,29 @@
+$ research/work-items/RE-002-node115-l1map-keys-collect/build.sh $TMPDIR/lkb
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 2m 36s
+    Finished `release` profile [optimized] target(s) in 2m 08s
+$ python3 research/work-items/RE-002-node115-l1map-keys-collect/census.py --write $TMPDIR/lkb/a $TMPDIR/lkb/b
+2 identical builds
+verified {"fdes": 7, "bytes": 5292, "raw_equal_bytes": 5093}
+$ python3 research/work-items/RE-002-node115-l1map-keys-collect/census.py
+verified {"fdes": 7, "bytes": 5292, "raw_equal_bytes": 5093}
+$ (control: unchanged research/work-items/RE-010-i3924-action-dispatch-map-single-dex-wave5 sources, packet profile, codegen-units 16) cargo +1.95.0 rustc -p app --release --locked -- -C save-temps; nm -S app objects | from_iter sizes
+1018 1018 1021 1021 
+$ python3 research/work-items/RE-002-node115-l1map-keys-collect/stride32.py $TMPDIR/lkb/a
+0x234b920 695 17ha5f2dcd9fab79f1eE True 665
+0x2365db0 695 17ha5f2dcd9fab79f1eE True 665
+0x5b9c450 695 17ha5f2dcd9fab79f1eE True 668
+0x5b9e930 695 17ha5f2dcd9fab79f1eE True 668
+$ research/work-items/RE-002-node115-l1map-keys-collect/sweep.sh $TMPDIR/lks 2 3 4 5 8 16
+codegen-units 2 from_iter sizes [1127, 1159, 1162, 1162] bodies equal to bodies.bin: 0
+codegen-units 3 from_iter sizes [695, 756, 756, 756] bodies equal to bodies.bin: 3
+codegen-units 4 from_iter sizes [695, 756, 756, 756] bodies equal to bodies.bin: 3
+codegen-units 5 from_iter sizes [1127, 1159, 1162, 1162] bodies equal to bodies.bin: 0
+codegen-units 8 from_iter sizes [1125, 1157, 1160, 1160] bodies equal to bodies.bin: 0
+codegen-units 16 from_iter sizes [1125, 1157, 1160, 1160] bodies equal to bodies.bin: 0

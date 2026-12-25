@@ -1,0 +1,35 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ research/work-items/RE-001-node115-rust-core-p06-evm-state-drop/build.sh $TMPDIR/esb2
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+153 | pub unsafe fn drop_accounts(p: *mut Row<[u8; 20], (u64, Option<bool>)>) {
+note: but type `Row<[u8; 20], (u64, Option<bool>)>` is only usable at visibility `pub(crate)`
+ 40 | struct Row<K, V> {
+157 | pub unsafe fn drop_contracts(p: *mut Row<[u64; 2], [u64; 4]>) {
+note: but type `Row<[u64; 2], [u64; 4]>` is only usable at visibility `pub(crate)`
+ 40 | struct Row<K, V> {
+161 | pub unsafe fn drop_storage(p: *mut Row<[u64; 7], [u64; 2]>) {
+note: but type `Row<[u64; 7], [u64; 2]>` is only usable at visibility `pub(crate)`
+ 40 | struct Row<K, V> {
+    Finished `release` profile [optimized] target(s) in 1m 14s
+$ python3 research/work-items/RE-001-node115-rust-core-p06-evm-state-drop/census.py --write $TMPDIR/esb2/release/deps
+('foundation', 'rust-core') 1 1035
+windows 1 bytes 1035 {'already registered': 727}
+$ python3 research/work-items/RE-001-node115-rust-core-p06-evm-state-drop/census.py --verify --rebuild $TMPDIR/esb2/release/deps
+verified 1 windows 1035 bytes 896 raw-equal
+$ python3 -c import json; d=json.load(open("research/work-items/RE-001-node115-rust-core-p06-evm-state-drop/census.json")); w=d["windows"][0]; print(hex(w["start"]), hex(w["end"]), w["end"]-w["start"], "raw-equal", w["raw_equal_bytes"], "relocation fields", len(w["relocations"]), w["operands"])
+0x3d0c700 0x3d0cb0b 1035 raw-equal 896 relocation fields 38 {'function': 21, 'got-function': 15, 'plt-or-data': 2}
+$ sha256sum research/work-items/RE-001-node115-rust-core-p06-evm-state-drop/bodies.bin research/work-items/RE-001-node115-rust-core-p06-evm-state-drop/census.json
+970cece0d6124a3bd8bff3dc44a019a8e3275d3ebd09777584a7e764d91e3aa0  research/work-items/RE-001-node115-rust-core-p06-evm-state-drop/bodies.bin
+69dfef6f226e535528229d07cca3c6d2f7ce397f4d49b89670c9277ba86d3b32  research/work-items/RE-001-node115-rust-core-p06-evm-state-drop/census.json

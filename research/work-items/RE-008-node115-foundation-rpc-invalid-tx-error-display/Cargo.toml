@@ -1,0 +1,32 @@
+[package]
+name = "rpc-invalid-tx-error-display"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[lib]
+name = "probe"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rpc-invalid-tx-error-display"
+path = "src/main.rs"
+
+[dependencies]
+thiserror = "=2.0.21"
+revert = { path = "revert" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 16
+
+[workspace]
+
+[patch.crates-io]
+thiserror = { path = "../../../src/node115-db/vendor/thiserror-2.0.21" }
+thiserror-impl = { path = "../../../src/node115-db/vendor/thiserror-impl-2.0.21" }
+proc-macro2 = { path = "../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../src/node-runtime/vendor/quote-1.0.47" }
+syn = { path = "../../../src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../../../src/node-runtime/vendor/unicode-ident-1.0.27" }

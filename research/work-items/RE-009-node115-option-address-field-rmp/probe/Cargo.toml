@@ -1,0 +1,18 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = { version = "=1.0.228", features = ["derive"] }
+rmp-serde = "=1.3.0"
+rmp = "=0.8.14"
+const-hex = "=1.14.1"
+alloy-primitives = { version = "=1.7.3", default-features = false, features = ["serde", "std"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

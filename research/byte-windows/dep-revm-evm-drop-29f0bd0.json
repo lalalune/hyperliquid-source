@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-revm-evm-drop-29f0bd0",
+   "label": "core::ptr::drop_in_place of revm-context (41.0.0) Evm<Context (lazy local, &mut database), (), EthInstructions, precompile provider (stand-in HlP), EthFrame>; rebuilt as a wrapper whose drop glue is inlined",
+   "component": "evm",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 43977680,
+   "end": 43977940,
+   "target_body_sha256": "25c4aeb87940367f1b3d756a25d1f871caafc25a54b3c7d53589164641ef40d7",
+   "source": {
+    "path": "research/work-items/RE-011-i3921-revm-evm-drop-29f0bd0/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 260,
+    "body_sha256": "ede5fc66d56c7f32bd03ce84d89596d825316cef88b6cd8a17c84a5efed27a2d"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE with two direct call sites; rustc 1.95.0 ThinLTO build of unmodified revm-context 41.0.0 / revm-handler 41.0.0 types (codegen-units=2, no share-generics)",
+   "evidence": "research/work-items/RE-011-i3921-revm-evm-drop-29f0bd0/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-011-i3921-revm-evm-drop-29f0bd0/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

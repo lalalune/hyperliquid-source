@@ -1,0 +1,169 @@
++ R=/home/user/w/bridge-p01
++ P=/home/user/tmp/bridge-p01/fake/research/work-items/RE-011-i3917-receipt-blob-gas-price
++ cd /home/user/w/bridge-p01
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
++ objdump -d --no-show-raw-insn -M intel --start-address=0x29a0440 --stop-address=0x29a052a artifacts/node/115/hl-node
++ cut -c1-90
++ tail -n +7
+00000000029a0440 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33a7ff0>:
+ 29a0440:	push   rbx
+ 29a0441:	sub    rsp,0xb0
+ 29a0448:	mov    rbx,rsi
+ 29a044b:	mov    rax,QWORD PTR [rdi]
+ 29a044e:	test   BYTE PTR [rax],0x1
+ 29a0451:	je     29a04d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33a7f60>
+ 29a0453:	movaps xmm0,XMMWORD PTR [rax+0x10]
+ 29a0457:	movups XMMWORD PTR [rsp+0x18],xmm0
+ 29a045c:	mov    QWORD PTR [rsp+0xa8],0x0
+ 29a0468:	lea    rax,[rsp+0x18]
+ 29a046d:	mov    QWORD PTR [rsp+0x8],rax
+ 29a0472:	lea    rax,[rip+0x5ca87]        # 29fcf00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33
+ 29a0479:	mov    QWORD PTR [rsp+0x10],rax
+ 29a047e:	lea    rsi,[rip+0x3aaa35b]        # 644a7e0 <__register_atfork@plt+0x58c50>
+ 29a0485:	lea    rdx,[rip+0xfffffffffdc61d56]        # 6021e2 <_ZNKSt5ctypeIcE8do_widenEc@
+ 29a048c:	lea    rdi,[rsp+0x28]
+ 29a0491:	lea    rcx,[rsp+0x8]
+ 29a0496:	call   QWORD PTR [rip+0x3b3f254]        # 64df6f0 <__register_atfork@plt+0xedb60
+ 29a049c:	test   al,al
+ 29a049e:	jne    29a0505 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33a7f2b>
+ 29a04a0:	mov    rcx,QWORD PTR [rsp+0xa8]
+ 29a04a8:	lea    rsi,[rbx+0x8]
+ 29a04ac:	lea    rdx,[rsp+0x28]
+ 29a04b1:	mov    rdi,rbx
+ 29a04b4:	call   25bf160 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37892d0>
+ 29a04b9:	test   rax,rax
+ 29a04bc:	je     29a04e9 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33a7f47>
+ 29a04be:	mov    rdi,rax
+ 29a04c1:	call   QWORD PTR [rip+0x3b40f01]        # 64e13c8 <__register_atfork@plt+0xef838
+ 29a04c7:	add    rsp,0xb0
+ 29a04ce:	pop    rbx
+ 29a04cf:	ret
+ 29a04d0:	lea    rsi,[rip+0xfffffffffdab9a71]        # 459f48 <_ZNKSt5ctypeIcE8do_widenEc@
+ 29a04d7:	mov    edx,0x4
+ 29a04dc:	mov    rdi,rbx
+ 29a04df:	call   22f2f70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a554c0>
+ 29a04e4:	test   rax,rax
+ 29a04e7:	jne    29a04f4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33a7f3c>
+ 29a04e9:	xor    eax,eax
+ 29a04eb:	add    rsp,0xb0
+ 29a04f2:	pop    rbx
+ 29a04f3:	ret
+ 29a04f4:	mov    rdi,rax
+ 29a04f7:	add    rsp,0xb0
+ 29a04fe:	pop    rbx
+ 29a04ff:	jmp    QWORD PTR [rip+0x3b40ec3]        # 64e13c8 <__register_atfork@plt+0xef838
+ 29a0505:	lea    rdi,[rip+0xfffffffffdc61bb7]        # 6020c3 <_ZNKSt5ctypeIcE8do_widenEc@
+ 29a050c:	lea    rcx,[rip+0x3aa39a5]        # 6443eb8 <__register_atfork@plt+0x52328>
+ 29a0513:	lea    r8,[rip+0x3aa3ce6]        # 6444200 <__register_atfork@plt+0x52670>
+ 29a051a:	lea    rdx,[rsp+0x7]
+ 29a051f:	mov    esi,0x2b
+ 29a0524:	call   QWORD PTR [rip+0x3b3f176]        # 64df6a0 <__register_atfork@plt+0xedb10
++ objdump -d --no-show-raw-insn -M intel --start-address=0x25963c0 --stop-address=0x25963d6 artifacts/node/115/hl-node
++ cut -c1-90
++ tail -n +7
+00000000025963c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37b2070>:
+ 25963c0:	jne    25963d6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x37b205a>
+ 25963c2:	mov    rdi,rbx
+ 25963c5:	mov    rsi,r14
+ 25963c8:	pop    rbx
+ 25963c9:	pop    r12
+ 25963cb:	pop    r13
+ 25963cd:	pop    r14
+ 25963cf:	pop    r15
+ 25963d1:	jmp    29a0440 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33a7ff0>
++ objdump -d --no-show-raw-insn -M intel --start-address=0x22f2fa3 --stop-address=0x22f2ff4 artifacts/node/115/hl-node
++ tail -n +7
++ cut -c1-90
+00000000022f2fa3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a5548d>:
+ 22f2fa3:	lea    r12,[rsp+0x10]
+ 22f2fa8:	lea    r13,[rip+0xfffffffffe35183d]        # 6447ec <_ZNKSt5ctypeIcE8do_widenEc@
+ 22f2faf:	mov    r15,QWORD PTR [rip+0x41ed79a]        # 64e0750 <__register_atfork@plt+0xe
+ 22f2fb6:	lea    rbp,[rip+0xfffffffffe2f6d0b]        # 5e9cc8 <_ZNKSt5ctypeIcE8do_widenEc@
+ 22f2fbd:	jmp    22f2fe4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a5544c>
+ 22f2fbf:	nop
+ 22f2fc0:	cmp    BYTE PTR [rax+0x10],0x23
+ 22f2fc4:	jne    22f309a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a55396>
+ 22f2fca:	mov    rdi,r12
+ 22f2fcd:	call   2308f50 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a3f4e0>
+ 22f2fd2:	mov    rsi,QWORD PTR [r14+0x10]
+ 22f2fd6:	lea    rax,[rsi+rbx*1]
+ 22f2fda:	cmp    QWORD PTR [r14+0x18],rax
+ 22f2fde:	jae    22f3075 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a553bb>
+ 22f2fe4:	mov    edx,0x18
+ 22f2fe9:	mov    edi,0x26
+ 22f2fee:	mov    rsi,r13
+ 22f2ff1:	call   r15
++ python3 /home/user/tmp/bridge-p01/py/rd.py 0x6447ec 24
+0x6447ec b'Memory capacity exceededJSON serialization infal' ['0x632079726f6d654d', '0x2079746963617061', '0x6465646565637865']
+24 b'\x00\x00\x00\x00 \xd0O\x06\x00\x00\x00\x00\x00\x00\x00\x00@\x008\x00\x0c\x00@\x00!\x00 \x00\x06\x00\x00\x00\x04\x00\x00\x00@\x00\x00\x00\x00\x00\x00\x00@\x00\x00\x00' ['0x64fd02000000000', '0x0', '0x40000c00380040']
++ cd /home/user/tmp/bridge-p01/fake/research/work-items/RE-011-i3917-receipt-blob-gas-price
++ python3 verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x29a0440..0x29a052a   234 B,  13 relocation fields, 0 unproven: equal outside relocations
+OK: 1 functions, 234 bytes, 13 relocation fields, 0 destinations with unproven content
++ python3 verify.py
+0x29a0440..0x29a052a   234 B,  13 relocation fields, 0 unproven: equal outside relocations
+OK: 1 functions, 234 bytes, 13 relocation fields, 0 destinations with unproven content
++ cd /home/user/w/bridge-p01
++ B6=/home/user/tmp/bridge-p01/evrpc/t/x86_64-unknown-linux-gnu/release/ev
++ B1=/home/user/tmp/bridge-p01/evrpc/t2/x86_64-unknown-linux-gnu/release/ev
++ nm -S /home/user/tmp/bridge-p01/evrpc/t/x86_64-unknown-linux-gnu/release/ev
++ wc -l
++ awk '$2=="00000000000000ea"'
+0
++ grep quantity3opt9serialize
++ nm -S /home/user/tmp/bridge-p01/evrpc/t/x86_64-unknown-linux-gnu/release/ev
++ cut -c1-120
+00000000000be6a0 00000000000000e7 t _ZN11alloy_serde8quantity3opt9serialize17h283c12431102f27bE
+00000000000be790 00000000000000d5 t _ZN11alloy_serde8quantity3opt9serialize17he64db77e79318c9aE
++ grep 'jmp.*be6a0\|call.*be6a0' /home/user/tmp/bridge-p01/evrpc/dis.txt
++ cut -c1-90
+   bb3b1:	jmp    be6a0 <_ZN11alloy_serde8quantity3opt9serialize17h283c12431102f27bE>
++ nm -S /home/user/tmp/bridge-p01/evrpc/t2/x86_64-unknown-linux-gnu/release/ev
++ grep quantity3opt9serialize
++ cut -c1-120
+0000000000053f60 00000000000000d5 t _ZN11alloy_serde8quantity3opt9serialize17he64db77e79318c9aE
++ cut -c1-120
++ python3 /home/user/tmp/bridge-p01/py/scan.py /home/user/tmp/bridge-p01/fake/research/work-items/RE-011-i3917-receipt-blob-gas-price/verify.py /home/user/parts/bridge-p01.tsv /home/user/tmp/bridge-p01/evrpc/t/x86_64-unknown-linux-gnu/release/ev /home/user/tmp/bridge-p01/evrpc/t2/x86_64-unknown-linux-gnu/release/ev
+0x29a0440 234 t2 _ZN256_$LT$alloy_rpc_types_eth..transaction..receipt.._..$LT$impl$u20$serde_core..ser..Serialize$u20$fo
+0x29a0530 325 t2 _ZN514_$LT$$LT$$LT$alloy_rpc_types_eth..transaction..receipt..TransactionReceipt$LT$T$GT$$u20$as$u20$se
++ rm -rf /home/user/tmp/bridge-p01/fake/research/work-items/NEG-530
++ cp -r /home/user/tmp/bridge-p01/fake/research/work-items/RE-011-i3917-receipt-blob-gas-price /home/user/tmp/bridge-p01/fake/research/work-items/NEG-530
++ cd /home/user/tmp/bridge-p01/fake/research/work-items/NEG-530
++ python3 -c 'import json;s=json.load(open("spec.json"));s["windows"].append(dict(start="0x29a0530",end="0x29a0675",symbol="ReceiptDeserHelper.*__DeserializeWith",label="x"));json.dump(s,open("spec.json","w"))'
++ python3 verify.py --write
++ grep -v '^  *+0x.*callee-body-equal'
+rebuilt: 2 functions equal the committed bodies
+0x29a0440..0x29a052a   234 B,  13 relocation fields, 0 unproven: equal outside relocations
+0x29a0530..0x29a0675   325 B,   4 relocation fields, 2 unproven: equal outside relocations
+    unproven +0xd9 call -> 0x29ffb40 (rebuilt: _ZN5ruint7support5serde82_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$ruint..Uint$LT$_$C$_$GT$$GT$11deserialize17h9a092791556f50d0E)
+    unproven +0x13b lea -> 0x6444378 (rebuilt: serde_json/src/read.rs:597:9 (node serde_json/src/read.rs:570:9))
+OK: 2 functions, 559 bytes, 17 relocation fields, 2 destinations with unproven content
++ cd /home/user/w/bridge-p01
++ rm -rf /home/user/tmp/bridge-p01/fake/research/work-items/NEG-530
++ for v in 1.0.140 1.0.154
++ sed -n 570p /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.140/src/read.rs
+        self.index += 1;
++ sed -n 597p /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.140/src/read.rs
+
++ for v in 1.0.140 1.0.154
++ sed -n 570p /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154/src/read.rs
+impl<'a> Read<'a> for SliceRead<'a> {
++ sed -n 597p /home/user/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154/src/read.rs
+        self.index += 1;
++ cd /home/user/tmp/bridge-p01/evrpc/crate3
++ cat Cargo.toml
++ grep serde_json
+serde_json = "=1.0.140"
++ head -8
++ cargo +1.95.0 update --offline -p serde_json --precise 1.0.140
+error: failed to select a version for the requirement `serde_json = "^1.0.151"`
+candidate versions found which didn't match: 1.0.140
+location searched: crates.io index
+required by package `serde_with v3.25.0`
+    ... which satisfies dependency `serde_with = "^3"` of package `alloy-consensus v2.1.1`
+    ... which satisfies dependency `alloy-consensus = "=2.1.1"` of package `ev v0.1.0 (/home/user/tmp/bridge-p01/evrpc/crate3)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import math
 from pathlib import Path
 import struct
@@ -31,11 +32,11 @@ RIP={0x51c9a99:(b'\xff\x15',0x64e0990),0x51c9b20:(b'\xff\x15',0x64e0fc0),
 
 
 def read(data,va,n):
-    # A bytearray/bytes-subclass data, va=True (bool address reads
+    # A bytes-subclass data, va=True (bool address reads
     # at 1) or n=True (bool length reads one byte) passed
     # unchecked, so a malformed operand could pin the wrong bytes.
-    if type(data) is not bytes or type(va) is not int or type(n) is not int:
-        raise ValueError('read requires exact bytes data and int va/n')
+    if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int:
+        raise ValueError('read requires exact bytes/bytearray data and int va/n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
     s=matches[0];off=s['offset']+va-s['address'];return off,bytes(data[off:off+n])
@@ -130,7 +131,43 @@ def analyze(data):
             'limits':'Source-associated local argument/dataflow only. Raw return-pair ABI, timebase, clock source, complete helper/observer/record effects, caller reachability, Rust reconstruction, runtime equivalence and all component gates remain unproved.'}
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary,output):
+    _refuse_output_alias(binary, output, ('entry.objdump.txt', 'frames.txt', 'records.json', 'selected-relocations.txt'))
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:raise ValueError('expected pinned node115')
     report=analyze(data);output.mkdir(parents=True,exist_ok=True)

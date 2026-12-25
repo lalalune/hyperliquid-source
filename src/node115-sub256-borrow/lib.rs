@@ -5,6 +5,9 @@
 //! The public operation uses explicit little-endian byte buffers and does not
 //! assign the native leaf a source-level name, type, or ABI.
 
+mod residual;
+pub use residual::checked_residual;
+
 /// Subtracts `right` from `left` modulo 2^256, stores the result in `left` and
 /// the first 32 bytes of `out`, and stores the final unsigned borrow in
 /// `out[32]`.

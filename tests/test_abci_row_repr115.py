@@ -136,14 +136,14 @@ class BinaryControls(unittest.TestCase):
                 evidence.mapping(self.sections, va, size)
 
     def test_nobits_and_ambiguous_mapping_rejected(self):
-        base = {'name': 'x', 'type': 1, 'flags': 4, 'address': 100, 'offset': 0, 'size': 8}
+        base = {'name': 'x', 'type': 1, 'flags': 6, 'address': 100, 'offset': 0, 'size': 8}
         nobits = dict(base, type=8)
         with self.assertRaises(ValueError):
             evidence.mapping([nobits], 100, 1)
         with self.assertRaises(ValueError):
             evidence.mapping([base, dict(base, name='overlap')], 100, 1)
         with self.assertRaises(ValueError):
-            evidence.mapping([dict(base, flags=0)], 100, 1, executable=True)
+            evidence.mapping([dict(base, flags=2)], 100, 1, executable=True)
         self.assertEqual(evidence.mapping([base, nobits], 100, 1)[1], 0)
 
     def test_each_body_digest_and_every_single_byte_corruption_at_boundary(self):
@@ -157,7 +157,7 @@ class BinaryControls(unittest.TestCase):
                     evidence.checked_body(changed, digest)
 
     def test_changed_context_is_rejected(self):
-        section = {'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000,
+        section = {'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000,
                    'offset': 0, 'size': 4}
         spec = (('test', 0x1000, '01020304'),)
         self.assertEqual(len(evidence.check_context(bytes.fromhex('01020304'), [section], spec)), 1)
@@ -485,6 +485,41 @@ class LsdaBranchRangeTest(unittest.TestCase):
                          (5, 0x1015))
         self.assertEqual(evidence.branch_bytes(b'\xe8' + struct.pack('<i', -5), (1 << 64) - 5, 'call'),
                          (5, (1 << 64) - 5))
+
+
+class AbciRowReprJsonCycleTest(unittest.TestCase):
+    def test_render_refuses_cyclic_evidence(self):
+        # Exact shapes were checked recursively with no cycle
+        # tracking, so a cyclic exact dict/list died with
+        # RecursionError, not ValueError.
+        self.assertEqual(evidence.encoded_json({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            evidence.encoded_json({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            evidence.encoded_json(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            evidence.encoded_json({'a': loop})
+
+
+class AbciRowReprJsonScalarTextTest(unittest.TestCase):
+    def test_render_refuses_lone_surrogates(self):
+        # Exact str was accepted unchecked, so a lone surrogate
+        # rendered as a \udXXX escape no strict JSON reader can
+        # decode. Scalar text renders unchanged.
+        self.assertEqual(evidence.encoded_json({'a': 'é'}),
+                         b'{\n  "a": "\\u00e9"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\udfff': 1}, ['\ud800'],
+                    {'a': ['ok', '\udc00']}):
+            with self.subTest(bad=repr(bad)), \
+                    self.assertRaises(ValueError):
+                evidence.encoded_json(bad)
+
 
 if __name__ == '__main__':
     unittest.main()

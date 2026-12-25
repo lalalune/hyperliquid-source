@@ -1,0 +1,62 @@
+main: 240af1f866; input functions.tsv = counted rows of RE-010-node115-action-wire-function-inventory/inventory.tsv
+$ python3 research/work-items/RE-010-node115-action-wire-data-inventory/data.py --write
+target_sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 4610
+addresses 7181
+kinds {'.data other': 4, '.data.rel.ro location': 151, '.data.rel.ro other': 1, '.data.rel.ro pointer-table': 992, '.data.rel.ro vtable': 256, '.rodata constant': 5777}
+vtable_methods 159
+vtable_methods_in_inventory 62
+vtable_drops 11
+data.tsv 0596b7c1346027655484c3f4ce442e2b5a9aadac3bf37f4fbb1e38abb18b53a7
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-data-inventory/data.py
+target_sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 4610
+addresses 7181
+kinds {'.data other': 4, '.data.rel.ro location': 151, '.data.rel.ro other': 1, '.data.rel.ro pointer-table': 992, '.data.rel.ro vtable': 256, '.rodata constant': 5777}
+vtable_methods 159
+vtable_methods_in_inventory 62
+vtable_drops 11
+data.tsv 0596b7c1346027655484c3f4ce442e2b5a9aadac3bf37f4fbb1e38abb18b53a7
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-data-inventory/coverage.py --write
+registry moved since the snapshot: 0 addresses changed window
+addresses 7181
+snapshot: .data other                          0 of     4 covered by a data window
+snapshot: .data.rel.ro location              147 of   151 covered by a data window
+snapshot: .data.rel.ro other                   0 of     1 covered by a data window
+snapshot: .data.rel.ro pointer-table         866 of   992 covered by a data window
+snapshot: .data.rel.ro vtable                223 of   256 covered by a data window
+snapshot: .rodata constant                  4218 of  5777 covered by a data window
+snapshot: covering window component {'abci': 5, 'action-wire': 4015, 'assets': 49, 'bridge': 32, 'consensus': 4, 'constants': 12, 'dex-registry': 50, 'evm': 7, 'exchange': 27, 'fees': 17, 'foundation': 31, 'info-api': 1, 'l1-shared': 1, 'library:action-wire': 66, 'library:bridge': 5, 'library:constants': 1, 'library:evm': 1, 'library:evm-rpc': 1, 'library:foundation': 900, 'library:orderbook': 3, 'library:serialization': 7, 'library:storage': 6, 'node-runtime': 3, 'orderbook': 62, 'risk': 87, 'serialization': 3, 'staking': 36, 'vaults': 22}
+coverage.tsv 0149116bd6d6f4aecaf97b45d5832b2c4275efb23733f3a711bba5a6c786cccf
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-data-inventory/coverage.py
+registry moved since the snapshot: 0 addresses changed window
+addresses 7181
+snapshot: .data other                          0 of     4 covered by a data window
+snapshot: .data.rel.ro location              147 of   151 covered by a data window
+snapshot: .data.rel.ro other                   0 of     1 covered by a data window
+snapshot: .data.rel.ro pointer-table         866 of   992 covered by a data window
+snapshot: .data.rel.ro vtable                223 of   256 covered by a data window
+snapshot: .rodata constant                  4218 of  5777 covered by a data window
+snapshot: covering window component {'abci': 5, 'action-wire': 4015, 'assets': 49, 'bridge': 32, 'consensus': 4, 'constants': 12, 'dex-registry': 50, 'evm': 7, 'exchange': 27, 'fees': 17, 'foundation': 31, 'info-api': 1, 'l1-shared': 1, 'library:action-wire': 66, 'library:bridge': 5, 'library:constants': 1, 'library:evm': 1, 'library:evm-rpc': 1, 'library:foundation': 900, 'library:orderbook': 3, 'library:serialization': 7, 'library:storage': 6, 'node-runtime': 3, 'orderbook': 62, 'risk': 87, 'serialization': 3, 'staking': 36, 'vaults': 22}
+coverage.tsv 0149116bd6d6f4aecaf97b45d5832b2c4275efb23733f3a711bba5a6c786cccf
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-data-inventory/locations.py
+   2 open of    2  vendored crate primitive-types
+   1 open of    1  vendored crate itoa
+   1 open of    1  vendored crate rayon
+   0 open of    3  first-party l1/src/action/rmp_signable.rs
+   0 open of    4  first-party l1/src/action/user_outcome.rs
+   0 open of    2  first-party l1/src/action/vault_transfer.rs
+   0 open of    2  first-party l1/src/action/withdraw3.rs
+   0 open of    9  rust sysroot alloc
+   0 open of    2  rust sysroot std
+   0 open of    1  vendored crate chrono
+   0 open of   15  vendored crate rmp-serde
+   0 open of   12  vendored crate serde
+   0 open of    3  vendored crate serde_core
+   0 open of   94  vendored crate serde_json
+locations 151 open 4
+exit 0

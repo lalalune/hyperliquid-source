@@ -120,6 +120,19 @@ class ByteWindowOverlapsValidation(unittest.TestCase):
         self.refused({REG: {"windows": [], "shards": ["s.json"]},
                       DATA_REG: {"data_windows": [], "shards": ["s.json"]},
                       "s.json": {"windows": [code("a", 0, 8)]}})
+        # Alias spellings read the same file as the canonical path,
+        # so they listed a shard (or an index) a second time past
+        # the listed-once check; an empty-window shard read twice
+        # still reported clean.
+        for shard in ("./s.json", "a//s.json", "a/./s.json", "s.json/",
+                      ".", "./" + REG, "research//data-windows.json"):
+            with self.subTest(shard=shard):
+                self.refused({REG: {"windows": [], "shards": [shard]},
+                              "s.json": {"windows": []}},
+                             f"shard path escapes the repository: {shard!r}")
+        self.refused({REG: {"windows": [],
+                            "shards": ["s.json", "./s.json"]},
+                      "s.json": {"windows": []}})
 
     def test_window_rows_need_ids_targets_and_unique_ids(self):
         for row in ({"target": "node115", "start": 0, "end": 8},

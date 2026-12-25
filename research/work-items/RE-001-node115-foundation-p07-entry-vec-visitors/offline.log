@@ -1,0 +1,38 @@
+offline log: commands and outputs for research/work-items/RE-001-node115-foundation-p07-entry-vec-visitors (node 115 a6e2897c...5301). No captured code was run. $TMPDIR is a private scratch directory.
+== bash research/work-items/RE-001-node115-foundation-p07-entry-vec-visitors/build.sh $TMPDIR/ev ; bash research/work-items/RE-001-node115-foundation-p07-entry-vec-visitors/build.sh $TMPDIR/evv v0   (rustc 1.95.0, harness of RE-001-node115-foundation-p07-json-newtype-maps, feature second)
+    Finished `release` profile [optimized] target(s) in 1m 16s
+    Finished `release` profile [optimized] target(s) in 1m 30s
+== python3 -B research/work-items/RE-001-node115-foundation-p07-entry-vec-visitors/census.py --write $TMPDIR/ev/release/deps
+('foundation', 'vendored-crates') 2 1054
+windows 2 bytes 1054 {'already registered': 12345}
+== --names $TMPDIR/evv/release/deps
+named 2 of 2
+== --register
+registered research/byte-windows/foundation-p07-entry-vec-visitors.json 2 windows
+== --verify --rebuild $TMPDIR/ev/release/deps
+verified 2 windows 1054 bytes 976 raw-equal
+== python3 tools/unwind_compare_115.py $TMPDIR/ev/release/deps/<p05_json cgu.12 object> h7425447b46082bcf 0x38a1f30
+symbol _ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h7425447b46082bcfE
+code outside relocation fields True
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+== python3 tools/unwind_compare_115.py $TMPDIR/ev/release/deps/<p05_json cgu.12 object> h7425447b46082bcf 0x38a5f50
+symbol _ZN182_$LT$serde_core..de..impls..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$..deserialize..VecVisitor$LT$T$GT$$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h7425447b46082bcfE
+code outside relocation fields True
+range equal
+cfa equal
+cie equal
+personality equal
+lsda equal
+types equal
+result equal
+== negative (not registered): sizes of the derived Entry<BookOrder<_>> JSON readers in the v0 build (nm -S, Entry rows of book.rs); 0x3d5 = 981 B, #115 has 893 B (0x4219a10 Spot) and 939 B (0x4219d90 Perp)
+00000000000003d5 _RINvXNvNtCs4wEhauXmrCK_8p05_json4books6_1__INtB5_5EntryINtB5_9BookOrderNtB5_10PerpMarketEENtNtCs2aHESN76N1U_1
+00000000000003d5 _RINvXNvNtCs4wEhauXmrCK_8p05_json4books6_1__INtB5_5EntryINtB5_9BookOrderNtB5_10SpotMarketEENtNtCs2aHESN76N1U_1
+== overlaps.py
+148078 windows 0 overlaps

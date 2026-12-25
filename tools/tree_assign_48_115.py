@@ -90,8 +90,18 @@ def _exact(name, value, mask):
     # subclass spelling can alias the mask through its own
     # __and__, so only the exact integer spells the field.
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & mask
+
+
+def _ptr(value):
+    # Links, siblings, children and roots are tested as whole
+    # qwords (test %rdi,%rdi at 0x5d4cba0 and 0x5d4e184, test
+    # %rax,%rax at 0x5d4e1c3 and 0x5d4de4d), so an exact int
+    # wrapping to zero is the same null pointer as None.
+    if type(value) is int and value & MASK64 == 0:
+        return None
+    return value
 
 
 def _exact_string(node):
@@ -99,7 +109,7 @@ def _exact_string(node):
     # dict spelling has a length too, and would spell the
     # inline/heap dispose size without being the string.
     if type(node.s) is not str:
-        raise ValueError("node string is not an exact str: %r" % (node.s,))
+        raise ValueError("node string is not an exact str")
     return node.s
 
 
@@ -110,7 +120,7 @@ def _validate_source(root):
     seen = set()
     stack = [root]
     while stack:
-        node = stack.pop()
+        node = _ptr(stack.pop())
         if node is None:
             continue
         if id(node) in seen:
@@ -175,12 +185,12 @@ def _pop(pool):
     """Take one node from the pool, or return None when empty."""
     if type(pool) is not list or len(pool) != 2:
         raise ValueError("pool must be an exact [root, head] list")
-    head = pool[1]
+    head = _ptr(pool[1])
     if head is None:
         return None
     if type(head) is not Node:
         raise ValueError("pool head is not an exact Node")
-    nxt = head.link
+    nxt = _ptr(head.link)
     if nxt is not None and type(nxt) is not Node:
         raise ValueError("pool link is not an exact Node")
     pool[1] = nxt
@@ -188,20 +198,20 @@ def _pop(pool):
         pool[0] = None
         return head
     if nxt.child is head:
-        rdx = nxt.next
+        rdx = _ptr(nxt.next)
         nxt.child = None
         if rdx is None:
             return head
-        rax = rdx.child
+        rax = _ptr(rdx.child)
         pool[1] = rdx
         if rax is not None:
             while True:
                 rdx = rax
-                rax = rax.child
+                rax = _ptr(rax.child)
                 if rax is None:
                     break
             pool[1] = rdx
-        rax = rdx.next
+        rax = _ptr(rdx.next)
         if rax is None:
             return head
         pool[1] = rax
@@ -214,17 +224,30 @@ def _teardown(node, events, seen):
     """0x5d4cba0: child subtree, string dispose, delete 0x48, next."""
     if type(events) is not list or type(seen) is not set:
         raise ValueError("teardown needs an exact events list and seen set")
-    while node is not None:
-        if type(node) is not Node:
+    # Explicit stack, not recursion on the child link: tearing
+    # down a child chain a few hundred deep used to raise
+    # RecursionError partway through the delete events. Frames
+    # are ("walk", node) to enter a node and ("finish", node)
+    # for its dispose/delete after its child subtree; the next
+    # sibling is entered only after the finish frame.
+    stack = [("walk", node)]
+    while stack:
+        kind, current = stack.pop()
+        if kind == "finish":
+            _dispose(current, events)
+            events.append(("delete", current.label, 0x48))
+            continue
+        current = _ptr(current)
+        if current is None:
+            continue
+        if type(current) is not Node:
             raise ValueError("teardown node is not an exact Node")
-        if id(node) in seen:
+        if id(current) in seen:
             raise ValueError("cyclic tree")
-        seen.add(id(node))
-        nxt = node.next
-        _teardown(node.child, events, seen)
-        _dispose(node, events)
-        events.append(("delete", node.label, 0x48))
-        node = nxt
+        seen.add(id(current))
+        stack.append(("walk", current.next))
+        stack.append(("finish", current))
+        stack.append(("walk", current.child))
 
 
 def rebuilder(src, link, pool, events, counter):
@@ -233,46 +256,47 @@ def rebuilder(src, link, pool, events, counter):
             or type(counter) is not list or len(counter) != 1 \
             or type(counter[0]) is not int:
         raise ValueError("rebuilder needs exact Node/events/counter shapes")
-    node = _pop(pool)
-    if node is None:
-        node = Node("fresh%d" % counter[0])
-        counter[0] += 1
-        events.append(("alloc", node.label, 0x48))
-        _build(node, src)
-    else:
-        _dispose(node, events)
-        _build(node, src)
-    node.tag = _exact("tag", src.tag, MASK32)
-    node.extra40 = _exact("extra40", src.extra40, MASK64)
-    node.link = link
-    node.next = None
-    node.child = None
-    if src.child is not None:
-        node.child = rebuilder(src.child, node, pool, events, counter)
-    prev = node
-    cur = src.next
-    while cur is not None:
-        sib = _pop(pool)
-        if sib is None:
-            sib = Node("fresh%d" % counter[0])
+    # Explicit stack, not recursion on the child link: rebuilding
+    # a child chain a few hundred deep used to raise
+    # RecursionError after assign had already detached the old
+    # destination tree. Each task is (source, link, parent,
+    # previous): a child head links from its parent copy, a
+    # sibling from the previous copy. Pushing the sibling task
+    # before the child task keeps the pool/alloc order head,
+    # child subtree, then siblings, exactly as the recursion did.
+    root = None
+    stack = [(src, link, None, None)]
+    while stack:
+        source, link_value, parent, previous = stack.pop()
+        if parent is not None and type(source) is not Node:
+            raise ValueError("rebuilder needs exact Node/events/counter shapes")
+        node = _pop(pool)
+        if node is None:
+            node = Node("fresh%d" % counter[0])
             counter[0] += 1
-            events.append(("alloc", sib.label, 0x48))
-            _build(sib, cur)
+            events.append(("alloc", node.label, 0x48))
+            _build(node, source)
         else:
-            _dispose(sib, events)
-            _build(sib, cur)
-        sib.tag = _exact("tag", cur.tag, MASK32)
-        sib.extra40 = _exact("extra40", cur.extra40, MASK64)
-        sib.link = prev
-        sib.next = None
-        sib.child = None
-        prev.next = sib
-        if cur.child is not None:
-            sib.child = rebuilder(cur.child, sib, pool, events, counter)
-        prev = sib
-        cur = cur.next
-    return node
-
+            _dispose(node, events)
+            _build(node, source)
+        node.tag = _exact("tag", source.tag, MASK32)
+        node.extra40 = _exact("extra40", source.extra40, MASK64)
+        node.link = link_value
+        node.next = None
+        node.child = None
+        if parent is not None:
+            parent.child = node
+        if previous is not None:
+            previous.next = node
+        if root is None:
+            root = node
+        next_source = _ptr(source.next)
+        if next_source is not None:
+            stack.append((next_source, node, None, node))
+        child_source = _ptr(source.child)
+        if child_source is not None:
+            stack.append((child_source, node, node, None))
+    return root
 
 def assign(dst, src, events):
     """Assign src's tree into dst, reusing dst's old nodes."""
@@ -281,31 +305,33 @@ def assign(dst, src, events):
     if type(dst) is not Container or type(src) is not Container \
             or type(events) is not list:
         raise ValueError("assign needs exact Containers and events list")
-    if dst.root is not None and type(dst.root) is not Node:
+    old_root = _ptr(dst.root)
+    old_last = _ptr(dst.slot20)
+    src_root = _ptr(src.root)
+    if old_root is not None and type(old_root) is not Node:
         raise ValueError("destination root is not an exact Node")
-    if dst.slot20 is not None and dst.slot20 != HEADER \
-            and type(dst.slot20) is not Node:
+    if old_last is not None and old_last != HEADER \
+            and type(old_last) is not Node:
         raise ValueError("destination +0x20 slot is not a Node/header")
     # Self-assign above reads nothing. Otherwise validate the source
     # fields (and the count, only when a root exists to install it
     # from) before detaching the old tree.
     count = None
-    if src.root is not None:
-        _validate_source(src.root)
+    if src_root is not None:
+        _validate_source(src_root)
         count = _exact("count", src.count, MASK64)
-    old_root = dst.root
-    old_last = dst.slot20
     pool = [old_root, None]
     if old_root is not None:
         if isinstance(old_last, Node):
-            pool[1] = old_last.next if old_last.next is not None else old_last
+            old_next = _ptr(old_last.next)
+            pool[1] = old_next if old_next is not None else old_last
         old_root.link = None
     dst.root = None
     dst.slot18 = HEADER
     dst.slot20 = HEADER
     dst.count = 0
-    if src.root is not None:
-        rebuilt = rebuilder(src.root, HEADER, pool, events, [0])
+    if src_root is not None:
+        rebuilt = rebuilder(src_root, HEADER, pool, events, [0])
         last10 = rebuilt
         while last10.next is not None:
             last10 = last10.next

@@ -11,9 +11,11 @@ The observed names in index order are `NodeMetadata`, `VisorMetadata`,
 exact, case-sensitive, and full-length.
 
 This crate covers only the `&str` visitor's successful name/index result and
-unknown-name rejection. It does not implement the enum seed, JSON object/map
-access, struct payload bodies, output layouts, allocator behavior, or serde
-error payloads; the evidence packet explicitly stubs those areas.
+unknown-name rejection. `TryFrom<&str>` preserves a borrowed unknown spelling and
+formats the five-choice diagnostic (see `RE-009-node115-part-storage-05-proof`).
+It does not implement the enum seed, JSON object/map
+access, struct payload bodies, output layouts, allocator behavior, or allocated
+serde error payloads.
 
 Run from the repository root:
 

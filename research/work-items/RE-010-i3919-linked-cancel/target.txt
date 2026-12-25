@@ -1,0 +1,74 @@
+> perp peers: peer a b
+a:-b- b:-a- c:--- d:--- e:--- f:--- | open 5 1
+cancel Aa 0x1a2 records 3 => b:--- c:--- d:--- e:--- f:--- | open 4 1
+cancel Aa 0xc9 reason 0 asset 0 records 1 => b:--- c:--- d:--- e:--- f:--- | open 4 1
+> perp parent: child a b c, peer b c
+a:--bc b:ac- c:ab- d:--- e:--- f:--- | open 5 1
+cancel Aa 0x1a2 records 7 => d:--- e:--- f:--- | open 2 1
+cancel Ab 0xc9 reason 0 asset 0 records 1 => d:--- e:--- f:--- | open 2 1
+> perp child: child a b c, peer b c
+a:--bc b:ac- c:ab- d:--- e:--- f:--- | open 5 1
+cancel Ab 0x1a2 records 3 => a:--c c:a-- d:--- e:--- f:--- | open 4 1
+cancel Aa 0x1a2 records 5 => d:--- e:--- f:--- | open 2 1
+> perp chain: child a b, child b c
+a:--b b:a-c c:b-- d:--- e:--- f:--- | open 5 1
+cancel Aa 0x1a2 records 7 => d:--- e:--- f:--- | open 2 1
+> perp chain middle: child a b, child b c
+a:--b b:a-c c:b-- d:--- e:--- f:--- | open 5 1
+cancel Ab 0x1a2 records 5 => a:--- d:--- e:--- f:--- | open 3 1
+> perp chain end: child a b, child b c
+a:--b b:a-c c:b-- d:--- e:--- f:--- | open 5 1
+cancel Ac 0x1a2 records 3 => a:--b b:a-- d:--- e:--- f:--- | open 4 1
+> perp peer of a parent: child a c, peer a d
+a:-dc b:--- c:a-- d:-a- e:--- f:--- | open 5 1
+cancel Aa 0x1a2 records 5 => b:--- d:--- e:--- f:--- | open 3 1
+> perp peer of a child: child a c d, peer c e
+a:--cd b:--- c:ae- d:a-- e:-c- f:--- | open 5 1
+cancel Aa 0x1a2 records 7 => b:--- e:--- f:--- | open 2 1
+> perp another account: child a b, peer c d
+a:--b b:a-- c:-d- d:-c- e:--- f:--- | open 5 1
+cancel Ba 0xc9 reason 0 asset 0 records 1 => a:--b b:a-- c:-d- d:-c- e:--- f:--- | open 5 1
+cancel Bc 0xc9 reason 0 asset 0 records 1 => a:--b b:a-- c:-d- d:-c- e:--- f:--- | open 5 1
+cancel Bf 0x1a2 records 3 => a:--b b:a-- c:-d- d:-c- e:--- | open 5 0
+> perp one by one: child a b c e
+a:--bce b:a-- c:a-- d:--- e:a-- f:--- | open 5 1
+cancel Ab 0x1a2 records 3 => a:--ce c:a-- d:--- e:a-- f:--- | open 4 1
+cancel Ae 0x1a2 records 3 => a:--c c:a-- d:--- f:--- | open 3 1
+cancel Aa 0x1a2 records 5 => d:--- f:--- | open 1 1
+> spot peers: peer a b
+a:-b- b:-a- c:--- d:--- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Aa 0x1a2 records 3 => b:--- c:--- d:--- e:--- f:--- | open 4 1 | hold 5388200000 110000000000
+cancel Aa 0xc9 reason 0 asset 10000 records 1 => b:--- c:--- d:--- e:--- f:--- | open 4 1 | hold 5388200000 110000000000
+> spot parent: child a b c, peer b c
+a:--bc b:ac- c:ab- d:--- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Aa 0x1a2 records 7 => d:--- e:--- f:--- | open 2 1 | hold 3428600000 60000000000
+cancel Ab 0xc9 reason 0 asset 10000 records 1 => d:--- e:--- f:--- | open 2 1 | hold 3428600000 60000000000
+> spot child: child a b c, peer b c
+a:--bc b:ac- c:ab- d:--- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Ab 0x1a2 records 3 => a:--c c:a-- d:--- e:--- f:--- | open 4 1 | hold 4898600000 110000000000
+cancel Aa 0x1a2 records 5 => d:--- e:--- f:--- | open 2 1 | hold 3428600000 60000000000
+> spot chain: child a b, child b c
+a:--b b:a-c c:b-- d:--- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Aa 0x1a2 records 7 => d:--- e:--- f:--- | open 2 1 | hold 3428600000 60000000000
+> spot chain middle: child a b, child b c
+a:--b b:a-c c:b-- d:--- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Ab 0x1a2 records 5 => a:--- d:--- e:--- f:--- | open 3 1 | hold 4898600000 60000000000
+> spot chain end: child a b, child b c
+a:--b b:a-c c:b-- d:--- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Ac 0x1a2 records 3 => a:--b b:a-- d:--- e:--- f:--- | open 4 1 | hold 6858200000 60000000000
+> spot peer of a parent: child a c, peer a d
+a:-dc b:--- c:a-- d:-a- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Aa 0x1a2 records 5 => b:--- d:--- e:--- f:--- | open 3 1 | hold 5388200000 60000000000
+> spot peer of a child: child a c d, peer c e
+a:--cd b:--- c:ae- d:a-- e:-c- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Aa 0x1a2 records 7 => b:--- e:--- f:--- | open 2 1 | hold 5388200000 0
+> spot another account: child a b, peer c d
+a:--b b:a-- c:-d- d:-c- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Ba 0xc9 reason 0 asset 10000 records 1 => a:--b b:a-- c:-d- d:-c- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Bc 0xc9 reason 0 asset 10000 records 1 => a:--b b:a-- c:-d- d:-c- e:--- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Bf 0x1a2 records 3 => a:--b b:a-- c:-d- d:-c- e:--- | open 5 0 | hold 6858200000 110000000000
+> spot one by one: child a b c e
+a:--bce b:a-- c:a-- d:--- e:a-- f:--- | open 5 1 | hold 6858200000 110000000000
+cancel Ab 0x1a2 records 3 => a:--ce c:a-- d:--- e:a-- f:--- | open 4 1 | hold 4898600000 110000000000
+cancel Ae 0x1a2 records 3 => a:--c c:a-- d:--- f:--- | open 3 1 | hold 1470000000 110000000000
+cancel Aa 0x1a2 records 5 => d:--- f:--- | open 1 1 | hold 0 60000000000

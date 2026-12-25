@@ -1,0 +1,109 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "reference": "7f21f18d2f99514a8d8d5c84635931ecb883bada",
+  "start": 69245520,
+  "end": 69245810,
+  "target_body_sha256": "0194bfe5c7f05082e141f476d8c516dead323548345ce66d0d8b0a7446ed38b9",
+  "source_body_sha256": "78c9911d5abd3afe13a266d7a24bf18617dc46af6817775d0a087a8627198266",
+  "source_length": 290,
+  "inputs": {
+    "config.rs": "ada2952c09e7db439ad2ca67f7e4a765b0a5d9c68604f8bbf9c64535ccf6915a",
+    "cases.rs": "cee674e275d4756b58ace78077bafba1115783b971add6d9817acaa6795d7924",
+    "books.rs": "2cecb1543ac263d38d507b62303eaa04b7fed9af8fc7ea978e99491490ec7af3",
+    "verify.py": "359d954af48c876bd93a003a470aec86eb0a9edcbababbc99b7e8008301089ff"
+  },
+  "caller_sites": {
+    "57075708": [
+      57075616,
+      57076689
+    ],
+    "57077534": [
+      57076704,
+      57078115
+    ],
+    "57079358": [
+      57078832,
+      57080063
+    ],
+    "57080166": [
+      57080064,
+      57080804
+    ]
+  },
+  "slot": 105811136,
+  "helpers": {
+    "search_tree": {
+      "fde": 14539096,
+      "cie": 13266648,
+      "start": 56352336,
+      "end": 56352674,
+      "lsda": null,
+      "size": 338,
+      "sha256": "374e92a86dbf1fd16e4f6628b274bbef3b4d730f828caed1636e3765a03060e6",
+      "section": ".text._ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h5ffbd164661c4abcE"
+    },
+    "binary_search_by": {
+      "fde": 15536152,
+      "cie": 13266648,
+      "start": 72728480,
+      "end": 72729223,
+      "lsda": null,
+      "size": 743,
+      "sha256": "14fdeb69b484b9a6093c9cb4a9fcf49383274982751e94f155e0d90e9ff72af9",
+      "section": ".text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hca62114fd7209e6aE"
+    }
+  },
+  "relocations": [
+    {
+      "offset": 58,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17hc02a04a234199230E"
+    },
+    {
+      "offset": 115,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hca62114fd7209e6aE"
+    }
+  ],
+  "unwind": {
+    "resolved": {
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "source_fde": "3800000048000000000000002201000000420e10420e18420e20410e28440e5083058c048e038f02030f010e28410e20420e18420e10420e08000000",
+      "target_fde": "380000000c271e00680438032201000000420e10420e18420e20410e28440e5083058c048e038f02030f010e28410e20420e18420e10420e08000000"
+    },
+    "search_tree": {
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "source_fde": "2c0000008c000000000000005201000000410e10420e18410e2083048e0386020341010e18420e10410e08410e200000",
+      "target_fde": "2c000000846a1300f0047e025201000000410e10420e18410e2083048e0386020341010e18420e10410e08410e200000"
+    },
+    "binary_search_by": {
+      "cie": "1400000000000000017a5200017810011b0c070890010000",
+      "source_fde": "300000008000000000000000e702000000410e10420e18420e20410e2883058e048f03860203db020e20420e18420e10410e0800",
+      "target_fde": "3000000044a1220080af6803e702000000410e10420e18420e20410e2883058e048f03860203db020e20420e18420e10410e0800"
+    }
+  },
+  "fixtures": "hits=960 misses=966 five-field masks=32",
+  "comparison": {
+    "bytes": 290,
+    "raw_equal_bytes": 283,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 282,
+    "equal_non_relocation_bytes": 282,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      58,
+      59,
+      60,
+      61,
+      115,
+      116,
+      117
+    ],
+    "non_relocation_difference_offsets": []
+  }
+}

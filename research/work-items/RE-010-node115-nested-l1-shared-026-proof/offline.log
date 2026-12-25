@@ -1,0 +1,11 @@
+RE-010 #3914 node115 nested-l1-shared-026 | bash research/work-items/RE-010-node115-nested-l1-shared-026-proof/replay.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+0x59daa80..0x59daf02 instructions=245 mode=+0xb9a call=0x59daad7->0x421dc00 slot=0x59dae11->0x64e5bd0->0x3c348b0
+rejected XOR 1 at 0x59daad8 instruction +57
+rejected XOR 1 at 0x59dae37 instruction +3b4
+0x59daf10..0x59db392 instructions=245 mode=+0x170a call=0x59daf67->0x421dc00 slot=0x59db2a1->0x64e5bd0->0x3c348b0
+rejected XOR 1 at 0x59daf68 instruction +57
+rejected XOR 1 at 0x59db2c7 instruction +3b4
+rustc 1.95.0 (59807616e 2026-04-14)
+mode=+0xb9a arith/abi/msgpack=[110, 14, 44] prior_vectors=4 bypass/tag checks passed
+mode=+0x170a arith/abi/msgpack=[110, 14, 44] prior_vectors=4 bypass/tag checks passed

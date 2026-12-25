@@ -110,6 +110,71 @@ class InventoryPacketTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'already inventoried'):
                 self.code(root)
 
+    def test_overlapping_extents_are_refused(self):
+        # Within one packet: distinct starts, overlapping extents.
+        self.refused(tsv=HEADER + ROW + '0x105\t0x10f\t10\tevm_owned\n')
+        # Across mapped/owned packets for the same module.
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + ROW)
+            self.stage(folder, HEADER + '0x105\t0x10f\t10\tevm_owned\n',
+                       packet='RE-011-node115-evm-owned-inventory')
+            with self.assertRaisesRegex(ValueError, 'overlaps another inventoried'):
+                self.code(root)
+        # Partially overlapping a registered window (different start).
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + '0x208\t0x218\t16\tevm_owned\n')
+            window = {'target': 'node115', 'component': 'evm', 'start': 0x200,
+                      'bytes': 16, 'relocation_qualified': False}
+            with self.assertRaisesRegex(ValueError, 'overlaps a registered window'):
+                self.code(root, windows=[window])
+
+    def test_window_inside_an_inventoried_function_counts_once(self):
+        def window(start, size):
+            return {'target': 'node115', 'component': 'evm', 'start': start,
+                    'bytes': size, 'relocation_qualified': True}
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + '0x200\t0x210\t16\tevm_owned\n')
+            # A matched suffix leaves only the prefix uncompared.
+            self.assertEqual(self.code(root, [window(0x206, 10)])['evm'],
+                             {0x200: (6, False), 0x206: (10, True)})
+            self.assertEqual(self.code(root, [window(0x202, 4), window(0x20a, 2)])['evm'],
+                             {0x200: (10, False), 0x202: (4, True), 0x20a: (2, True)})
+            # A window that runs past the end of the function is still refused.
+            for bad in ([window(0x206, 11)], [window(0x202, 4), window(0x20a, 7)]):
+                with self.assertRaisesRegex(ValueError, 'overlaps a registered window'):
+                    self.code(root, bad)
+
+    def test_adjacent_extents_still_count(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder, HEADER + ROW
+                              + '0x10a\t0x114\t10\tevm_owned\n')
+            self.assertEqual(self.code(root)['evm'],
+                             {0x100: (10, False), 0x10a: (10, False)})
+
+    def test_unknown_component_packet_is_refused_not_dropped(self):
+        components = [{'id': 'evm'}, {'id': 'risk'}]
+        for kind in ('mapped', 'owned'):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as folder:
+                root = self.stage(folder)
+                catalogue.check_inventory_components(root, components)
+                self.stage(folder, packet=f'RE-011-node115-evm2-{kind}-inventory')
+                with self.assertRaisesRegex(ValueError, 'unknown component evm2'):
+                    catalogue.check_inventory_components(root, components)
+
+    def test_module_code_accepts_a_subset_of_the_modules(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(folder)
+            self.stage(folder, packet='RE-007-node115-risk-mapped-inventory')
+            code = catalogue.module_code(root, [{'id': 'evm'}], {'windows': []})
+            self.assertEqual(code, {'evm': {0x100: (10, False)}})
+
+    def test_non_module_inventory_packet_is_still_ignored(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = self.stage(
+                folder, packet='RE-015-node115-literal-inventory')
+            catalogue.check_inventory_components(root, [{'id': 'evm'}, {'id': 'risk'}])
+            self.assertEqual(self.code(root), {'evm': {}, 'risk': {}})
+
     def test_symlinked_packet_file_is_refused(self):
         with tempfile.TemporaryDirectory() as folder, \
                 tempfile.TemporaryDirectory() as elsewhere:

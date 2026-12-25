@@ -64,7 +64,11 @@ def leaf_semantics(body):
 
 
 def _pin(body,base,va,hexbytes,what):
-    if type(body) not in (bytes,bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str:
+    # base/va are native qword addresses: a negative or wider-than-64-bit
+    # pair (base == va == -2, or base == va == 2**64) has offset 0 and
+    # would alias a pin at a real address; an empty hexbytes pin passes
+    # vacuously and an empty label names nothing. Refuse all of those.
+    if type(body) not in (bytes,bytearray) or type(base) is not int or type(va) is not int or type(hexbytes) is not str or type(what) is not str or not 0<=base<=(1<<64)-1 or not 0<=va<=(1<<64)-1 or not hexbytes.strip() or not what.strip():
         raise ValueError('consumer xcr0 pin requires exact body/base/va/hex')
     off=va-base;want=bytes.fromhex(hexbytes)
     if off<0 or off+len(want)>len(body):

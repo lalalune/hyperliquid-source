@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-nr-pct32-4f360f0",
+   "label": "[U256; 2]::map with a saturating multiply by 100: per element, U256::from(100) times the element through the out-of-line overflowing multiply 0x15511c0, retried once, all ones on a second overflow, core::array::<impl [ruint::Uint<256, 4>; 2]>::try_map, closure |x| 100 * x saturating (rustc 1.95.0 core, ruint 1.21.1 Uint) (0x4f360f0)",
+   "component": "assets",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 83058928,
+   "end": 83059499,
+   "target_body_sha256": "e9f35c86e570c12bf3ab9711afb8701dcc835b82ab9c3268e8d6ac4d368fa21f",
+   "source": {
+    "path": "research/work-items/RE-012-node115-node-runtime-u256-pct-map-wave32/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 571,
+    "body_sha256": "06478f72a54e9bd3698a5d7778abdf2e37ebc73718b332f56b45187b9a2ae0c1"
+   },
+   "source_kind": "Rust 1.95.0 rebuild of a layout model",
+   "boundary_basis": "Complete FDE equal to the compiled function outside its relocation fields, with one-to-one callee pairing and equal LSDA call sites",
+   "evidence": "research/work-items/RE-012-node115-node-runtime-u256-pct-map-wave32/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-node-runtime-u256-pct-map-wave32/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+$ cd harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0 -C llvm-args=-import-instr-limit=50" cargo +1.95.0 build --release --offline --locked   (clean target outside the packet)
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.15.0
+   Compiling i890_base v0.0.0 (research/work-items/RE-007-i3920-pdi-lookup-guard-partial/harness/base)
+   Compiling i890_ex v0.0.0 (research/work-items/RE-007-i3920-pdi-lookup-guard-partial/harness/ex)
+   Compiling i890_dex v0.0.0 (research/work-items/RE-007-i3920-pdi-lookup-guard-partial/harness/dex)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+   Compiling i890_bin v0.0.0 (research/work-items/RE-007-i3920-pdi-lookup-guard-partial/harness/b)
+    Finished `release` profile [optimized] target(s) in 1m 03s
+$ python3 -B build.py --write $T/release/deps
+0x2a890d0 538 exchange 438 raw-equal, 78 differ outside relocations, 6 relocations
+$ python3 -B build.py --verify --rebuild $T/release/deps
+rebuild reproduces the stored body
+0x2a890d0 538 exchange 438 raw-equal, 78 differ outside relocations, 6 relocations
+$ python3 -B build.py --verify
+0x2a890d0 538 exchange 438 raw-equal, 78 differ outside relocations, 6 relocations
+$ python3 -B build.py --idiff
+120 node instructions, 119 rebuild instructions, 17 differing lines
++test r12b,al
++jne T
+-jne T
+-and al,r12b
+-mov rcx,QWORD PTR [rsp+0x130]
+-mov rax,rcx
+-neg rax
++mov rax,QWORD PTR [rsp+0x130]
++mov rcx,rax
++neg rcx
+-mov al,0xc
+-shl rcx,0x3
+-lea rsi,[rcx+rcx*4]
++shl rax,0x3
++lea rsi,[rax+rax*4]
+-nop DWORD PTR [rax]
++nop DWORD PTR [rax+rax*1+0x0]
+$ bash negative.sh $S   (scratch copy of the harness; node 538 B)
+harness as committed: 538 B, 438 raw-equal, 78 bytes differ outside relocations
+without the let big = big rebinding: 538 B, 410 raw-equal, 109 bytes differ outside relocations
+flag tested first in the source: 551 B, length differs from the node (538 B)
+query bound to a local: 573 B, length differs from the node (538 B)
+query declared o, e, id first: 538 B, 415 raw-equal, 101 bytes differ outside relocations
+without the second BTreeMap consumer: 394 B, length differs from the node (538 B)
+g with a single caller: 538 B, 337 raw-equal, 180 bytes differ outside relocations
+without -import-instr-limit=50: 538 B, 438 raw-equal, 78 bytes differ outside relocations

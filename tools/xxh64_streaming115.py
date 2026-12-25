@@ -206,6 +206,8 @@ def _u64(data, off):
 
 
 def rol64(value, count):
+    if type(value) is not int or type(count) is not int or not 0 <= value <= MASK64 or not 0 <= count <= 63:
+        raise ValueError('rol64 requires exact int value/count with 0 <= value <= 0xFFFFFFFFFFFFFFFF and 0 <= count <= 63')
     return ((value << count) | (value >> (64 - count))) & MASK64
 
 
@@ -227,8 +229,32 @@ def _merge(acc, val):
     return (acc * P1 + P4) & MASK64
 
 
+def _exact_seed(seed):
+    # The seed is one native 64-bit word: a bool spelling aliased
+    # seed 1 and a float seed seeded float lanes that digest could
+    # not return as a word. Exact int only; only its low 64 bits
+    # participate, as before.
+    if type(seed) is not int:
+        raise ValueError('seed must be an exact integer')
+    return seed & MASK64
+
+
+def _exact_data(data):
+    # The input is a byte buffer: bytes() on an int fabricated that
+    # many zero bytes and on a list fabricated its elements, hashing
+    # bytes no buffer held. Exact bytes/bytearray and contiguous
+    # memoryviews hash as their underlying bytes, as before.
+    if type(data) in (bytes, bytearray):
+        return bytes(data)
+    if isinstance(data, memoryview) and data.ndim == 1 and data.c_contiguous:
+        return data.tobytes()
+    raise ValueError('data must be a contiguous byte buffer')
+
+
 def xxh64_reference(data, seed=0):
     """Clean-room XXH64 one-shot from the public specification."""
+    data = _exact_data(data)
+    seed = _exact_seed(seed)
     n = len(data)
     i = 0
     if n >= 32:
@@ -289,7 +315,21 @@ class XXH64StreamingState:
         """createState: malloc(0x58); no initialisation, returns state."""
         return cls()
 
+    def _require_fields(self, *names):
+        # A field deleted after construction used to crash the
+        # read path with AttributeError -- in update(), after
+        # total_len had already moved -- instead of
+        # the ValueError every other malformed state gets.
+        state = object.__getattribute__(self, '__dict__')
+        for name in names:
+            if type(state) is not dict or name not in state:
+                raise ValueError(
+                    'streaming state is missing field %r' % name)
+
     def _check_live(self):
+        self._require_fields('freed', 'initialised', 'total_len',
+                             'v1', 'v2', 'v3', 'v4',
+                             'mem', 'memsize')
         if self.freed:
             raise ValueError('use after freeState')
         if not self.initialised:
@@ -298,8 +338,10 @@ class XXH64StreamingState:
 
     def reset(self, seed):
         """reset(state, seed): zero the state, seed the lanes; returns 0."""
+        self._require_fields('freed')
         if self.freed:
             raise ValueError('reset after freeState')
+        seed = _exact_seed(seed)
         # 0x61db164..0x61db18c: total_len = 0, then rep stos zeroes the
         # rest of the 0x58-byte state (mem and the trailing bytes too).
         self.total_len = 0
@@ -333,16 +375,11 @@ class XXH64StreamingState:
             # 0x61db1d4..0x61db1d7: test data; je -> return 0, the state
             # (including total_len) is untouched.
             return 0
-        # bytes() would compact a strided view, flatten a
-        # multi-dimensional one and reverse a reversed one,
-        # hashing bytes that are not adjacent in the caller's
-        # buffer; refuse those spellings before any state moves.
-        # Contiguous views (wide-format included) hash as their
-        # underlying bytes, as before.
-        if isinstance(data, memoryview) and (
-                data.ndim != 1 or not data.c_contiguous):
-            raise ValueError('data must be a contiguous byte buffer')
-        data = bytes(data)
+        # Refuse non-buffer spellings (and strided/multi-dimensional
+        # views, whose bytes are not adjacent in the caller's
+        # buffer) before any state moves; contiguous views
+        # (wide-format included) hash as their underlying bytes.
+        data = _exact_data(data)
         n = len(data)
         if n == 0:
             # The binary routes a zero length through the small-copy
@@ -426,6 +463,7 @@ class XXH64StreamingState:
 
     def free(self):
         """freeState: free(state); returns 0."""
+        self._require_fields('freed')
         if self.freed:
             raise ValueError('double freeState')
         self.freed = True

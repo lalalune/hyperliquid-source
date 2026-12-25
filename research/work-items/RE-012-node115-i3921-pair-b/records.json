@@ -1,0 +1,825 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "frame": {
+    "header_va": "0xbf2a64",
+    "header": "4068330284352000",
+    "fde_va": "0xda1fc4",
+    "fde": "10000000f0b00f00b43213022e00000000000000",
+    "cie_va": "0xca6ed8",
+    "cie": "1400000000000000017a5200017810011b0c070890010000",
+    "start": "0x2ed5280",
+    "end": "0x2ed52ae"
+  },
+  "masks": [],
+  "script": "SECTIONS {\n  .names 0x64132d : { *(.rodata..Lanon.*) }\n  .lengths 0x641928 : { *(.rodata.*LENGTHS*) }\n  .text 0x2ed5280 : { *(.text.info_name) }\n  .data.rel.ro 0x6460d58 : { *(.data.rel.ro.*POINTERS*) }\n}\n",
+  "obj_sha256": "f87ade760f5fab2cf2001e9e87a3b6848edc36301f91aae7f06f4e35e2055f7c",
+  "linked_sha256": "00572918f69cb18ef2134b7250197433a08bd419921b86c1cc9d1e5b5ade09bf",
+  "inputs": {
+    "research/work-items/RE-015-node115-info-api-identity-batch-9/harness/myinner/src/request.rs": "957b9fe06ff3c4e30a4d5a54a3713dfae30c6838af219ebd205e59bf1f155bdd",
+    "research/work-items/RE-015-node115-info-api-identity-batch-9/records.json": "a220a1c960f2e941e07b69f2df71e2fa9308e42e3b828468a8be4e03465e0934",
+    "research/work-items/RE-015-node115-info-api-identity-batch-9/bodies.bin": "0508c7f4cb815b9a89fe0c4940e0a527120c2fb390b3df4a02dcf9bcd93507c4",
+    "research/work-items/RE-012-node115-i3921-pair-b/names.rs": "80124156a0aa4bd76a97564c3bdee7238be0484b202d1f797895bcdcabea9710"
+  },
+  "relative_control": {
+    "body": "488b0748b901000000000000804801c148c1f83f4821c8488d0d00000000488b14c1488d0d00000000486304814801c8c3",
+    "table_bytes": 220
+  },
+  "object_code": "488b0748b901000000000000804801c148c1f83f4821c8488d0d00000000488b14c1488d0d00000000488b04c1c3",
+  "pc32": [
+    [
+      26,
+      2,
+      -4,
+      ".rodata._ZN5names7LENGTHS17hc78d31e70a33d57cE"
+    ],
+    [
+      37,
+      2,
+      -4,
+      ".data.rel.ro._ZN5names8POINTERS17h9dc83c63a7c9edbfE"
+    ]
+  ],
+  "object_pointer_rela": "0000000000000000010000000700000000000000000000000800000000000000010000000800000000000000000000001000000000000000010000000900000000000000000000001800000000000000010000000a00000000000000000000002000000000000000010000000b00000000000000000000002800000000000000010000000c00000000000000000000003000000000000000010000000d00000000000000000000003800000000000000010000000e00000000000000000000004000000000000000010000000f00000000000000000000004800000000000000010000001000000000000000000000005000000000000000010000001100000000000000000000005800000000000000010000001200000000000000000000006000000000000000010000001300000000000000000000006800000000000000010000001400000000000000000000007000000000000000010000001500000000000000000000007800000000000000010000001600000000000000000000008000000000000000010000001700000000000000000000008800000000000000010000001800000000000000000000009000000000000000010000001900000000000000000000009800000000000000010000001a0000000000000000000000a000000000000000010000001b0000000000000000000000a800000000000000010000001c0000000000000000000000b000000000000000010000001d0000000000000000000000b800000000000000010000001e0000000000000000000000c000000000000000010000001f0000000000000000000000c80000000000000001000000200000000000000000000000d00000000000000001000000210000000000000000000000d80000000000000001000000220000000000000000000000e00000000000000001000000230000000000000000000000e80000000000000001000000240000000000000000000000f00000000000000001000000250000000000000000000000f800000000000000010000002600000000000000000000000001000000000000010000002700000000000000000000000801000000000000010000002800000000000000000000001001000000000000010000002900000000000000000000001801000000000000010000002a00000000000000000000002001000000000000010000002b00000000000000000000002801000000000000010000002c00000000000000000000003001000000000000010000002d00000000000000000000003801000000000000010000002e00000000000000000000004001000000000000010000002f00000000000000000000004801000000000000010000003000000000000000000000005001000000000000010000003100000000000000000000005801000000000000010000003200000000000000000000006001000000000000010000003300000000000000000000006801000000000000010000003400000000000000000000007001000000000000010000003500000000000000000000007801000000000000010000003600000000000000000000008001000000000000010000003700000000000000000000008801000000000000010000003800000000000000000000009001000000000000010000003900000000000000000000009801000000000000010000003a0000000000000000000000a001000000000000010000003b0000000000000000000000a801000000000000010000003c0000000000000000000000b001000000000000010000003d0000000000000000000000",
+  "controls_rejected": {
+    ".names +0 stride 1": 1526,
+    ".lengths +0 stride 8": 55,
+    ".data.rel.ro +0 stride 8": 55,
+    ".rela.dyn +0 stride 24": 55,
+    ".rela.dyn +8 stride 24": 55,
+    ".rela.dyn +16 stride 24": 55,
+    ".text +26 stride 11": 2
+  },
+  "relocations": [
+    {
+      "offset": 0,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558509
+    },
+    {
+      "offset": 8,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558534
+    },
+    {
+      "offset": 16,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558555
+    },
+    {
+      "offset": 24,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558576
+    },
+    {
+      "offset": 32,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558593
+    },
+    {
+      "offset": 40,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558614
+    },
+    {
+      "offset": 48,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558638
+    },
+    {
+      "offset": 56,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558672
+    },
+    {
+      "offset": 64,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558703
+    },
+    {
+      "offset": 72,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558738
+    },
+    {
+      "offset": 80,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558761
+    },
+    {
+      "offset": 88,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558788
+    },
+    {
+      "offset": 96,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558819
+    },
+    {
+      "offset": 104,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558847
+    },
+    {
+      "offset": 112,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558878
+    },
+    {
+      "offset": 120,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558905
+    },
+    {
+      "offset": 128,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558935
+    },
+    {
+      "offset": 136,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558961
+    },
+    {
+      "offset": 144,
+      "kind": 8,
+      "width": 8,
+      "addend": 6558985
+    },
+    {
+      "offset": 152,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559009
+    },
+    {
+      "offset": 160,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559034
+    },
+    {
+      "offset": 168,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559055
+    },
+    {
+      "offset": 176,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559081
+    },
+    {
+      "offset": 184,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559109
+    },
+    {
+      "offset": 192,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559149
+    },
+    {
+      "offset": 200,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559185
+    },
+    {
+      "offset": 208,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559203
+    },
+    {
+      "offset": 216,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559227
+    },
+    {
+      "offset": 224,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559256
+    },
+    {
+      "offset": 232,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559282
+    },
+    {
+      "offset": 240,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559316
+    },
+    {
+      "offset": 248,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559337
+    },
+    {
+      "offset": 256,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559372
+    },
+    {
+      "offset": 264,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559398
+    },
+    {
+      "offset": 272,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559427
+    },
+    {
+      "offset": 280,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559451
+    },
+    {
+      "offset": 288,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559472
+    },
+    {
+      "offset": 296,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559497
+    },
+    {
+      "offset": 304,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559528
+    },
+    {
+      "offset": 312,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559554
+    },
+    {
+      "offset": 320,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559580
+    },
+    {
+      "offset": 328,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559609
+    },
+    {
+      "offset": 336,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559642
+    },
+    {
+      "offset": 344,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559670
+    },
+    {
+      "offset": 352,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559697
+    },
+    {
+      "offset": 360,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559724
+    },
+    {
+      "offset": 368,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559759
+    },
+    {
+      "offset": 376,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559787
+    },
+    {
+      "offset": 384,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559823
+    },
+    {
+      "offset": 392,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559850
+    },
+    {
+      "offset": 400,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559878
+    },
+    {
+      "offset": 408,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559907
+    },
+    {
+      "offset": 416,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559947
+    },
+    {
+      "offset": 424,
+      "kind": 8,
+      "width": 8,
+      "addend": 6559976
+    },
+    {
+      "offset": 432,
+      "kind": 8,
+      "width": 8,
+      "addend": 6560009
+    }
+  ],
+  "rows": [
+    [
+      0,
+      "0x6460d58",
+      "0x64132d",
+      25,
+      "InfoRequest::FileSnapshot"
+    ],
+    [
+      1,
+      "0x6460d60",
+      "0x641346",
+      21,
+      "InfoRequest::WebData2"
+    ],
+    [
+      2,
+      "0x6460d68",
+      "0x64135b",
+      21,
+      "InfoRequest::WebData3"
+    ],
+    [
+      3,
+      "0x6460d70",
+      "0x641370",
+      17,
+      "InfoRequest::Meta"
+    ],
+    [
+      4,
+      "0x6460d78",
+      "0x641381",
+      21,
+      "InfoRequest::SpotMeta"
+    ],
+    [
+      5,
+      "0x6460d80",
+      "0x641396",
+      24,
+      "InfoRequest::OutcomeMeta"
+    ],
+    [
+      6,
+      "0x6460d88",
+      "0x6413ae",
+      34,
+      "InfoRequest::OutcomeDeployerLimits"
+    ],
+    [
+      7,
+      "0x6460d90",
+      "0x6413d0",
+      31,
+      "InfoRequest::ClearinghouseState"
+    ],
+    [
+      8,
+      "0x6460d98",
+      "0x6413ef",
+      35,
+      "InfoRequest::SpotClearinghouseState"
+    ],
+    [
+      9,
+      "0x6460da0",
+      "0x641412",
+      23,
+      "InfoRequest::OpenOrders"
+    ],
+    [
+      10,
+      "0x6460da8",
+      "0x641429",
+      27,
+      "InfoRequest::ExchangeStatus"
+    ],
+    [
+      11,
+      "0x6460db0",
+      "0x641444",
+      31,
+      "InfoRequest::FrontendOpenOrders"
+    ],
+    [
+      12,
+      "0x6460db8",
+      "0x641463",
+      28,
+      "InfoRequest::ActiveAssetData"
+    ],
+    [
+      13,
+      "0x6460dc0",
+      "0x64147f",
+      31,
+      "InfoRequest::MaxMarketOrderNtls"
+    ],
+    [
+      14,
+      "0x6460dc8",
+      "0x64149e",
+      27,
+      "InfoRequest::VaultSummaries"
+    ],
+    [
+      15,
+      "0x6460dd0",
+      "0x6414b9",
+      30,
+      "InfoRequest::UserVaultEquities"
+    ],
+    [
+      16,
+      "0x6460dd8",
+      "0x6414d7",
+      26,
+      "InfoRequest::LeadingVaults"
+    ],
+    [
+      17,
+      "0x6460de0",
+      "0x6414f1",
+      24,
+      "InfoRequest::ExtraAgents"
+    ],
+    [
+      18,
+      "0x6460de8",
+      "0x641509",
+      24,
+      "InfoRequest::SubAccounts"
+    ],
+    [
+      19,
+      "0x6460df0",
+      "0x641521",
+      25,
+      "InfoRequest::SubAccounts2"
+    ],
+    [
+      20,
+      "0x6460df8",
+      "0x64153a",
+      21,
+      "InfoRequest::UserFees"
+    ],
+    [
+      21,
+      "0x6460e00",
+      "0x64154f",
+      26,
+      "InfoRequest::UserRateLimit"
+    ],
+    [
+      22,
+      "0x6460e08",
+      "0x641569",
+      28,
+      "InfoRequest::SpotDeployState"
+    ],
+    [
+      23,
+      "0x6460e10",
+      "0x641585",
+      40,
+      "InfoRequest::SpotPairDeployAuctionStatus"
+    ],
+    [
+      24,
+      "0x6460e18",
+      "0x6415ad",
+      36,
+      "InfoRequest::PerpDeployAuctionStatus"
+    ],
+    [
+      25,
+      "0x6460e20",
+      "0x6415d1",
+      18,
+      "InfoRequest::Votes"
+    ],
+    [
+      26,
+      "0x6460e28",
+      "0x6415e3",
+      24,
+      "InfoRequest::Delegations"
+    ],
+    [
+      27,
+      "0x6460e30",
+      "0x6415fb",
+      29,
+      "InfoRequest::DelegatorSummary"
+    ],
+    [
+      28,
+      "0x6460e38",
+      "0x641618",
+      26,
+      "InfoRequest::MaxBuilderFee"
+    ],
+    [
+      29,
+      "0x6460e40",
+      "0x641632",
+      34,
+      "InfoRequest::UserToMultiSigSigners"
+    ],
+    [
+      30,
+      "0x6460e48",
+      "0x641654",
+      21,
+      "InfoRequest::UserRole"
+    ],
+    [
+      31,
+      "0x6460e50",
+      "0x641669",
+      35,
+      "InfoRequest::PerpsAtOpenInterestCap"
+    ],
+    [
+      32,
+      "0x6460e58",
+      "0x64168c",
+      26,
+      "InfoRequest::PerpDexLimits"
+    ],
+    [
+      33,
+      "0x6460e60",
+      "0x6416a6",
+      29,
+      "InfoRequest::ValidatorL1Votes"
+    ],
+    [
+      34,
+      "0x6460e68",
+      "0x6416c3",
+      24,
+      "InfoRequest::MarginTable"
+    ],
+    [
+      35,
+      "0x6460e70",
+      "0x6416db",
+      21,
+      "InfoRequest::PerpDexs"
+    ],
+    [
+      36,
+      "0x6460e78",
+      "0x6416f0",
+      25,
+      "InfoRequest::AllPerpMetas"
+    ],
+    [
+      37,
+      "0x6460e80",
+      "0x641709",
+      31,
+      "InfoRequest::UserDexAbstraction"
+    ],
+    [
+      38,
+      "0x6460e88",
+      "0x641728",
+      26,
+      "InfoRequest::PerpDexStatus"
+    ],
+    [
+      39,
+      "0x6460e90",
+      "0x641742",
+      26,
+      "InfoRequest::BoleUserState"
+    ],
+    [
+      40,
+      "0x6460e98",
+      "0x64175c",
+      29,
+      "InfoRequest::BoleReserveState"
+    ],
+    [
+      41,
+      "0x6460ea0",
+      "0x641779",
+      33,
+      "InfoRequest::AllBoleReserveStates"
+    ],
+    [
+      42,
+      "0x6460ea8",
+      "0x64179a",
+      28,
+      "InfoRequest::UserAbstraction"
+    ],
+    [
+      43,
+      "0x6460eb0",
+      "0x6417b6",
+      27,
+      "InfoRequest::PerpAnnotation"
+    ],
+    [
+      44,
+      "0x6460eb8",
+      "0x6417d1",
+      27,
+      "InfoRequest::PerpCategories"
+    ],
+    [
+      45,
+      "0x6460ec0",
+      "0x6417ec",
+      35,
+      "InfoRequest::PerpConciseAnnotations"
+    ],
+    [
+      46,
+      "0x6460ec8",
+      "0x64180f",
+      28,
+      "InfoRequest::TokenAnnotation"
+    ],
+    [
+      47,
+      "0x6460ed0",
+      "0x64182b",
+      36,
+      "InfoRequest::TokenConciseAnnotations"
+    ],
+    [
+      48,
+      "0x6460ed8",
+      "0x64184f",
+      27,
+      "InfoRequest::SettledOutcome"
+    ],
+    [
+      49,
+      "0x6460ee0",
+      "0x64186a",
+      28,
+      "InfoRequest::SettledQuestion"
+    ],
+    [
+      50,
+      "0x6460ee8",
+      "0x641886",
+      29,
+      "InfoRequest::ApprovedBuilders"
+    ],
+    [
+      51,
+      "0x6460ef0",
+      "0x6418a3",
+      40,
+      "InfoRequest::GossipPriorityAuctionStatus"
+    ],
+    [
+      52,
+      "0x6460ef8",
+      "0x6418cb",
+      29,
+      "InfoRequest::OutcomeTemplates"
+    ],
+    [
+      53,
+      "0x6460f00",
+      "0x6418e8",
+      33,
+      "InfoRequest::Aqav2InterestHistory"
+    ],
+    [
+      54,
+      "0x6460f08",
+      "0x641909",
+      26,
+      "InfoRequest::UserStarState"
+    ]
+  ],
+  "before_diff": [
+    26,
+    27,
+    28,
+    29,
+    37,
+    38,
+    39,
+    40
+  ],
+  "after_diff": [],
+  "raw_equal_data_bytes": 3726,
+  "ranges": [
+    {
+      "section": ".names",
+      "va": "0x64132d",
+      "file_offset": "0x64132d",
+      "linked_offset": 0,
+      "bytes": 1526,
+      "sha256": "4c3199734c9356c03a8fd6a11a2e3334fec18fd1508d9c1464045bc9d1717718"
+    },
+    {
+      "section": ".lengths",
+      "va": "0x641928",
+      "file_offset": "0x641928",
+      "linked_offset": 1526,
+      "bytes": 440,
+      "sha256": "9acd285894cdda92eacccbf7bf240a337adf551de5985d179d863146e5df105d"
+    },
+    {
+      "section": ".data.rel.ro",
+      "va": "0x6460d58",
+      "file_offset": "0x645ed58",
+      "linked_offset": 1966,
+      "bytes": 440,
+      "sha256": "360d579dbd14759b41afdf7fb5e80c0101e15150ae401d59f92a1e32d129f7cb"
+    },
+    {
+      "section": ".rela.dyn",
+      "va": "0x8bff8",
+      "file_offset": "0x8bff8",
+      "linked_offset": 2406,
+      "bytes": 1320,
+      "sha256": "bb7f7522e82b7fea3e6e86c259c347b1325c484f940c8f4d999d3445513d0f7b"
+    },
+    {
+      "section": ".text",
+      "va": "0x2ed5280",
+      "file_offset": "0x2ed4280",
+      "linked_offset": 3726,
+      "bytes": 46,
+      "sha256": "3a756ce7d8b6b1a9318959b80c4817f5cae914b7079b1d405fce78d778adbfa3"
+    }
+  ]
+}

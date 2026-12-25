@@ -13,6 +13,7 @@ from neighbor_statics import (BODIES, MESSAGE_KINDS, PACKET,
                               message_census, raw_section_headers,
                               relocations, run_pins, slot_records)
 from elf_index import sections
+from neighbor_statics import require
 
 
 def payload(path):
@@ -218,6 +219,32 @@ class RequireExactTests(unittest.TestCase):
         mod.require(True, 'checked fact')
         with self.assertRaisesRegex(ValueError, 'checked fact'):
             mod.require(False, 'checked fact')
+
+
+class RequireExactTests_pr14282(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                require(True, message)
+        require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            require(False, 'checked fact')
+
+
+
+class RequireSurrogate2015Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2015(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import neighbor_statics as mod
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                mod.require(ok, '\ud800')
+        mod.require(True, 'checked fact')
 
 
 if __name__ == '__main__':

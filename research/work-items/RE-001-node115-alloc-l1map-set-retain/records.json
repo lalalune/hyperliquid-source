@@ -1,0 +1,124 @@
+{
+ "records": [
+  {
+   "id": "node115-alloc-l1map-set-retain-24516c0",
+   "label": "alloc (rustc 1.95.0) btree::map::ExtractIfInner<[u8; 20], SetValZST>::next for BTreeSet<[u8; 20]>::retain with the predicate |k| map.contains_key(k) inlined, map an L1Map<[u8; 20], 32-byte value> (sorted VecDeque or BTreeMap; the deque search is called out of line) [key and value types are layout stand-ins; owner of the set not established] (0x24516c0)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 38082240,
+   "end": 38082996,
+   "target_body_sha256": "5fd7097a46df1a3bc4b68a0344de434730437c5a2e65a07c46f350f43f6d9a14",
+   "source_body_sha256": "62a99848e4dc2ad16fdaecc4376acbec3e3a65b9fdfefa541e6a4672bf2118ce",
+   "source_offset": 0,
+   "source_length": 756,
+   "raw_equal_bytes": 745,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RINvMsV_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_14ExtractIfInnerAhj14_NtNtB8_7set_val9SetValZSTNtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCNvXsj_NtB8_3setINtB2H_9ExtractIfB1f_B1K_NCINvMsc_B2H_INtB2H_8BTreeSetB1f_E6retainNCNvCslWDcoB0M1RV_2us5known0E0ENtNtNtNtB1Q_4iter6traits8iterator8Iterator4next0NtNtBc_5alloc6GlobalEB3Y_@1",
+   "codegen_units": 16,
+   "relocations": [
+    {
+     "offset": 259,
+     "kind": 9,
+     "symbol": "memcmp",
+     "addend": -4,
+     "node_target": 105773904
+    },
+    {
+     "offset": 359,
+     "kind": 4,
+     "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_Ayj4_EE16binary_search_byNCNvMs8_NtCslWDcoB0M1RV_2us6l1_mapINtB1K_5L1MapB17_B1d_E12contains_key0EB1M_",
+     "addend": -4,
+     "node_target": 38559856
+    },
+    {
+     "offset": 668,
+     "kind": 4,
+     "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj14_NtNtB5_7set_val9SetValZSTNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3e_14ExtractIfInnerB1J_B1P_NtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCNvXsj_NtB5_3setINtB4P_9ExtractIfB1J_B3S_NCINvMsc_B4P_INtB4P_8BTreeSetB1J_E6retainNCNvCslWDcoB0M1RV_2us5known0E0ENtNtNtNtB3Y_4iter6traits8iterator8Iterator4next0NtNtB9_5alloc6GlobalE0B7j_EB66_",
+     "addend": -4,
+     "node_target": 30796192
+    }
+   ]
+  },
+  {
+   "id": "node115-alloc-l1map-set-retain-51ea850",
+   "label": "alloc (rustc 1.95.0) btree::map::ExtractIfInner<[u8; 20], SetValZST>::next for BTreeSet<[u8; 20]>::retain with the predicate |k| map.contains_key(k) inlined, map an L1Map<[u8; 20], 32-byte value> (sorted VecDeque or BTreeMap; the deque search is called out of line) [key and value types are layout stand-ins; owner of the set not established]; same compiled body as 0x24516c0, own callee copies 0x57f7ec0 and 0x4d30700 (0x51ea850)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 85895248,
+   "end": 85896004,
+   "target_body_sha256": "2eef1c8f4ae362c536a0dabb706ce5c231969860765af87ce5af0cfd94d3ebd6",
+   "source_body_sha256": "62a99848e4dc2ad16fdaecc4376acbec3e3a65b9fdfefa541e6a4672bf2118ce",
+   "source_offset": 756,
+   "source_length": 756,
+   "raw_equal_bytes": 745,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RINvMsV_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_14ExtractIfInnerAhj14_NtNtB8_7set_val9SetValZSTNtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCNvXsj_NtB8_3setINtB2H_9ExtractIfB1f_B1K_NCINvMsc_B2H_INtB2H_8BTreeSetB1f_E6retainNCNvCslWDcoB0M1RV_2us5known0E0ENtNtNtNtB1Q_4iter6traits8iterator8Iterator4next0NtNtBc_5alloc6GlobalEB3Y_@1",
+   "codegen_units": 16,
+   "relocations": [
+    {
+     "offset": 259,
+     "kind": 9,
+     "symbol": "memcmp",
+     "addend": -4,
+     "node_target": 105773904
+    },
+    {
+     "offset": 359,
+     "kind": 4,
+     "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_Ayj4_EE16binary_search_byNCNvMs8_NtCslWDcoB0M1RV_2us6l1_mapINtB1K_5L1MapB17_B1d_E12contains_key0EB1M_",
+     "addend": -4,
+     "node_target": 92241600
+    },
+    {
+     "offset": 668,
+     "kind": 4,
+     "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj14_NtNtB5_7set_val9SetValZSTNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3e_14ExtractIfInnerB1J_B1P_NtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCNvXsj_NtB5_3setINtB4P_9ExtractIfB1J_B3S_NCINvMsc_B4P_INtB4P_8BTreeSetB1J_E6retainNCNvCslWDcoB0M1RV_2us5known0E0ENtNtNtNtB3Y_4iter6traits8iterator8Iterator4next0NtNtB9_5alloc6GlobalE0B7j_EB66_",
+     "addend": -4,
+     "node_target": 80938752
+    }
+   ]
+  },
+  {
+   "id": "node115-alloc-l1map-set-retain-51eacf0",
+   "label": "alloc (rustc 1.95.0) btree::map::ExtractIfInner<[u8; 20], SetValZST>::next for BTreeSet<[u8; 20]>::retain with the predicate |k| map.contains_key(k) inlined, map an L1Map<[u8; 20], 32-byte value> (sorted VecDeque or BTreeMap; the deque search is called out of line) [key and value types are layout stand-ins; owner of the set not established]; same compiled body as 0x24516c0, own callee copies 0x57f7ec0 and 0x4d30700 (0x51eacf0)",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "source_kind": "sysroot-crate rebuild (rustc 1.95.0)",
+   "start": 85896432,
+   "end": 85897188,
+   "target_body_sha256": "8e0cb5494901459fdf1c24d83219b11c13dcd443f3a446160186b14aefafba2d",
+   "source_body_sha256": "62a99848e4dc2ad16fdaecc4376acbec3e3a65b9fdfefa541e6a4672bf2118ce",
+   "source_offset": 1512,
+   "source_length": 756,
+   "raw_equal_bytes": 745,
+   "non_relocation_diffs": 0,
+   "harness_symbol": "_RINvMsV_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_14ExtractIfInnerAhj14_NtNtB8_7set_val9SetValZSTNtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCNvXsj_NtB8_3setINtB2H_9ExtractIfB1f_B1K_NCINvMsc_B2H_INtB2H_8BTreeSetB1f_E6retainNCNvCslWDcoB0M1RV_2us5known0E0ENtNtNtNtB1Q_4iter6traits8iterator8Iterator4next0NtNtBc_5alloc6GlobalEB3Y_@1",
+   "codegen_units": 16,
+   "relocations": [
+    {
+     "offset": 259,
+     "kind": 9,
+     "symbol": "memcmp",
+     "addend": -4,
+     "node_target": 105773904
+    },
+    {
+     "offset": 359,
+     "kind": 4,
+     "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_Ayj4_EE16binary_search_byNCNvMs8_NtCslWDcoB0M1RV_2us6l1_mapINtB1K_5L1MapB17_B1d_E12contains_key0EB1M_",
+     "addend": -4,
+     "node_target": 92241600
+    },
+    {
+     "offset": 668,
+     "kind": 4,
+     "symbol": "_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6removeINtNtB5_4node6HandleINtBW_7NodeRefNtNtBW_6marker3MutAhj14_NtNtB5_7set_val9SetValZSTNtB1t_14LeafOrInternalENtB1t_2KVE18remove_kv_trackingNCINvMsV_NtB5_3mapINtB3e_14ExtractIfInnerB1J_B1P_NtNtNtCsgEmfK2I1SDS_4core3ops5range9RangeFullE4nextNCNvXsj_NtB5_3setINtB4P_9ExtractIfB1J_B3S_NCINvMsc_B4P_INtB4P_8BTreeSetB1J_E6retainNCNvCslWDcoB0M1RV_2us5known0E0ENtNtNtNtB3Y_4iter6traits8iterator8Iterator4next0NtNtB9_5alloc6GlobalE0B7j_EB66_",
+     "addend": -4,
+     "node_target": 80938752
+    }
+   ]
+  }
+ ]
+}

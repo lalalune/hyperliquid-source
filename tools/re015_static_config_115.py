@@ -233,8 +233,12 @@ IMPORT_SITES = [
 
 
 def authenticate(data, expected=TARGET_SHA256):
-    if type(data) is not bytes or type(expected) is not str:
-        raise ValueError('authenticate requires exact bytes data and exact str expected')
+    if type(data) not in (bytes, bytearray) or type(expected) is not str:
+        raise ValueError('authenticate requires exact bytes/bytearray data and exact str expected')
+    try:
+        expected.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('authenticate expected must be UTF-8 text') from None
     if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('artifact SHA-256 mismatch')
 
@@ -370,8 +374,8 @@ def arm_data(site, raw):
 
 
 def copy_store(raw):
-    if type(raw) is not bytes:
-        raise ValueError('copy_store requires exact bytes raw')
+    if type(raw) not in (bytes, bytearray):
+        raise ValueError('copy_store requires exact bytes/bytearray raw')
     """Decode the five selected 16-byte stack-to-object store forms."""
     if len(raw) == 3 and raw == bytes.fromhex('0f1103'):
         return 0, 16
@@ -513,8 +517,8 @@ def nv_rule(data, secs, kind):
 
 
 def rule_match(rule, value):
-    if type(rule) is not dict or type(value) is not bytes:
-        raise ValueError('rule_match requires exact dict rule and exact bytes value')
+    if type(rule) is not dict or type(value) not in (bytes, bytearray):
+        raise ValueError('rule_match requires exact dict rule and exact bytes/bytearray value')
     """Evaluate only the extracted equality predicate with its length precondition."""
     if len(value) != len(rule['bytes']):
         return False
@@ -574,11 +578,11 @@ def missing_name_model(marker, read_error, name_result):
 
 
 def require(data, secs, va, expected):
-    # Malformed operands (bool va, bytearray data/expected,
+    # Malformed operands (bool va, bytearray expected,
     # non-canonical/empty expected) passed unchecked, so the
     # pin could match the wrong bytes or no bytes at all.
-    if type(data) is not bytes or type(va) is not int or type(expected) is not bytes or not expected:
-        raise ValueError('require requires exact bytes data/expected and int va')
+    if type(data) not in (bytes, bytearray) or type(va) is not int or type(expected) is not bytes or not expected:
+        raise ValueError('require requires exact bytes/bytearray data, exact bytes expected and int va')
     _, raw, _ = span(data, secs, va, len(expected))
     if raw != expected:
         raise ValueError('selected instruction context changed')
@@ -586,6 +590,7 @@ def require(data, secs, va, expected):
 
 
 def check_contexts(data, secs, count):
+    data = bytes(data)  # require() takes exact bytes; a mutated image copy must reach its byte check
     # Context checks bind the meanings assigned to selected branch and store rows.
     checks = {
         0x1778128:'837c242802', 0x177813b:'b800f00000234424603d00400000',
@@ -936,11 +941,11 @@ def collect(data):
         ('success_old_default_index',0,0,32),('success_target_default_index',0,0,fallback),
         ('success_last_name',0,0,count-1),('success_marker_hypothetical',0,0,sentinel),
     ]:
-        reader_rows.append([label,'static_reader',read_error,tag,value,static_result_model(fallback,read_error,tag,value)])
+        reader_rows.append([label,'static_reader',read_error,tag,value,static_result_model(fallback,bool(read_error),tag,value)])
     for label,read_error,value in [('name_read_error',1,0),('name_unknown',0,sentinel),
                                     ('name_valid_first',0,0),('name_valid_default',0,fallback),
                                     ('name_valid_last',0,count-1)]:
-        reader_rows.append([label,'missing_name_reader',read_error,'',value,missing_name_model(sentinel,read_error,value)])
+        reader_rows.append([label,'missing_name_reader',read_error,'',value,missing_name_model(sentinel,bool(read_error),value)])
 
     summary = {
         'binary_sha256':TARGET_SHA256,

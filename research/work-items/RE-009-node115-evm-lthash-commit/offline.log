@@ -1,0 +1,33 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ cargo +1.95.0 --version; rustc +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh   (final model, harness/src/main.rs)
+rebuilt 2136 B vs node 2129 B; diff lines 187; node 428 insns; rebuilt 427 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v1.rs
+rebuilt 2377 B vs node 2129 B; diff lines 581; node 428 insns; rebuilt 463 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v3.rs
+rebuilt 2099 B vs node 2129 B; diff lines 397; node 428 insns; rebuilt 419 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v4.rs
+rebuilt 2093 B vs node 2129 B; diff lines 402; node 428 insns; rebuilt 418 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v5.rs
+rebuilt 2141 B vs node 2129 B; diff lines 469; node 428 insns; rebuilt 427 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v7.rs
+rebuilt 2060 B vs node 2129 B; diff lines 424; node 428 insns; rebuilt 416 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v9.rs
+rebuilt 2056 B vs node 2129 B; diff lines 230; node 428 insns; rebuilt 408 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v10.rs
+rebuilt 2142 B vs node 2129 B; diff lines 213; node 428 insns; rebuilt 427 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v11.rs
+rebuilt 2142 B vs node 2129 B; diff lines 213; node 428 insns; rebuilt 427 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v12.rs
+rebuilt 2142 B vs node 2129 B; diff lines 211; node 428 insns; rebuilt 427 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v13.rs
+rebuilt 2080 B vs node 2129 B; diff lines 294; node 428 insns; rebuilt 416 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v14.rs
+rebuilt 2080 B vs node 2129 B; diff lines 294; node 428 insns; rebuilt 416 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v15.rs
+rebuilt 2144 B vs node 2129 B; diff lines 342; node 428 insns; rebuilt 428 insns
+$ bash research/work-items/RE-009-node115-evm-lthash-commit/build.sh research/work-items/RE-009-node115-evm-lthash-commit/variants/v16.rs
+rebuilt 2144 B vs node 2129 B; diff lines 220; node 428 insns; rebuilt 428 insns

@@ -5,7 +5,8 @@ arm (dispatcher-map.json) -> boxed outer poll -> boxed inner poll -> locked wrap
 Reads only the pinned binary and the dispatcher map. Runs no node code. No byte credit.
 
   map.py --extract     re-derive query-map.json from the binary and write it
-  map.py --check       re-derive and require equality with the committed query-map.json
+  map.py --check       re-derive and require equality with the committed query-map.json, except that a function
+                       recorded without a window may have gained one since
   map.py --self-test   --check, then require that every corrupted copy of the record is rejected
 """
 import argparse
@@ -163,8 +164,31 @@ def summary(doc):
     return len(doc["arms"]), len(boxed), len(chained), len(read)
 
 
+# Functions without a window when the record was written. An erased owner changes this count.
+UNOWNED = 47
+
+
+def unowned(doc):
+    if isinstance(doc, dict):
+        return ("owner" in doc and doc["owner"] is None) + sum(map(unowned, doc.values()))
+    return sum(map(unowned, doc)) if isinstance(doc, list) else 0
+
+
+def as_recorded(live, saved):
+    """live, keeping a recorded null owner: a function without a window may gain one after the record was written.
+
+    Every other difference stays, including a recorded owner that changed or lost its window.
+    """
+    if isinstance(live, dict) and isinstance(saved, dict):
+        return {k: None if k == "owner" and k in saved and saved[k] is None else as_recorded(v, saved.get(k))
+                for k, v in live.items()}
+    if isinstance(live, list) and isinstance(saved, list):
+        return [as_recorded(v, saved[i] if i < len(saved) else None) for i, v in enumerate(live)]
+    return live
+
+
 def check(doc, node, own):
-    if doc != derive(node, own):
+    if unowned(doc) != UNOWNED or doc != as_recorded(derive(node, own), doc):
         raise AssertionError("record differs from the binary")
     if len(doc["arms"]) != 55 or [a["arm"] for a in doc["arms"]] != list(range(55)):
         raise AssertionError("arm list")
@@ -205,6 +229,10 @@ def controls(doc, node, own):
     def owner(d):
         closure(d)["owner"] = {"component": "not-info-api", "window": "x"}
 
+    def erased_owner(d):
+        next(c for a in d["arms"] for i in a.get("inner", []) for w in i["wrappers"]
+             for c in w["closures"] if c["owner"])["owner"] = None
+
     n = 0
     n += reject(doc, node, own, "target digest field", lambda d: d.__setitem__("target_sha256", "0" * 64))
     n += reject(doc, node, own, "dispatcher map digest", lambda d: d.__setitem__("dispatcher_map_sha256", "0" * 64))
@@ -215,6 +243,7 @@ def controls(doc, node, own):
     n += reject(doc, node, own, "moved state reader", reader)
     n += reject(doc, node, own, "dropped state reader", drop_reader)
     n += reject(doc, node, own, "changed registry owner", owner)
+    n += reject(doc, node, own, "erased registry owner", erased_owner)
     n += reject(doc, node, own, "unboxed arm marked boxed", lambda d: d["arms"][5].__setitem__("boxed", True))
     print(f"{n} negative controls rejected")
 

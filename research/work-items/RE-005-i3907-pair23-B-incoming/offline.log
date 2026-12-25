@@ -1,0 +1,38 @@
+RE-005-i3907-pair23-B-incoming
+Reference dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+Darwin 25.6.0 arm64, Python 3.12.14, Capstone 5.0.7, pyelftools 0.33
+d=research/work-items/RE-005-i3907-pair23-B-incoming
+python3 -B -u "$d/replay.py" --record
+RE-005-i3907-pair23-B-incoming static node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Frontier 784 edges 119 external caller extents
+Dispatch 61 sites 22 contexts
+serialization {'raw': [192, 101429]}
+external {'relocation-only': [36, 20621], 'raw': [79, 44608], 'unregistered': [4, 8006]}
+issue {'relocation-only': [9, 37082], 'raw': [26, 24881], 'unregistered': [6, 8561]}
+callback {'raw': [16, 6424], 'relocation-only': [1, 457]}
+release {'raw': [2, 222]}
+Separate sibling placement 0x4e04cc0 -> 0x5824b60 bytes equal 457 wrong copy rejected 0x232bd60
+Separate sibling placement 0x5824b60 -> 0x5821250 bytes equal 249 wrong copy rejected 0x2cd7ac0
+Separate deque placement: 536 bytes equal, four providers agree, duplicate Location rejected
+Rejected direct, GOT, spill, landing pad, saved register, indirect call register, unmasked opcode, removed relocation
+b49e473fb601184902819a8128313ac6b8102476af6c22765a3a69aa61da2548 comparisons.tsv
+b6bdb83c55dddba662e377669a1083a93c3bdfef98fd60af789c8a213aa5d9ef observations.json
+e36ea771c5c2fcc85774ebe4704618cd18eb76c5748dced6949e6827c29e574e selection.json
+PASS, static only. No change to the identity gate.
+python3 -B -u "$d/replay.py" --live
+RE-005-i3907-pair23-B-incoming static node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Frontier 784 edges 119 external caller extents
+Dispatch 61 sites 22 contexts
+serialization {'raw': [192, 101429]}
+external {'relocation-only': [36, 20621], 'raw': [79, 44608], 'unregistered': [4, 8006]}
+issue {'relocation-only': [9, 37082], 'raw': [26, 24881], 'unregistered': [6, 8561]}
+callback {'raw': [16, 6424], 'relocation-only': [1, 457]}
+release {'raw': [2, 222]}
+Separate sibling placement 0x4e04cc0 -> 0x5824b60 bytes equal 457 wrong copy rejected 0x232bd60
+Separate sibling placement 0x5824b60 -> 0x5821250 bytes equal 249 wrong copy rejected 0x2cd7ac0
+Separate deque placement: 536 bytes equal, four providers agree, duplicate Location rejected
+Rejected direct, GOT, spill, landing pad, saved register, indirect call register, unmasked opcode, removed relocation
+b49e473fb601184902819a8128313ac6b8102476af6c22765a3a69aa61da2548 comparisons.tsv
+b6bdb83c55dddba662e377669a1083a93c3bdfef98fd60af789c8a213aa5d9ef observations.json
+e36ea771c5c2fcc85774ebe4704618cd18eb76c5748dced6949e6827c29e574e selection.json
+PASS, static only. No change to the identity gate.

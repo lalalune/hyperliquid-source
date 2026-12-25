@@ -157,6 +157,9 @@ pub enum HandlerArgs<'a> {
     EpochPublished {
         latest: u64,
     },
+    /// The decided vote passed to 0x2913750 in arm 21. Success replies
+    /// tag 0x0a, 1 (`HandlerResult::DigestVote { selected: true }`).
+    ApplyL1Vote(crate::l1_vote::VoteKey),
     UserOutcome(crate::outcome::UserOutcome<'a>),
     /// Deployer selected by 0x3c09c90 and the operation at action +0x20.
     OutcomeDeploy {
@@ -483,7 +486,18 @@ impl SelectorState {
         let kind = load(action.bytes, 8, 1)? as u8;
         let dex_by_name = |offset| Self::dex(state, action.string(offset)?);
         let index = match kind {
-            0 | 1 | 17 => dex_by_name(0x80)?,
+            // registerAsset/registerAsset2 (arm 0x2948061). A name with no
+            // row is accepted when the schema word at +0x10 is Some: the 0x156
+            // is dropped (0x294861a) and the payload byte +0x45 is the flag.
+            0 | 1 => match dex_by_name(0x80) {
+                Err(DispatchError::Rejected(0x156)) if load(action.bytes, 0x10, 8)? != 1 << 63 => {
+                    return Ok(Selection::from([Explicit(
+                        load(action.bytes, 0x45, 1)? != 0,
+                    )]));
+                }
+                found => found?,
+            },
+            17 => dex_by_name(0x80)?,
             2 => dex_by_name(0x50)?,
             4 | 11 | 14 | 16 => dex_by_name(0x10)?,
             5 => dex_by_name(0x20)?,
@@ -520,7 +534,8 @@ impl SelectorState {
             .dexes
             .get(index)
             .ok_or(DispatchError::InvalidDexIndex(index))?;
-        let mut keys = Selection::from([Explicit(dex.approvals.is_some())]);
+        // The Main row gives false whatever its +0x408 (0x29482ef, 0x294834b).
+        let mut keys = Selection::from([Explicit(dex.name.is_some() && dex.approvals.is_some())]);
         if kind == 16 {
             keys.insert(Explicit(load(action.bytes, 0x75, 1)? != 0));
         }
@@ -646,6 +661,18 @@ pub fn tracks_cancel_time(user: &[u8; 20]) -> bool {
     l1_shared::nonce_set::EXPANDED_WINDOW_ADDRESSES[..16].contains(user)
 }
 
+/// Arm 85 (0x2cfe960, 0x58c3680, 0x58c3830) checks only the submitted
+/// trader's link. The signing account must be its staking peer.
+pub fn check_trading_link(
+    link: Option<&node115_staking::link_staking_state::Link>,
+    original: Address,
+) -> Result<(), DispatchError> {
+    match link {
+        Some(row) if row.tag == 1 && row.peer == original => Ok(()),
+        _ => Err(DispatchError::TradingUserNotLinked),
+    }
+}
+
 pub struct Admission<'a> {
     pub overrides: Overrides<'a>,
     pub aliases: AliasTable<'a>,
@@ -668,10 +695,7 @@ impl Admission<'_> {
         original: Address,
         trading: Address,
     ) -> Result<(), DispatchError> {
-        let link = self.accounts.staking_links.get(&trading);
-        if !link.is_some_and(|row| row.tag == 1 && row.peer == original) {
-            return Err(DispatchError::TradingUserNotLinked);
-        }
+        check_trading_link(self.accounts.staking_links.get(&trading), original)?;
         if !self.restricted.contains(&trading) {
             self.accounts.added_restrictions.insert(trading);
         }
@@ -717,10 +741,16 @@ pub struct HandlerContext {
     pub trailing_stop_enabled: bool,
     /// Native token supply inputs for the proposal gate at 0x2484923.
     pub proposal_supply: Option<crate::governance::ProposalSupply>,
+    /// Kind-zero report at 0x3c48404 when the final staking deduction
+    /// exceeds the remaining proposal supply. Earlier floors are silent.
+    pub report_proposal_supply_underflow: Option<fn()>,
     /// Exchange +0x28 and +8 when the event tag is 1, absent for other tags.
     pub event_words: Option<[u64; 2]>,
     /// Per-user category counts from 0x2c58c70 with its fourth argument zero.
     pub stake_counts: std::collections::BTreeMap<Address, [u64; 4]>,
+    /// Kind-zero quantity diagnostic at 0x2c698f0 and 0x2c59780. Runs once
+    /// per carrying addition, only after all four products succeed.
+    pub report_stake_sum_overflow: Option<fn()>,
     pub mode_b9a: u8,
     /// Exchange +0xd98. The stream uses the keys of this address map.
     pub stream_members: BTreeSet<Address>,
@@ -744,6 +774,9 @@ pub struct HandlerContext {
     pub jail_weights: Option<std::collections::BTreeMap<Address, u64>>,
     /// Exempt signers denied by the additional 0x3c377b0 self-jail guard.
     pub self_jail_blocked: BTreeSet<Address>,
+    /// Arm 21: the l1 vote tracker, staking state and time. Without it the
+    /// vote is forwarded unrecorded after the entry checks.
+    pub l1_vote: Option<crate::l1_vote::VoteContext>,
     /// Per-DEX and spot volume snapshots consumed by 0x2a8ae60.
     pub cancel_volumes: crate::schedule_cancel::Volumes,
     /// Exchange clock at +0x60 for scheduled cancellation and other account writes.
@@ -778,6 +811,7 @@ pub enum HandlerResult<R> {
     /// See RE-010-node115-order-status-writers for the tag 0 and 1 writers.
     Orders(Vec<Result<crate::reply::OrderStatus, u16>>),
     /// Tag 0x0a and the new-selection byte at +1 (0x283aeaa, 0x294ff6a).
+    /// Arm 21 uses the same tag with byte 0 when the vote did not fire.
     DigestVote {
         selected: bool,
     },
@@ -993,17 +1027,19 @@ impl Admission<'_> {
                 if self.selector.sends_disabled {
                     return Err(Rejected(0x108));
                 }
-                let users = &mut self.accounts.rewards.spot.spot_dusting_opted_out_users;
+                let ledger = &mut self.accounts.rewards;
+                let users = &mut ledger.spot.spot_dusting_opted_out_users;
                 let flag = action.bytes[8];
                 if users.contains(&original) {
                     if flag & 1 != 0 {
                         return Err(Rejected(0x147));
                     }
                     users.remove(&original);
+                    ledger.spot_dusting_empty_root = users.is_empty();
                 } else {
-                    // The empty-root branch at 0x2ceb7c5 compares the
-                    // whole byte. A miss in a nonempty tree tests bit 0.
-                    let enabled = if users.is_empty() {
+                    // Only a null root takes the byte comparison at 0x2ceb7c5.
+                    // A miss in a retained leaf takes the bit test at 0x2ceb81f.
+                    let enabled = if users.is_empty() && !ledger.spot_dusting_empty_root {
                         flag == 1
                     } else {
                         flag & 1 != 0
@@ -1012,6 +1048,7 @@ impl Admission<'_> {
                         return Err(Rejected(0x148));
                     }
                     users.insert(original);
+                    ledger.spot_dusting_empty_root = false;
                 }
                 return Ok(HandlerResult::Success);
             }
@@ -1152,9 +1189,22 @@ impl Admission<'_> {
             }
             24 => HandlerArgs::ReferenceOracle(self.reference_update(&action, original, context)?),
             // 0x285c300 checks the vote text or token name before 0x2bef7b0.
+            // With a tracker context the handler records the vote under the
+            // original user; a vote that does not fire replies tag 0x0a, 0.
+            // One that fires goes to 0x2913750, whose error is the reply.
             21 => {
                 crate::l1_vote::check_entry(&action)?;
-                action.arguments()?
+                let recorded = match &context.l1_vote {
+                    Some(votes) => crate::l1_vote::record_action(&action, original, votes)?,
+                    None => None,
+                };
+                match recorded {
+                    Some(crate::l1_vote::Recorded::Pending) => {
+                        return Ok(HandlerResult::DigestVote { selected: false });
+                    }
+                    Some(crate::l1_vote::Recorded::Fired(vote)) => HandlerArgs::ApplyL1Vote(vote),
+                    None => action.arguments()?,
+                }
             }
             // Selection already checked the row count, stride and limit.
             // All three delegated actions read one more byte after the Vec.

@@ -24,6 +24,17 @@ FDE_SPECS = {
 }
 
 
+def _pinned(name, expected):
+    # SHA/SOURCE_COMMIT/FDE_SPECS are the pinned target
+    # identity and FDE windows: rebound, the report
+    # named another digest/commit as node #115, or a
+    # dropped window crashed raw on the anchor read;
+    # deleted, they crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def decode_window(body, start, end):
     insns = list(Cs(CS_ARCH_X86, CS_MODE_64).disasm(body, start))
     if sum(i.size for i in insns) != end - start:
@@ -41,6 +52,15 @@ def verify(data, authenticate=True):
         raise ValueError('authenticate must be an exact bool')
     if type(data) not in (bytes, bytearray):
         raise ValueError('data must be exact bytes or bytearray')
+    _pinned('SHA', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('SOURCE_COMMIT',
+            'e1528748a34c6ef79736ba16002caadbdff163a4')
+    _pinned('FDE_SPECS', {
+        'tracker_drain': (0x5afa030, 0x5afa1ee),
+        'timer_map_apply': (0x4de0540, 0x4de0907),
+        'flat_map_walk': (0x57f1690, 0x57f1874),
+        'entry_timer_compare': (0x57d44d0, 0x57d4aea),
+    })
     if authenticate and hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('node #115 target digest mismatch')
     secs = sections(data)

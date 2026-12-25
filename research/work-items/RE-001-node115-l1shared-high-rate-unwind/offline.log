@@ -50,3 +50,12 @@ test_verify_self_test (tests.test_abci_closure_115.TestAbciClosure115.test_verif
 Ran 2 tests in 0.420s
 
 OK
+
+$ python3 research/work-items/RE-001-node115-l1shared-high-rate-unwind/verify.py --write   (2026-12-22: tools/byte_progress.py and tools/elf_index.py changed on main; only inputs_sha256 changes)
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two isolated builds: identical complete ELF and comparison records
+0x50d8a20..0x50d8b48: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+0x51f5840..0x51f5965: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+0x53d4ce0..0x53d4e08: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+0x5960b20..0x5960c45: code qualified; CIE exact; CFI exact; FDE exact outside two bound address fields; header bound
+Rejected 32 mutations; no captured or rebuilt executable run

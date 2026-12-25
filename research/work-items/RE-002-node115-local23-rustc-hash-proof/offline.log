@@ -1,0 +1,90 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xf35390 0x4ef8240 509
+FDE 0xf35524 0x4ef8e20 414
+FDE 0x13139c8 0x4fbb4c0 362
+4fbb535 48817b203f420f00 cmp qword ptr [rbx + 0x20], 0xf423f
+4fbb53d 7726 ja 0x4fbb565
+4fbb53f 488d7b08 lea rdi, [rbx + 8]
+4fbb543 410f1007 movups xmm0, xmmword ptr [r15]
+4fbb547 410f104f10 movups xmm1, xmmword ptr [r15 + 0x10]
+4fbb54c 0f294c2440 movaps xmmword ptr [rsp + 0x40], xmm1
+4fbb551 0f29442430 movaps xmmword ptr [rsp + 0x30], xmm0
+4fbb556 488d742430 lea rsi, [rsp + 0x30]
+4fbb55b 488b542428 mov rdx, qword ptr [rsp + 0x28]
+4fbb560 e8dbccf3ff call 0x4ef8240
+4fbb565 31c9 xor ecx, ecx
+4fbb567 b001 mov al, 1
+4fbb569 f00fb00b lock cmpxchg byte ptr [rbx], cl
+FDE 0x1313b6c 0x4fbc3c0 465
+4fbc43f 498b4620 mov rax, qword ptr [r14 + 0x20]
+4fbc443 4885c0 test rax, rax
+4fbc446 7457 je 0x4fbc49f
+4fbc448 488b4c2408 mov rcx, qword ptr [rsp + 8]
+4fbc44d 4c8d7908 lea r15, [rcx + 8]
+4fbc451 4d8b6618 mov r12, qword ptr [r14 + 0x18]
+4fbc455 48c1e003 shl rax, 3
+4fbc459 4c8d3480 lea r14, [rax + rax*4]
+4fbc45d 498b6d00 mov rbp, qword ptr [r13]
+4fbc461 48c7c3ffffffff mov rbx, 0xffffffffffffffff
+4fbc468 eb10 jmp 0x4fbc47a
+4fbc46a 660f1f440000 nop word ptr [rax + rax]
+4fbc470 4983c428 add r12, 0x28
+4fbc474 4983c6d8 add r14, -0x28
+4fbc478 7425 je 0x4fbc49f
+4fbc47a 4c89ff mov rdi, r15
+4fbc47d 4c89e6 mov rsi, r12
+4fbc480 e89bc9f3ff call 0x4ef8e20
+4fbc485 4883f801 cmp rax, 1
+4fbc489 75e5 jne 0x4fbc470
+4fbc48b 48ffc2 inc rdx
+4fbc48e 480f44d3 cmove rdx, rbx
+4fbc492 4839ea cmp rdx, rbp
+4fbc495 480f47ea cmova rbp, rdx
+4fbc499 49896d00 mov qword ptr [r13], rbp
+4fbc49d ebd1 jmp 0x4fbc470
+FDE 0xf35780 0x4efb270 1450
+4efb36d 4a8b54d7d8 mov rdx, qword ptr [rdi + r10*8 - 0x28]
+4efb372 48b8d308a385886a3f24 movabs rax, 0x243f6a8885a308d3
+4efb37c 4831c2 xor rdx, rax
+4efb37f 4a8b44d7e0 mov rax, qword ptr [rdi + r10*8 - 0x20]
+4efb384 49bbd0319f29223809a4 movabs r11, 0xa4093822299f31d0
+4efb38e 4c31d8 xor rax, r11
+4efb391 48f7e2 mul rdx
+4efb394 4831d0 xor rax, rdx
+4efb397 4a8b54d7e8 mov rdx, qword ptr [rdi + r10*8 - 0x18]
+4efb39c 4a3344d7f0 xor rax, qword ptr [rdi + r10*8 - 0x10]
+4efb3a1 4c31e2 xor rdx, r12
+4efb3a4 48f7e2 mul rdx
+4efb3a7 4831c2 xor rdx, rax
+4efb3aa 4883f220 xor rdx, 0x20
+4efb3ae 48b8c5a9622eea7a35f1 movabs rax, 0xf1357aea2e62a9c5
+4efb3b8 480fafd0 imul rdx, rax
+4efb3bc 48c1c214 rol rdx, 0x14
+4ef8fab 48ff4f18 dec qword ptr [rdi + 0x18]
+4ef8faf 488b50f8 mov rdx, qword ptr [rax - 8]
+4ef8fb3 b801000000 mov eax, 1
+4ef8fb8 5b pop rbx
+4ef8fb9 5d pop rbp
+4ef8fba c3 ret
+4ef83df f30f6f06 movdqu xmm0, xmmword ptr [rsi]
+4ef83e3 f30f6f4e10 movdqu xmm1, xmmword ptr [rsi + 0x10]
+4ef83e8 f30f7f4cc8e8 movdqu xmmword ptr [rax + rcx*8 - 0x18], xmm1
+4ef83ee f30f7f44c8d8 movdqu xmmword ptr [rax + rcx*8 - 0x28], xmm0
+4ef83f4 48895cc8f8 mov qword ptr [rax + rcx*8 - 8], rbx
+4ef83f9 31c0 xor eax, eax
+PC32 0x450790 0000000000000000ffffffffffffffff GOTPCREL 0x64eba10 RELATIVE 0x4efb270
+probe 12b8e37013c829428cf664888620e82f757675fe37abe2bb8f46f51c804ebeb1
+lib 2.1.0 356b78af868fddc61964385dd8992ffdf7d503db6040e858a2695803d82f21c0
+lib 2.1.0 356b78af868fddc61964385dd8992ffdf7d503db6040e858a2695803d82f21c0
+lib 2.1.1 6928d71e403482e0e6f3324fbcef23a731c9236a5315db829f4020991064c5fa
+put 509 target b0704608ecaf85de481bef93f6338f7ceb6c561b0436453a0dd0f0b862830195 object text c293d6247109af47404778d34ba9263cab65f6c63292a0136dbfcd06f466b219
+raw equal 460 diff [13, 14, 15, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 60, 61, 394, 395, 396, 397, 470, 471, 472, 473]
+hash target 48b9d308a385886a3f2448330e48b8d0319f29223809a44833460848f7e148b9447370032e8a191348334e104831d04833461848f7e14831c24883f22049bfc5a9622eea7a35f14c0faffa49c1c714
+hash object 48b9d0319f29223809a448334e0848b8d308a385886a3f2448330648f7e14831d04833461848b9447370032e8a191348334e1048f7e14831c24883f22049bfc5a9622eea7a35f14c0faffa49c1c714
+r15 2.1.0 equivalent, 2.1.1 rol26 rejected, corrupt rol21 rejected
+take 414 target b12e739549506eb5e5aeb78a912172f1ee6366497156b1fca74a0c2555998784 object text 775f9b6fc5100a520f9cdf603e466db66423357d885aca98f6124a1a9e788716
+raw equal 376 diff [4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 51, 52]
+hash target 48b9d308a385886a3f2448330e48b8d0319f29223809a44833460848f7e14831d048b9447370032e8a191348334e104833461848f7e14831c24883f22049b8c5a9622eea7a35f14c0fafc249c1c014
+hash object 48b9d0319f29223809a448334e0848b8d308a385886a3f2448330648f7e14831d04833461848b9447370032e8a191348334e1048f7e14831c24883f22049b8c5a9622eea7a35f14c0fafc249c1c014
+r8 2.1.0 equivalent, 2.1.1 rol26 rejected, corrupt rol21 rejected
+PASS

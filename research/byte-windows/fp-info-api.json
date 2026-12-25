@@ -4258,56 +4258,76 @@
       }
     },
     {
-      "id": "node115-fp-w8-info-api-29799d0",
-      "label": "info-api info-api abci_state_info_handler inner async poll (0x29799d0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
       "component": "info-api",
-      "target": "node115",
-      "start": 43489744,
       "end": 43489913,
-      "target_body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c",
-      "source": {
-        "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-code.bin",
-        "encoding": "binary",
-        "offset": 10420,
-        "body_sha256": "abe960b205685d494b3a77e31f96e40e75aed100a0b741cf3a48908da48c2617"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
-      "evidence": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
-        "pointer": [
-          "records",
-          76,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-fp-w8-info-api-29799d0",
+      "label": "Info API fileSnapshot snapshot inner poll",
       "prior_candidate": {
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
+        "component": "info-api",
+        "end": 43489913,
+        "evidence": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
         "id": "node115-fp-w8-info-api-29799d0",
         "label": "info-api info-api abci_state_info_handler inner async poll (0x29799d0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
-        "component": "info-api",
-        "target": "node115",
-        "start": 43489744,
-        "end": 43489913,
-        "target_body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c",
-        "source": {
-          "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/bodies.bin",
-          "encoding": "binary",
-          "offset": 2531,
-          "body_sha256": "ac16f8e38441f90cc0b92aa4c3dd49cb7ca4f8fec0db5ae025daec3d817e8c6f"
+        "prior_candidate": {
+          "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
+          "component": "info-api",
+          "end": 43489913,
+          "evidence": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+          "id": "node115-fp-w8-info-api-29799d0",
+          "label": "info-api info-api abci_state_info_handler inner async poll (0x29799d0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+            "pointer": [
+              "records",
+              12,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "ac16f8e38441f90cc0b92aa4c3dd49cb7ca4f8fec0db5ae025daec3d817e8c6f",
+            "encoding": "binary",
+            "offset": 2531,
+            "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/bodies.bin"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 43489744,
+          "target": "node115",
+          "target_body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c"
         },
-        "source_kind": "first-party clean-room rebuild",
-        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
-        "evidence": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+          "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
           "pointer": [
             "records",
-            12,
+            76,
             "relocations"
           ]
-        }
-      }
+        },
+        "source": {
+          "body_sha256": "abe960b205685d494b3a77e31f96e40e75aed100a0b741cf3a48908da48c2617",
+          "encoding": "binary",
+          "offset": 10420,
+          "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-code.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43489744,
+        "target": "node115",
+        "target_body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c",
+        "encoding": "binary",
+        "length": 169,
+        "offset": 0,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43489744,
+      "target": "node115",
+      "target_body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c"
     },
     {
       "id": "node115-fp-w8-info-api-2979a80",
@@ -5194,56 +5214,76 @@
       }
     },
     {
-      "id": "node115-fp-w8-info-api-297dfe0",
-      "label": "info-api info-api abci_state_info_handler outer async_trait poll (0x297dfe0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
       "component": "info-api",
-      "target": "node115",
-      "start": 43507680,
       "end": 43508136,
-      "target_body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed",
-      "source": {
-        "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-code.bin",
-        "encoding": "binary",
-        "offset": 21450,
-        "body_sha256": "628bbb11224723fdf1a610d8730b09867a43d9e5645db6e9696767d249e3240f"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
-      "evidence": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
-        "pointer": [
-          "records",
-          120,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-fp-w8-info-api-297dfe0",
+      "label": "Info API fileSnapshot snapshot outer poll",
       "prior_candidate": {
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
+        "component": "info-api",
+        "end": 43508136,
+        "evidence": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
         "id": "node115-fp-w8-info-api-297dfe0",
         "label": "info-api info-api abci_state_info_handler outer async_trait poll (0x297dfe0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
-        "component": "info-api",
-        "target": "node115",
-        "start": 43507680,
-        "end": 43508136,
-        "target_body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed",
-        "source": {
-          "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/bodies.bin",
-          "encoding": "binary",
-          "offset": 9161,
-          "body_sha256": "c2216f743957ddb54b8b95f91a176845de5e5670fa2157acff2c84cf3ae025de"
+        "prior_candidate": {
+          "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
+          "component": "info-api",
+          "end": 43508136,
+          "evidence": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+          "id": "node115-fp-w8-info-api-297dfe0",
+          "label": "info-api info-api abci_state_info_handler outer async_trait poll (0x297dfe0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+            "pointer": [
+              "records",
+              30,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "c2216f743957ddb54b8b95f91a176845de5e5670fa2157acff2c84cf3ae025de",
+            "encoding": "binary",
+            "offset": 9161,
+            "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/bodies.bin"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 43507680,
+          "target": "node115",
+          "target_body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed"
         },
-        "source_kind": "first-party clean-room rebuild",
-        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
-        "evidence": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+          "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
           "pointer": [
             "records",
-            30,
+            120,
             "relocations"
           ]
-        }
-      }
+        },
+        "source": {
+          "body_sha256": "628bbb11224723fdf1a610d8730b09867a43d9e5645db6e9696767d249e3240f",
+          "encoding": "binary",
+          "offset": 21450,
+          "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-code.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43507680,
+        "target": "node115",
+        "target_body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed",
+        "encoding": "binary",
+        "length": 456,
+        "offset": 169,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43507680,
+      "target": "node115",
+      "target_body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed"
     },
     {
       "id": "node115-fp-w8-info-api-297e1b0",
@@ -11219,31 +11259,51 @@
       }
     },
     {
-      "id": "node115-info-api-i3921-drop-29efee0",
-      "label": "Destructor of a boxed info-api request future (vtable 0x6443030, constructor 0x297ca50)",
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
       "component": "info-api",
-      "target": "node115",
-      "start": 43974368,
       "end": 43974587,
-      "target_body_sha256": "07c1d79be398701594294dd69b3c0c75263f8ccd354c1eba5af0835d92d0a6b8",
-      "source": {
-        "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/bodies.bin",
-        "encoding": "binary",
-        "offset": 156,
-        "length": 219,
-        "body_sha256": "75d2cca088cd2553372b88065503a8f7d3b90ed05d68cb63bcb285cca1875edf"
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-api-i3921-drop-29efee0",
+      "label": "Info API fileSnapshot snapshot outer drop",
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
+        "component": "info-api",
+        "end": 43974587,
+        "evidence": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
+        "id": "node115-info-api-i3921-drop-29efee0",
+        "label": "Destructor of a boxed info-api request future (vtable 0x6443030, constructor 0x297ca50)",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "75d2cca088cd2553372b88065503a8f7d3b90ed05d68cb63bcb285cca1875edf",
+          "encoding": "binary",
+          "length": 219,
+          "offset": 156,
+          "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/bodies.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43974368,
+        "target": "node115",
+        "target_body_sha256": "07c1d79be398701594294dd69b3c0c75263f8ccd354c1eba5af0835d92d0a6b8"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
-        "pointer": [
-          "records",
-          4,
-          "relocations"
-        ]
-      }
+      "relocations": null,
+      "source": {
+        "body_sha256": "07c1d79be398701594294dd69b3c0c75263f8ccd354c1eba5af0835d92d0a6b8",
+        "encoding": "binary",
+        "length": 219,
+        "offset": 769,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43974368,
+      "target": "node115",
+      "target_body_sha256": "07c1d79be398701594294dd69b3c0c75263f8ccd354c1eba5af0835d92d0a6b8"
     },
     {
       "id": "node115-info-api-i3921-2e3ed10",
@@ -11327,31 +11387,51 @@
       }
     },
     {
-      "id": "node115-info-api-i3921-drop-29ee240",
-      "label": "Destructor of the boxed inner info-api request future behind 0x29efee0 (vtable 0x6442700)",
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
       "component": "info-api",
-      "target": "node115",
-      "start": 43967040,
       "end": 43967115,
-      "target_body_sha256": "eb072fd0f10ac7b7ca1bdc3d3d7a6bfc3aa77df338e7da78eba042002116a89a",
-      "source": {
-        "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/bodies.bin",
-        "encoding": "binary",
-        "offset": 54,
-        "length": 75,
-        "body_sha256": "dfa48cb6fd3ba723b02ad91b7a3d06f275a16e6a9dc651cfeb9e1ddab4e99a56"
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-api-i3921-drop-29ee240",
+      "label": "Info API fileSnapshot snapshot inner drop",
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
+        "component": "info-api",
+        "end": 43967115,
+        "evidence": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
+        "id": "node115-info-api-i3921-drop-29ee240",
+        "label": "Destructor of the boxed inner info-api request future behind 0x29efee0 (vtable 0x6442700)",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "dfa48cb6fd3ba723b02ad91b7a3d06f275a16e6a9dc651cfeb9e1ddab4e99a56",
+          "encoding": "binary",
+          "length": 75,
+          "offset": 54,
+          "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/bodies.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43967040,
+        "target": "node115",
+        "target_body_sha256": "eb072fd0f10ac7b7ca1bdc3d3d7a6bfc3aa77df338e7da78eba042002116a89a"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
-        "pointer": [
-          "records",
-          2,
-          "relocations"
-        ]
-      }
+      "relocations": null,
+      "source": {
+        "body_sha256": "eb072fd0f10ac7b7ca1bdc3d3d7a6bfc3aa77df338e7da78eba042002116a89a",
+        "encoding": "binary",
+        "length": 75,
+        "offset": 694,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43967040,
+      "target": "node115",
+      "target_body_sha256": "eb072fd0f10ac7b7ca1bdc3d3d7a6bfc3aa77df338e7da78eba042002116a89a"
     },
     {
       "id": "node115-info-api-i3921-drop-29efbf0",
@@ -11869,31 +11949,51 @@
       }
     },
     {
-      "id": "node115-info-api-i3921-drop-29ec020",
-      "label": "Destructor of the snapshot query",
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
       "component": "info-api",
-      "target": "node115",
-      "start": 43958304,
       "end": 43958373,
-      "target_body_sha256": "8446525e4b9e5ea4d6c17688ceb0d9b3554bbf653c86363cc9f18dae454623e3",
-      "source": {
-        "path": "research/work-items/RE-015-node115-info-api-service-future-drops/bodies.bin",
-        "encoding": "binary",
-        "offset": 705,
-        "length": 69,
-        "body_sha256": "9e0e5948f5b49804f2d5be52caa772b41772642d3be98c6ea5c52e963f6aee39"
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-api-i3921-drop-29ec020",
+      "label": "Info API fileSnapshot snapshot argument drop",
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
+        "component": "info-api",
+        "end": 43958373,
+        "evidence": "research/work-items/RE-015-node115-info-api-service-future-drops/records.json",
+        "id": "node115-info-api-i3921-drop-29ec020",
+        "label": "Destructor of the snapshot query",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-info-api-service-future-drops/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "9e0e5948f5b49804f2d5be52caa772b41772642d3be98c6ea5c52e963f6aee39",
+          "encoding": "binary",
+          "length": 69,
+          "offset": 705,
+          "path": "research/work-items/RE-015-node115-info-api-service-future-drops/bodies.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43958304,
+        "target": "node115",
+        "target_body_sha256": "8446525e4b9e5ea4d6c17688ceb0d9b3554bbf653c86363cc9f18dae454623e3"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
-      "evidence": "research/work-items/RE-015-node115-info-api-service-future-drops/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-015-node115-info-api-service-future-drops/records.json",
-        "pointer": [
-          "records",
-          5,
-          "relocations"
-        ]
-      }
+      "relocations": null,
+      "source": {
+        "body_sha256": "8446525e4b9e5ea4d6c17688ceb0d9b3554bbf653c86363cc9f18dae454623e3",
+        "encoding": "binary",
+        "length": 69,
+        "offset": 625,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43958304,
+      "target": "node115",
+      "target_body_sha256": "8446525e4b9e5ea4d6c17688ceb0d9b3554bbf653c86363cc9f18dae454623e3"
     },
     {
       "id": "node115-p01-glue-2301fb0",
@@ -14824,10 +14924,10 @@
     },
     {
       "id": "node115-info-child-orders-234e5f0",
-      "component": "info-api",
+      "component": "orderbook",
       "target": "node115",
       "dependency": "rust-alloc",
-      "label": "openOrders perp Vec collection of resolved child rows",
+      "label": "Shared order rendering perp Vec collection of resolved child rows",
       "start": 37021168,
       "end": 37021691,
       "target_body_sha256": "4c4e36c7225e8813bfffb8a7610bacdd56479d3229eb025762210a3f05b6a7ce",
@@ -14851,9 +14951,9 @@
     },
     {
       "id": "node115-info-child-orders-2427800",
-      "component": "info-api",
+      "component": "orderbook",
       "target": "node115",
-      "label": "openOrders perp child lookup by user and ID with slab fallback",
+      "label": "Shared order rendering perp child lookup by user and ID with slab fallback",
       "start": 37910528,
       "end": 37911483,
       "target_body_sha256": "6c2ef0d2e6a21088a383c448e703b0fb0ebf0c735eb2069a4f6d3cd82fe7d500",
@@ -14877,10 +14977,10 @@
     },
     {
       "id": "node115-info-child-orders-236a2e0",
-      "component": "info-api",
+      "component": "orderbook",
       "target": "node115",
       "dependency": "rust-alloc",
-      "label": "openOrders spot Vec collection of resolved child rows",
+      "label": "Shared order rendering spot Vec collection of resolved child rows",
       "start": 37135072,
       "end": 37135595,
       "target_body_sha256": "1ffb9776293ea4d5500e82aa3d1686e0e942f74748b392d2621d1e2c35c10e65",
@@ -14904,9 +15004,9 @@
     },
     {
       "id": "node115-info-child-orders-2427470",
-      "component": "info-api",
+      "component": "orderbook",
       "target": "node115",
-      "label": "openOrders spot child lookup by user and ID with slab fallback",
+      "label": "Shared order rendering spot child lookup by user and ID with slab fallback",
       "start": 37909616,
       "end": 37910513,
       "target_body_sha256": "39bb8c186c2f3324c59b38ac57df8755e02cc6f2e0ad262836660d94c6cf6e88",
@@ -14930,8 +15030,8 @@
     },
     {
       "id": "node115-info-order-slab-23db9b0",
-      "component": "info-api",
-      "label": "openOrders resting order and priority rendering for perp market",
+      "component": "orderbook",
+      "label": "Shared resting order and priority row rendering for perp market (orderbook, risk and openOrders callers)",
       "target": "node115",
       "start": 37599664,
       "end": 37600901,
@@ -14956,8 +15056,8 @@
     },
     {
       "id": "node115-info-order-slab-23dbe90",
-      "component": "info-api",
-      "label": "openOrders resting order and priority rendering for spot market",
+      "component": "orderbook",
+      "label": "Shared resting order and priority row rendering for spot market (orderbook, risk and openOrders callers)",
       "target": "node115",
       "start": 37600912,
       "end": 37602523,
@@ -14982,8 +15082,8 @@
     },
     {
       "id": "node115-info-order-slab-23de9f0",
-      "component": "info-api",
-      "label": "openOrders perp trigger order rendering",
+      "component": "orderbook",
+      "label": "Shared perp trigger order row rendering (orderbook, risk and openOrders callers)",
       "target": "node115",
       "start": 37612016,
       "end": 37613417,
@@ -15008,8 +15108,8 @@
     },
     {
       "id": "node115-info-order-slab-23de360",
-      "component": "info-api",
-      "label": "openOrders spot trigger order rendering",
+      "component": "orderbook",
+      "label": "Shared spot trigger order row rendering (orderbook, risk and openOrders callers)",
       "target": "node115",
       "start": 37610336,
       "end": 37612007,
@@ -15110,6 +15210,601 @@
           "records",
           0,
           "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3921-evm-arc-pair-drop-29eed20",
+      "label": "drop glue releasing an Arc at +0x130 (0x800-byte no-drop payload) and an Arc at +0x208 with no landing pad between them (layout model; struct unknown; only caller is an evm cleanup pad in 0x29a6b90)",
+      "component": "evm",
+      "target": "node115",
+      "start": 43969824,
+      "end": 43969889,
+      "target_body_sha256": "3cc40b811586251cb2b703fa0c92a95b0cf9f818e7f8338b51aa5e0814efb013",
+      "source": {
+        "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 65,
+        "body_sha256": "7c93da3f2268659f9d2717f799ec7904b5d7354bbc9fcfbcdd521f83adbde822"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3921-evm-arc-pair-drop-29eed20/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3921-evm-precompile-set-spec-2a6b7a0",
+      "label": "HyperEVM precompile provider set_spec: on a new spec, select the OnceLock precompile slot via the from_spec_id table, store it and the spec, and rebuild the 20-byte address set through read_precompile_addresses_set 0x38be4a0; returns whether the spec changed",
+      "component": "evm",
+      "target": "node115",
+      "start": 44480416,
+      "end": 44480629,
+      "target_body_sha256": "f89b5ad45e9ecfb6da66663eb70e601e5fd5781fe73837457f7e38bdf1062815",
+      "source": {
+        "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 213,
+        "body_sha256": "46bf4638d668874468b50199e12f3adab0149e7f73dca863e8d6707918ac9bbe"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3921-evm-precompile-set-spec-2a6b7a0/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3921-perp-annotation-info-2f04f70",
+      "label": "Perp annotation info view: stored Annotation (category, description, displayName?, keywords) projected to the 0x60-byte info reply payload by field clones; called through GOT 0x64e6db8 from perpAnnotation query 0x297bfa0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 49303408,
+      "end": 49303872,
+      "target_body_sha256": "72afff92d630a21951152dcb6eae40e68cceba41b97ffe2cd993af4c7a0439bb",
+      "source": {
+        "path": "research/work-items/RE-012-i3921-perp-annotation-info-2f04f70/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 464,
+        "body_sha256": "e5a52d746710195117ce0aef2a378872e675fc352206c8fa0eb144f7f98f0471"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-012-i3921-perp-annotation-info-2f04f70/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3921-perp-annotation-info-2f04f70/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3921-annotation-brief-2f05140",
+      "label": "Annotation brief view: stored annotation projected to the 0x48-byte {category, displayName?, keywords} payload by field clones; called through GOT 0x64e4dd8 from 0x22b5990 and assets 0x294cb00",
+      "component": "assets",
+      "target": "node115",
+      "start": 49303872,
+      "end": 49304211,
+      "target_body_sha256": "a37077812e3a646df707d2c7722aeb2c5075d336e39fff3b4ecf2f117da55626",
+      "source": {
+        "path": "research/work-items/RE-012-i3921-annotation-brief-2f05140/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 339,
+        "body_sha256": "e0195714e05da8033259fd418cb5fd041851ec31c58201a33b5da5ee76fd9cc5"
+      },
+      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+      "evidence": "research/work-items/RE-012-i3921-annotation-brief-2f05140/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-i3921-annotation-brief-2f05140/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-l4-levels-22ef4c0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 36631744,
+      "end": 36632464,
+      "evidence": "research/work-items/RE-012-info-l4-levels-115/census.json",
+      "target_body_sha256": "ea12a50be53ae7c15951f794ca5fd84fb967ce494233102652111021018bed19",
+      "label": "L4 side collector using renderer 0x23db9b0 (shared Rust body)",
+      "source_kind": "Independent Rust L4 level and slot traversal",
+      "boundary_basis": "Complete #115 FDE, two calls, rustc STT_FUNC, CIE and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-l4-levels-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bb45913d1b936fc20e6aee4acead31244eeedf9e88e4c3dd2bb5c970b8d78e33"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-l4-levels-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-l4-levels-22ef790",
+      "component": "info-api",
+      "target": "node115",
+      "start": 36632464,
+      "end": 36633184,
+      "evidence": "research/work-items/RE-012-info-l4-levels-115/census.json",
+      "target_body_sha256": "1bf0c5d618132aaa1258717bdaaa721d80ce4b412778b1d9c5748762b88c36b4",
+      "label": "L4 side collector using renderer 0x23dbe90 (shared Rust body)",
+      "source_kind": "Independent Rust L4 level and slot traversal",
+      "boundary_basis": "Complete #115 FDE, two calls, rustc STT_FUNC, CIE and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-l4-levels-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bb45913d1b936fc20e6aee4acead31244eeedf9e88e4c3dd2bb5c970b8d78e33"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-l4-levels-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-l4-cross-crate-23dc4e0",
+      "component": "info-api",
+      "target": "node115",
+      "label": "L4 spot snapshot with both sides and account orders",
+      "start": 37602528,
+      "end": 37604733,
+      "evidence": "research/work-items/RE-012-info-l4-cross-crate-115/census.json",
+      "target_body_sha256": "38971b68011e0d56f425f0feb634f9d6b76666165e47eece7bb0b5210e8252da",
+      "source_kind": "Independent Rust L4 projection with separate generic map crate",
+      "boundary_basis": "Full #115 FDE, two direct callers, rustc 1.95.0 STT_FUNC, CIE and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-l4-cross-crate-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "d7835a6c6965af25f4e6366bd4e4fbe01f566245b452ce3f115fbbc0101e1af2"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-l4-cross-crate-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-l4-cross-crate-23dcd80",
+      "component": "info-api",
+      "target": "node115",
+      "label": "L4 perp snapshot with both sides and account orders",
+      "start": 37604736,
+      "end": 37606996,
+      "evidence": "research/work-items/RE-012-info-l4-cross-crate-115/census.json",
+      "target_body_sha256": "2e2d27e8618af1fc2ea9140b8a1843f557f417dca7b93299546610ff52f99a6e",
+      "source_kind": "Independent Rust L4 projection with separate generic map crate",
+      "boundary_basis": "Full #115 FDE, two direct callers, rustc 1.95.0 STT_FUNC, CIE and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-l4-cross-crate-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 2205,
+        "body_sha256": "766b2659751f2b76f4e77c5e8788f773debaded72366291c401868bbafd63655"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-l4-cross-crate-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-spot-trailing-23e02c0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 37618368,
+      "end": 37620258,
+      "label": "Open orders spot trailing and normal trigger conversion",
+      "evidence": "research/work-items/RE-012-info-spot-trailing-115/census.json",
+      "target_body_sha256": "f548477f8488df5d0c2fe6f5be929c7e449d18edfbdc261b3bfe50696932db9e",
+      "source_kind": "Independent Rust spot market projection",
+      "boundary_basis": "Complete #115 FDE, five direct calls, rustc 1.95.0 STT_FUNC and unwind match",
+      "source": {
+        "path": "research/work-items/RE-012-info-spot-trailing-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "95ab8f007443f061b9c8322984510eab696ebef4fe199785acdcad8dd469e8d7"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-spot-trailing-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-l4-sides-242aff0",
+      "component": "info-api",
+      "dependency": "rust-core",
+      "label": "Drop both L4 snapshot side vectors on trigger collection unwind",
+      "target": "node115",
+      "start": 37924848,
+      "end": 37925212,
+      "evidence": "research/work-items/RE-012-info-l4-sides-115/census.json",
+      "target_body_sha256": "8b4e4f41ff50394144c5546bd047c512dc1ea4f41c9207d76851717520ed162c",
+      "source_kind": "Rust 1.95.0 array drop glue",
+      "boundary_basis": "Full node #115 FDE, post-ThinLTO symbol, callers, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-l4-sides-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "a2b299d2a918f6901006b4e3e2ed8b7f9605e16d2d7cce26018dab304fa5bd7a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-l4-sides-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-l4-amount-260f230",
+      "component": "info-api",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 39907888,
+      "end": 39908103,
+      "evidence": "research/work-items/RE-012-info-l4-amount-115/census.json",
+      "label": "L4 named MessagePack order amount fields",
+      "source_kind": "rmp-serde 1.3.0 via the independent L4 order projection",
+      "boundary_basis": "Whole #115 FDE, two direct calls, full Rust STT_FUNC, CIE and CFI",
+      "target_body_sha256": "4843ed8215ec4ab69e4a06ffeac4be7b9078bb4b15fb9e475e08c3a8c0c69b2a",
+      "source": {
+        "path": "research/work-items/RE-012-info-l4-amount-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "7bbfa80db7db72c729e86df1e868581b288414ad816b38fedbeade67c9598719"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-l4-amount-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-l4-timestamp-260f980",
+      "component": "info-api",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 39909760,
+      "end": 39910008,
+      "evidence": "research/work-items/RE-012-info-l4-timestamp-115/census.json",
+      "label": "L4 direct-buffer MessagePack timestamp field",
+      "source_kind": "rmp-serde 1.3.0 via the independent L4 order projection",
+      "boundary_basis": "Whole #115 FDE, direct order call, full Rust STT_FUNC, CIE and CFI",
+      "target_body_sha256": "4fca9db8562ba78a7ce14d19ec82941c18966158aa51b45616ca987024f9ec22",
+      "source": {
+        "path": "research/work-items/RE-012-info-l4-timestamp-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bee2a73fc22e4e1f75fefe2ed64e59219f2a7bd43ca58af193e8337809fa4f40"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-l4-timestamp-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-l4-flags-260fb40",
+      "component": "info-api",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 39910208,
+      "end": 39910338,
+      "evidence": "research/work-items/RE-012-info-l4-flags-115/census.json",
+      "label": "L4 direct-buffer MessagePack Boolean order fields",
+      "source_kind": "rmp-serde 1.3.0 via the independent L4 order projection",
+      "boundary_basis": "Whole #115 FDE, three direct calls, full Rust STT_FUNC, CIE and CFI",
+      "target_body_sha256": "7fc96bfd045a9710def7a38bf70ed50b0393375fec30315f30b54c8bb5fccb16",
+      "source": {
+        "path": "research/work-items/RE-012-info-l4-flags-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "6f1397d62178cfeab9978a78ed8c546fc795c7ff033205b63c4a92f972810b11"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-l4-flags-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-request-fields-26eb830",
+      "component": "info-api",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 40810544,
+      "end": 40811103,
+      "evidence": "research/work-items/RE-012-info-request-fields-115/census.json",
+      "label": "serde_json SerializeStruct::serialize_field for InfoRequest text",
+      "source_kind": "serde_json 1.0.151 instantiated by the independent InfoRequest model",
+      "boundary_basis": "Whole #115 FDE, caller RELAs, complete ThinLTO STT_FUNC, CIE, CFI and LSDA where present",
+      "target_body_sha256": "aea33ebcf9f3905a7b994e97cd72b92b5fd1fe0a936a508d5bbacf87e55c5d59",
+      "source": {
+        "path": "research/work-items/RE-012-info-request-fields-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "3d2d4cf77057c91e775c5e8721f3dafd3d0566307e22d84576766cb3963cdfaa"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-request-fields-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-request-fields-26ebe80",
+      "component": "info-api",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 40812160,
+      "end": 40812791,
+      "evidence": "research/work-items/RE-012-info-request-fields-115/census.json",
+      "label": "serde_json SerializeStruct::serialize_field for InfoRequest optional address",
+      "source_kind": "serde_json 1.0.151 instantiated by the independent InfoRequest model",
+      "boundary_basis": "Whole #115 FDE, caller RELAs, complete ThinLTO STT_FUNC, CIE, CFI and LSDA where present",
+      "target_body_sha256": "58db9dbb2c7a88af54786f289d78d754bd06791e01501bdcd7abb5d5e25ee1cf",
+      "source": {
+        "path": "research/work-items/RE-012-info-request-fields-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 559,
+        "body_sha256": "fb1924becac5904a872dde90984e902e546a49dbe6a827c1fce319593b2a238b"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-request-fields-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-request-fields-26ec100",
+      "component": "info-api",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 40812800,
+      "end": 40813229,
+      "evidence": "research/work-items/RE-012-info-request-fields-115/census.json",
+      "label": "serde_json SerializeStruct::serialize_field for InfoRequest Boolean",
+      "source_kind": "serde_json 1.0.151 instantiated by the independent InfoRequest model",
+      "boundary_basis": "Whole #115 FDE, caller RELAs, complete ThinLTO STT_FUNC, CIE, CFI and LSDA where present",
+      "target_body_sha256": "6254c0586d9203e3d3c996611bc6b81577c340601e5010e2d076108768a09792",
+      "source": {
+        "path": "research/work-items/RE-012-info-request-fields-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1190,
+        "body_sha256": "d9d9dd04548042fe618c2dee01b561c87324fc013a23391be639610f7de5fb18"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-request-fields-115/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a46780",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44328832,
+      "end": 44330471,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "b31d95da8276106867718c1c68107f58b32f0c268b5ef7f0f3bb91e2ec656a65",
+      "label": "perpConciseAnnotations read closure under the profiled lock (0x2a46780)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1639,
+        "body_sha256": "fd8d48abb8163f275f3c7fa0340c7c43a287829eddcf675c4e0f2d1e21d187a9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          0,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a5b250",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44413520,
+      "end": 44415159,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "2ad0971773481c3e85840c8a30720577d0b4b887d8bdab7e4726fbba07af3142",
+      "label": "tokenConciseAnnotations read closure under the profiled lock (0x2a5b250)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1639,
+        "length": 1639,
+        "body_sha256": "fd8d48abb8163f275f3c7fa0340c7c43a287829eddcf675c4e0f2d1e21d187a9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          1,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a3f080",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44298368,
+      "end": 44300007,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "6333c76468ee1c1fc97ca30be5949ef84d77703dbdad7049770cd0ea5c8cf841",
+      "label": "perpCategories read closure under the profiled lock (0x2a3f080)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 3278,
+        "length": 1639,
+        "body_sha256": "fd8d48abb8163f275f3c7fa0340c7c43a287829eddcf675c4e0f2d1e21d187a9"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          2,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a38440",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 44270656,
+      "end": 44272111,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "d61681c3aa855035678577de07912eee66a144c33840415562eb5339b683cbb2",
+      "label": "eth_usingBigBlocks flag read closure under the profiled lock (0x2a38440)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 4917,
+        "length": 1455,
+        "body_sha256": "8980338240482bd8142cc5ec93792a31be2d945da8cd1df4941683bae4b92883"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          3,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a59830",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44406832,
+      "end": 44408461,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "c84f0cd35f84ad63497f64c0ab31b1db0909c761ad3f21089c4dcb5b378b243c",
+      "label": "validatorL1Votes read closure under the profiled lock (0x2a59830)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 6372,
+        "length": 1629,
+        "body_sha256": "1f3a56cbb6c0ed077c6968eaede61d14de4e21d1a91cbb8dbb5c3b748d1765d3"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          4,
+          "compiler",
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-profiled-read-2a36bc0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44264384,
+      "end": 44266084,
+      "evidence": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+      "target_body_sha256": "2c336a38c8832c4a3632dd43cce59a9c97892258febd9c17d7605263633433e9",
+      "label": "allPerpMetas read closure under the profiled lock (0x2a36bc0)",
+      "source_kind": "Independent Rust profiled lock read",
+      "boundary_basis": "Complete #115 FDE, two direct calls, rustc 1.95.0 ThinLTO section, identical LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 8001,
+        "length": 1700,
+        "body_sha256": "f5bf65b38c293cf1151c31fb40567a1f96a5ec7188d4d3be63d622640857dcb8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-profiled-reply-reads-115/records.json",
+        "pointer": [
+          "windows",
+          5,
+          "compiler",
+          "fields"
         ]
       }
     }

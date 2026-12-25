@@ -1,0 +1,264 @@
+$ bash research/work-items/RE-012-node115-rate-charge/build.sh $TMPDIR/rcbuild
+warning: patch `itoa v1.0.19 (/home/user/w/transport-p01/src/node-runtime/vendor/itoa-1.0.19)` was not used in the crate graph
+warning: patch `memchr v2.8.3 (/home/user/w/transport-p01/src/node-runtime/vendor/memchr-2.8.3)` was not used in the crate graph
+warning: patch `proc-macro2 v1.0.107 (/home/user/w/transport-p01/src/node-runtime/vendor/proc-macro2-1.0.107)` was not used in the crate graph
+warning: patch `quote v1.0.47 (/home/user/w/transport-p01/src/node-runtime/vendor/quote-1.0.47)` was not used in the crate graph
+warning: patch `serde_core v1.0.229 (/home/user/w/transport-p01/src/node-runtime/vendor/serde_core-1.0.229)` was not used in the crate graph
+warning: patch `serde_derive v1.0.229 (/home/user/w/transport-p01/src/node-runtime/vendor/serde_derive-1.0.229)` was not used in the crate graph
+warning: patch `syn v3.0.10 (/home/user/w/transport-p01/src/node-runtime/vendor/syn-3.0.10)` was not used in the crate graph
+warning: patch `unicode-ident v1.0.27 (/home/user/w/transport-p01/src/node-runtime/vendor/unicode-ident-1.0.27)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Blocking waiting for file lock on package cache
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/w/transport-p01/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/transport-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/transport-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/transport-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/transport-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/transport-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/transport-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /home/user/w/transport-p01/src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/transport-p01/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /home/user/w/transport-p01/src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 30.51s
+rebuilt 845 bytes 203 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 200
+-cmovb r12,rbp
+-mov QWORD PTR [r13-0x10],r12
++mov rax,r12
++cmovb rax,rbp
++cmovae rax,r12
++mov QWORD PTR [r13-0x10],rax
+-movq xmm0,r12
++movq xmm0,rax
+exit 0
+
+Source and build trials (2026-12-19). Each build ran the same masked compare.
+Output: "size <rebuilt bytes> lines <instructions> difflines <differing diff lines>".
+Each row changes one thing from the committed source.
+key: &IpAddr instead of IpAddr, logger local, codegen-units 1   size 757 lines 183 difflines 54
+key: IpAddr, logger in crate report, codegen-units 1             size 757 lines 183 difflines 54
+codegen-units 2                                                 size 845 lines 203 difflines 12
+codegen-units 4 (committed)                                     size 845 lines 203 difflines 10
+codegen-units 8 / 32 / 256                                      size 845 lines 203 difflines 12
+no company() users (hashbrown entry inlined)                    size 1712
+amount: checked_add(..).unwrap_or(u64::MAX)                     size 845 lines 203 difflines 10
+amount: amount.saturating_add(row.amount)                       size 845 lines 203 difflines 10
+amount: match overflowing_add                                   size 845 lines 203 difflines 10
+amount: checked_add(..).unwrap_or(MAX).min(MAX)                 size 845 lines 203 difflines 10
+entry: or_insert_with(Usage::default)                           size 845 lines 203 difflines 10
+entry: or_insert(Usage::default())                              size 845 lines 203 difflines 10
+amount: let total = ..; row.amount = total                      size 845 lines 203 difflines 10
+requests through a second get_mut lookup                        size 893 lines 211 difflines 150
+alert: self.alert.is_some_and(..)                               size 845 lines 203 difflines 10
+alert: if let Some(config) = &self.alert                        size 845 lines 203 difflines 10
+amount: *row = Usage { amount: .., ..*row }                     size 845 lines 203 difflines 10
+amount: report::add_amount (non-generic, other crate)           size 845 lines 203 difflines 10
+amount: match checked_add, store in both arms                   size 845 lines 203 difflines 10
+amount: u128 sum .min(u64::MAX)                                 size 854 lines 205 difflines 34
+amount: if row.amount > MAX - amount {MAX} else {sum}           size 870 lines 206 difflines 33
+
+2026-12-24: amount update as overflowing_add + saturating_add + select (src/main.rs), linked with --emit-relocs
+rustc 1.95.0 (59807616e 2026-04-14)
++ bash research/work-items/RE-012-node115-rate-charge/build.sh <scratch>/rcA
+rebuilt 852 bytes 205 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 205
+no differing lines
++ bash research/work-items/RE-012-node115-rate-charge/build.sh <scratch>/rcB
+rebuilt 852 bytes 205 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 205
+no differing lines
++ python3 research/work-items/RE-012-node115-rate-charge/rebuild.py <scratch>/rcA <scratch>/rcB --write
+0x59db3a0 852 raw 805 fields 14 outside 796 / 796 CFI equal, no LSDA
+Location target {'file_len': 33, 'line': 62, 'column': 13} probe {'file_len': 59, 'line': 168, 'column': 24}
++ python3 research/work-items/RE-012-node115-rate-charge/rebuild.py
+replay RE-012-node115-rate-charge
+0x59db3a0 852 raw 805 fields 14 outside 796 / 796 CFI equal, no LSDA
+Location target {'file_len': 33, 'line': 62, 'column': 13} probe {'file_len': 59, 'line': 168, 'column': 24}
+single-bit, short, long and shifted copies rejected
++ python3 research/work-items/RE-012-node115-rate-charge/trials/ir.py <scratch>
+LLVM version 22.1.2-rust-1.95.0-stable
+== as emitted: uadd.sat
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+cmovb r12, rbp
+mov qword ptr [r13 - 16], r12
+cmp dword ptr [r14], 1
+jne .LBB4_9
+== add, icmp ult, select(o, -1, s)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+cmovb r12, rbp
+mov qword ptr [r13 - 16], r12
+cmp dword ptr [r14], 1
+jne .LBB4_9
+== uadd.with.overflow, select(o, -1, s)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+cmovb r12, rbp
+mov qword ptr [r13 - 16], r12
+cmp dword ptr [r14], 1
+jne .LBB4_9
+== uadd.with.overflow, t = select(o, -1, s), select(!o, s, t)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+mov rax, r12
+cmovb rax, rbp
+cmovae rax, r12
+mov qword ptr [r13 - 16], rax
+== uadd.with.overflow, select(o, uadd.sat, s)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+mov rax, r12
+cmovb rax, rbp
+cmovae rax, r12
+mov qword ptr [r13 - 16], rax
+== add, icmp ult, select(o, uadd.sat, s)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+mov rax, r12
+cmovb rax, rbp
+cmovae rax, r12
+mov qword ptr [r13 - 16], rax
+target 0x59db4c3: add r12,[r13-0x10]; mov rbp,-1; mov rax,r12; cmovb rax,rbp; cmovae rax,r12; mov [r13-0x10],rax
++ trial forms y1 and y6 in the probe (sweep, same edit as src/main.rs for y1)
+== y1
+rebuilt 852 bytes 205 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 205
+no differing lines
+== y6
+rebuilt 852 bytes 205 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 205
+no differing lines

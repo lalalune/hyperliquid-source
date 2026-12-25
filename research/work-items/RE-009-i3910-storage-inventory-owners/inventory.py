@@ -29,6 +29,8 @@ the same start and end and no dependency tag.
 Usage: inventory.py --write   (refreshes registry.tsv and inventory.tsv)
        inventory.py --check   (recomputes inventory.tsv from the pinned inputs)
        inventory.py --drift   (lists live registry rows that differ from registry.tsv)
+       inventory.py --callees (direct call and jmp targets of the proved and lead functions
+                               that are not candidates, classed by live registry, else RE-001)
 """
 import argparse, collections, csv, gzip, io, json, sys
 from pathlib import Path
@@ -154,12 +156,64 @@ def summary(rows):
     return '\n'.join(lines) + '\n'
 
 
+BINARY = ROOT / 'artifacts/node/115/hl-node'
+
+
+def text_section():
+    import struct
+    data = BINARY.read_bytes()
+    shoff, = struct.unpack_from('<Q', data, 0x28)
+    num, = struct.unpack_from('<H', data, 0x3c)
+    strndx, = struct.unpack_from('<H', data, 0x3e)
+    secs = [struct.unpack_from('<IIQQQQIIQQ', data, shoff + i * 64) for i in range(num)]
+    names = secs[strndx]
+    for sec in secs:
+        name = data[names[4] + sec[0]:].split(b'\0', 1)[0]
+        if name == b'.text':
+            return data, sec[3], sec[4]
+    raise SystemExit('no .text')
+
+
+def callees(rows, own, live):
+    import capstone
+    data, vaddr, off = text_section()
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    cand = {int(r['start'], 16) for r in rows}
+    callers = collections.defaultdict(set)
+    for r in rows:
+        if r['decision'] not in ('proved', 'lead'):
+            continue
+        a, b = int(r['start'], 16), int(r['end'], 16)
+        for ins in md.disasm(data[off + a - vaddr:off + b - vaddr], a):
+            if ins.mnemonic in ('call', 'jmp') and ins.op_str.startswith('0x'):
+                t = int(ins.op_str, 16)
+                if t in own and t not in cand and not a <= t < b:
+                    callers[t].add(a)
+    count, size = collections.Counter(), collections.Counter()
+    open_rows = []
+    for t in sorted(callers):
+        w, o = live.get(t), own[t]
+        if w:
+            k = 'registered ' + w['component'] + ('/' + w['dependency'] if w['dependency'] else '')
+        elif o['owner']:
+            k = 'RE-001 ' + o['class'] + ' ' + o['owner']
+        else:
+            k = 'no window, no RE-001 owner'
+            open_rows.append('%#x %s B, called from %s' % (t, o['size'], ' '.join(hex(c) for c in sorted(callers[t]))))
+        count[k] += 1
+        size[k] += int(o['size'])
+    lines = ['callee targets outside the candidates %d functions %d B' % (len(callers), sum(size.values()))]
+    lines += ['  %-55s %4d functions %7d B' % (k, count[k], size[k]) for k in sorted(count)]
+    return '\n'.join(lines + open_rows) + '\n'
+
+
 def main():
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--write', action='store_true')
     g.add_argument('--check', action='store_true')
     g.add_argument('--drift', action='store_true')
+    g.add_argument('--callees', action='store_true')
     args = ap.parse_args()
     own, old = owners(), old_inventory()
     if args.write:
@@ -175,6 +229,9 @@ def main():
     elif args.check:
         if (HERE / 'inventory.tsv').read_text() != text:
             raise SystemExit('inventory.tsv does not recompute')
+    if args.callees:
+        sys.stdout.write(callees(rows, own, live_registry()))
+        return
     if args.drift:
         live = live_registry()
         for a in candidates(own, old, live):

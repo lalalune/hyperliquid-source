@@ -20,10 +20,18 @@ of Node objects carrying a pointer token, a teardown argument
 MASK64 = (1 << 64) - 1
 
 
+def _null_to_none(value):
+    """Treat a zero 64-bit pointer qword (exact int, bool refused) as null.
+    0x5d516f0 tests the +0xa8 chain head and next links with 64-bit test."""
+    if value is None or (type(value) is int and (value & MASK64) == 0):
+        return None
+    return value
+
+
 def _qword(name, value):
     """Read a capacity/pointer field at native qword width."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -71,10 +79,10 @@ def _read_string(name, string):
     routine, so they stay unread here too.
     """
     if type(string) is not String:
-        raise ValueError("%s is not a String: %r" % (name, string))
+        raise ValueError("%s is not a String" % name)
     is_heap = _field(string, "is_heap")
     if type(is_heap) is not bool:
-        raise ValueError("%s.is_heap is not a bool: %r" % (name, is_heap))
+        raise ValueError("%s.is_heap is not a bool" % name)
     if not is_heap:
         return None
     pointer = _qword(name + ".pointer", _field(string, "pointer"))
@@ -99,7 +107,7 @@ def _read_buffer(name, buf):
     end load is skipped, so end stays unread on that arm.
     """
     if type(buf) is not tuple or len(buf) != 2:
-        raise ValueError("%s is not a (begin, end) tuple: %r" % (name, buf))
+        raise ValueError("%s is not a (begin, end) tuple" % name)
     begin, end = buf
     if begin is None:
         return None
@@ -116,11 +124,11 @@ def _members(name, mapping, required):
     Extra members are never read and stay unread.
     """
     if type(mapping) is not dict:
-        raise ValueError("%s is not a plain dict: %r" % (name, mapping))
+        raise ValueError("%s is not a plain dict" % name)
     for key in mapping:
         if key in required and type(key) is not str:
             raise ValueError(
-                "%s key is not a plain str: %r" % (name, key))
+                "%s key is not a plain str" % name)
     members = {}
     for key in required:
         if key not in mapping:
@@ -132,7 +140,7 @@ def _members(name, mapping, required):
 def _read_elements(name, elements, string_keys, ops):
     """Snapshot one element/record vector, appending delete ops."""
     if type(elements) is not list:
-        raise ValueError("%s is not a plain list: %r" % (name, elements))
+        raise ValueError("%s is not a plain list" % name)
     for index, element in enumerate(elements):
         label = "%s[%d]" % (name, index)
         members = _members(label, element, string_keys)
@@ -150,9 +158,10 @@ def _read_chain(name, node, ops):
     to the callee as-is, pinned by call shape only.
     """
     seen = set()
+    node = _null_to_none(node)
     while node is not None:
         if type(node) is not Node:
-            raise ValueError("%s node is not a Node: %r" % (name, node))
+            raise ValueError("%s node is not a Node" % name)
         if id(node) in seen:
             raise ValueError("%s chain revisits a node: %r" % (name, node))
         seen.add(id(node))
@@ -167,7 +176,7 @@ def _read_chain(name, node, ops):
         nxt = _field(node, "next")
         ops.append(("teardown_call", field_18))
         ops.append(("delete", pointer, 0x30))
-        node = nxt
+        node = _null_to_none(nxt)
 
 
 _REQUIRED = ("str_160", "str_138", "buf_110", "buf_f8", "elems_e0",

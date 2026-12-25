@@ -1,0 +1,194 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-002",
+ "issue": 11389,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "config": {
+  "target_dir": "work/i11389-p20-push88-target",
+  "pattern": "tokio|hashbrown|hl_tmpsc",
+  "min_len": 48,
+  "roles": {
+   "list_push": "mpsc4list11Tx\\$LT\\$T\\$GT\\$4push",
+   "other": "."
+  },
+  "prefix": "node115-i11389-p20-push88-",
+  "shard": "research/byte-windows/dep-p20-tokio-mpsc-push88.json",
+  "standin_callees": "hl_tmpsc_bin|hl_tmpsc8_bin|hl_tmpsc4_bin|hl_mpstub",
+  "labels": {
+   "list_push": {
+    "dependency": "vendored-crates",
+    "label": "tokio (1.53.1) tokio::sync::mpsc::list::Tx::<T>::push for an 88-byte message T (32-slot block, header at +0xb00), find_block inlined, unwind drop of the message out of line [T: layout stand-in: Vec of 40-byte elements with an Arc at +0x20, then 64 bytes]"
+   },
+   "other": {
+    "dependency": "vendored-crates",
+    "label": "compiled body"
+   }
+  },
+  "callers": {
+   "0x581a2d0": [
+    "0x5a6e1e0"
+   ]
+  },
+  "bins": [
+   [
+    "hl_tmpsc_bin",
+    16
+   ],
+   [
+    "hl_tmpsc8_bin",
+    8
+   ],
+   [
+    "hl_tmpsc4_bin",
+    4
+   ]
+  ]
+ },
+ "summary": {
+  "windows": 1,
+  "replaced": 0,
+  "new": 1,
+  "bytes": 533,
+  "raw_equal_bytes": 511,
+  "replaced_non_relocation_differences": 0,
+  "by_role_length": {
+   "list_push/533": 1
+  },
+  "compiled_bodies": 224,
+  "rejected": 0,
+  "callee_conflicts": 0,
+  "relocation_fields": 7
+ },
+ "callee_conflicts": {},
+ "records": [
+  {
+   "id": "node115-i11389-p20-push88-581a2d0",
+   "start": 92381904,
+   "end": 92382437,
+   "role": "list_push",
+   "body": "_ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$4push17h6b920b5769307bedE@hl_tmpsc_bin",
+   "codegen_units": 16,
+   "source_offset": 48038,
+   "source_body_sha256": "b9deb03c9b811ef02d3a1d801b2c2d3b9e3f2de4c7f1801c2f115d5e8c70f04a",
+   "target_body_sha256": "4a2771f9aae9fed23ecaa156cc42a7b2df26abf9c5c557b415087be873b53441",
+   "comparison": {
+    "bytes": 533,
+    "raw_equal_bytes": 511,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 505,
+    "equal_non_relocation_bytes": 505,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "qualifying_bodies": 1,
+   "replaces": null,
+   "relocations": [
+    {
+     "offset": 141,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 486,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 495,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 501,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 515,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 523,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 529,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "relocation_destinations": [
+    {
+     "offset": 141,
+     "kind": 9,
+     "callee": "_rjem_malloc",
+     "node": "0x6355830",
+     "got_slot": "0x64df480",
+     "section": ".text",
+     "registered_label": "tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc"
+    },
+    {
+     "offset": 486,
+     "kind": 9,
+     "callee": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "node": "0x141e251",
+     "got_slot": "0x64df490",
+     "section": ".text",
+     "registered_label": "alloc::alloc::handle_alloc_error"
+    },
+    {
+     "offset": 495,
+     "kind": 2,
+     "callee": "anon.a9f6458b2515b097df90b245293a7cbf.8",
+     "node": "0x64b68e0",
+     "section": ".data.rel.ro"
+    },
+    {
+     "offset": 501,
+     "kind": 9,
+     "callee": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+     "node": "0x1681da0",
+     "got_slot": "0x64df520",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtNtCsgEmfK2I1SDS_4core3num14overflow_panic3add"
+    },
+    {
+     "offset": 515,
+     "kind": 4,
+     "callee": "_ZN4core3ptr38drop_in_place$LT$hl_tmpsc_bin..M88$GT$17h6e66c2b610d0d5f7E",
+     "node": "0x57e2970",
+     "section": ".text",
+     "registered_label": "core (rustc-1.95.0-sysroot) _ZN4core3ptr81drop_in_place$LT$alloc..vec..Vec$LT$hl_w20_unb_probe..gen_drops2..G_PPPPA$GT$$GT$17hd4d242e117c8ab9fE [layout-equivale"
+    },
+    {
+     "offset": 523,
+     "kind": 4,
+     "callee": "_Unwind_Resume",
+     "node": "0x63f0a50",
+     "section": ".plt"
+    },
+    {
+     "offset": 529,
+     "kind": 9,
+     "callee": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "node": "0x1680cab",
+     "got_slot": "0x64df4c0",
+     "section": ".text",
+     "registered_label": "rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+    }
+   ]
+  }
+ ],
+ "rejected": {},
+ "captured_binary_executed": false
+}

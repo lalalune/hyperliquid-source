@@ -1,0 +1,25 @@
+$ build.sh $TMPDIR/wb && python3 match.py $TMPDIR/wb/objects --register
+16
+   Compiling tikv-jemallocator v0.6.0
+   Compiling ethers_err_probe v0.0.0 (research/work-items/RE-002-i3922-ethers-wallet-error-drops/harness)
+    Finished `release` profile [optimized] target(s) in 2m 29s
+{
+ "drop_functions_compiled": 3,
+ "registered_windows_reproduced_as_controls": 77,
+ "windows": 2,
+ "bytes": 571,
+ "raw_equal_bytes": 511,
+ "no_contradicted_callee": [
+  2,
+  571
+ ],
+ "distinct_bodies": 2
+}
+$ negative control: the same build, objects of the binary crate (drop glue instantiated there instead of in the wl rlib)
+16
+ "drop_functions_compiled": 3,
+ "windows": 0,
+ "bytes": 0,
+$ nm -S -C (binary-crate objects): sizes of the two drop glue instances there (target 269 and 302)
+00000000000000ee core::ptr::drop_in_place<coins_bip32::Bip32Error>
+000000000000010f core::ptr::drop_in_place<ethers_signers::wallet::private_key::WalletError>

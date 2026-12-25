@@ -21,9 +21,9 @@ census = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(census)
 census.HERE = HERE
 CRATE = "alt_state_decode"
-WANT = {0x2f17210: ("alt_state_decode::question_info", "dex-registry",
+WANT = {0x2f17210: ("alt_state_decode::question_info", "info-api",
                     "Outcome question info record: clone name, description and named-outcome map, copy question and fallback ids (0x2f17210)"),
-        0x2f173b0: ("alt_state_decode::named", "dex-registry",
+        0x2f173b0: ("alt_state_decode::named", "info-api",
                     "Outcome or question id to Option of kind, name and description: GOT lookup, Result with L1Error, clone both texts (0x2f173b0)")}
 
 

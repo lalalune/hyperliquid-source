@@ -1,84 +1,94 @@
-# RE-007: rebuild attempt of the #115 median 0x452aec0 (99/99 instructions; one call encoding differs)
+# RE-007: relocation-qualified rebuild of the #115 median 0x452aec0
 
 - Component ID: risk (task RE-007, acceptance issue #3916; the median used by the oracle price
   computation 0x38b97a0, see [price-compute packet](../RE-007-i3916-risk-oracle-price-compute/README.md)).
-- Target: Linux x86-64 hl-node #115, SHA-256
+- Target release and full SHA-256: Linux x86-64 hl-node #115,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Claim status: observation (comparison of a rebuild with two complete FDEs). This is **not
-  byte identity**, and no window is registered. The source shape is an inference.
-- Scope: the median FDE 0x452aec0..0x452b014 (340 B). Its stable-sort callee 0x36eeba0 (277 B)
-  is compared only as a cross-check; it is already registered as `node115-coll-w12-36eeba0`,
-  and nothing is claimed for it here.
+- Source: independently authored Rust (MIT) in [src/node115-risk-median](../../../src/node115-risk-median/).
+- Claim status: observation (relocation-qualified comparison of one complete FDE). Not raw byte
+  identity; the source shape and the name `median` are inferences.
+- Scope: the median FDE 0x452aec0..0x452b014 (340 B). `records.json` is shaped for registry window
+  `node115-risk-median-452aec0` (risk, first-party), but the window is **not registered yet** (see
+  Results). Its stable-sort callee 0x36eeba0 (277 B) is
+  compared by instruction only as a cross-check; it is registered elsewhere as
+  `node115-coll-w12-36eeba0` and nothing is claimed for it here.
 
 ## Reproduce
 
 ```sh
-python3 research/work-items/RE-007-i3916-risk-median-rebuild/verify.py
+python3 research/work-items/RE-007-i3916-risk-median-rebuild/verify.py            # committed bodies, seconds
+python3 research/work-items/RE-007-i3916-risk-median-rebuild/verify.py --rebuild  # also rebuild (1-2 min)
+cd src/node115-risk-median && cargo +1.95.0 test --offline --locked -p median     # behaviour tests
 ```
 
-rustc/cargo 1.95.0, offline and `--locked`. `recon/` uses the same profile as
+rustc/cargo 1.95.0, offline and `--locked`, no downloads (vendored jemalloc, libc, cc, shlex and
+find-msvc-tools paths from other src crates). Profile as in
 [src/node115-risk-rank-scan](../../../src/node115-risk-rank-scan/): ThinLTO, 14 codegen units for
-the crate and 256 for dependencies, overflow checks, and the vendored `tikv-jemallocator 0.6.0`
-as global allocator. The build adds `-C symbol-mangling-version=v0 -C save-temps`. Output goes to
-`work/target-median-rebuild`. Raw output is in `offline.log`. No node process is executed.
+workspace crates and 256 for dependencies, overflow checks, `tikv-jemallocator 0.6.0` as global
+allocator, plus `-C symbol-mangling-version=v0 -C save-temps`. Output goes to
+`work/target-median-rebuild`. `--write` regenerates `bodies.bin` and `records.json` from the
+rebuild. Raw output of a clean (empty target dir) rebuild is in `offline.log`. No node process
+is executed.
 
-## Source shape (`recon/main.rs`)
+## Evidence
 
-```rust
-let mut v = xs.to_vec();
-v.sort_by(Ord::cmp);
-let n = v.len();
-if n == 0 { return 0; }
-if n % 2 == 1 { v[n / 2] } else {
-    let b = v[n / 2];
-    match v.get(n / 2 - 1) { Some(&a) => a.midpoint(b), None => 0 }
-}
-```
+Source shape (`src/node115-risk-median/median/lib.rs`): `to_vec`, `sort_by(Ord::cmp)` (stable),
+empty check after sorting returning 0, `v[n/2]` for odd `n`, and
+`v.get(n/2 - 1).map(|a| a.midpoint(v[n/2]))` (0 on the unreachable miss) for even `n`.
 
-The variants tried along the way are listed here (all built and compared; the script was
-transient):
+The variants rejected in the first attempt (commit "rebuild the #115 median 0x452aec0: 99/99
+instructions equal"): `sort_unstable()` and `sort_unstable_by` (ipnsort callee instead of
+driftsort_main), empty check before `to_vec` (325 B), explicit `(a & b) + ((a ^ b) >> 1)` (341 B),
+`b` loaded after `get` (6 instructions differ).
 
-- `sort_unstable()`: wrong callee (ipnsort), and the comparator is reached through a different
-  number of indirections.
-- `sort_unstable_by`: ipnsort again. 0x36eeba0 is `driftsort_main`: a 4 KiB stack buffer,
-  `min(len, 1_000_000)`, and eager sort at `len < 0x41`.
-- Empty check before `to_vec`: 325 B, and the dealloc size is kept in a different register.
-- Explicit `(a & b) + ((a ^ b) >> 1)`: 341 B.
-- `b` loaded after `get`: the even path loads in the other order (6 instructions differ).
+**Crate placement resolves the last difference.** With the median in the binary crate the rebuild
+had 99/99 equal instructions but 339 B: rustc called the sort instance directly (`e8`, PLT32),
+while #115 calls it through GOT slot 0x64e91d0 (`ff 15`, RELATIVE 0x36eeba0). Moving the function
+into a library crate (`median`) makes rustc emit `call *driftsort_main@GOTPCREL(%rip)` (the
+instance is a non-local declaration of a PIE at the call site), which the linker leaves
+unrelaxed, as in #115. The result is 340 B.
 
-The target therefore sorts a copy with a stable sort and checks for an empty slice after
-sorting. It returns 0 for an empty input, `v[n/2]` for odd `n`, and the overflow-free floor
-midpoint of the middle pair for even `n`. The unreachable `get` miss also yields 0.
+Relocations (from the post-LTO object `median.*-cgu.05`, offsets from the function start): six
+`R_X86_64_GOTPCREL` call fields (+0x23 `_rjem_malloc`, +0x3e `memcpy`, +0x70 and +0x148
+`_rjem_sdallocx`, +0xe6 `alloc::raw_vec::handle_error`, +0xf7 `driftsort_main<u64, sort_by<Ord::cmp>>`)
+and one `R_X86_64_PLT32` (+0x150 `_Unwind_Resume`). In the target, the six `ff 15` calls are at
+exactly those field offsets, each slot is a .rela.dyn slot, and slot 0x64e91d0 holds 0x36eeba0.
 
-## Result (verify.py)
+## Implementation and comparison (verify.py)
 
-| FDE | Target | Rebuilt | Instructions | Instruction differences | Raw-equal bytes |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| median 0x452aec0 | 340 B | 339 B | 99 / 99 | 0 | 234 |
-| driftsort_main 0x36eeba0 (cross-check, registered elsewhere) | 277 B | 277 B | 77 / 77 | 0 | 247 |
+| FDE | Target | Rebuilt | Raw-equal | Relocation bytes | Non-relocation equal | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| median 0x452aec0 | 340 B | 340 B | 312 | 28 | 312 / 312 | relocation-qualified |
+| driftsort_main 0x36eeba0 (cross-check) | 277 B | 277 B | n/a | n/a | 77 / 77 instructions | not claimed |
 
-Comparison rule:
+The comparison is `tools/byte_progress.compare`, the same check `make catalogue-check` runs on
+registered windows. `--rebuild` also requires the fresh build to equal `bodies.bin` outside the relocation
+fields (the link address of the rebuild moves when other linked code changes: a rebuild on a later
+main moved 14 displacement bytes) and to have the same relocation fields as `records.json`, and
+compares instructions
+(relocation fields masked, branches as instruction indices): 0 differences in 99.
 
-- Relocation fields (rip-relative displacements, call targets) are masked.
-- Relative branches must reach the same instruction index.
-- Every other instruction must be byte-identical.
+Negative controls (all 8 rejected): a flipped rebuilt byte at +0x0, +0xa8 and +0x14f; one
+relocation record dropped; the first relocation field shifted by one byte; the body against
+driftsort_main 0x36eeba0; the body against the next FDE 0x452b020; and the binary-crate shape
+(direct `e8` sort call, 339 B).
 
-**The one encoding difference** is the median's call of the sort. The target calls it
-indirectly: `ff 15`, through GOT slot 0x64e91d0, which holds the RELATIVE value 0x36eeba0. The
-rebuild calls it directly with `e8` and an `R_X86_64_PLT32` relocation in the post-LTO object
-`cgu.07`, because the instance is a hidden symbol of the same crate. That byte shortens the
-rebuild by one and shifts the displacements of the jumps that cross it. All other 6 calls match
-in encoding (5 GOT calls: `_rjem_malloc`, `memcpy`, two `_rjem_sdallocx`, `handle_error`; 1
-direct call to `_Unwind_Resume`). The driftsort cross-check matches the encodings of all 8 of its
-calls.
+Behaviour tests (`median/lib.rs`, 4 tests): empty input 0, odd lengths take the middle of a sorted
+copy, even lengths give the floor midpoint without overflow (`[MAX, MAX-1]` gives `MAX-1`), and the
+input slice is unchanged.
 
-**Controls:** a flipped non-relocation byte in each target copy is detected (0x452aed2,
-0x36eebb2), and the median compared with the 0x36eeba0 FDE differs.
+## Results and limitations
 
-## Open question and next step
-
-Why does #115 reach a same-crate generic instance through the GOT? Other #115 functions do the
-same: 0x2d193f0 calls 0x38b97a0 through slot 0x64e8088. The next step is to find which build
-setting gives an indirect call to an instance in another CGU or crate. Candidates are the
-instance living in an upstream crate (shared generics), or a link without GOTPCRELX relaxation.
-Then rerun `verify.py` and register 0x452aec0 only if it is relocation-qualified.
+- 1 / 1 complete FDE relocation-qualified, 340 target bytes, 312 raw-equal, 0 non-relocation
+  differences, 8 negative controls rejected. Not registered: pinning `records.json` and
+  `bodies.bin` needs an `evidence_sha256` entry in `research/byte-windows.json`, and that index is
+  already over the 8,000,000-byte limit for files in a lane PR (8,231,230 B on main on 2026-12-23).
+  The window row (risk, first-party, relocations pointer `records/0/relocations`) can be added once
+  the index is split or the limit raised. No progress gate is requested.
+- Not raw-equal: the 28 relocation bytes are masked (GOT slot displacements and one PLT32 call).
+- Inferred, not observed: that the original median is in a library crate. The observed fact is
+  only that a library-crate placement reproduces the GOT call; the original crate and module are
+  unknown.
+- Next question: other #115 first-party functions call same-component code through the GOT (e.g.
+  0x2d193f0 calls 0x38b97a0 through slot 0x64e8088). Rebuilds of those callers should also place
+  callee and caller in library crates before comparing call encodings.
