@@ -123,9 +123,33 @@ pub fn batch_scalars(
         return Ok(None);
     };
     let word = |offset: usize| u64::from_le_bytes(record[offset..offset + 8].try_into().unwrap());
+    trigger_scalars(
+        pair,
+        word(32),
+        word(8),
+        word(48),
+        record[16] & 1,
+        f64::from_bits(word(40)),
+        pairs,
+        tokens,
+    )
+    .map(Some)
+}
+
+// 0x2a80cb0 accepts a stored trigger as well as the freshly decoded batch.
+// Only the batch producer masks the side byte.
+fn trigger_scalars(
+    pair: u64,
+    quantity: u64,
+    first: u64,
+    second: u64,
+    side: u8,
+    seconds: f64,
+    pairs: &[[u64; 2]],
+    tokens: &[Decimals],
+) -> Result<BatchScalars, Stop> {
     let [base, quote] = *pairs.get(pair as usize).ok_or(Stop::PairIndex)?;
     let token = |i: u64| tokens.get(i as usize).ok_or(Stop::TokenIndex);
-    let quantity = word(32);
     let amount = if quantity == 0 {
         0.0
     } else {
@@ -137,15 +161,14 @@ pub fn batch_scalars(
         .checked_sub(token(base)?.field_48)
         .ok_or(Stop::DecimalScale)?;
     let scale = divisor(exponent);
-    let second = word(48);
-    Ok(Some(BatchScalars {
+    Ok(BatchScalars {
         amount,
-        first_price: word(8) as f64 / scale,
+        first_price: first as f64 / scale,
         second_price: second as f64 / scale,
         second_present: second != 0,
-        side: record[16] & 1,
-        interval: interval(f64::from_bits(word(40))),
-    }))
+        side,
+        interval: interval(seconds),
+    })
 }
 
 /// Empty or singleton tables at metadata +0x48, projected onto the

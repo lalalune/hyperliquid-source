@@ -22,6 +22,7 @@ pub mod vault_lockup;
 pub mod vault_quote;
 pub mod vault_reserve;
 pub mod vault_rows;
+pub mod vault_spot;
 pub mod vault_time;
 pub mod vault_user_index;
 pub mod vault_valuation;

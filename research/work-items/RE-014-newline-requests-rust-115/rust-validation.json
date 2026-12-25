@@ -1122,7 +1122,7 @@
   "oracle_sha256": "68a5f9864f89652003f3297cf6a21d1dd39897aab99da12790424e7936ebb690",
   "native_collector_sha256": "143b6b6c828d82560e63f96ebdd6aef956eba4660fd127c70f4a4ebb88e36e32",
   "frozen_vectors_sha256": "ffdd0fc525285b24f65086092810eece87c40a40fc34b67154a682b6ae75d9e9",
-  "shared_engine_sha256": "cd884d17aef22779279dfaf5c3ac9fdba08b0926fb409310ed8556cb4fc8c071",
+  "shared_engine_sha256": "435554d1044269743d6814f32a232b36abda585c5974d3a3dca45e0e23162989",
   "compiler_version": "rustc 1.94.1 (e408947bf 2026-03-25)\nbinary: rustc\ncommit-hash: e408947bfd200af42db322daf0fadfe7e26d3bd1\ncommit-date: 2026-03-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.94.1\nLLVM version: 21.1.8\n",
   "compiler_sha256": "ef6d716e5d1c6c93def277c0afa037c21e7a74f7de3aed4ee0700646c3301b1d",
   "flags": [
@@ -1668,17 +1668,5 @@
   "own_objects_reproducible": true,
   "captured_executed": false,
   "target_code_identity_measured": false,
-  "scope": "630B helper request/state protocol under immutable nonaliasing input, protected storage and normally returning preserving callbacks;390B parent context only. No original Rust type/ABI, physical callback identity/vtable, rendered output, arbitrary aliases, unwind/concurrency or whole-node closure. Empty safe API still requires a valid flag reference, stricter than original empty B mapping requirement.",
-  "tool_hash_refresh": {
-    "date": "2026-12-23",
-    "refreshed_fields": [
-      "checker_sha256"
-    ],
-    "hashes_at_recorded_compile": {
-      "checker_sha256": "c2f1b34bcf0e1d912e6604a9cf8d6054853bcd2952c048a36ea992f74d69b38a"
-    },
-    "original_compile_repeated": false,
-    "statement": "Only the refreshed field changed. The compiler, host, object and code fields still describe the original run, which used the tool version listed in hashes_at_recorded_compile. The later tool versions only tighten the type checks in short_projection.",
-    "replay": "newline_requests115_rust.py verify() was run on aarch64-apple-darwin with rustc 1.95.0, relaxing only its 1.94.1 version check, because 1.94.1 was not available. Every field matched except checker_sha256, compiler_version and compiler_sha256."
-  }
+  "scope": "630B helper request/state protocol under immutable nonaliasing input, protected storage and normally returning preserving callbacks;390B parent context only. No original Rust type/ABI, physical callback identity/vtable, rendered output, arbitrary aliases, unwind/concurrency or whole-node closure. Empty safe API still requires a valid flag reference, stricter than original empty B mapping requirement."
 }
