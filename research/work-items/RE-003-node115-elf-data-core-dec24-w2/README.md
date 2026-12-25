@@ -11,10 +11,10 @@
 
 ## Result
 
-2,610 FDEs in 2,027 windows, 208,268 bytes; 85,184 bytes belong to first-party functions.
-2,039 of the functions have an exception table.
+2,325 FDEs in 1,768 windows, 184,244 bytes; 79,528 bytes belong to first-party functions.
+1,827 of the functions have an exception table.
 
-**29,036 of these bytes are computed link fields, not compiled content**; 179,232 are compiled. The windows have
+**25,908 of these bytes are computed link fields, not compiled content**; 158,336 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -169,80 +169,16 @@
 | `RE-010-i3919-approve-agent/probe` (197) | 2 | 168 |
 | `RE-004-i3908-p02n-history-window/harness` (198) | 2 | 168 |
 | `RE-001-i3925-vaults-deposit-core-narrow/harness` (199) | 2 | 104 |
-| `RE-002-node115-state-tree-writers-c/harness case:c7` (201) | 52 | 4,508 |
 | `RE-008-node115-cstaking-map-readers-first/harness case:main` (202) | 10 | 920 |
 | `RE-002-node115-reserve-reader/harness case:two` (203) | 3 | 252 |
-| `RE-010-node115-exchange-map-readers/harness case:second` (204) | 33 | 2,416 |
-| `RE-002-node115-spot-user-state-readers/harness case:eight` (206) | 3 | 252 |
-| `RE-002-node115-p07-mempool-address-txs/harness case:RE-002-node115-p07-consthex-collectors/u9` (207) | 3 | 252 |
-| `RE-010-node115-locus-json-readers/harness case:second` (208) | 2 | 200 |
+| `RE-002-node115-p07-mempool-address-txs/harness case:RE-002-node115-p07-consthex-collectors/u9` (207) | 2 | 168 |
 | `RE-008-node115-cstaking-map-readers/harness case:main` (209) | 6 | 516 |
-| `RE-006-node115-book-json-readers/state case:first` (212) | 9 | 756 |
-| `RE-010-node115-exchange-map-readers/harness case:first` (213) | 2 | 224 |
-| `RE-008-node115-artifact-map-readers/harness case:u9a` (214) | 10 | 840 |
-| `RE-007-node115-clearinghouse-json-second/harness case:main` (215) | 6 | 420 |
-| `RE-002-node115-chain-joins-shared-unit/harness case:main` (216) | 9 | 996 |
-| `RE-010-node115-settled-history-json-first/harness case:main-u6` (218) | 11 | 720 |
-| `RE-010-node115-exchange-map-readers/harness case:first_json` (219) | 1 | 108 |
-| `RE-002-node115-abci-prune-helpers/harness case:main-u6` (220) | 11 | 1,064 |
-| `RE-006-i3915-book-json-second-band/state case:main` (221) | 5 | 288 |
+| `RE-007-node115-clearinghouse-json-second/harness case:main` (215) | 1 | 88 |
 | `RE-007-node115-clearinghouse-json-first/harness case:main` (222) | 1 | 88 |
-| `RE-002-node115-p07-book-user-states/harness case:u6` (223) | 2 | 168 |
 | `RE-007-node115-spot-clearinghouse-json-first/harness case:main` (225) | 1 | 88 |
-| `RE-005-node115-vote-msgpack-serializers/json case:RE-005-node115-vote-msgpack-serializers-units/vote_msgpack-u3` (226) | 7 | 804 |
-| `RE-005-node115-register-asset-content-json/harness case:main` (227) | 5 | 364 |
-| `RE-010-node115-outcome-tracker-json-first/harness case:main` (228) | 2 | 172 |
-| `RE-002-node115-rayon-deque-chain/harness case:main-u2` (229) | 4 | 536 |
-| `RE-002-node115-rayon-user-rows/harness case:joins` (230) | 5 | 404 |
-| `RE-010-node115-exchange-readers/harness case:second` (231) | 2 | 156 |
-| `RE-002-node115-p07-mempool-address-txs/harness case:RE-002-node115-p07-consthex-collectors/u5` (232) | 1 | 128 |
-| `RE-005-node115-outcome-eq-units/harness case:names` (233) | 4 | 648 |
-| `RE-002-node115-vote-tracker-clone-subtree/harness case:harness-u2` (237) | 3 | 252 |
-| `RE-002-node115-struct-readers-value-unit/harness case:meta` (238) | 3 | 252 |
-| `RE-001-node115-consuming-tree-pads/harness case:oracle` (239) | 1 | 80 |
-| `RE-008-node115-artifact-map-readers/harness case:u10` (240) | 3 | 252 |
-| `RE-008-node115-artifact-map-readers/harness case:u6` (241) | 3 | 252 |
-| `RE-001-i3912-outcome-deploy-clone/probe case:RE-001-i3912-outcome-deploy-clone-units/vote_clones_probe-u2` (242) | 2 | 168 |
-| `RE-006-node115-book-links-relink/harness case:book` (244) | 4 | 336 |
-| `RE-001-node115-l1map-json-readers/harness case:main` (245) | 3 | 228 |
-| `RE-008-node115-mempool-reclassify/harness case:collect` (246) | 3 | 204 |
-| `RE-007-node115-margin-table-ids-action/harness case:main` (247) | 3 | 252 |
-| `RE-002-node115-json-record-writers/harness case:mixed-u16` (250) | 5 | 396 |
-| `RE-001-node115-exchange-row-collectors/harness case:main` (252) | 4 | 304 |
-| `RE-005-node115-vote-action-clone-two-units/harness case:two` (253) | 1 | 60 |
-| `RE-002-node115-pair-readers-value-unit/harness case:five` (254) | 5 | 344 |
-| `RE-002-node115-rayon-user-rows/harness case:fold` (255) | 3 | 280 |
-| `RE-001-node115-exchange-batch-collectors/harness case:main` (256) | 4 | 272 |
-| `RE-002-i11389-rayon-for-each-helpers/harness case:passes` (258) | 5 | 384 |
-| `RE-002-node115-btree-bulk-layouts/harness case:main-u8` (259) | 2 | 168 |
-| `RE-002-node115-rayon-collect-joins/harness case:helpers` (260) | 3 | 252 |
-| `RE-010-node115-abstraction-perp-order/harness case:main-u16` (261) | 1 | 84 |
-| `RE-002-node115-ring-row-collectors/harness case:one-u64_vu64-u4` (262) | 2 | 168 |
-| `RE-005-node115-seqmap-oid-visitors/harness case:main` (264) | 2 | 168 |
-| `RE-001-node115-second-band-removal-set/harness case:main` (265) | 1 | 84 |
-| `RE-007-node115-question-duplicate-check/harness case:main-u7` (269) | 1 | 80 |
-| `RE-002-node115-p07-mempool-address-txs/harness case:u6` (270) | 1 | 84 |
-| `RE-008-node115-consensus-shared-lock-arcs/harness case:arc` (271) | 2 | 184 |
-| `RE-012-node115-counted-write-map-collect/harness case:main` (272) | 1 | 84 |
+| `RE-010-node115-outcome-tracker-json-first/harness case:main` (228) | 1 | 88 |
 | `RE-008-node115-withdrawal-queue-split-off/harness case:main` (275) | 1 | 84 |
-| `RE-002-node115-deque-collect-rows/harness case:main` (277) | 2 | 164 |
-| `RE-006-i3915-spot-side-record/harness case:main` (278) | 3 | 240 |
-| `RE-007-node115-hip3-order-check-wire-id/probe case:main` (279) | 3 | 240 |
-| `RE-010-i3919-outcome-deployer-serialize/probe case:RE-010-i3919-outcome-deployer-serialize-units/deployer_ser-u12` (280) | 3 | 228 |
-| `RE-002-node115-json-entry-rows/harness case:pretty-u4` (281) | 3 | 236 |
 | `RE-002-node115-timeout-verify-folders/harness case:main-u7` (283) | 2 | 168 |
-| `RE-004-node115-spot-deployer-check-2/harness case:box` (284) | 1 | 72 |
-| `RE-002-node115-outcome-template-json/harness case:table` (285) | 1 | 80 |
-| `RE-010-node115-abstraction-perp-counted/harness case:main-u7` (287) | 1 | 84 |
-| `RE-012-node115-user-query-reads/harness case:main` (290) | 1 | 84 |
-| `RE-008-i3916-indexed-node-metadata case:RE-008-i3916-indexed-node-metadata-units/indexed_node_metadata-u6` (293) | 1 | 68 |
-| `RE-009-i3923-signer-remap-collectors-115/harness case:second` (296) | 1 | 84 |
-| `RE-002-node115-timeout-verify-jobs/harness case:main-u4` (298) | 2 | 160 |
-| `RE-002-node115-rayon-user-rows/harness case:helpers` (299) | 2 | 160 |
-| `RE-009-node115-spot-user-state-json-copy/harness case:main` (300) | 1 | 80 |
-| `RE-002-node115-outcome-template-json/harness case:sides` (301) | 2 | 152 |
-| `RE-010-node115-exchange-median-and-any/harness case:main` (306) | 1 | 56 |
-| `RE-010-node115-gov-propose-handlers/harness case:main-u2` (307) | 1 | 84 |
 
 A record that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
 
