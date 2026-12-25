@@ -9,6 +9,7 @@ pub mod admission;
 pub mod asset;
 pub mod decimal;
 pub mod funding;
+pub mod margin_table_ids;
 pub mod oracle;
 pub mod tables;
 
@@ -1415,7 +1416,7 @@ impl<C> DexRegistry<C> {
     }
 
     /// The group step of the actions that take a map from coins: `0x2c672c0`
-    /// for one-byte values and `0x2c66730` for texts. `coins` is in byte
+    /// for one-byte values, `0x2c66730` for texts and `0x2c66a20` for IDs. `coins` is in byte
     /// order. Every coin must exist, all in one DEX. Returns that DEX and the
     /// place of each asset. It runs before the authorization.
     fn coins_of_one_dex<'a>(

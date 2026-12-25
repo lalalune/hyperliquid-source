@@ -1733,6 +1733,112 @@ const LONG_ZERO: &str = concat!(
 );
 
 #[test]
+fn signed_margin_table_ids_apply_as_a_whole_and_survive_restart() {
+    let set =
+        |entries: &[(&'static str, u32)]| wire(PerpDeploy::SetMarginTableIds(entries.to_vec()));
+    let ids = |node: &NodeEngine| {
+        let row = node.deployment().unwrap().dex("xyz").unwrap();
+        let records = &row.clearinghouse.house.metadata.assets.records;
+        records.iter().map(|r| r.key).collect::<Vec<_>>()
+    };
+    let home = Home::new("margin-table-ids");
+    let mut node = home.engine();
+    apply(
+        &mut node,
+        OWNER,
+        START,
+        register("xyz", "xyz:ONE", true),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OWNER,
+        START + 1,
+        append("xyz:TWO", "8", None),
+        Applied,
+    );
+    apply(
+        &mut node,
+        OTHER,
+        START + 2,
+        register("abc", "abc:NEW", true),
+        Applied,
+    );
+    node.ledgers
+        .perps
+        .markets
+        .push(crate::perp_ledger::PerpMarket {
+            name: "BTC".into(),
+            sz_decimals: 2,
+            margin_table: 1,
+            oracle_px: 10,
+            mark_px: 10,
+        });
+    let before = rows(&node);
+    let first = ids(&node);
+    let refused: [(Address, &[(&str, u32)], u16); 10] = [
+        (OWNER, &[], 0xf8),
+        (OWNER, &[("xyz:ONE", 3), ("abc:NEW", 3)], 0xf8),
+        (OWNER, &[("zzz:ONE", 3)], 0x156),
+        (OWNER, &[("BTC", 3)], 0xf4),
+        (OWNER, &[("ETH", 3)], 0x68),
+        (OTHER, &[("xyz:MISSING", 51)], 0x68),
+        // The permission comes before the table.
+        (OTHER, &[("xyz:ONE", 51)], 0xf4),
+        (OWNER, &[("xyz:ONE", 51)], 0x16a),
+        (OWNER, &[("xyz:ONE", 3), ("xyz:TWO", u32::MAX)], 0x16a),
+        (OWNER, &[("xyz:ONE", 0), ("xyz:TWO", 51)], 0x16a),
+    ];
+    for (index, (caller, entries, tag)) in refused.into_iter().enumerate() {
+        apply(
+            &mut node,
+            caller,
+            START + 3 + index as u64,
+            set(entries),
+            Rejected(tag),
+        );
+        assert_eq!(rows(&node), before, "row {index}");
+    }
+    apply(
+        &mut node,
+        OWNER,
+        START + 20,
+        set(&[("xyz:TWO", 49)]),
+        Applied,
+    );
+    assert_eq!(ids(&node), [first[0], 49]);
+    let both = set(&[("xyz:ONE", 1), ("xyz:TWO", 50)]);
+    apply(&mut node, OWNER, START + 21, both, Applied);
+    let mut node = home.reopen(node);
+    assert_eq!(ids(&node), [1, 50]);
+    apply(
+        &mut node,
+        OWNER,
+        START + 22,
+        set(&[("xyz:ONE", 50)]),
+        Applied,
+    );
+    assert_eq!(ids(&node), [50, 50]);
+
+    // The target panics when a table without tiers meets one with tiers, so
+    // the block has no result here.
+    let bytes = set(&[("xyz:ONE", 0), ("xyz:TWO", 3)]);
+    let next = block(&mut node, OWNER, START + 23, &bytes);
+    let ledger = node.ledgers.encode();
+    let error = node.apply_block(next).unwrap_err();
+    assert!(format!("{error:?}").contains("margin table 0"), "{error:?}");
+    assert_eq!(node.ledgers.encode(), ledger);
+    apply(
+        &mut node,
+        OWNER,
+        START + 24,
+        set(&[("xyz:ONE", 3)]),
+        Applied,
+    );
+    assert_eq!(ids(&node), [3, 50]);
+}
+
+#[test]
 fn caps_on_main_and_a_wire_list_without_a_unique_key() {
     let home = Home::new("caps-main");
     let mut node = home.engine();

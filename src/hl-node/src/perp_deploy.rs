@@ -24,6 +24,7 @@ use dex_registry::registry::{
     admission::{self, Admission, RegistrationFailure},
     asset::{AssetMetadata, AssetRecord},
     funding::{FundingSetting, FundingValueError, FundingValues},
+    margin_table_ids::MarginTableIdError,
     oracle::{AppendError, Clearinghouse},
     tables::{IndexedMetadata, MarginTables},
 };
@@ -313,6 +314,7 @@ pub(crate) enum Request {
     Delegate(String, Vec<SubDeployerChange>),
     OpenInterestCaps(BTreeMap<String, Option<u64>>),
     MarginModes(BTreeMap<String, u8>),
+    MarginTableIds(BTreeMap<String, u32>),
     Funding(FundingSetting, BTreeMap<String, String>),
 }
 
@@ -412,6 +414,7 @@ impl Request {
                 let bytes = entries.into_iter().map(|(coin, mode)| (coin, mode_byte(mode)));
                 Self::MarginModes(unique(bytes.collect())?)
             }
+            PerpDeploy::SetMarginTableIds(entries) => Self::MarginTableIds(unique(entries)?),
             PerpDeploy::SetFundingMultipliers(e) => Self::funding(FundingSetting::Multiplier, e)?,
             PerpDeploy::SetFundingInterestRates(e) => {
                 Self::funding(FundingSetting::InterestRate, e)?
@@ -485,6 +488,20 @@ impl From<MarginModeError> for Failure {
             CrossNotSupported | NormalModeFixed => 0xf0,
             Registry(e) => return e.into(),
         })
+    }
+}
+
+impl From<MarginTableIdError> for Failure {
+    fn from(error: MarginTableIdError) -> Self {
+        match error {
+            MarginTableIdError::Coins(error) => Self::Tag(error.tag()),
+            MarginTableIdError::Registry(error) => error.into(),
+            MarginTableIdError::UnknownTable(_) => Self::Tag(0x16a),
+            // The target stops here, so no result of this block exists.
+            MarginTableIdError::EmptyTable => {
+                Self::Refuse("margin table 0 replaces or is replaced by a table with tiers".into())
+            }
+        }
     }
 }
 
@@ -574,8 +591,8 @@ impl Deployment {
         Ok((pdi, index.ok_or(TAG_UNKNOWN_COIN)?))
     }
 
-    // 0x2c66fe0 (caps), 0x2c672c0 (margin modes) and 0x2c66730 (funding) call
-    // 0x2c66560 on each map key before the class check. A missing coin fails
+    // 0x2c66fe0 (caps), 0x2c672c0 (margin modes), 0x2c66730 (funding) and
+    // 0x2c66a20 (table IDs) call 0x2c66560 on each map key before the class check. A missing coin fails
     // even if the caller lacks permission.
     fn keyed_pdi<V>(&self, map: &BTreeMap<String, V>, block: &Block<'_>) -> Result<Pdi, u16> {
         if map.len() > 10_000 {
@@ -621,6 +638,7 @@ impl Deployment {
             Request::Halt { coin, .. } => flag(self.coin(coin, block)?.0),
             Request::OpenInterestCaps(caps) => flag(self.keyed_pdi(caps, block)?),
             Request::MarginModes(modes) => flag(self.keyed_pdi(modes, block)?),
+            Request::MarginTableIds(ids) => flag(self.keyed_pdi(ids, block)?),
             Request::Funding(_, texts) => flag(self.keyed_pdi(texts, block)?),
             Request::Disable(name)
             | Request::FeeRecipient(name, _)
@@ -720,6 +738,7 @@ impl Deployment {
             }
             Request::OpenInterestCaps(caps) => self.set_caps(signer, block, &caps),
             Request::MarginModes(modes) => self.set_margin_modes(signer, block, &modes),
+            Request::MarginTableIds(ids) => self.set_margin_table_ids(signer, block, &ids),
             Request::Funding(setting, texts) => self.set_funding(signer, block, setting, &texts),
             Request::Delegate(name, changes) => self
                 .registry
@@ -1062,6 +1081,22 @@ impl Deployment {
         let no_cross = self.inputs.require_isolated;
         self.registry
             .set_margin_modes(&signer, &modes, no_cross, |market| &mut market.house.metadata.assets)?;
+        Ok(())
+    }
+
+    fn set_margin_table_ids(
+        &mut self,
+        signer: Address,
+        block: &Block<'_>,
+        ids: &BTreeMap<String, u32>,
+    ) -> Result<(), Failure> {
+        // Main coins must resolve, so that they reach the refusal of Main.
+        let main = &mut self.registry.get_mut(Pdi::MAIN)?.clearinghouse.house;
+        index_main(main, block.perps);
+        let ids: Vec<_> = ids.iter().map(|(coin, &id)| (coin.as_str(), id)).collect();
+        // These markets have no users with positions, whom 0x4477d00 would update.
+        self.registry
+            .set_margin_table_ids(&signer, &ids, |market| &mut market.house.metadata)?;
         Ok(())
     }
 
