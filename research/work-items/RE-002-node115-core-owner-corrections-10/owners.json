@@ -1,0 +1,59 @@
+{
+ "rule": "core::ptr::drop_in_place glue is rust-core, except glue of a third-party type such as rmp_serde::decode::Error, which is vendored-crates (notes/rust-core-shared.md, owner fixes 2026-12-23)",
+ "corrections": [
+  {
+   "id": "node115-abci-evm-checkpoint-drop-prefix-3d54b40",
+   "packet": "RE-009-node115-abci-evm-filter-identity",
+   "shard": "dep-rust-alloc-01.json",
+   "old_dependency": "rust-alloc",
+   "old_label": "Rust 1.95.0 ABCI EVM checkpoint drop prefix (0x3d54b40)",
+   "dependency": "rust-core",
+   "label": "core drop_in_place glue for alloc InPlaceDrop<EvmCheckpointEntry>, ABCI EVM checkpoint drop prefix (0x3d54b40)"
+  },
+  {
+   "id": "node115-i3919-begin-block-map104-247a840",
+   "packet": "RE-010-i3919-exchange-begin-block-map104",
+   "shard": "dep-rust-alloc-01.json",
+   "old_dependency": "rust-alloc",
+   "old_label": "BTreeMap<u64, 104-byte value> drop from exchange begin-block (0x247a840)",
+   "dependency": "rust-core",
+   "label": "core drop_in_place glue for BTreeMap<u64, 104-byte value> from exchange begin-block (0x247a840)"
+  },
+  {
+   "id": "node115-foundation-global-vote-iterator-1c5cfb0",
+   "packet": "RE-001-foundation-global-vote-iterator",
+   "shard": "dep-rust-alloc-02.json",
+   "old_dependency": "rust-alloc",
+   "old_label": "alloc DedupSortedIter drop for unit key and 272-byte vote state (0x1c5cfb0)",
+   "dependency": "rust-core",
+   "label": "core drop_in_place glue for alloc DedupSortedIter, unit key and 272-byte vote state (0x1c5cfb0)"
+  },
+  {
+   "id": "node115-transport-a-promotion-475cb90",
+   "packet": "RE-012-i3911-a-promotion",
+   "shard": "transport-a-promotion.json",
+   "old_dependency": "rust-alloc",
+   "old_label": "IP permit DedupSortedIter cleanup (0x475cb90)",
+   "dependency": "rust-core",
+   "label": "core drop_in_place glue for IP permit DedupSortedIter cleanup (0x475cb90)"
+  },
+  {
+   "id": "node115-evm-signed-list-1768aa0",
+   "packet": "RE-011-node115-evm-signed-list-1768fe0",
+   "shard": "fp-evm.json",
+   "old_dependency": "rust-alloc",
+   "old_label": "alloc InPlaceDstDataSrcBufDrop cleanup for the in-place collect of Reth115 signed wire transactions (0x1768aa0)",
+   "dependency": "rust-core",
+   "label": "core drop_in_place glue for alloc InPlaceDstDataSrcBufDrop in the in-place collect of Reth115 signed wire transactions (0x1768aa0)"
+  },
+  {
+   "id": "node115-foundation-smallmap-content-w5-48587f0",
+   "packet": "RE-001-node115-foundation-smallmap-content-wave5",
+   "shard": "foundation-smallmap-content-wave5.json",
+   "old_dependency": "rust-alloc",
+   "old_label": "VecDeque::shrink_to::Guard::drop (0x48587f0)",
+   "dependency": "vendored-crates",
+   "label": "rmp_serde Result drop_in_place (0x48587f0)"
+  }
+ ]
+}

@@ -955,3 +955,44 @@ impl UnitDiagnostic {
         }
     }
 }
+
+impl UnexpectedNumberKind {
+    /// Format an integer callback payload without allocating. A float (including
+    /// negative zero) needs the separate floating-point diagnostic formatter.
+    pub fn integer_type_message(&self, bits: u64) -> Option<impl core::fmt::Display> {
+        let signed = match self {
+            Self::Signed => true,
+            Self::Unsigned => false,
+            Self::Float => return None,
+        };
+        Some(core::fmt::from_fn(move |out| {
+            if signed {
+                write!(
+                    out,
+                    "invalid type: integer `{}`, expected unit",
+                    bits as i64
+                )
+            } else {
+                write!(out, "invalid type: integer `{bits}`, expected unit")
+            }
+        }))
+    }
+}
+
+impl UnexpectedNumberKind {
+    /// Render the numeric invalid-type callback for a JSON unit variant.
+    /// The parser rejects nonfinite numbers, but the callback itself accepts
+    /// any binary64 payload, including signed infinities and NaNs.
+    #[cfg(feature = "float-message")]
+    pub fn unit_type_message(&self, bits: u64) -> impl core::fmt::Display {
+        let integer = self.integer_type_message(bits);
+        core::fmt::from_fn(move |out| match &integer {
+            Some(message) => core::fmt::Display::fmt(message, out),
+            None => {
+                let mut buffer = zmij::Buffer::new();
+                let text = buffer.format(f64::from_bits(bits));
+                write!(out, "invalid type: floating point `{text}`, expected unit")
+            }
+        })
+    }
+}

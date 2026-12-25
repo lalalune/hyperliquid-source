@@ -1,0 +1,42 @@
+#!/bin/bash
+# build.sh OUT DEPS UNITS [CFG...]: Action drop glue with UNITS codegen units and the outside users of users.rs.
+# CFG control_set_iter or control_r adds one outside user (controls).
+set -euo pipefail
+p=$(dirname "$0")
+out=${1:?new object directory under work}
+deps=${2:?dependency directory of RE-005-i3912-action-u8/build.sh}
+units=${3:?codegen units}
+shift 3
+mkdir "$out"
+cp -r src/node115-alt-trading-action-deserialize/src "$out/"
+# Layout stand-ins of RE-005-node115-action-drop-partitions (the other two deploy.rs stand-ins are in the source now).
+sed -i "s/type Prices = UnvalidatedMap<PerpCoin, DecimalString>/type Prices = UnvalidatedMap<Coin, Decimal>/" "$out/src/deploy.rs"
+sed -i '/^use std::collections::BTreeSet;/d; /pub struct NetChildVaultPositionsAction {/,/^    }/ {
+ s/child_vault_addresses: BTreeSet<Address>/child_vault_addresses: std::collections::BTreeMap<Address, ()>/
+ s/assets: UnvalidatedCollection<BTreeSet<Asset>>/assets: crate::unvalidated::UnvalidatedSet<Asset>/
+}' "$out/src/payloads.rs"
+cat "$p/retain.rs" >> "$out/src/lib.rs"
+cp "$p/users.rs" "$out/src/"
+flags=()
+for o; do flags+=(--cfg "$o"); done
+d=$deps/x86_64-unknown-linux-gnu/release/deps
+cfg=(--edition=2021 --target x86_64-unknown-linux-gnu -Ldependency="$d" -Ldependency="$deps/release/deps"
+    -Copt-level=3 -Cembed-bitcode=yes -Coverflow-checks=on --out-dir "$out" -Ccodegen-units="$units"
+    --check-cfg 'cfg(control_set_iter,control_r)' "${flags[@]}")
+for lib in serde const_hex alt_u256 bytes chrono tikv_jemallocator; do
+    f=("$d"/lib"$lib"-*.rlib)
+    test "${#f[@]}" = 1
+    cfg+=(--extern "$lib=${f[0]}")
+done
+crate=node115_alt_trading_action_deserialize
+rustc +1.95.0 "${cfg[@]}" --crate-name "$crate" --crate-type rlib "$out/src/lib.rs"
+cat > "$out/main.rs" <<'RUST'
+#[global_allocator]
+static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+fn main() {
+    node115_alt_trading_action_deserialize::retain();
+}
+RUST
+rustc +1.95.0 "${cfg[@]}" --crate-name alt_action_harness --extern "$crate=$out/lib$crate.rlib" \
+    -Clto=thin -Clinker=true -Csave-temps -Cllvm-args=-threads=4 "$out/main.rs"
+find "$out" -maxdepth 1 -type f ! -name "alt_action_harness.$crate.*.rcgu.o" -delete

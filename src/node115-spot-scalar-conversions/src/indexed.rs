@@ -735,3 +735,65 @@ impl super::SideTwoAccounts {
         Ok(())
     }
 }
+
+impl super::SideTwoAccounts {
+    /// Scheduler at 0x2d30eb0, including the second lookup. Valid stored
+    /// and context clocks are required. The running row advances before
+    /// either continuation, even if a trigger shadows it on removal.
+    pub fn schedule_spot_quantity(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        heap: &mut Vec<[u8; 40]>,
+        journal: &mut Vec<SignalEntry>,
+    ) -> Result<(), BatchError> {
+        let Some(value) = self.account(account).selected(key) else {
+            return Ok(());
+        };
+        let stored = value[72..84].try_into().unwrap();
+        let [candidate, _, adjusted] = super::side_two_times(stored, clock);
+        let time = super::scheduled_time(candidate, clock, adjusted);
+        match super::advance_side_two(value, key, time, account) {
+            super::SideTwoAction::Queue(entry) => {
+                super::enqueue_side_two(heap, &entry);
+                Ok(())
+            }
+            super::SideTwoAction::Signal(_) => self.journal_terminal_signal(
+                first, account, key, clock, pairs, decimals, links, journal,
+            ),
+        }
+    }
+}
+
+impl super::SideTwoAccounts {
+    /// Tag 418 at 0x2d3038f. A rejected aggregate still advances the
+    /// selected quantity. A lookup miss skips the scheduler entirely.
+    /// Report each overflow at the point of its diagnostic call.
+    pub fn journal_tag418(
+        &mut self,
+        first: &mut super::SideOneAccounts,
+        account: [u8; 20],
+        key: u64,
+        clock: [u8; 12],
+        rows: &[[u8; 648]],
+        report: impl FnMut(super::QuantityOverflow),
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        links: (&LinkTable<'_, 2>, &LinkTable<'_, 3>),
+        heap: &mut Vec<[u8; 40]>,
+        journal: &mut Vec<SignalEntry>,
+    ) -> Result<(), BatchError> {
+        let Some(value) = self.account(account).selected(key) else {
+            return Ok(());
+        };
+        super::accumulate_reporting(value, rows, report);
+        self.schedule_spot_quantity(
+            first, account, key, clock, pairs, decimals, links, heap, journal,
+        )
+    }
+}

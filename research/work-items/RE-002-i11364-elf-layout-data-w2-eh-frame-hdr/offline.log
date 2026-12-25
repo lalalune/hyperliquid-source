@@ -30,3 +30,10 @@ OK
 # owner (node-runtime -> storage); bytes, entries and hdr.bin unchanged
 $ python3 research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/register.py --check
 102639 committed entries verified against the node; files, shard and pins reproduce
+# 2026-12-25T01:05:37Z --check takes the owners of the committed shard and reports the windows whose
+# function another packet has moved to another owner (as RE-002-node115-unwind-data-windows does)
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/register.py --check
+102639 committed entries verified against the node; files, shard and pins reproduce
+5 windows have an owner that the registry no longer gives their function (a copy taken at registration); the next import takes the current owner
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w2-eh-frame-hdr/register.py --self-test
+self-test passed: 7 corruptions rejected, uncorrupted control accepted

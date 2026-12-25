@@ -1,0 +1,106 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x1506c80",
+   "end": "0x1506e3f",
+   "label": "node_artifacts L1Map<Address, Address>::from_unique_rows: sort the vote rows, refuse a duplicate key, build the ring or the tree (NodeArtifact.vts)",
+   "symbol": "node_artifacts18L1Map.*16from_unique_rows",
+   "component": "foundation",
+   "bytes": 447,
+   "raw_equal": 421,
+   "fields": [
+    {
+     "offset": 163,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 220,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hf78c5ffdd7dee8e9E",
+     "target": "0x1533450"
+    },
+    {
+     "offset": 273,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h299310a8b4463241E",
+     "target": "0x152e610"
+    },
+    {
+     "offset": 358,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hc32703aa6c2f3607E",
+     "target": "0x14c6b40"
+    },
+    {
+     "offset": 380,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hca4299057f5409fbE",
+     "target": "0x152d870",
+     "slot": "0x64e0ac8"
+    },
+    {
+     "offset": 435,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 443,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "420e10420e18420e20410e28440e800183058c048e038f02033c010e28410e20420e18420e10420e08410e8001",
+   "lsda": "ffff0116008902000089020c920300ef021185030080033f00000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "b8922eaf19e8af81a94944fd71dd0ae898ae5149afe3e56ea6335961ce0755eb",
+   "body_sha256": "58dbbefaf468376af0c1b0dcf2b357e9d825422e4d0c5fd991e6316420d9c72e",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hf78c5ffdd7dee8e9E",
+   "target": "0x1533450",
+   "basis": "different body: 373 bytes built, 681 in the node"
+  },
+  {
+   "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hc32703aa6c2f3607E",
+   "target": "0x14c6b40",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN4core5slice4sort6stable14driftsort_main17hca4299057f5409fbE",
+   "target": "0x152d870",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$9shrink_to17h299310a8b4463241E",
+   "target": "0x152e610",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}
