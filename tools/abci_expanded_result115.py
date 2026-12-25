@@ -442,7 +442,7 @@ def decode_transfer(va, raw):
     elif len(raw) == 6 and raw[:2] == b'\xff\x15':
         kind, target = 'slot', va + len(raw) + struct.unpack_from('<i', raw, 2)[0]
     elif len(raw) == 3 and raw[:2] == b'\xff\x53':
-        return 'reg', raw[2]
+        return 'reg', struct.unpack_from('<b', raw, 2)[0]  # call [rbx+disp8]: disp8 is signed
     elif len(raw) == 2 and 0x70 <= raw[0] <= 0x7f:
         kind, target = 'jcc8', va + 2 + struct.unpack_from('<b', raw, 1)[0]
     elif len(raw) == 6 and raw[0] == 0x0f and 0x80 <= raw[1] <= 0x8f:
