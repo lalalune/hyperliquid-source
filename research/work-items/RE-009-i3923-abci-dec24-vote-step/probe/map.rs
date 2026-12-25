@@ -23,7 +23,6 @@ pub enum IterMut<'a, K, V> {
 
 impl<'a, K, V> Iterator for IterMut<'a, K, V> {
     type Item = (&'a K, &'a mut V);
-    #[inline(never)]
     fn next(&mut self) -> Option<(&'a K, &'a mut V)> {
         match self {
             IterMut::Flat(rows) => rows.next().map(|(key, value)| (&*key, value)),

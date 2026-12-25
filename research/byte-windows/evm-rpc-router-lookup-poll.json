@@ -10,23 +10,16 @@
       "end": 48469022,
       "target_body_sha256": "e3cb8d7f75e77da13794a1d45b0519760c3c7d3a9b039a284d152e50e3b7e58a",
       "source": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 176913,
+        "offset": 245286,
         "length": 3550,
-        "body_sha256": "2f122fbda8e40ebf5ca21e6fddbebca896f827afaa21445d9d906c6c2d000e8c"
+        "body_sha256": "e3cb8d7f75e77da13794a1d45b0519760c3c7d3a9b039a284d152e50e3b7e58a"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-011-node115-agy-evmrpc-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 FDE and equal-size Rust STT_FUNC, matching CFI and LSDA. Original ET_REL fields only. See compare.py for caller and destination checks.",
-      "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          178,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-011-node115-agy-evmrpc-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3922-router-lookup-2e38640",
         "label": "method_router single-request lookup future poll (0x2e38640)",
@@ -36,22 +29,49 @@
         "end": 48469022,
         "target_body_sha256": "e3cb8d7f75e77da13794a1d45b0519760c3c7d3a9b039a284d152e50e3b7e58a",
         "source": {
-          "path": "research/work-items/RE-011-i3922-router-lookup-poll-115/bodies.bin",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 176913,
           "length": 3550,
-          "body_sha256": "c73285ca80b1c94f8306c6f9c4df944d260e709c32c0f98d0f95d8f58388db36"
+          "body_sha256": "2f122fbda8e40ebf5ca21e6fddbebca896f827afaa21445d9d906c6c2d000e8c"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 FDE and equal-size Rust STT_FUNC, matching CFI and LSDA. Original ET_REL fields only. See compare.py for caller and destination checks.",
-        "evidence": "research/work-items/RE-011-i3922-router-lookup-poll-115/records.json",
+        "evidence": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-011-i3922-router-lookup-poll-115/records.json",
+          "path": "research/work-items/RE-011-i3922-evm-rpc-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            178,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3922-router-lookup-2e38640",
+          "label": "method_router single-request lookup future poll (0x2e38640)",
+          "component": "evm-rpc",
+          "target": "node115",
+          "start": 48465472,
+          "end": 48469022,
+          "target_body_sha256": "e3cb8d7f75e77da13794a1d45b0519760c3c7d3a9b039a284d152e50e3b7e58a",
+          "source": {
+            "path": "research/work-items/RE-011-i3922-router-lookup-poll-115/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 3550,
+            "body_sha256": "c73285ca80b1c94f8306c6f9c4df944d260e709c32c0f98d0f95d8f58388db36"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 FDE and equal-size Rust STT_FUNC, matching CFI and LSDA. Original ET_REL fields only. See compare.py for caller and destination checks.",
+          "evidence": "research/work-items/RE-011-i3922-router-lookup-poll-115/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-011-i3922-router-lookup-poll-115/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }
