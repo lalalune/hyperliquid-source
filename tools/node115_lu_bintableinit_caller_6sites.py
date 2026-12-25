@@ -434,10 +434,35 @@ def _strict_tuples(lines):
         raise ValueError("objdump lines must be an exact list/tuple")
     out = []
     expect = None
+    prev_full = False
+    banner = 0
+    label_addr = None
+    lines = list(lines)
+    if lines and type(lines[-1]) is str and not lines[-1]:
+        lines.pop()
     for line in lines:
         _text(line, "objdump line")
-        if _is_header(line):
+        if not line:
+            if out:
+                raise ValueError(
+                    "objdump blank line after first instruction")
             continue
+        if not out:
+            if banner == 0 and line.endswith(
+                    ":     file format elf64-x86-64"):
+                banner = 1
+                continue
+            if banner <= 1 and re.match(
+                    r"Disassembly of section \S+:\Z", line):
+                banner = 2
+                continue
+            if banner <= 2 and _LABEL_RE.match(line):
+                banner = 3
+                label_addr = int(line.split(" ", 1)[0], 16)
+                continue
+        if _is_header(line):
+            raise ValueError(
+                "objdump header line out of place: %r" % line)
         cont = _CONT_RE.match(line)
         if cont:
             addr = _va(int(cont.group(1), 16), "continuation address")
@@ -445,15 +470,26 @@ def _strict_tuples(lines):
                 raise ValueError("continuation address is not canonical: %r"
                                  % line)
             nbytes = len(line.split("\t")[1].strip().split(" "))
-            if expect is None or addr != expect:
+            if not prev_full or expect is None or addr != expect \
+                    or nbytes > 7:
                 raise ValueError("continuation does not tile: %r" % line)
             expect = addr + nbytes
+            prev_full = nbytes == 7
             continue
         parsed = parse_line(line)
         addr = int(parsed[0], 16)
+        size = len(parsed[1].split(" "))
+        if size > 7:
+            raise ValueError(
+                "not a strict objdump instruction line: %r" % line)
+        if not out and label_addr is not None and addr != label_addr:
+            raise ValueError(
+                "objdump label address %#x does not match "
+                "first instruction %#x" % (label_addr, addr))
         if expect is not None and addr != expect:
             raise ValueError("instruction addresses do not tile: %r" % line)
-        expect = addr + len(parsed[1].split(" "))
+        expect = addr + size
+        prev_full = size == 7
         out.append(parsed)
     return out
 
@@ -975,7 +1011,12 @@ def main(argv=()):
         _read_file(os.path.join(PACKET_DIR, NAME + ".objdump.txt"),
                    "objdump exhibit"),
         "objdump exhibit").splitlines()
-    strict = _strict_tuples(txt)
+    try:
+        strict = _strict_tuples(txt)
+    except ValueError as exc:
+        check("strict count", False, str(exc))
+        print("PASS count: %d, FAIL count: %d" % (len(passes), len(fails)))
+        return 1
     by_addr = {a: (mn, op) for a, _b, mn, op in strict}
 
     def jump_target(op):
