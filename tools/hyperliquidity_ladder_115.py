@@ -66,19 +66,10 @@ def _require_fields(obj, *names):
             raise ValueError("state is missing field %r" % name)
 
 
-def _mandatory_prefix(data, insn):
-    """F2/F3 (the last one) or else 66: the mandatory SSE prefix.
-
-    F2/F3 wins over 66 in either order: f2 66 0f 58 and 66 f2 0f 58 are
-    both addsd.  Re-read the prefix bytes so subclass forms key on the
-    prefix hardware would use.
-    """
-    mand, i = 0, insn.off
-    while data[i] in cpu.PREFIXES:
-        if data[i] in (0xF2, 0xF3) or data[i] == 0x66 and not mand:
-            mand = data[i]
-        i += 1
-    return mand
+def _mandatory_prefix(insn):
+    """The mandatory SSE prefix. F2/F3 wins over 66 in either order,
+    so f2 66 0f 58 and 66 f2 0f 58 are both addsd."""
+    return insn.rep or (0x66 if insn.wide16 else 0)
 
 
 class Machine(cpu.Machine):
@@ -108,7 +99,7 @@ class Machine(cpu.Machine):
         two = key[1] if len(key) == 2 else None
         reg = ((data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         dest = self.xmm[reg] if insn.modrm is not None else None
-        mand = _mandatory_prefix(data, insn)
+        mand = _mandatory_prefix(insn)
         # Forms below are selected by the mandatory prefix, not by
         # whichever of 66/F2/F3 merely appears: 66 0f 58 is addpd (not
         # modelled here), 66 f3 0f 28 is #UD, and so on.  Refuse

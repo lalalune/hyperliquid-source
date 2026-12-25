@@ -86,7 +86,7 @@ impl Exchange {
         &mut self,
         accounts: &mut AccountState,
         fill: &PerpFill,
-        settled: &SettledPerpFill,
+        applied: &AppliedPerpFill,
         sink: &mut impl OverflowSink,
     ) -> Result<(), OrderError> {
         if fill.price == 0 {
@@ -106,7 +106,7 @@ impl Exchange {
         };
         let extra = scale_fill_fee_component(fill.notional, scale, price);
         let raw = scale_fill_fee_component(fill.notional, 1., price);
-        for (side, charge) in fill.sides.iter().zip(settled.applied.fees.charges) {
+        for (side, charge) in fill.sides.iter().zip(applied.fees.charges) {
             if let Some(charge) = charge {
                 let secondary = match (charge.builder_amount, &side.builder) {
                     (Some(amount), Some(builder)) => {

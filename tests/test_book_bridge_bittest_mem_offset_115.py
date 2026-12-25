@@ -37,10 +37,15 @@ def decode(mod, hexbytes, va=0x1000):
     return mod.decode(lambda addr, count: code.ljust(16, b"\x90")[:count], va)
 
 
+def base(mod):
+    """Inside the heap, so that a negative bit offset stays in it."""
+    return mod.HEAP_BASE + 16
+
+
 class BitTestMemOffset(unittest.TestCase):
     def machine(self, mod, rcx):
         machine = mod.Machine(None)
-        machine.regs[mod.RAX] = mod.HEAP_BASE
+        machine.regs[mod.RAX] = base(mod)
         machine.regs[mod.RCX] = rcx
         return machine
 
@@ -49,36 +54,36 @@ class BitTestMemOffset(unittest.TestCase):
             # 48 0f ab 08: bts [rax], rcx ; rcx=65 -> byte rax+8 bit 1
             machine = self.machine(mod, 65)
             machine.step(decode(mod, "480fab08"))
-            self.assertEqual(machine.memory.read(mod.HEAP_BASE + 8, 1), 0x02)
-            self.assertEqual(machine.memory.read(mod.HEAP_BASE, 1), 0x00)
+            self.assertEqual(machine.memory.read(base(mod) + 8, 1), 0x02)
+            self.assertEqual(machine.memory.read(base(mod), 1), 0x00)
             self.assertFalse(machine.cf)
             # rcx=-1 -> byte rax-1 bit 7; CF reports the old bit
             machine = self.machine(mod, (1 << 64) - 1)
-            machine.memory.write(mod.HEAP_BASE - 1, 1, 0x80)
+            machine.memory.write(base(mod) - 1, 1, 0x80)
             machine.step(decode(mod, "480fab08"))
             self.assertTrue(machine.cf)
-            self.assertEqual(machine.memory.read(mod.HEAP_BASE - 1, 1), 0x80)
+            self.assertEqual(machine.memory.read(base(mod) - 1, 1), 0x80)
             # 32-bit form: 0f ab 08 with ecx=-8 -> byte rax-1 bit 0
             machine = self.machine(mod, 0xFFFFFFF8)
             machine.step(decode(mod, "0fab08"))
-            self.assertEqual(machine.memory.read(mod.HEAP_BASE - 1, 1), 0x01)
+            self.assertEqual(machine.memory.read(base(mod) - 1, 1), 0x01)
 
     def test_bt_btr_btc_memory_signed_bit_offset(self):
         for mod in MODULES:
             # 48 0f a3 08: bt [rax], rcx (rcx=65) reads rax+8, no write
             machine = self.machine(mod, 65)
-            machine.memory.write(mod.HEAP_BASE + 8, 1, 0x02)
+            machine.memory.write(base(mod) + 8, 1, 0x02)
             machine.step(decode(mod, "480fa308"))
             self.assertTrue(machine.cf)
-            self.assertEqual(machine.memory.read(mod.HEAP_BASE + 8, 1), 0x02)
+            self.assertEqual(machine.memory.read(base(mod) + 8, 1), 0x02)
             # 48 0f b3 08: btr [rax], rcx clears that bit only
             machine.step(decode(mod, "480fb308"))
             self.assertTrue(machine.cf)
-            self.assertEqual(machine.memory.read(mod.HEAP_BASE + 8, 1), 0x00)
+            self.assertEqual(machine.memory.read(base(mod) + 8, 1), 0x00)
             # 48 0f bb 08: btc [rax], rcx toggles it back on
             machine.step(decode(mod, "480fbb08"))
             self.assertFalse(machine.cf)
-            self.assertEqual(machine.memory.read(mod.HEAP_BASE + 8, 1), 0x02)
+            self.assertEqual(machine.memory.read(base(mod) + 8, 1), 0x02)
 
     def test_register_and_immediate_indices_stay_masked(self):
         for mod in MODULES:
@@ -103,7 +108,7 @@ class BitTestMemOffset(unittest.TestCase):
             # 48 0f ba 28 09: bts [rax], 9 -> byte rax+1 bit 1
             machine = self.machine(mod, 0)
             machine.step(decode(mod, "480fba2809"))
-            self.assertEqual(machine.memory.read(mod.HEAP_BASE + 1, 1), 0x02)
+            self.assertEqual(machine.memory.read(base(mod) + 1, 1), 0x02)
             # 0f ba /3 is not a bit-test form
             with self.assertRaises(mod.EvidenceError):
                 decode(mod, "480fbad801")

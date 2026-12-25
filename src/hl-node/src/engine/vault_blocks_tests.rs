@@ -16,13 +16,13 @@ use global_constants::ChainName;
 use super::{NodeBlock, NodeEngine};
 use crate::agents::Agents;
 use crate::block_actions::{ActionResult, encode_payload};
-use crate::user_vaults::trading_tests::{ISOLATED, ONE_MARKET, THREE_MARKETS, VECTORS, World, number, replay_with};
+use crate::user_vaults::trading_tests::{ISOLATED, LINKED, ONE_MARKET, THREE_MARKETS, VECTORS, World, number, replay_with};
 use node115_consensus::verification_primitives;
 
 fn body(world: &World, fields: &[&str]) -> Vec<u8> {
     let flag = |text: &str| [Some(false), Some(true), None][number::<usize>(text)];
     let action = match fields[0] {
-        "order" => {
+        "order" | "exit" => {
             let action = OrderAction::Order { orders: vec![world.order(fields)], grouping: Grouping::Na, builder: None };
             return action.encode(ContainerMode::Map).unwrap();
         }
@@ -68,7 +68,8 @@ fn swap(engine: &mut NodeEngine, world: &mut World) {
 
 /// Run an operation in a block of its own, then restart.
 fn run(dir: &Path, world: &mut World, fields: &[&str]) -> Option<String> {
-    if ["clock", "mark", "spot"].contains(&fields[0]) {
+    // Blocks accept no linked orders, so the links are made between blocks.
+    if ["clock", "mark", "spot", "group", "peers", "children"].contains(&fields[0]) {
         return world.run(fields);
     }
     let body = body(world, fields);
@@ -119,6 +120,7 @@ fn vaults_match_node_115_in_signed_blocks_with_a_restart_after_each() {
     for (vectors, markets, names) in [
         (VECTORS, ONE_MARKET, &["deposit", "spot", "orders", "both"][..]),
         (ISOLATED, THREE_MARKETS, &["lifecycle", "isolated_flag_long", "three_orders"]),
+        (LINKED, THREE_MARKETS, &["parent", "bracket", "exits_kept", "random_20"]),
     ] {
         for name in names {
             let named = |text: &str| text.starts_with(&format!("{name}\t"));
@@ -130,5 +132,5 @@ fn vaults_match_node_115_in_signed_blocks_with_a_restart_after_each() {
     }
     std::fs::remove_dir_all(&dir).unwrap();
     assert!(differs.is_empty(), "{}", differs.join("\n\n"));
-    assert_eq!(operations, 157);
+    assert_eq!(operations, 304);
 }
