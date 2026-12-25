@@ -6,6 +6,7 @@ use crate::perp_deploy::Market;
 use dex_registry::registry::{
     PerpDexSlot,
     asset::{AssetMetadata, AssetRecord},
+    funding::{FundingSetting, FundingValues},
     oracle::{Clearinghouse, OracleLane},
     tables::{IndexedMetadata, MarginTables},
 };
@@ -68,6 +69,12 @@ fn slot(pdi: usize, row: &Value, state: Hip3State) -> PerpDexSlot<Market> {
         flag: 0,
         decimals: 2,
     });
+    let mut funding = FundingValues::default();
+    for (setting, values) in FundingSetting::ALL.into_iter().zip(row["funding"].as_array().into_iter().flatten()) {
+        for pair in list(values) {
+            funding.insert(setting, number(&pair[0]), pair[1].as_f64().unwrap());
+        }
+    }
     PerpDexSlot {
         pdi: Pdi(pdi),
         metadata: DexMetadata::Hip3 {
@@ -91,7 +98,8 @@ fn slot(pdi: usize, row: &Value, state: Hip3State) -> PerpDexSlot<Market> {
                 overrides: None,
             },
             halted: Default::default(),
-            funding: Default::default(),
+            funding,
+            annotations: Default::default(),
         },
     }
 }
@@ -101,10 +109,6 @@ fn rows_are_written_as_node115_writes_them() {
     let state = new_state("info-rows");
     let mut compared = 0;
     for case in vectors() {
-        // This engine refuses the actions that fill the funding maps.
-        if list(&case["rows"]).any(|row| !row.is_null() && !row["funding"].as_array().unwrap().is_empty()) {
-            continue;
-        }
         let slots: Vec<_> =
             list(&case["rows"]).enumerate().skip(1).map(|(pdi, row)| slot(pdi, row, state)).collect();
         assert_eq!(perp_dexs_json(&deployed_dexs::rows(slots.iter())), case["perpDexs"], "{}", case["case"]);
@@ -114,7 +118,7 @@ fn rows_are_written_as_node115_writes_them() {
         }
         compared += 1;
     }
-    assert_eq!(compared, 9);
+    assert_eq!(compared, 10);
 }
 
 /// The rows of `RE-012-i11361-capped-perps`: Main with a stored set, and created DEXes with prices,
@@ -256,4 +260,21 @@ fn signed_blocks_change_the_replies_and_a_restart_keeps_them() {
     };
     let node = check(node);
     check(home.reopen(node));
+}
+
+/// Asks each request and compares the text of its reply.
+pub(super) fn replies(node: NodeEngine, wants: &[(&str, &str)]) -> NodeEngine {
+    let shared = Arc::new(RwLock::new(node));
+    for &(body, want) in wants {
+        let body: Value = serde_json::from_str(body).unwrap();
+        assert_eq!(ask(&shared, body.clone()), (200, want.to_owned()), "{body}");
+    }
+    Arc::into_inner(shared).unwrap().into_inner().unwrap()
+}
+
+pub(super) fn reply(node: NodeEngine, body: &str) -> String {
+    let shared = Arc::new(RwLock::new(node));
+    let (status, reply) = ask(&shared, serde_json::from_str(body).unwrap());
+    assert_eq!(status, 200, "{reply}");
+    reply
 }
