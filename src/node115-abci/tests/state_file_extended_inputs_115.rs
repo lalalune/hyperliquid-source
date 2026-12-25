@@ -17,7 +17,8 @@ use node115_abci::state::{
 const FILE: &[u8] =
     include_bytes!("../../../research/work-items/RE-012-i11358-pair23-A-named-inputs/named.rmp");
 
-const EXTENDED_EXCHANGE_SLOTS: [usize; 9] = [19, 21, 22, 34, 35, 36, 40, 49, 52];
+const EXTENDED_EXCHANGE_SLOTS: [usize; 10] = [19, 21, 22, 34, 35, 36, 40, 48, 49, 52];
+const EXTENDED_LOCUS_CHILDREN: [usize; 6] = [4, 7, 10, 11, 12, 15];
 
 fn mp_str(s: &str) -> Vec<u8> {
     let b = s.as_bytes();
@@ -152,12 +153,14 @@ fn time_leaf_bytes(text: &str) -> [u8; 12] {
 
 fn base_state_without_extended<'a>() -> StateFile<'a> {
     let mut state = read_state_file(FILE).unwrap();
-    // named.rmp places 0xc0 (nil) in all unexamined slots; clear the 9+1 extended
+    // named.rmp places 0xc0 (nil) in all unexamined slots; clear the 10+6 extended
     // fields to None so absent vs present semantics can be tested cleanly.
     for slot in EXTENDED_EXCHANGE_SLOTS {
         state.exchange.fields[slot] = None;
     }
-    state.locus.fields[4] = None;
+    for child in EXTENDED_LOCUS_CHILDREN {
+        state.locus.fields[child] = None;
+    }
     state
 }
 
@@ -184,7 +187,9 @@ fn named_rmp_nils_fail_closed_on_extended_while_absent_stays_none() {
     for slot in EXTENDED_EXCHANGE_SLOTS {
         assert!(ext_out.slots[slot].is_none());
     }
-    assert!(ext_out.locus[4].is_none());
+    for child in EXTENDED_LOCUS_CHILDREN {
+        assert!(ext_out.locus[child].is_none());
+    }
 }
 
 #[test]
@@ -195,6 +200,29 @@ fn empty_collections_emit_exact_node115_shapes() {
     let empty_hl = mp_map(&[(mp_str("spot_to_range"), mp_map(&[]))]);
     let empty_ms = mp_map(&[(mp_str("user_to_multi_sig_signers"), mp_map(&[]))]);
     let empty_sl = mp_map(&[]);
+    let empty_v48 = mp_map(&[(
+        mp_str("risk_free_rate"),
+        mp_map(&[
+            (mp_str("v"), mp_map(&[])),
+            (mp_str("m"), mp_nil()),
+            (
+                mp_str("b"),
+                mp_map(&[
+                    (mp_str("last_bucket"), mp_u64(0)),
+                    (mp_str("bucket_millis"), mp_u64(1000)),
+                ]),
+            ),
+        ]),
+    )]);
+    let empty_msc = mp_map(&[
+        (mp_str("apw"), mp_f64_bits(0)),
+        (mp_str("ape"), mp_bool(false)),
+        (mp_str("tse"), mp_bool(false)),
+        (mp_str("mts"), mp_u64(0)),
+        (mp_str("nts"), mp_u64(0)),
+        (mp_str("uts"), mp_map(&[])),
+        (mp_str("scri"), mp_bool(false)),
+    ]);
 
     state.exchange.fields[19] = Some(&empty_map);
     state.exchange.fields[21] = Some(&empty_map);
@@ -203,14 +231,20 @@ fn empty_collections_emit_exact_node115_shapes() {
     state.exchange.fields[35] = Some(&empty_ms);
     state.exchange.fields[36] = Some(&empty_map);
     state.exchange.fields[40] = Some(&empty_sl);
+    state.exchange.fields[48] = Some(&empty_v48);
     state.exchange.fields[49] = Some(&empty_map);
     state.exchange.fields[52] = Some(&empty_arr);
     state.locus.fields[4] = Some(&empty_arr);
+    state.locus.fields[7] = Some(&empty_map);
+    state.locus.fields[10] = Some(&empty_map);
+    state.locus.fields[11] = Some(&empty_arr);
+    state.locus.fields[12] = Some(&empty_map);
+    state.locus.fields[15] = Some(&empty_msc);
 
     let out = state.root_inputs_extended().unwrap();
-    assert_eq!(out.slots.iter().flatten().count(), 41);
-    assert_eq!(out.locus.iter().flatten().count(), 7);
-    // Slot 0 remains None because 9 Locus children are still unread.
+    assert_eq!(out.slots.iter().flatten().count(), 42);
+    assert_eq!(out.locus.iter().flatten().count(), 12);
+    // Slot 0 remains None because 4 Locus children (cls, scl, ftr, blp) remain unread.
     assert!(out.slots[0].is_none());
 
     let empty_map_node = branch([(2, word(0))]);
@@ -232,6 +266,18 @@ fn empty_collections_emit_exact_node115_shapes() {
             "slot {slot}"
         );
     }
+    // Slot 48: single-child struct wrapping [empty map, optional(None), guard(0, 1000)].
+    assert_eq!(
+        out.slots[48],
+        Some(CaptureSlot::Value(branch([(
+            0,
+            branch([
+                (0, empty_map_node.clone()),
+                (1, branch([(1, word(0))])),
+                (2, branch([(0, word(0)), (1, word(1000))])),
+            ]),
+        )])))
+    );
     // Slot 22: empty map + default ORDER_GUARD (10_512_000, 3_000).
     assert_eq!(
         out.slots[22],
@@ -245,8 +291,14 @@ fn empty_collections_emit_exact_node115_shapes() {
         out.slots[52],
         Some(CaptureSlot::Value(branch([(1, word(0))])))
     );
-    // Locus child 4 (`ust`): empty table -> [(2, word(0))].
-    assert_eq!(out.locus[4], Some(empty_map_node));
+    // Empty Locus maps/tables: ust (4), uaR (7), uac (11), vlt (12).
+    for child in [4, 7, 11, 12] {
+        assert_eq!(out.locus[child], Some(empty_map_node.clone()), "locus 0.{child}");
+    }
+    // Locus 10 (ctr) and 15 (msc) encode cleanly.
+    for child in [10, 15] {
+        assert!(!encode_reduction_node(out.locus[child].as_ref().unwrap()).unwrap().is_empty());
+    }
 }
 
 #[test]
@@ -594,7 +646,7 @@ fn populated_all_ten_extended_fields_match_independent_preimages() {
     );
 
     // Every projected node encodes cleanly via the #115 canonical encoder.
-    for slot in EXTENDED_EXCHANGE_SLOTS {
+    for slot in [19, 21, 22, 34, 35, 36, 40, 49, 52] {
         let Some(CaptureSlot::Value(node)) = &out.slots[slot] else {
             panic!("slot {slot} missing");
         };
@@ -815,6 +867,39 @@ fn corrupt_and_trailing_extended_fields_fail_closed() {
         assert_eq!(
             state.root_inputs_extended(),
             Err(InputError::UnsupportedField("ust"))
+        );
+    }
+
+    // Corrupt controls for slot 48 + Locus 7, 10, 11, 12, 15.
+    let bad_48 = mp_map(&[]);
+    let mut s48 = base_state_without_extended();
+    s48.exchange.fields[48] = Some(&bad_48);
+    assert_eq!(
+        s48.root_inputs_extended(),
+        Err(InputError::UnsupportedField("validator_l1_stream_tracker"))
+    );
+
+    let bad_uar = mp_map(&[(mp_addr_hex(&a1), mp_array(&[mp_str("NoSuchVariant")]))]);
+    let bad_ctr = mp_map(&[(mp_str("unknown"), mp_u64(1))]);
+    let bad_uac = mp_array(&[
+        mp_array(&[mp_addr_hex(&a1), mp_map(&[])]),
+        mp_array(&[mp_addr_hex(&a1), mp_map(&[])]),
+    ]);
+    let bad_vlt = mp_map(&[(mp_addr_hex(&a1), mp_map(&[]))]);
+    let bad_msc = mp_map(&[(mp_str("apw"), mp_u64(1))]);
+    for (idx, raw, name) in [
+        (7, bad_uar.as_slice(), "uaR"),
+        (10, bad_ctr.as_slice(), "ctr"),
+        (11, bad_uac.as_slice(), "uac"),
+        (12, bad_vlt.as_slice(), "vlt"),
+        (15, bad_msc.as_slice(), "msc"),
+    ] {
+        let mut s = base_state_without_extended();
+        s.locus.fields[idx] = Some(raw);
+        assert_eq!(
+            s.root_inputs_extended(),
+            Err(InputError::UnsupportedField(name)),
+            "locus 0.{idx} ({name}) must fail closed"
         );
     }
 }

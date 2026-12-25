@@ -16,7 +16,8 @@ use std::collections::BTreeMap;
 
 const NAMED_RMP: &[u8] =
     include_bytes!("../../../research/work-items/RE-012-i11358-pair23-A-named-inputs/named.rmp");
-const EXTENDED_SLOTS: [usize; 9] = [19, 21, 22, 34, 35, 36, 40, 49, 52];
+const EXTENDED_SLOTS: [usize; 10] = [19, 21, 22, 34, 35, 36, 40, 48, 49, 52];
+const EXTENDED_LOCUS: [usize; 6] = [4, 7, 10, 11, 12, 15];
 const HEIGHT: u64 = 30;
 
 fn mp_str(s: &str) -> Vec<u8> {
@@ -132,8 +133,35 @@ fn make_btreeset_leaf(keys: &[[u8; 20]]) -> Vec<u8> {
     node
 }
 
+fn make_uar_btreeset_leaf(entries: &[(u64, u64)]) -> Vec<u8> {
+    assert!((1..=11).contains(&entries.len()));
+    let mut node = vec![0u8; 0xc0];
+    for (i, &(tag, payload)) in entries.iter().enumerate() {
+        write_word(&mut node, i * 16, tag);
+        write_word(&mut node, i * 16 + 8, payload);
+    }
+    node[0xba..0xbc].copy_from_slice(&(entries.len() as u16).to_le_bytes());
+    node
+}
+
+fn write_ac_compact(buf: &mut [u8], base: usize, p: u64, m: u64, l: u64, l_upper: u64, m_grp: [u64; 5], b_grp: [u64; 5], c_grp: [u64; 5], s_n: u64, s_t: &str, t_n: u64, t_t: &str) {
+    write_word(buf, base, s_n);
+    write_time(buf, base + 8, s_t);
+    write_word(buf, base + 0x18, t_n);
+    write_time(buf, base + 0x18 + 8, t_t);
+    write_word(buf, base + 0x30, p);
+    write_word(buf, base + 0x38, m);
+    write_word(buf, base + 0x40, l);
+    write_word(buf, base + 0x48, l_upper);
+    for (g_off, grp) in [(0x50, m_grp), (0x78, b_grp), (0xa0, c_grp)] {
+        for (i, v) in grp.into_iter().enumerate() {
+            write_word(buf, base + g_off + i * 8, v);
+        }
+    }
+}
+
 #[test]
-fn populated_named_state_file_matches_compact_exchange_visitors_across_all_ten_slots() {
+fn populated_named_state_file_matches_compact_exchange_visitors_across_all_sixteen_slots() {
     let a1 = [0x10u8; 20];
     let a2 = [0x20u8; 20];
     let s1 = [0x51u8; 20];
@@ -342,6 +370,162 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_ten_s
         ]),
     ]);
 
+    let f48 = mp_map(&[(
+        mp_str("risk_free_rate"),
+        mp_map(&[
+            (
+                mp_str("v"),
+                mp_map(&[
+                    (
+                        mp_addr(&a1),
+                        mp_map(&[(mp_str("t"), mp_str(t1)), (mp_str("v"), mp_f64_bits(one_five))]),
+                    ),
+                    (
+                        mp_addr(&a2),
+                        mp_map(&[(mp_str("t"), mp_str(t2)), (mp_str("v"), mp_f64_bits(neg_zero))]),
+                    ),
+                ]),
+            ),
+            (mp_str("m"), mp_f64_bits(three_quarters)),
+            (
+                mp_str("b"),
+                mp_map(&[
+                    (mp_str("last_bucket"), mp_u64(42)),
+                    (mp_str("bucket_millis"), mp_u64(60_000)),
+                ]),
+            ),
+        ]),
+    )]);
+    let uar_rmp = mp_map(&[
+        (mp_addr(&a1), mp_array(&[])),
+        (
+            mp_addr(&a2),
+            mp_array(&[
+                mp_map(&[(mp_str("Perp"), mp_u64(7))]),
+                mp_map(&[(mp_str("Token"), mp_u64(99))]),
+                mp_str("ActivateUnifiedAccount"),
+                mp_str("AllBoleTokens"),
+            ]),
+        ),
+    ]);
+    let mp_liq = |t: u64, s: u64, c: u64, u: u64, l: u64| {
+        mp_map(&[
+            (mp_str("t"), mp_u64(t)),
+            (mp_str("s"), mp_u64(s)),
+            (mp_str("c"), mp_u64(c)),
+            (mp_str("u"), mp_u64(u)),
+            (mp_str("l"), mp_u64(l)),
+        ])
+    };
+    let mp_bc = |n: u64, t: &str| mp_map(&[(mp_str("n"), mp_u64(n)), (mp_str("t"), mp_str(t))]);
+    let ac1_rmp = mp_map(&[
+        (mp_str("p"), mp_u64(1)),
+        (mp_str("m"), mp_u64(2)),
+        (mp_str("l"), mp_u64(3)),
+        (mp_str("L"), mp_u64(4)),
+        (mp_str("M"), mp_liq(10, 11, 12, 13, 14)),
+        (mp_str("b"), mp_liq(20, 21, 22, 23, 24)),
+        (mp_str("c"), mp_liq(30, 31, 32, 33, 34)),
+        (mp_str("s"), mp_bc(77, t1)),
+        (mp_str("t"), mp_bc(88, t2)),
+    ]);
+    let ctr_rmp = mp_map(&[
+        (mp_str("tn"), mp_u64(100)),
+        (mp_str("vn"), mp_u64(101)),
+        (mp_str("tc"), mp_u64(102)),
+        (mp_str("sc"), mp_u64(103)),
+        (mp_str("to"), mp_u64(104)),
+        (mp_str("so"), mp_u64(105)),
+        (mp_str("ac"), ac1_rmp.clone()),
+        (mp_str("ad"), mp_u64(106)),
+    ]);
+    let uac_rmp = mp_array(&[
+        mp_array(&[mp_addr(&a2), ac1_rmp]),
+        mp_array(&[mp_addr(&a1), mp_map(&[])]),
+    ]);
+    let vlt_rmp = mp_map(&[
+        (
+            mp_addr(&a1),
+            mp_map(&[
+                (mp_str("name"), mp_str("alpha")),
+                (mp_str("description"), mp_str("")),
+                (mp_str("create_time"), mp_str(t1)),
+                (mp_str("vault_user"), mp_addr(&a1)),
+                (mp_str("leader"), mp_addr(&s1)),
+                (
+                    mp_str("user_states"),
+                    mp_map(&[(
+                        mp_addr(&s2),
+                        mp_map(&[
+                            (
+                                mp_str("o"),
+                                mp_map(&[
+                                    (mp_str("f"), mp_f64_bits(three_quarters)),
+                                    (mp_str("b"), mp_u64(500)),
+                                ]),
+                            ),
+                            (mp_str("n"), mp_i64(-25)),
+                            (mp_str("v"), mp_str(t1)),
+                            (mp_str("l"), mp_str(t2)),
+                        ]),
+                    )]),
+                ),
+                (mp_str("leader_commission"), mp_f64_bits(0.1f64.to_bits())),
+                (mp_str("is_closed"), mp_bool(false)),
+                (mp_str("lockup_duration"), mp_f64_bits(dur)),
+                (mp_str("allow_deposits"), mp_bool(true)),
+                (
+                    mp_str("relationship"),
+                    mp_map(&[
+                        (mp_str("type"), mp_str("parent")),
+                        (
+                            mp_str("data"),
+                            mp_map(&[(
+                                mp_str("childAddresses"),
+                                mp_array(&[mp_addr(&s2), mp_addr(&s1)]),
+                            )]),
+                        ),
+                    ]),
+                ),
+                (mp_str("always_close_on_withdraw"), mp_bool(true)),
+                (mp_str("s"), mp_str("U")),
+            ]),
+        ),
+        (
+            mp_addr(&a2),
+            mp_map(&[
+                (mp_str("name"), mp_str("beta")),
+                (mp_str("description"), mp_str("child vault")),
+                (mp_str("create_time"), mp_str(t2)),
+                (mp_str("vault_user"), mp_addr(&a2)),
+                (mp_str("leader"), mp_addr(&s2)),
+                (mp_str("user_states"), mp_map(&[])),
+                (mp_str("leader_commission"), mp_f64_bits(neg_zero)),
+                (mp_str("is_closed"), mp_bool(true)),
+                (mp_str("lockup_duration"), mp_f64_bits(0u64)),
+                (mp_str("allow_deposits"), mp_bool(false)),
+                (
+                    mp_str("relationship"),
+                    mp_map(&[(mp_str("type"), mp_str("child"))]),
+                ),
+                (mp_str("always_close_on_withdraw"), mp_bool(false)),
+                (mp_str("s"), mp_str("D")),
+            ]),
+        ),
+    ]);
+    let msc_rmp = mp_map(&[
+        (mp_str("apw"), mp_f64_bits(one_five)),
+        (mp_str("ape"), mp_bool(true)),
+        (mp_str("tse"), mp_bool(false)),
+        (mp_str("mts"), mp_u64(300)),
+        (mp_str("nts"), mp_u64(400)),
+        (
+            mp_str("uts"),
+            mp_map(&[(mp_addr(&a1), mp_u64(11)), (mp_addr(&a2), mp_u64(22))]),
+        ),
+        (mp_str("scri"), mp_bool(true)),
+    ]);
+
     let mut state = read_state_file(NAMED_RMP).unwrap();
     state.exchange.fields[19] = Some(&f19);
     state.exchange.fields[21] = Some(&f21);
@@ -350,19 +534,25 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_ten_s
     state.exchange.fields[35] = Some(&f35);
     state.exchange.fields[36] = Some(&f36);
     state.exchange.fields[40] = Some(&f40);
+    state.exchange.fields[48] = Some(&f48);
     state.exchange.fields[49] = Some(&f49);
     state.exchange.fields[52] = Some(&f52);
     state.locus.fields[4] = Some(&ust_rmp);
+    state.locus.fields[7] = Some(&uar_rmp);
+    state.locus.fields[10] = Some(&ctr_rmp);
+    state.locus.fields[11] = Some(&uac_rmp);
+    state.locus.fields[12] = Some(&vlt_rmp);
+    state.locus.fields[15] = Some(&msc_rmp);
 
     let named_report = Node115RootReport::from_state_file_extended(&state).unwrap();
     assert_eq!(named_report.source(), RootInputSource::NamedStateFile);
     assert_eq!(named_report.height(), HEIGHT);
-    // 41/59 Exchange slots present => 18 missing; 7/16 Locus children => 9 missing.
-    assert_eq!(named_report.missing_slots().count(), 18);
-    assert_eq!(named_report.missing_locus_children().count(), 9);
+    // 42/59 Exchange slots present => 17 missing; 12/16 Locus children => 4 missing.
+    assert_eq!(named_report.missing_slots().count(), 17);
+    assert_eq!(named_report.missing_locus_children().count(), 4);
     assert!(matches!(
         named_report.compute_state_root(),
-        Err(Node115RootError::MissingSlots(m)) if m.len() == 18
+        Err(Node115RootError::MissingSlots(m)) if m.len() == 17
     ));
 
     // --- 2. Materialize the EXACT SAME 10 slots in a #115 compact 0x42c8 Exchange image ---
@@ -542,12 +732,137 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_ten_s
     write_word(&mut image, 0x968 + 0x10, 2);
     write_word(&mut image, 0x968 + 0x30, 2);
 
+    // Slot 48 @ 0x37f0..0x3830 (opt tag +0, median +8, ring +16 stride 48, guard +48)
+    image[0x37f0..0x37f4].copy_from_slice(&1u32.to_le_bytes());
+    write_word(&mut image, 0x37f8, three_quarters);
+    let mut r48 = vec![0u8; 2 * 48];
+    r48[0..20].copy_from_slice(&a1);
+    write_word(&mut r48, 24, one_five);
+    write_time(&mut r48, 24 + 8, t1);
+    r48[48..68].copy_from_slice(&a2);
+    write_word(&mut r48, 48 + 24, neg_zero);
+    write_time(&mut r48, 48 + 24 + 8, t2);
+    allocs.insert(4800, r48);
+    write_ring_header(&mut image, 0x3800, 2, 4800, 0, 2);
+    write_word(&mut image, 0x3820, 60_000);
+    write_word(&mut image, 0x3828, 42);
+
+    // Locus child 7 `uaR` @ 0x9f8 (ring stride 48, value at +24: BTreeSet header)
+    allocs.insert(7001, make_uar_btreeset_leaf(&[(0, 7), (2, 99), (5, 0), (6, 0)]));
+    let mut r_uar = vec![0u8; 2 * 48];
+    r_uar[0..20].copy_from_slice(&a1);
+    // empty set
+    r_uar[48..68].copy_from_slice(&a2);
+    write_word(&mut r_uar, 48 + 24, 7001);
+    write_word(&mut r_uar, 48 + 24 + 8, 0);
+    write_word(&mut r_uar, 48 + 24 + 16, 4);
+    allocs.insert(7000, r_uar);
+    write_ring_header(&mut image, 0x9f8, 2, 7000, 0, 2);
+
+    // Locus child 10 `ctr` @ 0xa78..0xb78
+    write_ac_compact(
+        &mut image, 0xa78, 1, 2, 3, 4,
+        [10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34],
+        77, t1, 88, t2,
+    );
+    for (off, val) in [(0xc8, 100), (0xd0, 101), (0xd8, 102), (0xe0, 103), (0xe8, 104), (0xf0, 105), (0xf8, 106)] {
+        write_word(&mut image, 0xa78 + off, val);
+    }
+
+    // Locus child 11 `uac` @ 0x9b0 (dense rows stride 0xe8: ac +0..+0xc8, key +0xd0..+0xe4)
+    let mut r_uac = vec![0u8; 2 * 0xe8];
+    write_ac_compact(
+        &mut r_uac, 0, 1, 2, 3, 4,
+        [10, 11, 12, 13, 14], [20, 21, 22, 23, 24], [30, 31, 32, 33, 34],
+        77, t1, 88, t2,
+    );
+    r_uac[0xd0..0xe4].copy_from_slice(&a2);
+    write_ac_compact(
+        &mut r_uac, 0xe8, 0, 0, 0, 0,
+        [0; 5], [0; 5], [0; 5],
+        0, t_epoch, 0, t_epoch,
+    );
+    r_uac[0xe8 + 0xd0..0xe8 + 0xe4].copy_from_slice(&a1);
+    allocs.insert(1100, r_uac);
+    write_word(&mut image, 0x9b0 + 0x8, 1100);
+    write_word(&mut image, 0x9b0 + 0x10, 2);
+    write_word(&mut image, 0x9b0 + 0x30, 2);
+
+    // Locus child 12 `vlt` @ 0xa18 (ring stride 0xd0, key +0..+20, value 0xb8 at +0x18)
+    allocs.insert(1201, b"alpha".to_vec());
+    allocs.insert(1202, b"beta".to_vec());
+    allocs.insert(1203, b"child vault".to_vec());
+    allocs.insert(1204, make_btreeset_leaf(&[s1, s2]));
+    let mut f_row = vec![0u8; 0x48];
+    f_row[0..20].copy_from_slice(&s2);
+    write_word(&mut f_row, 0x18, three_quarters);
+    write_word(&mut f_row, 0x18 + 8, 500);
+    write_word(&mut f_row, 0x18 + 0x10, (-25i64) as u64);
+    write_time(&mut f_row, 0x18 + 0x18, t1);
+    write_time(&mut f_row, 0x18 + 0x24, t2);
+    allocs.insert(1205, f_row);
+
+    let mut r_vlt = vec![0u8; 2 * 0xd0];
+    // vault 0: a1
+    r_vlt[0..20].copy_from_slice(&a1);
+    let vb0 = 0x18;
+    write_word(&mut r_vlt, vb0, 2); // Parent
+    write_word(&mut r_vlt, vb0 + 8, 1204);
+    write_word(&mut r_vlt, vb0 + 16, 0);
+    write_word(&mut r_vlt, vb0 + 24, 2);
+    write_word(&mut r_vlt, vb0 + 0x20 + 8, 1201);
+    write_word(&mut r_vlt, vb0 + 0x20 + 16, 5);
+    write_ring_header(&mut r_vlt, vb0 + 0x50, 1, 1205, 0, 1);
+    write_word(&mut r_vlt, vb0 + 0x70, 0.1f64.to_bits());
+    write_word(&mut r_vlt, vb0 + 0x78, dur);
+    write_time(&mut r_vlt, vb0 + 0x80, t1);
+    r_vlt[vb0 + 0x8c..vb0 + 0xa0].copy_from_slice(&a1);
+    r_vlt[vb0 + 0xa0..vb0 + 0xb4].copy_from_slice(&s1);
+    r_vlt[vb0 + 0xb4] = 0;
+    r_vlt[vb0 + 0xb5] = 1;
+    r_vlt[vb0 + 0xb6] = 1;
+    r_vlt[vb0 + 0xb7] = 1; // VaultStatus::U
+    // vault 1: a2
+    r_vlt[0xd0..0xd0 + 20].copy_from_slice(&a2);
+    let vb1 = 0xd0 + 0x18;
+    write_word(&mut r_vlt, vb1, 1); // Child
+    write_word(&mut r_vlt, vb1 + 0x20 + 8, 1202);
+    write_word(&mut r_vlt, vb1 + 0x20 + 16, 4);
+    write_word(&mut r_vlt, vb1 + 0x38 + 8, 1203);
+    write_word(&mut r_vlt, vb1 + 0x38 + 16, 11);
+    write_word(&mut r_vlt, vb1 + 0x70, neg_zero);
+    write_word(&mut r_vlt, vb1 + 0x78, 0);
+    write_time(&mut r_vlt, vb1 + 0x80, t2);
+    r_vlt[vb1 + 0x8c..vb1 + 0xa0].copy_from_slice(&a2);
+    r_vlt[vb1 + 0xa0..vb1 + 0xb4].copy_from_slice(&s2);
+    r_vlt[vb1 + 0xb4] = 1;
+    r_vlt[vb1 + 0xb5] = 0;
+    r_vlt[vb1 + 0xb6] = 0;
+    r_vlt[vb1 + 0xb7] = 0; // VaultStatus::D
+    allocs.insert(1200, r_vlt);
+    write_ring_header(&mut image, 0xa18, 2, 1200, 0, 2);
+
+    // Locus child 15 `msc` @ 0xa38..0xa78
+    let mut r_uts = vec![0u8; 2 * 0x20];
+    r_uts[0..20].copy_from_slice(&a1);
+    write_word(&mut r_uts, 0x18, 11);
+    r_uts[0x20..0x20 + 20].copy_from_slice(&a2);
+    write_word(&mut r_uts, 0x20 + 0x18, 22);
+    allocs.insert(1500, r_uts);
+    write_ring_header(&mut image, 0xa38, 2, 1500, 0, 2);
+    write_word(&mut image, 0xa38 + 0x20, one_five);
+    write_word(&mut image, 0xa38 + 0x28, 300);
+    write_word(&mut image, 0xa38 + 0x30, 400);
+    image[0xa38 + 0x38] = 1;
+    image[0xa38 + 0x39] = 0;
+    image[0xa38 + 0x3a] = 1;
+
     let borrowed: BTreeMap<u64, &[u8]> = allocs.iter().map(|(k, v)| (*k, v.as_slice())).collect();
     let compact_report =
         Node115RootReport::from_compact_exchange_with_allocations(&image, HEIGHT, &borrowed)
             .unwrap();
 
-    // --- 3. Assert 100% EXACT ReductionNode & canonical byte equality across ALL 10 slots! ---
+    // --- 3. Assert 100% EXACT ReductionNode & canonical byte equality across ALL 16 slots! ---
     for slot in EXTENDED_SLOTS {
         let named_slot = named_report.slots().nth(slot).unwrap();
         let compact_slot = compact_report.slots().nth(slot).unwrap();
@@ -569,16 +884,24 @@ fn populated_named_state_file_matches_compact_exchange_visitors_across_all_ten_s
         );
     }
 
-    let named_ust = named_report.locus_children().nth(4).unwrap().capture.unwrap();
-    let compact_ust = compact_report
-        .locus_children()
-        .nth(4)
-        .unwrap()
-        .capture
-        .unwrap();
-    assert_eq!(named_ust, compact_ust, "Locus child 4 (ust) mismatch");
-    assert_eq!(
-        encode_reduction_node(named_ust).unwrap(),
-        encode_reduction_node(compact_ust).unwrap()
-    );
+    for child in EXTENDED_LOCUS {
+        let named_child = named_report.locus_children().nth(child).unwrap();
+        let compact_child = compact_report.locus_children().nth(child).unwrap();
+        let named_node = named_child
+            .capture
+            .unwrap_or_else(|| panic!("named locus 0.{child} ({}) missing", named_child.field));
+        let compact_node = compact_child
+            .capture
+            .unwrap_or_else(|| panic!("compact locus 0.{child} ({}) missing", compact_child.field));
+        assert_eq!(
+            named_node, compact_node,
+            "Locus child 0.{child} ({}) mismatch between named MessagePack and #115 compact visitor",
+            named_child.field
+        );
+        assert_eq!(
+            encode_reduction_node(named_node).unwrap(),
+            encode_reduction_node(compact_node).unwrap(),
+            "encoded bytes mismatch on Locus 0.{child}"
+        );
+    }
 }

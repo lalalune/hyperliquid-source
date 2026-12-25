@@ -6,6 +6,14 @@
 //! forms. No absent field is silently replaced with a zero, nil or empty set.
 
 use super::{
+    named_checkpoint_typed::{
+        LocusMisc, Restriction,
+        controls::{
+            AbstractionCounters, BucketCounter, ExchangeCounters, LiquidationCounters,
+            UserAbstractionCounters,
+        },
+        exchange::ValidatorL1StreamTracker,
+    },
     restore::{CheckpointPrefix as Prefix, CheckpointScalar as Number, DecoderInput},
     state_file::{EXCHANGE_FIELDS, LOCUS_FIELDS, Layout, StateFile},
     state_gas_auctions::{EXCHANGE_GAS_AUCTIONS, GasAuction, read_gas_auctions},
@@ -13,14 +21,15 @@ use super::{
     state_maps::{
         EXCHANGE_USER_MAPS, EvmUserState, ScheduledCancel, StakingLink, UserMap, UserMaps, Wei,
     },
-    state_records::{BackstopMode, read_records},
-    state_scalars::{EXCHANGE_SCALARS, Scalar, read_scalars},
+    state_records::{BackstopMode, Value, read_records},
+    state_scalars::{Cursor, EXCHANGE_SCALARS, Scalar, read_scalars},
     state_times::{EXCHANGE_TIMES, decode_time, read_times},
     state_trackers::{
         EXCHANGE_TRACKERS, Hyperliquidity, MultiSigSigners, OracleSnapshot, ReserveAccumulator,
         Spot, Trackers,
     },
     state_ust::{LOCUS_UST, Side, Ust},
+    state_vaults::{VaultLockups, VaultRelationship, VaultStatus},
 };
 use crate::abci_hash::{
     Blake3Hasher, CaptureSlot, ROOT_CAPTURE_SLOT_COUNT, ReductionNode as Node, ReductionRow,
@@ -638,6 +647,270 @@ fn project_locus_ust(ust: &Ust) -> Node {
     opt_group([keys.finish(), values, Some(word(count))])
 }
 
+fn decode_exact<T: Value>(bytes: &[u8]) -> Option<T> {
+    let mut cursor = Cursor { bytes, at: 0 };
+    let val = T::read(&mut cursor, None).ok()?;
+    (cursor.at == bytes.len()).then_some(val)
+}
+
+fn append_str(stream: &mut Stream, text: &str) {
+    stream.word(text.len() as u64);
+    if !text.is_empty() {
+        stream.append(text.as_bytes());
+    }
+}
+
+// Slot 48: #115 0x3b84a10 -> 0x364cba0 (time before raw word, optional median, guard).
+fn project_validator_l1_stream_tracker(t: &ValidatorL1StreamTracker) -> Node {
+    let rfr = &t.risk_free_rate;
+    let map = project_user_map(&rfr.values, |entries| {
+        let mut times = Stream::new();
+        let mut words = Stream::new();
+        for lv in entries {
+            times.time(lv.time);
+            words.word(lv.value.0);
+        }
+        opt_group([times.finish(), words.finish()])
+    });
+    let child = opt_group([
+        Some(map),
+        Some(optional(rfr.median.map(|f| word(f.0)))),
+        Some(guard(rfr.bucket)),
+    ]);
+    opt_group([Some(child)])
+}
+
+// Locus child 7 `uaR`: #115 0x3c52840 -> 0x4510ac0 -> 0x3b82f10.
+fn project_locus_uar(map: &UserMap<BTreeSet<Restriction>>) -> Node {
+    project_user_map(map, |entries| {
+        let mut payloads = [Stream::new(), Stream::new(), Stream::new(), Stream::new()];
+        let mut tags = Stream::new();
+        let mut counts = Stream::new();
+        for set in entries {
+            for r in set {
+                match *r {
+                    Restriction::Perp(v) => {
+                        payloads[0].word(v);
+                        tags.word(0);
+                    }
+                    Restriction::Spot(v) => {
+                        payloads[1].word(v);
+                        tags.word(1);
+                    }
+                    Restriction::Token(v) => {
+                        payloads[2].word(v);
+                        tags.word(2);
+                    }
+                    Restriction::Pdi(v) => {
+                        payloads[3].word(v);
+                        tags.word(3);
+                    }
+                    Restriction::ActivateDexAbstraction => tags.word(4),
+                    Restriction::ActivateUnifiedAccount => tags.word(5),
+                    Restriction::AllBoleTokens => tags.word(6),
+                }
+            }
+            counts.word(set.len() as u64);
+        }
+        let [p0, p1, p2, p3] = payloads.map(Stream::finish);
+        let enums = tags.finish().map(|t| opt_group([p0, p1, p2, p3, Some(t)]));
+        opt_group([enums, counts.finish()])
+    })
+}
+
+fn project_liq_counters(g: &LiquidationCounters) -> Node {
+    group([word(g.t), word(g.s), word(g.c), word(g.u), word(g.l)])
+}
+
+fn project_bucket_counter(b: &BucketCounter) -> Node {
+    group([word(b.n), clock(b.t)])
+}
+
+fn project_abstraction_counters(ac: &AbstractionCounters) -> Node {
+    group([
+        word(ac.p),
+        word(ac.m),
+        word(ac.l),
+        word(ac.l_upper),
+        project_liq_counters(&ac.m_upper),
+        project_liq_counters(&ac.b),
+        project_liq_counters(&ac.c),
+        project_bucket_counter(&ac.s),
+        project_bucket_counter(&ac.t),
+    ])
+}
+
+// Locus child 10 `ctr`: #115 0x3d2e000 -> 0x3b83280.
+fn project_locus_ctr(c: &ExchangeCounters) -> Node {
+    group([
+        word(c.tn),
+        word(c.vn),
+        word(c.tc),
+        word(c.sc),
+        word(c.to),
+        word(c.so),
+        project_abstraction_counters(&c.ac),
+        word(c.ad),
+    ])
+}
+
+// Locus child 11 `uac`: #115 0x46a5870 -> 0x3b83280 (insertion order).
+fn project_locus_uac(uac: &UserAbstractionCounters) -> Node {
+    let count = uac.0.len() as u64;
+    let mut keys = Stream::new();
+    let values = if uac.0.is_empty() {
+        None
+    } else {
+        let mut words: [Stream; 4] = std::array::from_fn(|_| Stream::new());
+        let mut groups: [[Stream; 5]; 3] =
+            std::array::from_fn(|_| std::array::from_fn(|_| Stream::new()));
+        let mut stamps: [(Stream, Stream); 2] =
+            std::array::from_fn(|_| (Stream::new(), Stream::new()));
+        for (user, ac) in &uac.0 {
+            keys.append(&user.0);
+            for (s, v) in words.iter_mut().zip([ac.p, ac.m, ac.l, ac.l_upper]) {
+                s.word(v);
+            }
+            for (gs, lc) in groups.iter_mut().zip([&ac.m_upper, &ac.b, &ac.c]) {
+                for (s, v) in gs.iter_mut().zip([lc.t, lc.s, lc.c, lc.u, lc.l]) {
+                    s.word(v);
+                }
+            }
+            for ((ns, ts), bc) in stamps.iter_mut().zip([&ac.s, &ac.t]) {
+                ns.word(bc.n);
+                ts.time(bc.t);
+            }
+        }
+        let w = words.into_iter().map(Stream::finish);
+        let g = groups
+            .into_iter()
+            .map(|row| Some(opt_group(row.into_iter().map(Stream::finish))));
+        let st = stamps
+            .into_iter()
+            .map(|(n, t)| Some(opt_group([n.finish(), t.finish()])));
+        Some(opt_group(w.chain(g).chain(st)))
+    };
+    opt_group([keys.finish(), values, Some(word(count))])
+}
+
+// Locus child 12 `vlt`: #115 0x3c64570 -> 0x44e6290.
+fn project_locus_vlt(map: &UserMap<VaultLockups>) -> Node {
+    project_user_map(map, |entries| {
+        let mut name = Stream::new();
+        let mut description = Stream::new();
+        let mut create_time = Stream::new();
+        let mut vault_user = Stream::new();
+        let mut leader = Stream::new();
+        let mut f_keys = Stream::new();
+        let mut f_ownership = Stream::new();
+        let mut f_shares = Stream::new();
+        let mut f_ledger = Stream::new();
+        let mut f_entry = Stream::new();
+        let mut f_deposit = Stream::new();
+        let mut f_counts = Stream::new();
+        let mut commission = Stream::new();
+        let mut is_closed = Stream::new();
+        let mut lockup = Stream::new();
+        let mut allow_deposits = Stream::new();
+        let mut rel_members = Stream::new();
+        let mut rel_counts = Stream::new();
+        let mut rel_parents = false;
+        let mut rel_tags = Stream::new();
+        let mut always_close = Stream::new();
+        let mut status = Stream::new();
+
+        for v in entries {
+            append_str(&mut name, &v.name);
+            append_str(&mut description, &v.description);
+            create_time.time(v.create_time);
+            vault_user.append(&v.vault_user.0);
+            leader.append(&v.leader.0);
+            for (fu, fc) in &v.user_states {
+                f_keys.append(&fu.0);
+                f_ownership.word(fc.ownership.fraction.0);
+                f_shares.word(fc.ownership.basis.0);
+                f_ledger.append(&fc.net_ledger_change.0.to_le_bytes());
+                f_entry.time(fc.vault_entry_time);
+                f_deposit.time(fc.last_deposit_time);
+            }
+            f_counts.word(v.user_states.len() as u64);
+            commission.word(v.leader_commission.0);
+            is_closed.append(&[u8::from(v.is_closed)]);
+            lockup.word(v.lockup_duration.0);
+            allow_deposits.append(&[u8::from(v.allow_deposits)]);
+            match &v.relationship {
+                VaultRelationship::Normal => rel_tags.word(0),
+                VaultRelationship::Child => rel_tags.word(1),
+                VaultRelationship::Parent { child_addresses } => {
+                    for c in child_addresses {
+                        rel_members.append(&c.0);
+                    }
+                    rel_counts.word(child_addresses.len() as u64);
+                    rel_parents = true;
+                    rel_tags.word(2);
+                }
+            }
+            always_close.append(&[u8::from(v.always_close_on_withdraw)]);
+            status.word(match v.status {
+                VaultStatus::D => 0,
+                VaultStatus::U => 1,
+            });
+        }
+
+        let fk = f_keys.finish();
+        let fv = fk.is_some().then(|| {
+            opt_group([
+                Some(opt_group([
+                    f_ownership.finish(),
+                    with_unit(f_shares.finish()),
+                ])),
+                with_unit(f_ledger.finish()),
+                f_entry.finish(),
+                f_deposit.finish(),
+            ])
+        });
+        let followers = opt_group([fk, fv, f_counts.finish()]);
+        let rel_set = rel_parents.then(|| opt_group([rel_members.finish(), rel_counts.finish()]));
+        let relationship = opt_group([rel_set, rel_tags.finish()]);
+
+        opt_group([
+            name.finish(),
+            description.finish(),
+            create_time.finish(),
+            vault_user.finish(),
+            leader.finish(),
+            Some(followers),
+            commission.finish(),
+            is_closed.finish(),
+            lockup.finish(),
+            allow_deposits.finish(),
+            Some(relationship),
+            always_close.finish(),
+            Some(opt_group([status.finish()])),
+        ])
+    })
+}
+
+// Locus child 15 `msc`: #115 0x3d24cb0 -> 0x3c57ad0.
+fn project_locus_msc(m: &LocusMisc) -> Node {
+    let uts = project_user_map(&m.uts, |entries| {
+        let mut s = Stream::new();
+        for &v in entries {
+            s.word(v);
+        }
+        s.finish().expect("non-empty uts map")
+    });
+    group([
+        word(m.apw.0),
+        leaf(&[u8::from(m.ape)]),
+        leaf(&[u8::from(m.tse)]),
+        word(m.mts),
+        word(m.nts),
+        uts,
+        leaf(&[u8::from(m.scri)]),
+    ])
+}
+
 impl StateFile<'_> {
     /// Project a named checkpoint into the established raw captures.
     /// A refused known value aborts the projection. Unread fields stay
@@ -768,9 +1041,10 @@ impl StateFile<'_> {
         })
     }
 
-    /// Extended projection covering the 32 base Exchange slots + 9 additional
-    /// recovered Exchange slots (19, 21, 22, 34, 35, 36, 40, 49, 52 => 41/59)
-    /// and the 6 base Locus children + Locus child 4 `ust` (7/16).
+    /// Extended projection covering the 32 base Exchange slots + 10 additional
+    /// recovered Exchange slots (19, 21, 22, 34, 35, 36, 40, 48, 49, 52 => 42/59)
+    /// and the 6 base Locus children + 6 additional Locus children
+    /// (4 `ust`, 7 `uaR`, 10 `ctr`, 11 `uac`, 12 `vlt`, 15 `msc` => 12/16).
     ///
     /// Absent fields remain `None` (never synthesized as empty). Any present
     /// field with an invalid encoding or trailing bytes fails closed with
@@ -831,6 +1105,13 @@ impl StateFile<'_> {
         if let Some(oh) = &trackers.oh {
             out.slots[52] = Some(CaptureSlot::Value(project_oh(oh)));
         }
+        if let Some(bytes) = self.exchange.fields[48] {
+            let tracker: ValidatorL1StreamTracker =
+                decode_exact(bytes).ok_or(unsupported(EXCHANGE_FIELDS[48]))?;
+            out.slots[48] = Some(CaptureSlot::Value(project_validator_l1_stream_tracker(
+                &tracker,
+            )));
+        }
 
         if let Some(bytes) = self.locus.fields[LOCUS_UST] {
             let (ust, used) =
@@ -839,6 +1120,30 @@ impl StateFile<'_> {
                 return Err(unsupported(LOCUS_FIELDS[LOCUS_UST]));
             }
             out.locus[LOCUS_UST] = Some(project_locus_ust(&ust));
+        }
+        if let Some(bytes) = self.locus.fields[7] {
+            let uar: UserMap<BTreeSet<Restriction>> =
+                decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[7]))?;
+            out.locus[7] = Some(project_locus_uar(&uar));
+        }
+        if let Some(bytes) = self.locus.fields[10] {
+            let ctr: ExchangeCounters =
+                decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[10]))?;
+            out.locus[10] = Some(project_locus_ctr(&ctr));
+        }
+        if let Some(bytes) = self.locus.fields[11] {
+            let uac: UserAbstractionCounters =
+                decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[11]))?;
+            out.locus[11] = Some(project_locus_uac(&uac));
+        }
+        if let Some(bytes) = self.locus.fields[12] {
+            let vlt: UserMap<VaultLockups> =
+                decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[12]))?;
+            out.locus[12] = Some(project_locus_vlt(&vlt));
+        }
+        if let Some(bytes) = self.locus.fields[15] {
+            let msc: LocusMisc = decode_exact(bytes).ok_or(unsupported(LOCUS_FIELDS[15]))?;
+            out.locus[15] = Some(project_locus_msc(&msc));
         }
 
         Ok(out)
