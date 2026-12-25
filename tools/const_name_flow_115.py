@@ -392,6 +392,11 @@ def decode(read, va):
             return finish("shufps", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x50 and opsize:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
+            return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -883,6 +888,9 @@ class Machine:
             self.cf = self.of = not -SIGN[width] <= product < SIGN[width]
         elif op == "jmp":
             return row.target
+        elif op == "movmskpd":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
@@ -1839,9 +1847,9 @@ class Lcg:
         return self.next() % count
 
 
-PAD = (b"", b" ", b"\n", b"\t\r", " ".encode(), "　".encode(), " ".encode(), "\u0085".encode(), b" \n ",
+PAD = (b"", b" ", b"\n", b"\t\r", " ".encode(), "　".encode(), " ".encode(), "^E".encode(), b" \n ",
        " ".encode(), b"\x0b", b"\x0c", "  ".encode())
-CHAR_POOL = ("a", "Z", "0", " ", "\t", "\n", "\x0b", "\x1f", "\x7f", "\x80", "\x84", "\u0085", " ", "¡", "ᙿ", " ",
+CHAR_POOL = ("a", "Z", "0", " ", "\t", "\n", "\x0b", "\x1f", "\x7f", "\x80", "\x84", "^E", " ", "¡", "ᙿ", " ",
              "ᚁ", "᠎", "῿", " ", " ", "​", "‧", " ", " ", "‪", " ", "‰",
              "⁞", " ", "⁠", "⿿", "　", "、", "﻿", "\U00010000", "\U0001f600", "\U0010ffff", "é")
 

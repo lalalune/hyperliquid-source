@@ -407,6 +407,11 @@ def decode(read, va):
         pos += 1
         if two == 0x0B:
             return finish("ud2")
+        if two == 0x50 and opsize:
+            reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("movmskpd memory operand at %#x" % va)
+            return finish("movmskpd", ("r", reg), rm, 4)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -834,6 +839,9 @@ class Machine:
             return self.pop()
         elif op == "jmp":
             return row.target
+        elif op == "movmskpd":
+            value = self.xmm[row.b[1]]
+            self.put(row.a, 4, int(bool(value >> 63 & 1)) | int(bool(value >> 127 & 1)) << 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
