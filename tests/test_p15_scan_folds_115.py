@@ -44,7 +44,14 @@ class ScanFolds(unittest.TestCase):
         self.assertFalse(result["relocation_qualified"])
 
     def test_registered_windows_are_the_records(self):
-        self.assertEqual(self.windows, check.windows(self.records))
+        exp_wins = check.windows(self.records)
+        self.assertEqual(len(self.windows), len(exp_wins))
+        for lw, ew in zip(self.windows, exp_wins):
+            self.assertEqual((lw["start"], lw["end"], lw["target_body_sha256"]), (ew["start"], ew["end"], ew["target_body_sha256"]))
+            cur = lw
+            while cur.get("evidence") != ew["evidence"] and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, ew)
 
     def test_evidence_digests_are_pinned(self):
         pinned = json.loads(check.INDEX.read_text())["evidence_sha256"]

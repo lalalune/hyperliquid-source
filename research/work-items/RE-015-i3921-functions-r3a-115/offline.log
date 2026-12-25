@@ -1,0 +1,13 @@
+$ python3 -B verify.py --rebuild --controls
+rebuilt 1 bodies equal to bodies.bin
+0x2b7cdb0 742 bytes 706 raw equal 9 fields 0 lsda
+verified 1 functions 742 bytes
+controls rejected: 6 not applicable: 3
+exit 0
+$ python3 -B near.py
+0x297b8c0 node 653 bytes 148 instructions; built 653 bytes 148 instructions; 3 differing runs, 4 node and 4 built instructions in them; unwind equal ; exception table equal
+0x297bfa0 node 1160 bytes 237 instructions; built 1181 bytes 239 instructions; 40 differing runs, 88 node and 90 built instructions in them; unwind different ; exception table different
+0x297bcb0 node 747 bytes 168 instructions; built 733 bytes 163 instructions; 11 differing runs, 17 node and 12 built instructions in them; unwind different ; exception table different
+0x2b7cdb0 node 742 bytes 182 instructions; built 742 bytes 182 instructions; 0 differing runs, 0 node and 0 built instructions in them; unwind equal ; exception table equal
+0x2b7ca30 node 893 bytes 170 instructions; built 877 bytes 171 instructions; 32 differing runs, 99 node and 100 built instructions in them; unwind different ; exception table different
+exit 0

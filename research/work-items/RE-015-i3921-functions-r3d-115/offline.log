@@ -1,0 +1,33 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-functions-r3d-115/verify.py --rebuild --controls
+rebuilt 1 bodies equal to bodies.bin
+0x2ed6590 888 bytes 832 raw equal 15 fields 28 lsda
+verified 1 functions 888 bytes
+controls rejected: 7 not applicable: 2
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-functions-r3d-115/near.py
+0x2370ff0 (tables, 8 units) node 1262 bytes 262 instructions; built 1262 bytes 262 instructions; 7 differing runs, 13 node and 13 built instructions in them; unwind equal ; exception table equal
+  fixed bytes that differ: 267
+  at +0x178: node "-", built "mov QWORD PTR [rax],rbp ; movaps xmm0,XMMWORD PTR [rsp+0xd0] ; movups XMMWORD PTR [rax+0x8],xmm0"
+  at +0x184: node "movaps xmm0,XMMWORD PTR [rsp+0xd0] ; movups XMMWORD PTR [r14+0x8],xmm0", built "mov QWORD PTR [r14+0x20],r12 ; mov QWORD PTR [r14+0x28],r13"
+0x2370ff0 (tables, 16 units) node 1262 bytes 262 instructions; built 1778 bytes 368 instructions; 45 differing runs, 132 node and 238 built instructions in them; unwind different ; exception table different
+  at +0xa: node "sub rsp,0x1c8", built "sub rsp,0x1b8"
+  at +0x14: node "mov QWORD PTR [rsp+0x28],rdi", built "mov QWORD PTR [rsp+0x88],rdi"
+0x2c80a40 (tables, 16 units) node 1401 bytes 281 instructions; built 1360 bytes 282 instructions; 53 differing runs, 162 node and 163 built instructions in them; unwind different ; exception table different
+  at +0xa: node "sub rsp,0x238", built "sub rsp,0x178"
+  at +0x1b: node "mov r13,QWORD PTR [rdx] ; lea r14,[rsp+0x198]", built "mov r15,QWORD PTR [rdx] ; lea r14,[rsp+0x90]"
+0x2a37270 (r2a harness) node 2891 bytes 591 instructions; built 2891 bytes 591 instructions; 2 differing runs, 1 node and 1 built instructions in them; unwind equal ; exception table equal
+  fixed bytes that differ: 15
+  at +0x174: node "-", built "movapd XMMWORD PTR [rsp+0x40],xmm0"
+  at +0x17e: node "movapd XMMWORD PTR [rsp+0x40],xmm0", built "-"
+0x2a57250 (r2c harness) node 3554 bytes 717 instructions; built 3554 bytes 717 instructions; 4 differing runs, 2 node and 2 built instructions in them; unwind equal ; exception table equal
+  fixed bytes that differ: 15
+  at +0x31a: node "-", built "xor r11d,r11d"
+  at +0x31c: node "xor r11d,r11d", built "-"
+exit 0
+$ python3 -B research/work-items/RE-015-i3921-functions-r3d-115/verify.py
+0x2ed6590 888 bytes 832 raw equal 15 fields 28 lsda
+verified 1 functions 888 bytes
+exit 0

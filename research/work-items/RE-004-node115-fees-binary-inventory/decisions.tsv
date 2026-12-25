@@ -47,6 +47,7 @@ start	decision	reason	checks
 0x2d42b30	other:orderbook	writer of SubBuilder, which #115 reads and writes only inside OrderBuilderInfo (RE-001-node115-four-list-owner-moves)	name:SubBuilder
 0x2d42ce0	other:orderbook	writer of SubBuilder, which #115 reads and writes only inside OrderBuilderInfo (RE-001-node115-four-list-owner-moves)	name:SubBuilder
 0x2d48450	other:orderbook	moved to orderbook by RE-001-node115-four-list-owner-moves: Debug text of OrderBuilderInfo; its copy 0x5940be0 is registered under orderbook [tested: name:OrderBuilderInfo]	name:OrderBuilderInfo
+0x2ed6590	fees	turns the fee schedule of FeeTracker (vip, maker and staking rows, base rates, referral share) into the one of the replies; its only caller is 0x297b000 (RE-004-i3913-fees-callee-owner-evidence)	callers:0x297b000
 0x2ed8ec0	library	serde_json SerializeStruct::serialize_field with a constant key (tiers): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
 0x2ed8f00	library	serde_json SerializeStruct::serialize_field with a constant key (activeStakingDiscount): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	
 0x2ed8f40	library	serde_json SerializeStruct::serialize_field with a constant key (stakingLink): names a field, no type; copies of the 55-byte body called by bridge and staking writers are library as well	

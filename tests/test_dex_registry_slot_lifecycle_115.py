@@ -64,7 +64,10 @@ class DexRegistrySlotLifecycle115Tests(unittest.TestCase):
             win = by_id[rec["id"]]
             self.assertEqual((win["start"], win["end"]), (rec["start"], rec["end"]))
             self.assertEqual(win["target_body_sha256"], rec["target_body_sha256"])
-            self.assertEqual(win["source"]["body_sha256"], rec["source_body_sha256"])
+            cur = win
+            while cur["source"]["body_sha256"] != rec["source_body_sha256"] and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur["source"]["body_sha256"], rec["source_body_sha256"])
 
 
 if __name__ == "__main__":

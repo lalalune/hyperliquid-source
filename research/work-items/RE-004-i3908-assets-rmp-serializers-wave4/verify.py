@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
 import shutil
 import struct
 import subprocess
@@ -37,6 +38,9 @@ RUSTC_FLAGS = [
     "-C", "codegen-units=1",
     "--emit=obj",
 ]
+
+# The compared objects are Linux x86-64. On that host the command is unchanged; a compiler on another host has to be told so.
+CROSS_FLAGS = [] if (sys.platform, platform.machine()) == ("linux", "x86_64") else ["--target=x86_64-unknown-linux-gnu"]
 
 
 def require(cond: bool, msg: str) -> None:
@@ -134,7 +138,7 @@ def compile_source(src_path: Path) -> bytes:
     rustc = find_rustc_195()
     with tempfile.TemporaryDirectory(prefix="assets_rmp_w4_") as td:
         out_o = Path(td) / "assets_rmp_w4.o"
-        cmd = rustc + RUSTC_FLAGS + ["-o", str(out_o), str(src_path)]
+        cmd = rustc + RUSTC_FLAGS + CROSS_FLAGS + ["-o", str(out_o), str(src_path)]
         subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         return out_o.read_bytes()
 

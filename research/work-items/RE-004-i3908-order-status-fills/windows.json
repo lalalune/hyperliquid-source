@@ -1,0 +1,280 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-order-status-fills",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "3c9cdaf7f784aff3dcbdd1d31ad806482f8ff8f347e4399b3dcb4b03829d761b",
+ "windows": [
+  {
+   "id": "node115-i3908-order-status-perp-2d3abc0",
+   "label": "Perp order status: total size and average price of the fills, or resting (0x2d3abc0)",
+   "component": "assets",
+   "target": "node115",
+   "start": 47426496,
+   "end": 47427239,
+   "target_body_sha256": "f9cccb39f238c21344028ac8b06f6b30d85ae10ea9158b8edaa01eefbddfd3e0",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-order-status-fills/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 743,
+    "body_sha256": "6ddb27bc5c311288019749acaf9aa13d0006882477de7843c24772b1404164ad"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-order-status-fills/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-order-status-fills/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-i3908-order-status-spot-2d3aeb0",
+   "label": "Spot order status: total size and average price of the fills, or resting (0x2d3aeb0)",
+   "component": "assets",
+   "target": "node115",
+   "start": 47427248,
+   "end": 47428011,
+   "target_body_sha256": "c89da540f9a9e0df875bfe156da3130ec45a5097d47b54b13f2eea09489269d0",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-order-status-fills/bodies.bin",
+    "encoding": "binary",
+    "offset": 743,
+    "length": 763,
+    "body_sha256": "73ae307dfaa805abc25a51918cff654a12a99b6407cd04e11d469f2118ded59b"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-order-status-fills/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-order-status-fills/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 142,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 279,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN10hl_qa_qtys14quantity_alert17h6168c108216c0209E"
+   },
+   {
+    "offset": 286,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 363,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.2"
+   },
+   {
+    "offset": 389,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN10hl_qa_qtys14quantity_alert17h6168c108216c0209E"
+   },
+   {
+    "offset": 396,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 572,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI0_0"
+   },
+   {
+    "offset": 584,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI0_1"
+   },
+   {
+    "offset": 610,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8hl_qa_l15fills5POW1017h9fb4bb4c48518593E"
+   },
+   {
+    "offset": 647,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8hl_qa_l16powers10SIZE_POW1017h960b827afcb33579E"
+   },
+   {
+    "offset": 720,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.db41b9d7e1bcfd2b812de093c59615a4.1"
+   },
+   {
+    "offset": 726,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 733,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.db41b9d7e1bcfd2b812de093c59615a4.2"
+   },
+   {
+    "offset": 739,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+   }
+  ],
+  [
+   {
+    "offset": 225,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI1_0"
+   },
+   {
+    "offset": 237,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI1_1"
+   },
+   {
+    "offset": 263,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8hl_qa_l15fills5POW1017h9fb4bb4c48518593E"
+   },
+   {
+    "offset": 300,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8hl_qa_l16powers10SIZE_POW1017h960b827afcb33579E"
+   },
+   {
+    "offset": 345,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 471,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN10hl_qa_qtys14quantity_alert17h6168c108216c0209E"
+   },
+   {
+    "offset": 478,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 555,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.2"
+   },
+   {
+    "offset": 581,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN10hl_qa_qtys14quantity_alert17h6168c108216c0209E"
+   },
+   {
+    "offset": 588,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 721,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.c828c939e9d5d9c028c9423fefa6d3d9.1"
+   },
+   {
+    "offset": 733,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   },
+   {
+    "offset": 740,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.c828c939e9d5d9c028c9423fefa6d3d9.2"
+   },
+   {
+    "offset": 746,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 753,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.c828c939e9d5d9c028c9423fefa6d3d9.3"
+   },
+   {
+    "offset": 759,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  687,
+  699
+ ]
+}

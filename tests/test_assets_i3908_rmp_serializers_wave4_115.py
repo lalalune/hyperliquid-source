@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import platform
 import sys
 import tempfile
 import unittest
@@ -185,6 +186,19 @@ class AssetsRmpSerializersWave4Tests(unittest.TestCase):
                 comp_cov["relocation_qualified_windows"],
                 base_comp["relocation_qualified_windows"] + len(net_new),
             )
+
+    def test_04_rebuild_names_linux_target_off_linux_host(self) -> None:
+        orig_platform, orig_machine = sys.platform, platform.machine
+        sys.platform = "darwin"
+        platform.machine = lambda: "arm64"
+        try:
+            mod = _load_verifier()
+        finally:
+            sys.platform, platform.machine = orig_platform, orig_machine
+        self.assertEqual(mod.CROSS_FLAGS, ["--target=x86_64-unknown-linux-gnu"])
+        host = _load_verifier()
+        expected = [] if (sys.platform, platform.machine()) == ("linux", "x86_64") else ["--target=x86_64-unknown-linux-gnu"]
+        self.assertEqual(host.CROSS_FLAGS, expected)
 
 
 if __name__ == "__main__":

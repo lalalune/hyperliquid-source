@@ -1,0 +1,266 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-fill-summaries",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "181bc8507fc87dbb21a811a21acc6503d9e2cbe35f7abc49b9601529606925b7",
+ "windows": [
+  {
+   "id": "node115-fp-i3908-p02v-5a22c10",
+   "label": "Perp fill summary: total size and average price of one order's fills as decimals (0x5a22c10)",
+   "component": "assets",
+   "target": "node115",
+   "start": 94514192,
+   "end": 94514928,
+   "target_body_sha256": "652cf26601d83096328fcabbd8861b1f03aa0543b753d2e596d9609cf289c3da",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-fill-summaries/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 736,
+    "body_sha256": "2c091805dd32b6d32344b57f8bc0603ea80a3b85187733f45803f2fd897d068e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-fill-summaries/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-fill-summaries/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  },
+  {
+   "id": "node115-fp-i3908-p02v-5a22910",
+   "label": "Spot fill summary: total size and average price of one order's fills as decimals (0x5a22910)",
+   "component": "assets",
+   "target": "node115",
+   "start": 94513424,
+   "end": 94514187,
+   "target_body_sha256": "6a60bfb7340884a60c38bd2441a4cf228c8ef62a681422ef725495fb79fc56ee",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-fill-summaries/bodies.bin",
+    "encoding": "binary",
+    "offset": 736,
+    "length": 763,
+    "body_sha256": "d166c16a4c3a43491f71c84e473262f42a4384adb5c8b44c02649e5a13c6f38f"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-fill-summaries/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-fill-summaries/windows.json",
+    "pointer": [
+     "relocations",
+     1
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 142,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 279,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN10hl_qa_qtys14quantity_alert17h6168c108216c0209E"
+   },
+   {
+    "offset": 286,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 363,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.2"
+   },
+   {
+    "offset": 389,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN10hl_qa_qtys14quantity_alert17h6168c108216c0209E"
+   },
+   {
+    "offset": 396,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 572,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI0_0"
+   },
+   {
+    "offset": 584,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI0_1"
+   },
+   {
+    "offset": 610,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8hl_qa_l15fills5POW1017h9fb4bb4c48518593E"
+   },
+   {
+    "offset": 713,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.db41b9d7e1bcfd2b812de093c59615a4.1"
+   },
+   {
+    "offset": 719,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 726,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.db41b9d7e1bcfd2b812de093c59615a4.2"
+   },
+   {
+    "offset": 732,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+   }
+  ],
+  [
+   {
+    "offset": 225,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI1_0"
+   },
+   {
+    "offset": 237,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI1_1"
+   },
+   {
+    "offset": 263,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN8hl_qa_l15fills5POW1017h9fb4bb4c48518593E"
+   },
+   {
+    "offset": 338,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 471,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN10hl_qa_qtys14quantity_alert17h6168c108216c0209E"
+   },
+   {
+    "offset": 478,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 555,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.2"
+   },
+   {
+    "offset": 581,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN10hl_qa_qtys14quantity_alert17h6168c108216c0209E"
+   },
+   {
+    "offset": 588,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.2a1e3d9bd7511d46852b8bdf29bb02e9.1"
+   },
+   {
+    "offset": 721,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.c828c939e9d5d9c028c9423fefa6d3d9.1"
+   },
+   {
+    "offset": 733,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   },
+   {
+    "offset": 740,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.c828c939e9d5d9c028c9423fefa6d3d9.2"
+   },
+   {
+    "offset": 746,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+   },
+   {
+    "offset": 753,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": "anon.c828c939e9d5d9c028c9423fefa6d3d9.3"
+   },
+   {
+    "offset": 759,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  694,
+  715
+ ]
+}

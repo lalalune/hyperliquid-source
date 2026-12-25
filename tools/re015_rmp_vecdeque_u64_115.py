@@ -916,9 +916,15 @@ class Machine:
             res = (a & -a).bit_length() - 1 if a else size
             self.cf, self.zf = a == 0, res == 0
             self.put(("r", f["reg"]), size, res, f, va)
-        elif op == 0x0fef:  # pxor xmm, xmm/m128 (no alignment requirement on m128)
+        elif op == 0x0fef:  # pxor xmm, xmm/m128
             rm = f["rm"]
-            b = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                b = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:  # the legacy SSE form raises #GP
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                b = self.load(at, 16)
             self.xmm[f["reg"]] ^= b
         elif op == 0x0f6e:  # movd xmm, r/m32; with REX.W movq xmm, r/m64 (upper half zeroed)
             if not f["p66"]:

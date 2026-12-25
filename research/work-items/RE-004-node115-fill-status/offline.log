@@ -1,0 +1,22 @@
+$ python3 -B research/work-items/RE-004-node115-fill-status/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+rejected: changed constant (one address per symbol, constants and anchors)
+9 negative controls rejected
+0x5a22910..0x5a22c0b 763 B, 715 raw-equal, 60 relocation bytes, spot_status
+0x5a22c10..0x5a22ef0 736 B, 694 raw-equal, 52 relocation bytes, perp_status
+symbol 0x5a22910 spot_status
+symbol 0x5a22c10 perp_status
+symbol 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+symbol 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+symbol 0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow
+symbol 0x64e4ea8 quantity_alert
+constants compared: 19
+PASS: 2 FDEs, 1499 B compared, 1409 raw-equal, 112 relocation bytes, 0 other differences

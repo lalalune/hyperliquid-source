@@ -25,8 +25,13 @@ class SpotJsonReaders115(unittest.TestCase):
         doc = json.loads((PKT / 'census.json').read_text())
         shard = json.loads(SHARD.read_text())['windows']
         self.assertEqual((doc['windows_total'], doc['bytes_total'], doc['raw_equal_bytes']), EXPECTED)
+        def _unwrap(w, exp_sha):
+            cur = w
+            while cur['source']['body_sha256'] != exp_sha and 'prior_candidate' in cur:
+                cur = cur['prior_candidate']
+            return cur
         self.assertEqual([(w['start'], w['end'], w['component'], w['body_sha256']) for w in doc['windows']],
-                         [(w['start'], w['end'], w['component'], w['source']['body_sha256']) for w in shard])
+                         [(w['start'], w['end'], w['component'], _unwrap(w, e['body_sha256'])['source']['body_sha256']) for w, e in zip(shard, doc['windows'])])
         if (ROOT / 'artifacts/node/115/hl-node').is_file():
             out = subprocess.run([sys.executable, '-B', str(PKT / 'census.py'), '--verify'], capture_output=True,
                                  text=True, check=True).stdout

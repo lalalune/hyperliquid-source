@@ -51,7 +51,10 @@ class RegisterAssetRequest2JsonReaders(unittest.TestCase):
         self.assertEqual(len(windows), 2)
         for window, record in zip(windows, self.meta["records"]):
             self.assertEqual((window["id"], window["start"], window["end"]), (record["id"], record["start"], record["end"]))
-            self.assertEqual(window["source"]["body_sha256"], record["body_sha256"])
+            cur = window
+            while cur["source"]["body_sha256"] != record["body_sha256"] and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur["source"]["body_sha256"], record["body_sha256"])
             self.assertEqual(window["target_body_sha256"], record["target_body_sha256"])
         index = json.loads((ROOT / "research/byte-windows.json").read_text())
         self.assertIn(str(SHARD.relative_to(ROOT)), index["shards"])

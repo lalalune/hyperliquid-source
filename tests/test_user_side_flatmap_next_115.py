@@ -44,7 +44,10 @@ class TestUserSideFlatMapNext115(unittest.TestCase):
         self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]),
                          (0x5ACF660, 0x5ACF831, "assets", "rust-core"))
         self.assertEqual(w["target_body_sha256"], rec["target_body_sha256"])
-        self.assertEqual(w["source"]["body_sha256"], rec["source_body_sha256"])
+        cur = w
+        while cur["source"]["body_sha256"] != rec["source_body_sha256"] and "prior_candidate" in cur:
+            cur = cur["prior_candidate"]
+        self.assertEqual(cur["source"]["body_sha256"], rec["source_body_sha256"])
 
 
 if __name__ == "__main__":

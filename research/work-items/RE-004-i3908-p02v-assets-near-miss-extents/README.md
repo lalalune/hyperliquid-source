@@ -1,6 +1,7 @@
 RE-004 (#3908) assets-p02: eleven rebuilds: one match, two same-extent near misses, eight extent mismatches
 
 Update 2026-12-25: 0x46aa760 is now matched by RE-004-node115-asset-name-index, and its window uses that packet.
+0x5a22c10 and 0x5a22910 are now matched by RE-004-node115-fill-status, and their windows use that packet.
 
 Status: partial (updated 2026-12-24). All eleven bodies were rebuilt on 2026-12-24: for the nine earlier windows only rip
 displacements changed (they depend on the build directory and toolchain paths, see Reproduce); their normalized diffs are unchanged.
