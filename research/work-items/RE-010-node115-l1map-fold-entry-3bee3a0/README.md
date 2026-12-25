@@ -6,7 +6,7 @@
 - **Coordinates:** Linked ELF virtual addresses (VAs), half-open `[start, end)`.
 - **Build / Tools:** `rustc 1.95.0 (59807616e 2026-04-14)`, `--crate-type=lib --edition=2021 --target x86_64-unknown-linux-gnu -C opt-level=3 -C overflow-checks=on -C relocation-model=pic --emit=obj`, zero external crates (`#![forbid(unsafe_code)]`), Python 3.12 stdlib verifier.
 - **Claim Status:** Observation for all ELF FDE extents, `.text` bytes, `.rela.dyn` GOT binding, 3 GOT call sites, direct call target `0x37c0340`, and compiled object comparison. Function, type, and field names (`L1Map`, `Val24`, `L1Values`, `FoldCtx`, `map_values_fold`) are descriptive inferences grounded in observed layouts and call sites, not recovered private identifiers.
-  **Comparison status:** exact **`237 / 237 B`** extent, **`233 / 237 B` (`98.31%`)** raw-equal, **`233 / 233 B` (`100.00%`)** non-relocation bytes equal (`relocation_qualified = true`) across the single 4-byte `R_X86_64_PLT32` direct call slot (`+228..+232`). **No window is registered in `research/byte-windows.json` (or `research/byte-windows/*.json`) and no existing or pinned file is modified.**
+  **Comparison status:** exact **`237 / 237 B`** extent, **`233 / 237 B` (`98.31%`)** raw-equal, **`233 / 233 B` (`100.00%`)** non-relocation bytes equal (`relocation_qualified = true`) across the single 4-byte `R_X86_64_PLT32` direct call slot (`+228..+232`). The window is registered in `research/byte-windows/pr-triage-a-action-dispatch-l1map-fold-3bee3a0.json`; the call field stays a relocation.
 
 ## Bounded Question
 
@@ -23,7 +23,7 @@ What are the exact binary semantics, GOT callers, outgoing call target, and clea
 
 - `harness/src/lib.rs` (`#![forbid(unsafe_code)]`, zero external crates) defines `Val24`, `L1Map`, `L1MapIter`, `L1Values`, `FoldCtx`, and `map_values_fold`, with `fold_values_boundary` modeling the out-of-line `0x37c0340` fold loop (kept with live `init` via `fold_values_with_init`).
 - `tools/byte_progress.py::compare` confirms `237 / 237 B` exact extent, `233 / 237` raw-equal (`98.31%`), `233 / 233` non-relocation bytes equal (`100.00%`), `raw_difference_offsets = [228, 229, 230, 231]`, `non_relocation_difference_offsets = []`, and `relocation_qualified = true`.
-- Limits: the downstream fold body `0x37c0340..0x37c0738` is modeled as an out-of-line boundary rather than reconstructed in this packet; no captured binary is executed; and neither `research/byte-windows.json` nor `research/byte-windows/*.json` is edited.
+- Limits: the downstream fold body `0x37c0340..0x37c0738` is modeled as an out-of-line boundary rather than reconstructed in this packet; no captured binary is executed.
 
 ## Evidence
 

@@ -7,7 +7,8 @@ Static ELF analysis only: the captured node #115 binary is never executed.
 Comparison result: exact 237/237 B extent, 233/237 raw-equal bytes, 233/233
 non-relocation bytes equal (relocation_qualified = True) across the single
 four-byte R_X86_64_PLT32 direct call slot (+228..+232 -> 0x37c0340).
-Does not edit research/byte-windows.json or any pinned repository file.
+The window is registered in
+research/byte-windows/pr-triage-a-action-dispatch-l1map-fold-3bee3a0.json.
 """
 import argparse
 import hashlib
@@ -320,13 +321,13 @@ def generate() -> None:
         },
         "comparison": res,
         "relocation_qualified": bool(res["relocation_qualified"]),
-        "registered_in_byte_windows": False,
+        "registered_in_byte_windows": True,
         "notes": (
             "Exact 237/237 B extent and 233/233 non-relocation byte match (98.31% raw-equal, "
             "relocation_qualified=True) across the single 4-byte R_X86_64_PLT32 direct call "
             "slot (+228..+232 -> 0x37c0340). Uses #![forbid(unsafe_code)] and zero external crates. "
             "The accumulator loop 0x37c0340..0x37c0738 is modeled as an out-of-line boundary; "
-            "no window is registered in research/byte-windows.json and no existing or pinned file is modified."
+            "the window is registered in research/byte-windows/pr-triage-a-action-dispatch-l1map-fold-3bee3a0.json."
         ),
     }
     (HERE / "evidence.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
