@@ -543,6 +543,9 @@ def decode(read, va):
         if two in (0x61, 0x75, 0x65, 0x66) and opsize and not rep and not repne:
             reg, rm = modrm(True)
             return finish({0x61: "punpcklwd", 0x75: "pcmpeqw", 0x65: "pcmpgtw", 0x66: "pcmpgtd"}[two], ("x", reg), rm, 16)
+        if two in (0xd5, 0xe5, 0xe4, 0xf5) and opsize and not rep and not repne:
+            reg, rm = modrm(True)
+            return finish({0xd5: "pmullw", 0xe5: "pmulhw", 0xe4: "pmulhuw", 0xf5: "pmaddwd"}[two], ("x", reg), rm, 16)
         if (two, opsize) in vector:
             reg, rm = modrm(True)
             return finish(vector[(two, opsize)], ("x", reg), rm, 16)
@@ -1426,6 +1429,42 @@ class Machine:
                     if hit:
                         lanes |= MASK[size] << at
                 self.xmm[row.a[1]] = lanes
+        elif op in ("pmullw", "pmulhw", "pmulhuw"):
+            # SSE2 word multiply: pmullw (66 0F D5) keeps the low 16 bits,
+            # pmulhw (66 0F E5) the high 16 bits of the signed product and
+            # pmulhuw (66 0F E4) the high 16 bits of the unsigned product.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, 16):
+                lv = (left_vec >> at) & 0xFFFF
+                rv = (right_vec >> at) & 0xFFFF
+                if op == "pmullw":
+                    lane = lv * rv
+                elif op == "pmulhw":
+                    ls = lv - (1 << 16) if lv & 0x8000 else lv
+                    rs = rv - (1 << 16) if rv & 0x8000 else rv
+                    lane = (ls * rs) >> 16
+                else:
+                    lane = (lv * rv) >> 16
+                lanes |= (lane & 0xFFFF) << at
+            self.xmm[row.a[1]] = lanes
+        elif op == "pmaddwd":
+            # SSE2 pmaddwd (66 0F F5): multiply signed words pairwise and add
+            # each pair into one signed dword.
+            left_vec = self.xmm[row.a[1]]
+            right_vec = self.vector(row.b)
+            lanes = 0
+            for at in range(0, 128, 32):
+                total = 0
+                for half in (0, 16):
+                    lv = (left_vec >> (at + half)) & 0xFFFF
+                    rv = (right_vec >> (at + half)) & 0xFFFF
+                    ls = lv - (1 << 16) if lv & 0x8000 else lv
+                    rs = rv - (1 << 16) if rv & 0x8000 else rv
+                    total += ls * rs
+                lanes |= (total & MASK[4]) << at
+            self.xmm[row.a[1]] = lanes
         elif op == "andpd":
             self.xmm[row.a[1]] &= self.vector(row.b)
         elif op == "orpd":
