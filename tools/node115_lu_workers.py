@@ -112,6 +112,48 @@ PRIOR_RANGES = [
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t\S")
 
 
+_BYTE_COL = r"(?:[0-9a-f]{2} )*[0-9a-f]{2}"
+_INSN_LINE_RE = re.compile(
+    r"^\s*[0-9a-f]+:\t" + _BYTE_COL + r" *\t"
+    r"(?:[a-z][A-Za-z0-9.]*|\(bad\)|\.[a-z]+)(\s.*)?$")
+_CONT_LINE_RE = re.compile(r"^\s*[0-9a-f]+:\t" + _BYTE_COL + r" *$")
+_LABEL_LINE_RE = re.compile(r"^[0-9a-f]+ <[^>]+>:$")
+
+
+def _validate_objdump_lines(lines):
+    """Refuse any line that is not well-formed objdump output.
+
+    Blank lines, file-format/disassembly/contents headers, symbol
+    labels, byte-continuation rows and instruction rows (hex byte
+    pairs + mnemonic) are accepted; anything else raises ValueError
+    instead of being silently skipped by the strict-line filter,
+    which would otherwise return the expected lines for a corrupted
+    exhibit.
+    """
+    for line in lines:
+        text = line.rstrip("\r\n")
+        if not text.strip():
+            continue
+        if (_INSN_LINE_RE.match(text) or _CONT_LINE_RE.match(text)
+                or _LABEL_LINE_RE.match(text)):
+            continue
+        if text.rstrip().endswith("file format elf64-x86-64"):
+            continue
+        if text.startswith("Disassembly of section ") and text.endswith(":"):
+            continue
+        if text.startswith("Contents of section ") and text.endswith(":"):
+            continue
+        if text.strip() == "...":
+            continue
+        raise ValueError("malformed objdump exhibit line: %r" % text)
+
+
+def strict_count(lines):
+    """Strict instruction count, refusing malformed lines."""
+    _validate_objdump_lines(lines)
+    return sum(1 for line in lines if STRICT_RE.match(line))
+
+
 def load_binary():
     with open(BIN_PATH, "rb") as f:
         return f.read()
@@ -276,7 +318,12 @@ def run_checks(data):
             failures.append("objdump rows %s: %s" % (name, exc))
         if gnu_objdump and shipped != objdump_body(start, end):
             failures.append("objdump mismatch: %s" % name)
-        got_strict = sum(1 for ln in shipped if STRICT_RE.match(ln))
+        try:
+            got_strict = strict_count(shipped)
+        except ValueError as exc:
+            failures.append("malformed objdump %s: %s"
+                            % (name, exc))
+            got_strict = -1
         if got_strict != strict:
             failures.append("strict count %s: %d != %d"
                             % (name, got_strict, strict))
