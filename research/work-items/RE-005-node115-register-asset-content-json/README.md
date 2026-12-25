@@ -2,7 +2,7 @@
 
 - Component: action-wire; dependencies: none. Issues: #3912.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `1b666c8e87`.
+- Base: `origin/main` `e0e3f0f946`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -18,7 +18,7 @@ Builds: `main` is `harness/Cargo.toml`, 4 units.
 
 ## What the functions do
 
-A registration request is part of an internally tagged action, so serde first writes it into `Content` and then writes the buffered fields behind the tag. The node has four copies of this step: two request types times two error types (`serde_json::Error` and `rmp_serde::encode::Error`). RE-005-i3912-register-asset2-content matched the second type with the MessagePack error (`0x46afc60`); this packet adds the other three.
+A registration request is part of an internally tagged action, so serde first writes it into `Content` and then writes the buffered fields behind the tag. The node has twelve functions for this step, three sets of four (two request types times two error types, `serde_json::Error` and `rmp_serde::encode::Error`). This packet completes the set at `0x46ada30` to `0x46b0d09`; the sets at `0x28db770` to `0x28dde63` and `0x53a5a80` to `0x53a76a3` are registered by other packets. RE-005-i3912-register-asset2-content matched the second type with the MessagePack error (`0x46afc60`); this packet adds the other three.
 
 | Function | Request (struct name in the node) | Error type | Only caller |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ The writers of `marginTableId` (`0x45a5850` for JSON, `0x45a8050` for MessagePac
 
 ## What decided the match
 
-- **The global allocator must be defined in another crate than the serializers.** If it is defined in the same crate, the compiler replaces `__rust_alloc(size, align)` by `_rjem_malloc(size)` before link-time optimization. A call with one argument less is 5 units cheaper for LLVM's inliner. The writer of `UnvalidatedString` then costs 245 (limit 250) and is built into the field writer, which becomes too large to be built into the request. With the allocator in another crate it costs 250, stays a call at first, and all fields except `marginTableId` end up in the request, as in the node.
+- The place of the global allocator does not decide this match: with it in the crate of the serializers all three functions are equal too (LLVM's cost of the `UnvalidatedString` writer is 255 there, against 260 with the allocator in `earlier`; the limit is 250, so the writer stays a call at first in both). All fields except `marginTableId` end up in the request, as in the node.
 - After the call that writes `marginTableId` the JSON copies test the returned error, although that call can never fail. This is the case when the type `MarginTableId` lives in another codegen unit than the field writer: its error path is still open when the return value is propagated. In the harness it shares a module with `MarginMode`.
 - After the loop that drops the buffered fields the node loads the pointer of the vector again. This needs the drop of the vector in another codegen unit.
 

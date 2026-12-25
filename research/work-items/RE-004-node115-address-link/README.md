@@ -2,7 +2,7 @@
 
 - Component: assets; dependencies: none. Issues: #3908.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `eb3858ab18`.
+- Base: `origin/main` `a2b5583a3a`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -18,15 +18,15 @@ Builds: `main` is `harness/Cargo.toml`, units as in its profile.
 
 **What the function does** (offsets from the code; 0x2c51ab0 and 0x55c1110 are the same code for the shorter state layout, 0x55c1580 is the copy for
 the longer one). `fn(out: &mut Result<(), Error>, state, request)`; the error record has 0x70 bytes, tag 0x1a2 is success. The request is a `u64`
-version at +0x00 and four 20-byte addresses a, b, c, d at +0x08, +0x1c, +0x30, +0x44.
+token index at +0x00 (the callers require it to be below the number of tokens, else error 0xfa) and four 20-byte addresses a, b, c, d at +0x08, +0x1c, +0x30, +0x44.
 
-1. Version not 0: error 0x101. `a == b`: error 0x166.
+1. Token index not 0: error 0x101. `a == b`: error 0x166.
 2. `check(state, a, false)?` and `check(state, b, true)?` (0x2c57e90, 0x55cdd30 or 0x55cd8a0, pair checks that other packets compare).
-3. The first row of the token table (vector at +0xa8, that is `spot_meta.tokens`, stride 0x158) is unwrapped at `l1/src/spot_meta.rs:119:33`. Its optional
+3. The row of that token, row 0 of the token table (vector at +0xa8, that is `spot_meta.tokens`, stride 0x158) is unwrapped at `l1/src/spot_meta.rs:119:33`. Its optional
    address at +0x12c must exist (error 0x167) and differ from d (error 0x168).
 4. The account of c in the EVM state (0x434d930; state +0x1108, long layout +0x1c78) must have no code: `code_hash.unwrap_or(KECCAK_EMPTY) == KECCAK_EMPTY`.
    c must also be absent from the index map at +0x968 (long layout +0x14d8). Otherwise error 0x169.
-5. `links.entry(0)` in the ring-or-tree map at +0x398. Vacant: insert the 0xa0-byte record (a, b, c, d, a flag, two empty maps, a zero counter).
+5. `links.entry(0)` in the ring-or-tree map at +0x398 (the key 0 is probably the same token index, an inference). Vacant: insert the 0xa0-byte record (a, b, c, d, a flag, two empty maps, a zero counter).
    Occupied: the stored d and c must equal the new ones (errors 0x168 and 0x169), then a and b are replaced.
 
 Each copy has one caller: 0x2913750 calls 0x2c51ab0, 0x50d3f40 calls 0x55c1110 and 0x50d3530 calls 0x55c1580. RE-009-quantities-deploy-dispatch-115 describes
@@ -61,7 +61,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<indexmap::map::IndexMap<[u8; 20], [u64; 8]>>::get_index_of::<[u8; 20]>` | `0x2b6e200` | indexmap (2.7.1) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17h246 (RE-002-node115-indexmap-key-link) | different body: 123 bytes built, 176 in the node |
 | `<indexmap::map::IndexMap<[u8; 20], [u64; 8]>>::get_index_of::<[u8; 20]>` | `0x4ef42f0` | indexmap (2.7.1) _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17h246 (RE-002-node115-indexmap-key-link) | different body: 123 bytes built, 176 in the node |
 | `<address_link::l1_map::VacantEntry<u64, address_link::state::Link>>::insert_entry` | `0x2424c30` | <p06entry::l1_map::VacantEntry<u64, [u64; 20: usize]>>::insert_entry (RE-001-node115-p06-l1map-insert-entry) | different body: 497 bytes built, 164 in the node |
-| `<address_link::l1_map::VacantEntry<u64, address_link::state::Link>>::insert_entry` | `0x4da8390` | <p06entry::l1_map::VacantEntry<u64, [u64; 20: usize]>>::insert_entry (RE-001-node115-p06-l1map-insert-entry) | different body: 497 bytes built, 164 in the node |
+| `<address_link::l1_map::VacantEntry<u64, address_link::state::Link>>::insert_entry` | `0x4da8390` | <p06entry::l1_map::VacantEntry<u64, [u64; 20: usize]>>::insert_entry (RE-001-i3906-foundation-relocations-wave4) | different body: 497 bytes built, 164 in the node |
 | `<address_link::l1_map::L1Map<u64, address_link::state::Link>>::entry` | `0x4dc31d0` | foundation L1Map<[u64-sized key, unsigned compare], [160-byte value: nested L1Ma (RE-008-node115-l1map-entry-layouts) | different body: 758 bytes built, 953 in the node |
 | `address_link::evm::account` | `0x434d930` | EVM account view: nonce, balance and code hash, None for empty code (RE-002-node115-evm-account-view-action9) | different body: 179 bytes built, 363 in the node |
 | `address_link::state::check_long` | `0x55cd8a0` | Pair validation with registration table at +0x44d8 (RE-004-pair-checks-115) | different body: 129 bytes built, 1158 in the node |

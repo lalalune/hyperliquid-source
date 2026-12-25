@@ -75,8 +75,8 @@ masking linked addresses. Another 3.2 MB is not yet assigned to a module or a ma
 | [Serialization fork](docs/COMPONENTS.md#serialization) | **100%** | 192 of 192 | 101 KB |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 58 of 58 | 47 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **99%** | 145 of 146 | 117 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **97%** | 370 of 371 | 416 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **96%** | 245 of 246 | 156 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **95%** | 370 of 372 | 423 KB |
 | [Fees and volume](docs/COMPONENTS.md#fees) | **95%** | 430 of 437 | 483 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **95%** | 4,638 of 4,675 | 4,989 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **95%** | 6,525 of 6,625 | 5,115 KB |
@@ -94,7 +94,7 @@ masking linked addresses. Another 3.2 MB is not yet assigned to a module or a ma
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 628 of 680 | 445 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **65%** | 1,181 of 1,379 | 3,440 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **57%** | 767 of 811 | 658 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **47%** | 832 of 946 | 1,270 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **48%** | 834 of 946 | 1,270 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.

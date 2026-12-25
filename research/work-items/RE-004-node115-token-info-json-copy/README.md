@@ -2,7 +2,7 @@
 
 - Component: assets; dependencies: none. Issues: #3908, #11389.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `19d5a441b3`.
+- Base: `origin/main` `c40be66039`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -48,8 +48,8 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<&mut serde_json::ser::Serializer<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatt` | `0x4592eb0` | serde_json (1.0.140) _ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F (RE-002-i3929-zforks-vendor-peer-relocations) | different body: 306 bytes built, 323 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x3d2b6d0` | serde_json 1.0.154: <serde_json::ser::Compound<W,F> as serde_core::ser::Serializ (RE-002-node115-json-field-adapters-link) | different body: 201 bytes built, 55 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x4642c50` | map entry with a list of order ids, pretty JSON (RE-002-node115-state-sequence-writers) | different body: 958 bytes built, 943 in the node |
-| `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x4641c20` | serde_json 1.0.154 Compound<&mut Vec<u8>, PrettyFormatter>::serialize_entry<str, (RE-002-node115-p11-json-option-i64) | different body: 221 bytes built, 348 in the node |
-| `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x46505b0` | serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12S (RE-010-alt-action-serializers) | different body: 142 bytes built, 252 in the node |
+| `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x4641c20` | serde_json 1.0.154 Compound<&mut Vec<u8>, PrettyFormatter>::serialize_entry<str, (RE-001-i3906-foundation-relocations-wave5) | different body: 221 bytes built, 348 in the node |
+| `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x46505b0` | serde/rmp-serde generic instance, caller not established (_ZN10serde_core3ser12S (RE-001-i3906-foundation-relocations-wave5) | different body: 142 bytes built, 252 in the node |
 | `<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as ` | `0x4646890` | Consensus JSON pretty_number [FDE twin of; relocation destinations unverified] (RE-001-i3906-foundation-relocations-wave3) | different body: 142 bytes built, 251 in the node |
 
 Panic locations in crates that the node builds from its own `z_vendor` copy (`serde_json/src/ser.rs`) have the file, line and column of the published version used here.

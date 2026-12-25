@@ -3,8 +3,8 @@ macro_rules! link_body {
     ($state:ty, $check:path) => {
         #[inline(never)]
         pub(crate) fn link(state: &mut $state, request: &Request) -> Result<(), L1Err> {
-            let Request { version, a, b, c, d } = *request;
-            if version != 0 {
+            let Request { token_index, a, b, c, d } = *request;
+            if token_index != 0 {
                 return Err(L1Err::E101);
             }
             if a == b {

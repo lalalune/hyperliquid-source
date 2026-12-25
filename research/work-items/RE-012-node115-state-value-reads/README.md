@@ -8,14 +8,14 @@
 
 | Node function | Bytes | Component | Compiled function |
 | --- | ---: | --- | --- |
-| `0x2a4dc20` | 1,902 | info-api | `profiled read closure: simulation query by value (0x2a098b0)` |
-| `0x2a52620` | 1,820 | info-api | `profiled read closure: two-query text reply by name (0x297bcb0)` |
+| `0x2a4dc20` | 1,902 | evm-rpc | `profiled read closure: simulation query by value (0x2a098b0)` |
+| `0x2a52620` | 1,820 | info-api | `profiled read closure: settled outcome reply by outcome id (0x297bcb0)` |
 | `0x2a56420` | 1,822 | info-api | `profiled read closure: boxed 0x248-byte info of an optional user (0x2b7d0a0)` |
 | `0x2a56b40` | 1,793 | info-api | `profiled read closure: gas auction status of one deployment kind (0x2f055b0)` |
-| `0x4fc92c0` | 1,759 | node-runtime | `profiled read closure: encode a frame and pass it to the links of an address (0x57e77f0)` |
+| `0x4fc92c0` | 1,759 | consensus | `profiled read closure: encode a frame and pass it to the links of an address (0x57e77f0)` |
 
 Each function is the closure that `ProfiledRwLock::compute_read` runs inside its outer lock scope. RDI is the reply when it is returned
-in memory, and the closure environment follows. The four info closures read the 0x470-byte state (enabling byte at lock+0xb20, boxed
+in memory, and the closure environment follows. The three info closures and the eth_call closure (0x2a4dc20) read the 0x470-byte state (enabling byte at lock+0xb20, boxed
 chain at +0xb00), `0x4fc92c0` a 0x38-byte state (enabling byte at lock+0x6e8). The common sequence is described in
 RE-012-node115-dex-named-reads: copy the call site, time the acquisition, optionally track the overlap with a waiting writer, read,
 release, time the hold, sample one in 50, record, and force a lazy report after more than three seconds.
@@ -26,7 +26,7 @@ Observed in the node code
 |---|---|---|---|
 | 0x2a56b40 | &lock, &site, byte 0..=2 | 0 selects the auction at chain+0x45b0, 2 the one at +0x45f0, 1 gives no reply; an auction whose first word is 2 gives none either; then 0x2f055b0(auction, chain+0x90, copy of the 12 bytes at chain+0x60) | niche in the first word |
 | 0x2a4dc20 | query of 0x220 bytes, &lock, &site | 0x2a098b0(query, chain) takes the query; it is released by 0x29eba30 when the clock call before the reader unwinds | 0xa0 bytes, 16-byte aligned; cleanup 0x29e7280, with the overlap 0x29e9de0, with both times 0x29ec000 |
-| 0x2a52620 | &lock, &site, pointer, bool | 0x297bcb0(pointer, bool, chain) | 0xd8 bytes; the word at +0xc0 below 2 means that 0x29f2e20 releases the strings |
+| 0x2a52620 | &lock, &site, u64 outcome id, bool | 0x297bcb0(id, bool, chain) | 0xd8 bytes; the word at +0xc0 below 2 means that 0x29f2e20 releases the strings |
 | 0x2a56420 | &lock, &site, optional 20-byte user | an absent user becomes 20 zero bytes; 0x2b7d0a0(chain, user, a one-byte stack place without content) | 0x248 bytes moved to the heap; cleanup 0x29ee570, boxed 0x29f2690, boxed with the measurement 0x29e5210 |
 | 0x4fc92c0 | &lock, address, &kind, &message, &site | copies the address, encodes (kind, 0, message bytes) through 0x58610b0, moves the bytes into a counted 0x28-byte allocation, calls 0x57e77f0(state, address, allocation) | none |
 

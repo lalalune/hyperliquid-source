@@ -1,8 +1,8 @@
-# action-wire: two readers of insertion-ordered maps with an order id as key
+# foundation: two readers of insertion-ordered maps with an order id as key
 
-- Component: action-wire; dependencies: none. Issues: #3912 #3907.
+- Component: foundation; dependencies: none. Issues: #3906 #3907.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `9ba8014727`.
+- Base: `origin/main` `e0e3f0f946`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -42,6 +42,10 @@ RE-005-node115-seqmap-cautious-readers left both open, because its build hashes 
 
 Equal code does not identify the key and value types. The names come from the harness; the value sizes (8 and 16 bytes) and the calls are what the node shows. The siblings `0x4ee1950`, `0x4ed87c0`, `0x4ee08d0` and `0x4ee2410` are still open.
 
+## Ownership
+
+The two functions are counted under foundation, like the other readers of the same two maps (`0x4edd1e0`, `0x4ee2150`), which have the same callers `0x4923c60` and `0x4c08c60`.
+
 ## What is compared
 
 For every function: length, all bytes outside the relocation fields, the unwind program and the exception table. Every field is resolved in the node: read-only constants by content, jump tables entry by entry, panic locations by file, line and column, string slices by text, and each call or data reference to one address per symbol. `cases.json` holds the bindings, `records.json` every field.
@@ -52,7 +56,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 
 | Symbol | Node address | What the registry has there | Harness body |
 | --- | --- | --- | --- |
-| `core::ptr::drop_in_place<indexmap::map::IndexMap<alt_state_decode::Oid,alt_state_decode::e` | `0x4e4d6a0` | core::ptr::drop_in_place<alt_trading_json_decode::exch::SeqMap<alt_trading_json_ (RE-010-alt-trading-state-json-decoders) | different body: 171 bytes built, 184 in the node |
+| `core::ptr::drop_in_place<indexmap::map::IndexMap<alt_state_decode::Oid,alt_state_decode::e` | `0x4e4d6a0` | core::ptr::drop_in_place<alt_trading_json_decode::exch::SeqMap<alt_trading_json_ (RE-001-i3906-foundation-relocations-wave5) | different body: 171 bytes built, 184 in the node |
 | `core::ptr::drop_in_place<indexmap::map::IndexMap<alt_state_decode::Oid,alt_state_decode::b` | `0x4e4e6e0` | core::ptr::drop_in_place<indexmap::map::IndexMap<alt_trading_json_w2::exch::Perp (RE-010-alt-trading-state-json-trackers-and-value) | different body: 179 bytes built, 192 in the node |
 | `core::ptr::drop_in_place<hashbrown::table::HashTable<usize>>` | `0x4e51280` | hashbrown (0.15.2) _ZN4core3ptr58drop_in_place$LT$hashbrown..raw..RawTable$LT$us (RE-002-node115-hashbrown-raw-link) | different body: 87 bytes built, 89 in the node |
 | `indexmap::map::IndexMap<K,V,S>::insert_full` | `0x4ef3170` | indexmap 2.10.0 insert_full, Oid to Cloid model (RE-001-node115-l1-oid-pairs) | same length, 1 fixed bytes differ |
