@@ -1042,7 +1042,7 @@ class Machine:
             a = a - (1 << size) if a >> (size - 1) else a
             prod = a * f["imm"]
             self.set_reg(f["reg"], size, prod & mask, f)
-            self.of = None  # flags of imul are not modelled; reading them fails
+            self.cf = self.of = not -(1 << (size - 1)) <= prod < 1 << (size - 1)  # set iff the signed product overflows
         elif op == 0x0faf:  # imul r, r/m: CF=OF set iff the signed product overflows the width
             mask = (1 << size) - 1
             a = self.get(("r", f["reg"]), size, f, va)
