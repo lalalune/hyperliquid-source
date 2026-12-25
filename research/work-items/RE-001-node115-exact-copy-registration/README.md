@@ -84,7 +84,9 @@ row (`prior_candidate`), and that row names the record by index and the filled b
 had moved the records under 23 such rows, which now point at `RE-001-node115-exact-copy-archive`. So `--register` and
 `--fill` no longer move anything: a record keeps its index, a new one goes to the end, and `placed-*.bin` only
 grow. A record whose function another packet has taken stays too, marked `replaced`. It has no window and does
-not count in `summary` or in the tables here.
+not count in `summary` or in the tables here. The same holds for the old record of a copy that moved between
+`strict` and `differing`; its window is in the other shard. The test requires a window over the function of every
+record marked `replaced`.
 
 ## Owners
 

@@ -92,6 +92,14 @@ class ExactCopyRegistration115(unittest.TestCase):
                 if r['start'] in moves and r['owner_rule'] not in ('own-name', 'reviewed'):
                     self.assertEqual((w['component'], w.get('dependency')), moves[r['start']], hex(r['start']))
 
+    def test_a_copy_that_changed_group_is_not_free(self):
+        # --fill used to count the windows of the other group as its own, and registered such a copy a second time.
+        shards = {g: json.loads((ROOT / search.SHARDS[g]).read_text())['windows'] for g in GROUPS}
+        for group in GROUPS:
+            free = search.taken_by_others({w['id'] for w in shards[group]})
+            for g, windows in shards.items():
+                self.assertEqual({free(w) for w in windows}, {g == group}, (group, g))
+
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
         sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
@@ -121,6 +129,7 @@ class ExactCopyRegistration115(unittest.TestCase):
                 for field in ('start', 'end', 'target_body_sha256'):
                     self.assertEqual(prior[field], w[field], key)
                 archived[key] = prior
+        uncovered = search.taken_by_others(own=())
         # Another packet may use the id prefix for copies it registered itself, with its own evidence.
         for ident in by_id.keys() - search.own_ids():
             self.assertFalse(by_id[ident]['evidence'].startswith(search.REL + '/'), ident)
@@ -136,8 +145,10 @@ class ExactCopyRegistration115(unittest.TestCase):
             for i, r in enumerate(records):
                 ident = search.PREFIX[group] + format(r['start'], 'x')
                 if r.get('replaced'):
-                    # Another packet has the function; the record keeps its index for the row that packet archived.
+                    # Another packet has the function, or the other group here; the record keeps its index for the row that packet
+                    # archived. settled() sets the mark for every function the search no longer lists, so look for that window.
                     self.assertNotIn(ident, search.own_ids())
+                    self.assertFalse(uncovered(r), f'{ident} is marked replaced, but no window covers the function')
                     ref = archived.get(ident, {}).get('relocations')
                     if isinstance(ref, dict) and ref['path'] == rel:
                         self.assertEqual(ref['pointer'], ['records', i, 'relocations'], ident)
