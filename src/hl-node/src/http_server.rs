@@ -7,6 +7,7 @@ mod block_overrides;
 pub(crate) mod deployed_dexs;
 #[cfg(test)]
 mod archive_tests;
+mod call_params;
 mod evm_call;
 mod evm_rpc_views;
 mod gas_search;
@@ -29,6 +30,10 @@ mod perp_dexs_tests;
 mod refusal_tests;
 mod refused_writers;
 mod rpc_params;
+#[cfg(test)]
+mod simulated_transaction_tests;
+#[cfg(test)]
+mod simulation_params_tests;
 mod state_overrides;
 mod state_params;
 
@@ -1264,7 +1269,7 @@ fn evm_result(
             format!("\"{}\"", format_hex_32(&value.unwrap_or_default()))
         }
         "eth_getLogs" => {
-            let (raw_filter, query) = rpc_params::log_admission_with_hash_lookup(
+            let (bounds, query) = rpc_params::log_query(
                 params,
                 eng.evm_head(),
                 |hash| eng.evm_block_number_by_hash(hash),
@@ -1290,7 +1295,7 @@ fn evm_result(
             } else {
                 None
             };
-            evm_rpc_views::scan_logs_for_engine(&eng, &raw_filter, &query)?
+            evm_rpc_views::scan_logs_for_engine(&eng, bounds, &query)?
         }
         "eth_call" | "eth_estimateGas" => {
             // #115 parses parameters before acquiring the CallOrEstimateGas permit

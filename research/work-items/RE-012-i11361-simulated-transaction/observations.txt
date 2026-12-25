@@ -1,0 +1,29 @@
+block environment for chain 996: number 100, gas limit 30000000, base fee 100000000, blob fee 1, fork 11
+changed by the eth_call adapter: +0x120 0 -> 1, +0x128 165 -> 255, +0x129 165 -> 255, +0x12a 165 -> 255, +0x12b 165 -> 255, +0x12c 165 -> 255, +0x12d 165 -> 255, +0x12e 165 -> 255, +0x12f 165 -> 255, +0x142 0 -> 1, +0x143 0 -> 1, +0x144 0 -> 1
+requests: 239
+     7 -32000 invalid chain ID
+    32 -32000 max fee per gas less than block base fee
+     2 -32003 blob hash version mismatch
+     4 -32003 blob transaction missing blob hashes
+     4 -32003 gas uint64 overflow
+    18 -32003 insufficient funds for gas * price + value
+     1 -32003 max fee per blob gas less than block blob gas fee
+     1 -32003 max initcode size exceeded
+     7 -32003 max priority fee per gas higher than max fee per gas
+     4 -32003 transaction type not supported
+     3 -32602 both "data" and "input" are set and not equal. Please use "input" to pass transaction call data
+    18 -32602 both gasPrice and (maxFeePerGas or maxPriorityFeePerGas) specified
+    70 transaction of type 0
+     1 transaction of type 1
+    66 transaction of type 2
+     1 transaction of type 3
+changes to the target:
+  no chain ID check (0x2b92c78)
+    before: {"code": -32000, "message": "invalid chain ID"}
+    after:  {"type": 0, "gasLimit": 100000, "gasPrice": "0", "chainId": 995, "data": 0, "left": "1606938044258990275541962092341162602522202993782792835301376"}
+  a set-code transaction from fork 11 (0x2b92d65)
+    before: {"code": -32003, "message": "transaction type not supported"}
+    after:  {"type": 4, "gasLimit": 100000, "gasPrice": "0", "chainId": 996, "data": 0, "left": "1606938044258990275541962092341162602522202993782792835301376"}
+  the version of a blob hash is 2 (0x2b92ff2)
+    before: {"code": -32003, "message": "blob hash version mismatch"}
+    after:  {"type": 3, "gasLimit": 100000, "gasPrice": "0", "chainId": 996, "data": 0, "left": "1606938044258990275541962092341162602522202993782792835170304"}
