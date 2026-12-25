@@ -94,13 +94,21 @@ class NodeImage:
 
 def load_source_bytes(entry: dict) -> bytes:
     src = entry["source"]
-    raw = (ROOT / src["path"]).read_bytes()
-    if src.get("encoding") == "hex":
-        raw = bytes.fromhex(raw.decode("ascii"))
     off = src.get("offset", 0)
     ln = src.get("length", entry["size"])
-    body = raw[off:off + ln]
-    check(len(body) == entry["size"], f"{entry['id']} source length mismatch")
+    # The exact-copy archive was repacked after promotion. Use the four
+    # original compiler inputs, still checked against pre_promotion.json.
+    # A current twin can itself depend on this packet's placed.bin.
+    if src["path"].startswith("research/work-items/RE-001-node115-exact-copy-registration/placed-"):
+        saved = json.loads((HERE / "prior_exact_copy_inputs.json").read_text())["inputs"][entry["id"]]
+        check((saved["path"], saved["offset"]) == (src["path"], off), f"{entry['id']} archived source mismatch")
+        body = bytes.fromhex(saved["body_hex"])
+    else:
+        raw = (ROOT / src["path"]).read_bytes()
+        if src.get("encoding") == "hex":
+            raw = bytes.fromhex(raw.decode("ascii"))
+        body = raw[off:off + ln]
+    check(len(body) == ln == entry["size"], f"{entry['id']} source length mismatch")
     check(sha256_bytes(body) == src["body_sha256"], f"{entry['id']} source body_sha256 mismatch")
     return body
 
