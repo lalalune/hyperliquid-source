@@ -439,6 +439,11 @@ impl Book {
         self.slab.get(queue.level.head?)
     }
 
+    /// The genesis of a token writes the price of its USDC books (0x2c52480), without a trade.
+    pub const fn set_last_trade_px(&mut self, px: Px) {
+        self.last_trade_px = Some(px);
+    }
+
     /// Apply a settled fill to the identified resting slot. A zero-size
     /// slot stays linked until the caller consumes its removal record.
     pub fn record_resting_fill(
