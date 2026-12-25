@@ -6,6 +6,9 @@ Linux x86-64 hl-node #115
 167 bytes outside the masked relocation fields; 544 bytes are raw-equal. It is not byte-identical. The window
 is registered as a comparison (label "unmatched same-extent candidate"), not as a match.
 
+**Update:** [RE-010-i3912-order-row-writer](../RE-010-i3912-order-row-writer/README.md) now matches this function and holds
+its window. The window of this packet is withdrawn; the model and its differences stay here as a negative result.
+
 ## Observations (from the bytes, see offline.log and records.json)
 
 * 0x3be5030 is a 776-byte FDE called from the registered action-wire `Vec::extend_desugared` 0x3d98140

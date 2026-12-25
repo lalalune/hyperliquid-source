@@ -1,0 +1,53 @@
+#![forbid(unsafe_code)]
+#![allow(dead_code)]
+//! Stand-in for the error enum of node #115: 418 tags, 0x70 bytes, alignment 16, tag 0x1a2 free.
+//! The body decoder names tags 0x82, 0x83, 0xb1, 0xb5 and 0xb6. The other payloads are stand-ins
+//! of the right size. `V3` holds a trait object so that dropping an error may unwind, as the
+//! call-site table of 0x36ac420 requires; which tag of the node does so is not known.
+#[repr(align(16))]
+pub enum Error {
+    V0(String), V1([u128; 6]), V2, V3(Box<dyn std::error::Error + Send + Sync>), V4, V5, V6, V7, V8,
+    V9, V10, V11, V12, V13, V14, V15, V16, V17, V18, V19, V20, V21, V22, V23, V24, V25, V26, V27, V28,
+    V29, V30, V31, V32, V33, V34, V35, V36, V37, V38, V39, V40, V41, V42, V43, V44, V45, V46, V47,
+    V48, V49, V50, V51, V52, V53, V54, V55, V56, V57, V58, V59, V60, V61(String), V62(String),
+    V63(String), V64(String), V65(String), V66(String), V67(String), V68(String),
+    V69(String), V70(String), V71(String), V72(String), V73(String), V74(String),
+    V75(String), V76(String), V77(String), V78(String), V79(String), V80(String),
+    V81(String), V82(String), V83(String), V84(String), V85(String), V86(String),
+    V87(String), V88(String), V89(String), V90(String), V91(String), V92(String),
+    V93(String), V94(String), V95(String), V96(String), V97(String), V98(String),
+    V99(String), V100(String), V101(String), V102(String), V103(String), V104(String), V105, V106,
+    V107(String), V108(String), V109(String), V110(String), V111(String), V112(String),
+    V113(String), V114(String), V115(String), V116(String), V117(String), V118(String),
+    V119(String), V120(String), V121(String), V122(String), V123(String), V124(String),
+    V125(String), V126(String), V127(String), V128(String), V129(String), V130, V131,
+    V132(String), V133(String), V134(Vec<u8>), V135(Vec<u8>), V136(u8), V137(String),
+    V138(String), V139(String), V140(String), V141(String), V142(String), V143(String),
+    V144(String), V145(String), V146(String), V147(String), V148(String), V149(String),
+    V150(String), V151(String), V152(String), V153(String), V154(String), V155(String),
+    V156(String), V157(String), V158(String), V159(String), V160(String), V161(String),
+    V162(String), V163(String), V164(String), V165(String), V166(String), V167(String),
+    V168(String), V169(String), V170(String), V171(String), V172(String), V173(String),
+    V174(String), V175(String), V176(String), V177, V178(String), V179(String), V180(String), V181,
+    V182, V183(String), V184(String), V185(String), V186(String), V187(String), V188(String),
+    V189(String), V190(String), V191(String), V192(String), V193(String), V194(String),
+    V195(String), V196(String), V197(String), V198(String), V199(String), V200(String),
+    V201(String), V202(String), V203(String), V204(String), V205(String), V206(String),
+    V207(String), V208(String), V209(String), V210(String), V211(String), V212(String),
+    V213(String), V214(String), V215(String), V216(String), V217(String), V218(String),
+    V219(String), V220(String), V221(String), V222(String), V223(String), V224(String),
+    V225(String), V226(String), V227(String), V228(String), V229(String), V230(String),
+    V231(String), V232(String), V233(String), V234(String), V235(String), V236(String),
+    V237(String), V238(String), V239(String), V240(String), V241, V242, V243, V244, V245, V246, V247,
+    V248, V249, V250, V251, V252, V253, V254, V255, V256, V257, V258, V259, V260, V261, V262, V263,
+    V264, V265, V266, V267, V268, V269, V270, V271, V272, V273, V274, V275, V276, V277, V278, V279,
+    V280, V281, V282, V283, V284, V285, V286, V287, V288, V289, V290, V291, V292, V293, V294, V295,
+    V296, V297, V298, V299, V300, V301, V302, V303, V304, V305, V306, V307, V308, V309, V310, V311,
+    V312, V313, V314, V315, V316, V317, V318, V319, V320, V321, V322, V323, V324, V325, V326, V327,
+    V328, V329, V330, V331, V332, V333, V334, V335, V336, V337, V338, V339, V340, V341, V342, V343,
+    V344, V345, V346, V347, V348, V349, V350, V351, V352, V353, V354, V355, V356, V357, V358, V359,
+    V360, V361, V362, V363, V364, V365, V366, V367, V368, V369, V370, V371, V372, V373, V374, V375,
+    V376, V377, V378, V379, V380, V381, V382, V383, V384, V385, V386, V387, V388, V389, V390, V391,
+    V392, V393, V394, V395, V396, V397, V398, V399, V400, V401, V402, V403, V404, V405, V406, V407,
+    V408, V409, V410, V411, V412, V413, V414, V415, V416, V417,
+}

@@ -1,0 +1,33 @@
+{
+ "id": "i3906-sar",
+ "shard": "research/byte-windows/foundation-slack-alert-request.json",
+ "hyper_patch": "research/work-items/RE-009-node115-http-client-new/harness/hyper-fork.patch",
+ "crates": {
+  "hyper-0.14.16": "b7ec3e62bdc98a2f0393a5048e4c30ef659440ea6e0e572965103e72bd836f55",
+  "hyper-tls-0.5.0": "d6183ddfa99b85da61a140bea0efc93fdf56ceaa041b37d553518030827f9905"
+ },
+ "configurations": [
+  {
+   "name": "units-10",
+   "units": 10,
+   "functions": ["0x1585050", "0x155fa10"]
+  },
+  {
+   "name": "units-8",
+   "units": 8,
+   "functions": ["0x15a0890"]
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "slack_alert\\d+slack_alert.*closure.*closure.*closure",
+   "label": "Slack alert sender: poll of one HTTP request under lu::timeout",
+   "component": "foundation"
+  },
+  {
+   "symbol": "__rust_begin_short_backtrace",
+   "label": "Slack alert sender: thread body, moves channel and message into the alert future and blocks on it",
+   "component": "foundation"
+  }
+ ]
+}

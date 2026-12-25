@@ -103,11 +103,11 @@ fn stops_before_wrong_body() {
     assert_eq!(d.reader().remaining(), [9]);
     v[20] = 0;
     for (limit, error) in [
-        (37, DecodeError::LimitExceeded),
-        (38, DecodeError::InvalidBytesLength),
+        (40, DecodeError::LimitExceeded),
+        (41, DecodeError::InvalidBytesLength),
     ] {
         let mut d = DecoderImpl::new(SliceReader::new(&v), standard().with_limit_bytes(limit));
         assert_eq!(ForwardFrame::decode(&mut d), Err(error));
-        assert_eq!(d.bytes_read(), 38);
+        assert_eq!(d.bytes_read(), 41);
     }
 }

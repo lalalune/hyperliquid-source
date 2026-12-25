@@ -3,6 +3,8 @@
 //! #115: selector 0x38d96c0, order 0x36ac420 with row 0x3be5340, MultiSig
 //! 0x3c262a0 with record reader 0x31fe860. Order writer: 0x37b97a0, row 0x3be5030.
 //! See RE-010-i3912-signed-action-body-forms for the vectors.
+mod sorted;
+
 use super::{
     named::{rewrite, DecodedMultiSig, NamedAction},
     orders::{
@@ -155,7 +157,9 @@ impl<'a> SignedBody<'a> {
         match self {
             Self::MessagePack(bytes) => {
                 let map = ContainerMode::Map;
-                rewrite(bytes, map, DataMode::Binary, &mut [], true).filter(|b| within_limits(b))
+                rewrite(bytes, map, DataMode::Binary, &mut [], true)
+                    .filter(|b| within_limits(b))
+                    .and_then(sorted::sorted)
             }
             Self::Order(order) => order.encode(ContainerMode::Map).ok(),
             Self::MultiSig(record) => MultiSigEnvelope {

@@ -1,0 +1,32 @@
+$ python3 -B verify.py fit=... fit16=...
+build                      all        clap          h2      log4rs     sysinfo        k256 crossbeam_e      blake3   (misplaced/pairs:units)
+c1                     64/436     21/61:16   42/195:16     0/60:16     1/66:16      0/27:9      0/11:2      0/16:3
+c2                    117/387      9/64:16   73/143:16    24/60:16     1/66:16     10/27:7      0/11:2      0/16:3
+c3                     41/409     12/34:16    1/201:16    27/54:16     1/66:16      0/27:9      0/11:2      0/16:3
+c4                     31/387      0/63:16    1/149:16    29/55:16     1/66:16      0/27:9      0/11:2      0/16:3
+core16                  1/444      0/63:16    0/201:16     0/60:16     1/66:16      0/27:9      0/11:2      0/16:3
+first                  97/401     15/35:16   42/195:16    29/51:16     1/66:16     10/27:7      0/11:2      0/16:3
+first16                95/340     15/35:16   34/142:16    29/51:16     0/66:16    12/26:16      1/5:11     4/15:15
+fit                     2/444      0/63:16    1/201:16     0/60:16     1/66:16      0/27:9      0/11:2      0/16:3
+fit16                  18/384      0/63:16    1/149:16     0/60:16     0/66:16    12/26:16      1/5:11     4/15:15
+k133                    2/444      0/63:16    1/201:16     0/60:16     1/66:16     0/27:10      0/11:2      0/16:3
+r1                     97/404     15/35:16   42/194:16    29/55:16     1/66:16     10/27:7      0/11:2      0/16:3
+r2                     56/406     15/35:16    1/200:16    29/51:16     1/66:16     10/27:7      0/11:2      0/16:3
+r3                     66/381      0/63:16   36/143:16    29/55:16     1/66:16      0/27:9      0/11:2      0/16:3
+r4                     86/395     15/35:16   42/194:16     0/60:16    19/52:16     10/27:7      0/11:2      0/16:3
+r5                    128/346     15/35:16   70/140:16    29/51:16     1/66:16     13/27:7      0/11:2      0/16:3
+tracing16               2/393      0/63:16    1/150:16     0/60:16     1/66:16      0/27:9      0/11:2      0/16:3
+control clap: two units exchanged gives 1 to 26, best of 200 shuffles 41
+control h2: two units exchanged gives 2 to 48, best of 200 shuffles 169
+control log4rs: two units exchanged gives 1 to 18, best of 200 shuffles 42
+control sysinfo: two units exchanged gives 1 to 22, best of 200 shuffles 48
+control k256: two units exchanged gives 2 to 12, best of 200 shuffles 15
+control crossbeam_epoch: two units exchanged gives 3 to 3, best of 200 shuffles 3
+control blake3: two units exchanged gives 4 to 8, best of 200 shuffles 7
+code fit: 3069 functions of #115, 1070904 bytes, 0 lost, 0 new
+code fit16: 2959 functions of #115, 960759 bytes, 116 lost, 6 new
+code tracing16: 2983 functions of #115, 970002 bytes, 86 lost, 0 new
+code core16: 3068 functions of #115, 1070668 bytes, 1 lost, 0 new
+rebuilt fit: same record
+rebuilt fit16: same record
+FAILED: README.md

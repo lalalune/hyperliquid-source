@@ -464,6 +464,18 @@ def test_respelled_out_field_keys_refuse_and_qword_unread():
     assert caller_out_copy(out) == (0x11111111, 0x2222)
     assert caller_out_copy({"u32": 1, "u16": 2}) == (1, 2)
 
+
+
+def test_set_bit_wraps_index_mod_64():
+    # 0x61b18ba: bts %rsi, %rdx masks the bit index modulo 64.
+    assert set_bit(0, 64) == (1, 1)
+    assert set_bit(1, 64) == (1, 0)
+    assert set_bit(0, 68) == (1 << 4, 1)
+    assert set_bit(0, -1) == (1 << 63, 1)
+    assert set_bit(1 << 63, -1) == (1 << 63, 0)
+    assert set_bit(0, (1 << 64) + 5) == (1 << 5, 1)
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):

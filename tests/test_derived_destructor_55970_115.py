@@ -352,3 +352,18 @@ def test_ref_destroyed_deleted_flags_must_be_exact_bools():
     r38 = Ref("r38", strong=2)
     complete_destroy(Obj((True, [], 0), ptr38=r38))
     assert r38.strong == 1 and not r38.destroyed and not r38.deleted
+
+def test_zero_ref_pointer_qwords_as_null():
+    for zero in (0, 1 << 64):
+        o = complete_destroy(Obj((False, [], 0), ptr28=zero, ptr38=zero))
+        assert o.frees == [] and o.vptr == BASE_VPTR and not o.self_freed
+        od = deleting_destroy(Obj((False, [], 0), ptr28=zero, ptr38=zero))
+        assert od.frees == [("self", 0x48)] and od.self_freed
+    for bad in (False, 1):
+        for kw in ({"ptr28": bad}, {"ptr38": bad}):
+            try:
+                complete_destroy(Obj((False, [], 0), **kw))
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-zero/bool ref accepted")

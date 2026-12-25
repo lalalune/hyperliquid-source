@@ -2,7 +2,7 @@
 
 - Component ID: `RE-002` (public dependency lock, issue #11387, delivery area 3 of #3929).
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Claim status: `Location` positions, binary byte witnesses, archive SHA-256 / VCS revisions, per-release token fits, and `#[cfg(feature = "...")]`-gated module paths are observations. Version sets and Linux x86-64 indistinguishability classifications are bounded inferences from them. Full Cargo feature closure remains explicitly `unrecovered` on all 131 rows.
+- Claim status: `Location` positions, binary byte witnesses, archive SHA-256 / VCS revisions, per-release token fits, and `#[cfg(feature = "...")]`-gated module paths are observations. Version sets and Linux x86-64 indistinguishability classifications are bounded inferences from them. The resolved Cargo features are known for the 31 rows whose build a `TypeId` constant fixes (`RE-002-i11387-typeid-version-rows`) and stay `unrecovered` on the other 100.
 - Scope included: all 131 `z_vendor/<directory>` names carried by #115's panic `Location` descriptors (2,741 distinct positions, 5,101 descriptors), scored exhaustively against **all 7,269 published crates.io releases** across all 124 unique crates (`published.json` schema v2), plus offline-verified binary code/data witnesses, sparse-index dependency constraints, explicit `z_vendor/hyper` vs `z_forks/hyper-fork` separation, and binary-evidenced Rust features.
 - Scope excluded: private forks (`z_forks/*`, tracked under #11388), system shared libraries (tracked separately under RR-03), unrecovered non-Location features, and whole-ELF identity.
 
@@ -15,18 +15,20 @@
 - `evidence`: position count, descriptor count, SHA-256 of the sorted `(file, line, column)` set, lowest descriptor & path VA, and any offline-verified `binary_witness`
 - `published`: sparse-index SHA-256, total published crates.io releases scored, and all fitting releases
 - `replayed`: in-tree repository vendored source scores (zero contradictions against `published.json`)
-- `features`: `{evidenced, witnesses, declared_count, closure: "unrecovered"}`
+- `features`: `{evidenced, witnesses, declared_count, closure, resolved}`; `closure` is `typeid_proven` with the full list in `resolved`, or `unrecovered`
+- `typeid_build`: Cargo metadata value and an example `TypeId` constant for rows with a proven build
 - `range_resolution`: for every `range` row, either `proven_indistinguishable_on_linux_x86_64` or `open_code_diff` with an explicit audit reason
 
 | Measure | Exhaustive v2 (all 7,269 crates.io releases) | Prior v1 (10 published + local cache) |
 | --- | ---: | ---: |
 | Total `z_vendor` directories | 131 | 131 |
 | Published crates.io releases scored | **7,269** (131/131 dirs) | 696 (10/131 dirs) |
-| Exact across all published releases | **86** | 101 (included cache-only false exacts) |
-| Range — proven indistinguishable on Linux x86-64 | **43** | — |
+| Exact across all published releases | **100** | 101 (included cache-only false exacts) |
+| Range — proven indistinguishable on Linux x86-64 | **29** | — |
 | Range — open code diff | **2** | — |
 | Unknown | **0** | 0 |
-| Directories with binary-evidenced features | **20** | 0 |
+| Directories with binary-evidenced features | **18** | 0 |
+| Directories with version and features fixed by a `TypeId` | **31** | 0 |
 
 ### Why exhaustive crates.io scoring changed the exact count honestly
 
@@ -42,13 +44,13 @@ Scoring all 7,269 published releases removed local-cache blind spots. Previously
 6. **`bzip2-sys` -> `0.1.3..0.1.7` excluded (`0.1.8+1.0.8..0.1.12+1.0.8`, indistinguishable on Linux x86-64).** #115's 17,677-byte raw-equal `BZ2_decompress` at `0x6318940..0x631ce4d` (`RE-002-node115-bzip2-block-decoder-link`) is bzip2 1.0.8, excluding `0.1.3..0.1.7` (bzip2 1.0.6). `0.1.8+1.0.8..0.1.12+1.0.8` differ only in `build.rs` and `cfg(not(windows))`.
 7. **All 7 `revm-*` crates -> exact `41.0.0`, `alloy-evm` -> `0.37.0`/`0.37.1`, `idna_adapter` -> exact `1.2.0`, `mio` -> `1.2.0..1.2.6`, `socket2` -> `0.6.3..0.6.7`.** Established via fixed-point sparse-index dependency propagation (with `tokio`'s binary-evidenced `net` feature and `revm` transitive constraints).
 
-### Binary-evidenced features (20 crates)
+### Binary-evidenced features (18 crates)
 
-Derived conservatively from `#115` `Location` records inside `#[cfg(feature = "...")]`-gated modules (full feature closure stays `unrecovered`):
+Derived conservatively from `#115` `Location` records inside `#[cfg(feature = "...")]`-gated modules (this list is a lower bound; see `resolved` for the 31 `typeid_proven` rows):
 
 - `tokio`: `fs`, `io-util`, `net`, `process`, `rt`, `rt-multi-thread`, `signal`, `sync`, `time`
 - `log4rs`: `ansi_writer`, `compound_policy`, `fixed_window_roller`, `pattern_encoder`, `rolling_file_appender`
-- `hyper`: `http2`, `tcp`; `h2`: `unstable`; `axum`: `json`, `tokio`; `tokio-util`: `codec`; `tower-0.4.13`: `util`
+- `hyper`: `http2`, `tcp`; `axum`: `json`, `tokio`; `tokio-util`: `codec`; `tower-0.4.13`: `util`
 - `lz4_flex`: `safe-decode`; `ruint`: `serde`; `chrono`: `clock`; `k256`: `arithmetic`; `ark-bn254`: `curve`, `scalar_field`; `curve25519-dalek-ng`: `u64_backend`; `sec1`: `point`; `serde_json`: `std`; `bitvec`: `alloc`; `crossbeam-deque`: `std`; `crossbeam-epoch`: `alloc`, `std`; `futures-channel`: `alloc`, `std`; `futures-util`: `alloc`
 
 ### Top 10 largest missing crates (by matched bytes in `audit.json`)
@@ -119,6 +121,12 @@ All 10 are now exhaustively verified across every published crates.io release:
 - **Binary witness #4 (extended) — `serde_json` (`1.0.150..1.0.152`) -> `proven_indistinguishable_on_linux_x86_64`**: `$serde_json::private::Number` is absent from `#115` `.rodata` (`cfg(feature = "arbitrary_precision")` OFF, neutralizing `src/de.rs:948` `buf != "-0"`), and **0 `cvtsd2ss` (`f2 [40-4f]? 0f 5a`) instructions exist across all 83,719,936 bytes of `#115` `.text`** (proving `Number::as_f32` `N::Float(n) => Some(n as f32)` is uninstantiated); all remaining `1.0.150..1.0.152` diffs are doc URL, unused `RawValue::from_string_unchecked` (`debug_assert!` only), and identical-codegen `usize::max_value -> usize::MAX`.
 - **Binary witness #38 — `alloy-primitives` narrowed to `1.6.1..1.7.3` (excluding `1.8.0` and `1.8.1`)**: `#115` `BytesVisitor::visit_seq` on `serde::__private::de::Content::Seq` at `0x3efa2de..0x3efa307` (called at `0x3b54ba0` inside the `ContentDeserializer` referencing `BytesVisitor`'s `Expected` vtable `0x647af20 -> 0x3f14790 -> 0x45a698` `"a variable number of bytes represented as a hex string, an array of u8, or raw bytes"`) computes `r15 = (end - ptr) >> 5` and passes `%r15` directly into `__rust_alloc` (`0x64df480`) with zero `MAX_PREALLOC = 1024 * 1024` clamp, excluding `1.8.0` and `1.8.1`.
 
+### Additional refinements (v2.9)
+
+- **`TypeId` builds**: `verify.py` recomputes 29 `TypeId` constants of `#115` through `RE-002-i11387-typeid-version-rows`. Each fixes a crate's version and resolved features. 31 rows are covered, with no contradiction to the other evidence.
+- 14 range rows become exact: `anyhow 1.0.86`, `form_urlencoded 1.2.1`, `iana-time-zone 0.1.60`, `lz4_flex 0.11.6`, `mio 1.2.2`, `openssl 0.10.72`, `openssl-sys 0.9.107`, `parking_lot 0.12.3`, `parking_lot_core 0.9.12`, `serde 1.0.229`, `serde_core 1.0.229`, `smallvec 1.13.2`, `socket2 0.6.4`, `tokio 1.53.1`. Earlier sections describe these rows before this step.
+- **Correction, two feature witnesses withdrawn**: a gated module only proves its feature when the crate does not also declare the module without it. `h2` declares `mod frame` under `not(feature = "unstable")` and under `feature = "unstable"` (`src/lib.rs` 120-125), so its Locations at `src/frame/data.rs` 29 and 153, which are ungated `assert!`s, say nothing about `unstable`. `serde_json` declares `mod ser` twice in the same way, so `src/ser.rs` does not prove `std` (`axum 0.6.20` still requires it through the default features). `verify.py` drops both (`WITHDRAWN_WITNESSES`); `published.json` keeps the original record. The gates of the other rows were checked again in the sources: the only other double declarations are in `tokio`, whose features a `TypeId` proves. Lane #11391 reported the h2 error and finds `h2` built without `unstable`.
+
 ## Reproduce
 
 From the repository root, offline (Python 3.12, stdlib only plus `RE-002-node115-data-objects` readers):
@@ -131,9 +139,9 @@ python3 -B "$p/check_lock.py" src/hl-node/Cargo.lock
 python3 -m unittest tests.test_i11387_crate_version_table
 ```
 
-`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 38 binary witnesses directly on `#115`, runs 48 fail-closed corruption controls (including 17 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
+`verify.py` re-decodes all 5,101 `Location` descriptors from `#115`, replays every in-tree vendored crate, re-verifies all 38 binary witnesses directly on `#115`, runs 52 fail-closed corruption controls (including 17 in-memory binary byte flips), and requires `table.json` byte-identical. Raw output: `offline.log`.
 
 ## Limitations and next step
 
 - Only 2 range rows (`alloy-primitives 1.6.1..1.7.3`, `futures-util 0.3.27..0.3.31`) still have open code diffs between their candidate releases (`129/131 = 98.5%` exact or proven indistinguishable on Linux x86-64).
-- `check_lock.py src/hl-node/Cargo.lock` now reports **35 match**, **6 conflict** (`const-hex`, plus missing multi-version siblings `secp256k1`, `secp256k1-0.30.0`, `secp256k1-sys`, `socket2-0.4.10`, `socket2-0.5.7`), and **90 missing** (after aligning `bzip2-sys 0.1.12+1.0.8`, `futures-core 0.3.31`, `smallvec 1.13.2`, and `tracing-core 0.1.34` in `src/hl-node/Cargo.toml` & `src/hl-node/vendor/`).
+- `check_lock.py src/hl-node/Cargo.lock` reports 31 match, 10 conflict and 90 missing (`lock-check-hl-node.log`). In v2.8 it was 35 and 6; the four new conflicts are `mio`, `openssl`, `openssl-sys` and `socket2`, whose rows became exact in v2.9. The other six are `const-hex` and five further releases of crates that the lock holds once (`secp256k1`, `secp256k1-0.30.0`, `secp256k1-sys`, `socket2-0.4.10`, `socket2-0.5.7`). `RE-002-i11387-lock-feature-join` sorts them.

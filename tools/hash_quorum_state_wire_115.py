@@ -428,8 +428,13 @@ class Machine:
             elif op == 'movzx8':
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'shl':
-                r = (self.get(ins.rm, 1) << (ins.imm & 31)) & 0xff
-                self.zf = r == 0
+                a, n = self.get(ins.rm, 1), ins.imm & 31
+                r = (a << n) & 0xff
+                if n:
+                    # CF is the last bit shifted out (0 once the count
+                    # passes the byte width); a zero count leaves the
+                    # flags unchanged.
+                    self.setflags(r, 1, bool((a >> (8 - n)) & 1) if n <= 8 else False)
                 self.put(ins.rm, r, 1)
             elif op == 'setne':
                 self.put(ins.rm, 0 if self.zf else 1, 1)

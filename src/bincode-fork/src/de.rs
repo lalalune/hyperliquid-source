@@ -994,6 +994,19 @@ impl Decode for crate::block_rows::BlobRow {
             blobs: decode_elements_with(d, 8, |d| crate::ByteVec::decode(d).map(std::sync::Arc::new))?,
         })
     }
+
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        // #115 0x5824570 charges its 0x190-byte row. This row keeps votes in vectors and is smaller.
+        decode_elements(decoder, 0x190)
+    }
+}
+
+/// The optional reply read by #115 0x4e05020: a presence octet, then rows through 0x5824570. The inverse of the
+/// writer at 0x5823bc0.
+pub fn decode_reply<R: Reader>(
+    d: &mut DecoderImpl<R>,
+) -> Result<Option<Vec<crate::block_rows::BlobRow>>, DecodeError> {
+    decode_option(d, "core::option::Option<node::consensus::rpc::RpcResponse>")
 }
 
 fn decode_elements_with<T, R: Reader>(
@@ -1211,7 +1224,7 @@ impl<T: Decode> Decode for Option<T> {
     }
 }
 
-fn decode_option<T: Decode, R: Reader>(
+pub(crate) fn decode_option<T: Decode, R: Reader>(
     decoder: &mut DecoderImpl<R>,
     type_name: &'static str,
 ) -> Result<Option<T>, DecodeError> {

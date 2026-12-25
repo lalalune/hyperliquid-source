@@ -1,0 +1,30 @@
+Main, no asset: []
+Main, one asset: ["ETH"]
+Main, the names are sorted: ["BTC","ZEC"]
+Main, an asset that is not in the universe: ["BTC"]
+Main, one name twice: ["BTC"]
+Main, a name with a quote: ["a\"b\\"]
+a new DEX without trades: []
+no cap and no trades: []
+caps of 0 without trades: []
+at nine tenths: []
+above nine tenths by one: ["xyz:AA"]
+nine tenths of 11 is 9: ["xyz:AA"]
+only one of three: ["xyz:B"]
+the sum of all is above its cap: ["xyz:AA","xyz:B","xyz:ZZ"]
+the sum of all is at its cap: []
+a price of 2^63 without trades: ["xyz:BB"]
+a price of 2^63 with a trade: ["xyz:AA","xyz:BB"]
+an overflow: ["xyz:AA","xyz:BB"]
+an overflow of the sum: ["xyz:AA","xyz:BB"]
+a cap above 2^53: ["xyz:AA"]
+the third DEX: ["abc:P"]
+drawn rows, nothing above: 20
+drawn rows, some asset above its cap: 31
+drawn rows, sum above its cap: 29
+an unknown name: error 0x156
+ALL_DEXS: error 0x156
+control 0x2eec9e2=0x75, the assets below their cap are listed: rejected
+control 0x2eeca49=0x4, another stride of the names: rejected
+control 0x4488729=0x8d, an asset at nine tenths of its cap is listed: rejected
+control 0x44885c9=0x28, the price from another word of its row: rejected

@@ -286,6 +286,25 @@ def main():
           depth == 5000 and len(deep_order) == 5000
           and deep_order[0] == "0'" and deep_order[-1] == "4999'")
 
+    # Zero 64-bit pointer qwords (0 and 1<<64) are null per 0x5d4cfd0 / 0x5d4d0cb / 0x5d4d0e1.
+    for zero in (0, 1 << 64):
+        check("zero head qword teardown frees nothing", teardown(zero) == [])
+        z = Node("Z", next_node=zero, child=zero)
+        check("zero child/next qword teardown", teardown(z) == [("node", "Z", 0x60)])
+        zc, zorder = copy_tree(z, None)
+        check("zero child/next qword copy", zorder == ["Z'"] and zc.child is None and zc.next is None)
+        try:
+            copy_tree(zero, None)
+            check("zero head qword copy raises", False)
+        except ValueError as exc:
+            check("zero head qword copy raises", "null copy source" in str(exc))
+    for bad in (False, 1):
+        try:
+            teardown(bad)
+            check("non-zero/bool head teardown raises", False)
+        except ValueError:
+            check("non-zero/bool head teardown raises", True)
+
     print("%d checks pass" % len(CHECKS))
 
 
