@@ -152,6 +152,29 @@ def test_introsort_loop():
           "sort_pairs duplicates")
 
 
+def test_median_to_first_equal_candidates():
+    # 0x5f05404..0x5f05591: with equal candidates the compare order
+    # picks the swapped slot. Slots 1, 8 and 16 hold the candidates;
+    # the old first pair (9, 9) marks the slot that was swapped.
+    for a, b, c, slot in ((1, 1, 1, 8), (2, 2, 1, 8), (1, 1, 2, 1),
+                          (1, 2, 2, 16), (2, 1, 1, 8), (2, 1, 2, 16),
+                          (1, 2, 1, 1), (1, 2, 3, 8), (1, 3, 2, 16),
+                          (2, 3, 1, 1), (2, 1, 3, 1), (3, 1, 2, 16),
+                          (3, 2, 1, 8)):
+        pairs = [(9, 9)] + [(5, i) for i in range(1, 17)]
+        pairs[1], pairs[8], pairs[16] = (a, 0), (b, 0), (c, 0)
+        want = list(pairs)
+        want[0], want[slot] = want[slot], want[0]
+        m._median_to_first(pairs, 0, 8, 17)
+        check(pairs == want, "median of %r swaps slot %d" % ((a, b, c), slot))
+    # Array left by executing the bytes in introsort.txt.
+    pairs = [(9, 9)] + [(1, 0)] * 16
+    m.introsort_loop(pairs, 0, 17, m.depth_limit(17))
+    want = [(1, 0)] * 17
+    want[9] = (9, 9)
+    check(pairs == want, "introsort_loop array with equal candidates")
+
+
 def test_unique_pairs():
     pairs = [(1, 0), (1, 0), (1, 1), (2, 0), (2, 0), (3, 5)]
     check(m.unique_pairs(pairs) == [(1, 0), (1, 1), (2, 0), (3, 5)],
@@ -566,6 +589,23 @@ def test_big_dispose_lists_and_vectors():
     check((vec3, 0x20) in trace["freed"], "vec3 freed cap-begin")
 
 
+def test_big_dispose_string_size_wraps():
+    # 0x5f062c3..0x5f062cb: mov 0x20(%rbx),%rax; lea 0x1(%rax),%rsi.
+    mem = m.Memory()
+    control = mem.alloc(m.BIG_CONTROL_SIZE)
+    state = mem.alloc(m.STATE_SIZE)
+    mem.write_qword(control + m.STATE_PTR_OFF, state)
+    sentinel = state + m.STATE_STRING_LIST
+    node = mem.alloc(m.STRING_NODE_SIZE)
+    buf = mem.alloc(0x20)
+    mem.write_qword(sentinel, node)
+    mem.write_qword(node, sentinel)
+    mem.write_qword(node + 0x10, buf)
+    mem.write_qword(node + 0x20, (1 << 64) - 1)
+    trace = m.big_dispose(mem, control, {})
+    check(trace["freed"][0] == (buf, 0), "string size wraps to 0")
+
+
 def test_vtables_and_typeinfo():
     big = m.VTABLE_SLOTS[m.BIG_CONTROL_VTABLE]
     check(big[0x10] == m.BIG_DISPOSE, "big vtable slot 2 is the dispose")
@@ -913,6 +953,7 @@ def main():
     test_insertion_sort()
     test_adjust_heap()
     test_introsort_loop()
+    test_median_to_first_equal_candidates()
     test_unique_pairs()
     test_cleanable()
     test_tree_destroy()
@@ -924,6 +965,7 @@ def main():
     test_big_dispose_flag_set_null_head()
     test_big_dispose_flag_set_empty_pairs()
     test_big_dispose_lists_and_vectors()
+    test_big_dispose_string_size_wraps()
     test_big_dispose_refuses_unresolvable_and_cyclic_shapes()
     test_vtables_and_typeinfo()
     test_deleted_memory_fields_refused()
