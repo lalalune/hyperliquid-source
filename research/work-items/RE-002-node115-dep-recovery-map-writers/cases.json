@@ -1,0 +1,271 @@
+{
+ "builds": {
+  "books": {
+   "manifest": "harness/Cargo.toml",
+   "package": "trading_state_encoders",
+   "target": "trading_state_encoders_one",
+   "units": 4,
+   "cargo": [
+    "--features",
+    "slim,ring,flat,g2"
+   ]
+  },
+  "margins-slices": {
+   "manifest": "harness/Cargo.toml",
+   "package": "trading_state_encoders",
+   "target": "trading_state_encoders_one",
+   "units": 4,
+   "cargo": [
+    "--features",
+    "slim,ring,flat,g1"
+   ]
+  },
+  "margins-deque": {
+   "manifest": "harness/Cargo.toml",
+   "package": "trading_state_encoders",
+   "target": "trading_state_encoders_one",
+   "units": 4,
+   "cargo": [
+    "--features",
+    "slim,flat,plain,g1"
+   ]
+  },
+  "hashes": {
+   "manifest": "rows/Cargo.toml",
+   "target": "hashes",
+   "units": 16,
+   "cargo": [
+    "--bin",
+    "hashes"
+   ]
+  },
+  "collects": {
+   "manifest": "rows/Cargo.toml",
+   "target": "collects",
+   "units": 16,
+   "cargo": [
+    "--bin",
+    "collects"
+   ]
+  },
+  "levels": {
+   "manifest": "harness/Cargo.toml",
+   "package": "trading_state_encoders",
+   "target": "trading_state_encoders_one",
+   "units": 6,
+   "cargo": [
+    "--features",
+    "ring"
+   ]
+  }
+ },
+ "bindings": {},
+ "cases": [
+  {
+   "address": "0x414cdb0",
+   "build": "books",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_map4IterNtB2l_4UserINtNtB2l_4book13BookUserStateNtB3r_10PerpMarketEEEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "dependency": "vendored-crates",
+   "label": "<&mut rmp_serde Serializer<&mut FallibleWriter>>::collect_seq over an ordered map, rows (User, BookUserState<Perp>) [stand-in types]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d50270",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_26trading_state_encoders_one4UserINtNtB15_4book13BookUserStateNtB1T_10PerpMarketEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB15_(\\.llvm\\.\\d+)?$": "0x37c8560",
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRNtCs[0-9A-Za-z]+_26trading_state_encoders_one4UserRINtNtBP_4book13BookUserStateNtB1E_10PerpMarketEENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEBP_(\\.llvm\\.\\d+)?$": "0x41bb690",
+    "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRNtCs[0-9A-Za-z]+_26trading_state_encoders_one4UserEB2P_(\\.llvm\\.\\d+)?$": "0x41cf6c0",
+    "^_RNvXs0_NtCs[0-9A-Za-z]+_26trading_state_encoders_one4bookINtB5_13BookUserStateNtB5_10PerpMarketENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB7_(\\.llvm\\.\\d+)?$": "0x3916060",
+    "^_RNvXs1_NtCs[0-9A-Za-z]+_26trading_state_encoders_one4bookINtB5_14UserStateSerdeNtB5_10PerpMarketEINtNtCs[0-9A-Za-z]+_4core7convert4FromINtB5_13BookUserStateB1e_EE4fromB7_(\\.llvm\\.\\d+)?$": "0x3877640",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one4book14UserStateSerdeNtBJ_10PerpMarketEEBL_(\\.llvm\\.\\d+)?$": "0x38fe710",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d517e0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one4booksg_1__INtB5_13BookUserStateNtB5_10PerpMarketENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB2x_14FallibleWriterEEB7_(\\.llvm\\.\\d+)?$": "0x38cf970",
+    "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41d3f60",
+    "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41acea0",
+    "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x4192d80",
+   "build": "books",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_map4IterNtB2l_4UserINtNtB2l_4book13BookUserStateNtB3r_10SpotMarketEEEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "dependency": "vendored-crates",
+   "label": "<&mut rmp_serde Serializer<&mut FallibleWriter>>::collect_seq over an ordered map, rows (User, BookUserState<Spot>) [stand-in types]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d50270",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_26trading_state_encoders_one4UserINtNtB15_4book13BookUserStateNtB1T_10SpotMarketEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB15_(\\.llvm\\.\\d+)?$": "0x37c8560",
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRNtCs[0-9A-Za-z]+_26trading_state_encoders_one4UserRINtNtBP_4book13BookUserStateNtB1E_10SpotMarketEENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEBP_(\\.llvm\\.\\d+)?$": "0x41c4010",
+    "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRNtCs[0-9A-Za-z]+_26trading_state_encoders_one4UserEB2P_(\\.llvm\\.\\d+)?$": "0x41cf6c0",
+    "^_RNvXs0_NtCs[0-9A-Za-z]+_26trading_state_encoders_one4bookINtB5_13BookUserStateNtB5_10SpotMarketENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB7_(\\.llvm\\.\\d+)?$": "0x39161e0",
+    "^_RNvXs1_NtCs[0-9A-Za-z]+_26trading_state_encoders_one4bookINtB5_14UserStateSerdeNtB5_10SpotMarketEINtNtCs[0-9A-Za-z]+_4core7convert4FromINtB5_13BookUserStateB1e_EE4fromB7_(\\.llvm\\.\\d+)?$": "0x38774d0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one4book14UserStateSerdeNtBJ_10SpotMarketEEBL_(\\.llvm\\.\\d+)?$": "0x38fe7b0",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d517e0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one4booksg_1__INtB5_13BookUserStateNtB5_10SpotMarketENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB2x_14FallibleWriterEEB7_(\\.llvm\\.\\d+)?$": "0x38cf3b0",
+    "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41d3f60",
+    "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41acea0",
+    "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x415f430",
+   "build": "margins-slices",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_map4ItermNtNtB2l_4wave11MarginTableEEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "dependency": "vendored-crates",
+   "label": "<&mut rmp_serde Serializer<&mut FallibleWriter>>::collect_seq over an ordered map, rows (u32, MarginTable) [stand-in types]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d50270",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4ItermNtNtCs[0-9A-Za-z]+_26trading_state_encoders_one4wave11MarginTableENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB18_(\\.llvm\\.\\d+)?$": "0x37cd760",
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRmRNtNtCs[0-9A-Za-z]+_26trading_state_encoders_one4wave11MarginTableENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEBT_(\\.llvm\\.\\d+)?$": "0x41c4830",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d517e0",
+    "^_RINvXs2_NtCs[0-9A-Za-z]+_26trading_state_encoders_one4waveNtB6_11MarginTableNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB27_14FallibleWriterEEB8_(\\.llvm\\.\\d+)?$": "0x38b5d80",
+    "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41d3f60",
+    "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41acea0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x52e8270",
+   "build": "margins-deque",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_map4ItermNtNtB2l_4wave11MarginTableEEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "dependency": "vendored-crates",
+   "label": "<&mut rmp_serde Serializer<&mut FallibleWriter>>::collect_seq over an ordered map, rows (u32, MarginTable), second copy [stand-in types]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x57ceba0",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4ItermNtNtCs[0-9A-Za-z]+_26trading_state_encoders_one4wave11MarginTableENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB18_(\\.llvm\\.\\d+)?$": "0x513ea30",
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRmRNtNtCs[0-9A-Za-z]+_26trading_state_encoders_one4wave11MarginTableENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEBT_(\\.llvm\\.\\d+)?$": "0x53128d0",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x57d00b0",
+    "^_RINvXs2_NtCs[0-9A-Za-z]+_26trading_state_encoders_one4waveNtB6_11MarginTableNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB27_14FallibleWriterEEB8_(\\.llvm\\.\\d+)?$": "0x4d713c0",
+    "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x5324f50",
+    "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x5963650",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x5963a10",
+    "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x5306e90",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x4191540",
+   "build": "hashes",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtCs[0-9A-Za-z]+_8map_rows8RingIterNtB2j_3B20uEECs[0-9A-Za-z]+_6hashes(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "<&mut rmp_serde Serializer<&mut FallibleWriter>>::collect_seq over an ordered map, rows (20-byte hash, ()) [stand-in types]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_6hashes(\\.llvm\\.\\d+)?$": "0x3d50270",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_8map_rows3B20uENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextCs[0-9A-Za-z]+_6hashes(\\.llvm\\.\\d+)?$": "0x37c5980",
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRNtCs[0-9A-Za-z]+_8map_rows3B20RuENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEECs[0-9A-Za-z]+_6hashes(\\.llvm\\.\\d+)?$": "0x41c4670",
+    "^_ZN10impl_serde9serialize10to_hex_raw17hd173b62283451b6bE(\\.llvm\\.\\d+)?$": "0x2eabb50",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_6hashes(\\.llvm\\.\\d+)?$": "0x41c6110",
+    "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRuECs[0-9A-Za-z]+_6hashes(\\.llvm\\.\\d+)?$": "0x41d0200",
+    "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_6hashes(\\.llvm\\.\\d+)?$": "0x41d3f60",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_6hashes(\\.llvm\\.\\d+)?$": "0x41acea0",
+    "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x234ab40",
+   "build": "collects",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecRAhj14_EINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB1I_4take4TakeINtCs[0-9A-Za-z]+_8collects4RowsB12_Ayj9_EENCNvB2N_5first0EE9from_iterB2N_(\\.llvm\\.\\d+)?$",
+   "component": "l1-shared",
+   "dependency": "rust-alloc",
+   "label": "Vec::from_iter of the first keys of an ordered map with 0x60-byte rows [stand-in types]",
+   "bindings": {
+    "^_RINvCs[0-9A-Za-z]+_8collects9tree_nextAhj14_Ayj9_EB2_(\\.llvm\\.\\d+)?$": "0x2385d50",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_8collects(\\.llvm\\.\\d+)?$": "0x231e050",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x3dd3990",
+   "build": "collects",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecyEINtB2_18SpecFromIterNestedyINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtNtCs[0-9A-Za-z]+_8indexmap3map4iter4KeysyAyj12_EEE9from_iterCs[0-9A-Za-z]+_8collects(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "dependency": "rust-alloc",
+   "label": "Vec<u64>::from_iter of the ids of an index map with 0xa0-byte buckets [stand-in types]",
+   "bindings": {
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_8collects(\\.llvm\\.\\d+)?$": "0x43bd910",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x4134730",
+   "build": "levels",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_map4IterNtB2l_2PxINtNtB2l_4book5LevelNtB3p_10PerpMarketEEEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "dependency": "vendored-crates",
+   "label": "<&mut rmp_serde Serializer<&mut FallibleWriter>>::collect_seq over an ordered map, rows (Px, Level) [stand-in types]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d50270",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_26trading_state_encoders_one2PxINtNtB15_4book5LevelNtB1R_10PerpMarketEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB15_(\\.llvm\\.\\d+)?$": "0x37c5dd0",
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRNtCs[0-9A-Za-z]+_26trading_state_encoders_one2PxRINtNtBP_4book5LevelNtB1C_10PerpMarketEENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEBP_(\\.llvm\\.\\d+)?$": "0x41bc230",
+    "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRNtCs[0-9A-Za-z]+_26trading_state_encoders_one2PxEB2P_(\\.llvm\\.\\d+)?$": "0x41d27b0",
+    "^_RNvXs4_NtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_mapINtB5_5L1MapNtNtB7_4book11PriorityKeyNtB18_12BookOrderKeyENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x3d22ce0",
+    "^_RNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one5queue8is_empty(\\.llvm\\.\\d+)?$": "0x452a880",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d517e0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one4bookso_1__INtB5_5LevelNtB5_10PerpMarketENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB2o_14FallibleWriterEEB7_(\\.llvm\\.\\d+)?$": "0x4495780",
+    "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41d3f60",
+    "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41acea0",
+    "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_map5L1MapNtNtBL_4book11PriorityKeyNtB1G_12BookOrderKeyEEBL_(\\.llvm\\.\\d+)?$": "0x452cd80",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  },
+  {
+   "address": "0x418b5c0",
+   "build": "levels",
+   "symbol": "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_map4IterNtB2l_2PxINtNtB2l_4book5LevelNtB3p_10PerpMarketEEEB2l_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "dependency": "vendored-crates",
+   "label": "<&mut rmp_serde Serializer<&mut FallibleWriter>>::collect_seq over an ordered map, rows (Px, Level), second copy [stand-in types]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d50270",
+    "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+    "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtCs[0-9A-Za-z]+_26trading_state_encoders_one2PxINtNtB15_4book5LevelNtB1R_10PerpMarketEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4nextB15_(\\.llvm\\.\\d+)?$": "0x37c5dd0",
+    "^_RINvXs1q_NtNtCs[0-9A-Za-z]+_10serde_core3ser5implsTRNtCs[0-9A-Za-z]+_26trading_state_encoders_one2PxRINtNtBP_4book5LevelNtB1C_10PerpMarketEENtB9_9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEBP_(\\.llvm\\.\\d+)?$": "0x41c09a0",
+    "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementRNtCs[0-9A-Za-z]+_26trading_state_encoders_one2PxEB2P_(\\.llvm\\.\\d+)?$": "0x41d27b0",
+    "^_RNvXs4_NtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_mapINtB5_5L1MapNtNtB7_4book11PriorityKeyNtB18_12BookOrderKeyENtNtCs[0-9A-Za-z]+_4core3cmp9PartialEq2eqB7_(\\.llvm\\.\\d+)?$": "0x3d22ce0",
+    "^_RNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one5queue8is_empty(\\.llvm\\.\\d+)?$": "0x452a880",
+    "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x3d517e0",
+    "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+    "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one4bookso_1__INtB5_5LevelNtB5_10PerpMarketENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB2o_14FallibleWriterEEB7_(\\.llvm\\.\\d+)?$": "0x4495780",
+    "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41d3f60",
+    "^_RNvXsg_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeSeq3endCs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x41acea0",
+    "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+    "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_map5L1MapNtNtBL_4book11PriorityKeyNtB1G_12BookOrderKeyEEBL_(\\.llvm\\.\\d+)?$": "0x452cd80",
+    "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+    "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+   }
+  }
+ ]
+}
