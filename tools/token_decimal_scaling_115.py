@@ -69,9 +69,18 @@ class Machine(cpu.Machine):
         reg = ((self.image.data[insn.modrm] >> 3) & 7) | rexr if insn.modrm is not None else 0
         dest = self.xmm[reg] if insn.modrm is not None else None
         if two in (0x57, 0xef) and insn.wide16:
-            if self.operand(insn) != ("r", reg):
-                raise cpu.ToolError("xor of two different registers")
-            self.xmm[reg] = bytes(16)
+            # 66 0F 57 xorpd / 66 0F EF pxor: dest ^= src128 for any
+            # xmm/m128 source, not only the same-register zeroing form.
+            operand = self.operand(insn)
+            if operand == ("r", reg):
+                self.xmm[reg] = bytes(16)
+                return
+            src = self.xmm[operand[1]] if operand[0] == "r" else None
+            if operand[0] != "r":
+                at = self.address(operand)
+                lo, hi = self.load(at, 8), self.load(at + 8, 8)
+                src = None if lo is None or hi is None else struct.pack("<QQ", lo, hi)
+            self.xmm[reg] = None if dest is None or src is None else bytes(a ^ b for a, b in zip(dest, src))
             return
         if two == 0xeb and insn.wide16:
             a, b = struct.unpack("<QQ", dest), struct.unpack("<QQ", self.x128(self.operand(insn)))
@@ -81,10 +90,22 @@ class Machine(cpu.Machine):
             a, b = struct.unpack("<4I", dest), struct.unpack("<4I", self.x128(self.operand(insn)))
             self.xmm[reg] = struct.pack("<4I", *[0xffffffff if x == y else 0 for x, y in zip(a, b)])
             return
-        if two == 0x50:
+        if two == 0x50 and not insn.rep:
+            # 0F 50 movmskps (4 dword sign bits) vs 66 0F 50 movmskpd
+            # (2 qword sign bits); F2/F3 0F 50 is #UD and the source is
+            # an xmm register only (mod=11), never r/m memory.
             operand = self.operand(insn)
-            lanes = struct.unpack("<4I", self.xmm[operand[1]])
-            self.put(reg, 32, sum((lane >> 31) << i for i, lane in enumerate(lanes)))
+            if operand[0] != "r":
+                raise cpu.ToolError("movmsk memory source")
+            src = self.xmm[operand[1]]
+            if src is None:
+                self.put(reg, 32, None)
+            elif insn.wide16:
+                lanes = struct.unpack("<2Q", src)
+                self.put(reg, 32, sum((lane >> 63) << i for i, lane in enumerate(lanes)))
+            else:
+                lanes = struct.unpack("<4I", src)
+                self.put(reg, 32, sum((lane >> 31) << i for i, lane in enumerate(lanes)))
             return
         if two == 0x6f and insn.wide16:
             operand = self.operand(insn)
