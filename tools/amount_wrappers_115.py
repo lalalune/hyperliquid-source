@@ -9,6 +9,7 @@ table or an asset-id table.  Each body is executed for real on the captured byte
 import argparse
 import hashlib
 import json
+import struct
 import sys
 from pathlib import Path
 
@@ -292,6 +293,47 @@ def half_up(flags, lo, mid, hi, digits):
 
 # ---- execution ----------------------------------------------------------------------
 
+class Machine(cpu.Machine):
+    """Shared evaluator plus scalar double min/max, which it does not model."""
+
+    def step(self):
+        insn = self.image.fetch(self.pc)
+        key = insn.key
+        if isinstance(key, tuple) and key[0] == 0x0F and insn.modrm is not None and self.sse(insn, key[1], self.image.data):
+            return
+        super().step()
+
+    def sse(self, insn, two, data):
+        # F2 0F 5D minsd / F2 0F 5F maxsd: low lane only, high lane
+        # preserved. Bare 0F 5D/5F are minps/maxps, F3 forms are
+        # minss/maxss and 66 forms are minpd/maxpd; none is modelled
+        # here, so refuse them instead of executing the wrong form.
+        if two not in (0x5D, 0x5F) or insn.rep != 0xF2 or insn.wide16:
+            return False
+        reg = ((data[insn.modrm] >> 3) & 7) | ((insn.rex & 4) << 1)
+        operand = self.operand(insn)
+        if operand[0] == "r":
+            src = self.xmm[operand[1]]
+            src = None if src is None else src[:8]
+        else:
+            lo = self.load(self.address(operand), 8)
+            src = None if lo is None else struct.pack("<Q", lo)
+        dst = self.xmm[reg]
+        if src is None or dst is None:
+            cpu.fail(f"double min/max operand unknown at {insn.va:#x}")
+        d = struct.unpack("<d", dst[:8])[0]
+        v = struct.unpack("<d", src)[0]
+        # Intel: the source wins when it is strictly smaller (minsd) /
+        # strictly larger (maxsd) or the comparison is unordered (a
+        # NaN on either side); equal values, signed zeros included,
+        # keep the destination bits.
+        take_src = not d <= v if two == 0x5D else not d >= v
+        self.xmm[reg] = (src if take_src else dst[:8]) + dst[8:]
+        self.seen.add(insn.va)
+        self.pc = insn.va + insn.size
+        return True
+
+
 def make_machine(image, kind, case):
     _require_fields('ARRAY_LEN', 'CTX', 'DEC', 'DEX_NUMBER', 'OUT', 'PAIRS', 'PANIC_SLOTS', 'REC', 'STRIDE', 'TABLE', 'TABLE_LEN', 'cpu', 'put', 'zero')
     if kind not in ('const6', 'digits', 'pair', 'asset', 'assetrec') or type(case) is not dict:
@@ -299,7 +341,7 @@ def make_machine(image, kind, case):
     _dec = case.get('dec')
     if type(_dec) not in (tuple, list) or len(_dec) != 4 or any(type(v) is not int or not 0 <= v < 1 << 32 for v in _dec):
         raise Error('make_machine requires four exact u32 decimal words')
-    m = cpu.Machine(image)
+    m = Machine(image)
     image.panic_targets = {image.slots[s] for s in PANIC_SLOTS}
     sp = cpu.STACK + 0x800
     zero(m, cpu.STACK, 0x1000)
