@@ -61,8 +61,8 @@ def test_bad_values_refuse_statically():
         first=[StringField("p", _EvilInt(1))])))
 
 def test_well_formed_unchanged():
-    assert teardown_composite(CompositeObject()) == [
-        ("rewalk_vacuous",)]
+    # An empty second array jumps past the re-walk (0x5d510a4).
+    assert teardown_composite(CompositeObject()) == []
     obj = CompositeObject(
         member="m", first=[StringField("p", 4)],
         second=[StringField(None, 0, True)], head_count=2)
