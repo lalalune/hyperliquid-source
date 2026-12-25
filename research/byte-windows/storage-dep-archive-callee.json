@@ -5,26 +5,45 @@
       "boundary_basis": "Complete node #115 FDE and Rust STT_FUNC with 67 of 72 fields independently placed. Five PLT32 setter aliases remain masked.",
       "component": "evm",
       "end": 24571028,
-      "evidence": "research/work-items/RE-009-i3910-dep-archive-callee/records.json",
+      "evidence": "research/work-items/RE-011-node115-agy-evm-relocation-fields/records.json",
       "id": "node115-evm-archive-wire-176d6c0",
       "label": "HyperEVM archived transaction wire to signed Alloy envelope (0x176d6c0)",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3910-dep-archive-callee/records.json",
-        "pointer": [
-          "relocations"
-        ]
-      },
       "source": {
-        "body_sha256": "4fdc2c04f62511f6961be4c0291afe931f92694bcecafb7198bae6147e92b0dc",
+        "path": "research/work-items/RE-011-node115-agy-evm-relocation-fields/placed.bin",
         "encoding": "binary",
+        "offset": 986155,
         "length": 5588,
-        "offset": 0,
-        "path": "research/work-items/RE-009-i3910-dep-archive-callee/placed.bin"
+        "body_sha256": "c1d86a5ed177d1bde2a34911a2a1c5f9b356dc325c242b9c4e5c91fbae8e797c"
       },
-      "source_kind": "First-party Rust conversion using alloy-consensus 2.1.1",
+      "source_kind": "audited relocation-field placement (placed operands over clean-room rebuilt body; zero non-relocation bytes modified)",
       "start": 24565440,
       "target": "node115",
-      "target_body_sha256": "c1d86a5ed177d1bde2a34911a2a1c5f9b356dc325c242b9c4e5c91fbae8e797c"
+      "target_body_sha256": "c1d86a5ed177d1bde2a34911a2a1c5f9b356dc325c242b9c4e5c91fbae8e797c",
+      "prior_candidate": {
+        "boundary_basis": "Complete node #115 FDE and Rust STT_FUNC with 67 of 72 fields independently placed. Five PLT32 setter aliases remain masked.",
+        "component": "evm",
+        "end": 24571028,
+        "evidence": "research/work-items/RE-009-i3910-dep-archive-callee/records.json",
+        "id": "node115-evm-archive-wire-176d6c0",
+        "label": "HyperEVM archived transaction wire to signed Alloy envelope (0x176d6c0)",
+        "relocations": {
+          "path": "research/work-items/RE-009-i3910-dep-archive-callee/records.json",
+          "pointer": [
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "4fdc2c04f62511f6961be4c0291afe931f92694bcecafb7198bae6147e92b0dc",
+          "encoding": "binary",
+          "length": 5588,
+          "offset": 0,
+          "path": "research/work-items/RE-009-i3910-dep-archive-callee/placed.bin"
+        },
+        "source_kind": "First-party Rust conversion using alloy-consensus 2.1.1",
+        "start": 24565440,
+        "target": "node115",
+        "target_body_sha256": "c1d86a5ed177d1bde2a34911a2a1c5f9b356dc325c242b9c4e5c91fbae8e797c"
+      }
     }
   ]
 }
