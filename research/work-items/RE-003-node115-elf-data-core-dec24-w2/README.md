@@ -11,17 +11,16 @@
 
 ## Result
 
-1,133 FDEs in 835 windows, 93,404 bytes; 42,132 bytes belong to first-party functions.
-907 of the functions have an exception table.
+1,099 FDEs in 805 windows, 90,792 bytes; 40,948 bytes belong to first-party functions.
+876 of the functions have an exception table.
 
-**12,692 of these bytes are computed link fields, not compiled content**; 80,712 are compiled. The windows have
+**12,296 of these bytes are computed link fields, not compiled content**; 78,496 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
 |---|---:|---:|
 | `RE-010-alt-action-serializers/harness` (3) | 17 | 1,296 |
-| `RE-008-alt-token-info-decoders/harness` (5) | 117 | 8,404 |
-| `RE-001-node115-foundation-l1-map-serde-visitors/harness` (6) | 2 | 144 |
+| `RE-008-alt-token-info-decoders/harness` (5) | 103 | 7,248 |
 | `RE-001-node115-bytes-visit-seq-perpmeta/harness` (13) | 14 | 1,044 |
 | `RE-008-alt-state-type-decoders/harness/state` (17) | 1 | 80 |
 | `RE-001-node115-state-rmp-readers/harness` (20) | 13 | 980 |
@@ -32,13 +31,12 @@
 | `RE-001-node115-l1map-hinted-rows/harness` (29) | 37 | 3,108 |
 | `RE-002-node115-contract-address-overlay-reader/harness` (30) | 1 | 84 |
 | `RE-001-i3928-heartbeat-jailing-config-decode/harness` (31) | 3 | 172 |
-| `RE-008-node115-serde-json-newtype-variant/harness` (35) | 11 | 924 |
-| `RE-005-i3912-indexmap-clones/harness` (39) | 6 | 432 |
-| `RE-015-node115-info-api-identity-batch-11/harness` (45) | 12 | 660 |
+| `RE-008-node115-serde-json-newtype-variant/harness` (35) | 2 | 184 |
+| `RE-015-node115-info-api-identity-batch-11/harness` (45) | 10 | 596 |
 | `RE-002-node115-serde-family-b/harness 16@second,content` (46) | 480 | 37,616 |
 | `RE-010-alt-action-serializers/harness 3@separate-unit,inline-maps` (47) | 51 | 8,824 |
 | `RE-002-node115-serde-family-b/harness 16@rmp,content` (48) | 70 | 5,528 |
-| `RE-010-alt-action-serializers/harness 7@inline-maps` (49) | 89 | 8,860 |
+| `RE-010-alt-action-serializers/harness 7@inline-maps` (49) | 88 | 8,784 |
 | `RE-002-node115-elf-json-struct-readers -@second` (50) | 23 | 1,932 |
 | `RE-002-node115-deps-wave-alloy-serde 8@pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped` (51) | 24 | 1,680 |
 | `RE-002-node115-deps-wave-tasks 1@blocks` (52) | 48 | 2,852 |

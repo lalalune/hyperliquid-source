@@ -11,11 +11,11 @@
 
 ## Result
 
-6,862 records in 6,773 windows, 410,827 bytes; 188,837 bytes belong to first-party functions.
+6,847 records in 6,758 windows, 410,208 bytes; 188,837 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 3,309 | 207,948 | as compiled |
+| Exception tables (`.gcc_except_table`) | 3,294 | 207,329 | as compiled |
 | Jump tables (`.rodata`) | 451 | 142,144 | case offsets compiled, **cells placed** |
 | Entries of mergeable sections (`.rodata`) | 294 | 4,410 | as compiled |
 | Complete data sections (`.rodata`, `.data.rel.ro`) | 2,808 | 56,325 | as compiled; 5,520 B are pointer slots recorded as relocations |
@@ -57,11 +57,11 @@
 | `RE-007-node115-serde-field-visitors-2/harness` | - | 1 | 32 | 11 | 1,488 |
 | `RE-002-node115-deps-wave-tasks` | - | 95 | 3,134 | 21 | 757 |
 | `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness` | - | 241 | 52,872 | 0 | 0 |
-| `RE-008-node115-serde-json-newtype-variant/harness` | - | 331 | 2,993 | 41 | 949 |
+| `RE-008-node115-serde-json-newtype-variant/harness` | - | 331 | 2,993 | 32 | 504 |
 | `RE-010-node115-signature-tracker-json/harness` | - | 271 | 12,941 | 4 | 236 |
 | `RE-001-node115-vendored-p05-json-access/harness` | - | 256 | 18,149 | 28 | 730 |
 | `RE-001-node115-foundation-small-map-json-wave2` | - | 103 | 6,249 | 6 | 792 |
-| `RE-005-i3912-indexmap-clones/harness` | - | 72 | 4,899 | 6 | 174 |
+| `RE-005-i3912-indexmap-clones/harness` | - | 72 | 4,899 | 0 | 0 |
 | `RE-001-node115-alloc-l1map-set-clone-subtree/probe` | - | 223 | 3,100 | 0 | 0 |
 | `RE-002-node115-vendored-p05-content-rows` | - | 78 | 32,700 | 54 | 2,601 |
 | `RE-002-node115-trading-state-encoders/harness` | - | 280 | 7,353 | 263 | 1,309 |
