@@ -31,7 +31,8 @@ class EmbeddedServiceDrops(unittest.TestCase):
             self.assertEqual(window["id"], canonical_ids[row["start"]])
             self.assertEqual((window["end"], window["component"]), (row["end"], "info-api"))
             self.assertEqual(window["target_body_sha256"], row["target_sha256"])
-            prior = window["prior_candidate"]
+            cand = window["prior_candidate"] if window.get("relocations") is None and "prior_candidate" in window else window
+            prior = cand["prior_candidate"]
             i = prior["relocations"]["pointer"][1]
             original = json.loads((ROOT / prior["evidence"]).read_text())["records"][i]
             self.assertFalse(original["relocation_qualified"])
@@ -39,8 +40,9 @@ class EmbeddedServiceDrops(unittest.TestCase):
                 self.assertEqual(original[key], row[key])
             self.assertEqual(original["source_body_sha256"], prior["source"]["body_sha256"])
             self.assertEqual(original["target_body_sha256"], row["target_sha256"])
-            self.assertEqual(window["source"]["body_sha256"], row["source_body_sha256"])
+            self.assertEqual(cand["source"]["body_sha256"], row["source_body_sha256"])
             for path in (window["source"]["path"], window["evidence"],
+                         cand["source"]["path"], cand["evidence"],
                          prior["source"]["path"], prior["evidence"]):
                 self.assertEqual(registry["evidence_sha256"][path],
                                  byte_progress.digest((ROOT / path).read_bytes()))

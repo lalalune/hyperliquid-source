@@ -1,86 +1,146 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-info-api-i3921-profiled-query-read-2a55500",
-   "component": "info-api",
-   "target": "node115",
-   "start": 44389632,
-   "end": 44391193,
-   "label": "profiled read closure: byte-sized-tag reply of up to 21 bytes for a user (0x2a55500)",
-   "target_body_sha256": "300db293d323131be8af99aa67be5a5874e5eaf142e9a6a4f5455dacde24ce62",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1561,
-    "body_sha256": "37b2684b55160618bd17628ccde2256daad5b25381dd49445d1e544eb354de8c"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-info-api-i3921-profiled-query-read-2a50320",
-   "component": "info-api",
-   "target": "node115",
-   "start": 44368672,
-   "end": 44370219,
-   "label": "profiled read closure: abstraction code of a user, with the chain defaults (0x2a50320)",
-   "target_body_sha256": "701d2f4054d41e52316ee97b50b7c0206a995243b27a7cdfdf8d620275188909",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 1561,
-    "length": 1547,
-    "body_sha256": "8afd7ad529d4a55254756db908379b65fd94f153c3263cb88e0d99791b8df1b9"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-info-api-i3921-profiled-query-read-2a430d0",
-   "component": "info-api",
-   "target": "node115",
-   "start": 44314832,
-   "end": 44316372,
-   "label": "profiled read closure: abstraction class of a user (0, 1 or 2) (0x2a430d0)",
-   "target_body_sha256": "8d6e471be3e9fdbb72ea3fae232d3d44f4782e77385c977a1c11aff6705f2dd2",
-   "source": {
-    "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/bodies.bin",
-    "encoding": "binary",
-    "offset": 3108,
-    "length": 1540,
-    "body_sha256": "3231ab89fb508da5f41f6fe823f8a8281389acc03b8ce9d53bbef15ac6f613b7"
-   },
-   "source_kind": "Independent Rust 1.95.0 probe",
-   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
-   "evidence": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
-    "pointer": [
-     "models",
-     2,
-     "fields"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-info-api-i3921-profiled-query-read-2a55500",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44389632,
+      "end": 44391193,
+      "label": "profiled read closure: byte-sized-tag reply of up to 21 bytes for a user (0x2a55500)",
+      "target_body_sha256": "300db293d323131be8af99aa67be5a5874e5eaf142e9a6a4f5455dacde24ce62",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 225442,
+        "length": 1561,
+        "body_sha256": "300db293d323131be8af99aa67be5a5874e5eaf142e9a6a4f5455dacde24ce62"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-profiled-query-read-2a55500",
+        "component": "info-api",
+        "target": "node115",
+        "start": 44389632,
+        "end": 44391193,
+        "label": "profiled read closure: byte-sized-tag reply of up to 21 bytes for a user (0x2a55500)",
+        "target_body_sha256": "300db293d323131be8af99aa67be5a5874e5eaf142e9a6a4f5455dacde24ce62",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1561,
+          "body_sha256": "37b2684b55160618bd17628ccde2256daad5b25381dd49445d1e544eb354de8c"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-profiled-query-read-2a50320",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44368672,
+      "end": 44370219,
+      "label": "profiled read closure: abstraction code of a user, with the chain defaults (0x2a50320)",
+      "target_body_sha256": "701d2f4054d41e52316ee97b50b7c0206a995243b27a7cdfdf8d620275188909",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 215593,
+        "length": 1547,
+        "body_sha256": "701d2f4054d41e52316ee97b50b7c0206a995243b27a7cdfdf8d620275188909"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-profiled-query-read-2a50320",
+        "component": "info-api",
+        "target": "node115",
+        "start": 44368672,
+        "end": 44370219,
+        "label": "profiled read closure: abstraction code of a user, with the chain defaults (0x2a50320)",
+        "target_body_sha256": "701d2f4054d41e52316ee97b50b7c0206a995243b27a7cdfdf8d620275188909",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 1561,
+          "length": 1547,
+          "body_sha256": "8afd7ad529d4a55254756db908379b65fd94f153c3263cb88e0d99791b8df1b9"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-info-api-i3921-profiled-query-read-2a430d0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 44314832,
+      "end": 44316372,
+      "label": "profiled read closure: abstraction class of a user (0, 1 or 2) (0x2a430d0)",
+      "target_body_sha256": "8d6e471be3e9fdbb72ea3fae232d3d44f4782e77385c977a1c11aff6705f2dd2",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 177433,
+        "length": 1540,
+        "body_sha256": "8d6e471be3e9fdbb72ea3fae232d3d44f4782e77385c977a1c11aff6705f2dd2"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-profiled-query-read-2a430d0",
+        "component": "info-api",
+        "target": "node115",
+        "start": 44314832,
+        "end": 44316372,
+        "label": "profiled read closure: abstraction class of a user (0, 1 or 2) (0x2a430d0)",
+        "target_body_sha256": "8d6e471be3e9fdbb72ea3fae232d3d44f4782e77385c977a1c11aff6705f2dd2",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 3108,
+          "length": 1540,
+          "body_sha256": "3231ab89fb508da5f41f6fe823f8a8281389acc03b8ce9d53bbef15ac6f613b7"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-profiled-query-reads-115/records.json",
+          "pointer": [
+            "models",
+            2,
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
 }
