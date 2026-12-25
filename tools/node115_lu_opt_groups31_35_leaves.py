@@ -59,9 +59,47 @@ def read_binary():
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
 
+_BYTE_COL = r"(?:[0-9a-f]{2} )*[0-9a-f]{2}"
+_INSN_LINE_RE = re.compile(
+    r"^\s*[0-9a-f]+:\t" + _BYTE_COL + r" *\t"
+    r"(?:[a-z][A-Za-z0-9.]*|\(bad\)|\.[a-z]+)(\s.*)?$")
+_CONT_LINE_RE = re.compile(r"^\s*[0-9a-f]+:\t" + _BYTE_COL + r" *$")
+_LABEL_LINE_RE = re.compile(r"^[0-9a-f]+ <[^>]+>:$")
+
+
+def _validate_objdump_lines(lines):
+    """Refuse any line that is not well-formed objdump output.
+
+    Blank lines, file-format/disassembly/contents headers, symbol
+    labels, byte-continuation rows and instruction rows (hex byte
+    pairs + mnemonic) are accepted; anything else raises ValueError
+    instead of being silently skipped by the strict-line filter,
+    which would otherwise return the expected lines for a corrupted
+    exhibit.
+    """
+    for line in lines:
+        text = line.rstrip("\r\n")
+        if not text.strip():
+            continue
+        if (_INSN_LINE_RE.match(text) or _CONT_LINE_RE.match(text)
+                or _LABEL_LINE_RE.match(text)):
+            continue
+        if text.rstrip().endswith("file format elf64-x86-64"):
+            continue
+        if text.startswith("Disassembly of section ") and text.endswith(":"):
+            continue
+        if text.startswith("Contents of section ") and text.endswith(":"):
+            continue
+        if text.strip() == "...":
+            continue
+        raise ValueError("malformed objdump exhibit line: %r" % text)
+
+
 def strict_lines(path):
     with open(path) as f:
-        return sum(1 for line in f if STRICT_RE.match(line))
+        lines = f.read().splitlines()
+    _validate_objdump_lines(lines)
+    return sum(1 for line in lines if STRICT_RE.match(line))
 
 
 def objdump_lines(start, end):
