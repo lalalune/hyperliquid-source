@@ -275,11 +275,18 @@ def step(obj, predicate_result, counter_reaches_zero=True,
             return
         try:
             on_call(event)
-        except Exception:
+        except BaseException:
+            # The landing pad runs on every unwind: a callee
+            # raising KeyboardInterrupt/SystemExit skipped the
+            # cleanup call and the tag poison, leaving tag 3 so
+            # the next resume re-entered instead of hitting the
+            # panicking guard.
             if cleanup is not None:
                 try:
                     on_call(cleanup)
-                except Exception as second:
+                except CleanupPanic:
+                    raise
+                except BaseException as second:
                     # The action-1 pads enter the non-returning helper
                     # before either unwind tag store.
                     raise CleanupPanic(0x1680CAB) from second
