@@ -967,6 +967,32 @@ impl EvmRpcServer {
     }
 
     fn dispatch_method(&mut self, method: &str, params: &[JsonVal]) -> Result<String, RpcError> {
+        // The hl-node typed visitors for the account/storage reads
+        // (`parse_single_address`, `parse_address_opt_block`,
+        // `parse_storage_params`) report an exhausted positional list as
+        // MissingParams, which replies -32602 with data "No more params"
+        // (rpc_params.rs), the same shape eth_sendRawTransaction already
+        // uses here for missing/null/[] params. A named object missing its
+        // field never reaches dispatch and stays a bare -32602, as in
+        // hl-node. For eth_getStorageAt the slot is read before the address
+        // text is validated, so ["0xzz"] is missing-params too, while a
+        // non-string address fails deserialization first and stays bare.
+        let missing_required = (matches!(
+            method,
+            "eth_usingBigBlocks"
+                | "eth_getBalance"
+                | "eth_getTransactionCount"
+                | "eth_getCode"
+                | "eth_getStorageAt"
+        ) && params.is_empty())
+            || (method == "eth_getStorageAt" && matches!(params, [JsonVal::Str(_)]));
+        if missing_required {
+            return Err(RpcError::with_data(
+                JSONRPC_INVALID_PARAMS,
+                MSG_INVALID_PARAMS,
+                r#""No more params""#,
+            ));
+        }
         match method {
             "eth_blockNumber" => Ok(format!(r#""{:#x}""#, self.backend.latest_block_number())),
             "eth_chainId" => Ok(format!(r#""{:#x}""#, evm_chain_id_for(self.backend.chain))),
@@ -1053,7 +1079,9 @@ impl EvmRpcServer {
                 })
             }
             "eth_getBlockByHash" => {
-                let hash = parse_hash32_param(params.first())?;
+                // Same B256 reader as the other by-hash methods: the 32-byte
+                // array form is accepted, not only the hex string.
+                let hash = parse_single_hash_param(params.first())?;
                 let full_txs = match params.get(1) {
                     None => false,
                     Some(v) => v
@@ -1416,6 +1444,18 @@ impl EvmRpcServer {
     /// 21_000 transfer.
     fn call_request_data(obj: &JsonVal) -> Result<Vec<u8>, RpcError> {
         let invalid = || RpcError::invalid_params(MSG_INVALID_PARAMS);
+        // A repeated alias is invalid params, not last-wins: hl-node's typed
+        // RawCallRequest deserialization rejects duplicate fields (#115
+        // 0x1e28583), while get_field would silently drop the earlier value
+        // (estimating dropped calldata as a plain transfer, or accepting a
+        // malformed first value shadowed by a valid second one).
+        if let JsonVal::Object(fields) = obj {
+            for alias in ["data", "input"] {
+                if fields.iter().filter(|(name, _)| name == alias).count() > 1 {
+                    return Err(invalid());
+                }
+            }
+        }
         let decode = |value: Option<&JsonVal>| -> Result<Option<Vec<u8>>, RpcError> {
             match value {
                 None | Some(JsonVal::Null) => Ok(None),
@@ -1451,6 +1491,30 @@ impl EvmRpcServer {
             }
             Some(_) => Err(invalid()),
         }
+    }
+
+    /// Fields of the call request these handlers read must not repeat.
+    /// `get_field` is last-wins, so a repeated `to` silently flips
+    /// create-vs-call in the estimate, a repeated `from` replaces the
+    /// sender used for the big-block cap, and a repeated
+    /// `authorizationList` drops the earlier authorizations from the
+    /// intrinsic-gas count. The typed hl-node `RawCallRequest`
+    /// (evm_call.rs) rejects a repeated known field as a duplicate-field
+    /// error; repeated `data`/`input` and `accessList` are handled with
+    /// their own parsers.
+    fn validate_call_request_fields(obj: &JsonVal, estimate: bool) -> Result<(), RpcError> {
+        let JsonVal::Object(entries) = obj else {
+            return Ok(());
+        };
+        for field in ["to", "from", "authorizationList"] {
+            if field == "authorizationList" && !estimate {
+                continue;
+            }
+            if entries.iter().filter(|(name, _)| name == field).count() > 1 {
+                return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
+            }
+        }
+        Ok(())
     }
 
     /// The #115 simulation visitor caps `eth_call` at request, block,
@@ -1735,6 +1799,7 @@ impl EvmRpcServer {
         };
         let _ = Self::call_request_data(obj)?;
         Self::validate_authorization_list(obj)?;
+        Self::validate_call_request_fields(obj, false)?;
         if let Some(blk) = params.get(1) {
             decode_block_id(blk)?;
         }
@@ -1772,6 +1837,7 @@ impl EvmRpcServer {
         }
         let data = Self::call_request_data(obj)?;
         Self::validate_authorization_list(obj)?;
+        Self::validate_call_request_fields(obj, true)?;
         if self.limiter.try_acquire(LimiterSelector::CallOrEstimateGas) != PermitOutcome::Acquired {
             return Err(RpcError::server("expensive call rate limit exceeded"));
         }
@@ -2663,14 +2729,36 @@ pub fn admit_log_filter(
                 );
             }
             JsonVal::Array(arr) => {
+                // The #115 filter visitor `0x26e6df0` reads `address` as
+                // `ValueOrArray<Option<Address>>`: a `null` entry is a
+                // wildcard, so an array containing one is the empty set
+                // (alloy `FilterSet` conversion). Non-null entries are
+                // still decoded, so a malformed one stays invalid params.
+                let mut wildcard = false;
                 for item in arr {
-                    let s = item
-                        .as_str()
-                        .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
+                    if matches!(item, JsonVal::Null) {
+                        wildcard = true;
+                        continue;
+                    }
+                    // Set entries are `Address` values, so the 20-byte
+                    // array form resolves here too, not only the hex
+                    // string (the fixed-bytes reader the state-override
+                    // fields already take).
+                    let addr = match item {
+                        JsonVal::Str(s) => parse_address_str(s),
+                        JsonVal::Array(bytes) if bytes.len() == 20 => bytes
+                            .iter()
+                            .map(hash_byte)
+                            .collect::<Option<Vec<u8>>>()
+                            .and_then(|v| v.try_into().ok()),
+                        _ => None,
+                    };
                     addrs.insert(
-                        parse_address_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
+                        addr.ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?,
                     );
+                }
+                if wildcard {
+                    addrs.clear();
                 }
             }
             JsonVal::Null => {}
@@ -2695,13 +2783,23 @@ pub fn admit_log_filter(
                     topic_filters[pos].insert(h);
                 }
                 JsonVal::Array(sub) => {
+                    // Each position is a `ValueOrArray<Option<B256>>` in
+                    // the #115 filter visitor `0x26e6df0`: a `null` entry
+                    // makes the whole position a wildcard (empty set),
+                    // while non-null entries are still decoded.
+                    let mut wildcard = false;
                     for item in sub {
-                        let s = item
-                            .as_str()
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        let h = parse_hash32_str(s)
-                            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS))?;
-                        topic_filters[pos].insert(h);
+                        if matches!(item, JsonVal::Null) {
+                            wildcard = true;
+                            continue;
+                        }
+                        // Set entries are `B256` values read through
+                        // 0x298e150, so the 32-byte array form resolves
+                        // here too, not only the hex string.
+                        topic_filters[pos].insert(parse_single_hash_param(Some(item))?);
+                    }
+                    if wildcard {
+                        topic_filters[pos].clear();
                     }
                 }
                 _ => return Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
@@ -2780,9 +2878,12 @@ fn log_filter_bounds(filter: &JsonVal) -> Result<LogBounds, RpcError> {
         Some(_) if from.is_some() || to.is_some() => {
             Err(RpcError::invalid_params(MSG_INVALID_PARAMS))
         }
-        Some(JsonVal::Str(text)) => parse_hash32_str(text)
-            .map(LogBounds::Hash)
-            .ok_or_else(|| RpcError::invalid_params(MSG_INVALID_PARAMS)),
+        // The filter hash is the same B256 the single-hash and BlockId
+        // readers take through 0x298e150, so the 32-byte array form
+        // resolves here too, not only the hex string.
+        Some(value @ (JsonVal::Str(_) | JsonVal::Array(_))) => {
+            parse_single_hash_param(Some(value)).map(LogBounds::Hash)
+        }
         Some(_) => Err(RpcError::invalid_params(MSG_INVALID_PARAMS)),
     }
 }

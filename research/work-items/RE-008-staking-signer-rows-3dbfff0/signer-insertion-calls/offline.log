@@ -1,0 +1,114 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+99a719df444d48e907636f1fa0e6528bda9ad72e2fbd3659ccf44578772eb33d  research/work-items/RE-008-staking-signer-rows-3dbfff0/bridge.rs
+b8e6a3abfa6cb8f0d9f6a8167543855a14f6ad4a6d3039c4a815cfc8836e9dd8  research/work-items/RE-008-staking-signer-rows-3dbfff0/probe.rs
+9d4c4e09286b562dd6e574166fd0835770100cde2c458e5abfe751ec831a2fb1  research/work-items/RE-008-staking-signer-rows-3dbfff0/signer-sort-dispatch/check.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+RELATIVE 0x64e92c8 0x36f4e20
+RELATIVE 0x64ea318 0x42cbe50
+RELATIVE 0x64df4a0 0x635de30
+FDE 0x1240b68 0x3bcb9a0 0x3bcbb02 354
+caller target / object sizes 354 354 (270, 'PLT32', '_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h18fdac38f635dee4E-0x0000000000000004')
+target 0x3bcba9a 4883fe157317488d4c2420ba010000004c89f7e8ce0f7a00
+FDE 0xea29d8 0x436ca80 0x436cb81 257
+_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h18fdac38f635dee4E raw 85269c58bf92cfb89564494f29a6664de5656dd5434384da65fe0648490ceb74 488d42ff4839f00f83f2000000554157415641554154534883ec384989d64889f34839f2750f4883c4385b415c415d415e415f5dc34989ff48c1e3054801fb49c1e6054e8d2437488b2d000000004c8d6c241048895c2408eb2c660f1f4400004c89fb0f284424100f284c24200f114b100f1103488b5c24084983c4204983c6204939dc74a0498d7424e0ba140000004c89e7ffd585c079e0410f100424410f104c24100f294c24200f294424104c89f36666666666662e0f1f840000000000410f10441fe0410f104c1ff0410f114c1f10410f11041f4883fb207483498d341f4883c6c0ba140000004c89efffd54883c3e085c078c94c01fbe964ffffff0f0b
+target 07f45faedbd90b1e1aa106cc743248af703fe6562e185985c17b82b4638e5f02 488d42ff4839f00f83f2000000554157415641554154534883ec384989d64889f34839f2750f4883c4385b415c415d415e415f5dc34989ff48c1e3054801fb49c1e6054e8d2437488b2d823017024c8d6c241048895c2408eb2c660f1f4400004c89fb0f284424100f284c24200f114b100f1103488b5c24084983c4204983c6204939dc74a0498d7424e0ba140000004c89e7ffd585c079e0410f100424410f104c24100f294c24200f294424104c89f36666666666662e0f1f840000000000410f10441fe0410f104c1ff0410f114c1f10410f11041f4883fb207483498d341f4883c6c0ba140000004c89efffd54883c3e085c078c94c01fbe964ffffff0f0b
+0x4a GOTPCREL memcmp-0x0000000000000004 0x64dfb50
+equal bytes raw / placed / size 253 257 257
+rejected entry and pre-relocation byte changes and wrong first referent
+CIE 0xca6ed8 1400000000000000017a5200017810011b0c070890010000
+section / start / size 112 24 88
+raw 540000001c0000000000000001010000004e0e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386024f0e38410e30420e28420e20420e18420e10410e08410e7002ca0e08c3c6cccdcecf00000000 target 5000000004bb1f00a0a04c0301010000004e0e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386024f0e38410e30420e28420e20420e18420e10410e08410e7002ca0e08c3c6cccdcecf
+placed 5400000004bb1f00a0a04c0301010000004e0e10420e18420e20420e28420e30410e38440e7083078c068d058e048f0386024f0e38410e30420e28420e20420e18420e10410e08410e7002ca0e08c3c6cccdcecf00000000
+rejected terminal 88-byte frame
+capstone 5.0.7
+0x436ca80 488d42ff lea rax, [rdx - 1] CFA rsp+ 8
+0x436ca84 4839f0 cmp rax, rsi CFA rsp+ 8
+0x436ca87 0f83f2000000 jae 0x436cb7f CFA rsp+ 8
+0x436ca8d 55 push rbp CFA rsp+ 8
+0x436ca8e 4157 push r15 CFA rsp+ 16
+0x436ca90 4156 push r14 CFA rsp+ 24
+0x436ca92 4155 push r13 CFA rsp+ 32
+0x436ca94 4154 push r12 CFA rsp+ 40
+0x436ca96 53 push rbx CFA rsp+ 48
+0x436ca97 4883ec38 sub rsp, 0x38 CFA rsp+ 56
+0x436ca9b 4989d6 mov r14, rdx CFA rsp+ 112
+0x436ca9e 4889f3 mov rbx, rsi CFA rsp+ 112
+0x436caa1 4839f2 cmp rdx, rsi CFA rsp+ 112
+0x436caa4 750f jne 0x436cab5 CFA rsp+ 112
+0x436caa6 4883c438 add rsp, 0x38 CFA rsp+ 112
+0x436caaa 5b pop rbx CFA rsp+ 56
+0x436caab 415c pop r12 CFA rsp+ 48
+0x436caad 415d pop r13 CFA rsp+ 40
+0x436caaf 415e pop r14 CFA rsp+ 32
+0x436cab1 415f pop r15 CFA rsp+ 24
+0x436cab3 5d pop rbp CFA rsp+ 16
+0x436cab4 c3 ret  CFA rsp+ 8
+0x436cab5 4989ff mov r15, rdi CFA rsp+ 112
+0x436cab8 48c1e305 shl rbx, 5 CFA rsp+ 112
+0x436cabc 4801fb add rbx, rdi CFA rsp+ 112
+0x436cabf 49c1e605 shl r14, 5 CFA rsp+ 112
+0x436cac3 4e8d2437 lea r12, [rdi + r14] CFA rsp+ 112
+0x436cac7 488b2d82301702 mov rbp, qword ptr [rip + 0x2173082] CFA rsp+ 112
+0x436cace 4c8d6c2410 lea r13, [rsp + 0x10] CFA rsp+ 112
+0x436cad3 48895c2408 mov qword ptr [rsp + 8], rbx CFA rsp+ 112
+0x436cad8 eb2c jmp 0x436cb06 CFA rsp+ 112
+0x436cb06 498d7424e0 lea rsi, [r12 - 0x20] CFA rsp+ 112
+0x436cb0b ba14000000 mov edx, 0x14 CFA rsp+ 112
+0x436cb10 4c89e7 mov rdi, r12 CFA rsp+ 112
+0x436cb13 ffd5 call rbp CFA rsp+ 112
+0x436cb15 85c0 test eax, eax CFA rsp+ 112
+0x436cb17 79e0 jns 0x436caf9 CFA rsp+ 112
+0x436cb19 410f100424 movups xmm0, xmmword ptr [r12] CFA rsp+ 112
+0x436cb1e 410f104c2410 movups xmm1, xmmword ptr [r12 + 0x10] CFA rsp+ 112
+0x436cb24 0f294c2420 movaps xmmword ptr [rsp + 0x20], xmm1 CFA rsp+ 112
+0x436cb29 0f29442410 movaps xmmword ptr [rsp + 0x10], xmm0 CFA rsp+ 112
+0x436cb2e 4c89f3 mov rbx, r14 CFA rsp+ 112
+0x436cb31 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax] CFA rsp+ 112
+0x436cb40 410f10441fe0 movups xmm0, xmmword ptr [r15 + rbx - 0x20] CFA rsp+ 112
+0x436cb46 410f104c1ff0 movups xmm1, xmmword ptr [r15 + rbx - 0x10] CFA rsp+ 112
+0x436cb4c 410f114c1f10 movups xmmword ptr [r15 + rbx + 0x10], xmm1 CFA rsp+ 112
+0x436cb52 410f11041f movups xmmword ptr [r15 + rbx], xmm0 CFA rsp+ 112
+0x436cb57 4883fb20 cmp rbx, 0x20 CFA rsp+ 112
+0x436cb5b 7483 je 0x436cae0 CFA rsp+ 112
+0x436cb5d 498d341f lea rsi, [r15 + rbx] CFA rsp+ 112
+0x436cb61 4883c6c0 add rsi, -0x40 CFA rsp+ 112
+0x436cb65 ba14000000 mov edx, 0x14 CFA rsp+ 112
+0x436cb6a 4c89ef mov rdi, r13 CFA rsp+ 112
+0x436cb6d ffd5 call rbp CFA rsp+ 112
+0x436cb6f 4883c3e0 add rbx, -0x20 CFA rsp+ 112
+0x436cb73 85c0 test eax, eax CFA rsp+ 112
+0x436cb75 78c9 js 0x436cb40 CFA rsp+ 112
+0x436cb77 4c01fb add rbx, r15 CFA rsp+ 112
+0x436cb7a e964ffffff jmp 0x436cae3 CFA rsp+ 112
+0x436cae3 0f28442410 movaps xmm0, xmmword ptr [rsp + 0x10] CFA rsp+ 112
+0x436cae8 0f284c2420 movaps xmm1, xmmword ptr [rsp + 0x20] CFA rsp+ 112
+0x436caed 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1 CFA rsp+ 112
+0x436caf1 0f1103 movups xmmword ptr [rbx], xmm0 CFA rsp+ 112
+0x436caf4 488b5c2408 mov rbx, qword ptr [rsp + 8] CFA rsp+ 112
+0x436caf9 4983c420 add r12, 0x20 CFA rsp+ 112
+0x436cafd 4983c620 add r14, 0x20 CFA rsp+ 112
+0x436cb01 4939dc cmp r12, rbx CFA rsp+ 112
+0x436cb04 74a0 je 0x436caa6 CFA rsp+ 112
+0x436cae0 4c89fb mov rbx, r15 CFA rsp+ 112
+0x436cb7f 0f0b ud2  CFA rsp+ 8
+visited / decoded 70 71
+call 0x436cb13 depth/saved/slot/length (112, {'rbp': -16, 'r15': -24, 'r14': -32, 'r13': -40, 'r12': -48, 'rbx': -56}, 105773904, 20)
+call 0x436cb6d depth/saved/slot/length (112, {'rbp': -16, 'r15': -24, 'r14': -32, 'r13': -40, 'r12': -48, 'rbx': -56}, 105773904, 20)
+rejected 0x436caca
+rejected 0x436cb0c
+rejected 0x436cb66
+rejected 0x436cb17
+rejected 0x436cb75
+rejected 0xea29eb
+rejected 0xea2a2b
+two independent builds agree

@@ -1,0 +1,142 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 prior replay 0c0ba3920d24a0e33bdc1fa7ca531b3107eb92a86a751ed3b9269f53ae426223
+{'start_va': '0x2f12b90', 'end_va': '0x2f12bec', 'size': '92', 'section': '.text', 'fde_va': '0x11bfa90', 'cie_va': '0x103d604', 'lsda_va': '0x291914', 'unwind_index': '43479'}
+0x2918e8 ff9b25012100fb060000fb060fae0800880821cc0800a908260000cf080ae10801d9080e0000 [(0, 891, 0, 0), (891, 15, 1070, 0), (1032, 33, 1100, 0), (1065, 38, 0, 0), (1103, 10, 1121, 1), (1113, 14, 0, 0)]
+{'start_va': '0x2f10640', 'end_va': '0x2f10aa7', 'size': '1127', 'section': '.text', 'fde_va': '0x11bfa3c', 'cie_va': '0x103d604', 'lsda_va': '0x2918e8', 'unwind_index': '43470'} 7f4c6a5f2c7ba04daa3c5cd723efa620ade165e3b7cb65a690c4f9426b6e5ae8
+0x2f1091e 488d7c2448 lea rdi, [rsp + 0x48]
+0x2f1092b e84055fdff call 0x2ee5e70
+0x2f109c5 e8069cfdff call 0x2eea5d0
+0x2f10a28 4983fe15 cmp r14, 0x15
+0x2f10a2c 732a jae 0x2f10a58
+0x2f10a2e 488d4c2430 lea rcx, [rsp + 0x30]
+0x2f10a33 ba01000000 mov edx, 1
+0x2f10a38 4c89e7 mov rdi, r12
+0x2f10a3b 4c89f6 mov rsi, r14
+0x2f10a3e e86d97fcff call 0x2eda1b0
+0x2f10a43 e906ffffff jmp 0x2f1094e
+0x2f10a48 bf01000000 mov edi, 1
+0x2f10a4d 4c89fe mov rsi, r15
+0x2f10a50 ff1542ea5c03 call qword ptr [rip + 0x35cea42]
+0x2f10a56 0f0b ud2 -
+0x2f10a58 488d542430 lea rdx, [rsp + 0x30]
+0x2f10a5d 4c89e7 mov rdi, r12
+0x2f10a60 4c89f6 mov rsi, r14
+0x2f10a63 ff1527815d03 call qword ptr [rip + 0x35d8127]
+0x2f10a69 e9e0feffff jmp 0x2f1094e
+0x2f10a6e 4889c3 mov rbx, rax
+0x2f10a71 4d85ff test r15, r15
+0x2f10a74 7423 je 0x2f10a99
+0x2f10a76 4c89ef mov rdi, r13
+0x2f10a79 4c89fe mov rsi, r15
+0x2f10a7c 31d2 xor edx, edx
+0x2f10a7e ff151cea5c03 call qword ptr [rip + 0x35cea1c]
+0x2f10a84 4889df mov rdi, rbx
+0x2f10a87 e8c4ff4d03 call 0x63f0a50
+0x2f10a8c 4889c3 mov rbx, rax
+0x2f10a8f 488d7c2448 lea rdi, [rsp + 0x48]
+0x2f10a94 e8f7200000 call 0x2f12b90
+0x2f10a99 4889df mov rdi, rbx
+0x2f10a9c e8afff4d03 call 0x63f0a50
+0x2f10aa1 ff1519ea5c03 call qword ptr [rip + 0x35cea19]
+0x2f10a50 0x2f10a8c 0
+0x2f10a63 0x2f10a8c 0
+0x2f109c5 0x2f10a6e 0
+0x2f10a94 0x2f10aa1 1
+0x291914 ffff010810083a0018440000 [(16, 8, 58, 0), (24, 68, 0, 0)]
+rustc +1.95.0 -O -Coverflow-checks=yes -Ccodegen-units=4 --crate-type=lib --emit=obj k.rs 9c480fc8dac2a1e7b7b57bb62a4fc5a533dee33e07536b3fc474721142905b11
+k.k.79f6e3749a3a7320-cgu.3.rcgu.o 4674ba558d1ecdb5072308b923e755dbbc45635ae75b5b2df3c5c42a216830ed _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E 649999aff076ec6028b71239822e10f5e407935b3daa60c4d11f61ae625cfe7d
+0x15b ['R_X86_64_PC32', '0000000000000000', 'DW.ref.rust_eh_personality', '+', '0']
+0x170 ['R_X86_64_PC32', '0000000000000000', '.text._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E', '+', '0']
+0x179 ['R_X86_64_PC32', '0000000000000000', '.gcc_except_table._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E', '+', '0']
+0x103d604 raw 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 fields [(19, 88810513)] placed 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 target 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 raw equal 28
+omissions 1 flips 32
+0x11bfa90 raw 3800000024000000000000005c0000000400000000420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 fields [(4, 1582224), (8, 30748920), (17, -15917453)] placed 3800000090241800f830d5015c00000004731e0dff420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 target 3800000090241800f830d5015c00000004731e0dff420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 raw equal 49
+omissions 3 flips 60
+0x291914 raw ffff010810083a0018440000 fields [] placed ffff010810083a0018440000 target ffff010810083a0018440000 raw equal 12
+omissions 0 flips 12
+0xbf3904 raw 0000000000000000 fields [(0, 37175632), (4, 6426704)] placed 5041370250106200 target 5041370250106200 raw equal 1
+omissions 2 flips 8
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.31034952644251541'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+code 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03 different offsets []
+k.k.79f6e3749a3a7320-cgu.0.rcgu.o 84e7fb73d6a6bdd16ea1d97387836315a245b5883bd7359ebfbed3d2c78d668d _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E 139359a913f7959ea1a7c6be29eb20006df274bfcd2b1a6590ba7289311d12f2
+0x267 ['R_X86_64_PC32', '0000000000000000', 'DW.ref.rust_eh_personality', '+', '0']
+0x348 ['R_X86_64_PC32', '0000000000000000', '.text._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E', '+', '0']
+0x351 ['R_X86_64_PC32', '0000000000000000', '.gcc_except_table._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E', '+', '0']
+0x103d604 raw 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 fields [(19, 88810513)] placed 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 target 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 raw equal 28
+omissions 1 flips 32
+0x11bfa90 raw 38000000f0000000000000005c0000000400000000420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 fields [(4, 1582224), (8, 30748920), (17, -15917453)] placed 3800000090241800f830d5015c00000004731e0dff420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 target 3800000090241800f830d5015c00000004731e0dff420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 raw equal 49
+omissions 3 flips 60
+0x291914 raw ffff010810083a0018440000 fields [] placed ffff010810083a0018440000 target ffff010810083a0018440000 raw equal 12
+omissions 0 flips 12
+0xbf3904 raw 0000000000000000 fields [(0, 37175632), (4, 6426704)] placed 5041370250106200 target 5041370250106200 raw equal 1
+omissions 2 flips 8
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.31034952644251541'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+code 41574156534989ff488b5f08488b77104889dfe8785cfdff498b074885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c6498b074885c0740f486bf0584889df31d2ff15bcc85c034c89f7e864de4d03 different offsets [7, 26, 60, 63, 86]
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.31034952644251541'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+{'start_va': '0x2f12b90', 'end_va': '0x2f12bec', 'size': '92', 'section': '.text', 'fde_va': '0x11bfa90', 'cie_va': '0x103d604', 'lsda_va': '0x291914', 'unwind_index': '43479'} f0ade688a49008f2daafef20c9b1754ed34360e41141f031251e9ab669c8f6b4
+raw 41574156534989fe488b5f08488b77104889dfe800000000498b064885c07414486bf0584889df31d25b415e415fff25000000005b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15000000004c89ffe800000000
+placed 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03
+target 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03
+equal before 76 after 92
+0x2f12ba3 e8785cfdff call 0x2ee8820
+0x2f12bbe ff25dcc85c03 jmp qword ptr [rip + 0x35cc8dc]
+0x2f12bde ff15bcc85c03 call qword ptr [rip + 0x35cc8bc]
+0x2f12be7 e864de4d03 call 0x63f0a50
+rejected omissions 4 byte mutations 92
+rustc +1.95.0 -O -Coverflow-checks=yes -Ccodegen-units=4 --crate-type=lib --emit=obj k.rs 9c480fc8dac2a1e7b7b57bb62a4fc5a533dee33e07536b3fc474721142905b11
+k.k.79f6e3749a3a7320-cgu.3.rcgu.o 4674ba558d1ecdb5072308b923e755dbbc45635ae75b5b2df3c5c42a216830ed _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E 649999aff076ec6028b71239822e10f5e407935b3daa60c4d11f61ae625cfe7d
+0x15b ['R_X86_64_PC32', '0000000000000000', 'DW.ref.rust_eh_personality', '+', '0']
+0x170 ['R_X86_64_PC32', '0000000000000000', '.text._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E', '+', '0']
+0x179 ['R_X86_64_PC32', '0000000000000000', '.gcc_except_table._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E', '+', '0']
+0x103d604 raw 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 fields [(19, 88810513)] placed 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 target 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 raw equal 28
+omissions 1 flips 32
+0x11bfa90 raw 3800000024000000000000005c0000000400000000420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 fields [(4, 1582224), (8, 30748920), (17, -15917453)] placed 3800000090241800f830d5015c00000004731e0dff420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 target 3800000090241800f830d5015c00000004731e0dff420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 raw equal 49
+omissions 3 flips 60
+0x291914 raw ffff010810083a0018440000 fields [] placed ffff010810083a0018440000 target ffff010810083a0018440000 raw equal 12
+omissions 0 flips 12
+0xbf3904 raw 0000000000000000 fields [(0, 37175632), (4, 6426704)] placed 5041370250106200 target 5041370250106200 raw equal 1
+omissions 2 flips 8
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.31034952644251541'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+code 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03 different offsets []
+k.k.79f6e3749a3a7320-cgu.0.rcgu.o 84e7fb73d6a6bdd16ea1d97387836315a245b5883bd7359ebfbed3d2c78d668d _ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E 139359a913f7959ea1a7c6be29eb20006df274bfcd2b1a6590ba7289311d12f2
+0x267 ['R_X86_64_PC32', '0000000000000000', 'DW.ref.rust_eh_personality', '+', '0']
+0x348 ['R_X86_64_PC32', '0000000000000000', '.text._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E', '+', '0']
+0x351 ['R_X86_64_PC32', '0000000000000000', '.gcc_except_table._ZN4core3ptr53drop_in_place$LT$alloc..vec..Vec$LT$k..Output$GT$$GT$17h8df2e299f518b844E', '+', '0']
+0x103d604 raw 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 fields [(19, 88810513)] placed 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 target 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 raw equal 28
+omissions 1 flips 32
+0x11bfa90 raw 38000000f0000000000000005c0000000400000000420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 fields [(4, 1582224), (8, 30748920), (17, -15917453)] placed 3800000090241800f830d5015c00000004731e0dff420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 target 3800000090241800f830d5015c00000004731e0dff420e10420e18410e2083048e038f02650e18420e10420e08460e20410e18420e10420e08410e20 raw equal 49
+omissions 3 flips 60
+0x291914 raw ffff010810083a0018440000 fields [] placed ffff010810083a0018440000 target ffff010810083a0018440000 raw equal 12
+omissions 0 flips 12
+0xbf3904 raw 0000000000000000 fields [(0, 37175632), (4, 6426704)] placed 5041370250106200 target 5041370250106200 raw equal 1
+omissions 2 flips 8
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.31034952644251541'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+code 41574156534989ff488b5f08488b77104889dfe8785cfdff498b074885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c6498b074885c0740f486bf0584889df31d2ff15bcc85c034c89f7e864de4d03 different offsets [7, 26, 60, 63, 86]
+{'offset': 20, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_ZN4core3ptr40drop_in_place$LT$$u5b$k..Output$u5d$$GT$17he553c8ab6ea41a13E.llvm.31034952644251541'} 0x2ee8820
+{'offset': 48, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 80, 'kind': 9, 'width': 4, 'addend': -4, 'symbol': '_rjem_sdallocx'} 0x64df4a0
+{'offset': 88, 'kind': 4, 'width': 4, 'addend': -4, 'symbol': '_Unwind_Resume'} 0x63f0a50
+{'start_va': '0x2f12b90', 'end_va': '0x2f12bec', 'size': '92', 'section': '.text', 'fde_va': '0x11bfa90', 'cie_va': '0x103d604', 'lsda_va': '0x291914', 'unwind_index': '43479'} f0ade688a49008f2daafef20c9b1754ed34360e41141f031251e9ab669c8f6b4
+raw 41574156534989fe488b5f08488b77104889dfe800000000498b064885c07414486bf0584889df31d25b415e415fff25000000005b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15000000004c89ffe800000000
+placed 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03
+target 41574156534989fe488b5f08488b77104889dfe8785cfdff498b064885c07414486bf0584889df31d25b415e415fff25dcc85c035b415e415fc34989c7498b064885c0740f486bf0584889df31d2ff15bcc85c034c89ffe864de4d03
+equal before 76 after 92
+0x2f12ba3 e8785cfdff call 0x2ee8820
+0x2f12bbe ff25dcc85c03 jmp qword ptr [rip + 0x35cc8dc]
+0x2f12bde ff15bcc85c03 call qword ptr [rip + 0x35cc8bc]
+0x2f12be7 e864de4d03 call 0x63f0a50
+rejected omissions 4 byte mutations 92

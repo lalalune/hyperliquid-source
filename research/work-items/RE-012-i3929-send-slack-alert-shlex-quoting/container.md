@@ -42,5 +42,3 @@ RR-07 packet's own records stay as they were for its source commit
 This packet no longer pins the live `src/hl-node/collect-notices.sh`. The script gained four source notices
 ([docker delivery packet](../RE-012-i3929-hl-node-docker-delivery/README.md)) and `tests/test_hl_node_notices_115.py`
 checks it. The records here stay as they were for the script `e0686a8a…`.
-
-It also no longer pins the live `src/hl-node/Cargo.lock`: other crates add edges to that file. The lock built here is `227678dc…`.

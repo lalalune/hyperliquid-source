@@ -1,9 +1,11 @@
 //! Native 0x420bdc0 window updates composed in 0x5591630's selected admission arm.
-//! Does not implement order placement, rollback, account lookup or persistence.
+//! Does not implement order placement, rollback or persistence.
 
 pub mod admission;
 pub mod amount;
+pub mod row_balance;
 pub mod spot;
+pub mod spot_account;
 pub mod transfer;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

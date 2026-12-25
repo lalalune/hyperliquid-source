@@ -122,6 +122,23 @@ class ReplaceWindowsTests(unittest.TestCase):
             self.assertEqual(json.loads(shard.read_text())["windows"], [{"id": "a", "v": 9}])
             self.assertEqual(json.loads(index.read_text())["windows"], [{"id": "b", "v": 8}])
 
+    def test_shard_listing_nested_shards_writes_nothing(self):
+        # Only the index lists shards: the reader refuses a
+        # nested list, so rewriting such a shard preserved it
+        # while the windows it names stayed outside the
+        # replacement.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shard, index = self._registry(root)
+            shard.write_text(json.dumps(
+                {"windows": [{"id": "a", "v": 1}],
+                 "shards": ["research/nested.json"]}) + "\n",
+                encoding="utf-8")
+            before = (shard.read_bytes(), index.read_bytes())
+            with self.assertRaisesRegex(ValueError, "nested shards"):
+                replace_windows(root, {"a": {"id": "a", "v": 9}})
+            self.assertEqual((shard.read_bytes(), index.read_bytes()), before)
+
 
 class RegistryContractTests(unittest.TestCase):
     """The writer refuses every registry the reader would refuse, whole.

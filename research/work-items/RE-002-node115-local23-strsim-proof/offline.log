@@ -1,0 +1,29 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+build inputs only: vendor strsim 0.11.1 lib.rs 6f0b31f95526ccc0a88ed788b6be9b929bd8ee32fd0c3f38b0399cb7e63954e3 default.lock clap 2.34.0 -> strsim 0.8.0
+TLS GOTTPOFF offsets [8208, 8928, 11981, 16693] 8b3500000000 -> c7c6b0fbffff
+get_matches_with FDE=0x1065694 [0x1630c90,0x16352c2) raw=16814/17970 outside_mask=16778/16778
+ source 6039dc48e7b0bdb4fa99a1e9125f9eb3ef1b9df95ffa40b1cb342f4a473273ae target b38566cd8062d559cbc2d01f63fa4a80854ffbb6c65560a23ae26b27c5fa1791
+from_iter FDE=0x1067830 [0x165b410,0x165b543) raw=271/307 outside_mask=271/271
+ source 233e86c3877d80164737a37ab6d773736950c01df432a7f34b036bb471631575 target 27a99ebb1479513439dae157c826430635cb977e059c0ae9ddc8a999a470b79e
+did_you_mean_error FDE=0x106573c [0x1635940,0x1635ab5) raw=327/373 outside_mask=325/325
+ source 7a3b023a79383dd954ce2a6a5847b6451d420a857011a85bee0ad6ace93ab422 target 659664f472b7cfd8e29cfa8e10603b3667dc0551c59c0a1b272f1e4d0587d753
+unknown_argument FDE=0x1069118 [0x1673b90,0x1673e8e) raw=674/766 outside_mask=674/674
+ source f6f82c5d0b46bbd2087f283cdc599236a19b1fb53e19a74e0512ad98913453c6 target e0fba0dcca9fe4a73fa117609c12b641a4df1d6687fb5f9ce1075f0e8e28dc9a
+1631f3f e8cc940200 call 0x165b410
+165b492 4c8b2d0f48e804 mov r13, qword ptr [rip + 0x4e8480f]
+165b4aa 41ffd5 call r13
+1631f52 ff1550ddea04 call qword ptr [rip + 0x4eadd50]
+1631f8d ff15edfcea04 call qword ptr [rip + 0x4eafced]
+1635977 488d357fc6e0fe lea rsi, [rip - 0x11f3981]
+16359f1 b901000000 mov ecx, 1
+16359fc 4531c0 xor r8d, r8d
+1635a05 e886e10300 call 0x1673b90
+1673bd0 4d89c4 mov r12, r8
+1673c6c 4d85e4 test r12, r12
+1673c6f 7442 je 0x1673cb3
+1673c87 488d3571ecdbfe lea rsi, [rip - 0x124138f]
+1673cc7 c6000a mov byte ptr [rax], 0xa
+1673d77 488d35a93fddfe lea rsi, [rip - 0x122c057]
+RELATIVE 0x64dfca8 -> 0x16815e0
+RELATIVE 0x64e1c80 -> 0x1635940
+success path: suffix=(1,0) -> newline-only; control 4509c0 or r8d, r8d -> unknown, rejected
