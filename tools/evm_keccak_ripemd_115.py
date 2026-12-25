@@ -971,26 +971,6 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
-        elif op in ("btr", "btsr") and row.a[0] == "m" and row.b[0] == "r":
-            # A register index into memory is a signed bit offset from the base
-            # address; it is not masked to the operand width.
-            index = self.get(row.b, width)
-            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
-            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
-            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
-            self.cf = bool(byte & mask)
-            if op == "btsr":
-                self.memory.write(addr, 1, byte | mask)
-        elif op == "btsr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value | 1 << bit)
-        elif op == "btr":
-            bit = self.get(row.b, width) & (8 * width - 1)
-            value = self.get(row.a, width)
-            self.cf = bool(value >> bit & 1)
-            self.put(row.a, width, value & ~(1 << bit))
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
@@ -1024,38 +1004,30 @@ class Machine:
             else:
                 value ^= 1 << bit
             self.put(row.a, width, value)
-        elif op in ("btsr", "btr", "btc"):
+        elif op in ("bt", "btsr", "btr", "btc"):
             raw = self.get(row.b, width)
             if row.a[0] == "m" and row.b[0] == "r":
-                # Register index into a memory destination is a signed
-                # bit offset from the base address, not masked.
-                bits = 8 * width
-                offset = raw - (1 << bits) if raw & SIGN[width] else raw
-                addr = (self.address(row.a) + (offset >> 3)) & MASK[8]
+                # A register index into memory is a signed bit offset from
+                # the base address; it is not masked to the operand width.
+                offset = raw - (1 << (8 * width)) if raw & SIGN[width] else raw
+                where = (self.address(row.a) + (offset >> 3)) & MASK[8]
                 bit = offset & 7
-                byte = self.memory.read(addr, 1)
-                self.cf = bool(byte >> bit & 1)
-                if op == "btsr":
-                    byte |= 1 << bit
-                elif op == "btr":
-                    byte &= ~(1 << bit)
-                else:
-                    byte ^= 1 << bit
-                self.memory.write(addr, 1, byte)
+                value = self.memory.read(where, 1)
             else:
-                bit = raw & (8 * width - 1)
+                # Register destinations and immediate indexes are masked.
+                where, bit = None, raw & (8 * width - 1)
                 value = self.get(row.a, width)
-                self.cf = bool(value >> bit & 1)
-                if op == "btsr":
-                    value |= 1 << bit
-                elif op == "btr":
-                    value &= ~(1 << bit)
-                else:
-                    value ^= 1 << bit
+            self.cf = bool(value >> bit & 1)
+            if op == "btsr":
+                value |= 1 << bit
+            elif op == "btr":
+                value &= ~(1 << bit)
+            elif op == "btc":
+                value ^= 1 << bit
+            if op != "bt" and where is not None:
+                self.memory.write(where, 1, value)
+            elif op != "bt":
                 self.put(row.a, width, value)
-        elif op == "bt":
-            index = row.b[1] if row.b[0] == "i" else self.get(row.b, width)
-            self.cf = bool(self.get(row.a, width) >> (index & (8 * width - 1)) & 1)
         elif op == "calli":
             target = self.get(row.a, 8)
             if target in self.real:
