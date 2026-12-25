@@ -66,12 +66,13 @@ error the outcomes that were made stay, without a question.
 
 `0x2c21ec0` tests the supply of both new tokens in the same way. It adds the outcome to the set of the question and to the map
 `+0x120`. Each holder of the first token of the fallback then gets the same amount of the first token of the new outcome
-from its system address, and the event has the whole question. A failed send stops the outcomes as in step 7. When the sum of
-the amounts is over 2^64 - 1 there is only the alert of `qtys/mod.rs:835`.
+from its system address, and the event has the whole question. A failed send stops the outcomes as in step 7. `0x3bf4430`
+first adds up the amounts and saturates at 2^64 - 1. Each addition that is over it raises the alert of `qtys/mod.rs:835`
+(`0x3bf47e7`), also after the first one, and nothing else changes: the holders `named_holders_over_twice` give two alerts.
 
 An outcome of a question takes the number at `+0x70` from the fallback; all others get 0.
 
-`cases.jsonl` has 265 states with 389 votes: replies, calls, events, alerts and the state after each vote. The three copies give
+`cases.jsonl` has 268 states with 392 votes: replies, calls, events, alerts and the state after each vote. The three copies give
 the same bytes. After each vote the live allocations are those of the state.
 
 `mutants.tsv` has each conditional jump of 20 functions with the opposite condition: 417 jumps, 317 killed, 88 not reached by
