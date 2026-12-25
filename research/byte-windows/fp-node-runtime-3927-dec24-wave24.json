@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-nr-dec24-w24-595a6b0",
-   "label": "replica line writer: rotation every 10,000 heights, removal of older files, one line and a flush (0x595a6b0)",
-   "component": "node-runtime",
-   "target": "node115",
-   "start": 93693616,
-   "end": 93695013,
-   "target_body_sha256": "722d23aa1320fc5626a72705637e8b096c9bd97c57b44c56ec7a0ba66d36a856",
-   "source": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave24/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1397,
-    "body_sha256": "747a384bc13e6a640001bbd684928a3adc07ab7cc9c7592958ba574f2b27a10d"
-   },
-   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
-   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
-   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave24/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave24/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-nr-dec24-w24-595a6b0",
+      "label": "replica line writer: rotation every 10,000 heights, removal of older files, one line and a flush (0x595a6b0)",
+      "component": "node-runtime",
+      "target": "node115",
+      "start": 93693616,
+      "end": 93695013,
+      "target_body_sha256": "722d23aa1320fc5626a72705637e8b096c9bd97c57b44c56ec7a0ba66d36a856",
+      "source": {
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 536335,
+        "length": 1397,
+        "body_sha256": "722d23aa1320fc5626a72705637e8b096c9bd97c57b44c56ec7a0ba66d36a856"
+      },
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-nr-dec24-w24-595a6b0",
+        "label": "replica line writer: rotation every 10,000 heights, removal of older files, one line and a flush (0x595a6b0)",
+        "component": "node-runtime",
+        "target": "node115",
+        "start": 93693616,
+        "end": 93695013,
+        "target_body_sha256": "722d23aa1320fc5626a72705637e8b096c9bd97c57b44c56ec7a0ba66d36a856",
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave24/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1397,
+          "body_sha256": "747a384bc13e6a640001bbd684928a3adc07ab7cc9c7592958ba574f2b27a10d"
+        },
+        "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+        "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave24/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave24/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

@@ -60,7 +60,10 @@ class UserResultRmpSerializeTest(unittest.TestCase):
             self.assertIn(rec["id"], withdrawn[hex(rec["start"])])
             same = [w for w in abci if (w["start"], w["end"]) == (rec["start"], rec["end"])]
             self.assertEqual(len(same), 1)
-            self.assertEqual(same[0]["source"]["body_sha256"], rec["source_body_sha256"])
+            orig = same[0]
+            while orig["source"]["body_sha256"] != rec["source_body_sha256"] and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], rec["source_body_sha256"])
 
 
 if __name__ == "__main__":

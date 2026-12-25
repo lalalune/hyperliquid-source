@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-info-api-i3921-r4-position-rows-2370ff0",
+      "component": "info-api",
+      "target": "node115",
+      "start": 37162992,
+      "end": 37164254,
+      "label": "collects the kept position rows (0x90 bytes) of one account into a vector (0x2370ff0)",
+      "target_body_sha256": "113cdb3827c36343be5d7b4033f0797a97ec71e5b8a1c07b1fea41e3c621b33d",
+      "source": {
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 24134,
+        "length": 1262,
+        "body_sha256": "113cdb3827c36343be5d7b4033f0797a97ec71e5b8a1c07b1fea41e3c621b33d"
+      },
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-info-api-i3921-r4-position-rows-2370ff0",
+        "component": "info-api",
+        "target": "node115",
+        "start": 37162992,
+        "end": 37164254,
+        "label": "collects the kept position rows (0x90 bytes) of one account into a vector (0x2370ff0)",
+        "target_body_sha256": "113cdb3827c36343be5d7b4033f0797a97ec71e5b8a1c07b1fea41e3c621b33d",
+        "source": {
+          "path": "research/work-items/RE-015-i3921-functions-r4b-115/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1262,
+          "body_sha256": "11cf2ff4329768368059334b9e3f7bd209c61aadf7469f339a1accb12a7adffe"
+        },
+        "source_kind": "Independent Rust 1.95.0 probe",
+        "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+        "evidence": "research/work-items/RE-015-i3921-functions-r4b-115/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-015-i3921-functions-r4b-115/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
+}

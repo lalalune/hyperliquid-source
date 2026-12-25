@@ -38,7 +38,11 @@ class SpotRegister115(unittest.TestCase):
             self.assertEqual(rec["raw_equal_bytes"], sum(x == y for x, y in zip(body, native)))
             self.assertIn(rec["source_body_sha256"], log)
             wid = "node115-fp-orderbook-p03-spot-register-%x" % start
-            w = windows[wid]
+            live = windows[wid]
+            self.assertEqual((live["start"], live["end"], live["component"]), (start, end, "assets"))
+            w = live
+            while "comparison_mode" not in w and "prior_candidate" in w:
+                w = w["prior_candidate"]
             self.assertEqual((w["start"], w["end"], w["comparison_mode"], w["component"]), (start, end, "extent-mismatch", "assets"))
             self.assertIn("unmatched same-extent candidate", w["label"])
             self.assertEqual((w["source"]["offset"], w["source"]["length"], w["source"]["body_sha256"]),

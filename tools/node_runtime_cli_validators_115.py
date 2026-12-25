@@ -636,6 +636,27 @@ class Emu:
             else:
                 self.wr(addr, 16, self.xmm[reg])
             return
+        if op in (0xb0, 0xb1):
+            # CMPXCHG r/m, r: compare the accumulator with r/m at the
+            # operand width (0xb0 is the byte form); equal stores the
+            # register source into r/m, unequal loads r/m into the
+            # accumulator.  Flags are those of CMP accumulator, r/m.
+            size = 1 if op == 0xb0 else w
+            n, mod, reg, rm = self.modrm(p, rex, None)
+            end = p + n
+            self.ip = end
+            cur = self.getr(rm[1], size, rex) if rm[0] == 'r' else self.rd(self.ea(rm, end), size)
+            acc = self.getr(0, size, rex)
+            self.alu(7, acc, cur, size)
+            if acc == cur:
+                src = self.getr(reg, size, rex)
+                if rm[0] == 'r':
+                    self.setr(rm[1], size, rex, src)
+                else:
+                    self.wr(self.ea(rm, end), size, src)
+            else:
+                self.setr(0, size, rex, cur)
+            return
         if op == 0x1f:
             n, mod, reg, rm = self.modrm(p, rex, None)
             self.ip = p + n

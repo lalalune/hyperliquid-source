@@ -8,24 +8,44 @@
       "start": 83610432,
       "end": 83612682,
       "target_body_sha256": "d759f0cae49d1cbc67184e80fb1b96dc46487d32d9074b714060f8b83a1a2d23",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "label": "Profiled RwLock<State64> timed read cloning 64-byte L1Map-bearing state (0x4fbcb40)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 354010,
         "length": 2250,
-        "body_sha256": "f25a18a820459de98d0a65b2f524deeeabf7e9d751f52ccdd6a238111f9677ed"
+        "body_sha256": "d759f0cae49d1cbc67184e80fb1b96dc46487d32d9074b714060f8b83a1a2d23"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3927-profiled-lock-state64-clone-4fbcb40",
+        "target": "node115",
+        "component": "node-runtime",
+        "start": 83610432,
+        "end": 83612682,
+        "target_body_sha256": "d759f0cae49d1cbc67184e80fb1b96dc46487d32d9074b714060f8b83a1a2d23",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "Profiled RwLock<State64> timed read cloning 64-byte L1Map-bearing state (0x4fbcb40)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2250,
+          "body_sha256": "f25a18a820459de98d0a65b2f524deeeabf7e9d751f52ccdd6a238111f9677ed"
+        }
       }
     },
     {
@@ -35,24 +55,44 @@
       "start": 83616608,
       "end": 83618778,
       "target_body_sha256": "c0f62844df5f0e9a496ae53361cdc00282818880810acc22616d1826e0ab502b",
-      "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+      "source_kind": "audited relocation-field placement (RE-012-node115-agy-runtime-relocation-fields); zero non-relocation bytes modified",
       "label": "Profiled RwLock<MapState56> timed read projecting L1Map<[u8; 20], Val20> to L1Map<[u8; 20], u32> (0x4fbe360)",
       "boundary_basis": "Complete .eh_frame FDE span",
-      "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/records.json",
+      "relocations": null,
       "source": {
-        "path": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/bodies.bin",
+        "path": "research/work-items/RE-012-node115-agy-runtime-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 2250,
+        "offset": 356260,
         "length": 2170,
-        "body_sha256": "5b7d8f8866c08672223998f66852a5f6b48ca6d7a14967ec3f7d230b81120036"
+        "body_sha256": "c0f62844df5f0e9a496ae53361cdc00282818880810acc22616d1826e0ab502b"
+      },
+      "prior_candidate": {
+        "id": "node115-fp-i3927-profiled-lock-map-project-4fbe360",
+        "target": "node115",
+        "component": "node-runtime",
+        "start": 83616608,
+        "end": 83618778,
+        "target_body_sha256": "c0f62844df5f0e9a496ae53361cdc00282818880810acc22616d1826e0ab502b",
+        "source_kind": "Rebuilt Rust harness object compiled with rustc 1.95.0 --release --offline --locked",
+        "label": "Profiled RwLock<MapState56> timed read projecting L1Map<[u8; 20], Val20> to L1Map<[u8; 20], u32> (0x4fbe360)",
+        "boundary_basis": "Complete .eh_frame FDE span",
+        "evidence": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        },
+        "source": {
+          "path": "research/work-items/RE-012-i3927-node-runtime-profiled-locks-wave2/bodies.bin",
+          "encoding": "binary",
+          "offset": 2250,
+          "length": 2170,
+          "body_sha256": "5b7d8f8866c08672223998f66852a5f6b48ca6d7a14967ec3f7d230b81120036"
+        }
       }
     }
   ]

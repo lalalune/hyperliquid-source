@@ -1,30 +1,50 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-risk-pair-quote-token-3c049a0",
-   "component": "risk",
-   "target": "node115",
-   "start": 62933408,
-   "end": 62933494,
-   "label": "Common unique quote token of a spot pair: [a, b] = SpotMeta::pair_unique_quote_tokens (0x46dfab0); either error byte is returned, a != b gives error 15, else Ok(a); called only through GOT slot 0x64e69e8 by the three UserOutcome executor copies (0x3c049a0)",
-   "target_body_sha256": "2eaf8216b424597e8e521bc2229bf95a44b0bba66149ef3566b17123484d4ba9",
-   "source": {
-    "path": "research/work-items/RE-007-i3916-pair-quote-token/body.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 86,
-    "body_sha256": "59283c87529d7c9c8d1099e3727f6bdf7ffaf91aecc3a551b5d9de3883ae2492"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "evidence": "research/work-items/RE-007-i3916-pair-quote-token/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-007-i3916-pair-quote-token/records.json",
-    "pointer": [
-     "relocations"
-    ]
-   },
-   "boundary_basis": "Complete node #115 .eh_frame FDE; one-CGU Rust 1.95.0 build, the one call destination checked in the target"
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-risk-pair-quote-token-3c049a0",
+      "component": "risk",
+      "target": "node115",
+      "start": 62933408,
+      "end": 62933494,
+      "label": "Common unique quote token of a spot pair: [a, b] = SpotMeta::pair_unique_quote_tokens (0x46dfab0); either error byte is returned, a != b gives error 15, else Ok(a); called only through GOT slot 0x64e69e8 by the three UserOutcome executor copies (0x3c049a0)",
+      "target_body_sha256": "2eaf8216b424597e8e521bc2229bf95a44b0bba66149ef3566b17123484d4ba9",
+      "source": {
+        "path": "research/work-items/RE-007-node115-agy-risk-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 511020,
+        "length": 86,
+        "body_sha256": "2eaf8216b424597e8e521bc2229bf95a44b0bba66149ef3566b17123484d4ba9"
+      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "evidence": "research/work-items/RE-007-node115-agy-risk-relocation-fields/records.json",
+      "relocations": null,
+      "boundary_basis": "Complete node #115 .eh_frame FDE; one-CGU Rust 1.95.0 build, the one call destination checked in the target",
+      "prior_candidate": {
+        "id": "node115-risk-pair-quote-token-3c049a0",
+        "component": "risk",
+        "target": "node115",
+        "start": 62933408,
+        "end": 62933494,
+        "label": "Common unique quote token of a spot pair: [a, b] = SpotMeta::pair_unique_quote_tokens (0x46dfab0); either error byte is returned, a != b gives error 15, else Ok(a); called only through GOT slot 0x64e69e8 by the three UserOutcome executor copies (0x3c049a0)",
+        "target_body_sha256": "2eaf8216b424597e8e521bc2229bf95a44b0bba66149ef3566b17123484d4ba9",
+        "source": {
+          "path": "research/work-items/RE-007-i3916-pair-quote-token/body.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 86,
+          "body_sha256": "59283c87529d7c9c8d1099e3727f6bdf7ffaf91aecc3a551b5d9de3883ae2492"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "evidence": "research/work-items/RE-007-i3916-pair-quote-token/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-pair-quote-token/records.json",
+          "pointer": [
+            "relocations"
+          ]
+        },
+        "boundary_basis": "Complete node #115 .eh_frame FDE; one-CGU Rust 1.95.0 build, the one call destination checked in the target"
+      }
+    }
+  ]
 }

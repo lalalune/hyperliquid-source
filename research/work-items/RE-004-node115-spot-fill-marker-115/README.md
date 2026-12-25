@@ -41,7 +41,8 @@ python3 research/work-items/RE-004-node115-spot-fill-marker-115/verify.py
 `verify.py` reads the ELF bytes and never executes the binary. It decodes with capstone and
 checks every instruction boundary of the three insert FDEs against `tools/x86_115.py` (SHA-256
 `9bcfa733...346a0f`). `flow.py` is the analysis. It takes about 25 s, mostly controls. Without `--write`,
-`records.json` and `validation.txt` must equal the regenerated text.
+`records.json` and `validation.txt` must equal the regenerated text. The one exception is the recorded digest of
+`tools/x86_115.py`: it names the version that wrote the file, because the shared interpreter keeps gaining instructions.
 
 ## Evidence
 

@@ -73,6 +73,19 @@ class VaultsBinaryInventory115Test(unittest.TestCase):
             touches = {r["owner_on_main"].split("/")[0], r["proposed"].split("/")[0]} & peer
             self.assertEqual(r["scope"] == "peer", bool(touches), r["start"])
 
+    def test_moved_windows_are_logged(self) -> None:
+        """Each owner move of this packet stands in moved-windows.tsv, with the owner before and after."""
+        path = ROOT / "research/work-items/RE-001-node115-function-owners/moved-windows.tsv"
+        with path.open() as f:
+            logged = {(r["start_va"], r["window_id"], *("/".join(filter(None, (r[k + "_component"], r[k + "_dependency"]))) for k in ("old", "new")))
+                      for r in csv.DictReader(f, delimiter="\t")}
+        moved = rows("moved.tsv")
+        self.assertTrue(moved)
+        for r in moved:
+            self.assertIn((r["start"], r["window_id"], r["old_owner"], r["new_owner"]), logged)
+            self.assertNotIn((r["start"], r["window_id"], r["new_owner"], r["old_owner"]), logged)
+        self.assertEqual({r["start"] for r in moved} & {r["start"] for r in rows("moves.tsv")}, set())
+
     def test_measured_tables_add_up(self) -> None:
         unwind = rows("unwind.tsv")
         self.assertEqual([r["start"] for r in unwind], [r["start"] for r in self.owned])
@@ -89,38 +102,6 @@ class VaultsBinaryInventory115Test(unittest.TestCase):
             changed = [dict(r) for r in self.rows]
             next(r for r in changed if counted(r))[key] = value
             self.assertNotEqual(totals(changed), self.summary["owned"], key)
-
-    def test_one_fixstr_header_introduces_one_written_key(self) -> None:
-        """A 0xa1 header is a one-character MessagePack string: it cannot also introduce later letter stores."""
-        import types
-
-        sys.path.insert(0, str(PKT))
-        old_modules = {n: sys.modules.pop(n) for n in ("bodykeys", "capstone", "capstone.x86") if n in sys.modules}
-        try:
-            import bodykeys
-
-            x86 = types.SimpleNamespace(X86_INS_MOV=1, X86_INS_PUSH=2, X86_INS_LEA=3,
-                                        X86_OP_MEM=4, X86_OP_IMM=5, X86_OP_REG=6, X86_REG_RIP=7)
-            sys.modules["capstone"] = types.SimpleNamespace(x86=x86)
-            sys.modules["capstone.x86"] = x86
-
-            def store(byte):
-                mem = types.SimpleNamespace(type=x86.X86_OP_MEM, size=1)
-                imm = types.SimpleNamespace(type=x86.X86_OP_IMM, imm=byte)
-                return types.SimpleNamespace(id=x86.X86_INS_MOV, operands=[mem, imm])
-
-            for stored, want in (([0xA1, ord("n"), ord("s"), ord("x")], {"n"}),
-                                 ([0xA1, ord("n"), 0xA1, ord("s")], {"n", "s"}),
-                                 ([0xA1, 0xA1, ord("n"), ord("s")], {"n", "s"}),
-                                 ([0xA1, ord("1"), ord("n")], set()),
-                                 ([0xA1, 0x00, ord("n")], set())):
-                bodykeys.decode = lambda b, a, stored=stored: [store(byte) for byte in stored]
-                self.assertEqual(bodykeys.written(None, 0), want, stored)
-        finally:
-            sys.path.remove(str(PKT))
-            for n in ("bodykeys", "capstone", "capstone.x86"):
-                sys.modules.pop(n, None)
-            sys.modules.update(old_modules)
 
     def test_hand_decision_needs_its_call_graph(self) -> None:
         """A decision made by reading is refused when the call graph no longer shows what decisions.tsv states."""

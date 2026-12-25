@@ -52,17 +52,18 @@ class P02vExtentMismatch(unittest.TestCase):
                 self.assertNotIn(start, mine)
                 continue
             w = mine[start]
+            prior = w.get('prior_candidate', w)
             if start in MATCHED_ELSEWHERE:
                 self.assertNotIn('comparison_mode', w)
-                self.assertNotIn(REL, w['evidence'])
+                self.assertNotIn(REL, prior['evidence'])
                 continue
             self.assertEqual(w['end'], end)
-            self.assertEqual((w['source']['offset'], w['source']['length'], w['source']['body_sha256']),
+            self.assertEqual((prior['source']['offset'], prior['source']['length'], prior['source']['body_sha256']),
                              (r['source_offset'], r['source_length'], r['source_body_sha256']))
             self.assertEqual(w['end'] - w['start'] == r['source_length'], same)
             if same:
                 self.assertNotIn('comparison_mode', w)
-                self.assertEqual(w['relocations']['path'], REL + '/records.json')
+                self.assertEqual(prior['relocations']['path'], REL + '/records.json')
                 self.assertEqual('unmatched same-extent candidate' in w['label'], start != 0x46dfe20)
             else:
                 self.assertEqual(w['comparison_mode'], 'extent-mismatch')

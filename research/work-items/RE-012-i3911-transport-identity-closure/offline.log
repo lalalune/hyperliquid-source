@@ -1,9 +1,9 @@
-Run on main 92d195d997 with the files and the 20 labels of this change in place.
+Run on main 1044a4f5c7 with the files and the 4 labels of this change in place. The first command was run again after 0x4785a10 lost its flag.
 
 $ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/closure.py --check
 238 functions, 148917 bytes; 238 raw-equal, 0 equal outside fields
 point 1 extents              pass
-point 2 raw-equal            FAIL; equal only with an added compiler pass: 1 (0x2ce1590); equal only with an edited library source: 13 (0x26a71c0 0x2cee240 0x2cee450 0x2cee660 0x2cee870 0x2ceea80 0x2ceec90 0x2ceeea0)
+point 2 raw-equal            pass
 point 3 relocation operands  pass
 point 4 code destinations    pass
 point 5 data destinations    FAIL; operand to an object whose function is a stand-in in the build: 44 (0x26fe940+1281 0x26ff210+821 0x26ff830+1185 0x2700010+782 0x27005e0+946 0x2700cc0+448 0x2701050+448 0x27013e0+448); panic Location that only a probe compiled: 32 (0x64375a8 0x644af18 0x644af48 0x644af60 0x644aff0 0x644b008 0x644b020 0x644b038)
@@ -16,8 +16,8 @@ thread-local immediates: 117, of these 32 recorded only by the compiled load
 data operands: {'differs': 44, 'equal': 931, 'only a path or line difference': 302}
 panic Locations [objects, operands]: {'emitted by a transport build': [29, 119], 'emitted by matched source laid out at the position of #115': [21, 76], 'operation compiled by the packet of the window': [28, 90], 'probe only': [32, 115], 'probe; the library source has the panic there': [27, 55]}
 pointers to functions in the data windows used: {'matched': 75}
-windows with an unusual build: {'an added compiler pass': 1, 'an edited library source': 13, 'flag': 6}
-destinations: {'.bss, named': 1, '.data, equal': 26, '.data.rel.ro, equal': 190, '.data.rel.ro, pointers only, compared there': 1, '.rodata, equal': 256, 'function, equal outside fields': 182, 'function, raw-equal': 434, 'import, named': 8}
+windows with an unusual build: {'flag': 3}
+destinations: {'.bss, named': 1, '.data, equal': 26, '.data.rel.ro, equal': 190, '.data.rel.ro, pointers only, compared there': 1, '.rodata, equal': 256, 'function, equal outside fields': 139, 'function, raw-equal': 477, 'import, named': 8}
 check passed; the committed files are current
 exit 0
 
@@ -54,13 +54,51 @@ exit 0
 
 $ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/sources.py --check --self-test
 wrong predictions: {'an equal object': 8, 'another closure': 3, 'another compiled form': 12, 'another copy': 18, 'another function': 5}
-operands to objects whose function has another body in the harness; the function of #115 is: {'equal outside fields': 4, 'raw-equal': 40}
+operands to objects whose function has another body in the harness; the function of #115 is: {'equal outside fields': 2, 'raw-equal': 42}
 bodies of wave 1: 3 equal to #115, no field read
 refused: another compiled form without a known name
 refused: a drop of another type for Observer
 refused: a closure at a call without a recorded text
 refused: two constants with other bytes
 refused: one changed byte in a body of wave 1
+exit 0
+
+The packets that compiled 18 bodies again, checked now without a compiler (last lines).
+
+$ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-lz4-release/verify.py --self-test
+control rejected: Location line of 0.14.0 (locations.tsv: differs from #115)
+control rejected: Location column (locations.tsv: differs from #115)
+control rejected: Location row missing (locations.tsv: differs from #115)
+exit 0
+
+$ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-peer-ip-serializer/verify.py --self-test
+control rejected: key operand bit (0x26a71c0: another key)
+0x5a2ff40: the key is "Ip", the variant of the source
+control rejected: key operand bit (0x5a2ff40: another key)
+exit 0
+
+$ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-greeting-decoder/verify.py --self-test
+control rejected: data operand bit (+252: other content)
+control rejected: data operand bit (+352: other content)
+control rejected: data operand bit (+364: a range is aligned to 4 bytes)
+exit 0
+
+$ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-channel-constructors/verify.py --self-test
+without the boxed closure, same layout: 11 constructors of the right size, each with 3 instructions in another place
+control rejected: without: other instruction (0x2cee240: another difference than the moved failure path)
+control rejected: without: no difference (0x2cee240: another difference than the moved failure path)
+exit 0
+
+$ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-forward-capture/verify.py --self-test
+control rejected: branch field (0x5a5ba50+0x7: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x5a5ba50: .eh_frame_hdr entry)
+counter type shared with an upstream crate: 128 bytes, #115 has 123
+exit 0
+
+$ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-codec-sampler/verify.py --self-test
+control rejected: branch field (0x47855c0+0x86: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x47855c0: .eh_frame_hdr entry)
+recorder crate in one unit: also 1098 bytes, but other code
 exit 0
 
 The checks of the cited packets, run on main 1d3dfb2815 for the version before; not run again.

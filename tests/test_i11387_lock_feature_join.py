@@ -18,7 +18,8 @@ class LockFeatureJoin(unittest.TestCase):
         self.assertEqual(join.dump(doc), (PACKET / "join.json").read_text())
         self.assertEqual(doc["problems"], [])
         by = {(p["crate"], p["lock"]): p for p in doc["lock_packages"]}
-        self.assertEqual(by["libc", "0.2.191"]["verdict"], "must_change")
+        self.assertEqual(by["libc", "0.2.186"]["verdict"], "agrees")
+        self.assertEqual(by["const-hex", "1.20.0"]["verdict"], "must_change")
         self.assertEqual(by["quote", "1.0.47"]["verdict"], "must_change_host")
         self.assertEqual(by["serde_derive", "1.0.229"]["verdict"], "agrees_host")
         self.assertIn("preserve_order", by["serde_json", "1.0.152"]["features_missing"])

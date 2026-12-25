@@ -383,6 +383,20 @@ class Emu:
         elif b == 0x3c:
             self.cmpflags(r[0], self.u8(p), 1)
             p += 1
+        elif 0xb0 <= b <= 0xb7:
+            # MOV r8, imm8: only the addressed byte changes and no flag
+            # moves.  Without any REX, B4-B7 name AH/CH/DH/BH (bits
+            # 8-15 of rax/rcx/rdx/rbx); with a REX they name the low
+            # bytes spl/bpl/sil/dil, and REX.B extends to r8b-r15b.
+            v = self.u8(p)
+            p += 1
+            reg = b - 0xb0
+            if not rex and reg >= 4:
+                i = reg - 4
+                r[i] = (r[i] & ~0xff00 & M64) | (v << 8)
+            else:
+                dst = reg | B
+                r[dst] = (r[dst] & ~0xff & M64) | v
         elif 0xb8 <= b <= 0xbf:
             # REX.W makes this MOVABS r64, imm64: eight immediate bytes, not four.
             n = 8 if rex & 8 else 4
@@ -452,6 +466,22 @@ class Emu:
                 p = r[op[1]]
             else:
                 raise EmuError('ff /%d' % sub)
+        elif b in (0x98, 0x99):
+            # 98 CWDE/CDQE sign-extends AX/EAX into EAX/RAX; 99 CDQ/CQO
+            # fills EDX/RDX with the sign of EAX/RAX.  No flags change.
+            # This interpreter has no 66h prefix, so the 16-bit CBW/CWD
+            # forms are not reachable here.
+            if b == 0x98:
+                if W == 8:
+                    v = r[0] & 0xffffffff
+                    r[0] = (v - (1 << 32) if v >> 31 else v) & M64
+                else:
+                    v = r[0] & 0xffff
+                    r[0] = (v - (1 << 16) if v >> 15 else v) & 0xffffffff
+            elif W == 8:
+                r[2] = M64 if r[0] >> 63 else 0
+            else:
+                r[2] = 0xffffffff if (r[0] >> 31) & 1 else 0
         else:
             raise EmuError('opcode %02x at %#x' % (b, self.rip))
         self.rip = p

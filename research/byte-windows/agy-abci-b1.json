@@ -10,23 +10,16 @@
       "end": 87519099,
       "target_body_sha256": "d758a50203f2e32edd372b99b037faf086fe174bb4cbee39eb25f6d33de4035d",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 277543,
+        "offset": 829624,
         "length": 2619,
-        "body_sha256": "85657b87ff8c65038f61e30b4ab99cdfe92f36474e39ab1148de36478c33c0d8"
+        "body_sha256": "d758a50203f2e32edd372b99b037faf086fe174bb4cbee39eb25f6d33de4035d"
       },
-      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          301,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-agy-abci-vote-tracker-prune-5376540",
         "label": "abci vote-tracker prune: split_off below cutoff, collect agreed voters, check missing threshold, return removed heights (0x5376540)",
@@ -36,22 +29,49 @@
         "end": 87519099,
         "target_body_sha256": "d758a50203f2e32edd372b99b037faf086fe174bb4cbee39eb25f6d33de4035d",
         "source": {
-          "path": "research/work-items/RE-009-node115-agy-abci-b1/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 277543,
           "length": 2619,
-          "body_sha256": "fc71ba84e140408e3310898014786c7d845fe66a5322e2e19dfc8cb687b405f5"
+          "body_sha256": "85657b87ff8c65038f61e30b4ab99cdfe92f36474e39ab1148de36478c33c0d8"
         },
         "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
         "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-        "evidence": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            301,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-abci-vote-tracker-prune-5376540",
+          "label": "abci vote-tracker prune: split_off below cutoff, collect agreed voters, check missing threshold, return removed heights (0x5376540)",
+          "component": "abci",
+          "target": "node115",
+          "start": 87516480,
+          "end": 87519099,
+          "target_body_sha256": "d758a50203f2e32edd372b99b037faf086fe174bb4cbee39eb25f6d33de4035d",
+          "source": {
+            "path": "research/work-items/RE-009-node115-agy-abci-b1/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 2619,
+            "body_sha256": "fc71ba84e140408e3310898014786c7d845fe66a5322e2e19dfc8cb687b405f5"
+          },
+          "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+          "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
+          "evidence": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -64,23 +84,16 @@
       "end": 87521723,
       "target_body_sha256": "b414626c0cdd230ab7d0b782c4a6a2ad95f3c56df9f7be9976e83050e6a9b9c4",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 280162,
+        "offset": 832243,
         "length": 2619,
-        "body_sha256": "e56989a220a4e791d8ac1bd1d9541a50638618ba1be8de6bcface47302c82483"
+        "body_sha256": "b414626c0cdd230ab7d0b782c4a6a2ad95f3c56df9f7be9976e83050e6a9b9c4"
       },
-      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          302,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-agy-abci-vote-tracker-prune-5376f80",
         "label": "abci vote-tracker prune: split_off below cutoff, collect agreed voters, check missing threshold, return removed heights (0x5376f80)",
@@ -90,22 +103,49 @@
         "end": 87521723,
         "target_body_sha256": "b414626c0cdd230ab7d0b782c4a6a2ad95f3c56df9f7be9976e83050e6a9b9c4",
         "source": {
-          "path": "research/work-items/RE-009-node115-agy-abci-b1/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 2619,
+          "offset": 280162,
           "length": 2619,
-          "body_sha256": "fc71ba84e140408e3310898014786c7d845fe66a5322e2e19dfc8cb687b405f5"
+          "body_sha256": "e56989a220a4e791d8ac1bd1d9541a50638618ba1be8de6bcface47302c82483"
         },
         "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
         "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-        "evidence": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            302,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-abci-vote-tracker-prune-5376f80",
+          "label": "abci vote-tracker prune: split_off below cutoff, collect agreed voters, check missing threshold, return removed heights (0x5376f80)",
+          "component": "abci",
+          "target": "node115",
+          "start": 87519104,
+          "end": 87521723,
+          "target_body_sha256": "b414626c0cdd230ab7d0b782c4a6a2ad95f3c56df9f7be9976e83050e6a9b9c4",
+          "source": {
+            "path": "research/work-items/RE-009-node115-agy-abci-b1/bodies.bin",
+            "encoding": "binary",
+            "offset": 2619,
+            "length": 2619,
+            "body_sha256": "fc71ba84e140408e3310898014786c7d845fe66a5322e2e19dfc8cb687b405f5"
+          },
+          "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+          "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
+          "evidence": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -118,23 +158,16 @@
       "end": 42651339,
       "target_body_sha256": "e9e98d73e17790194b7c66683ad1939d99f2da1650d0d50ddb977659c9f331ae",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 68838,
+        "offset": 153270,
         "length": 2619,
-        "body_sha256": "d69fb9ea9a18550ba9d259ae026fc2caa1550d0207f1e664737e8264564757e5"
+        "body_sha256": "e9e98d73e17790194b7c66683ad1939d99f2da1650d0d50ddb977659c9f331ae"
       },
-      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          89,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-agy-abci-vote-tracker-prune-28ac490",
         "label": "abci vote-tracker prune: split_off below cutoff, collect agreed voters, check missing threshold, return removed heights (0x28ac490)",
@@ -144,22 +177,49 @@
         "end": 42651339,
         "target_body_sha256": "e9e98d73e17790194b7c66683ad1939d99f2da1650d0d50ddb977659c9f331ae",
         "source": {
-          "path": "research/work-items/RE-009-node115-agy-abci-b1/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 5238,
+          "offset": 68838,
           "length": 2619,
-          "body_sha256": "fc71ba84e140408e3310898014786c7d845fe66a5322e2e19dfc8cb687b405f5"
+          "body_sha256": "d69fb9ea9a18550ba9d259ae026fc2caa1550d0207f1e664737e8264564757e5"
         },
         "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
         "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-        "evidence": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            2,
+            89,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-abci-vote-tracker-prune-28ac490",
+          "label": "abci vote-tracker prune: split_off below cutoff, collect agreed voters, check missing threshold, return removed heights (0x28ac490)",
+          "component": "abci",
+          "target": "node115",
+          "start": 42648720,
+          "end": 42651339,
+          "target_body_sha256": "e9e98d73e17790194b7c66683ad1939d99f2da1650d0d50ddb977659c9f331ae",
+          "source": {
+            "path": "research/work-items/RE-009-node115-agy-abci-b1/bodies.bin",
+            "encoding": "binary",
+            "offset": 5238,
+            "length": 2619,
+            "body_sha256": "fc71ba84e140408e3310898014786c7d845fe66a5322e2e19dfc8cb687b405f5"
+          },
+          "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+          "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
+          "evidence": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+            "pointer": [
+              "records",
+              2,
+              "relocations"
+            ]
+          }
         }
       }
     },
@@ -172,23 +232,16 @@
       "end": 42653963,
       "target_body_sha256": "8f7b6d36e19ae2b4032ceaf5634d47f82e181c33c195ba9ca4fc852e2597fbf5",
       "source": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 71457,
+        "offset": 155889,
         "length": 2619,
-        "body_sha256": "bbece4c013d5b78306a1825e0b960fd2ae8b4e09838430929074bc6d070aa02b"
+        "body_sha256": "8f7b6d36e19ae2b4032ceaf5634d47f82e181c33c195ba9ca4fc852e2597fbf5"
       },
-      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-      "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          90,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-agy-abci-vote-tracker-prune-28aced0",
         "label": "abci vote-tracker prune: split_off below cutoff, collect agreed voters, check missing threshold, return removed heights (0x28aced0)",
@@ -198,22 +251,49 @@
         "end": 42653963,
         "target_body_sha256": "8f7b6d36e19ae2b4032ceaf5634d47f82e181c33c195ba9ca4fc852e2597fbf5",
         "source": {
-          "path": "research/work-items/RE-009-node115-agy-abci-b1/bodies.bin",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 7857,
+          "offset": 71457,
           "length": 2619,
-          "body_sha256": "fc71ba84e140408e3310898014786c7d845fe66a5322e2e19dfc8cb687b405f5"
+          "body_sha256": "bbece4c013d5b78306a1825e0b960fd2ae8b4e09838430929074bc6d070aa02b"
         },
         "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
         "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
-        "evidence": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+        "evidence": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+          "path": "research/work-items/RE-009-i3923-abci-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            3,
+            90,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-agy-abci-vote-tracker-prune-28aced0",
+          "label": "abci vote-tracker prune: split_off below cutoff, collect agreed voters, check missing threshold, return removed heights (0x28aced0)",
+          "component": "abci",
+          "target": "node115",
+          "start": 42651344,
+          "end": 42653963,
+          "target_body_sha256": "8f7b6d36e19ae2b4032ceaf5634d47f82e181c33c195ba9ca4fc852e2597fbf5",
+          "source": {
+            "path": "research/work-items/RE-009-node115-agy-abci-b1/bodies.bin",
+            "encoding": "binary",
+            "offset": 7857,
+            "length": 2619,
+            "body_sha256": "fc71ba84e140408e3310898014786c7d845fe66a5322e2e19dfc8cb687b405f5"
+          },
+          "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO)",
+          "boundary_basis": "Complete #115 .eh_frame .text FDE matched by clean-room rustc 1.95.0 ThinLTO rebuild with verified relocation bindings",
+          "evidence": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-009-node115-agy-abci-b1/records.json",
+            "pointer": [
+              "records",
+              3,
+              "relocations"
+            ]
+          }
         }
       }
     }

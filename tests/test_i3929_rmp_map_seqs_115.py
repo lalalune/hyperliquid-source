@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-i3929-rmp-map-seqs"
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import load_registry  # noqa: E402
+import runpy  # noqa: E402
+vaults_before = runpy.run_path(str(ROOT / "research/work-items/RE-001-node115-vaults-binary-inventory/vaults_moves.py"))["before"]  # owners before the moves of that packet
 
 
 class RmpMapSeqs(unittest.TestCase):
@@ -24,7 +26,7 @@ class RmpMapSeqs(unittest.TestCase):
 
     def test_windows_are_dependency_code(self):
         records = {r["start"]: r for r in json.loads((PACKET / "records.json").read_text())["records"]}
-        mine = [w for w in load_registry(ROOT)["windows"] if w["source"]["path"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
+        mine = [w for w in vaults_before(load_registry(ROOT)["windows"]) if w["source"]["path"].startswith(PACKET.relative_to(ROOT).as_posix() + "/")]
         self.assertTrue(mine)
         for w in mine:
             self.assertEqual((w["component"], w["dependency"]), ("foundation", "vendored-crates"))

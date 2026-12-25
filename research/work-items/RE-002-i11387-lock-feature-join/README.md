@@ -41,32 +41,26 @@ only bounds here before. All of their 42 features on and 7 off agree with the pr
 No requirement contradicts the version table. One row can shrink: const-oid is 0.9.2 to 0.9.6, because der 0.7
 needs `^0.9.2`. The table is not changed for it here.
 
-## Result 2: the 97 third-party packages of the lock (`join.json`, `lock_packages`)
+## Result 2: the 155 third-party packages of the lock (`join.json`, `lock_packages`)
 
 | Verdict | Packages |
 | --- | ---: |
-| `agrees`: the one release #115 can have | 38 |
-| `compatible`: in the range that #115 allows | 5 |
-| `must_change`: linked, another release is proven | 13 |
-| `unknown`: linked, no evidence names a release | 10 |
-| `agrees_host`, build time only | 5 |
+| `agrees`: the one release #115 can have | 57 |
+| `compatible`: in the range that #115 allows | 22 |
+| `must_change`: linked, another release is proven | 6 |
+| `unknown`: linked, no evidence names a release | 15 |
+| `agrees_host`, build time only | 6 |
 | `must_change_host`, build time only | 10 |
-| `unknown_host`, build time only | 16 |
+| `unknown_host`, build time only | 37 |
+| `cannot_matter`, not built for Linux x86-64 | 2 |
 
 | Must change (linked) | Lock | #115 |
 | --- | --- | --- |
-| bitflags | 2.13.2 | 2.13.1 |
+| alloy-consensus | 2.1.1 | 2.3.0 |
+| alloy-eips | 2.1.1 | 2.3.0..2.4.2 |
+| alloy-primitives | 1.7.3 | 1.6.1 |
 | const-hex | 1.20.0 | 1.14.0 or 1.14.1 |
-| futures-task | 0.3.34 | 0.3.31 |
-| getrandom | 0.2.17 | 0.2.15 |
-| libc | 0.2.191 | 0.2.186 |
-| log | 0.4.35 | 0.4.22 |
-| memchr | 2.8.2 | 2.7.4 |
-| mio | 1.2.5 | 1.2.2 |
-| pin-project-lite | 0.2.19 | 0.2.14 |
-| pin-utils | 0.1.1 | 0.1.0 |
 | serde_json | 1.0.152 | 1.0.151 |
-| socket2 | 0.6.5 | 0.6.4 |
 | twox-hash | 2.1.5 | 2.1.3 |
 
 const-hex is refused by Location evidence, the others by `TypeId`.
@@ -79,10 +73,9 @@ package of the lock is built for Linux x86-64, and none of the 16 `unknown_host`
 
 Unknown (linked): cpufeatures 0.3.1 (#115 has 0.2.x), libz-sys, lz4-sys, rustc-hash 2.1.1, snap, strum, zerocopy, zstd-sys. Some come from first-party code, which this method cannot see.
 
-Of the ten conflicts that `check_lock.py` reports (after aligning `openssl 0.10.72` and `openssl-sys 0.9.107`), five are must-change entries (const-hex, memchr, mio, serde_json, socket2). The other five are not wrong pins: #115 has a further release of a crate that the lock holds once (secp256k1 0.30 and 0.31, secp256k1-sys 0.11, socket2 0.4.10 and 0.5.7).
+Of the 15 conflicts that `check_lock.py` reports (after aligning 21 `#115` packages in `src/hl-node/Cargo.lock`), 5 are must-change entries (`alloy-consensus`, `alloy-eips`, `alloy-primitives`, `const-hex`, `serde_json`, all pinned directly in sibling `src/` crates). The remaining 10 are multi-version crates that the lock holds once (`block-buffer-0.9.0`, `hashbrown-0.15.2`, `hashbrown-0.16.1`, `indexmap`, `secp256k1`, `secp256k1-0.30.0`, `secp256k1-sys`, `sha2-0.9.9`, `socket2-0.4.10`, `socket2-0.5.7`).
 
-95 table rows are absent from the lock. For 67 a known crate of #115 needs them (`needed_by`). For 28 none
-does, so first-party code or a crate that is not in the table must bring them (sorted in `RE-002-i11387-missing-row-parents`).
+82 table rows are absent from the lock (down from 95).
 
 ## Result 3: features the lock lacks
 

@@ -53,7 +53,7 @@ class PerpPriceTextTest(unittest.TestCase):
     def test_registered_window(self):
         shard = json.loads((ROOT / 'research/byte-windows/assets-3908-dec24.json').read_text(encoding='utf-8'))
         ids = {w['id'] for w in self.doc['windows']}
-        self.assertEqual([w for w in shard['windows'] if w['id'] in ids], self.doc['windows'])
+        self.assertEqual([w.get('prior_candidate', w) for w in shard['windows'] if w['id'] in ids], self.doc['windows'])
         pins = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))['evidence_sha256']
         for name in ('bodies.bin', 'windows.json'):
             path = PACKET / name

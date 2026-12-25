@@ -1,32 +1,32 @@
 $ git rev-parse HEAD  (working tree: this commit plus the packet)
-bc4b651261285d4c8bb62870acfc860cb6ab3fec
+5fbdba46ff77d1df3d84ced16de29f53b7ec61a4
 $ python3 -B inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 386,
-   "bytes": 481470,
-   "compared": 386,
-   "raw_equal": 385,
-   "compared_bytes": 481470
+   "functions": 387,
+   "bytes": 485852,
+   "compared": 387,
+   "raw_equal": 386,
+   "compared_bytes": 485852
   }
  },
  "total_function_windows": {
-  "functions": 386,
-  "bytes": 481470,
-  "compared": 386,
-  "raw_equal": 385,
+  "functions": 387,
+  "bytes": 485852,
+  "compared": 387,
+  "raw_equal": 386,
   "normalized_only": 1,
-  "compared_bytes": 481470
+  "compared_bytes": 485852
  }
 }
 [rc 0]
 $ python3 -B verify.py
 {
- "rows": 386,
+ "rows": 387,
  "counted": {
-  "functions": 386,
-  "bytes": 481470
+  "functions": 387,
+  "bytes": 485852
  },
  "failures": [],
  "failure_count": 0,
@@ -83,7 +83,7 @@ issue 3917 items
   0x2f84690 inventory A registered
   0x40b5b20 inventory A registered
   0x1e75780 inventory A registered
-A windows whose owners.tsv owner is not bridge 122 122483
+A windows whose owners.tsv owner is not bridge 123 126865
   17 8324 ('lead', 'component:action-wire')
   16 13915 ('lead', 'crate:rmp_serde')
   14 19700 ('proved', 'component:exchange')
@@ -98,6 +98,7 @@ A windows whose owners.tsv owner is not bridge 122 122483
   2 34 ('lead', 'component:serialization')
   2 470 ('lead', 'sysroot:std')
   2 2996 ('lead', 'component:assets')
+  1 4382 ('lead', 'crate:indexmap')
   1 1273 ('lead', 'sysroot:alloc')
   1 242 ('lead', 'component:node-runtime')
   1 320 ('lead', 'crate:serde_core')

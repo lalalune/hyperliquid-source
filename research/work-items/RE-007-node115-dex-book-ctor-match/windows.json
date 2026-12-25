@@ -14,23 +14,16 @@
       "end": 59558941,
       "target_body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 299418,
+        "offset": 367277,
         "length": 477,
-        "body_sha256": "486acf9fffd24c629f088a917781d2ab19cd93a166b79a8defa2ce1deeaf5b93"
+        "body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794"
       },
       "boundary_basis": "Complete #115 .eh_frame FDE (0x38cca40..0x38ccc1d, 477 B) and Rust STT_FUNC of equal length with 28/28 identical LSDA bytes",
-      "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; Book::new in real repr(Rust) 8-field order with stand-in inner element types",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          133,
-          "relocations"
-        ]
-      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-dex-book-ctor-match-38cca40",
         "component": "dex-registry",
@@ -40,48 +33,75 @@
         "end": 59558941,
         "target_body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794",
         "source": {
-          "path": "research/work-items/RE-007-node115-dex-book-ctor-match/body.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 299418,
           "length": 477,
-          "body_sha256": "fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306"
+          "body_sha256": "486acf9fffd24c629f088a917781d2ab19cd93a166b79a8defa2ce1deeaf5b93"
         },
         "boundary_basis": "Complete #115 .eh_frame FDE (0x38cca40..0x38ccc1d, 477 B) and Rust STT_FUNC of equal length with 28/28 identical LSDA bytes",
         "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; Book::new in real repr(Rust) 8-field order with stand-in inner element types",
-        "evidence": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            133,
             "relocations"
           ]
         },
         "prior_candidate": {
-          "id": "node115-dex-book-ctor-38cca40",
+          "id": "node115-dex-book-ctor-match-38cca40",
           "component": "dex-registry",
           "target": "node115",
-          "label": "unmatched same-extent candidate: PerpDex push_book entry constructor, FxIndexMap index and RandomState map, two argument registers and one store pair differ (0x38cca40)",
+          "label": "Book::new constructor (PerpDex push_book entry, repr(Rust) 8-field layout with NonZeroU64 last_trade_px, 0x38cca40)",
           "start": 59558464,
           "end": 59558941,
           "target_body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794",
           "source": {
-            "path": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/body.bin",
+            "path": "research/work-items/RE-007-node115-dex-book-ctor-match/body.bin",
             "encoding": "binary",
             "offset": 0,
             "length": 477,
-            "body_sha256": "39829a9292111ded0d842e0f5e2944d6e082cfeecdb32a26197436dac6444277"
+            "body_sha256": "fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306"
           },
-          "boundary_basis": "Complete #115 FDE and Rust STT_FUNC of equal length (477 B)",
-          "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; constructor projection with stand-in element types",
-          "evidence": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/windows.json",
+          "boundary_basis": "Complete #115 .eh_frame FDE (0x38cca40..0x38ccc1d, 477 B) and Rust STT_FUNC of equal length with 28/28 identical LSDA bytes",
+          "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; Book::new in real repr(Rust) 8-field order with stand-in inner element types",
+          "evidence": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
           "relocations": {
-            "path": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/windows.json",
+            "path": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
             "pointer": [
               "records",
               0,
               "relocations"
             ]
+          },
+          "prior_candidate": {
+            "id": "node115-dex-book-ctor-38cca40",
+            "component": "dex-registry",
+            "target": "node115",
+            "label": "unmatched same-extent candidate: PerpDex push_book entry constructor, FxIndexMap index and RandomState map, two argument registers and one store pair differ (0x38cca40)",
+            "start": 59558464,
+            "end": 59558941,
+            "target_body_sha256": "2f82c0d99b0832ab35984b74939c077c415f0155246d76e062e92f7006adc794",
+            "source": {
+              "path": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/body.bin",
+              "encoding": "binary",
+              "offset": 0,
+              "length": 477,
+              "body_sha256": "39829a9292111ded0d842e0f5e2944d6e082cfeecdb32a26197436dac6444277"
+            },
+            "boundary_basis": "Complete #115 FDE and Rust STT_FUNC of equal length (477 B)",
+            "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; constructor projection with stand-in element types",
+            "evidence": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/windows.json",
+            "relocations": {
+              "path": "research/work-items/RE-007-node115-dex-book-ctor-same-extent/windows.json",
+              "pointer": [
+                "records",
+                0,
+                "relocations"
+              ]
+            }
           }
         }
       }
@@ -95,23 +115,16 @@
       "end": 37643629,
       "target_body_sha256": "2d776bb30d3fb751e976a709d4dc62db5f1a71a5db15ad363ea63e5bf2ab883d",
       "source": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 156549,
+        "offset": 169277,
         "length": 477,
-        "body_sha256": "805b45f5ee3fba26bf179e4272f84948904cdb4e6e4130d98d52926beaf19714"
+        "body_sha256": "2d776bb30d3fb751e976a709d4dc62db5f1a71a5db15ad363ea63e5bf2ab883d"
       },
       "boundary_basis": "Complete #115 .eh_frame FDE (0x23e6390..0x23e656d, 477 B) and Rust STT_FUNC of equal length with 28/28 identical LSDA bytes",
-      "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; Book::new in real repr(Rust) 8-field order with stand-in inner element types",
-      "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          55,
-          "relocations"
-        ]
-      },
+      "source_kind": "clean-room rebuild with audited relocation-field placement (placed operands)",
+      "evidence": "research/work-items/RE-001-node115-agy-dex-registry-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-dex-book-ctor-match-23e6390",
         "component": "dex-registry",
@@ -121,22 +134,49 @@
         "end": 37643629,
         "target_body_sha256": "2d776bb30d3fb751e976a709d4dc62db5f1a71a5db15ad363ea63e5bf2ab883d",
         "source": {
-          "path": "research/work-items/RE-007-node115-dex-book-ctor-match/body.bin",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 156549,
           "length": 477,
-          "body_sha256": "fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306"
+          "body_sha256": "805b45f5ee3fba26bf179e4272f84948904cdb4e6e4130d98d52926beaf19714"
         },
         "boundary_basis": "Complete #115 .eh_frame FDE (0x23e6390..0x23e656d, 477 B) and Rust STT_FUNC of equal length with 28/28 identical LSDA bytes",
         "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; Book::new in real repr(Rust) 8-field order with stand-in inner element types",
-        "evidence": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+        "evidence": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+          "path": "research/work-items/RE-001-i3920-dex-registry-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            1,
+            55,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-dex-book-ctor-match-23e6390",
+          "component": "dex-registry",
+          "target": "node115",
+          "label": "Book::new constructor (second monomorph/CGU copy, repr(Rust) 8-field layout with NonZeroU64 last_trade_px, 0x23e6390)",
+          "start": 37643152,
+          "end": 37643629,
+          "target_body_sha256": "2d776bb30d3fb751e976a709d4dc62db5f1a71a5db15ad363ea63e5bf2ab883d",
+          "source": {
+            "path": "research/work-items/RE-007-node115-dex-book-ctor-match/body.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 477,
+            "body_sha256": "fd24981a8cb482901f72f1352b33c77852ba3bf1215a1c18c744d657221f8306"
+          },
+          "boundary_basis": "Complete #115 .eh_frame FDE (0x23e6390..0x23e656d, 477 B) and Rust STT_FUNC of equal length with 28/28 identical LSDA bytes",
+          "source_kind": "Rust 1.95.0 cargo release, codegen-units 16, ThinLTO, overflow-checks, indexmap 2.7.1, hashbrown 0.15.2, rustc-hash 2.1.0; Book::new in real repr(Rust) 8-field order with stand-in inner element types",
+          "evidence": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+          "relocations": {
+            "path": "research/work-items/RE-007-node115-dex-book-ctor-match/windows.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

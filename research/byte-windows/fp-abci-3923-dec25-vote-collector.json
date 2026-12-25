@@ -1,88 +1,108 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-abci-3923-dec25-vote-collector-5b94490",
-   "target": "node115",
-   "component": "abci",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) SpecFromIterNested::from_iter: collect the validator L1 votes that became ready, for the step 0x54cae80 (0x5b94490)",
-   "source_kind": "rustc standard library, first-party types",
-   "start": 96027792,
-   "end": 96028445,
-   "target_body_sha256": "db4367e6aca36d3b3157faafafb0930ab6c61e7540dd1ff59e8c036374dcd7b2",
-   "evidence": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
-   "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
-   "source": {
-    "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 653,
-    "body_sha256": "625baae81867f3ff14ac8780c076c859eea52635d411fad34497d5c2d6268d52"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-abci-3923-dec25-vote-collector-5b8b5a0",
-   "target": "node115",
-   "component": "abci",
-   "dependency": "rust-alloc",
-   "label": "alloc (rustc 1.95.0) SpecFromIterNested::from_iter: collect the validator L1 votes that became ready, for the recording step 0x54ca6b0 (0x5b8b5a0)",
-   "source_kind": "rustc standard library, first-party types",
-   "start": 95991200,
-   "end": 95991853,
-   "target_body_sha256": "81649e82547962946141489a69c7862017c57164eb3b35e2455865e4c5470166",
-   "evidence": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
-   "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
-   "source": {
-    "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/bodies.bin",
-    "encoding": "binary",
-    "offset": 653,
-    "length": 653,
-    "body_sha256": "625baae81867f3ff14ac8780c076c859eea52635d411fad34497d5c2d6268d52"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-abci-3923-dec25-vote-collector-50ee500",
-   "target": "node115",
-   "component": "abci",
-   "label": "Validator L1 vote tracker: clone a vote that is neither done nor expired and has a ready round, mark it done (0x50ee500)",
-   "source_kind": "first-party clean-room rebuild",
-   "start": 84862208,
-   "end": 84862931,
-   "target_body_sha256": "74d0aacee3b639ea4ae34180dacf0f6614c93c86dd9dbfcc61457863d0cfcf68",
-   "evidence": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
-   "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
-   "source": {
-    "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/bodies.bin",
-    "encoding": "binary",
-    "offset": 1306,
-    "length": 723,
-    "body_sha256": "46088dc4e13a306b44e8bba166fcb3defe45e780069e731aacc7be140e3de6b1"
-   },
-   "relocations": {
-    "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
-    "pointer": [
-     "records",
-     2,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-abci-3923-dec25-vote-collector-5b94490",
+      "target": "node115",
+      "component": "abci",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) SpecFromIterNested::from_iter: collect the validator L1 votes that became ready, for the step 0x54cae80 (0x5b94490)",
+      "source_kind": "rustc standard library, first-party types",
+      "start": 96027792,
+      "end": 96028445,
+      "target_body_sha256": "db4367e6aca36d3b3157faafafb0930ab6c61e7540dd1ff59e8c036374dcd7b2",
+      "evidence": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
+      "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 653,
+        "body_sha256": "625baae81867f3ff14ac8780c076c859eea52635d411fad34497d5c2d6268d52"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-abci-3923-dec25-vote-collector-5b8b5a0",
+      "target": "node115",
+      "component": "abci",
+      "dependency": "rust-alloc",
+      "label": "alloc (rustc 1.95.0) SpecFromIterNested::from_iter: collect the validator L1 votes that became ready, for the recording step 0x54ca6b0 (0x5b8b5a0)",
+      "source_kind": "rustc standard library, first-party types",
+      "start": 95991200,
+      "end": 95991853,
+      "target_body_sha256": "81649e82547962946141489a69c7862017c57164eb3b35e2455865e4c5470166",
+      "evidence": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
+      "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/bodies.bin",
+        "encoding": "binary",
+        "offset": 653,
+        "length": 653,
+        "body_sha256": "625baae81867f3ff14ac8780c076c859eea52635d411fad34497d5c2d6268d52"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-abci-3923-dec25-vote-collector-50ee500",
+      "target": "node115",
+      "component": "abci",
+      "label": "Validator L1 vote tracker: clone a vote that is neither done nor expired and has a ready round, mark it done (0x50ee500)",
+      "source_kind": "audited relocation-field placement (RE-009-node115-agy-abci-relocation-fields); zero non-relocation bytes modified",
+      "start": 84862208,
+      "end": 84862931,
+      "target_body_sha256": "74d0aacee3b639ea4ae34180dacf0f6614c93c86dd9dbfcc61457863d0cfcf68",
+      "evidence": "research/work-items/RE-009-node115-agy-abci-relocation-fields/records.json",
+      "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
+      "source": {
+        "path": "research/work-items/RE-009-node115-agy-abci-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 782811,
+        "length": 723,
+        "body_sha256": "74d0aacee3b639ea4ae34180dacf0f6614c93c86dd9dbfcc61457863d0cfcf68"
+      },
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-abci-3923-dec25-vote-collector-50ee500",
+        "target": "node115",
+        "component": "abci",
+        "label": "Validator L1 vote tracker: clone a vote that is neither done nor expired and has a ready round, mark it done (0x50ee500)",
+        "source_kind": "first-party clean-room rebuild",
+        "start": 84862208,
+        "end": 84862931,
+        "target_body_sha256": "74d0aacee3b639ea4ae34180dacf0f6614c93c86dd9dbfcc61457863d0cfcf68",
+        "evidence": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
+        "boundary_basis": "Complete ELF FDE and STT_FUNC, exception and jump tables equal, resolved callees",
+        "source": {
+          "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/bodies.bin",
+          "encoding": "binary",
+          "offset": 1306,
+          "length": 723,
+          "body_sha256": "46088dc4e13a306b44e8bba166fcb3defe45e780069e731aacc7be140e3de6b1"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-009-i3923-abci-dec25-vote-collector/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

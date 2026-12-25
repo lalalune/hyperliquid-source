@@ -6,7 +6,7 @@ PASS 232 crates, no requirement or feature contradicts the table: []
 PASS 85 proven crates hidden one at a time: 146 features derived, 0 wrong
 PASS all 85 hidden together: 134 features derived, 0 wrong
 PASS 146 of 146 removed features reported
-PASS 97 third-party lock packages
+PASS 155 third-party lock packages
 join.json reproduced: True | lock file is the recorded one: True
 PASS join.json
-{"lock": {"agrees": 38, "agrees_host": 5, "compatible": 5, "must_change": 13, "must_change_host": 10, "unknown": 10, "unknown_host": 16}, "node_rows_absent_from_lock": 95, "features": {"bounded": 67, "closed": 4, "several_ranges": 2, "typeid": 58}}
+{"lock": {"agrees": 57, "agrees_host": 6, "cannot_matter": 2, "compatible": 22, "must_change": 6, "must_change_host": 10, "unknown": 15, "unknown_host": 37}, "node_rows_absent_from_lock": 82, "features": {"bounded": 67, "closed": 4, "several_ranges": 2, "typeid": 58}}

@@ -1,0 +1,8 @@
+PASS (REBUILD): rebuilt body matches the committed bytes
+CONTROL edition 2021: 8628 B, non-relocation differences None: rejected
+CONTROL body passed to the builder directly: 8675 B, non-relocation differences None: rejected
+CONTROL refused batch only locks the log: 8606 B, non-relocation differences None: rejected
+CONTROL 21 calls per batch: 8611 B, non-relocation differences 2: rejected
+CONTROL weight 4 for a malformed batch: 8611 B, non-relocation differences 1: rejected
+CONTROL one-word error type: 8611 B, non-relocation differences 8: rejected
+PASS: 0x2e3cb60 8611 B, 7942 raw-equal, 168 relocations, 86 LSDA rows, unwind equal, 0 other differences, controls=4/4 rejected

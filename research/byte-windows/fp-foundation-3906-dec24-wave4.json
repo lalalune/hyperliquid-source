@@ -10,23 +10,15 @@
       "end": 46847370,
       "target_body_sha256": "cdf184e456c9d6481d93efecfc3cfb295c36070bd0b2be5edbf1d55ba7b259f4",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 71104,
+        "offset": 92294,
         "length": 602,
-        "body_sha256": "9d123560c339d0470a1876ba704c0d0eeaabb781c73a3d63c76e493ed1f34990"
+        "body_sha256": "cdf184e456c9d6481d93efecfc3cfb295c36070bd0b2be5edbf1d55ba7b259f4"
       },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          128,
-          "relocations"
-        ]
-      },
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
+      "boundary_basis": "Exact #115 .text FDE; 8 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "prior_candidate": {
         "id": "node115-i3906-dec24-w4-2cad330",
         "component": "consensus",
@@ -36,22 +28,49 @@
         "end": 46847370,
         "target_body_sha256": "cdf184e456c9d6481d93efecfc3cfb295c36070bd0b2be5edbf1d55ba7b259f4",
         "source": {
-          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave4/bodies.bin",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 71104,
           "length": 602,
-          "body_sha256": "8cdfe129470b7212004bee21663f9f911e29d7e7a743d0f1d4db3ea468c38e39"
+          "body_sha256": "9d123560c339d0470a1876ba704c0d0eeaabb781c73a3d63c76e493ed1f34990"
         },
         "source_kind": "first-party clean-room rebuild",
         "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave4/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave4/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            0,
+            128,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3906-dec24-w4-2cad330",
+          "component": "consensus",
+          "target": "node115",
+          "label": "Consensus bounded insertion-order set of 32-byte keys, insert over L1Map (0x2cad330)",
+          "start": 46846768,
+          "end": 46847370,
+          "target_body_sha256": "cdf184e456c9d6481d93efecfc3cfb295c36070bd0b2be5edbf1d55ba7b259f4",
+          "source": {
+            "path": "research/work-items/RE-001-i3906-foundation-dec24-wave4/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 602,
+            "body_sha256": "8cdfe129470b7212004bee21663f9f911e29d7e7a743d0f1d4db3ea468c38e39"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+          "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave4/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-i3906-foundation-dec24-wave4/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }
