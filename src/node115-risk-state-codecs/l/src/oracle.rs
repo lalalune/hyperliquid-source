@@ -16,11 +16,18 @@ impl DateTime {
     fn is_epoch(&self) -> bool {
         self.date.get() == 0xf6401a && self.secs == 0 && self.nanos == 0
     }
+    fn epoch() -> Self {
+        Self {
+            date: std::num::NonZeroI32::new(0xf6401a).unwrap(),
+            secs: 0,
+            nanos: 0,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OraclePx {
-    #[serde(skip_serializing_if = "DateTime::is_epoch")]
+    #[serde(default = "DateTime::epoch", skip_serializing_if = "DateTime::is_epoch")]
     pub u: DateTime,
     pub p: Px,
     pub d: Px,
