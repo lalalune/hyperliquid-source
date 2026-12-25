@@ -122,6 +122,13 @@ def acquire(obj, hooks):
             return fn(*args)
         return None
 
+    # The object fields and the context byte are loaded before the
+    # prologue call (0x606ca55, 0x606ca59, 0x606ca6d, 0x606ca85), so
+    # snapshot them here; they are still validated after it.
+    entry = dict(obj)
+    entry_ctx = _get(entry, "ctx")
+    if type(entry_ctx) is dict:
+        entry_ctx = dict(entry_ctx)
     # (1) Opaque prologue, called on every path, return value unused.
     emit("prologue")
     # (2) Global gate for the TLS accessor; its return value is unused.
@@ -130,12 +137,12 @@ def acquire(obj, hooks):
         raise ValueError("global_nonzero must be an exact bool")
     if global_nonzero:
         emit("tls_getter")
-    # The gate fields are first read here, after the prologue: a
+    # The gate fields are first validated here, after the prologue: a
     # str-subclass spelling of one (a ctx that would otherwise read
     # as absent included) is refused at this point.
-    _exact_keys(obj, "obj", OBJ_KEYS)
-    ctx = _get(obj, "ctx")
-    flag_nonzero = _get(obj, "flag_nonzero")
+    _exact_keys(entry, "obj", OBJ_KEYS)
+    ctx = _get(entry, "ctx")
+    flag_nonzero = _get(entry, "flag_nonzero")
     if type(flag_nonzero) is not bool:
         raise ValueError("flag_nonzero must be an exact bool")
     # 0x606ca76 tests the full ctx qword (test %r12,%r12): an exact
@@ -143,21 +150,21 @@ def acquire(obj, hooks):
     if type(ctx) is int and not ctx & MASK64:
         ctx = None
     if flag_nonzero and ctx is not None:
-        _exact_keys(_exact_dict(ctx, "ctx"), "ctx", {"byte"})
+        _exact_keys(_exact_dict(entry_ctx, "ctx"), "ctx", {"byte"})
     gated = flag_nonzero and ctx is not None
     # Both perf fields are single bytes and the type code lives in
     # r15d, so read each at its native width: 0x100 is the byte 0
     # (not above the limit) and 0x34 + 2**32 is the dword 0x34.
     tls_flag = _exact(_get(hooks, "tls_byte", 0), 0xFF,
                       "tls_byte") > PERF_BYTE_LIMIT
-    type_code = _exact(_field(obj, "type_code"), 0xFFFFFFFF,
+    type_code = _exact(_field(entry, "type_code"), 0xFFFFFFFF,
                        "type_code")
     # Fast path: gated and the context byte is above the limit.
     # Fallback path: the context and the gate flag are zeroed, so the
     # observe step can never run there; only the TLS flag decides
     # whether the begin/timer path is taken.
     # The context byte is read only on the gated arm.
-    fast = gated and _exact(_field(ctx, "byte"), 0xFF,
+    fast = gated and _exact(_field(entry_ctx, "byte"), 0xFF,
                             "context byte") > PERF_BYTE_LIMIT
     observe_allowed = fast
     begin_called = fast or tls_flag
@@ -177,7 +184,10 @@ def acquire(obj, hooks):
     if begin_called:
         emit("begin", record)
     guard_dispose = False
-    if begin_called and type_code == TIMER_TYPE:
+    # 0x606cafd reloads object+0x38 from memory after the begin call;
+    # the record and the observe call keep the entry load in r15d.
+    if begin_called and _exact(_field(obj, "type_code"), 0xFFFFFFFF,
+                               "type_code") == TIMER_TYPE:
         # Timer results and the TLS counter are qwords: read each at
         # native width (exact int only), so 2**64 is the qword 0 and
         # skips the arm, elapsed wraps mod 2**64, and the counter

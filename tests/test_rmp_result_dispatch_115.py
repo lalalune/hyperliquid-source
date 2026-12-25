@@ -30,6 +30,13 @@ class RmpResultDispatch(unittest.TestCase):
         for i, r in enumerate(report["records"]):
             s, end = r["start"], r["end"]
             row = rows[s]
+            # The later relocation packets retain this packet's compiler record.
+            while "prior_candidate" in row and ROOT / row["evidence"] != PACKET / "records.json":
+                prior = row["prior_candidate"]
+                for field in ("id", "start", "end", "target", "target_body_sha256"):
+                    self.assertEqual(row[field], prior[field])
+                row = prior
+            self.assertEqual(ROOT / row["evidence"], PACKET / "records.json")
             self.assertEqual(row["end"], end)
             self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
             off = row["source"]["offset"]

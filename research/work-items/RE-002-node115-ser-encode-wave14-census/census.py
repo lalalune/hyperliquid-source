@@ -61,7 +61,7 @@ sys.path.insert(0, str(HERE.parent / 'RE-002-node115-rmp-serde-any-inner-census/
 from rmp_reader_evidence import ReaderEvidence  # noqa: E402
 from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from census_evidence import copies_registered_row, is_target_disassembly  # noqa: E402
+from census_evidence import copies_registered_row, is_target_disassembly, own_placements  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
 
 
@@ -223,6 +223,7 @@ def repeats_own_window(row, mine, registered):
 def load_occupied_intervals():
     intervals = []
     bw = load_registry(ROOT)
+    placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     mine = {(w['start'], w['end']): w for w in json.loads((HERE / 'census.json').read_text())['windows']}
     registered = {(w['start'], w['end']): w for w in bw['windows']
                   if w.get('id', '').startswith(WINDOW_PREFIX)}
@@ -273,6 +274,9 @@ def load_occupied_intervals():
                 if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
                     continue
                 if copies_registered_row(w, registered.get((s, e))):
+                    continue
+                digest_val = w.get('source_body_sha256', w.get('sha256', w.get('target_body_sha256')))
+                if (p, w.get('id'), s, e, digest_val) in placements:
                     continue
                 intervals.append((s, e))
     intervals.sort()

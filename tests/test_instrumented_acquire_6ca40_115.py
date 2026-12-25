@@ -337,5 +337,36 @@ class ExactShapeTests_pr13566(unittest.TestCase):
         self.assertIn("lock", mod.acquire(obj(ctx_byte=9, typ=1), hooks)["events"])
 
 
+class ObjectLoadOrderTests(unittest.TestCase):
+    def test_gate_fields_loaded_before_prologue(self):
+        # 0x606ca55/0x606ca6d/0x606ca85 precede the prologue call at
+        # 0x606ca93, so a prologue rewriting them changes nothing.
+        for rewrite in (lambda o: o.update(ctx=None),
+                        lambda o: o.update(flag_nonzero=False),
+                        lambda o: o["ctx"].update(byte=0)):
+            hooks, _ = make_hooks(tls_byte=0, timer_values=(3, 8))
+            o = obj(ctx_byte=5)
+            hooks["prologue"] = lambda: rewrite(o)
+            out = mod.acquire(o, hooks)
+            self.assertEqual(out["events"], [
+                "prologue", "begin", "now", "lock", "now", "observe"])
+
+    def test_timer_compare_reloads_type_code_after_begin(self):
+        # 0x606cafd cmpl $0x34,0x38(%rbx) follows the begin call,
+        # while observe is passed the entry load (0x606cc25 r15d).
+        hooks, calls = make_hooks(tls_byte=0, timer_values=(3, 8))
+        o = obj(ctx_byte=5, typ=0x33)
+        hooks["begin"] = lambda record: o.update(type_code=0x34)
+        out = mod.acquire(o, hooks)
+        self.assertEqual(out["events"], [
+            "prologue", "begin", "now", "lock", "now", "observe"])
+        self.assertEqual(calls[-1], ("observe", 0x33, 5))
+        hooks, _ = make_hooks(tls_byte=0, timer_values=())
+        o = obj(ctx_byte=5)
+        hooks["begin"] = lambda record: o.update(type_code=0x33)
+        out = mod.acquire(o, hooks)
+        self.assertEqual(out["events"], ["prologue", "begin", "lock"])
+
+
 if __name__ == "__main__":
     unittest.main()
