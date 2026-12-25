@@ -117,7 +117,7 @@ class TransportIdentityClosure(unittest.TestCase):
     def test_unusual_builds_are_named_in_the_rows(self):
         registry = {w['start']: w for w in byte_progress.load_registry(ROOT)['windows'] if w['target'] == 'node115'}
         builds = [(int(a, 16), r) for r in table(PACKET / 'builds.tsv') for a in r['windows'].split()]
-        self.assertEqual(len(builds), 4)
+        self.assertEqual(len(builds), 3)
         self.assertEqual({r['kind'] for _, r in builds}, {'flag'})
         for start, r in builds:
             for word in r['flags'].split() + ([] if r['kind'] == 'flag' else [r['kind']]):

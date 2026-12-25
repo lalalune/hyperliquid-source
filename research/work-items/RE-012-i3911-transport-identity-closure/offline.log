@@ -1,4 +1,4 @@
-Run on main 1044a4f5c7 with the files and the 4 labels of this change in place.
+Run on main 1044a4f5c7 with the files and the 4 labels of this change in place. The first command was run again after 0x4785a10 lost its flag.
 
 $ python3 -B research/work-items/RE-012-i3911-transport-identity-closure/closure.py --check
 238 functions, 148917 bytes; 238 raw-equal, 0 equal outside fields
@@ -16,7 +16,7 @@ thread-local immediates: 117, of these 32 recorded only by the compiled load
 data operands: {'differs': 44, 'equal': 931, 'only a path or line difference': 302}
 panic Locations [objects, operands]: {'emitted by a transport build': [29, 119], 'emitted by matched source laid out at the position of #115': [21, 76], 'operation compiled by the packet of the window': [28, 90], 'probe only': [32, 115], 'probe; the library source has the panic there': [27, 55]}
 pointers to functions in the data windows used: {'matched': 75}
-windows with an unusual build: {'flag': 4}
+windows with an unusual build: {'flag': 3}
 destinations: {'.bss, named': 1, '.data, equal': 26, '.data.rel.ro, equal': 190, '.data.rel.ro, pointers only, compared there': 1, '.rodata, equal': 256, 'function, equal outside fields': 139, 'function, raw-equal': 477, 'import, named': 8}
 check passed; the committed files are current
 exit 0
