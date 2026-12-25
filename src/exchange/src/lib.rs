@@ -29,6 +29,7 @@ pub mod house_sale;
 pub mod l1_vote_apply;
 pub mod global_vote;
 pub mod halt;
+pub mod halt_market;
 pub mod liquidation_plan;
 pub mod liquidation_scan;
 pub mod liquidation_step;

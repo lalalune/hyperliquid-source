@@ -53,8 +53,8 @@ price and the size of the data, so accepted requests are compared too.
 
 ## Limitations
 
-- `hl-node` answers a valid blob transaction with "requires EVM state that is not loaded", because `src/evm` has no blob
-  fee and no `BLOBHASH`. #115 runs it.
+- What a blob transaction pays and returns is in
+  [RE-012-i11361-simulation-run](../RE-012-i11361-simulation-run/README.md).
 - Only the path of `eth_call` is interpreted. `eth_estimateGas` calls the same functions with its own gas rules.
 - The block environment is that of an empty state on chain 996 with block 100; the base fee is 100,000,000 there.
 - No byte window and no progress gate.

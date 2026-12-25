@@ -7,9 +7,15 @@ use std::collections::BTreeSet;
 use crate::round_progression::{Address, JailedHistory, ProposerProvider};
 use crate::voting::VoteMembership;
 
-/// Whether `address` proposes `round`, 0x2e1b5a0. False if selection fails.
-pub fn is_proposer<P: ProposerProvider>(provider: &P, round: u64, address: &Address) -> bool {
-    provider.proposer_for_round(round).as_ref() == Some(address)
+/// Whether `address` proposes `round`, 0x2e1b5a0. False if selection fails. The round is state
+/// +0xae0 (0x2e1b5b2), and the histories are read at `history_round`, state +0x760 (0x2e1b5b9).
+pub fn is_proposer<P: ProposerProvider>(
+    provider: &P,
+    round: u64,
+    history_round: u64,
+    address: &Address,
+) -> bool {
+    provider.proposer_from_histories(round, history_round).as_ref() == Some(address)
 }
 
 /// Whether `address` is in the stake map of `round`, 0x2e11140. False if the history has no map.
@@ -72,12 +78,33 @@ mod tests {
 
     #[test]
     fn proposer_needs_all_twenty_bytes_and_a_selection() {
-        assert!(is_proposer(&Schedule(Some(ME)), 1, &ME));
-        assert!(!is_proposer(&Schedule(None), 1, &ME));
+        assert!(is_proposer(&Schedule(Some(ME)), 1, 1, &ME));
+        assert!(!is_proposer(&Schedule(None), 1, 1, &ME));
         for i in 0..20 {
             let mut other = ME;
             other[i] ^= 1;
-            assert!(!is_proposer(&Schedule(Some(other)), 1, &ME), "byte {i}");
+            assert!(!is_proposer(&Schedule(Some(other)), 1, 1, &ME), "byte {i}");
+        }
+    }
+
+    #[test]
+    fn proposer_comes_from_the_histories_at_the_history_round() {
+        let (old, new) = ([1; 20], [2; 20]);
+        let history = crate::proposer::ProposerScheduleHistory {
+            jailed_snapshots: vec![(0, vec![])],
+            stake_snapshots: vec![(0, vec![(old, 1)]), (1800, vec![(new, 1)])],
+            ..Default::default()
+        };
+        // Read at 1999 the histories give snapshot 0. Read at 2000, or at the asked round 2002,
+        // they give snapshot 1800.
+        for (history_round, leader) in [(1999, old), (2000, new)] {
+            for address in [old, new] {
+                assert_eq!(
+                    is_proposer(&history, 2002, history_round, &address),
+                    address == leader,
+                    "{history_round}"
+                );
+            }
         }
     }
 

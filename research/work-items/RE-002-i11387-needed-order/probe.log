@@ -1,0 +1,8 @@
+code names db, then http: libssl.so.3 libcrypto.so.3 libstdc++.so.6 libgcc_s.so.1 libc.so.6 ld-linux-x86-64.so.2
+code names http, then db: libstdc++.so.6 libssl.so.3 libcrypto.so.3 libgcc_s.so.1 libc.so.6 ld-linux-x86-64.so.2
+code names db, then http; --extern swapped: libssl.so.3 libcrypto.so.3 libstdc++.so.6 libgcc_s.so.1 libc.so.6 ld-linux-x86-64.so.2
+code names http, then db; --extern swapped: libstdc++.so.6 libssl.so.3 libcrypto.so.3 libgcc_s.so.1 libc.so.6 ld-linux-x86-64.so.2
+code names http, then db; use names db, then http: libssl.so.3 libcrypto.so.3 libstdc++.so.6 libgcc_s.so.1 libc.so.6 ld-linux-x86-64.so.2
+code names db, then http; extern crate http: libstdc++.so.6 libssl.so.3 libcrypto.so.3 libgcc_s.so.1 libc.so.6 ld-linux-x86-64.so.2
+one crate in between, db first: libssl.so.3 libcrypto.so.3 libstdc++.so.6 libgcc_s.so.1 libc.so.6 ld-linux-x86-64.so.2
+one crate in between, http first: libstdc++.so.6 libssl.so.3 libcrypto.so.3 libgcc_s.so.1 libc.so.6 ld-linux-x86-64.so.2

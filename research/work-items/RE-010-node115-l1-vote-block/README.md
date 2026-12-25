@@ -66,7 +66,8 @@ name, `SpotTokenInputs::reservations` in hl-node.
 | D, P | halt the markets of a HIP-3 DEX and set or clear its state byte |
 | G | blocks the growth mode of a HIP-3 market or lifts the block |
 | C | reserves the token name for the user |
-| D on the main DEX, E past its first three checks | refuse the block: that state is not in hl-node |
+| D on the main DEX | halts the market ([RE-010-node115-halt-market-positions](../RE-010-node115-halt-market-positions/README.md)); refuse the block if there is a TWAP or trigger order |
+| E past its first three checks | refuse the block: that state is not in hl-node |
 | O | not planned, so a block with it is refused |
 
 The refusals of D, P, G and E that need no missing state are replies with the #115 tag.

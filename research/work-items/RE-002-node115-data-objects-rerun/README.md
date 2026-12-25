@@ -20,9 +20,11 @@ committed harnesses whose crates were already on the machine.
 | Equal with the 12 rust-alloc builds added | 6,448,601 (+10,441) |
 | Equal with all 113 builds | 7,003,084 (+564,924) |
 | In a registered data window before | 7,897,366 |
-| In a registered data window now | 7,960,115 (+62,749) |
+| In a registered data window after the run of `register.py` | 7,960,115 (+62,749) |
 
-The packet registers **1,696 objects, 62,749 bytes**, all raw-equal, with 597 checked pointer slots. Pointer slots compare as
+The packet registers **967 objects, 25,721 bytes**, all raw-equal, with 546 checked pointer slots. The run selected 1,696 objects
+(62,749 bytes). When it landed, 729 of them (37,028 bytes) were left out, because other packets had registered the same addresses.
+[results.json](results.json) still has the per-kind figures of the full run. Pointer slots compare as
 zero with zero; their addends are the node's own `.rela.dyn` values and are no evidence for `.rela.dyn`.
 
 The builds ran on 2026-12-23, when 408,916 of these bytes were free. Other packets, mainly
@@ -53,23 +55,23 @@ Another packet had already registered them (`node115-lib-deplocation-*`), so the
 
 | Section, kind | Objects | Bytes |
 | --- | ---: | ---: |
-| `.rodata` jump table | 196 | 35,388 |
-| `.rodata` text, length from a slice | 462 | 9,021 |
-| `.data.rel.ro` string slices | 112 | 6,160 |
-| `.rodata` text, referenced | 642 | 5,927 |
+| `.rodata` jump table | 54 | 5,600 |
+| `.rodata` text, length from a slice | 324 | 6,305 |
+| `.data.rel.ro` string slices | 94 | 5,728 |
+| `.rodata` text, referenced | 279 | 2,923 |
 | `.data.rel.ro` panic location | 173 | 4,152 |
-| `.data.rel.ro` Rust vtable | 22 | 704 |
-| `.rodata` constant loaded by code | 42 | 684 |
+| `.data.rel.ro` Rust vtable | 12 | 384 |
+| `.rodata` constant loaded by code | 18 | 300 |
 | `.rodata` binary data, referenced | 9 | 161 |
-| `.data.rel.ro` tokio task tables and string pointer tables | 4 | 224 |
-| `.data` words, tables and flags | 34 | 328 |
+| `.data.rel.ro` tokio task tables and string pointer tables | 2 | 64 |
+| `.data` words, tables and flags | 2 | 104 |
 
 | Owner tag | Objects | Bytes |
 | --- | ---: | ---: |
-| vendored-crates | 459 | 33,373 |
-| rust-std, rust-core, rust-alloc | 71 | 2,687 |
-| native-libraries (jemalloc) | 79 | 720 |
-| none (first party) | 1,087 | 25,969 |
+| vendored-crates | 278 | 10,881 |
+| rust-std, rust-core, rust-alloc | 59 | 853 |
+| native-libraries (jemalloc) | 47 | 496 |
+| none (first party) | 583 | 13,491 |
 
 [results.json](results.json) has the figures for every kind, exclusive owner and build.
 
@@ -88,8 +90,9 @@ An object is kept when all of these hold ([register.py](register.py)):
    function. Pointer slots are zero in both files.
 3. The pointer slots are exactly the node's `.rela.dyn` slots of that range, all RELATIVE. A slot that leads to
    data leads into an object that is equal here, in the earlier run, or in the registry.
-4. A registered code window that is equal outside its relocation fields reads the object (1,410 objects), or a pointer slot of a kept or
-   registered object names it (286 objects).
+4. A registered code window that is equal outside its relocation fields reads the object (744 objects), or a pointer
+   slot names it (223 objects). For 6 of these (32 bytes) the slot lies in an equal object that a registered code window reaches
+   but that holds only pointer slots and is not registered itself.
 5. No registered window holds any byte of it.
 
 The owner is the owner of the window with the lowest address that reads the object. It names one consumer and does not mean
