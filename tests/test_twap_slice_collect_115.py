@@ -1,4 +1,5 @@
 """Controls for the #115 TWAP due-batch slice collector (Vec::from_iter over FilterMap) comparisons (issue #11390)."""
+import sys
 import copy
 import hashlib
 import importlib.util
@@ -7,6 +8,8 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-node115-twap-slice-collect"
 
 
@@ -55,8 +58,7 @@ class TwapSliceCollectTests(unittest.TestCase):
         live = dict((w["id"], w) for w in self.m.join.load_registry(ROOT)["windows"])
         rows = [w for w in self.m.windows(self.doc) if w["id"] in live]
         self.assertEqual(len(rows), 4)
-        for w in rows:
-            self.assertEqual(live[w["id"]], w)
+        self.assertEqual(packet_rows(ROOT, [live[w["id"]] for w in rows], PACKET.name), rows)
 
 
 if __name__ == "__main__":

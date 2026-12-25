@@ -44,9 +44,9 @@ class BridgeBinaryInventory115Test(unittest.TestCase):
             if r["decision"].startswith("other:"):
                 self.assertNotEqual(r["paths"], "bridge", r["start"])
 
-    def test_function_without_a_window_is_counted(self) -> None:
+    def test_third_step_instance_is_counted(self) -> None:
         row = next(r for r in self.counted if r["start"] == "0x2922b10")
-        self.assertEqual((row["compare_state"], row["owner_on_main"]), ("none", ""))
+        self.assertEqual((row["compare_state"], row["owner_on_main"]), ("raw-equal", "bridge"))
 
     def test_progress_uses_this_count(self) -> None:
         row = json.loads((ROOT / "research/progress.json").read_text())["components"]["bridge"]

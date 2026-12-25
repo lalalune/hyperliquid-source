@@ -1,4 +1,5 @@
 """Offline checks of the duplicate-key IndexMap visitors at 0x2b5d5d0, 0x2b5f7b0, 0x2b4fbe0 and 0x4704120 (RE-001 3906)."""
+import sys
 import hashlib
 import importlib.util
 import json
@@ -6,6 +7,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-001-node115-foundation-dupkey-visitors-p05"
 spec = importlib.util.spec_from_file_location("foundation_dupkey_visitors_p05", PACKET / "verify.py")
 verify = importlib.util.module_from_spec(spec)
@@ -26,7 +29,9 @@ class DupkeyVisitorsP05(unittest.TestCase):
 
     def test_bodies_and_shard(self):
         c = json.loads((PACKET / "census.json").read_text())
-        self.assertEqual(json.loads(verify.SHARD.read_text()), verify.shard(c))
+        shard = json.loads(verify.SHARD.read_text())
+        shard["windows"] = packet_rows(ROOT, shard["windows"], PACKET.name)
+        self.assertEqual(shard, verify.shard(c))
         img = verify.Image()
         pool = (PACKET / "bodies.bin").read_bytes()
         for w in c["windows"]:

@@ -377,6 +377,14 @@ def decode(read, va):
     if byte == 0x0F:
         two = window[pos]
         pos += 1
+        if two == 0xC6 and opsize and not repne and not rep:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufpd", ("x", reg), rm, 16, target=value)
+        if two == 0xC6 and not opsize and not repne and not rep:
+            reg, rm = modrm(True)
+            value = immediate(1) & 0xFF
+            return finish("shufps", ("x", reg), rm, 16, target=value)
         if two == 0x0B:
             return finish("ud2")
         if two == 0x1F:
@@ -417,6 +425,14 @@ def decode(read, va):
             if rm[0] == "x":
                 raise EvidenceError("movhps register operand at %#x" % va)
             return finish("movhpsout", rm, ("x", reg), 8)
+        if two == 0x72 and last == 0x66:
+            reg, rm = modrm(True)
+            if reg & 7 != 2:
+                raise EvidenceError("unsupported vector shift at %#x" % va)
+            if rm[0] != "x":
+                raise EvidenceError("vector shift memory operand at %#x" % va)
+            value = immediate(1) & 0xFF
+            return finish("psrld", rm, ("i", value), 16)
         if two in (0x10, 0x11) and last == 0xF2:
             reg, rm = modrm(True)
             if two == 0x10:
@@ -1123,6 +1139,20 @@ class Machine:
             self.xmm[row.a[1]] = self.xmm[row.a[1]] & ~(0xFFFF << shift) | self.get(row.b, 2) << shift
         elif op == "movhpsout":
             self.put(row.a, 8, self.xmm[row.b[1]] >> 64)
+        elif op == "psrld":
+            value = self.xmm[row.a[1]]
+            self.xmm[row.a[1]] = sum(((((value >> shift) & MASK[4]) >> row.b[1]) if row.b[1] < 32 else 0) << shift
+                                     for shift in (0, 32, 64, 96))
+        elif op == "shufps":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            pick = [(left >> (32 * ((row.target >> 0) & 3))) & MASK[4], (left >> (32 * ((row.target >> 2) & 3))) & MASK[4],
+                    (right >> (32 * ((row.target >> 4) & 3))) & MASK[4], (right >> (32 * ((row.target >> 6) & 3))) & MASK[4]]
+            self.xmm[row.a[1]] = pick[0] | pick[1] << 32 | pick[2] << 64 | pick[3] << 96
+        elif op == "shufpd":
+            left, right = self.xmm[row.a[1]], self.vector(row.b)
+            first = (left >> (64 * (row.target & 1))) & MASK[8]
+            second = (right >> (64 * ((row.target >> 1) & 1))) & MASK[8]
+            self.xmm[row.a[1]] = first | second << 64
         else:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
