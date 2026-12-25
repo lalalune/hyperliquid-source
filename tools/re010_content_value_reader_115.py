@@ -718,14 +718,25 @@ class Machine:
             self.flags['c'] = c
             self.put(ins.a, w, r, nxt)
         elif op == 'rol':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            self.put(ins.a, w, (v << n | v >> (w - n)) if n else v, nxt)
-            self.flags['c'] = self.flags['o'] = None
+            v = self.get(ins.a, w, nxt)
+            cnt = ins.b & (63 if w == 64 else 31)
+            n = cnt % w
+            r = ((v << n) | (v >> (w - n))) & ((1 << w) - 1) if n else v
+            if cnt:
+                self.flags['c'] = r & 1
+                self.flags['o'] = ((r >> (w - 1)) & 1) ^ (r & 1) if cnt == 1 else None
+            self.put(ins.a, w, r, nxt)
         elif op == 'shl':
             v = self.get(ins.a, w, nxt)
-            r = self.setf(w, v << ins.b)
+            cnt = ins.b & (63 if w == 64 else 31)
+            if cnt:
+                r = self.setf(w, v << cnt)
+                cf = (v >> (w - cnt)) & 1 if cnt <= w else 0
+                self.flags['c'] = cf
+                self.flags['o'] = ((r >> (w - 1)) & 1) ^ cf if cnt == 1 else None
+            else:
+                r = v
             self.put(ins.a, w, r, nxt)
-            self.flags['c'] = self.flags['o'] = None
         elif op == 'not':
             self.put(ins.a, w, ~self.get(ins.a, w, nxt), nxt)
         elif op == 'bswap':
