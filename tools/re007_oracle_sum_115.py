@@ -200,9 +200,11 @@ def decode(read, va):
         if byte == 0x66:
             opsize = True
         elif byte == 0xF3:
-            rep = True
+            # F2/F3 are one prefix group: the last one wins, so
+            # f2 f3 0f 10 is movss and f3 f2 0f 10 is movsd.
+            rep, repne = True, False
         elif byte == 0xF2:
-            repne = True
+            rep, repne = False, True
         elif byte == 0xF0:
             pass
         elif byte != 0x2E:
