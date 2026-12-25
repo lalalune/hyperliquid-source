@@ -69,12 +69,12 @@ class ShldShrdBsfLzcntMovsx(unittest.TestCase):
 
     def test_shld_shrd_count_zero(self):
         for mod in MODULES:
-            # imm8 0 and cl=32 (masked to 0 at 32-bit): no write, flags kept
+            # imm8 0 and cl=32 (masked to 0 at 32-bit): upper half clears, flags kept
             m = run(mod, "0fa4d800", {0: 0xAAAAAAAA_BBBBBBBB, 3: 1}, cf=True)
-            self.assertEqual(m.regs[0], 0xAAAAAAAA_BBBBBBBB)
+            self.assertEqual(m.regs[0], 0xBBBBBBBB)
             self.assertTrue(m.cf)
             m = run(mod, "0fadd8", {0: 0xAAAAAAAA_BBBBBBBB, 3: 1, 1: 32}, cf=True)
-            self.assertEqual(m.regs[0], 0xAAAAAAAA_BBBBBBBB)
+            self.assertEqual(m.regs[0], 0xBBBBBBBB)
             self.assertTrue(m.cf)
 
     def test_bsf_tzcnt_lzcnt_bsr(self):

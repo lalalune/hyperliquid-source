@@ -950,8 +950,9 @@ class Machine:
             self.xmm[f["reg"]] = res & M128
         elif op in (0x0fa4, 0x0fa5, 0x0fac, 0x0fad):  # shld/shrd imm8|cl at 16/32/64-bit
             count = (f["imm"] if op in (0x0fa4, 0x0fac) else self.regs[1]) & (63 if size == 64 else 31)
-            if count:  # count 0: no write (a 32-bit write-back would clear the upper half), flags untouched
-                a, b = self.get(f["rm"], size, f, va), self.reg(f["reg"], size, f)
+            res = a = self.get(f["rm"], size, f, va)  # count 0 keeps the flags; a 32-bit write still clears the upper half
+            if count:
+                b = self.reg(f["reg"], size, f)
                 mask = (1 << size) - 1
                 if op in (0x0fa4, 0x0fa5):  # shld: fill from the source's high bits
                     wide = (a << size) | b
@@ -964,7 +965,7 @@ class Machine:
                 self.flags_logic(res, size)
                 self.cf = cf
                 self.of = bool(((a ^ res) >> (size - 1)) & 1) if count == 1 else None
-                self.put(f["rm"], size, res, f, va)
+            self.put(f["rm"], size, res, f, va)
         elif op in (0x0fa4, 0x0fac, 0x0fad):  # shld imm / shrd imm / shrd cl
             if size != 64:
                 fail("shld/shrd width")
