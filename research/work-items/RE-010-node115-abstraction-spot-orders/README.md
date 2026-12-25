@@ -2,7 +2,7 @@
 
 - Component: exchange; dependencies: none. Issues: #3919, #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `5890523cbf`.
+- Base: `origin/main` `1986ab2230`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
@@ -22,7 +22,7 @@ What the node code shows:
 1. The order arrives as one value of 0xb8 bytes: words at +0, the second part at +0x48 (the only part with a destructor, 0x2c83470), and two references at +0xa8 (the 20-byte user that is passed on) and +0xb0 (one byte).
 2. Around each call of 0x22e8390 the counter at +0x58 of the state is raised and lowered with saturation.
 3. 0x2c3b470 calls the rate check 0x239e390 for an account of class 3 or 4 and returns its error. 0x2c3a5e0 has no check there: it raises +0xaa8 of the state and +0x30 of the row in the map at +0x9b0.
-4. The order is placed at three places: alone, after a move of collateral from the main DEX, and after 0x2a88af0. In 0x2c3a5e0 the two references are read after the counter is raised at all three. In 0x2c3b470 this holds only for the order alone; at the other two places they are read before.
+4. The order is placed at three places: alone, after a move of collateral to the order's DEX (0x2a83ef0; from the main DEX when the collateral token at +0x58 of the DEX is 0, otherwise from place tag 0, read as spot), and after 0x2a88af0. In 0x2c3a5e0 the two references are read after the counter is raised at all three. In 0x2c3b470 this holds only for the order alone; at the other two places they are read before.
 
 How the harness reaches this: the wrappers are written for the order itself and not as a generic function over a closure. The generic form of the other packets gives the same length and differs only in the order of item 4 (37 and 111 bytes). The macro argument `late` or `early` states that order per place. This is a finding about the machine code; whether the original source has a closure, a trait or a method there is not known.
 
@@ -49,7 +49,7 @@ Callees whose harness body is not the one in the node (the harness types are lay
 | `<abstraction::locus::Locus>::prepare` | `0x2a88af0` | Exchange::begin_user_abstraction Direct, 406 B) (RE-007-i3920-dex-registry-abstraction-wave2) | different body: 247 bytes built, 406 in the node |
 | `<abstraction::locus::Locus>::refresh` | `0x2a88380` | pdi user refresh: inner update, then if the id is in the L1Map<u64> at state +0x (RE-007-i3920-pdi-refresh) | different body: 418 bytes built, 705 in the node |
 | `<indexmap::map::core::entry::Entry<base_l1::User, abstraction::locus::Usage>>::or_default` | `0x26f6ff0` | indexmap 2.7.1 Entry<[u8; 20], V232>::or_default, 1,158 B) (RE-002-i11389-vendor-wave5) | different body: 229 bytes built, 1158 in the node |
-| `abstraction::abstraction::spot_order` | `0x22e8390` | nothing | different body: 166 bytes built, 7869 in the node |
+| `abstraction::abstraction::spot_order` | `0x22e8390` | bound to symbol /^_RNvNtCs[0-9A-Za-z]+_11abstraction11abstraction10spot_order(\. (RE-010-node115-abstraction-spot-orders) | different body: 166 bytes built, 7869 in the node |
 | `abstraction::limits::check_rate` | `0x239e390` | exchange per-user two-period action check: IndexMap entry or_insert_with, two Pe (RE-010-i3919-exchange-user-rate-check) | different body: 186 bytes built, 273 in the node |
 
 Panic locations in first-party files: the node names `l1/src/dex_registry/clearinghouses.rs:11:29`, `l1/src/exchange/impl_abstraction.rs:279:28`; the harness has its own file and line there.

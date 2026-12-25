@@ -5,6 +5,20 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read for function extents, never run.
 - Claim: observation over committed inventories and the registry at fd0f068803. No count, owner or gate changes.
 
+## Rerun of 2026-12-25 (#3929)
+
+On main `10aff042f7` the function inventory counts 145 functions and all of them are registered to storage: no counted function rests on
+an inventory rule alone, and no storage window is missing from the count.
+
+```
+  91   72992 B  both
+  54   42781 B  counted only: registered to the component
+  13    6669 B  mapped only: registered as library code
+  72   48296 B  mapped only: registered to another component
+```
+
+The sections below keep the original reading.
+
 ## Question
 
 `total_function_windows` is 135, from
@@ -16,27 +30,6 @@ still match the registry?
 
 [reconcile.py](reconcile.py) gives each function one row in [reconcile.tsv](reconcile.tsv). Every extent is a complete
 FDE.
-
-| Functions | Bytes | Reason |
-| ---: | ---: | --- |
-| 91 | 72,992 | in both |
-| 54 | 42,781 | counted only: registered to storage |
-| 72 | 48,296 | mapped only: registered to another component |
-| 13 | 6,669 | mapped only: registered as library code |
-
-**The denominator is 145 and it closes.** The function inventory, the first-party `storage` windows of the registry and the
-rows of [the identity ledger](../RE-009-node115-storage-4of4-dec24-identity-ledger/) are the same 145 functions, 115,773
-bytes, and `total_function_windows` in `research/progress.json` is 145. No mapped function is unregistered any more.
-`scope.py` checks the first two against each other for every function, the test the third and the fourth.
-
-It is a lower bound, as the inventory says. 0x51eb190 (1,625 bytes) is matched by now and registered under storage as
-`rust-alloc`, so it is not counted. Its five siblings with other closures are counted.
-
-This is a statement about the count. Whether each owner is right is decided by the packets that assigned it.
-
-## Earlier reading
-
-The rest of this section is the original reading at fd0f068803, when the count was 135.
 
 | Functions | Bytes | Reason |
 | ---: | ---: | --- |

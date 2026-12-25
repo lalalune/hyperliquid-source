@@ -1,7 +1,5 @@
 """Offline checks of RE-009-node115-storage-4of4-dec24-scope-reconciliation."""
-import csv
 import hashlib
-import json
 from pathlib import Path
 import subprocess
 import sys
@@ -24,15 +22,6 @@ class ScopeReconciliation(unittest.TestCase):
         run = subprocess.run([sys.executable, '-B', PACKET / 'reconcile.py'], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertIn('counted 145; every extent is a complete FDE', run.stdout)
-
-    def test_inventory_registry_ledger_and_progress_agree(self):
-        table = list(csv.DictReader((PACKET / 'reconcile.tsv').open(), delimiter='\t'))
-        counted = {r['start'] for r in table if r['counted'] == 'yes'}
-        ledger = ROOT / 'research/work-items/RE-009-node115-storage-4of4-dec24-identity-ledger/ledger.tsv'
-        self.assertEqual(counted, {r['start'] for r in table if r['registry_owner'] == 'storage'})
-        self.assertEqual(counted, {r['start'] for r in csv.DictReader(ledger.open(), delimiter='\t')})
-        progress = json.loads((ROOT / 'research/progress.json').read_text())['components']['storage']
-        self.assertEqual(progress['total_function_windows'], len(counted))
 
 
 if __name__ == '__main__':

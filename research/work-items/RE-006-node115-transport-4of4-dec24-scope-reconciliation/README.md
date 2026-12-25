@@ -5,6 +5,20 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read for function extents, never run.
 - Claim: observation over committed inventories and the registry at fd0f068803. No count, owner or gate changes.
 
+## Rerun of 2026-12-25 (#3929)
+
+On main `10aff042f7` the function inventory counts 245 functions and all of them are registered to transport: no counted function rests on
+an inventory rule alone, and no transport window is missing from the count.
+
+```
+ 151  105175 B  both
+  94   44741 B  counted only: registered to the component
+   2     947 B  mapped only: registered as library code
+  39   30892 B  mapped only: registered to another component
+```
+
+The sections below keep the original reading.
+
 ## Question
 
 `total_function_windows` is 241, from
@@ -20,20 +34,16 @@ FDE.
 | Functions | Bytes | Reason |
 | ---: | ---: | --- |
 | 151 | 105,175 | in both |
-| 94 | 44,741 | counted only: registered to transport |
+| 92 | 42,166 | counted only: registered to transport |
 | 39 | 30,892 | mapped only: registered to another component |
 | 2 | 947 | mapped only: registered as library code |
+| 1 | 182 | registered to transport after the count, in neither inventory |
 
-**The denominator is 245 and it closes.** The function inventory, the first-party `transport` windows of the registry and
-the rows of [the identity ledger](../RE-006-node115-transport-4of4-dec24-identity-ledger/) are the same 245 functions,
-149,916 bytes, and `total_function_windows` in `research/progress.json` is 245. `scope.py` checks the first two against
-each other for every function, the test the third and the fourth.
-
-This is a statement about the count. Whether each owner is right is decided by the packets that assigned it.
-
-## Earlier reading
-
-The rest of this section is the original reading at fd0f068803, when the count was 241.
+**Update after later reruns:** the function inventory now counts 243 (the earlier 241 had 3 functions that are not counted now and
+`0x154f790` is the one transport window in neither inventory); the three mapped-only functions that were unregistered when
+this packet was written are registered to foundation, and the seven late windows were counted or moved. The tables and
+paragraphs below are the original reading at fd0f068803; `reconcile.tsv` and `offline.log` are regenerated against the
+current inventories and registry.
 
 **241 no longer covers the registry.** With the seven late windows it would be 248, but the evidence for six of them
 points to node-runtime:

@@ -1,6 +1,18 @@
+$ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
+10aff042f7
+$ python3 -B research/work-items/RE-009-node115-storage-4of4-dec24-scope-reconciliation/reconcile.py --write
+$ python3 -B research/work-items/RE-009-node115-storage-4of4-dec24-scope-reconciliation/reconcile.py
   91   72992 B  both
   54   42781 B  counted only: registered to the component
   13    6669 B  mapped only: registered as library code
   72   48296 B  mapped only: registered to another component
 storage: mapped 176, counted 145; every extent is a complete FDE
 reconcile.tsv: agrees
+$ python3 -B research/work-items/RE-009-node115-storage-4of4-dec24-scope-reconciliation/reconcile.py --live
+  91   72992 B  both
+  54   42781 B  counted only: registered to the component
+  13    6669 B  mapped only: registered as library code
+  72   48296 B  mapped only: registered to another component
+storage: mapped 176, counted 145; every extent is a complete FDE
+reconcile.tsv: agrees
+live registry: 0 first-party windows not listed, 0 owners changed
