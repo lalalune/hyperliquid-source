@@ -645,7 +645,7 @@ class Machine:
         elif op == 0xa9:
             self.flags_logic(self.regs[0] & f["imm"] & ((1 << size) - 1), size)
         elif 0xb8 <= op <= 0xbf:
-            self.set_reg(f["r"], 64 if f["rex"] & 8 else 32, f["imm"], f)
+            self.set_reg(f["r"], 64 if f["rex"] & 8 else size, f["imm"], f)
         elif op == 0xc7:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
@@ -769,8 +769,16 @@ class Machine:
         elif op == 0x38:
             self.flags_sub(self.get(f["rm"], 8, f, va), self.reg(f["reg"], 8, f), 8)
         elif op == 0x0f57:
+            if f["rep"] or f["f2"]:
+                fail(f"xorps/xorpd with F2/F3 mandatory prefix at {va:#x}")
             rm = f["rm"]
-            other = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+            if rm[0] == "r":
+                other = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned 16-byte operand {at:#x} at {va:#x}")
+                other = self.load(at, 16)
             self.xmm[f["reg"]] ^= other
         elif op == 0x0f0b:
             fail(f"ud2 reached at {va:#x}")
@@ -798,6 +806,13 @@ class Machine:
             # CF = OF = the signed product does not fit the destination (SF/ZF/PF are undefined after imul).
             self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op in (0x0f6f, 0x0f74, 0x0fdb):
+            # 0F6F is movdqa (66) / movdqu (F3); plain is the 64-bit
+            # MMX movq and F2 is #UD.  PCMPEQB/PAND xmm need lone 66.
+            if op == 0x0f6f:
+                if f["f2"] or f["p66"] == f["rep"]:
+                    fail(f"unsupported 0f6f form at {va:#x}")
+            elif not f["p66"] or f["rep"] or f["f2"]:
+                fail(f"unsupported {op:#x} form at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
                 other = self.xmm[rm[1]]
@@ -815,6 +830,8 @@ class Machine:
                 self.xmm[f["reg"]] = sum((0xff << (8 * i)) for i in range(16)
                                          if (a >> (8 * i)) & 0xff == (other >> (8 * i)) & 0xff)
         elif op == 0x0f7f:
+            if f["f2"] or f["p66"] == f["rep"]:
+                fail(f"unsupported 0f7f form at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
                 self.xmm[rm[1]] = self.xmm[f["reg"]]
@@ -824,21 +841,42 @@ class Machine:
                     fail(f"movdqa to unaligned {at:#x} at {va:#x}")
                 self.store(at, 16, self.xmm[f["reg"]])
         elif op == 0x0fd7:
+            if not f["p66"] or f["rep"] or f["f2"]:
+                fail(f"pmovmskb without lone 66 mandatory prefix at {va:#x}")
             if f["rm"][0] != "r":
                 fail("pmovmskb with a memory operand")
             v = self.xmm[f["rm"][1]]
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(16) if (v >> (8 * i + 7)) & 1), f)
-        elif op == 0x0f10 and f["rep"]:
+        elif op in (0x0f10, 0x0f11) and (f["f2"] or f["rep"]):
+            if f["f2"] and f["rep"]:
+                fail(f"movss/movsd with both F2 and F3 prefixes at {va:#x}")
+            # movsd (F2) / movss (F3) move 8/4 bytes: a load clears
+            # the rest of the destination, a register form keeps it,
+            # and a store writes only the scalar width.
+            rm, count = f["rm"], 8 if f["f2"] else 4
+            low = (1 << (8 * count)) - 1
+            if rm[0] == "r":
+                dst, src = (f["reg"], rm[1]) if op == 0x0f10 else (rm[1], f["reg"])
+                self.xmm[dst] = (self.xmm[dst] & ~low) | (self.xmm[src] & low)
+            elif op == 0x0f10:
+                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), count)
+            else:
+                self.store(self.ea(rm, f, va), count, self.xmm[f["reg"]] & low)
+        elif op in (0x0f10, 0x0f28):
+            if op == 0x0f28 and (f["rep"] or f["f2"]):
+                fail(f"movaps/movapd with F2/F3 mandatory prefix at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
-                self.xmm[f["reg"]] = (self.xmm[f["reg"]] & ~0xffffffff) | (self.xmm[rm[1]] & 0xffffffff)
+                value = self.xmm[rm[1]]
             else:
-                self.xmm[f["reg"]] = self.load(self.ea(rm, f, va), 4)
-        elif op in (0x0f10, 0x0f28):
-            rm = f["rm"]
-            value = self.xmm[rm[1]] if rm[0] == "r" else self.load(self.ea(rm, f, va), 16)
+                at = self.ea(rm, f, va)
+                if op == 0x0f28 and at % 16:
+                    fail(f"movaps from unaligned {at:#x} at {va:#x}")
+                value = self.load(at, 16)
             self.xmm[f["reg"]] = value
         elif op in (0x0f11, 0x0f29):
+            if op == 0x0f29 and (f["rep"] or f["f2"]):
+                fail(f"movaps/movapd with F2/F3 mandatory prefix at {va:#x}")
             rm = f["rm"]
             at = None if rm[0] == "r" else self.ea(rm, f, va)
             if op == 0x0f29 and at is not None and at % 16:
@@ -887,16 +925,20 @@ class Machine:
             self.cf, self.zf = a == 0, res == 0
             self.put(("r", f["reg"]), size, res, f, va)
         elif op == 0x0fef:
+            if not f["p66"] or f["rep"] or f["f2"]:
+                fail(f"pxor without lone 66 mandatory prefix at {va:#x}")
             rm = f["rm"]
             if rm[0] != "r":
                 fail("pxor with a memory operand")
             self.xmm[f["reg"]] ^= self.xmm[rm[1]]
         elif op == 0x0f6e:
-            if not f["p66"] or f["rex"] & 8:
+            if not f["p66"] or f["rep"] or f["f2"] or f["rex"] & 8:
                 fail(f"unsupported 0f6e form at {va:#x}")
             self.xmm[f["reg"]] = self.get(f["rm"], 32, f, va)
         elif op in (0x0f60, 0x0f76, 0x0ffb, 0x0f70, 0x0fc6):
-            if not (f["p66"] or (op == 0x0f70 and f["f2"])):
+            if op == 0x0f70 and f["f2"] and not f["p66"] and not f["rep"]:
+                pass  # pshuflw
+            elif not f["p66"] or f["rep"] or f["f2"]:
                 fail(f"unsupported SSE form {op:#x} at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
@@ -953,6 +995,7 @@ class Machine:
             if count:
                 self.flags_logic(res, 64)
                 self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
+                # count 1: OF is set when the sign bit changed, for both.
                 self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op == 0x0fbd:  # bsr: a zero source sets ZF and leaves the destination unchanged
@@ -964,7 +1007,7 @@ class Machine:
             if a:
                 self.set_reg(f["reg"], size, a.bit_length() - 1, f)
         elif op == 0x0feb:  # por
-            if not f["p66"]:
+            if not f["p66"] or f["rep"] or f["f2"]:
                 fail(f"unsupported 0feb form at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
@@ -976,7 +1019,7 @@ class Machine:
                 b = self.load(at, 16)
             self.xmm[f["reg"]] |= b
         elif op in (0x0f54, 0x0f56):  # andps / orps
-            if f["p66"]:
+            if f["p66"] or f["rep"] or f["f2"]:
                 fail(f"unsupported {op:#x} form at {va:#x}")
             rm = f["rm"]
             if rm[0] == "r":
@@ -988,7 +1031,7 @@ class Machine:
                 b = self.load(at, 16)
             self.xmm[f["reg"]] = self.xmm[f["reg"]] & b if op == 0x0f54 else self.xmm[f["reg"]] | b
         elif op == 0x0f50:  # movmskps
-            if f["p66"] or f["rm"][0] != "r":
+            if f["p66"] or f["rep"] or f["f2"] or f["rm"][0] != "r":
                 fail(f"unsupported 0f50 form at {va:#x}")
             v = self.xmm[f["rm"][1]]
             self.set_reg(f["reg"], 32, sum(1 << i for i in range(4) if (v >> (32 * i + 31)) & 1), f)

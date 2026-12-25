@@ -285,9 +285,12 @@ def decode(image, va):
     elif two and op in (0x0f10, 0x0f11) and not opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movups_load' if op == 0x0f10 else 'movups_store', reg=reg, rm=rm, size=16)
-    elif two and op == 0x0f6f and rep:
+    elif two and op == 0x0f6f and (rep or opsize16):
         reg, rm, _ = modrm()
-        kw.update(op='movups_load', reg=reg, rm=rm, size=16)
+        # f3h wins over 66h in either order: movdqu, unaligned.  66h alone
+        # is movdqa, a 16-byte-aligned load.
+        kw.update(op='movups_load' if rep else 'movdqa_load',
+                  reg=reg, rm=rm, size=16)
     elif two and op == 0x0f6e and opsize16:
         reg, rm, _ = modrm()
         kw.update(op='movd', reg=reg, rm=rm, size=8 if w else 4)
@@ -300,19 +303,27 @@ def decode(image, va):
             raise Reject('pmovmskb from memory at 0x%x' % va)
         kw.update(op='pmovmskb', reg=reg, rm=rm, size=4)
     elif not two and op in JCC8:
+        if opsize16 and not w:
+            raise Reject('66h branch form at 0x%x' % va)
         rel = sx(imm(1), 8)
         kw.update(op=JCC8[op])
         kw['target'] = va + i + rel
     elif two and op in JCC32:
+        if opsize16 and not w:
+            raise Reject('66h branch form at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op=JCC32[op])
         kw['target'] = va + i + rel
     elif not two and op in (0xe8, 0xe9):
+        if opsize16 and not w:
+            raise Reject('66h branch form at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op='call' if op == 0xe8 else 'jmp')
         kw['target'] = va + i + rel
     elif not two and op == 0xff:
         reg, rm, sub = modrm()
+        if sub in (2, 4) and opsize16 and not w:
+            raise Reject('66h branch form at 0x%x' % va)
         if sub == 4:
             kw.update(op='jmpind', rm=rm, size=8)
         elif sub == 2:
@@ -331,6 +342,9 @@ def decode(image, va):
     elif not two and 0x58 <= op <= 0x5f:
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3), size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
+        if opsize16 and not w:
+            # 66 c3 is retw: it pops a 2-byte return address, not 8.
+            raise Reject('66h branch form at 0x%x' % va)
         kw.update(op='ret')
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
@@ -464,6 +478,10 @@ class Machine:
                 self.put(('reg', ins.reg), self.get(ins.rm, 1), size)
             elif op == 'movzx16':
                 self.put(('reg', ins.reg), self.get(ins.rm, 2), size)
+            elif op == 'movdqa_load':
+                if ins.rm[0] == 'mem' and self.ea(ins.rm) % 16:
+                    raise Reject('unaligned movdqa load at 0x%x' % pc)
+                self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_load':
                 self.xmm[ins.reg] = self.xget(ins.rm)
             elif op == 'movups_store':
