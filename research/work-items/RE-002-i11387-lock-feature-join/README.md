@@ -14,21 +14,24 @@
 A crate that #115 surely contains also builds its required dependencies, with at least the features it asks for
 (`on`). A feature is ruled out (`off`) if it would ask a dependency for something outside the feature list that a
 `TypeId` constant proves. `bounds.py` repeats both rules until nothing changes. A row with several candidate
-releases adds only what all of them share. `witnesses.json` adds 13 features that other packets read from #115.
+releases adds only what all of them share. `witnesses.json` adds 23 features that other packets read from #115, and
+`RE-002-i11387-cfg-gate-features` adds the 54 that source gates prove.
 Seven of them rest on function order: `RE-002-i11391-unset-codegen-units` and `RE-002-i11391-unset-second-set`;
-the second is in PR #19913 and was not on `main` when this was written.
+`asm-keccak` of alloy-primitives rests on the call evidence of `RE-002-i11387-missing-row-parents`,
+and nine features of revm-context on the `CfgEnv` offsets of `RE-002-i11389-revm-optional-cfg` (its `cfgflags.py` was run again).
 
-`manifests.json` holds the dependency and feature tables of 2,602 releases, from package archives and the crates.io
-index files cached on the project machines. Nothing was downloaded. 91 releases are absent.
+`manifests.json` holds the dependency and feature tables of 2,624 releases, from package archives and the crates.io
+index files cached on the project machines. Nothing was downloaded. 81 releases are absent. For 43 of them `neighbours` names the
+nearest cached releases, below and above where there are both. What both ask for is taken to hold for the absent release, with only
+the compatible range of each requirement. The 13 rows that use this have `from_neighbours` in `join.json`; it is an inference.
 
 ## Result 1: features of the 131 rows (`join.json`, `node_rows`)
 
 | State | Rows | Meaning |
 | --- | ---: | --- |
 | `typeid` | 31 | full list proven by a `TypeId` constant |
-| `closed` | 6 | every declared feature is on or off: crossbeam-deque, httparse, log-mdc, mime, rmp-serde, threadpool |
-| `bounded` | 78 | 118 features on, 24 off, 562 open |
-| `no_manifest` | 12 | a candidate release has no cached manifest |
+| `closed` | 12 | every declared feature is on or off: crossbeam-deque, httparse, httpdate, log-mdc, mime, num_cpus, rmp-serde, serde_json, serde_path_to_error, threadpool, tokio-native-tls, want |
+| `bounded` | 84 | 146 features on, 37 off, 567 open |
 | `several_ranges` | 4 | the candidates span incompatible ranges: axum-extra, curve25519-dalek-ng, jsonrpsee-core, jsonrpsee-types |
 
 No requirement contradicts the version table. One row can shrink: const-oid is 0.9.2 to 0.9.6, because der 0.7
@@ -73,12 +76,12 @@ Of the ten conflicts that `check_lock.py` reports, five are must-change entries 
 openssl-sys, socket2). The other five are not wrong pins: #115 has a further release of a crate
 that the lock holds once (secp256k1 0.30 and 0.31, secp256k1-sys 0.11, socket2 0.4.10 and 0.5.7).
 
-95 table rows are absent from the lock. For 58 a known crate of #115 needs them (`needed_by`). For 37 none
+95 table rows are absent from the lock. For 66 a known crate of #115 needs them (`needed_by`). For 29 none
 does, so first-party code or a crate that is not in the table must bring them (sorted in `RE-002-i11387-missing-row-parents`).
 
 ## Result 3: features the lock lacks
 
-`features_missing` lists features that are certain in #115 and off in hl-node, for example serde_json
+`features_missing` lists features that are certain in #115 and off in hl-node, for 14 linked packages, for example serde_json
 `preserve_order`, bytes `serde`, serde `rc`, smallvec `const_generics`, `const_new`, `serde` and `union`, tokio
 `full`, chrono `clock`, once_cell `critical-section` and `portable-atomic`. twox-hash has `xxhash3_64` and `xxhash64`
 in hl-node, and #115 does not. `preserve_order` changes the map type of `serde_json::Value`, and `union` the layout of
@@ -102,9 +105,10 @@ python3 -m unittest tests.test_i11387_lock_feature_join
 After a change of `src/hl-node/Cargo.lock`: `join.py --record` (cargo 1.95.0, offline), then `join.py`.
 `extract.py` rebuilds `manifests.json` and needs the package caches of the project machines.
 
-Controls: the feature lists of 40 proven crates are hidden, one at a time and all together, and derived again from
-the other crates and the features read from the binary: 74 and 68 features, none wrong. Each of the 74 is then
-removed from its proven list, and each removal is reported.
+Controls: the feature lists of 44 proven crates are hidden, one at a time and all together, and derived again from
+the other crates and the features read from the binary: 79 and 75 features, none wrong. Each of the 79 is then
+removed from its proven list, and each removal is reported. The neighbour rule is tested on every cached release that has cached
+neighbours: in 51 of 20,625 cases the release lacks something that both neighbours share.
 
 ## Limitations
 

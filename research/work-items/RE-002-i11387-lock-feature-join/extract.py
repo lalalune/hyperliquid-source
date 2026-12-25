@@ -95,6 +95,29 @@ def main():
             absent.append(key)
             continue
         out[key] = rec
+    # A release without a manifest is taken to have the facts that the nearest archives below and
+    # above it share, if one of them is in the same compatible range.
+    near, archives = {}, {}
+    for root in roots:
+        for f in root.glob('*.crate'):
+            m = re.fullmatch(r'(.+?)-(\d+\.\d.*)', f.stem)
+            if m and '-' not in m[2] and f.stat().st_size:
+                archives.setdefault(m[1], {})[m[2]] = f
+    for key in absent:
+        name, vers = next((n, v) for n, v in wanted if f'{n}-{v}' == key)
+        have = sorted(archives.get(name, ()), key=bounds.parse)
+        low = [v for v in have if bounds.parse(v) < bounds.parse(vers)]
+        high = [v for v in have if bounds.parse(v) > bounds.parse(vers)]
+        two = low[-1:] + high[:1]
+        if any(bounds.compat(v) == bounds.compat(vers) for v in two):
+            near[key] = [f'{name}-{v}' for v in two]
+            for v in two:
+                if f'{name}-{v}' not in out:
+                    data = archives[name][v].read_bytes()
+                    with tarfile.open(archives[name][v]) as t:
+                        rec = from_toml(tomllib.loads(t.extractfile(f'{name}-{v}/Cargo.toml').read().decode()))
+                    out[f'{name}-{v}'] = {**rec, 'source': 'archive', 'sha256': hashlib.sha256(data).hexdigest(),
+                                          'index_checksum': False}
     doc = {'absent': absent, 'manifests': out}
     # Crates between the rows: every indexed release in the ranges that the manifests above ask for.
     macro = {}
@@ -135,7 +158,8 @@ def main():
     doc['intermediates'] = [[n, list(c), v] for (n, c), v in sorted(middle.items())]
     print(len(middle), 'intermediate crates')
     lines = ',\n'.join(json.dumps(k) + ':' + json.dumps(v, sort_keys=True, separators=(',', ':')) for k, v in out.items())
-    (HERE / 'manifests.json').write_text('{"absent":' + json.dumps(absent) + ',\n"intermediates":'
+    (HERE / 'manifests.json').write_text('{"absent":' + json.dumps(absent) + ',\n"neighbours":' + json.dumps(near)
+                                         + ',\n"intermediates":'
                                          + json.dumps(doc['intermediates']) + ',\n"manifests":{\n' + lines + '\n}}\n')
     print(len(out), 'manifests,', len(absent), 'absent:', ' '.join(absent))
 

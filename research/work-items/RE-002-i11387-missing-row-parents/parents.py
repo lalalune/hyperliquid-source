@@ -33,7 +33,8 @@ import objects as O  # noqa: E402
 TARGET = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 FORKS = {'revm-precompile': 'revm-precompile-41.0.0', 'hyper-fork': 'hyper-0.14.16'}
 PROVEN = {'ed25519-consensus-2.1.0': 'RE-009-node115-ed25519-consensus-verify'}
-EXTRA = [*FORKS.values(), *PROVEN, 'alloy-evm-0.37.1', 'alloy-trie-0.9.5', 'idna_adapter-1.2.0', 'icu_normalizer-1.5.0']
+REQUIRED = {'revm-41.0.0': 'alloy-evm 0.37.x always asks for it; the crate only re-exports the others and has no Location'}
+EXTRA = [*FORKS.values(), *PROVEN, *REQUIRED, 'alloy-evm-0.37.1', 'alloy-trie-0.9.5', 'idna_adapter-1.2.0', 'icu_normalizer-1.5.0']
 
 
 def owner(path):
@@ -82,13 +83,15 @@ def scan(item):
 
 
 def code(data, wanted):
-    """{crate directory: {functions, same: {owner: [count, first]}, callers: {owner: [count, from, to]}}}"""
+    """{crate directory: {functions, same: {owner: [count, first]}, callers: {owner: [count, from, to]}, via: {..}}}
+
+    `via` is a caller of a caller, where the function between them has no Location: [count, from, between, to]."""
     global NODE
     NODE = Node(data)
     with Pool(4) as pool:
         got = pool.map(scan, NODE.functions, chunksize=500)
     owns = {a: set(o) for a, o, _ in got if o}
-    out = {w: {'functions': 0, 'same': {}, 'callers': {}} for w in wanted}
+    out = {w: {'functions': 0, 'same': {}, 'callers': {}, 'via': {}} for w in wanted}
     for a, o in sorted(owns.items()):
         for w in o & wanted:
             out[w]['functions'] += 1
@@ -99,6 +102,13 @@ def code(data, wanted):
             for w in (owns.get(t, set()) & wanted) - set(o):
                 for x in o:
                     out[w]['callers'].setdefault(x, [0, hex(a), hex(t)])[0] += 1
+    middle = {a: [t for t in refs if owns.get(t, set()) & wanted] for a, o, refs in got if not o}
+    for a, o, refs in got:
+        for b in refs if o else ():
+            for t in middle.get(b, ()):
+                for w in (owns[t] & wanted) - set(o):
+                    for x in o:
+                        out[w]['via'].setdefault(x, [0, hex(a), hex(b), hex(t)])[0] += 1
     return out
 
 
@@ -108,12 +118,12 @@ def from_manifests(rows, extra):
     man = {**man, **extra}
     low, out, _, _, present, versions, _ = B.bounds(man, nodes)
     known = [(k[0], versions[k], low[k], set(out[k])) for k in sorted(present)]
-    known += [(k.rpartition('-')[0], [k.rpartition('-')[2]], None, set()) for k in PROVEN]
+    known += [(k.rpartition('-')[0], [k.rpartition('-')[2]], None, set()) for k in [*PROVEN, *REQUIRED] if k in man]
     known += [('fork:' + n, [k.rpartition('-')[2]], None, set()) for n, k in FORKS.items()]
     res = {r['directory']: {'always': {}, 'possible': {}} for r in rows}
     for name, vs, on, off in known:
         base = FORKS.get(name[5:], '').rpartition('-')[0] if name.startswith('fork:') else name
-        have = [(v, man[f'{base}-{v}']) for v in vs if f'{base}-{v}' in man]
+        have = [(v, m) for v, m in B.forms(man, base, vs) if m]
         for r in rows:
             hits = collections.defaultdict(list)
             for v, m in have:
@@ -128,22 +138,24 @@ def from_manifests(rows, extra):
                         sure = (package, req) in asked and B.single_range(req) is not None
                         hits['always' if sure else 'possible'].append([v, req, fit])
             for kind, h in hits.items():
-                if kind == 'always' and len(h) < len(have):
+                if kind == 'always' and len(h) < len(have):  # not every candidate, or not both neighbours of one
                     kind = 'possible'
-                res[r['directory']][kind][name] = {'releases': [x[0] for x in h], 'of': len(vs), 'requires': sorted({x[1] for x in h}),
+                res[r['directory']][kind][name] = {'releases': sorted({x[0] for x in h}, key=vs.index), 'of': len(vs), 'requires': sorted({x[1] for x in h}),
                                                    'fit': [v for v in r['versions'] if any(v in x[2] for x in h)]}
     return res
 
 
 def verdict(m, c):
     """A parent that can ask for the crate counts once code of #115 that belongs to the parent contains the crate's code."""
-    sure = {*m['always'], *(set(m['possible']) & set(c['same']))}
+    sure = {*m['always'], *(set(m['possible']) & {*c['same'], *c['via']})}
     if any(not k.startswith('fork:') for k in sure):
         return 'known_crate'
     if sure:
         return 'private_fork'
     if any(k.startswith('first-party:') for k in [*c['same'], *c['callers']]):
         return 'first_party_code'
+    if any(k.startswith('first-party:') for k in c['via']):
+        return 'first_party_via'
     return 'optional_only' if m['possible'] else 'open'
 
 

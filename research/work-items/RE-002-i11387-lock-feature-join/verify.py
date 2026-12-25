@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """RE-002 #11387: check the feature bounds and the lock join. MIT, offline, Python 3.12 standard library."""
+import collections
 import copy
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -31,9 +33,40 @@ def rules():
     check(all(bounds.cfg(c) is want for c, want in cases), f'{len(cases)} platform conditions')
 
 
+def neighbours(man):
+    """How often does a release lack something that its two neighbours share? (all cached triples, each shared feature)"""
+    by = collections.defaultdict(set)
+    for k in man:
+        m = re.fullmatch(r'(.+?)-(\d+\.\d+[^~]*)', k)
+        if m and '-' not in m[2].split('+')[0]:
+            by[m[1]].add((bounds.parse(m[2]), m[2]))
+
+    def facts(m, feats):
+        got, reqs = bounds.requests(m, feats)
+        out = {(f,) for f in got}
+        for (package, req), asked in reqs.items():
+            c = bounds.single_range(req)
+            if c:
+                out |= {(package, c), *((package, c, f) for f in asked)}
+        return out
+    tried = wrong = 0
+    for crate, vs in by.items():
+        vs = [v for _, v in sorted(vs)]
+        for low, mid, high in zip(vs, vs[1:], vs[2:]):
+            if bounds.compat(mid) not in (bounds.compat(low), bounds.compat(high)):
+                continue
+            a, b, c = (man[f'{crate}-{v}'] for v in (low, mid, high))
+            for f in [set(), *({x} for x in bounds.declared(a) & bounds.declared(c))]:
+                tried += 1
+                wrong += not f <= bounds.declared(b) or bool((facts(a, f) & facts(c, f)) - facts(b, f))
+    return tried, wrong
+
+
 def main():
     rules()
     man, _, nodes = bounds.load()
+    tried, wrong = neighbours(man)
+    check(tried > 20000 and wrong * 200 < tried, f'what two neighbouring releases share, the one between has too: {tried} cases, {wrong} exceptions')
     rows, problems, _ = bounds.rows(man, nodes)
     check(not problems, f'{len(rows)} crates, no requirement or feature contradicts the table: {problems}')
 
