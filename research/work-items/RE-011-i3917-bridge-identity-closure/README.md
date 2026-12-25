@@ -2,7 +2,7 @@
 
 - Component: `bridge`. Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Read as data, never run.
-- **Five of the seven points are not met.** This packet does not claim the identity gate and changes no gate, owner or registry row.
+- **Four of the seven points are not met.** This packet does not claim the identity gate and changes no gate, owner or registry row.
 
 ## Question
 
@@ -21,12 +21,12 @@ add or remove functions, so the function list is not complete and every total he
 
 | Point | Result | Measured |
 | --- | --- | --- |
-| 1. Extents | **not met** | 423 of 424 have one registered window with the extent of their unwind entry; no overlap. 0x2922b10 (4,382 bytes) has no window |
-| 2. Raw-equal | **not met** | 417 registered bodies equal #115 in every byte, **23 of them only with an edited library source**; 6 are equal only outside their relocation fields; 1 has no window. So 394 count without a reservation |
-| 3. Relocation operands | met | all 8,879 operands that leave their function have a recorded relocation, on an operand that can hold it |
-| 4. Code destinations | **not met** | 1,187 functions and 3 named imports; 0x3968880 and 0x396d0a0 have no window |
-| 5. Data destinations | **not met** | 773 addresses, 771 in a registered data window whose bytes equal #115. The texts at 0x450630 and 0x93eb06 have none; 15 panic Locations of the project's own source are known only from probes |
-| 6. Unwind | **not met** | 410 of 424 have a verdict "equal" for the record, CIE, personality and exception table of #115; 13 have none, and 0x2922b10 is not registered |
+| 1. Extents | met | all 424 have one registered window with the extent of their unwind entry; no overlap |
+| 2. Raw-equal | **not met** | 418 registered bodies equal #115 in every byte, **23 of them only with an edited library source**; 6 are equal only outside their relocation fields. So 395 count without a reservation |
+| 3. Relocation operands | met | all 8,923 operands that leave their function have a recorded relocation, on an operand that can hold it |
+| 4. Code destinations | **not met** | 1,201 functions and 3 named imports; 0x3968880 and 0x396d0a0 have no window |
+| 5. Data destinations | **not met** | 774 addresses, 772 in a registered data window whose bytes equal #115. The texts at 0x450630 and 0x93eb06 have none; 15 panic Locations of the project's own source are known only from probes |
+| 6. Unwind | **not met** | 414 of 424 have a verdict "equal" for the record, CIE, personality and exception table of #115; 10 have none |
 | 7. Limits | stated | below |
 
 [functions.tsv](functions.tsv) and [destinations.tsv](destinations.tsv) have one row per function and per destination.
@@ -36,13 +36,12 @@ add or remove functions, so the function list is not complete and every total he
 
 | Address | What is missing | Next step |
 | --- | --- | --- |
-| 0x2922b10 | no window; third compiled instance of the Bridge2 step of the block start | a source is drafted; compile and compare it |
 | 0x208da10, 0x20d0090, 0x3a346d0, 0x3a8a1f0, 0x571d250 | two operands each reach the text `struct BridgeValidatorSet with 2 elements`; the compiled type is `ValidatorSet`, and the profiles in it are a derived struct | take them from the harness of [deployments](../RE-002-node115-deps-wave-deployments/README.md), whose set has the right name and profiles read by `TryFrom<String>` |
 | 0x47daad0 | three operands reach the text and table of `UserAndNonce`; the compiled type is `BuilderShare` | compile with the right type name |
 | 0x3968880 (897 bytes), 0x396d0a0 (1,035 bytes) | callees of 0x3a346d0 and 0x3a8a1f0 without a window: `ContentDeserializer::deserialize_seq` for the set of profiles. Both call the conversion 0x3b2c7e0 through its GOT slot for each element | the same harness; its scope did not contain these two, only their siblings 0x1feaa10, 0x1fe9080 and 0x5694860 |
 | 0x450630 | the text `enum UsdcRouting`, used by 0x292d8d0 | compile the derived `expecting` |
 | 0x93eb06 | the text `destination`, used by 0x5afe850 | register it from the build of its packet |
-| 0x3b2c7e0, 0x4351f60, 0x43523d0, 0x4352bd0, 0x44e5f40, 0x457cf20, 0x53758a0, 0x5afce10, 0x5afd850, 0x5afe850, 0x5afe9a0, 0x5afebd0, 0x517feb0 | no compiled unwind record was compared | build their packets again and keep the record |
+| 0x3b2c7e0, 0x44e5f40, 0x457cf20, 0x53758a0, 0x5afce10, 0x5afd850, 0x5afe850, 0x5afe9a0, 0x5afebd0, 0x517feb0 | no compiled unwind record was compared | build their packets again and keep the record |
 | 23 bodies from an edited library | see below | the same bytes from unedited rmp, rmp-serde and serde_json |
 | 15 first-party panic Locations | see below | the compiled bridge source must contain the panicking line itself |
 
@@ -55,29 +54,28 @@ Trial builds, compared by relocation target and unwind record; nothing from them
   library Location. The other leads through the vtable at 0x649aa38 to 0x4d9c2f0, a 25-byte `Expected::fmt` whose text #115 takes from 0x7d0f05
   with length 18; the compiled one differs.
 - *0x44e5f40 and 0x457cf20.* A compiled object has equal unwind records; the unwind ledgers do not have them yet.
-- *0x2922b10.* Two trial builds of the draft give 4,911 and 5,642 bytes where #115 has 4,382. It is not a match.
 
 For the other rows nothing here shows that a build would fail, or that it would succeed.
 
 ## What "met" does not say
 
 **Most destinations were read and not rebuilt.** The owner decided on 2026-12-17 that a relocation field may be filled with the destination read from
-#115. So "raw-equal" says that the code is right, not that the destination was found independently. How the 8,879 destinations were obtained:
+#115. So "raw-equal" says that the code is right, not that the destination was found independently. How the 8,923 destinations were obtained:
 
 | Support | Operands |
 | --- | ---: |
-| predicted without reading the field | 308 |
+| predicted without reading the field | 320 |
 | read from #115; a compiled object has an equal object there | 648 |
 | read from #115; the content of the compiled operand is equal | 366 |
 | read from #115; an equal constant, constant of another release, table, peer or body supports it | 744 |
-| **read from #115, nothing else than the operand's type supports it** | **5,544** |
+| **read from #115, nothing else than the operand's type supports it** | **5,576** |
 | placed by an older packet, not classified here | 1,269 |
 
 Many of the 1,269 were also placed at the destination seen in #115. `operands_placed_by_older_packets` in measure.json counts them per packet.
 
 **A wrong source can hide behind a read field.** These checks look for one:
 
-- *Names.* 765 operands to functions have a recorded compiled name, 227 names in all; 209 lead to one body each. The other 18 are generic names without
+- *Names.* 800 operands to functions have a recorded compiled name, 234 names in all; 215 lead to one body each. The other 19 are generic names without
   their type arguments, writers, or stand-in helpers of a harness. `NAMES_OF_SEVERAL` in closure.py lists them.
 - *Contents.* The [content audit](../RE-001-node115-operand-content-audit/README.md) compared data operands of these functions: 882 equal and 12 with another
   path or line in a panic Location. **For 1,010 no compiled content is recorded.** These counts are
@@ -118,7 +116,7 @@ whether the library copies in this repository equal their published release. The
 **Data that is right only in its bytes.** The probe behind 0x64f0108 (address cache) and 0x64f01c0 (build mode) has stand-in initializers, and that behind
 0x648c5f8 and 0x648c610 a stand-in error type ([referenced data](../RE-011-i3917-bridge-referenced-data/README.md)).
 
-**Callees of others.** 532 of the functions reached are equal only outside their own relocation fields. Their packets answer for them. Six operands have a
+**Callees of others.** 538 of the functions reached are equal only outside their own relocation fields. Their packets answer for them. Six operands have a
 recorded place and symbol but no relocation type.
 
 **Function list and unwind.** 37 of the counted functions carry a library tag. This packet moves none. The unwind verdicts are
@@ -127,7 +125,7 @@ those of the ledgers that `tools/unwind_registry.py` imports and of [unwind-rest
 
 ## Counters
 
-research/progress.json gets the three counts of the binary list: 417 raw-equal, 6 equal only outside their fields, 424 in all. The first counts bytes only and
+research/progress.json gets the three counts of the binary list: 418 raw-equal, 6 equal only outside their fields, 424 in all. The first counts bytes only and
 includes the 23 bodies from edited libraries.
 
 ## Reproduce
