@@ -512,6 +512,33 @@ OPEN_EDGES = [
 ]
 
 
+def _fde_range(line):
+    """(start, end) for a whole readelf FDE row, else None.
+
+    Reading the pc= range out of a line without validating the rest
+    of the row also accepts garbage/CIE/non-FDE lines carrying pc=
+    text and rows whose offset/length/id/cie fields are garbage, so
+    a malformed frame line could enter the extent table or be
+    retained as native frame evidence.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return None
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return None
+    if not parts[5].startswith("pc="):
+        return None
+    bounds = parts[5][3:].split("..")
+    if len(bounds) != 2:
+        return None
+    hexdigits = "0123456789abcdef"
+    fields = parts[:3] + [parts[4][4:]] + bounds
+    if not all(field and all(c in hexdigits for c in field)
+               for field in fields):
+        return None
+    return int(bounds[0], 16), int(bounds[1], 16)
+
+
 def read(data, va, size):
     # A bytearray/bytes-subclass data, va=True (bool address reads
     # at 1) or size=True (bool length reads one byte) passed
@@ -534,12 +561,9 @@ def fde_extents():
         capture_output=True, text=True).stdout
     extents = []
     for line in text.splitlines():
-        if 'pc=' not in line:
-            continue
-        needle = line.split('pc=')[1].split()[0]
-        lo, hi = needle.split('..')
-        if int(lo, 16):
-            extents.append((int(lo, 16), int(hi, 16)))
+        rng = _fde_range(line)
+        if rng is not None and rng[0]:
+            extents.append(rng)
     return extents
 
 
@@ -821,11 +845,8 @@ def frame_lines(spans):
         capture_output=True, text=True).stdout
     lines = []
     for line in text.splitlines():
-        if 'pc=' not in line:
-            continue
-        needle = line.split('pc=')[1].split()[0]
-        lo, hi = needle.split('..')
-        if (int(lo, 16), int(hi, 16)) in spans:
+        rng = _fde_range(line)
+        if rng is not None and rng in spans:
             lines.append(line)
     return lines
 
