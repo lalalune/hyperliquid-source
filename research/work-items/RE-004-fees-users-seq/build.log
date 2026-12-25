@@ -1,0 +1,23 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a
+0000000000000000 0000000000000914 T <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&indexmap::map::IndexMap<user::User, user::record::FeeRow>>
+b
+0000000000000000 0000000000000914 T <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&indexmap::map::IndexMap<user::User, user::record::FeeRow>>
+running 8 tests
+test collection::headers_and_stride ... ok
+test daily::tests::packed_nonzero ... ok
+test daily::tests::parent_key_and_lane_order ... ok
+test daily::tests::zero_and_optional ... ok
+test maps::tests::l1map_and_entry_strides_match_node115_layouts ... ok
+test maps::tests::small_and_large_representations_compare_identically ... ok
+test tests::all_subsets ... ok
+test tests::layout ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+plain
+0000000000000000 00000000000008f6 T <&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::collect_seq::<&indexmap::map::IndexMap<user::User, user::record::FeeRow>>

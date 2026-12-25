@@ -1,0 +1,17 @@
+RE-012 #3911 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bash research/work-items/RE-012-node115-i3911-a/replay.sh
+below 3999999 3999999s rpc=listener=rust arm20,read3999999 +3999999 ok
+exact 4000000 4000000s rpc=listener=rust arm20,read4000000,warn4000000/4000000 +4000000 ok
+tail 4000001 4000001s rpc=listener=rust arm20,read4000000,warn4000000/4000001,arm20,read1,warn4000001/4000001 +4000001 ok
+Rust rearm on resume rejected arm20,read2,timer +2 pending
+resume 4000003 3999999p 2p 0p 2s rpc=listener=rust arm20,read4000000,read1,timer +4000000 pending | read1,warn4000000/4000003,arm20,read3,read2,timer +3 pending | read2,timer +0 pending | read2,warn4000003/4000003 +0 ok
+late_ready 4000003 4000001p 2t rpc=listener=rust arm20,read4000000,warn4000000/4000003,arm20,read3,read2,timer +4000003 pending | read2,warn4000003/4000003 +0 ok
+late_partial 4000003 4000000p 2t rpc=listener=rust arm20,read4000000,warn4000000/4000003,arm20,read3,timer +4000003 pending | read3,read1,timer +0 timeout
+first_timeout 4000003 3999999p 0t rpc=listener=rust arm20,read4000000,read1,timer +4000000 pending | read1,timer +0 timeout
+tail_eof 4000003 4000001p 0e rpc=listener=rust arm20,read4000000,warn4000000/4000003,arm20,read3,read2,timer +4000003 pending | read2 +0 eof
+tail_io 4000003 4000000x rpc=listener=rust arm20,read4000000,warn4000000/4000003,arm20,read3 +4000003 io
+third 8000001 8000000p 1s rpc=listener=rust arm20,read4000000,warn4000000/8000001,arm20,read4000000,warn8000000/8000001,arm20,read1,timer +8000001 pending | read1,warn8000001/8000001 +0 ok
+rpc 0x5ab5560 00->01 rejected arm20,read4000000 +4000000 ok
+rpc 0x5ab5701 00->01 rejected arm20,read4000001,warn4000001/4000002,arm20,read1,warn4000002/4000002 +4000002 ok
+listener 0x2b79859 00->01 rejected arm20,read4000000 +4000000 ok
+listener 0x2b799fd 00->01 rejected arm20,read4000001,warn4000001/4000002,arm20,read1,warn4000002/4000002 +4000002 ok

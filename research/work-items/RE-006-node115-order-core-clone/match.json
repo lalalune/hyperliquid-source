@@ -1,0 +1,93 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "name": "OrderCore::clone",
+   "section": ".text._ZN55_$LT$order..OrderCore$u20$as$u20$core..clone..Clone$GT$5clone",
+   "start": 38097184,
+   "end": 38097776,
+   "bytes": 592,
+   "source_offset": 0,
+   "source_body_sha256": "37663c6a3d5ad8dacf64feac631078d906a4ac283c7e4e58bc7dd7fb103a9b9f",
+   "target_body_sha256": "099fabfd229eb922b85d891a6349710feff905d9673a8f1431d6857b2d043109",
+   "raw_equal_bytes": 560,
+   "masked_bytes": 32,
+   "unmasked_equal": true,
+   "relocations_bound": 8,
+   "relocations": [
+    {
+     "offset": 96,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 123,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "bound": true,
+     "resolution": ".rela.dyn GLOB_DAT memcpy"
+    },
+    {
+     "offset": 263,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0315"
+    },
+    {
+     "offset": 292,
+     "type": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "bound": true,
+     "resolution": ".rela.dyn GLOB_DAT memcpy"
+    },
+    {
+     "offset": 538,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-141e264"
+    },
+    {
+     "offset": 552,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-std-141e264"
+    },
+    {
+     "offset": 580,
+     "type": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "bound": true,
+     "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+    },
+    {
+     "offset": 588,
+     "type": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "bound": true,
+     "resolution": ".plt stub of JUMP_SLOT _Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}

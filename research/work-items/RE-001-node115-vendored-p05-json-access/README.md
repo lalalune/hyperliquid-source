@@ -7,7 +7,7 @@ serde 1.0.229, serde_json 1.0.154 and the record types already recovered in othe
 
 ## Result
 
-**84 functions, 52,824 bytes match** (47,840 bytes raw-equal), from 46 compiled bodies. The rest of the list is open.
+**85 functions, 53,769 bytes match** (48,668 bytes raw-equal), from 47 compiled bodies. The rest of the list is open.
 The functions are in [census.json](census.json), the compiled bodies in [bodies.bin](bodies.bin).
 
 ## What made them match
@@ -47,6 +47,11 @@ The functions are in [census.json](census.json), the compiled bodies in [bodies.
   which part needs drop glue; the real element types are not identified. Each reader has a second caller in the harness
   (tuple element and map value, or two holders), since a lone caller inlines it. Not reproduced: 0x1e37200 (652 bytes),
   0x1e2ebc0 (822), 0x1e2d9a0 and 0x1e36c10 (914).
+* 0x1de2800 (945 bytes), `SeqAccess::next_element_seed` of a `(Time, Vec<_>)` row, matches once the harness reads
+  `L1Map<Time, Vec<Lead<Tail1>>>` in two holders ([vecseq.rs](harness/l/src/vecseq.rs)). In #115 its only caller is the
+  `delayed_actions` map reader 0x2806dd0 of `ActionDelayer`; it calls the `Time` reader 0x1e3e040 and the 0x148-byte
+  element `Vec` reader 0x1e3d700 above. The element type of `delayed_actions` is still a stand-in. Added 2026-12-23;
+  the 84 earlier windows verify unchanged against this build (offline.log).
 
 ## Observed, inferred, unknown
 

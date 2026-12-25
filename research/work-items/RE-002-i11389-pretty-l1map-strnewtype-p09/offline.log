@@ -1,0 +1,16 @@
+$ python3 research/work-items/RE-002-i11389-pretty-l1map-strnewtype-p09/rebuild.py --build $TMPDIR/rb2   (fresh build, rustc 1.95.0)
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 2008 distinct bodies 1 raw-equal bytes 1886
+operands {'got': 7, 'location': 3, 'bytes': 1, 'callee': 19, 'stand-in': 1}
+compared callees with equal code 19 with other code 0
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 31}
+
+$ python3 research/work-items/RE-002-i11389-pretty-l1map-strnewtype-p09/rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 2008 distinct bodies 1 raw-equal bytes 1886
+operands {'got': 7, 'location': 3, 'bytes': 1, 'callee': 19, 'stand-in': 1}
+compared callees with equal code 19 with other code 0
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 31}

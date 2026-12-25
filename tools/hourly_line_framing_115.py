@@ -38,6 +38,12 @@ from artifacts import ROOT, check, manifest_item  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from freeze_snapshot_115 import frame, read_va, relative_relocations, text  # noqa: E402
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 RELATIVE = 'artifacts/node/115/hl-node'
 TARGET = ROOT / RELATIVE
 PACKET = ROOT / 'research/work-items/RE-008-hourly-line-framing-115'
@@ -91,6 +97,7 @@ def fixed(data, va, expect):
     # VA/expect are exact native-width values: an int subclass can
     # spell a different address through __add__/__eq__ than its face
     # value (and bool aliases 0/1), as in the sibling binders.
+    _require_fields('read_va')
     if type(data) is not bytes or type(va) is not int or type(expect) is not str:
         raise ValueError('fixed requires exact bytes data, int va and str expect')
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
@@ -98,6 +105,7 @@ def fixed(data, va, expect):
 
 
 def direct_call_sites(code, base, target):
+    _require_fields('re', 'struct')
     if type(code) is not bytes or type(base) is not int or type(target) is not int:
         raise ValueError('direct call sites requires exact bytes code and int base/target')
     out = []
@@ -109,6 +117,7 @@ def direct_call_sites(code, base, target):
 
 
 def callees(code, base, lo, hi):
+    _require_fields('re', 'struct')
     if type(code) is not bytes or type(base) is not int or type(lo) is not int or type(hi) is not int:
         raise ValueError('callees requires exact bytes code and int base/lo/hi')
     # base/lo/hi are ELF virtual addresses (qwords) naming a range
@@ -144,7 +153,12 @@ def _exact_field(record, name):
 
 
 def extents(fdes):
-    if type(fdes) not in (list, tuple):
+    _require_fields('_exact_field')
+    # Identity, not membership: a list/tuple subclass whose metaclass
+    # lies in __eq__ passes a `type(fdes) in (list, tuple)` check, then
+    # spells different FDE records through its own iteration than the
+    # records it holds, so the lookup binds extents no record names.
+    if type(fdes) is not list and type(fdes) is not tuple:
         raise ValueError('fdes is not a list or tuple of records')
     for fde in fdes:
         if type(fde) is not dict:
@@ -171,9 +185,10 @@ def bind(data, fdes):
     # a mutable image could change under the checks, and a torn FDE
     # record would crash inside the frame lookup instead of being
     # refused as changed evidence.
+    _require_fields('COMPACT', 'Counter', 'DISPLAY', 'FIXED', 'FRAMER', 'HASHES_FRAMER', 'LINE_WRITER', 'QUORUM_FRAMER', 'RELATIVE', 'RELOCATIONS', 'SHA256', 'TIME_WRITER', '_exact_field', 'callees', 'direct_call_sites', 'extents', 'fixed', 'frame', 'relative_relocations', 'text')
     if type(data) is not bytes:
         raise ValueError('image is not exact bytes')
-    if type(fdes) not in (list, tuple):
+    if type(fdes) is not list and type(fdes) is not tuple:
         raise ValueError('fdes is not a list or tuple of records')
     for fde in fdes:
         if type(fde) is not dict:
@@ -252,12 +267,55 @@ def bind(data, fdes):
 
 
 def render(result):
+    _require_fields('json')
     if type(result) is not dict:
         raise ValueError('render requires exact dict result')
+
+    def check(value, active=()):
+        # Only the top-level dict was exact-checked, so fabricated
+        # nested values (floats, tuples, bytes, non-text keys,
+        # subclass values) were emitted by json.dumps as if they
+        # were the exact evidence bind produces, and a cyclic
+        # exact dict/list reached the encoder instead of refusing
+        # here. Require exact acyclic evidence values throughout;
+        # a shared acyclic sub-record still renders in each place
+        # it appears.
+        if type(value) is str:
+            # Exact str was accepted unchecked: lone-surrogate text
+            # cannot occur in the UTF-8 evidence bind produces, yet
+            # json.dumps escaped it as an invalid \\udXXX sequence
+            # in the rendered packet instead of refusing here.
+            try:
+                value.encode('utf-8')
+            except UnicodeEncodeError:
+                raise ValueError(
+                    'render requires UTF-8 encodable text') from None
+            return
+        if type(value) in (int, bool, type(None)):
+            return
+        if type(value) is list:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for item in value:
+                check(item, active + (id(value),))
+            return
+        if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for key, item in value.items():
+                if type(key) is not str:
+                    raise ValueError('render requires exact evidence values')
+                check(key, active + (id(value),))
+                check(item, active + (id(value),))
+            return
+        raise ValueError('render requires exact evidence values')
+
+    check(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    _require_fields('RELATIVE', 'ROOT', 'SHA256', 'bind', 'check', 'fde_extents', 'manifest_item', 'render')
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:

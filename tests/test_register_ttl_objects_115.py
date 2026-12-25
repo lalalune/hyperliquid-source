@@ -129,11 +129,16 @@ check(not cf_entry.matches("TtlCompactionFilter "),
       "CF trailing space does not match")
 
 # The matcher still implements the element protocol (PR #3983):
-# with elements, a prefix plus element sequence decides.
+# with non-empty elements and equal length, flag (+0x48) decides
+# (0x61f845c -> 0x61f8550); with flag=0 (or longer queries), the
+# prefix plus element sequence decides.
 pe = PatternEntry("TtlMergeOperator")
 pe.elements = [("://test", 2)]
+check(pe.matches("TtlMergeOperator"),
+      "equal-length query matches when flag (+0x48) is non-zero (0x61f8550)")
+pe.flag = 0
 check(not pe.matches("TtlMergeOperator"),
-      "mode-2 element requires the tail to reach the end")
+      "equal-length query rejected when flag (+0x48) is zero (0x61f8550)")
 check(pe.matches("TtlMergeOperator://test"),
       "mode-2 element matches the full tail")
 check(not pe.matches("TtlMergeOperator://tes"),
@@ -207,28 +212,44 @@ check(slot3.disposed == [old], "disposed list records the old object")
 
 fn = StdFunction(0x6208290, 0x6201000, 0x6200A30,
                  "register-manager-typeinfo")
+# Every manager returns `xor %eax,%eax` (0x6201010, 0x6201032,
+# 0x6200a13, 0x6200a2a): no op reports true.
 to = [None]
-check(fn.manager_call(to, [0x6208290], 0) is True,
-      "manager op 0 returns true")
+check(fn.manager_call(to, [0x6208290], 0) is False,
+      "manager op 0 returns false")
 check(to[0] == "register-manager-typeinfo",
       "manager op 0 stores the typeinfo")
 to = [None]
-check(fn.manager_call(to, [0x6208290], 1) is True,
-      "manager op 1 returns true")
-check(to[0] == 0x6208290, "manager op 1 stores the functor")
-check(fn.manager_call([None], [None], 2) is False,
+src = [0x6208290]
+check(fn.manager_call(to, src, 1) is False,
+      "manager op 1 returns false")
+check(to[0] is src,
+      "manager op 1 stores the source address (0x620100d mov %rsi,(%rdi))")
+to = [None]
+check(fn.manager_call(to, [0x6208290], 2) is False,
       "manager op 2 returns false")
-check(fn.manager_call([None], [None], 3) is False,
-      "manager op 3 returns false")
+check(to[0] == 0x6208290,
+      "register manager op 2 copies the functor qword (0x620101d)")
+to = ["keep"]
+check(fn.manager_call(to, [0x6208290], 3) is False and to == ["keep"],
+      "manager op 3 returns false and writes nothing")
+for creator in CREATORS.values():
+    cfn = StdFunction(0, creator["manager"], creator["invoke"],
+                      creator["typeinfo"])
+    to = ["keep"]
+    check(cfn.manager_call(to, [1], 2) is False and to == ["keep"],
+          "creator manager op 2 writes nothing (0x6200a0d)")
 clone = fn.clone()
 check(clone.functor == fn.functor and clone.manager == fn.manager
       and clone.invoker == fn.invoker,
       "clone copies the (manager, invoker) pair bitwise")
-try:
-    fn.manager_call([None], [None], 9)
-    check(False, "unknown manager op must raise")
-except ValueError:
-    check(True, "unknown manager op raises")
+to = ["keep"]
+check(fn.manager_call(to, [1], 9) is False and to == ["keep"],
+      "unknown manager op returns false and writes nothing (0x620101b)")
+to = [None]
+fn.manager_call(to, [1], 1 << 32)
+check(to[0] == "register-manager-typeinfo",
+      "manager op is compared as a dword (test %edx,%edx)")
 
 # --- pthread_once exactly-once, both trigger paths -----------------------
 
@@ -319,5 +340,76 @@ check(not pe3.matches("X:\uff14\uff12"), "mode 3 tail rejects non-ASCII digits")
 check(pe3.matches("X:42"), "mode 3 tail still accepts ASCII digits")
 pe4 = PatternEntry("X"); pe4.elements = [(":", 4)]
 check(not pe4.matches("X:\uff14\uff12.5"), "mode 4 tail rejects non-ASCII digits")
+
+# Tail rules of 0x61f8430: mode 1 needs a non-empty remainder
+# (0x61f85a8..0x61f85b2); mode 4 allows one '.' anywhere and needs a
+# digit (0x61f8640..0x61f866e, 0x61f8615).
+pe1 = PatternEntry("X"); pe1.elements = [(":", 1)]
+check(not pe1.matches("X:"), "mode 1 tail rejects an exhausted query")
+check(pe1.matches("X:a"), "mode 1 tail accepts a non-empty remainder")
+pe0 = PatternEntry("X"); pe0.elements = [(":", 0)]
+check(pe0.matches("X:"), "mode 0 tail accepts an exhausted query")
+for tail, want in (("5.", True), (".5", True), ("-1.5", True), ("42", True),
+                   ("1.2.3", False), (".", False), ("-", False),
+                   ("", False), ("1.x", False)):
+    check(pe4.matches("X:" + tail) is want, "mode 4 tail %r" % tail)
+
+# Binary 0x61f8430 / 0x61f8280 / 0x61f8670 fidelity:
+# 1) flag (+0x48) low byte gates equal-length match when elements non-empty
+pe_flag = PatternEntry("Foo")
+pe_flag.elements = [(":", 1)]
+pe_flag.flag = 0x100  # low byte 0 -> cmpb $0, 0x48(%rdi) fails
+check(not pe_flag.matches("Foo"),
+      "equal-length check tests low byte of flag (+0x48)")
+pe_flag.flag = 0x101  # low byte 1 -> succeeds
+check(pe_flag.matches("Foo"),
+      "equal-length check accepts non-zero low byte of flag (+0x48)")
+# Empty element vector ignores flag (0x61f8580).
+pe_empty = PatternEntry("Foo")
+pe_empty.flag = 0
+check(pe_empty.matches("Foo"),
+      "empty elements path skips flag check (0x61f8580)")
+# 2) pointer (+0x50) minimum length offset (0x61f8465..0x61f846f)
+pe_off = PatternEntry("Foo")
+pe_off.elements = [(":", 0)]
+pe_off.pointer = 3  # requires len(name) >= 3 + 3 == 6
+check(not pe_off.matches("Foo:a"),
+      "pointer (+0x50) rejects query shorter than pointer + plen")
+check(pe_off.matches("Foo:ab"),
+      "pointer (+0x50) accepts query of length pointer + plen")
+# 3) pattern_length (+0x28) passed to 0x61f8430 for primary pattern (0x61f868f)
+pe_plen = PatternEntry("Foo")
+pe_plen.pattern_length = 4
+check(not pe_plen.matches("Foo"),
+      "mismatched pattern_length (+0x28) rejects primary exact match")
+pe_plen.sub_patterns = ["Foo"]
+check(pe_plen.matches("Foo"),
+      "sub_patterns use their own length (0x61f86c1)")
+# 4) _elem_match empty element on mode != 2 (0x61f82b6) and pos > qlen (0x61f85a6)
+pe_el = PatternEntry("X")
+check(pe_el._elem_match(2, "ab", 0, "") == 3,
+      "empty element with mode != 2 skips find and returns pos + 1")
+check(pe_el._elem_match(3, "ab", 2, "") == -1,
+      "pos + len(elem) > qlen returns -1 (0x61f8294)")
+pe_over = PatternEntry("X")
+pe_over.elements = [(":", 0), ("", 0)]
+check(not pe_over.matches("X:"),
+      "mode 0 tail still rejects pos > len(name) (0x61f85a6)")
+check(pe_over.matches("X:a"),
+      "mode 0 empty second element advances by 1 into available char")
+
+import register_ttl_objects_115 as _rttl
+_first_creator = next(iter(_rttl.CREATORS.values()))
+for _np in (0, 1 << 64):
+    _slot = _rttl.OutSlot()
+    _slot.ptr = _np
+    _obj = object()
+    check(_slot.install(_obj) is _obj and _slot.disposed == [],
+          "OutSlot.install treats zero qword %#x as null" % _np)
+    _fn = _rttl.FactoryEntry("y", "Y", _first_creator)
+    _fn.manager = _np
+    _fn.destroy_d2()
+    check(_fn.destroyed and _fn.pattern_entry is None,
+          "FactoryEntry.destroy_d2 treats zero qword manager %#x as null" % _np)
 
 print("%d checks passed" % CHECKS[0])

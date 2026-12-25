@@ -24,9 +24,20 @@ class ServerMacro115Test(unittest.TestCase):
     def test_windows_are_the_records(self):
         records = json.loads((PKT / 'records.json').read_text())['records']
         shard = json.loads((ROOT / 'research/byte-windows/evm-rpc-server-macro.json').read_text())
-        self.assertEqual(len(shard['windows']), 59)
-        for w in shard['windows']:
-            r = records[w['relocations']['pointer'][1]]
+        # Other packets may add windows to this shard; they carry their own records.
+        prefix = PKT.relative_to(ROOT).as_posix() + '/'
+        def _own_entry(w):
+            cur = w
+            while isinstance(cur, dict):
+                rel = cur.get('relocations')
+                if isinstance(rel, dict) and rel.get('path', '').startswith(prefix):
+                    return cur
+                cur = cur.get('prior_candidate')
+            return None
+        own = [(w, e) for w in shard['windows'] if (e := _own_entry(w)) is not None]
+        self.assertEqual(len(own), 59)
+        for w, e in own:
+            r = records[e['relocations']['pointer'][1]]
             self.assertEqual((w['start'], w['end'], w['target_body_sha256']),
                              (r['start'], r['end'], r['target_body_sha256']))
             self.assertEqual(w['component'] == 'evm-rpc', 'dependency' not in w)

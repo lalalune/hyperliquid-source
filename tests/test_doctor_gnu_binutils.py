@@ -58,7 +58,7 @@ class GnuBinutilsProbe(unittest.TestCase):
 
     def test_report_requires_both_gnu_tools(self):
         def required(versions):
-            with mock.patch('doctor.probe', side_effect=lambda name, command: {'name': name, 'available': True, 'version': versions.get(name, 'ok')}):
+            with mock.patch('doctor.probe', side_effect=lambda name, command, env=None: {'name': name, 'available': True, 'version': versions.get(name, 'ok')}):
                 return report()
 
         self.assertTrue(required(GNU)['analysis_ready'])

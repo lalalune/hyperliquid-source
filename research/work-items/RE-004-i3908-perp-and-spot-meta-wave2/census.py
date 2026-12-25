@@ -112,6 +112,8 @@ def compile_obj(src: Path, out_obj: Path) -> str:
         "-C",
         "overflow-checks=yes",
         "--emit=obj",
+        "--remap-path-prefix",
+        f"{src.parent}/l1=l1",
         "-o",
         str(out_obj),
         str(src),

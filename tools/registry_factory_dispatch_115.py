@@ -13,12 +13,17 @@ dispatch at 0x5ffa962):
     dispatcher(out, opts, name, cipher_slot)
       -> dispatch(out, registry=opts+0x40, name, cipher_slot)   [0x5ff9fe0]
         -> lookup(record, registry, name)                        [0x5ff9c60]
-        -> factory(record, name, &slot, &empty_string)           [record+0x18]
+        -> factory(record, name, &slot, &message)                [record+0x18]
 
 ConfigOptions+0x40 is a std::shared_ptr<ObjectRegistry> (object at +0x40,
 control block at +0x48), built by the default init 0x60bb890 through
 0x61f9400 (fresh 0xd0-byte registry from the getter 0x61f92b0, PR #4015).
 """
+
+if __package__:
+    from .registry_create_115 import PatternEntry
+else:
+    from registry_create_115 import PatternEntry
 
 # Status codes (rocksdb Status::Code), as observed at the 0x61cf670 calls.
 K_OK = 0
@@ -62,6 +67,13 @@ CTRL_TYPEINFO = (
 )
 CTRL_VTABLE_SLOTS = [0x5FEFB50, 0x5FEFCE0, 0x5FEFC20, 0x5FEFCF0, 0x5FEFC40]
 CTRL_SIZE = 0x18
+# The twin instantiation has its own _Sp_counted_ptr vtable:
+# 0x5ffb388 lea 0x64d01c0, 0x5ffb396 add $0x10, 0x5ffb39a store.
+TWIN_CTRL_VTABLE = 0x64D01D0
+CTRL_VTABLE_BY_TYPE = {
+    TYPE_BLOCK_CIPHER: CTRL_VTABLE,              # 0x5ffa131..0x5ffa143
+    TYPE_ENCRYPTION_PROVIDER: TWIN_CTRL_VTABLE,  # 0x5ffb388..0x5ffb39a
+}
 
 # std::function manager ops, as observed in 0x5fefa50/0x5fefa80/0x5fefab0
 # (pinned by the RegisterEncryptionBuiltins packet): op 0 stores the
@@ -205,11 +217,13 @@ def manager_op(manager, dest, src, op):
 class ControlBlock:
     """The 0x18-byte non-inplace shared_ptr control block (0x5ffa106).
 
-    +0x00 vtable 0x64d0198, +0x08 counts (1, 1), +0x10 object pointer.
+    +0x00 vtable (0x64d0198 for BlockCipher, 0x64d01d0 for the
+    EncryptionProvider twin at 0x5ffb35c), +0x08 counts (1, 1),
+    +0x10 object pointer.
     """
 
-    def __init__(self, obj):
-        self.vtable = CTRL_VTABLE
+    def __init__(self, obj, vtable=CTRL_VTABLE):
+        self.vtable = vtable
         self.use_count = 1
         self.weak_count = 1
         self.object = obj
@@ -223,6 +237,14 @@ class ControlBlock:
                 f"object={_field(self, 'object')!r})")
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5ff9e0f / 0x5ffa08e / 0x5ffa0f4 / 0x5ffa146 / 0x5ffa178 test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _check_control_counts(control):
     """Validate a control block's counts before a release mutates it."""
     for name in ("use_count", "weak_count"):
@@ -230,26 +252,38 @@ def _check_control_counts(control):
         if type(value) is not int or value < 0:
             raise ValueError("control %s is not a live count: %r"
                              % (name, value))
-    if _field(control, "use_count") == 0:
+    use = _field(control, "use_count") & 0xFFFFFFFF
+    weak = _field(control, "weak_count") & 0xFFFFFFFF
+    if use == 0:
         raise ValueError("control block has no use reference to release")
-    if (_field(control, "use_count") == 1
-            and _field(control, "weak_count") == 0):
+    if use == 1 and weak == 0:
         raise ValueError("control block has no weak reference to release")
 
 
 def _release_control(control):
-    """One _M_release step: drop the use count, disposing at zero.
-
-    When the last use goes, the weak count drops too (the implicit
-    weak reference held while the object is alive); the control
-    block itself is destroyed when the weak count reaches zero.
-    """
+    """One _M_release step (0x5d350c0): (1, 1) fast path, else 32-bit
+    dword decrement, dispose, and post-dispose weak_count reload."""
     _check_control_counts(control)
-    control.use_count = _field(control, "use_count") - 1
-    if _field(control, "use_count") == 0:
+    use = _field(control, "use_count") & 0xFFFFFFFF
+    weak = _field(control, "weak_count") & 0xFFFFFFFF
+    if ((weak << 32) | use) == 0x100000001:
+        control.use_count = 0
+        control.weak_count = 0
         control.disposed = True
-        control.weak_count = _field(control, "weak_count") - 1
-        if _field(control, "weak_count") == 0:
+        on_dispose = getattr(control, "on_dispose", None)
+        if on_dispose is not None:
+            on_dispose(control)
+        control.destroyed = True
+        return
+    control.use_count = (use - 1) & 0xFFFFFFFF
+    if use == 1:
+        control.disposed = True
+        on_dispose = getattr(control, "on_dispose", None)
+        if on_dispose is not None:
+            on_dispose(control)
+        post_weak = _field(control, "weak_count") & 0xFFFFFFFF
+        control.weak_count = (post_weak - 1) & 0xFFFFFFFF
+        if post_weak == 1:
             control.destroyed = True
 
 
@@ -269,59 +303,46 @@ class SharedSlot:
         does. The old control block is returned for inspection.
         """
         old = _field(self, "control")
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             # Refuse a malformed old block before replacing the pair,
             # so the slot still holds its previous cipher.
             _check_control_counts(old)
         self.object = obj
         self.control = control
-        if old is not None and old is not control:
+        if not _is_null_qword(old) and old is not control:
             _release_control(old)
         return old
 
     def release(self):
         """Empty the slot, releasing its control block."""
         old = _field(self, "control")
-        if old is not None:
+        if not _is_null_qword(old):
             _check_control_counts(old)
         self.object = None
         self.control = None
-        if old is not None:
+        if not _is_null_qword(old):
             _release_control(old)
         return old
 
 
 def pattern_matches(pattern, elements, name):
-    """The FactoryEntry Matches rule (pinned by PR #3983).
+    """The FactoryEntry Matches rule: helper 0x61f8430 for one name.
 
-    The query must start with the pattern. With no elements the match is
-    exact. Otherwise each element matches in sequence at the current
-    position (an element may be absent, ending the match there); the tail
-    after the last matched element is decided by that element's mode:
-    mode 2 (``://test``) requires an empty tail, mode 3 (``:``) requires
-    an all-digit non-empty tail.
+    With no elements the match is exact (0x61f8580). Otherwise a name
+    equal to the pattern matches (0x61f8550; these entries are
+    registered with the +0x48 flag set), and a longer one must start
+    with the pattern and then hold every element in turn: the first
+    right after the pattern (mode 2 at 0x61f84d6), each later one
+    where the previous element's mode puts it (0x61f84f6, matcher
+    0x61f8280). The last element's mode decides the tail
+    (0x61f8598..0x61f8669): 0 any, 1 non-empty, 2 empty, 3 an integer
+    and 4 a decimal, both with an optional leading '-'.
     """
-    if not name.startswith(pattern):
-        return False
-    rest = name[len(pattern):]
-    if not elements:
-        return rest == ""
-    pos = 0
-    last_mode = None
-    for elem, mode in elements:
-        if rest[pos:].startswith(elem):
-            pos += len(elem)
-            last_mode = mode
-        else:
-            break
-    tail = rest[pos:]
-    if last_mode is None:
-        return tail == ""
-    if last_mode == 2:
-        return tail == ""
-    if last_mode == 3:
-        return tail != "" and tail.isascii() and tail.isdigit()
-    return False
+    # The same helper is modelled for the Statistics registry.
+    return PatternEntry(
+        pattern,
+        sub_patterns=[(mode, text) for text, mode in elements],
+    ).matches(name)
 
 
 class FactoryEntry:
@@ -390,19 +411,30 @@ def lookup(registry, name, type_name=TYPE_BLOCK_CIPHER):
 
     Walks the libraries vector backwards under the registry mutex
     (+0x98); per library locks its mutex and queries its map for the type
-    name; the first candidate whose Matches(name) holds wins. On
+    name; the first candidate whose Matches(name) holds wins. If its
+    manager is null the record stays empty and the walk goes on with
+    the next library, not the next candidate. On
     exhaustion recurses into the parent registry (+0x60); with no parent
     the out record is zeroed (None).
     """
     reg = registry
-    while reg is not None:
+    while not _is_null_qword(reg):
         for lib in reversed(_field(reg, "libraries")):
             candidates = lib.map_get(type_name)
             if not candidates:
                 continue
             for candidate in candidates:
                 if candidate.matches(name):
-                    return _field(candidate, "record").clone()
+                    record = _field(candidate, "record")
+                    manager = _field(record, "manager")
+                    if manager is None or (
+                            type(manager) is int
+                            and manager & 0xFFFFFFFFFFFFFFFF == 0):
+                        # 0x5ff9db7/0x5ff9dba skip the clone, then
+                        # 0x5ff9de1 finds the record empty and
+                        # 0x5ff9def steps to the next library.
+                        break
+                    return record.clone()
         reg = _field(reg, "parent")
     return None
 
@@ -412,11 +444,13 @@ def dispatch(registry, name, out_slot, invokers,
     """0x5ff9fe0: build the named object into `out_slot`.
 
     `invokers` maps an invoker address to a callable
-    ``(record, name, raw_slot) -> (raw_ptr, stored_ptr)`` modelling the
+    ``(record, name, raw_slot, message_slot) -> raw_ptr`` modelling the
     creator lambda: it stores the new raw object pointer at the slot and
-    returns it, or returns (None, None) on failure. `out_slot` is a
-    SharedSlot; `raw_slot` is a one-element list holding the raw pointer
-    the factory stored (None when the factory stored nothing).
+    returns it, or returns None on failure, optionally writing an error
+    message into `message_slot[0]` (the 4th argument, 0x5ffa069).
+    `out_slot` is a SharedSlot; `raw_slot` is a one-element list holding
+    the raw pointer the factory stored (None when the factory stored
+    nothing).
 
     Returns (Status, out_slot).
     """
@@ -426,50 +460,62 @@ def dispatch(registry, name, out_slot, invokers,
                        status_message("Could not load " + type_name, name)),
                 out_slot)
     raw_slot = [None]
-    raw = invokers[_field(record, "invoker")](record, name, raw_slot)
-    if raw is None:
-        return (Status(K_INVALID_ARGUMENT,
-                       status_message("Could not load " + type_name, name)),
+    message_slot = [""]  # 0x5ffa074: size 0 before the call
+    raw = invokers[_field(record, "invoker")](record, name, raw_slot,
+                                              message_slot)
+    # 0x5ffa0cd..0x5ffa0e2: manager op 3 runs on the null path as well,
+    # which rejoins at 0x5ffa0af (from 0x5ffa3a2 and 0x5ffa3de).
+    record.destroy()
+    if _is_null_qword(raw):
+        # 0x5ffa2f8/0x5ffa30a: a non-empty factory message is msg1
+        # (0x5ffa3b0..0x5ffa3d9); otherwise msg1 is "Could not load <type>".
+        message = message_slot[0] or "Could not load " + type_name
+        # 0x5ffa173..0x5ffa180: an object left in the slot is destroyed
+        # through its vtable slot 1 unless null.
+        leftover, raw_slot[0] = raw_slot[0], None
+        if not _is_null_qword(leftover) and hasattr(leftover, "destroy"):
+            leftover.destroy()
+        return (Status(K_INVALID_ARGUMENT, status_message(message, name)),
                 out_slot)
-    record.destroy()  # manager op 3 (no-op for these lambdas)
-    if raw_slot[0] is None:
+    if _is_null_qword(raw_slot[0]):
         return (Status(K_INVALID_ARGUMENT,
                        status_message(
                            "Cannot make a shared " + type_name
                            + " from unguarded one ", name)),
                 out_slot)
-    control = ControlBlock(raw_slot[0])
+    control = ControlBlock(raw_slot[0],
+                           CTRL_VTABLE_BY_TYPE.get(type_name, CTRL_VTABLE))
     out_slot.store(raw_slot[0], control)
     return Status(K_OK), out_slot
 
 
-def rot13_creator(record, name, raw_slot):
+def rot13_creator(record, name, raw_slot, message_slot):
     """The ROT13 creator 0x5ff7120: stores the new cipher, returns it."""
     obj = ("ROT13BlockCipher", 32)
     raw_slot[0] = obj
     return obj
 
 
-def ctr_creator(record, name, raw_slot):
+def ctr_creator(record, name, raw_slot, message_slot):
     """The CTR creator 0x5ff6d60: stores the new provider, returns it."""
     obj = ("CTREncryptionProvider", name)
     raw_slot[0] = obj
     return obj
 
 
-def test_creator(record, name, raw_slot):
+def test_creator(record, name, raw_slot, message_slot):
     """The 1://test creator 0x5ff6a00: stores the new provider, returns it."""
     obj = ("CTREncryptionProvider", name)
     raw_slot[0] = obj
     return obj
 
 
-def null_creator(record, name, raw_slot):
+def null_creator(record, name, raw_slot, message_slot):
     """A creator that fails: returns null without storing anything."""
     return None
 
 
-def unguarded_creator(record, name, raw_slot):
+def unguarded_creator(record, name, raw_slot, message_slot):
     """A creator that returns a raw pointer without storing it in the slot."""
     return ("OrphanCipher", name)
 

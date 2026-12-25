@@ -234,5 +234,38 @@ class TestSubclassSpellingsRefused(unittest.TestCase):
         self.assertEqual(rot13_block(memoryview(b"ab"), 2), b"no")
 
 
+    def test_create_cipher_runs_old_destroy_after_store_and_reloads_slot(self):
+        # fn-5ff7120.objdump.txt 0x5ff7296..0x5ff72a9:
+        # *out_slot is updated before calling old's vtable+0x8 destructor,
+        # and the return pointer is reloaded from *out_slot afterwards.
+        seen_during_destroy = []
+        replacement = Rot13BlockCipher(8)
+
+        class OldCipher:
+            def destroy(self):
+                seen_during_destroy.append(slot[0])
+                slot[0] = replacement
+
+        old_obj = OldCipher()
+        slot = [old_obj]
+        returned, returned_old = create_cipher("ROT13:16", slot)
+        self.assertEqual(len(seen_during_destroy), 1)
+        self.assertIsInstance(seen_during_destroy[0], Rot13BlockCipher)
+        self.assertEqual(seen_during_destroy[0].block_size, 16)
+        self.assertIs(returned, replacement)
+        self.assertIs(returned_old, old_obj)
+
+
+    def test_zero_old_slot_qword_treated_as_null(self):
+        from rot13_factory_115 import _is_null_qword
+        for z in (0, 1 << 64):
+            slot = [z]
+            cipher, old = create_cipher("ROT13:16", slot)
+            self.assertIs(slot[0], cipher)
+            self.assertEqual(cipher.block_size, 16)
+            self.assertIsNone(old)
+        self.assertFalse(_is_null_qword(False))
+
+
 if __name__ == "__main__":
     unittest.main()

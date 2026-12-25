@@ -16,6 +16,9 @@ pub struct RewardLedger {
     pub rows: BTreeMap<Address, Vec<Row>>,
     /// Token metadata and the user -> token -> balance map at +0x3f0.
     pub spot: SpotClearinghouse,
+    /// +0x648. An empty opt-out set may retain its leaf after removal.
+    /// When restoring an empty set, this bit comes from the root pointer.
+    pub spot_dusting_empty_root: bool,
     /// +0x610. Credit also inserts the token into this user's set.
     pub credited_tokens: BTreeMap<Address, BTreeSet<usize>>,
     /// +0x318. An absent entry takes the metadata-derived fallback. A
@@ -53,6 +56,17 @@ fn account_value(
 
 impl RewardLedger {
     pub fn claim(&mut self, user: Address, state: &mut TradingState) -> Result<(), DispatchError> {
+        self.claim_with(user, state, |_, _, _| Ok(()))
+    }
+
+    /// 0x2bfb8f0 consumes the writer's pairs in order. Each event follows
+    /// its own balance and account-value updates, even at a zero mark.
+    pub fn claim_with(
+        &mut self,
+        user: Address,
+        state: &mut TradingState,
+        mut emit: impl FnMut((u64, u64), &[Metadata], &SpotClearinghouse) -> Result<(), claim_rewards::Fault>,
+    ) -> Result<(), DispatchError> {
         let metadata: Vec<_> = self
             .spot
             .tokens
@@ -107,6 +121,7 @@ impl RewardLedger {
             state.users.entry(user).or_insert(None);
             let counter = state.user_value.entry(user).or_default();
             *counter = counter.saturating_add(value / 10_000);
+            emit((key, amount), &metadata, &self.spot).map_err(DispatchError::RewardState)?;
         }
         Ok(())
     }

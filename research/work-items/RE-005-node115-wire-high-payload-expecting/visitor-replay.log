@@ -1,0 +1,194 @@
+RE-005 #17906. Local paths under the worker checkout are shown as <root>.
+python3 -B research/work-items/RE-005-node115-wire-high-payload-expecting/verify.py
+RE-005-node115-wire-high-payload-expecting a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+independent empty-home build 1
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs
+    Compiling proc-macro2 v1.0.107 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/serde_core-1.0.229)
+   Compiling find-msvc-tools v0.1.16 (<root>/work/tmpo_ntszi5/probe/inputs/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (<root>/work/tmpo_ntszi5/probe/inputs/node115-consensus/vendor/shlex-2.0.1)
+   Compiling num-traits v0.2.19 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/num-traits-0.2.19)
+   Compiling serde v1.0.229 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/serde-1.0.229)
+   Compiling cc v1.12.0 (<root>/work/tmpo_ntszi5/probe/inputs/node115-consensus/vendor/cc-1.12.0)
+   Compiling syn v3.0.10 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/syn-3.0.10)
+   Compiling libc v0.2.191 (<root>/work/tmpo_ntszi5/probe/inputs/net-utils/vendor/libc-0.2.191)
+   Compiling paste v1.0.15 (<root>/work/tmpo_ntszi5/probe/inputs/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<root>/work/tmpo_ntszi5/probe/inputs/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling cfg-if v1.0.5 (<root>/work/tmpo_ntszi5/probe/inputs/net-utils/vendor/cfg-if-1.0.5)
+   Compiling cpufeatures v0.3.1 (<root>/work/tmpo_ntszi5/probe/inputs/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling byteorder v1.5.0 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/byteorder-1.5.0)
+   Compiling const-hex v1.20.0 (<root>/work/tmpo_ntszi5/probe/inputs/node115-db/vendor/const-hex-1.20.0)
+   Compiling rmp v0.8.14 (<root>/work/tmpo_ntszi5/probe/inputs/node115-db/vendor/rmp-0.8.14)
+   Compiling serde_derive v1.0.229 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/serde_derive-1.0.229)
+warning: struct `MarkerWriteError` is never constructed
+   --> inputs/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling alt_u256 v0.0.0 (<root>/work/tmpo_ntszi5/probe/inputs/node115-alt-trading-action-deserialize/u256)
+   Compiling bytes v1.11.1 (<root>/work/tmpo_ntszi5/probe/inputs/node115-l1-block-number-precompile/vendor/bytes-1.11.1)
+   Compiling chrono v0.4.38 (<root>/work/tmpo_ntszi5/probe/inputs/node115-base/vendor/chrono-0.4.38)
+   Compiling rmp-serde v1.3.0 (<root>/work/tmpo_ntszi5/probe/inputs/node-runtime/vendor/rmp-serde-1.3.0)
+warning: unexpected `cfg` condition value: `bench`
+   --> inputs/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling node115-alt-trading-action-deserialize v0.1.0 (<root>/work/tmpo_ntszi5/probe/inputs/node115-alt-trading-action-deserialize)
+warning: `chrono` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0 (<root>/work/tmpo_ntszi5/probe/inputs/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> inputs/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> inputs/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling wire-high-payload-expecting v0.1.0 (<root>/work/tmpo_ntszi5/probe)
+    Finished `release` profile [optimized] target(s) in 25.96s
+
+0x4458150 ScheduleCancelAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x53d5bd0 ScheduleCancelAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x445cea0 UsdClassTransferAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x5941f90 UsdClassTransferAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x4464ad0 SystemUsdClassTransferAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x53d5d10 SystemUsdClassTransferAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x4684830 TwapCancelAction {'bytes': 25, 'raw_equal_bytes': 22, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x53d5c70 TwapCancelAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x53d6470 TwapOrderAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+rejected independently compiled TwapOtherAction despite equal non-relocation code
+independent empty-home build 2
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs
+    Compiling proc-macro2 v1.0.107 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/serde-1.0.229)
+   Compiling find-msvc-tools v0.1.16 (<root>/work/tmps0zc8dxb/probe/inputs/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling shlex v2.0.1 (<root>/work/tmps0zc8dxb/probe/inputs/node115-consensus/vendor/shlex-2.0.1)
+   Compiling num-traits v0.2.19 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/num-traits-0.2.19)
+   Compiling cc v1.12.0 (<root>/work/tmps0zc8dxb/probe/inputs/node115-consensus/vendor/cc-1.12.0)
+   Compiling syn v3.0.10 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/syn-3.0.10)
+   Compiling paste v1.0.15 (<root>/work/tmps0zc8dxb/probe/inputs/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling libc v0.2.191 (<root>/work/tmps0zc8dxb/probe/inputs/net-utils/vendor/libc-0.2.191)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (<root>/work/tmps0zc8dxb/probe/inputs/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling cfg-if v1.0.5 (<root>/work/tmps0zc8dxb/probe/inputs/net-utils/vendor/cfg-if-1.0.5)
+   Compiling byteorder v1.5.0 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/byteorder-1.5.0)
+   Compiling cpufeatures v0.3.1 (<root>/work/tmps0zc8dxb/probe/inputs/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling const-hex v1.20.0 (<root>/work/tmps0zc8dxb/probe/inputs/node115-db/vendor/const-hex-1.20.0)
+   Compiling rmp v0.8.14 (<root>/work/tmps0zc8dxb/probe/inputs/node115-db/vendor/rmp-0.8.14)
+   Compiling serde_derive v1.0.229 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/serde_derive-1.0.229)
+warning: struct `MarkerWriteError` is never constructed
+   --> inputs/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling bytes v1.11.1 (<root>/work/tmps0zc8dxb/probe/inputs/node115-l1-block-number-precompile/vendor/bytes-1.11.1)
+   Compiling alt_u256 v0.0.0 (<root>/work/tmps0zc8dxb/probe/inputs/node115-alt-trading-action-deserialize/u256)
+   Compiling chrono v0.4.38 (<root>/work/tmps0zc8dxb/probe/inputs/node115-base/vendor/chrono-0.4.38)
+   Compiling rmp-serde v1.3.0 (<root>/work/tmps0zc8dxb/probe/inputs/node-runtime/vendor/rmp-serde-1.3.0)
+warning: unexpected `cfg` condition value: `bench`
+   --> inputs/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+   Compiling node115-alt-trading-action-deserialize v0.1.0 (<root>/work/tmps0zc8dxb/probe/inputs/node115-alt-trading-action-deserialize)
+warning: `chrono` (lib) generated 1 warning
+   Compiling tikv-jemallocator v0.6.0 (<root>/work/tmps0zc8dxb/probe/inputs/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> inputs/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> inputs/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling wire-high-payload-expecting v0.1.0 (<root>/work/tmps0zc8dxb/probe)
+    Finished `release` profile [optimized] target(s) in 26.70s
+
+0x4458150 ScheduleCancelAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x53d5bd0 ScheduleCancelAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x445cea0 UsdClassTransferAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x5941f90 UsdClassTransferAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x4464ad0 SystemUsdClassTransferAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x53d5d10 SystemUsdClassTransferAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x4684830 TwapCancelAction {'bytes': 25, 'raw_equal_bytes': 22, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x53d5c70 TwapCancelAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+0x53d6470 TwapOrderAction {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} rejected [['compiled', 'opcode'], ['compiled', 'method slot'], ['compiled', 'PC32 destination'], ['compiled', 'length'], ['compiled', 'same-length literal'], ['target', 'opcode'], ['target', 'method slot'], ['target', 'PC32 destination'], ['target', 'length'], ['target', 'same-length literal']]
+rejected independently compiled TwapOtherAction despite equal non-relocation code
+bodies.bin 917194492d4233df08b57fffe0496791d3decd42964ecc4cc57cda1bcd249300
+records.json ebd3d0f858b98b97cb851613977fb3783e910d0eefbf05df8e4e4fa2db03d659
+PASS nine complete FDEs; five unmodified compiled bodies; two independent builds
+python3 -B tools/run_tests.py --only test_wire_high_payload_expecting_115.py
+
+[1/1] test_wire_high_payload_expecting_115.py
+test_complete_compiled_bodies_and_target_extents (test_wire_high_payload_expecting_115.PayloadExpecting.test_complete_compiled_bodies_and_target_extents) ... ok
+test_extent_kind_width_and_dispatch_controls (test_wire_high_payload_expecting_115.PayloadExpecting.test_extent_kind_width_and_dispatch_controls) ... ok
+test_missing_expected_vtable (test_wire_high_payload_expecting_115.PayloadExpecting.test_missing_expected_vtable) ... ok
+test_relocation_destinations_and_full_literals (test_wire_high_payload_expecting_115.PayloadExpecting.test_relocation_destinations_and_full_literals) ... ok
+test_same_length_wrong_type_is_not_identified_by_masked_code (test_wire_high_payload_expecting_115.PayloadExpecting.test_same_length_wrong_type_is_not_identified_by_masked_code) ... ok
+test_source_inputs_and_prior_credit (test_wire_high_payload_expecting_115.PayloadExpecting.test_source_inputs_and_prior_credit) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.376s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

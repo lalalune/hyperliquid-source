@@ -1,0 +1,11 @@
+# Python edit (s = book.rs, t = lib.rs): the level-map key of levelkey.edit, and L1Map::from_unique_rows kept out of line
+# with the duplicate test of RE-001-node115-alt-l1map-bulk (#115 calls the constructor from both map reader shapes).
+exec(open('research/work-items/RE-008-fam-a-order-decoders/lane-a/levelkey.edit').read())
+old = """    pub fn from_unique_rows(mut rows: Vec<(K, V)>) -> Option<Self> {
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        if rows.windows(2).any(|w| w[0].0 == w[1].0) {"""
+assert t.count(old) == 1
+t = t.replace(old, """    #[inline(never)]
+    pub fn from_unique_rows(mut rows: Vec<(K, V)>) -> Option<Self> {
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        if rows.array_windows().any(|[a, b]| a.0 == b.0) {""")

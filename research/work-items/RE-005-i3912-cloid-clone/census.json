@@ -1,0 +1,104 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "controls": {
+    "vector": 164,
+    "sha256": "7fb66422fc3d4996dbf92d8d71e1cb18e25bd19aa17a19079bbcfb86d75c306c"
+  },
+  "bindings": {
+    "105772160": {
+      "relative": 104159280,
+      "size": 194,
+      "sha256": "72c29274a75359df7c598d254d102cbab84f51d359256facb415bb90bffec5af"
+    },
+    "105772184": {
+      "relative": 21095012,
+      "size": 21,
+      "sha256": "0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0"
+    },
+    "105772296": {
+      "glob_dat": "memcpy"
+    }
+  },
+  "records": [
+    {
+      "start": 95798320,
+      "end": 95798498,
+      "source_offset": 0,
+      "symbol": "_ZN6action11copy_action17hc04cc1e8a88bbe29E",
+      "source_body_sha256": "73a08eb650660e7a28b515b8d2a193fe50603891e6cd4b0fb8b83f631bc6578d",
+      "target_body_sha256": "a240173d02f20a51606df118b4d7daaf262b82957837a4173c7b2c61a1b91030",
+      "relocations": [
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 109,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 174,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 178,
+        "raw_equal_bytes": 166,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 162,
+        "equal_non_relocation_bytes": 162,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          49,
+          50,
+          51,
+          77,
+          78,
+          79,
+          109,
+          110,
+          111,
+          174,
+          175,
+          176
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "edges": [
+        {
+          "offset": 49,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "destination": 105772184
+        },
+        {
+          "offset": 77,
+          "symbol": "_rjem_malloc",
+          "destination": 105772160
+        },
+        {
+          "offset": 109,
+          "symbol": "memcpy",
+          "destination": 105772296
+        },
+        {
+          "offset": 174,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "destination": 105772184
+        }
+      ]
+    }
+  ]
+}

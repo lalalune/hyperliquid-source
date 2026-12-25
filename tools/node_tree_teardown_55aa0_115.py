@@ -26,6 +26,8 @@ Per-node teardown, in order:
   sized delete of the node itself with size 0x38 via _ZdlPvm
 """
 
+import numbers
+
 NODE_SIZE = 0x38
 MASK64 = (1 << 64) - 1
 
@@ -40,8 +42,22 @@ def _payload(value):
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    if isinstance(value, int):
-        raise ValueError("payload is not a pointer value: %r" % (value,))
+    if isinstance(value, numbers.Number):
+        # Bool/int-subclass already refused here; float, complex,
+        # Decimal and Fraction spellings are numeric too: 0.0 and
+        # Decimal(0) compare equal to the null payload yet were
+        # released as a live +0x30 payload instead of refusing.
+        raise ValueError("payload is not a pointer value")
+    return value
+
+
+def _link(value):
+    # The root and the +0x18/+0x10 links are qword pointers tested at
+    # full width (0x5d55ab3, 0x5d55ac9, 0x5d55d1c and their unrolled
+    # copies): a zero qword, wide zero included, is the null link.
+    # Anything else is left for _node_slots to accept or refuse.
+    if type(value) is int and value & MASK64 == 0:
+        return None
     return value
 
 
@@ -55,7 +71,7 @@ def _node_slots(node):
     plain dict is read, exactly once.
     """
     if type(node) is not Node:
-        raise ValueError("node must be an exact Node or None: %r" % (node,))
+        raise ValueError("node must be an exact Node or None")
     state = object.__getattribute__(node, "__dict__")
     if type(state) is not dict:
         raise ValueError("node slots must be a plain dict")
@@ -68,8 +84,8 @@ def _node_slots(node):
             raise ValueError("node is missing slot %r" % slot)
     if set(state) != {"payload", "down", "next"} or any(
             type(key) is not str for key in state):
-        raise ValueError("node carries extra slots: %r" % (node,))
-    return state["payload"], state["down"], state["next"]
+        raise ValueError("node carries extra slots")
+    return state["payload"], _link(state["down"]), _link(state["next"])
 RELEASE_HELPER = 0x5D350C0
 
 
@@ -88,7 +104,8 @@ def destroy(root, emit):
 
     emit receives ("release", payload) for each non-null payload and
     ("free", node, 0x38) for each node, in the routine's post-order.
-    A null root emits nothing.
+    A null root emits nothing. A root or link is a Node, or null
+    spelled as None or as an exact integer that is zero at qword width.
 
     The whole tree is validated and snapshotted before the first
     event is emitted: a malformed node anywhere (a bool/int-subclass
@@ -101,6 +118,7 @@ def destroy(root, emit):
         raise TypeError("emit must be callable")
     events = []
     seen = set()
+    root = _link(root)
 
     # Walk with an explicit stack instead of recursing on the +0x18
     # (down) link: a down chain deeper than Python's recursion limit
@@ -120,7 +138,7 @@ def destroy(root, emit):
                 events.append(("free", node, NODE_SIZE))
                 continue
             if id(node) in seen:
-                raise ValueError("node revisited: %r" % (node,))
+                raise ValueError("node revisited")
             seen.add(id(node))
             payload, down, nxt = _node_slots(node)
             payload = _payload(payload)

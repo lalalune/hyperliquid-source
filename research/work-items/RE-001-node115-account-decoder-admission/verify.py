@@ -33,7 +33,9 @@ def sha(data):
 
 class Image:
     def __init__(self, data):
+        # Reads below index self.data directly, so a live view must not get in.
         self.data = bytes(data) if type(data) is bytearray else data
+        require(type(self.data) is bytes, 'image must be exact bytes or bytearray')
         self.sections = sections(self.data)
         names = [s['name'] for s in self.sections]
         require(len(names) == len(set(names)), 'duplicate section names')

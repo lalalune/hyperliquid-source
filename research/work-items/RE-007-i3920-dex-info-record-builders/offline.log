@@ -14,3 +14,8 @@ rebuild reproduces 2 windows
 2 windows 958 bytes 858 raw-equal
 0x2f17210 409 dex-registry 361 {'function': 1, 'got-external': 2, 'got-function': 7, 'plt-or-data': 1, 'relocated-data': 1}
 0x2f173b0 549 dex-registry 497 {'got-external': 3, 'got-function': 9, 'plt-or-data': 1}
+
+$ python3 -B build.py --verify   (after owner move to info-api, RE-007-node115-dex-registry-outcome-owners rule R)
+2 windows 958 bytes 858 raw-equal
+0x2f17210 409 info-api 361 {'function': 1, 'got-external': 2, 'got-function': 7, 'plt-or-data': 1, 'relocated-data': 1}
+0x2f173b0 549 info-api 497 {'got-external': 3, 'got-function': 9, 'plt-or-data': 1}

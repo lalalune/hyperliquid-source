@@ -78,7 +78,7 @@ def compare(out, discover):
         build = "b5-linked" if k == 5 else f"b{k}"
         folder = out / build / "x86_64-unknown-linux-gnu/release/deps"
         paths = sorted(folder.glob("*.o"))
-        require(paths, harness)
+        require(bool(paths), harness)
         for obj in objects.load(paths):
             for _, (symbol, _, _, sec, value, length) in obj.funcs:
                 if value or length != obj.secs[sec][4]:

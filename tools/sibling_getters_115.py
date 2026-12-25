@@ -23,7 +23,7 @@ def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
     if isinstance(value, bool):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+        raise ValueError("%s is not a pointer value" % name)
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
@@ -33,15 +33,18 @@ def _ptr(value, name="pointer"):
     # node was summed, and a str subclass could do the same.
     if value is None or type(value) is str:
         return value
-    raise ValueError("%s is not a pointer value: %r" % (name, value))
+    raise ValueError("%s is not a pointer value" % name)
 
 
-def _exact_dict(value, name):
+def _exact_dict(value, name, allowed=None):
     # Header/nodes/entry/record are documented plain dicts: a dict
     # subclass can answer first/payload/next/field differently from
     # what it holds, fabricating a walk the binary never linked.
     if type(value) is not dict:
         raise ValueError("%s must be an exact dict" % name)
+    if allowed is not None and any(
+            type(key) is not str or key not in allowed for key in value):
+        raise ValueError("%s carries undocumented keys" % name)
     return value
 
 
@@ -71,13 +74,13 @@ def _field(mapping, key, name):
 
 def _exact_qword(value, name):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        raise ValueError("%s is not an exact integer" % name)
     return value & MASK64
 
 
 def field_load(record):
     """The 0x5f13420 window: the qword at argument + 0x18."""
-    _exact_dict(record, "record")
+    _exact_dict(record, "record", {"field_0x18"})
     return _exact_qword(_field(record, "field_0x18", "record"),
                         "field_0x18")
 
@@ -88,8 +91,9 @@ def list_sum(header, nodes, per_element):
     per_element(payload) stands in for 0x5f0e2d0, called once per node
     with the node's payload pointer; its return is added into the sum.
     """
-    nodes = _masked_map(nodes, "node address")
-    _exact_dict(header, "header")
+    live_nodes = nodes
+    nodes = _masked_map(live_nodes, "node address")
+    _exact_dict(header, "header", {"first"})
     total = 0
     node = _ptr(_field(header, "first", "header"), "first")
     steps = 0
@@ -101,20 +105,23 @@ def list_sum(header, nodes, per_element):
         # overlong walks instead of crashing raw with KeyError.
         if node not in nodes:
             raise ValueError("list walk never reaches its header")
-        entry = _exact_dict(nodes[node], "node entry")
+        entry = _exact_dict(nodes[node], "node entry",
+                            {"payload", "next"})
         # Read both documented fields before invoking the
         # per-element callee: an entry missing "next" must
         # refuse without the callee observing a node the walk
         # cannot leave.
         payload = _ptr(_field(entry, "payload", "node entry"),
                        "payload")
-        next_node = _ptr(_field(entry, "next", "node entry"),
-                         "next")
+        _ptr(_field(entry, "next", "node entry"), "next")
         if not callable(per_element):
             raise ValueError("per_element must be callable")
         total = (total + _exact_qword(per_element(payload),
                                       "per-element result")) & MASK64
-        node = next_node
+        # 0x5f13409 loads the link from (%rbx) after the callee call
+        # at 0x5f13404, so a relink made by the callee is followed.
+        node = _ptr(_field(entry, "next", "node entry"), "next")
+        nodes = _masked_map(live_nodes, "node address")
         steps += 1
     return total
 

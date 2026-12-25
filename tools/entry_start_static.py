@@ -10,6 +10,7 @@ read. Boundaries come from the authenticated FDE index, not inferred sizes.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -107,9 +108,13 @@ def read(data, va, n):
 
 
 def rip_target(data, site, opcode_len):
-    """Resolve a RIP-relative displacement: end-of-instruction VA + signed disp32."""
+    """Resolve a RIP-relative displacement: end-of-instruction VA + signed disp32.
+
+    ``opcode_len`` counts the instruction bytes between ``site`` and the disp32;
+    it is 0 when ``site`` is the displacement field itself, as in a relocation row.
+    """
     _exact_qword(site, 'site')
-    if type(opcode_len) is not int or not 1 <= opcode_len <= 15:
+    if type(opcode_len) is not int or not 0 <= opcode_len <= 15:
         raise ValueError('opcode_len must be an exact native instruction length')
     end = site + opcode_len + 4
     if end > 1 << 64:
@@ -253,7 +258,43 @@ def analyze(data):
     }
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('frames.txt', 'records.json', 'selected-relocations.txt'))
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('expected pinned node115')

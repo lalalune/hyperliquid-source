@@ -1,0 +1,9 @@
+[package]
+name = "p11lib"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+rmp-serde = "=1.3.0"
+primitive-types = { version = "=0.12.2", default-features = false, features = ["impl-serde"] }

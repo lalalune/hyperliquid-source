@@ -1,0 +1,29 @@
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 research/work-items/RE-009-i3923-abci-ownership-erased-owner/boxed.rs e06f79c1f3a236c381f82fc2476736b3be6138221f063fafcc90c79a750136b1
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2 GNU objcopy (GNU Binutils for Ubuntu) 2.42
+VA FDE LSDA 0x3cf0200 0x1250890 0x300c08 ffff0108180552001d6a0000 [(24, 5, 82, 0), (29, 106, 0, 0)]
+target 135 7ef4dc888368a86e66104ba3157acd6fe579ef5a4dd256272f6bcfc444db6c4c 41574156534885ff74424989f64889fb488b064885c074054889dfffd0498b76084885f67426498b4610f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff2554f27e025b415e415fc34989c7498b76084885f67421498b4610f3480fbcc831d24839f00f47d14883f8110f43d14889dfff1521f27e024c89ffe8c9077002
+0x3c2f31b e8e00e0c00 0x3cf0200
+0x63f0a50 ff2522d70f00 0x64ee178
+[['00000000064df4a0', '0000000000000008', 'R_X86_64_RELATIVE', '635de30'], ['00000000064ee178', '0000000600000007', 'R_X86_64_JUMP_SLOT', '0000000000000000', '_Unwind_Resume@GCC_3.0', '+', '0']]
+rustc +1.95.0 --edition=2021 --crate-type=lib -Copt-level=3 -Cpanic=unwind -Ccodegen-units=1 --emit=obj research/work-items/RE-009-i3923-abci-ownership-erased-owner/boxed.rs -o default.o
+default a611af713a2c0fbd2b876aef6fa369ed631620980de9e5f2b49f3154523c20c2
+default.o .text 104 b198fb4df720a2b07e45e51459258c936b5a71e98d5adffda657cfb43108a722 41574156534885ff74424989f64889fb488b064885c074054889dfffd0498b76084885f67426498b4610f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c74889df4c89f6e8000000004c89ffe800000000
+rustc +1.95.0 --edition=2021 --crate-type=lib -Copt-level=3 -Cpanic=unwind -Ccodegen-units=1 --emit=obj -Cllvm-args=-inline-cold-callsite-threshold=1000 research/work-items/RE-009-i3923-abci-ownership-erased-owner/boxed.rs -o first.o
+first cbf358863141b3335917745c9e440bab1dc93e52b930a88b0fc5524841a3a1d4
+rustc +1.95.0 --edition=2021 --crate-type=lib -Copt-level=3 -Cpanic=unwind -Ccodegen-units=1 --emit=obj -Cllvm-args=-inline-cold-callsite-threshold=1000 research/work-items/RE-009-i3923-abci-ownership-erased-owner/boxed.rs -o second.o
+second cbf358863141b3335917745c9e440bab1dc93e52b930a88b0fc5524841a3a1d4
+first.o .text 135 eb77649529817385bf58e1efb662b23d12f3bfc74c88accc29db6a797684a7a9 41574156534885ff74424989f64889fb488b064885c074054889dfffd0498b76084885f67426498b4610f3480fbcc831d24839f00f47d14883f8110f43d14889df5b415e415fff25000000005b415e415fc34989c7498b76084885f67421498b4610f3480fbcc831d24839f00f47d14883f8110f43d14889dfff15000000004c89ffe800000000
+first.o .gcc_except_table 12 d0d26250813184c453e681bb935612f634c2d65e019e282fc81d9c4166c0d097 ffff0108180552001d6a0000
+ at offset 0x670 contains 3 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000048  0000000e00000009 R_X86_64_GOTPCREL      0000000000000000 release - 4
+000000000000007b  0000000e00000009 R_X86_64_GOTPCREL      0000000000000000 release - 4
+0000000000000083  0000001600000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4
+raw equal bytes 123 of 135; outside relocation fields 123/123
+rejected 135 single-byte changes, missing relocation and redirected LSDA pad

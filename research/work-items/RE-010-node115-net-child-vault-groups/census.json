@@ -1,0 +1,339 @@
+{
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "flags": [
+    "--edition=2021",
+    "-O",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=probe",
+    "--emit=obj",
+    "-Cllvm-args=--phi-node-folding-threshold=0"
+  ],
+  "records": [
+    {
+      "start": 39730256,
+      "end": 39731237,
+      "source_offset": 0,
+      "fde": 17966716,
+      "caller": 45988492,
+      "destinations": [
+        40720800,
+        105798456,
+        38216384,
+        105053120,
+        105773104,
+        38216384,
+        104794704,
+        105772224
+      ],
+      "slots": {
+        "105798456": 74099712,
+        "105773104": 23596048,
+        "105772224": 23596203,
+        "105053120": 4434262
+      },
+      "rejected": 984,
+      "target_body_sha256": "2bfcbc7426ddae117fcb55656cf79ecbc0639a92107cc1b4a04eeb6098abd885",
+      "source_body_sha256": "4121861b60fabb1eba7438c73b338dc048d0c9cb1f5c7b5718f462b8542419db",
+      "target_hex": "554157415641554154534881ecb80000004989d64889fb48c74424080000000048c744241800000000488b06488b6e104885c00f95c14885ed0f95c220ca80fa010f85bd0200004d8dbec00700004981c6900000004c8b66084531edeb46669031c0488d4c240848894c24204889542428488944243048c7442438000000004889742440488dbc2498000000488d742420e8ba1c0f00b80000000048ffcd0f84600200004d85ed7427410fb74d364939cc0f83b90000004c89e94c89e2e9cc00000066666666662e0f1f8400000000004d85e474764c89e14989c54883e1070f840d02000031d2660f1f8400000000004d8b6d3848ffc24839d175f44c89e04829d04983fc08722e0f1f840000000000498b4d38488b4938488b4938488b4938488b4938488b4938488b49384c8b69384883c0f875da4531e431c0410fb74d364939cc0f826effffffeb254531e44989c531c0410fb74d364939cc0f8256ffffff6666666666662e0f1f840000000000498b4d004885c90f842c02000048ffc0410fb755344989cd663b513673e24885c0746d488d34d14883c6404889c74883e7070f84380100004531c00f1f4400004c8b2e498d753849ffc04c39c775f14889c74c29c74883f808722e0f1f440000488b06488b4038488b4038488b4038488b4038488b4038488b40384c8b6838498d75384883c7f875d74531e4eb0966904c8d62014989cd8b749108488d7c24204c89fa4c89f1ff15cc1cf0030fb74424203da20100000f8502010000837c2428010f844e010000488b44243048b94b598638d6c56d3448f7e148c1ea0b488b4424084885c00f8405feffff488b4c24100fb778624189f841c1e00348c7c6ffffffff66666666662e0f1f8400000000004d85c0743b483b54f010410f97c14180d90048ffc64983c0f84180f90174e1410fb6f985ff0f84ebfdffff4883e901731ce9acfdffff662e0f1f8400000000004889fe4883e9010f8295fdffff488b44f068eb8c6666662e0f1f8400000000004889c74883f8080f820cffffffe9defeffff4c89e04983fc080f8311feffffe932feffff488b44241848894320488b44240848894310488b4424104889431848c743080100000066c703a201eb660fb74c242666894b068b4c2422894b020f104424380f104c24480f105424580f105c24680f1143180f114b280f1153380f115b480f104424780f114358488b8c248800000048894b680f104424286689030f114308eb0566c7037401488d7c2408e8dce2e8ff4889d84881c4b80000005b415c415d415e415f5dc3488d3dc0bbe403ff152ab8ef030f0b4889c3488d7c2408e8abe2e8ff4889dfe833cae003ff159db4ef030f0b",
+      "source_hex": "554157415641554154534881ecb80000004989d64889fb48c74424080000000048c744241800000000488b06488b6e104885c00f95c14885ed0f95c220ca80fa010f85bd0200004d8dbec00700004981c6900000004c8b66084531edeb46669031c0488d4c240848894c24204889542428488944243048c7442438000000004889742440488dbc2498000000488d742420e800000000b80000000048ffcd0f84600200004d85ed7427410fb74d364939cc0f83b90000004c89e94c89e2e9cc00000066666666662e0f1f8400000000004d85e474764c89e14989c54883e1070f840d02000031d2660f1f8400000000004d8b6d3848ffc24839d175f44c89e04829d04983fc08722e0f1f840000000000498b4d38488b4938488b4938488b4938488b4938488b4938488b49384c8b69384883c0f875da4531e431c0410fb74d364939cc0f826effffffeb254531e44989c531c0410fb74d364939cc0f8256ffffff6666666666662e0f1f840000000000498b4d004885c90f842c02000048ffc0410fb755344989cd663b513673e24885c0746d488d34d14883c6404889c74883e7070f84380100004531c00f1f4400004c8b2e498d753849ffc04c39c775f14889c74c29c74883f808722e0f1f440000488b06488b4038488b4038488b4038488b4038488b4038488b40384c8b6838498d75384883c7f875d74531e4eb0966904c8d62014989cd8b749108488d7c24204c89fa4c89f1ff15000000000fb74424203da20100000f8502010000837c2428010f844e010000488b44243048b94b598638d6c56d3448f7e148c1ea0b488b4424084885c00f8405feffff488b4c24100fb778624189f841c1e00348c7c6ffffffff66666666662e0f1f8400000000004d85c0743b483b54f010410f97c14180d90048ffc64983c0f84180f90174e1410fb6f985ff0f84ebfdffff4883e901731ce9acfdffff662e0f1f8400000000004889fe4883e9010f8295fdffff488b44f068eb8c6666662e0f1f8400000000004889c74883f8080f820cffffffe9defeffff4c89e04983fc080f8311feffffe932feffff488b44241848894320488b44240848894310488b4424104889431848c743080100000066c703a201eb660fb74c242666894b068b4c2422894b020f104424380f104c24480f105424580f105c24680f1143180f114b280f1153380f115b480f104424780f114358488b8c248800000048894b680f104424286689030f114308eb0566c7037401488d7c2408e8000000004889d84881c4b80000005b415c415d415e415f5dc3488d3d00000000ff15000000000f0b4889c3488d7c2408e8000000004889dfe800000000ff15000000000f0b",
+      "relocations": [
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry"
+        },
+        {
+          "offset": 536,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "resolve"
+        },
+        {
+          "offset": 912,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+        },
+        {
+          "offset": 940,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "Location"
+        },
+        {
+          "offset": 946,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+        },
+        {
+          "offset": 961,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+        },
+        {
+          "offset": 969,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 975,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        }
+      ],
+      "comparison": {
+        "bytes": 981,
+        "raw_equal_bytes": 950,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 949,
+        "equal_non_relocation_bytes": 949,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          146,
+          147,
+          148,
+          536,
+          537,
+          538,
+          539,
+          912,
+          913,
+          914,
+          915,
+          940,
+          941,
+          942,
+          943,
+          946,
+          947,
+          948,
+          949,
+          961,
+          962,
+          963,
+          964,
+          969,
+          970,
+          971,
+          972,
+          975,
+          976,
+          977,
+          978
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "unwind": "equal",
+      "frames": [
+        {
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f038602038d030e38410e30420e28420e20420e18420e10410e08410ef0010000",
+          "lsda": "ff9b25011e84019803b807009c048d030000a9070dd30700bb070acd0701c5071000007f0000000000",
+          "sites": [
+            [
+              132,
+              408,
+              952,
+              0
+            ],
+            [
+              540,
+              397,
+              0,
+              0
+            ],
+            [
+              937,
+              13,
+              979,
+              0
+            ],
+            [
+              955,
+              10,
+              973,
+              1
+            ],
+            [
+              965,
+              16,
+              0,
+              0
+            ]
+          ],
+          "personality": "rust_eh_personality"
+        },
+        {
+          "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+          "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f038602038d030e38410e30420e28420e20420e18420e10410e08410ef0010000",
+          "lsda": "ff9b25011e84019803b807009c048d030000a9070dd30700bb070acd0701c5071000007f0000000000",
+          "sites": [
+            [
+              132,
+              408,
+              952,
+              0
+            ],
+            [
+              540,
+              397,
+              0,
+              0
+            ],
+            [
+              937,
+              13,
+              979,
+              0
+            ],
+            [
+              955,
+              10,
+              973,
+              1
+            ],
+            [
+              965,
+              16,
+              0,
+              0
+            ]
+          ],
+          "personality": "rust_eh_personality"
+        }
+      ]
+    }
+  ],
+  "control": {
+    "flags": [
+      "--edition=2021",
+      "-O",
+      "-Coverflow-checks=yes",
+      "-Ccodegen-units=16",
+      "-Clto=thin",
+      "--crate-type=bin",
+      "--crate-name=probe",
+      "--emit=obj"
+    ],
+    "body": "554157415641554154534881ecb80000004989d64889fb48c74424080000000048c744241800000000488b06488b6e104885c00f95c14885ed0f95c220ca80fa010f859b0200004d8dbec00700004981c6900000004c8b66084531edeb46669031c0488d4c240848894c24204889542428488944243048c7442438000000004889742440488dbc2498000000488d742420e800000000b80000000048ffcd0f843e0200004d85ed7427410fb74d364939cc0f83a90000004c89e94c89e2e9bc00000066666666662e0f1f8400000000004d85e474354c89e14989c54883e107742e31d2666666662e0f1f8400000000004d8b6d3848ffc24839d175f44c89e04829d04983fc087318eb3c4989c5eb374c89e04983fc08722e0f1f840000000000498b4d38488b4938488b4938488b4938488b4938488b4938488b49384c8b69384883c0f875da31c04531e4410fb74d364939cc0f825effffff0f1f8000000000498b4d004885c90f841a02000048ffc0410fb755344989cd663b513673e24885c0746d488d34d14883c6404889c74883e7070f84380100004531c00f1f4400004c8b2e498d753849ffc04c39c775f14889c74c29c74883f808722e0f1f440000488b06488b4038488b4038488b4038488b4038488b4038488b40384c8b6838498d75384883c7f875d74531e4eb0966904c8d62014989cd8b749108488d7c24204c89fa4c89f1ff15000000000fb74424203da20100000f85f0000000837c2428010f843c010000488b44243048b94b598638d6c56d3448f7e148c1ea0b488b4424084885c00f8415feffff488b4c24100fb778624189f841c1e00348c7c6ffffffff66666666662e0f1f8400000000004d85c0743b483b54f010410f97c14180d90048ffc64983c0f84180f90174e1410fb6f985ff0f84fbfdffff4883e901731ce9bcfdffff662e0f1f8400000000004889fe4883e9010f82a5fdffff488b44f068eb8c6666662e0f1f8400000000004889c74883f8080f820cffffffe9defeffff488b44241848894320488b44240848894310488b4424104889431848c743080100000066c703a201eb660fb74c242666894b068b4c2422894b020f104424380f104c24480f105424580f105c24680f1143180f114b280f1153380f115b480f104424780f114358488b8c248800000048894b680f104424286689030f114308eb0566c7037401488d7c2408e8000000004889d84881c4b80000005b415c415d415e415f5dc3488d3d00000000ff15000000000f0b4889c3488d7c2408e8000000004889dfe800000000ff15000000000f0b",
+    "relocations": [
+      {
+        "offset": 146,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry"
+      },
+      {
+        "offset": 520,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "resolve"
+      },
+      {
+        "offset": 878,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+      },
+      {
+        "offset": 906,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "Location"
+      },
+      {
+        "offset": 912,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed"
+      },
+      {
+        "offset": 927,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"
+      },
+      {
+        "offset": 935,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 941,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      }
+    ],
+    "frame": {
+      "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f038602036b030e38410e30420e28420e20420e18420e10410e08410ef0010000",
+      "lsda": "ff9b25011e840188039607008c04fb02000087070db1070099070aab0701a3071000007f0000000000",
+      "sites": [
+        [
+          132,
+          392,
+          918,
+          0
+        ],
+        [
+          524,
+          379,
+          0,
+          0
+        ],
+        [
+          903,
+          13,
+          945,
+          0
+        ],
+        [
+          921,
+          10,
+          939,
+          1
+        ],
+        [
+          931,
+          16,
+          0,
+          0
+        ]
+      ],
+      "personality": "rust_eh_personality"
+    }
+  },
+  "inputs": {
+    "research/work-items/RE-010-node115-net-child-vault-groups/groups.rs": "c6210bc12b345e4b946e7a1095fa8e234999c8186322f92901c5bc92bf12e5bf",
+    "research/work-items/RE-010-node115-sub-spot-processors/census.py": "8aa6f2cc7cf9a89228a28b77448ff832b1c6fcbda7980a999e07acb4c97938a6",
+    "research/work-items/RE-010-node115-action-dispatch-logic-byte-matches/harness/Cargo.lock": "37e4d106956bca302ab7ebe8458b444565a715528607b4061182396de05e6630",
+    "tools/unwind_compare_115.py": "3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba"
+  }
+}

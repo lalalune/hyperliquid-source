@@ -1,0 +1,35 @@
+02546314eb2626cbd2d5704abdbccc561c1427ea
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ebb99848c8362d55b6d498500da40f41c36f38e2ef3c0c85b57baee616cf20f9  research/work-items/RE-009-i3923-abci-spot-user-writer/previous.json
+3a5e88967e24be893400ce39bbe4c908be05c4c1bcade8a0588c348f5f174869  research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/records.json
+a36c79350e4a3eb2d62a06012d36363705cc5e89e4138d3f514b99736c47444b  research/work-items/RE-002-node115-vendored-p16-spot-user-state-vec/rebuilt.bin
+RE-009 #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+writer 0x3bff1d0..0x3bff708 (1336 bytes) 8022c3c556e220a2f6335314213c5371972d15d4720e20d9f9c7f3058be5cabf
+baseline non-relocation differences ['0x296', '0x297']
+1258 raw, 1240 equal outside 96 bytes in 24 checked call fields
+unwind [('.eh_frame', 84), ('.gcc_except_table', 77), ('.eh_frame_hdr', 8)] landing pads 8
+helper 0x3d23830 source 806 target 399 differences extent
+helper 0x3d22800 source 791 target 407 differences extent
+helper 0x3d4f9a0 source 488 target 291 differences extent
+helper 0x3d50540 source 488 target 291 differences extent
+helper 0x4194940 source 815 target 799 differences extent
+helper 0x414df50 source 831 target 831 differences 452
+helper 0x3675580 source 477 target 477 differences 0
+helper 0x43bd910 source 142 target 142 differences 0
+helper 0x45345b0 source 30 target 171 differences extent
+helper 0x452caf0 source 30 target 155 differences extent
+rejected one-bit mutations (fixed bytes, redirected operands, unwind) (1240, 96, 177)
+test_all_call_displacements_and_fixed_bytes (__main__.SpotUserWriter115.test_all_call_displacements_and_fixed_bytes) ... ok
+test_cleanup_landing_order_and_short_frames (__main__.SpotUserWriter115.test_cleanup_landing_order_and_short_frames) ... ok
+test_duplicate_collector_and_wrong_relocation (__main__.SpotUserWriter115.test_duplicate_collector_and_wrong_relocation) ... ok
+test_helper_gaps_stay_visible (__main__.SpotUserWriter115.test_helper_gaps_stay_visible) ... ok
+test_previous_writer_is_retained_once (__main__.SpotUserWriter115.test_previous_writer_is_retained_once) ... ok
+test_same_extent_baseline_fails_at_d_load (__main__.SpotUserWriter115.test_same_extent_baseline_fails_at_d_load) ... ok
+test_static_replay_and_manifest (__main__.SpotUserWriter115.test_static_replay_and_manifest) ... ok
+test_writer_caller_and_date_route (__main__.SpotUserWriter115.test_writer_caller_and_date_route) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.815s
+
+OK

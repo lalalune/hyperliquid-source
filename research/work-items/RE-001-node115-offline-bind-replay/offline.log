@@ -1,0 +1,750 @@
+Before the replay, Linux x86-64
+ec4ab938f89b4919c319e943fa3f78733654c95b
+22 failures in 87 selected files
+test_abci_step_observer_115.py   ValueError: render requires exact evidence values
+test_abci_step_observer_window_115.py   ValueError: render requires an exact dict result
+test_abci_step_observer_x50_115.py   ValueError: render requires an exact dict result
+test_abci_step_timer_115.py   ValueError: render requires exact evidence values
+test_bucket_guard_constants_115.py   ValueError: render requires exact evidence values
+test_bucket_guard_names_115.py   ValueError: render requires exact evidence values
+test_engine_tag_counter_115.py   ValueError: render requires exact evidence values
+test_hardfork_hashes_receiver_115.py   ValueError: Expected ELF64 little-endian input
+test_info_request_timing_115.py   ValueError: render requires exact evidence values
+test_node115_cli_output_config.py   ValueError: Expected ELF64 little-endian input
+test_node115_four_limb_carry.py   ValueError: sections requires exact bytes data
+test_node115_lu_central_flush.py   ModuleNotFoundError: No module named 'node115_lu_central_flush'
+test_node115_lu_opt_hpa_leaves_bin_tails.py   collection failed
+test_node115_lu_opt_hpa_sec_leaves.py   collection failed
+test_node115_lu_opt_leaves_bin_cleanup.py   collection failed
+test_node115_lu_slotfind.py   ModuleNotFoundError: No module named 'node115_lu_slotfind'
+test_node115_record_insertion.py   ValueError: Expected ELF64 little-endian input
+test_node115_ring_ranges.py   ValueError: Expected ELF64 little-endian input
+test_node115_slice20_equal.py   ValueError: Expected ELF64 little-endian input
+test_numeric_selector_static.py   ValueError: Expected ELF64 little-endian input
+test_slow_abci_engine_115.py   ValueError: render requires exact evidence values
+test_user_state_value_115.py   ValueError: Expected ELF64 little-endian input
+
+ca7a36d91a753209e67dd48b682f05dfa6dbcff2
+Additional failures on this snapshot
+test_node115_gated_byte_consume.py   ModuleNotFoundError: No module named 'node115_gated_byte_consume'
+test_tcp_write_progress115.py   AssertionError: 'ffcd398c1e0ea3c624c011299a5845895396ee2ad8da9496c0c69515d052365b' != '64691fcf59d468e6fbcd1af37e38fccb97e3cdef26d374d901
+
+verify_packets: Packet file digest mismatch: ../../../tests/test_node115_lu_opt_hpa_leaves_bin_tails.py
+
+After applying the replay changes
+ca7a36d91a753209e67dd48b682f05dfa6dbcff2
+artifacts/node/115/hl-node: OK
+Wed Dec 23 12:11:04 AM UTC 2026
+5.0.6
+rustc 1.94.1 (e408947bf 2026-03-25)
+binary: rustc
+commit-hash: e408947bfd200af42db322daf0fadfe7e26d3bd1
+commit-date: 2026-03-25
+host: x86_64-unknown-linux-gnu
+release: 1.94.1
+
+test_abci_box_layouts_115.py
+Ran 20 tests in 5.738s
+OK
+
+test_abci_digest_check_115.py
+Ran 17 tests in 5.949s
+OK
+
+test_abci_digest_hash_115.py
+Ran 19 tests in 4.781s
+OK
+
+test_abci_digest_quorum_log_115.py
+Ran 15 tests in 5.684s
+OK
+
+test_abci_dual_step_flag_115.py
+Ran 17 tests in 6.007s
+OK
+
+test_abci_hash_slots_115.py
+Ran 16 tests in 1.672s
+OK
+
+test_abci_hash_tree_115.py
+Ran 18 tests in 5.087s
+OK
+
+test_abci_hash_tree_encoding_115.py
+Ran 19 tests in 4.215s
+OK
+
+test_abci_hashes_log_115.py
+Ran 16 tests in 5.211s
+OK
+
+test_abci_hashes_tree_json_115.py
+Ran 18 tests in 4.238s
+OK
+
+test_abci_layout_selection_115.py
+Ran 21 tests in 8.880s
+OK
+
+test_abci_state_fields_115.py
+Ran 19 tests in 4.018s
+OK
+
+test_abci_step_names_115.py
+Ran 20 tests in 7.190s
+OK
+
+test_abci_step_observer_115.py
+Ran 24 tests in 4.596s
+OK
+
+test_abci_step_observer_catalogue_115.py
+Ran 19 tests in 10.956s
+OK
+
+test_abci_step_observer_flush_115.py
+Ran 20 tests in 9.511s
+OK
+
+test_abci_step_observer_logdir_115.py
+Ran 17 tests in 4.457s
+OK
+
+test_abci_step_observer_record_115.py
+Ran 22 tests in 6.766s
+OK
+
+test_abci_step_observer_window_115.py
+Ran 18 tests in 6.516s
+OK
+
+test_abci_step_observer_writer_115.py
+Ran 17 tests in 8.609s
+OK
+
+test_abci_step_observer_x50_115.py
+Ran 17 tests in 19.079s
+OK
+
+test_abci_step_timer_115.py
+Ran 21 tests in 6.627s
+OK
+
+test_arena_grow_115.py
+30 passed in 0.59s
+
+test_assembled_record_readers_static.py
+Ran 13 tests in 21.636s
+OK
+
+test_begin_block_cursor_115.py
+Ran 13 tests in 3.800s
+OK
+
+test_begin_block_key_action_115.py
+Ran 13 tests in 3.656s
+OK
+
+test_block_step_sampler_items_115.py
+Ran 14 tests in 3.976s
+OK
+
+test_block_step_sampler_report_115.py
+Ran 14 tests in 4.318s
+OK
+
+test_blp_mode_call_115.py
+Ran 14 tests in 3.567s
+OK
+
+test_book_ring_append_static.py
+Ran 7 tests in 33.111s
+OK
+
+test_bookflags_abci_copy_115.py
+Ran 7 tests in 0.389s
+OK
+
+test_bucket_guard_constants_115.py
+Ran 17 tests in 5.686s
+OK
+
+test_bucket_guard_names_115.py
+Ran 21 tests in 12.221s
+OK
+
+test_catchup_initial_state_115.py
+Ran 13 tests in 12.132s
+OK
+
+test_checksum_selector2_rust.py
+Ran 6 tests in 2.883s
+OK
+
+test_clearinghouse_field_58_115.py
+Ran 16 tests in 0.968s
+OK
+
+test_clearinghouse_fields_115.py
+Ran 13 tests in 0.819s
+OK
+
+test_clearinghouse_user_states_115.py
+Ran 12 tests in 0.952s
+OK
+
+test_counter_height_invariant_115.py
+Ran 16 tests in 9.488s
+OK
+
+test_ctr_flag_setter_115.py
+Ran 13 tests in 3.815s
+OK
+
+test_daycount115_rust.py
+Ran 6 tests in 63.189s
+OK
+
+test_daycount115_static.py
+28 passed in 0.50s
+
+test_deps_pc_serialize_115.py
+Ran 5 tests in 13.829s
+OK
+
+test_digest_quorum_entry_builder_115.py
+Ran 14 tests in 3.540s
+OK
+
+test_digest_quorum_store_115.py
+Ran 13 tests in 7.574s
+OK
+
+test_engine_tag_counter_115.py
+Ran 13 tests in 5.046s
+OK
+
+test_exchange_misc_offsets_115.py
+Ran 13 tests in 5.087s
+OK
+
+test_exchange_misc_readers_115.py
+Ran 16 tests in 3.818s
+OK
+
+test_exchange_msc_fields_115.py
+Ran 13 tests in 3.102s
+OK
+
+test_fast_abci_engine_115.py
+Ran 17 tests in 2.400s
+OK
+
+test_fast_height_115.py
+Ran 13 tests in 3.857s
+OK
+
+test_field_i_stop_kind_115.py
+Ran 16 tests in 1.904s
+OK
+
+test_first_party_byte_census_115.py
+Ran 13 tests in 56.914s
+OK
+
+test_foundation_b_ring_search_115.py
+Ran 3 tests in 0.309s
+OK
+
+test_foundation_b_tagged_search_115.py
+Ran 3 tests in 0.417s
+OK
+
+test_foundation_b_wide_search_115.py
+Ran 3 tests in 0.479s
+OK
+
+test_framer_writer_names_115.py
+Ran 14 tests in 7.745s
+OK
+
+test_freeze_snapshot_115.py
+Ran 24 tests in 3.593s
+OK
+
+test_gas_auction_price.py
+Ran 4 tests in 0.000s
+OK
+
+test_gossip_response_record.py
+Ran 1 test in 0.003s
+OK
+
+test_gossip_rpc_request.py
+Ran 1 test in 0.002s
+OK
+
+test_gossip_rpc_request_115.py
+Ran 15 tests in 4.690s
+OK
+
+test_hardfork_hashes_115.py
+Ran 13 tests in 3.832s
+OK
+
+test_hardfork_hashes_receiver_115.py
+Ran 12 tests in 5.951s
+OK
+
+test_hash_signature_tracker_cap_115.py
+Ran 12 tests in 2.894s
+OK
+
+test_hash_signature_tracker_record_115.py
+Ran 13 tests in 3.057s
+OK
+
+test_height_advance_115.py
+Ran 14 tests in 8.310s
+OK
+
+test_hourly_line_framing_115.py
+Ran 5 tests in 0.002s
+OK
+
+test_hyperliquid_data_files_115.py
+Ran 12 tests in 5.705s
+OK
+
+test_info_request_timing_115.py
+Ran 14 tests in 2.328s
+OK
+
+test_info_user_ip_future_115.py
+Ran 15 tests in 3.149s
+OK
+
+test_join_initial_state_await_115.py
+Ran 15 tests in 5.068s
+OK
+
+test_keepalive_source115.py
+Ran 14 tests in 78.620s
+OK
+
+test_l1_hash_map_115.py
+Ran 14 tests in 11.388s
+OK
+
+test_limit_writers_static.py
+Ran 16 tests in 15.763s
+OK
+
+test_line_framer_census_115.py
+Ran 13 tests in 5.165s
+OK
+
+test_line_writer_consumer_115.py
+Ran 14 tests in 4.684s
+OK
+
+test_line_writer_owners_115.py
+Ran 14 tests in 1.654s
+OK
+
+test_linked_abci_state_115.py
+Ran 18 tests in 2.888s
+OK
+
+test_locus_msc_fields_115.py
+Ran 13 tests in 2.601s
+OK
+
+test_lu_sleep_callers_115.py
+Ran 14 tests in 3.922s
+OK
+
+test_lu_unfold_channel_115.py
+Ran 15 tests in 6.435s
+OK
+
+test_lu_unfold_state_115.py
+Ran 13 tests in 1.141s
+OK
+
+test_mempool_txs_record_115.py
+Ran 14 tests in 3.141s
+OK
+
+test_move_token_callers_115.py
+Ran 13 tests in 7.521s
+OK
+
+test_move_token_leg_115.py
+Ran 13 tests in 2.414s
+OK
+
+test_move_token_paired_sites_115.py
+Ran 13 tests in 6.694s
+OK
+
+test_newline_requests115_rust.py
+Ran 7 tests in 11.950s
+OK
+
+test_node115_blst_threadpool.py
+Ran 12 tests in 20.812s
+OK
+
+test_node115_bookflags_signed_entry.py
+Ran 5 tests in 1.826s
+OK
+
+test_node115_cli_common_settings.py
+Ran 17 tests in 3.068s
+OK
+
+test_node115_cli_option_registration.py
+Ran 24 tests in 6.630s
+OK
+
+test_node115_cli_output_config.py
+Ran 11 tests in 15.192s
+OK
+
+test_node115_four_limb_carry.py
+Ran 13 tests in 1.390s
+OK
+
+test_node115_gated_byte_consume.py
+Ran 12 tests in 1.422s
+OK
+
+test_node115_lu_blockreg.py
+Ran 11 tests in 11.466s
+OK
+
+test_node115_lu_central_flush.py
+Ran 10 tests in 0.044s
+OK
+
+test_node115_lu_classsearch.py
+Ran 11 tests in 4.703s
+OK
+
+test_node115_lu_completion_callers.py
+Ran 8 tests in 0.477s
+OK
+
+test_node115_lu_consume.py
+Ran 11 tests in 5.702s
+OK
+
+test_node115_lu_f64_scaling.py
+Ran 6 tests in 3.093s
+OK
+
+test_node115_lu_gate.py
+Ran 12 tests in 1.625s
+OK
+
+test_node115_lu_giveback.py
+Ran 11 tests in 0.276s
+OK
+
+test_node115_lu_giveback_drivers.py
+Ran 15 tests in 10.424s
+OK
+
+test_node115_lu_grant_callers.py
+Ran 7 tests in 4.350s
+OK
+
+test_node115_lu_grant_wake.py
+Ran 7 tests in 3.585s
+OK
+
+test_node115_lu_handon.py
+Ran 10 tests in 0.741s
+OK
+
+test_node115_lu_leaf_rebalance.py
+Ran 8 tests in 2.270s
+OK
+
+test_node115_lu_merge_redistribute.py
+Ran 8 tests in 10.257s
+OK
+
+test_node115_lu_opt_groups16_20_leaves.py
+Ran 1 test in 0.006s
+OK
+
+test_node115_lu_opt_groups21_25_leaves.py
+Ran 1 test in 0.005s
+OK
+
+test_node115_lu_opt_groups26_30_leaves.py
+Ran 1 test in 0.005s
+OK
+
+test_node115_lu_opt_groups31_35_leaves.py
+Ran 1 test in 0.007s
+OK
+
+test_node115_lu_opt_groups37_41_leaves.py
+Ran 1 test in 0.006s
+OK
+
+test_node115_lu_opt_groups42_46_leaves.py
+Ran 1 test in 0.005s
+OK
+
+test_node115_lu_opt_groups47_51_53_54_55_leaves.py
+Ran 1 test in 0.008s
+OK
+
+test_node115_lu_opt_groups61_64_leaves.py
+8 passed in 6.74s
+
+test_node115_lu_opt_hpa_leaves_bin_tails.py
+Ran 1 test in 0.000s
+OK
+
+test_node115_lu_opt_hpa_sec_leaves.py
+Ran 1 test in 0.000s
+OK
+
+test_node115_lu_opt_leaves_bin_cleanup.py
+Ran 1 test in 0.000s
+OK
+
+test_node115_lu_slotfind.py
+Ran 12 tests in 2.111s
+OK
+
+test_node115_lu_tag_meaning.py
+Ran 7 tests in 4.198s
+OK
+
+test_node115_lu_timeout_handler.py
+Ran 9 tests in 1.024s
+OK
+
+test_node115_lu_vtable_consumers.py
+Ran 7 tests in 3.769s
+OK
+
+test_node115_lu_workers.py
+Ran 8 tests in 9.211s
+OK
+
+test_node115_mutexes_reset.py
+Ran 11 tests in 8.948s
+OK
+
+test_node115_record_insertion.py
+Ran 18 tests in 3.938s
+OK
+
+test_node115_ring_ranges.py
+Ran 26 tests in 3.653s
+OK
+
+test_node115_slice20_equal.py
+Ran 19 tests in 5.539s
+OK
+
+test_node115_worker_completion.py
+Ran 14 tests in 117.408s
+OK
+
+test_nonvalidator_catchup_115.py
+Ran 13 tests in 2.500s
+OK
+
+test_numeric_selector115_rust.py
+Ran 7 tests in 16.349s
+OK
+
+test_numeric_selector_static.py
+Ran 11 tests in 33.457s
+OK
+
+test_observer_day_field_sites_115.py
+Ran 13 tests in 3.004s
+OK
+
+test_observer_day_totals_115.py
+Ran 17 tests in 4.130s
+OK
+
+test_observer_value_range_115.py
+Ran 15 tests in 2.771s
+OK
+
+test_output_flags_115.py
+Ran 13 tests in 1.838s
+OK
+
+test_output_flags_origin_115.py
+Ran 14 tests in 2.648s
+OK
+
+test_output_flags_path_115.py
+Ran 12 tests in 0.763s
+OK
+
+test_output_setter_consumers_115.py
+Ran 14 tests in 2.141s
+OK
+
+test_output_setter_state_115.py
+Ran 15 tests in 0.613s
+OK
+
+test_packed_word_step115_rust.py
+Ran 6 tests in 3.364s
+OK
+
+test_parent_mode_bytes_115.py
+Ran 13 tests in 3.300s
+OK
+
+test_periodic_state_path_115.py
+Ran 16 tests in 3.545s
+OK
+
+test_priority_three115_rust.py
+Ran 7 tests in 19.390s
+OK
+
+test_re011_storage_key_suffix115.py
+Ran 9 tests in 0.418s
+OK
+
+test_replica_cmds_last_height_115.py
+Ran 12 tests in 3.176s
+OK
+
+test_replica_cmds_line_count_115.py
+Ran 15 tests in 2.538s
+OK
+
+test_request_rate_limiter_observer_115.py
+Ran 14 tests in 4.698s
+OK
+
+test_risk_mark_clear_115.py
+Ran 5 tests in 25.160s
+OK
+
+test_simulate_panic_height_115.py
+Ran 13 tests in 4.348s
+OK
+
+test_simulate_panic_source_115.py
+Ran 14 tests in 3.448s
+OK
+
+test_slow_abci_apply_115.py
+Ran 14 tests in 4.529s
+OK
+
+test_slow_abci_apply_block_115.py
+Ran 12 tests in 3.064s
+OK
+
+test_slow_abci_block_sender_115.py
+Ran 13 tests in 2.969s
+OK
+
+test_slow_abci_driver_recv_115.py
+Ran 13 tests in 3.013s
+OK
+
+test_slow_abci_engine_115.py
+Ran 14 tests in 6.178s
+OK
+
+test_slow_abci_runner_poll_115.py
+Ran 12 tests in 3.822s
+OK
+
+test_startup_check_flag_115.py
+Ran 15 tests in 3.337s
+OK
+
+test_startup_initial_box_115.py
+Ran 12 tests in 1.227s
+OK
+
+test_step_l1_hash_115.py
+Ran 13 tests in 6.524s
+OK
+
+test_tcp_write_progress115.py
+Ran 8 tests in 3.005s
+OK
+
+test_third_step_caller_115.py
+Ran 13 tests in 7.683s
+OK
+
+test_user_state_items_115.py
+Ran 12 tests in 0.723s
+OK
+
+test_user_state_long_names_115.py
+Ran 12 tests in 3.107s
+OK
+
+test_user_state_value_115.py
+Ran 15 tests in 0.721s
+OK
+
+test_verify_peer_115.py
+Ran 14 tests in 1.638s
+OK
+
+test_visor_abci_state_115.py
+Ran 15 tests in 3.631s
+OK
+
+test_visor_abci_states_log_115.py
+Ran 17 tests in 3.358s
+OK
+
+Isolated unittest discovery: 15 files attempted; 0 failed.
+Isolated unittest discovery: 15 files attempted; 0 failed.
+Isolated unittest discovery: 16 files attempted; 0 failed.
+Isolated unittest discovery: 16 files attempted; 0 failed.
+Isolated unittest discovery: 16 files attempted; 0 failed.
+Isolated unittest discovery: 16 files attempted; 0 failed.
+Isolated unittest discovery: 15 files attempted; 0 failed.
+Isolated unittest discovery: 15 files attempted; 0 failed.
+Isolated unittest discovery: 15 files attempted; 0 failed.
+Isolated unittest discovery: 15 files attempted; 0 failed.
+Isolated unittest discovery: 15 files attempted; 0 failed.
+
+research/work-items/RE-012-write-progress-115/rust-validation.json
+changed fields: checker_sha256, compiler_sha256, compiler_version
+
+research/work-items/RE-014-checksum-selector2-115/rust-validation.json
+changed fields: checker_source_sha256, dependencies_sha256, seconds
+
+research/work-items/RE-014-daycount-date-115/rust-validation.json
+changed fields: checker_source_sha256, evaluator_source_sha256, native_binder_sha256, seconds
+
+research/work-items/RE-014-newline-requests-rust-115/rust-validation.json
+changed fields: checker_sha256, shared_engine_sha256
+
+research/work-items/RE-014-numeric-byte-policy-115/rust-validation.json
+changed fields: checker_sha256, shared_engine_sha256
+
+research/work-items/RE-014-packed-word-step-rust-115/rust-validation.json
+changed fields: checker_sha256, shared_engine_sha256
+
+research/work-items/RE-014-priority-three-115/rust-validation.json
+changed fields: checker_sha256, native_model_sha256, shared_engine_sha256

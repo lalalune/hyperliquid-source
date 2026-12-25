@@ -51,17 +51,13 @@ GROUP_SUM = 0x5F6C300
 LEAF = 0x5DA4DE0
 
 _MASK64 = (1 << 64) - 1
+MAX_STRING_SIZE = 0x3FFFFFFFFFFFFFFF
 
 
 def _exact(value, bits, name):
     if type(value) is not int:
         raise ValueError(f"{name} must be an exact {bits}-bit integer")
     return value & ((1 << bits) - 1)
-
-
-def _wrap_signed(value):
-    value = _exact(value, 64, "value")
-    return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _signed32(value):
@@ -100,7 +96,9 @@ def leaf_sum(group):
     in turn and jumps back to add only when it is non-null; a null
     pointer falls through to the return, so the sum covers the leading
     non-null run and stops at the first null. The result wraps at 64
-    bits, exactly like the native add loop.
+    bits, exactly like the native add loop, and is unsigned: the getter
+    sends a sum with bit 63 set through the unsigned conversion
+    (0x5eecd09..0x5eecd27).
     """
     total = 0
     for element in _elements(group):
@@ -108,8 +106,8 @@ def leaf_sum(group):
             break
         if type(element) is not dict:
             raise ValueError("element must be an exact dict")
-        total = _wrap_signed(total + _exact(
-            _exact_field(element, "size_field"), 64, "size_field"))
+        total = (total + _exact(
+            _exact_field(element, "size_field"), 64, "size_field")) & _MASK64
     return total
 
 
@@ -129,15 +127,36 @@ def level_line(index, group):
                                  size_mb)
 
 
-def format_levels(count, groups):
-    """The getter 0x5eecbb0: header plus one line per level.
+def _append_checked(out, cur_len, chunk):
+    """Model basic_string::_M_append with the 0x3fffffffffffffff guard
+    at 0x5eecc35..0x5eecc4b and 0x5eeccc4..0x5eecce1."""
+    chunk_len = len(chunk.encode("utf-8"))
+    if MAX_STRING_SIZE - cur_len < chunk_len:
+        raise OverflowError("basic_string::append")
+    return out + chunk, cur_len + chunk_len
+
+
+def format_levels(count, groups, out="", out_len=None):
+    """The getter 0x5eecbb0: append header plus one line per level to `*out`.
 
     `count` is the signed 32-bit bound at [outer + 0x778]; `groups`
-    is the level array at [sub + 0xad8]. A non-positive count yields
-    the header alone. A missing group raises IndexError, mirroring
-    the native code's unchecked array access without inventing data.
+    is the level array at [sub + 0xad8]. `out` is the caller's initial
+    output string (default `""`) and `out_len` overrides its starting
+    byte length for testing the `0x3fffffffffffffff` `_M_append` guard
+    (`0x5eecbb6`, `0x5eecc35..0x5eecc3f`, `0x5eeccc4..0x5eeccce`,
+    `0x5eecd5a..0x5eecd74`). A non-positive count appends the header
+    alone. A missing group raises IndexError, mirroring the native
+    code's unchecked array access without inventing data.
     """
-    out = HEADER
+    if type(out) is not str:
+        raise ValueError("out must be an exact str")
+    if out_len is None:
+        cur_len = len(out.encode("utf-8"))
+    else:
+        if type(out_len) is not int or not (0 <= out_len <= MAX_STRING_SIZE):
+            raise ValueError("out_len must be an exact int in 0..MAX_STRING_SIZE")
+        cur_len = out_len
+    out, cur_len = _append_checked(out, cur_len, HEADER)
     # mov 0x778(%r14),%edi; test %edi,%edi; jle -- the bound is a
     # signed 32-bit read, and the loop compares %ebx against it.
     count = _signed32(count)
@@ -149,5 +168,6 @@ def format_levels(count, groups):
         # instead of as the level array at [sub + 0xad8].
         raise ValueError("groups must be an exact list/tuple")
     for i in range(count):
-        out += level_line(i, groups[i])
+        line = level_line(i, groups[i])
+        out, cur_len = _append_checked(out, cur_len, line)
     return out

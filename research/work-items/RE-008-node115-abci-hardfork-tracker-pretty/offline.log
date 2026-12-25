@@ -1,0 +1,87 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ python3 research/work-items/RE-008-node115-abci-hardfork-tracker-pretty/verify.py
+Location 64bcba8: serde_json/src/ser.rs:2022:9
+Location 64bcba8: serde_json/src/ser.rs:2022:9
+Location 64a1eb8: serde_json/src/ser.rs:664:42
+Location 64bcba8: serde_json/src/ser.rs:2022:9
+Location 64a1eb8: serde_json/src/ser.rs:664:42
+Location 64bcba8: serde_json/src/ser.rs:2022:9
+hf_a     5af9cf0..5af9e01  273 bytes, raw equal 241, relocation bytes 36, equal outside them 237
+hf_b     5af9e10..5af9f21  273 bytes, raw equal 241, relocation bytes 36, equal outside them 237
+hst_a    5af9660..5af988d  557 bytes, raw equal 481, relocation bytes 84, equal outside them 473
+hst_b    5af9890..5af9abd  557 bytes, raw equal 480, relocation bytes 84, equal outside them 473
+OK: 4 windows, 1660 bytes
+
+$ python3 research/work-items/RE-008-node115-abci-hardfork-tracker-pretty/verify.py --control
+control hf_a: 276 bytes (target 273)
+control hf_b: 276 bytes (target 273)
+control hst_a: 560 bytes (target 557)
+control hst_b: 560 bytes (target 557)
+
+$ relocation fields resolved in records.json (offset, kind, symbol -> node 115 target)
+node115-abci-hardfork-tracker-pretty-5af9cf0 {'bytes': 273, 'raw_equal_bytes': 241, 'relocation_bytes': 36, 'equal_non_relocation_bytes': 237}
+  +0x50 kind 2 anon.c372caa5182501fe99add0febd09b699.309.llvm.10819783408417083399 -> 0x93eafb
+  +0x62 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17h2c6718f2e6fc62b8E -> 0x5072220
+  +0x78 kind 2 anon.c372caa5182501fe99add0febd09b699.310.llvm.10819783408417083399 -> 0x93e6fc
+  +0x8a kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17h39945d2373e3b748E -> 0x5086fa0
+  +0xb0 kind 4 _ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h96f41696b31 -> 0x5b56530
+  +0xcc kind 9 _ZN10serde_json5error5Error6syntax17h57700d4bd44580ebE -> 0x5c54800
+  +0xf4 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h232eddfe2137c152E.llvm.10819783408417 -> 0x5963a10
+  +0x107 kind 2 anon.c372caa5182501fe99add0febd09b699.344.llvm.10819783408417083399 -> 0x64bcba8
+  +0x10d kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+node115-abci-hardfork-tracker-pretty-5af9e10 {'bytes': 273, 'raw_equal_bytes': 241, 'relocation_bytes': 36, 'equal_non_relocation_bytes': 237}
+  +0x50 kind 2 anon.c372caa5182501fe99add0febd09b699.309.llvm.10819783408417083399 -> 0x93eafb
+  +0x62 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17h2c6718f2e6fc62b8E -> 0x5072220
+  +0x78 kind 2 anon.c372caa5182501fe99add0febd09b699.310.llvm.10819783408417083399 -> 0x93e6fc
+  +0x8a kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17h39945d2373e3b748E -> 0x5086fa0
+  +0xb0 kind 4 _ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h96f41696b31 -> 0x5b56530
+  +0xcc kind 9 _ZN10serde_json5error5Error6syntax17h57700d4bd44580ebE -> 0x5c54800
+  +0xf4 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h232eddfe2137c152E.llvm.10819783408417 -> 0x5963a10
+  +0x107 kind 2 anon.c372caa5182501fe99add0febd09b699.344.llvm.10819783408417083399 -> 0x64bcba8
+  +0x10d kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+node115-abci-hardfork-tracker-pretty-5af9660 {'bytes': 557, 'raw_equal_bytes': 481, 'relocation_bytes': 84, 'equal_non_relocation_bytes': 473}
+  +0x50 kind 2 anon.c372caa5182501fe99add0febd09b699.311.llvm.10819783408417083399 -> 0x93e8f6
+  +0x5f kind 4 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17 -> 0x510d230
+  +0xa3 kind 4 _ZN84_$LT$staking_json_pretty..VoteTrackerInner$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h445c6b35 -> 0x5371160
+  +0xbc kind 2 anon.c372caa5182501fe99add0febd09b699.312.llvm.10819783408417083399 -> 0x93e8fd
+  +0xcb kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17h64435ed82d059ba5E -> 0x508bb70
+  +0xed kind 2 anon.c372caa5182501fe99add0febd09b699.313.llvm.10819783408417083399 -> 0x93e900
+  +0xfc kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17h59ab148f0bafb498E -> 0x507d670
+  +0x11b kind 2 anon.c372caa5182501fe99add0febd09b699.314.llvm.10819783408417083399 -> 0x93e915
+  +0x12a kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17he468dd58e95a2007E -> 0x509f630
+  +0x144 kind 2 anon.c372caa5182501fe99add0febd09b699.315.llvm.10819783408417083399 -> 0x93e918
+  +0x153 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17ha583ad1ae3fb6360E -> 0x5091d50
+  +0x16c kind 4 _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fi -> 0x5b67ad0
+  +0x192 kind 4 _ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h96f41696b31 -> 0x5b56530
+  +0x1ae kind 9 _ZN10serde_json5error5Error6syntax17h57700d4bd44580ebE -> 0x5c54800
+  +0x1d6 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h232eddfe2137c152E.llvm.10819783408417 -> 0x5963a10
+  +0x1e9 kind 2 anon.55db59c61c8c9db294a2e721a745c10b.6.llvm.3718825219101314205 -> 0x91c251
+  +0x1f0 kind 2 anon.55db59c61c8c9db294a2e721a745c10b.14.llvm.3718825219101314205 -> 0x64a1eb8
+  +0x1fb kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60
+  +0x213 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h232eddfe2137c152E.llvm.10819783408417 -> 0x5963a10
+  +0x223 kind 2 anon.c372caa5182501fe99add0febd09b699.344.llvm.10819783408417083399 -> 0x64bcba8
+  +0x229 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0
+node115-abci-hardfork-tracker-pretty-5af9890 {'bytes': 557, 'raw_equal_bytes': 480, 'relocation_bytes': 84, 'equal_non_relocation_bytes': 473}
+  +0x50 kind 2 anon.c372caa5182501fe99add0febd09b699.311.llvm.10819783408417083399 -> 0x93e8f6
+  +0x5f kind 4 _ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17 -> 0x510d230
+  +0xa3 kind 4 _ZN84_$LT$staking_json_pretty..VoteTrackerInner$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h445c6b35 -> 0x5371410
+  +0xbc kind 2 anon.c372caa5182501fe99add0febd09b699.312.llvm.10819783408417083399 -> 0x93e8fd
+  +0xcb kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17h64435ed82d059ba5E -> 0x5092760
+  +0xed kind 2 anon.c372caa5182501fe99add0febd09b699.313.llvm.10819783408417083399 -> 0x93e900
+  +0xfc kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17h59ab148f0bafb498E -> 0x507d670
+  +0x11b kind 2 anon.c372caa5182501fe99add0febd09b699.314.llvm.10819783408417083399 -> 0x93e915
+  +0x12a kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17he468dd58e95a2007E -> 0x509f630
+  +0x144 kind 2 anon.c372caa5182501fe99add0febd09b699.315.llvm.10819783408417083399 -> 0x93e918
+  +0x153 kind 4 _ZN10serde_core3ser12SerializeMap15serialize_entry17ha583ad1ae3fb6360E -> 0x5091d50
+  +0x16c kind 4 _ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fi -> 0x5b676d0
+  +0x192 kind 4 _ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h96f41696b31 -> 0x5b56530
+  +0x1ae kind 9 _ZN10serde_json5error5Error6syntax17h57700d4bd44580ebE -> 0x5c54800
+  +0x1d6 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h232eddfe2137c152E.llvm.10819783408417 -> 0x5963a10
+  +0x1e9 kind 2 anon.55db59c61c8c9db294a2e721a745c10b.6.llvm.3718825219101314205 -> 0x91c251
+  +0x1f0 kind 2 anon.55db59c61c8c9db294a2e721a745c10b.14.llvm.3718825219101314205 -> 0x64a1eb8
+  +0x1fb kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic -> 0x1680e60
+  +0x213 kind 4 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h232eddfe2137c152E.llvm.10819783408417 -> 0x5963a10
+  +0x223 kind 2 anon.c372caa5182501fe99add0febd09b699.344.llvm.10819783408417083399 -> 0x64bcba8
+  +0x229 kind 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow -> 0x1681da0

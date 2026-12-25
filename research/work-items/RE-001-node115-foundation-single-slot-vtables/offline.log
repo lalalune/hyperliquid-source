@@ -1,0 +1,68 @@
+$ python3 research/work-items/RE-001-node115-foundation-single-slot-vtables/vtables.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ours.elf fe1b24a6ae1cbf696a9d9aff89a34f6bf7460b7b54a3930dfae3e63bad8f37f6
+rebuilt Debug 0 1 Local _RNvXCsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB2_5LocalNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+rebuilt Debug 1 1 bool _RNvXsf_NtCsgEmfK2I1SDS_4core3fmtbNtB5_5Debug3fmt
+rebuilt Debug 8 8 &Local _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRNtCsjykPoJZ5vRp_30foundation_single_slot_vtables5LocalNtB6_5Debug3fmtBy_
+rebuilt Debug 16 8 &str _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtReNtB6_5Debug3fmtCsjykPoJZ5vRp_30foundation_single_slot_vtables
+rebuilt Debug 24 8 L24 ([u64; 3]) _RNvXs_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB4_3L24NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+rebuilt Debug 32 8 L32 ([u64; 4]) _RNvXs0_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L32NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+rebuilt Debug 56 8 L56 ([u64; 7]) _RNvXs1_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L56NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+rebuilt Debug 64 8 L64 ([u64; 8]) _RNvXs2_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3L64NtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt
+rebuilt Expected 0 1 Zst _RNvXs4_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_3ZstNtNtCsaZPpxMUwaTX_10serde_core2de8Expected3fmt
+rebuilt Expected 8 8 ExpectedSeq(usize) _RNvXs3_CsjykPoJZ5vRp_30foundation_single_slot_vtablesNtB5_11ExpectedSeqNtNtCsaZPpxMUwaTX_10serde_core2de8Expected3fmt
+rebuilt Expected 16 8 &str _RNvXs0_NtCsaZPpxMUwaTX_10serde_core2deReNtB5_8Expected3fmt
+0x63f8e60 0x14bb880 Debug    foundation/rust-core       words [0, 1, 1] dyn {'24': '0x14bb880'} as bool slot node115-thinlto-14bb880
+0x63fc310 0x15ea2d0 Debug    foundation/rust-core       words [0, 8, 8] dyn {'24': '0x15ea2d0'} as &Local slot node115-rsc-15ea2d0
+0x63fc330 0x15eb8d0 Debug    foundation/rust-core       words [0, 16, 8] dyn {'24': '0x15eb8d0'} as &str slot node115-alt-seq-tuples-w2-15eb8d0
+0x63fd8f0 0x5bb78e0 Debug    foundation/vendored-crates words [0, 32, 8] dyn {'24': '0x5bb78e0'} as L32 ([u64; 4]) slot node115-primitive-types-5bb78e0
+0x63fddf8 0x1551df0 Debug    foundation                 words [0, 32, 8] dyn {'24': '0x1551df0'} as L32 ([u64; 4]) slot node115-fp-lock-name-1551df0
+0x63fde18 0x15ea2d0 Debug    foundation/rust-core       words [0, 8, 8] dyn {'24': '0x15ea2d0'} as &Local slot node115-rsc-15ea2d0
+0x63fde50 0x1500880 Debug    foundation                 words [0, 8, 8] dyn {'24': '0x1500880'} as &Local slot node115-fp-w4-1500880
+0x63fde70 0x15eb8d0 Debug    foundation/rust-core       words [0, 16, 8] dyn {'24': '0x15eb8d0'} as &str slot node115-alt-seq-tuples-w2-15eb8d0
+0x63fdf88 0x15509f0 Debug    foundation/rust-core       words [0, 64, 8] dyn {'24': '0x15509f0'} as L64 ([u64; 8]) slot node115-lock-diagnostic-15509f0
+0x63fdfc8 0x1552350 Debug    foundation                 words [0, 56, 8] dyn {'24': '0x1552350'} as L56 ([u64; 7]) slot node115-fp-w4-1552350
+0x6433100 0x241ec10 Debug    foundation/rust-core       words [0, 8, 8] dyn {'24': '0x241ec10'} as &Local slot node115-w4-thinlto-rust-core-241ec10
+0x6433120 0x25eb0d0 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x25eb0d0'} as &Local slot node115-fp-w4-25eb0d0
+0x6433140 0x241ff40 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x241ff40'} as &Local slot node115-fp-w4-241ff40
+0x6433160 0x292c660 Debug    consensus                  words [0, 8, 8] dyn {'24': '0x292c660'} as &Local slot node115-fp-w6-consensus-292c660
+0x64331a0 0x2d488f0 Debug    foundation/rust-core       words [0, 8, 8] dyn {'24': '0x2d488f0'} as &Local slot node115-residual-map-debug-2d488f0
+0x64331c0 0x26a0640 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x26a0640'} as &Local slot node115-fp-w4-26a0640
+0x64331e0 0x241e670 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x241e670'} as &Local slot node115-fp-w4-241e670
+0x6433280 0x27725c0 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x27725c0'} as &Local slot node115-fp-w4-27725c0
+0x6433380 0x25eae10 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x25eae10'} as &Local slot node115-fp-w4-25eae10
+0x64333c0 0x241f9e0 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x241f9e0'} as &Local slot node115-fp-dbg-w1-orderbook-241f9e0
+0x643b5b0 0x24a77c0 Debug    foundation/rust-core       words [0, 16, 8] dyn {'24': '0x24a77c0'} as &str slot node115-alt-seq-tuples-w2-24a77c0
+0x6444038 0x1551df0 Debug    foundation                 words [0, 32, 8] dyn {'24': '0x1551df0'} as L32 ([u64; 4]) slot node115-fp-lock-name-1551df0
+0x6444058 0x24a7490 Debug    foundation/rust-core       words [0, 8, 8] dyn {'24': '0x24a7490'} as &Local slot node115-rsc-24a7490
+0x64442a8 0x24a77c0 Debug    foundation/rust-core       words [0, 16, 8] dyn {'24': '0x24a77c0'} as &str slot node115-alt-seq-tuples-w2-24a77c0
+0x6444d98 0x29f7c10 Debug    foundation/rust-core       words [0, 64, 8] dyn {'24': '0x29f7c10'} as L64 ([u64; 8]) slot node115-lock-diagnostic-29f7c10
+0x6444dd8 0x2a010a0 Debug    foundation                 words [0, 56, 8] dyn {'24': '0x2a010a0'} as L56 ([u64; 7]) slot node115-fp-w4-2a010a0
+0x6450380 0x5bb78e0 Debug    foundation/vendored-crates words [0, 32, 8] dyn {'24': '0x5bb78e0'} as L32 ([u64; 4]) slot node115-primitive-types-5bb78e0
+0x6480000 0x46dddd0 Expected action-wire                words [0, 0, 1] dyn {'24': '0x46dddd0'} as Zst slot node115-fp-dbg-w1-action-wire-46dddd0
+0x6496618 0x1551df0 Debug    foundation                 words [0, 32, 8] dyn {'24': '0x1551df0'} as L32 ([u64; 4]) slot node115-fp-lock-name-1551df0
+0x6496638 0x47733b0 Debug    foundation/rust-core       words [0, 8, 8] dyn {'24': '0x47733b0'} as &Local slot node115-admission-diagnostics-47733b0
+0x6496658 0x47732d0 Debug    foundation                 words [0, 8, 8] dyn {'24': '0x47732d0'} as &Local slot node115-fp-w4-47732d0
+0x64966b8 0x47756d0 Debug    foundation                 words [0, 24, 8] dyn {'24': '0x47756d0'} as L24 ([u64; 3]) slot node115-fp-w4-47756d0
+0x6496b98 0x47753a0 Debug    foundation/rust-core       words [0, 64, 8] dyn {'24': '0x47753a0'} as L64 ([u64; 8]) slot node115-lock-diagnostic-47753a0
+0x6496bd8 0x47755f0 Debug    foundation                 words [0, 56, 8] dyn {'24': '0x47755f0'} as L56 ([u64; 7]) slot node115-fp-w4-47755f0
+0x649fad0 0x1551df0 Debug    foundation                 words [0, 32, 8] dyn {'24': '0x1551df0'} as L32 ([u64; 4]) slot node115-fp-lock-name-1551df0
+0x649faf0 0x56162e0 Debug    foundation/rust-core       words [0, 8, 8] dyn {'24': '0x56162e0'} as &Local slot node115-rsc-56162e0
+0x649fc90 0x5bb78e0 Debug    foundation/vendored-crates words [0, 32, 8] dyn {'24': '0x5bb78e0'} as L32 ([u64; 4]) slot node115-primitive-types-5bb78e0
+0x649fdb8 0x4fb03d0 Debug    foundation/rust-core       words [0, 64, 8] dyn {'24': '0x4fb03d0'} as L64 ([u64; 8]) slot node115-lock-diagnostic-4fb03d0
+0x649fdf8 0x4fb3800 Debug    foundation                 words [0, 56, 8] dyn {'24': '0x4fb3800'} as L56 ([u64; 7]) slot node115-fp-w4-4fb3800
+0x64a15b0 0x5941950 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x5941950'} as &Local slot node115-fp-dbg-w1-orderbook-5941950
+0x64a15d0 0x5940ce0 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x5940ce0'} as &Local slot node115-fp-dbg-w1-orderbook-5940ce0
+0x64a1630 0x53d5360 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x53d5360'} as &Local slot node115-fp-w4-53d5360
+0x64a1690 0x5941120 Debug    foundation/rust-core       words [0, 8, 8] dyn {'24': '0x5941120'} as &Local slot node115-w4-thinlto-rust-core-5941120
+0x64a16b0 0x51acdf0 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x51acdf0'} as &Local slot node115-fp-w4-51acdf0
+0x64a16f0 0x53d52c0 Debug    staking                    words [0, 8, 8] dyn {'24': '0x53d52c0'} as &Local slot node115-fp-w6-staking-53d52c0
+0x64a1730 0x4d99fa0 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x4d99fa0'} as &Local slot node115-fp-w4-4d99fa0
+0x64a1750 0x51ad0b0 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x51ad0b0'} as &Local slot node115-fp-w4-51ad0b0
+0x64a1790 0x51ac880 Debug    orderbook                  words [0, 8, 8] dyn {'24': '0x51ac880'} as &Local slot node115-fp-w4-51ac880
+0x64a1810 0x4d99a50 Debug    foundation/rust-core       words [0, 8, 8] dyn {'24': '0x4d99a50'} as &Local slot node115-re006-csgpair-4d99a50
+0x64a8008 0x5bb78e0 Debug    foundation/vendored-crates words [0, 32, 8] dyn {'24': '0x5bb78e0'} as L32 ([u64; 4]) slot node115-primitive-types-5bb78e0
+0x64ba5d0 0x5bb78e0 Debug    foundation/vendored-crates words [0, 32, 8] dyn {'24': '0x5bb78e0'} as L32 ([u64; 4]) slot node115-primitive-types-5bb78e0
+refused 0x63ffe60 slot label names core::net AddrParseError (size 1) but the vtable size is 0
+owners action-wire=1 consensus=1 foundation=34 orderbook=14 staking=1
+vtables 51 header equal with registered slot 51 bytes 1632 refused 1

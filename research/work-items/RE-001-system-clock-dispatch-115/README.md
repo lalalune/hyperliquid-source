@@ -152,3 +152,17 @@ from `provenance/artifacts.json`).
 - The dispatcher `0x5fd46c0` internals (cited only) and the wrapper
   `0x5fd4c30`'s caller (no direct E8 caller binary-wide; reached through
   a function-pointer table, as in #4402).
+
+## Correction: old-control release, empty message, null manager
+
+- `fn-5fd4080.objdump.txt`: `5fd41bf: mov 0x8(%rcx),%rdi` loads the slot's old
+  control block, `5fd41c3: movups %xmm0,(%rcx)` installs the new pair, and
+  `5fd41d2: call 5d350c0` (`_M_release`) then releases the old block.
+- `fn-5fd4080.objdump.txt`: `5fd4348: mov 0x88(%rsp),%rax` /
+  `5fd435a: test %rax,%rax` test the factory string's length, so an empty
+  message takes the `"Could not load SystemClock"` arm.
+- `fn-5fd3d00.objdump.txt`: `5fd3e80: mov 0x50(%rsp),%rax` /
+  `5fd3e85: test %rax,%rax` / `5fd3e93: sub $0x10,%r14`: a matched record with
+  a null manager is not returned; the walk moves to the next library.
+- `dispatch()` and `lookup()` in `tools/system_clock_dispatch_115.py` now
+  follow all three paths.

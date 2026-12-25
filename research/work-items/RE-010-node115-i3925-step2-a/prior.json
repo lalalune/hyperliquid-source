@@ -1,0 +1,71 @@
+{
+  "id": "node115-fp-action-dispatch-sub_account_modify-2c03970",
+  "label": "SubAccountModify admission, optional name clone and child key dispatch",
+  "component": "action-dispatch",
+  "target": "node115",
+  "start": 46152048,
+  "end": 46153410,
+  "target_body_sha256": "e4a2be82a9959c28d391d7c794964b82cce9a916d3e6eced244b68e0b9492443",
+  "source": {
+    "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave1/placed.bin",
+    "encoding": "binary",
+    "offset": 1947,
+    "length": 1362,
+    "body_sha256": "10a206c9ef869443a46b1b27e4eacaed8e57f68c145c99fc616142966eec020c"
+  },
+  "source_kind": "first-party clean-room rebuild",
+  "boundary_basis": "Complete node #115 .text FDE and Rust ELF function section from RE-010-node115-sub-account-modify",
+  "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave1/comparison.json",
+  "relocations": {
+    "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave1/comparison.json",
+    "pointer": [
+      "records",
+      4,
+      "relocations"
+    ]
+  },
+  "prior_candidate": {
+    "id": "node115-fp-action-dispatch-sub_account_modify-2c03970",
+    "label": "SubAccountModify admission, optional name clone and child key dispatch",
+    "component": "action-dispatch",
+    "target": "node115",
+    "start": 46152048,
+    "end": 46153410,
+    "target_body_sha256": "e4a2be82a9959c28d391d7c794964b82cce9a916d3e6eced244b68e0b9492443",
+    "source": {
+      "path": "research/work-items/RE-010-i3924-action-dispatch-peer-relocations/placed.bin",
+      "encoding": "binary",
+      "offset": 5786,
+      "length": 1362,
+      "body_sha256": "b7dcef81b64f94c7a62853b20c429466ece27c9e31994a25161e4d75d508a47c"
+    },
+    "source_kind": "first-party clean-room rebuild",
+    "boundary_basis": "Complete node #115 .text FDE and Rust ELF function section from RE-010-node115-sub-account-modify",
+    "evidence": "research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json",
+    "relocations": {
+      "path": "research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json",
+      "pointer": [
+        "records",
+        6,
+        "relocations"
+      ]
+    },
+    "prior_candidate": {
+      "evidence": "research/work-items/RE-010-node115-sub-account-modify/records.json",
+      "source": {
+        "path": "research/work-items/RE-010-node115-sub-account-modify/rebuilt.hex",
+        "encoding": "hex",
+        "offset": 0,
+        "body_sha256": "0e7e82af0125c7cca20f457844c5c467d624cbcbf67316bf7a0203b87987d3d4"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-010-node115-sub-account-modify/records.json",
+        "pointer": [
+          "builds",
+          0,
+          "relocations"
+        ]
+      }
+    }
+  }
+}

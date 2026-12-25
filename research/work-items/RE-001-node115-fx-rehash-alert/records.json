@@ -1,0 +1,174 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "start": 22375600,
+   "end": 22377052,
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": "sysroot hashbrown 0.16.1 RawTable::reserve_rehash, rustc-hash 2.x FxBuildHasher inlined",
+   "layout": "(&str, u32) key, 56-byte value with a String, 80-byte buckets",
+   "probe_function": "2lk2a7",
+   "source_offset": 0,
+   "source_body_sha256": "e2587a81db95be460b35abd1ac9bedd04942f447bb95f9038d363368f3c2320f",
+   "target_body_sha256": "784c3933107b5f5465494b5ca9281d4f09043d4e6a5698ccd04e02f576692e33",
+   "bytes": 1452,
+   "equal_outside_operands": 1412,
+   "operands": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNCINvMs6_NtCs_9hashbrown3rawINtB8_8RawTableTTRemENtCs_2lk2V4EE14reserve_rehashNCINvNtBa_3map11make_hasherBS_BX_NtCs_10rustc_hash13FxBuildHasherE0E0BZ_",
+     "code": true
+    },
+    {
+     "offset": 146,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNvYNCINvMs6_NtCs_9hashbrown3rawINtBb_8RawTableTTRemENtCs_2lk2V4EE14reserve_rehashNCINvNtBd_3map11make_hasherBV_B10_NtCs_10rustc_hash13FxBuildHasherE0Es_0INtNtNtCs_4core3ops8function6FnOnceTOhEE9call_onceB12_",
+     "code": true
+    },
+    {
+     "offset": 161,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._RNvMsa_NtCs_9hashbrown3rawNtB5_13RawTableInner15rehash_in_place",
+     "code": true
+    },
+    {
+     "offset": 348,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 411,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memset"
+    },
+    {
+     "offset": 1389,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 1416,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1423,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "data": "00000000000000002a000000000000002500000028000000",
+     "path": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs"
+    },
+    {
+     "offset": 1434,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt"
+    },
+    {
+     "offset": 1448,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_5alloc5alloc18handle_alloc_error"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 139,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x155bf30",
+     "role": "function 0x155bf30"
+    },
+    {
+     "offset": 146,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x154d250",
+     "role": "function 0x154d250"
+    },
+    {
+     "offset": 161,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x1542df0",
+     "role": "call 0x1542df0"
+    },
+    {
+     "offset": 348,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "slot 0x6355830"
+    },
+    {
+     "offset": 411,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df750",
+     "role": "slot memset"
+    },
+    {
+     "offset": 1389,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4a0",
+     "role": "slot 0x635de30"
+    },
+    {
+     "offset": 1416,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x49bd80",
+     "role": "48617368207461626c65206361706163697479206f766572666c6f77"
+    },
+    {
+     "offset": 1423,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x641cc98",
+     "role": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs:37:40"
+    },
+    {
+     "offset": 1434,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df6b8",
+     "role": "slot 0x1680e80"
+    },
+    {
+     "offset": 1448,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df490",
+     "role": "slot 0x141e251"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "byte_flips_rejected": 1452,
+  "omitted_operands_rejected": 10
+ }
+}

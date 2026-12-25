@@ -1,0 +1,15 @@
+unwind 2aa5320 result padding
+unwind 2c901a0 result padding
+unwind 2abd370 result equal
+unwind 2ca1210 result equal
+unwind 2aa6250 result equal
+unwind 2abde10 result equal
+two offline builds per codegen-unit count with an empty CARGO_HOME: identical
+controls {"one_bit_flips_rejected": 2562, "structural_controls_rejected": 36}
+2aa5320 471 bytes, 410 raw-equal, 64 in relocation fields, retry
+2c901a0 471 bytes, 410 raw-equal, 64 in relocation fields, retry
+2abd370 645 bytes, 561 raw-equal, 92 in relocation fields, open
+2ca1210 645 bytes, 561 raw-equal, 92 in relocation fields, open
+2aa6250 437 bytes, 393 raw-equal, 48 in relocation fields, record
+2abde10 285 bytes, 258 raw-equal, 32 in relocation fields, fetch
+PASS 6 windows, 2954 bytes

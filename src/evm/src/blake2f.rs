@@ -14,6 +14,7 @@
 //! - Scaled table entry (`0x46a0eb0 -> 0x6493010` (`0x6492ff8 + 0x18`) `-> 0x5c16650`, divisor `10`).
 
 use crate::interpreter::PrecompileResult;
+use crate::precompile_error::PrecompileError;
 
 /// Exact required input length for EIP-152 BLAKE2F (`0x5c1665d`: `cmp rdx, 0xd5`).
 pub const BLAKE2F_INPUT_LEN: usize = 213;
@@ -90,7 +91,7 @@ pub fn blake2b_compress(rounds: u32, h: &mut [u64; 8], m: &[u64; 16], t: [u64; 2
 pub fn run_blake2f(input: &[u8], gas_limit: u64) -> PrecompileResult {
     // 1. Exact length check (0x5c1665d: cmp rdx, 0xd5).
     if input.len() != BLAKE2F_INPUT_LEN {
-        return PrecompileResult::Failed;
+        return PrecompileResult::Failed(Some(PrecompileError::Blake2WrongLength));
     }
 
     // 2. Round count & gas check BEFORE final-flag validation (0x5c16666..0x5c16679).
@@ -104,7 +105,7 @@ pub fn run_blake2f(input: &[u8], gas_limit: u64) -> PrecompileResult {
     let f = match input[212] {
         0 => false,
         1 => true,
-        _ => return PrecompileResult::Failed,
+        _ => return PrecompileResult::Failed(Some(PrecompileError::Blake2WrongFinalIndicatorFlag)),
     };
 
     let mut h = [0u64; 8];
@@ -182,15 +183,15 @@ mod tests {
     #[test]
     fn precedence_length_then_gas_then_flag() {
         // Length != 213 fails even with gas_limit == 0.
-        assert_eq!(run_blake2f(&[0u8; 212], 0), PrecompileResult::Failed);
-        assert_eq!(run_blake2f(&[0u8; 214], 0), PrecompileResult::Failed);
+        assert!(matches!(run_blake2f(&[0u8; 212], 0), PrecompileResult::Failed(Some(_))));
+        assert!(matches!(run_blake2f(&[0u8; 214], 0), PrecompileResult::Failed(Some(_))));
 
         // Underfunded input with invalid flag reports OutOfGas BEFORE flag check (0x5c1666a).
         let mut bad_flag = vec![0u8; 213];
         bad_flag[3] = 5; // rounds = 5
         bad_flag[212] = 2; // invalid final flag
         assert_eq!(run_blake2f(&bad_flag, 4), PrecompileResult::OutOfGas);
-        assert_eq!(run_blake2f(&bad_flag, 5), PrecompileResult::Failed);
+        assert!(matches!(run_blake2f(&bad_flag, 5), PrecompileResult::Failed(Some(_))));
 
         // Zero rounds with zero gas succeeds and yields IV ^ t ^ (f ? mask : 0).
         let zero_rounds = vec![0u8; 213];

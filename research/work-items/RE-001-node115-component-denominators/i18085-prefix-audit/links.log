@@ -1,0 +1,98 @@
+compiled body 1291343 b6630ad0594bd7097c490a9a554dac568ceb66dd0e0cccb683dae74d829a638a [['strings', ['74696d65']], ['symbol', '_ZN10serde_core2de5Error13unknown_field']]
+masks [{'offset': 20, 'width': 4, 'kind': 2, 'addend': -4}, {'offset': 30, 'width': 4, 'kind': 4, 'addend': -4}]
+node115-alt-action-deserialize-2888ab0 Deserialize for ScheduleCancelAction 0xd64388 9b379eaad71b4510401ffd3cb5002faf98116e5530f5624004772b3cd938c002
+0x2888ab0 4883fe04 cmp rsi, 4
+0x2888ab4 750b jne 0x2888ac1
+0x2888ab6 813f74696d65 cmp dword ptr [rdi], 0x656d6974
+0x2888abc 7503 jne 0x2888ac1
+0x2888abe 31c0 xor eax, eax
+0x2888ac0 c3 ret -
+0x2888ac1 488d155074bb03 lea rdx, [rip + 0x3bb7450]
+0x2888ac8 b901000000 mov ecx, 1
+0x2888acd e99e874600 jmp 0x2cf1270
+{'bytes': 34, 'raw_equal_bytes': 27, 'relocation_bytes': 8, 'non_relocation_bytes': 26, 'equal_non_relocation_bytes': 26, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [20, 21, 22, 23, 30, 31, 32], 'non_relocation_difference_offsets': []}
+descriptor 0x643ff18 00000000000000000400000000000000 RELATIVE 0x459e8c 4 b'time'
+node115-rmp-json-w13-2cf1270 serde_core (1.0.229) _ZN10serde_core2de5Error15unknown_variant17hc65c84fcd8b5613cE 0xd8e530 3726389b85efed03223057e5f0f3b4d2555d2d5a80e1ae6fb8b0e39906447193
+0x2cf1270 4883ec48 sub rsp, 0x48
+0x2cf1274 48897c2408 mov qword ptr [rsp + 8], rdi
+0x2cf1279 4889742410 mov qword ptr [rsp + 0x10], rsi
+0x2cf127e 4885c9 test rcx, rcx
+0x2cf1281 752c jne 0x2cf12af
+0x2cf1283 488d442408 lea rax, [rsp + 8]
+0x2cf1288 4889442418 mov qword ptr [rsp + 0x18], rax
+0x2cf128d 488d05bc697bff lea rax, [rip - 0x849644]
+0x2cf1294 4889442420 mov qword ptr [rsp + 0x20], rax
+0x2cf1299 488d3df13975fd lea rdi, [rip - 0x28ac60f]
+0x2cf12a0 488d742418 lea rsi, [rsp + 0x18]
+0x2cf12a5 e8060d1400 call 0x2e31fb0
+0x2cf12aa 4883c448 add rsp, 0x48
+0x2cf12ae c3 ret -
+0x2cf12af 4889542438 mov qword ptr [rsp + 0x38], rdx
+0x2cf12b4 48894c2440 mov qword ptr [rsp + 0x40], rcx
+0x2cf12b9 488d442408 lea rax, [rsp + 8]
+0x2cf12be 4889442418 mov qword ptr [rsp + 0x18], rax
+0x2cf12c3 488d0586697bff lea rax, [rip - 0x84967a]
+0x2cf12ca 4889442420 mov qword ptr [rsp + 0x20], rax
+0x2cf12cf 488d442438 lea rax, [rsp + 0x38]
+0x2cf12d4 4889442428 mov qword ptr [rsp + 0x28], rax
+0x2cf12d9 488b0500ec7e03 mov rax, qword ptr [rip + 0x37eec00]
+0x2cf12e0 4889442430 mov qword ptr [rsp + 0x30], rax
+0x2cf12e5 488d3d1a1e75fd lea rdi, [rip - 0x28ae1e6]
+0x2cf12ec 488d742418 lea rsi, [rsp + 0x18]
+0x2cf12f1 e8ba0c1400 call 0x2e31fb0
+0x2cf12f6 4883c448 add rsp, 0x48
+0x2cf12fa c3 ret -
+rcx 0 format 0x444c91 b'\x0funknown field `\xc0\x16`, there are no fields\x00' call 0x2e31fb0
+rcx 1 format 0x443106 b'\x0funknown field `\xc0\x0c`, expected \xc0\x00' call 0x2e31fb0
+bit flip 5 qualified False
+bit flip 8 qualified False
+bit flip 20 qualified True
+bit flip 30 qualified True
+node115-alt-action-deserialize-445c3e0 Deserialize for ScheduleCancelAction 0xebb6b4 0c656fcfc3b5e024ea6b126f03d0926b75840fbf92c4250e135db555cc0b22b9
+0x445c3e0 4883fe04 cmp rsi, 4
+0x445c3e4 750b jne 0x445c3f1
+0x445c3e6 813f74696d65 cmp dword ptr [rdi], 0x656d6974
+0x445c3ec 7503 jne 0x445c3f1
+0x445c3ee 31c0 xor eax, eax
+0x445c3f0 c3 ret -
+0x445c3f1 488d15b0ed0202 lea rdx, [rip + 0x202edb0]
+0x445c3f8 b901000000 mov ecx, 1
+0x445c3fd e9eeca1400 jmp 0x45a8ef0
+{'bytes': 34, 'raw_equal_bytes': 27, 'relocation_bytes': 8, 'non_relocation_bytes': 26, 'equal_non_relocation_bytes': 26, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [20, 21, 22, 23, 30, 31, 32], 'non_relocation_difference_offsets': []}
+descriptor 0x648b1a8 00000000000000000400000000000000 RELATIVE 0x459e8c 4 b'time'
+node115-rmp-json-w13-45a8ef0 serde_core (1.0.229) _ZN10serde_core2de5Error15unknown_variant17hc65c84fcd8b5613cE 0xed789c 5cc5801da8cf18fda43db7155a512bf2ca6c0c10bf3e19248f16a20abca7b42f
+0x45a8ef0 4883ec48 sub rsp, 0x48
+0x45a8ef4 48897c2408 mov qword ptr [rsp + 8], rdi
+0x45a8ef9 4889742410 mov qword ptr [rsp + 0x10], rsi
+0x45a8efe 4885c9 test rcx, rcx
+0x45a8f01 752c jne 0x45a8f2f
+0x45a8f03 488d442408 lea rax, [rsp + 8]
+0x45a8f08 4889442418 mov qword ptr [rsp + 0x18], rax
+0x45a8f0d 488d05dc481300 lea rax, [rip + 0x1348dc]
+0x45a8f14 4889442420 mov qword ptr [rsp + 0x20], rax
+0x45a8f19 488d3d71bde9fb lea rdi, [rip - 0x416428f]
+0x45a8f20 488d742418 lea rsi, [rsp + 0x18]
+0x45a8f25 e896a31400 call 0x46f32c0
+0x45a8f2a 4883c448 add rsp, 0x48
+0x45a8f2e c3 ret -
+0x45a8f2f 4889542438 mov qword ptr [rsp + 0x38], rdx
+0x45a8f34 48894c2440 mov qword ptr [rsp + 0x40], rcx
+0x45a8f39 488d442408 lea rax, [rsp + 8]
+0x45a8f3e 4889442418 mov qword ptr [rsp + 0x18], rax
+0x45a8f43 488d05a6481300 lea rax, [rip + 0x1348a6]
+0x45a8f4a 4889442420 mov qword ptr [rsp + 0x20], rax
+0x45a8f4f 488d442438 lea rax, [rsp + 0x38]
+0x45a8f54 4889442428 mov qword ptr [rsp + 0x28], rax
+0x45a8f59 488b05806ff301 mov rax, qword ptr [rip + 0x1f36f80]
+0x45a8f60 4889442430 mov qword ptr [rsp + 0x30], rax
+0x45a8f65 488d3d9aa1e9fb lea rdi, [rip - 0x4165e66]
+0x45a8f6c 488d742418 lea rsi, [rsp + 0x18]
+0x45a8f71 e84aa31400 call 0x46f32c0
+0x45a8f76 4883c448 add rsp, 0x48
+0x45a8f7a c3 ret -
+rcx 0 format 0x444c91 b'\x0funknown field `\xc0\x16`, there are no fields\x00' call 0x46f32c0
+rcx 1 format 0x443106 b'\x0funknown field `\xc0\x0c`, expected \xc0\x00' call 0x46f32c0
+bit flip 5 qualified False
+bit flip 8 qualified False
+bit flip 20 qualified True
+bit flip 30 qualified True

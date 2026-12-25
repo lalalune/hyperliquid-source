@@ -1,0 +1,44 @@
+[] Some(Missing) calls= releases=0
+[([1], 9)] Some(Missing) calls=S releases=0
+[([1], 1)] Some(Skip(1)) calls=S releases=0
+[([0], 9)] None calls=C releases=0
+[([1], 9), ([0], 9), ([1], 9)] None calls=SCS releases=0
+[([0], 1), ([0], 9)] Some(Child(1)) calls=C releases=0
+[([0], 9), ([0], 0)] Some(Duplicate) calls=C releases=1
+[([0], 9), ([1], 9), ([0], 0)] Some(Duplicate) calls=CS releases=1
+[([0], 9), ([0], 1)] Some(Duplicate) calls=C releases=1
+[([0], 9), ([1], 9), ([0], 1)] Some(Duplicate) calls=CS releases=1
+[([0], 9), ([0], 6)] Some(Duplicate) calls=C releases=1
+[([0], 9), ([1], 9), ([0], 6)] Some(Duplicate) calls=CS releases=1
+[([0], 9), ([0], 9)] Some(Duplicate) calls=C releases=1
+[([0], 9), ([1], 9), ([0], 9)] Some(Duplicate) calls=CS releases=1
+[([0], 1), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 9)] Some(Child(1)) calls=C releases=0
+[([0], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 0)] Some(Duplicate) calls=C releases=1
+[([0], 9), ([1], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 0)] Some(Duplicate) calls=CS releases=1
+[([0], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 1)] Some(Duplicate) calls=C releases=1
+[([0], 9), ([1], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 1)] Some(Duplicate) calls=CS releases=1
+[([0], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 6)] Some(Duplicate) calls=C releases=1
+[([0], 9), ([1], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 6)] Some(Duplicate) calls=CS releases=1
+[([0], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 9)] Some(Duplicate) calls=C releases=1
+[([0], 9), ([1], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 9)] Some(Duplicate) calls=CS releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9)] None calls=C releases=0
+[([1], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([1], 9)] None calls=SCS releases=0
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 1), ([0], 9)] Some(Child(1)) calls=C releases=0
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([0], 0)] Some(Duplicate) calls=C releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([1], 9), ([0], 0)] Some(Duplicate) calls=CS releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([0], 1)] Some(Duplicate) calls=C releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([1], 9), ([0], 1)] Some(Duplicate) calls=CS releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([0], 6)] Some(Duplicate) calls=C releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([1], 9), ([0], 6)] Some(Duplicate) calls=CS releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([0], 9)] Some(Duplicate) calls=C releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([1], 9), ([0], 9)] Some(Duplicate) calls=CS releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 1), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 9)] Some(Child(1)) calls=C releases=0
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 0)] Some(Duplicate) calls=C releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([1], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 0)] Some(Duplicate) calls=CS releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 1)] Some(Duplicate) calls=C releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([1], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 1)] Some(Duplicate) calls=CS releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 6)] Some(Duplicate) calls=C releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([1], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 6)] Some(Duplicate) calls=CS releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 9)] Some(Duplicate) calls=C releases=1
+[([168, 101, 120, 99, 104, 97, 110, 103, 101], 9), ([1], 9), ([168, 101, 120, 99, 104, 97, 110, 103, 101], 9)] Some(Duplicate) calls=CS releases=1
+43 cases passed

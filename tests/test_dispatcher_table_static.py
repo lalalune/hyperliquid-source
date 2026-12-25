@@ -14,6 +14,7 @@ from dispatcher_table_static import (BODIES, PACKET, SHA, SIZE,
                                      string_records, table_records,
                                      body_map)
 from elf_index import sections
+from dispatcher_table_static import require
 
 
 def payload(path):
@@ -199,6 +200,51 @@ class DispatcherTableStaticTest(unittest.TestCase):
         mutated = bytes(data)
         with self.assertRaises(ValueError):
             slot_records(mutated, relocations(mutated))
+
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        for condition in (1, 0, 'false', '', None, [1]):
+            with self.assertRaisesRegex(ValueError, 'exact bool'):
+                require(condition, 'checked fact')
+        for message in (123, None, b'x'):
+            with self.assertRaisesRegex(ValueError, 'exact str'):
+                require(True, message)
+        require(True, 'checked fact')
+        with self.assertRaisesRegex(ValueError, 'checked fact'):
+            require(False, 'checked fact')
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('dispatcher_table_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
 
 
 if __name__ == '__main__':

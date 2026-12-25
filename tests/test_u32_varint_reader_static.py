@@ -125,12 +125,12 @@ class U32VarintReaderStaticTest(unittest.TestCase):
         data = self.mutated(0x5821164, 3, 0x08)
         with self.assertRaisesRegex(ValueError,
                                     'mode-1 charge increment 4'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_marker_boundary_counterfactual(self):
         data = self.mutated(0x2cd79fa, 2, 0xfa)
         with self.assertRaisesRegex(ValueError, 'marker boundary 251'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_dispatch_table_counterfactual(self):
         data = bytearray(self.data)
@@ -143,13 +143,13 @@ class U32VarintReaderStaticTest(unittest.TestCase):
         data = self.mutated(0x2cd7a8b, 1, 0x05)
         with self.assertRaisesRegex(ValueError,
                                     'marker 253 error field2 3'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_slow_width_counterfactual(self):
         data = self.mutated(0x58224f7, 3, 0x04)
         with self.assertRaisesRegex(ValueError,
                                     'marker 251 total width 3'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_slow_slot_relocation_counterfactual(self):
         data = bytearray(self.data)
@@ -169,7 +169,7 @@ class U32VarintReaderStaticTest(unittest.TestCase):
     def test_frame_record_counterfactual(self):
         data = self.mutated(0xd8bc2c, 24, 0x42)
         with self.assertRaisesRegex(ValueError, 'frame records changed'):
-            analyze(data)
+            analyze(bytes(data))
 
     def test_public_identity_rejection(self):
         output = Path(tempfile.mkdtemp()) / 'packet'
@@ -283,6 +283,43 @@ class ReadExactTests(_ut.TestCase):
                 ns["read"](*args)
         ns["read"](b"\x01\x02\x03\x04", 0, 2)
 
+
+
+class RequireSurrogate2145Test(unittest.TestCase):
+    def test_require_refuses_surrogate_message_2145(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the refusal carried text that cannot be
+        # written as UTF-8 instead of refusing the message.
+        import u32_varint_reader_static as _mod2145
+        for ok in (True, False):
+            with self.assertRaises(ValueError):
+                _mod2145.require(ok, '\ud800')
+        _mod2145.require(True, 'checked fact')
+
+
+class ExtentBoundsTests(_ut.TestCase):
+    def test_read_negative_or_wrapping_extent_refused(self):
+        # A negative n shrank va + n past the mapping test and
+        # returned b''; va/n are qword address/extent values.
+        ns = _load_read()
+        for va, n in ((4, -1), (4, -4), (-1, 2), (1 << 64, 0),
+                      (0, (1 << 64) + 1), ((1 << 64) - 1, 2)):
+            with self.assertRaisesRegex(ValueError, 'qword va/n'):
+                ns['read'](bytes(range(16)), va, n)
+        self.assertEqual(ns['read'](bytes(range(16)), 0, 2),
+                         (0, b'\x00\x01'))
+        self.assertEqual(ns['read'](bytes(range(16)), 0, 0), (0, b''))
+
+    def test_pin_vacuous_or_out_of_bounds_refused(self):
+        # An empty expected pinned vacuously at any rel, even past
+        # the body, and a blank label recorded no fact.
+        ns = _load_pin()
+        for args in ((b'ab', -1, b'b', 'x'), (b'ab', 2, b'', 'x'),
+                     (b'ab', 99, b'', 'x'), (b'ab', 1, b'bc', 'x'),
+                     (b'ab', 0, b'a', ''), (b'ab', 0, b'a', '  ')):
+            with self.assertRaisesRegex(ValueError, 'in-bounds'):
+                ns['pin'](*args)
+        ns['pin'](b'ab', 1, b'b', 'checked pin')
 
 if __name__ == '__main__':
     unittest.main()

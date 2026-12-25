@@ -3,6 +3,7 @@
 
   python3 owners.py            rebuild the tables from the binary and the registry
   python3 owners.py --check    rebuild and compare with the committed tables
+  python3 owners.py --patch    rebuild, keep owners.tsv.gz (Git LFS) and write the rows that changed to owners-patch.tsv
 
 Rules run in a fixed order and the first answer is kept. `proved` rests on evidence in the function itself or on a
 matched body whose symbol names the owner. `lead` is a guess with a measured error rate. See README.md.
@@ -51,6 +52,7 @@ class Registry:
             m = re.search(r'-node115-(.+)-mapped-inventory$', name)
             if m:
                 rows = list(csv.DictReader(io.StringIO(show(name + '/inventory.tsv').decode()), delimiter='\t'))
+                rows = [r for r in rows if not r.get('scope') or r['scope'] == m[1]]
                 self.inventories[m[1]] = {int(r.get('start_va') or r['start'], 16): was_registered(r) for r in rows}
 
 
@@ -557,14 +559,25 @@ def tables(rules, out, score, miss):
     return files, summary
 
 
-def stored(name):
+def stored(name, patched=True):
+    """A committed table. owners.tsv is owners.tsv.gz with the rows of owners-patch.tsv, if there is one, in place of the old ones."""
     p = PACKET / name
-    return gzip.decompress((PACKET / (name + '.gz')).read_bytes()).decode() if not p.exists() else p.read_text()
+    if p.exists():
+        return p.read_text()
+    text, patch = gzip.decompress((PACKET / (name + '.gz')).read_bytes()).decode(), PACKET / name.replace('.tsv', '-patch.tsv')
+    if not patched or not patch.exists():
+        return text
+    new = {line.split('\t', 1)[0]: line for line in patch.read_text().splitlines(True)[1:]}
+    out = [new.pop(line.split('\t', 1)[0], line) for line in text.splitlines(True)]
+    if new:
+        raise SystemExit(f'{patch.name}: {len(new)} rows are not in {name}.gz')
+    return ''.join(out)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--patch', action='store_true')
     ap.add_argument('--commit', help='registry commit; default is the one in summary.json')
     args = ap.parse_args()
     commit = args.commit or json.loads((PACKET / 'summary.json').read_text())['registry_commit']
@@ -573,6 +586,11 @@ def main():
         if args.check:
             if stored(name) != text:
                 raise SystemExit(f'{name}: the rebuilt table differs')
+        elif len(text) > 1 << 20 and args.patch:
+            old, new = stored(name, False).splitlines(True), text.splitlines(True)
+            if [r.split('\t', 1)[0] for r in old] != [r.split('\t', 1)[0] for r in new]:
+                raise SystemExit(f'{name}: the stored table has other functions')
+            (PACKET / name.replace('.tsv', '-patch.tsv')).write_text(new[0] + ''.join(b for a, b in zip(old[1:], new[1:]) if a != b))
         elif len(text) > 1 << 20:
             (PACKET / (name + '.gz')).write_bytes(gzip.compress(text.encode(), 9, mtime=0))
         else:

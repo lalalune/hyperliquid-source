@@ -149,6 +149,8 @@ def rip_target(data, va, prefix, length):
 
 
 def relocations(data):
+    if type(data) is not bytes:
+        raise ValueError('relocations require exact bytes data')
     rows = []
     for sec in sections(data):
         if sec['type'] != 4:
@@ -408,22 +410,60 @@ def bind(data, fdes):
     }
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     if type(result) is not dict:
         raise ValueError('render requires an exact dict result')
 
-    def check(value):
+    # These are the floating-point constants decoded by bind for #115.
+    # Reject floats at every other location, including nested records.
+    measured = {
+        ('recorder', 'difference', 'nanos_divisor'): 1_000_000_000.0,
+    }
+
+    def check(value, active=(), path=()):
+        if type(value) is float and measured.get(path) == value:
+            return
+        # The recursive check had no cycle guard, so a cyclic exact
+        # dict/list recursed until RecursionError instead of
+        # refusing with ValueError. Track only the containers on
+        # the current path; a shared acyclic sub-record still
+        # renders in each place it appears.
         if type(value) in (str, int, bool, type(None)):
             return
         if type(value) is list:
-            for item in value:
-                check(item)
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
+            for index, item in enumerate(value):
+                check(item, active + (id(value),), path + (index,))
             return
         if type(value) is dict:
+            if id(value) in active:
+                raise ValueError('render requires exact evidence values')
             for key, item in value.items():
                 if type(key) is not str:
                     raise ValueError('render requires exact text keys')
-                check(item)
+                check(item, active + (id(value),), path + (key,))
             return
         raise ValueError('render requires exact evidence values')
 

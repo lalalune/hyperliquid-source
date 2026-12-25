@@ -191,7 +191,7 @@ class FlagGroupWriteTests(unittest.TestCase):
         offsets={struct.unpack_from('<Q',self.data,p)[0]:p for p in range(sec['offset'],sec['offset']+sec['size'],24)}
         changed=bytearray(self.data);changed[offsets[subject.SLOT_WRITE]+16]^=1
         with self.assertRaisesRegex(ValueError,'slot binding|relocation reference'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_table_method_counterfactual(self):
         sec=next(s for s in self.secs if s['name']=='.rela.dyn')
@@ -203,13 +203,13 @@ class FlagGroupWriteTests(unittest.TestCase):
         else:
             changed[self.offset(va)]^=1
         with self.assertRaisesRegex(ValueError,'table method'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_body_counterfactuals(self):
         for va in (0x168051a,0x168065e,0x1680666):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_extra_slot_caller_counterfactual(self):
         text=next(s for s in self.secs if s['name']=='.text')
@@ -226,7 +226,7 @@ class FlagGroupWriteTests(unittest.TestCase):
             index=body.find(b'\xff\x15',index+1)
         self.assertTrue(made)
         with self.assertRaisesRegex(ValueError,'census'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -276,4 +276,32 @@ class RipExactTests(_ut.TestCase):
                     ns[h](*args)
         self.assertEqual(ns['_rip'](b'\x01\x00\x00\x00', 0, 0x1000, 7, 0), 0x1008)
         self.assertEqual(ns['_rip8'](b'\x01', 0, 0x1000, 7, 0), 0x1008)
+
+
+class _S(str):
+    pass
+
+
+def _load_pin():
+    # Extract _pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "flag_group_write_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {}),
+          "DerivationError": type("DerivationError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "flag_group_write_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [(_B(b'ab'), 0, 0, '61', 'x'), (b'ab', True, 1, '61', 'x'), (b'ab', 0, True, '62', 'x'), (b'ab', 0, 0, _S('61'), 'x'), (b'ab', 0, 0, '61', 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_pin"](*args)
+        ns['_pin'](b'ab', 0, 0, '61', 'checked pin')
+        ns['_pin'](bytearray(b'ab'), 0, 1, '62', 'checked pin')
 

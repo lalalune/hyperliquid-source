@@ -1,0 +1,31 @@
+patching file src/voting.rs
+patching file src/voting/add_tx.rs
+patching file tests/multistep_trace.rs
+patching file tests/size_stats.rs
+patching file tests/register_batches.rs
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 51 tests
+...................................................
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 3 tests
+...
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+assertion `left == right` failed: J05: effects
+  left: ["decode:t1:ok", "send_tx:t1", "liner:add_tx_ok", "add_tx:ok:t1", "request:0:g0", "proposer:1:1000", "inserted:t1:0xfd55ea:100:0:3:q:2"]
+ right: ["decode:t1:ok", "drop_batch:t1", "liner:add_tx_err", "add_tx:err:38:t1:q", "request:0:g0", "proposer:1:1000"]
+assertion `left == right` failed: J07: vote exit
+  left: "batch_refused"
+ right: "vote"

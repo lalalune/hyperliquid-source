@@ -1,0 +1,36 @@
+$ python3 research/work-items/RE-007-i3916-risk-error-vtable/vt.py
+target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+== rebuilt (repr(align(16))) ==
+node words ['0x0', '0x70', '0x10', '0x0'], RELATIVE at {0: '0x3d57b80', 24: '0x46ef6d0'}
+ours words ['0x0', '0x70', '0x10', '0x0'], relocations at [0, 24]
+vtable bytes and relocation offsets equal: True
+drop slot +0 -> 0x3d57b80 (expected 0x3d57b80): True; ours _ZN4core3ptr53drop_in_place$LT$node115_risk_error_vtable..Error$GT$17h9344afebcb8f782fE
+  842 B, 16 relocation fields (node rip-relative fields 16, same offsets True), raw equal 788/842, outside relocations 778/778
+fmt slot +24 -> 0x46ef6d0 (expected 0x46ef6d0): True; ours _ZN69_$LT$node115_risk_error_vtable..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17h22e70ed7b7fed3fcE
+  58 B, 3 relocation fields (node rip-relative fields 3, same offsets True), raw equal 46/58, outside relocations 46/46
+  +19 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h34d74c20ea85a222E -> node 0x46dd810
+    node 0x46dd810: mov rdi, qword ptr [rdi]; jmp qword ptr [rip + 0x1e05087]
+    tail call through GOT 0x64e28a0 -> 0x46ef710
+  +38 .Lanon.746e2e5cc60c242b09783f91d655a75a.2 -> node 0x43b857
+    referenced data 2 B c000 equal: True
+  +49 _RNvNtCsgEmfK2I1SDS_4core3fmt5write -> node 0x64df6f0
+result: PAIRS
+== control align8 (no repr(align)) ==
+node words ['0x0', '0x70', '0x10', '0x0'], RELATIVE at {0: '0x3d57b80', 24: '0x46ef6d0'}
+ours words ['0x0', '0x70', '0x8', '0x0'], relocations at [0, 24]
+vtable bytes and relocation offsets equal: False
+drop slot +0 -> 0x3d57b80 (expected 0x3d57b80): True; ours _ZN4core3ptr53drop_in_place$LT$node115_risk_error_vtable..Error$GT$17h2d1766cb8c9bc08bE
+  842 B, 16 relocation fields (node rip-relative fields 16, same offsets True), raw equal 788/842, outside relocations 778/778
+fmt slot +24 -> 0x46ef6d0 (expected 0x46ef6d0): True; ours _ZN69_$LT$node115_risk_error_vtable..Error$u20$as$u20$core..fmt..Debug$GT$3fmt17h20e71d8ec8fb69dfE
+  58 B, 3 relocation fields (node rip-relative fields 3, same offsets True), raw equal 46/58, outside relocations 46/46
+  +19 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hfba4ce3b08dac301E -> node 0x46dd810
+    node 0x46dd810: mov rdi, qword ptr [rdi]; jmp qword ptr [rip + 0x1e05087]
+    tail call through GOT 0x64e28a0 -> 0x46ef710
+  +38 .Lanon.746e2e5cc60c242b09783f91d655a75a.2 -> node 0x43b857
+    referenced data 2 B c000 equal: True
+  +49 _RNvNtCsgEmfK2I1SDS_4core3fmt5write -> node 0x64df6f0
+result: NO PAIR
+readers of 0x6479d10: [('0x3d4e560', ('node115-risk-spot-pools-3d4e560', 'risk'))]
+slot window 0x3d57b80: ('node115-xcopy-3d57b80', 'dependency:rust-core')
+slot window 0x46ef6d0: ('node115-i3917-bridge-b25-46ef6d0', 'bridge')
+owner risk (only reader is a registered risk window): True

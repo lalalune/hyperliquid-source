@@ -1,0 +1,89 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-nr-dec24-w8-5b74af0",
+   "label": "alloc Vec::from_iter over the rows of a small-or-large map filtered by a one-byte field (layout stand-in) (0x5b74af0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 95898352,
+   "end": 95898762,
+   "target_body_sha256": "f0895cca6e8304861862a3502001a762d4a2bbeb6f36783cf4d1b3b297b8121f",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 410,
+    "body_sha256": "f9d4921d9e05b9d39c81dd8f2746dfd989bc9835ea92b6ee3fc9634b43adb5be"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-nr-dec24-w8-5acc1a0",
+   "label": "alloc Vec::from_iter over the 20-byte keys of a small-or-large map that are not in a B-tree set (layout stand-in) (0x5acc1a0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 95207840,
+   "end": 95208303,
+   "target_body_sha256": "1f64985073a6723a5ee0624a3867f932383cf2a6f98129e111f3a38a61a1af6d",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 410,
+    "length": 463,
+    "body_sha256": "fc905c0b486f33be07d46f057283752d8465cc79c915467e2b7e9f37188d78f9"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-alloc"
+  },
+  {
+   "id": "node115-nr-dec24-w8-54403d0",
+   "label": "core Map::try_fold that finds the next 20-byte map key not in a B-tree set (layout stand-in) (0x54403d0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 88343504,
+   "end": 88343942,
+   "target_body_sha256": "d63a10f85b4913b030001b30d252efb3e22a89a7e2daa4acf71b547842dbd8a9",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave8/bodies.bin",
+    "encoding": "binary",
+    "offset": 873,
+    "length": 438,
+    "body_sha256": "7185e47a680ab5bc425b2c84cf76dbee30ff4a0186e6bad0516f83ea9c466ca7"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave8/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave8/records.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ]
+}

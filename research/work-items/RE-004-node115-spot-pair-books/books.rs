@@ -36,10 +36,13 @@ pub fn books<'a>(pairs: &Pairs, items: &'a [Book], key: &u64) -> Vec<(usize, &'a
     apply(
         items
             .iter()
-            .filter(move |it| [pairs[it.pair][0], pairs[it.pair][1]].contains(key))
+            .filter(move |it| [spot_meta::pair(pairs, it.pair)[0], spot_meta::pair(pairs, it.pair)[1]].contains(key))
             .map(|it| (it.pair, it)),
     )
 }
+
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 
 fn main() {
     black_box(books as *const ());

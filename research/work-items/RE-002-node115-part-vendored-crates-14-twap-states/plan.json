@@ -1,0 +1,114 @@
+{
+ "id": "node115-p14-twap-states",
+ "shard": "research/byte-windows/fp-p14-twap-states.json",
+ "builds": [
+  {
+   "name": "encoders",
+   "harness": "research/work-items/RE-002-node115-trading-state-encoders/harness",
+   "units": 16,
+   "objects": [
+    ""
+   ],
+   "edit": [
+    [
+     "l/src/book.rs",
+     "#[serde(rename = \"u\")] pub user_to_data",
+     "pub user_to_data"
+    ],
+    [
+     "l/src/exch.rs",
+     "indexmap::map::serde_seq::serialize(&self.0, s)",
+     "s.collect_seq(&self.0)"
+    ],
+    [
+     "l/src/book.rs",
+     "    all::<BookOrders<SpotMarket>>();\n",
+     "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[serde(rename = \"y\", skip_serializing_if = \"is_default\")] pub yearly_rate_curve",
+     "#[serde(rename = \"y\")] pub yearly_rate_curve"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[serde(rename = \"v\", skip_serializing_if = \"is_default\")] pub ltv",
+     "#[serde(rename = \"v\")] pub ltv"
+    ],
+    [
+     "l/src/body.rs",
+     "nonzero_qty!(UsdcPxPriv, UsdcPx);",
+     "#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] #[serde(transparent)] pub struct UsdcPxPriv(std::num::NonZeroU64);\n#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UsdcPx(pub UsdcPxPriv);"
+    ],
+    [
+     "l/src/exch.rs",
+     "#[derive(Ser, PartialEq)] pub struct LegMap<T>(pub [T; 2]);",
+     "#[derive(Ser, PartialEq)] #[serde(rename = \"SideMap\")] pub struct LegMap<T>(pub [T; 2]);"
+    ],
+    [
+     "l/src/exch.rs",
+     "pub fn run() {\n    all::<RateCurve>();",
+     "pub fn run() {\n    all::<TwapStatesView>();\n    all::<RateCurve>();"
+    ],
+    [
+     "l/src/exch.rs",
+     "ids!(usize: BoleToken);",
+     "ids!(usize: BoleToken);\n#[derive(Ser, PartialEq)] #[serde(rename_all = \"camelCase\")] pub struct TwapTriggerView { pub px: f64, pub above: bool }\n#[derive(Ser, PartialEq)] pub enum TwapSideView { B, A }\n#[derive(Ser, PartialEq)] #[serde(rename_all = \"camelCase\")] pub struct TwapStateView { pub coin: String, pub user: H160, pub side: TwapSideView, pub sz: f64, pub executed_sz: f64, pub executed_ntl: f64, pub minutes: u64, pub reduce_only: bool, pub randomize: bool, pub timestamp: u64, pub trigger: Option<TwapTriggerView>, pub stop_px: Option<f64> }\n#[derive(Ser, PartialEq)] #[serde(rename_all = \"camelCase\")] pub struct TwapStatesView { pub server_time: u64, pub is_vault: bool, pub user: H160, pub twap_states: L1Map<u64, TwapStateView> }\n"
+    ]
+   ]
+  }
+ ],
+ "control_edit": [
+  [
+   "l/src/book.rs",
+   "#[serde(rename = \"u\")] pub user_to_data",
+   "pub user_to_data"
+  ],
+  [
+   "l/src/exch.rs",
+   "indexmap::map::serde_seq::serialize(&self.0, s)",
+   "s.collect_seq(&self.0)"
+  ],
+  [
+   "l/src/book.rs",
+   "    all::<BookOrders<SpotMarket>>();\n",
+   "    all::<BookOrders<SpotMarket>>();\n    all::<LevelSummary<PerpMarket>>();\n    all::<LevelSummary<SpotMarket>>();\n"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[serde(rename = \"y\", skip_serializing_if = \"is_default\")] pub yearly_rate_curve",
+   "#[serde(rename = \"y\")] pub yearly_rate_curve"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[serde(rename = \"v\", skip_serializing_if = \"is_default\")] pub ltv",
+   "#[serde(rename = \"v\")] pub ltv"
+  ],
+  [
+   "l/src/body.rs",
+   "nonzero_qty!(UsdcPxPriv, UsdcPx);",
+   "#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] #[serde(transparent)] pub struct UsdcPxPriv(std::num::NonZeroU64);\n#[derive(Ser, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct UsdcPx(pub UsdcPxPriv);"
+  ],
+  [
+   "l/src/exch.rs",
+   "#[derive(Ser, PartialEq)] pub struct LegMap<T>(pub [T; 2]);",
+   "#[derive(Ser, PartialEq)] #[serde(rename = \"SideMap\")] pub struct LegMap<T>(pub [T; 2]);"
+  ]
+ ],
+ "ownership": [
+  {
+   "symbol": ".",
+   "component": "info-api",
+   "dependency": "vendored-crates",
+   "label": "{name} (serde 1.0.229 / serde_json 1.0.154 generic over L1Map<u64, TwapState> of the WebData2 field twapStates, reached from 0x2f13180)",
+   "source_kind": "published-crate generic instantiated over a packet model of the info-api TWAP state view"
+  }
+ ],
+ "targets": [
+  "0x2ebe9d0"
+ ],
+ "report": {
+  "serialize_entry": "serialize_entry"
+ },
+ "already_registered": []
+}

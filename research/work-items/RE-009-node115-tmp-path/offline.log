@@ -1,0 +1,277 @@
+== bash research/work-items/RE-009-node115-tmp-path/build.sh $OUT (fresh target dir, rustc 1.95.0)
+    Finished release profile; deps in $OUT/release/deps
+
+== python3 research/work-items/RE-009-node115-tmp-path/match.py --generate $OUT/release/deps
+tmp_path 0x1502f90..0x1503323: 915 B, raw equal 790, masked 116, equal outside relocations False, relocations bound 26/29
+  UNBOUND +0x42 _ZN4base13static_config13STATIC_CONFIG17hd0133a2fc08e79adE -> 0x64e0918 unbound: no registered window expected for this symbol
+  UNBOUND +0x324 .data.rel.ro..Lanon.ec3ee04b4b7dff8f0a66be5f75a85b11.0 -> 0x63fc070 unbound: no registered window expected for this symbol
+  UNBOUND +0x32b .data.rel.ro..Lanon.ec3ee04b4b7dff8f0a66be5f75a85b11.2 -> 0x63fc008 unbound: no registered window expected for this symbol
+ensure_dirs (control, already registered) 0x15020f0..0x15021c2: 210 B, raw equal 186, masked 24, equal outside relocations True, relocations bound 6/6
+match.json reproduces: True
+tmp_path same length as target: True, bytes differing outside relocations: 10
+
+== python3 research/work-items/RE-009-node115-tmp-path/match.py --object $OUT/release/deps
+object tmp_path: 915 B, equals rebuilt.bin and named relocations: True
+object ensure_dirs (control, already registered): 210 B, equals rebuilt.bin and named relocations: True
+tmp_path 0x1502f90..0x1503323: 915 B, raw equal 790, masked 116, equal outside relocations False, relocations bound 26/29
+  UNBOUND +0x42 _ZN4base13static_config13STATIC_CONFIG17hd0133a2fc08e79adE -> 0x64e0918 unbound: no registered window expected for this symbol
+  UNBOUND +0x324 .data.rel.ro..Lanon.ec3ee04b4b7dff8f0a66be5f75a85b11.0 -> 0x63fc070 unbound: no registered window expected for this symbol
+  UNBOUND +0x32b .data.rel.ro..Lanon.ec3ee04b4b7dff8f0a66be5f75a85b11.2 -> 0x63fc008 unbound: no registered window expected for this symbol
+ensure_dirs (control, already registered) 0x15020f0..0x15021c2: 210 B, raw equal 186, masked 24, equal outside relocations True, relocations bound 6/6
+match.json reproduces: True
+tmp_path same length as target: True, bytes differing outside relocations: 10
+
+== python3 research/work-items/RE-009-node115-tmp-path/match.py --verify
+tmp_path 0x1502f90..0x1503323: 915 B, raw equal 790, masked 116, equal outside relocations False, relocations bound 26/29
+  UNBOUND +0x42 _ZN4base13static_config13STATIC_CONFIG17hd0133a2fc08e79adE -> 0x64e0918 unbound: no registered window expected for this symbol
+  UNBOUND +0x324 .data.rel.ro..Lanon.ec3ee04b4b7dff8f0a66be5f75a85b11.0 -> 0x63fc070 unbound: no registered window expected for this symbol
+  UNBOUND +0x32b .data.rel.ro..Lanon.ec3ee04b4b7dff8f0a66be5f75a85b11.2 -> 0x63fc008 unbound: no registered window expected for this symbol
+ensure_dirs (control, already registered) 0x15020f0..0x15021c2: 210 B, raw equal 186, masked 24, equal outside relocations True, relocations bound 6/6
+match.json reproduces: True
+tmp_path same length as target: True, bytes differing outside relocations: 10
+exit 0
+
+== objdump -d -M intel: node 0x1502f90..0x1503323 vs rebuilt tmp_path, addresses and branch/call targets normalised (diff node rebuilt)
+11c11
+< lea    rax,[rip+0xfffffffffef62a53]        
+---
+> lea    rax,[rip+0x0]        
+14c14
+< mov    r14,QWORD PTR [rip+0x4fdd942]        
+---
+> mov    r14,QWORD PTR [rip+0x0]        
+20c20
+< lea    r12,[rip+0xffffffffffff9b4e]        
+---
+> lea    r12,[rip+0x0]        
+24c24
+< lea    rax,[rip+0xe8b95]        
+---
+> lea    rax,[rip+0x0]        
+29c29
+< lea    rsi,[rip+0xfffffffffef3de1e]        
+---
+> lea    rsi,[rip+0x0]        
+32c32
+< call   QWORD PTR [rip+0x4fdc6af]        
+---
+> call   QWORD PTR [rip+0x0]        
+51c51
+< call   QWORD PTR [rip+0x4fdd8a9]        
+---
+> call   QWORD PTR [rip+0x0]        
+57c57
+< call   QWORD PTR [rip+0x4fdd90b]        
+---
+> call   QWORD PTR [rip+0x0]        
+62c62
+< call   QWORD PTR [rip+0x4fdcbf0]        
+---
+> call   QWORD PTR [rip+0x0]        
+71c71
+< call   QWORD PTR [rip+0x4fdd849]        
+---
+> call   QWORD PTR [rip+0x0]        
+79c79
+< call   QWORD PTR [rip+0x4fdd83b]        
+---
+> call   QWORD PTR [rip+0x0]        
+89c89
+< lea    rsi,[rip+0xfffffffffef35725]        
+---
+> lea    rsi,[rip+0x0]        
+93c93
+< call   QWORD PTR [rip+0x4fdc59f]        
+---
+> call   QWORD PTR [rip+0x0]        
+110c110
+< call   QWORD PTR [rip+0x4fdd7a6]        
+---
+> call   QWORD PTR [rip+0x0]        
+116c116
+< call   QWORD PTR [rip+0x4fdd808]        
+---
+> call   QWORD PTR [rip+0x0]        
+121c121
+< call   QWORD PTR [rip+0x4fdcaed]        
+---
+> call   QWORD PTR [rip+0x0]        
+124,130c124,130
+< mov    r13,r14
+< mov    rbp,r15
+< mov    QWORD PTR [rsp+0x8],rbp
+< mov    QWORD PTR [rsp+0x10],r13
+< mov    rdi,rbp
+< mov    rsi,r13
+< call   QWORD PTR [rip+0x4fdd746]        
+---
+> mov    r13,r15
+> mov    rbp,r14
+> mov    QWORD PTR [rsp+0x8],r13
+> mov    QWORD PTR [rsp+0x10],rbp
+> mov    rdi,r13
+> mov    rsi,rbp
+> call   QWORD PTR [rip+0x0]        
+136,138c136,138
+< mov    rsi,rbp
+< mov    rdx,r13
+< call   QWORD PTR [rip+0x4fdd73c]        
+---
+> mov    rsi,r13
+> mov    rdx,rbp
+> call   QWORD PTR [rip+0x0]        
+152c152
+< call   QWORD PTR [rip+0x4fdc26f]        
+---
+> call   QWORD PTR [rip+0x0]        
+180c180
+< call   QWORD PTR [rip+0x4fdc213]        
+---
+> call   QWORD PTR [rip+0x0]        
+182,183c182,183
+< mov    rbp,QWORD PTR [rsp+0x10]
+< mov    r13,QWORD PTR [rsp+0x18]
+---
+> mov    r13,QWORD PTR [rsp+0x10]
+> mov    rbp,QWORD PTR [rsp+0x18]
+189,190c189,190
+< lea    rcx,[rip+0x4ef8db8]        
+< lea    r8,[rip+0x4ef8d49]        
+---
+> lea    rcx,[rip+0x0]        
+> lea    r8,[rip+0x0]        
+193c193
+< call   QWORD PTR [rip+0x4fdc721]        
+---
+> call   QWORD PTR [rip+0x0]        
+203c203
+< call   QWORD PTR [rip+0x4fdc1b1]        
+---
+> call   QWORD PTR [rip+0x0]        
+208c208
+< call   QWORD PTR [rip+0x4fdc1bf]        
+---
+> call   QWORD PTR [rip+0x0]        
+215c215
+< call   QWORD PTR [rip+0x4fdc185]        
+---
+> call   QWORD PTR [rip+0x0]        
+
+== source variants (variants/*.rs spliced over fu.rs from fn parent_dir up to fn is_rmp; columns: nm size, instruction counts, mnemonic diff lines with immediates normalised)
+== original
+0000000000000000 00000000000003b4 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v1
+0000000000000000 00000000000003b4 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+
+== v7
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+
+== v2
+0000000000000000 00000000000003b4 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v3
+0000000000000000 00000000000001e9 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 122 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+141
+== v4
+0000000000000000 00000000000003b4 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v5
+0000000000000000 00000000000001e9 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 122 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+141
+== v6
+0000000000000000 00000000000003b4 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v8
+0000000000000000 0000000000000398 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 219 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+22
+== v9
+0000000000000000 0000000000000394 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+26
+== v10
+0000000000000000 00000000000003a3 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 232 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+109
+== v11
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v12
+0000000000000000 00000000000003b2 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 223 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+60
+== v13
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v14
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v16
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v18
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v19
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v20
+0000000000000000 0000000000000366 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 211 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+22
+== v21
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v22
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v24
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16
+== v25
+0000000000000000 0000000000000393 T _ZN4base2fu8tmp_path17ha90e379a3d74f9d0E
+ 217 $TMPDIR/fu/ours.txt
+ 217 $TMPDIR/fu/node.txt
+16

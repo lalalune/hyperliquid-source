@@ -1,0 +1,243 @@
+$ ./build.sh $TMPDIR/cpt   (cargo +1.95.0, workspace RE-009-node115-tmp-path + overlay/)
+    Finished `release` profile [optimized] target(s) in 1m 40s
+
+$ python3 compare.py $TMPDIR/cpt/release/deps
+{"name": "cp", "symbol": "_ZN4base2fu2cp17he3aea7a008f09caeE", "start": "0x15028f0", "end": "0x1502b78", "target_len": 648, "rebuilt_len": 647, "target_body_sha256": "95aa060848444202786e5b0534a4c111c44eec1aa26d67ee7d7f5f8ec54b1b0c", "rebuilt_body_sha256": "dc3668a2bf16050d9deaf71d7a496e2e3741c28fe23d72e49624a5e1ca2ba477", "target_insns": 149, "rebuilt_insns": 149, "same_mnemonic_positions": 149, "relocation_fields": 22, "equal_outside_relocations": false}
+{"name": "touch", "symbol": "_ZN4base2fu5touch17h8b0b525184190179E", "start": "0x1505a50", "end": "0x1505b69", "target_len": 281, "rebuilt_len": 295, "target_body_sha256": "f149d57e89e48be0d6ad84c97c42ec09aa7b2b939b8b9ddd07cf3c19cd379c06", "rebuilt_body_sha256": "e219a390b444f6823debfd7039b32036943df6543e73071a3da2b11ff7386ee2", "target_insns": 78, "rebuilt_insns": 83, "same_mnemonic_positions": 19, "relocation_fields": 8, "equal_outside_relocations": false}
+
+$ python3 compare.py --check
+cp target 648 B 149 insns; rebuilt 647 B 149 insns; not equal (partial)
+touch target 281 B 78 insns; rebuilt 295 B 83 insns; not equal (partial)
+OK
+
+== normalised operand diff (O = rebuilt, N = node 115; immediates >= 5 hex digits and relocation fields shown as X)
+647 648 diff 224 ins 149 149 match 94 _ZN4base2fu2cp17he3aea7a008f09caeE
+replace 11 11
+  O mov    ebx,r8d
+  O mov    rbp,rcx
+  O mov    r14,rdx
+  N mov    r14d,r8d
+  N mov    rbx,rcx
+  N mov    rbp,rdx
+replace 30 30
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace 38 38
+  O je     0x1fa
+  O test   rbp,rbp
+  N je     0x1fb
+  N test   rbx,rbx
+replace 43 43
+  O cmp    BYTE PTR [r14],0x2f
+  N cmp    BYTE PTR [rbp+0x0],0x2f
+replace 4e 4e
+  O mov    QWORD PTR [rsp+0x8],r14
+  O mov    QWORD PTR [rsp+0x10],rbp
+  N mov    QWORD PTR [rsp+0x8],rbp
+  N mov    QWORD PTR [rsp+0x10],rbx
+replace 72 72
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace 81 81
+  O mov    DWORD PTR [rsp+0x4],ebx
+  O jae    0xb0
+  N mov    DWORD PTR [rsp+0x4],r14d
+  N jae    0xb1
+replace 8c 8d
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace 95 96
+  O je     0xb0
+  N je     0xb1
+replace 9f a0
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace aa ab
+  O jne    0x1d5
+  O mov    r13,r14
+  O mov    rbx,rbp
+  O mov    QWORD PTR [rsp+0x8],r13
+  O mov    QWORD PTR [rsp+0x10],rbx
+  O mov    rdi,r13
+  O mov    rsi,rbx
+  O call   QWORD PTR [rip+0x0]
+  N jne    0x1d6
+  N mov    r13,rbx
+  N mov    r14,rbp
+  N mov    QWORD PTR [rsp+0x8],r14
+  N mov    QWORD PTR [rsp+0x10],r13
+  N mov    rdi,r14
+  N mov    rsi,r13
+  N call   QWORD PTR [rip+X]
+replace ce cf
+  O jne    0xf7
+  N jne    0xf8
+replace e2 e3
+  O mov    rsi,r13
+  O mov    rdx,rbx
+  O call   QWORD PTR [rip+0x0]
+  N mov    rsi,r14
+  N mov    rdx,r13
+  N call   QWORD PTR [rip+X]
+replace f1 f2
+  O jne    0x1eb
+  N jne    0x1ec
+replace fc fd
+  O lea    rcx,[rip+0x0]
+  O lea    rdx,[rip+0x0]
+  N lea    rcx,[rip+X]
+  N lea    rdx,[rip+X]
+replace 114 115
+  O lea    rcx,[rip+0x0]
+  N lea    rcx,[rip+X]
+replace 13d 13e
+  O mov    QWORD PTR [rsp+0x38],r14
+  O mov    QWORD PTR [rsp+0x40],rbp
+  N mov    QWORD PTR [rsp+0x38],rbp
+  N mov    QWORD PTR [rsp+0x40],rbx
+replace 160 161
+  O call   0x165
+  N call   X
+replace 170 171
+  O jo     0x1e4
+  N jo     0x1e5
+replace 1a4 1a5
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace 1ad 1ae
+  O je     0x1c3
+  N je     0x1c4
+replace 1ba 1bb
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace 1d5 1d6
+  O mov    r13,QWORD PTR [rsp+0x10]
+  O mov    rbx,QWORD PTR [rsp+0x18]
+  O jmp    0xb6
+  O call   0x1e9
+  O jmp    0x1c3
+  N mov    r14,QWORD PTR [rsp+0x10]
+  N mov    r13,QWORD PTR [rsp+0x18]
+  N jmp    0xb7
+  N call   X
+  N jmp    0x1c4
+replace 1f3 1f4
+  O call   0x1f8
+  O jmp    0x1c3
+  N call   X
+  N jmp    0x1c4
+replace 207 208
+  O lea    rax,[rip+0x0]
+  N lea    rax,[rip+X]
+replace 213 214
+  O lea    rax,[rip+0x0]
+295 281 diff 65 ins 83 78 match 48 _ZN4base2fu5touch17h8b0b525184190179E
+replace 19 19
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace 21 21
+  O je     0x36
+  N je     0x2a
+replace 25 25
+  O add    rsp,0x80
+  O pop    rbx
+  O pop    r12
+  O pop    r13
+  O pop    r14
+  O pop    r15
+  O ret
+  N jmp    0xed
+replace 39 2d
+  O je     0x44
+  N je     0x38
+replace 42 36
+  O jmp    0x46
+  N jmp    0x3a
+replace 6a 5e
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace 79 6d
+  O jae    0xa0
+  N jae    0x94
+replace 80 74
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace 89 7d
+  O je     0xa0
+  N je     0x94
+replace 93 87
+  O call   QWORD PTR [rip+0x0]
+  N call   QWORD PTR [rip+X]
+replace 9e 92
+  O jne    0x109
+  O mov    r12,r15
+  O mov    r13,r14
+  O mov    QWORD PTR [rsp+0x8],r12
+  O mov    QWORD PTR [rsp+0x10],r13
+  O mov    rdi,r12
+  O mov    rsi,r13
+  O call   QWORD PTR [rip+0x0]
+  N jne    0xfe
+  N mov    r12,r14
+  N mov    r13,r15
+  N mov    QWORD PTR [rsp+0x8],r13
+  N mov    QWORD PTR [rsp+0x10],r12
+  N mov    rdi,r13
+  N mov    rsi,r12
+  N call   QWORD PTR [rip+X]
+replace be b2
+  O jne    0xe3
+  N jne    0xd7
+replace d2 c6
+  O mov    rsi,r12
+  O mov    rdx,r13
+  O call   QWORD PTR [rip+0x0]
+  N mov    rsi,r13
+  N mov    rdx,r12
+  N call   QWORD PTR [rip+X]
+replace e1 d5
+  O jne    0x115
+  N jne    0x10a
+insert f3 e7
+  N call   QWORD PTR [rip+X]
+replace 103 fd
+  O jmp    QWORD PTR [rip+0x0]
+  O mov    r12,QWORD PTR [rsp+0x10]
+  O mov    r13,QWORD PTR [rsp+0x18]
+  O jmp    0xa6
+  N ret
+  N mov    r13,QWORD PTR [rsp+0x10]
+  N mov    r12,QWORD PTR [rsp+0x18]
+  N jmp    0x9a
+replace 11d 112
+  O call   0x122
+  O jmp    0x25
+  N call   X
+  N jmp    0xed
+
+== source variants (scratch runs during exploration, same workspace; each line is the raw printout:
+== rebuilt bytes, node bytes, diff, bytes equal at the same offset outside relocation fields, ins rebuilt/node, matching normalised instructions)
+cp V0 sh!(..).run() with run(&self) out of line (tail expression):
+635 648 diff 198 ins 149 149 match 50 _ZN4base2fu2cp17he3aea7a008f09caeE
+cp V1 as V0 with run()?; Ok(()):
+667 648 diff 204 ins 159 149 match 50 _ZN4base2fu2cp17he3aea7a008f09caeE
+cp V2 let r = sh!(..).run(); r  (run(&self)):
+635 648 diff 198 ins 149 149 match 50 _ZN4base2fu2cp17he3aea7a008f09caeE
+cp V3 = V2 with run(self) calling the out-of-line run_ref(&self) (stack layout and frame 0xd8 now equal):
+647 648 diff 224 ins 149 149 match 94 _ZN4base2fu2cp17he3aea7a008f09caeE
+cp V4 = V3 with let sh = sh!(..); sh.run() (packet form):
+647 648 diff 224 ins 149 149 match 94 _ZN4base2fu2cp17he3aea7a008f09caeE
+cp V5 = V3 with the flag computed before the is_dir check:
+658 648 diff 178 ins 151 149 match 44 _ZN4base2fu2cp17he3aea7a008f09caeE
+cp V6 = V3 with the flag written inline in sh!:
+647 648 diff 224 ins 149 149 match 94 _ZN4base2fu2cp17he3aea7a008f09caeE
+cp V7 = V6 with an enum CpMode { Recursive, HardLink } in place of bool:
+647 648 diff 224 ins 149 149 match 94 _ZN4base2fu2cp17hd0b229648305a211E
+touch T0 if is_file {return Ok(())}; ensure_dirs(path)?; write_bytes_to_file(&[], path)  (packet form):
+295 281 diff 65 ins 83 78 match 48 _ZN4base2fu5touch17h8b0b525184190179E
+touch T1 if !is_file { ensure_dirs(path)?; write_bytes_to_file(&[], path)?; } Ok(()):
+295 281 diff 65 ins 83 78 match 48 _ZN4base2fu5touch17h8b0b525184190179E
+touch T2 if/else expression:
+295 281 diff 65 ins 83 78 match 48 _ZN4base2fu5touch17h8b0b525184190179E
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 (V4/T2): cp 647, touch 295 (same as 256 units).
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 (V4/T2): cp 424 B / 100 insns, touch 82 B / 32 insns (other inlining; further from node).

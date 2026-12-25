@@ -1,6 +1,9 @@
 //! Project the four named count lanes from a successfully decoded node #115 payload.
 //! Raw descriptors and action tags are modeled only on the selected valid path.
 
+mod admission;
+pub use admission::{Scalar, ScaledUpdates};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Counts {
     pub oracle_pxs: u64,

@@ -186,6 +186,10 @@ CALLS = [
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -453,8 +457,9 @@ def directory_case(first_tag, second_tag, mode_bits):
 
 
 def open_failure_case(child, errno):
-    if type(child) is not bool or type(errno) is not int:
-        raise ValueError('open_failure_case requires exact bool child and exact int errno')
+    # 0x5ca1006 and 0x5ca131b test bit 0 of the child word, so its two states are 0/1.
+    if type(child) not in (bool, int) or child not in (0, 1) or type(errno) is not int:
+        raise ValueError('open_failure_case requires exact bool or 0/1 child and exact int errno')
     """Selected branches after openat64 returns -1; no OS call is made."""
     if errno == 4:
         return 'retry_open'
@@ -490,6 +495,10 @@ def close_case(result, errno):
 
 
 def template(raw, literal, second_argument=False):
+    if type(raw) is not bytes or type(literal) is not bytes:
+        raise ValueError('template requires exact bytes raw/literal')
+    if type(second_argument) is not bool:
+        raise ValueError('template requires exact bool second_argument')
     tail = b'\xc0\x00' if second_argument else b'\x00'
     expected = b'\xc0' + bytes([len(literal)]) + literal + tail
     require(raw == expected, 'format template bytes changed')
@@ -526,6 +535,9 @@ def time_operands(image):
 
 
 def hour_case(n, top, factor, bits, limit):
+    require(type(n) is int and type(top) is int and type(factor) is int
+            and type(bits) is int and type(limit) is int,
+            'hour_case requires exact int operands')
     require(0 <= n < (1 << 32), 'hour input outside u32')
     if n >= top:
         return 'overflow_diagnostic', '', ''
@@ -805,7 +817,7 @@ def produce(image, out):
                for first in (1, 2, 3) for second in (1, 2, 3)
                for bits in (0, 0x4000, 0x8000, 0xa000)))
     write_tsv(out, 'open-error-cases.tsv', ('child_flag', 'errno', 'selected_route'),
-              ((child, errno, open_failure_case(child, errno))
+              ((child, errno, open_failure_case(bool(child), errno))
                for child in (0, 1) for errno in (2, 4, 13, 20, 40, 255)))
     write_tsv(out, 'entry-cases.tsv', ('name_hex', 'type_byte', 'selected_route'),
               ((name.hex(), typ, entry_case(name, typ)) for name in (b'.', b'..', b'x') for typ in range(256)))

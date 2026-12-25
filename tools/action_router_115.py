@@ -58,6 +58,18 @@ REAL = dict(base=0x86, default=20, mask=0x501d, maxbit=14, sentinel=1000000000,
             tag_pointer=TAG_POINTER)
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         if type(data) is not bytes:
@@ -69,6 +81,7 @@ class Image:
         self.patches = {}
 
     def byte(self, va):
+        _require_fields(self, "parts", "patches")
         if type(va) is not int:
             raise ValueError('image byte requires an exact int va')
         if va in self.patches:
@@ -79,6 +92,7 @@ class Image:
         raise ValueError('unmapped read at %#x' % va)
 
     def read(self, va, n):
+        _require_fields(self, "parts", "patches")
         if type(va) is not int or type(n) is not int:
             raise ValueError('image read requires exact int va and n')
         return bytes(self.byte(va + i) for i in range(n))
@@ -436,6 +450,14 @@ def model(tag, flag, nows, ptrs, params=REAL):
         raise ValueError('ptrs must hold four exact ints')
     if type(nows) not in (list, tuple):
         raise ValueError('nows must be an exact sequence')
+    # A real now's nanoseconds lie in [0, 1e9): 1e9 itself is the
+    # untimed sentinel the epilogue compares against, so accepting
+    # it (or a negative/over-range value accepts() rejects) would
+    # fabricate a trace no real now can produce.  The bound is the
+    # native one, not params['sentinel'] (a mutant knob).
+    for pair in nows:
+        if not 0 <= _exact_now(pair)[1] < 1000000000:
+            raise ValueError('now nanoseconds outside [0, 1000000000)')
     if type(params['handlers']) not in (list, tuple):
         raise ValueError('handlers must be an exact sequence')
     if type(params['no_extra']) not in (list, tuple, set, frozenset) or \
@@ -568,8 +590,14 @@ def run_real(image, tag, flag, nows, ptrs):
     return res, emu.visited
 
 
-def load():
-    data = Path(TARGET).read_bytes()
+def load(path=TARGET):
+    if not (type(path) is str or isinstance(path, Path)) or not str(path):
+        raise ValueError("load requires an exact path")
+    try:
+        str(path).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("load requires an exact path")
+    data = Path(path).read_bytes()
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise SystemExit('input binary digest mismatch')
     return Image(data)
@@ -707,10 +735,18 @@ def verify_arms(image):
             raise SystemExit('arm %d lies outside the router FDE' % i)
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str for arg in argv)):
+        raise ValueError("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("main requires an exact argv list of strings")
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     image = load()

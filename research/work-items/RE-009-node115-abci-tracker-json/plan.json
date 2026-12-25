@@ -1,0 +1,57 @@
+{
+ "crate": "alt_state_decode",
+ "prefix": "node115-abci-tracker-json-",
+ "records": [
+  {
+   "type": "VoteTrackerInner",
+   "component": "foundation",
+   "names": [
+    "hsc"
+   ]
+  },
+  {
+   "type": "HashSignatureTracker",
+   "component": "abci",
+   "names": [
+    "highest_quorum_height",
+    "qrs"
+   ]
+  },
+  {
+   "type": "QuorumStatus<alt_state_decode::DestinationAndUsd>",
+   "component": "foundation",
+   "names": [
+    "DestinationAndUsd"
+   ]
+  },
+  {
+   "type": "QuorumStatus<alt_state_decode::UserAndUsd>",
+   "component": "foundation",
+   "names": [
+    "UserAndUsd"
+   ]
+  }
+ ],
+ "configs": [
+  {
+   "name": "json",
+   "features": []
+  }
+ ],
+ "controls": [
+  {
+   "name": "norows",
+   "features": [
+    "second"
+   ]
+  }
+ ],
+ "targets": [
+  "0x1e68620",
+  "0x1f89dd0",
+  "0x289ae20",
+  "0x289b1a0",
+  "0x36784f0",
+  "0x3678c30"
+ ]
+}

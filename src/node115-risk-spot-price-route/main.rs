@@ -1,5 +1,5 @@
 //! RE-007, #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
-//! Inferred layouts. Only the listed pair index and quote fields are read.
+//! Inferred layouts. Pair lists, quote indices and quote precision are used.
 #[path = "../node115-risk-book-chain/src/main.rs"]
 mod book;
 #[cfg(not(test))]
@@ -7,7 +7,10 @@ use std::hint::black_box;
 
 #[repr(C)]
 struct Token {
-    head: [u64; 10],
+    head: [u64; 9],
+    size_decimals: u8,
+    wei_decimals: u8,
+    padding: [u8; 6],
     pairs: Vec<usize>,
     rest: [u64; 30],
 }
@@ -56,11 +59,23 @@ fn suppressed(b: &book::Book, k: u64) -> bool {
     b.record(second).is_some_and(|row| row.rest[3] == first)
 }
 
-// Call boundary only, never used for arithmetic.
-#[cfg(not(test))]
+// Reuse the #115 arithmetic, preserving its overflow rounding and zero sentinel.
+#[allow(dead_code)]
+#[path = "../node115-assets/src/scaled_product.rs"]
+mod kernel;
+
+impl Token {
+    fn scale(&self) -> Option<std::num::NonZeroU64> {
+        let exponent = self.wei_decimals.checked_sub(self.size_decimals)?;
+        std::num::NonZeroU64::new(10)?.checked_pow(exponent.into())
+    }
+}
+
+// #115 0x3bf64ab -> 0x3c201e0. Scale by the original pair's quote token.
 #[inline(never)]
 fn combine(a: u64, b: u64, p: usize, meta: &Meta) -> u64 {
-    black_box((a, b, p, meta)).0
+    let quote = meta.tokens.get(meta.quote(p)).unwrap();
+    kernel::scaled_product(a, b, quote.scale().unwrap())
 }
 
 #[inline(never)]
@@ -97,16 +112,13 @@ fn main() {
 mod ext {
     use std::cell::RefCell;
     thread_local! {pub static READS: RefCell<Vec<usize>> = const { RefCell::new(Vec::new()) };}
+    thread_local! {
+        pub static PRICES: std::cell::Cell<[u64; 3]> = const { std::cell::Cell::new([10, 11, 12]) };
+    }
     pub fn price(_: *const u8, pair: usize, _: &u64) -> u64 {
         READS.with(|r| r.borrow_mut().push(pair));
-        10 + pair as u64
+        PRICES.with(|prices| prices.get()[pair])
     }
-}
-
-#[cfg(test)]
-fn combine(a: u64, b: u64, p: usize, _: &Meta) -> u64 {
-    assert_eq!((a, b, p), (12, 10, 0));
-    99
 }
 
 #[cfg(test)]
@@ -114,7 +126,10 @@ mod tests {
     use super::*;
     fn token(pairs: Vec<usize>) -> Token {
         Token {
-            head: [0; 10],
+            head: [0; 9],
+            size_decimals: 0,
+            wei_decimals: 0,
+            padding: [0; 6],
             pairs,
             rest: [0; 30],
         }
@@ -166,11 +181,51 @@ mod tests {
     fn only_first_bridge_and_no_recursion() {
         let mut s = spot();
         s.meta.tokens[1].pairs = vec![0];
-        check(&s, 1, 99, &[2, 0]);
+        check(&s, 1, 120, &[2, 0]);
         s.meta.tokens[2].pairs = vec![0];
         check(&s, 1, 0, &[]);
         s.meta.tokens[1].pairs.clear();
         check(&s, 1, 0, &[]);
+    }
+    fn bridge(size: u8, wei: u8) -> Spot {
+        let mut s = spot();
+        s.meta.tokens[1].pairs = vec![0];
+        s.meta.tokens[2].size_decimals = size;
+        s.meta.tokens[2].wei_decimals = wei;
+        s
+    }
+    #[test]
+    fn quote_scale_and_overflow_order() {
+        assert_eq!(std::mem::offset_of!(Token, size_decimals), 0x48);
+        assert_eq!(std::mem::offset_of!(Token, wei_decimals), 0x49);
+        assert_eq!(std::mem::offset_of!(Token, pairs), 0x50);
+        let s = bridge(5, 6);
+        for (a, b, expected) in [
+            (12, 13, 15),
+            (0, 13, 0),
+            (3, 3, 0),
+            (9_223_372_036_854_775_809, 3, 2_767_011_611_056_432_740),
+            (u64::MAX, 10, u64::MAX),
+            (10, u64::MAX, u64::MAX),
+            (u64::MAX, 11, 0),
+        ] {
+            ext::PRICES.with(|prices| prices.set([b, 11, a]));
+            check(&s, 1, expected, &[2, 0]);
+        }
+        ext::PRICES.with(|prices| prices.set([u64::MAX, 11, 1]));
+        check(&bridge(0, 19), 1, 1, &[2, 0]);
+        ext::PRICES.with(|prices| prices.set([10, 11, 12]));
+    }
+    #[test]
+    fn invalid_scale_only_panics_after_both_reads() {
+        for mut s in [bridge(2, 1), bridge(0, 20)] {
+            ext::PRICES.with(|prices| prices.set([0, 11, 0]));
+            assert!(std::panic::catch_unwind(|| route(&s, 1, &0)).is_err());
+            ext::READS.with(|r| assert_eq!(r.take(), [2, 0]));
+            s.meta.tokens[1].pairs.push(1);
+            check(&s, 1, 11, &[1]);
+        }
+        ext::PRICES.with(|prices| prices.set([10, 11, 12]));
     }
     #[test]
     #[should_panic]

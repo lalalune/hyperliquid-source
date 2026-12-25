@@ -1,0 +1,46 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "window_prefix": "node115-i3929-p01sec-",
+ "owners": [
+  {
+   "first_crate": "base",
+   "crate": "base ApiSecrets (first-party, serde_derive 1.0.229 expansion)",
+   "license": "MIT",
+   "dependency": null,
+   "symbol": "api_secrets..ApiSecrets"
+  },
+  {
+   "first_crate": "serde_json",
+   "crate": "serde_json 1.0.152",
+   "license": "MIT OR Apache-2.0",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  },
+  {
+   "first_crate": "rmp_serde",
+   "crate": "rmp-serde 1.3.0",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "notes": {
+  "0x14ad7c0": "any_inner<ApiSecrets visitor>, ReadRefReader",
+  "0x14b3770": "any_inner<BTreeMap MapVisitor<String, BTreeMap<String, Vec<String>>>>: ApiSecrets.eth_chain_to_rpc_provider_to_keys",
+  "0x14b5e70": "any_inner<BTreeMap MapVisitor<String, (String, Option<String>)>>: ApiSecrets.chain_to_etherscan_ws_urls",
+  "0x15750f0": "from_trait<StrRead, ApiSecrets>",
+  "0x1593db0": "deserialize_map<ApiSecrets visitor>, StrRead",
+  "0x1594b80": "deserialize_map<MapVisitor<String, BTreeMap<String, Vec<String>>>>: eth_chain_to_rpc_provider_to_keys",
+  "0x1592b60": "deserialize_map<MapVisitor<String, Vec<String>>>: inner map of eth_chain_to_rpc_provider_to_keys",
+  "0x1594020": "deserialize_map<MapVisitor<String, (String, Option<String>)>>: chain_to_etherscan_ws_urls",
+  "0x1593780": "deserialize_map<MapVisitor<Chain, String>>: chain_to_replica_s3_bucket (key reader 0x14bcbe0)",
+  "0x1595110": "deserialize_map<MapVisitor<AwsName, String>>: b_keys (key reader 0x14bceb0)",
+  "0x14ace10": "any_inner<MapVisitor<Chain, String>>: chain_to_replica_s3_bucket (shares VacantEntry::insert 0x156e440 with 0x1593780)",
+  "0x14b0470": "any_inner<MapVisitor<AwsName, String>>: b_keys (shares VacantEntry::insert 0x156dad0 with 0x1595110)",
+  "0x1592540": "deserialize_map<MapVisitor<String, Ipv4Addr>>: internal_ips",
+  "0x14b2680": "any_inner<MapVisitor<String, Ipv4Addr>>: internal_ips (references IPv4 address 0x4690d0)",
+  "0x157ef70": "ApiSecrets __Visitor::visit_map<serde_json MapAccess<StrRead>>",
+  "0x14a1ed0": "ApiSecrets __Visitor::visit_map<rmp_serde MapAccess<ReadRefReader>>"
+ }
+}

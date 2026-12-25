@@ -13,7 +13,7 @@ ITEMS = ROOT / "research/work-items"
 tx = runpy.run_path(str(ITEMS / "RE-011-evm-tx-collect-1768fe0/census.py"))
 dispatch = runpy.run_path(str(ITEMS / "RE-011-i3918-evm-tx-write-2331bf0/verify.py"))
 check, v = tx["check"], tx["v"]
-WINDOW_PREFIX = "node115-evm-state-rmp-"
+WINDOW_PREFIX = "node115-evm-state-write-rmp-"
 SITES = {
     0x275DBC0: (0x29A67C0, 0x29A6868, dict(map=0x25E7670, array=0x25E7940, key=0x25E8750,
                                          variant=0x2278880, collect=0x2232A20)),

@@ -1,0 +1,50 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) --crate-type=bin --edition=2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin c924e8c8076ddaf606533840d78f8bde118dd2e2a410aed49f76dae9a1d0d0bd
+0x4e0fd10 table=0x915b34[62] landing=0x4e0fdad call=0x4e0fdb4 -> 0x59d9710/220
+0x4e0fd10 table=0x915b34[91] landing=0x4e1004f call=0x4e10056 -> 0x5434c30/220
+0x4e10080 table=0x915ca4[62] landing=0x4e1011d call=0x4e10124 -> 0x59d9710/220
+0x4e10080 table=0x915ca4[91] landing=0x4e103bf call=0x4e103c6 -> 0x5434c30/220
+0x54a3a00 table=0x92688c[62] landing=0x54a401e call=0x54a402e -> 0x54f3d20/2228
+0x54a3a00 table=0x92688c[91] landing=0x54a3ad3 call=0x54a3ae3 -> 0x54fb8d0/2228
+0x55f99b0 table=0x927b08[62] landing=0x55fa34e call=0x55fa35c -> 0x55fbfe0/869
+0x55f99b0 table=0x927b08[91] landing=0x55f9a7e call=0x55fa35c -> 0x55fbfe0/869
+peer 0x5543ac0 size=1993 keys=12
+peer 0x5535070 size=2103 keys=12
+peer 0x5533140 size=2250 keys=12
+9 memcmp 0x64dfb50 GLOB_DAT:memcmp
+4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h4e5bfa2b4ae5a6a8E 0x57f8ff0 FDE:477
+4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h3dde10792ca25455E.llvm.16127630586317816639 0x4717440 FDE:363
+4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h38e08c5bd0a7f9d4E 0x3ed25b0 FDE:290
+4 .text._ZN4main6check1 0x5551140 FDE:1019
+4 .text._ZN4main6check2 0x5551540 FDE:980
+4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h15be1f0c1345af79E.llvm.9682401297704006449 0x51e4c80 FDE:938
+2 anon.11e70583dd96e5cf91571166a38dabc9.1.llvm.16127630586317816639 0x6493b30 indexmap/src/map.rs:762:26
+9 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 0x64df620 RELATIVE:0x1680cbf/61
+4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3247d5c88c44dbabE 0x524d480 FDE:139
+4 _Unwind_Resume 0x63f0a50 PLT:resume
+9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 RELATIVE:0x1680cab/20
+0x54a2f90 table=0x92671c[62] landing=0x54a35ae call=0x54a35be -> 0x5505970/2228
+0x54a2f90 table=0x92671c[91] landing=0x54a3063 call=0x54a3073 -> 0x5514d40/2228
+0x55faa80 table=0x927c78[62] landing=0x55fb41e call=0x55fb42c -> 0x55fbc70/869
+0x55faa80 table=0x927c78[91] landing=0x55fab4e call=0x55fb42c -> 0x55fbc70/869
+peer 0x5513620 size=1993 keys=12
+peer 0x551e560 size=2103 keys=12
+peer 0x55318a0 size=2250 keys=12
+9 memcmp 0x64dfb50 GLOB_DAT:memcmp
+4 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h4e5bfa2b4ae5a6a8E 0x57f8ff0 FDE:477
+4 _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h3dde10792ca25455E.llvm.16127630586317816639 0x4717440 FDE:363
+4 _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h38e08c5bd0a7f9d4E 0x3ed25b0 FDE:290
+4 .text._ZN4main6check1 0x5551140 FDE:1019
+4 .text._ZN4main6check2 0x5551920 FDE:980
+4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h15be1f0c1345af79E.llvm.9682401297704006449 0x51e4c80 FDE:938
+2 anon.11e70583dd96e5cf91571166a38dabc9.1.llvm.16127630586317816639 0x6493b30 indexmap/src/map.rs:762:26
+9 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 0x64df620 RELATIVE:0x1680cbf/61
+4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3247d5c88c44dbabE 0x524d480 FDE:139
+4 _Unwind_Resume 0x63f0a50 PLT:resume
+9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 RELATIVE:0x1680cab/20
+0x54f3d20 raw_diff=55 predicted_diff=0 offset:type:expected=observed 115:9:b9bdfe00 340:4:78513000 633:9:b3bbfe00 902:9:a6bafe00 1079:4:e53222ff 1095:4:45e49dfe 1174:4:364e3000 1430:4:56544e00 1501:4:3fce0500 1578:4:f2d10500 1613:4:6f7c1000 2135:4:0507cfff 2179:2:89f5f900 2194:9:6ab0fe00 2210:4:ba8ed5ff 2218:4:82c4ef00 2224:9:ecaefe00
+0x54fb8d0 raw_diff=55 predicted_diff=0 offset:type:expected=observed 115:9:0942fe00 340:4:c8d52f00 633:9:0340fe00 902:9:f63efe00 1079:4:35b721ff 1095:4:95689dfe 1174:4:86d22f00 1430:4:c68df3ff 1501:4:8f520500 1578:4:42560500 1612:4:c0001000 2135:4:558bceff 2179:2:d979f900 2194:9:ba34fe00 2210:4:0a13d5ff 2218:4:d248ef00 2224:9:3c33fe00
+0x5505970 raw_diff=55 predicted_diff=0 offset:type:expected=observed 115:9:69a1fd00 340:4:28352f00 633:9:639ffd00 902:9:569efd00 1079:4:951621ff 1095:4:f5c79cfe 1174:4:e6312f00 1430:4:06384d00 1501:4:efb10400 1578:4:82b90400 1613:4:af5c0f00 2135:4:b5eacdff 2179:2:39d9f800 2194:9:1a94fd00 2210:4:6a72d4ff 2218:4:32a8ee00 2224:9:9c92fd00
+0x5514d40 raw_diff=56 predicted_diff=0 offset:type:expected=observed 115:9:99adfc00 340:4:58412e00 633:9:93abfc00 902:9:86aafc00 1079:4:c52220ff 1095:4:25d49bfe 1174:4:163e2e00 1430:4:56f9f1ff 1501:4:1fbe0300 1578:4:b2c50300 1612:4:e0680e00 2135:4:e5f6ccff 2179:2:69e5f700 2194:9:4aa0fc00 2210:4:9a7ed3ff 2218:4:62b4ed00 2224:9:cc9efc00
+bytes=8912 raw_diff=221 fields=68 field_bytes=272 residual=0
+rejected single-bit corruptions: 68 displacement, 4 opcode. Rejected 4 selector swaps

@@ -1,0 +1,84 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "p05_json_bin",
+   "units": 6,
+   "flags": [],
+   "cargo": [
+    "--no-default-features"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "RE-007 #3916: JSON reader of Clearinghouse, copy 0x1f5e410",
+  "issues": "#3916",
+  "notes": "Question: the node reads `struct Clearinghouse with 19 elements` from JSON in two places, 0x1f5e410 and 0x407a530. The harness of\n[RE-007-risk-spot-clearinghouse-json](../RE-007-risk-spot-clearinghouse-json/) gave 18,711 bytes instead of 19,132 for the first.\nWhat separates them?\n\nThe function reads one record from a JSON object or a JSON array (`serde_json` string reader, `deserialize_struct` with the\nderived visitor inlined). Its caller is the list reader 0x267d5e0. A repeated key is an error, an unknown key is skipped. Three\nfields have a default. An array needs at least its first eighteen elements; `znfn` may be missing at its end.\n\n| # | field | read by (object) | key absent in an object |\n| --- | --- | --- | --- |\n| 0 | `meta` | 0x1effb60 | error |\n| 1 | `user_states` | 0x1e6eae0 | error |\n| 2 | `oracle` | 0x1f09a80 | error |\n| 3 | `total_net_deposit` | 0x25df3b0 | error |\n| 4 | `total_non_bridge_deposit` | 0x25decf0 | error |\n| 5 | `perform_auto_deleveraging` | 0x1e3e5e0 | error |\n| 6 | `adl_shortfall_remaining` | 0x25decf0 | error |\n| 7 | `bridge2_withdraw_fee` | 0x25e0210 | error |\n| 8 | `daily_exchange_scaled_and_raw_vlms` | 0x2d809b0 | empty map |\n| 9 | `halted_assets` | 0x1e2c470 | error |\n| 10 | `override_max_signed_distances_from_oracle` | 0x2d858a0 | error |\n| 11 | `max_withdraw_leverage` | 0x1e23ec0 | error |\n| 12 | `last_set_global_time` | 0x1e3e040 | error |\n| 13 | `lnsgt` | 0x1e3e040 | default time |\n| 14 | `usdc_ntl_scale` | 0x1f9daa0 | error |\n| 15, 16 | `isolated_external`, `isolated_oracle` | 0x2d858a0 | error |\n| 17 | `moh` | 0x2bc2ec0 | error |\n| 18 | `znfn` | 0x25decf0 | zero |\n\n## What the differences were\n\n* `moh` (`MainOrHip3`) has 304 bytes, the whole record 0x510. The JSON harness had an older guess of the `Hip3` variant with 400\n  bytes; the code then has the same 3,369 instructions but other copy lengths and stack offsets. The layout that fits is the one\n  of the MessagePack reader in\n  [RE-007-node115-dex-registry-identity-batch-10](../RE-007-node115-dex-registry-identity-batch-10/): a boxed schema, an optional\n  `ss` and a sixth field `df`.\n* Tree drops. The node opens the drops of the three maps from asset to number and of `halted_assets` (loops over\n  `IntoIter::dying_next` 0x24465c0 and 0x2444c50) and calls the drop of the day map (0x2470e10). A tree type gets the first form\n  when something else in the same crate takes it by value.\n* The panic locations name `serde_json/src/read.rs:570:9`, a line of version 1.0.152 (597 in 1.0.154).\n\n## Build devices\n\nThe record is read in a small crate of its own (`solo` in `harness/b/src/main.rs`) with 6 codegen units. Two walkers take an\nasset set and an asset map by value; without either of them the code differs. Of the unit counts 1 to 8, 10, 12, 14 and 16 only\n3, 6 and 7 match. Crate split, walkers and unit count were found by comparison. They say nothing about the node's own callers\nor crates.\n\nThe harness is a copy of the MIT [JSON state harness](../RE-001-node115-vendored-p05-json-access/harness/) with the\n[patch of the packet for 0x406a900](../RE-007-risk-spot-clearinghouse-json/harness.patch), `serde_json` 1.0.152, the types named\nabove and another `main.rs`. Field names come from the node's texts. Field types and the names of generic arguments are inferred\nfrom layout and callees.\n\n## Verifier\n\n`verify.py` is the shared template with one change that this packet does not need for a match: an unnamed relocated constant\nis compared by the start of its section, as in [RE-010-node115-outcome-tracker-json-first](../RE-010-node115-outcome-tracker-json-first/)."
+ },
+ "bindings": {
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d75420",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvXs9_NtCs[0-9A-Za-z]+_10serde_json2deINtB8_9MapAccesspENtNtCs[0-9A-Za-z]+_10serde_core2de9MapAccess13next_key_seed12has_next_keyNtNtBa_4read7StrReadECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1db9350",
+  "^_ZN68_\\$LT\\$serde_json\\.\\.read\\.\\.StrRead\\$u20\\$as\\$u20\\$serde_json\\.\\.read\\.\\.Read\\$GT\\$9parse_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_RINvXNvXNvNtCs[0-9A-Za-z]+_8p05_json11oracle_hip3so_1__NtB8_13ClearinghouseNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeNtB3_14___FieldVisitorNtB1c_7Visitor9visit_strNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2747080",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE12ignore_valueCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d75560",
+  "^_RINvXs8_Cs[0-9A-Za-z]+_8p05_jsonINtB6_5L1MapNtNtB6_4exch4PerpdENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB21_4read7StrReadEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2d858a0",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer24deserialize_tuple_structNtNvXNvNtCs[0-9A-Za-z]+_8p05_json11oracle_hip3sl_1__NtB2z_17UsdcNtlScaleSerdeNtB1j_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1f9daa0",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer14deserialize_u8NtNvXsW_NtB1j_5implsINtNtNtCs[0-9A-Za-z]+_4core3num7nonzero7NonZerohENtB1j_11Deserialize11deserialize14NonZeroVisitorECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1e23ec0",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_strNtNvXsa_Cs[0-9A-Za-z]+_8p05_jsonNtB2r_8DateTimeNtB1j_11Deserialize11deserialize1VECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1e3e040",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer15deserialize_seqINtNvXs1m_NtB1j_5implsINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetpENtB1j_11Deserialize11deserialize10SeqVisitorNtNtCs[0-9A-Za-z]+_8p05_json4exch4PerpEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1e2c470",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer18deserialize_structNtNvXNvNtCs[0-9A-Za-z]+_8p05_json11oracle_hip3sb_1__NtB2t_6OracleNtB1j_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1f09a80",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_8p05_json11oracle_hip36OracleECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1db20b0",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer18deserialize_structNtNvXNvNtCs[0-9A-Za-z]+_8p05_json8trackerssi_1__NtB2t_8PerpMetaNtB1j_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1effb60",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer18deserialize_structNtNvXNvNtCs[0-9A-Za-z]+_8p05_json8trackersss_1__NtB2t_10UserStatesNtB1j_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1e6eae0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_8p05_json8trackers10UserStatesECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1db2540",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_8p05_json11oracle_hip3sk_1__NtB5_10MainOrHip3NtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB27_4read7StrReadEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2bc2ec0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_8p05_json11oracle_hip310MainOrHip3ECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1dab460",
+  "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer16deserialize_boolNtNtB1j_5impls11BoolVisitorECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1e3e5e0",
+  "^_RINvXs8_Cs[0-9A-Za-z]+_8p05_jsonINtB6_5L1MapNtNtB6_4exch4DateNtNtB6_4book17AddCrossScaledVlmENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB2v_4read7StrReadEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2d809b0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvXNvCs[0-9A-Za-z]+_8p05_jsons4_1__NtB5_3NtlNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB1K_4read7StrReadEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x25decf0",
+  "^_RINvXNvCs[0-9A-Za-z]+_8p05_jsons7_1__NtB5_4NtliNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB1L_4read7StrReadEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x25df3b0",
+  "^_RINvXNvCs[0-9A-Za-z]+_8p05_jsons5_1__NtB5_7UsdcNtlNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB1O_4read7StrReadEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x25e0210",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtCs[0-9A-Za-z]+_8p05_json4exch4DateNtNtB18_4book17AddCrossScaledVlmENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2470e10",
+  "^_RINvNvXs7_NtCs[0-9A-Za-z]+_10serde_json2deINtB8_9SeqAccesspENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess17next_element_seed16has_next_elementNtNtBa_4read7StrReadECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1dbe700",
+  "^_RNvXs1i_NtCs[0-9A-Za-z]+_4core3fmtReNtB6_7Display3fmtCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x24a7c50",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error6customNtNtCs[0-9A-Za-z]+_4core3fmt9ArgumentsECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2e31fb0",
+  "^_RNvYNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error14invalid_lengthCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2cf1300",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_8p05_json8trackers8PerpMetaECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1dabd60",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d77cf0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10serde_json5error9ErrorCodeECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1daeb80",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtNtCs[0-9A-Za-z]+_8p05_json4exch4PerpdE10dying_nextCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x24465c0",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtNtCs[0-9A-Za-z]+_8p05_json4exch4PerpNtNtB7_7set_val9SetValZSTE10dying_nextCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2444c50",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_mapCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d77b70",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_8p05_json11oracle_hip313ClearinghouseECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1db2fe0",
+  "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE17peek_invalid_typeCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d76fd0",
+  "^_RINvMs0_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2cf8390",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementNtCs[0-9A-Za-z]+_8p05_json3NtlECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d6fe00",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementNtCs[0-9A-Za-z]+_8p05_json7UsdcNtlECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d6efb0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementINtCs[0-9A-Za-z]+_8p05_json5L1MapNtNtB24_4exch4DateNtNtB24_4book17AddCrossScaledVlmEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d71610",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_8p05_json5L1MapNtNtBJ_4exch4PerpdEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1db5e60",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtCs[0-9A-Za-z]+_8p05_json4exch4PerpNtNtB4_7set_val9SetValZSTENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x2476150",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_8p05_json5L1MapNtNtBJ_4exch4DateNtNtBJ_4book17AddCrossScaledVlmEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d96650",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetNtNtCs[0-9A-Za-z]+_8p05_json4exch4PerpEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d72980",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementINtCs[0-9A-Za-z]+_8p05_json5L1MapNtNtB24_4exch4PerpdEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d6e7e0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementNtNtCs[0-9A-Za-z]+_8p05_json11oracle_hip311MaxLeverageECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d705f0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementNtCs[0-9A-Za-z]+_8p05_json4TimeECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d720e0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementNtNtCs[0-9A-Za-z]+_8p05_json11oracle_hip312UsdcNtlScaleECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d6e660",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de9SeqAccess12next_elementNtNtCs[0-9A-Za-z]+_8p05_json11oracle_hip310MainOrHip3ECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d717c0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_8p05_json11oracle_hip313ClearinghouseNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$": "0x1d98df0"
+ },
+ "cases": [
+  {
+   "address": "0x1f5e410",
+   "build": "main",
+   "symbol": "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer18deserialize_structNtNvXNvNtCs[0-9A-Za-z]+_8p05_json11oracle_hip3so_1__NtB2t_13ClearinghouseNtB1j_11Deserialize11deserialize9___VisitorECs[0-9A-Za-z]+_12p05_json_bin(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "JSON reader of Clearinghouse, first band: deserialize_struct with the derived visitor inlined"
+  }
+ ]
+}

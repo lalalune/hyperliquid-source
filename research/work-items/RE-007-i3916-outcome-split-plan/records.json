@@ -1,0 +1,226 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "outcome_split_plan",
+      "component": "risk",
+      "start": 62924256,
+      "end": 62924754,
+      "symbol": "<osplit::State>::split_plan",
+      "source_sha256": "9bda1a9f56ce609c10f19930422cc213328afca64c138cd7e82eab3050dd34ae",
+      "target_body_sha256": "75ce45a496a8361419742671287afd972e7112275c4a5eedc85efc3818c2a325",
+      "raw_equal": 458,
+      "non_relocation_equal": 456,
+      "differing_offsets": [
+        113,
+        114,
+        115,
+        129,
+        130,
+        131,
+        188,
+        192,
+        269,
+        270,
+        271,
+        272,
+        303,
+        304,
+        305,
+        306,
+        433,
+        434,
+        435,
+        436,
+        449,
+        450,
+        451,
+        452,
+        458,
+        459,
+        460,
+        461,
+        467,
+        468,
+        469,
+        470,
+        486,
+        487,
+        488,
+        489,
+        494,
+        495,
+        496,
+        497
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          46370944,
+          46373542
+        ],
+        [
+          46370944,
+          46373542
+        ],
+        [
+          46370944,
+          46373542
+        ],
+        [
+          46370944,
+          46373542
+        ],
+        [
+          89707712,
+          89710629
+        ],
+        [
+          89707712,
+          89710629
+        ],
+        [
+          89707712,
+          89710629
+        ],
+        [
+          89707712,
+          89710629
+        ],
+        [
+          89728592,
+          89731509
+        ],
+        [
+          89728592,
+          89731509
+        ],
+        [
+          89728592,
+          89731509
+        ],
+        [
+          89728592,
+          89731509
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 113,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 433,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 458,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 467,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 486,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 113,
+          "source": "<indexmap::map::IndexMap<u64, osplit::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 129,
+          "source": "<indexmap::map::core::IndexMapCore<u64, osplit::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2280..3ed2374"
+        },
+        {
+          "offset": 269,
+          "source": "_rjem_malloc",
+          "target": "GOT 64df480 -> RELATIVE 6355830 (FDE start)"
+        },
+        {
+          "offset": 303,
+          "source": "_rjem_malloc",
+          "target": "GOT 64df480 -> RELATIVE 6355830 (FDE start)"
+        },
+        {
+          "offset": 433,
+          "source": "alloc::alloc::handle_alloc_error",
+          "target": "GOT 64df490 -> RELATIVE 141e251 (FDE start)"
+        },
+        {
+          "offset": 449,
+          "source": "alloc::alloc::handle_alloc_error",
+          "target": "GOT 64df490 -> RELATIVE 141e251 (FDE start)"
+        },
+        {
+          "offset": 458,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 467,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        },
+        {
+          "offset": 486,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 494,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {
+        "458": "3900000000000000fa0200001a000000"
+      }
+    }
+  ]
+}

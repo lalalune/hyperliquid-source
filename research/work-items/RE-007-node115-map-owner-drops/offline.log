@@ -1,0 +1,43 @@
+$ packet.py --rebuild
+rebuild: all 15 distinct compiled bodies reproduced
+$ packet.py --check
+    1 functions    522 bytes  alloc (rustc 1.95.0) Arc::drop_slow of a 0xa8-byte allocation with two ring-or-B-tree maps and one B-tree (layout stand-ins)
+    1 functions    595 bytes  alloc (rustc 1.95.0) DedupSortedIter::next over owned 0x60-byte rows with a u64 key and a map in the value (layout stand-ins)
+    2 functions    584 bytes  alloc (rustc 1.95.0) Vec::drop over 0x60-byte rows of a u64 key and a value that ends in a ring-or-B-tree map (layout stand-ins)
+    1 functions    577 bytes  core (rustc 1.95.0) drop_in_place of a string, a map of string rows and an optional thin error pointer (layout stand-ins)
+    2 functions    324 bytes  core (rustc 1.95.0) drop_in_place of an optional pair of ring-or-B-tree maps (22-byte and 16-byte rows) (layout stand-ins)
+    1 functions   2119 bytes  core (rustc 1.95.0) drop_in_place of an optional value of two strings, four string-keyed maps and one nested map (layout stand-ins)
+    1 functions   1080 bytes  core (rustc 1.95.0) drop_in_place of an order-book value: two B-trees, three vectors (elements of 0x278 bytes) and a map of vectors (layout stand-ins)
+    1 functions   1080 bytes  core (rustc 1.95.0) drop_in_place of an order-book value: two B-trees, three vectors (elements of 0x288 bytes) and a map of vectors (layout stand-ins)
+    1 functions   1148 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value at +0x378 of the 0x510-byte clearinghouse element: three maps, or a box, two IndexMaps and an optional map pair (layout stand-ins)
+    1 functions    827 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value at +0x378 of the 0x510-byte clearinghouse element: three maps, or a box, two IndexMaps and an optional map pair, IndexMap drops called (layout stand-ins)
+    1 functions   1150 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value at +0x378 of the 0x510-byte clearinghouse element: three maps, or a box, two IndexMaps and an optional map pair, copy with the hoisted capacity constant (layout stand-ins)
+    1 functions   1150 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value at +0x378 of the 0x510-byte clearinghouse element: three maps, or a box, two IndexMaps and an optional map pair, second copy with the hoisted capacity constant (layout stand-ins)
+    1 functions   1143 bytes  core (rustc 1.95.0) drop_in_place of the 0x510-byte clearinghouse element (layout stand-ins)
+    1 functions   1095 bytes  core (rustc 1.95.0) drop_in_place of the 0x510-byte clearinghouse element, copy with the hoisted capacity constant (layout stand-ins)
+    1 functions    359 bytes  core (rustc 1.95.0) drop_in_place of the 0xb0-byte box of two strings and two ring-or-B-tree maps (layout stand-ins)
+    1 functions   1187 bytes  core (rustc 1.95.0) drop_in_place of two maps from 20-byte keys to vectors of 16-byte items and a vector of 0x288-byte elements (layout stand-ins)
+check: 18 functions, 14940 bytes, 13629 raw-equal, 0 differences outside 372 relocation fields
+operands: {'equal': 262, 'stand-in': 45, 'registered': 65} ; controls: 804 one-bit changes and 18 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+
+$ python3 -B tools/packet.py . --check   (after the rust-alloc owner correction, 2026-12-23)
+    1 functions    522 bytes  alloc (rustc 1.95.0) Arc::drop_slow of a 0xa8-byte allocation with two ring-or-B-tree maps and one B-tree (layout stand-ins)
+    1 functions    595 bytes  alloc (rustc 1.95.0) DedupSortedIter::next over owned 0x60-byte rows with a u64 key and a map in the value (layout stand-ins)
+    2 functions    584 bytes  alloc (rustc 1.95.0) Vec::drop over 0x60-byte rows of a u64 key and a value that ends in a ring-or-B-tree map (layout stand-ins)
+    1 functions    577 bytes  core (rustc 1.95.0) drop_in_place of a string, a map of string rows and an optional thin error pointer (layout stand-ins)
+    2 functions    324 bytes  core (rustc 1.95.0) drop_in_place of an optional pair of ring-or-B-tree maps (22-byte and 16-byte rows) (layout stand-ins)
+    1 functions   2119 bytes  core (rustc 1.95.0) drop_in_place of an optional value of two strings, four string-keyed maps and one nested map (layout stand-ins)
+    1 functions   1080 bytes  core (rustc 1.95.0) drop_in_place of an order-book value: two B-trees, three vectors (elements of 0x278 bytes) and a map of vectors (layout stand-ins)
+    1 functions   1080 bytes  core (rustc 1.95.0) drop_in_place of an order-book value: two B-trees, three vectors (elements of 0x288 bytes) and a map of vectors (layout stand-ins)
+    1 functions   1148 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value at +0x378 of the 0x510-byte clearinghouse element: three maps, or a box, two IndexMaps and an optional map pair (layout stand-ins)
+    1 functions    827 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value at +0x378 of the 0x510-byte clearinghouse element: three maps, or a box, two IndexMaps and an optional map pair, IndexMap drops called (layout stand-ins)
+    1 functions   1150 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value at +0x378 of the 0x510-byte clearinghouse element: three maps, or a box, two IndexMaps and an optional map pair, copy with the hoisted capacity constant (layout stand-ins)
+    1 functions   1150 bytes  core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value at +0x378 of the 0x510-byte clearinghouse element: three maps, or a box, two IndexMaps and an optional map pair, second copy with the hoisted capacity constant (layout stand-ins)
+    1 functions   1143 bytes  core (rustc 1.95.0) drop_in_place of the 0x510-byte clearinghouse element (layout stand-ins)
+    1 functions   1095 bytes  core (rustc 1.95.0) drop_in_place of the 0x510-byte clearinghouse element, copy with the hoisted capacity constant (layout stand-ins)
+    1 functions    359 bytes  core (rustc 1.95.0) drop_in_place of the 0xb0-byte box of two strings and two ring-or-B-tree maps (layout stand-ins)
+    1 functions   1187 bytes  core (rustc 1.95.0) drop_in_place of two maps from 20-byte keys to vectors of 16-byte items and a vector of 0x288-byte elements (layout stand-ins)
+check: 18 functions, 14940 bytes, 13629 raw-equal, 0 differences outside 372 relocation fields
+operands: {'equal': 262, 'stand-in': 45, 'registered': 65} ; controls: 804 one-bit changes and 18 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields

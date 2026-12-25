@@ -1,0 +1,15 @@
+[package]
+name = "hl_p04_vecdeque_extend"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+bytes = "=1.11.1"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 8

@@ -122,6 +122,10 @@ class LogicError(Exception):
     pass
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
+
+
 def _exact(value, name):
     # A native qword field: bool/float spellings never alias.
     if type(value) is not int:
@@ -129,14 +133,25 @@ def _exact(value, name):
     return value & 0xFFFFFFFFFFFFFFFF
 
 
+def _exact_u32(value, name):
+    # Ticker id is uint32_t: 0x6076131 loads `mov (%rbx),%esi` and
+    # 0x6070434 zero-extends with `mov %esi,%esi`.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFF
+
+
 def ticker_sum(shards, shard_bits, ticker):
     """0x6070430: sum over 2**shard_bits shards of the u64 at
-    shard_base + shard*0xce40 + ticker*8. `shards` is a list of
-    dicts {ticker: count}; missing entries count as 0."""
+    shard_base + shard*0xce40 + (ticker & 0xffffffff)*8. `shards`
+    is a list of dicts {ticker: count}; missing entries count as 0."""
     if type(shards) is not list:
         raise ValueError("shards must be an exact list")
     if type(shard_bits) is not int or shard_bits < 0:
         raise ValueError("shard_bits must be an exact non-negative integer")
+    # 0x607046e `mov 0x68(%rdi),%ecx` loads a dword; 0x6070471
+    # `shl %cl,%rax` takes the 64-bit shift count mod 64.
+    shard_bits = (shard_bits & 0xFFFFFFFF) & 63
     # Bound shard_bits against the shard list before shifting:
     # 1 << shard_bits for a huge spelling allocates an integer
     # with shard_bits bits just to discover it exceeds the list.
@@ -145,16 +160,16 @@ def ticker_sum(shards, shard_bits, ticker):
     if shard_bits > len(shards).bit_length() or \
             (1 << shard_bits) > len(shards):
         raise ValueError("shard_bits exceeds the shard list")
-    ticker = _exact(ticker, "ticker")
+    ticker = _exact_u32(ticker, "ticker")
     total = 0
     for shard in range(1 << shard_bits):
-        # Shard keys are ticker ids (u64 slot indices): a bool/float
-        # key hashes and compares equal to the exact ticker, so
-        # scan keys exactly instead of using dict membership.
-        # Two keys that mask to one slot (1 and 1 + 2**64, or -1
-        # and U64) are one native slot spelled twice: summing
-        # both double-counts it, so refuse the duplicate record.
-        # Counts of other tickers stay unread.
+        # Shard keys are uint32_t ticker ids (`mov %esi,%esi` at
+        # 0x6070434): a bool/float key hashes and compares equal to
+        # the exact ticker, so scan keys exactly instead of using
+        # dict membership. Two keys that mask to one u32 slot (e.g.
+        # 1 and 1 + 2**32, or -1 and 0xffffffff) are one native slot
+        # spelled twice: refuse the duplicate record. Counts of
+        # other tickers stay unread.
         record = shards[shard]
         if type(record) is not dict:
             raise ValueError("shard record must be an exact dict")
@@ -162,7 +177,7 @@ def ticker_sum(shards, shard_bits, ticker):
         for key, count in record.items():
             if type(key) is not int:
                 raise ValueError("ticker key must be an exact integer")
-            slot = key & 0xFFFFFFFFFFFFFFFF
+            slot = key & 0xFFFFFFFF
             if slot in seen:
                 raise ValueError("duplicate ticker slot in shard")
             seen.add(slot)
@@ -184,7 +199,7 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
     is unlocked on that path too (the shared cleanup
     fragment). `trace` records the lock/unlock bracketing
     when supplied."""
-    if out is None:
+    if _is_null_qword(out):
         return False
     # The map, the ticker vector and the trace are the exact
     # containers the fill clears/appends/inserts through: a
@@ -201,7 +216,7 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
     for entry in tickers:
         if type(entry) is not tuple or len(entry) != 2:
             raise ValueError("ticker entry must be an exact pair")
-        if entry[1] is not None and type(entry[1]) is not str:
+        if not _is_null_qword(entry[1]) and type(entry[1]) is not str:
             raise ValueError("ticker name must be an exact string")
     if trace is None:
         trace = []
@@ -214,9 +229,13 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
     trace.append("lock:+0x38")
     try:
         for (_ticker_id, name), total in zip(tickers, sums):
-            if name is None:
+            if _is_null_qword(name):
                 raise LogicError(LOGIC_ERROR_MESSAGE)
-            out[name] = total
+            # 0x607615c..0x607615f constructs the std::string key via
+            # strlen@plt, truncating at the first NUL byte.
+            nul = name.find("\x00")
+            key = name if nul == -1 else name[:nul]
+            out[key] = total
     except LogicError:
         trace.append("unlock:+0x38 (exception path)")
         raise

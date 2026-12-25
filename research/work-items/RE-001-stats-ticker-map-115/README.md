@@ -47,14 +47,17 @@ it anywhere in the binary: it is reached only through the vtable.
    of `0x28`-byte entries: u32 ticker id at `+0x00`, name pointer
    at `+0x08`) is walked in vector order. An empty vector jumps
    straight to unlock.
-5. **Sum.** Per entry the count comes from the ticker getter
-   `0x6070430(this, id)` (re-shipped from #3362): the sum over
-   `2**(u8 at this+0x68)` shards of the u64 at
-   `*(this+0x60) + shard*0xce40 + id*8`. The getter has exactly
-   three direct callers: `0x60704ae` (FDE `0x6070490..0x60704d2`),
-   `0x6070895` (ToString), and `0x6076133` (here).
-6. **Key.** The name is built into a `std::string` temporary:
-   inline SSO buffer for length <= 15, heap buffer via
+5. **Sum.** Per entry the `u32` ticker id (`mov (%rbx),%esi` at
+   `0x6076131`, zero-extended via `mov %esi,%esi` at `0x6070434`)
+   is summed by the ticker getter `0x6070430(this, id)` (re-shipped
+   from #3362): the sum over `2**(u8 at this+0x68)` shards of the
+   u64 at `*(this+0x60) + shard*0xce40 + (id & 0xffffffff)*8`. The
+   getter has exactly three direct callers: `0x60704ae` (FDE
+   `0x6070490..0x60704d2`), `0x6070895` (ToString), and `0x6076133`
+   (here).
+6. **Key.** The name is measured with `strlen@plt` (`0x607615f`,
+   stopping at the first NUL byte) and built into a `std::string`
+   temporary: inline SSO buffer for length <= 15, heap buffer via
    `_M_create` above that, null-terminated at `buf[len]`. A null
    name throws `logic_error` with the message at `0x963298`:
    `basic_string: construction from null is not valid`.
@@ -193,3 +196,11 @@ This VM has no cargo/rustc, no git-lfs and no Ghidra/Java, so
 here; the packet's own `verify.py` and the model tests are the
 checks that were run. `pytest` is not installed; the model
 tests run directly with `python3`.
+
+## Correction: shard-count shift width
+
+- `ticker_getter.txt` (`0x6070430`): `607046e: 8b 4f 68 mov 0x68(%rdi),%ecx`
+  loads `shard_bits` as a dword and `6070471: 48 d3 e0 shl %cl,%rax` shifts
+  by `%cl` mod 64, so `shard_bits` 64 or `1 << 32` selects one shard.
+- `ticker_sum()` in `tools/stats_ticker_map_115.py` now reads the field at
+  dword width and masks the shift count to 6 bits before bounding it.

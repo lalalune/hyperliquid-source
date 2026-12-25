@@ -1,0 +1,150 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+6df77b17e051f2294a9f42529b6661eaafb577db259eefa92d850ad7b1c647ea  src/node-runtime/Cargo.lock
+c903b132762b4df9bcf0c3ca6bf13a264977b984e1ea170e065909db1452695f  src/hl-node/src/cli.rs
+94cd704ff4c025c6bf85ac3519314b1a0f2e3c8cd45fbdf34969541a3acb807c  src/hl-node/tests/interrupted_child.rs
+running 14 tests
+test child_switches::repeated_child_arguments_are_checked_after_their_values ... ok
+test child_switches::snapshot_switches_keep_presence_without_binding_suffix_values ... ok
+test interrupted_child::same_child_key_can_have_more_occurrences_than_values ... ["--chain=Local", "change-validator-profile", "state"] ["--commission-bps", "--commission-bps=42"] MissingOptionValue("commission-bps") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--commission-bps", "--commission-bps", "42"] MissingOptionValue("commission-bps") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--commission-bps=42", "--commission-bps"] MissingOptionValue("commission-bps") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--commission-bps", "--commission-bps", "--commission-bps=42"] MissingOptionValue("commission-bps") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--commission-bps", "--commission-bps=x"] MissingOptionValue("commission-bps") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--commission-bps", "--commission-bps", "x"] MissingOptionValue("commission-bps") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--commission-bps=x", "--commission-bps"] MissingOptionValue("commission-bps") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--commission-bps", "--commission-bps", "--commission-bps=x"] MissingOptionValue("commission-bps") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--node-ip", "--node-ip=127.0.0.1"] MissingOptionValue("node-ip") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--node-ip", "--node-ip", "127.0.0.1"] MissingOptionValue("node-ip") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--node-ip=127.0.0.1", "--node-ip"] MissingOptionValue("node-ip") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--node-ip", "--node-ip", "--node-ip=127.0.0.1"] MissingOptionValue("node-ip") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--node-ip", "--node-ip=bad"] MissingOptionValue("node-ip") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--node-ip", "--node-ip", "bad"] MissingOptionValue("node-ip") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--node-ip=bad", "--node-ip"] MissingOptionValue("node-ip") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--node-ip", "--node-ip", "--node-ip=bad"] MissingOptionValue("node-ip") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--disable-delegations", "--disable-delegations=true"] MissingOptionValue("disable-delegations") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--disable-delegations", "--disable-delegations", "true"] MissingOptionValue("disable-delegations") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--disable-delegations=true", "--disable-delegations"] MissingOptionValue("disable-delegations") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--disable-delegations", "--disable-delegations", "--disable-delegations=true"] MissingOptionValue("disable-delegations") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--disable-delegations", "--disable-delegations=True"] MissingOptionValue("disable-delegations") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--disable-delegations", "--disable-delegations", "True"] MissingOptionValue("disable-delegations") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--disable-delegations=True", "--disable-delegations"] MissingOptionValue("disable-delegations") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--disable-delegations", "--disable-delegations", "--disable-delegations=True"] MissingOptionValue("disable-delegations") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--signer", "--signer=0202020202020202020202020202020202020202"] MissingOptionValue("signer") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--signer", "--signer", "0202020202020202020202020202020202020202"] MissingOptionValue("signer") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--signer=0202020202020202020202020202020202020202", "--signer"] MissingOptionValue("signer") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--signer", "--signer", "--signer=0202020202020202020202020202020202020202"] MissingOptionValue("signer") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--signer", "--signer=x"] MissingOptionValue("signer") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--signer", "--signer", "x"] MissingOptionValue("signer") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--signer=x", "--signer"] MissingOptionValue("signer") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--signer", "--signer", "--signer=x"] MissingOptionValue("signer") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--name", "--name=a"] MissingOptionValue("name") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--name", "--name", "a"] MissingOptionValue("name") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--name=a", "--name"] MissingOptionValue("name") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--name", "--name", "--name=a"] MissingOptionValue("name") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--name", "--name="] MissingOptionValue("name") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--name", "--name", ""] MissingOptionValue("name") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--name=", "--name"] MissingOptionValue("name") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--name", "--name", "--name="] MissingOptionValue("name") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--description", "--description=a"] MissingOptionValue("description") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--description", "--description", "a"] MissingOptionValue("description") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--description=a", "--description"] MissingOptionValue("description") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--description", "--description", "--description=a"] MissingOptionValue("description") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--description", "--description="] MissingOptionValue("description") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--description", "--description", ""] MissingOptionValue("description") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--description=", "--description"] MissingOptionValue("description") pass=false
+["--chain=Local", "change-validator-profile", "state"] ["--description", "--description", "--description="] MissingOptionValue("description") pass=false
+["--chain=Local", "run-non-validator"] ["--replica-cmds-style", "--replica-cmds-style=actions"] MissingOptionValue("replica-cmds-style") pass=false
+["--chain=Local", "run-non-validator"] ["--replica-cmds-style", "--replica-cmds-style", "actions"] MissingOptionValue("replica-cmds-style") pass=false
+["--chain=Local", "run-non-validator"] ["--replica-cmds-style=actions", "--replica-cmds-style"] MissingOptionValue("replica-cmds-style") pass=false
+["--chain=Local", "run-non-validator"] ["--replica-cmds-style", "--replica-cmds-style", "--replica-cmds-style=actions"] MissingOptionValue("replica-cmds-style") pass=false
+["--chain=Local", "run-non-validator"] ["--replica-cmds-style", "--replica-cmds-style=bad"] MissingOptionValue("replica-cmds-style") pass=false
+["--chain=Local", "run-non-validator"] ["--replica-cmds-style", "--replica-cmds-style", "bad"] MissingOptionValue("replica-cmds-style") pass=false
+["--chain=Local", "run-non-validator"] ["--replica-cmds-style=bad", "--replica-cmds-style"] MissingOptionValue("replica-cmds-style") pass=false
+["--chain=Local", "run-non-validator"] ["--replica-cmds-style", "--replica-cmds-style", "--replica-cmds-style=bad"] MissingOptionValue("replica-cmds-style") pass=false
+["--chain=Local", "run-non-validator"] ["--write-user-clearinghouse-states", "--write-user-clearinghouse-states=a"] MissingOptionValue("write-user-clearinghouse-states") pass=false
+["--chain=Local", "run-non-validator"] ["--write-user-clearinghouse-states", "--write-user-clearinghouse-states", "a"] MissingOptionValue("write-user-clearinghouse-states") pass=false
+["--chain=Local", "run-non-validator"] ["--write-user-clearinghouse-states=a", "--write-user-clearinghouse-states"] MissingOptionValue("write-user-clearinghouse-states") pass=false
+["--chain=Local", "run-non-validator"] ["--write-user-clearinghouse-states", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states=a"] MissingOptionValue("write-user-clearinghouse-states") pass=false
+["--chain=Local", "run-non-validator"] ["--write-user-clearinghouse-states", "--write-user-clearinghouse-states="] MissingOptionValue("write-user-clearinghouse-states") pass=false
+["--chain=Local", "run-non-validator"] ["--write-user-clearinghouse-states", "--write-user-clearinghouse-states", ""] MissingOptionValue("write-user-clearinghouse-states") pass=false
+["--chain=Local", "run-non-validator"] ["--write-user-clearinghouse-states=", "--write-user-clearinghouse-states"] MissingOptionValue("write-user-clearinghouse-states") pass=false
+["--chain=Local", "run-non-validator"] ["--write-user-clearinghouse-states", "--write-user-clearinghouse-states", "--write-user-clearinghouse-states="] MissingOptionValue("write-user-clearinghouse-states") pass=false
+
+thread 'interrupted_child::same_child_key_can_have_more_occurrences_than_values' (151379) panicked at work/hic3927/../../src/hl-node/tests/interrupted_child.rs:70:5:
+assertion `left == right` failed
+  left: 64
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test local_run_option_values::attached_and_plain_local_run_values_still_parse ... ok
+test local_run_option_values::local_run_values_do_not_consume_the_next_switch ... ok
+test local_run_option_values::repeated_local_run_values_are_not_last_wins ... ok
+test pending_child::attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test pending_child::pending_child_values_preserve_scan_errors_and_command_actions ... ok
+test pending_child::required_values_are_positional_not_options ... ok
+test pending_run_values::omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_run_values::pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test pending_run_values::run_value_callbacks_precede_the_same_keys_count_check ... ok
+test pending_short::pending_child_short_lookup_precedes_validation ... run-validator --replica-cmds-style -1 short miss frontend=true runtime=true
+run-validator --replica-cmds-style -x short miss frontend=true runtime=true
+run-validator --replica-cmds-style -xh short miss frontend=true runtime=true
+run-validator --replica-cmds-style -vV short miss frontend=true runtime=true
+run-validator --replica-cmds-style -λ short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -1 short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -x short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -xh short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -vV short miss frontend=true runtime=true
+run-validator --write-user-clearinghouse-states -λ short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -1 short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -x short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -xh short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -vV short miss frontend=true runtime=true
+run-non-validator --replica-cmds-style -λ short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -1 short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -x short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -xh short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -vV short miss frontend=true runtime=true
+run-non-validator --write-user-clearinghouse-states -λ short miss frontend=true runtime=true
+change-validator-profile --node-ip -1 short miss frontend=true runtime=true
+change-validator-profile --node-ip -x short miss frontend=true runtime=true
+change-validator-profile --node-ip -xh short miss frontend=true runtime=true
+change-validator-profile --node-ip -vV short miss frontend=true runtime=true
+change-validator-profile --node-ip -λ short miss frontend=true runtime=true
+change-validator-profile --name -1 short miss frontend=true runtime=true
+change-validator-profile --name -x short miss frontend=true runtime=true
+change-validator-profile --name -xh short miss frontend=true runtime=true
+change-validator-profile --name -vV short miss frontend=true runtime=true
+change-validator-profile --name -λ short miss frontend=true runtime=true
+change-validator-profile --description -1 short miss frontend=true runtime=true
+change-validator-profile --description -x short miss frontend=true runtime=true
+change-validator-profile --description -xh short miss frontend=true runtime=true
+change-validator-profile --description -vV short miss frontend=true runtime=true
+change-validator-profile --description -λ short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -1 short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -x short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -xh short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -vV short miss frontend=true runtime=true
+change-validator-profile --disable-delegations -λ short miss frontend=true runtime=true
+change-validator-profile --commission-bps -1 short miss frontend=true runtime=true
+change-validator-profile --commission-bps -x short miss frontend=true runtime=true
+change-validator-profile --commission-bps -xh short miss frontend=true runtime=true
+change-validator-profile --commission-bps -vV short miss frontend=true runtime=true
+change-validator-profile --commission-bps -λ short miss frontend=true runtime=true
+change-validator-profile --signer -1 short miss frontend=true runtime=true
+change-validator-profile --signer -x short miss frontend=true runtime=true
+change-validator-profile --signer -xh short miss frontend=true runtime=true
+change-validator-profile --signer -vV short miss frontend=true runtime=true
+change-validator-profile --signer -λ short miss frontend=true runtime=true
+0 mismatches / 100 decisions
+ok
+test pending_short::separate_dash_and_attached_suffix_stay_values ... ok
+
+failures:
+
+failures:
+    interrupted_child::same_child_key_can_have_more_occurrences_than_values
+
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+101

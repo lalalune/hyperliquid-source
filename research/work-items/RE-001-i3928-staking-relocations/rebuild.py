@@ -744,6 +744,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         r = w.get("relocations")
         if not r:
             return []
+        if isinstance(r, list):
+            return r
         v = load_json_ev(r["path"])
         for k in r["pointer"]:
             v = v[k]
@@ -766,7 +768,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if not rels:
             continue
         s, e = w["start"], w["end"]
-        ev_name = w["evidence"].split("/")[-2]
+        _ev_parts = w.get("evidence", "").split("/"); ev_name = _ev_parts[-2] if len(_ev_parts) >= 2 else ""
         if ev_name in (
             "RE-001-node115-first-party-byte-census",
             "RE-001-node115-first-party-serde-thinlto-census",

@@ -1,0 +1,52 @@
+RE-006 #3915 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+perp two builds and host tests
+0x59480c0 194 vs 194 raw 176 RELA 6
+vector LSDA 3 ranges, calls [('0x30', [(113, 0)]), ('0x90', [(188, 1)])]
+placed 194 bytes 6 fields
+CIE 32 FDE 104 LSDA 28 placed
+0x5b118c0 185 vs 185 raw 173 RELA 4
+placed 185 bytes 4 fields
+CIE 24 FDE 52 LSDA 0 placed
+0x594c310 194 vs 194 raw 174 RELA 6
+iterator LSDA 3 ranges, calls [('0x40', [(120, 0)]), ('0x8f', [(188, 1)])]
+placed 194 bytes 6 fields
+iterator FDE gap 88 vs 84, recheck without four CFI no-ops
+CIE 32 FDE 84 LSDA 28 placed
+0x5947550 1091 vs 1091 raw 1027 RELA 21
+exposed LSDA 4 ranges, calls [('0x1a4', [(1013, 0)]), ('0x40f', [(1085, 1)])]
+placed 1091 bytes 21 fields
+CIE 32 FDE 160 LSDA 36 placed
+0x5947550 1129 vs 1091 raw 104 RELA 23
+called LSDA 8 ranges, calls [('0x123', [])]
+0x593a7a0 2686 vs 2883 raw 281 RELA 47
+slots 3 and 5 0xb30 0xaf0 iterator 0xac7
+slots 3 and 5 0xa31 0xa47 iterator 0xa0b
+0x593b2f0 2686 vs 2883 raw 281 RELA 47
+slots 3 and 5 0xb30 0xaf0 iterator 0xac7
+slots 3 and 5 0xa31 0xa47 iterator 0xa0b
+spot two builds and host tests
+0x594a240 194 vs 194 raw 176 RELA 6
+vector LSDA 3 ranges, calls [('0x30', [(113, 0)]), ('0x90', [(188, 1)])]
+placed 194 bytes 6 fields
+CIE 32 FDE 104 LSDA 28 placed
+0x5b13310 185 vs 185 raw 173 RELA 4
+placed 185 bytes 4 fields
+CIE 24 FDE 52 LSDA 0 placed
+0x594d4d0 194 vs 194 raw 174 RELA 6
+iterator LSDA 3 ranges, calls [('0x40', [(120, 0)]), ('0x8f', [(188, 1)])]
+placed 194 bytes 6 fields
+iterator FDE gap 88 vs 84, recheck without four CFI no-ops
+CIE 32 FDE 84 LSDA 28 placed
+0x5948db0 1091 vs 1091 raw 1027 RELA 21
+exposed LSDA 4 ranges, calls [('0x1a4', [(1013, 0)]), ('0x40f', [(1085, 1)])]
+placed 1091 bytes 21 fields
+CIE 32 FDE 160 LSDA 36 placed
+0x5948db0 1129 vs 1091 raw 104 RELA 23
+called LSDA 8 ranges, calls [('0x123', [])]
+0x593be40 3245 vs 3206 raw 270 RELA 35
+slots 3 and 5 0xc79 0xc4d iterator 0xc11
+slots 3 and 5 0xca0 0xc74 iterator 0xc35
+0x593cad0 3245 vs 3206 raw 270 RELA 35
+slots 3 and 5 0xc79 0xc4d iterator 0xc11
+slots 3 and 5 0xca0 0xc74 iterator 0xc35
+14 comparisons, 17448 Rust bytes, 8 placed, 6 unequal extents

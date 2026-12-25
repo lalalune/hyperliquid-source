@@ -1,0 +1,26 @@
+{
+ "component": "foundation",
+ "matcher": "match.py",
+ "window_prefix": "node115-i3929-p01tc-",
+ "owners": [
+  {
+   "first_crate": "tokio",
+   "crate": "tokio 1.53.1",
+   "license": "MIT",
+   "dependency": "vendored-crates",
+   "symbol": "."
+  }
+ ],
+ "notes": {
+  "0x15ff400": "Core::set_stage (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
+  "0x15fe460": "Core::poll (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
+  "0x1474e50": "Harness::try_read_output, uninhabited output (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
+  "0x15ba640": "drop_in_place spawn_inner future (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
+  "0x15efec0": "drop_in_place task Cell, current_thread scheduler (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
+  "0x15f0310": "drop_in_place task Cell, multi_thread scheduler (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
+  "0x147ef70": "Harness::poll, current_thread scheduler (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
+  "0x147fb70": "Harness::poll, multi_thread scheduler (layout representative: probe async job holding a oneshot Receiver<String> and a nested sleep, 232-byte future; the #115 future type is not named)",
+  "0x15ca9e0": "tokio::task::spawn::spawn_inner (layout representative: Pin<Box<dyn Future<Output = ()> + Send>> spawned through tokio::task::spawn; in #115 the only caller is first-party 0x15d6ef0)",
+  "0x15e6260": "current_thread Handle::spawn (layout representative: Pin<Box<dyn Future<Output = ()> + Send>> spawned through tokio::task::spawn; in #115 the only caller is first-party 0x15d6ef0)"
+ }
+}

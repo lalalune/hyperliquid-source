@@ -1,0 +1,56 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x14c2d90 1491 bytes, 1427 raw equal, 1427 outside fields, all equal; 16 fields; CFI, CIE, personality, LSDA equal
+Location 0x63f8d58 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+Location 0x63f9028 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs 204 1
+Location 0x63fd638 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 161 36
+Location 0x63fd870 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs 534 47
+callees 5 compiled here 3 equal outside their fields 3
+  equal 0x1680c10 25 here 25 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  equal 0x1681da0 25 here 25 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow
+  equal 0x5c87d50 540 here 540 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+called at 0x1507d6e in 0x1507680
+0x1506e40 2110 bytes, 1980 raw equal, 1970 outside fields, all equal; 35 fields; CFI, CIE, personality, LSDA equal
+Location 0x63fe278 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+callees 19 compiled here 17 equal outside their fields 14
+  equal 0x1457050 8 here 8 _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt17hb4c454c021866
+  equal 0x14ce5e0 120 here 120 _ZN59_$LT$base..Limited$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h373258f5b115aab3E
+  equal 0x14ce660 120 here 120 _ZN59_$LT$base..Limited$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h4c97d0002ab0a287E
+  equal 0x14ce760 120 here 120 _ZN61_$LT$base..Limited$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h7efe94a9605eea36E
+  equal 0x150d950 58 here 58 _ZN6anyhow9__private10format_err17hc004f5d1c17add69E
+  equal 0x150e1d0 14641 here 14641 _ZN89_$LT$chrono..format..formatting..DelayedFormat$LT$I$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17
+  equal 0x153c200 938 here 938 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he945067d50d71c28E
+  equal 0x15427e0 139 here 139 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop
+  equal 0x156d9b0 277 here 277 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h8c55170317890ff
+  equal 0x15ebba0 19 here 19 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h01a313a2f53715b3E
+  equal 0x1629690 261 here 261 _ZN6chrono6offset3utc3Utc3now17hf7645dcd7ee96b22E
+  equal 0x1680cab 20 here 20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  equal 0x5c87d50 540 here 540 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+  equal 0x5c9b830 205 here 205 _RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio6__print
+  not compared 0x14cd400 1843 here 38 _ZN4base10first_list17h870a764df1463f0cE
+  not compared 0x150d0c0 51 here 20 _ZN52_$LT$base..Address$u20$as$u20$core..fmt..Display$GT$3fmt17hec6ef2d8e9a278d6E
+  not compared 0x1536a90 1247 here 38 _ZN4base7recover17h88f8735cc17359c5E
+called at 0x1585f7f in 0x1585990
+0x1507680 2040 bytes, 1882 raw equal, 1872 outside fields, all equal; 42 fields; CFI, CIE, personality, LSDA equal (last FDE of its object, 4 padding bytes more)
+Location 0x63f8d58 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+Location 0x63fe278 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs 219 20
+callees 22 compiled here 18 equal outside their fields 16
+  equal 0x1457050 8 here 8 _ZN6anyhow5error62_$LT$impl$u20$core..fmt..Display$u20$for$u20$anyhow..Error$GT$3fmt17hb4c454c021866
+  equal 0x14c2d90 1491 here 1491 _ZN13signer_quorum10has_quorum17hf3c71840bf197bedE
+  equal 0x14ce5e0 120 here 120 _ZN59_$LT$base..Limited$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h373258f5b115aab3E
+  equal 0x14ce660 120 here 120 _ZN59_$LT$base..Limited$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h4c97d0002ab0a287E
+  equal 0x14ce760 120 here 120 _ZN61_$LT$base..Limited$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h7efe94a9605eea36E
+  equal 0x150d950 58 here 58 _ZN6anyhow9__private10format_err17hc004f5d1c17add69E
+  equal 0x150e1d0 14641 here 14641 _ZN89_$LT$chrono..format..formatting..DelayedFormat$LT$I$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17
+  equal 0x1541a00 845 here 845 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop
+  equal 0x15427e0 139 here 139 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop
+  equal 0x156d9b0 277 here 277 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h8c55170317890ff
+  equal 0x15b55f0 425 here 425 _ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect.
+  equal 0x15ebba0 19 here 19 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h01a313a2f53715b3E
+  equal 0x1629690 261 here 261 _ZN6chrono6offset3utc3Utc3now17hf7645dcd7ee96b22E
+  equal 0x1680cab 20 here 20 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  equal 0x5c87d50 540 here 540 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call
+  equal 0x5c9b830 205 here 205 _RNvNtNtCsjrHSEGnQ3l9_3std2io5stdio6__print
+  not compared 0x150d0c0 51 here 20 _ZN52_$LT$base..Address$u20$as$u20$core..fmt..Display$GT$3fmt17hec6ef2d8e9a278d6E
+  not compared 0x1536a90 1247 here 38 _ZN4base7recover17h88f8735cc17359c5E
+called at 0x1585fa1 in 0x1585990
+bytes 5641 controls rejected 93

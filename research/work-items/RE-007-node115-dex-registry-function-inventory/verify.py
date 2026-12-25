@@ -4,8 +4,8 @@ Candidates: RE-001 owners rows owned by dex-registry, the scope-closure callee r
 dex-registry windows and open copies of those windows (same bytes with rip-relative and rel32
 call/jump fields zeroed, same registry names and the same bytes at every rip-relative lea target, as many as the str length loaded next).
 Rules, in order: registered window keeps its registered component; RE-001 proved own-type row is
-registry; reviewed scope-split row keeps its class; open copy of a first-party registry window is
-registry; a row in this packet's REVIEWED table takes its cited owner; otherwise a scope-split row with another component's Location or a generic body keeps that class;
+registry; a row in this packet's REVIEWED table takes its cited owner; reviewed scope-split row keeps
+its class; open copy of a first-party registry window is registry; otherwise a scope-split row with another component's Location or a generic body keeps that class;
 otherwise the owner follows the direct callers (fixpoint over open candidates): registry only when
 every caller is registry and the body holds a registry or foundation Location or a registry name
 (no Location and no name: dependency; another component's Location: that component); any caller in
@@ -28,9 +28,55 @@ ME = "dex-registry"
 REVIEWED = {
     0x38e06a0: ("callers:evm", "read-precompile table 0x646e4e0 entry 0x0802 (state-index ledger)"),
     0x38e2e10: ("callers:evm", "read-precompile table 0x646e4e0 entry 0x080f (state-index ledger)"),
-    0x4102fb0: ("undecided", "JSON decoder of struct DeployerState; its owner is disputed (decoder 0x1ecec00 assets, "
-                "expecting windows dex-registry, RE-001 foundation-reader-caller-owners: no reviewed owner)"),
+    0x4102fb0: ("callers:exchange", "JSON decoder of struct DeployerState, the outcome-deployer state: its map key enum "
+                "lists the five outcome sub-deployer actions (RE-007-node115-dex-registry-deployerstate-owner)"),
+    0x44ad030: ("callers:vaults", "Vault::modify: RE-001-node115-vaults-behavior-gates binds 0x44ad030..0x44ad9d4 to "
+                "src/vaults/src/modify.rs (indirect slot 0x64e7998); RE-001-i3925-vaults-modify-unwind"),
 }
+SLOT_OPS_NOTE = ("Registry operations reached only through indirect call slots (no direct caller in the scan), from "
+                 "RE-007-i3920-dex-ownership-review (inbound.tsv, anchors.tsv). check_slot_ops() re-decodes every cited "
+                 "call site (call qword ptr [rip+slot], or the direct call) and every cited string load (rip-relative lea or "
+                 "16-byte movups whose source bytes start with the prefix) in the target. The slot -> destination binding is that packet's reading.")
+SLOT_OPS = {
+    0x4469de0: (0x64e7c28, ((0x2c45769, None), (0x2c46d22, None), (0x55a7d95, None)),
+                ((0x4469e6c, b"too many perp DE"), (0x446a2f6, b"Collateral asset"), (0x446a3d9, b"duplicate perp D")),
+                "perp DEX creation: DEX limit, collateral and duplicate-name checks"),
+    0x45294a0: (0x64e7c50, ((0x2c463c6, None),),
+                ((0x45294d9, b"reserve deployme"), (0x452955c, b"no reserve deplo")),
+                "reserve admission check (Main-row refusal, exhausted reserve)"),
+    0x448cad0: (0x64e7c68, ((0x2c4a7ef, None), (0x55afbcd, None), (0x55b58cd, None)), (),
+                "sub-deployer row apply step (calls the change loop 0x469e2e0 at 0x448cb46)"),
+    0x469e2e0: (None, ((0x448cb46, 0x469e2e0),),
+                ((0x469e846, b"duplicate sub-de"), (0x469e88d, b"cannot set deplo"), (0x469ea03, b"too many sub-dep")),
+                "sub-deployer change loop: deployer, repeat and limit checks"),
+}
+
+
+def _insn(a):
+    return next(L.CS.disasm(L.NODE[L.offset(a):L.offset(a) + 16], a))
+
+
+def check_slot_ops():
+    for s, (slot, calls, anchors, _) in SLOT_OPS.items():
+        assert s in L.END, "%#x is not an FDE start" % s
+        for site, dest in calls:
+            i = _insn(site)
+            assert i.mnemonic == "call", (hex(site), i.mnemonic)
+            if dest is None:
+                o = i.operands[0]
+                assert o.type == L.MEM and o.mem.base == L.x86.X86_REG_RIP, hex(site)
+                assert i.address + i.size + o.mem.disp == slot, (hex(site), hex(slot))
+            else:
+                assert i.operands[0].imm == dest, (hex(site), hex(dest))
+        for site, prefix in anchors:
+            i = _insn(site)
+            assert s <= site < L.END[s], hex(site)
+            m = [o for o in i.operands if o.type == L.MEM and o.mem.base == L.x86.X86_REG_RIP]
+            assert len(m) == 1, hex(site)
+            t = i.address + i.size + m[0].mem.disp
+            assert L.NODE[L.offset(t):L.offset(t) + len(prefix)] == prefix, (hex(site), prefix)
+
+
 OWNERS = ROOT / "research/work-items/RE-001-node115-function-owners/owners.tsv.gz"
 
 
@@ -93,18 +139,22 @@ def derive():
             if SP.masked(x) == fp[s][0] and fingerprint(x) == fp[s]:
                 copy_of.setdefault(x, s)
     cand |= set(copy_of)
+    check_slot_ops()
+    cand |= set(SLOT_OPS)
     dec, why = {}, {}
     for s in cand:
         if s in reg:
             dec[s], why[s] = "registered:" + comp(reg[s]), reg[s].get("label", "")[:80]
         elif own.get(s, {}).get("class") == "proved" and own[s]["owner"] == "component:" + ME:
             dec[s], why[s] = "registry", "RE-001 owners proved %s %s" % (own[s]["rule"], own[s]["evidence"][:60])
+        elif s in REVIEWED:
+            dec[s], why[s] = REVIEWED[s]
+        elif s in SLOT_OPS:
+            dec[s], why[s] = "registry", "indirect-slot op (RE-007-i3920-dex-ownership-review): " + SLOT_OPS[s][3]
         elif s in split and split[s]["cls"] in ("registry", "undecided") and s in SP.REVIEWED:
             dec[s], why[s] = split[s]["cls"], "scope-split reviewed: " + split[s]["why"][:70]
         elif s in copy_of:
             dec[s], why[s] = "registry", "copy of registered window %#x (masked bytes, registry names and lea str bytes equal)" % copy_of[s]
-        elif s in REVIEWED:
-            dec[s], why[s] = REVIEWED[s]
         elif s in split and split[s]["cls"] == "other":
             dec[s], why[s] = "callers:" + (split[s]["owner"] or "other"), "scope-split body: " + split[s]["why"][:70]
         elif s in split and split[s]["cls"] == "dependency":

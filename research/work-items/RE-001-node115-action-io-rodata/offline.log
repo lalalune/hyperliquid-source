@@ -1,0 +1,18 @@
+spot 2 736
+stream 2 736
+u8 1 368
+0x6095dc 0x2bcbbf0 10613 spot lea 0x2bcbc0a first and last 42 383
+0x60974c 0x2bce570 10613 spot lea 0x2bce58a first and last 42 383
+0x609d90 0x2bd8480 9011 u8 lea 0x2bd8578 first and last 264 491
+0x799f5c 0x36b1600 10621 stream lea 0x36b161a first and last 42 383
+0x79a0cc 0x36b3f80 10621 stream lea 0x36b3f9a first and last 42 383
+spot twins, all 92 words differ by 10256 all 90 call targets differ first 0x29acc40 0x29acaa0
+stream twins, all 92 words differ by 10256 all 90 call targets differ first 0x46d57a0 0x46d5450
+serde cross-check _ZN22re005_action_serialize6action1_95_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$re005_action_serialize..action..Action$GT$9serialize
+0x799f5c serde agrees on 92 cells b12d6a1c8e80531b063be17602d073314888f5373b066e654169b6657bb2b4af
+0x79a0cc serde agrees on 92 cells e254af8f54c61d524878c2b7d59f1783366a4445a28a3fac5fcff7dd9fb6585d
+spot minus stream case offsets [(-8, 16), (-7, 8), (0, 68)]
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'bytes': 1840, 'sections': 5, 'consumers': 5, 'cells': 460, 'references': 5, 'bases': 5, 'wrong_with_first_base': 0, 'small': 0, 'distinct_code_hashes': 3, 'multiple_bases': 0} cc05a11efe8002c68e0effb214ac600928ca41703885deb150114b3bc1e764d6
+All linked bytes equal without masks. Both shifts and three bit flips per section rejected.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3 objdump ranges 5 tables 5 refs 460 cells 0 invalid targets with section base

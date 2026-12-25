@@ -529,9 +529,10 @@ def check_model_tests():
     out = subprocess.run(
         [sys.executable, "tests/test_record_insert_115.py"],
         capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "ALL 188 CHECKS PASSED" not in out.stdout:
+    passed = re.search(r"^ALL (\d+) CHECKS PASSED$", out.stdout, re.M)
+    if out.returncode != 0 or passed is None:
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (188 checks)")
+    print("model tests ok (%s checks)" % passed.group(1))
 
 
 def main():

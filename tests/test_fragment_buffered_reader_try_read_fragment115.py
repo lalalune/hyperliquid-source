@@ -420,5 +420,65 @@ class BindingsTests(unittest.TestCase):
         self.assertTrue(rt_rec)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('K_MASK_DELTA', lambda: m.crc32c_mask(0)), ('_CRC32C_TABLE', lambda: m.crc32c_extend(0, b'x')), ('_signed_type', lambda: m._u32_type(1)), ('K_EOF', lambda: m.make_try_read_more([])), ('ctypes', lambda: m._load_libzstd()), ('generate_cases', lambda: m.cases_tsv_rows())]
+        for field, call in cases:
+            saved = getattr(m, field)
+            delattr(m, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(m, field, saved)
+
+
+
+class ExactNativeFieldGuardTests(unittest.TestCase):
+    def test_constructor_rejects_non_native_field_values(self):
+        class BytesSub(bytes):
+            pass
+
+        class IntSub(int):
+            pass
+
+        bad = [
+            {"buffer": 5},
+            {"buffer": bytearray(b"ab")},
+            {"buffer": BytesSub(b"ab")},
+            {"buffer": [97, 98]},
+            {"end_of_buffer_offset": True},
+            {"end_of_buffer_offset": -1},
+            {"end_of_buffer_offset": 1 << 64},
+            {"end_of_buffer_offset": IntSub(100)},
+            {"log_number": True},
+            {"log_number": -1},
+            {"log_number": 1 << 64},
+            {"log_number": 7.0},
+            {"recycled": 1},
+            {"checksum": "yes"},
+            {"uncompress": True},
+            {"uncompress": -1},
+            {"uncompress": 1 << 64},
+            {"uncompressed_buffer": IntSub(77)},
+            {"uncompressed_buffer": 1 << 64},
+        ]
+        for kw in bad:
+            with self.subTest(kw=sorted(kw)):
+                with self.assertRaises(ValueError):
+                    m.FragmentBufferedReader(**kw)
+        reader = m.FragmentBufferedReader(
+            buffer=b"ab", end_of_buffer_offset=100, log_number=7,
+            recycled=True, checksum=True, uncompress=42,
+            uncompressed_buffer=77)
+        self.assertEqual(reader.buffer, b"ab")
+        self.assertEqual(reader.end_of_buffer_offset, 100)
+        self.assertEqual(reader.log_number, 7)
+        self.assertTrue(reader.recycled)
+        self.assertTrue(reader.checksum)
+        self.assertEqual(reader.uncompress, 42)
+        self.assertEqual(reader.uncompressed_buffer, 77)
+
 if __name__ == "__main__":
     unittest.main()

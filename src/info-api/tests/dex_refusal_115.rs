@@ -151,14 +151,16 @@ fn dex_name_rule_controls() {
     assert_eq!(MAX_DEX_NAME_LEN, 100);
 }
 
-/// A `null` or absent `dex` is the main DEX, and a mistyped one is still the 422 of the parser.
+/// Missing selects the main DEX. Null fails in the #115 string visitor before lookup.
 #[test]
 fn absent_null_and_mistyped_dex() {
     for kind in ["meta", "clearinghouseState", "subAccounts"] {
         let mut server = InfoApiServer::new(snapshot());
         let body = request(kind, None).replace('}', r#","dex":null}"#);
         let out = server.handle_post(IpAddr::V4(Ipv4Addr::LOCALHOST), body.as_bytes(), 0.001);
-        assert_eq!(out, post(kind, None), "{kind} null");
+        assert_eq!(post(kind, None), post(kind, Some("")), "{kind} absent");
+        assert_eq!(out.status, 422, "{kind} null");
+        assert_eq!(out.body, "Failed to deserialize the JSON body into the target type");
         let body = request(kind, None).replace('}', r#","dex":7}"#);
         let out = server.handle_post(IpAddr::V4(Ipv4Addr::LOCALHOST), body.as_bytes(), 0.001);
         assert_eq!(out.status, 422, "{kind} mistyped");

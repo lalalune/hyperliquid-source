@@ -5,6 +5,8 @@
 mod family;
 #[path = "../../../src/action-dispatch/src/checks/keys.rs"]
 mod keys;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 use family::{Family::*, within};
 use hashbrown::HashTable;
 use indexmap::IndexMap;
@@ -152,7 +154,7 @@ fn deduction<const GAP: usize>(s: &State<GAP>, a: &Address, b: &Address) -> (u64
         {
             return (0, false);
         }
-        if let Some(owner) = s.tokens.first().unwrap().maybe {
+        if let Some(owner) = s.token(0).maybe {
             if *a == owner {
                 return (0, true);
             }

@@ -1,0 +1,82 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "id": "node115-i3920-order-admission-b99-2753840",
+   "start": 41236544,
+   "end": 41237098,
+   "probe": "probe",
+   "symbol": "_ZN2l113Clearinghouse8validate",
+   "source_offset": 0,
+   "source_body_sha256": "a389a729729a422c6500c0e128eb7a66255e4fdcb900a1882208d63a70618d7c",
+   "target_body_sha256": "33ed5b3aede57373484cd7a45d9b02be1cf21948ff201a1c93e603b203a30c6b",
+   "relocations": [
+    {
+     "offset": 252,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 252,
+     "probe_symbol": "_ZN2l14risk11check_cross17h709231aaf89f91e6E",
+     "target": "0x64e5a90",
+     "slot_value": "0x4488820",
+     "bytes": 452
+    },
+    {
+     "offset": 318,
+     "probe_symbol": "memcmp",
+     "target": "0x64dfb50"
+    }
+   ]
+  },
+  {
+   "id": "node115-i3920-order-admission-b99-5aed270",
+   "start": 95343216,
+   "end": 95343770,
+   "probe": "probe",
+   "symbol": "_ZN2l113Clearinghouse8validate",
+   "source_offset": 554,
+   "source_body_sha256": "a389a729729a422c6500c0e128eb7a66255e4fdcb900a1882208d63a70618d7c",
+   "target_body_sha256": "d38eef4018840b96c0194de7704311b0f660e5e9da167e68722e9a85c280f841",
+   "relocations": [
+    {
+     "offset": 252,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 252,
+     "probe_symbol": "_ZN2l14risk11check_cross17h709231aaf89f91e6E",
+     "target": "0x64e5a90",
+     "slot_value": "0x4488820",
+     "bytes": 452
+    },
+    {
+     "offset": 318,
+     "probe_symbol": "memcmp",
+     "target": "0x64dfb50"
+    }
+   ]
+  }
+ ]
+}

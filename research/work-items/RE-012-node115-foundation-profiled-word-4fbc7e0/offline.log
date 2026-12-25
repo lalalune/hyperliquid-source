@@ -1,0 +1,66 @@
+research/work-items/RE-012-node115-foundation-profiled-word-4fbc7e0 offline log. Commands run from the repository root on 2026-12-23. No captured binary was executed.
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x4fbc881 --stop-address=0x4fbc88a artifacts/node/115/hl-node | tail -n 2 | sed -E "s/<[^>]*>//"
+ 4fbc881:	cmp    BYTE PTR [rbx+0x320],0x1
+ 4fbc888:	jne    4fbc895 
+
+--- variant: sample_timing: bool (the committed peers/delay model)
+$ grep -n sample_timing research/work-items/RE-012-node115-foundation-profiled-word-4fbc7e0/model/node/src/profiled_mutex.rs
+9:    pub sample_timing: bool,
+56:        if allow && self.sample_timing {
+
+$ bash research/work-items/RE-012-node115-foundation-profiled-word-4fbc7e0/build.sh $TMPDIR/pwlog/bool > /dev/null 2>&1; echo built
+built
+
+$ set -- $(sym $TMPDIR/pwlog/bool/hl Words); objdump -d --no-show-raw-insn -M intel --start-address=$1 --stop-address=$(($1+$2)) $TMPDIR/pwlog/bool/hl | grep -E "BYTE PTR \[rbx\+0x320\]" -A1 | cut -f2- | sed -E "s/<[^>]*>//"
+test   BYTE PTR [rbx+0x320],0x1
+je     2df05 
+
+--- variant: sample_timing: Option<bool>, == Some(true)
+$ grep -n sample_timing research/work-items/RE-012-node115-foundation-profiled-word-4fbc7e0/model/node/src/profiled_mutex.rs
+9:    pub sample_timing: Option<bool>,
+56:        if allow && self.sample_timing == Some(true) {
+
+$ bash research/work-items/RE-012-node115-foundation-profiled-word-4fbc7e0/build.sh $TMPDIR/pwlog/opt > /dev/null 2>&1; echo built
+built
+
+$ set -- $(sym $TMPDIR/pwlog/opt/hl Words); objdump -d --no-show-raw-insn -M intel --start-address=$1 --stop-address=$(($1+$2)) $TMPDIR/pwlog/opt/hl | grep -E "BYTE PTR \[rbx\+0x320\]" -A1 | cut -f2- | sed -E "s/<[^>]*>//"
+test   BYTE PTR [rbx+0x320],0x1
+je     2df05 
+
+--- committed variant: sample_timing: u8, == 1
+$ grep -n sample_timing research/work-items/RE-012-node115-foundation-profiled-word-4fbc7e0/model/node/src/profiled_mutex.rs
+9:    pub sample_timing: u8,
+56:        if allow && self.sample_timing == 1 {
+
+$ bash research/work-items/RE-012-node115-foundation-profiled-word-4fbc7e0/build.sh $TMPDIR/pwlog/u8 > /dev/null 2>&1; echo built
+built
+
+$ set -- $(sym $TMPDIR/pwlog/u8/hl Words); objdump -d --no-show-raw-insn -M intel --start-address=$1 --stop-address=$(($1+$2)) $TMPDIR/pwlog/u8/hl | grep -E "BYTE PTR \[rbx\+0x320\]" -A1 | cut -f2- | sed -E "s/<[^>]*>//"
+cmp    BYTE PTR [rbx+0x320],0x1
+jne    2df05 
+
+$ python3 -B research/work-items/RE-012-node115-foundation-profiled-word-4fbc7e0/verify.py --model $TMPDIR/pwlog/u8/hl --check
+{"bytes": 269, "relocation_bytes": 44, "raw_differing_bytes": 39, "non_relocation_differences": 0, "relocations": 11, "distinct_destinations": 7, "lsda_call_sites": 4, "model_lsda_equal": true}
+
+$ python3 -B research/work-items/RE-012-node115-foundation-profiled-word-4fbc7e0/verify.py --check
+{"bytes": 269, "relocation_bytes": 44, "raw_differing_bytes": 39, "non_relocation_differences": 0, "relocations": 11, "distinct_destinations": 7, "lsda_call_sites": 4, "model_lsda_equal": true}
+
+--- siblings: normalized instructions (immediates and addresses masked), bool build vs u8 build
+$ set -- $(sym $TMPDIR/pwlog/bool/hl Peers); norm $TMPDIR/pwlog/bool/hl $1 $(($1+$2)) > $TMPDIR/pb.n; set -- $(sym $TMPDIR/pwlog/u8/hl Peers); norm $TMPDIR/pwlog/u8/hl $1 $(($1+$2)) > $TMPDIR/pu.n; wc -l < $TMPDIR/pu.n; diff $TMPDIR/pb.n $TMPDIR/pu.n && echo peers compute: same instructions
+136
+peers compute: same instructions
+
+$ set -- $(sym $TMPDIR/pwlog/bool/hl Schedule); norm $TMPDIR/pwlog/bool/hl $1 $(($1+$2)) > $TMPDIR/sb.n; set -- $(sym $TMPDIR/pwlog/u8/hl Schedule); norm $TMPDIR/pwlog/u8/hl $1 $(($1+$2)) > $TMPDIR/su.n; wc -l < $TMPDIR/su.n; diff $TMPDIR/sb.n $TMPDIR/su.n && echo delay schedule compute: same instructions
+215
+delay schedule compute: same instructions
+
+$ norm artifacts/node/115/hl-node 0x4fbc8f0 0x4fbcb34 > $TMPDIR/pt.n; diff $TMPDIR/pu.n $TMPDIR/pt.n && echo peers compute u8 build vs target 0x4fbc8f0: same instructions
+peers compute u8 build vs target 0x4fbc8f0: same instructions
+
+$ overlaps.py | tail -1
+199339 windows 0 overlaps
+

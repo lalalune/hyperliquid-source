@@ -265,10 +265,12 @@ class SectionsHxExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["sections"](args)
         ns["sections"](_elf())
-        for args in [True, _I(5)]:
+        for args in [True, _I(5), -1, -(1 << 63), 1 << 64, (1 << 64) + 5]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["hx"](args)
         self.assertTrue(ns["hx"](5).endswith("5"))
+        self.assertEqual(ns["hx"](0), "0x0")
+        self.assertEqual(ns["hx"]((1 << 64) - 1), "0xffffffffffffffff")
         secs = [{"type": 1, "size": 0x100, "address": 0, "offset": 0x40}]
         for args in [(secs, True, True), (secs, 0x10, -5), (secs, _I(1), 1)]:
             with self.assertRaisesRegex(ValueError, "exact"):
@@ -285,3 +287,36 @@ class SectionsHxExactTests(_ut.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('dispatcher_sign_exit_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
+

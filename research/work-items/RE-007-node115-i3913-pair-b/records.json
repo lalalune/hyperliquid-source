@@ -1,0 +1,544 @@
+{
+  "registry_rows": {
+    "node115-fees-referral-volume-3c17390": "e506da3b4c6821ce0ae3f818424183d4d3bf935a3fb86596efc9bf2804c1bbe2",
+    "node115-fees-stake-delta-3c154d0": "35ec51f74cd2dc9ec3dad13212cc3e0ec49a33676a8c82f64afbabfc8e81ba1d",
+    "node115-fees-referrer-fraction-3c15810": "a7fcadb2fcaf52eb27964caab8fa9d603621a94a1b5057e2d4fa9011146c43e3"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "flags": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=on",
+    "--crate-type=lib",
+    "--crate-name=fees_probe",
+    "--emit=obj",
+    "-Ccodegen-units=2"
+  ],
+  "capstone": "5.0.7",
+  "inputs": {
+    "research/work-items/RE-004-node115-stake-delta/probe.rs": "2dadcc1f05c831f615c9c00a6d0db29d5f4bbfb5a2d4bd7727d0622ec7f59d21",
+    "research/work-items/RE-004-node115-stake-delta/records.json": "62534e5cd1fa292dc0ecaf8b7c35488ea9711c6361d248ecdd3f062c359410a1",
+    "research/work-items/RE-004-node115-referral-volume/matched.json": "fd7dc3b3967d10eac64a9c08470cbe00ca403a0a947966029472cb70e6840778",
+    "research/work-items/RE-004-node115-fees-unwind/results.tsv": "635a405ee59e30b98270ec220a07a373492a2e854400f83daae43bae3b0baea2",
+    "src/node115-fees/src/volume_fold.rs": "f5e8cf39644e572cf5606adf954a50c9cd9e818e975573c474a77165d14b56a0",
+    "src/node115-fees/src/stake_delta.rs": "0eb329cbabdd3523a47991f6a4b6cb266b8d33fbbb58d887b7b84e97d1594550",
+    "src/node115-fees/src/referral_volume.rs": "b49d5ed837f85e977b7bc85e0ed88a089eaa35c7dd79fa56f873235816d516a9",
+    "tools/elf_index.py": "41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777",
+    "tools/fde_extents.py": "26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73",
+    "tools/unwind_compare_115.py": "3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba"
+  },
+  "objects": {
+    "fees_probe.fees_probe.6c8ff24d97981436-cgu.0.rcgu.o": "1d805bc38785a4efda620cb029c227db378f77232f48cbc837e49aa837662d97",
+    "fees_probe.fees_probe.6c8ff24d97981436-cgu.1.rcgu.o": "3214b0b1adaa988b7fad12180fca6f81e6dee09a9286dd20cb99ee997b4b725f"
+  },
+  "linker": "LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)",
+  "shared_sha256": "c3bf89ae0efbf56f91610e72833cbda74c6fdfb76866d4a01ccdaa79f3a37723",
+  "selected": "fees_probe.fees_probe.6c8ff24d97981436-cgu.0.rcgu.o",
+  "cie_va": "0xca6ed8",
+  "cie_object_hex": "1400000000000000017a5200017810011b0c070890010000",
+  "cie_target_hex": "1400000000000000017a5200017810011b0c070890010000",
+  "functions": {
+    "0x3c154d0": {
+      "symbol": "_ZN10fees_probe11stake_delta12StakeTracker20incremental_discount17h3d11a82b356ca84aE",
+      "section": 9,
+      "size": 818,
+      "binding": {
+        "registry": "node115-fees-stake-delta-3c154d0",
+        "target_sha256": "c9cc27b677740202b19fab5902b0547ce9870cd467ab9f7fc2c6d4eb32bc5037",
+        "object_sha256": "360d964c87a07f8560e1f8d8c8aebfd46025a14753c25776cb922b1057b068ed",
+        "raw_equal": 769,
+        "fields": [
+          [
+            42,
+            2,
+            11,
+            -4,
+            "0x453b70"
+          ],
+          [
+            78,
+            2,
+            12,
+            -4,
+            "0x455bb0"
+          ],
+          [
+            86,
+            2,
+            13,
+            -4,
+            "0x4543c0"
+          ],
+          [
+            119,
+            4,
+            16,
+            -4,
+            "0x4716f00"
+          ],
+          [
+            281,
+            4,
+            16,
+            -4,
+            "0x4716f00"
+          ],
+          [
+            289,
+            2,
+            14,
+            -4,
+            "0x4592b0"
+          ],
+          [
+            418,
+            4,
+            44,
+            -4,
+            "0x4561f70"
+          ],
+          [
+            426,
+            2,
+            14,
+            -4,
+            "0x4592b0"
+          ],
+          [
+            596,
+            4,
+            21,
+            -4,
+            "0x37c6220"
+          ],
+          [
+            604,
+            2,
+            14,
+            -4,
+            "0x4592b0"
+          ],
+          [
+            649,
+            2,
+            37,
+            -4,
+            "0x646e990"
+          ],
+          [
+            655,
+            9,
+            42,
+            -4,
+            "0x64e4ea8"
+          ],
+          [
+            663,
+            2,
+            14,
+            -4,
+            "0x4592b0"
+          ]
+        ]
+      },
+      "got_slot": "0x64e9638",
+      "incoming": [
+        [
+          "0x3c15ba0",
+          "0x124341c",
+          "0x3c160c5",
+          "ff156d358d02"
+        ],
+        [
+          "0x3c16680",
+          "0x1243470",
+          "0x3c16d3f",
+          "ff15f3288d02"
+        ]
+      ],
+      "fde": {
+        "header_va": "0xc20cbc",
+        "header_hex": "906a070394272b00",
+        "va": "0xe511d4",
+        "size": 96,
+        "object_offset": 160,
+        "rela_hex": "a800000000000000020000000f0000000000000000000000",
+        "object_hex": "5c000000a4000000000000003203000000480e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f0386020375010e38410e30420e28420e20420e18420e10410e08c3cccdcecfc6410ea001830786028c068d058e048f03",
+        "target_hex": "5c00000000a31a00f442dc023203000000480e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f0386020375010e38410e30420e28420e20420e18420e10410e08c3cccdcecfc6410ea001830786028c068d058e048f03",
+        "placed_hex": "5c00000000a31a00f442dc023203000000480e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f0386020375010e38410e30420e28420e20420e18420e10410e08c3cccdcecfc6410ea001830786028c068d058e048f03",
+        "differences": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "shared_link": {
+        "pc": "0x2e40",
+        "fde": "0x12f8",
+        "cie": "0x1258",
+        "raw_hex": "5c000000a4000000401b00003203000000480e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f0386020375010e38410e30420e28420e20420e18420e10410e08c3cccdcecfc6410ea001830786028c068d058e048f03",
+        "differences_to_node": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "prologue_va": "0x3c154d7",
+      "prologue_hex": "554157415641554154534883ec68",
+      "saved_from_cfa": {
+        "rbp": -16,
+        "r15": -24,
+        "r14": -32,
+        "r13": -40,
+        "r12": -48,
+        "rbx": -56
+      },
+      "calls": [
+        [
+          "0x3c15546",
+          "e8b519b000",
+          160
+        ],
+        [
+          "0x3c155e8",
+          "e81319b000",
+          160
+        ],
+        [
+          "0x3c15671",
+          "e8fac89400",
+          160
+        ],
+        [
+          "0x3c15723",
+          "e8f80abbff",
+          160
+        ],
+        [
+          "0x3c1575d",
+          "ff1545f78c02",
+          160
+        ]
+      ]
+    },
+    "0x3c15810": {
+      "symbol": "_ZN10fees_probe11stake_delta12StakeTracker17referrer_fraction17hda76abc2ac44dfc7E",
+      "section": 7,
+      "size": 899,
+      "binding": {
+        "registry": "node115-fees-referrer-fraction-3c15810",
+        "target_sha256": "789eef1b6f86c1a111bd7604f9e2e307831c45813b772c66ea75c7120ebe91d7",
+        "object_sha256": "6ffb5c43c1fc8d3c2821d3c135535ee42b91f10f1e06789e0afeb7912a770bab",
+        "raw_equal": 861,
+        "fields": [
+          [
+            33,
+            4,
+            16,
+            -4,
+            "0x4716f00"
+          ],
+          [
+            121,
+            2,
+            4,
+            -4,
+            "0x4592b0"
+          ],
+          [
+            388,
+            4,
+            21,
+            -4,
+            "0x37c6220"
+          ],
+          [
+            442,
+            2,
+            37,
+            -4,
+            "0x646e990"
+          ],
+          [
+            448,
+            9,
+            42,
+            -4,
+            "0x64e4ea8"
+          ],
+          [
+            502,
+            2,
+            4,
+            -4,
+            "0x4592b0"
+          ],
+          [
+            586,
+            2,
+            5,
+            -4,
+            "0x453b70"
+          ],
+          [
+            628,
+            2,
+            6,
+            -4,
+            "0x455bb0"
+          ],
+          [
+            636,
+            2,
+            7,
+            -4,
+            "0x4543c0"
+          ],
+          [
+            677,
+            4,
+            16,
+            -4,
+            "0x4716f00"
+          ]
+        ]
+      },
+      "got_slot": "0x64e9640",
+      "incoming": [
+        [
+          "0x3c15ba0",
+          "0x124341c",
+          "0x3c16362",
+          "ff15d8328d02"
+        ],
+        [
+          "0x3c16680",
+          "0x1243470",
+          "0x3c1708a",
+          "ff15b0258d02"
+        ]
+      ],
+      "fde": {
+        "header_va": "0xc20cc4",
+        "header_hex": "d06d0703f4272b00",
+        "va": "0xe51234",
+        "size": 80,
+        "object_offset": 80,
+        "rela_hex": "580000000000000002000000080000000000000000000000",
+        "object_hex": "4c00000054000000000000008303000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f038602031a020e38410e30420e28420e20420e18420e10410e08410e90010000",
+        "target_hex": "4c00000060a31a00d445dc028303000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f038602031a020e38410e30420e28420e20420e18420e10410e08410e90010000",
+        "placed_hex": "4c00000060a31a00d445dc028303000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f038602031a020e38410e30420e28420e20420e18420e10410e08410e90010000",
+        "differences": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "shared_link": {
+        "pc": "0x2ab0",
+        "fde": "0x12a8",
+        "cie": "0x1258",
+        "raw_hex": "4c00000054000000001800008303000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f038602031a020e38410e30420e28420e20420e18420e10410e08410e90010000",
+        "differences_to_node": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "prologue_va": "0x3c15810",
+      "prologue_hex": "554157415641554154534883ec58",
+      "saved_from_cfa": {
+        "rbp": -16,
+        "r15": -24,
+        "r14": -32,
+        "r13": -40,
+        "r12": -48,
+        "rbx": -56
+      },
+      "calls": [
+        [
+          "0x3c15830",
+          "e8cb16b000",
+          144
+        ],
+        [
+          "0x3c15993",
+          "e88808bbff",
+          144
+        ],
+        [
+          "0x3c159ce",
+          "ff15d4f48c02",
+          144
+        ],
+        [
+          "0x3c15ab4",
+          "e84714b000",
+          144
+        ]
+      ]
+    },
+    "0x3c17390": {
+      "symbol": "_ZN10fees_probe15referral_volume15ReferralTracker15active_discount17ha465b1e7df0e8f61E",
+      "section": 14,
+      "size": 512,
+      "binding": {
+        "registry": "node115-fees-referral-volume-3c17390",
+        "target_sha256": "8be743ee86ee3da2fbad319bdb8bdf8c6a13a6243b528887528a0b8d195bd016",
+        "object_sha256": "bf24e52cb53cbde1aae189026346e4827cb4f9d2cb1c8d5aef75f50290e6d906",
+        "raw_equal": 497,
+        "fields": [
+          [
+            25,
+            4,
+            20,
+            -4,
+            "0x4716f00"
+          ],
+          [
+            388,
+            4,
+            21,
+            -4,
+            "0x37c6220"
+          ],
+          [
+            442,
+            2,
+            38,
+            -4,
+            "0x646e990"
+          ],
+          [
+            448,
+            9,
+            42,
+            -4,
+            "0x64e4ea8"
+          ]
+        ]
+      },
+      "got_slot": "0x64e6da8",
+      "incoming": [
+        [
+          "0x3c15ba0",
+          "0x124341c",
+          "0x3c15db3",
+          "ff15ef0f8d02"
+        ],
+        [
+          "0x3c15ba0",
+          "0x124341c",
+          "0x3c16224",
+          "ff157e0b8d02"
+        ],
+        [
+          "0x3c16680",
+          "0x1243470",
+          "0x3c168af",
+          "ff15f3048d02"
+        ],
+        [
+          "0x3c16680",
+          "0x1243470",
+          "0x3c169af",
+          "ff15f3038d02"
+        ],
+        [
+          "0x3c16680",
+          "0x1243470",
+          "0x3c16ebc",
+          "ff15e6fe8c02"
+        ]
+      ],
+      "fde": {
+        "header_va": "0xc20cdc",
+        "header_hex": "5089070344282b00",
+        "va": "0xe51284",
+        "size": 76,
+        "object_offset": 332,
+        "rela_hex": "540100000000000002000000120000000000000000000000",
+        "object_hex": "4800000050010000000000000002000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203e7010e38410e30420e28420e20420e18420e10410e080000",
+        "target_hex": "48000000b0a31a000461dc020002000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203e7010e38410e30420e28420e20420e18420e10410e080000",
+        "placed_hex": "48000000b0a31a000461dc020002000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203e7010e38410e30420e28420e20420e18420e10410e080000",
+        "differences": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "shared_link": {
+        "pc": "0x32a0",
+        "fde": "0x13a4",
+        "cie": "0x1258",
+        "raw_hex": "4800000050010000f41e00000002000000410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f03860203e7010e38410e30420e28420e20420e18420e10410e080000",
+        "differences_to_node": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "prologue_va": "0x3c17390",
+      "prologue_hex": "554157415641554154534883ec58",
+      "saved_from_cfa": {
+        "rbp": -16,
+        "r15": -24,
+        "r14": -32,
+        "r13": -40,
+        "r12": -48,
+        "rbx": -56
+      },
+      "calls": [
+        [
+          "0x3c173a8",
+          "e853fbaf00",
+          144
+        ],
+        [
+          "0x3c17513",
+          "e808edbaff",
+          144
+        ],
+        [
+          "0x3c1754e",
+          "ff1554d98c02",
+          144
+        ]
+      ]
+    }
+  },
+  "rejected": {
+    "cie_and_fde_low_bit": 276,
+    "rela_low_bit": 12
+  },
+  "fde_bytes": 252,
+  "fde_raw_differences": 21,
+  "fde_placed_differences": 0
+}

@@ -1,0 +1,54 @@
+$ python3 -B research/work-items/RE-008-i3928-staking-finish-owners-115/verify.py
+target 0x3d73d00 fde 0x3d73d00..0x3d73f14 size 532
+  direct call at 0x3d6fbff in fde 0x3d6fbe0
+  direct call at 0x3d6fda3 in fde 0x3d6fbe0
+  direct call at 0x3d6fe2f in fde 0x3d6fbe0
+  locations ['none']
+target 0x36c8780 fde 0x36c8780..0x36c8a05 size 645
+  got slot 0x64e50f0
+    call* at 0x239912c in fde 0x2399040
+    call* at 0x2bdf977 in fde 0x2bdf8f0
+    call* at 0x53446dc in fde 0x53445f0
+    call* at 0x53448ec in fde 0x5344800
+    call* at 0x54a9d03 in fde 0x54a9c70
+    call* at 0x54b6737 in fde 0x54b66b0
+  locations ['none']
+target 0x3d6fbe0 fde 0x3d6fbe0..0x3d6ff82 size 930
+  direct call at 0x4477457 in fde 0x44770f0
+  locations ['none']
+target 0x3c3c260 fde 0x3c3c260..0x3c3cfb1 size 3409
+  got slot 0x64e7740
+    call* at 0x2b709c0 in fde 0x2b70940
+    call* at 0x2c17661 in fde 0x2c172e0
+    call* at 0x550aa85 in fde 0x550a410
+    call* at 0x5542185 in fde 0x5541b10
+    call* at 0x5aad6b0 in fde 0x5aad630
+    call* at 0x5aad7b0 in fde 0x5aad730
+  locations ['l1/src/c_staking/jailing.rs:38:61', 'library/std/src/sync/once.rs:219:20']
+target 0x36c93c0 fde 0x36c93c0..0x36ca5a8 size 4584
+  got slot 0x64e50e8
+    call* at 0x2399113 in fde 0x2399040
+    call* at 0x53446c3 in fde 0x53445f0
+    call* at 0x53448d3 in fde 0x5344800
+  locations ['library/std/src/sync/once.rs:219:20']
+target 0x4224b30 fde 0x4224b30..0x42258c8 size 3480
+  got slot 0x64e8d08
+    call* at 0x369196d in fde 0x3691520
+    call* at 0x3c3b302 in fde 0x3c3b2b0
+    call* at 0x3c3c585 in fde 0x3c3c260
+    call* at 0x4224150 in fde 0x4224130
+    call* at 0x422c3c0 in fde 0x422c320
+    call* at 0x4dff9a1 in fde 0x4dff980
+    call* at 0x5b2aaa5 in fde 0x5b2aa70
+  locations ['library/alloc/src/collections/btree/navigate.rs:161:36', 'library/alloc/src/collections/btree/navigate.rs:534:47', 'library/std/src/sync/once.rs:219:20']
+receivers
+  0x36c8780 call at 0x239912c rdi=r12 set by lea r12, [r14 + 0x3f08]; previous call qword ptr [rip + 0x414bfcf]
+  0x36c8780 call at 0x2bdf977 rdi=rbx set by lea rbx, [r14 + 0x3f08]; previous call 0x36cab90
+  0x36c8780 call at 0x53446dc rdi=r12 set by lea r12, [r14 + 0x3f08]; previous call qword ptr [rip + 0x11a0a1f]
+  0x36c8780 call at 0x53448ec rdi=r12 set by lea r12, [r14 + 0x4a78]; previous call qword ptr [rip + 0x11a080f]
+  0x36c8780 call at 0x54a9d03 rdi=rbx set by lea rbx, [r14 + 0x4a78]; previous call 0x36cab90
+  0x36c8780 call at 0x54b6737 rdi=rbx set by lea rbx, [r14 + 0x3f08]; previous call 0x36cab90
+  0x36c93c0 entry ['mov r14, rsi', 'mov rbp, rdi']
+  0x36c93c0 call 0x36cab90 at 0x36c9636 rdi=r14
+  0x36c93c0 call 0x36c7f70 at 0x36ca2b8 rdi=rbx
+  0x36c93c0 call 0x36cab90 at 0x36ca2dc rdi=rbx

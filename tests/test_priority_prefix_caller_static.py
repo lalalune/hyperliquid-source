@@ -91,24 +91,24 @@ class PriorityPrefixCallerTests(unittest.TestCase):
         for va in [start+subject.OFF['call']+1,start+subject.OFF['error_block']+6,start+0xe6a]:
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'caller trace'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_jump_table_counterfactual(self):
         table=subject.CALLERS['caller_a']['table']
         with self.assertRaisesRegex(ValueError,'jump table'):
-            subject.analyze(self.mutate(table+4*0xc5))
+            subject.analyze(bytes(self.mutate(table+4*0xc5)))
 
     def test_parent_counterfactual(self):
         site=subject.PARENTS['parent_a']['sites'][0]
         with self.assertRaisesRegex(ValueError,'parent'):
-            subject.analyze(self.mutate(site-1))
+            subject.analyze(bytes(self.mutate(site-1)))
 
     def test_body_and_fde_controls(self):
         with self.assertRaisesRegex(ValueError,'body changed'):
-            subject.analyze(self.mutate(subject.ENTRIES['entry_a'][0]+0x100))
+            subject.analyze(bytes(self.mutate(subject.ENTRIES['entry_a'][0]+0x100)))
         fde=int(self.report['owners'][3]['frames']['fde']['va'],16)
         with self.assertRaisesRegex(ValueError,'FDE'):
-            subject.analyze(self.mutate(fde+12))
+            subject.analyze(bytes(self.mutate(fde+12)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -161,3 +161,40 @@ class PinExactTests(_ut.TestCase):
                 ns["_pin"](*args)
         ns['_pin'](b'ab', 0, 0, '61', 'checked pin', 'owner')
 
+
+class _I(int):
+    pass
+
+
+def _load_supply_route():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "priority_prefix_caller_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if (isinstance(n, _ast.FunctionDef) and n.name == "supply_route")
+             or (isinstance(n, _ast.Assign)
+                 and getattr(n.targets[0], "id", "") in ("MARKERS", "ERROR_QWORD"))]
+    ns = {}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]),
+                 "priority_prefix_caller_static.py", "exec"), ns)
+    return ns["supply_route"]
+
+
+class SupplyRouteExactTests(_ut.TestCase):
+    def test_supply_route_exact_widths(self):
+        route = _load_supply_route()
+        bad = [(_S('0xc4'), 10, 3, 0), ('0xc4', True, 1, 0),
+               ('0xc4', 10.0, 3, 0), ('0xc4', _I(10), 3, 0),
+               ('0xc4', 10, True, 0), ('0xc4', 10, 3.0, 0),
+               ('0xc4', 10, -5, 0), ('0xc4', -1, 3, 0),
+               ('0xc4', 2 ** 64, 3, 0), ('0xc4', 10, 2 ** 64, 0),
+               ('0xc4', 10, 3, False), ('0xc4', 10, 3, 0.0),
+               ('0xc4', 10, 3, 256), ('0xc4', 10, 3, -1),
+               ('0xc4', 10, 3, _I(1)), ('0xzz', 10, 3, 0)]
+        for args in bad:
+            with self.subTest(args=args):
+                with self.assertRaisesRegex(ValueError, "exact"):
+                    route(*args)
+        self.assertEqual(route('0xc4', 0, 3, 0), ('short_header', None))
+        self.assertEqual(route('0xc6', 7, 3, 0), ('entry', 3))
+        self.assertEqual(route('0xc6', 7, 3, 255), ('nested', 3))
+        self.assertEqual(route('0xc4', 301, 300, 1), ('nested', 300))

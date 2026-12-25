@@ -22,6 +22,11 @@ LOWER = {'foundation', 'transport'}
 
 SEED_CLASSES = ("fees-direct", "fees-core", "fees-struct-writer", "fees-field-root")
 
+# Seeds whose record belongs to another component (see excluded.py): 0x4816260 is the perp clearinghouse UserState
+# visit_seq called only by 0x4a426f0, and it sits in the call slot where the registered risk twin 0x1a212f0 calls the
+# registered risk window 0x183e180. The fee volume type names it formats are fields of that record, not the owner.
+SEED_OTHER_OWNER = {0x4816260: 'risk'}
+
 
 def mapped_seeds():
     """Functions that RE-004-node115-fees-owner-inventory ties to fees by the binary itself: a fees panic Location or
@@ -95,7 +100,7 @@ def build():
         else:
             rows[va] = ['open', 'location-minority', ' '.join('%s:%d' % kv for kv in sorted(n.items()))]
     for va, label in mapped_seeds():
-        if va in F.by and va not in rows and va not in reg and not elsewhere(va):
+        if va in F.by and va not in rows and va not in reg and not elsewhere(va) and va not in SEED_OTHER_OWNER:
             rows[va] = ["M", "owner-inventory", label]
     spread = {va for va, r in rows.items() if r[0] in ('A', 'B', 'M') and not elsewhere(va)}
     changed = True

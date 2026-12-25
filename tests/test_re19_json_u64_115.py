@@ -184,5 +184,26 @@ class JsonU64Reader115(unittest.TestCase):
         self.assertNotEqual(self.image.code(va, 1)[0], old ^ 0xff)
 
 
+
+class Surrogate1145Test(unittest.TestCase):
+    def test_refuses_malformed_input_1145(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(tool.ToolError, "generate"):
+            tool.generate(tool.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(tool.ToolError, "generate"):
+            tool.generate('')
+        with self.assertRaisesRegex(tool.ToolError, "generate"):
+            tool.generate('\ud800')
+        with self.assertRaisesRegex(tool.ToolError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(tool.ToolError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tool.ToolError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

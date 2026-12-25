@@ -7,28 +7,86 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 exit 0
-$ sh research/work-items/RE-002-i11389-revm-optional-cfg/build.sh $TMPDIR/rv/b8 2>&1 | tail -1
-    Finished `release` profile [optimized] target(s) in 0.73s
+$ sh research/work-items/RE-002-i11389-revm-optional-cfg/build.sh $TMPDIR/rv/b11 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 2m 16s
 exit 0
-$ python3 -B research/work-items/RE-002-i11389-revm-optional-cfg/census.py --generate $TMPDIR/rv/b7/x86_64-unknown-linux-gnu/release/deps $TMPDIR/rv/b8/x86_64-unknown-linux-gnu/release/deps
+$ sh research/work-items/RE-002-i11389-revm-optional-cfg/build.sh $TMPDIR/rv/b12 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 2m 09s
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-optional-cfg/census.py --generate $TMPDIR/rv/b11/x86_64-unknown-linux-gnu/release/deps $TMPDIR/rv/b12/x86_64-unknown-linux-gnu/release/deps
 11 windows, 10822 bytes, 10046 raw-equal, 6 compiled bodies, 22 same-name same-length bodies of other contexts rejected
 exit 0
-$ python3 -B research/work-items/RE-002-i11389-revm-optional-cfg/census.py --rebuild $TMPDIR/rv/b8/x86_64-unknown-linux-gnu/release/deps
+$ python3 -B research/work-items/RE-002-i11389-revm-optional-cfg/census.py --rebuild $TMPDIR/rv/b12/x86_64-unknown-linux-gnu/release/deps
 fresh build contains all 6 bodies
 11 windows, 10822 bytes, 10046 raw-equal, 6 compiled bodies, 22 same-name same-length bodies of other contexts rejected
 exit 0
 $ python3 -B research/work-items/RE-002-i11389-revm-optional-cfg/census.py
 11 windows, 10822 bytes, 10046 raw-equal, 6 compiled bodies, 22 same-name same-length bodies of other contexts rejected
 exit 0
+$ git show a2292f2129:research/work-items/RE-002-i11389-revm-optional-cfg/bodies.bin | sha256sum; sha256sum < research/work-items/RE-002-i11389-revm-optional-cfg/bodies.bin
+4b557269b613f28d0e294ff1ee22c6d8dc38f12240afab09df5591fc56d7d307  -
+4b557269b613f28d0e294ff1ee22c6d8dc38f12240afab09df5591fc56d7d307  -
+exit 0
+$ python3 -B research/work-items/RE-002-i11389-revm-optional-cfg/cfgflags.py
+== 5464a0f..5464a32  +0x262 skips 'tx gas limit > block gas limit' (error 2): disable_block_gas_limit
+  5464a0f  cmp byte ptr [rbx + 0x262], 0
+  5464a16  jne 0x5464a32
+  5464a18  mov rax, qword ptr [rbx + 0x1b8]
+  5464a1f  cmp rax, qword ptr [rbx + 0x90]
+  5464a26  jbe 0x5464a32
+  5464a28  mov eax, 2
+  5464a2d  jmp 0x5464baf
+== 5464e1b..5464e35  +0x261 (disable_nonce_check) and +0x263; +0x263 == 0 goes to the caller-code test below
+  5464e1b  movzx ebp, byte ptr [rbx + 0x261]
+  5464e22  cmp byte ptr [rbx + 0x263], 0
+  5464e29  je 0x546521a
+  5464e2f  test bpl, bpl
+== 546521a..5465242  caller account code present and not delegated -> reject (EIP-3607): +0x263 is disable_eip3607
+  546521a  mov rax, qword ptr [r12 + 0x70]
+  546521f  test rax, rax
+  5465222  je 0x54657df
+  5465228  cmp qword ptr [rax + 0x50], 0
+  546522d  je 0x5464e2f
+  5465233  cmp byte ptr [rax + 0x7c], 0
+  5465237  jne 0x5464e2f
+  546523d  jmp 0x5465850
+== 5464810..5464817  +0x264 loaded into al ...
+  5464810  movzx eax, byte ptr [rbx + 0x264]
+== 54648a6..54648cd  ... and OR-ed with 'gas price >= basefee' before error 1: +0x264 is disable_base_fee
+  54648a6  mov rdx, qword ptr [rbx + 0x138]
+  54648ad  cmp qword ptr [rbx + 0x130], r8
+  54648b4  sbb rdx, 0
+  54648b8  setae dl
+  54648bb  or dl, al
+  54648bd  jne 0x5464a0f
+  54648c3  mov eax, 1
+  54648c8  jmp 0x5464baf
+== 4f0775e..4f07765  CREATE: +0x265 compared with 1 (enable_amsterdam_eip8037 in this layout)
+  4f0775e  cmp byte ptr [rsi + 0x265], 1
+== 4f07948..4f0794f  CREATE: +0x268 compared with 0xe (spec)
+  4f07948  cmp byte ptr [rsi + 0x268], 0xe
+exit 0
 $ cd research/work-items/RE-002-i11389-revm-optional-cfg/harness && CARGO_TARGET_DIR=$TMPDIR/rv/pf cargo +1.95.0 run -q --release --locked --offline --example layout -p hl_node115_revm_w18_lib 2>&1 | grep -v -E "^(warning|note)" | tail -1
 size_of CfgEnv 0x70, context: cfg 0x200 gas_params 0x250 journal inner 0x270
 exit 0
-$ rm -rf $TMPDIR/rv/nf && cp -r research/work-items/RE-002-i11389-revm-optional-cfg/harness $TMPDIR/rv/nf && cp research/work-items/RE-002-i11389-revm-lazy-opcodes/harness/lib_revm/Cargo.toml $TMPDIR/rv/nf/lib_revm/Cargo.toml && diff research/work-items/RE-002-i11389-revm-optional-cfg/harness/lib_revm/Cargo.toml $TMPDIR/rv/nf/lib_revm/Cargo.toml; cd $TMPDIR/rv/nf && CARGO_TARGET_DIR=$TMPDIR/rv/pn cargo +1.95.0 run -q --release --offline --example layout -p hl_node115_revm_w18_lib 2>&1 | grep -v -E "^(warning|note)" | tail -1
+$ cd research/work-items/RE-002-i11389-revm-optional-cfg/harness && CARGO_TARGET_DIR=$TMPDIR/rv/pf cargo +1.95.0 run -q --release --locked --offline --example cfgfields -p hl_node115_revm_w18_lib 2>&1 | grep -v -E "^(warning|note)" | tail -1
+context: tx_chain_id_check 0x260 disable_nonce_check 0x261 disable_block_gas_limit 0x262 disable_eip3607 0x263 disable_base_fee 0x264 enable_amsterdam_eip8037 0x265 spec 0x268
+exit 0
+$ cp -r research/work-items/RE-002-i11389-revm-optional-cfg/harness $TMPDIR/rv/nf && cp research/work-items/RE-002-i11389-revm-lazy-opcodes/harness/lib_revm/Cargo.toml $TMPDIR/rv/nf/lib_revm/Cargo.toml && diff research/work-items/RE-002-i11389-revm-optional-cfg/harness/lib_revm/Cargo.toml $TMPDIR/rv/nf/lib_revm/Cargo.toml; cd $TMPDIR/rv/nf && CARGO_TARGET_DIR=$TMPDIR/rv/pn cargo +1.95.0 run -q --release --offline --example layout -p hl_node115_revm_w18_lib 2>&1 | grep -v -E "^(warning|note)" | tail -1
 13c13
-< revm = { version = "=41.0.0", features = ["std", "c-kzg", "blst", "secp256k1", "asm-keccak", "serde", "optional_balance_check", "optional_block_gas_limit", "optional_eip3541", "optional_eip3607", "optional_eip7623", "optional_no_base_fee", "optional_priority_fee_check", "optional_fee_charge"] }
+< revm = { version = "=41.0.0", features = ["std", "c-kzg", "blst", "secp256k1", "asm-keccak", "serde", "optional_block_gas_limit", "optional_eip3607", "optional_no_base_fee"] }
 ---
 > revm = { version = "=41.0.0", features = ["std", "c-kzg", "blst", "secp256k1", "asm-keccak", "serde"] }
 size_of CfgEnv 0x68, context: cfg 0x200 gas_params 0x250 journal inner 0x268
+exit 0
+$ cp -r research/work-items/RE-002-i11389-revm-optional-cfg/harness $TMPDIR/rv/cb && cd $TMPDIR/rv/cb && cargo +1.95.0 update -p bytes --precise 1.12.2 --offline 2>&1 | grep -i bytes; RUSTFLAGS="-C save-temps" CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$TMPDIR/rv/bc cargo +1.95.0 build -q --release --locked --offline --target x86_64-unknown-linux-gnu 2>&1 | tail -1
+    Updating bytes v1.11.1 -> v1.12.2
+exit 0
+$ python3 -B -c "import sys; sys.path.insert(0, \"research/work-items/RE-002-i11389-revm-optional-cfg\"); import census as C, os; img = C.Image(); rows = C.compiled(os.environ[\"TMPDIR\"] + \"/rv/bc/x86_64-unknown-linux-gnu/release/deps\"); code = img.read(0x4f02c40, 0x4f02f11); print(\"bytes 1.12.2 control: log body lengths\", sorted(len(b) for (b, f), s in rows.items() if C.handler(sorted(s)[0])[1] == \"log\"), \"; qualified for LOG0 0x4f02c40:\", sum(C.compare(b, code, C.plain(f))[\"relocation_qualified\"] for (b, f), s in rows.items() if len(b) == len(code)))"
+bytes 1.12.2 control: log body lengths [724, 724, 724, 951, 951, 951, 1116, 1116, 1116, 1237, 1237, 1237, 1362, 1362, 1362] ; qualified for LOG0 0x4f02c40: 0
+exit 0
+$ python3 -B -c "import sys; sys.path.insert(0, \"research/work-items/RE-002-i11389-revm-optional-cfg\"); import census as C, os; img = C.Image(); rows = C.compiled(os.environ[\"TMPDIR\"] + \"/rv/b12/x86_64-unknown-linux-gnu/release/deps\"); code = img.read(0x4f07ae0, 0x4f08082); print(\"CREATE 0x4f07ae0:\", [(C.handler(sorted(s)[0])[1], len(b), C.compare(b, code, C.plain(f))[\"relocation_qualified\"], C.compare(b, code, C.plain(f))[\"raw_equal_bytes\"]) for (b, f), s in rows.items() if len(b) == len(code)])"
+CREATE 0x4f07ae0: [('create', 1442, False, 1332)]
 exit 0
 $ overlaps.py
 exit 0

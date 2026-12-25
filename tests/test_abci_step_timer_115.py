@@ -197,6 +197,74 @@ class TruncatedInputRegressionTests(unittest.TestCase):
 
     def test_render_rejects_fabricated_values(self):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': float('nan')}, {'a': [{'b': b'x'}]}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+    def test_render_refuses_non_dict(self):
+        with self.assertRaises(ValueError):
+            packet.render([1])
+
+
+class TruncatedInputRegressionTests_pr13076(unittest.TestCase):
+
+    SECTIONS = [
+        {'name': '.text', 'type': 1, 'address': 0x100000, 'offset': 0, 'size': 0x8000},
+        {'name': '.rodata', 'type': 1, 'address': 0x200000, 'offset': 0x8000, 'size': 0x4000},
+        {'name': '.rela.dyn', 'type': 4, 'address': 0x300000, 'offset': 0xC000, 'size': 96},
+        {'name': '.dynsym', 'type': 11, 'address': 0x310000, 'offset': 0xC100, 'size': 96},
+        {'name': '.dynstr', 'type': 3, 'address': 0x320000, 'offset': 0xC200, 'size': 0x100},
+    ]
+
+    def _data(self):
+        data = bytearray(0x10000)
+        data[0x10:0x16] = b'\xff\x15' + struct.pack('<i', 10)
+        return bytes(data)
+
+    def _patch_sections(self, secs):
+        return mock.patch.object(packet, 'sections', lambda data: secs)
+
+    def _dyn_data(self):
+        data = bytearray(self._data())
+        struct.pack_into('<I', data, 0xC100 + 24, 1)
+        data[0xC200:0xC200 + 7] = b'\x00clock\x00'
+        return bytes(data)
+
+    def test_dynamic_symbol_refuses_out_of_range_indexes(self):
+        data = self._dyn_data()
+        with self._patch_sections(self.SECTIONS):
+            self.assertEqual(packet.dynamic_symbol(data, 1), 'clock')
+            for bad in (-1, 1000, 1.0):
+                with self.assertRaises(ValueError):
+                    packet.dynamic_symbol(data, bad)
+        with self._patch_sections([{'name': '.text', 'type': 1, 'address': 0x100000, 'offset': 0, 'size': 0x100}]):
+            with self.assertRaises(ValueError):
+                packet.dynamic_symbol(data, 1)
+
+    def test_direct_branches_requires_one_text_section(self):
+        with self._patch_sections([{'name': '.rodata', 'type': 1, 'address': 0x200000, 'offset': 0, 'size': 0x100}]):
+            with self.assertRaises(ValueError):
+                packet.direct_branches(self._data(), 0x100000)
+
+    def test_read_helpers_refuse_short_input(self):
+        data = self._data()
+        with self._patch_sections(self.SECTIONS):
+            self.assertEqual(packet.rip_target(data, 0x100010, b'\xff\x15', 6), 0x100010 + 6 + 10)
+            with self.assertRaises(ValueError):
+                packet.rip_target(data, 0x100010, b'\xff\x15', 5)
+            with self.assertRaises(ValueError):
+                packet.read_va(data, 0x100010, -1)
+            with self.assertRaises(ValueError):
+                packet.fixed(data, 0x100010, '')
+
+    def test_frame_validates_reached_records(self):
+        self.assertEqual(packet.frame([{'start': 0x1000, 'end': 0x2000}], 0x1500), (0x1000, 0x2000))
+        for bad in ([{'end': 0x2000}], [{'start': float(0x1000), 'end': 0x2000}]):
+            with self.assertRaises(ValueError):
+                packet.frame(bad, 0x1500)
+
+    def test_render_rejects_fabricated_values(self):
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
             with self.assertRaises(ValueError):
                 packet.render(bad)
@@ -204,6 +272,63 @@ class TruncatedInputRegressionTests(unittest.TestCase):
     def test_render_refuses_non_dict(self):
         with self.assertRaises(ValueError):
             packet.render([1])
+
+
+class TimerDivisorTest(unittest.TestCase):
+    def test_render_only_accepts_measured_divisor_at_its_site(self):
+        site = {'nanos_divisor': 1_000_000_000.0}
+        record = {'recorder': {'difference': site}}
+        self.assertIn(b'"nanos_divisor": 1000000000.0', packet.render(record))
+        with self.assertRaises(ValueError):
+            packet.render(site)
+        site['nanos_divisor'] = 1.0
+        with self.assertRaises(ValueError):
+            packet.render(record)
+
+
+class RenderCycleTest(unittest.TestCase):
+    def test_cyclic_evidence_refuses_shared_renders(self):
+        # The recursive render check had no cycle guard: a cyclic
+        # exact dict/list recursed until RecursionError instead of
+        # refusing with ValueError. A shared acyclic sub-record
+        # still renders in each place it appears.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
+class AbciStepTimerSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
+
+class ExactTypeRelocationControls(unittest.TestCase):
+    def test_relocations_require_exact_bytes(self):
+        import struct
+        from unittest import mock
+        data = struct.pack('<QQq', 0x100, 8, 0x200)
+        secs = [{'type': 4, 'name': '.rela.dyn', 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.relocations(data), [(0x100, 8, 0x200)])
+            with self.assertRaises(ValueError):
+                packet.relocations(bytearray(data))
 
 if __name__ == '__main__':
     unittest.main()

@@ -66,7 +66,7 @@ class StartupLineCountEvidence(unittest.TestCase):
             with self.subTest(address=hex(address)):
                 # Direct inner guard: whole-file and whole-body hashes are not called.
                 with self.assertRaisesRegex(ValueError, 'semantic obligation: ' + group):
-                    v.contract(self.changed(address, value), self.spec)
+                    v.contract(bytes(self.changed(address, value)), self.spec)
 
     def test_literal_and_unicode_corruption_without_digest_shortcut(self):
         for address, value, label in [(0x4659f2, b'x', 'wc'), (0x468cca, b'\t', 'join-space'),
@@ -74,7 +74,7 @@ class StartupLineCountEvidence(unittest.TestCase):
                                        (0x46ebe7 + 194, b'\0', 'utf8-width-table')]:
             with self.subTest(label=label):
                 with self.assertRaisesRegex(ValueError, 'literal/table: ' + label):
-                    v.contract(self.changed(address, value), self.spec)
+                    v.contract(bytes(self.changed(address, value)), self.spec)
 
     def test_actual_separator_and_suffix_reference_corruptions(self):
         for site in [0x15b052f, 0x595b750]:
@@ -88,7 +88,7 @@ class StartupLineCountEvidence(unittest.TestCase):
                                                for key,rows in self.spec['obligations'].items()}}
             with self.subTest(site=hex(site)):
                 with self.assertRaisesRegex(ValueError, 'data reference: ' + hex(site)):
-                    v.contract(self.changed(site, altered), spec)
+                    v.contract(bytes(self.changed(site, altered)), spec)
 
     def test_rela_target_corruption_without_digest_shortcut(self):
         rels = v.relocations(self.blob, self.secs)
@@ -99,14 +99,14 @@ class StartupLineCountEvidence(unittest.TestCase):
                              int(row['addend'], 16) + 1)
             with self.subTest(slot=hex(slot)):
                 with self.assertRaisesRegex(ValueError, 'relative binding: ' + hex(slot)):
-                    v.contract(mutated, self.spec)
+                    v.contract(bytes(mutated), self.spec)
 
     def test_fde_range_and_duplicate_controls_without_digest_shortcut(self):
         scope = self.spec['scopes'][0]
         # This FDE is DWARF32, pcrel sdata4 start plus udata4 extent.
         mutated = self.changed(scope['fde']['fde'] + 12,
                                struct.pack('<I', int(scope['end'], 16) - int(scope['start'], 16) - 1))
-        _, frames, _ = v.fde_extents(mutated)
+        _, frames, _ = v.fde_extents(bytes(mutated))
         index = {}
         for f in frames:
             index.setdefault((f['start'], f['end']), []).append(f)

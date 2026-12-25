@@ -1,0 +1,147 @@
+RE-007 #3916 nested-risk-027 python3 research/work-items/RE-007-node115-nested-risk-027-proof/verify.py
+capstone 5.0.7 pyelftools 0.32
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x24e5d00..0x24e5f87 instructions=165 jumps=23
+FDE 0x44d9060..0x44d9504 instructions=274 jumps=35
+FDE 0x47172c0..0x4717433 instructions=91 jumps=0
+FDE 0x45927a0..0x4592977 instructions=141 jumps=15
+FDE 0x3ed2180..0x3ed2274 instructions=71 jumps=8
+FDE 0x46a6370..0x46a685c instructions=324 jumps=48
+fold 0x24e5e57 -> RELATIVE 0x64e5f70 -> 0x44d9060
+0x24e5e44 mov rsi, qword ptr [r15 + 0x10]
+0x24e5e48 mov r9, qword ptr [r15 + 0x20]
+0x24e5e4c lea rdi, [rsp + 0x10]
+0x24e5e51 mov rdx, rbx
+0x24e5e54 mov rcx, r13
+0x44d906e mov rbp, rdx
+0x44d909e mov qword ptr [rsp + 0x20], rbp
+0x44d912e mov r15, qword ptr [rsi + 0x10]
+0x44d9132 test r15, r15
+0x44d9145 je 0x44d915b
+0x44d9147 cmp r15, 1
+0x44d914b jne 0x44d915f
+0x44d914d mov rax, qword ptr [rsi + 8]
+0x44d9151 xor edx, edx
+0x44d9153 cmp rbp, qword ptr [rax + 8]
+0x44d9157 je 0x44d91a4
+0x44d9159 jmp 0x44d91bc
+0x44d915b xor edx, edx
+0x44d915d jmp 0x44d91bc
+0x44d915f mov qword ptr [rsp + 8], r8
+0x44d9164 mov rdi, qword ptr [rsi + 0x38]
+0x44d9168 mov r13, rsi
+0x44d916b mov rsi, qword ptr [rsi + 0x40]
+0x44d916f mov rdx, rbp
+0x44d9172 call 0x47172c0
+0x44d9177 lea rdx, [rsp + 0x20]
+0x44d917c mov r12, r13
+0x44d917f mov rdi, r13
+0x44d9182 mov rsi, rax
+0x44d9185 call 0x3ed2180
+0x44d918a test al, 1
+0x44d918c je 0x44d91b2
+0x4717336 mov edx, 8
+0x471733b call 0x45927a0
+0x3ed2184 mov rcx, rsi
+0x3ed2187 mov r8, qword ptr [rdi + 8]
+0x3ed218b mov rsi, qword ptr [rdi + 0x10]
+0x3ed218f mov rax, rcx
+0x3ed2192 shr rax, 0x39
+0x3ed2196 mov r9, qword ptr [rdi + 0x20]
+0x3ed219a mov rdi, qword ptr [rdi + 0x18]
+0x3ed219e movd xmm0, eax
+0x3ed21a2 punpcklbw xmm0, xmm0
+0x3ed21a6 pshuflw xmm0, xmm0, 0
+0x3ed21ab pshufd xmm0, xmm0, 0x44
+0x3ed21b0 mov r10, qword ptr [rdx]
+0x3ed21b3 xor eax, eax
+0x3ed21b5 pcmpeqd xmm1, xmm1
+0x3ed21b9 xor r11d, r11d
+0x3ed21bc and rcx, r9
+0x3ed21bf movdqu xmm2, xmmword ptr [rdi + rcx]
+0x3ed21c4 movdqa xmm3, xmm2
+0x3ed21c8 pcmpeqb xmm3, xmm0
+0x3ed21cc pmovmskb ebx, xmm3
+0x3ed21d0 test bx, bx
+0x3ed21d3 je 0x3ed2210
+0x3ed21d5 tzcnt edx, ebx
+0x3ed21d9 add rdx, rcx
+0x3ed21dc jb 0x3ed2247
+0x3ed21de and rdx, r9
+0x3ed21e1 shl rdx, 3
+0x3ed21e5 mov r14, rdi
+0x3ed21e8 sub r14, rdx
+0x3ed21eb mov rdx, qword ptr [r14 - 8]
+0x3ed21ef cmp rdx, rsi
+0x3ed21f2 jae 0x3ed2254
+0x3ed21f4 lea ebp, [rbx - 1]
+0x3ed21f7 and ebp, ebx
+0x3ed21f9 lea r14, [rdx + rdx*2]
+0x3ed21fd mov ebx, ebp
+0x3ed21ff cmp r10, qword ptr [r8 + r14*8 + 8]
+0x3ed2204 jne 0x3ed21d0
+0x3ed2206 jmp 0x3ed2238
+0x3ed2210 pcmpeqb xmm2, xmm1
+0x3ed2214 pmovmskb edx, xmm2
+0x3ed2218 test edx, edx
+0x3ed221a jne 0x3ed2242
+0x3ed2222 add r11, 0x10
+0x3ed2226 add rcx, r11
+0x3ed2229 jae 0x3ed21bc
+0x3ed2238 mov eax, 1
+0x3ed223d pop rbx
+0x3ed223e pop r14
+0x3ed2240 pop rbp
+0x3ed2241 ret
+0x3ed2242 pop rbx
+0x3ed2243 pop r14
+0x3ed2245 pop rbp
+0x3ed2246 ret
+0x44d918e cmp rdx, r15
+0x44d9191 mov r8, qword ptr [rsp + 8]
+0x44d9196 jae 0x44d94ee
+0x44d919c mov rsi, r12
+0x44d919f mov rax, qword ptr [r12 + 8]
+0x44d91a4 lea rcx, [rdx + rdx*2]
+0x44d91a8 lea rdx, [rax + rcx*8]
+0x44d91ac add rdx, 0x10
+0x44d91b0 jmp 0x44d91bc
+0x44d91b2 xor edx, edx
+0x44d91b4 mov r8, qword ptr [rsp + 8]
+0x44d91b9 mov rsi, r12
+0x44d91bc mov qword ptr [rsp + 8], rsi
+0x44d91c1 lea rax, [rsi + 0x148]
+0x44d91c8 test rdx, rdx
+0x44d91cb cmovne rax, rdx
+0x44d91cf mov rax, qword ptr [rax]
+0x44d91d2 mov qword ptr [rsp + 0x10], rax
+0x44d91d7 lea rdx, [r8 + 0xa8]
+0x44d91de lea r12, [rsp + 0x10]
+0x44d91e3 mov rdi, r8
+0x44d91e6 mov rsi, r12
+0x44d91e9 mov r13, r8
+0x44d91ec call 0x46a6370
+0x44d91f1 mov r15, rax
+0x44d91f4 lea rdx, [r13 + 0xc8]
+0x44d91fb mov rdi, r13
+0x44d91fe mov rsi, r12
+0x44d9201 call 0x46a6370
+0x46a6381 mov qword ptr [rsp + 0x10], rsi
+0x46a65eb add rbp, rcx
+0x46a65ee jb 0x46a6642
+0x46a65f0 mov rax, qword ptr [rsp + 0x10]
+0x46a65f5 mov rbx, qword ptr [rax]
+0x46a65f8 cmp rbp, rbx
+0x46a65fb jae 0x46a670c
+corrupt key displacement rejected: 0x3ed21ff got cmp r10, qword ptr [r8 + r14*8 + 0x10], expected cmp r10, qword ptr [r8 + r14*8 + 8]
+src/node115-risk-mark-collect/px/src/pricing.rs ed72b71736211368782d9f1e7b8dbe7583ba8bb361be91862fc49f09c43635fd
+src/node115-u64-key-hash/lib.rs 2487cc5480e507cd7bda22409196395a3632e85524815918bde6f8ca2e36a033
+rustc +1.95.0 --edition=2021 --test binding.rs -o <temporary>/test
+
+running 2 tests
+test hash::tests::frozen_original_return_words ... ok
+test physical_to_pricing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS physical override binding

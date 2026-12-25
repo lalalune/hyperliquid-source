@@ -1,0 +1,36 @@
+capstone 5.0.7 pyelftools 0.32
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+DT_NEEDED libstdc++.so.6 libssl.so.3 libcrypto.so.3 libgcc_s.so.1 libm.so.6 libc.so.6 ld-linux-x86-64.so.2
+unversioned openssl src/error.rs src/ssl/bio.rs src/ssl/mod.rs src/x509/mod.rs
+unversioned openssl-sys src/lib.rs
+unversioned tokio-native-tls src/lib.rs
+dynsym=22 SSL_get_rbio version=6 libssl.so.3 OPENSSL_3.0.0
+dynsym=23 BIO_get_data version=7 libcrypto.so.3 OPENSSL_3.0.0
+GLOB_DAT 0x64e00d0 SSL_get_rbio +0
+GLOB_DAT 0x64e00d8 BIO_get_data +0
+verified libssl.so.3 OPENSSL_3.0.0 GLOB_DAT imports 30
+FDE 0x10ef1bc 0x22de850+715 LSDA 0x20bc0c [0x22de99d,0x22de9ee) pad=0x22deb04 call=0x22deb0e->0x2312a80 resume=0x63f0a50
+FDE 0x10ef1bc 0x22de850+715 LSDA 0x20bc0c [0x22dea0e,0x22deb02) pad=0x22deb06 call=0x22deb0e->0x2312a80 resume=0x63f0a50
+FDE 0x10ef210 0x22deb20+484 LSDA 0x20bc28 [0x22dec1d,0x22dec5e) pad=0x22decef call=0x22decf7->0x2312a80 resume=0x63f0a50
+FDE 0x10ef210 0x22deb20+484 LSDA 0x20bc28 [0x22dec88,0x22dec98) pad=0x22deced call=0x22decf7->0x2312a80 resume=0x63f0a50
+FDE 0x10ef264 0x22ded10+188 LSDA 0x20bc44 [0x22ded35,0x22ded3d) pad=0x22dedb9 call=0x22dedbf->0x2312a80 resume=0x63f0a50
+FDE 0x10ef29c 0x22dedd0+153 LSDA 0x20bc54 [0x22dee3b,0x22dee54) pad=0x22dee56 call=0x22dee5c->0x2312a80 resume=0x63f0a50
+prior 0x22dedd0 equal=118/153 diff_offsets=[21, 22, 23, 24, 34, 35, 36, 37, 72, 73, 74, 75, 81, 82, 83, 84, 110, 111, 112, 113, 117, 118, 119, 120, 128, 129, 130, 131, 141, 142, 143, 149, 150, 151, 152]
+context 0x22dedfc 4c897820 qword ptr [rax + 0x20], r15
+context 0x22dee25 48c7402000000000 qword ptr [rax + 0x20], 0
+unwind 0xcfec4c CIE 1400000000000000017a5200017810011b0c070890010000 FDE 14000000787d05002c3e61011d00000000410e105b0e0800
+registered node115-i3922-tlssweep-2312a80 acc464ea5af46eed25f81746e68901c22dddc03af33624f16faf56a2e4a1346b
+prior 0x2312a80 equal=21/29 diff_offsets=[6, 7, 8, 9, 15, 16, 17, 18]
+rustc 1.95.0 (59807616e 2026-04-14) LLD 22.1.2
+object 50488b3fff15000000004889c7ff150000000048c740200000000058c3
+object GOTPCREL [(6, 9, 'SSL_get_rbio', -4), (15, 9, 'BIO_get_data', -4)]
+object .eh_frame +32 PC32 .text.clear_context +0
+SECTIONS { .text 0x2312a80 : { *(.text*) } .got 0x64e00d0 : { *(.got) } }
+unwind 0x120 CIE 1400000000000000017a5200017810011b0c070890010000 FDE 140000001c000000582931021d00000000410e105b0e0800
+CIE equal 24/24 FDE raw diff offsets [4, 5, 6, 8, 9, 10, 11] same decoded PC, range and CFI
+linked 50488b3fff1546d61c044889c7ff1545d61c0448c740200000000058c3
+target 50488b3fff1546d61c044889c7ff1545d61c0448c740200000000058c3 e5da03e3a37fc97036cfabf7b59d74a21f383bcb37727ea772e43682eca2fe9e
+raw equal 29 masked 0
+rejected corrupt input 6 binding
+rejected corrupt input 15 binding
+rejected corrupt input 22 raw

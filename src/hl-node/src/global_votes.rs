@@ -1,0 +1,224 @@
+//! `VoteGlobalAction` (action arm 20) for its choices `G`, the last height of
+//! the chain, `Z`, a validator that is disabled or enabled again, and `aa`, the
+//! same for the IP of a node. Every other choice still refuses the block.
+//!
+//! The voters are the signers of the selected epoch, and an address of the list
+//! of the chain (`0x2bf00f0`). More than two thirds of the stake decide. `Z` and
+//! `aa` also need the vote of one address of the list, and `G` does not
+//! (`0x2bf03e3`). The vote that decides removes every open proposal and stores
+//! the height (`0x28cf27a`, `0x2bee670`), also if the store then refuses it, or
+//! the member of the set (`0x28cea5c`, `0x28cebcf`). The evidence is in
+//! `research/work-items/RE-010-node115-exchange-global-vote`,
+//! `RE-012-i11360-scheduled-freeze` and `RE-012-i3927-node-disabler-votes`.
+
+use std::collections::BTreeSet;
+use std::net::Ipv4Addr;
+
+use action_wire::Address;
+#[cfg(test)]
+use action_wire::user::ContainerMode;
+use action_wire::user::nested::global::GlobalVote;
+use exchange::global_actions::{GlobalActionError, membership, schedule_freeze};
+use exchange::global_vote::{GlobalVotes, Support, VoteError};
+use global_constants::ChainName;
+use node115_staking::SnapshotStore;
+
+use crate::l1_validators::L1Validators;
+use crate::ledgers::{put, take};
+
+/// The choices that blocks take.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Choice {
+    Freeze(u64),
+    DisableValidator(Address, bool),
+    DisableNodeIp(Ipv4Addr, bool),
+}
+
+impl Choice {
+    /// `None` for the other choices.
+    pub fn decode(action: &[u8]) -> Option<Self> {
+        match GlobalVote::decode(action)? {
+            GlobalVote::G(height) => Some(Self::Freeze(height)),
+            GlobalVote::Z((validator, disabled)) => Some(Self::DisableValidator(validator, disabled)),
+            GlobalVote::aa((ip, disabled)) => Some(Self::DisableNodeIp(ip, disabled)),
+            _ => None,
+        }
+    }
+
+    fn vote(self) -> GlobalVote<'static> {
+        match self {
+            Self::Freeze(height) => GlobalVote::G(height),
+            Self::DisableValidator(validator, disabled) => GlobalVote::Z((validator, disabled)),
+            Self::DisableNodeIp(ip, disabled) => GlobalVote::aa((ip, disabled)),
+        }
+    }
+}
+
+/// `disabled_validators` and `disabled_node_ips` of `c_staking` (`+0x310`,
+/// `+0x328`). A node that finds itself here ends: `crate::home_node`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DisabledNodes {
+    /// Validators, not their signers.
+    pub validators: BTreeSet<Address>,
+    pub ips: BTreeSet<Ipv4Addr>,
+}
+
+impl DisabledNodes {
+    /// All zero bytes for the default.
+    pub(crate) fn encode(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        put(&mut out, self.validators.iter().copied().collect::<Vec<_>>());
+        put(&mut out, self.ips.iter().map(Ipv4Addr::octets).collect::<Vec<_>>());
+        out
+    }
+
+    pub(crate) fn decode(input: &mut &[u8]) -> Result<Self, String> {
+        Ok(Self {
+            validators: take::<Vec<Address>>(input)?.into_iter().collect(),
+            ips: take::<Vec<[u8; 4]>>(input)?.into_iter().map(Ipv4Addr::from).collect(),
+        })
+    }
+}
+
+#[derive(Debug, Default, PartialEq)]
+pub(crate) struct Freeze {
+    votes: GlobalVotes,
+    /// `scheduled_freeze_height`, Exchange `+0x10e8`.
+    pub height: Option<u64>,
+}
+
+type Row = (Vec<u8>, (Vec<[u8; 32]>, Vec<Address>));
+
+impl Freeze {
+    /// All zero bytes for the default.
+    pub fn encode(&self) -> Vec<u8> {
+        let row = |(proposal, support): (&[u8], &Support)| -> Row {
+            let validators = support.validators.iter().copied().collect();
+            (proposal.to_vec(), (validators, support.listed.iter().copied().collect()))
+        };
+        let mut out = Vec::new();
+        put(&mut out, self.votes.proposals().map(row).collect::<Vec<_>>());
+        put(&mut out, self.height);
+        out
+    }
+
+    pub fn decode(input: &mut &[u8]) -> Result<Self, String> {
+        let row = |(proposal, (validators, listed)): Row| {
+            let validators = validators.into_iter().collect();
+            (proposal, Support { validators, listed: listed.into_iter().collect() })
+        };
+        let votes = GlobalVotes::from_proposals(take::<Vec<Row>>(input)?.into_iter().map(row));
+        Ok(Self { votes, height: take(input)? })
+    }
+
+    #[cfg(test)]
+    pub fn sample() -> Self {
+        let support = Support { validators: [[88; 32], [89; 32]].into(), listed: [[90; 20]].into() };
+        let proposal = GlobalVote::G(91).encode(ContainerMode::Map).expect("a short vote");
+        Self { votes: GlobalVotes::from_proposals([(proposal, support)]), height: Some(92) }
+    }
+
+    /// `Err` is a #115 tag. A success does not say whether the vote decided.
+    /// `height` is that of the block with the vote.
+    pub fn vote(
+        &mut self,
+        disabled: &mut DisabledNodes,
+        validators: &L1Validators,
+        chain: ChainName,
+        height: u64,
+        signer: Address,
+        choice: Choice,
+    ) -> Result<(), u16> {
+        let epoch = validators.epoch();
+        let mut snapshots = SnapshotStore::new(epoch.as_ref().map_or(0, |epoch| epoch.epoch));
+        epoch.into_iter().for_each(|epoch| snapshots.insert_snapshot(epoch));
+        let decided = self.votes.select(chain as u8, &snapshots, signer, &choice.vote());
+        let tag = |error: VoteError| error.status().expect("these votes are short");
+        if !decided.map_err(tag)? {
+            return Ok(());
+        }
+        match choice {
+            Choice::Freeze(freeze) => schedule_freeze(&mut self.height, height, freeze)
+                .map_err(|error: GlobalActionError| error.status().expect("a refusal has a tag"))?,
+            Choice::DisableValidator(validator, on) => membership(&mut disabled.validators, validator, on),
+            Choice::DisableNodeIp(ip, on) => membership(&mut disabled.ips, ip, on),
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::l1_validators::{Profile, ValidatorStore};
+    use exchange::global_vote::listed_addresses;
+    use node115_staking::snapshot_publication::{Member, Moment, Snapshot};
+    use std::num::NonZeroU64;
+
+    const CHAIN: ChainName = ChainName::Testnet;
+
+    /// Signers 1, 2 and 3 with 40, 30 and 30 of 100.
+    fn validators() -> L1Validators {
+        let member = |(n, stake): (u8, u64)| {
+            let other = Profile { cold: [n; 20], stakes: [([0xd0; 20], stake)].into() };
+            ([n; 32], Member { signer: [n; 20], other })
+        };
+        let moment = Moment { packed_date: 0, seconds: 0, nanos: 0 };
+        let members: std::collections::BTreeMap<_, _> = [(1, 40), (2, 30), (3, 30)].map(member).into();
+        let store = ValidatorStore {
+            history: [(0, Snapshot { members: members.clone(), moment })].into(),
+            active: members,
+            moment,
+            period: NonZeroU64::new(1).unwrap(),
+            selected_epoch: 0,
+            next_epoch: 1,
+        };
+        L1Validators { store: Some(store), ..Default::default() }
+    }
+
+    fn vote(state: &mut (Freeze, DisabledNodes), signer: Address, choice: Choice) -> Result<(), u16> {
+        let action = choice.vote().encode(ContainerMode::Map).unwrap();
+        assert_eq!(Choice::decode(&action), Some(choice));
+        state.0.vote(&mut state.1, &validators(), CHAIN, 5, signer, choice)
+    }
+
+    #[test]
+    fn a_node_is_disabled_by_the_stake_and_one_listed_address() {
+        let mut state = Default::default();
+        let listed = listed_addresses(CHAIN as u8)[0];
+        let (validator, ip) = ([9; 20], Ipv4Addr::new(192, 0, 2, 7));
+        let sets = |validators: &[Address], ips: &[Ipv4Addr]| DisabledNodes {
+            validators: validators.iter().copied().collect(),
+            ips: ips.iter().copied().collect(),
+        };
+        let by_ip = |on| Choice::DisableNodeIp(ip, on);
+        assert_eq!(vote(&mut state, [4; 20], by_ip(true)), Err(0x95));
+        // All of the stake is not enough, and the address alone is not either.
+        for signer in [[1; 20], [2; 20], [3; 20]] {
+            assert_eq!(vote(&mut state, signer, by_ip(true)), Ok(()));
+        }
+        assert_eq!(state.1, sets(&[], &[]));
+        assert_eq!(vote(&mut state, listed, by_ip(true)), Ok(()));
+        assert_eq!(state.1, sets(&[], &[ip]));
+
+        // The address first, then 40 and 70 of 100.
+        let by_key = Choice::DisableValidator(validator, true);
+        for (signer, expected) in [(listed, sets(&[], &[ip])), ([1; 20], sets(&[], &[ip])), ([2; 20], sets(&[validator], &[ip]))] {
+            assert_eq!(vote(&mut state, signer, by_key), Ok(()));
+            assert_eq!(state.1, expected);
+        }
+        // The other direction. A member that is not there is not refused.
+        for on in [false, false] {
+            for signer in [listed, [1; 20], [3; 20]] {
+                assert_eq!(vote(&mut state, signer, by_ip(on)), Ok(()));
+            }
+            assert_eq!(state.1, sets(&[validator], &[]));
+        }
+        assert_eq!(state.0.height, None);
+        // `G` needs no listed address.
+        for signer in [[1; 20], [2; 20]] {
+            assert_eq!(vote(&mut state, signer, Choice::Freeze(6)), Ok(()));
+        }
+        assert_eq!((state.0.height, state.1), (Some(6), sets(&[validator], &[])));
+    }
+}

@@ -15,12 +15,12 @@ registry now: {"consensus": [70, 25862], "dependency:rust-core": [14, 4532], "de
 serialization owns 192 (101429 B): compared 192 (101429 B), uncompared 0 (0 B)
 registered serialization windows outside the inventory: []
 PASS, 4 corrupted records rejected, wrong-argument seed rejected
-$ python3 -B research/work-items/RE-005-node115-serialization-codec-closure/owner_review.py
+$ python3 -B research/work-items/RE-005-node115-serialization-codec-closure/owner_review.py   (rerun 2026-12-23: Round moved to l1-shared by e0507811aa)
 0x1607c70  403 B rust-core,  10 other rust-core windows with the same masked body: bincode_fork CGU core::fmt::num::<impl Debug for usize/u64>::fmt (vtable 0x6403300)
 0x1607e10  421 B rust-core,  65 other rust-core windows with the same masked body: bincode_fork CGU core::fmt::num::<impl Debug for usize>::fmt (vtable 0x6403160/0x64032c0)
 0x1607fc0  421 B rust-core,  12 other rust-core windows with the same masked body: bincode_fork CGU <&u64 as Debug>::fmt (vtable 0x64031e0)
 0x1608170  419 B rust-core,  11 other rust-core windows with the same masked body: bincode_fork CGU <&u32 as Debug>::fmt (vtable 0x64031c0)
-0x1608320   19 B rust-core,   5 other rust-core windows with the same masked body: <&&str as Debug>::fmt (bincode-fork CGU)
+0x1608320   19 B rust-core,   6 other rust-core windows with the same masked body: <&&str as Debug>::fmt (bincode-fork CGU)
 0x1608340  806 B rust-core,   0 other rust-core windows with the same masked body: bincode_fork CGU <&[u8; 4] as Debug>::fmt (DecodeError::InvalidCharEncoding)
 0x1608670  304 B rust-core,  22 other rust-core windows with the same masked body: bincode_fork CGU <&u8 as Debug>::fmt (DecodeError::InvalidBooleanValue / [u8; 4] element)
 0x16090f0    9 B rust-core,  98 other rust-core windows with the same masked body: <&core::time::Duration as Debug>::fmt (bincode-fork CGU; DecodeError::InvalidSystemTime::d
@@ -50,17 +50,17 @@ $ python3 -B research/work-items/RE-005-node115-serialization-codec-closure/owne
 0x29b05d0 loads 'struct LogUnflattenDeserializer' -> vendored-crates
 0x50d93a0 loads 'struct LogUnflattenDeserializer' -> vendored-crates
 0x50d9500 loads 'struct LogFlattenDeserializer'  -> vendored-crates
-0x535ea20 loads 'Round'                          -> consensus
+0x535ea20 loads 'Round'                          -> l1-shared
 0x535eb60 loads 'BridgeEpoch'                    -> bridge
 0x537f6e0 loads 'FpDecimal'                      -> l1-shared
 0x53d4a10 loads 'Decibps'                        -> l1-shared
 0x5913df0 loads 'Oid'                            -> orderbook
 0x5a0f570 loads 'TwapId'                         -> orderbook
 PASS 22 core, 16 named
-$ python3 -B research/work-items/RE-005-node115-serialization-codec-closure/counts.py
+$ python3 -B research/work-items/RE-005-node115-serialization-codec-closure/counts.py   (2026-12-22, main a8d6779237)
 serialization inventory 192 functions, 101429 B
-raw-equal 183 (97310 B)
-equal outside relocation fields only 9 (4119 B)
+raw-equal 192 (101429 B)
+equal outside relocation fields only 0 (0 B)
 compared, neither 0: 
 uncompared 0: 
-relocation-only addresses: 0x26e2c30 0x2a95010 0x2cf04a0 0x2dd2980 0x4f2f630 0x4f353a0 0x542bfd0 0x542c290 0x542efe0
+relocation-only addresses: 

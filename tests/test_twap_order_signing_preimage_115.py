@@ -51,11 +51,49 @@ class TwapSigningPreimageRowTests(unittest.TestCase):
             with self.assertRaises(subject.VerificationError, msg=repr(overrides)):
                 subject.expected_suffix(row(**overrides))
 
+    def test_respelled_field_keys_refuse(self):
+        class Resp(str):
+            pass
+        def respell(record, name):
+            record[Resp(name)] = record.pop(name)
+            return record
+        for name in ("quantity", "m", "asset", "b", "r", "t",
+                     "expiry", "nonce", "vaultAddress"):
+            with self.assertRaises(KeyError, msg=name):
+                subject.encode_input(respell(row(), name))
+        for name in ("nonce", "expiry", "vaultAddress"):
+            with self.assertRaises(KeyError, msg=name):
+                subject.expected_suffix(respell(row(), name))
+
     def test_vault_and_absent_expiry_encode(self):
         vault = "000102030405060708090a0b0c0d0e0f10111213"
         self.assertEqual(
             subject.expected_suffix(row(vaultAddress=vault, expiry=None)),
             (42).to_bytes(8, "big") + b"\x01" + bytes.fromhex(vault))
+
+    def test_selector_must_be_exact_qword(self):
+        self.assertEqual(subject._exact_selector(row(selector=5)), 5)
+        self.assertEqual(
+            subject._exact_selector(row(selector=(1 << 64) - 1)),
+            (1 << 64) - 1)
+        for selector in (True, 1.0, "1", -1, 1 << 64, None):
+            with self.assertRaises(subject.VerificationError,
+                                   msg=repr(selector)):
+                subject._exact_selector(row(selector=selector))
+
+
+class RequireExactTests(unittest.TestCase):
+    def test_require_exact_bool_and_str(self):
+        import twap_order_signing_preimage_115 as mod
+        for condition in (1, 0, "false", "", None, [1]):
+            with self.assertRaisesRegex(mod.VerificationError, "exact bool"):
+                mod.require(condition, "checked fact")
+        for message in (123, None, b"x"):
+            with self.assertRaisesRegex(mod.VerificationError, "exact str"):
+                mod.require(True, message)
+        mod.require(True, "checked fact")
+        with self.assertRaisesRegex(mod.VerificationError, "checked fact"):
+            mod.require(False, "checked fact")
 
 
 if __name__ == "__main__":

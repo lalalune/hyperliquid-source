@@ -1,0 +1,19 @@
+{
+ "prefix": "node115-i3912-usd-subaccount-",
+ "shard": "research/byte-windows/action-wire-usd-subaccount-text.json",
+ "windows": [
+  {
+   "start": "0x44c83f0",
+   "symbol": "aw_subaccount18usd_and_subaccount",
+   "component": "action-wire",
+   "label": "USD amount text parser: splitn(2, 'subaccount:') into Vec<&str>; one part -> amount, two parts -> trim_end amount + subaccount address (anyhow parse, mapped to error 0xbb); empty or other count -> error 0x146; decimal text (GOT 0x43099f0) then scale with mode 2, 6 digits (GOT 0x421e9d0); Ok (u64, Option<Address>) at error niche 0x1a2"
+  },
+  {
+   "start": "0x3d715e0",
+   "symbol": "SpecFromIterNested.*9from_iter",
+   "component": "action-wire",
+   "dependency": "rust-alloc",
+   "label": "alloc (rustc-1.95.0-sysroot) Vec<&str> SpecFromIterNested::from_iter over core::str::SplitN<&str>, called by 0x44c83f0 and 0x44b7020"
+  }
+ ]
+}

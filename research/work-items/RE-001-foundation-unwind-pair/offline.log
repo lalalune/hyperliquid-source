@@ -1,0 +1,94 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3 pyelftools 0.33 capstone 5.0.7
+equal objects {'cross': {'p.p.d6599cd41deeca59-cgu.0.rcgu.o': '90f6a8a59cb7f947682ee61cd242ea0c3411afe77fb0aaa90cd481df9f063795', 'p.p.d6599cd41deeca59-cgu.1.rcgu.o': 'd7a1c88698f04cddc64b3197e1fd03d5f45cddc54ae2fec8d67e3974312afd20', 'p.p.d6599cd41deeca59-cgu.2.rcgu.o': '4a994fd03be37e902d1f6143f7fde277eea8298b2d581d31fe19cd591a8799f0', 'p.p.d6599cd41deeca59-cgu.3.rcgu.o': 'cde11e369b1c8f9e6c12f30c34629dd9e2ba78e9313823dc28f149e24a1e8b8a', 'p.p.d6599cd41deeca59-cgu.4.rcgu.o': 'b123cf2ffebbef798a460bd229ac1ce49c9a2ff38baf2c9c8b387393771a4baf'}, 'ring': {'p.p.c14f87a213e14aa-cgu.0.rcgu.o': '89e4021f6e19da9af229a1f655218ec8c4276866105b95c3259cc2cc56f17508', 'p.p.c14f87a213e14aa-cgu.1.rcgu.o': '8ace7a2157df34b85f8bb97a811df1fab3b9afb4682a02461c3fc0389a2f84a1', 'p.p.c14f87a213e14aa-cgu.2.rcgu.o': '5c1c205125390cf0345fd3d5a22fdce27aa6159e3ce5f2e61e10c3755c5b17ff'}, 'control': {'p.p.d6599cd41deeca59-cgu.0.rcgu.o': '89dfdd8b3ae838bb4beba0bc0ffcc1bcd57ab778ad30241e73d54f2d63ef11ff', 'p.p.d6599cd41deeca59-cgu.1.rcgu.o': 'e801de697b5c3ed0df7c6d605ae9100490b99f574d04e30af7b3970adc7ce742', 'p.p.d6599cd41deeca59-cgu.2.rcgu.o': '9aecaa578bc74e84a9951559d5478b7664004ef6f5021762b69c1f3523c8227f', 'p.p.d6599cd41deeca59-cgu.3.rcgu.o': '89976529b07e57573087b28eb506fafe635628ad08defa9df6c159f50e21e137', 'p.p.d6599cd41deeca59-cgu.4.rcgu.o': 'be5774c816a4707c3871fe1c4b955dba878ccd792d85d1cd61d7a840cb89eaef', 'p.p.d6599cd41deeca59-cgu.5.rcgu.o': '4964a98a9b193fbcf76d085cd742bc305156d8ab815a0db98113dc148b11e9d4'}, 'control_ring': {'p.p.c14f87a213e14aa-cgu.0.rcgu.o': '17b6d0fd7b6545e0cbbc4301b665bfdc31be7ab147b92aaf6e3014c2867e2983', 'p.p.c14f87a213e14aa-cgu.1.rcgu.o': '9236f436e5ce48400644977dedd6877eff3b9c92150ae0e55db93afc240f3c3f', 'p.p.c14f87a213e14aa-cgu.2.rcgu.o': '49b33ceef7e8154fa286d3a9776c1d40550402cd78a90eec1dfab839b3464125', 'p.p.c14f87a213e14aa-cgu.3.rcgu.o': '5f1c6ef802d0cf0eae027277e92206b0e60fcdc9a6d0af2829001150685e0c67', 'p.p.c14f87a213e14aa-cgu.4.rcgu.o': 'd5472fd9177e262b3aebe686d71be26a2d128b9b08f6ef53bdf0c2f79dc945e7'}}
+unwind import 0x64ee178
+import 0x64df508 memcpy
+import 0x64df568 memmove
+0x1d090e0 2398 NodeRef::bulk_push, 176-byte row raw 2244 calls [{'site': 37363706, 'caller': 37363472, 'opcode': 'call', 'call_hex': 'e8e17096ff'}]
+unwind {'object_cfi': '410e10420e18420e20420e28420e30410e38470ec00683078c068d058e048f0386020319080e38410e30420e28420e20420e18420e10410e08410ec0060000', 'target_cfi': '410e10420e18420e20420e28420e30410e38470ec00683078c068d058e048f0386020319080e38410e30420e28420e20420e18420e10410e08410ec0060000', 'object_lsda': 'ff9b5d015700a8040000a8040d831200b504af060000e40a05d91100e90af7050000e01010dc1200f0101b00008b1110b412009d11199c1200b811109a1200ca110d881200f1110afd11019f120dae1201b71217d61201ce121000007f00000000000000', 'target_lsda': 'ff9b5d015700a8040000a8040d831200b504af060000e40a05d91100e90af7050000e01010dc1200f0101b00008b1110b412009d11199c1200b811109a1200ca110d881200f1110afd11019f120dae1201b71217d61201ce121000007f00000000000000'}
+layout peers ['0x1d090e0']
+0x10a 9 0x64df508 memcpy memcpy [] None
+0x1ba 9 0x64df508 memcpy memcpy [] None
+0x20f 9 0x64df568 memmove memmove [] None
+0x231 4 0x26b08f0 40569072 drop_in_placeNt [(1, 402, 185, False)] None
+0x26a 9 0x64df508 memcpy memcpy [] None
+0x32b 9 0x64df480 104159280 malloc [] None
+0x37b 9 0x64df480 104159280 malloc [] None
+0x3b7 9 0x64df480 104159280 malloc [] None
+0x40e 9 0x64df508 memcpy memcpy [] None
+0x565 4 0x2825260 42095200 4Drop4drop [(2, 122, 194, False)] None
+0x589 4 0x1c5cef0 29740784 drop_in_placeNt [(0, 402, 185, False)] None
+0x640 9 0x64df568 memmove memmove [] None
+0x661 9 0x64df568 memmove memmove [] None
+0x68c 9 0x64df508 memcpy memcpy [] None
+0x693 9 0x64df508 memcpy memcpy [] None
+0x78a 9 0x64df568 memmove memmove [] None
+0x84a 2 0x5cd6a8 6084264 None [] assertion failed: len > 0
+0x851 2 0x641fa70 104987248 None [] {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (367, 9)}
+0x85c 9 0x64df730 23596640 5panic [] None
+0x86c 9 0x64df490 21094993 handle_alloc_error [] None
+0x875 2 0x5cd888 6084744 None [] assertion failed: old_left_len >= count
+0x87c 2 0x641fbd8 104987608 None [] {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (1538, 13)}
+0x887 9 0x64df730 23596640 5panic [] None
+0x897 9 0x64df490 21094993 handle_alloc_error [] None
+0x8a0 2 0x4585c0 4556224 None [] assertion failed: idx < CAPACITY
+0x8a7 2 0x641fae8 104987368 None [] {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (698, 9)}
+0x8b2 9 0x64df730 23596640 5panic [] None
+0x8c4 9 0x64df490 21094993 handle_alloc_error [] None
+0x8cd 2 0x641fb00 104987392 None [] {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (240, 77)}
+0x8d3 9 0x64df830 23596048 unwrap_failed [] None
+0x8f7 4 0x1c5cef0 29740784 drop_in_placeNt [(0, 402, 185, False)] None
+0x8ff 9 0x64df4c0 23596203 panic_in_cleanup [] None
+0x914 9 0x64df4a0 104193584 sdallocx [] None
+0x928 4 0x1c5cef0 29740784 drop_in_placeNt [(0, 402, 185, False)] None
+0x930 9 0x64df4c0 23596203 panic_in_cleanup [] None
+0x940 4 0x1c5cef0 29740784 drop_in_placeNt [(0, 402, 185, False)] None
+0x94a 4 0x1c577e0 29718496 DedupSortedIter [(0, 94, 94, True)] None
+0x952 4 0x63f0a50 104794704 _Unwind_Resume [] None
+0x958 9 0x64df4c0 23596203 panic_in_cleanup [] None
+rejected shifts and length +/-1, bit mutations 19184 redirects 39
+control length 2418
+0x23a1f10 429 BTreeMap from deque, 176-byte row raw 384 calls [{'site': 47978822, 'caller': 47978480, 'opcode': 'call', 'call_hex': 'e8c5055eff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28470ec00283058c048e038f02032b010e28410e20420e18420e10420e08410ec0020000', 'target_cfi': '420e10420e18420e20410e28470ec00283058c048e038f02032b010e28410e20420e18420e10420e08410ec0020000', 'object_lsda': 'ff9b29012200db020000db0210920300ed020bfd020080030a8c030195030aa703019f030e00007f0000000000000000', 'target_lsda': 'ff9b29012200db020000db0210920300ed020bfd020080030a8c030195030aa703019f030e00007f0000000000000000'}
+layout peers ['0x23a1f10']
+0x2d 4 0x237fcd0 37223632 SpecFromIter [(4, 926, 987, False)] None
+0x6e 9 0x64df480 104159280 malloc [] None
+0xeb 4 0x1d090e0 30445792 bulk_push [(0, 2414, 2398, False)] None
+0x12b 9 0x64df4a0 104193584 sdallocx [] None
+0x152 4 0x26cb310 40678160 insertion_sort_shift_left [(4, 256, 256, True)] None
+0x167 9 0x64df490 21094993 handle_alloc_error [] None
+0x174 9 0x64e5258 83111168 driftsort_main [] None
+0x186 4 0x243a7b0 37988272 drop_in_placeI [(2, 194, 194, True)] None
+0x18e 9 0x64df4c0 23596203 panic_in_cleanup [] None
+0x19b 4 0x243a7b0 37988272 drop_in_placeI [(2, 194, 194, True)] None
+0x1a3 4 0x63f0a50 104794704 _Unwind_Resume [] None
+0x1a9 9 0x64df4c0 23596203 panic_in_cleanup [] None
+rejected shifts and length +/-1, bit mutations 3432 redirects 12
+control length 631
+0x23a3320 416 BTreeMap from deque, 96-byte row with set raw 372 calls [{'site': 48366097, 'caller': 48365648, 'opcode': 'call', 'call_hex': 'e80a3158ff'}]
+unwind {'object_cfi': '420e10420e18420e20410e28470ef00183058c048e038f02031e010e28410e20420e18420e10420e08410ef0010000', 'target_cfi': '420e10420e18420e20410e28470ef00183058c048e038f02031e010e28410e20420e18420e10420e08410ef0010000', 'object_lsda': 'ff9b29012200ce020000ce0210850300e0020bf00200f3020aff020188030a9a030192030e00007f0000000000000000', 'target_lsda': 'ff9b29012200ce020000ce0210850300e0020bf00200f3020aff020188030a9a030192030e00007f0000000000000000'}
+layout peers ['0x23a3320']
+0x2d 4 0x2358550 37061968 SpecFromIter [(4, 1109, 1172, False)] None
+0x6e 9 0x64df480 104159280 malloc [] None
+0xdd 4 0x1d34940 30624064 bulk_push [(0, 4125, 2616, False)] None
+0x11e 9 0x64df4a0 104193584 sdallocx [] None
+0x145 4 0x26d1660 40703584 insertion_sort_shift_left [(4, 407, 407, True)] None
+0x15a 9 0x64df490 21094993 handle_alloc_error [] None
+0x167 9 0x64e52c0 83064816 driftsort_main [] None
+0x179 4 0x242bf70 37928816 drop_in_placeI [(2, 192, 192, True)] None
+0x181 9 0x64df4c0 23596203 panic_in_cleanup [] None
+0x18e 4 0x242bf70 37928816 drop_in_placeI [(2, 192, 192, True)] None
+0x196 4 0x63f0a50 104794704 _Unwind_Resume [] None
+0x19c 9 0x64df4c0 23596203 panic_in_cleanup [] None
+rejected shifts and length +/-1, bit mutations 3328 redirects 12
+control length 406
+record bulk loader in cross-crate build 2414
+census.json d6f8f86bb7aa77c9b41726d25d77dd92db78a94c65d6ee1c12adbb9bdfb5b4f2
+bodies.bin 3a49509975a6f3d65d99b52b6e6b41ceebc3081216a70695e1defacd91c2e332

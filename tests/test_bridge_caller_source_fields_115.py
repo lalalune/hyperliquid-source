@@ -4,7 +4,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -67,9 +66,14 @@ class BridgeCallerSourceFields115Tests(unittest.TestCase):
         })
 
     def test_digest_guard_rejects_wrong_target(self):
-        with patch.object(T, "TARGET_SHA256", "0" * 64):
-            with self.assertRaisesRegex(ValueError, "digest mismatch"):
-                T.collect(ROOT / "artifacts/node/115/hl-node")
+        # TARGET_SHA256 itself is pinned, so give the guard another image of
+        # the pinned size instead of another expected digest.
+        class OtherImage:
+            def read_bytes(self):
+                return bytes(T.TARGET_SIZE)
+
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            T.collect(OtherImage())
 
     def test_relocation_operands_must_be_exact_and_in_bounds(self):
         data = struct.pack("<QQq", 0x1000, 8, 0x1234) + b"\x00" * 24
@@ -117,6 +121,52 @@ class BridgeCallerSourceFields115Tests(unittest.TestCase):
             self.assertEqual(json.loads((Path(a) / "evidence.json").read_text())["analysis"]["execution"],
                              "static decode only; captured executable was not run")
 
+
+
+class TamperedPinnedConstantsTests(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2115(self):
+        # A rebound TARGET_SHA256 spelled another binary as
+        # the node115 target; TAG4/TAG5_SPANS=() returned no
+        # source-span evidence beside the caller claims; a
+        # rebound OUTER_HELPER named another relocation
+        # target as the outer bridge helper. The pin is
+        # checked before the binary is read.
+        saved = (T.TARGET_SHA256, T.TAG4_SPANS, T.TAG5_SPANS,
+                 T.OUTER_HELPER)
+        fields = ('TARGET_SHA256', 'TAG4_SPANS', 'TAG5_SPANS',
+                  'OUTER_HELPER')
+        try:
+            for field, bad in (('TARGET_SHA256', '0' * 64),
+                               ('TAG4_SPANS', ()),
+                               ('TAG5_SPANS', ()),
+                               ('OUTER_HELPER', 0)):
+                setattr(T, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        T.collect(Path('/nonexistent'))
+                finally:
+                    setattr(T, field, saved[fields.index(field)])
+        finally:
+            (T.TARGET_SHA256, T.TAG4_SPANS, T.TAG5_SPANS,
+             T.OUTER_HELPER) = saved
+        # Intact constants keep the original outcome: the
+        # missing binary is what refuses, not the pin.
+        with self.assertRaises(OSError):
+            T.collect(Path('/nonexistent'))
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('require', lambda: T.section_by_name([], 'x')), ('struct', lambda: T.relative_relocations(b'', [])), ('hashlib', lambda: T.write_packet({}, Path('/tmp'))), ('json', lambda: T.write_packet({}, Path('/tmp'))), ('Cs', lambda: T.collect(Path('/nonexistent'))), ('sections', lambda: T.collect(Path('/nonexistent'))), ('TARGET_SIZE', lambda: T.collect(Path('/nonexistent'))), ('CAPSTONE_VERSION', lambda: T.collect(Path('/nonexistent')))]
+        for field, call in cases:
+            saved = getattr(T, field)
+            delattr(T, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(T, field, saved)
 
 if __name__ == "__main__":
     unittest.main()

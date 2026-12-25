@@ -443,3 +443,6 @@ mod read_replay_115;
 
 #[cfg(test)]
 mod outbound_replay_115;
+
+#[cfg(test)]
+mod connect_replay_115;

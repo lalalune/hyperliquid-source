@@ -1,0 +1,164 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "check_duplicate",
+      "component": "exchange",
+      "start": 62956384,
+      "end": 62956971,
+      "symbol": "<outcome_dup::State>::check_duplicate",
+      "source_sha256": "952a9cb9f1abf046319648fbbd743b3725b6d1cf8e376e3824e528adb14af797",
+      "target_body_sha256": "7432de525e9f7443ad2b479fd1ba6a6695100eca6f7c735eadf4762b0deb3029",
+      "raw_equal": 557,
+      "non_relocation_equal": 555,
+      "differing_offsets": [
+        279,
+        280,
+        281,
+        282,
+        326,
+        327,
+        328,
+        344,
+        345,
+        346,
+        444,
+        445,
+        446,
+        447,
+        478,
+        479,
+        480,
+        481,
+        503,
+        504,
+        505,
+        506,
+        568,
+        569,
+        570,
+        571,
+        583,
+        584,
+        585,
+        586
+      ],
+      "got_slot": 105807440,
+      "callers": [
+        46533863,
+        90035223,
+        90037143
+      ],
+      "caller_fdes": [
+        [
+          46532576,
+          46534495
+        ],
+        [
+          90033936,
+          90035855
+        ],
+        [
+          90035856,
+          90037775
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 279,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 478,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 503,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 568,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 279,
+          "source": "<alloc::collections::btree::map::Iter<u64, alloc::collections::btree::set_val::SetValZST> as core::iter::traits::iterator::Iterator>::next",
+          "target": "direct call to FDE 0x37c4aa0..0x37c4c77"
+        },
+        {
+          "offset": 326,
+          "source": "<indexmap::map::IndexMap<u64, outcome_dup::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 0x47172c0..0x4717433"
+        },
+        {
+          "offset": 344,
+          "source": "<indexmap::map::core::IndexMapCore<u64, outcome_dup::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 0x3ed2280..0x3ed2374"
+        },
+        {
+          "offset": 444,
+          "source": "bcmp",
+          "target": "GOT 0x64df9f8 -> GLOB_DAT bcmp"
+        },
+        {
+          "offset": 478,
+          "source": "bcmp",
+          "target": "GOT 0x64df9f8 -> GLOB_DAT bcmp"
+        },
+        {
+          "offset": 503,
+          "source": "compiler data, 24 bytes",
+          "target": "literal 0x7bb409: duplicate outcome name and description"
+        },
+        {
+          "offset": 568,
+          "source": "compiler data, 24 bytes",
+          "target": "Location 0x6493b30: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:762:26"
+        },
+        {
+          "offset": 583,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 0x64df620 -> RELATIVE 0x1680cbf (FDE start)"
+        }
+      ],
+      "data_hex": {
+        "503": "6475706c6963617465206f7574636f6d65206e616d652061",
+        "568": "00000000000000005e00000000000000fa0200001a000000"
+      }
+    }
+  ]
+}

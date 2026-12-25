@@ -1,0 +1,51 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 10f9054 [232b860,232b9a9) 85 instructions 9 branches
+FDE d8baec [2cd6aa0,2cd6dd1) 209 instructions 29 branches
+FDE d6f020 [29360e0,293617b) 48 instructions 13 branches
+size table 0x2cd6b0b 0x2cd6be6 0x2cd6add 0x2cd6add 0x2cd6add 0x2cd6add
+232b876 mov qword ptr [rsp + 0x40], 0
+232b895 lea rdx, [rsp + 0x30]
+232b89d call 0x2cd6aa0
+232b8a2 cmp dword ptr [rsp + 8], 8
+232b8a9 mov r13, qword ptr [rsp + 0x40]
+232b8b1 js 0x232b97c
+232b8b9 mov rdi, r13
+232b8bc call qword ptr [rip + 0x41b3bbe]
+232b8f0 mov qword ptr [rsp + 0x18], r13
+232b91a call 0x2cd6de0
+2cd6acd lea rcx, [rip - 0x26cac88]
+2cd6add mov rax, qword ptr [rdx + 0x10]
+2cd6aeb inc rax
+2cd6b38 call 0x29360e0
+2cd6b4b add r12, qword ptr [r15]
+2cd6b4e jb 0x2cd6dc4
+2cd6b54 mov qword ptr [r15], r12
+2cd6b66 call 0x29360e0
+2cd6bbc call 0x2702730
+2cd6bfe mov qword ptr [rdx], rax
+2cd6c01 mov rcx, qword ptr [rbx + 0x18]
+2cd6c10 call 0x29360e0
+2cd6c1b mov rcx, qword ptr [rbx + 8]
+2cd6c27 call 0x29360e0
+2cd6c36 mov rcx, qword ptr [rbx + 0x10]
+2cd6c42 call 0x29360e0
+2cd6d04 call 0x27880f0
+2cd6d1d call 0x232d750
+2cd6d36 call 0x232d750
+2cd6d65 call 0x2a01180
+29360e1 cmp rcx, 0xfb
+29360e8 jae 0x29360f8
+29360f3 inc rax
+29360f8 cmp rcx, 0x10000
+29360ff jae 0x293611f
+293610a lea rax, [rcx + 1]
+293610e mov qword ptr [rsi], rax
+2936111 lea rax, [rcx + 3]
+2936117 cmp rcx, -3
+293611b jb 0x293615f
+293611f shr rcx, 0x20
+2936123 jne 0x2936143
+2936135 lea rax, [rcx + 5]
+2936153 lea rax, [rcx + 9]
+293615f mov qword ptr [rsi], rax
+PASS rejected corrupted compact cutoff 251 -> 250

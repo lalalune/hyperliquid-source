@@ -118,8 +118,8 @@ create hooks resolve that option by name?
   calling each entry's vtable slot 0x10 with (entry, key) (site
   0x61c9e96); on true it copies the entry's create functor at
   entry+0x20 into out (manager op-2 clone, site 0x61c9ed5, then
-  the 16-byte copy, then op-3 destroy of the temp). If no bucket
-  matches and the parent registry at registry+0x60 is non-null,
+  the 16-byte copy, then op-3 destroy of the temp). If no entry
+  matches in any bucket and the parent registry at registry+0x60 is non-null,
   it recurses into the parent (self-call site 0x61c9f32); if the
   parent is null, out is zeroed. Its callers are the self-recursion
   and the create host (site 0x61ca580).
@@ -227,3 +227,18 @@ byte's meaning; the create functor's exact signature; whether the
 empty" in the caller's terms; the host's landing-pad stubs and
 LSDA call-site tables; whether the second install site's name is
 the record's option name (positional association only).
+
+## Correction: find walk and release count
+
+- `find-61c9d70`: when a "SliceTransform" node has no matching entry,
+  `61c9e84`/`61c9e87: je 61c9fb2` zeroes the local std::function, the
+  null test at `61c9ef0`..`61c9ef8` falls through, and `61c9f02: sub
+  $0x10,%r15` moves on to the previous library, then `61c9f1d`..
+  `61c9f32` recurses into the parent. `find_registry()` returned a miss
+  at the first such node and never tried earlier libraries or the
+  parent.
+- `host-61ca3d0`: the inline release at `61ca942: mov 0x8(%rbp),%eax` /
+  `61ca945: lea -0x1(%rax),%edx` / `61ca948: mov %edx,0x8(%rbp)` /
+  `61ca94b: cmp $0x1,%eax` (same shape at `61ca700`) is a dword
+  decrement: a zero use count wraps to 0xffffffff without disposing.
+  `CountedBase.release()` raised instead.

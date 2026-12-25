@@ -1,0 +1,39 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# status byte to halt, 0x299c6d0
+0x20: reason 0 detail 0: out of gas: gas required exceeds: {gas}
+0x21: reason 0 detail 2: out of gas: gas exhausted during memory expansion: {gas}
+0x22: reason 0 detail 1: out of memory: memory limit exceeded during memory expansion
+0x23: reason 0 detail 3: out of gas: gas exhausted during precompiled contract execution: {gas}
+0x24: reason 0 detail 4: out of gas: invalid operand to an opcode: {gas}
+0x25: reason 0 detail 5: out of gas: gas required exceeds: {gas}
+0x26: reason 1 detail 0: EVM error: OpcodeNotFound
+0x27: reason 17 detail 0: EVM error: CallNotAllowedInsideStatic
+0x28: reason 16 detail 0: EVM error: StateChangeDuringStaticCall
+0x29: reason 2 detail 0: EVM error: InvalidFEOpcode
+0x2a: reason 3 detail 0: EVM error: InvalidJump
+0x2b: reason 4 detail 0: EVM error: NotActivated
+0x2c: reason 5 detail 0: EVM error: StackUnderflow
+0x2d: reason 6 detail 0: EVM error: StackOverflow
+0x2e: reason 7 detail 0: EVM error: OutOfOffset
+0x2f: reason 8 detail 0: EVM error: CreateCollision
+0x30: reason 15 detail 0: EVM error: OverflowPayment
+0x31: reason 9 detail 0: EVM error: PrecompileError
+0x32: reason 11 detail 0: nonce has max value
+0x33: reason 12 detail 0: EVM error: CreateContractSizeLimit
+0x34: reason 13 detail 0: EVM error: CreateContractStartingWithEF
+0x35: reason 14 detail 0: EVM error: CreateInitCodeSizeLimit
+0x36: reason 23 detail 0: -
+0x37: reason 1 detail 0: EVM error: OpcodeNotFound
+# result of a precompile, 0x5be6a80
+out of gas: status 0x23
+another error of its own: status 0x31
+an error text: status 0x31
+a result that costs all gas: status 0x2
+a result that costs more: status 0x23
+# handlers
+3108 runs of 13 opcodes from table 0x6485ef8 (vectors.tsv): 700 0x20, 562 0x21, 1004 0x24, 168 0x2e, 84 0x35, 590 paid
+the other four tables give the same status in 312 runs each
+# controls
+control expansion status 0x21 -> 0x20: vectors differ
+control wide length of CALLDATACOPY 0x24 -> 0x20: vectors differ
+control precompile out of gas 0x23 -> 0x20: vectors differ

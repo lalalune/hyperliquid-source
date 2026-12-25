@@ -84,5 +84,18 @@ class ClassifyExactTypeTests(unittest.TestCase):
                     subject.classify(10, duplicate, blocked)
 
 
+
+class Surrogate0115Test(unittest.TestCase):
+    def test_refuses_surrogate_text_0115(self):
+        # An exact str holding a lone surrogate passed the type
+        # gate, so the outcome carried text that cannot be
+        # written as UTF-8 instead of refusing the text itself.
+        import re010_display_name_decision115 as _mod0115
+        header = ("length\tduplicate\tprior_rejection\tpredicted_path\t"
+                  "outer_tag\tresult_word\tpredicted_mutation\n")
+        with self.assertRaisesRegex(ValueError, "UTF-8"):
+            _mod0115.verify_vectors(header + "0\t0\t0\t\ud800\tx\tx\tx\n")
+        with self.assertRaisesRegex(ValueError, "wrong vector count"):
+            _mod0115.verify_vectors(header)
 if __name__ == "__main__":
     unittest.main()

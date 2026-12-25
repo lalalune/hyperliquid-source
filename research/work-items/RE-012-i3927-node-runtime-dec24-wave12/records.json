@@ -1,0 +1,348 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave12",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "45a022bd5a5fece14f7b26729e67e84d57240043884c60574b7c2ddc7340623a",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w12-2308ae0",
+   "key": "drop",
+   "label": "core drop_in_place of a nested message enum with strings, vectors and a small-or-large map (layout stand-in) (0x2308ae0)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "start": 36735712,
+   "end": 36736315,
+   "compiled_symbol": "_ZN4core3ptr62drop_in_place$LT$node_runtime_dec24_wave12..message..Outer$GT$E",
+   "source_offset": 0,
+   "length": 603,
+   "source_body_sha256": "34280fa26596ac5b5552d6ff44fbf378c5899d1707f5abf06da875a9e0f3dfa8",
+   "target_body_sha256": "0a6406dbf86920abfc25f124f2cc73d7ed059fe341706fc692147cc1422d32d8",
+   "raw_equal_bytes": 552,
+   "relocation_bytes": 52,
+   "relocations": [
+    {
+     "offset": 52,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 144,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 240,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 272,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 324,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 345,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 388,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 412,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 487,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 523,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 544,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 565,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 599,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 52,
+     "symbol": "section+2748",
+     "destination": "5ea08c",
+     "cases": [
+      65,
+      65,
+      65,
+      219,
+      93,
+      124,
+      65
+     ]
+    },
+    {
+     "offset": 144,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 240,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 272,
+     "symbol": "section+2764",
+     "destination": "5ea0a8",
+     "cases": [
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      65,
+      328,
+      328,
+      371,
+      285,
+      65,
+      65,
+      65,
+      470,
+      285,
+      285,
+      285,
+      285,
+      285,
+      510,
+      285,
+      328
+     ]
+    },
+    {
+     "offset": 324,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4dropE",
+     "destination": "2474d20"
+    },
+    {
+     "offset": 345,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 388,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 412,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 487,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 523,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 544,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 565,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 599,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    }
+   ]
+  },
+  {
+   "id": "node115-nr-dec24-w12-2cf9e80",
+   "key": "route",
+   "label": "axum MethodRouter with one boxed handler that captures a counted pointer and a 32-byte context (0x2cf9e80)",
+   "component": "node-runtime",
+   "dependency": "vendored-crates",
+   "start": 47160960,
+   "end": 47161292,
+   "compiled_symbol": "_ZN25node_runtime_dec24_wave125start5routeE",
+   "source_offset": 603,
+   "length": 332,
+   "source_body_sha256": "1a2c5d2e3f56caf5b7f6aa8ce206d7af73515bd20cb5d636a611dadffde33121",
+   "target_body_sha256": "54afd7bf9a64a0c95d9d12ef0fefe94d83cdd42b7cbe2c1d0348398ca7797940",
+   "raw_equal_bytes": 292,
+   "relocation_bytes": 44,
+   "relocations": [
+    {
+     "offset": 144,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 171,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 186,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 228,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 257,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 298,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 308,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 316,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 322,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 328,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 144,
+     "symbol": "anon.4",
+     "destination": "6451398"
+    },
+    {
+     "offset": 171,
+     "symbol": "_ZN4core3ops8function6FnOnce9call_onceE",
+     "destination": "2dd6b50"
+    },
+    {
+     "offset": 186,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 228,
+     "symbol": "section+710",
+     "destination": "64504b8"
+    },
+    {
+     "offset": 257,
+     "symbol": "_ZN25node_runtime_dec24_wave127routing21MethodRouter$LT$S$GT$11on_endpointE",
+     "destination": "2d4adf0"
+    },
+    {
+     "offset": 285,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "destination": "141e251"
+    },
+    {
+     "offset": 298,
+     "symbol": "_ZN4core3ptr130drop_in_place$LT$node_runtime_dec24_wave12..routing..MakeErasedHandler$LT$node_runtime_dec24_wave12..start..Run$C$$LP$$RP$$GT$$GT$E",
+     "destination": "2dfcf00"
+    },
+    {
+     "offset": 308,
+     "symbol": "_ZN4core3ptr85drop_in_place$LT$node_runtime_dec24_wave12..routing..MethodRouter$LT$$LP$$RP$$GT$$GT$E",
+     "destination": "2dfdda0"
+    },
+    {
+     "offset": 316,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    },
+    {
+     "offset": 322,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    },
+    {
+     "offset": 328,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "1680cab"
+    }
+   ]
+  }
+ ]
+}

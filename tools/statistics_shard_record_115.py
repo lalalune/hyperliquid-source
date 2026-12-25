@@ -39,6 +39,11 @@ HISTOGRAM_FORWARD_MAX = 0x33  # only hist ids 0..0x33 are forwarded
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    # 0x606fbf9 / 0x606ff5f / 0x6070054: test %rdi,%rdi skips null 64-bit delegate pointers.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -93,10 +98,18 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
 
 
 def pick_shard(source_value, exponent):
-    """Shard index: source & ((1 << exponent) - 1)."""
+    """Shard index as computed at 0x606fbd2..0x606fbde / 0x606ff1c..0x606ff28 /
+    0x6070011..0x607001d: 32-bit `shl %cl,%edx; lea -1(%rdx),%eax; and %esi,%eax`.
+
+    The x86-64 32-bit shift masks the count mod 32 (`exponent & 31`), so
+    `mask = ((1 << (exponent & 31)) - 1) & 0xffffffff`, and the 32-bit `and`
+    reads only the low 32 bits of `source_value` (never setting bit 31).
+    """
     if type(exponent) is not int or not 0 <= exponent <= 63:
         raise ValueError("exponent must be an exact count 0..63")
-    return _exact(source_value, "shard source") & ((1 << exponent) - 1)
+    edx = (1 << (exponent & 31)) & 0xFFFFFFFF
+    mask = (edx - 1) & 0xFFFFFFFF
+    return _exact(source_value, "shard source", 0xFFFFFFFF) & mask
 
 
 # ---------------------------------------------------------------------------
@@ -233,8 +246,9 @@ class Histogram:
 
     def __init__(self):
         self.buckets = [0] * len(BOUNDARIES)
-        self.min = None
-        self.max = None
+        # 0x606b020 shared init: min initialized to ceiling BOUNDARIES[-1], max to 0.
+        self.min = BOUNDARIES[-1]
+        self.max = 0
         self.count = 0
         self.sum = 0
         self.sum_sq = 0
@@ -256,22 +270,30 @@ class Histogram:
         buckets[bucket_index(value)] = \
             (buckets[bucket_index(value)] + 1) & MASK64
         self.buckets = buckets
-        self.min = value if lo is None else min(lo, value)
-        self.max = value if hi is None else max(hi, value)
+        # record.txt 0x606b15b..0x606b16b: unsigned cmp against +0x00 (min) and +0x08 (max).
+        self.min = value if (lo is None or value < lo) else lo
+        self.max = value if (hi is None or value > hi) else hi
         self.count = (count + 1) & MASK64
         self.sum = (total + value) & MASK64
         self.sum_sq = (total_sq + value * value) & MASK64
 
     def average(self):
         _b, _lo, _hi, count, total, _sq = self._fields()
-        return total / count if count else 0.0
+        # 0x606b540: sum and count convert to double separately
+        # (0x606b55e/0x606b56c) before the divsd at 0x606b571;
+        # exact int/int division rounds the rational instead and
+        # can land 1 ulp away for large qwords.
+        return float(total) / float(count) if count else 0.0
 
     def stddev(self):
         _b, _lo, _hi, count, total, total_sq = self._fields()
         if not count:
             return 0.0
-        avg = total / count
-        var = total_sq / count - avg * avg
+        # 0x606b61e..0x606b640: (n*sumsq - sum*sum) / (n*n) in doubles;
+        # a negative quotient returns 0.0.
+        n = float(count)
+        total = float(total)
+        var = (float(total_sq) * n - total * total) / (n * n)
         return math.sqrt(var) if var > 0 else 0.0
 
     def median(self):
@@ -409,14 +431,14 @@ class StatisticsImpl:
         # the counter moves or the seed advances.
         value = _exact(value, "ticker value")
         self._validate_store()
-        if self.delegate is not None and not callable(
+        if not _is_null_qword(self.delegate) and not callable(
                 getattr(self.delegate, "record_ticker", None)):
             raise ValueError("delegate has no record_ticker slot")
         shard_index, _ = self._shard_for(cpu_count, seed)
         shard = self.shards[shard_index]
         counter = _exact(shard.tickers[ticker_id], "ticker counter")
         shard.tickers[ticker_id] = (counter + value) & MASK64
-        if self.delegate is not None:
+        if not _is_null_qword(self.delegate):
             self.delegate.record_ticker(ticker_id, value, cpu_count, seed)
         return True
 
@@ -438,13 +460,13 @@ class StatisticsImpl:
         value = _exact(value, "histogram value")
         self._validate_store()
         if hist_id <= HISTOGRAM_FORWARD_MAX \
-                and self.delegate is not None and not callable(
+                and not _is_null_qword(self.delegate) and not callable(
                     getattr(self.delegate, "record_histogram", None)):
             raise ValueError("delegate has no record_histogram slot")
         shard_index, _ = self._shard_for(cpu_count, seed)
         shard = self.shards[shard_index]
         shard.records[hist_id].record(value)
-        if hist_id <= HISTOGRAM_FORWARD_MAX and self.delegate is not None:
+        if hist_id <= HISTOGRAM_FORWARD_MAX and not _is_null_qword(self.delegate):
             self.delegate.record_histogram(hist_id, value, cpu_count, seed)
         return True
 
@@ -457,6 +479,11 @@ class StatisticsImpl:
         runs. Returns whatever the dispatched call returns.
         """
         if callable(self.slot_d8):
+            # 0x6070078..0x607007f: the tail jump restores the qword value from
+            # %rbx to %rdx and leaves the id in %esi, a uint32_t argument (the
+            # canonical slot reads it as a dword too).
+            hist_id = _exact(hist_id, "histogram id", 0xFFFFFFFF)
+            value = _exact(value, "histogram value")
             return self.slot_d8(self, hist_id, value, cpu_count, seed)
         if _exact(self.slot_d8, "slot 0xd8") != self.CANONICAL_D8:
             raise ValueError("slot 0xd8 must be callable or canonical")

@@ -326,3 +326,73 @@ fn reward_snapshot_distinguishes_missing_empty_and_overflow() {
     assert_eq!(overflow.current_total, None);
     assert_eq!(overflow.active_signers, [[11; 20], [12; 20]].into());
 }
+
+/// #115 CSigner 0x2b70940, signer-history-dispatch/target.log. A vote
+/// remains recorded when its signer leaves, but loses its quorum weight.
+#[test]
+fn pending_vote_across_history_wrap_and_signer_removal() {
+    let time = JailingTime::new(738_000, 43_200, 500);
+    let target = [13; 20];
+    let vote = JailingAction::VoteToJail {
+        target,
+        jail_until: time,
+    };
+    let row = |owners: &[u8]| StakeRow {
+        limit: None,
+        active: owners.iter().map(|&id| ([id; 20], stake(1))).collect(),
+    };
+    let history = StakeHistory {
+        anchor: 0,
+        rows: HistoryRows::Ring(
+            [(1800, row(&[1, 2])), (1801, row(&[2, 3])), (1802, row(&[]))].into(),
+        ),
+    };
+    let live = DelegationState {
+        active_stakes: row(&[1]).active,
+        ..Default::default()
+    };
+    let mut view = StakingView {
+        history: &history,
+        clock: 0,
+        delegations: &live,
+        live_limit: None,
+    };
+    let mut state = profiles();
+    for (clock, signer, admitted, pending) in [
+        (1999, 11, true, &[][..]),
+        (1999, 12, false, &[]),
+        (2000, 11, true, &[11]),
+        (2001, 11, false, &[11]),
+        (2001, 12, true, &[11, 12]),
+        (2002, 11, false, &[11, 12]),
+    ] {
+        view.clock = clock;
+        let before = state.clone();
+        let status = view.apply_signer_action(&mut state, [signer; 20], time, vote);
+        if admitted {
+            assert_eq!(status, Ok(()));
+        } else {
+            assert_eq!(status, Err(SignerError::NotMember));
+            assert_eq!(state, before);
+        }
+        if pending.is_empty() {
+            assert!(state.jail_votes.is_empty());
+        } else {
+            let votes = pending.iter().map(|&id| ([id; 20], time)).collect();
+            assert_eq!(state.jail_votes, [(target, votes)].into());
+        }
+        assert!(state.jailed_signers.is_empty());
+        assert!(state.jailed_until.is_empty());
+    }
+
+    // Both signers still carry weight if both calls resolve round 1800.
+    let mut control = profiles();
+    view.clock = 2000;
+    for id in [11, 12] {
+        view.apply_signer_action(&mut control, [id; 20], time, vote)
+            .unwrap();
+    }
+    assert!(control.jail_votes.is_empty());
+    assert!(control.jailed_signers.contains(&target));
+    assert_eq!(control.jailed_until[&target], time);
+}

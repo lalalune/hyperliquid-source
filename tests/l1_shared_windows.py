@@ -8,8 +8,40 @@ PLACED = {0x38d2b00: 0, 0x38d2ef0: 1, 0x38d3100: 2, 0x38d7f20: 3,
           0x421e9d0: 4, 0x43099f0: 6, 0x4e36af0: 7, 0x5b07c50: 8}
 
 
+def _validate_records(records):
+    """Gate record windows to exact qword VAs before any lookup or file access.
+
+    ``start`` keys both ``PLACED`` and the returned ``originals`` dict, and
+    ``start``/``end``/``source_offset`` drive slicing in ``bind``.  Without
+    an exact-type gate a float VA (``float(0x38d2b00)`` hashes and compares
+    equal to the int key), a ``bool``, or an int subclass aliases a real
+    window, a negative/oversized value escapes the native qword range, and
+    a duplicate ``start`` silently overwrites an earlier original.
+    """
+    if type(records) is not list:
+        raise ValueError('records must be an exact list')
+    seen = set()
+    for record in records:
+        if type(record) is not dict:
+            raise ValueError('record must be an exact dict')
+        if any(type(k) is not str for k in record) or not {'start', 'end', 'source_offset'} <= set(record):
+            raise ValueError('record must have exact-str start/end/source_offset keys')
+        for key in ('start', 'end', 'source_offset'):
+            value = record[key]
+            if type(value) is not int:
+                raise ValueError(f'{key} must be an exact int')
+        if not 0 <= record['start'] < record['end'] <= 1 << 64:
+            raise ValueError('window must satisfy 0 <= start < end <= 2**64')
+        if record['source_offset'] < 0:
+            raise ValueError('source_offset must be non-negative')
+        if record['start'] in seen:
+            raise ValueError('duplicate record start')
+        seen.add(record['start'])
+
+
 def original_rows(case, root, base, records, registry):
     """Return the original owners only after validating their live registrations."""
+    _validate_records(records)
     evidence = f'{base}/records.json'
     starts = {r['start'] for r in records}
     ids = {r['id'] for r in records}

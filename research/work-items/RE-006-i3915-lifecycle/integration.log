@@ -1,0 +1,198 @@
+Node #115 RE-006 #3915
+Integration base ef5ffa40241e14c19befcf8ce8341621b1c19689
+Linux x86-64, rustc and Cargo 1.95.0. Selected lines from offline runs.
+The checkout prefix is replaced with $ROOT.
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --test whole_call_115 --test perp_match_size --test perp_removal_slot --test perp_rest_zero_leverage_115 --test placement --test modify_target_trigger_always --test spot_call_115 --test spot_modify_call_115 --test perp_rest_index_growth_115 --test perp_rest_malformed_rows_115 --test perp_rest_row_order_115 --test perp_rest_row_removal_115 --test perp_rest_same_size_rehash_115
+error: cannot update the lock file $ROOT/src/exchange/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+
+$ cargo +1.95.0 metadata --offline --manifest-path src/exchange/Cargo.toml --format-version 1 >/dev/null
+$ sha256sum src/exchange/Cargo.lock
+71bb7cbf62776d8bd1c04dd898f2d86a0d4a3c94776b86b8352d0a2641746a7c  src/exchange/Cargo.lock
+
+Book, --locked --offline debug and release
+Running unittests src/lib.rs (work/master/ltarget/debug/deps/node115_orderbook-c2939b8fd3022f92)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/adversarial_matching.rs (work/master/ltarget/debug/deps/adversarial_matching-da0788cbcb5211fe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/aggregate_l2_ordering.rs (work/master/ltarget/debug/deps/aggregate_l2_ordering-41388886506826bd)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/append_resting_atomicity.rs (work/master/ltarget/debug/deps/append_resting_atomicity-3e19c492702dcadd)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/differential_node115_emulation.rs (work/master/ltarget/debug/deps/differential_node115_emulation-8a8594186ef890a7)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/impact_zero_key.rs (work/master/ltarget/debug/deps/impact_zero_key-5a893ba96f72d417)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/master/ltarget/debug/deps/integration-df5af11b1f329928)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests/lifecycle_115.rs (work/master/ltarget/debug/deps/lifecycle_115-fe8d0fd5067008b2)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/modify_price_guard.rs (work/master/ltarget/debug/deps/modify_price_guard-a34afeaee2fd19fc)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_match_emulation_115.rs (work/master/ltarget/debug/deps/perp_match_emulation_115-815b4d552fffcf1f)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/price_shape_tick.rs (work/master/ltarget/debug/deps/price_shape_tick-9e81264c59277c4e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/priority_expiry.rs (work/master/ltarget/debug/deps/priority_expiry-e1ff3ea7eb8db47d)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/slab_insert_atomicity.rs (work/master/ltarget/debug/deps/slab_insert_atomicity-f088d6aa0d2c359b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/slab_unlink_atomicity.rs (work/master/ltarget/debug/deps/slab_unlink_atomicity-4e5d80887385d685)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_drain.rs (work/master/ltarget/debug/deps/twap_drain-e37fa9c236605727)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_reference.rs (work/master/ltarget/debug/deps/twap_reference-7ca76bb748508d05)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_result_cleanup.rs (work/master/ltarget/debug/deps/twap_result_cleanup-aeec511d736356d6)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+     Running tests/twap_result_reducer.rs (work/master/ltarget/debug/deps/twap_result_reducer-f8cf3c775ba7f4bd)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_secondary_take.rs (work/master/ltarget/debug/deps/twap_secondary_take-692e13d68bcee70b)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_spot_quantity.rs (work/master/ltarget/debug/deps/twap_spot_quantity-7db4adf315ace3b5)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_spot_units.rs (work/master/ltarget/debug/deps/twap_spot_units-e9a189986f727119)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_take.rs (work/master/ltarget/debug/deps/twap_take-27eedda09921c704)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (work/master/ltarget/release/deps/node115_orderbook-b10228b50a87a431)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/adversarial_matching.rs (work/master/ltarget/release/deps/adversarial_matching-dca9c2763871c400)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/aggregate_l2_ordering.rs (work/master/ltarget/release/deps/aggregate_l2_ordering-bb9e359a678e0c43)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/append_resting_atomicity.rs (work/master/ltarget/release/deps/append_resting_atomicity-53f9fcb7e4650ac5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/differential_node115_emulation.rs (work/master/ltarget/release/deps/differential_node115_emulation-3b700e05c3af6071)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/impact_zero_key.rs (work/master/ltarget/release/deps/impact_zero_key-a0e2068691dda259)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/master/ltarget/release/deps/integration-05187f8dff096511)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/lifecycle_115.rs (work/master/ltarget/release/deps/lifecycle_115-4906aeee067f43f1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/modify_price_guard.rs (work/master/ltarget/release/deps/modify_price_guard-d1ae3136ee386e86)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_match_emulation_115.rs (work/master/ltarget/release/deps/perp_match_emulation_115-05dd4799387e15c3)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/price_shape_tick.rs (work/master/ltarget/release/deps/price_shape_tick-6956c69355e37dbc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/priority_expiry.rs (work/master/ltarget/release/deps/priority_expiry-f5c30e8b0d15742a)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/slab_insert_atomicity.rs (work/master/ltarget/release/deps/slab_insert_atomicity-127be6c3a591c132)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/slab_unlink_atomicity.rs (work/master/ltarget/release/deps/slab_unlink_atomicity-5666f608e6d73c72)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_drain.rs (work/master/ltarget/release/deps/twap_drain-c7d867555152d5bd)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_reference.rs (work/master/ltarget/release/deps/twap_reference-b09eee0e29ef719b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_result_cleanup.rs (work/master/ltarget/release/deps/twap_result_cleanup-69258e26b7ce25e8)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/twap_result_reducer.rs (work/master/ltarget/release/deps/twap_result_reducer-514272045afb7336)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_secondary_take.rs (work/master/ltarget/release/deps/twap_secondary_take-832e5bcf725287cc)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_spot_quantity.rs (work/master/ltarget/release/deps/twap_spot_quantity-2745ef5af5b863db)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_spot_units.rs (work/master/ltarget/release/deps/twap_spot_units-b8f992b1849c8873)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/twap_take.rs (work/master/ltarget/release/deps/twap_take-3b544f538e588223)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS book
+
+Offline lifecycle, malformed input and four previous packet replays
+ok 526 operations, 7 mutations
+ok 5beecf1839850118902ab08601cd856b01682fe1d8fe5d91b0252c978a668292
+test_manifest (tests.test_cloid_tracker_restore_115.TrackerLog.test_manifest) ... ok
+test_states (tests.test_cloid_tracker_restore_115.TrackerLog.test_states) ... ok
+test_replay_matches_log (tests.test_cloid_tracker_restore_115.TrackerReplay.test_replay_matches_log) ... ok
+Ran 3 tests in 1.714s
+OK
+5834 lines, 530 operations, 324 modify calls, 693 stored-order lines, 2605376 instructions, 10.5 s
+0x555d440 {'jumps': 19, 'differs': 5, 'stops_only': 11} 3 unchanged
+0x58f9900 {'jumps': 30, 'differs': 19, 'stops_only': 7} 4 unchanged
+ok 91c4df32c7bbc95154533d3c0469725e541140c14f5b10836178dde6df3f1f37
+PASS checks
+
+Rust mutations
+Book unmodified exit 0 OK
+Book owner creation exit 101 assertion `left == right` failed: scenario owner_0 ABCDE 100000000 0 > 101 place B 1 50000 500 2 0 - 0
+Book removal order exit 101 assertion `left == right` failed: scenario both_lists_0 ABCDE 100000000 0 > 105 place A 1 50000 1250 2 0 - 0
+Book reduce-only rest exit 101 assertion `left == right` failed: scenario reduce_0 ABCDE 100000000 0 > 103 place B 0 50000 800 2 1 07070707070707070707070707070701 0
+Book modify side exit 101 unexpected risk query
+Book modify reduce-only exit 101 unexpected risk query
+Book reservation refusal exit 101 assertion `left == right` failed: scenario replace_rejection_0 ABCDE 100000000 0 > 106 modify B 105 1 50005 50000 2 0 - 1
+Book reservation size exit 101 assertion `left == right` failed
+Book reservation after fill exit 101 assertion failed: risk.fills.is_empty()
+PASS mutants
+
+Exchange, --locked --offline, then compare_exchange.py
+Running tests/modify_target_trigger_always.rs (work/master/ltarget/debug/deps/modify_target_trigger_always-1670e0226dff2aaf)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_match_size.rs (work/master/ltarget/debug/deps/perp_match_size-b53ba5439362fd26)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_removal_slot.rs (work/master/ltarget/debug/deps/perp_removal_slot-d044d5a5edcda9c9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_rest_index_growth_115.rs (work/master/ltarget/debug/deps/perp_rest_index_growth_115-654089e515885634)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_rest_malformed_rows_115.rs (work/master/ltarget/debug/deps/perp_rest_malformed_rows_115-fd0ca3b616fc6472)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/perp_rest_row_order_115.rs (work/master/ltarget/debug/deps/perp_rest_row_order_115-e037a4c602ea6bb7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_rest_row_removal_115.rs (work/master/ltarget/debug/deps/perp_rest_row_removal_115-585233fed48e4a3a)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_rest_same_size_rehash_115.rs (work/master/ltarget/debug/deps/perp_rest_same_size_rehash_115-c7fb6599a1b3dbd0)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/perp_rest_zero_leverage_115.rs (work/master/ltarget/debug/deps/perp_rest_zero_leverage_115-3a75b3cef468e8ee)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/placement.rs (work/master/ltarget/debug/deps/placement-c93e69d45ef3e5a2)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/spot_call_115.rs (work/master/ltarget/debug/deps/spot_call_115-54cf06cc4b78d612)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/spot_modify_call_115.rs (work/master/ltarget/debug/deps/spot_modify_call_115-a71619559966f7a4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/whole_call_115.rs (work/master/ltarget/debug/deps/whole_call_115-eb27dd520ac525c1)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+0 of 222 operations differ
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.02s
+PASS ex
+
+make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 16132 evidence-packet manifests and 125642 entries (14 grandfathered rows reference no committed file).
+
+make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+make catalogue && make catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

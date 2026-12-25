@@ -30,7 +30,9 @@ next to the function windows. This packet is the data side of
      [walked-map](../RE-008-alt-walked-map-decoders/README.md) harnesses with their own recipes plus
      `-C save-temps`, and the [serde-field-visitors-2](../RE-007-node115-serde-field-visitors-2/README.md) crate
      with its own `--emit=obj` recipe (describe/build.sh), and describes their 87 registered bodies with the
-     reader-links extractor (describe/extract.py; all 87 found again by body digest). For every data relocation field of a
+     reader-links extractor (describe/extract.py; all 87 found again by body digest). [describe2/](describe2) does the same
+     for the 8 registered bodies of [RE-009-node115-owned-tree-map-readers](../RE-009-node115-owned-tree-map-readers/README.md),
+     rebuilt with that packet's own build.sh (its recipe already passes `-C save-temps`; all 8 found again by body digest). For every data relocation field of a
      rebuilt body these record what the compiled object says is there: jump-table arms, literal bytes, 16-byte
      constants, `&[&str]` tables, panic Locations, and vtables with a digest of each function they name. The
      destination is read from the node operand (P + 4 + rel32, the rule extract.py uses on the object side), and the
@@ -46,20 +48,21 @@ comes from the build. This is the same kind of evidence as a placed relocation, 
 
 ## Result
 
-[link-data.json](link-data.json): 6,696 data fields of 1,061 rebuilt bodies (all components).
+[link-data.json](link-data.json): 6,904 data fields of 1,069 rebuilt bodies (all components).
 
 | Kind | Equal | Differs | Other |
 | --- | ---: | ---: | --- |
-| jump table | 1,018 | 0 | |
-| 16-byte constant | 904 | 3 | |
-| literal bytes | 1,204 | 0 | 454 equal for a prefix only (the build field runs to the end of its section) |
-| `&[&str]` table | 997 | 12 | |
-| panic Location | 1,108 | 22 | |
-| vtable or object | 935 | 0 | 39 with one pointer to an imported function, not compared |
+| jump table | 1,031 | 0 | |
+| 16-byte constant | 906 | 3 | |
+| literal bytes | 1,248 | 0 | 486 equal for a prefix only (the build field runs to the end of its section) |
+| `&[&str]` table | 1,019 | 12 | |
+| panic Location | 1,151 | 24 | |
+| vtable or object | 973 | 0 | 51 with one pointer to an imported function, not compared |
 
 What differs (listed in offline.log):
 
-- 22 Locations in reader-links JSON readers (exchange windows such as 0x1e0da40 and 0x3f8fb30): the harness
+- 22 Locations in reader-links JSON readers (exchange windows such as 0x1e0da40 and 0x3f8fb30), and 2 in the describe2
+  window node115-owned-tree-400cec0 (offsets 0x2e50 and 0x2ee0, object 0x647dd08): the harness
   serde_json has `src/read.rs` line 597 column 9, where #115 has line 570 column 9 (objects 0x64229e8 and 0x647dd08).
   The reader code matches; the harness was built with another serde_json release. This packet changes no window.
 - 9 one-string tables in RE-007 windows of action-wire and risk (0x18277e0, 0x184dec0, 0x2fac0c0, 0x2fd4880,
@@ -77,17 +80,21 @@ directly:
 
 | Scope | Objects | Bytes | Equal | of which field-links | of which link packets | Open | Open, every user compared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,560 | 205,964 | 166,430 | 2,212 | 37,537 | 39,534 | 7,883 |
-| shared | 971 | 13,871 | 7,140 | 0 | 569 | 6,731 | 1,565 |
+| exclusive | 2,120 | 217,555 | 168,048 | 2,212 | 39,623 | 49,507 | 15,468 |
+| shared | 1,186 | 18,563 | 8,996 | 0 | 869 | 9,567 | 2,219 |
 
-Open exclusive bytes by kind: jump tables 31,244, text 2,342, panic Locations 1,752, Rust vtables 1,632, constants
-1,164, string slices 1,152, other 248. 31,651 open exclusive bytes have at least one uncompared exchange user, so they
-can close only with those functions. 7,883 open exclusive bytes have only compared users; data-inventory.tsv lists
-them (`all_users_compared` = yes). Before describe/ was added, the jump tables of the pair-contexts (36 tables,
-12,972 B), walked-map (12 tables, 5,712 B) and serde-field-visitors-2 (25 tables, 1,752 B) windows were the largest
-part of that remainder. The open jump tables left with compared users (3,524 B) are spread over 17 packets whose
-harness objects are not described yet; the largest is remaining-relocations (944 B in 12 tables), which has no
-harness of its own.
+The table is from a rerun on 2026-12-23 (base commit first in offline.log), after owned-inventory rules 9 to 19 grew the
+owned set to 1,335 functions, and with describe2/. The rerun alone (before describe2/) gave 2,120 exclusive objects,
+217,555 B, 165,948 B equal, 17,552 open bytes with only compared users (from 1,855 objects, 215,071 B, 166,380 B equal,
+9,867 B at the previous run; owner moves turned some exclusive objects into shared ones). describe2/ then closed
+2,100 exclusive bytes (13 jump tables and the strings, vtables and Locations of the 8 RE-009 bodies). Open exclusive bytes by
+kind: jump tables 32,724, text 9,980, panic Locations 2,040, Rust vtables 2,016, constants 1,296, string slices 1,216,
+other 235. 34,039 open exclusive bytes have at least one uncompared exchange user, so they can close only with those
+functions. 15,468 open exclusive bytes have only compared users; data-inventory.tsv lists them (`all_users_compared` = yes).
+By the evidence packet of their users (offline.log): RE-001-node115-unit-sweep 1,971 B and
+RE-002-node115-part-vendored-crates-14-question 1,968 B (jump tables), remaining-relocations 1,593 B (no harness of its
+own), RE-002-node115-deps-wave-deployments 1,202 B, field-links 928 B (16-byte constants), RE-010-node115-ledger-delta-json
+681 B, counter-json 578 B, and 23 smaller groups.
 
 ## Limits
 
@@ -102,6 +109,7 @@ harness of its own.
 ```sh
 (cd research/work-items/RE-002-node115-data-objects && python3 scan.py 4)
 sh research/work-items/RE-010-i3919-exchange-data-inventory/describe/build.sh work/data-inventory-build
+sh research/work-items/RE-010-i3919-exchange-data-inventory/describe2/build.sh work/data-inventory-build2
 python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --arms
 python3 research/work-items/RE-010-i3919-exchange-data-inventory/link_data.py --check
 python3 research/work-items/RE-010-i3919-exchange-data-inventory/data_inventory.py --check
@@ -109,7 +117,8 @@ python3 tools/run_tests.py --only tests/test_exchange_data_inventory_115.py
 ```
 
 The first command writes work/RE-002-node115-data-objects/refs.pickle, which the inventory needs. The second (about
-1.9 GB) rewrites describe/symbols.json and describe/previous.json; the final link of the walked-map binary fails on
+1.9 GB) rewrites describe/symbols.json and describe/previous.json (the third, describe2/ the same; select.py
+froze describe2/previous.json from the registry once and is not part of the rerun); the final link of the walked-map binary fails on
 the missing `_rjem_*` symbols, as in that packet, after its objects are written. The test checks
 the manifest, the target digest, the 553 field-links cells, that link_data.py reproduces link-data.json, a negative
 control (every reader-links jump table differs when each arm moves by one byte) and the inventory totals.

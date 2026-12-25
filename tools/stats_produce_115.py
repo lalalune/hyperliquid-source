@@ -39,8 +39,12 @@ A LengthError is raised when a line would exceed the
 performs before each append.
 """
 
+import math
+
 MAX_LEN = 0x3FFFFFFFFFFFFFFF
 RESERVE = 0x4E20  # 20000, the reserve(0x4e20) in ToString
+SNPRINTF_BUF = 0xC8  # 200-byte stack buffer at rsp+0x70 (max 199 chars + NUL)
+SNPRINTF_MAX = SNPRINTF_BUF - 1  # 0xc7
 
 TICKER_FORMAT = "%s COUNT : %lu\n"
 HISTOGRAM_FORMAT = "%s P50 : %f P95 : %f P99 : %f P100 : %f COUNT : %lu SUM : %lu\n"
@@ -54,6 +58,10 @@ HISTOGRAM_SIZE = 0x3C8
 
 class LengthError(Exception):
     pass
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & 0xFFFFFFFFFFFFFFFF) == 0)
 
 
 def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
@@ -70,10 +78,30 @@ def _double(value, name):
     return float(value)
 
 
+def _format_f(x):
+    # glibc __snprintf_chk("%f") prints "-nan" for negative-sign QNaN
+    # (0x6070971), whereas Python "%f" prints "nan" (affecting both the
+    # formatted text and the 0xc7 byte-length gate at 0x6070978).
+    if math.isnan(x):
+        return "-nan" if math.copysign(1.0, x) < 0 else "nan"
+    if math.isinf(x):
+        return "inf" if x > 0 else "-inf"
+    return "%.6f" % x
+
+
+def _byte_len(text):
+    return len(text.encode("utf-8", errors="surrogateescape"))
+
+
+def _c_string(text):
+    """Truncate at the first NUL byte, matching C %s / strlen@plt on char*."""
+    return text.split("\x00", 1)[0] if isinstance(text, str) else text
+
+
 def _append(out, line):
     """The binary's _M_append gate: remaining capacity is
-    0x3fffffffffffffff - len(out); a longer line throws."""
-    if len(line) > MAX_LEN - len(out):
+    0x3fffffffffffffff - byte_len(out); a longer line throws."""
+    if _byte_len(line) > MAX_LEN - _byte_len(out):
         raise LengthError("basic_string: _M_append")
     return out + line
 
@@ -84,23 +112,33 @@ def ticker_sum(shards, shard_bits, ticker):
     dicts {ticker: count}; missing entries count as 0."""
     if type(shard_bits) is not int or shard_bits < 0:
         raise ValueError("shard_bits must be an exact non-negative integer")
-    ticker = _exact(ticker, "ticker")
+    # 0x6070434: mov %esi,%esi zero-extends the uint32_t ticker id.
+    ticker = _exact(ticker, "ticker", 0xFFFFFFFF)
     total = 0
-    for shard in range(1 << shard_bits):
+    # 0x607046e..0x6070471: mov 0x68(%rdi),%ecx; shl %cl,%rax masks shift count by 0x3f.
+    for shard in range(1 << (shard_bits & 0x3F)):
         # Shard keys are ticker ids: a bool/float key hashes and
         # compares equal to the exact ticker, so scan keys exactly
         # instead of using dict membership.
         for key, count in shards[shard].items():
             if type(key) is not int:
                 raise ValueError("ticker key must be an exact integer")
-            if key & 0xFFFFFFFFFFFFFFFF == ticker:
+            if key & 0xFFFFFFFF == ticker:
                 total += _exact(count, "ticker count")
     return total & 0xFFFFFFFFFFFFFFFF
 
 
 def ticker_line(name, count):
-    """One ticker line, exactly as snprintf formats it."""
-    return TICKER_FORMAT % (name, _exact(count, "count"))
+    """One ticker line, truncated to 199 UTF-8 bytes as
+    snprintf(buf, 0xc8, ...) at 0x60708ad..0x60708cb formats it before
+    strlen/_M_append."""
+    # 0x60708a3..0x60708c3 passes const char* to __snprintf_chk("%s ..."),
+    # stopping at the first NUL byte.
+    line = TICKER_FORMAT % (_c_string(name), _exact(count, "count"))
+    raw = line.encode("utf-8")
+    if len(raw) <= SNPRINTF_MAX:
+        return line
+    return raw[:SNPRINTF_MAX].decode("utf-8", errors="surrogateescape")
 
 
 def histogram_data(p50, p95, p99, average, stddev, p100, count, sum_, min_):
@@ -133,10 +171,22 @@ def histogram_line(name, data):
             set(data) <= {"p50", "p95", "p99", "average", "stddev",
                           "p100", "count", "sum", "min"}):
         raise ValueError("histogram data carries undocumented keys")
-    return HISTOGRAM_FORMAT % (
-        name, _double(data["p50"], "p50"), _double(data["p95"], "p95"),
-        _double(data["p99"], "p99"), _double(data["p100"], "p100"),
-        _exact(data["count"], "count"), _exact(data["sum"], "sum"))
+    # 0x607092f..0x6070971 passes const char* to __snprintf_chk("%s ..."),
+    # so %s stops at the first NUL byte before the 0xc7 length gate.
+    line = "%s P50 : %s P95 : %s P99 : %s P100 : %s COUNT : %d SUM : %d\n" % (
+        _c_string(name),
+        _format_f(_double(data["p50"], "p50")),
+        _format_f(_double(data["p95"], "p95")),
+        _format_f(_double(data["p99"], "p99")),
+        _format_f(_double(data["p100"], "p100")),
+        _exact(data["count"], "count"),
+        _exact(data["sum"], "sum"),
+    )
+    # 0x6070978..0x607097d: cmp $0xc7,%eax; ja 0x60709ac skips _M_append
+    # whenever snprintf reports >= 200 bytes (0xc8-byte stack buffer).
+    if len(line.encode("utf-8")) > SNPRINTF_MAX:
+        return ""
+    return line
 
 
 def statistics_to_string(tickers, histograms, shard_bits):
@@ -153,7 +203,9 @@ def statistics_to_string(tickers, histograms, shard_bits):
         out = _append(out, ticker_line(name, ticker_sum(shards, shard_bits, ticker_id)))
     for name, hist_type, shards, oracle in histograms:
         data = oracle(hist_type, shards)
-        out = _append(out, histogram_line(name, data))
+        line = histogram_line(name, data)
+        if line:
+            out = _append(out, line)
     trace.append("unlock:+0x38")
     return out, trace
 
@@ -163,9 +215,11 @@ def stats_emit(producer, file=EMIT_FILE):
     record). Otherwise the produce call's string is emitted
     with the db_impl.cc:774 format. `producer` is None or the
     string the slot-0xe8 callee produced."""
-    if producer is None:
+    if _is_null_qword(producer):
         return None
-    return EMIT_FORMAT % (file, producer)
+    # 0x5d52058..0x5d52078 passes file (%rcx) and producer.c_str() (%r8)
+    # as C strings to the "[%s:774] STATISTICS:\n %s" formatter.
+    return EMIT_FORMAT % (_c_string(file), _c_string(producer))
 
 
 def shared_ptr_copy(dst, src):
@@ -195,6 +249,8 @@ def shared_ptr_copy(dst, src):
             raise ValueError("%s must be an exact ptr/control dict" % name)
     ptr = _exact(src["ptr"], "ptr")
     control = src["control"]
+    if _is_null_qword(control):
+        control = None
     new_count = None
     if control is not None:
         if type(control) is not dict or any(
@@ -230,12 +286,19 @@ def stats_copy_site(dst, src):
     qword538 = _exact(src[0x2A8], "src+0x2a8")
     byte540 = _exact(src[0x2B0], "src+0x2b0", 0xFF)
     ptr = _exact(src[0x2B8], "src+0x2b8")
-    if src[0x2C0] is not None:
-        _exact(src[0x2C0]["use_count"], "use count", 0xFFFFFFFF)
+    ctrl = src[0x2C0]
+    if _is_null_qword(ctrl):
+        ctrl = None
+    if ctrl is not None:
+        if type(ctrl) is not dict or any(
+                type(key) is not str for key in ctrl) or not (
+                set(ctrl) == {"use_count"}):
+            raise ValueError("control must be an exact use_count dict")
+        _exact(ctrl["use_count"], "use count", 0xFFFFFFFF)
     dst[0x530] = qword530
     dst[0x538] = qword538
     dst[0x540] = byte540
-    raw = {"ptr": ptr, "control": src[0x2C0]}
+    raw = {"ptr": ptr, "control": ctrl}
     dst_slot = {"ptr": dst.get(0x548), "control": dst.get(0x550)}
     use = shared_ptr_copy(dst_slot, raw)
     dst[0x548] = dst_slot["ptr"]

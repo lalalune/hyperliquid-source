@@ -1,0 +1,17 @@
+[package]
+name = "app"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+anyhow = "=1.0.86"
+chrono = { version = "=0.4.38", features = ["serde"] }
+fu = { path = "../fu" }
+impl-serde = { path = "../impl-serde" }
+serde = { version = "=1.0.228", features = ["derive"] }
+tikv-jemallocator = "=0.6.0"
+
+[features]
+agent-elements = []
+epochs = []

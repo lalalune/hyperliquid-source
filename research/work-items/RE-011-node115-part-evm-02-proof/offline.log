@@ -1,0 +1,102 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+_ZN24node115_alt_chain_fields6fields9lt_hashes6select17h256e1ed1d64d88a5E 355 4883fa0c0f840701000083fa0e0f849300000083fa0d0f853e010000803e610f8535010000807e01630f852b010000807e02630f8521010000807e036f0f8517010000807e04750f850d010000807e056e0f8503010000807e06740f85f9000000807e07730f85ef000000807e085f0f85e5000000807e09680f85db000000807e0a610f85d1000000807e0b730f85c7000000807e0c680f85bd00000031c0884701c60709c3803e630f85ab000000807e016f0f85a1000000807e026e0f8597000000807e03740f858d000000807e04720f8583000000807e0561757d807e06637577807e07747571807e0873756b807e095f7565807e0a68755f807e0b617559807e0c737553b001807e0d68754beb4b803e737544807e0174753e807e026f7538807e03727532807e0461752c807e05677526807e06657520807e075f751a807e08687514807e0961750e807e0a737508b002807e0b687402b003884701c60709c3
+_ZN24node115_alt_chain_fields13lt_hashes_bin4read17h94292da6f1413583E 270 480fbec7488d0d000000004c8b94c1e0010000488b06488b4e084889cf4c29d773114801c848890648c746080000000031c0c34156534883ec184a8d0c1048890e48897e084d8d4aff4589d04183e0034983f90373084531db4531c9eb524983e2fc4531db4531c90f1f840000000000420fb61c18460fb674180149c1e110c1e3084c09cb4c09f3460fb64c1802460fb674180348c1e31041c1e1084909d94d09f14983c3044d39da75c54d85c074244c01d84531d2662e0f1f840000000000460fb61c1049c1e1084d09d949ffc24d39d075ecb0014c29cf722b4a8d040948890648897e084489c8488d7c24084889ce4889d34889c2e8000000000f104424080f1103b0024883c4185b415ec3
++0x7 type=2 .rodata..Lswitch.table._ZN24node115_alt_chain_fields13lt_hashes_bin4read17h94292da6f1413583E -4
+widths 010000000000000002000000000000000400000000000000
++0xf8 type=4 .text._ZN24node115_alt_chain_fields6fields9lt_hashes6select17h256e1ed1d64d88a5E -4
+FDE 0xda9154 0x2f8e520..0x2f8e683
+FDE 0x11dd34c 0x3332c00..0x3334226
+FDE 0xdb6a40 0x31d5e50..0x31d6461
+FDE 0x11d9864 0x326a460..0x326bd36
+caller bf643f21cbd36e1702e416a5b284a7c67b4c88b286ce4b3793114530b4ffd24e raw differences 323 relocations 83
+0x33331b6 PLT32 0x2f8e520 predicted=65b3c5ff raw=00000000
+0x33333b7 PLT32 0x2f8e520 predicted=64b1c5ff raw=00000000
+remaining differing bytes 315
+0x73e1f8 0xc4->0x3333373 0xc5->0x3333134 0xc6->0x33330a1
+0x73e57c 0x0->0x3332e67 0x1->0x3332f1f 0x2->0x3332ec3 0x3->0x3332d76
+3332e1a movzx edx, cl
+3332e1d lea r8, [rip - 0x2bf4c2c]
+3332e24 movsxd rax, dword ptr [r8 + rdx*4]
+3332e28 add rax, r8
+3332e2b jmp rax
+3333373 mov rcx, qword ptr [rsi + 0x18]
+3333377 test rcx, rcx
+333337a je 0x333406b
+3333380 mov rax, qword ptr [rsi + 0x10]
+3333384 dec rcx
+3333387 movzx edx, byte ptr [rax]
+333338a inc rax
+333338d mov qword ptr [rsi + 0x10], rax
+3333391 mov qword ptr [rsi + 0x18], rcx
+3333395 mov edx, edx
+3333397 sub rcx, rdx
+333339a jb 0x3333fb8
+33333a0 lea rdi, [rax + rdx]
+33333a4 mov qword ptr [rsi + 0x10], rdi
+33333a8 mov rbp, rsi
+33333ab mov qword ptr [rsi + 0x18], rcx
+33333af lea rdi, [rsp + 0x40]
+33333b4 mov rsi, rax
+33333b7 call 0x2f8e520
+33333bc jmp 0x3332e45
+3333134 mov rax, qword ptr [rsi + 0x10]
+3333138 mov rcx, qword ptr [rsi + 0x18]
+333313c cmp rcx, 2
+3333140 jb 0x3333fea
+3333146 add rcx, -2
+333314a movzx edx, word ptr [rax]
+333314d rol dx, 8
+3333151 add rax, 2
+3333155 mov qword ptr [rsi + 0x10], rax
+3333159 mov qword ptr [rsi + 0x18], rcx
+333315d movzx edx, dx
+3333160 jmp 0x3333395
+33330a1 mov rax, qword ptr [rsi + 0x10]
+33330a5 mov rcx, qword ptr [rsi + 0x18]
+33330a9 cmp rcx, 4
+33330ad jb 0x3333fea
+33330b3 add rcx, -4
+33330b7 mov edx, dword ptr [rax]
+33330b9 add rax, 4
+33330bd bswap edx
+33330bf jmp 0x333338d
+3333fea add rax, rcx
+3333fed mov qword ptr [rsi + 0x10], rax
+3333ff1 jmp 0x3334063
+3333fb8 movabs rax, 0x2500000003
+3333fc2 jmp 0x3334072
+3334063 mov qword ptr [rsi + 0x18], 0
+333406b lea rax, [rip + 0x312e27e]
+3334072 mov qword ptr [rsp + 0x48], rax
+3334077 mov al, 1
+3334079 jmp 0x3333716
+3332e45 movzx eax, byte ptr [rsp + 0x40]
+3332e4a cmp al, 9
+3332e4c jne 0x3333716
+3332e52 movzx eax, byte ptr [rsp + 0x41]
+3332e57 lea rcx, [rip - 0x2bf48e2]
+3332e5e movsxd rax, dword ptr [rcx + rax*4]
+3332e62 add rax, rcx
+3332e65 jmp rax
+3332e80 call 0x326a460
+3332f38 call 0x326a460
+3332edc call 0x326a460
+3332d86 call 0x31d5e50
+running 14 tests
+test binary_key_tests::exact_borrow_and_following_byte ... ok
+test binary_key_tests::partial_prefix_drains_but_partial_payload_stays ... ok
+test fields::block_body_wire::keys_and_bounds ... ok
+test fields::build_block_context::keys_and_bounds ... ok
+test fields::evm_contract::keys_and_bounds ... ok
+test fields::l1_to_evm_erc20_transfer::keys_and_bounds ... ok
+test fields::lt_hash::keys_and_bounds ... ok
+test fields::lt_hashes::keys_and_bounds ... ok
+test fields::send_to_evm_data::keys_and_bounds ... ok
+test fields::signed_authorization_wire::keys_and_bounds ... ok
+test fields::transaction_signed_wire::keys_and_bounds ... ok
+test fields::tx_eip2930_wire::keys_and_bounds ... ok
+test fields::tx_legacy_wire::keys_and_bounds ... ok
+test fields::validator_l1_vote_tracker::keys_and_bounds ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

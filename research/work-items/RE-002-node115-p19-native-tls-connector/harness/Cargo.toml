@@ -1,0 +1,29 @@
+[workspace]
+
+[package]
+name = "p19_nt"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+native-tls = "=0.2.12"
+[dependencies.tikv-jemallocator]
+version = "=0.6.0"
+
+[dependencies.log]
+version = "0.4"
+features = ["release_max_level_off"]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+
+[patch.crates-io]
+native-tls = { path = "../../../../src/hl-node/vendor/native-tls-0.2.12" }
+openssl = { path = "../../../../src/hl-node/vendor/openssl-0.10.73" }
+openssl-macros = { path = "../../../../src/hl-node/vendor/openssl-macros-0.1.1" }
+openssl-probe = { path = "../../../../src/hl-node/vendor/openssl-probe-0.1.5" }
+openssl-sys = { path = "../../../../src/hl-node/vendor/openssl-sys-0.9.109" }

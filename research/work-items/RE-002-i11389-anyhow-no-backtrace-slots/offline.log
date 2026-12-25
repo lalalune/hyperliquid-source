@@ -1,0 +1,18 @@
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3. Static analysis; the node was read as data and never run.
+
+$ python3 research/work-items/RE-002-i11389-anyhow-no-backtrace-slots/match.py
+source research/work-items/RE-009-i3910-rocksdb-error-vtables/bodies.bin[242:245] 31c0c3 (_ZN6anyhow5error12no_backtrace17h58df37ced0b87a07E.llvm.1507)
+0x16d4500 fde_end 0x16d4503 target 31c0c3 raw_equal True
+ErrorVTable 0x640a4a0 slot +40 -> 0x16d4500; slots 0-4 0x16bfa30 0x16d44e0 0x16d4520 0x16d4590 0x16bfb50 registered anyhow windows: True
+ErrorVTable 0x640a4d0 slot +40 -> 0x16d4500; slots 0-4 0x16bf890 0x16d44b0 0x16d4530 0x16d4620 0x16bfb00 registered anyhow windows: True
+ErrorVTable 0x640a500 slot +40 -> 0x16d4500; slots 0-4 0x16bf930 0x16d44c0 0x16d4540 0x16d45c0 0x16bfab0 registered anyhow windows: True
+ErrorVTable 0x640a530 slot +40 -> 0x16d4500; slots 0-4 0x16bf8e0 0x16d44d0 0x16d4550 0x16d45f0 0x16bfab0 registered anyhow windows: True
+ErrorVTable 0x640a560 slot +40 -> 0x16d4500; slots 0-4 0x16bf8e0 0x16d44f0 0x16d4510 0x16d4560 0x16bfab0 registered anyhow windows: True
+1 window, 3 bytes, 3 raw-equal bytes, 5 ErrorVTables
+
+$ python3 tools/register_census_delta.py research/work-items/RE-002-i11389-anyhow-no-backtrace-slots
+registered 1 windows from research/work-items/RE-002-i11389-anyhow-no-backtrace-slots
+
+$ overlaps.py
+149364 windows 0 overlaps

@@ -1,0 +1,45 @@
+$ git rev-parse HEAD origin/main
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+f43d954ab3a8ef2b46ae7274ebef8d4aa866a83e
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ uname -sm
+Linux x86_64
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ ld --version | head -1
+GNU ld (GNU Binutils) 2.47
+$ readelf --version | head -1
+GNU readelf (GNU Binutils) 2.47
+$ objcopy --version | head -1
+GNU objcopy (GNU Binutils) 2.47
+$ python3 -V
+Python 3.14.10
+$ python3 -B -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ p=research/work-items/RE-011-node115-i3918-pair-a
+$ python3 -B "$p/registry.py"
+c46f43fc0e5afb0a7209083e0039c82aabd73194 911 shards, unique aligned evm = 595 extent mismatches = ['0x3d48af0', '0x3d49270', '0x3d49a60'] gate overlaps = 0, precompile source verified
+f43d954ab3a8ef2b46ae7274ebef8d4aa866a83e 917 shards, unique aligned evm = 595 extent mismatches = ['0x3d48af0', '0x3d49270', '0x3d49a60'] gate overlaps = 0, precompile source verified
+$ rustfmt +1.95.0 --edition 2024 --check "$p"/{gate,layout,check}.rs
+PASS
+$ python3 -B "$p/verify.py"
+RE-011-node115-i3918-pair-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Outside pairs 4/4 -> 0x4717440, 0x3ed26e0. CoreWriter xref 0x38c0205
+Two identical objects and static links. PASS empty=1 singleton=161 recorded_multi=380 (304 hit, 76 miss)
+0x46dc450 raw 120 -> 127/127, 0 remaining fields. Rejected 7 destinations, 127 byte flips and truncation.
+Rejected reversed equality at unlinked offsets [22, 23, 24, 25, 26, 27, 35, 36, 40, 41]
+0x38e3cf0 raw 1170 -> 1176/1275, 26 remaining fields. Rejected 7 destinations, 1171 byte flips and truncation.
+PASS reproduced records.json, disassembly.txt, gate.bin, unlinked.bin, precompile.bin
+$ (cd "$p" && sha256sum unlinked.bin gate.bin precompile.bin)
+eb0aef263b80e0c53823286bc7da8bece80cb116bd91e29bc76a8cf7bbfe2606  unlinked.bin
+aec6384b69f44fbb7047aa70e503b1c623bfe1ade18bbdb7ec40fac70ff71761  gate.bin
+91c20e1c987f74c92b5b6742c4c64118d5ae02ff5c96d305f30fe6736d5158bb  precompile.bin
+$ cmp -n 127 -i 0x46db450:0 artifacts/node/115/hl-node "$p/gate.bin"
+PASS

@@ -1,0 +1,35 @@
+$ bash research/work-items/RE-002-node115-fx-entry-pair/build.sh <scratch>/fxe
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 23.94s
+$ bash research/work-items/RE-002-node115-fx-entry-pair/build.sh <scratch>/fxeB
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 30.97s
+$ python3 research/work-items/RE-002-node115-fx-entry-pair/census.py --write <scratch>/fxe <scratch>/fxeB
+2 identical builds
+verified {"fdes": 2, "bytes": 1684, "raw_equal_bytes": 1656}
+
+$ rel32 scan of .text for direct calls/jumps to 0x15543f0 and 0x1554750 (scratch scanner, every byte offset)
+0x1509ff9 0x1554750 call
+0x15ed481 0x15543f0 call
+$ readelf -rW hl-node | grep the two reserve_rehash GOT slots
+00000000064e1120  0000000000000008 R_X86_64_RELATIVE                         1559270
+00000000064e1128  0000000000000008 R_X86_64_RELATIVE                         155abb0
+$ readelf -rW hl-node | grep the Location used by the 0x15543f0 caller 0x15ed290 (base/src/lu.rs)
+0000000006401df8  0000000000000008 R_X86_64_RELATIVE                         4326c1
+$ masked comparison of every rustc_entry in the post-ThinLTO objects of <scratch>/fxe (scratch comparer; non-reloc differing bytes)
+0x15543f0 861 nonreloc-diff 0 relbytes 20 hl_fx_entry_pair_probe-c1176193fa9c7351.
+0x1554750 823 nonreloc-diff 0 relbytes 8 hl_fx_entry_pair_probe-c1176193fa9c7351.
+$ negative result (earlier probe, CodeLocation table with a 56-byte value: 80-byte buckets)
+comparer output of that build: rustc_entry symbols of 569, 807, 807, 807 and 807 B; none of 823 B (the 80-byte-bucket entry equals the already registered 0x1554dc0); the 88-byte stride of 0x1554750 needs a 64-byte value

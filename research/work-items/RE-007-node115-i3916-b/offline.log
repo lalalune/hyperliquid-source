@@ -1,0 +1,50 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 slot 0x64e5a70 -> 0x4488e00
+side limit bid ask timed seconds nanos | Rust | #115 by caller in header order
+0x23e0ef0..0x23e33aa start=0x23e1aa6 reader=0x22f6af0 call=0x23e1b3b allow=0x23e1b49 deny=0x23e1c5c stop=0x23e1caf
+0x58ef750..0x58f1c1f start=0x58f049f reader=0x50eb690 call=0x58f053a allow=0x58f0548 deny=0x58f05ed stop=0x58f0644
+0x58f1c20..0x58f40ef start=0x58f296f reader=0x50eb690 call=0x58f2a0a allow=0x58f2a18 deny=0x58f2abd stop=0x58f2b14
+0 150 40 0 0 59 0 | 150 limit | 150 limit | 150 limit | 150 limit
+0 150 40 0 100 59 0 | 150 limit | 150 limit | 150 limit | 150 limit
+0 150 40 0 120 60 0 | 150 allow | 150 allow | 150 allow | 150 allow
+0 150 40 0 120 60 1 | 150 limit | 150 limit | 150 limit | 150 limit
+0 150 40 125 0 59 0 | 125 allow | 125 allow | 125 allow | 125 allow
+0 150 40 125 100 59 0 | 125 allow | 125 allow | 125 allow | 125 allow
+0 150 40 125 120 60 0 | 125 allow | 125 allow | 125 allow | 125 allow
+0 150 40 125 120 60 1 | 125 allow | 125 allow | 125 allow | 125 allow
+0 150 40 126 0 59 0 | 126 opp | 126 opp | 126 opp | 126 opp
+0 150 40 126 100 59 0 | 126 opp | 126 opp | 126 opp | 126 opp
+0 150 40 126 120 60 0 | 126 allow | 126 allow | 126 allow | 126 allow
+0 150 40 126 120 60 1 | 126 opp | 126 opp | 126 opp | 126 opp
+0 150 40 150 0 59 0 | 150 limit | 150 limit | 150 limit | 150 limit
+0 150 40 150 100 59 0 | 150 limit | 150 limit | 150 limit | 150 limit
+0 150 40 150 120 60 0 | 150 allow | 150 allow | 150 allow | 150 allow
+0 150 40 150 120 60 1 | 150 limit | 150 limit | 150 limit | 150 limit
+0 150 40 151 0 59 0 | 150 limit | 150 limit | 150 limit | 150 limit
+0 150 40 151 100 59 0 | 150 limit | 150 limit | 150 limit | 150 limit
+0 150 40 151 120 60 0 | 150 allow | 150 allow | 150 allow | 150 allow
+0 150 40 151 120 60 1 | 150 limit | 150 limit | 150 limit | 150 limit
+1 50 0 160 0 59 0 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 0 160 100 59 0 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 0 160 80 60 0 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 0 160 80 60 1 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 75 160 0 59 0 | 75 allow | 75 allow | 75 allow | 75 allow
+1 50 75 160 100 59 0 | 75 allow | 75 allow | 75 allow | 75 allow
+1 50 75 160 80 60 0 | 75 allow | 75 allow | 75 allow | 75 allow
+1 50 75 160 80 60 1 | 75 allow | 75 allow | 75 allow | 75 allow
+1 50 74 160 0 59 0 | 74 opp | 74 opp | 74 opp | 74 opp
+1 50 74 160 100 59 0 | 74 opp | 74 opp | 74 opp | 74 opp
+1 50 74 160 80 60 0 | 74 allow | 74 allow | 74 allow | 74 allow
+1 50 74 160 80 60 1 | 74 opp | 74 opp | 74 opp | 74 opp
+1 50 50 160 0 59 0 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 50 160 100 59 0 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 50 160 80 60 0 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 50 160 80 60 1 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 49 160 0 59 0 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 49 160 100 59 0 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 49 160 80 60 0 | 50 limit | 50 limit | 50 limit | 50 limit
+1 50 49 160 80 60 1 | 50 limit | 50 limit | 50 limit | 50 limit
+PASS 120 comparisons
+same side 0x58f04ba 01->00: 40 differences, first ((0, 150, 40, 0, 0, 59, 0), '150 limit', '40 allow')
+wrong nanos 0x58f0511 68->64: 5 differences, first ((0, 150, 40, 0, 120, 60, 0), '150 allow', '150 limit')
+invert distinct 0x58f04d2 95->94: 14 differences, first ((0, 150, 40, 126, 0, 59, 0), '126 opp', '126 limit')
+reverse refusal 0x58f0543 84->85: 40 differences, first ((0, 150, 40, 0, 0, 59, 0), '150 limit', '150 allow')

@@ -1,16 +1,20 @@
 """Count selected compiled-code comparisons, never infer whole-module coverage."""
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from elf_index import sections
 
 
 def require(ok, message):
-    if type(ok) is not bool:
-        raise ValueError('requirement condition must be exact bool')
-    if type(message) is not str:
-        raise ValueError('requirement message must be exact str')
+    # Evidence packets pass matches, row lists and counts as conditions, and
+    # measured values as messages, so both keep ordinary Python semantics.
+    if type(message) is str:
+        try:
+            message.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('requirement message must be UTF-8 text') from None
     if not ok:
         raise ValueError(message)
 
@@ -23,6 +27,26 @@ def unique_object(pairs):
     result = dict(pairs)
     require(len(result) == len(pairs), 'Duplicate key in byte evidence')
     return result
+
+
+def _reject_constant(name):
+    raise ValueError('Non-JSON constant in byte evidence: ' + name)
+
+
+def _finite_float(text):
+    value = float(text)
+    require(value == value and value not in (float('inf'), float('-inf')),
+            'Non-finite number in byte evidence: ' + text)
+    return value
+
+
+def loads_evidence(raw):
+    """Strict byte-evidence JSON: duplicate keys, NaN/Infinity constants and
+    overflowing literals such as 1e999 (which float() decodes to inf) are
+    refused instead of silently attesting the #115 byte-coverage evidence."""
+    return json.loads(raw, object_pairs_hook=unique_object,
+                      parse_constant=_reject_constant,
+                      parse_float=_finite_float)
 
 
 # x86-64 psABI GOTPCRELX relaxations: (start relative to the four-byte field,
@@ -99,6 +123,12 @@ def relaxation_bytes(source, target, offset, kind, name):
     return None
 
 
+# std::panicking::panic_count cleanup: dec qword fs:[base], then mov byte fs:[base+8],0. In between, the caught
+# payload (rax, rdx) may be saved by up to two moves: mov reg,rax|rdx or mov [rsp+disp8],rax|rdx.
+PANIC_CLEANUP = re.compile(rb'(\x64\x48\xff\x0c\x25)\0{4}((?:[\x48\x49]\x89[\xc0-\xc7\xd0-\xd7]'
+                           rb'|\x48\x89[\x44\x54]\x24.){0,2})(\x64\xc6\x04\x25)\0{5}', re.S)
+
+
 def check_tpoff32(source, target, offset, row):
     """Check local-exec TLS RELA fields without accepting any opcode relaxation."""
     base, addend = row.get('tls_offset'), row['addend']
@@ -106,15 +136,12 @@ def check_tpoff32(source, target, offset, row):
             and source[offset:offset + 4] == bytes(4)
             and target[offset:offset + 4] == (base + addend).to_bytes(4, 'little', signed=True),
             'Invalid TPOFF32 displacement')
-    # std::panicking::panic_count cleanup: dec qword fs:[base] followed by
-    # mov byte fs:[base+8],0. Some paths save rdx in r12 in between.
     if addend in (0, 8) and base < -8:
-        dec, clear = b'\x64\x48\xff\x0c\x25', b'\x64\xc6\x04\x25'
-        for save in (b'', b'\x49\x89\xd4'):
-            start = offset - 5 - (8 + len(save) if addend else 0)
-            end = start + 18 + len(save)
-            if start >= 0 and source[start:end] == dec + bytes(4) + save + clear + bytes(5):
-                require(target[start:end] == dec + base.to_bytes(4, 'little', signed=True)
+        for start in (offset - 5,) if not addend else range(offset - 13, offset - 24, -1):
+            found = PANIC_CLEANUP.match(source, start) if start >= 0 else None
+            if found and (not addend or found.end() == offset + 5):
+                dec, save, clear = found.groups()
+                require(target[start:found.end()] == dec + base.to_bytes(4, 'little', signed=True)
                         + save + clear + (base+8).to_bytes(4, 'little', signed=True) + b'\0',
                         'Unexpected TPOFF32 panic cleanup')
                 return
@@ -178,33 +205,44 @@ def compare(source, target, relocations):
 def compare_data(source, target, relocations, dynamic_relocations, address):
     """Compare a file-backed data excerpt and validate every dynamic relocation slot.
 
-    Only zero-filled R_X86_64_RELATIVE words are currently accepted. Their target
-    addends are checked against the authenticated ELF's .rela.dyn entries; the
-    pinned evidence remains responsible for the pointed-to source/target semantics.
+    Zero-filled eight-byte R_X86_64_RELATIVE (kind 8) and named R_X86_64_64 (kind 1)
+    words are accepted. Relative addends and named symbol+addend pairs are checked
+    against the authenticated ELF's .rela.dyn/.dynsym/.dynstr entries; the pinned
+    evidence remains responsible for the pointed-to source/target semantics.
     """
     require(len(source) == len(target) and len(target) > 0, 'Unequal/empty data comparison extent')
     masks = set()
     recorded = set()
+    has_named_symbol = False
     for row in relocations:
         offset, width = row['offset'], row.get('width', 8)
         kind, addend = row.get('kind', row.get('type')), row['addend']
         require(type(offset) is int and type(width) is int and width == 8
-                and type(kind) is int and kind == 8 and type(addend) is int,
-                'Only recorded eight-byte R_X86_64_RELATIVE data fields are supported')
+                and type(kind) is int and kind in (1, 8) and type(addend) is int,
+                'Only recorded eight-byte R_X86_64_RELATIVE or named R_X86_64_64 data fields are supported')
         field = set(range(offset, offset + width))
         require(0 <= offset and offset + width <= len(target) and not masks & field,
                 'Overlapping/out-of-bounds data relocation field')
-        require(dynamic_relocations.get(address + offset) == (kind, addend),
-                'Data relocation differs from the authenticated .rela.dyn entry')
+        if kind == 8:
+            require(dynamic_relocations.get(address + offset) == (8, addend),
+                    'Data relocation differs from the authenticated .rela.dyn entry')
+        else:
+            symbol = row.get('symbol')
+            require(type(symbol) is str and len(symbol) > 0,
+                    'R_X86_64_64 data fields require a non-empty dynamic symbol name')
+            require(dynamic_relocations.get(address + offset) == (1, addend, symbol),
+                    'Data relocation differs from the authenticated .rela.dyn entry')
+            has_named_symbol = True
         require(source[offset:offset + width] == bytes(width)
                 and target[offset:offset + width] == bytes(width),
-                'Only zero-filled R_X86_64_RELATIVE data fields are supported')
+                'Only zero-filled R_X86_64_RELATIVE or named R_X86_64_64 data fields are supported')
         masks |= field
         recorded.add(offset)
-    expected = {slot - address for slot in dynamic_relocations if address <= slot < address + len(target)}
+    # Probe the window's own offsets: scanning every .rela.dyn slot per window dominated load_coverage.
+    expected = {offset for offset in range(len(target)) if address + offset in dynamic_relocations}
     require(recorded == expected, 'Data window must record every dynamic relocation in its extent')
     differences = {i for i, (a, b) in enumerate(zip(source, target)) if a != b}
-    require(len(masks) < len(target), 'No comparable non-relocation data bytes')
+    require(len(masks) < len(target) or has_named_symbol, 'No comparable non-relocation data bytes')
     return {'bytes': len(target), 'raw_equal_bytes': len(target) - len(differences),
             'relocation_bytes': len(masks), 'non_relocation_bytes': len(target) - len(masks),
             'equal_non_relocation_bytes': len(target) - len(masks) - len(differences - masks),
@@ -234,7 +272,8 @@ def load_registry(root, registry_path='research/byte-windows.json'):
         require(candidate.is_relative_to(root) and candidate.is_file(), 'Missing/external byte evidence')
         return candidate.read_bytes()
 
-    registry = json.loads(read_checked(registry_path), object_pairs_hook=unique_object)
+    registry = loads_evidence(read_checked(registry_path))
+    require(isinstance(registry, dict), 'Byte registry must be a JSON object')
     require(type(registry.get('schema_version')) is int and registry['schema_version'] == 1,
             'Unknown byte registry schema')
     shards = registry.get('shards', [])
@@ -248,10 +287,36 @@ def load_registry(root, registry_path='research/byte-windows.json'):
     if not shards:
         return registry
     windows, data_windows = [], []
+    # One file, one shard: the duplicate check above compares
+    # spellings, so "./shard.json" beside "shard.json" (or a
+    # symlink/hardlink alias, or the index itself under another
+    # spelling) read the same file twice and counted its
+    # windows twice in the registry and its denominator. Judge
+    # identity by the resolved file, as the writer's
+    # seen_paths does.
+    seen_files = set()
+    index_file = (root / registry_path).resolve()
+    if index_file.is_file():
+        index_stat = index_file.stat()
+        seen_files.add((index_stat.st_dev, index_stat.st_ino))
     for shard_path in shards:
-        shard = json.loads(read_checked(shard_path), object_pairs_hook=unique_object)
+        candidate = (root / shard_path).resolve()
+        if candidate.is_file():
+            candidate_stat = candidate.stat()
+            identity = (candidate_stat.st_dev, candidate_stat.st_ino)
+            require(identity not in seen_files,
+                    'Duplicate shard file in byte registry: ' + shard_path)
+            seen_files.add(identity)
+        shard = loads_evidence(read_checked(shard_path))
+        require(isinstance(shard, dict), 'Byte shard must be a JSON object: ' + shard_path)
         require(type(shard.get('schema_version')) is int and shard['schema_version'] == 1,
                 'Unknown byte shard schema: ' + shard_path)
+        # Only the index lists shards: a nested list was silently ignored,
+        # so every window in the shards it named stayed outside the
+        # registry (and its denominator) with no error. The census and
+        # overlap readers of the same files already refuse this.
+        require(not shard.get('shards'),
+                'Nested shard list in byte shard: ' + shard_path)
         shard_windows = shard.get('windows')
         shard_data = shard.get('data_windows', [])
         require(isinstance(shard_windows, list), 'Invalid byte shard windows: ' + shard_path)
@@ -305,7 +370,7 @@ def load_coverage(root, registry_path, components):
     records = {}
     def record(path, pointer):
         if path not in records:
-            records[path] = json.loads(evidence(path), object_pairs_hook=unique_object)
+            records[path] = loads_evidence(evidence(path))
         value = records[path]
         for key in pointer:
             value = value[key]
@@ -314,8 +379,9 @@ def load_coverage(root, registry_path, components):
         evidence(path)
     component_targets = {c['id']: c['artifact'] for c in components}
     require(len(component_targets) == len(components), 'Duplicate component id')
-    manifest_files = json.loads(read('provenance/artifacts.json'),
-                                object_pairs_hook=unique_object)['files']
+    manifest_doc = loads_evidence(read('provenance/artifacts.json'))
+    require(isinstance(manifest_doc, dict), 'Invalid artifact manifest')
+    manifest_files = manifest_doc.get('files')
     require(isinstance(manifest_files, list)
             and all(isinstance(x, dict) and 'path' in x for x in manifest_files),
             'Invalid artifact manifest')
@@ -339,13 +405,28 @@ def load_coverage(root, registry_path, components):
         rela = [s for s in all_sections if s['name'] == '.rela.dyn' and s['type'] == 4]
         require(len(rela) == 1 and rela[0]['size'] % 24 == 0,
                 'Expected one well-formed .rela.dyn section')
+        dynsym = [s for s in all_sections if s['name'] == '.dynsym' and s['type'] == 11]
+        dynstr = [s for s in all_sections if s['name'] == '.dynstr' and s['type'] == 3]
+        require(len(dynsym) == 1 and dynsym[0]['size'] % 24 == 0 and len(dynstr) == 1,
+                'Expected well-formed .dynsym and .dynstr sections')
+        ds_off, ds_sz = dynsym[0]['offset'], dynsym[0]['size']
+        dynstr_bytes = data[dynstr[0]['offset']:dynstr[0]['offset'] + dynstr[0]['size']]
         dynamic = {}
         for offset in range(rela[0]['offset'], rela[0]['offset'] + rela[0]['size'], 24):
             slot = int.from_bytes(data[offset:offset + 8], 'little')
             info = int.from_bytes(data[offset + 8:offset + 16], 'little')
             addend = int.from_bytes(data[offset + 16:offset + 24], 'little', signed=True)
             require(slot not in dynamic, 'Duplicate dynamic relocation slot')
-            dynamic[slot] = (info & 0xffffffff, addend)
+            r_type = info & 0xffffffff
+            if r_type == 1:
+                sym_idx = info >> 32
+                require(0 < sym_idx * 24 < ds_sz, 'R_X86_64_64 symbol index out of .dynsym bounds')
+                st_name = int.from_bytes(data[ds_off + sym_idx * 24:ds_off + sym_idx * 24 + 4], 'little')
+                end_name = dynstr_bytes.find(b'\x00', st_name)
+                require(0 <= st_name < end_name, 'Unterminated .dynsym symbol name')
+                dynamic[slot] = (1, addend, dynstr_bytes[st_name:end_name].decode('ascii'))
+            else:
+                dynamic[slot] = (r_type, addend)
         dynamic_relocations[name] = dynamic
         executable = [s for s in all_sections if s['flags'] & 2 and s['flags'] & 4 and s['type'] != 8]
         targets[name] = {**target, 'file_bytes': len(data), 'text_bytes': text[0]['size'],

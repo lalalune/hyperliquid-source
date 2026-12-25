@@ -183,5 +183,51 @@ class ExactTypeControls(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args)
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def test_deleted_view_fields_refused(self):
+        class Img:
+            def read(self, at, n):
+                return b"12345678"[:n]
+        view = t.ModelView([(0x1000, bytearray(b"12345678"))], Img())
+        self.assertEqual(view.ld(0x1000, 8), b"12345678")
+        for field in ("regions", "image"):
+            view = t.ModelView([(0x1000, bytearray(b"12345678"))], Img())
+            delattr(view, field)
+            with self.assertRaises(ValueError):
+                view.ld(0x2000, 8)
+            view = t.ModelView([(0x1000, bytearray(b"12345678"))], Img())
+            delattr(view, field)
+            with self.assertRaises(ValueError):
+                view.st(0x1000, b"9")
+        class Mach:
+            regions = [(0x1000, 0x1008, bytearray(b"12345678"))]
+            image = Img()
+        view = t.MachView(Mach())
+        self.assertEqual(view.ld(0x1000, 8), b"12345678")
+        del view.m
+        with self.assertRaises(ValueError):
+            view.ld(0x1000, 8)
+        with self.assertRaises(ValueError):
+            view.st(0x1000, b"9")
+
+class LdGuard(unittest.TestCase):
+    def test_ld_requires_exact_int_at_n(self):
+        model = object.__new__(t.ModelView)
+        model.regions = [(0x1000, bytearray(range(32)))]
+        model.image = None
+        self.assertEqual(model.ld(0x1000, 8), bytes(range(8)))
+        mach = object.__new__(t.MachView)
+        mach.m = type("M", (), {"regions": [(0x1000, 0x1020,
+                                             bytearray(range(32)))],
+                                "image": None})()
+        self.assertEqual(mach.ld(0x1000, 8), bytes(range(8)))
+        for view in (model, mach):
+            for at, n in ((float(0x1000), 8), (0x1000, 8.0), (True, 8),
+                          (0x1000, -1)):
+                with self.assertRaises(ValueError):
+                    view.ld(at, n)
+
+
 if __name__ == "__main__":
     unittest.main()

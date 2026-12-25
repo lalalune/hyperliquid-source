@@ -1,0 +1,56 @@
+{
+ "builds": {
+  "main-u8": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8
+  }
+ },
+ "auto_readme": {
+  "title": "BTreeMap bulk_push for 20-byte keys with 168-byte set, vector and ring-or-tree rows",
+  "issues": "#11390",
+  "notes": "`0x35747a0` and `0x357d4d0` (4,151 bytes each) are two instances of\n`NodeRef<Owned, K, V, LeafOrInternal>::bulk_push` over `DedupSortedIter<K, V, vec::IntoIter<(K, V)>>`, the loop with\nwhich `BTreeMap::from_iter` appends sorted rows on the right edge and repairs the right border afterwards.\n\nObserved in the node code\n\n- Keys are 20 bytes and are compared as two 64-bit words and one 32-bit word for the duplicate test.\n- The value is dropped by `0x34aea80` and `0x34ae9b0` (207 bytes each). It holds a `BTreeSet` of 8-byte keys (dropped\n  by `0x392f8e0`), a vector of 8-byte words followed by one word, and a map with `u64` keys that is either a ring\n  buffer or a tree. The ring capacity carries the tag.\n- The rows of that inner map are an enum of two structs with the same fields. Its tag lies in the niche of the first\n  field, so the second struct starts eight bytes later.\n- Both instances call the same `IntoIter<u64, Row>::dying_next` at `0x390c470`; the drops of the row, of the vector\n  iterator and of the dedup iterator are separate copies for each instance.\n\nInferred: the names `Record`, `Row`, `Body`, `Words`, `Small` and all plain-data fields. They only fix sizes, offsets and\nniches. The first-party type behind the value is not identified here.\n\nBuild devices: 8 codegen units, `tikv-jemallocator` as global allocator, and further owners of the same maps\n(`owners!`: drop, by-value walk and load of twelve layouts). The owners keep `bulk_push`, `dying_next` and the drops\napart as functions and make the crate large enough for rustc to keep the library modules in units of their own. With\nonly the two loaders in the crate `dying_next` is inlined at every unit count that was tried (1, 2, 4, 8, 16).\n\nThe compiled bodies of all ten callees with type parameters (`0x392f8e0`, `0x390c470`, `0x34aea80`, `0x34ae9b0`,\n`0x36d1c70`, `0x36d1c00`, `0x3d65fa0`, `0x3d65610`, `0x34a9170`, `0x34a9110`) equal the node outside relocation fields\nin the same build. They are registered elsewhere already and get no window here.\n"
+ },
+ "bindings": {
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapyNtNtB4_7set_val9SetValZSTENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_26node115_btree_bulk_layouts(\\.llvm\\.\\d+)?$": "0x392f8e0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIteryNtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts3RowE10dying_nextB1a_(\\.llvm\\.\\d+)?$": "0x390c470",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memmove(\\.llvm\\.\\d+)?$": "memmove",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x35747a0",
+   "build": "main-u8",
+   "symbol": "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedAhj14_NtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts6RecordNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B1E_INtNtNtB9_3vec9into_iter8IntoIterTB1y_B1E_EEENtNtB9_5alloc6GlobalEB1G_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, [u8; 20], node115_btree_bulk_layouts::Record, alloc::collections::btree::node::m [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterTAhj14_NtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts6RecordEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB15_(\\.llvm\\.\\d+)?$": "0x3d65fa0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts6RecordEBI_(\\.llvm\\.\\d+)?$": "0x34aea80",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts5SmallyNtBJ_3RowEEBJ_(\\.llvm\\.\\d+)?$": "0x36d1c70",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree17dedup_sorted_iter15DedupSortedIterAhj14_NtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts6RecordINtNtNtBP_3vec9into_iter8IntoIterTB22_B28_EEEEB2a_(\\.llvm\\.\\d+)?$": "0x34a9170"
+   }
+  },
+  {
+   "address": "0x357d4d0",
+   "build": "main-u8",
+   "symbol": "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedAhj14_NtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts6RecordNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B1E_INtNtNtB9_3vec9into_iter8IntoIterTB1y_B1E_EEENtNtB9_5alloc6GlobalEB1G_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, [u8; 20], node115_btree_bulk_layouts::Record, alloc::collections::btree::node::m [stand-in type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterTAhj14_NtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts6RecordEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB15_(\\.llvm\\.\\d+)?$": "0x3d65610",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts6RecordEBI_(\\.llvm\\.\\d+)?$": "0x34ae9b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts5SmallyNtBJ_3RowEEBJ_(\\.llvm\\.\\d+)?$": "0x36d1c00",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree17dedup_sorted_iter15DedupSortedIterAhj14_NtCs[0-9A-Za-z]+_26node115_btree_bulk_layouts6RecordINtNtNtBP_3vec9into_iter8IntoIterTB22_B28_EEEEB2a_(\\.llvm\\.\\d+)?$": "0x34a9110"
+   }
+  }
+ ]
+}

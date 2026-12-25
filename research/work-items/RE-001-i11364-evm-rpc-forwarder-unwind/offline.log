@@ -1,0 +1,21 @@
+$ python3 unwind.py --write   (rebuild into a temporary CARGO_TARGET_DIR)
+records 15 compared 15
+FDE equal after masks 15 CIE equal after masks 15 records with an equal object copy 15
+LSDAs 15 raw equal 15 bytes 536 with relocations 0
+  0x174d300 0x174d3c9 fde 0x107eb70 cie 0x103d604 lsda 0x19cc38 object copies 1 equal 1
+  0x174f040 0x174f0c0 fde 0x107f42c cie 0x103d604 lsda 0x19d0dc object copies 1 equal 1
+  0x174e090 0x174e346 fde 0x107efa0 cie 0x103d604 lsda 0x19ce80 object copies 2 equal 2
+  0x174fe20 0x174ff07 fde 0x107f768 cie 0x103d604 lsda 0x19d274 object copies 2 equal 2
+  0x174f360 0x174f41b fde 0x107f560 cie 0x103d604 lsda 0x19d154 object copies 2 equal 2
+  0x174d520 0x174d57a fde 0x107ec40 cie 0x103d604 lsda 0x19cc88 object copies 2 equal 2
+  0x174e620 0x174e66b fde 0x107f0e8 cie 0x103d604 lsda 0x19cf5c object copies 6 equal 6
+  0x174e5d0 0x174e61b fde 0x107f0ac cie 0x103d604 lsda 0x19cf50 object copies 6 equal 6
+  0x174e670 0x174e7ae fde 0x107f124 cie 0x103d604 lsda 0x19cf68 object copies 6 equal 6
+  0x174def0 0x174df5c fde 0x107eed4 cie 0x103d604 lsda 0x19ce30 object copies 2 equal 2
+  0x174eff0 0x174f032 fde 0x107f3fc cie 0x103d604 lsda 0x19d0c0 object copies 1 equal 1
+  0x174de10 0x174dec4 fde 0x107ee98 cie 0x103d604 lsda 0x19ce08 object copies 1 equal 1
+  0x174d2a0 0x174d2fe fde 0x107eb4c cie 0x103d604 lsda 0x19cc2c object copies 2 equal 1
+  0x174d8d0 0x174d9b2 fde 0x107ed48 cie 0x103d604 lsda 0x19cd30 object copies 1 equal 1
+  0x174f7f0 0x174f8d9 fde 0x107f64c cie 0x103d604 lsda 0x19d1c4 object copies 1 equal 1
+negative controls (one-byte FDE flip, FDE of the next record with another size) rejected 30/30
+measurements.json reproduced

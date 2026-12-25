@@ -1,0 +1,365 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=3",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "c06e2ffbfec09b581cf62aada08be3d222d891e3f6e97a7f30cd3c68c6f9c0ca"
+ },
+ "got": {
+  "0x64df4a0": "0x635de30",
+  "0x64df4c0": "0x1680cab"
+ },
+ "direct_callers": {
+  "0x51d0cf2": "0x51b5fd0",
+  "0x51d0cff": "0x51b5450"
+ },
+ "control": {
+  "edit": [
+   "main.rs",
+   "pub struct Entry([u64; 0x260 / 8]);",
+   "pub struct Entry([u64; 0x258 / 8]);"
+  ],
+  "mutated_size": 301,
+  "target_size": 301
+ },
+ "records": [
+  {
+   "start": 85677136,
+   "end": 85677437,
+   "role": "drop_in_place of Option<enum { Map(BTreeMap<K1 8 B, V 0x260 B>) (niche 0x8000000000000000), List(VecDeque<(K1 8 B, T 0x260 B)>) (cap +0, ptr +8, head +0x10, len +0x18) }> (None 0x8000000000000001)",
+   "symbol": "drop_51b5450",
+   "source_body_sha256": "e575e6eea95b8d4da10b420ce7b4ff023658c097d471735197d6412ba242688c",
+   "target_body_sha256": "d6b93aeb2d3a0655a615c41b3a6fcc249938e561351e8ad3b689c0f77fff7406",
+   "prediction_sha256": "d6b93aeb2d3a0655a615c41b3a6fcc249938e561351e8ad3b689c0f77fff7406",
+   "comparison": {
+    "bytes": 301,
+    "raw_equal_bytes": 268,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 261,
+    "equal_non_relocation_bytes": 261,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     106,
+     107,
+     108,
+     139,
+     140,
+     141,
+     142,
+     171,
+     172,
+     173,
+     205,
+     206,
+     216,
+     217,
+     218,
+     262,
+     263,
+     264,
+     265,
+     270,
+     271,
+     272,
+     273,
+     283,
+     284,
+     291,
+     292,
+     293,
+     294,
+     297,
+     298,
+     299,
+     300
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 106,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 139,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 171,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 205,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 216,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 262,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 270,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 283,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 291,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 297,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "VecDeque",
+     "destination": 92658096
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "dying_next",
+     "destination": 85835968
+    },
+    {
+     "role": "drop_51c4410",
+     "destination": 85738512
+    },
+    {
+     "role": "dying_next",
+     "destination": 85835968
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "DropGuard",
+     "destination": 85711952
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  },
+  {
+   "start": 85680080,
+   "end": 85680381,
+   "role": "drop_in_place of Option<enum { Map(BTreeMap<K2 8 B, V 0x260 B>) (niche 0x8000000000000000), List(VecDeque<(K2 8 B, T 0x260 B)>) (cap +0, ptr +8, head +0x10, len +0x18) }> (None 0x8000000000000001)",
+   "symbol": "drop_51b5fd0",
+   "source_body_sha256": "e575e6eea95b8d4da10b420ce7b4ff023658c097d471735197d6412ba242688c",
+   "target_body_sha256": "5b74a48894d2c42cfd82b5978965235e8302541409c14259bc2df515b1903b34",
+   "prediction_sha256": "5b74a48894d2c42cfd82b5978965235e8302541409c14259bc2df515b1903b34",
+   "comparison": {
+    "bytes": 301,
+    "raw_equal_bytes": 268,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 261,
+    "equal_non_relocation_bytes": 261,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     106,
+     107,
+     108,
+     139,
+     140,
+     141,
+     142,
+     171,
+     172,
+     173,
+     205,
+     206,
+     216,
+     217,
+     218,
+     262,
+     263,
+     264,
+     265,
+     270,
+     271,
+     272,
+     273,
+     283,
+     284,
+     291,
+     292,
+     293,
+     294,
+     297,
+     298,
+     299,
+     300
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 106,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 139,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 171,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 205,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 216,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 262,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 270,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 283,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 291,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 297,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "VecDeque",
+     "destination": 92651456
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "dying_next",
+     "destination": 85876464
+    },
+    {
+     "role": "drop_51c4410",
+     "destination": 85738512
+    },
+    {
+     "role": "dying_next",
+     "destination": 85876464
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "DropGuard",
+     "destination": 85714208
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    }
+   ],
+   "source_offset": 301,
+   "build": "out"
+  }
+ ]
+}

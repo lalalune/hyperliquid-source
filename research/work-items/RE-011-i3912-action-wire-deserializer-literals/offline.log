@@ -1,0 +1,18 @@
+main: 19a07bcb16
+$ bash research/work-items/RE-011-i3912-action-wire-deserializer-literals/build.sh $TMPDIR/dlit
+ok u24
+ok u16
+ok u5
+ok u4
+ok u3
+$ python3 research/work-items/RE-011-i3912-action-wire-deserializer-literals/replay.py $TMPDIR/dlit --register
+u24 RE-010-alt-action-deserializers/harness cumulative 0 0
+u16 RE-010-alt-action-deserializers/harness cumulative 0 0
+u5 RE-010-alt-action-deserializers/harness cumulative 8 142
+u4 RE-010-alt-action-deserializers/harness cumulative 8 142
+u3 RE-010-alt-action-deserializers/harness cumulative 11 174
+already registered by other evidence, left out: 0
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"builds": {"u3": 3, "u5": 8}, "bytes": 174, "components": {"action-wire/vendored-crates": 6, "foundation/rust-core": 1, "foundation/vendored-crates": 4}, "consumers": 5, "distinct_payloads": 11, "instructions": {"lea": 11}, "sections": 11, "skipped_registered": 0} 5118e14947e9c1b23e83bf65f896a9c678f6a620cac1f7c9e7e16065268ccbde
+All input bytes equal without masks. Both shifts and three bit flips per section rejected.
+exit 0

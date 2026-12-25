@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -vV | head -1
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 verify.py --rebuild --self-test --forms
+rebuild: 2 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2c622f0
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2c62300
+control rejected: dropped relocation: bytes or extent differ at 0x2c622f0
+control rejected: wrong GOT slot: destination at 0x2c62443
+control rejected: wrong callee: destination at 0x2c6238b
+control rejected: duplicate window: duplicate window
+control rejected: wrong location line: location at 0x2c6243b
+form accumulator declared map first: settle bodies [661] bytes, non-relocation differences at 661 B: [29]; 0 equal
+form no second B-tree consumers: settle bodies [385] bytes, non-relocation differences at 661 B: []; 0 equal
+2 windows, 1322 bytes, 1244 raw-equal, 0 differences outside relocation fields
+calls: 12, of which 4 reach a callee this build also reproduces
+callees not reproduced here: 0x2444fa0/938 0x2446d20/938 0x2c62590/650 0x51e06d0/938 0x51e5790/938 0x55defd0/9978
+exit=0

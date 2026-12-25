@@ -1,0 +1,27 @@
+$ bash research/work-items/RE-002-node115-alloy-typed-tx-hash/sweep.sh $TMPDIR/sweep
+rustc 1.95.0 (59807616e 2026-04-14)
+feature=t2930 codegen-units=1 out-of-line TxHashable::tx_hash sizes: none (inlined into the OnceLock closure)
+feature=t2930 codegen-units=2 out-of-line TxHashable::tx_hash sizes: 1254 
+feature=t2930 codegen-units=3 out-of-line TxHashable::tx_hash sizes: 1253 
+feature=t2930 codegen-units=16 out-of-line TxHashable::tx_hash sizes: 1253 
+feature=t1559 codegen-units=1 out-of-line TxHashable::tx_hash sizes: none (inlined into the OnceLock closure)
+feature=t1559 codegen-units=2 out-of-line TxHashable::tx_hash sizes: 1254 
+feature=t1559 codegen-units=3 out-of-line TxHashable::tx_hash sizes: 1253 
+feature=t1559 codegen-units=16 out-of-line TxHashable::tx_hash sizes: 1253 
+feature=t4844 codegen-units=1 out-of-line TxHashable::tx_hash sizes: none (inlined into the OnceLock closure)
+feature=t4844 codegen-units=2 out-of-line TxHashable::tx_hash sizes: 1254 
+feature=t4844 codegen-units=3 out-of-line TxHashable::tx_hash sizes: 1253 
+feature=t4844 codegen-units=16 out-of-line TxHashable::tx_hash sizes: 1253 
+feature=t7702 codegen-units=1 out-of-line TxHashable::tx_hash sizes: none (inlined into the OnceLock closure)
+feature=t7702 codegen-units=2 out-of-line TxHashable::tx_hash sizes: 1254 
+feature=t7702 codegen-units=3 out-of-line TxHashable::tx_hash sizes: 1253 
+feature=t7702 codegen-units=16 out-of-line TxHashable::tx_hash sizes: 1253 
+
+$ python3 research/work-items/RE-002-node115-alloy-typed-tx-hash/verify.py --rebuild
+PASS 0x1768190..0x1768675 TxEip7702: 1253 bytes, 1129 raw-equal, 34 relocations, 0 other differences
+PASS 0x1769d00..0x176a1e5 TxEip1559: 1253 bytes, 1129 raw-equal, 34 relocations, 0 other differences
+PASS 0x176f0b0..0x176f596 TxEip4844: 1254 bytes, 1126 raw-equal, 34 relocations, 0 other differences
+PASS 0x176f5a0..0x176fa86 TxEip2930: 1254 bytes, 1126 raw-equal, 34 relocations, 0 other differences
+PASS 4 FDEs (5014 B, 4510 raw-equal, 136 relocations), 7 controls, rebuilt
+$ overlaps.py (registry overlap check, prints overlapping windows)
+148820 windows 0 overlaps

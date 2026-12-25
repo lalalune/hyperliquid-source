@@ -1,0 +1,33 @@
+{
+ "target": {
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "windows": [
+  {
+   "id": "node115-re007-dlabel1-2c55890",
+   "label": "l1/dex_registry set deployer label (single-layout crate copy): Err 0x108 when the state flag at +0x42ac is set, duplicate deployer label when the GOT check (label, &state+0x7c0, &state+0x90) is true, deployer label already set when the user is in the IndexMap<H160, String> at +0x2b0, else out-of-line VacantEntry::insert (0x2c55890)",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 46487696,
+   "end": 46488091,
+   "target_body_sha256": "8ff57ee0ea4524a92676cfc4fcc54766ae2c9593b364818292338e2d4e5d97d7",
+   "source": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label-st1/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "efbf0c7034eaa8564b5fc4eae145fc6ff05ee496d0bd2493f84a8ee3d6063cb6"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete node #115 .text FDE, rustc 1.95.0 ThinLTO rebuild, literals compared",
+   "evidence": "research/work-items/RE-007-node115-dex-registry-deployer-label-st1/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-007-node115-dex-registry-deployer-label-st1/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

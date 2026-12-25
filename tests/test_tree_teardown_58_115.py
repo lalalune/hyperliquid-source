@@ -1,6 +1,8 @@
 """Model tests for the node #115 0x58-byte tree teardown 0x5d4d250."""
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -163,6 +165,13 @@ def main():
             Node58("a", next=EvilAnd(0x1234)))
     refused("subclass nested pointer refused",
             Node58("a", nested=EvilAnd(1 << 64)))
+    # Float/Decimal/Fraction/complex spellings equal or
+    # hash-equal the null qword yet read as a live nested
+    # tree (nested event emitted), unlike a refused bool.
+    for bad in (0.0, Decimal(0), Fraction(0), 0j, Decimal(0x1234)):
+        refused("numeric nested pointer refused %r" % (bad,),
+                Node58("a", nested=bad))
+        refused("numeric head pointer refused %r" % (bad,), bad)
     refused("node subclass refused", NodeSub("a"))
     refused("duck-typed node refused", Duck())
     refused("duck-typed child after valid prefix refused",
@@ -196,6 +205,17 @@ def main():
     check("exact slots unchanged",
           destroy(Node58("a", next=Node58("b"))) ==
           [("delete", "a", 0x58), ("delete", "b", 0x58)])
+
+    # A child chain far past the recursion limit still destroys
+    # deepest-first instead of raising RecursionError.
+    deep = None
+    for index in reversed(range(5000)):
+        deep = Node58(str(index), child=deep)
+    deep_events = destroy(deep)
+    check("deep child chain destroys deepest-first",
+          len(deep_events) == 5000
+          and deep_events[0] == ("delete", "4999", 0x58)
+          and deep_events[-1] == ("delete", "0", 0x58))
 
     print("%d checks pass" % len(CHECKS))
 

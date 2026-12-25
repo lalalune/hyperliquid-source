@@ -72,6 +72,7 @@ import argparse
 import bisect
 import hashlib
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -391,6 +392,14 @@ REF_PINS = {'field_getter': GETTER_PINS}
 
 
 def read(data, va, n):
+    # A negative n passed the range test from outside the section and
+    # returned no bytes; a bool va or n was read as 0 or 1.
+    if type(va) is not int or type(n) is not int:
+        raise TypeError('read requires exact int va and n')
+    if n <= 0:
+        raise ValueError('read requires positive n')
+    if type(data) is not bytes or type(va) is not int or type(n) is not int or n <= 0:
+        raise ValueError('read requires exact bytes data, exact int va and positive exact int n')
     for sec in sections(data):
         if sec['type'] != 8 and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
@@ -955,7 +964,43 @@ def executable(path, args, marker=None):
     return out.stdout
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('frames.txt', 'records.json'))
     data = Path(binary).read_bytes()
     if len(data) != TARGET_SIZE or hashlib.sha256(data).hexdigest() != TARGET_SHA256:
         raise ValueError('expected pinned node115')

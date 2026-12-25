@@ -1,0 +1,20 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ bash research/work-items/RE-012-i3906-greeting-result-drop/build.sh BUILD/pk   (Finished lines only)
+    Finished `release` profile [optimized] target(s) in 1m 17s
+    Finished `release` profile [optimized] target(s) in 1m 21s
+$ python3 research/work-items/RE-012-i3906-greeting-result-drop/census.py --write BUILD/pk/3/target/release/deps
+('transport', 'rust-core') 1 267
+windows 1 bytes 267 {'already registered': 1812}
+$ python3 research/work-items/RE-012-i3906-greeting-result-drop/census.py --register
+registered research/byte-windows/i3906-greeting-result-drop.json 1 windows
+$ python3 research/work-items/RE-012-i3906-greeting-result-drop/census.py --verify --rebuild BUILD/pk/7/target/release/deps
+verified 1 windows 267 bytes 251 raw-equal
+$ python3 research/work-items/RE-012-i3906-greeting-result-drop/callees.py BUILD/pk/7/target/release/deps
+0x26aa095 9 0x635de30 _rjem_sdallocx
+0x26aa0ca 4 0x26b7430 core::ptr::drop_in_place<decode::maps::SignatureMaps>::ha3d6eada9e5e879e
+0x26aa0ed 9 0x635de30 _rjem_sdallocx
+0x26aa127 9 0x635de30 _rjem_sdallocx
+0x26aa137 4 0x26ae520 core::ptr::drop_in_place<std::io::error::repr_bitpacked::Repr>::hd707be96037cf60e

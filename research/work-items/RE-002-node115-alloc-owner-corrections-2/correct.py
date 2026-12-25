@@ -19,11 +19,13 @@ def check_proof(row):
 
 
 def main(argv):
-    rows = json.loads((PACKET / 'owners.json').read_text())['corrections']
+    owners = json.loads((PACKET / 'owners.json').read_text())
+    rows = owners['corrections']
+    withdrawn = {int(r['start'], 16): r for r in owners['withdrawn']}
     wanted = {int(r['start'], 16): r for r in rows}
-    if len(wanted) != len(rows):
+    if len(wanted) != len(rows) or set(wanted) & set(withdrawn):
         raise ValueError('duplicate address')
-    seen, changed, size = set(), 0, 0
+    seen, kept, changed, size = set(), set(), 0, 0
     for path in sorted((ROOT / 'research/byte-windows').glob('*.json')):
         text = path.read_text()
         doc = json.loads(text)
@@ -33,6 +35,13 @@ def main(argv):
                                   {'indent': 1, 'ensure_ascii': False}, {'indent': 2, 'ensure_ascii': False})
                       if json.dumps(doc, **s) + tail == text), None)
         for window in doc['windows']:
+            if window['target'] == 'node115' and window['start'] in withdrawn:
+                # A later packet decided this owner; the row must stay exactly as that packet left it.
+                row = withdrawn[window['start']]
+                if (window['id'], window['end'], window['component'], window.get('dependency')) != (
+                        row['id'], int(row['end'], 16), row['component'], row['dependency']):
+                    raise ValueError(row['start'] + ': withdrawn row differs')
+                kept.add(window['start'])
             row = wanted.get(window['start'])
             if not row or window['target'] != 'node115':
                 continue
@@ -54,7 +63,9 @@ def main(argv):
             path.write_text(json.dumps(doc, **style) + tail)
     if seen != set(wanted):
         raise ValueError('not registered: ' + ', '.join(hex(v) for v in sorted(set(wanted) - seen)))
-    for row in rows:
+    if kept != set(withdrawn):
+        raise ValueError('withdrawn row not registered: ' + ', '.join(hex(v) for v in sorted(set(withdrawn) - kept)))
+    for row in rows + owners['withdrawn']:
         check_proof(row)
     by = {}
     for row in rows:
@@ -62,6 +73,8 @@ def main(argv):
     print('target', TARGET_SHA)
     for name, group in sorted(by.items()):
         print(name, len(group), 'windows', sum(int(r['end'], 16) - int(r['start'], 16) for r in group), 'bytes')
+    for row in owners['withdrawn']:
+        print('withdrawn', row['start'], int(row['end'], 16) - int(row['start'], 16), 'bytes, registered as', row['component'])
     print('total', len(rows), 'windows', size, 'bytes;', changed, 'changed in this run; every quote found in its packet')
 
 

@@ -1,0 +1,32 @@
+capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+matchit-0.7.3.crate 0e7465ac9959cc2b1404e8e2367b43684a6d13790fe23056cc8c6c5a6b7bcb94
+rustc +1.95.0 --edition=2021 --crate-name matchit --crate-type lib -O --emit=obj matchit-0.7.3/src/lib.rs -o reference.o
+object relocation 0x12a 9 grow_one
+object relocation 0x147 4 drain_to_vec
+object relocation 0x14f 4 drop_in_place
+object relocation 0x177 2 .data.rel.ro
+object relocation 0x185 9 panic_bounds_check
+RELATIVE 0x64dfd28 -> 0x4755340
+RELATIVE 0x64eaff8 -> 0x4754090
+RELATIVE 0x64df620 -> 0x1680cbf
+locations 57 first vendor offset 0x4334fa
+0x14658e8 0x63f7c48 tree.rs 448 64
+0x14658f4 0x63f7c00 tree.rs 375 52
+0x1465b16 ff150ca20705 call qword ptr [rip + 0x507a20c]
+0x1465d74 ff15ae9f0705 call qword ptr [rip + 0x5079fae]
+0x14660c6 ff155c9c0705 call qword ptr [rip + 0x5079c5c]
+0x1466210 0x63f7c30 tree.rs 404 55
+0x1466226 0x63f7c90 tree.rs 500 30
+0x146623a 0x63f7c78 tree.rs 493 64
+0x1466243 0x63f7c60 tree.rs 423 68
+0x1466265 0x63f7c18 tree.rs 382 56
+0x146626e 0x63f7be8 tree.rs 526 52
+0x146628a 0x63f7bd0 error.rs 108 22
+FDEs [('0x14658a0', '0x14662e3'), ('0x4755340', '0x47554c7')]
+push sha256 7b0055cfc58ebddb4cbce8d8a7d8b845b6d97bc8fd5599f656c8707af6c971eb
+source/target instructions, equal mapped bytes 95 94 361
+rejected target bit flip 0x475537a
+rejected target bit flip 0x4755430
+rejected target bit flip 0x475543e

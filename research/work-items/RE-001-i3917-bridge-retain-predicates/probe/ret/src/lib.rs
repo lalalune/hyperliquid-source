@@ -11,12 +11,17 @@ pub enum L1Map<K, V> {
     Large(BTreeMap<K, V>),
 }
 
-impl<K: Ord, V> L1Map<K, V> {
+impl<K, V> L1Map<K, V> {
+    /// Rows of 272 bytes and more keep a ring only when empty.
+    const RING_ROWS: usize = if std::mem::size_of::<(K, V)>() >= 272 { 0 } else { 32 };
     fn shrink(&mut self) {
-        if let L1Map::Large(m) = self && m.len() < 32 {
+        if let L1Map::Large(m) = self && m.len() < Self::RING_ROWS {
             *self = L1Map::Small(std::mem::take(m).into_iter().collect());
         }
     }
+}
+
+impl<K: Ord, V> L1Map<K, V> {
     pub fn retain<F: FnMut(&K, &mut V) -> bool>(&mut self, mut f: F) {
         match self {
             L1Map::Small(v) => {
@@ -257,11 +262,30 @@ pub struct Tally {
     pub done: bool,
 }
 const _: () = assert!(std::mem::size_of::<Act>() == 0xb0);
+use node115_alt_trading_action_deserialize::vote_global::ValidatorL1VoteAction;
+/// The real vote action as map key. The order is a placeholder: retain never compares keys.
+pub struct VAct(pub ValidatorL1VoteAction);
+impl PartialEq for VAct { fn eq(&self, _: &Self) -> bool { true } }
+impl Eq for VAct {}
+impl PartialOrd for VAct { fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> { Some(self.cmp(o)) } }
+impl Ord for VAct { fn cmp(&self, _: &Self) -> std::cmp::Ordering { std::cmp::Ordering::Equal } }
+const _: () = assert!(std::mem::size_of::<VAct>() == 0xb0);
+/// Build device from RE-005-node115-wire-high-vote-drop: the vote and outcome drops are address-taken.
+#[unsafe(no_mangle)]
+pub fn keep_vote_drops() {
+    use node115_alt_trading_action_deserialize::outcome::{OutcomeDeployOperation, SettleOutcomeArgs};
+    std::hint::black_box(std::ptr::drop_in_place::<ValidatorL1VoteAction> as unsafe fn(*mut ValidatorL1VoteAction));
+    std::hint::black_box(std::ptr::drop_in_place::<OutcomeDeployOperation> as unsafe fn(*mut OutcomeDeployOperation));
+    type SettlementMap = BTreeMap<SettleOutcomeArgs, ()>;
+    std::hint::black_box(std::ptr::drop_in_place::<SettlementMap> as unsafe fn(*mut SettlementMap));
+}
 const _: () = assert!(std::mem::size_of::<Tally>() == 0x80);
 const _: () = assert!(std::mem::offset_of!(Tally, at) == 0x70);
 
+/// A second capture that only dead code reads (a compiled-out log statement in the node, inferred).
+pub struct Log(pub u64);
 #[unsafe(no_mangle)]
-pub fn expire_votes(m: &mut L1Map<Act, Tally>, now: &NaiveDateTime) {
+pub fn expire_votes(m: &mut L1Map<VAct, Tally>, now: &NaiveDateTime, log: &Log) {
     m.retain(|_, v| {
         if *now > v.at {
             if v.done {
@@ -269,6 +293,9 @@ pub fn expire_votes(m: &mut L1Map<Act, Tally>, now: &NaiveDateTime) {
                 return false;
             }
             return *now < support::add_seconds(&v.at, 86400.0);
+        }
+        if false {
+            std::hint::black_box(&log.0);
         }
         true
     });

@@ -1,0 +1,10 @@
+$ census.py --write OUT/second,OUT/plain
+('foundation', 'rust-alloc') 2 846
+('foundation', 'vendored-crates') 2 15360
+windows 4 bytes 16206 {'already registered': 12059}
+0x3fe29b0 7680 orderbook vendored-crates <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<p05_json::book::perp::OrderCore 
+0x4068410 7680 orderbook vendored-crates <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<p05_json::book::perp::OrderCore 
+0x5155310 423 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<p05_json::Oid, p05_json::book::perp::UntriggeredOrder> as core::iter::traits::collect::FromIterator<(p05_jso
+0x5167090 423 foundation rust-alloc <alloc::collections::btree::map::BTreeMap<p05_json::Oid, p05_json::book::perp::UntriggeredOrder> as core::iter::traits::collect::FromIterator<(p05_jso
+$ census.py --verify --rebuild OUT2/second,OUT2/plain   # second build in another directory
+verified 4 windows 16206 bytes 15058 raw-equal

@@ -1,0 +1,46 @@
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x2d23610..0x2d2561c instructions=1580 sha256=fe32b7bdcd444d83c31778a02e84a04f2724ad20512c3471fbc2a9dccc831cc5
+2d24ed9 e842070000 call 0x2d25620
+FDE 0x2d275d0..0x2d27712 instructions=68 sha256=e63fd2a5faee1469f4d2e92be0c29d2ca8c0875f113e4c41a095dde6c4dc6b46
+2d2766f e8acdfffff call 0x2d25620
+FDE 0x2d25620..0x2d275c3 instructions=1688 sha256=b6a28678f373cd6049bd3c0c76d2ab49b647945309679f3c14aa6393a88ffccf
+2d25631 4989f5 mov r13, rsi
+2d25634 4989fe mov r14, rdi
+2d25637 488bb650040000 mov rsi, qword ptr [rsi + 0x450]
+2d2563e 4c8b7e28 mov r15, qword ptr [rsi + 0x28]
+2d256f7 84db test bl, bl
+2d256f9 0f84bd000000 je 0x2d257bc
+2d256ff 498d9530030000 lea rdx, [r13 + 0x330]
+2d25706 498d4d20 lea rcx, [r13 + 0x20]
+2d2570a 488dbc2410010000 lea rdi, [rsp + 0x110]
+2d25712 e8a9e0e8ff call 0x2bb37c0
+2d257bc 488b8ec8390000 mov rcx, qword ptr [rsi + 0x39c8]
+2d257c3 4c89f8 mov rax, r15
+2d257c6 4809c8 or rax, rcx
+2d257c9 48c1e820 shr rax, 0x20
+2d257cd 7416 je 0x2d257e5
+2d257cf 4c89f8 mov rax, r15
+2d257d2 31d2 xor edx, edx
+2d257d4 48f7f1 div rcx
+2d257d7 4885d2 test rdx, rdx
+2d257da 0f8532190000 jne 0x2d27112
+2d257e0 e91affffff jmp 0x2d256ff
+2d257e5 4489f8 mov eax, r15d
+2d257e8 31d2 xor edx, edx
+2d257ea f7f1 div ecx
+2d257ec 4885d2 test rdx, rdx
+2d257ef 0f851d190000 jne 0x2d27112
+2d257f5 e905ffffff jmp 0x2d256ff
+2d27112 488b8424e0000000 mov rax, qword ptr [rsp + 0xe0]
+FDE 0x2bb37c0..0x2bb39c3 instructions=122 sha256=c18091ac9d8471ec330fc5bc96fbf663b29edd8a7ed1578ea1cabda58bb64e5e
+2bb37c0 55 push rbp
+reject swapped narrow remainder edge: wrong edge at 0x2d257ef
+registered helper placed vs target raw equal 465 /515 different offsets [64, 65, 66, 67, 76, 77, 78, 79, 165, 166, 167, 168, 173, 174, 175, 176, 193, 194, 195, 196, 205, 206, 207, 208, 218, 219, 220, 221, 232, 233, 234, 235, 243, 244, 245, 246, 298, 299, 300, 350, 351, 352, 353, 420, 421, 422, 461, 462, 463, 464] within 13 fields
+static routes [((0, 'P\t1\t0'), 152), ((0, 'P\t1\t1'), 120), ((0, 'R'), 936), ((0, 'X'), 208), ((32, 'D32'), 56), ((32, 'K'), 133), ((32, 'P\t0\t0'), 91), ((64, 'D64'), 25), ((64, 'K'), 281), ((64, 'P\t0\t0'), 62)]
+O0 matched=2064 output_sha256=165813b8f52259b6908ef250bcaa33eceb6596795f363e53558487fe41fd689b
+rust inline_step O3 bytes 226 4989d148ba4b598638d6c56d344c89c848f7e248c1ea0b4869c2102700004c89ca4829c283fe0175194885d20f95c04c39c9400f92c64084f07437b002e9900000004885d20f95c183ff020f95c20f94c031f684ca74314d85c074514c89c84c09c048c1e82074534c89c831d249f7f0eb514c39c9400f92c683ff020f94c04008c6740a0c02eb4a00c0fec0eb4431f64c39c9400f94c64885d20f94c1b8010000000f45c689f208ca74aceb2549c1e920400f95c666b80600eb1a4489c831d241f7f04885d2400fb6ceb8050000000f44c10fb6c0400fb6cec1e1080fb7c009c8c3
+.rela.eh_frame 32 type 2 addend 0 .text._ZN31node115_exchange_freeze_prelude11inline_step17hd6a67c90076dc4e4E
+text relocations=0 calls=0
+O3 matched=2064 output_sha256=165813b8f52259b6908ef250bcaa33eceb6596795f363e53558487fe41fd689b
+cadence input 1000 -> 1001 rejected against original row: P	0	0 -> K

@@ -1,0 +1,105 @@
+{
+ "auto_readme": {
+  "title": "RE-005 #11389 #3929: functions of node #115 from the vote-msgpack-serializers harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "vote_msgpack-u3": {
+   "manifest": "../RE-005-node115-vote-msgpack-serializers/json/Cargo.toml",
+   "package": "vote_msgpack",
+   "target": "vote_msgpack",
+   "cargo": [
+    "--bin",
+    "vote_msgpack"
+   ],
+   "units": 3
+  }
+ },
+ "bindings": {
+  "^anon\\.[0-9a-f]+\\.114(\\.llvm\\.\\d+)?$": "0x5e90af",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e8750",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x231dc90",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB5_10SerializerQNtB5_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer23serialize_tuple_variantCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x226ac10",
+  "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB6_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB1Z_14FallibleWriterEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x2600bc0",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e7670",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_9rmp_serde6encode26MaybeUnknownLengthCompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentB2Y_ECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x2283180",
+  "^_RNvXsh_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap3endCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x227ced0",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x22252f0",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e7940",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3dec9write_f32QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e8340",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e9c70",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4sint10write_sintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e92f0",
+  "^_ZN3rmp6marker6Marker5to_u817h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x25eab50",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3bin9write_binQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e8220",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3dec9write_f64QNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e85a0",
+  "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB5_10SerializerQNtB5_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_struct_variantCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x2278880",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x2295ee0",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleQNtB5_14FallibleWriterNtNtB7_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x22997f0",
+  "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB6_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode13ExtSerializerQNtB1Z_14FallibleWriterEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x2603bd0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11try_reserveCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x231dd80",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e8bf0",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4sint10write_sintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e8e80",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e9f10",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1y_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRIBX_NtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x2239bb0",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e7c10",
+  "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB6_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB21_6config15StructMapConfigNtB3k_13DefaultConfigEEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x26063d0",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e7540",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_9rmp_serde6encode26MaybeUnknownLengthCompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1H_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentB3A_ECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x227fa20",
+  "^_RNvXsh_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_26MaybeUnknownLengthCompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB7_6config15StructMapConfigNtB1M_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap3endCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x227cda0",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3bin13write_bin_lenINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x25e80c0",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_5TupleINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1r_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple17serialize_elementNtNtNtNtCs[0-9A-Za-z]+_5serde7private3ser7content7ContentECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x2296410",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB5_5TupleINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB7_6config15StructMapConfigNtB1q_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser14SerializeTuple3endCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x22999e0",
+  "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB6_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode13ExtSerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x2606ef0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_9rmp_serde6encode26MaybeUnknownLengthCompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1H_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeeECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$": "0x22848d0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0"
+ },
+ "cases": [
+  {
+   "address": "0x2600bc0",
+   "build": "vote_msgpack-u3",
+   "symbol": "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB6_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB1Z_14FallibleWriterEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::Content as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x2603bd0",
+   "build": "vote_msgpack-u3",
+   "symbol": "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB6_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode13ExtSerializerQNtB1Z_14FallibleWriterEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::Content as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x26063d0",
+   "build": "vote_msgpack-u3",
+   "symbol": "^_RINvXs3_NtNtNtCs[0-9A-Za-z]+_5serde7private3ser7contentNtB6_7ContentNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB21_6config15StructMapConfigNtB3k_13DefaultConfigEEECs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::content::Content as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x2611850",
+   "build": "vote_msgpack-u3",
+   "symbol": "^_RNvXs3_NtNtCs[0-9A-Za-z]+_5serde7private3serINtB5_16TaggedSerializerQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB19_6config15StructMapConfigNtB2s_13DefaultConfigEEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer23serialize_tuple_variantCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::TaggedSerializer<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde:",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x26125a0",
+   "build": "vote_msgpack-u3",
+   "symbol": "^_RNvXs3_NtNtCs[0-9A-Za-z]+_5serde7private3serINtB5_16TaggedSerializerQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB19_6config15StructMapConfigNtB2s_13DefaultConfigEEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_struct_variantCs[0-9A-Za-z]+_12vote_msgpack(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde::private::ser::TaggedSerializer<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>, rmp_serde:",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+# --verify --rebuild (two builds, same output)
+verified 2 windows 13977 bytes 12908 raw-equal
+verified 2 windows 13977 bytes 12908 raw-equal
+# --callees (first build)
+0x39a25e0: 20 of 21 compiled callees equal outside their fields
+  differs: 0x398a070 257 bytes in #115, 481 compiled, called at +0x507, +0xfae
+0x3ffa080: 19 of 22 compiled callees equal outside their fields
+  differs: 0x3ef1a90 102 bytes in #115, 207 compiled, called at +0x76, +0x10c2, +0x10fd, +0x1118, +0x113d, +0x1179, +0x11a8, +0x11c4, +0x11e3, +0x11fe, +0x17e0, +0x180e, +0x1829, +0x1851, +0x186c, +0x188b, +0x18a6, +0x18c1, +0x18dc
+  differs: 0x4517db0 335 bytes in #115, 354 compiled, called at +0x5d9, +0x761, +0xbc4, +0xd8a
+  differs: 0x5c56b60 619 bytes in #115, 1069 compiled, called at +0x185
+# --near (first build)
+buffered rmp_serde 8273 not equal
+buffered serde_json 6956 equal
+direct serde_json 7021 equal
+direct serde_json 6926 not equal
+# --near, control: n: Option<DecimalString>, the type of d
+buffered rmp_serde 8271 not equal
+buffered serde_json 6954 not equal
+direct serde_json 7021 equal
+direct serde_json 6926 not equal
+# --near, control: counts Option<u64>
+buffered rmp_serde 8273 not equal
+buffered serde_json 7103 not equal
+direct serde_json 7021 equal
+direct serde_json 6926 not equal
+# --near, control: direct without drop_band.rs
+direct serde_json 6926 not equal
+direct serde_json 6926 not equal

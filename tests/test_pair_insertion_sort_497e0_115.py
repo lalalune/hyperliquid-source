@@ -106,3 +106,23 @@ class PairInsertionSortTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TamperedMaskConstantTest(unittest.TestCase):
+    def test_tampered_mask_refused_1945(self):
+        # MASK=0 collapsed every pair to (0, 0); a deleted
+        # constant crashed raw. An empty range reads no mask.
+        from tools import pair_insertion_sort_497e0_115 as subject
+        saved = subject.MASK
+        try:
+            subject.MASK = 0
+            with self.assertRaises(ValueError):
+                insertion_sort([(5, 50), (2, 20)])
+            self.assertEqual(insertion_sort([]), [])
+            del subject.MASK
+            with self.assertRaises(ValueError):
+                insertion_sort([(5, 50), (2, 20)])
+        finally:
+            subject.MASK = saved
+        self.assertEqual(insertion_sort([(5, 50), (2, 20)]),
+                         [(2, 20), (5, 50)])

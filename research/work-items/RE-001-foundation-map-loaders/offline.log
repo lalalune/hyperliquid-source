@@ -1,0 +1,102 @@
+RE-001 #3906 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+import 0x64df508 memcpy
+import 0x64df568 memmove
+import 0x64ee178 _Unwind_Resume
+low 3387 3e9fd644b4f2305348489758fd4f415d456dcb7080ef215d9d90b20e2f3d4d09
+high 5140 aaa1a65e0e1f45b2da9be6d40b1ca8c1b355bd0a02090c0188034605b3aacf9b
+calls [{'site': 37369657, 'caller': 37369440, 'opcode': 'call', 'call_hex': 'e8128d95ff'}, {'site': 37379487, 'caller': 37379248, 'opcode': 'call', 'call_hex': 'e8ac6695ff'}]
+0x1cfc450 3539 f39db60d1b496d1e338c97cf30ad8ba338eaa2968db59db734edbe0d47c7219c 3399 3395 {'object_cfi': '410e10420e18420e20420e28420e30410e38470ea00483078c068d058e048f03860203900c0e38410e30420e28420e20420e18420e10410e08410ea0040000', 'target_cfi': '410e10420e18420e20420e28420e30410e38470ea00483078c068d058e048f03860203900c0e38410e30420e28420e20420e18420e10410e08410ea0040000', 'object_lsda': 'ff9b51014c90070bf11a00e0080be41a00eb08ec100000d71910d11b00e7191b0000821a10a91b00941a19911b00af1a10e21a00c11a0dd01a00fc1a0d8b1b01941b0da31b01ac1b17cb1b01c31b1000007f000000000000', 'target_lsda': 'ff9b51014c90070bf11a00e0080be41a00eb08ec100000d71910d11b00e7191b0000821a10a91b00941a19911b00af1a10e21a00c11a0dd01a00fc1a0d8b1b01941b0da31b01ac1b17cb1b01c31b1000007f000000000000'}
+0x375 9 _rjem_sdallocx 0x64df4a0 104193584
+helper 0x24444f0 938 906 ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x642fba8', '0x64df830', '0x642fc20', '0x64df830']
+0x397 4 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCs1VQLGaR7mhK_5probe9ValidatorNtB19_9SignatureE10dying_nextB19_.llvm.10616529773368543270 0x24444f0 38028528
+0x437 9 _rjem_sdallocx 0x64df4a0 104193584
+helper 0x2448aa0 938 906 ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x642fba8', '0x64df830', '0x642fc20', '0x64df830']
+0x467 4 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCs1VQLGaR7mhK_5probe10CValidatorNtB19_9SignatureE10dying_nextB19_.llvm.10616529773368543270 0x2448aa0 38046368
+0x612 9 _rjem_malloc 0x64df480 104159280
+0x672 9 _rjem_malloc 0x64df480 104159280
+0x6a7 9 _rjem_malloc 0x64df480 104159280
+helper 0x2826ac0 192 168 ['0x277ab00', '0x64df4a0', '0x277ab00', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+0x8e3 4 _RNvXse_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterTAhj20_INtCs1VQLGaR7mhK_5probe10ValueStateNtB16_9ValidatorNtB16_10CValidatorEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB16_ 0x2826ac0 42101440
+0x9a1 9 memmove 0x64df568 memmove
+0x9c4 9 memmove 0x64df568 memmove
+0x9f8 9 memcpy 0x64df508 memcpy
+0xbe3 9 memmove 0x64df568 memmove
+0xc07 9 memcpy 0x64df508 memcpy
+0xcc1 2 .rodata..Lanon.115426b22ff16f60a859192f40ab3ff2.9 0x5cd6a8 assertion failed: len > 0
+0xcc8 2 .data.rel.ro..Lanon.115426b22ff16f60a859192f40ab3ff2.10 0x641fa70 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (367, 9)}
+0xcd3 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730 23596640
+0xce3 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 21094993
+0xcec 2 .rodata..Lanon.115426b22ff16f60a859192f40ab3ff2.11 0x5cd888 assertion failed: old_left_len >= count
+0xcf3 2 .data.rel.ro..Lanon.115426b22ff16f60a859192f40ab3ff2.12 0x641fbd8 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (1538, 13)}
+0xcfe 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730 23596640
+0xd0e 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 21094993
+0xd17 2 anon.115426b22ff16f60a859192f40ab3ff2.14.llvm.15580399153937414908 0x4585c0 assertion failed: idx < CAPACITY
+0xd1e 2 .data.rel.ro..Lanon.115426b22ff16f60a859192f40ab3ff2.18 0x641fae8 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (698, 9)}
+0xd29 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730 23596640
+0xd3b 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 21094993
+0xd44 2 .data.rel.ro..Lanon.115426b22ff16f60a859192f40ab3ff2.1 0x641fb00 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (240, 77)}
+0xd4a 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830 23596048
+0xd5c 9 _rjem_sdallocx 0x64df4a0 104193584
+helper 0x26aa660 171 163 ['0x64df4a0', '0x2448aa0']
+0xd85 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1VQLGaR7mhK_5probe6l1_map5L1MapNtBL_10CValidatorNtBL_9SignatureEEBL_.llvm.10616529773368543270 0x26aa660 40543840
+0xd8d 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+helper 0x1c560a0 362 336 ['0x64df4a0', '0x24444f0', '0x64df4a0', '0x2448aa0', '0x1c54b20', '0x63f0a50', '0x64df4c0']
+0xd9d 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs1VQLGaR7mhK_5probe10ValueStateNtBJ_9ValidatorNtBJ_10CValidatorEEBJ_.llvm.15580399153937414908 0x1c560a0 29712544
+0xda5 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+helper 0x1c560a0 362 336 ['0x64df4a0', '0x24444f0', '0x64df4a0', '0x2448aa0', '0x1c54b20', '0x63f0a50', '0x64df4c0']
+0xdb2 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs1VQLGaR7mhK_5probe10ValueStateNtBJ_9ValidatorNtBJ_10CValidatorEEBJ_.llvm.15580399153937414908 0x1c560a0 29712544
+helper 0x1c5d3b0 91 72 ['0x2826ac0', '0x1c560a0', '0x1c560a0', '0x63f0a50', '0x64df4c0']
+0xdbf 4 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iter15DedupSortedIterAhj20_INtCs1VQLGaR7mhK_5probe10ValueStateNtB2b_9ValidatorNtB2b_10CValidatorEINtNtNtBP_3vec9into_iter8IntoIterTB22_B28_EEEEB2b_ 0x1c5d3b0 29742000
+0xdc7 4 _Unwind_Resume 0x63f0a50 104794704
+0xdcd 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+rejected peer cleanup 0x1c5c640
+rejected bit mutations 28312 masked redirects 36 boundary controls 4
+calls [{'site': 37384073, 'caller': 37383856, 'opcode': 'call', 'call_hex': 'e8625b99ff'}, {'site': 37458591, 'caller': 37458352, 'opcode': 'call', 'call_hex': 'e84c3898ff'}]
+0x1d3caf0 3539 f39db60d1b496d1e338c97cf30ad8ba338eaa2968db59db734edbe0d47c7219c 3400 3395 {'object_cfi': '410e10420e18420e20420e28420e30410e38470ea00483078c068d058e048f03860203900c0e38410e30420e28420e20420e18420e10410e08410ea0040000', 'target_cfi': '410e10420e18420e20420e28420e30410e38470ea00483078c068d058e048f03860203900c0e38410e30420e28420e20420e18420e10410e08410ea0040000', 'object_lsda': 'ff9b51014c90070bf11a00e0080be41a00eb08ec100000d71910d11b00e7191b0000821a10a91b00941a19911b00af1a10e21a00c11a0dd01a00fc1a0d8b1b01941b0da31b01ac1b17cb1b01c31b1000007f000000000000', 'target_lsda': 'ff9b51014c90070bf11a00e0080be41a00eb08ec100000d71910d11b00e7191b0000821a10a91b00941a19911b00af1a10e21a00c11a0dd01a00fc1a0d8b1b01941b0da31b01ac1b17cb1b01c31b1000007f000000000000'}
+0x375 9 _rjem_sdallocx 0x64df4a0 104193584
+helper 0x24444f0 938 906 ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x642fba8', '0x64df830', '0x642fc20', '0x64df830']
+0x397 4 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCs1VQLGaR7mhK_5probe9ValidatorNtB19_9SignatureE10dying_nextB19_.llvm.10616529773368543270 0x24444f0 38028528
+0x437 9 _rjem_sdallocx 0x64df4a0 104193584
+helper 0x2448aa0 938 906 ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x642fba8', '0x64df830', '0x642fc20', '0x64df830']
+0x467 4 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterNtCs1VQLGaR7mhK_5probe10CValidatorNtB19_9SignatureE10dying_nextB19_.llvm.10616529773368543270 0x2448aa0 38046368
+0x612 9 _rjem_malloc 0x64df480 104159280
+0x672 9 _rjem_malloc 0x64df480 104159280
+0x6a7 9 _rjem_malloc 0x64df480 104159280
+helper 0x2826ac0 192 168 ['0x277ab00', '0x64df4a0', '0x277ab00', '0x64df4a0', '0x63f0a50', '0x64df4c0']
+0x8e3 4 _RNvXse_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterTAhj20_INtCs1VQLGaR7mhK_5probe10ValueStateNtB16_9ValidatorNtB16_10CValidatorEEENtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4dropB16_ 0x2826ac0 42101440
+0x9a1 9 memmove 0x64df568 memmove
+0x9c4 9 memmove 0x64df568 memmove
+0x9f8 9 memcpy 0x64df508 memcpy
+0xbe3 9 memmove 0x64df568 memmove
+0xc07 9 memcpy 0x64df508 memcpy
+0xcc1 2 .rodata..Lanon.115426b22ff16f60a859192f40ab3ff2.9 0x5cd6a8 assertion failed: len > 0
+0xcc8 2 .data.rel.ro..Lanon.115426b22ff16f60a859192f40ab3ff2.10 0x641fa70 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (367, 9)}
+0xcd3 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730 23596640
+0xce3 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 21094993
+0xcec 2 .rodata..Lanon.115426b22ff16f60a859192f40ab3ff2.11 0x5cd888 assertion failed: old_left_len >= count
+0xcf3 2 .data.rel.ro..Lanon.115426b22ff16f60a859192f40ab3ff2.12 0x641fbd8 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (1538, 13)}
+0xcfe 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730 23596640
+0xd0e 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 21094993
+0xd17 2 anon.115426b22ff16f60a859192f40ab3ff2.14.llvm.15580399153937414908 0x4585c0 assertion failed: idx < CAPACITY
+0xd1e 2 .data.rel.ro..Lanon.115426b22ff16f60a859192f40ab3ff2.18 0x641fae8 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (698, 9)}
+0xd29 9 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730 23596640
+0xd3b 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490 21094993
+0xd44 2 .data.rel.ro..Lanon.115426b22ff16f60a859192f40ab3ff2.1 0x641fb00 {'filename': '/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs', 'pointer': 4408568, 'line_column': (240, 77)}
+0xd4a 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830 23596048
+0xd5c 9 _rjem_sdallocx 0x64df4a0 104193584
+helper 0x26aa660 171 163 ['0x64df4a0', '0x2448aa0']
+0xd85 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCs1VQLGaR7mhK_5probe6l1_map5L1MapNtBL_10CValidatorNtBL_9SignatureEEBL_.llvm.10616529773368543270 0x26aa660 40543840
+0xd8d 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+helper 0x1c560a0 362 336 ['0x64df4a0', '0x24444f0', '0x64df4a0', '0x2448aa0', '0x1c54b20', '0x63f0a50', '0x64df4c0']
+0xd9d 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs1VQLGaR7mhK_5probe10ValueStateNtBJ_9ValidatorNtBJ_10CValidatorEEBJ_.llvm.15580399153937414908 0x1c560a0 29712544
+0xda5 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+helper 0x1c560a0 362 336 ['0x64df4a0', '0x24444f0', '0x64df4a0', '0x2448aa0', '0x1c54b20', '0x63f0a50', '0x64df4c0']
+0xdb2 4 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs1VQLGaR7mhK_5probe10ValueStateNtBJ_9ValidatorNtBJ_10CValidatorEEBJ_.llvm.15580399153937414908 0x1c560a0 29712544
+helper 0x1c5c640 91 72 ['0x2826ac0', '0x1c560a0', '0x1c560a0', '0x63f0a50', '0x64df4c0']
+0xdbf 4 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree17dedup_sorted_iter15DedupSortedIterAhj20_INtCs1VQLGaR7mhK_5probe10ValueStateNtB2b_9ValidatorNtB2b_10CValidatorEINtNtNtBP_3vec9into_iter8IntoIterTB22_B28_EEEEB2b_ 0x1c5c640 29738560
+0xdc7 4 _Unwind_Resume 0x63f0a50 104794704
+0xdcd 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 23596203
+rejected peer cleanup 0x1c5d3b0
+rejected bit mutations 28312 masked redirects 36 boundary controls 4
+census.json 222f73c4566024fe479f987955f4fe454abe69221c523824d888238ffb3da9d4
+bodies.bin f39db60d1b496d1e338c97cf30ad8ba338eaa2968db59db734edbe0d47c7219c

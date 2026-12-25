@@ -1,0 +1,3026 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-002-i11389-reth115-tx-signed-json/build.sh $TMPDIR/pk/a
+rustc 1.95.0 (59807616e 2026-04-14)
+warning: patch `bindgen v0.65.1 (src/node115-db/vendor/bindgen-0.65.1)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling typenum v1.20.1 (src/node115-l1-block-number-precompile/vendor/typenum-1.20.1)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling syn v2.0.119 (src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling hybrid-array v0.4.15 (src/node115-db/vendor/hybrid-array-0.4.15)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling ruint v1.21.1 (src/node115-db/vendor/ruint-1.21.1)
+   Compiling unicode-segmentation v1.13.3 (src/node115-db/vendor/unicode-segmentation-1.13.3)
+   Compiling arrayvec v0.7.9 (src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling convert_case v0.10.0 (src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:303:18
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<T>;
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<'_, T>;
+    |                                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:316:23
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:330:26
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:351:23
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:355:26
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:359:18
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<T> {
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<'_, T> {
+    |                                                       +++
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+  --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/boundary.rs:73:9
+   |
+68 | #[derive(Debug, PartialEq, Eq, Hash, Clone, Copy)]
+   |                 --------- in this derive macro expansion
+...
+73 |         condition: fn(&[&str]) -> bool,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: the address of the same function can vary between different codegen units
+   = note: furthermore, different functions could have the same address after being merged together
+   = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+   = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/pattern.rs:155:12
+    |
+ 87 | #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
+    |                              --------- in this derive macro expansion
+...
+155 |     Custom(fn(&[&str]) -> Vec<String>),
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: the address of the same function can vary between different codegen units
+    = note: furthermore, different functions could have the same address after being merged together
+    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+
+warning: `convert_case` (lib) generated 8 warnings (run `cargo fix --lib -p convert_case` to apply 6 suggestions)
+   Compiling crypto-common v0.2.2 (src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2)
+   Compiling block-buffer v0.12.1 (src/node115-db/vendor/block-buffer-0.12.1)
+   Compiling unicode-xid v0.2.6 (src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6)
+   Compiling ident_case v1.0.1 (src/node115-db/vendor/ident_case-1.0.1)
+warning: use of deprecated trait `std::ascii::AsciiExt`: use inherent methods instead
+  --> /src/src/node115-db/vendor/ident_case-1.0.1/src/lib.rs:25:17
+   |
+25 | use std::ascii::AsciiExt;
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: unused import: `std::ascii::AsciiExt`
+  --> /src/src/node115-db/vendor/ident_case-1.0.1/src/lib.rs:25:5
+   |
+25 | use std::ascii::AsciiExt;
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ident_case` (lib) generated 2 warnings
+   Compiling strsim v0.11.1 (src/node115-db/vendor/strsim-0.11.1)
+   Compiling ruint-macro v1.2.1 (src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1)
+   Compiling digest v0.11.3 (src/node115-l1-block-number-precompile/vendor/digest-0.11.3)
+   Compiling keccak v0.2.2 (src/node115-db/vendor/keccak-0.2.2)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling alloy-rlp-derive v0.3.17 (src/node115-db/vendor/alloy-rlp-derive-0.3.17)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling derive_more-impl v2.1.1 (src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling foldhash v0.2.0 (src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0)
+warning: direct cast of function item into an integer
+   --> /src/src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0/src/seed.rs:152:35
+    |
+152 |         seed = mix(seed, func_ptr as usize as u64);
+    |                                   ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+    |                                   ++++++++++++
+
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+   Compiling hashbrown v0.17.2 (src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling sha3 v0.11.0 (src/node115-l1-block-number-precompile/vendor/sha3-0.11.0)
+   Compiling version_check v0.9.5 (src/node115-db/vendor/version_check-0.9.5)
+   Compiling generic-array v0.14.9 (src/node115-db/vendor/generic-array-0.14.9)
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+warning: generic-array@0.14.9: generic-array 0.14 is deprecated; please upgrade to generic-array 1.x
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+   Compiling bytes v1.12.2 (src/net-utils/vendor/bytes-1.12.2)
+   Compiling derive_more v2.1.1 (src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1)
+   Compiling alloy-rlp v0.3.17 (src/node115-db/vendor/alloy-rlp-0.3.17)
+warning: unexpected `cfg` condition value: `zeroize`
+  --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:80:7
+   |
+80 | #[cfg(feature = "zeroize")]
+   |       ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `more_lengths` and `serde`
+   = help: consider adding `zeroize` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `zeroize`
+  --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:94:7
+   |
+94 | #[cfg(feature = "zeroize")]
+   |       ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `more_lengths` and `serde`
+   = help: consider adding `zeroize` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:136:19
+    |
+136 |               #[cfg(relaxed_coherence)]
+    |                     ^^^^^^^^^^^^^^^^^
+...
+183 | / impl_from! {
+184 | |     1  => ::typenum::U1,
+185 | |     2  => ::typenum::U2,
+186 | |     3  => ::typenum::U3,
+...   |
+215 | |     32 => ::typenum::U32
+216 | | }
+    | |_- in this macro invocation
+    |
+    = help: expected names are: `docsrs`, `feature`, `ga_is_deprecated`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:158:23
+    |
+158 |               #[cfg(not(relaxed_coherence))]
+    |                         ^^^^^^^^^^^^^^^^^
+...
+183 | / impl_from! {
+184 | |     1  => ::typenum::U1,
+185 | |     2  => ::typenum::U2,
+186 | |     3  => ::typenum::U3,
+...   |
+215 | |     32 => ::typenum::U32
+216 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:136:19
+    |
+136 |               #[cfg(relaxed_coherence)]
+    |                     ^^^^^^^^^^^^^^^^^
+...
+219 | / impl_from! {
+220 | |     33 => ::typenum::U33,
+221 | |     34 => ::typenum::U34,
+222 | |     35 => ::typenum::U35,
+...   |
+268 | |     1024 => ::typenum::U1024
+269 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:158:23
+    |
+158 |               #[cfg(not(relaxed_coherence))]
+    |                         ^^^^^^^^^^^^^^^^^
+...
+219 | / impl_from! {
+220 | |     33 => ::typenum::U33,
+221 | |     34 => ::typenum::U34,
+222 | |     35 => ::typenum::U35,
+...   |
+268 | |     1024 => ::typenum::U1024
+269 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:239:33
+    |
+239 |     pub unsafe fn iter_position(&mut self) -> (slice::IterMut<T>, &mut usize) {
+    |                                 ^^^^^^^^^      ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^ the same lifetime is elided here
+    |                                 |              |
+    |                                 |              the same lifetime is hidden here
+    |                                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+239 |     pub unsafe fn iter_position(&mut self) -> (slice::IterMut<'_, T>, &mut usize) {
+    |                                                               +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:294:33
+    |
+294 |     pub unsafe fn iter_position(&mut self) -> (slice::Iter<T>, &mut usize) {
+    |                                 ^^^^^^^^^      ^^^^^^^^^^^^^^  ^^^^^^^^^^ the same lifetime is elided here
+    |                                 |              |
+    |                                 |              the same lifetime is hidden here
+    |                                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+294 |     pub unsafe fn iter_position(&mut self) -> (slice::Iter<'_, T>, &mut usize) {
+    |                                                            +++
+
+warning: `generic-array` (lib) generated 8 warnings (run `cargo fix --lib -p generic-array` to apply 2 suggestions)
+   Compiling darling_core v0.24.1 (src/node115-db/vendor/darling_core-0.24.1)
+   Compiling alloy-primitives v1.7.3 (src/node115-db/vendor/alloy-primitives-1.7.3)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling once_cell v1.21.4 (src/node115-db/vendor/once_cell-1.21.4)
+   Compiling serde_json v1.0.157 (src/node115-db/vendor/serde_json-1.0.157)
+   Compiling darling_core v0.23.0 (src/node115-db/vendor/darling_core-0.23.0)
+   Compiling crypto-common v0.1.6 (src/node115-db/vendor/crypto-common-0.1.6)
+warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:18:9
+   |
+18 | pub use generic_array;
+   |         ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:22:40
+   |
+22 | use generic_array::{typenum::Unsigned, ArrayLength, GenericArray};
+   |                                        ^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:22:53
+   |
+22 | use generic_array::{typenum::Unsigned, ArrayLength, GenericArray};
+   |                                                     ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:27:21
+   |
+27 | pub type Block<B> = GenericArray<u8, <B as BlockSizeUser>::BlockSize>;
+   |                     ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:30:25
+   |
+30 | pub type ParBlocks<T> = GenericArray<Block<T>, <T as ParBlocksSizeUser>::ParBlocksSize>;
+   |                         ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:33:22
+   |
+33 | pub type Output<T> = GenericArray<u8, <T as OutputSizeUser>::OutputSize>;
+   |                      ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:36:19
+   |
+36 | pub type Key<B> = GenericArray<u8, <B as KeySizeUser>::KeySize>;
+   |                   ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:39:18
+   |
+39 | pub type Iv<B> = GenericArray<u8, <B as IvSizeUser>::IvSize>;
+   |                  ^^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:44:21
+   |
+44 |     type BlockSize: ArrayLength<u8> + 'static;
+   |                     ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:63:25
+   |
+63 |     type ParBlocksSize: ArrayLength<Block<Self>>;
+   |                         ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:69:22
+   |
+69 |     type OutputSize: ArrayLength<u8> + 'static;
+   |                      ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:82:19
+   |
+82 |     type KeySize: ArrayLength<u8> + 'static;
+   |                   ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:95:18
+   |
+95 |     type IvSize: ArrayLength<u8> + 'static;
+   |                  ^^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:133:39
+    |
+133 |             Ok(Self::new(Key::<Self>::from_slice(key)))
+    |                                       ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:162:30
+    |
+162 |                 Key::<Self>::from_slice(key),
+    |                              ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:163:29
+    |
+163 |                 Iv::<Self>::from_slice(iv),
+    |                             ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:218:55
+    |
+218 |             Ok(Self::inner_iv_init(inner, Iv::<Self>::from_slice(iv)))
+    |                                                       ^^^^^^^^^^
+
+warning: `crypto-common` (lib) generated 17 warnings
+   Compiling block-buffer v0.10.4 (src/node115-db/vendor/block-buffer-0.10.4)
+warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:9:9
+  |
+9 | pub use generic_array;
+  |         ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:14:5
+   |
+14 |     ArrayLength, GenericArray,
+   |     ^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:14:18
+   |
+14 |     ArrayLength, GenericArray,
+   |                  ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:20:29
+   |
+20 | pub type Block<BlockSize> = GenericArray<u8, BlockSize>;
+   |                             ^^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:57:16
+   |
+57 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:68:16
+   |
+68 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:86:16
+   |
+86 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:101:16
+    |
+101 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+    |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:245:16
+    |
+245 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+    |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:342:21
+    |
+342 | fn to_blocks_mut<N: ArrayLength<u8>>(data: &mut [u8]) -> (&mut [Block<N>], &mut [u8]) {
+    |                     ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:1:13
+  |
+1 | use super::{ArrayLength, Block};
+  |             ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:11:24
+   |
+11 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]);
+   |                        ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:21:24
+   |
+21 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]) {
+   |                        ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:45:24
+   |
+45 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]) {
+   |                        ^^^^^^^^^^^
+
+warning: `block-buffer` (lib) generated 14 warnings
+   Compiling memchr v2.8.4 (src/node115-db/vendor/memchr-2.8.4)
+   Compiling darling_macro v0.24.1 (src/node115-db/vendor/darling_macro-0.24.1)
+   Compiling darling v0.24.1 (src/node115-db/vendor/darling-0.24.1)
+   Compiling crc-catalog v2.5.0 (src/node115-db/vendor/crc-catalog-2.5.0)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling crc v3.4.0 (src/node115-db/vendor/crc-3.4.0)
+   Compiling serde_with_macros v3.25.0 (src/node115-db/vendor/serde_with_macros-3.25.0)
+   Compiling digest v0.10.7 (src/node115-db/vendor/digest-0.10.7)
+warning: use of deprecated crate `crypto_common::generic_array`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/lib.rs:68:25
+   |
+68 | pub use crypto_common::{generic_array, typenum, typenum::consts, Output, OutputSizeUser, Reset};
+   |                         ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:12:21
+   |
+12 |     generic_array::{ArrayLength, GenericArray},
+   |                     ^^^^^^^^^^^
+
+warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:12:34
+   |
+12 |     generic_array::{ArrayLength, GenericArray},
+   |                                  ^^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:28:14
+   |
+28 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:40:14
+   |
+40 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:61:14
+   |
+61 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:72:14
+   |
+72 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:86:14
+   |
+86 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize> + 'static,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:97:14
+   |
+97 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:108:14
+    |
+108 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize> + 'static,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:133:14
+    |
+133 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:150:14
+    |
+150 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:164:14
+    |
+164 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:117:19
+    |
+117 |         out: &mut GenericArray<u8, Self::OutputSize>,
+    |                   ^^^^^^^^^^^^
+
+warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/digest.rs:200:62
+    |
+200 |             FixedOutput::finalize_into(self, Output::<Self>::from_mut_slice(buf));
+    |                                                              ^^^^^^^^^^^^^^
+
+warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/digest.rs:209:73
+    |
+209 |             FixedOutputReset::finalize_into_reset(self, Output::<Self>::from_mut_slice(buf));
+    |                                                                         ^^^^^^^^^^^^^^
+
+warning: `digest` (lib) generated 16 warnings
+   Compiling tracing-core v0.1.36 (src/node115-db/vendor/tracing-core-0.1.36)
+   Compiling darling_macro v0.23.0 (src/node115-db/vendor/darling_macro-0.23.0)
+   Compiling smallvec v1.16.6 (src/net-utils/vendor/smallvec-1.16.6)
+   Compiling pin-project-lite v0.2.19 (src/net-utils/vendor/pin-project-lite-0.2.19)
+   Compiling cpufeatures v0.2.17 (src/node115-db/vendor/cpufeatures-0.2.17)
+   Compiling tracing v0.1.44 (src/node115-db/vendor/tracing-0.1.44)
+   Compiling sha2 v0.10.9 (src/node115-db/vendor/sha2-0.10.9)
+   Compiling nybbles v0.4.9 (src/node115-db/vendor/nybbles-0.4.9)
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha256.rs:1:29
+  |
+1 | use digest::{generic_array::GenericArray, typenum::U64};
+  |                             ^^^^^^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha256.rs:37:52
+   |
+37 | pub fn compress256(state: &mut [u32; 8], blocks: &[GenericArray<u8, U64>]) {
+   |                                                    ^^^^^^^^^^^^
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha512.rs:1:29
+  |
+1 | use digest::{generic_array::GenericArray, typenum::U128};
+  |                             ^^^^^^^^^^^^
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha512.rs:39:52
+   |
+39 | pub fn compress512(state: &mut [u64; 8], blocks: &[GenericArray<u8, U128>]) {
+   |                                                    ^^^^^^^^^^^^
+
+   Compiling darling v0.23.0 (src/node115-db/vendor/darling-0.23.0)
+   Compiling alloy-serde v2.6.1 (src/node115-db/vendor/alloy-serde-2.6.1)
+   Compiling serde_with v3.25.0 (src/node115-db/vendor/serde_with-3.25.0)
+warning: `sha2` (lib) generated 4 warnings
+   Compiling alloy-eip2124 v0.2.0 (src/node115-db/vendor/alloy-eip2124-0.2.0)
+   Compiling alloy-eip7928 v0.4.13 (src/node115-db/vendor/alloy-eip7928-0.4.13)
+   Compiling alloy-eip7702 v0.6.4 (src/node115-db/vendor/alloy-eip7702-0.6.4)
+   Compiling alloy-eip2930 v0.2.4 (src/node115-db/vendor/alloy-eip2930-0.2.4)
+   Compiling either v1.19.0 (src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling auto_impl v1.4.0 (src/node115-db/vendor/auto_impl-1.4.0)
+   Compiling alloy-eips v2.1.1 (src/node115-db/vendor/alloy-eips-2.1.1)
+   Compiling alloy-tx-macros v2.6.1 (src/node115-db/vendor/alloy-tx-macros-2.6.1)
+   Compiling alloy-trie v0.9.9 (src/node115-db/vendor/alloy-trie-0.9.9)
+   Compiling byteorder v1.5.1 (src/node115-db/vendor/byteorder-1.5.1)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> /src/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling alloy-consensus v2.1.1 (src/node115-db/vendor/alloy-consensus-2.1.1)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling jem_abi v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json/jem)
+   Compiling rethp v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json/rethp)
+   Compiling deps_alloy_serde v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json)
+warning: unused imports: `BlockBody`, `Block`, `EthereumReceipt`, `EthereumTxEnvelope`, `EthereumTypedTransaction`, `ReceiptEnvelope`, `ReceiptWithBloom`, `Recovered`, `Signed`, `TxEip1559`, `TxEip2930`, `TxEip4844Variant`, `TxEip4844WithSidecar`, `TxEip4844`, `TxEip7702`, `TxEnvelope`, and `TxLegacy`
+ --> src/cases.rs:3:19
+  |
+3 |     transaction::{Recovered, TxEip4844Variant, TxEip4844WithSidecar},
+  |                   ^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+4 |     Block, BlockBody, EthereumReceipt, EthereumTxEnvelope, EthereumTypedTransaction, Header, Receipt,
+  |     ^^^^^  ^^^^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^
+5 |     ReceiptEnvelope, ReceiptWithBloom, Signed, TxEip1559, TxEip2930, TxEip4844, TxEip7702, TxEnvelope,
+  |     ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^  ^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^
+6 |     TxLegacy,
+  |     ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Sealed`
+  --> src/cases.rs:14:61
+   |
+14 | use alloy_primitives::{Address, Bloom, Bytes, Log, LogData, Sealed, Signature, TxKind, B256, U256};
+   |                                                             ^^^^^^
+
+warning: field `1` is never read
+ --> src/tail.rs:7:27
+  |
+7 | pub struct Tail<T>(pub T, pub usize);
+  |            ----           ^^^^^^^^^
+  |            |
+  |            field in this struct
+  |
+  = help: consider removing this field
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `deps_alloy_serde` (lib) generated 3 warnings (run `cargo fix --lib -p deps_alloy_serde` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 28.23s
+warning: patch `bindgen v0.65.1 (src/node115-db/vendor/bindgen-0.65.1)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling typenum v1.20.1 (src/node115-l1-block-number-precompile/vendor/typenum-1.20.1)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling syn v2.0.119 (src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling hybrid-array v0.4.15 (src/node115-db/vendor/hybrid-array-0.4.15)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling arrayvec v0.7.9 (src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling ruint v1.21.1 (src/node115-db/vendor/ruint-1.21.1)
+   Compiling unicode-segmentation v1.13.3 (src/node115-db/vendor/unicode-segmentation-1.13.3)
+   Compiling convert_case v0.10.0 (src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:303:18
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<T>;
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<'_, T>;
+    |                                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:316:23
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:330:26
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:351:23
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:355:26
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:359:18
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<T> {
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<'_, T> {
+    |                                                       +++
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+  --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/boundary.rs:73:9
+   |
+68 | #[derive(Debug, PartialEq, Eq, Hash, Clone, Copy)]
+   |                 --------- in this derive macro expansion
+...
+73 |         condition: fn(&[&str]) -> bool,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: the address of the same function can vary between different codegen units
+   = note: furthermore, different functions could have the same address after being merged together
+   = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+   = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/pattern.rs:155:12
+    |
+ 87 | #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
+    |                              --------- in this derive macro expansion
+...
+155 |     Custom(fn(&[&str]) -> Vec<String>),
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: the address of the same function can vary between different codegen units
+    = note: furthermore, different functions could have the same address after being merged together
+    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+
+warning: `convert_case` (lib) generated 8 warnings (run `cargo fix --lib -p convert_case` to apply 6 suggestions)
+   Compiling block-buffer v0.12.1 (src/node115-db/vendor/block-buffer-0.12.1)
+   Compiling crypto-common v0.2.2 (src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2)
+   Compiling ident_case v1.0.1 (src/node115-db/vendor/ident_case-1.0.1)
+warning: use of deprecated trait `std::ascii::AsciiExt`: use inherent methods instead
+  --> /src/src/node115-db/vendor/ident_case-1.0.1/src/lib.rs:25:17
+   |
+25 | use std::ascii::AsciiExt;
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: unused import: `std::ascii::AsciiExt`
+  --> /src/src/node115-db/vendor/ident_case-1.0.1/src/lib.rs:25:5
+   |
+25 | use std::ascii::AsciiExt;
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ident_case` (lib) generated 2 warnings
+   Compiling unicode-xid v0.2.6 (src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6)
+   Compiling ruint-macro v1.2.1 (src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling strsim v0.11.1 (src/node115-db/vendor/strsim-0.11.1)
+   Compiling alloy-rlp-derive v0.3.17 (src/node115-db/vendor/alloy-rlp-derive-0.3.17)
+   Compiling derive_more-impl v2.1.1 (src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1)
+   Compiling digest v0.11.3 (src/node115-l1-block-number-precompile/vendor/digest-0.11.3)
+   Compiling keccak v0.2.2 (src/node115-db/vendor/keccak-0.2.2)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling foldhash v0.2.0 (src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0)
+warning: direct cast of function item into an integer
+   --> /src/src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0/src/seed.rs:152:35
+    |
+152 |         seed = mix(seed, func_ptr as usize as u64);
+    |                                   ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+    |                                   ++++++++++++
+
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+   Compiling hashbrown v0.17.2 (src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling sha3 v0.11.0 (src/node115-l1-block-number-precompile/vendor/sha3-0.11.0)
+   Compiling version_check v0.9.5 (src/node115-db/vendor/version_check-0.9.5)
+   Compiling generic-array v0.14.9 (src/node115-db/vendor/generic-array-0.14.9)
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+   Compiling bytes v1.12.2 (src/net-utils/vendor/bytes-1.12.2)
+warning: generic-array@0.14.9: generic-array 0.14 is deprecated; please upgrade to generic-array 1.x
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+   Compiling derive_more v2.1.1 (src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1)
+   Compiling alloy-rlp v0.3.17 (src/node115-db/vendor/alloy-rlp-0.3.17)
+warning: unexpected `cfg` condition value: `zeroize`
+  --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:80:7
+   |
+80 | #[cfg(feature = "zeroize")]
+   |       ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `more_lengths` and `serde`
+   = help: consider adding `zeroize` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `zeroize`
+  --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:94:7
+   |
+94 | #[cfg(feature = "zeroize")]
+   |       ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `more_lengths` and `serde`
+   = help: consider adding `zeroize` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:136:19
+    |
+136 |               #[cfg(relaxed_coherence)]
+    |                     ^^^^^^^^^^^^^^^^^
+...
+183 | / impl_from! {
+184 | |     1  => ::typenum::U1,
+185 | |     2  => ::typenum::U2,
+186 | |     3  => ::typenum::U3,
+...   |
+215 | |     32 => ::typenum::U32
+216 | | }
+    | |_- in this macro invocation
+    |
+    = help: expected names are: `docsrs`, `feature`, `ga_is_deprecated`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:158:23
+    |
+158 |               #[cfg(not(relaxed_coherence))]
+    |                         ^^^^^^^^^^^^^^^^^
+...
+183 | / impl_from! {
+184 | |     1  => ::typenum::U1,
+185 | |     2  => ::typenum::U2,
+186 | |     3  => ::typenum::U3,
+...   |
+215 | |     32 => ::typenum::U32
+216 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:136:19
+    |
+136 |               #[cfg(relaxed_coherence)]
+    |                     ^^^^^^^^^^^^^^^^^
+...
+219 | / impl_from! {
+220 | |     33 => ::typenum::U33,
+221 | |     34 => ::typenum::U34,
+222 | |     35 => ::typenum::U35,
+...   |
+268 | |     1024 => ::typenum::U1024
+269 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:158:23
+    |
+158 |               #[cfg(not(relaxed_coherence))]
+    |                         ^^^^^^^^^^^^^^^^^
+...
+219 | / impl_from! {
+220 | |     33 => ::typenum::U33,
+221 | |     34 => ::typenum::U34,
+222 | |     35 => ::typenum::U35,
+...   |
+268 | |     1024 => ::typenum::U1024
+269 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:239:33
+    |
+239 |     pub unsafe fn iter_position(&mut self) -> (slice::IterMut<T>, &mut usize) {
+    |                                 ^^^^^^^^^      ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^ the same lifetime is elided here
+    |                                 |              |
+    |                                 |              the same lifetime is hidden here
+    |                                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+239 |     pub unsafe fn iter_position(&mut self) -> (slice::IterMut<'_, T>, &mut usize) {
+    |                                                               +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:294:33
+    |
+294 |     pub unsafe fn iter_position(&mut self) -> (slice::Iter<T>, &mut usize) {
+    |                                 ^^^^^^^^^      ^^^^^^^^^^^^^^  ^^^^^^^^^^ the same lifetime is elided here
+    |                                 |              |
+    |                                 |              the same lifetime is hidden here
+    |                                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+294 |     pub unsafe fn iter_position(&mut self) -> (slice::Iter<'_, T>, &mut usize) {
+    |                                                            +++
+
+warning: `generic-array` (lib) generated 8 warnings (run `cargo fix --lib -p generic-array` to apply 2 suggestions)
+   Compiling darling_core v0.24.1 (src/node115-db/vendor/darling_core-0.24.1)
+   Compiling alloy-primitives v1.7.3 (src/node115-db/vendor/alloy-primitives-1.7.3)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling once_cell v1.21.4 (src/node115-db/vendor/once_cell-1.21.4)
+   Compiling serde_json v1.0.157 (src/node115-db/vendor/serde_json-1.0.157)
+   Compiling darling_core v0.23.0 (src/node115-db/vendor/darling_core-0.23.0)
+   Compiling crypto-common v0.1.6 (src/node115-db/vendor/crypto-common-0.1.6)
+warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:18:9
+   |
+18 | pub use generic_array;
+   |         ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:22:40
+   |
+22 | use generic_array::{typenum::Unsigned, ArrayLength, GenericArray};
+   |                                        ^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:22:53
+   |
+22 | use generic_array::{typenum::Unsigned, ArrayLength, GenericArray};
+   |                                                     ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:27:21
+   |
+27 | pub type Block<B> = GenericArray<u8, <B as BlockSizeUser>::BlockSize>;
+   |                     ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:30:25
+   |
+30 | pub type ParBlocks<T> = GenericArray<Block<T>, <T as ParBlocksSizeUser>::ParBlocksSize>;
+   |                         ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:33:22
+   |
+33 | pub type Output<T> = GenericArray<u8, <T as OutputSizeUser>::OutputSize>;
+   |                      ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:36:19
+   |
+36 | pub type Key<B> = GenericArray<u8, <B as KeySizeUser>::KeySize>;
+   |                   ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:39:18
+   |
+39 | pub type Iv<B> = GenericArray<u8, <B as IvSizeUser>::IvSize>;
+   |                  ^^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:44:21
+   |
+44 |     type BlockSize: ArrayLength<u8> + 'static;
+   |                     ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:63:25
+   |
+63 |     type ParBlocksSize: ArrayLength<Block<Self>>;
+   |                         ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:69:22
+   |
+69 |     type OutputSize: ArrayLength<u8> + 'static;
+   |                      ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:82:19
+   |
+82 |     type KeySize: ArrayLength<u8> + 'static;
+   |                   ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:95:18
+   |
+95 |     type IvSize: ArrayLength<u8> + 'static;
+   |                  ^^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:133:39
+    |
+133 |             Ok(Self::new(Key::<Self>::from_slice(key)))
+    |                                       ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:162:30
+    |
+162 |                 Key::<Self>::from_slice(key),
+    |                              ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:163:29
+    |
+163 |                 Iv::<Self>::from_slice(iv),
+    |                             ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:218:55
+    |
+218 |             Ok(Self::inner_iv_init(inner, Iv::<Self>::from_slice(iv)))
+    |                                                       ^^^^^^^^^^
+
+warning: `crypto-common` (lib) generated 17 warnings
+   Compiling block-buffer v0.10.4 (src/node115-db/vendor/block-buffer-0.10.4)
+warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:9:9
+  |
+9 | pub use generic_array;
+  |         ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:14:5
+   |
+14 |     ArrayLength, GenericArray,
+   |     ^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:14:18
+   |
+14 |     ArrayLength, GenericArray,
+   |                  ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:20:29
+   |
+20 | pub type Block<BlockSize> = GenericArray<u8, BlockSize>;
+   |                             ^^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:57:16
+   |
+57 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:68:16
+   |
+68 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:86:16
+   |
+86 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:101:16
+    |
+101 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+    |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:245:16
+    |
+245 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+    |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:342:21
+    |
+342 | fn to_blocks_mut<N: ArrayLength<u8>>(data: &mut [u8]) -> (&mut [Block<N>], &mut [u8]) {
+    |                     ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:1:13
+  |
+1 | use super::{ArrayLength, Block};
+  |             ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:11:24
+   |
+11 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]);
+   |                        ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:21:24
+   |
+21 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]) {
+   |                        ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:45:24
+   |
+45 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]) {
+   |                        ^^^^^^^^^^^
+
+   Compiling darling_macro v0.24.1 (src/node115-db/vendor/darling_macro-0.24.1)
+warning: `block-buffer` (lib) generated 14 warnings
+   Compiling crc-catalog v2.5.0 (src/node115-db/vendor/crc-catalog-2.5.0)
+   Compiling memchr v2.8.4 (src/node115-db/vendor/memchr-2.8.4)
+   Compiling darling v0.24.1 (src/node115-db/vendor/darling-0.24.1)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling serde_with_macros v3.25.0 (src/node115-db/vendor/serde_with_macros-3.25.0)
+   Compiling crc v3.4.0 (src/node115-db/vendor/crc-3.4.0)
+   Compiling digest v0.10.7 (src/node115-db/vendor/digest-0.10.7)
+warning: use of deprecated crate `crypto_common::generic_array`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/lib.rs:68:25
+   |
+68 | pub use crypto_common::{generic_array, typenum, typenum::consts, Output, OutputSizeUser, Reset};
+   |                         ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:12:21
+   |
+12 |     generic_array::{ArrayLength, GenericArray},
+   |                     ^^^^^^^^^^^
+
+warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:12:34
+   |
+12 |     generic_array::{ArrayLength, GenericArray},
+   |                                  ^^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:28:14
+   |
+28 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:40:14
+   |
+40 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:61:14
+   |
+61 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:72:14
+   |
+72 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:86:14
+   |
+86 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize> + 'static,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:97:14
+   |
+97 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:108:14
+    |
+108 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize> + 'static,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:133:14
+    |
+133 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:150:14
+    |
+150 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:164:14
+    |
+164 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:117:19
+    |
+117 |         out: &mut GenericArray<u8, Self::OutputSize>,
+    |                   ^^^^^^^^^^^^
+
+warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/digest.rs:200:62
+    |
+200 |             FixedOutput::finalize_into(self, Output::<Self>::from_mut_slice(buf));
+    |                                                              ^^^^^^^^^^^^^^
+
+warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/digest.rs:209:73
+    |
+209 |             FixedOutputReset::finalize_into_reset(self, Output::<Self>::from_mut_slice(buf));
+    |                                                                         ^^^^^^^^^^^^^^
+
+warning: `digest` (lib) generated 16 warnings
+   Compiling tracing-core v0.1.36 (src/node115-db/vendor/tracing-core-0.1.36)
+   Compiling darling_macro v0.23.0 (src/node115-db/vendor/darling_macro-0.23.0)
+   Compiling smallvec v1.16.6 (src/net-utils/vendor/smallvec-1.16.6)
+   Compiling cpufeatures v0.2.17 (src/node115-db/vendor/cpufeatures-0.2.17)
+   Compiling pin-project-lite v0.2.19 (src/net-utils/vendor/pin-project-lite-0.2.19)
+   Compiling tracing v0.1.44 (src/node115-db/vendor/tracing-0.1.44)
+   Compiling nybbles v0.4.9 (src/node115-db/vendor/nybbles-0.4.9)
+   Compiling sha2 v0.10.9 (src/node115-db/vendor/sha2-0.10.9)
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha256.rs:1:29
+  |
+1 | use digest::{generic_array::GenericArray, typenum::U64};
+  |                             ^^^^^^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha256.rs:37:52
+   |
+37 | pub fn compress256(state: &mut [u32; 8], blocks: &[GenericArray<u8, U64>]) {
+   |                                                    ^^^^^^^^^^^^
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha512.rs:1:29
+  |
+1 | use digest::{generic_array::GenericArray, typenum::U128};
+  |                             ^^^^^^^^^^^^
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha512.rs:39:52
+   |
+39 | pub fn compress512(state: &mut [u64; 8], blocks: &[GenericArray<u8, U128>]) {
+   |                                                    ^^^^^^^^^^^^
+
+   Compiling darling v0.23.0 (src/node115-db/vendor/darling-0.23.0)
+   Compiling alloy-eip2124 v0.2.0 (src/node115-db/vendor/alloy-eip2124-0.2.0)
+   Compiling serde_with v3.25.0 (src/node115-db/vendor/serde_with-3.25.0)
+warning: `sha2` (lib) generated 4 warnings
+   Compiling alloy-serde v2.6.1 (src/node115-db/vendor/alloy-serde-2.6.1)
+   Compiling alloy-eip7928 v0.4.13 (src/node115-db/vendor/alloy-eip7928-0.4.13)
+   Compiling alloy-eip7702 v0.6.4 (src/node115-db/vendor/alloy-eip7702-0.6.4)
+   Compiling alloy-eip2930 v0.2.4 (src/node115-db/vendor/alloy-eip2930-0.2.4)
+   Compiling either v1.19.0 (src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling auto_impl v1.4.0 (src/node115-db/vendor/auto_impl-1.4.0)
+   Compiling alloy-trie v0.9.9 (src/node115-db/vendor/alloy-trie-0.9.9)
+   Compiling alloy-eips v2.1.1 (src/node115-db/vendor/alloy-eips-2.1.1)
+   Compiling alloy-tx-macros v2.6.1 (src/node115-db/vendor/alloy-tx-macros-2.6.1)
+   Compiling byteorder v1.5.1 (src/node115-db/vendor/byteorder-1.5.1)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+   Compiling alloy-consensus v2.1.1 (src/node115-db/vendor/alloy-consensus-2.1.1)
+warning: struct `MarkerWriteError` is never constructed
+   --> /src/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling jem_abi v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json/jem)
+   Compiling rethp v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json/rethp)
+   Compiling deps_alloy_serde v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json)
+warning: field `1` is never read
+ --> src/tail.rs:7:27
+  |
+7 | pub struct Tail<T>(pub T, pub usize);
+  |            ----           ^^^^^^^^^
+  |            |
+  |            field in this struct
+  |
+  = help: consider removing this field
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `deps_alloy_serde` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 55.60s
+$ bash research/work-items/RE-002-i11389-reth115-tx-signed-json/build.sh $TMPDIR/pk/b
+rustc 1.95.0 (59807616e 2026-04-14)
+warning: patch `bindgen v0.65.1 (src/node115-db/vendor/bindgen-0.65.1)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling typenum v1.20.1 (src/node115-l1-block-number-precompile/vendor/typenum-1.20.1)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling syn v2.0.119 (src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling hybrid-array v0.4.15 (src/node115-db/vendor/hybrid-array-0.4.15)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling arrayvec v0.7.9 (src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling ruint v1.21.1 (src/node115-db/vendor/ruint-1.21.1)
+   Compiling unicode-segmentation v1.13.3 (src/node115-db/vendor/unicode-segmentation-1.13.3)
+   Compiling convert_case v0.10.0 (src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:303:18
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<T>;
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<'_, T>;
+    |                                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:316:23
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:330:26
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:351:23
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:355:26
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:359:18
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<T> {
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<'_, T> {
+    |                                                       +++
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+  --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/boundary.rs:73:9
+   |
+68 | #[derive(Debug, PartialEq, Eq, Hash, Clone, Copy)]
+   |                 --------- in this derive macro expansion
+...
+73 |         condition: fn(&[&str]) -> bool,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: the address of the same function can vary between different codegen units
+   = note: furthermore, different functions could have the same address after being merged together
+   = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+   = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/pattern.rs:155:12
+    |
+ 87 | #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
+    |                              --------- in this derive macro expansion
+...
+155 |     Custom(fn(&[&str]) -> Vec<String>),
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: the address of the same function can vary between different codegen units
+    = note: furthermore, different functions could have the same address after being merged together
+    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+
+warning: `convert_case` (lib) generated 8 warnings (run `cargo fix --lib -p convert_case` to apply 6 suggestions)
+   Compiling crypto-common v0.2.2 (src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling block-buffer v0.12.1 (src/node115-db/vendor/block-buffer-0.12.1)
+   Compiling ruint-macro v1.2.1 (src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1)
+   Compiling alloy-rlp-derive v0.3.17 (src/node115-db/vendor/alloy-rlp-derive-0.3.17)
+   Compiling unicode-xid v0.2.6 (src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6)
+   Compiling ident_case v1.0.1 (src/node115-db/vendor/ident_case-1.0.1)
+warning: use of deprecated trait `std::ascii::AsciiExt`: use inherent methods instead
+  --> /src/src/node115-db/vendor/ident_case-1.0.1/src/lib.rs:25:17
+   |
+25 | use std::ascii::AsciiExt;
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: unused import: `std::ascii::AsciiExt`
+  --> /src/src/node115-db/vendor/ident_case-1.0.1/src/lib.rs:25:5
+   |
+25 | use std::ascii::AsciiExt;
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ident_case` (lib) generated 2 warnings
+   Compiling strsim v0.11.1 (src/node115-db/vendor/strsim-0.11.1)
+   Compiling derive_more-impl v2.1.1 (src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1)
+   Compiling digest v0.11.3 (src/node115-l1-block-number-precompile/vendor/digest-0.11.3)
+   Compiling keccak v0.2.2 (src/node115-db/vendor/keccak-0.2.2)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling foldhash v0.2.0 (src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0)
+warning: direct cast of function item into an integer
+   --> /src/src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0/src/seed.rs:152:35
+    |
+152 |         seed = mix(seed, func_ptr as usize as u64);
+    |                                   ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+    |                                   ++++++++++++
+
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+   Compiling hashbrown v0.17.2 (src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling sha3 v0.11.0 (src/node115-l1-block-number-precompile/vendor/sha3-0.11.0)
+   Compiling bytes v1.12.2 (src/net-utils/vendor/bytes-1.12.2)
+   Compiling version_check v0.9.5 (src/node115-db/vendor/version_check-0.9.5)
+   Compiling generic-array v0.14.9 (src/node115-db/vendor/generic-array-0.14.9)
+   Compiling alloy-rlp v0.3.17 (src/node115-db/vendor/alloy-rlp-0.3.17)
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+warning: generic-array@0.14.9: generic-array 0.14 is deprecated; please upgrade to generic-array 1.x
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+   Compiling derive_more v2.1.1 (src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1)
+   Compiling alloy-primitives v1.7.3 (src/node115-db/vendor/alloy-primitives-1.7.3)
+warning: unexpected `cfg` condition value: `zeroize`
+  --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:80:7
+   |
+80 | #[cfg(feature = "zeroize")]
+   |       ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `more_lengths` and `serde`
+   = help: consider adding `zeroize` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `zeroize`
+  --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:94:7
+   |
+94 | #[cfg(feature = "zeroize")]
+   |       ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `more_lengths` and `serde`
+   = help: consider adding `zeroize` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:136:19
+    |
+136 |               #[cfg(relaxed_coherence)]
+    |                     ^^^^^^^^^^^^^^^^^
+...
+183 | / impl_from! {
+184 | |     1  => ::typenum::U1,
+185 | |     2  => ::typenum::U2,
+186 | |     3  => ::typenum::U3,
+...   |
+215 | |     32 => ::typenum::U32
+216 | | }
+    | |_- in this macro invocation
+    |
+    = help: expected names are: `docsrs`, `feature`, `ga_is_deprecated`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:158:23
+    |
+158 |               #[cfg(not(relaxed_coherence))]
+    |                         ^^^^^^^^^^^^^^^^^
+...
+183 | / impl_from! {
+184 | |     1  => ::typenum::U1,
+185 | |     2  => ::typenum::U2,
+186 | |     3  => ::typenum::U3,
+...   |
+215 | |     32 => ::typenum::U32
+216 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:136:19
+    |
+136 |               #[cfg(relaxed_coherence)]
+    |                     ^^^^^^^^^^^^^^^^^
+...
+219 | / impl_from! {
+220 | |     33 => ::typenum::U33,
+221 | |     34 => ::typenum::U34,
+222 | |     35 => ::typenum::U35,
+...   |
+268 | |     1024 => ::typenum::U1024
+269 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:158:23
+    |
+158 |               #[cfg(not(relaxed_coherence))]
+    |                         ^^^^^^^^^^^^^^^^^
+...
+219 | / impl_from! {
+220 | |     33 => ::typenum::U33,
+221 | |     34 => ::typenum::U34,
+222 | |     35 => ::typenum::U35,
+...   |
+268 | |     1024 => ::typenum::U1024
+269 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:239:33
+    |
+239 |     pub unsafe fn iter_position(&mut self) -> (slice::IterMut<T>, &mut usize) {
+    |                                 ^^^^^^^^^      ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^ the same lifetime is elided here
+    |                                 |              |
+    |                                 |              the same lifetime is hidden here
+    |                                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+239 |     pub unsafe fn iter_position(&mut self) -> (slice::IterMut<'_, T>, &mut usize) {
+    |                                                               +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:294:33
+    |
+294 |     pub unsafe fn iter_position(&mut self) -> (slice::Iter<T>, &mut usize) {
+    |                                 ^^^^^^^^^      ^^^^^^^^^^^^^^  ^^^^^^^^^^ the same lifetime is elided here
+    |                                 |              |
+    |                                 |              the same lifetime is hidden here
+    |                                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+294 |     pub unsafe fn iter_position(&mut self) -> (slice::Iter<'_, T>, &mut usize) {
+    |                                                            +++
+
+warning: `generic-array` (lib) generated 8 warnings (run `cargo fix --lib -p generic-array` to apply 2 suggestions)
+   Compiling darling_core v0.24.1 (src/node115-db/vendor/darling_core-0.24.1)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling once_cell v1.21.4 (src/node115-db/vendor/once_cell-1.21.4)
+   Compiling serde_json v1.0.157 (src/node115-db/vendor/serde_json-1.0.157)
+   Compiling block-buffer v0.10.4 (src/node115-db/vendor/block-buffer-0.10.4)
+warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:9:9
+  |
+9 | pub use generic_array;
+  |         ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:14:5
+   |
+14 |     ArrayLength, GenericArray,
+   |     ^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:14:18
+   |
+14 |     ArrayLength, GenericArray,
+   |                  ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:20:29
+   |
+20 | pub type Block<BlockSize> = GenericArray<u8, BlockSize>;
+   |                             ^^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:57:16
+   |
+57 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:68:16
+   |
+68 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:86:16
+   |
+86 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:101:16
+    |
+101 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+    |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:245:16
+    |
+245 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+    |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:342:21
+    |
+342 | fn to_blocks_mut<N: ArrayLength<u8>>(data: &mut [u8]) -> (&mut [Block<N>], &mut [u8]) {
+    |                     ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:1:13
+  |
+1 | use super::{ArrayLength, Block};
+  |             ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:11:24
+   |
+11 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]);
+   |                        ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:21:24
+   |
+21 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]) {
+   |                        ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:45:24
+   |
+45 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]) {
+   |                        ^^^^^^^^^^^
+
+warning: `block-buffer` (lib) generated 14 warnings
+   Compiling crypto-common v0.1.6 (src/node115-db/vendor/crypto-common-0.1.6)
+warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:18:9
+   |
+18 | pub use generic_array;
+   |         ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:22:40
+   |
+22 | use generic_array::{typenum::Unsigned, ArrayLength, GenericArray};
+   |                                        ^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:22:53
+   |
+22 | use generic_array::{typenum::Unsigned, ArrayLength, GenericArray};
+   |                                                     ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:27:21
+   |
+27 | pub type Block<B> = GenericArray<u8, <B as BlockSizeUser>::BlockSize>;
+   |                     ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:30:25
+   |
+30 | pub type ParBlocks<T> = GenericArray<Block<T>, <T as ParBlocksSizeUser>::ParBlocksSize>;
+   |                         ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:33:22
+   |
+33 | pub type Output<T> = GenericArray<u8, <T as OutputSizeUser>::OutputSize>;
+   |                      ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:36:19
+   |
+36 | pub type Key<B> = GenericArray<u8, <B as KeySizeUser>::KeySize>;
+   |                   ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:39:18
+   |
+39 | pub type Iv<B> = GenericArray<u8, <B as IvSizeUser>::IvSize>;
+   |                  ^^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:44:21
+   |
+44 |     type BlockSize: ArrayLength<u8> + 'static;
+   |                     ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:63:25
+   |
+63 |     type ParBlocksSize: ArrayLength<Block<Self>>;
+   |                         ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:69:22
+   |
+69 |     type OutputSize: ArrayLength<u8> + 'static;
+   |                      ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:82:19
+   |
+82 |     type KeySize: ArrayLength<u8> + 'static;
+   |                   ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:95:18
+   |
+95 |     type IvSize: ArrayLength<u8> + 'static;
+   |                  ^^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:133:39
+    |
+133 |             Ok(Self::new(Key::<Self>::from_slice(key)))
+    |                                       ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:162:30
+    |
+162 |                 Key::<Self>::from_slice(key),
+    |                              ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:163:29
+    |
+163 |                 Iv::<Self>::from_slice(iv),
+    |                             ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:218:55
+    |
+218 |             Ok(Self::inner_iv_init(inner, Iv::<Self>::from_slice(iv)))
+    |                                                       ^^^^^^^^^^
+
+warning: `crypto-common` (lib) generated 17 warnings
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling darling_core v0.23.0 (src/node115-db/vendor/darling_core-0.23.0)
+   Compiling crc-catalog v2.5.0 (src/node115-db/vendor/crc-catalog-2.5.0)
+   Compiling memchr v2.8.4 (src/node115-db/vendor/memchr-2.8.4)
+   Compiling darling_macro v0.24.1 (src/node115-db/vendor/darling_macro-0.24.1)
+   Compiling darling v0.24.1 (src/node115-db/vendor/darling-0.24.1)
+   Compiling serde_with_macros v3.25.0 (src/node115-db/vendor/serde_with_macros-3.25.0)
+   Compiling crc v3.4.0 (src/node115-db/vendor/crc-3.4.0)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling digest v0.10.7 (src/node115-db/vendor/digest-0.10.7)
+warning: use of deprecated crate `crypto_common::generic_array`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/lib.rs:68:25
+   |
+68 | pub use crypto_common::{generic_array, typenum, typenum::consts, Output, OutputSizeUser, Reset};
+   |                         ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:12:21
+   |
+12 |     generic_array::{ArrayLength, GenericArray},
+   |                     ^^^^^^^^^^^
+
+warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:12:34
+   |
+12 |     generic_array::{ArrayLength, GenericArray},
+   |                                  ^^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:28:14
+   |
+28 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:40:14
+   |
+40 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:61:14
+   |
+61 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:72:14
+   |
+72 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:86:14
+   |
+86 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize> + 'static,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:97:14
+   |
+97 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:108:14
+    |
+108 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize> + 'static,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:133:14
+    |
+133 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:150:14
+    |
+150 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:164:14
+    |
+164 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:117:19
+    |
+117 |         out: &mut GenericArray<u8, Self::OutputSize>,
+    |                   ^^^^^^^^^^^^
+
+warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/digest.rs:200:62
+    |
+200 |             FixedOutput::finalize_into(self, Output::<Self>::from_mut_slice(buf));
+    |                                                              ^^^^^^^^^^^^^^
+
+warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/digest.rs:209:73
+    |
+209 |             FixedOutputReset::finalize_into_reset(self, Output::<Self>::from_mut_slice(buf));
+    |                                                                         ^^^^^^^^^^^^^^
+
+warning: `digest` (lib) generated 16 warnings
+   Compiling tracing-core v0.1.36 (src/node115-db/vendor/tracing-core-0.1.36)
+   Compiling darling_macro v0.23.0 (src/node115-db/vendor/darling_macro-0.23.0)
+   Compiling smallvec v1.16.6 (src/net-utils/vendor/smallvec-1.16.6)
+   Compiling pin-project-lite v0.2.19 (src/net-utils/vendor/pin-project-lite-0.2.19)
+   Compiling cpufeatures v0.2.17 (src/node115-db/vendor/cpufeatures-0.2.17)
+   Compiling darling v0.23.0 (src/node115-db/vendor/darling-0.23.0)
+   Compiling sha2 v0.10.9 (src/node115-db/vendor/sha2-0.10.9)
+   Compiling tracing v0.1.44 (src/node115-db/vendor/tracing-0.1.44)
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha256.rs:1:29
+  |
+1 | use digest::{generic_array::GenericArray, typenum::U64};
+  |                             ^^^^^^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha256.rs:37:52
+   |
+37 | pub fn compress256(state: &mut [u32; 8], blocks: &[GenericArray<u8, U64>]) {
+   |                                                    ^^^^^^^^^^^^
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha512.rs:1:29
+  |
+1 | use digest::{generic_array::GenericArray, typenum::U128};
+  |                             ^^^^^^^^^^^^
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha512.rs:39:52
+   |
+39 | pub fn compress512(state: &mut [u64; 8], blocks: &[GenericArray<u8, U128>]) {
+   |                                                    ^^^^^^^^^^^^
+
+   Compiling nybbles v0.4.9 (src/node115-db/vendor/nybbles-0.4.9)
+   Compiling alloy-serde v2.6.1 (src/node115-db/vendor/alloy-serde-2.6.1)
+   Compiling alloy-eip2124 v0.2.0 (src/node115-db/vendor/alloy-eip2124-0.2.0)
+warning: `sha2` (lib) generated 4 warnings
+   Compiling serde_with v3.25.0 (src/node115-db/vendor/serde_with-3.25.0)
+   Compiling alloy-eip7928 v0.4.13 (src/node115-db/vendor/alloy-eip7928-0.4.13)
+   Compiling alloy-eip7702 v0.6.4 (src/node115-db/vendor/alloy-eip7702-0.6.4)
+   Compiling alloy-eip2930 v0.2.4 (src/node115-db/vendor/alloy-eip2930-0.2.4)
+   Compiling either v1.19.0 (src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling auto_impl v1.4.0 (src/node115-db/vendor/auto_impl-1.4.0)
+   Compiling alloy-eips v2.1.1 (src/node115-db/vendor/alloy-eips-2.1.1)
+   Compiling alloy-trie v0.9.9 (src/node115-db/vendor/alloy-trie-0.9.9)
+   Compiling alloy-tx-macros v2.6.1 (src/node115-db/vendor/alloy-tx-macros-2.6.1)
+   Compiling byteorder v1.5.1 (src/node115-db/vendor/byteorder-1.5.1)
+   Compiling alloy-consensus v2.1.1 (src/node115-db/vendor/alloy-consensus-2.1.1)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> /src/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling jem_abi v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json/jem)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+warning: `rmp` (lib) generated 1 warning
+   Compiling rethp v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json/rethp)
+   Compiling deps_alloy_serde v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json)
+warning: unused imports: `BlockBody`, `Block`, `EthereumReceipt`, `EthereumTxEnvelope`, `EthereumTypedTransaction`, `ReceiptEnvelope`, `ReceiptWithBloom`, `Recovered`, `Signed`, `TxEip1559`, `TxEip2930`, `TxEip4844Variant`, `TxEip4844WithSidecar`, `TxEip4844`, `TxEip7702`, `TxEnvelope`, and `TxLegacy`
+ --> src/cases.rs:3:19
+  |
+3 |     transaction::{Recovered, TxEip4844Variant, TxEip4844WithSidecar},
+  |                   ^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+4 |     Block, BlockBody, EthereumReceipt, EthereumTxEnvelope, EthereumTypedTransaction, Header, Receipt,
+  |     ^^^^^  ^^^^^^^^^  ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^
+5 |     ReceiptEnvelope, ReceiptWithBloom, Signed, TxEip1559, TxEip2930, TxEip4844, TxEip7702, TxEnvelope,
+  |     ^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^  ^^^^^^  ^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^  ^^^^^^^^^^
+6 |     TxLegacy,
+  |     ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Sealed`
+  --> src/cases.rs:14:61
+   |
+14 | use alloy_primitives::{Address, Bloom, Bytes, Log, LogData, Sealed, Signature, TxKind, B256, U256};
+   |                                                             ^^^^^^
+
+warning: field `1` is never read
+ --> src/tail.rs:7:27
+  |
+7 | pub struct Tail<T>(pub T, pub usize);
+  |            ----           ^^^^^^^^^
+  |            |
+  |            field in this struct
+  |
+  = help: consider removing this field
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `deps_alloy_serde` (lib) generated 3 warnings (run `cargo fix --lib -p deps_alloy_serde` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 30.99s
+warning: patch `bindgen v0.65.1 (src/node115-db/vendor/bindgen-0.65.1)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling typenum v1.20.1 (src/node115-l1-block-number-precompile/vendor/typenum-1.20.1)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling syn v2.0.119 (src/node115-l1-block-number-precompile/vendor/syn-2.0.119)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling cfg-if v1.0.5 (src/net-utils/vendor/cfg-if-1.0.5)
+   Compiling hybrid-array v0.4.15 (src/node115-db/vendor/hybrid-array-0.4.15)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling unicode-segmentation v1.13.3 (src/node115-db/vendor/unicode-segmentation-1.13.3)
+   Compiling ruint v1.21.1 (src/node115-db/vendor/ruint-1.21.1)
+   Compiling arrayvec v0.7.9 (src/hl-node/vendor/arrayvec-0.7.9)
+   Compiling convert_case v0.10.0 (src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:303:18
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<T>;
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+303 |     fn from_case(&self, case: Case) -> StateConverter<'_, T>;
+    |                                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:316:23
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+316 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:330:26
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T>;
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+330 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T>;
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:351:23
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                       ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                       |
+    |                       the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+351 |     fn set_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:355:26
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<T> {
+    |                          ^^^^^                      ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+355 |     fn remove_boundaries(&self, bs: &[Boundary]) -> StateConverter<'_, T> {
+    |                                                                    +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/lib.rs:359:18
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<T> {
+    |                  ^^^^^                 ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+359 |     fn from_case(&self, case: Case) -> StateConverter<'_, T> {
+    |                                                       +++
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+  --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/boundary.rs:73:9
+   |
+68 | #[derive(Debug, PartialEq, Eq, Hash, Clone, Copy)]
+   |                 --------- in this derive macro expansion
+...
+73 |         condition: fn(&[&str]) -> bool,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: the address of the same function can vary between different codegen units
+   = note: furthermore, different functions could have the same address after being merged together
+   = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+   = note: `#[warn(unpredictable_function_pointer_comparisons)]` on by default
+
+warning: function pointer comparisons do not produce meaningful results since their addresses are not guaranteed to be unique
+   --> /src/src/node115-l1-block-number-precompile/vendor/convert_case-0.10.0/src/pattern.rs:155:12
+    |
+ 87 | #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
+    |                              --------- in this derive macro expansion
+...
+155 |     Custom(fn(&[&str]) -> Vec<String>),
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: the address of the same function can vary between different codegen units
+    = note: furthermore, different functions could have the same address after being merged together
+    = note: for more information visit <https://doc.rust-lang.org/nightly/core/ptr/fn.fn_addr_eq.html>
+
+warning: `convert_case` (lib) generated 8 warnings (run `cargo fix --lib -p convert_case` to apply 6 suggestions)
+   Compiling block-buffer v0.12.1 (src/node115-db/vendor/block-buffer-0.12.1)
+   Compiling crypto-common v0.2.2 (src/node115-l1-block-number-precompile/vendor/crypto-common-0.2.2)
+   Compiling unicode-xid v0.2.6 (src/node115-l1-block-number-precompile/vendor/unicode-xid-0.2.6)
+   Compiling strsim v0.11.1 (src/node115-db/vendor/strsim-0.11.1)
+   Compiling ident_case v1.0.1 (src/node115-db/vendor/ident_case-1.0.1)
+warning: use of deprecated trait `std::ascii::AsciiExt`: use inherent methods instead
+  --> /src/src/node115-db/vendor/ident_case-1.0.1/src/lib.rs:25:17
+   |
+25 | use std::ascii::AsciiExt;
+   |                 ^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+   Compiling alloy-rlp-derive v0.3.17 (src/node115-db/vendor/alloy-rlp-derive-0.3.17)
+warning: unused import: `std::ascii::AsciiExt`
+  --> /src/src/node115-db/vendor/ident_case-1.0.1/src/lib.rs:25:5
+   |
+25 | use std::ascii::AsciiExt;
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `ident_case` (lib) generated 2 warnings
+   Compiling ruint-macro v1.2.1 (src/node115-l1-block-number-precompile/vendor/ruint-macro-1.2.1)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling derive_more-impl v2.1.1 (src/node115-l1-block-number-precompile/vendor/derive_more-impl-2.1.1)
+   Compiling digest v0.11.3 (src/node115-l1-block-number-precompile/vendor/digest-0.11.3)
+   Compiling keccak v0.2.2 (src/node115-db/vendor/keccak-0.2.2)
+   Compiling cpufeatures v0.3.1 (src/node115-db/vendor/cpufeatures-0.3.1)
+   Compiling foldhash v0.2.0 (src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0)
+warning: direct cast of function item into an integer
+   --> /src/src/node115-transient-rollback-branches/physical/vendor/foldhash-0.2.0/src/seed.rs:152:35
+    |
+152 |         seed = mix(seed, func_ptr as usize as u64);
+    |                                   ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+152 |         seed = mix(seed, func_ptr as *const () as usize as u64);
+    |                                   ++++++++++++
+
+warning: `foldhash` (lib) generated 1 warning (run `cargo fix --lib -p foldhash` to apply 1 suggestion)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling hashbrown v0.17.2 (src/node115-transient-rollback-branches/physical/vendor/hashbrown-0.17.2)
+   Compiling const-hex v1.20.0 (src/node115-db/vendor/const-hex-1.20.0)
+   Compiling sha3 v0.11.0 (src/node115-l1-block-number-precompile/vendor/sha3-0.11.0)
+   Compiling version_check v0.9.5 (src/node115-db/vendor/version_check-0.9.5)
+   Compiling generic-array v0.14.9 (src/node115-db/vendor/generic-array-0.14.9)
+   Compiling thiserror v2.0.21 (src/node115-db/vendor/thiserror-2.0.21)
+   Compiling bytes v1.12.2 (src/net-utils/vendor/bytes-1.12.2)
+warning: generic-array@0.14.9: generic-array 0.14 is deprecated; please upgrade to generic-array 1.x
+   Compiling thiserror-impl v2.0.21 (src/node115-db/vendor/thiserror-impl-2.0.21)
+   Compiling alloy-rlp v0.3.17 (src/node115-db/vendor/alloy-rlp-0.3.17)
+   Compiling derive_more v2.1.1 (src/node115-l1-block-number-precompile/vendor/derive_more-2.1.1)
+warning: unexpected `cfg` condition value: `zeroize`
+  --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:80:7
+   |
+80 | #[cfg(feature = "zeroize")]
+   |       ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `more_lengths` and `serde`
+   = help: consider adding `zeroize` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `zeroize`
+  --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:94:7
+   |
+94 | #[cfg(feature = "zeroize")]
+   |       ^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `more_lengths` and `serde`
+   = help: consider adding `zeroize` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:136:19
+    |
+136 |               #[cfg(relaxed_coherence)]
+    |                     ^^^^^^^^^^^^^^^^^
+...
+183 | / impl_from! {
+184 | |     1  => ::typenum::U1,
+185 | |     2  => ::typenum::U2,
+186 | |     3  => ::typenum::U3,
+...   |
+215 | |     32 => ::typenum::U32
+216 | | }
+    | |_- in this macro invocation
+    |
+    = help: expected names are: `docsrs`, `feature`, `ga_is_deprecated`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:158:23
+    |
+158 |               #[cfg(not(relaxed_coherence))]
+    |                         ^^^^^^^^^^^^^^^^^
+...
+183 | / impl_from! {
+184 | |     1  => ::typenum::U1,
+185 | |     2  => ::typenum::U2,
+186 | |     3  => ::typenum::U3,
+...   |
+215 | |     32 => ::typenum::U32
+216 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:136:19
+    |
+136 |               #[cfg(relaxed_coherence)]
+    |                     ^^^^^^^^^^^^^^^^^
+...
+219 | / impl_from! {
+220 | |     33 => ::typenum::U33,
+221 | |     34 => ::typenum::U34,
+222 | |     35 => ::typenum::U35,
+...   |
+268 | |     1024 => ::typenum::U1024
+269 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: unexpected `cfg` condition name: `relaxed_coherence`
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/impls.rs:158:23
+    |
+158 |               #[cfg(not(relaxed_coherence))]
+    |                         ^^^^^^^^^^^^^^^^^
+...
+219 | / impl_from! {
+220 | |     33 => ::typenum::U33,
+221 | |     34 => ::typenum::U34,
+222 | |     35 => ::typenum::U35,
+...   |
+268 | |     1024 => ::typenum::U1024
+269 | | }
+    | |_- in this macro invocation
+    |
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(relaxed_coherence)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(relaxed_coherence)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: this warning originates in the macro `impl_from` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:239:33
+    |
+239 |     pub unsafe fn iter_position(&mut self) -> (slice::IterMut<T>, &mut usize) {
+    |                                 ^^^^^^^^^      ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^ the same lifetime is elided here
+    |                                 |              |
+    |                                 |              the same lifetime is hidden here
+    |                                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+239 |     pub unsafe fn iter_position(&mut self) -> (slice::IterMut<'_, T>, &mut usize) {
+    |                                                               +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/src/node115-db/vendor/generic-array-0.14.9/src/lib.rs:294:33
+    |
+294 |     pub unsafe fn iter_position(&mut self) -> (slice::Iter<T>, &mut usize) {
+    |                                 ^^^^^^^^^      ^^^^^^^^^^^^^^  ^^^^^^^^^^ the same lifetime is elided here
+    |                                 |              |
+    |                                 |              the same lifetime is hidden here
+    |                                 the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+294 |     pub unsafe fn iter_position(&mut self) -> (slice::Iter<'_, T>, &mut usize) {
+    |                                                            +++
+
+warning: `generic-array` (lib) generated 8 warnings (run `cargo fix --lib -p generic-array` to apply 2 suggestions)
+   Compiling darling_core v0.24.1 (src/node115-db/vendor/darling_core-0.24.1)
+   Compiling alloy-primitives v1.7.3 (src/node115-db/vendor/alloy-primitives-1.7.3)
+   Compiling once_cell v1.21.4 (src/node115-db/vendor/once_cell-1.21.4)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.157 (src/node115-db/vendor/serde_json-1.0.157)
+   Compiling darling_core v0.23.0 (src/node115-db/vendor/darling_core-0.23.0)
+   Compiling crypto-common v0.1.6 (src/node115-db/vendor/crypto-common-0.1.6)
+warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:18:9
+   |
+18 | pub use generic_array;
+   |         ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:22:40
+   |
+22 | use generic_array::{typenum::Unsigned, ArrayLength, GenericArray};
+   |                                        ^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:22:53
+   |
+22 | use generic_array::{typenum::Unsigned, ArrayLength, GenericArray};
+   |                                                     ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:27:21
+   |
+27 | pub type Block<B> = GenericArray<u8, <B as BlockSizeUser>::BlockSize>;
+   |                     ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:30:25
+   |
+30 | pub type ParBlocks<T> = GenericArray<Block<T>, <T as ParBlocksSizeUser>::ParBlocksSize>;
+   |                         ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:33:22
+   |
+33 | pub type Output<T> = GenericArray<u8, <T as OutputSizeUser>::OutputSize>;
+   |                      ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:36:19
+   |
+36 | pub type Key<B> = GenericArray<u8, <B as KeySizeUser>::KeySize>;
+   |                   ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:39:18
+   |
+39 | pub type Iv<B> = GenericArray<u8, <B as IvSizeUser>::IvSize>;
+   |                  ^^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:44:21
+   |
+44 |     type BlockSize: ArrayLength<u8> + 'static;
+   |                     ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:63:25
+   |
+63 |     type ParBlocksSize: ArrayLength<Block<Self>>;
+   |                         ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:69:22
+   |
+69 |     type OutputSize: ArrayLength<u8> + 'static;
+   |                      ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:82:19
+   |
+82 |     type KeySize: ArrayLength<u8> + 'static;
+   |                   ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:95:18
+   |
+95 |     type IvSize: ArrayLength<u8> + 'static;
+   |                  ^^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:133:39
+    |
+133 |             Ok(Self::new(Key::<Self>::from_slice(key)))
+    |                                       ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:162:30
+    |
+162 |                 Key::<Self>::from_slice(key),
+    |                              ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:163:29
+    |
+163 |                 Iv::<Self>::from_slice(iv),
+    |                             ^^^^^^^^^^
+
+warning: use of deprecated associated function `generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/crypto-common-0.1.6/src/lib.rs:218:55
+    |
+218 |             Ok(Self::inner_iv_init(inner, Iv::<Self>::from_slice(iv)))
+    |                                                       ^^^^^^^^^^
+
+warning: `crypto-common` (lib) generated 17 warnings
+   Compiling block-buffer v0.10.4 (src/node115-db/vendor/block-buffer-0.10.4)
+warning: use of deprecated crate `generic_array`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:9:9
+  |
+9 | pub use generic_array;
+  |         ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:14:5
+   |
+14 |     ArrayLength, GenericArray,
+   |     ^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:14:18
+   |
+14 |     ArrayLength, GenericArray,
+   |                  ^^^^^^^^^^^^
+
+warning: use of deprecated struct `generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:20:29
+   |
+20 | pub type Block<BlockSize> = GenericArray<u8, BlockSize>;
+   |                             ^^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:57:16
+   |
+57 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:68:16
+   |
+68 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:86:16
+   |
+86 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+   |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:101:16
+    |
+101 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+    |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:245:16
+    |
+245 |     BlockSize: ArrayLength<u8> + IsLess<U256>,
+    |                ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/lib.rs:342:21
+    |
+342 | fn to_blocks_mut<N: ArrayLength<u8>>(data: &mut [u8]) -> (&mut [Block<N>], &mut [u8]) {
+    |                     ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:1:13
+  |
+1 | use super::{ArrayLength, Block};
+  |             ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:11:24
+   |
+11 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]);
+   |                        ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:21:24
+   |
+21 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]) {
+   |                        ^^^^^^^^^^^
+
+warning: use of deprecated trait `generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/block-buffer-0.10.4/src/sealed.rs:45:24
+   |
+45 |     fn split_blocks<N: ArrayLength<u8>>(data: &[u8]) -> (&[Block<N>], &[u8]) {
+   |                        ^^^^^^^^^^^
+
+warning: `block-buffer` (lib) generated 14 warnings
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling darling_macro v0.24.1 (src/node115-db/vendor/darling_macro-0.24.1)
+   Compiling crc-catalog v2.5.0 (src/node115-db/vendor/crc-catalog-2.5.0)
+   Compiling darling v0.24.1 (src/node115-db/vendor/darling-0.24.1)
+   Compiling memchr v2.8.4 (src/node115-db/vendor/memchr-2.8.4)
+   Compiling serde_with_macros v3.25.0 (src/node115-db/vendor/serde_with_macros-3.25.0)
+   Compiling crc v3.4.0 (src/node115-db/vendor/crc-3.4.0)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling digest v0.10.7 (src/node115-db/vendor/digest-0.10.7)
+warning: use of deprecated crate `crypto_common::generic_array`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/lib.rs:68:25
+   |
+68 | pub use crypto_common::{generic_array, typenum, typenum::consts, Output, OutputSizeUser, Reset};
+   |                         ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:12:21
+   |
+12 |     generic_array::{ArrayLength, GenericArray},
+   |                     ^^^^^^^^^^^
+
+warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:12:34
+   |
+12 |     generic_array::{ArrayLength, GenericArray},
+   |                                  ^^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:28:14
+   |
+28 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:40:14
+   |
+40 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:61:14
+   |
+61 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:72:14
+   |
+72 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:86:14
+   |
+86 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize> + 'static,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:97:14
+   |
+97 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+   |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:108:14
+    |
+108 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize> + 'static,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:133:14
+    |
+133 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:150:14
+    |
+150 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated trait `crypto_common::generic_array::ArrayLength`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:164:14
+    |
+164 |     OutSize: ArrayLength<u8> + IsLessOrEqual<T::OutputSize>,
+    |              ^^^^^^^^^^^
+
+warning: use of deprecated struct `crypto_common::generic_array::GenericArray`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/core_api/ct_variable.rs:117:19
+    |
+117 |         out: &mut GenericArray<u8, Self::OutputSize>,
+    |                   ^^^^^^^^^^^^
+
+warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/digest.rs:200:62
+    |
+200 |             FixedOutput::finalize_into(self, Output::<Self>::from_mut_slice(buf));
+    |                                                              ^^^^^^^^^^^^^^
+
+warning: use of deprecated associated function `crypto_common::generic_array::GenericArray::<T, N>::from_mut_slice`: please upgrade to generic-array 1.x
+   --> /src/src/node115-db/vendor/digest-0.10.7/src/digest.rs:209:73
+    |
+209 |             FixedOutputReset::finalize_into_reset(self, Output::<Self>::from_mut_slice(buf));
+    |                                                                         ^^^^^^^^^^^^^^
+
+warning: `digest` (lib) generated 16 warnings
+   Compiling tracing-core v0.1.36 (src/node115-db/vendor/tracing-core-0.1.36)
+   Compiling darling_macro v0.23.0 (src/node115-db/vendor/darling_macro-0.23.0)
+   Compiling smallvec v1.16.6 (src/net-utils/vendor/smallvec-1.16.6)
+   Compiling cpufeatures v0.2.17 (src/node115-db/vendor/cpufeatures-0.2.17)
+   Compiling pin-project-lite v0.2.19 (src/net-utils/vendor/pin-project-lite-0.2.19)
+   Compiling sha2 v0.10.9 (src/node115-db/vendor/sha2-0.10.9)
+   Compiling tracing v0.1.44 (src/node115-db/vendor/tracing-0.1.44)
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha256.rs:1:29
+  |
+1 | use digest::{generic_array::GenericArray, typenum::U64};
+  |                             ^^^^^^^^^^^^
+  |
+  = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha256.rs:37:52
+   |
+37 | pub fn compress256(state: &mut [u32; 8], blocks: &[GenericArray<u8, U64>]) {
+   |                                                    ^^^^^^^^^^^^
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+ --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha512.rs:1:29
+  |
+1 | use digest::{generic_array::GenericArray, typenum::U128};
+  |                             ^^^^^^^^^^^^
+
+warning: use of deprecated struct `digest::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> /src/src/node115-db/vendor/sha2-0.10.9/src/sha512.rs:39:52
+   |
+39 | pub fn compress512(state: &mut [u64; 8], blocks: &[GenericArray<u8, U128>]) {
+   |                                                    ^^^^^^^^^^^^
+
+   Compiling nybbles v0.4.9 (src/node115-db/vendor/nybbles-0.4.9)
+warning: `sha2` (lib) generated 4 warnings
+   Compiling darling v0.23.0 (src/node115-db/vendor/darling-0.23.0)
+   Compiling alloy-serde v2.6.1 (src/node115-db/vendor/alloy-serde-2.6.1)
+   Compiling alloy-eip2124 v0.2.0 (src/node115-db/vendor/alloy-eip2124-0.2.0)
+   Compiling serde_with v3.25.0 (src/node115-db/vendor/serde_with-3.25.0)
+   Compiling alloy-eip7928 v0.4.13 (src/node115-db/vendor/alloy-eip7928-0.4.13)
+   Compiling alloy-eip7702 v0.6.4 (src/node115-db/vendor/alloy-eip7702-0.6.4)
+   Compiling alloy-eip2930 v0.2.4 (src/node115-db/vendor/alloy-eip2930-0.2.4)
+   Compiling either v1.19.0 (src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0)
+   Compiling auto_impl v1.4.0 (src/node115-db/vendor/auto_impl-1.4.0)
+   Compiling alloy-tx-macros v2.6.1 (src/node115-db/vendor/alloy-tx-macros-2.6.1)
+   Compiling alloy-eips v2.1.1 (src/node115-db/vendor/alloy-eips-2.1.1)
+   Compiling alloy-trie v0.9.9 (src/node115-db/vendor/alloy-trie-0.9.9)
+   Compiling byteorder v1.5.1 (src/node115-db/vendor/byteorder-1.5.1)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+   --> /src/src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+   Compiling alloy-consensus v2.1.1 (src/node115-db/vendor/alloy-consensus-2.1.1)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling jem_abi v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json/jem)
+   Compiling rethp v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json/rethp)
+   Compiling deps_alloy_serde v0.0.0 (research/work-items/RE-002-i11389-reth115-tx-signed-json)
+warning: field `1` is never read
+ --> src/tail.rs:7:27
+  |
+7 | pub struct Tail<T>(pub T, pub usize);
+  |            ----           ^^^^^^^^^
+  |            |
+  |            field in this struct
+  |
+  = help: consider removing this field
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `deps_alloy_serde` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 05s
+$ python3 research/work-items/RE-002-i11389-reth115-tx-signed-json/census.py --write $TMPDIR/pk/a $TMPDIR/pk/b
+2 identical builds; excluded {}
+verified {"fdes": 1, "bytes": 402, "raw_equal_bytes": 348, "shapes": 1}
+0x2336270 402 raw_equal 348 masked fields 14 _ZN5rethp1_81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$rethp..TransactionSigned$GT$9serialize17h5d2ef5ce5f374d9fE
+$ python3 research/work-items/RE-002-i11389-reth115-tx-signed-json/census.py --control $TMPDIR/pk/a   (ctl3: same source and units without the notx feature)
+control ctl3: {"fdes": 0, "bytes": 0, "raw_equal_bytes": 0, "shapes": 0} excluded {}
+$ sizes of the rethp writers in the control build (nm -S -C $TMPDIR/pk/a/ctl3/release/alloy_codecs)
+983 rethp::EvmBlock::serialize
+444 rethp::BlockBody::serialize
+2599 rethp::Transaction::serialize
+467 rethp::SealedHeader::serialize
+399 rethp::TransactionSigned::serialize
+$ sizes of the rethp writers in the recipe build (nm -S -C $TMPDIR/pk/a/all3/release/alloy_codecs)
+471 rethp::BlockBody::serialize
+6543 rethp::Transaction::serialize
+402 rethp::SealedHeader::serialize
+402 rethp::TransactionSigned::serialize
+$ bash research/work-items/RE-002-i11389-reth115-tx-signed-json/nearmiss.sh $TMPDIR/pk/a/all3/release/alloy_codecs "Serialize for rethp::Transaction>" 0x2334200 6536   (negative result, not claimed)
+448,449c448
+< mov    rsi,QWORD PTR [r15+0xa8]
+< mov    rdx,QWORD PTR [r15+0xb0]
+---
+> lea    rsi,[r15+0xa0]
+(diff output truncated to 40 lines)
+$ bash research/work-items/RE-002-i11389-reth115-tx-signed-json/nearmiss.sh $TMPDIR/pk/a/all3/release/alloy_codecs "Serialize for rethp::SealedHeader>" 0x2336090 470   (negative result, not claimed)
+2a3
+> push   r12
+4c5
+< sub    rsp,0x30
+---
+> sub    rsp,0x18
+22d22
+< lea    rcx,[rbx+0x300]
+27,28d26
+< test   rax,rax
+< jne    X
+30a29,45
+> lea    rdi,[rbx+0x300]
+> mov    r14,QWORD PTR [rsp+0x10]
+> mov    r15,QWORD PTR [r14]
+> mov    rax,QWORD PTR [r15]
+> mov    rsi,QWORD PTR [r15+0x10]
+> sub    rax,rsi
+> cmp    rax,0x1
+> jbe    X
+> mov    rax,QWORD PTR [r15+0x8]
+> mov    WORD PTR [rax+rsi*1],0x203a
+> add    rsi,0x2
+> mov    QWORD PTR [r15+0x10],rsi
+> mov    rsi,r14
+> call   X
+> test   rax,rax
+> jne    X
+> mov    BYTE PTR [r14+0x20],0x1
+61c76
+< add    rsp,0x30
+---
+> add    rsp,0x18
+62a78
+> pop    r12
+66,69c82,84
+< mov    QWORD PTR [rsp+0x18],0xa
+< lea    rdi,[rsp+0x18]
+< xor    esi,esi
+< xor    edx,edx
+(diff output truncated to 40 lines)
+$ bash research/work-items/RE-002-i11389-reth115-tx-signed-json/nearmiss.sh $TMPDIR/pk/a/all3/release/alloy_codecs "Serialize for rethp::BlockBody>" 0x23322f0 319   (negative result, not claimed)
+3,4d2
+< push   r13
+< push   r12
+32a31
+> lea    rcx,[rbx+0x18]
+37,53d35
+< cmp    BYTE PTR [rsp+0x8],0x1
+< je     X
+< mov    r14,QWORD PTR [rsp+0x10]
+< mov    rdi,QWORD PTR [rbx+0x20]
+< mov    rsi,QWORD PTR [rbx+0x28]
+< mov    r15,QWORD PTR [r14]
+< mov    rcx,QWORD PTR [r15]
+< mov    rax,QWORD PTR [r15+0x10]
+< sub    rcx,rax
+< cmp    rcx,0x1
+< jbe    X
+< mov    rcx,QWORD PTR [r15+0x8]
+< mov    WORD PTR [rcx+rax*1],0x203a
+< add    rax,0x2
+< mov    QWORD PTR [r15+0x10],rax
+< mov    rdx,r14
+< call   X
+56c38,39
+< mov    BYTE PTR [r14+0x20],0x1
+---
+> cmp    BYTE PTR [rsp+0x8],0x0
+> jne    X
+83,84d65
+< pop    r12
+< pop    r13
+97,112d77
+< jmp    X
+< lea    rdi,[rip+X]        
+< lea    rdx,[rip+X]        
+< mov    esi,0x28
+< call   QWORD PTR [rip+X]        
+< mov    edx,0x2
+< mov    ecx,0x1
+< mov    r8d,0x1
+(diff output truncated to 40 lines)

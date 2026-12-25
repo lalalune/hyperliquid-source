@@ -1,0 +1,155 @@
+{
+ "copies_agree": true,
+ "coverage": {
+  "0x58225c0": {
+   "instructions": 95,
+   "interpreted": 85,
+   "not_reached": [
+    "0x582265b",
+    "0x582265f",
+    "0x5822663",
+    "0x5822667",
+    "0x582266a",
+    "0x582266e",
+    "0x5822671",
+    "0x5822674",
+    "0x5822676",
+    "0x582267a"
+   ],
+   "range": "0x58225c0..0x58226fc"
+  },
+  "0x5822700": {
+   "instructions": 5,
+   "interpreted": 5,
+   "not_reached": [],
+   "range": "0x5822700..0x582270e"
+  },
+  "i64_a": {
+   "instructions": 99,
+   "interpreted": 99,
+   "not_reached": [],
+   "range": "0x2935ae0..0x2935c45"
+  },
+  "i64_b": {
+   "instructions": 99,
+   "interpreted": 99,
+   "not_reached": [],
+   "range": "0x5659e00..0x5659f65"
+  }
+ },
+ "mutants": [
+  {
+   "changed_rows": 6,
+   "from": "0x08",
+   "label": "i64_a: fast path needs more than 9 bytes",
+   "to": "0x09",
+   "va": "0x2935aef"
+  },
+  {
+   "changed_rows": 6,
+   "from": "0x08",
+   "label": "i64_b: fast path needs more than 9 bytes",
+   "to": "0x09",
+   "va": "0x5659e0f"
+  },
+  {
+   "changed_rows": 48,
+   "from": "0x44",
+   "label": "i64_a: two-byte payload: cmove -> cmovne (byte order inverted)",
+   "to": "0x45",
+   "va": "0x2935b3d"
+  },
+  {
+   "changed_rows": 48,
+   "from": "0x44",
+   "label": "i64_b: two-byte payload: cmove -> cmovne (byte order inverted)",
+   "to": "0x45",
+   "va": "0x5659e5d"
+  },
+  {
+   "changed_rows": 350,
+   "from": "0x01",
+   "label": "i64_a: ZigZag sign bit mask 1 -> 3",
+   "to": "0x03",
+   "va": "0x2935b8a"
+  },
+  {
+   "changed_rows": 350,
+   "from": "0x01",
+   "label": "i64_b: ZigZag sign bit mask 1 -> 3",
+   "to": "0x03",
+   "va": "0x5659eaa"
+  },
+  {
+   "changed_rows": 54,
+   "from": "0x02",
+   "label": "i64_a: fast rejection expected U32 -> U64",
+   "to": "0x03",
+   "va": "0x2935bb7"
+  },
+  {
+   "changed_rows": 54,
+   "from": "0x02",
+   "label": "i64_b: fast rejection expected U32 -> U64",
+   "to": "0x03",
+   "va": "0x5659ed7"
+  },
+  {
+   "changed_rows": 30,
+   "from": "0x0c",
+   "label": "i64_a: marker 255 found Reserved -> U128",
+   "to": "0x04",
+   "va": "0x2935bce"
+  },
+  {
+   "changed_rows": 30,
+   "from": "0x0c",
+   "label": "i64_b: marker 255 found Reserved -> U128",
+   "to": "0x04",
+   "va": "0x5659eee"
+  },
+  {
+   "changed_rows": 132,
+   "from": "0x06",
+   "label": "i64_a: slow-path signed remap +6 -> +7",
+   "to": "0x07",
+   "va": "0x2935bfc"
+  },
+  {
+   "changed_rows": 132,
+   "from": "0x06",
+   "label": "i64_b: slow-path signed remap +6 -> +7",
+   "to": "0x07",
+   "va": "0x5659f1c"
+  },
+  {
+   "changed_rows": 750,
+   "from": "0x12",
+   "label": "i64_a: Ok tag 0x12 -> 0x11",
+   "to": "0x11",
+   "va": "0x2935b92"
+  },
+  {
+   "changed_rows": 750,
+   "from": "0x12",
+   "label": "i64_b: Ok tag 0x12 -> 0x11",
+   "to": "0x11",
+   "va": "0x5659eb2"
+  }
+ ],
+ "outcomes": {
+  "i64_a": {
+   "InvalidIntegerType": 132,
+   "UnexpectedEnd": 175,
+   "ok": 750
+  },
+  "i64_b": {
+   "InvalidIntegerType": 132,
+   "UnexpectedEnd": 175,
+   "ok": 750
+  }
+ },
+ "rows": 2114,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "vectors_sha256": "d7753497d21bf2d968e99dd2335c9ba90e5fcc77eebb5f845d193b650831ff06"
+}

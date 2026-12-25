@@ -1,0 +1,18 @@
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ research/work-items/RE-001-node115-rust-core-p06-oracle-queue-result-drop/build.sh $TMPDIR/otb2
+    Finished `release` profile [optimized] target(s) in 50.27s
+$ python3 research/work-items/RE-001-node115-rust-core-p06-oracle-queue-result-drop/census.py --write $TMPDIR/otb2/release/deps
+('foundation', 'rust-core') 1 419
+windows 1 bytes 419 {'already registered': 497}
+$ python3 research/work-items/RE-001-node115-rust-core-p06-oracle-queue-result-drop/census.py --verify --rebuild $TMPDIR/otb2/release/deps
+verified 1 windows 419 bytes 393 raw-equal
+$ sha256sum research/work-items/RE-001-node115-rust-core-p06-oracle-queue-result-drop/bodies.bin research/work-items/RE-001-node115-rust-core-p06-oracle-queue-result-drop/census.json
+5b44f571481966e569fc67a99716f83c5161ee15b6cb34c8cde206ff8bb76398  research/work-items/RE-001-node115-rust-core-p06-oracle-queue-result-drop/bodies.bin
+50a616132c0fe79bed9142e4fbff30cd729daf8c7a072cc8be249224b14b1077  research/work-items/RE-001-node115-rust-core-p06-oracle-queue-result-drop/census.json

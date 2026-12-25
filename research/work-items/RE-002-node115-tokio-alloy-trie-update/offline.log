@@ -1,0 +1,91 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7 pyelftools 0.33
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+114d10f082e2af9f2fd9bb3f9d3c8effa4306057ed73d13942a12c76b5d1b4f3  Cargo.lock
+9459d222d7560bea10afac1cfa80d3ba2808882e26e5b4a7d5cc1e0b070a671a  Cargo.toml
+41495d031ddcb428190436e46cb05d69aae7c6b99e944638aa95abe92352c5d0  src/main.rs
+ed5e17d64d2080a8a094c1cd8237499b81d02d75ad3113e62dd42fab4b3a2cfa  trie_dep/Cargo.toml
+5d35a472a3d7d34aa5d4293b5f52ba12c277b5c1a69f969ea0a6c69ecd147b46  trie_dep/src/lib.rs
+5431821880927e54cba8ee9780c01a498b96e7ae3e8fc9916bdd85c073c1e8cb  chrono-0.4.46.crate
+28996985e93b439ec41d932c04b414f8cdfacc0d6b7e98814eee1fe68f1eceb8  keccak-0.2.4.crate
+f5e99bff0393163bb25029a6af25d3d8d202ba5b5438a74d1bd8789f5c822970  ruint-1.20.0.crate
+a6287fd675f713484342a89cbf0a386abef5f15919cfad607e5e1f19e1e15331  sha3-asm-0.1.8.crate
+Independent check A
+   Compiling bytes v1.11.1
+   Compiling sha3-asm v0.1.8
+   Compiling arrayvec v0.7.8
+   Compiling alloy-rlp v0.3.16
+   Compiling ruint v1.20.0
+   Compiling hashbrown v0.17.2
+   Compiling tracing-core v0.1.34
+   Compiling keccak-asm v0.1.6
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tracing v0.1.41
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 51s
+trie_resize_141f730 965 -> 1027 / 1027 fields 16 nearest misses []
+trie_update_141ff10 20307 -> 21668 / 21668 fields 351 nearest misses []
+trie_resize_14413e0 967 -> 1027 / 1027 fields 16 nearest misses []
+trie_update_1441bc0 20347 -> 21668 / 21668 fields 351 nearest misses [16772, 16773]
+trie_resize_5bc6520 979 -> 1027 / 1027 fields 16 nearest misses []
+trie_update_5bc6d00 20630 -> 21668 / 21668 fields 351 nearest misses []
+Original 64195 linked 68085 / 68085 no exclusions
+RELA types [(2, 315), (4, 186), (9, 600)] same candidates under 00 and ff
+Rejected 68085 byte flips, 12 shifted starts, 1101 displaced fields, 291 rotated references
+369c8ec3a45a5d03dc3ae7dafd38e7d7c665ac6a6530b183ce81236eb53b28db input.bin
+c6e199ebf079079206eaa5212692d9ee35eafd714583911d50abb82c8668889b linked.bin
+7cd11b84a61af4de758dc897f476d68be4b19b1aeaea5435facbe30e2d82af0c links.json
+edd9c2836fcced63b84cc9410cc55bb23de60b28f02d17fecf5d3d819e75d0f5  placed/normal
+d97146fe7ab2a5ff9ae143ec4956c0b58cf480c8c6502c65ba2b796a8405a959  placed/shift
+a43606fad9420a598c1ffcd3959463b54cb2abf7e8bdb1c22ea922d7320e6c3f  nearest/normal
+2b01fc1209bb71faf72fb86458252ab6256bc3eb2e6e0577ba7b1d2c43e9c65d  pool/normal
+bd96eaf2ae4acd65333da9ef7b6de04ddcb6c8bf2e849a8a706fbb65202979dc  raw-symbols.json
+Independent check B
+   Compiling bytes v1.11.1
+   Compiling sha3-asm v0.1.8
+   Compiling arrayvec v0.7.8
+   Compiling alloy-rlp v0.3.16
+   Compiling ruint v1.20.0
+   Compiling tracing-core v0.1.34
+   Compiling hashbrown v0.17.2
+   Compiling keccak-asm v0.1.6
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tracing v0.1.41
+   Compiling alloy-primitives v1.6.1
+   Compiling nybbles v0.4.8
+   Compiling alloy-trie v0.9.5
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 10s
+trie_resize_141f730 965 -> 1027 / 1027 fields 16 nearest misses []
+trie_update_141ff10 20307 -> 21668 / 21668 fields 351 nearest misses []
+trie_resize_14413e0 967 -> 1027 / 1027 fields 16 nearest misses []
+trie_update_1441bc0 20347 -> 21668 / 21668 fields 351 nearest misses [16772, 16773]
+trie_resize_5bc6520 979 -> 1027 / 1027 fields 16 nearest misses []
+trie_update_5bc6d00 20630 -> 21668 / 21668 fields 351 nearest misses []
+Original 64195 linked 68085 / 68085 no exclusions
+RELA types [(2, 315), (4, 186), (9, 600)] same candidates under 00 and ff
+Rejected 68085 byte flips, 12 shifted starts, 1101 displaced fields, 291 rotated references
+369c8ec3a45a5d03dc3ae7dafd38e7d7c665ac6a6530b183ce81236eb53b28db input.bin
+c6e199ebf079079206eaa5212692d9ee35eafd714583911d50abb82c8668889b linked.bin
+7cd11b84a61af4de758dc897f476d68be4b19b1aeaea5435facbe30e2d82af0c links.json
+edd9c2836fcced63b84cc9410cc55bb23de60b28f02d17fecf5d3d819e75d0f5  placed/normal
+d97146fe7ab2a5ff9ae143ec4956c0b58cf480c8c6502c65ba2b796a8405a959  placed/shift
+a43606fad9420a598c1ffcd3959463b54cb2abf7e8bdb1c22ea922d7320e6c3f  nearest/normal
+2b01fc1209bb71faf72fb86458252ab6256bc3eb2e6e0577ba7b1d2c43e9c65d  pool/normal
+bd96eaf2ae4acd65333da9ef7b6de04ddcb6c8bf2e849a8a706fbb65202979dc  raw-symbols.json
+Isolated byte_progress.load_coverage and census_evidence._placement_sources for this proposal and all four link packets
+update {'bytes': 68085, 'raw_equal_bytes': 68085, 'relocation_bytes': 0, 'non_relocation_bytes': 68085, 'equal_non_relocation_bytes': 68085, 'windows': 6, 'raw_equal_windows': 6, 'relocation_qualified_windows': 6}
+Archive chains [2, 2, 2, 2, 2, 2]
+four {'bytes': 88245, 'raw_equal_bytes': 88245, 'relocation_bytes': 0, 'non_relocation_bytes': 88245, 'equal_non_relocation_bytes': 88245, 'windows': 56, 'raw_equal_windows': 56, 'relocation_qualified_windows': 56}
+Archive chains [2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 2, 4, 2, 3, 4, 2, 2, 2, 2, 2, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 2, 3, 3, 2, 2, 2, 3, 2, 3, 2, 2, 2, 2]

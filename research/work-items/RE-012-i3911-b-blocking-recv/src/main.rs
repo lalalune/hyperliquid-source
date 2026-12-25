@@ -1,4 +1,11 @@
 //! Preserve one concrete metered receiver for inspection, never invoke it.
+// The receiver is compiled from the historical channel source pinned by
+// RE-012-i3911-channel-send-history (sha256 553ed5bd..), copied unchanged.
+// The live src/net-utils/src/channel.rs moved this call site after 7444817c86.
+// The module keeps the net_utils::channel path of the shared crate.
+#[allow(dead_code)]
+#[path = "../net_utils/lib.rs"]
+mod net_utils;
 use net_utils::channel::Receiver;
 use std::{hint::black_box, sync::Arc};
 

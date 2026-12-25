@@ -73,6 +73,12 @@ class ObjdumpReader(unittest.TestCase):
         self.assertEqual(addresses, [0x1000, 0x1008])
         self.assertEqual(byte_count, 9)
 
+    def test_gnu_seven_byte_row_has_one_padding_space(self):
+        # The #115 instruction at 0x3a7d0da fills GNU objdump's byte column.
+        addresses, byte_count = census.parse_objdump(
+            ' 3a7d0da:\t48 81 ec c8 00 00 00 \tsub    $0xc8,%rsp\n')
+        self.assertEqual((addresses, byte_count), ([0x3a7d0da], 7))
+
     def test_malformed_rows_are_rejected(self):
         for text in (
                 '  1000: 48 90  !!!junk!!!\n',

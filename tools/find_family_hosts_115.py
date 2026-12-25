@@ -491,13 +491,18 @@ class SharedControl:
         self.destroyed = True
 
     def acquire(self):
-        self.use_count += 1
+        # 0x60b9ddf / 0x60b9df0: addl $1 at control+0x08, a
+        # dword increment that wraps at 32 bits.
+        self.use_count = (self.use_count + 1) & 0xFFFFFFFF
 
     def release(self):
-        self.use_count -= 1
-        if self.use_count == 0:
-            self.disposed = True
-            self.obj = None
+        # The value destructor 0x5e33fb0 calls the counted
+        # release 0x5d350c0 on the +0x48 control, so this is
+        # that release, not a plain use-count decrement: the
+        # (1, 1) fast path zeroes both counts and destroys
+        # the block, and the last use with weak references
+        # left disposes and drops the weak count.
+        counted_release(self)
 
 
 class Value:
@@ -1385,8 +1390,8 @@ def shared_release(control):
     if control is None:
         return
     control.dispose()
-    old_weak = control.weak_count
-    control.weak_count -= 1
+    old_weak = control.weak_count & 0xFFFFFFFF
+    control.weak_count = (old_weak - 1) & 0xFFFFFFFF
     if old_weak == 1:
         control.destroy_control()
 
@@ -1407,8 +1412,8 @@ def counted_release(control):
         control.dispose()
         control.destroy_control()
         return
-    old_use = control.use_count
-    control.use_count -= 1
+    old_use = control.use_count & 0xFFFFFFFF
+    control.use_count = (old_use - 1) & 0xFFFFFFFF
     if old_use == 1:
         shared_release(control)
 

@@ -1,0 +1,8 @@
+cp probe.rs TMP; cd TMP; rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -C opt-level=3 -C overflow-checks=yes --crate-type=cdylib -C lto=thin -C codegen-units=16 -C save-temps --crate-name=down probe.rs -o down.so
+0x1d66bc0 647 B  $GT$$GT$30find_leaf_edges_spanning_range17heb38467ce8f84065E  non-relocation diffs 0  raw-equal 627/647  relocations 5
+0x1d66bc0 relocations: 5 fields; memcmp GOT slot(s) 0x64dfb50; jump table(s) 0x5cd3a4, in-function targets [328, 464, 632, 593]
+0x1d66bc0 called from 0x2dbda10 at 0x2dbda4f
+0x4d39390 647 B  $GT$$GT$30find_leaf_edges_spanning_range17heb38467ce8f84065E  non-relocation diffs 0  raw-equal 627/647  relocations 5
+0x4d39390 relocations: 5 fields; memcmp GOT slot(s) 0x64dfb50; jump table(s) 0x912ff4, in-function targets [328, 464, 632, 593]
+0x4d39390 called from 0x4dce210 at 0x4dce24f
+functions 2, bytes 1294, raw-equal 1254, non-relocation diffs 0

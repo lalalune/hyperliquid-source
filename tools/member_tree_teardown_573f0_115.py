@@ -39,7 +39,7 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read the string capacity field at native qword width."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
 
 
@@ -56,12 +56,12 @@ def _ptr(value, name="pointer"):
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    raise ValueError("%s is not a pointer value: %r" % (name, value))
+    raise ValueError("%s is not a pointer value" % name)
 
 
 def _masked_map(mapping):
     if type(mapping) is not dict:
-        raise ValueError("nodes is not a map: %r" % (mapping,))
+        raise ValueError("nodes is not a map")
     out = {}
     for key, value in mapping.items():
         masked = _ptr(key, "node address")
@@ -78,13 +78,13 @@ def _idiom(depth):
 
 def _dispose_string(node_id, string, depth):
     if type(string) is not tuple or len(string) != 2:
-        raise ValueError("string is not a pair: %r" % (string,))
+        raise ValueError("string is not a pair")
     text, heap_cap = string
     # The pair's first slot is the modelled string text: only an
     # exact str spells it. A bool/int/bytes/None or str-subclass
     # spelling was accepted and disposed as if it were the text.
     if type(text) is not str:
-        raise ValueError("string text is not exact text: %r" % (text,))
+        raise ValueError("string text is not exact text")
     if _idiom(depth) == "manual":
         if heap_cap is None:
             return ("dispose_string", node_id, "manual", "short")
@@ -132,7 +132,7 @@ def _destroy_chain(head_id, nodes, ops, seen):
         if type(node) is not dict or set(node) != {"next", "child",
                                                    "string"} or any(
                 type(key) is not str for key in node):
-            raise ValueError("node is not an exact map: %r" % (node,))
+            raise ValueError("node is not an exact map")
         seen.add(cur)
         child = _ptr(node["child"], "child pointer")
         stack.append(("destroy", cur, node, depth))

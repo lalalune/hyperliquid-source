@@ -32,3 +32,5 @@ and Rust 1.95.0 with x86_64-unknown-linux-gnu installed.
 The unplaced ThinLTO sections match 550/642 raw bytes and 538/538
 outside 26 relocation fields. Each single-byte mutation must break
 comparison or change a resolved destination. No captured code runs.
+
+2026-12-24 owner fix (RE-002-node115-core-owner-corrections-7): verify.py now tags the windows whose compiled symbol is core::ptr::drop_in_place glue rust-core (registry rule, RE-002-node115-alloc-owner-corrections-4); the other windows stay rust-alloc. verify.py --emit was rerun: only the shard tags changed; records, bodies and offline.log are byte-identical.

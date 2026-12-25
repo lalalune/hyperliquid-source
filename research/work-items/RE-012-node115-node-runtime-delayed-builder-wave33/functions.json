@@ -1,0 +1,32 @@
+[
+ {
+  "role": "delayed channel builder, two-pointer item (enum of two Arcs or one): two 5000-limit metered channels, optional task name \"{label}_forwarder\", worker future (0x118 B) boxed with a clone of the output sender and spawned; returns ((input sender, output sender), output receiver)",
+  "rust_type": "node::channel::delayed::<Pair> (model stand-in item type; Rust 1.95.0, tokio 1.53.1, chrono 0.4.38, edition 2024)",
+  "codegen_units": 4,
+  "symbol": "4node7channel7delayed17h",
+  "contains": "bf18010000",
+  "bytes": 882,
+  "addresses": [
+   {
+    "start": "0x2e06e40",
+    "component": "node-runtime",
+    "owner_evidence": "node/src/channel.rs: the worker each builder boxes is registered at 0x2e071c0 / 0x2e075f0 (\"Delayed channel worker\", node/src/channel.rs:16, RE-012-node115-channel-forwarder-workers); name template at 0x434b16 is \"{}_forwarder\"; direct callers 0x2af0b57 and 0x2cbc15c pass the label \"client block or tx\" and named=1 (RE-008-lu-unfold-channel-115 Evidence 3)"
+   }
+  ]
+ },
+ {
+  "role": "delayed channel builder, one-pointer item (Arc): same source, worker future 0x108 B",
+  "rust_type": "node::channel::delayed::<Arc<X>> (model stand-in item type; Rust 1.95.0, tokio 1.53.1, chrono 0.4.38, edition 2024)",
+  "codegen_units": 4,
+  "symbol": "4node7channel7delayed17h",
+  "contains": "bf08010000",
+  "bytes": 882,
+  "addresses": [
+   {
+    "start": "0x2e06ac0",
+    "component": "node-runtime",
+    "owner_evidence": "node/src/channel.rs: the worker each builder boxes is registered at 0x2e071c0 / 0x2e075f0 (\"Delayed channel worker\", node/src/channel.rs:16, RE-012-node115-channel-forwarder-workers); name template at 0x434b16 is \"{}_forwarder\"; direct callers 0x2ace102 and 0x2ad211e pass the label \"node_stream_connection\" and named=0 (RE-008-lu-unfold-channel-115 Evidence 3)"
+   }
+  ]
+ }
+]

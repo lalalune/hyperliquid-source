@@ -62,6 +62,16 @@ python3 -m unittest tests/test_l1_shared_token_freeze_115.py
 
 The offline build needs the vendored crates under `src/` named in `harness/Cargo.toml` `[patch.crates-io]`.
 
+## Any link layout (2026-12-22)
+
+A rebuild in another checkout gave a third layout (body 59f795f1...): strings -32, Location +512, memcmp and
+unwrap slots +512 relative to the archive, calls fixed. The verifier no longer pins the second layout's digest. It
+accepts a rebuilt body when every byte outside the listed rel32 fields equals the archived body, both calls are
+unchanged and each group (strings, data, GOT) moves by one constant delta; the comparison against #115 must then
+equal the archived one, as before. Location and GOT deltas must be multiples of 8 (8-byte objects). A lone
+relocation field (the Location at +0x1a6) can still take any such value: its target is link-dependent and is not
+part of the claim, which covers the bytes outside relocation fields. Result unchanged: 432 B, 404 equal outside relocations (offline.log).
+
 ## Second link layout
 
 The original verifier failed the exact `records.json` check in a repeat

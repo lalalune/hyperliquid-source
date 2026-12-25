@@ -1,0 +1,90 @@
+{
+ "work_item": "RE-007-i3916-risk-median-rebuild",
+ "task": "RE-007",
+ "component": "risk",
+ "target": "node115",
+ "crate": "src/node115-risk-median",
+ "compiler": "rustc 1.95.0 (cargo 1.95.0), offline --locked",
+ "build": "release, opt-level 3, overflow-checks, lto=thin, codegen-units 14 (256 for non-workspace dependencies), tikv-jemallocator 0.6.0 global allocator, RUSTFLAGS -C symbol-mangling-version=v0 -C save-temps; the median is in the library crate `median`",
+ "boundary": "Complete node #115 .eh_frame FDE 0x452aec0..0x452b014 (340 B); whole rustc 1.95.0 STT_FUNC body of median::median in the linked rebuild",
+ "summary": "Median of a u64 slice: to_vec, stable sort_by(Ord::cmp) through driftsort_main 0x36eeba0 (GOT slot 0x64e91d0), 0 when empty, v[n/2] for odd n, floor midpoint of the middle pair for even n.",
+ "records": [
+  {
+   "id": "node115-risk-median-452aec0",
+   "function": "median",
+   "component": "risk",
+   "role": "oracle median of a u64 slice: sorted copy (stable driftsort through GOT 0x64e91d0), 0 when empty, middle element for odd length, overflow-free floor midpoint of the middle pair for even length; called by the oracle price computation 0x38b97a0",
+   "attribution": "First-party: no panic Location; callers include the oracle price computation 0x38b97a0 (RE-007-i3916-risk-oracle-price-compute). The sort callee 0x36eeba0 is the rust-alloc driftsort_main instance registered as node115-coll-w12-36eeba0 and is not claimed here.",
+   "dependency": null,
+   "start": 72527552,
+   "end": 72527892,
+   "start_hex": "0x452aec0",
+   "end_hex": "0x452b014",
+   "target_fde_bytes": 340,
+   "built_bytes": 340,
+   "source_offset": 0,
+   "source_body_sha256": "52e2065b507ee455e3f70d260d5388e26e09edf22e27e3764bad73bf6b145792",
+   "target_body_sha256": "db7cad8d7c879f637795e48aa08740aadc3d4f9dc23f4af72576fd15affdd3f7",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 35,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    },
+    {
+     "offset": 62,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 230,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    },
+    {
+     "offset": 247,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainyNCINvMNtCslNYArtu3iFV_5alloc5sliceSy7sort_byNvYyNtNtB8_3cmp3Ord3cmpE0INtNtB18_3vec3VecyEECs7wNOOGAexvF_6median"
+    },
+    {
+     "offset": 328,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 336,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "bytes": 340,
+   "raw_equal_bytes": 312,
+   "relocation_bytes": 28,
+   "non_relocation_bytes": 312,
+   "equal_non_relocation_bytes": 312,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

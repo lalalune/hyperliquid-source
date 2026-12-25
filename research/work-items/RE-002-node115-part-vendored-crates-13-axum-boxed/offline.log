@@ -1,0 +1,101 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-axum-boxed/census.py --build ../../tmp/vendored-crates-p13/b/ax-2   (and again into ../../tmp/vendored-crates-p13/b/ax-3)
+built codegen-units 16 objects 276
+built codegen-units 16 objects 276
+$ diff -r research/work-items/RE-002-node115-part-vendored-crates-13-hyper-conn-map/harness research/work-items/RE-002-node115-part-vendored-crates-13-axum-boxed/harness
+diff -r research/work-items/RE-002-node115-part-vendored-crates-13-hyper-conn-map/harness/app/src/main.rs research/work-items/RE-002-node115-part-vendored-crates-13-axum-boxed/harness/app/src/main.rs
+28a29
+>     if n > 70 { println!("{}", p13n::bxd::all(n) + p13n::bxd::all2(n)); }
+Only in research/work-items/RE-002-node115-part-vendored-crates-13-axum-boxed/harness/n/src: bxd.rs
+diff -r research/work-items/RE-002-node115-part-vendored-crates-13-hyper-conn-map/harness/n/src/lib.rs research/work-items/RE-002-node115-part-vendored-crates-13-axum-boxed/harness/n/src/lib.rs
+5a6
+> pub mod bxd;
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-axum-boxed/census.py --write ../../tmp/vendored-crates-p13/b/ax-2 ../../tmp/vendored-crates-p13/b/ax-3
+2 identical builds; excluded {}
+verified {"fdes": 1, "bytes": 245, "raw_equal_bytes": 210, "shapes": 1, "by_crate": {"evm_rpc": [1, 245]}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-axum-boxed/census.py
+verified {"fdes": 1, "bytes": 245, "raw_equal_bytes": 210, "shapes": 1, "by_crate": {"evm_rpc": [1, 245]}}
+$ objdump -dr ../../tmp/vendored-crates-p13/b/ax-2/cgu16/p13app-42b9b657681fba21.p13n-ce182149b0c6e636.p13n.170c791050c853a0-cgu.14.rcgu.o.rcgu.o, relocation targets of _ZN4p13n3bxd9via_parts
+R_X86_64_GOTPCREL _rjem_malloc-0x4
+R_X86_64_PC32 .data.rel.ro..Lanon.952a7d51a6834d6bc9c8f3ff78e5280c.72-0x4
+R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error-0x4
+R_X86_64_PC32 .data.rel.ro..Lanon.952a7d51a6834d6bc9c8f3ff78e5280c.70-0x4
+R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed-0x4
+R_X86_64_GOTPCREL _rjem_sdallocx-0x4
+R_X86_64_PLT32 .text._ZN4core3ptr42drop_in_place$LT$http..response..Parts$GT$17h8a381777c915ab09E-0x4
+R_X86_64_PLT32 _Unwind_Resume-0x4
+R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x4
+$ objdump -d -M intel --start-address=0x2a5ec30 --stop-address=0x2a5ed25 artifacts/node/115/hl-node
+0000000002a5ec30 :
+ 2a5ec30:	push   r15
+ 2a5ec32:	push   r14
+ 2a5ec34:	push   r12
+ 2a5ec36:	push   rbx
+ 2a5ec37:	sub    rsp,0x18
+ 2a5ec3b:	mov    rbx,rsi
+ 2a5ec3e:	mov    r15,QWORD PTR [rsi+0x70]
+ 2a5ec42:	mov    rax,r15
+ 2a5ec45:	neg    rax
+ 2a5ec48:	jo     2a5ece5 
+ 2a5ec4e:	mov    r14,rdi
+ 2a5ec51:	mov    r12,QWORD PTR [rbx+0x78]
+ 2a5ec55:	movups xmm0,XMMWORD PTR [rbx+0x78]
+ 2a5ec59:	movaps XMMWORD PTR [rsp],xmm0
+ 2a5ec5d:	mov    edi,0x18
+ 2a5ec62:	call   QWORD PTR [rip+0x3a80818]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 2a5ec68:	test   rax,rax
+ 2a5ec6b:	je     2a5ecd3 
+ 2a5ec6d:	mov    QWORD PTR [rax],r15
+ 2a5ec70:	movaps xmm0,XMMWORD PTR [rsp]
+ 2a5ec74:	movups XMMWORD PTR [rax+0x8],xmm0
+ 2a5ec78:	movups xmm0,XMMWORD PTR [rbx+0x60]
+ 2a5ec7c:	movups XMMWORD PTR [r14+0x60],xmm0
+ 2a5ec81:	movups xmm0,XMMWORD PTR [rbx+0x50]
+ 2a5ec85:	movups XMMWORD PTR [r14+0x50],xmm0
+ 2a5ec8a:	movups xmm0,XMMWORD PTR [rbx+0x40]
+ 2a5ec8e:	movups XMMWORD PTR [r14+0x40],xmm0
+ 2a5ec93:	movups xmm0,XMMWORD PTR [rbx]
+ 2a5ec96:	movups xmm1,XMMWORD PTR [rbx+0x10]
+ 2a5ec9a:	movups xmm2,XMMWORD PTR [rbx+0x20]
+ 2a5ec9e:	movups xmm3,XMMWORD PTR [rbx+0x30]
+ 2a5eca2:	movups XMMWORD PTR [r14+0x30],xmm3
+ 2a5eca7:	movups XMMWORD PTR [r14+0x20],xmm2
+ 2a5ecac:	movups XMMWORD PTR [r14+0x10],xmm1
+ 2a5ecb1:	movups XMMWORD PTR [r14],xmm0
+ 2a5ecb5:	mov    QWORD PTR [r14+0x70],rax
+ 2a5ecb9:	lea    rax,[rip+0x39d1860]        # 6430520 <__register_atfork@plt+0x3e990>
+ 2a5ecc0:	mov    QWORD PTR [r14+0x78],rax
+ 2a5ecc4:	mov    rax,r14
+ 2a5ecc7:	add    rsp,0x18
+ 2a5eccb:	pop    rbx
+ 2a5eccc:	pop    r12
+ 2a5ecce:	pop    r14
+ 2a5ecd0:	pop    r15
+ 2a5ecd2:	ret
+ 2a5ecd3:	mov    edi,0x8
+ 2a5ecd8:	mov    esi,0x18
+ 2a5ecdd:	call   QWORD PTR [rip+0x3a807ad]        # 64df490 <__register_atfork@plt+0xed900>
+ 2a5ece3:	jmp    2a5ecf2 
+ 2a5ece5:	lea    rdi,[rip+0x39d181c]        # 6430508 <__register_atfork@plt+0x3e978>
+ 2a5ecec:	call   QWORD PTR [rip+0x3a80b3e]        # 64df830 <__register_atfork@plt+0xedca0>
+ 2a5ecf2:	ud2
+ 2a5ecf4:	mov    r14,rax
+ 2a5ecf7:	jmp    2a5ed0f 
+ 2a5ecf9:	mov    r14,rax
+ 2a5ecfc:	test   r15,r15
+ 2a5ecff:	je     2a5ed0f 
+ 2a5ed01:	mov    rdi,r12
+ 2a5ed04:	mov    rsi,r15
+ 2a5ed07:	xor    edx,edx
+ 2a5ed09:	call   QWORD PTR [rip+0x3a80791]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2a5ed0f:	mov    rdi,rbx
+ 2a5ed12:	call   2ab0600 
+ 2a5ed17:	mov    rdi,r14
+ 2a5ed1a:	call   63f0a50 <_Unwind_Resume@plt>
+ 2a5ed1f:	call   QWORD PTR [rip+0x3a8079b]        # 64df4c0 <__register_atfork@plt+0xed930>
+$ near misses: every harness bxd function of 245 bytes against 0x2a5ec30 (bytes, relocations, raw-equal, differing bytes outside relocations, first offsets, symbol tail)
+245 9 199 10 [33, 34, 35, 38, 39, 40, 41, 42] osure17hb6e9397f0cf527adE
+245 9 209 0 [] parts17h18efeb8a06ac928bE
+$ overlaps.py
+148542 windows 0 overlaps

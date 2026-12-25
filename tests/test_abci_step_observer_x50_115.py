@@ -168,5 +168,89 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render(ResultDict(a=1))
 
+
+class RenderExactEvidenceTest(unittest.TestCase):
+    def test_xmm0_literal_sites(self):
+        # Only the fourth setter takes [rsp+0x58] instead of the constant.
+        for index in range(5):
+            for value in (1.0, 2.0):
+                sites = [{} for _ in range(index)] + [{'xmm0': value}]
+                record = {'flag_setters': {'sites': sites}}
+                with self.subTest(site=index, value=value):
+                    if index != 3 and value == 1.0:
+                        self.assertIn(b'"xmm0": 1.0', packet.render(record))
+                    else:
+                        with self.assertRaises(ValueError):
+                            packet.render(record)
+        with self.assertRaises(ValueError):
+            packet.render({'xmm0': 1.0})
+
+    def test_nested_fabricated_and_cyclic_evidence_refuses(self):
+        # Only the top-level dict was exact-checked: nested floats,
+        # tuples, bytes and non-text keys were emitted as evidence,
+        # and cyclic exact containers reached json.dumps. Exact
+        # acyclic evidence (including a shared sub-record) renders
+        # the same.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        for bad in ({'a': float('nan')}, {'a': (1,)}, {'a': b'x'}, {1: 'a'},
+                    {'a': [{'b': float('inf')}]}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
+class AbciStepObserverX50SurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
+class ReadVaQwordBoundsTest(unittest.TestCase):
+    def test_read_va_refuses_negative_size_and_qword_overflow(self):
+        # Exact int was checked but not sign/width: a negative size
+        # satisfied va + size <= section end and returned an empty
+        # slice as if a mapping had been read. Native VAs/sizes are
+        # qwords, so refuse negative or past-2**64 spans up front.
+        from unittest import mock
+        data = b'\x90' * 16
+        secs = [{'type': 1, 'address': 0, 'size': len(data), 'offset': 0, 'name': '.text'}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.read_va(data, 5, 2), (5, b'\x90\x90'))
+            self.assertEqual(packet.read_va(data, 16, 0), (16, b''))
+            for va, size in ((5, -1), (5, -5), (-1, 2), (1 << 64, 1), (5, 1 << 64)):
+                with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                    packet.read_va(data, va, size)
+
+
+class ExactTypeControls_pr13155(unittest.TestCase):
+    def test_exact_operand_types(self):
+        class ResultDict(dict): pass
+        class FdesList(list): pass
+        with self.assertRaises(ValueError):
+            packet.frame(FdesList([{'start': 0, 'end': 10}]), 5)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(64), [])
+        with self.assertRaises(ValueError):
+            packet.bind(bytes(64), FdesList())
+        with self.assertRaises(ValueError):
+            packet.render(ResultDict(a=1))
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
 if __name__ == '__main__':
     unittest.main()

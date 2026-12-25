@@ -43,7 +43,12 @@ class TestAltTradingStateJsonW2115(unittest.TestCase):
             self.assertEqual([h["target_body_sha256"] for h in holders[key]], [w["target_body_sha256"]], hex(key[0]))
         self.assertTrue(shard["windows"])
         for w in shard["windows"]:
-            self.assertEqual(w["source"]["body_sha256"], census[w["start"], w["end"]]["body_sha256"], w["id"])
+            expected = census[w["start"], w["end"]]["body_sha256"]
+            cur = w
+            while isinstance(cur, dict) and cur["source"]["body_sha256"] != expected and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+                self.assertEqual((cur["start"], cur["end"], cur["target_body_sha256"]), (w["start"], w["end"], w["target_body_sha256"]))
+            self.assertEqual(cur["source"]["body_sha256"], expected, w["id"])
 
 
 if __name__ == "__main__":

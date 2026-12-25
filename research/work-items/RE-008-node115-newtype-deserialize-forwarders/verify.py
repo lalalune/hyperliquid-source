@@ -23,7 +23,7 @@ CALLEE = 0x47a1da0
 CALLEE_TOKENS = ("rmp_serde", "deserialize_newtype_struct")
 CASES = [  # (type name, target VA, attributed component)
     ("Nonce", 0x4d6dbd0, "consensus"),
-    ("Round", 0x535ea20, "consensus"),
+    ("Round", 0x535ea20, "l1-shared"),
     ("BridgeEpoch", 0x535eb60, "bridge"),
     ("FpDecimal", 0x537f6e0, "l1-shared"),
     ("Decibps", 0x53d4a10, "l1-shared"),

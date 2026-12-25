@@ -1,0 +1,24 @@
+[package]
+name = "axprobe"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+axum = { version = "=0.6.20", default-features = false, features = ["tokio", "http1", "json"] }
+tower = { version = "0.4", features = ["util"] }
+http = "=0.2.12"
+bytes = "=1.11.1"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+
+[patch.crates-io]
+axum = { path = "../z_vendor/axum" }
+matchit = { path = "../z_vendor/matchit" }
+
+[profile.release.package.axum]
+codegen-units = 24

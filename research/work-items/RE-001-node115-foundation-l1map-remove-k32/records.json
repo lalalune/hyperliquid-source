@@ -1,0 +1,142 @@
+{
+ "work_item": "RE-001-node115-foundation-l1map-remove-k32",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0",
+ "totals": {
+  "functions": 1,
+  "windows": 1,
+  "bytes": 385,
+  "relocation_fields": 6
+ },
+ "kinds": {
+  "map_remove": {
+   "windows": 1,
+   "bytes": 385
+  }
+ },
+ "functions": [
+  {
+   "symbol": "_RNvMs_Nt20l1map_operations_k326l1_mapINtB4_5L1MapINtNtB6_7layouts5BytesKj20_EINtB12_4PairINtNtCslNYArtu3iFV_5alloc3vec3VechEINtB12_5WordsKj2c_EEE6removeB6_",
+   "kind": "map_remove",
+   "length": 385,
+   "source_offset": 0,
+   "exception_table": "",
+   "relocations": [
+    {
+     "offset": 47,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMsi_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB6_8BTreeMapINtNt20l1map_operations_k327layouts5BytesKj20_EINtB1b_4PairINtNtBc_3vec3VechEINtB1b_5WordsKj2c_EEE6removeB18_EB1d_"
+    },
+    {
+     "offset": 73,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTINtNt20l1map_operations_k327layouts5BytesKj20_EINtB1a_4PairINtNtBa_3vec3VechEINtB1a_5WordsKj2c_EEEE16binary_search_byNCNvMs_NtB1c_6l1_mapINtB3l_5L1MapB17_B26_E6remove0EB1c_"
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 278,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs1_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTINtNt20l1map_operations_k327layouts5BytesKj20_EINtB19_4PairINtNtB9_3vec3VechEINtB19_5WordsKj2c_EEEE9wrap_copyB1b_"
+    },
+    {
+     "offset": 341,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 360,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 81653984,
+   "end": 81654369,
+   "function": 0,
+   "source_offset": 0,
+   "target_body_sha256": "4545f42388dbddbb5196949a4abddf1bcfc928e9ee439ec9ea94ef829d19b502",
+   "source_body_sha256": "da8d7bb1b4a7d6c6c14a3e4ce5fc5c1183542c995dbcef26217be374f9946ed4",
+   "relocations": [
+    {
+     "offset": 47,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 73,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 181,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 360,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 47,
+     "destination": "0x51d6cd0"
+    },
+    {
+     "offset": 73,
+     "destination": "0x57fb730"
+    },
+    {
+     "offset": 181,
+     "slot": "0x64df508",
+     "imported": "memcpy"
+    },
+    {
+     "offset": 278,
+     "destination": "0x5815750"
+    },
+    {
+     "offset": 341,
+     "slot": "0x64df508",
+     "imported": "memcpy"
+    },
+    {
+     "offset": 360,
+     "slot": "0x64df508",
+     "imported": "memcpy"
+    }
+   ]
+  }
+ ]
+}

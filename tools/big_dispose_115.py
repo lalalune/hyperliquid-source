@@ -309,7 +309,9 @@ def _check_memory(mem):
     memory, with exact dict/list/int fields.
     """
     if type(mem) is not Memory:
-        raise ValueError("mem is not an exact Memory: %r" % (mem,))
+        # Static refusal: never render the refused mem, whose
+        # __repr__ may itself raise instead of this ValueError.
+        raise ValueError("mem is not an exact Memory")
     for name, kind in (("_bytes", dict), ("_next", int),
                        ("freed", list), ("live", dict)):
         # Only an exact str key in the instance dict is the
@@ -326,8 +328,10 @@ def _check_memory(mem):
             raise ValueError(
                 "Memory is missing field %r" % (name,)) from None
         if type(value) is not kind:
-            raise ValueError("Memory field %r is not exact %s: %r"
-                             % (name, kind.__name__, value))
+            # name/kind are internal literals; never render the
+            # refused stored value, whose __repr__ may raise.
+            raise ValueError("Memory field %r is not exact %s"
+                             % (name, kind.__name__))
     return mem
 
 
@@ -374,13 +378,35 @@ def depth_limit(count):
     return 2 * (count.bit_length() - 1)
 
 
+def _check_range(pairs, first, last):
+    """The sort helpers take begin/end offsets into the pair
+    array: an exact list and exact int offsets with
+    0 <= first <= last <= len(pairs), every slot in the range a
+    qword pair. A bool/int-subclass offset spells a different
+    begin/end than the caller wrote, a negative offset wraps to
+    the array tail (insertion_sort(first=-2) rotated the array
+    instead of sorting it), and an end past the array died with
+    a raw IndexError part-way through the mutation, so refuse
+    those shapes before touching any slot."""
+    if type(pairs) is not list:
+        raise ValueError("pairs must be a list")
+    if last is None:
+        last = len(pairs)
+    if type(first) is not int or type(last) is not int \
+            or not 0 <= first <= last <= len(pairs):
+        raise ValueError("sort range must be exact int offsets "
+                         "with 0 <= first <= last <= len(pairs)")
+    for pair in pairs[first:last]:
+        _check_pair(pair)
+    return last
+
+
 def insertion_sort(pairs, first=0, last=None):
     """__insertion_sort 0x5f05120 over pairs[first:last] in place:
     each element is shifted left over larger predecessors until
     its slot is found; an element already >= its predecessor
     does not move. Sorts ascending by pair_less."""
-    if last is None:
-        last = len(pairs)
+    last = _check_range(pairs, first, last)
     for i in range(first + 1, last):
         value = pairs[i]
         j = i - 1
@@ -399,6 +425,21 @@ def adjust_heap(pairs, first, hole, length, value):
     hole while it is greater than its parent. `hole` and
     `length` are relative to `first`; only indices below
     first+length are touched."""
+    # first/hole/length are array offsets: exact ints with the
+    # hole inside the heap range. A bool hole or a negative
+    # length silently overwrote a slot outside the heap the
+    # caller described instead of refusing.
+    if type(pairs) is not list:
+        raise ValueError("pairs must be a list")
+    if type(first) is not int or type(hole) is not int \
+            or type(length) is not int \
+            or not 0 <= first or not 0 <= hole < length \
+            or first + length > len(pairs):
+        raise ValueError("heap range must be exact int offsets "
+                         "with 0 <= hole < length inside pairs")
+    _check_pair(value)
+    for pair in pairs[first:first + length]:
+        _check_pair(pair)
     top = hole
     second_child = 2 * hole + 2
     while second_child < length:
@@ -446,19 +487,26 @@ def _median_to_first(pairs, first, mid, last):
     """__move_median_to_first: order the three candidates
     (first+1, mid, last-1) so the median lands at `first`.
     The binary compares first+1, mid and last-1 and swaps the
-    median into the first slot; the other two keep their order
-    relative to the median (the exact swap pattern is in the
-    excerpt; the observable effect is the median at first)."""
+    median into the first slot. The compare order decides which
+    slot is swapped when candidates are equal, and so where the
+    old first pair lands (0x5f05404..0x5f05591)."""
     a = pairs[first + 1]
     b = pairs[mid]
     c = pairs[last - 1]
-    median = sorted([a, b, c], key=lambda p: (p[0], p[1]))[1]
-    if median == a:
-        pairs[first], pairs[first + 1] = pairs[first + 1], pairs[first]
-    elif median == b:
-        pairs[first], pairs[mid] = pairs[mid], pairs[first]
+    if pair_less(a, b):             # 0x5f05417..0x5f0542b
+        if pair_less(b, c):         # 0x5f0543c..0x5f0544f
+            slot = mid              # 0x5f05458
+        elif pair_less(a, c):       # 0x5f05554..0x5f05564
+            slot = last - 1         # 0x5f0552d
+        else:
+            slot = first + 1        # 0x5f05570
+    elif pair_less(a, c):           # 0x5f05504..0x5f05518
+        slot = first + 1            # 0x5f05570
+    elif pair_less(b, c):           # 0x5f0551a..0x5f05527, 0x5f05663
+        slot = last - 1             # 0x5f0552d
     else:
-        pairs[first], pairs[last - 1] = pairs[last - 1], pairs[first]
+        slot = mid                  # 0x5f05458
+    pairs[first], pairs[slot] = pairs[slot], pairs[first]
     return pairs
 
 
@@ -468,10 +516,13 @@ def _unguarded_partition(pairs, first, last, pivot):
     right while > pivot, swap the out-of-place pair, repeat
     until the scans meet; returns the cut index."""
     lo = first + 1
-    hi = last - 1
+    hi = last
     while True:
         while pair_less(pairs[lo], pivot):
             lo += 1
+        # 0x5f05498: lea -0x10(%rdi),%rax steps hi on every pass,
+        # including the one right after a swap.
+        hi -= 1
         while pair_less(pivot, pairs[hi]):
             hi -= 1
         if lo >= hi:
@@ -488,10 +539,17 @@ def introsort_loop(pairs, first=0, last=None, depth=None):
     the median of (first+1, middle, last-1) is moved to first,
     the range is partitioned around it, the right part is
     recursed on with depth-1 and the left part is looped on."""
-    if last is None:
-        last = len(pairs)
+    last = _check_range(pairs, first, last)
     if depth is None:
         depth = depth_limit(last - first)
+    # The depth is the exact int depth_limit spells (-2 only for
+    # an empty range, otherwise >= 0): a bool depth or a negative
+    # depth on a long range decremented away from the zero-depth
+    # heap fallback and left the range only partly partitioned.
+    if type(depth) is not int or depth < -2 \
+            or (last - first > 16 and depth < 0):
+        raise ValueError("depth must be an exact int >= 0 for a "
+                         "range over 16 pairs")
     while last - first > 16:
         if depth == 0:
             _make_heap(pairs, first, last)
@@ -517,8 +575,7 @@ def final_insertion_sort(pairs, first=0, last=None):
     having left a sentinel; the observable result is a fully
     sorted array, which this model produces with the bounded
     walk)."""
-    if last is None:
-        last = len(pairs)
+    last = _check_range(pairs, first, last)
     if (last - first) * PAIR_SIZE <= INSERTION_THRESHOLD_BYTES:
         return insertion_sort(pairs, first, last)
     insertion_sort(pairs, first, first + 16)
@@ -627,9 +684,10 @@ def cleanable_drain(mem, addr, fns, trace):
         node_fn = mem.read_qword(node)
         arg1 = mem.read_qword(node + 0x08)
         arg2 = mem.read_qword(node + 0x10)
-        nxt = mem.read_qword(node + 0x18)
         _fn(fns, node_fn)(arg1, arg2)
         trace["cleanable_calls"].append((node_fn, arg1, arg2))
+        # 0x61bd115: mov 0x18(%rbx),%rbx reads next AFTER call *(%rbx).
+        nxt = mem.read_qword(node + 0x18)
         mem.free(node, CLEANABLE_NODE_SIZE)
         trace["freed"].append((node, CLEANABLE_NODE_SIZE))
         node = nxt
@@ -641,12 +699,19 @@ def _check_tree(mem, node, seen=None):
     or free a node twice below."""
     if seen is None:
         seen = set()
-    while node != 0:
-        if node in seen:
-            raise ValueError("tree cycle/shared node at %#x" % node)
-        seen.add(node)
-        _check_tree(mem, mem.read_qword(node + 0x18), seen)
-        node = mem.read_qword(node + 0x10)
+    # Iterative pre-order (node, child subtree, sibling): the
+    # recursive walk spent one Python frame per child level,
+    # so a deep child chain died with RecursionError instead
+    # of being checked -- the binary walks it in a loop.
+    stack = [node]
+    while stack:
+        node = stack.pop()
+        while node != 0:
+            if node in seen:
+                raise ValueError("tree cycle/shared node at %#x" % node)
+            seen.add(node)
+            stack.append(mem.read_qword(node + 0x10))
+            node = mem.read_qword(node + 0x18)
     return seen
 
 
@@ -658,16 +723,29 @@ def tree_destroy(mem, node, trace, _seen=None):
     if _seen is None:
         _check_memory(mem)
         _seen = set()
-    while node != 0:
-        if node in _seen:
-            raise ValueError("tree cycle/shared node at %#x" % node)
-        _seen.add(node)
-        tree_destroy(mem, mem.read_qword(node + 0x18), trace, _seen)
+    # Iterative frame walk with the recursive order preserved
+    # exactly: child subtree frees first, then the node (its
+    # +0x10 sibling read only after the subtree, as before),
+    # then the sibling chain. One Python frame per child level
+    # meant a deep child chain hit RecursionError part-way
+    # through, leaving the rest of the tree unfreed.
+    stack = [(node, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if node == 0:
+            continue
+        if not expanded:
+            if node in _seen:
+                raise ValueError("tree cycle/shared node at %#x" % node)
+            _seen.add(node)
+            stack.append((node, True))
+            stack.append((mem.read_qword(node + 0x18), False))
+            continue
         nxt = mem.read_qword(node + 0x10)
         mem.free(node, NODE_SIZE)
         trace["freed"].append((node, NODE_SIZE))
         trace["tree_frees"].append(node)
-        node = nxt
+        stack.append((nxt, False))
 
 
 def _free_vector(mem, state, begin_off, cap_off, trace):
@@ -755,8 +833,10 @@ def _clear_embedded(mem, state, fns, trace):
             fn = mem.read_qword(slot + 0x08)
             _fn(fns, fn)(arg)
             trace["disposer_calls"].append((arg, fn))
-    # Reset: the array end is set back to begin.
-    mem.write_qword(state + STATE_PAIRS_END, begin)
+    # 0x5f063ef..0x5f06401: reload begin from +0xc0 after disposers and reset +0xc8.
+    begin = mem.read_qword(state + STATE_PAIRS_BEGIN)
+    if mem.read_qword(state + STATE_PAIRS_END) != begin:
+        mem.write_qword(state + STATE_PAIRS_END, begin)
     # Virtual phase: head call, then the chain walk -- but a
     # null head abandons the chain entirely.
     head_fn = mem.read_qword(state + STATE_CLEANABLE)
@@ -774,18 +854,24 @@ def _clear_embedded(mem, state, fns, trace):
             node_fn = mem.read_qword(node)
             narg1 = mem.read_qword(node + 0x08)
             narg2 = mem.read_qword(node + 0x10)
-            nxt = mem.read_qword(node + 0x18)
             _fn(fns, node_fn)(narg1, narg2)
             trace["cleanable_calls"].append((node_fn, narg1, narg2))
+            # 0x5f06445: mov 0x18(%rbx),%rbx reads next AFTER call *(%rbx).
+            nxt = mem.read_qword(node + 0x18)
             mem.free(node, CLEANABLE_NODE_SIZE)
             trace["freed"].append((node, CLEANABLE_NODE_SIZE))
             node = nxt
+        # 0x5f06458: reload begin from +0xc0 after the virtual phase.
+        begin = mem.read_qword(state + STATE_PAIRS_BEGIN)
     else:
         trace["chain_abandoned"] = mem.read_qword(state + STATE_CLEANABLE_NEXT) != 0
     mem.write_qword(state + STATE_CLEANABLE, 0)
     mem.write_qword(state + STATE_CLEANABLE_NEXT, 0)
-    # The pair-array buffer is freed (begin may be null).
+    # 0x5f061e7..0x5f061f5: free reloaded begin using reloaded cap (+0xd0).
     if begin != 0:
+        cap = mem.read_qword(state + STATE_PAIRS_CAP)
+        if cap < begin:
+            raise ValueError("pair array cap below begin")
         mem.free(begin, cap - begin)
         trace["freed"].append((begin, cap - begin))
     # The later 0x61bd0e0 call finds the zeroed head: no-op.
@@ -848,7 +934,8 @@ def big_dispose(mem, control, fns):
         nxt = mem.read_qword(node)
         if ptr != node + 0x20:
             # Heap string: free (ptr, *(node+0x20)+1).
-            size = mem.read_qword(node + 0x20) + 1
+            # 0x5f062c7: lea 0x1(%rax),%rsi wraps modulo 2**64.
+            size = (mem.read_qword(node + 0x20) + 1) & 0xFFFFFFFFFFFFFFFF
             mem.free(ptr, size)
             trace["freed"].append((ptr, size))
         mem.free(node, STRING_NODE_SIZE)

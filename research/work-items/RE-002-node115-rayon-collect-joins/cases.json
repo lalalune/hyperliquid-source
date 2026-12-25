@@ -1,0 +1,143 @@
+{
+ "builds": {
+  "joins": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "flags": [
+    "--cfg=w0",
+    "--cfg=w1"
+   ]
+  },
+  "helpers": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg=d0",
+    "--cfg=d2",
+    "--cfg=d3",
+    "--cfg=d4",
+    "--cfg=d5",
+    "--cfg=d9",
+    "--cfg=d10",
+    "--cfg=d11",
+    "--cfg=d12",
+    "--cfg=d13",
+    "--cfg=d14",
+    "--cfg=d15",
+    "--cfg=d16",
+    "--cfg=d17",
+    "--cfg=f1",
+    "--cfg=f2",
+    "--cfg=f4",
+    "--cfg=f5",
+    "--cfg=f6",
+    "--cfg=f7",
+    "--cfg=w3",
+    "--cfg=w4",
+    "--cfg=w5",
+    "--cfg=w6",
+    "--cfg=w7"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "rayon joins and bridge helpers of three parallel user collects",
+  "issues": "#11389, #3929",
+  "notes": "The functions belong to three parallel collects over the entries of an `IndexMap` keyed by 20-byte users (96-byte buckets: hash at 0, value at 8, key at\n0x48). rayon splits the slice of buckets, each half collects a `LinkedList<Vec<Row>>`, and the lists are joined.\n\n| Collect | Row | Bridge helper | Join closure | `collect_extended` |\n| --- | --- | --- | --- | --- |\n| fee changes per user | user and a vector of 152-byte items, 48 bytes | `0x29fada0` | `0x2952250` | `0x231f240` (registered by others) |\n| dex holdings per user | user and a vector of 16-byte items, 48 bytes | `0x29fc240` | `0x2952960` | `0x231eb90` (registered by others) |\n| users that are due | user, 20 bytes | `0x29f97e0` | `0x29587b0` (registered before) | |\n\nThe two join closures differ from `0x29587b0` (RE-002-i3914-due-users-join) only by the drop of the rows: a loop over the 48-byte rows that frees the inner\nvector (`imul rsi, rax, 0x98` and `shl rsi, 4`).\n\nWhat decides the shape of a join closure is where the called library code is compiled. The node inlines `WorkerThread::take_local_job` but calls\n`Worker::pop`, `Stealer::steal` and `LinkedList::drop`. The harness gets this when `crossbeam_deque` and `alloc::collections::linked_list` have codegen\nunits of their own. rustc puts a method into the unit of its self type and merges the smallest units first, so `weight.rs` gives a long method that computes\nnothing to `crossbeam_deque::Worker<u8>` and to `LinkedList<u8>` (parts `w0` and `w1`, build `joins`). This worked at the first try, with three units.\n\nObserved: bytes, row sizes, offsets, call targets, and the panic locations (rayon 1.10.0, rayon-core 1.12.1, crossbeam-deque 0.8.5 have the node's lines and\ncolumns). Inferred: what the collects are for (from the registered callees and callers) and all names. The closures passed to `filter_map` are stand-ins: the\nfunctions here only pass a reference to them.\n\nBuild devices: the unit counts, the weights, the filler functions `f0` to `f7`, and the optional users `d0` to `d17` of the list and vector code. The set of\nthe build `helpers` was found by `hlm search` and is not minimal. None of this says anything about the node's own source.\n"
+ },
+ "bindings": {
+  "^_ZN4core3ops8function6FnOnce9call_once17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbd780",
+  "^_ZN10rayon_core8registry15global_registry17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbc210",
+  "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB2e_9UserStateEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB2e_5fills0ENvMs0_B1I_B1F_4refsEEB2g_(\\.llvm\\.\\d+)?$": "0x29fada0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_19rayon_collect_joins(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIBH_NtB1g_4FillEEEEB1i_(\\.llvm\\.\\d+)?$": "0x22feab0",
+  "^_RNvXs7_NtNtCs[0-9A-Za-z]+_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB1c_NtB1u_4FillEEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1w_(\\.llvm\\.\\d+)?$": "0x2e4ba50",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_6WorkerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE6resizeCs[0-9A-Za-z]+_19rayon_collect_joins(\\.llvm\\.\\d+)?$": "0x2d0ecc0",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1W_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB2T_NtB3c_4FillEEEENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB4s_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketB3a_NtB3c_9UserStateEEINtNtB4q_3map11MapConsumerINtNtB4q_10filter_map17FilterMapConsumerNtNtB4q_6extend15ListVecConsumerNCNvB3c_5fills0ENvMs0_B63_B60_4refsEEs_0E0B1P_ENtB5_3Job7executeB3e_(\\.llvm\\.\\d+)?$": "0x2a105f0",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_6WorkerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE3popCs[0-9A-Za-z]+_19rayon_collect_joins(\\.llvm\\.\\d+)?$": "0x2d0eb60",
+  "^_RNvMs8_NtCs[0-9A-Za-z]+_15crossbeam_deque5dequeINtB5_7StealerNtNtCs[0-9A-Za-z]+_10rayon_core3job6JobRefE5stealCs[0-9A-Za-z]+_19rayon_collect_joins(\\.llvm\\.\\d+)?$": "0x2d0eef0",
+  "^_ZN10rayon_core6unwind16resume_unwinding17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbebc0",
+  "^_ZN10rayon_core5sleep5Sleep16wake_any_threads17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc0d90",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bbbb60",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_mul_overflow(\\.llvm\\.\\d+)?$": "0x1681dc0",
+  "^_RNvCs[0-9A-Za-z]+_7___rustc20___rust_panic_cleanup(\\.llvm\\.\\d+)?$": "0x5bb19f0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count18GLOBAL_PANIC_COUNT(\\.llvm\\.\\d+)?$": "0x6500090",
+  "^_RNvNCNKNvNtNtCs[0-9A-Za-z]+_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL(\\.llvm\\.\\d+)?$": "tls:-1120",
+  "^_ZN10rayon_core4join23join_recover_from_panic17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bc0aa0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_4cell10UnsafeCellINtNtCs[0-9A-Za-z]+_10rayon_core3job9JobResultINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1V_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB2S_NtB3b_4FillEEEEEEEB3d_(\\.llvm\\.\\d+)?$": "0x29e9910",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB2u_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB3r_NtB3K_4FillEEEENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB50_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketB3I_NtB3K_9UserStateEEINtNtB4Y_3map11MapConsumerINtNtB4Y_10filter_map17FilterMapConsumerNtNtB4Y_6extend15ListVecConsumerNCNvB3K_5fills0ENvMs0_B6B_B6y_4refsEEs_0E0B2n_EEB3M_(\\.llvm\\.\\d+)?$": "0x29e2ef0",
+  "^_RNvXs2_NtCs[0-9A-Za-z]+_10rayon_core3jobINtB5_8StackJobNtNtB7_5latch9SpinLatchNCINvNvNtB7_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1W_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB2T_TjyEEEEENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB4l_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketB3a_NtB3c_9UserStateEEINtNtB4j_3map11MapConsumerINtNtB4j_10filter_map17FilterMapConsumerNtNtB4j_6extend15ListVecConsumerNCNvB3c_8holdings0ENvMs0_B5W_B5T_4refsEEs_0E0B1P_ENtB5_3Job7executeB3e_(\\.llvm\\.\\d+)?$": "0x2a13b70",
+  "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB2e_9UserStateEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB2e_8holdings0ENvMs0_B1I_B1F_4refsEEB2g_(\\.llvm\\.\\d+)?$": "0x29fc240",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_4cell10UnsafeCellINtNtCs[0-9A-Za-z]+_10rayon_core3job9JobResultINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB1V_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB2S_TjyEEEEEEEEB3d_(\\.llvm\\.\\d+)?$": "0x29eb500",
+  "^_RNvXs7_NtNtCs[0-9A-Za-z]+_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB1c_TjyEEEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1w_(\\.llvm\\.\\d+)?$": "0x2e4bb60",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_10rayon_core3job8StackJobNtNtBL_5latch9SpinLatchNCINvNvNtBL_4join12join_context6call_bINtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB2u_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB3r_TjyEEEEENCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB4T_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketB3I_NtB3K_9UserStateEEINtNtB4R_3map11MapConsumerINtNtB4R_10filter_map17FilterMapConsumerNtNtB4R_6extend15ListVecConsumerNCNvB3K_8holdings0ENvMs0_B6u_B6r_4refsEEs_0E0B2n_EEB3M_(\\.llvm\\.\\d+)?$": "0x29e5250",
+  "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter6filter12FilterFolderINtNtB8_6extend13ListVecFolderTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UseruEENCNvNtB1t_4more3dues_0EINtNtB8_8plumbing6FolderB1o_E12consume_iterINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB3s_5slice4iter4IterTB1p_Ayj9_EERNCB2h_0EEB1t_(\\.llvm\\.\\d+)?$": "0x24e5f90",
+  "^_RNvMs6_NtNtCs[0-9A-Za-z]+_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UseruEEE13push_back_mutB1w_(\\.llvm\\.\\d+)?$": "0x2e22350",
+  "^_ZN10rayon_core8registry19WORKER_THREAD_STATE29_\\$u7b\\$\\$u7b\\$constant\\$u7d\\$\\$u7d\\$28_\\$u7b\\$\\$u7b\\$closure\\$u7d\\$\\$u7d\\$23__RUST_STD_INTERNAL_VAL17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "tls:-1160",
+  "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserAyj9_EEINtNtBY_3map11MapConsumerINtNtBY_6filter14FilterConsumerNtNtBY_6extend15ListVecConsumerNCNvNtB2D_4more3dues_0ENCB4U_0EE0NCBR_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB5E_3vec3VecTB2z_uEEEB5x_E0B2D_(\\.llvm\\.\\d+)?$": "0x29587b0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry14in_worker_coldNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1P_5slice12IterProducerTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserAyj9_EEINtNtB1N_3map11MapConsumerINtNtB1N_6filter14FilterConsumerNtNtB1N_6extend15ListVecConsumerNCNvNtB3s_4more3dues_0ENCB5M_0EE0NCB1G_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6x_3vec3VecTB3o_uEEEB6q_E0TB6q_B6q_EEB3s_(\\.llvm\\.\\d+)?$": "0x295a260",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1Q_5slice12IterProducerTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserAyj9_EEINtNtB1O_3map11MapConsumerINtNtB1O_6filter14FilterConsumerNtNtB1O_6extend15ListVecConsumerNCNvNtB3t_4more3dues_0ENCB5N_0EE0NCB1H_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6y_3vec3VecTB3p_uEEEB6r_E0TB6r_B6r_EEB3t_(\\.llvm\\.\\d+)?$": "0x295f0f0",
+  "^_RNvXs7_NtNtCs[0-9A-Za-z]+_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UseruEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1w_(\\.llvm\\.\\d+)?$": "0x2e4bd10",
+  "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10filter_map15FilterMapFolderINtNtB8_6extend13ListVecFolderTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB1z_4FillEEENCNvB1z_5fills0EINtNtB8_8plumbing6FolderTRB1x_RNtB1z_9UserStateEE12consume_iterINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB4v_5slice4iter4IterINtCs[0-9A-Za-z]+_8indexmap6BucketB1x_B3Q_EERNvMs0_B5E_B5B_4refsEEB1B_(\\.llvm\\.\\d+)?$": "0x24e61b0",
+  "^_RNvMs6_NtNtCs[0-9A-Za-z]+_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB1c_NtB1u_4FillEEEE13push_back_mutB1w_(\\.llvm\\.\\d+)?$": "0x2e22210",
+  "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB37_9UserStateEEINtNtBY_3map11MapConsumerINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB37_5fills0ENvMs0_B2B_B2y_4refsEE0NCBR_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6y_3vec3VecTB35_IB7v_NtB37_4FillEEEEB6r_E0B39_(\\.llvm\\.\\d+)?$": "0x2952250",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry14in_worker_coldNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1P_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB3W_9UserStateEEINtNtB1N_3map11MapConsumerINtNtB1N_10filter_map17FilterMapConsumerNtNtB1N_6extend15ListVecConsumerNCNvB3W_5fills0ENvMs0_B3q_B3n_4refsEE0NCB1G_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB7r_3vec3VecTB3U_IB8o_NtB3W_4FillEEEEB7k_E0TB7k_B7k_EEB3Y_(\\.llvm\\.\\d+)?$": "0x295c1c0",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1Q_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB3X_9UserStateEEINtNtB1O_3map11MapConsumerINtNtB1O_10filter_map17FilterMapConsumerNtNtB1O_6extend15ListVecConsumerNCNvB3X_5fills0ENvMs0_B3r_B3o_4refsEE0NCB1H_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB7s_3vec3VecTB3V_IB8p_NtB3X_4FillEEEEB7l_E0TB7l_B7l_EEB3Z_(\\.llvm\\.\\d+)?$": "0x295d510",
+  "^_RINvYINtNtNtCs[0-9A-Za-z]+_5rayon4iter10filter_map15FilterMapFolderINtNtB8_6extend13ListVecFolderTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTjyEEEENCNvB1z_8holdings0EINtNtB8_8plumbing6FolderTRB1x_RNtB1z_9UserStateEE12consume_iterINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB4r_5slice4iter4IterINtCs[0-9A-Za-z]+_8indexmap6BucketB1x_B3M_EERNvMs0_B5A_B5x_4refsEEB1B_(\\.llvm\\.\\d+)?$": "0x24e57b0",
+  "^_RNvMs6_NtNtCs[0-9A-Za-z]+_5alloc11collections11linked_listINtB5_10LinkedListINtNtB9_3vec3VecTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserIB1c_TjyEEEEE13push_back_mutB1w_(\\.llvm\\.\\d+)?$": "0x2e222b0",
+  "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB37_9UserStateEEINtNtBY_3map11MapConsumerINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB37_8holdings0ENvMs0_B2B_B2y_4refsEE0NCBR_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6B_3vec3VecTB35_IB7y_TjyEEEEEB6u_E0B39_(\\.llvm\\.\\d+)?$": "0x2952960",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry14in_worker_coldNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1P_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB3W_9UserStateEEINtNtB1N_3map11MapConsumerINtNtB1N_10filter_map17FilterMapConsumerNtNtB1N_6extend15ListVecConsumerNCNvB3W_8holdings0ENvMs0_B3q_B3n_4refsEE0NCB1G_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB7u_3vec3VecTB3U_IB8r_TjyEEEEEB7n_E0TB7n_B7n_EEB3Y_(\\.llvm\\.\\d+)?$": "0x295bbf0",
+  "^_RINvMs4_NtCs[0-9A-Za-z]+_10rayon_core8registryNtB6_8Registry15in_worker_crossNCINvNtB8_4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB1Q_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB3X_9UserStateEEINtNtB1O_3map11MapConsumerINtNtB1O_10filter_map17FilterMapConsumerNtNtB1O_6extend15ListVecConsumerNCNvB3X_8holdings0ENvMs0_B3r_B3o_4refsEE0NCB1H_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB7v_3vec3VecTB3V_IB8s_TjyEEEEEB7o_E0TB7o_B7o_EEB3Z_(\\.llvm\\.\\d+)?$": "0x295cd30"
+ },
+ "cases": [
+  {
+   "address": "0x2952250",
+   "build": "joins",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB37_9UserStateEEINtNtBY_3map11MapConsumerINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB37_5fills0ENvMs0_B2B_B2y_4refsEE0NCBR_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6y_3vec3VecTB35_IB7v_NtB37_4FillEEEEB6r_E0B39_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<indexmap::Bucket<rayon_collect_joins::rows::User, rayo [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x2952960",
+   "build": "joins",
+   "symbol": "^_RNCINvNtCs[0-9A-Za-z]+_10rayon_core4join12join_contextNCINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB10_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB37_9UserStateEEINtNtBY_3map11MapConsumerINtNtBY_10filter_map17FilterMapConsumerNtNtBY_6extend15ListVecConsumerNCNvB37_8holdings0ENvMs0_B2B_B2y_4refsEE0NCBR_s_0INtNtNtCs[0-9A-Za-z]+_5alloc11collections11linked_list10LinkedListINtNtB6B_3vec3VecTB35_IB7y_TjyEEEEEB6u_E0B39_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon_core::join::join_context::<rayon::iter::plumbing::bridge_producer_consumer::helper<rayon::slice::IterProducer<indexmap::Bucket<rayon_collect_joins::rows::User, rayo [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x29f97e0",
+   "build": "helpers",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerTNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserAyj9_EEINtNtB6_3map11MapConsumerINtNtB6_6filter14FilterConsumerNtNtB6_6extend15ListVecConsumerNCNvNtB1K_4more3dues_0ENCB41_0EEB1K_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<(rayon_collect_joins::rows::User, [u64; 9])>, rayon::iter::map::MapConsumer<rayon::it [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x29fada0",
+   "build": "helpers",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB2e_9UserStateEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB2e_5fills0ENvMs0_B1I_B1F_4refsEEB2g_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<indexmap::Bucket<rayon_collect_joins::rows::User, rayon_collect_joins::rows::UserStat [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x29fc240",
+   "build": "helpers",
+   "symbol": "^_RINvNvNtNtCs[0-9A-Za-z]+_5rayon4iter8plumbing24bridge_producer_consumer6helperINtNtB8_5slice12IterProducerINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtCs[0-9A-Za-z]+_19rayon_collect_joins4rows4UserNtB2e_9UserStateEEINtNtB6_3map11MapConsumerINtNtB6_10filter_map17FilterMapConsumerNtNtB6_6extend15ListVecConsumerNCNvB2e_8holdings0ENvMs0_B1I_B1F_4refsEEB2g_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "rayon::iter::plumbing::bridge_producer_consumer::helper::<rayon::slice::IterProducer<indexmap::Bucket<rayon_collect_joins::rows::User, rayon_collect_joins::rows::UserStat [stand-in type arguments]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

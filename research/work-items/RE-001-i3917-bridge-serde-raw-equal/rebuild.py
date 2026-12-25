@@ -26,7 +26,14 @@ ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 
 import capstone
-from byte_progress import compare, load_coverage, load_registry
+from byte_progress import compare, load_coverage, load_registry as _load_registry
+sys.path.insert(0, str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
+
+
+def load_registry(root):
+    registry = _load_registry(root)
+    return {**registry, 'windows': restore(registry['windows'])}
 from elf_index import sections
 
 TARGET_REL = 'artifacts/node/115/hl-node'

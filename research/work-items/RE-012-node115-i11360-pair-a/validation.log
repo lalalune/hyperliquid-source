@@ -1,0 +1,56 @@
++ echo 'RE-012 #11360 pair A | static x86-64 node #115 | no sockets'
+RE-012 #11360 pair A | static x86-64 node #115 | no sockets
++ echo 'Initial base 898dd468d26a28d03d3d8bd0a01dc2da3c948a75'
+Initial base 898dd468d26a28d03d3d8bd0a01dc2da3c948a75
++ git rev-parse HEAD
+c4db87ea0eec8e557ab3191dcd55b63777366089
++ git diff --exit-code 898dd468d26 HEAD -- tools/x86_115.py tools/elf_index.py tools/fde_extents.py research/work-items/RE-012-i11360-live-connection-wire/transcript.tsv research/work-items/RE-012-i3911-frame-writer-replay/verify.py research/work-items/RE-012-i3911-frame-reader-replay/verify.py research/work-items/RE-012-i11360-client-records-between-processes/wire.tsv src/net-utils src/bincode-fork src/node-runtime/src/gossip_rpc/query.rs src/node-runtime/src/peer_sync.rs
++ uname -srm
+Linux 7.2.15-1-omarchy x86_64
++ python3 --version
+Python 3.14.10
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ sha256sum artifacts/node/115/hl-node tools/x86_115.py tools/elf_index.py tools/fde_extents.py research/work-items/RE-012-i3911-frame-writer-replay/verify.py research/work-items/RE-012-i3911-frame-reader-replay/verify.py research/work-items/RE-012-i11360-live-connection-wire/transcript.tsv research/work-items/RE-012-i11360-client-records-between-processes/wire.tsv src/net-utils/Cargo.toml src/net-utils/Cargo.lock src/net-utils/src/gossip.rs src/net-utils/src/tcp.rs research/work-items/RE-012-node115-i11360-pair-a/verify.py research/work-items/RE-012-node115-i11360-pair-a/compare.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+41b74445445eb2ad4fda5f7699042ac06dae9cfa1a6262ef96b15fda7d8c4777  tools/elf_index.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+3d31268688d086146dcbcdb8ffc1749e8bfc6842c36240ac0092e582fca6b690  research/work-items/RE-012-i3911-frame-writer-replay/verify.py
+3d7db4a1ce09edc57414d1a0b725540b7cc2092debb89c1c4f1f89256e44c628  research/work-items/RE-012-i3911-frame-reader-replay/verify.py
+e13b6151246b8f37bd353cb8357241e842da7f967861720f074128a271256c76  research/work-items/RE-012-i11360-live-connection-wire/transcript.tsv
+fc0412f53803c25ee98b43c1b2acd2a89485352698d5c9aa92177d8216c61be9  research/work-items/RE-012-i11360-client-records-between-processes/wire.tsv
+9662da6c4b3fb62668467c46f39e8a63b6648d6c2987bd1252be5f182cc2a0a5  src/net-utils/Cargo.toml
+2289a9a5a9f2553d40e365c5ed91397cc31392b9c1990e098729ec028ae9fd4d  src/net-utils/Cargo.lock
+5cfc1f32cb1b35f94de6f21cc6166da2d7a5086b0b26c32906cc4b74db52134f  src/net-utils/src/gossip.rs
+765487c60504ad837e9aa6fa718bac7e6972b9e81a2ed189b691947ed379e11b  src/net-utils/src/tcp.rs
+124b837229730cabf86c1fa4b55870d3a2b943b4d6ffc4e2070e85d811693cfd  research/work-items/RE-012-node115-i11360-pair-a/verify.py
+1ad1a536605a3631ba4850c0e782191c3f64cbb6bbc945744a200aa39c963182  research/work-items/RE-012-node115-i11360-pair-a/compare.rs
++ python3 -B research/work-items/RE-012-node115-i11360-pair-a/verify.py
+RE-012 #11360 node115 pair A a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+17 frames, 197 resumed writes, 214 reader handoffs
+B1 and 7 dialer captures agree, 6 controls passed, 18 FDEs, 63 instructions retained
++ rustfmt +1.95.0 --edition 2024 --check research/work-items/RE-012-node115-i11360-pair-a/compare.rs
++ echo 'CARGO_HOME=work/i11360-pair-a/cargo CARGO_TARGET_DIR=work/i11360-pair-a/build TMPDIR=work/i11360-pair-a CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0'
+CARGO_HOME=work/i11360-pair-a/cargo CARGO_TARGET_DIR=work/i11360-pair-a/build TMPDIR=work/i11360-pair-a CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
++ cargo +1.95.0 build --offline --locked -j1 --manifest-path src/net-utils/Cargo.toml --lib
++ grep -E '^warning: .*generated |^ +Finished '
+warning: `chrono` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `dev` profile [unoptimized] target(s) in 0.17s
++ rustc +1.95.0 --edition=2024 research/work-items/RE-012-node115-i11360-pair-a/compare.rs -L dependency=work/i11360-pair-a/build/debug/deps --extern net_utils=work/i11360-pair-a/build/debug/libnet_utils.rlib -o work/i11360-pair-a/compare
++ work/i11360-pair-a/compare
+Rust frames, offers and limits match #115 in 214/214 cases [202, 6, 6]
++ sha256sum work/i11360-pair-a/build/debug/libnet_utils.rlib work/i11360-pair-a/compare
+66fd8a8587b0c3b6d021b124773c9707ae35576354dcbffe1aa01594594ba9f5  work/i11360-pair-a/build/debug/libnet_utils.rlib
+4cd7bea29dc4df768f3b49c3fbfa4732f8fde724361dfa204887752c5295bc05  work/i11360-pair-a/compare
++ git rev-parse HEAD
+c4db87ea0eec8e557ab3191dcd55b63777366089

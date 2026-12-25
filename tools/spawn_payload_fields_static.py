@@ -789,6 +789,15 @@ LIMITS = (
 
 
 def read(va, data, size=None):
+    # Exact operands only: a bool/float va or size aliased the
+    # address/length (or crashed raw slicing), a negative/zero
+    # size returned an empty body, and a bytearray/subclass
+    # image spelled bytes the section walk never read.
+    if type(data) is not bytes or type(va) is not int or \
+            (size is not None and (type(size) is not int or size <= 0)):
+        raise ValueError(
+            'read requires exact bytes data, exact int va and '
+            'positive exact int size')
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -809,6 +818,10 @@ def read_string(va, data):
 
 
 def check(condition, message):
+    # A truthy spelling (1, "false") passed as the checked fact,
+    # and a non-str message rode into the error unchecked.
+    if type(condition) is not bool or type(message) is not str:
+        raise ValueError('check requires exact bool condition and str message')
     if not condition:
         raise ValueError(message)
 

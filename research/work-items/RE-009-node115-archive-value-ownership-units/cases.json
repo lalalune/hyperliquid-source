@@ -1,0 +1,36 @@
+{
+ "auto_readme": {
+  "title": "RE-009 #11390 #3929: functions of node #115 from the archive-value-ownership harness at other codegen-unit counts",
+  "issues": "#11390, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "block-join-u1": {
+   "manifest": "../RE-009-node115-archive-value-ownership/Cargo.toml",
+   "package": "block-join",
+   "target": "block-join",
+   "cargo": [
+    "--bin",
+    "block-join"
+   ],
+   "units": 1
+  }
+ },
+ "bindings": {
+  "^_ZN4core3ptr135drop_in_place\\$LT\\$alloy_consensus\\.\\.transaction\\.\\.envelope\\.\\.EthereumTxEnvelope\\$LT\\$alloy_consensus\\.\\.transaction\\.\\.eip4844\\.\\.TxEip4844\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d85960",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN4core3ptr82drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$alloy_consensus\\.\\.block\\.\\.header\\.\\.Header\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43578e0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x4355260",
+   "build": "block-join-u1",
+   "symbol": "^_ZN4core3ptr176drop_in_place\\$LT\\$alloy_consensus\\.\\.block\\.\\.BlockBody\\$LT\\$alloy_consensus\\.\\.transaction\\.\\.envelope\\.\\.EthereumTxEnvelope\\$LT\\$alloy_consensus\\.\\.transaction\\.\\.eip4844\\.\\.TxEip4844\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "core::ptr::drop_in_place<alloy_consensus::block::BlockBody<alloy_consensus::transaction::envelope::Ethere [stand-in type arguments]",
+   "dependency": "rust-core"
+  }
+ ]
+}

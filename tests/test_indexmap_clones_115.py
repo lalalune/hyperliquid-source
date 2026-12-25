@@ -31,7 +31,7 @@ class IndexMapClones(unittest.TestCase):
             self.assertEqual((row["component"], row.get("dependency")), (w["component"], w["dependency"]))
 
 
-EXPECT = "43 windows 34752 bytes 32266 raw-equal 33 bodies"
+EXPECT = "46 windows 36611 bytes 33973 raw-equal 36 bodies"
 
 if __name__ == "__main__":
     unittest.main()

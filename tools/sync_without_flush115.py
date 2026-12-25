@@ -325,7 +325,12 @@ class BadAlloc(Exception):
 
 
 class StackCheckFailed(Exception):
-    """The canary check failed (__stack_chk_fail)."""
+    """The canary check failed (__stack_chk_fail). Carries the
+    effects completed before the check, as in sync115.py."""
+
+    def __init__(self, site, effects):
+        super().__init__(site)
+        self.effects = effects.copy()
 
 
 def _ok_status():
@@ -391,16 +396,25 @@ def sync_without_flush(writer, use_fsync, sync_result=None,
     (bad canary at the return check, or in the .cold cleanup
     instead of resuming).
     """
-    seen_error = writer["seen_error"]
-    if seen_error:
-        if new_throws == "prev_error":
-            raise BadAlloc("prev_error new[]")
+    # Track completed effects on the path to each canary check:
+    # the .cold cleanup checks the canary before _Unwind_Resume,
+    # so a bad canary there is StackCheckFailed, not BadAlloc,
+    # and a bad return canary still reports the sync that ran.
+    effects = {"seen_error": writer["seen_error"],
+               "effective": None, "sync_internal_called": False}
+
+    def check(site):
         if not canary_ok:
-            raise StackCheckFailed("return canary")
-        return {"status": _fresh_error(5, PREV_ERROR_MSG),
-                "seen_error": True, "effective": None,
-                "sync_internal_called": False}
+            raise StackCheckFailed(site, effects)
+
+    if effects["seen_error"]:
+        if new_throws == "prev_error":
+            check("cold canary")
+            raise BadAlloc("prev_error new[]")
+        check("return canary")
+        return {"status": _fresh_error(5, PREV_ERROR_MSG), **effects}
     effective, f = resolve_file(writer)
+    effects["effective"] = effective
     if f is None:
         # fs_tracer_ null: [rdi+0x28] faults in the binary; the
         # source's get() returns nullptr and the virtual call
@@ -410,21 +424,19 @@ def sync_without_flush(writer, use_fsync, sync_result=None,
         raise IsSyncThreadSafeThrew()
     if not f["sync_thread_safe"]:
         if new_throws == "not_supported":
+            check("cold canary")
             raise BadAlloc("not_supported new[]")
-        if not canary_ok:
-            raise StackCheckFailed("return canary")
+        check("return canary")
         return {"status": _fresh_error(3, NOT_SUPPORTED_MSG),
-                "seen_error": False, "effective": effective,
-                "sync_internal_called": False}
+                **effects}
     if sync_throws:
         raise SyncInternalThrew()
+    effects["sync_internal_called"] = True
     s = _copy_status(sync_result)
     if s["code"] != 0:
-        seen_error = True
-    if not canary_ok:
-        raise StackCheckFailed("return canary")
-    return {"status": s, "seen_error": seen_error,
-            "effective": effective, "sync_internal_called": True}
+        effects["seen_error"] = True
+    check("return canary")
+    return {"status": s, **effects}
 
 
 def run_case(inputs):
@@ -458,10 +470,8 @@ def run_case(inputs):
         out = {"outcome": "throw_bad_alloc",
                "seen_error": writer["seen_error"],
                "effective": None, "sync_internal_called": False}
-    except StackCheckFailed:
-        out = {"outcome": "stack_check_failed",
-               "seen_error": writer["seen_error"],
-               "effective": None, "sync_internal_called": False}
+    except StackCheckFailed as failure:
+        out = {"outcome": "stack_check_failed", **failure.effects}
     if "invariant" in inputs:
         out["invariant"] = inputs["invariant"]
         out["invariant_expected"] = invariant_value(inputs["invariant"])

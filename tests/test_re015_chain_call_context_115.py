@@ -35,5 +35,48 @@ class TestChainCallContext(unittest.TestCase):
                     module.extract(value)
 
 
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        data = module.TARGET.read_bytes()
+        self.assertEqual(module.extract(data)['map_key']['text'], 'hyperliquidChain')
+        for field in ('TARGET_SHA256', 'TEXT_SPANS', 'CALL_SITE', 'CALL_TARGET',
+                      'FDE_RANGE', 'KEY_VA', 'KEY_BYTES'):
+            saved = getattr(module, field)
+            delattr(module, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    module.extract(data)
+            finally:
+                setattr(module, field, saved)
+
+
+class TamperedPinnedConstantsTests(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2045(self):
+        # KEY_BYTES=b'h' reported map key 'h' under the fixstr(16)
+        # marker; TEXT_SPANS={} crashed raw with KeyError; a
+        # rebound digest spelled another binary as the target.
+        saved = (module.KEY_BYTES, module.TEXT_SPANS,
+                 module.TARGET_SHA256)
+        try:
+            for field, bad in (('KEY_BYTES', b'h'),
+                               ('TEXT_SPANS', {}),
+                               ('TARGET_SHA256', '0' * 64)):
+                setattr(module, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        module.extract(b'not the pinned artifact')
+                finally:
+                    setattr(module, field,
+                            saved[('KEY_BYTES', 'TEXT_SPANS',
+                                   'TARGET_SHA256').index(field)])
+        finally:
+            module.KEY_BYTES, module.TEXT_SPANS, \
+                module.TARGET_SHA256 = saved
+        # Intact constants keep the original outcome.
+        with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
+            module.extract(b'not the pinned artifact')
+
+
 if __name__ == '__main__':
     unittest.main()

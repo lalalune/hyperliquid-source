@@ -41,7 +41,7 @@ pub fn infos(meta: &Meta, ctx: &Ctx) -> Vec<Out> {
     meta.tokens
         .iter()
         .enumerate()
-        .map(|(i, t)| (meta.dex * 10000 + i as u64, t))
+        .map(|(i, t)| (crate::asset::pdi::encode(meta.dex, i as u64), t))
         .map(|(a, t)| {
             let t = Token { wei_decimals: t.wei_decimals, name: t.name.clone(), sz_decimals: t.sz_decimals, flag: t.flag };
             make(a, t, ctx)

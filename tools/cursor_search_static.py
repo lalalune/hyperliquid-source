@@ -354,6 +354,12 @@ def sha(data):
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence; a
+    # negative or over-qword exact int is the same malformed
+    # address ('0x-1' / 17+ hex digits), so refuse it too.
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise PacketError('hx requires exact int value in qword range')
     return f'0x{value:x}'
 
 
@@ -803,7 +809,43 @@ def analyze(data, binary):
     }
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('frames.txt', 'records.json'))
     data = Path(binary).read_bytes()
     authenticate(data)
     report = analyze(data, binary)

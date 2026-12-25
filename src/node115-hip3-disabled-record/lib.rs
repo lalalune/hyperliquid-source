@@ -39,7 +39,7 @@ pub struct Record {
     pub m: bool,
 }
 
-/// The supported record is at most 174 bytes, including keys and framing.
+/// The state needs at most 174 bytes and the limits need at most 188.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Encoded {
     bytes: [u8; 192],
@@ -132,3 +132,20 @@ pub fn encode(record: Record, mode: Mode) -> Encoded {
     out.append(&[if record.m { 0xc3 } else { 0xc2 }]);
     out
 }
+
+mod native;
+
+mod metadata;
+pub use metadata::Metadata;
+
+mod limits;
+pub use limits::encode_limits_from_metadata;
+
+mod schema;
+pub use schema::encode_schema_addresses;
+
+mod associations;
+pub use associations::write_resolved_asset_caps;
+pub use associations::{SubDeployerError, try_write_sub_deployers};
+pub use associations::{asset_caps, encode_sub_deployer_key, sub_deployers, write_asset_caps};
+pub use associations::{write_sub_deployer_value, write_sub_deployers};

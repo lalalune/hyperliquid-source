@@ -1,0 +1,95 @@
+# RE-012-i11358-state-file-small-records offline log (static interpretation and reconstruction tests only; hl-node #115 not executed)
+## git base: a4ff1a4f4486058b4928940579c8b88012a3c1ea
+## python3 -B research/work-items/RE-012-i11358-state-file-small-records/verify.py
+field  7 allowed_liquidators              custom=14 eof_data=29 eof_marker=8 invalid_length=29 invalid_type=87 invalid_value=5 marker=9 set=38 utf8=4
+field 27 pvs                              duplicate_field=5 eof_data=7 eof_marker=6 invalid_length=10 invalid_type=102 invalid_value=4 length_mismatch=8 marker=13 missing_field=6 ntl_i64=21 pvs=77 utf8=1
+field 42 default_hip3_limits              duplicate_field=9 eof_data=7 eof_marker=11 invalid_length=13 invalid_type=86 invalid_value=46 length_mismatch=3 lim=120 marker=121 missing_field=20 utf8=1
+field 44 disabled_precompiles             custom=43 eof_data=23 eof_marker=7 invalid_length=7 invalid_type=91 invalid_value=4 length_mismatch=2 marker=5 set=37 utf8=4
+field 47 initial_usdc_evm_system_balance  eof_data=3 eof_marker=3 invalid_length=1 invalid_type=28 invalid_value=1 length_mismatch=2 marker=4 wei=24 wei_i64=8
+field 51 hil                              custom=16 duplicate_field=7 eof_data=8 eof_marker=8 hil=136 invalid_length=3 invalid_type=99 invalid_value=26 length_mismatch=11 marker=70 unknown_variant=21 utf8=8
+field 54 pmi                              addr=23 custom=14 eof_data=22 eof_marker=7 invalid_length=36 invalid_type=61 invalid_value=6 marker=10 utf8=3
+control 1 (0x2fd97c3 field 51 Err test cmp $2 -> $1): caught
+control 2 (key default_hip3_limitS): caught
+control 3 (0x30b6df3 half_life key tail 'e' -> 'f'): caught
+control 4 (0x444ce71 variant 'x' test jne -> je): caught
+control 5 (records row, two limits swapped): caught
+rows=1812 fields=7 controls=5/5 OK
+## python3 -B (scalars, times, guards, gas-auctions packets) verify.py
+rows=780 fields=12 values=65 controls=4/4 OK
+rows=573 fields=3 values=191 texts=83 controls=4/4 OK
+rows=2800 fields=7 values=400 controls=5/5 OK
+rows=1569 fields=3 values=523 controls=5/5 OK
+## cargo +1.95.0 test --offline --locked (node115-abci state-file tests)
+     Running tests/state_file.rs (work/abci-target/debug/deps/state_file-64e067ce8972587f)
+test absent_field_tables_match_the_115_site_counts ... ok
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test reader_names_match_writer_order ... ok
+test array_records_and_their_lengths ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/state_file_forms.rs (work/abci-target/debug/deps/state_file_forms-e6cb936b6607eafd)
+test mutated_rows_are_refused ... ok
+test bin_records_are_byte_sequences ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_gas_auctions.rs (work/abci-target/debug/deps/state_gas_auctions-30d905392317774c)
+test focused_cases ... ok
+test a_whole_state_file_yields_its_gas_auctions ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test a_changed_record_is_caught ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_guards.rs (work/abci-target/debug/deps/state_guards-039c9c911450f1cd)
+test bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored ... ok
+test a_whole_state_file_yields_its_guards ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_records.rs (work/abci-target/debug/deps/state_records-33cc07058d1f24fc)
+test a_str_that_is_not_utf8_is_refused_as_such_by_the_earlier_records_too ... ok
+test a_whole_state_file_yields_its_records ... ok
+test a_refused_or_partly_read_value_names_its_field ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_scalars.rs (work/abci-target/debug/deps/state_scalars-686dbf736f23c64c)
+test codecs_differ_where_the_records_say ... ok
+test a_whole_state_file_yields_its_scalars ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_times.rs (work/abci-target/debug/deps/state_times-fea6b12bdb17793e)
+test range_checks_happen_while_scanning ... ok
+test a_whole_state_file_yields_its_times ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test the_checkpoint_clock_parser_agrees_on_every_text ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## cargo +1.95.0 test --offline --locked (hl-node abci_state_file)
+     Running tests/abci_state_file.rs (work/target/debug/deps/abci_state_file-cb6dc4e86d9be187)
+test chain_is_read_from_locus ... ok
+test writer_fixture_is_framed_and_then_refused ... ok
+test scalar_fields_are_read_as_115_does ... ok
+test time_fields_are_read_as_115_does ... ok
+test absent_fields_are_defaulted_or_rejected_as_115_does ... ok
+test json_names_and_corrupt_files_fail_without_framing ... ok
+test guard_fields_are_read_as_115_does ... ok
+test record_and_address_fields_are_read_as_115_does ... ok
+test gas_auction_fields_are_read_as_115_does ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+## source mutations, each run against tests/state_records.rs and then reverted
+caught | b' ' | b'\t' | b'\r' | b'\n' -> b' ' | b'\t' | b'\r'
+caught | index != 1 -> index != 2
+caught | unwrap_or(1000) -> unwrap_or(100)
+caught | if n > 21 -> if n > 22
+caught | if n != 1 { -> if n == 0 {
+caught | data.len() % 2 != 0 -> data.len() % 2 == 9
+caught | if index == 4 -> if index == 3
+caught | utf8(body(&mut cursor, marker)?)?; -> body(&mut cursor, marker)?;

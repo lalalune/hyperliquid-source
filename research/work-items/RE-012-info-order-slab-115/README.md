@@ -1,6 +1,7 @@
 # RE-012 #3921 · Resting and trigger order rendering for both markets
 
-Component `info-api`. Linux x86-64 node #115, SHA-256
+Component orderbook since 2026-12-19, first registered as info-api. These functions are shared order-book code that the openOrders
+collectors call; see ../RE-015-node115-info-api-order-render-owners/. Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 ELF virtual addresses with exclusive ends. Source base ab47b2846f.
 Partial identity comparisons only. No gate change.

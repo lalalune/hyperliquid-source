@@ -1,0 +1,78 @@
+capstone 5.0.7 pyelftools 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 64e0750 -> 5c700a0
+RELATIVE 64e0c00 -> 5cff0b0
+FDE cb91d4 159a6e0+760 literal 46619e b'bytes remaining on stream'
+159a6f4 80beca01000000 cmp byte ptr [rsi + 0x1ca], 0
+159a6fd 6641c786c90100000000 mov word ptr [r14 + 0x1c9], 0
+159a73e ff15bc64f404 call qword ptr [rip + 0x4f464bc]
+159a74f 41c686ca01000001 mov byte ptr [r14 + 0x1ca], 1
+159a7ad 7463 je 0x159a812
+159a812 4983beb001000000 cmp qword ptr [r14 + 0x1b0], 0
+159a81a 0f849c010000 je 0x159a9bc
+159a820 488d3577b9ecfe lea rsi, [rip - 0x1134689]
+159a827 ba19000000 mov edx, 0x19
+159a82c bf28000000 mov edi, 0x28
+159a831 ff15195ff404 call qword ptr [rip + 0x4f45f19]
+159a837 e913ffffff jmp 0x159a74f
+159a8f0 0f853ffeffff jne 0x159a735
+159a9bc 41c686c901000000 mov byte ptr [r14 + 0x1c9], 0
+rejected 159a81a: jne 0x159a9bc expected je 0x159a9bc
+FDE cc9864 1716c60+760 literal 47d1fa b'bytes remaining on stream'
+1716c74 80beca01000000 cmp byte ptr [rsi + 0x1ca], 0
+1716c7d 6641c786c90100000000 mov word ptr [r14 + 0x1c9], 0
+1716cbe ff153c9fdc04 call qword ptr [rip + 0x4dc9f3c]
+1716ccf 41c686ca01000001 mov byte ptr [r14 + 0x1ca], 1
+1716d2d 7463 je 0x1716d92
+1716d92 4983beb001000000 cmp qword ptr [r14 + 0x1b0], 0
+1716d9a 0f849c010000 je 0x1716f3c
+1716da0 488d355364d6fe lea rsi, [rip - 0x1299bad]
+1716da7 ba19000000 mov edx, 0x19
+1716dac bf28000000 mov edi, 0x28
+1716db1 ff159999dc04 call qword ptr [rip + 0x4dc9999]
+1716db7 e913ffffff jmp 0x1716ccf
+1716e70 0f853ffeffff jne 0x1716cb5
+1716f3c 41c686c901000000 mov byte ptr [r14 + 0x1c9], 0
+rejected 1716d9a: jne 0x1716f3c expected je 0x1716f3c
+c7c869ba4c66f3abc3139742a13edd13250efe4f4c2bcab18be9aad9e4d24d4d src/lib.rs
+6c49dda489e47357cc4c76fe80587ca60eaff72913ed527af430a515fa756e9d src/eof.rs
+71826d8190f5972a4155a489b0e7b2efc6496dfc8dd06f293d7cb2e0c79b50e3 tests/eof.rs
+rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-h2-framing/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (src/node115-h2-framing/target/debug/deps/node115_h2_framing-2445150a38ccb9ec)
+
+running 4 tests
+test tests::announced_limit_precedes_adjustment ... ok
+test tests::data_state_defers_configuration_checks ... ok
+test tests::empty_frame_is_a_frame ... ok
+test tests::fragmented_h2_header_and_payload ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial.rs (src/node115-h2-framing/target/debug/deps/adversarial-9fbb0295787c6c53)
+
+running 3 tests
+test adjusted_cap_handles_width_bounds_and_signed_saturation ... ok
+test h2_limits_bounds_and_continuation_floor ... ok
+test little_endian_coalesced_frames_and_boundary_statuses ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/eof.rs (src/node115-h2-framing/target/debug/deps/eof-1e5318a7ed42fef4)
+
+running 3 tests
+test every_cut_of_one_byte_payload ... ok
+test limit_plus_one_preempts_eof_diagnostic ... ok
+test complete_frame_precedes_truncated_tail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_h2_framing
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{"status": "PASS", "bodies": 8, "bytes": 4613, "instructions": 1067, "cases": 28360, "builds": 4, "mutants": 12, "streams": 161, "captured_execution": false}

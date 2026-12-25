@@ -1,0 +1,30 @@
+RE-007-node115-i3916-pair-b #3916 static offline validation
+git rev-parse HEAD
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+Linux x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+python3 -B research/work-items/RE-007-node115-i3916-pair-b/verify.py
+RE-007-node115-i3916-pair-b artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --crate-type=lib --edition=2021 -C opt-level=3 -C overflow-checks=on -C codegen-units=16 --emit=obj research/work-items/RE-007-node115-margin-comparison/probe.rs --out-dir <private build directory>
+Two independent builds identical, 16 objects each
+0x38b5300 backstop equal 60 FDE bytes, 21 LSDA bytes, call 0x38b53ab -> pad 0x38b54a7 9c06c8959a9f4147
+0x38b54b0 maintenance equal 40 FDE bytes, 21 LSDA bytes, call 0x38b555c -> pad 0x38b55f1 d2f8b5417353a1d0
+0x37c1b60 left rows, any higher equal 84 FDE bytes, 20 LSDA bytes, call 0x37c1d2a -> pad 0x37c1d3f 3e8f1f4ec715ba49
+0x37c0890 left rows, any lower equal 84 FDE bytes, 20 LSDA bytes, call 0x37c0a5a -> pad 0x37c0a6f 3e8f1f4ec715ba49
+0x37c0bf0 right rows, any higher equal 84 FDE bytes, 20 LSDA bytes, call 0x37c0dba -> pad 0x37c0dcf 3e8f1f4ec715ba49
+0x37c0de0 right rows, any lower equal 84 FDE bytes, 20 LSDA bytes, call 0x37c0faa -> pad 0x37c0fbf 3e8f1f4ec715ba49
+not-built {'windows': 4, 'size': 1710, 'raw_equal': 1574, 'non_relocation_equal': 1566, 'fde_bytes': 268, 'lsda_bytes': 82}
+padding {'windows': 1, 'size': 481, 'raw_equal': 453, 'non_relocation_equal': 449, 'fde_bytes': 84, 'lsda_bytes': 20}
+equal {'windows': 1, 'size': 481, 'raw_equal': 452, 'non_relocation_equal': 449, 'fde_bytes': 84, 'lsda_bytes': 20}
+all {'windows': 6, 'size': 2672, 'raw_equal': 2479, 'non_relocation_equal': 2464, 'fde_bytes': 436, 'lsda_bytes': 122}
+48 controls rejected
+records.json febb4e75c0a893503e029f265c1575bdc746d63e4a99da7ee8e77efcd1c12515

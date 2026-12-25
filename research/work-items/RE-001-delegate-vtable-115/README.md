@@ -117,9 +117,10 @@ target), while most shared slot functions have 0 direct calls.
 * **0x18 ConfigureOption** (shared 0x609dc40): return 1 when the
   value's +0x2c byte is <= 1 or out == delegate; return 0 when the
   delegate is null. Otherwise compare the delegate's name with this
-  object's name through slot 0x78; on a mismatch rewrite the option
-  name to "id" (0x441b15), then forward to Configurable's slot 0x18
-  (0x60996a0) when +0x2c > 2, else return 1.
+  object's name through slot 0x78; on a mismatch write "id"
+  (0x441b15) to the mismatch string and return 0; on a match forward
+  to Configurable's slot 0x18 (0x60996a0) when +0x2c > 2, else
+  return 1.
 * **0x20 init** (0x5d32560): initialize a std::string at rdi
   (pointer rdi+0x10, length 0, NUL at +0x10).
 * **0x28 parse/apply records** (shared 0x6095e70, 1964 B): walk
@@ -178,15 +179,16 @@ target), while most shared slot functions have 0 direct calls.
   (0x5fcc480) returns Status code 3 (kNotSupported shape).
 * **0x58 validate** (shared 0x6095710): call kind validator
   0x60bf980; if it accepts, return 1. Otherwise call 0x60bf7c0; if
-  it rejects too, blank the target name (replace with ""). Always
-  returns 1. The twins 0x6086b70/0x60a7420 (re-shipped from #3563)
+  it accepts, blank the target name (replace with "") and return 1;
+  if it rejects too, return 0 with the name untouched. The twins 0x6086b70/0x60a7420 (re-shipped from #3563)
   are byte-identical after address normalization except the
   holder-map loads (0x630 in A, 0x90 in B).
 * **0x60 serialize** (shared 0x609de80): call the delegate's slot
-  0x78 for its name; when the value kind (+0x28) is 1 or the
-  delegate name is empty, compose the out string as <options name>
-  + "id" + "=" + <delegate name> + <value name>; otherwise forward
-  to Configurable's slot 0x60 (0x60985e0). SystemClockWrapper's
+  0x78 for its id; unless the value kind (+0x28) is 1 or the id is
+  empty, call Configurable's slot 0x60 (0x60985e0) for the value
+  string. An empty value string yields the bare id; otherwise out is
+  <prefix> + "id" + "=" + <id> + <delimiter> + <value>.
+  SystemClockWrapper's
   override (0x5fcdae0) appends "target=" + the wrapped clock's
   serialization when the wrapped clock is a non-default clock
   (its slot 0x80 must be the canonical IsInstanceOf and its
@@ -215,7 +217,8 @@ target), while most shared slot functions have 0 direct calls.
   input matches Name() (slot 0x70) or NickName() (slot 0x90) by
   length then memcmp, else 0. MockEnv and CompositeEnvWrapper
   override it (0x5fd6240): return 1 when the input is exactly
-  "CompositeEnv" (length 12), else tail-jump to the canonical.
+  "CompositeEnv" (length 12), else tail-jump to the canonical. An
+  empty input returns 0 before either name is read.
 * **0x88 wrapped/parent object**: Env returns 0 (0x5d2ca00);
   SystemClockWrapper returns *(obj+0x20) (0x5fcc3f0); MockEnv and
   CompositeEnvWrapper return *(obj+0x48) (0x5fd4e70);
@@ -320,7 +323,7 @@ packet.
   — the Python model of the family (Name/NickName/IsInstanceOf,
   wrapped-object offsets, the resolver scan, the slot-0x18/0x50/
   0x58/0x60 guards, the parse gates, the clock slot-0x98
-  arithmetic, the unwrap chain) and 34 tests that exercise
+  arithmetic, the unwrap chain) and 36 tests that exercise
   dispatch outcomes end to end.
 
 Artifact: `artifacts/node/115/hl-node`, SHA-256
@@ -392,3 +395,29 @@ did run. The binary work/hl-node-115.bin is the materialized node
   0x60a7420, re-shipped here) and the StatisticsImpl Name() literal
   "BasicStatistics". Its "vtable 0x64d31b0" is 8 less than this
   packet's convention base 0x64d31b8; see the layout note above.
+
+## Correction: slots 0x58, 0x60, 0x68, 0x80 and 0x98
+
+- **0x58** (`slot58_shared.txt`): `609577c: test %al,%al` / `609577e:
+  je 6095753` returns the fallback's zero `al` when both validators
+  reject. The name is blanked (`6095793`) only when 0x60bf7c0 accepts
+  after 0x60bf980 rejected. The model had these two arms swapped and
+  always returned 1.
+- **0x60** (`slot60_shared.txt`): kind 1 (`609deed`) or an empty id
+  (`609def5`) jumps to `609df01` with the value string still empty, and
+  `609df09..609df0f` assigns the bare id. The composed form
+  (`609df78..609e069`) needs a non-empty 0x60985e0 result and appends
+  the config string at +0x08/+0x10 (`609e01c`/`609e021`) between id and
+  value. The model composed on the bare-id arm and omitted the
+  delimiter.
+- **0x68** (`slot68_shared.txt`): `609da14: lea 0x1(%rcx),%r9` /
+  `609da18: cmp %r8,%r9` / `609da1b: jae 609da95` sends an input equal
+  to Name() + "." to the fallback.
+- **0x80** (`slot80_isinstance.txt`): `5d2e774: cmpq $0x0,0x8(%rsi)` /
+  `5d2e779: je 5d2e810` returns 0 for an empty input.
+- **0x98 PosixClock** (`posixclock_slot98.txt`): `5fe1562: imul` /
+  `5fe156a: add` work on `rax`, so the sum wraps at 64 bits.
+
+The slot 0x58/0x60 contract strings in `gen_records.py` and
+`records.json` still carry the earlier reading and are superseded by
+this section.

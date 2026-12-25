@@ -1,0 +1,28 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes --crate-type=rlib bridge.rs --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860
+rustc +1.95.0 --edition=2024 --crate-name=p -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Crelocation-model=pic -Cllvm-args=-import-instr-limit=100 probe.rs --crate-type=cdylib -Clto=thin -Csave-temps -Clinker=true -Cllvm-args=-threads=2 -o lib.so --extern bridge=libbridge.rlib --remap-path-prefix=$SYSROOT/lib/rustlib/src/rust=/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860
+default realloc shrink/grow [357, 349]
+dynamic {'memcpy': '0x64df508', 'memmove': '0x64df568', '_Unwind_Resume': '0x64ee178'}
+relative {'0x64df580': '0x635a790', '0x64df588': '0x635a7a0', '0x64df590': '0x63577f0', '0x64df480': '0x6355830', '0x64df498': '0x141e264', '0x64df4a0': '0x635de30'}
+dying_next unmatched 938 938 non-field differences 769
+reachable 0x3bcc5b0 and 0x3bcb9a0 share 0x4563680 collector 0x3dbfff0 via 0x43bd910 to 0x43bd550
+0x3bcb9a0 326 354 8 LSDA 28 CFI nops 0
+0x3dbfff0 1781 1858 20 LSDA 80 CFI nops 0
+0x3d99000 312 312 0 LSDA 0 CFI nops 0
+0x388de40 350 384 9 LSDA 28 CFI nops 0
+0x4563680 302 334 8 LSDA 20 CFI nops 0
+0x436ca80 253 257 1 LSDA 0 CFI nops 4
+0x4554cb0 435 455 5 LSDA 0 CFI nops 0
+0x43bd910 130 142 3 LSDA 0 CFI nops 0
+0x3d8c370 82 90 2 LSDA 0 CFI nops 0
+0x3d78220 328 358 8 LSDA 20 CFI nops 0
+0x3550da0 2266 2374 27 LSDA 52 CFI nops 0
+0x43bd550 217 233 4 LSDA 0 CFI nops 0
+0x4520530 129 137 2 LSDA 0 CFI nops 0
+0x4563680 4157415641554154534883ec204889f34c8b3f488b57184839f2480f47da4939df0f86040100004989fe4c8b6710498d34144889f04829d80f97c14c39fe400f96c64885d274454020f14939dc732184c97443498b7e084889de48c1e6054801fe48c1e0054889c2ff1500000000eb6384c97422498b7e084c89e648c1e6054801fe48c1e205ff150000000049c7461000000000eb3d4c89f84829d04939c476324c89fa4c29e24989dd4929d5498b46084c89e648c1e6054801c64c89ef48c1e7054801c748c1e205ff15000000004d896e104c897424084c8964241048895c2418498b7e084885db74254989df49c1e7054c89feff15000000004885c07524bf080000004c89feff15000000000f0b49c1e7054c89fe31d2ff1500000000b8080000004989460849891e4883c4205b415c415d415e415fc34889c3488d7c2408e8000000004889dfe800000000
+[{"addend":-4,"destination":"0x64df508","kind":9,"offset":106,"symbol":"memcpy","width":4},{"addend":-4,"destination":"0x64df508","kind":9,"offset":136,"symbol":"memcpy","width":4},{"addend":-4,"destination":"0x64df568","kind":9,"offset":203,"symbol":"memmove","width":4},{"addend":-4,"destination":"0x64df588","kind":9,"offset":247,"symbol":"_rjem_realloc","width":4},{"addend":-4,"destination":"0x64df498","kind":9,"offset":266,"symbol":"_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error","width":4},{"addend":-4,"destination":"0x64df4a0","kind":9,"offset":283,"symbol":"_rjem_sdallocx","width":4},{"addend":-4,"destination":"0x4520530","kind":4,"offset":322,"symbol":"_ZN125_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$..shrink_to..Guard$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5c97fd4fcb49e174E.llvm.14614876630256351994","width":4},{"addend":-4,"destination":"0x63f0a50","kind":4,"offset":330,"symbol":"_Unwind_Resume","width":4}]
+0x4520530 415653504989f8488b1f488b7f10488b7310488b53184889f84829d04839c676454889f84829f04829c24c8b0b488b4b084929f94939c14c0f43c84c39ca762e4d8b700848c1e6054801ce4c89f748c1e7054801cf48c1e0054889c2ff15000000004c8973104883c4085b415ec348c1e7054801cf48c1e2054889ce4883c4085b415eff2500000000
+[{"addend":-4,"destination":"0x64df568","kind":9,"offset":94,"symbol":"memmove","width":4},{"addend":-4,"destination":"0x64df508","kind":9,"offset":133,"symbol":"memcpy","width":4}]
+0x43bd550 41574156415453504c89c84d89c74989d04889fb48f7e14989c60f90c048b900000000000000804c29f94939ce0f97c108c141bc01000000740db8080000004531f6e98f0000004885f674374983ff110f92c04d39f70f96c184c87518f3490fbcd74885d2740e4c89c74c89f6ff1500000000eb424c89c74c89f6ff1500000000eb344d85f6743f4983ff110f92c04d39f70f96c184c87515f3490fbcf74885f6740b4c89f7ff1500000000eb094c89f7ff15000000004885c0750e4c897b08b810000000eb0f4c89f848894308b8100000004531e44c8934034c89234883c4085b415c415e415fc3
+[{"addend":-4,"destination":"0x64df580","kind":9,"offset":111,"symbol":"_rjem_rallocx","width":4},{"addend":-4,"destination":"0x64df588","kind":9,"offset":125,"symbol":"_rjem_realloc","width":4},{"addend":-4,"destination":"0x64df590","kind":9,"offset":168,"symbol":"_rjem_mallocx","width":4},{"addend":-4,"destination":"0x64df480","kind":9,"offset":179,"symbol":"_rjem_malloc","width":4}]
+wrong guard and corrupt realloc RELA input rejected; byte, destination and extent controls passed

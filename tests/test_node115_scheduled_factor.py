@@ -102,7 +102,7 @@ class ScheduledObserverEvidenceTest(unittest.TestCase):
         offset, _ = self.image.rels[0x64e1850]
         damaged[offset + 16] ^= 1
         modified_hash = hashlib.sha256(damaged).hexdigest()
-        reparsed = tool.Image(damaged, modified_hash, tool.SIZE115)
+        reparsed = tool.Image(bytes(damaged), modified_hash, tool.SIZE115)
         with self.assertRaisesRegex(ValueError, 'RELATIVE addend'):
             tool.collect(reparsed)
 
@@ -115,7 +115,7 @@ class ScheduledObserverEvidenceTest(unittest.TestCase):
         struct.pack_into('<Q', damaged, second_offset, first_slot)
         modified_hash = hashlib.sha256(damaged).hexdigest()
         with self.assertRaisesRegex(ValueError, 'duplicate RELATIVE'):
-            tool.Image(damaged, modified_hash, tool.SIZE115)
+            tool.Image(bytes(damaged), modified_hash, tool.SIZE115)
 
     def test_template_terminator_and_length_corruption(self):
         raw = tool.template(self.image, 0x44ab69, b'/cham')
@@ -332,6 +332,35 @@ class NeedExactTests(_ut.TestCase):
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["need"](*args)
         ns['need'](True, 'checked fact')
+
+
+
+class DeletedImageFieldTests(unittest.TestCase):
+    def make_image(self):
+        img = object.__new__(tool.Image)
+        img.blob = bytes(64)
+        img.secs = [dict(type=1, flags=2, address=0x1000, size=64, offset=0)]
+        img.fdes = {0x1000: dict(start=0x1000, end=0x1010, fde=5)}
+        img.index = {0x1000: dict(start=0x1000, fde=5)}
+        img.rels = {0x2000: (16, 7)}
+        return img
+
+    def test_deleted_image_fields_refused(self):
+        img = self.make_image()
+        self.assertEqual(img.offset(0x1000, 4), 0)
+        self.assertEqual(img.read(0x1000, 4), bytes(4))
+        self.assertEqual(img.u64(0x1000), 0)
+        self.assertEqual(img.rel(0x2000), (16, 7))
+        self.assertEqual(img.fde(0x1000, 0x1010)[0]['end'], 0x1010)
+        for field, call in (('blob', lambda i: i.read(0x1000, 4)),
+                            ('secs', lambda i: i.offset(0x1000, 4)),
+                            ('rels', lambda i: i.rel(0x2000)),
+                            ('fdes', lambda i: i.fde(0x1000, 0x1010)),
+                            ('index', lambda i: i.fde(0x1000, 0x1010))):
+            img = self.make_image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
 
 
 if __name__ == '__main__':

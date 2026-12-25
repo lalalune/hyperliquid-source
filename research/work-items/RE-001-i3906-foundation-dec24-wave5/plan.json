@@ -1,0 +1,23 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "window_prefix": "node115-i3906-dec24-w5-",
+ "cases": [
+  {
+   "name": "start_perp",
+   "symbol": "tracker5start17",
+   "component": "orderbook",
+   "dependency": null,
+   "label": "TWAP tracker, start of a perpetual TWAP: event, due queue, running orders",
+   "starts": ["0x2d2d960"]
+  },
+  {
+   "name": "start_spot",
+   "symbol": "tracker10start_spot17",
+   "component": "orderbook",
+   "dependency": null,
+   "label": "TWAP tracker, start of a spot TWAP: event, due queue, running orders",
+   "starts": ["0x2d2e170"]
+  }
+ ]
+}

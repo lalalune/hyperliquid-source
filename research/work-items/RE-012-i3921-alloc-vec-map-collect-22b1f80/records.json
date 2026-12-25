@@ -1,0 +1,136 @@
+{
+ "work_item": "RE-012-i3921-alloc-vec-map-collect-22b1f80",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "-j5",
+   "--manifest-path",
+   "research/work-items/RE-010-i3924-json-struct-variant-fields/harness/Cargo.toml"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=1",
+   "--crate-type=rlib",
+   "research/work-items/RE-012-i3921-alloc-vec-map-collect-22b1f80/harness/state.rs"
+  ],
+  [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "-O",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "codegen-units=5",
+   "-C",
+   "lto=thin",
+   "-C",
+   "save-temps",
+   "-C",
+   "link-arg=-Wl,--unresolved-symbols=ignore-all",
+   "--crate-type=bin",
+   "--crate-name=m",
+   "--extern",
+   "tikv_jemallocator",
+   "--extern",
+   "state",
+   "research/work-items/RE-012-i3921-alloc-vec-map-collect-22b1f80/harness/top.rs"
+  ]
+ ],
+ "bodies_sha256": "b6cef85ada34d415a96d627e112207d89254f6d332299c29f7d0ef9c872709e6",
+ "sources": {
+  "research/work-items/RE-012-i3921-alloc-vec-map-collect-22b1f80/harness/state.rs": "af4468ae597db250cbab7a58afd1ca03123733ad3c53276f28c00b68cb21cf71",
+  "research/work-items/RE-012-i3921-alloc-vec-map-collect-22b1f80/harness/top.rs": "d46260bfa4c908503c07fac1ab2046e6ce3903cd7d34e284774ec202e9449d8b"
+ },
+ "records": [
+  {
+   "start": 36380544,
+   "end": 36380960,
+   "symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h09abc9750ab634c4E",
+   "source_offset": 0,
+   "target_sha256": "fcdca79e083b1f33a04bb538e0d80b32d72a1728e9c976d3e1839c1fb5e1e8df",
+   "source_body_sha256": "b6cef85ada34d415a96d627e112207d89254f6d332299c29f7d0ef9c872709e6",
+   "relocations": [
+    {
+     "offset": 74,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "constant": null
+    },
+    {
+     "offset": 96,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "constant": null
+    },
+    {
+     "offset": 192,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcpy",
+     "constant": null
+    },
+    {
+     "offset": 297,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 404,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "constant": null
+    },
+    {
+     "offset": 412,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "constant": null
+    }
+   ],
+   "destinations": [
+    105772184,
+    105772160,
+    105772296,
+    105772192,
+    105772192,
+    104794704
+   ],
+   "comparison": {
+    "bytes": 416,
+    "raw_equal_bytes": 392,
+    "relocation_bytes": 24,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

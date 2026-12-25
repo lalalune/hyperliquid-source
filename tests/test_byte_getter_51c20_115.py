@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from byte_getter_51c20_115 import ByteSource, byte_getter
+import byte_getter_51c20_115 as subject
 
 CHECKS = [0]
 
@@ -238,6 +239,44 @@ def main():
           "respelled default unread on non-empty vector")
     check(byte_getter(ByteSource(1, -1, b"", 0x99)) == 0x99,
           "exact source still returns default byte")
+
+
+    # Deleted module fields refuse with ValueError before reading,
+    # instead of crashing raw with NameError.
+    _src = ByteSource(0, 0, b"\x41", 0x99)
+    for _field_name, _call in (
+            ("_byte", lambda: ByteSource(0, 0, b"\x41", 0x99)),
+            ("_selector", lambda: ByteSource(0, 0, b"\x41", 0x99)),
+            ("ByteSource", lambda: byte_getter(_src)),
+            ("_field", lambda: byte_getter(_src)),
+            ("_vector_or_default", lambda: byte_getter(_src))):
+        _saved = getattr(subject, _field_name)
+        delattr(subject, _field_name)
+        try:
+            expect_raises(_call, "deleted module field %s refused" % _field_name)
+        finally:
+            setattr(subject, _field_name, _saved)
+    check(byte_getter(_src) == 0x41, "intact module still returns first vector byte")
+
+    # A bytearray assigned after construction aliases an
+    # external buffer (construction itself stores a bytes
+    # copy): clearing it flipped the getter to the default
+    # arm without the modelled vector changing.
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    _alias = bytearray(b"\x41")
+    src.vector = _alias
+    expect_raises(lambda: byte_getter(src),
+                  "aliased bytearray vector raises")
+    _alias.clear()
+    expect_raises(lambda: byte_getter(src),
+                  "cleared aliased vector still raises")
+    src = ByteSource(1, 0, b"\x41", 0x99)
+    src.vector = bytearray(b"\x42")
+    check(byte_getter(src) == 0,
+          "aliased vector unread on non-negative selector")
+    src = ByteSource(0, 0, bytearray(b"\x41"), 0x99)
+    check(byte_getter(src) == 0x41,
+          "bytearray at construction still copies and reads")
 
     print("%d checks pass" % CHECKS[0])
 

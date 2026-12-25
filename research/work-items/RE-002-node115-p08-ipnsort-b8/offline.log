@@ -1,0 +1,43 @@
+# RE-002-node115-p08-ipnsort-b8 offline log (2026-12-23T12:00Z); commands run from the repository root, TMPDIR is scratch
+# rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-p08-ipnsort-b8/rebuild.py
+{"functions": 1, "windows": 1, "bytes": 853, "relocation_fields": 4, "ipnsort": {"windows": 1, "bytes": 853}}
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p08-ipnsort-b8/rebuild.py --build $TMPDIR/ipnsort-b8-fresh 2>&1 | tail -1
+{"functions": 1, "windows": 1, "bytes": 853, "relocation_fields": 4, "ipnsort": {"windows": 1, "bytes": 853}}
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p08-ipnsort-b8/register.py
+windows 1 shard ok
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p08-ipnsort-b8/controls.py $TMPDIR/ipnsort-b8-ctl 1 2 3
+{"codegen_units": 1, "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8unstable7ipnsortNt10ipnsort_b85RowB8NCINvMB6_SBT_16sort_unstable_byNCNvBV_10hash_b8_un0E0EBV_", "length": 575, "node_length": 853, "differing_bytes_outside_relocations": null, "movups_store_opcodes": 22, "reloads_closure_from_stack": false, "relocations": 4}
+{"codegen_units": 1, "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8unstable7ipnsortNtNtNtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimli3elf9ParsedSymNCINvMB6_SBT_20sort_unstable_by_keyyNCNvMs_BV_NtBV_6Object5parses1_0E0EB13_", "length": 242, "node_length": 853, "differing_bytes_outside_relocations": null, "movups_store_opcodes": 2, "reloads_closure_from_stack": false, "relocations": 1}
+{"codegen_units": 2, "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8unstable7ipnsortNt10ipnsort_b85RowB8NCINvMB6_SBT_16sort_unstable_byNCNvBV_10hash_b8_un0E0EBV_", "length": 609, "node_length": 853, "differing_bytes_outside_relocations": null, "movups_store_opcodes": 22, "reloads_closure_from_stack": false, "relocations": 4}
+{"codegen_units": 2, "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8unstable7ipnsortNtNtNtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimli3elf9ParsedSymNCINvMB6_SBT_20sort_unstable_by_keyyNCNvMs_BV_NtBV_6Object5parses1_0E0EB13_", "length": 242, "node_length": 853, "differing_bytes_outside_relocations": null, "movups_store_opcodes": 2, "reloads_closure_from_stack": false, "relocations": 1}
+{"codegen_units": 3, "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8unstable7ipnsortNt10ipnsort_b85RowB8NCINvMB6_SBT_16sort_unstable_byNCNvBV_10hash_b8_un0E0EBV_", "length": 853, "node_length": 853, "differing_bytes_outside_relocations": 0, "movups_store_opcodes": 0, "reloads_closure_from_stack": false, "relocations": 4}
+{"codegen_units": 3, "symbol": "_RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort8unstable7ipnsortNtNtNtNtNtCsjrHSEGnQ3l9_3std12backtrace_rs9symbolize5gimli3elf9ParsedSymNCINvMB6_SBT_20sort_unstable_by_keyyNCNvMs_BV_NtBV_6Object5parses1_0E0EB13_", "length": 242, "node_length": 853, "differing_bytes_outside_relocations": null, "movups_store_opcodes": 2, "reloads_closure_from_stack": false, "relocations": 1}
+(exit 0)
+$ rm -rf $TMPDIR/sim && mkdir -p $TMPDIR/sim/src/bin && sed /jemalloc/d research/work-items/RE-002-node115-p08-ipnsort-b8/Cargo.toml > $TMPDIR/sim/Cargo.toml && sed "/global_allocator/,/^static GLOBAL/d" research/work-items/RE-002-node115-p08-ipnsort-b8/src/bin/ipnsort_b8.rs > $TMPDIR/sim/src/bin/ipnsort_b8.rs && python3 -B research/work-items/RE-012-node115-tcp-write-polls/cgusim.py --manifest $TMPDIR/sim/Cargo.toml --bin ipnsort_b8 --units 3 --trace 2>&1 | grep -v "^   Compiling"
+cgusim ipnsort_b8: 159 mono items in 11 initial units; 1 sizes not found (drop glue estimated by shape, others 1)
+sizes solved from rustc unit totals: 0
+  no size: fn <{closure@std::rt::lang_start<()>::{closure#0}} as std::ops::FnOnce<()>>::call_once - shim
+  merge 4 (size 613) into 2 (size 1012), overlap 145
+  merge 5 (size 530) into 2,4 (size 1480), overlap 210
+  merge 6 (size 150) into 2,4,5 (size 1800), overlap 93
+  merge 3 (size 956) into 2,4,5,6 (size 1857), overlap 65
+  merge 7 (size 42) into 1 (size 2084), overlap 0
+  merge 8 (size 27) into 1,7 (size 2126), overlap 0
+  merge 9 (size 5) into 1,7,8 (size 2153), overlap 0
+  merge 10 (size 4) into 1,7,8,9 (size 2158), overlap 0
+initial unit sizes equal to rustc codegen_unit_size_estimate (self-profile): 11/11
+  predicted cgu.0: size 5247, 69 items, initial units 0
+  predicted cgu.1: size 2748, 54 items, initial units 2,4,5,6,3
+  predicted cgu.2: size 2162, 40 items, initial units 1,7,8,9,10
+final unit sizes: predicted [5247, 2748, 2162], rustc [5247, 2748, 2162]
+up to unit renaming [(0, 0), (1, 1), (2, 2)]: 159/159 items
+check against rustc at 3 units: 159/159 items in the predicted units
+(exit 0)
+$ overlaps.py
+174338 windows 0 overlaps
+(exit 0)
+(end)

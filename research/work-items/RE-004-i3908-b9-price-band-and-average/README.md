@@ -63,3 +63,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests.test_assets_i3908_b9_pric
 The rebuild compiles the vendored jemalloc C source, so it needs `make` and a C compiler.
 
 Negative controls in the test module: a flipped non-relocation byte in each window, a shifted FDE bound and a foreign dependency tag must each fail verification. Output: [offline.log](offline.log).
+
+## Operand content (2026-12-22)
+
+The windows are byte-equal outside relocation fields. The operand-content audit (tools/operand_audit_115.py) compares the constants, strings, statics and panic locations behind each relocation with what node 115 loads. Before this change the harness named invented panic files (band.rs, leverage.rs, average.rs). It now reports the locations node 115 has: l1/src/perp_meta.rs:163:38 (asset lookup unwrap) and :287:28 (price-decimals subtraction), l1/src/spot_meta.rs:590:25 (spot index). They sit in harness files named after the node files, whose other lines are not recovered; lines and columns are set by padding. The bodies are unchanged (census rebuild: Verified 3 complete FDEs, 3 first-party (1286 B, raw_equal=1182 B / 91.91%)). offline.log holds the build, the audit and the census rebuild.

@@ -1,0 +1,352 @@
+$ rebuild.py INDEX, one process per harness, 2026-12-24. Harnesses 0 1 2 4 5 6 7 8 9 11 13 15 16 17 24: later rebuild.py --match
+  on the kept objects of their two equal builds, after the object digest was changed.
+0 research/work-items/RE-002-node115-deps-wave-deployments (-): two equal builds, 77 objects, 32697 functions bound, 383 data ranges, 23588 bytes
+1 research/work-items/RE-002-node115-elf-json-struct-readers (-): two equal builds, 87 objects, 4081 functions bound, 153 data ranges, 3918 bytes
+2 research/work-items/RE-001-node115-foundation-small-map-json-wave4 (-): two equal builds, 48 objects, 5238 functions bound, 36 data ranges, 3362 bytes
+3 research/work-items/RE-010-alt-action-serializers/harness (-): two equal builds, 495 objects, 6790 functions bound, 237 data ranges, 3145 bytes
+4 research/work-items/RE-010-i3919-exchange-state-readers/harness (-): two equal builds, 78 objects, 46509 functions bound, 1017 data ranges, 49967 bytes
+5 research/work-items/RE-008-alt-token-info-decoders/harness (-): two equal builds, 51 objects, 52846 functions bound, 958 data ranges, 80330 bytes
+6 research/work-items/RE-001-node115-foundation-l1-map-serde-visitors/harness (-): two equal builds, 324 objects, 55077 functions bound, 982 data ranges, 38968 bytes
+7 research/work-items/RE-002-node115-rayon-bridge-jobs (-): two equal builds, 53 objects, 2847 functions bound, 189 data ranges, 9965 bytes
+8 research/work-items/RE-002-node115-vendored-p16-json-readers (-): two equal builds, 92 objects, 5179 functions bound, 206 data ranges, 7495 bytes
+9 research/work-items/RE-001-node115-alt-vote-ordering (-): two equal builds, 27 objects, 1535 functions bound, 62 data ranges, 6288 bytes
+10 research/work-items/RE-005-node115-vote-msgpack-serializers/third (-): two equal builds, 264 objects, 4732 functions bound, 267 data ranges, 9202 bytes
+11 research/work-items/RE-008-alt-state-type-decoders/harness/evm (-): two equal builds, 45 objects, 41877 functions bound, 323 data ranges, 8901 bytes
+12 research/work-items/RE-002-node115-alloc-p03-unit-splits (-): two equal builds, 225 objects, 8680 functions bound, 191 data ranges, 8890 bytes
+13 research/work-items/RE-001-node115-bytes-visit-seq-perpmeta/harness (-): two equal builds, 51 objects, 51887 functions bound, 397 data ranges, 15786 bytes
+14 research/work-items/RE-001-node115-alt-vote-clones (-): two equal builds, 220 objects, 3889 functions bound, 84 data ranges, 5400 bytes
+15 research/work-items/RE-008-alt-state-type-decoders/harness/artifacts (-): two equal builds, 53 objects, 2981 functions bound, 159 data ranges, 4249 bytes
+16 research/work-items/RE-002-node115-deps-wave-join-owners (-): two equal builds, 41 objects, 2531 functions bound, 103 data ranges, 5149 bytes
+17 research/work-items/RE-008-alt-state-type-decoders/harness/state (-): two equal builds, 70 objects, 38048 functions bound, 142 data ranges, 5640 bytes
+18 research/work-items/RE-002-node115-btree-owned-values (-): two equal builds, 266 objects, 4269 functions bound, 145 data ranges, 5345 bytes
+19 research/work-items/RE-001-node115-p06-l1map-readers/harness (-): two equal builds, 246 objects, 39420 functions bound, 150 data ranges, 5075 bytes
+20 research/work-items/RE-001-node115-state-rmp-readers/harness (-): two equal builds, 252 objects, 53299 functions bound, 512 data ranges, 29510 bytes
+21 research/work-items/RE-008-node115-vendored-p02-decoders/harness (-): two equal builds, 241 objects, 53804 functions bound, 736 data ranges, 37578 bytes
+22 research/work-items/RE-010-alt-action-deserializers/harness (-): two equal builds, 437 objects, 45252 functions bound, 102 data ranges, 9315 bytes
+23 research/work-items/RE-001-node115-state-json-readers/harness (-): two equal builds, 256 objects, 17823 functions bound, 586 data ranges, 17688 bytes
+24 research/work-items/RE-008-alt-user-state-rows/harness (-): two equal builds, 51 objects, 52817 functions bound, 895 data ranges, 71893 bytes
+25 research/work-items/RE-008-alt-userdata-reader-p02/harness (-): two equal builds, 236 objects, 49162 functions bound, 33 data ranges, 7268 bytes
+26 research/work-items/RE-008-alt-pair-contexts/harness (-): two equal builds, 51 objects, 52144 functions bound, 495 data ranges, 24825 bytes
+27 research/work-items/RE-008-node115-p02-px-level-pairs/harness (-): two equal builds, 323 objects, 55015 functions bound, 995 data ranges, 45358 bytes
+28 research/work-items/RE-008-node115-container-instances/harness (-): two equal builds, 67 objects, 45807 functions bound, 691 data ranges, 35212 bytes
+29 research/work-items/RE-001-node115-l1map-hinted-rows/harness (-): two equal builds, 51 objects, 51644 functions bound, 377 data ranges, 10703 bytes
+30 research/work-items/RE-002-node115-contract-address-overlay-reader/harness (-): two equal builds, 53 objects, 21472 functions bound, 15 data ranges, 6368 bytes
+31 research/work-items/RE-001-i3928-heartbeat-jailing-config-decode/harness (-): two equal builds, 51 objects, 51834 functions bound, 336 data ranges, 8604 bytes
+32 research/work-items/RE-007-node115-serde-field-visitors-2/harness (-): two equal builds, 1 objects, 32 functions bound, 11 data ranges, 1488 bytes
+33 research/work-items/RE-002-node115-deps-wave-tasks (-): two equal builds, 95 objects, 3134 functions bound, 46 data ranges, 2018 bytes
+34 research/work-items/RE-001-node115-foundation-p07-seqmap-rmp-readers/harness (-): two equal builds, 241 objects, 52872 functions bound, 416 data ranges, 11283 bytes
+35 research/work-items/RE-008-node115-serde-json-newtype-variant/harness (-): two equal builds, 331 objects, 2993 functions bound, 142 data ranges, 4542 bytes
+36 research/work-items/RE-010-node115-signature-tracker-json/harness (-): two equal builds, 271 objects, 12941 functions bound, 160 data ranges, 4952 bytes
+37 research/work-items/RE-001-node115-vendored-p05-json-access/harness (-): two equal builds, 256 objects, 18149 functions bound, 815 data ranges, 26876 bytes
+38 research/work-items/RE-001-node115-foundation-small-map-json-wave2 (-): two equal builds, 103 objects, 6249 functions bound, 6 data ranges, 792 bytes
+39 research/work-items/RE-005-i3912-indexmap-clones/harness (-): two equal builds, 72 objects, 4899 functions bound, 101 data ranges, 5302 bytes
+40 research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/probe (-): two equal builds, 223 objects, 3100 functions bound, 55 data ranges, 3668 bytes
+41 research/work-items/RE-002-node115-vendored-p05-content-rows (-): two equal builds, 78 objects, 32700 functions bound, 246 data ranges, 9795 bytes
+42 research/work-items/RE-002-node115-trading-state-encoders/harness (-): two equal builds, 280 objects, 7353 functions bound, 539 data ranges, 4981 bytes
+43 research/work-items/RE-002-node115-vendored-p20-rmp-containers (-): two equal builds, 202 objects, 5154 functions bound, 175 data ranges, 4236 bytes
+44 research/work-items/RE-001-node115-state-type-drop-glue/harness (-): two equal builds, 63 objects, 8507 functions bound, 231 data ranges, 8284 bytes
+45 research/work-items/RE-015-node115-info-api-identity-batch-11/harness (-): two equal builds, 294 objects, 2276 functions bound, 30 data ranges, 2359 bytes
+46 research/work-items/RE-002-node115-serde-family-b/harness (16@second,content): two equal builds, 134 objects, 17515 functions bound, 1254 data ranges, 53830 bytes
+47 research/work-items/RE-010-alt-action-serializers/harness (3@separate-unit,inline-maps): two equal builds, 293 objects, 4953 functions bound, 313 data ranges, 12473 bytes
+48 research/work-items/RE-002-node115-serde-family-b/harness (16@rmp,content): two equal builds, 134 objects, 53104 functions bound, 816 data ranges, 30026 bytes
+49 research/work-items/RE-010-alt-action-serializers/harness (7@inline-maps): two equal builds, 370 objects, 6377 functions bound, 341 data ranges, 6165 bytes
+50 research/work-items/RE-002-node115-elf-json-struct-readers (-@second): two equal builds, 87 objects, 3589 functions bound, 254 data ranges, 12910 bytes
+51 research/work-items/RE-002-node115-deps-wave-alloy-serde (8@pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped): two equal builds, 260 objects, 32275 functions bound, 281 data ranges, 6140 bytes
+52 research/work-items/RE-002-node115-deps-wave-tasks (1@blocks): two equal builds, 38 objects, 2325 functions bound, 55 data ranges, 935 bytes
+53 research/work-items/RE-010-alt-action-serializers/harness (4@inline-maps): two equal builds, 311 objects, 5676 functions bound, 256 data ranges, 4750 bytes
+54 research/work-items/RE-010-alt-trading-state-json-decoders/harness (-@alt_trading_json_decode/second): two equal builds, 252 objects, 15274 functions bound, 799 data ranges, 39515 bytes
+55 research/work-items/RE-002-node115-serde-family-b/harness (16@json,content): two equal builds, 134 objects, 17587 functions bound, 615 data ranges, 16159 bytes
+56 research/work-items/RE-010-alt-action-serializers/harness (4@separate-unit): two equal builds, 311 objects, 6330 functions bound, 227 data ranges, 3970 bytes
+57 research/work-items/RE-010-i3919-exchange-state-readers/harness (10@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo): two equal builds, 123 objects, 50618 functions bound, 1488 data ranges, 80773 bytes
+58 research/work-items/RE-010-i3919-exchange-state-readers/harness (16@no-default,rmp,json,book,exchange,fam_a_decode/sizes,second,walk-hi): two equal builds, 150 objects, 52097 functions bound, 1934 data ranges, 104090 bytes
+59 research/work-items/RE-008-alt-state-type-decoders/harness/state (-@json,vote-rows): two equal builds, 70 objects, 10506 functions bound, 162 data ranges, 5340 bytes
+60 research/work-items/RE-008-alt-state-type-decoders/harness/state (-@full): two equal builds, 70 objects, 52553 functions bound, 550 data ranges, 20145 bytes
+61 research/work-items/RE-008-alt-state-type-decoders/harness/state (-@json,io-drop-value): two equal builds, 70 objects, 8246 functions bound, 247 data ranges, 10897 bytes
+62 research/work-items/RE-002-node115-deps-wave-tasks (1@tokio=2): two equal builds, 39 objects, 2670 functions bound, 192 data ranges, 8325 bytes
+63 research/work-items/RE-010-i3919-exchange-state-readers/harness (3@no-default,rmp,book,exchange,fam_a_decode/sizes,walk-hi,plain): two equal builds, 66 objects, 45277 functions bound, 730 data ranges, 42305 bytes
+64 research/work-items/RE-001-node115-foundation-small-map-json-wave4 (4@drop_by_reference): two equal builds, 48 objects, 5251 functions bound, 73 data ranges, 7212 bytes
+65 research/work-items/RE-002-node115-deps-wave-tasks (1@blocks,tokio=16): two equal builds, 53 objects, 2777 functions bound, 126 data ranges, 6026 bytes
+66 research/work-items/RE-010-node115-signature-tracker-json/harness (-@second): two equal builds, 271 objects, 13619 functions bound, 589 data ranges, 33243 bytes
+67 research/work-items/RE-010-alt-action-deserializers/harness (4): two equal builds, 301 objects, 44391 functions bound, 153 data ranges, 12842 bytes
+68 research/work-items/RE-010-i3919-exchange-state-readers/harness (6@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo,plain): two equal builds, 95 objects, 49864 functions bound, 1317 data ranges, 64881 bytes
+69 research/work-items/RE-002-node115-vendored-p16-json-readers (-@second): two equal builds, 92 objects, 5281 functions bound, 380 data ranges, 20363 bytes
+70 research/work-items/RE-010-alt-action-serializers/harness (3): two equal builds, 293 objects, 6142 functions bound, 301 data ranges, 7258 bytes
+71 research/work-items/RE-010-alt-action-serializers/harness (6): two equal builds, 349 objects, 6368 functions bound, 253 data ranges, 4649 bytes
+72 research/work-items/RE-010-alt-action-deserializers/harness (5): two equal builds, 318 objects, 44620 functions bound, 167 data ranges, 12171 bytes
+73 research/work-items/RE-001-node115-foundation-p07-seqmap-rmp-readers/harness (-@value-drops): two equal builds, 241 objects, 52898 functions bound, 427 data ranges, 12496 bytes
+74 research/work-items/RE-002-node115-alloc-p03-unit-splits (2): two equal builds, 213 objects, 6088 functions bound, 96 data ranges, 2631 bytes
+75 research/work-items/RE-002-node115-trading-state-encoders/harness (24): two equal builds, 382 objects, 7809 functions bound, 440 data ranges, 4012 bytes
+76 research/work-items/RE-002-node115-trading-state-encoders/harness (10): two equal builds, 320 objects, 7798 functions bound, 395 data ranges, 3000 bytes
+77 research/work-items/RE-002-node115-alloc-p03-next-layouts (16@kv): two equal builds, 235 objects, 2718 functions bound, 61 data ranges, 1572 bytes
+78 research/work-items/RE-002-node115-rayon-bridge-jobs (4): two equal builds, 42 objects, 2705 functions bound, 156 data ranges, 7962 bytes
+79 research/work-items/RE-001-i3926-str-u64-dedup-by/probe.rs (16): two equal builds, 16 objects, 813 functions bound, 31 data ranges, 953 bytes
+80 research/work-items/RE-001-node115-base-l1map-from-iter/probe.rs (16): two equal builds, 16 objects, 800 functions bound, 28 data ranges, 875 bytes
+81 research/work-items/RE-001-node115-p08-small-drops/probe/main.rs (16): two equal builds, 32 objects, 2015 functions bound, 15 data ranges, 279 bytes
+82 research/work-items/RE-001-node115-trailing-retracement-debug/i17price.rs (16): two equal builds, 30 objects, 1228 functions bound, 20 data ranges, 262 bytes
+83 research/work-items/RE-009-node115-abci-round-outcome-map/probe/outcomes.rs (16): two equal builds, 24 objects, 1592 functions bound, 8 data ranges, 227 bytes
+84 research/work-items/RE-002-i3929-rust-core-drop-layouts/drops.rs (16): two equal builds, 35 objects, 3450 functions bound, 39 data ranges, 1475 bytes
+85 research/work-items/RE-002-node115-rust-core-drop-glue/probe/main.rs (16): two equal builds, 30 objects, 1965 functions bound, 10 data ranges, 170 bytes
+86 research/work-items/RE-009-node115-abci-history-split-off/probe/round.rs (16): two equal builds, 24 objects, 1465 functions bound, 6 data ranges, 401 bytes
+87 research/work-items/RE-001-node115-market-quantity-debug/qty.rs (16): two equal builds, 23 objects, 1187 functions bound, 5 data ranges, 13 bytes
+88 research/work-items/RE-008-node115-staking-identity-batch-25/probe.rs (16): two equal builds, 16 objects, 383 functions bound, 15 data ranges, 502 bytes
+89 research/work-items/RE-002-node115-rust-core-enum-drops/probe/main.rs (16): two equal builds, 29 objects, 1524 functions bound, 9 data ranges, 281 bytes
+90 research/work-items/RE-008-i3928-l1map-option-vec-row-115/probe.rs (16): two equal builds, 16 objects, 340 functions bound, 7 data ranges, 279 bytes
+91 research/work-items/RE-002-i3929-sysroot-sort-vdq-census/harness/sort_key.rs (16): two equal builds, 16 objects, 989 functions bound, 5 data ranges, 80 bytes
+92 research/work-items/RE-001-node115-foundation-seqmap-debug-direct/probe.rs (16): two equal builds, 35 objects, 1622 functions bound, 10 data ranges, 340 bytes
+93 research/work-items/RE-009-node115-abci-round-outcome-map/probe/rounds.rs (16): two equal builds, 35 objects, 1502 functions bound, 1 data ranges, 49 bytes
+94 research/work-items/RE-002-i3929-sysroot-sort-vdq-census/harness/sort_extra.rs (16): two equal builds, 16 objects, 573 functions bound, 2 data ranges, 30 bytes
+95 research/work-items/RE-002-node115-core-debug-partials/probe/main.rs (16): two equal builds, 28 objects, 1343 functions bound, 3 data ranges, 29 bytes
+96 research/work-items/RE-001-node115-seqmap-debug/probe.rs (16): two equal builds, 35 objects, 1620 functions bound, 8 data ranges, 282 bytes
+97 research/work-items/RE-008-staking-row208-3bcbc80/probe.rs (16): two equal builds, 16 objects, 167 functions bound, 6 data ranges, 270 bytes
+98 research/work-items/RE-008-i3928-l1map-dedup-by-115/probe.rs (16): two equal builds, 16 objects, 274 functions bound, 6 data ranges, 222 bytes
+99 research/work-items/RE-001-tier-clone-3921d90/lib.rs (16): two equal builds, 33 objects, 1442 functions bound, 3 data ranges, 219 bytes
+100 research/work-items/RE-001-vector-drains-393bb00/state.rs (16): two equal builds, 28 objects, 1426 functions bound, 3 data ranges, 83 bytes
+101 research/work-items/RE-008-node115-l1map-vote-dedup/probe.rs (16): two equal builds, 16 objects, 211 functions bound, 4 data ranges, 147 bytes
+102 research/work-items/RE-001-nested-clone-3924260/state.rs (16): two equal builds, 27 objects, 1412 functions bound, 2 data ranges, 242 bytes
+103 research/work-items/RE-001-node115-foundation-vecdeque-insert-variants/harness/probe.rs (16): two equal builds, 5 objects, 42 functions bound, 8 data ranges, 242 bytes
+104 research/work-items/RE-001-node115-first-party-debug-wave1-census/main.rs (16): two equal builds, 25 objects, 3201 functions bound, 17 data ranges, 191 bytes
+105 research/work-items/RE-010-i3919-perp-row-iter/option.rs (16): two equal builds, 9 objects, 35 functions bound, 2 data ranges, 24 bytes
+106 research/work-items/RE-009-node115-abci-outcome-map-insert/probe/first.rs (16): two equal builds, 27 objects, 1393 functions bound, 1 data ranges, 81 bytes
+107 research/work-items/RE-001-i3919-l1map-from-iter-more/probe.rs (16): two equal builds, 16 objects, 813 functions bound, 31 data ranges, 953 bytes
+108 research/work-items/RE-008-i3928-try-process-collect-115/probe.rs (16): two equal builds, 8 objects, 505 functions bound, 4 data ranges, 128 bytes
+109 research/work-items/RE-010-i3912-user-outcome-match/outcome.rs (16): two equal builds, 11 objects, 10 functions bound, 2 data ranges, 32 bytes
+110 research/work-items/RE-010-node115-venue-name-handlers/main.rs (16): two equal builds, 24 objects, 1463 functions bound, 12 data ranges, 373 bytes
+111 research/work-items/RE-007-node115-margin-comparison/probe.rs (16): two equal builds, 16 objects, 136 functions bound, 5 data ranges, 163 bytes
+112 research/work-items/RE-010-node115-pair-clone-handlers/main.rs (16): two equal builds, 24 objects, 1469 functions bound, 3 data ranges, 60 bytes
+113 research/work-items/RE-010-node115-result-wrap-handlers/main.rs (16): two equal builds, 22 objects, 1172 functions bound, 0 data ranges, 0 bytes
+114 research/work-items/RE-010-i3919-perp-map-unwind/probe.rs (16): two equal builds, 9 objects, 13 functions bound, 4 data ranges, 48 bytes
+115 research/work-items/RE-010-i3912-vecdeque-debug/main.rs (16): two equal builds, 28 objects, 1194 functions bound, 0 data ranges, 0 bytes
+116 research/work-items/RE-009-node115-abci-outcome-map-conversions/probe/slots.rs (16): two equal builds, 25 objects, 1397 functions bound, 2 data ranges, 66 bytes
+117 research/work-items/RE-010-node115-perp-notional-fold/probe.rs (16): two equal builds, 10 objects, 63 functions bound, 2 data ranges, 98 bytes
+118 research/work-items/RE-001-i3929-owned-map-row88/probe.rs (16): two equal builds, 9 objects, 162 functions bound, 2 data ranges, 66 bytes
+119 research/work-items/RE-001-foundation-range-2dbda10/probe.rs (16): two equal builds, 7 objects, 12 functions bound, 8 data ranges, 366 bytes
+120 research/work-items/RE-006-node115-orderbook-fde-rebuild/lib_jem.rs (16): two equal builds, 16 objects, 218 functions bound, 0 data ranges, 0 bytes
+121 research/work-items/RE-001-node115-alloc-btree-range-search/probe.rs (16): two equal builds, 7 objects, 12 functions bound, 8 data ranges, 366 bytes
+122 research/work-items/RE-001-i3929-pair104-second72/probe.rs (1): two equal builds, 20 objects, 1383 functions bound, 2 data ranges, 66 bytes
+123 research/work-items/RE-012-node115-alloc-p02-vec-drops/probe/main.rs (16): two equal builds, 28 objects, 1733 functions bound, 3 data ranges, 87 bytes
+124 research/work-items/RE-001-i3929-row-stride-registers/probe.rs (16): two equal builds, 24 objects, 1424 functions bound, 2 data ranges, 74 bytes
+125 research/work-items/RE-010-node115-gossip-bid-validate/main.rs (16): two equal builds, 22 objects, 1171 functions bound, 0 data ranges, 0 bytes
+126 research/work-items/RE-001-i3906-cache-iterator24/probe.rs (16): two equal builds, 29 objects, 1438 functions bound, 2 data ranges, 74 bytes
+127 research/work-items/RE-002-i11390-sort48-quicksort-drift/src/lib.rs (16): two equal builds, 11 objects, 5 functions bound, 1 data ranges, 15 bytes
+128 research/work-items/RE-010-i3919-cursor-payload/probe.rs (16): two equal builds, 4 objects, 164 functions bound, 3 data ranges, 54 bytes
+129 research/work-items/RE-008-i3928-staking-user-state-115/enc.rs (16): two equal builds, 3 objects, 38 functions bound, 0 data ranges, 0 bytes
+130 research/work-items/RE-001-i3929-vector-count-offsets/probe.rs (16): two equal builds, 24 objects, 1170 functions bound, 2 data ranges, 66 bytes
+131 research/work-items/RE-010-i3919-perp-row-iter/probe.rs (16): two equal builds, 9 objects, 20 functions bound, 2 data ranges, 24 bytes
+132 research/work-items/RE-009-node115-abci-outcome-map-insert/probe/second.rs (16): two equal builds, 27 objects, 1405 functions bound, 9 data ranges, 356 bytes
+133 research/work-items/RE-001-node115-vote-reset-2db0900/probe.rs (16): two equal builds, 8 objects, 82 functions bound, 2 data ranges, 74 bytes
+134 research/work-items/RE-001-node115-alloc-vecdeque-insert-offset-variants/harness/probe.rs (16): two equal builds, 5 objects, 31 functions bound, 4 data ranges, 112 bytes
+135 research/work-items/RE-001-i3929-pair-clone-precondition/probe.rs (16): two equal builds, 24 objects, 1380 functions bound, 4 data ranges, 122 bytes
+136 research/work-items/RE-010-node115-l1map-row224-collect/probe.rs (16): two equal builds, 16 objects, 153 functions bound, 2 data ranges, 90 bytes
+137 research/work-items/RE-008-node115-l1map-from-iter-batch-26/probe.rs (16): two equal builds, 16 objects, 297 functions bound, 3 data ranges, 138 bytes
+138 research/work-items/RE-008-node115-block-msg-drop-2df91e0/source/main.rs (1): two equal builds, 20 objects, 1378 functions bound, 1 data ranges, 41 bytes
+139 research/work-items/RE-006-node115-orderbook-p03-timed-spot-place-aligned/timed.rs (16): two equal builds, 33 objects, 1738 functions bound, 1 data ranges, 48 bytes
+140 research/work-items/RE-010-node115-l1map-dedup-row104/probe.rs (16): two equal builds, 16 objects, 474 functions bound, 1 data ranges, 12 bytes
+141 research/work-items/RE-006-node115-orderbook-p03-timed-perp-place-exm/timed.rs (16): two equal builds, 33 objects, 1738 functions bound, 1 data ranges, 48 bytes
+142 research/work-items/RE-004-node115-stake-delta/probe.rs (16): two equal builds, 15 objects, 68 functions bound, 3 data ranges, 48 bytes
+143 research/work-items/RE-010-node115-l1map-dedup-rows/probe.rs (16): two equal builds, 16 objects, 437 functions bound, 1 data ranges, 12 bytes
+144 research/work-items/RE-004-node115-i3908-pair-a/side.rs (16): two equal builds, 4 objects, 155 functions bound, 4 data ranges, 84 bytes
+145 research/work-items/RE-004-i3908-perp-quantity-fmt/probe.rs (16): two equal builds, 23 objects, 1170 functions bound, 4 data ranges, 12 bytes
+146 research/work-items/RE-004-i3908-assets-token-info-serializers-wave1/token_info_serializers.rs (16): two equal builds, 24 objects, 1222 functions bound, 4 data ranges, 79 bytes
+147 research/work-items/RE-001-node115-residual-map-debug/mapfmt.rs (1): two equal builds, 20 objects, 1287 functions bound, 3 data ranges, 45 bytes
+148 research/work-items/RE-011-i3918-precompile-routing/provider.rs (16): two equal builds, 9 objects, 17 functions bound, 3 data ranges, 73 bytes
+149 research/work-items/RE-001-i3906-deque-fold-width/probe.rs (16): two equal builds, 30 objects, 1438 functions bound, 0 data ranges, 0 bytes
+150 research/work-items/RE-001-node115-foundation-io-diagnostics/formatters.rs (16): two equal builds, 27 objects, 1208 functions bound, 3 data ranges, 32 bytes
+151 research/work-items/RE-002-node115-rust-core-l1map-struct-drops/probe/main.rs (16): two equal builds, 8 objects, 568 functions bound, 3 data ranges, 143 bytes
+152 research/work-items/RE-001-ring-clones-38dd950/optional.rs (16): two equal builds, 34 objects, 1448 functions bound, 0 data ranges, 0 bytes
+153 research/work-items/RE-001-i3906-erased-rows/probe.rs (16): two equal builds, 7 objects, 100 functions bound, 5 data ranges, 107 bytes
+154 research/work-items/RE-001-node115-chain-hints/probe.rs (16): two equal builds, 32 objects, 1211 functions bound, 0 data ranges, 0 bytes
+155 research/work-items/RE-001-node115-result-debug-lists/i17res.rs (16): two equal builds, 27 objects, 1195 functions bound, 2 data ranges, 5 bytes
+156 research/work-items/RE-008-node115-agy-consensus-b2/source/config_clone/main.rs (16): two equal builds, 24 objects, 1387 functions bound, 1 data ranges, 49 bytes
+157 research/work-items/RE-008-i3926-action-wire-try-collect-l1map/probe.rs (16): two equal builds, 35 objects, 2247 functions bound, 3 data ranges, 137 bytes
+158 research/work-items/RE-001-node115-snapshot-slice-2315b70/main.rs (16): two equal builds, 9 objects, 199 functions bound, 1 data ranges, 29 bytes
+$ verify.py --self-test --built
+8095 records, 494861 bytes, 7924 windows equal to node #115; 0 owners changed since registration
+control ok: jump: intact record accepted
+control ok: jump: every byte, one bit
+control ok: jump: address moved by one
+control ok: jump: function window gone
+control ok: jump: one bit in each case offset
+control ok: jump: several tables accepted
+control ok: jump: cells relative to the section start
+control ok: jump: several tables recorded as one
+control ok: jump: reference field moved by one
+control ok: literal: intact record accepted
+control ok: literal: every byte, one bit
+control ok: literal: address moved by one
+control ok: literal: function window gone
+control ok: lsda: intact record accepted
+control ok: lsda: every byte, one bit
+control ok: lsda: address moved by one
+control ok: lsda: function window gone
+control ok: lsda: table of another function
+control ok: lsda: one byte short
+control ok: section: intact record accepted
+control ok: section: every byte, one bit
+control ok: section: address moved by one
+control ok: section: function window gone
+control ok: section: intact pointer record accepted
+control ok: section: one bit in a slot target
+control ok: section: slot not recorded
+control ok: call to an FDE start accepted
+control ok: one bit in a call displacement
+control ok: record registered twice
+control ok: record over another shard
+harness 0: 383 records reproduced
+harness 1: 152 records reproduced
+harness 2: 36 records reproduced
+harness 3: 237 records reproduced
+harness 4: 978 records reproduced
+harness 5: 529 records reproduced
+harness 6: 489 records reproduced
+harness 7: 189 records reproduced
+harness 8: 62 records reproduced
+harness 9: 62 records reproduced
+harness 10: 150 records reproduced
+harness 11: 242 records reproduced
+harness 12: 144 records reproduced
+harness 13: 72 records reproduced
+harness 14: 40 records reproduced
+harness 15: 153 records reproduced
+harness 16: 77 records reproduced
+harness 17: 125 records reproduced
+harness 18: 77 records reproduced
+harness 19: 68 records reproduced
+harness 20: 61 records reproduced
+harness 21: 217 records reproduced
+harness 22: 42 records reproduced
+harness 23: 132 records reproduced
+harness 24: 0 records reproduced
+harness 25: 6 records reproduced
+harness 26: 84 records reproduced
+harness 27: 20 records reproduced
+harness 28: 14 records reproduced
+harness 29: 42 records reproduced
+harness 30: 8 records reproduced
+harness 31: 8 records reproduced
+harness 32: 11 records reproduced
+harness 33: 21 records reproduced
+harness 34: 0 records reproduced
+harness 35: 32 records reproduced
+harness 36: 4 records reproduced
+harness 37: 28 records reproduced
+harness 38: 6 records reproduced
+harness 39: 0 records reproduced
+harness 40: 0 records reproduced
+harness 41: 54 records reproduced
+harness 42: 263 records reproduced
+harness 43: 3 records reproduced
+harness 44: 7 records reproduced
+harness 45: 12 records reproduced
+harness 46: 840 records reproduced
+harness 47: 77 records reproduced
+harness 48: 177 records reproduced
+harness 49: 68 records reproduced
+harness 50: 88 records reproduced
+harness 51: 132 records reproduced
+harness 52: 49 records reproduced
+harness 53: 3 records reproduced
+harness 54: 45 records reproduced
+harness 55: 25 records reproduced
+harness 56: 2 records reproduced
+harness 57: 161 records reproduced
+harness 58: 165 records reproduced
+harness 59: 54 records reproduced
+harness 60: 11 records reproduced
+harness 61: 17 records reproduced
+harness 62: 142 records reproduced
+harness 63: 73 records reproduced
+harness 64: 67 records reproduced
+harness 65: 36 records reproduced
+harness 66: 52 records reproduced
+harness 67: 53 records reproduced
+harness 68: 30 records reproduced
+harness 69: 43 records reproduced
+harness 70: 2 records reproduced
+harness 71: 3 records reproduced
+harness 72: 15 records reproduced
+harness 73: 10 records reproduced
+harness 74: 10 records reproduced
+harness 75: 31 records reproduced
+harness 76: 6 records reproduced
+harness 77: 14 records reproduced
+harness 78: 15 records reproduced
+harness 79: 27 records reproduced
+harness 80: 0 records reproduced
+harness 81: 5 records reproduced
+harness 82: 20 records reproduced
+harness 83: 8 records reproduced
+harness 84: 8 records reproduced
+harness 85: 0 records reproduced
+harness 86: 5 records reproduced
+harness 87: 0 records reproduced
+harness 88: 5 records reproduced
+harness 89: 0 records reproduced
+harness 90: 6 records reproduced
+harness 91: 1 records reproduced
+harness 92: 10 records reproduced
+harness 93: 1 records reproduced
+harness 94: 0 records reproduced
+harness 95: 2 records reproduced
+harness 96: 0 records reproduced
+harness 97: 6 records reproduced
+harness 98: 0 records reproduced
+harness 99: 3 records reproduced
+harness 100: 0 records reproduced
+harness 101: 4 records reproduced
+harness 102: 2 records reproduced
+harness 103: 4 records reproduced
+harness 104: 15 records reproduced
+harness 105: 2 records reproduced
+harness 106: 1 records reproduced
+harness 107: 0 records reproduced
+harness 108: 4 records reproduced
+harness 109: 2 records reproduced
+harness 110: 12 records reproduced
+harness 111: 5 records reproduced
+harness 112: 3 records reproduced
+harness 113: 0 records reproduced
+harness 114: 4 records reproduced
+harness 115: 0 records reproduced
+harness 116: 2 records reproduced
+harness 117: 2 records reproduced
+harness 118: 2 records reproduced
+harness 119: 8 records reproduced
+harness 120: 0 records reproduced
+harness 121: 0 records reproduced
+harness 122: 2 records reproduced
+harness 123: 3 records reproduced
+harness 124: 2 records reproduced
+harness 125: 0 records reproduced
+harness 126: 2 records reproduced
+harness 127: 1 records reproduced
+harness 128: 3 records reproduced
+harness 129: 0 records reproduced
+harness 130: 2 records reproduced
+harness 131: 0 records reproduced
+harness 132: 1 records reproduced
+harness 133: 2 records reproduced
+harness 134: 1 records reproduced
+harness 135: 4 records reproduced
+harness 136: 2 records reproduced
+harness 137: 2 records reproduced
+harness 138: 1 records reproduced
+harness 139: 0 records reproduced
+harness 140: 0 records reproduced
+harness 141: 0 records reproduced
+harness 142: 3 records reproduced
+harness 143: 0 records reproduced
+harness 144: 2 records reproduced
+harness 145: 2 records reproduced
+harness 146: 3 records reproduced
+harness 147: 3 records reproduced
+harness 148: 3 records reproduced
+harness 149: 0 records reproduced
+harness 150: 3 records reproduced
+harness 151: 3 records reproduced
+harness 152: 0 records reproduced
+harness 153: 5 records reproduced
+harness 154: 0 records reproduced
+harness 155: 2 records reproduced
+harness 156: 1 records reproduced
+harness 157: 1 records reproduced
+harness 158: 1 records reproduced

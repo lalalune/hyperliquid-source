@@ -7,6 +7,7 @@
 //! 0x800000000000000c (or the unused niche 0x8000000000000012); the others
 //! carry the niche word 0x800000000000000d + variant. Evidence:
 //! research/work-items/RE-010-node115-validator-l1-vote-behaviour.
+use crate::l1_vote_recheck::expired;
 use crate::selection::{load, ActionView, DispatchError};
 use action_wire::Address;
 use node115_staking::{ActiveValidatorStake, DelegationState, ValidatorLifecycleState};
@@ -204,12 +205,28 @@ pub const TRACKER_TIME_MAX: TrackerTime = TrackerTime {
 /// `TRACKER_EXPIRY_SECS`, or `TRACKER_TIME_MAX` when the sum is not a valid
 /// date. Leap-second times (nanos above 999,999,999) are not covered.
 pub fn tracker_expiry(time: TrackerTime) -> TrackerTime {
-    let days = time.days + TRACKER_EXPIRY_SECS / 86_400;
+    later(time, TRACKER_EXPIRY_SECS)
+}
+
+/// `time` plus whole days given in seconds, saturating at `TRACKER_TIME_MAX`.
+fn later(time: TrackerTime, secs: i64) -> TrackerTime {
+    let days = time.days + secs / 86_400;
     if days > TRACKER_TIME_MAX.days {
         TRACKER_TIME_MAX
     } else {
         TrackerTime { days, ..time }
     }
+}
+
+/// An undecided vote stays this long after its expiry (f64 at 0x459ac0).
+pub const TRACKER_PRUNE_SECS: i64 = 86_400;
+
+/// Whether the tracker drops `vote` at `now` (0x4550620 / 0x3877970): a
+/// finished one after its expiry, and another one from `TRACKER_PRUNE_SECS`
+/// after that. Evidence: research/work-items/RE-010-node115-l1-vote-block.
+pub fn prunable(vote: &TrackedVote, now: TrackerTime) -> bool {
+    expired(now, vote.expires)
+        && (vote.finished || !expired(later(vote.expires, TRACKER_PRUNE_SECS), now))
 }
 
 /// One tracked vote: the 0x80-byte value of the tracker map. Of the raw
@@ -581,6 +598,171 @@ pub fn tracker_vote_live<K: Ord>(
     )
 }
 
+/// The staking state at exchange +0xd88 as the handler 0x2bef7b0 and the
+/// tracker 0x3691520 read it: the validator records (+0xd0, their profile
+/// signers) and the chain's protected keys in `state`, the live stakes (+0x10)
+/// in `delegations`, the live row cap (+0x00 / +0x08), the address set at
+/// +0x30, the validator set at +0x2d8 and the admission bypass byte +0x35c.
+#[derive(Clone, Debug, Default)]
+pub struct VoteStaking {
+    pub state: ValidatorLifecycleState,
+    pub delegations: DelegationState,
+    pub live_limit: Option<usize>,
+    pub signer_set: BTreeSet<Address>,
+    pub validators: BTreeSet<Address>,
+    pub skip_validator_check: bool,
+}
+
+impl VoteStaking {
+    /// Validator to profile signer, in key order (the map `voter` searches).
+    pub fn validator_signers(&self) -> BTreeMap<Address, Address> {
+        self.state
+            .validators
+            .iter()
+            .map(|(owner, record)| (*owner, record.profile.signer))
+            .collect()
+    }
+}
+
+/// The l1 vote tracker at exchange +0x4058: the tracked-vote map at +0, the
+/// signer fraction a new entry starts with (f64 at +0x30) and the enabled byte
+/// at +0x40.
+#[derive(Clone, Debug, PartialEq)]
+pub struct VoteTracker<K: Ord> {
+    pub tracked: BTreeMap<K, TrackedVote>,
+    pub signer_fraction: f64,
+    pub enabled: bool,
+}
+
+impl<K: Ord> Default for VoteTracker<K> {
+    fn default() -> Self {
+        Self {
+            tracked: BTreeMap::new(),
+            signer_fraction: 0.0,
+            enabled: false,
+        }
+    }
+}
+
+impl<K: Ord> VoteTracker<K> {
+    /// `validator_l1_vote_tracker_prune_expired` (0x3cea030), which the first
+    /// block of each period of the guard at +0x20 runs.
+    pub fn prune(&mut self, now: TrackerTime) {
+        self.tracked.retain(|_, vote| !prunable(vote, now));
+    }
+
+    /// The whole tracker 0x3691520: `tracker_admission` with
+    /// `entries_with_voter` (0x3691520..0x369189f), then `tracker_vote_live`
+    /// (from 0x369189f). An admission error leaves the map unchanged.
+    pub fn vote(
+        &mut self,
+        key: K,
+        word: u64,
+        voter: &Address,
+        time: TrackerTime,
+        staking: &VoteStaking,
+    ) -> Result<bool, DispatchError> {
+        tracker_admission(
+            staking.skip_validator_check,
+            &staking.validators,
+            self.enabled,
+            voter,
+            entries_with_voter(&self.tracked, voter),
+        )?;
+        tracker_vote_live(
+            &mut self.tracked,
+            key,
+            word,
+            voter,
+            time,
+            self.signer_fraction,
+            &staking.state,
+            &staking.delegations,
+            staking.live_limit,
+            &staking.signer_set,
+        )
+    }
+}
+
+/// What arm 21 reads besides the action: the tracker (exchange +0x4058), the
+/// staking state (+0xd88) and the exchange time (+0x60). The tracker is
+/// written through a shared `HandlerContext`, hence the cell.
+pub struct VoteContext {
+    pub tracker: std::cell::RefCell<VoteTracker<VoteKey>>,
+    pub staking: VoteStaking,
+    pub time: TrackerTime,
+}
+
+fn address_at(bytes: &[u8], offset: usize) -> Result<Address, DispatchError> {
+    bytes
+        .get(offset..offset + 20)
+        .and_then(|b| b.try_into().ok())
+        .ok_or(DispatchError::Truncated)
+}
+
+/// The tracker key of the vote at `action.bytes[8..]` after `check_entry`
+/// passed (vote offsets + 8; the entry clones texts and copies Q and E
+/// verbatim). The text is the detached string at action +0x10 with its length
+/// at +0x20. `None` for O: its converted payload (0x2938c20) is not built
+/// from the action view.
+pub fn vote_key(action: &ActionView<'_>) -> Result<Option<VoteKey>, DispatchError> {
+    let text = || -> Result<VoteText, DispatchError> {
+        let length = load(action.bytes, 0x20, 8)?;
+        Ok(action.detached_string(0x10, length, length)?.to_vec())
+    };
+    let flag = |offset| Ok::<bool, DispatchError>(load(action.bytes, offset, 1)? != 0);
+    Ok(Some(match variant(load(action.bytes, 8, 8)?) {
+        0 => VoteKey::D(text()?),
+        1 => VoteKey::Q(address_at(action.bytes, 0x11)?, flag(0x10)?),
+        2 => VoteKey::C(text()?, address_at(action.bytes, 0x28)?),
+        3 => VoteKey::P(text()?, flag(0x28)?),
+        4 => VoteKey::G(text()?, flag(0x28)?),
+        6 => VoteKey::E {
+            token: load(action.bytes, 0x10, 8)?,
+            technical_staker: address_at(action.bytes, 0x18)?,
+            treasury_staker: address_at(action.bytes, 0x2c)?,
+            treasury_evm_address: address_at(action.bytes, 0x40)?,
+            evm_rebalance_contract: address_at(action.bytes, 0x54)?,
+        },
+        _ => return Ok(None),
+    }))
+}
+
+/// Arm 21 after `check_entry`, through the tracker: the handler 0x2bef7b0
+/// records the vote under `voter(word, user, ..)` with the whole tracker.
+/// `Pending` is the reply tag 0x0a with byte 0 (nothing applied). `Fired`
+/// carries the vote for the apply step 0x2913750, which runs next (exchange
+/// `apply_l1_vote`). `Ok(None)` is an O vote, not recorded here.
+pub(crate) fn record_action(
+    action: &ActionView<'_>,
+    user: Address,
+    context: &VoteContext,
+) -> Result<Option<Recorded>, DispatchError> {
+    let Some(key) = vote_key(action)? else {
+        return Ok(None);
+    };
+    let word = load(action.bytes, 8, 8)?;
+    let voter = voter(word, user, &context.staking.validator_signers());
+    let fired = context.tracker.borrow_mut().vote(
+        key.clone(),
+        word,
+        &voter,
+        context.time,
+        &context.staking,
+    )?;
+    Ok(Some(if fired {
+        Recorded::Fired(key)
+    } else {
+        Recorded::Pending
+    }))
+}
+
+/// Result of `record_action`.
+pub(crate) enum Recorded {
+    Pending,
+    Fired(VoteKey),
+}
+
 /// A text field of a vote (Rust `String` in node #115; compared bytewise, then
 /// by length).
 pub type VoteText = Vec<u8>;
@@ -614,6 +796,36 @@ pub enum VoteKey {
         treasury_evm_address: Address,
         evm_rebalance_contract: Address,
     },
+}
+
+impl VoteKey {
+    /// First word of the vote. `None` for O, which keeps its own.
+    pub fn word(&self) -> Option<u64> {
+        let index = match self {
+            Self::D(_) => 0,
+            Self::Q(..) => 1,
+            Self::C(..) => 2,
+            Self::P(..) => 3,
+            Self::G(..) => 4,
+            Self::E { .. } => 6,
+            Self::O(_) => return None,
+        };
+        Some(NICHE_BASE + index)
+    }
+
+    /// `check_entry` for a vote that is not read from the action bytes.
+    pub fn check_entry(&self) -> Result<(), DispatchError> {
+        let tag = match self {
+            Self::D(text) | Self::P(text, _) | Self::G(text, _) => match text.len() as u64 {
+                ..=TEXT_LIMIT => return Ok(()),
+                ..=LONG_TEXT_LIMIT => 0x155,
+                _ => 0x158,
+            },
+            Self::C(name, _) if !token_name_valid(name) => TOKEN_NAME_ERROR,
+            _ => return Ok(()),
+        };
+        Err(DispatchError::Rejected(tag))
+    }
 }
 
 /// `OutcomeArgs` (0x458b180): quote token at +0x60, then the four texts.

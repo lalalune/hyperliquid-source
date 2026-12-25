@@ -42,6 +42,8 @@ LIMITS=('Only the callee\'s own 95 bytes are qualified. The argument is taken to
 
 
 def read(data,va,n):
+    if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int or n <= 0:
+        raise ValueError('read requires exact bytes/bytearray data, exact int va and positive exact int n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -180,6 +182,9 @@ def raw_va_occurrences(data,expected_field_offset):
 
 
 def analyze(data):
+    # The corruption controls edit one mutable image; read() takes exact bytes.
+    if type(data) is bytearray:
+        data=bytes(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     if (OWNER[0],OWNER[1]) not in fdes:
         raise ValueError('byte-arm FDE changed')

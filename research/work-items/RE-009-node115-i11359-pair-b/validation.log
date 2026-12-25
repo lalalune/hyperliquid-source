@@ -1,0 +1,59 @@
+RE-009-node115-i11359-pair-b offline evidence
+$ git rev-parse HEAD origin/main
+c4db87ea0eec8e557ab3191dcd55b63777366089
+b2b3c16216364e1ee9e94faa747090795201b5b4
+$ uname -sm; python3 -V; python3 -B -c "import capstone; print(capstone.__version__)"; rustc -V; objdump --version | head -1
+Linux x86_64
+Python 3.14.10
+5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils) 2.47
+$ sha256sum artifacts/node/115/hl-node research/work-items/RE-009-node115-complete-compact-roots/slots.tsv
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+33c2ea0e2ae16bcccd2a2f466a241acec07486653bd8dcb107d5f8363428eb6a  research/work-items/RE-009-node115-complete-compact-roots/slots.tsv
+$ readelf -rW artifacts/node/115/hl-node | grep "64df508 "
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+$ python3 -B [streamed registry check from README]
+0x14b7aa0 exact range found
+0x1850600 no exact range
+0x18be120 exact range found
+0x199ce60 no exact range
+0x1b44f30 exact range found
+0x26a3610 exact range found
+0x2cc1120 no exact range
+0x2fd7260 no exact range
+0x3046740 exact range found
+0x32caf70 no exact range
+0x347f020 exact range found
+0x3482410 exact range found
+0x3c13610 no exact range
+0x3c2e860 no exact range
+$ P=research/work-items/RE-009-node115-i11359-pair-b; W=work/i11359-pair-b
+$ export TMPDIR="$PWD/$W" CARGO_BUILD_JOBS=1
+$ rustc --edition=2024 -C codegen-units=1 "$P/probe.rs" -o "$W/probe"
+$ python3 -B "$P/verify.py"
+RE-009-node115-i11359-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4ac778[23] spot_disabled arm=0x1852748 duplicate=0x18581ff helper_slot=0x64e2590 output=+0x278c
+0x4ac778[38] evm_enabled arm=0x1852851 duplicate=0x1859d3b helper_slot=0x64e2590 output=+0x278d
+0x4ac778[46] hip3_no_cross arm=0x1852a50 duplicate=0x185947a helper_slot=0x64e2590 output=+0x278e
+0x4ac778[50] dex_abstraction_enabled arm=0x1850e02 duplicate=0x1858dab helper_slot=0x64e2590 output=+0x278f
+0x4ac778[55] pmn arm=0x185297d duplicate=0x1859a50 helper_slot=0x64dfeb0 output=+0x2750
+0x655820[23] spot_disabled arm=0x2fd93e7 duplicate=0x2fe1029 helper_slot=0x64e2590 output=+0x278c
+0x655820[38] evm_enabled arm=0x2fd94f0 duplicate=0x2fe0b19 helper_slot=0x64e2590 output=+0x278d
+0x655820[46] hip3_no_cross arm=0x2fd96f2 duplicate=0x2fdf449 helper_slot=0x64e2590 output=+0x278e
+0x655820[50] dex_abstraction_enabled arm=0x2fd7a72 duplicate=0x2fdf888 helper_slot=0x64e2590 output=+0x278f
+0x655820[55] pmn arm=0x2fd961c duplicate=0x2fe1f91 helper_slot=0x64dfeb0 output=+0x2750
+Rust projection: 323/323 including 288 successful projections, 35 rejection cases
+rejected 0x185ceb2 mov ecx, 1 -> mov ecx, 0
+rejected 0x2fe405c mov ecx, 1 -> mov ecx, 0
+rejected 0x1853c38 cmove r12, rax -> cmovne r12, rax
+rejected 0x1852a58 jne 0x185947a -> je 0x185947a
+rejected 0x14b7cff bswap rdx -> bswap rbx
+rejected 0x3c2f2aa movups xmmword ptr [rbx + 0x4268], xmm0 -> movups xmmword ptr [rbx + 0x4260], xmm0
+cases.tsv 03a526c4f6ebdec79c13ef1d311f25dfefe9bd7618163bed0d54f22a358bf571
+records.tsv bc1c7ff73f21dad2a838600ad8675ca23658907f58655de4767b21317a403992
+frames.tsv b02ab51d9b233a1985c608f8947972a06c0176a6b6456dd6a4e94482db6223fe
+{"cases": 323, "defaults": 3, "fdes": 14, "map_arms": 10, "mutations_rejected": 6, "records": 1013, "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}
+$ rustc --edition=2024 -C codegen-units=1 "$P/probe.rs" -o "$W/probe"
+$ python3 -B "$P/verify.py" > "$W/second.log"; cmp "$W/first.log" "$W/second.log"
+PASS both comparisons and identical verifier output

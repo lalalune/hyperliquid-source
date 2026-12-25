@@ -14,6 +14,9 @@ codegen-units = 256
 codegen-units = 16
 
 [patch.crates-io]
+indexmap = { path = "../../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
 tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
 tikv-jemalloc-sys = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
 libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }

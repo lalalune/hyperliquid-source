@@ -1,0 +1,44 @@
+RE-009 #3910 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x648b868 000000000000000011000000000000001e0100002c000000 286 44
+0x648b8c0 000000000000000011000000000000002301000058000000 291 88
+0x648b8f0 000000000000000011000000000000002e0100006a000000 302 106
+0x648b920 000000000000000011000000000000003601000022000000 310 34
+0x446827f 8b05537f0802 state 0x64f01d8
+0x4468546 8b058c7c0802 state 0x64f01d8
+0x44687b4 8b051e7a0802 state 0x64f01d8
+cargo test --manifest-path src/node115-db/Cargo.toml --locked --offline --test restore replay_distinguishes -- --nocapture
+
+running 1 test
+Zero copy 1 -> (291, 88) errno 13
+Checkpoint copy 1 -> (291, 88) errno 13
+Checkpoint copy 2 -> (302, 106) errno 13
+marker ignored, sidecar -> (310, 34), waits [1, 5, 30]
+missing backup source -> (302, 106), early preparation unresolved
+test replay_distinguishes_fatal_copy_sites_from_ignored_publication_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+
+cargo test --manifest-path src/node115-db/Cargo.toml --locked --offline --test restore --release replay_distinguishes -- --nocapture
+
+running 1 test
+Zero copy 1 -> (291, 88) errno 13
+Checkpoint copy 1 -> (291, 88) errno 13
+Checkpoint copy 2 -> (302, 106) errno 13
+marker ignored, sidecar -> (310, 34), waits [1, 5, 30]
+missing backup source -> (302, 106), early preparation unresolved
+test replay_distinguishes_fatal_copy_sites_from_ignored_publication_errors ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s
+
+
+0xd6210 node115_db::db_home::DbHome::prepare_evm_restore_command
+   d625e:	ff 15 c4 9e 09 00    	call   QWORD PTR [rip+0x99ec4]        # 170128 => 0xd1550
+0xd1550 node115_restore_copy::prepare_first_copy_with_mode
+   d1593:	48 8b 05 96 eb 09 00 	mov    rax,QWORD PTR [rip+0x9eb96]        # 170130 => 0xddf60
+   d159f:	ff d0                	call   rax
+0xddf60 core::ops::function::Fn::call
+   ddf69:	ff 15 f9 16 09 00    	call   QWORD PTR [rip+0x916f9]        # 16f668 => 0xe09e0
+0xe09e0 node115_db::owned_db_home::directory::OwnedDbDir::initialize_build_mode
+   e09e1:	48 8d 3d 80 27 09 00 	lea    rdi,[rip+0x92780]        # 173168 => 0x173168
+0x173168 node115_db::owned_db_home::directory::BUILD_MODE

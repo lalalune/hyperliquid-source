@@ -1,0 +1,104 @@
+RE-001 L1Map set clone_subtree: raw log (2026-12-23, rerun with the vb, a20_v40, a32_v72, a32_w8, a64_w8b, epoch, a20_r1, a32_pw, a20_vt and k12_vecw4 probes)
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/build.py --build
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 56.90s
+bodies 13 bytes 21284 lengths {'clone_subtree_p2': 1125, 'clone_subtree_v40': 1522, 'clone_subtree_v72': 1771, 'clone_subtree_vb': 1674, 'clone_subtree_a20_v40': 1674, 'clone_subtree_a32_v72': 1961, 'clone_subtree_a32_w8': 1958, 'clone_subtree_a64_w8b': 2083, 'clone_subtree_epoch': 1625, 'clone_subtree_a20_r1': 1445, 'clone_subtree_a32_pw': 1486, 'clone_subtree_a20_vt': 1336, 'clone_subtree_k12_vecw4': 1624}
+$ python3 research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/build.py --register
+{
+ "windows": 18,
+ "bytes": 27952,
+ "raw_equal_bytes": 25368,
+ "by_probe": {
+  "clone_subtree_p2": 4,
+  "clone_subtree_v40": 2,
+  "clone_subtree_v72": 2,
+  "clone_subtree_vb": 1,
+  "clone_subtree_a20_v40": 1,
+  "clone_subtree_a32_v72": 1,
+  "clone_subtree_a32_w8": 1,
+  "clone_subtree_a64_w8b": 1,
+  "clone_subtree_epoch": 1,
+  "clone_subtree_a20_r1": 1,
+  "clone_subtree_a32_pw": 1,
+  "clone_subtree_a20_vt": 1,
+  "clone_subtree_k12_vecw4": 1
+ },
+ "already_registered_controls": 0
+}
+$ python3 research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/build.py --units-control   (codegen-units 1 negative control)
+   Compiling shlex v2.0.1 (/home/user/w/rust-alloc-p05/src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling find-msvc-tools v0.1.18 (/home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18)
+   Compiling libc v0.2.191 (/home/user/w/rust-alloc-p05/src/net-utils/vendor/libc-0.2.191)
+   Compiling cc v1.14.0 (/home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/cc-1.14.0)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (/home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling tikv-jemallocator v0.6.0 (/home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/rust-alloc-p05/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling p05_set_clone_subtree v0.0.0 (/home/user/w/rust-alloc-p05/research/work-items/RE-001-node115-alloc-l1map-set-clone-subtree/probe)
+    Finished `release` profile [optimized] target(s) in 59.48s
+probe clone_subtree_p2: 0 symbols match ('13clone_subtree', '2P2uNtNt')
+$ overlaps.py
+149368 windows 0 overlaps
+$ python3 tools/run_tests.py --only tests/test_alloc_l1map_set_clone_subtree_115.py
+
+[1/1] test_alloc_l1map_set_clone_subtree_115.py
+test_fde_extents (test_alloc_l1map_set_clone_subtree_115.AllocL1mapSetCloneSubtree.test_fde_extents) ... ok
+test_inner_clone_subtree_binding (test_alloc_l1map_set_clone_subtree_115.AllocL1mapSetCloneSubtree.test_inner_clone_subtree_binding) ... ok
+test_pins (test_alloc_l1map_set_clone_subtree_115.AllocL1mapSetCloneSubtree.test_pins) ... ok
+test_recompare_and_negative_control (test_alloc_l1map_set_clone_subtree_115.AllocL1mapSetCloneSubtree.test_recompare_and_negative_control) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.240s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

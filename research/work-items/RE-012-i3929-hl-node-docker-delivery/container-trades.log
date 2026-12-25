@@ -1,0 +1,19 @@
+image sha256:6506c5eabdcb046cfde763c915038c5ff52975caf756a64c19d4f65ceee1d2f8 linux/amd64 user=hluser
+interfaces: lo
+== the follower has an offer and no position
+port 3002: height 1 root 0x5bc9a1d8113fdf0b99238bb9ff4075dd42ef6f521f12488e9c6202dc2b10c150
+port 3002: clearinghouseState of height 1: accountValue:10.0 withdrawable:10.0
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+== seed starts: the follower executes a trade, and an hour later funding
+port 3002: height 4 root 0x209b123180cc5ab5a40f160038cf5a86124bbb2a559093faf7c42bcd31688133
+port 3002: clearinghouseState of height 4: accountValue:9.741213 allTime:0.048787 liquidationPx:0.5294098421 szi:20.0 withdrawable:6.585213
+== both killed; the follower restarts alone
+port 3002: height 4 root 0x209b123180cc5ab5a40f160038cf5a86124bbb2a559093faf7c42bcd31688133
+port 3002: clearinghouseState of height 4: accountValue:9.741213 allTime:0.048787 liquidationPx:0.5294098421 szi:20.0 withdrawable:6.585213
+== HEALTHCHECK of the image, which asks port 3001
+seed: healthy
+the probe passes with a server on port 3001 and fails without
+== negative control: one byte of every stored ledgers.bin changed
+error: checkpoint restore failed: ABCI BLAKE3 state root mismatch: expected 0x209b123180cc5ab5a40f160038cf5a86124bbb2a559093faf7c42bcd31688133, computed 0xecfea8ae8e03c255d52ec39c8713752c40e91436f277a1d6670d3296ec42276a
+exit 4
+PASS

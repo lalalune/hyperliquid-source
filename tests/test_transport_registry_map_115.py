@@ -186,5 +186,42 @@ class DeletedFieldControls(unittest.TestCase):
         mem.write(tr.HEAP_BASE, 8, 0x1122334455667788)
         self.assertEqual(mem.read(tr.HEAP_BASE, 8), 0x1122334455667788)
 
+class ExactRol64GuardTests(unittest.TestCase):
+    def test_rol64_rejects_non_exact_int_and_bad_count(self):
+        class Word(int):
+            pass
+        self.assertEqual(tr.rol64(1, 1), 2)
+        self.assertEqual(tr.rol64(1, 63), 1 << 63)
+        self.assertEqual(tr.rol64(0xFFFFFFFFFFFFFFFF, 63), 0xFFFFFFFFFFFFFFFF)
+        for args in ((True, 1), (1, True), (Word(1), 1), (1, Word(1)),
+                     (1, -1), (1, 64), (1, 65), (-1, 0), (1 << 64, 0),
+                     ((1 << 64) | 1, 1)):
+            with self.assertRaisesRegex(ValueError, "rol64"):
+                tr.rol64(*args)
+
+
+
+class Surrogate1315Test(unittest.TestCase):
+    def test_refuses_malformed_input_1315(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(tr.EvidenceError, "generate"):
+            tr.generate(tr.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(tr.EvidenceError, "generate"):
+            tr.generate('')
+        with self.assertRaisesRegex(tr.EvidenceError, "generate"):
+            tr.generate('\ud800')
+        with self.assertRaisesRegex(tr.EvidenceError, "main"):
+            tr.main(['\ud800'])
+        with self.assertRaisesRegex(tr.EvidenceError, "main"):
+            tr.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(tr.EvidenceError, "main"):
+            tr.main(['--out', ''])
+        with self.assertRaisesRegex(tr.EvidenceError, "main"):
+            tr.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tr.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
 if __name__ == "__main__":
     unittest.main()

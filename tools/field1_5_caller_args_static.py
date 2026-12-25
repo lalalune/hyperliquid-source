@@ -24,6 +24,7 @@ these functions and only read here, by the inline charge blocks
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -84,6 +85,10 @@ def read(data, va, n):
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -120,7 +125,18 @@ def pin(body, rel, expected, message):
 
 
 def call_target(body, rel, base):
-    return base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
+    # A bytearray/memoryview body, bool/float rel or base, a negative
+    # rel (struct reads it from the end of body), or a base outside
+    # the u64 VA range was accepted unchecked, so a forged call site
+    # could resolve to a target no native qword VA can name.
+    if type(body) is not bytes or type(rel) is not int or type(base) is not int:
+        raise ValueError('call_target requires exact bytes body and int rel/base')
+    if not 0 <= rel or rel + 5 > len(body) or not 0 <= base <= 0xffffffffffffffff:
+        raise ValueError('call_target rel/base out of range')
+    target = base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
+    if not 0 <= target <= 0xffffffffffffffff:
+        raise ValueError('call_target target out of u64 range')
+    return target
 
 
 def twin_semantics(data, role, base, u32_target, f15_target, string_va):
@@ -813,7 +829,43 @@ def analyze(data):
      'limits': LIMITS}
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('frames.txt', 'records.json'))
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('pinned node115 distribution changed')

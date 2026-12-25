@@ -22,7 +22,7 @@ class FeesDataObjectsTest(unittest.TestCase):
     def test_replay(self):
         proc = subprocess.run([sys.executable, "-B", str(HERE / "check.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("newly equal fees-only vtables: 3", proc.stdout)
+        self.assertIn("newly equal fees-only vtables: 4", proc.stdout)
 
     def test_changed_results_are_rejected(self):
         check = load_check()
@@ -30,7 +30,7 @@ class FeesDataObjectsTest(unittest.TestCase):
         node = check.Node(check.NODE)
         windows = check.registered()
         check.validate(good, node, windows)
-        for key, addr, verdict in (("corrected", "0x64690b0", "equal"), ("corrected", "0x6468e00", "callee"),
+        for key, addr, verdict in (("corrected", "0x64690b0", "callee"), ("corrected", "0x6468e00", "callee"),
                                    ("original", "0x646a1c0", "equal")):
             bad = copy.deepcopy(good)
             bad[key]["objects"][addr]["verdict"] = verdict

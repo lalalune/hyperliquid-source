@@ -1,0 +1,33 @@
+RE-005 #3912 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'chain': [{'parent': 85583200, 'end': 85584143, 'call': 85583353, 'destination': 84567568}, {'parent': 84567568, 'end': 84567978, 'call': 84567604, 'destination': 83772304}, {'parent': 83772304, 'end': 83772651, 'call': 83772524, 'destination': 83897104}], 'key': 'oraclePxs', 'key_va': 9561822, 'key_call': '488d35f00078fb4889e7ba090000004c89f1e81280f0ff'}
+0x5002b10 0x50031db 1739 bytes 1594 raw 1583 fixed 39 fields
+0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 21 21 qualified True
+0x5137a30 _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next 535 535 qualified True
+0x4fe6680 _ZN104_$LT$serde..private..ser..content..ContentSerializer$LT$E$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct 241 241 qualified True
+0x64e5f90 _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one 100 100 qualified True
+0x5b20290 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ 1005 1005 qualified True
+0x64df490 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 19 19 qualified True
+0x50f0be0 _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ 1005 1005 qualified True
+0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 20 20 qualified True
+0x50f2430 _ZN4core3ptr95drop_in_place$LT$serde..private..ser..content..SerializeSeq$LT$serde_json..error..Error$GT$$GT$ 172 172 qualified True
+16 equal CFI rows
+LSDA at 0x389b04: 24 call sites equal; whole LSDA 156 bytes raw-equal (ff9b9401018c0100f0030000f0030de00b00fd03390000b60417f80c00cd04a8010000f50517f80c008c06c7010000d30709c80b00d7080bad0b00ed0905b30c00bd0a05ea0b00f70a10920d00890b10fd0c009b0b10e20b00b00b0dc20b01cb0b0ada0b01f50b0cad0c01810c440000c50c0cf20c01800d0a8c0d01950d0ac50d019f0d08bf0d01a70d0ab90d01b10d1a00007f0000000000000000)
+independent witness node115-alt-action-serialize-4fe6680 241 44d793ac3e8327f0328355e637732199e65c8370459da1e53d9a7f758385891f
+independent witness node115-w20-sysroot-mono-5137a30 535 2d3cb8b8b0885279a7c82998adf3c08d06be6d831da025042155817bef1d8397
+independent witness node115-alt-action-serialize-4fe4390 347 4e5e1fdcf73200cb13ab9a03d23d640d3483c1659871648a6c096d154eda2ca6
+independent witness node115-deps-wave-codec-5b20290 1005 677050dd2f920ae1b1746f4c08c0f7ecc8901060ed5ad2de5853387e6ae8b447
+independent witness node115-deps-wave-codec-50f0be0 1005 92fe23c37a2f515e5c29d2bfdcc777761b4dc4b5ec88ca07081b613c62976cd2
+independent witness node115-coll-w12-43bbb80 100 db0dd9a875eb4a5f0e8b14f71f2c38ecd8b5c4a540997a7c7d336ae2a917168e
+independent witness node115-w20-unattributed-b-43bd550 233 0742b62dc51be48f2bfc7f3a3287af8edc2db69a134aaaf8e55333f9a74414fd
+independent witness node115-std-141e264 21 0ebfd9ba496f95eb3b50668da6bdfb6f60cdfea033bc8736545f457d87a46af0
+Growth dependency 0x43bbb80 100 94 raw 92 fixed a0df081b69baa90b0fa186b57bc6986014245c2942dccc71ee821081082a2c4e
+8 equal CFI rows
+LSDA: none in target or candidate
+Growth dependency 0x43bd550 233 217 raw 217 fixed 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778
+11 equal CFI rows
+LSDA: none in target or candidate
+Two builds agree. Per-byte flips in text and both length mutations rejected.
+Local grow control 1739 942ac0694a59ef6d604af476fcabdd8a7867761a156793d62d9e144bfbf1a4f4 248 fixed differences [459, 485, 520, 596, 787, 978, 982, 987, 988, 989]
+Single-layout control 1739 92d47d55e05d8468933da42810ecdd06fc072f28030cfaa26c48af266a2e5c22 grow_one 88 b4eabdf6b31bb9fa11d86fe9223b5bb7752ef1bbe6dd1a766f80cb10463f74ad
+bodies.bin 92d47d55e05d8468933da42810ecdd06fc072f28030cfaa26c48af266a2e5c22
+census.json 3276aac46f40ec6039e70f90dec1ceecc0e5142f3abc392a3126bf05df4fd685

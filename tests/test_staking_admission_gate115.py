@@ -331,3 +331,110 @@ class ExpectExactTests(_ut.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class SpecDomains(unittest.TestCase):
+    """Spec-only domain refusals; no binary fixture needed."""
+
+    TABLE = [(index * 7) % 5 for index in range(92)]
+
+    def setUp(self):
+        self.table = list(self.TABLE)
+        self.table[tool.RAW_NICHE_INDEX] = 1
+        self.signer = tool.sig(5)
+
+    def world(self, tag=None, signer=None, chain=0):
+        world = tool.blank_world(tool.RAW_BASE + 1 if tag is None else tag,
+                                 self.signer if signer is None else signer, chain)
+        return world
+
+    def test_out_of_domain_inputs_are_refused(self):
+        gate = tool.GATES[0]
+        bad_worlds = [
+            dict(self.world(), signer=b"s" * 19),
+            dict(self.world(), signer=b"s" * 21),
+            dict(self.world(), signer=bytearray(b"s" * 20)),
+            dict(self.world(), tag=-1),
+            dict(self.world(), tag=True),
+            dict(self.world(), tag=tool.RAW_BASE + 92),
+            dict(self.world(), chain=-1),
+            dict(self.world(), chain=3.0),
+            dict(self.world(), validators=[self.signer]),
+            dict(self.world(), validators=frozenset([b"x"])),
+            dict(self.world(), locks={"chain3": (-1, ()), "other": (0, ())}),
+            dict(self.world(), locks={"chain3": (2 ** 32, ()), "other": (0, ())}),
+            dict(self.world(), locks={"chain3": (0, (tool.sig(1), tool.sig(1))), "other": (0, ())}),
+            dict(self.world(), locks={"chain3": (0, ())}),
+            dict(self.world(tool.RAW_BASE), users=[(tool.sig(1), tool.sig(2)), (tool.sig(1), tool.sig(3))]),
+            dict(self.world(tool.RAW_BASE), users=[(self.signer, b"v" * 19)]),
+            dict(self.world(tool.RAW_BASE), rows=[(-1, frozenset(), tool.sig(1))]),
+            dict(self.world(tool.RAW_BASE), rows=[(True, frozenset(), self.signer)]),
+            dict(self.world(tool.RAW_BASE), second=(-1, frozenset(), tool.sig(1))),
+        ]
+        for world in bad_worlds:
+            with self.assertRaises(ValueError):
+                tool.spec_gate(gate, world, self.table)
+        with self.assertRaises(ValueError):
+            tool.spec_gate(12345, self.world(), self.table)
+        with self.assertRaises(ValueError):
+            tool.spec_gate(True, self.world(), self.table)
+        with self.assertRaises(ValueError):
+            tool.spec_class(-1, self.table)
+        with self.assertRaises(ValueError):
+            tool.spec_class(tool.RAW_BASE + 500, self.table)
+        with self.assertRaises(ValueError):
+            tool.spec_search(dict(keys=(), key=tool.sig(1)))
+        with self.assertRaises(ValueError):
+            tool.spec_search(dict(keys=(tool.sig(1),), key=b"k" * 19))
+        with self.assertRaises(ValueError):
+            tool.spec_search(dict(keys=(tool.sig(1), tool.sig(1)), key=tool.sig(1)))
+        with self.assertRaises(ValueError):
+            tool.tree_search((), b"k" * 19)
+        with self.assertRaises(ValueError):
+            tool.layout((bytearray(b"k" * 20),))
+        with self.assertRaises(ValueError):
+            tool.Stream(2 ** 64)
+        with self.assertRaises(ValueError):
+            tool.Stream(-1)
+        with self.assertRaises(ValueError):
+            tool.Stream(1).next(0)
+        with self.assertRaises(ValueError):
+            tool.Stream(1).next(-1)
+        with self.assertRaises(ValueError):
+            tool.sig(256)
+        with self.assertRaises(ValueError):
+            tool.sig(-1)
+        with self.assertRaises(ValueError):
+            tool.tag4(b"\x01")
+        with self.assertRaises(ValueError):
+            tool.lock_keys("bogus", tool.sig(1), (tool.sig(2),))
+        with self.assertRaises(ValueError):
+            tool.lock_keys("in", tool.sig(1), (tool.sig(1),))
+        with self.assertRaises(ValueError):
+            tool.flawed_gate(gate, self.world(), self.table, "bogus_flaw")
+        with self.assertRaises(ValueError):
+            tool.flawed_gate(gate, self.world(), self.table, None)
+        with self.assertRaises(ValueError):
+            tool.blank_world(True, self.signer)
+        with self.assertRaises(ValueError):
+            tool.blank_world(0, b"s" * 19)
+
+    def test_honest_spec_worlds_are_unchanged(self):
+        gate = tool.GATES[0]
+        self.assertEqual(tool.spec_class(0, self.table), 1)
+        self.assertEqual(tool.spec_class(tool.RAW_BASE - 1, self.table), 1)
+        self.assertEqual(tool.spec_class(tool.RAW_BASE, self.table), self.table[0])
+        self.assertEqual(tool.tree_search((), self.signer), (None, 0))
+        self.assertEqual(tool.sig(255), bytes([0x7F] * 19) + b"\xff")
+        listed = tuple(tool.sig(0x30 + n) for n in range(3))
+        cases = list(tool.all_cases(self.table, listed))
+        self.assertGreater(len(cases), 10000)
+        for kind, entry, world in cases:
+            if entry == tool.BTREE_SEARCH:
+                tool.spec_search(world)
+            else:
+                out, log, compares = tool.spec_gate(entry, world, self.table)
+                self.assertEqual(len(out), tool.OUT_SIZE)
+        for flaw in tool.MODEL_FLAWS:
+            tool.flawed_gate(gate, self.world(), self.table, flaw)
+        with self.assertRaises(tool.EvidenceError):
+            tool.spec_gate(gate, self.world(tool.RAW_BASE), [9] * tool.CLASS_COUNT)

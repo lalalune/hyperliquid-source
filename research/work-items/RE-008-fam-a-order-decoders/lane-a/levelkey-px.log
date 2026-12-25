@@ -1,0 +1,146 @@
+0x5990340 1321 B vs 1129 B, 292 vs 231 ins, 39 runs, ratio 0.4895
+  <<fam_a_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<fam_a_decode::Px, fam_a_decode::book::Level<fam_a_decode::book::PerpMarket>> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde
+  replace #115[8:10] ['mov eax, dword ptr [rsi + 8]', 'cmp eax, 0x1e1e']
+      ours[8:10] ['mov r12d, dword ptr [rsi + 8]', 'cmp r12d, 0x1e1e']
+  replace #115[11:15] ['cmovb r14d, eax', 'mov dword ptr [rsp + 0x34], eax', 'test eax, eax', 'mov qword ptr [rsp + 0x28], rdi']
+      ours[11:14] ['cmovb r14d, r12d', 'test r12d, r12d', 'mov qword ptr [rsp + 0x30], rdi']
+  replace #115[18:20] ['lea r15, [rax + r14*8]', 'mov rdi, r15']
+      ours[17:19] ['lea rbx, [rax + r14*8]', 'mov rdi, rbx']
+  replace #115[24:25] ['mov rsi, r15']
+      ours[23:24] ['mov rsi, rbx']
+  replace #115[27:30] ['mov qword ptr [rsp + 0x10], r14', 'mov qword ptr [rsp + 0x18], rax', 'mov qword ptr [rsp + 0x20], 0']
+      ours[26:30] ['xor r14d, r14d', 'mov qword ptr [rsp + 0x18], r14', 'mov qword ptr [rsp + 0x20], rax', 'mov qword ptr [rsp + 0x28], 0']
+  replace #115[33:35] ['lea r12, [rsp + 0x139]', 'mov ebx, dword ptr [rsp + 0x34]']
+      ours[33:34] ['lea r15, [rsp + 0x1b8]']
+  replace #115[36:38] ['nop ', 'mov rax, rbx']
+      ours[35:37] ['nop dword ptr [rax]', 'mov rax, r12']
+  replace #115[39:41] ['lea rdi, [rax + rbx*8]', 'add rdi, qword ptr [rsp + 0x18]']
+      ours[38:40] ['lea rdi, [rax + r12*8]', 'add rdi, qword ptr [rsp + 0x20]']
+  rebuilt call relocations:
+    _rjem_malloc
+    alloc::raw_vec::handle_error
+    memcpy
+    <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<fam_a_decode::Px as serde_core::de::Deserialize>::deserial
+    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::Level<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMar
+    <alloc::raw_vec::RawVec<(fam_a_decode::Px, fam_a_decode::book::Level<fam_a_decode::book::PerpMarket>)>>::grow_one
+    
+    <alloc::vec::Vec<(fam_a_decode::Px, fam_a_decode::book::Level<fam_a_decode::book::PerpMarket>)> as core::ops::drop::Drop>::drop
+    _rjem_sdallocx
+    <rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>
+    _rjem_sdallocx
+    _Unwind_Resume
+    core::ptr::drop_in_place::<fam_a_decode::book::Level<fam_a_decode::book::PerpMarket>>
+    core::panicking::panic_in_cleanup
+    
+    _Unwind_Resume
+    core::panicking::panic_in_cleanup
+0x5980c10 1321 B vs 1129 B, 292 vs 231 ins, 39 runs, ratio 0.4895
+  <<fam_a_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<fam_a_decode::Px, fam_a_decode::book::Level<fam_a_decode::book::PerpMarket>> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp_serde
+  replace #115[8:10] ['mov eax, dword ptr [rsi + 8]', 'cmp eax, 0x1e1e']
+      ours[8:10] ['mov r12d, dword ptr [rsi + 8]', 'cmp r12d, 0x1e1e']
+  replace #115[11:15] ['cmovb r14d, eax', 'mov dword ptr [rsp + 0x34], eax', 'test eax, eax', 'mov qword ptr [rsp + 0x28], rdi']
+      ours[11:14] ['cmovb r14d, r12d', 'test r12d, r12d', 'mov qword ptr [rsp + 0x30], rdi']
+  replace #115[18:20] ['lea r15, [rax + r14*8]', 'mov rdi, r15']
+      ours[17:19] ['lea rbx, [rax + r14*8]', 'mov rdi, rbx']
+  replace #115[24:25] ['mov rsi, r15']
+      ours[23:24] ['mov rsi, rbx']
+  replace #115[27:30] ['mov qword ptr [rsp + 0x10], r14', 'mov qword ptr [rsp + 0x18], rax', 'mov qword ptr [rsp + 0x20], 0']
+      ours[26:30] ['xor r14d, r14d', 'mov qword ptr [rsp + 0x18], r14', 'mov qword ptr [rsp + 0x20], rax', 'mov qword ptr [rsp + 0x28], 0']
+  replace #115[33:35] ['lea r12, [rsp + 0x139]', 'mov ebx, dword ptr [rsp + 0x34]']
+      ours[33:34] ['lea r15, [rsp + 0x1b8]']
+  replace #115[36:38] ['nop ', 'mov rax, rbx']
+      ours[35:37] ['nop dword ptr [rax]', 'mov rax, r12']
+  replace #115[39:41] ['lea rdi, [rax + rbx*8]', 'add rdi, qword ptr [rsp + 0x18]']
+      ours[38:40] ['lea rdi, [rax + r12*8]', 'add rdi, qword ptr [rsp + 0x20]']
+  rebuilt call relocations:
+    _rjem_malloc
+    alloc::raw_vec::handle_error
+    memcpy
+    <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<fam_a_decode::Px as serde_core::de::Deserialize>::deserial
+    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<fam_a_decode::book::Level<_> as serde_core::de::Deserialize>::deserialize::__Visitor<fam_a_decode::book::PerpMar
+    <alloc::raw_vec::RawVec<(fam_a_decode::Px, fam_a_decode::book::Level<fam_a_decode::book::PerpMarket>)>>::grow_one
+    
+    <alloc::vec::Vec<(fam_a_decode::Px, fam_a_decode::book::Level<fam_a_decode::book::PerpMarket>)> as core::ops::drop::Drop>::drop
+    _rjem_sdallocx
+    <rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>
+    _rjem_sdallocx
+    _Unwind_Resume
+    core::ptr::drop_in_place::<fam_a_decode::book::Level<fam_a_decode::book::PerpMarket>>
+    core::panicking::panic_in_cleanup
+    
+    _Unwind_Resume
+    core::panicking::panic_in_cleanup
+0x5984e20 1427 B vs 1230 B, 286 vs 254 ins, 35 runs, ratio 0.3815
+  <<fam_a_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<fam_a_decode::User, alloc::collections::btree::set::BTreeSet<fam_a_decode::Token>> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp
+  replace #115[6:9] ['sub rsp, 0x158', 'mov qword ptr [rsp + 0xb0], rdi', 'mov qword ptr [rsp + 0xb8], rsi']
+      ours[6:9] ['sub rsp, 0x128', 'mov qword ptr [rsp + 0x78], rdi', 'mov qword ptr [rsp + 0x80], rsi']
+  replace #115[22:26] ['mov qword ptr [rsp + 0x18], rbx', 'mov qword ptr [rsp + 0x20], rax', 'mov qword ptr [rsp + 0x28], 0', 'mov rax, qword ptr [rsp + 0xb8]']
+      ours[22:26] ['mov qword ptr [rsp + 0x10], rbx', 'mov qword ptr [rsp + 0x18], rax', 'mov qword ptr [rsp + 0x20], 0', 'mov rax, qword ptr [rsp + 0x80]']
+  replace #115[27:28] ['mov qword ptr [rsp + 0x50], rax']
+      ours[27:28] ['mov qword ptr [rsp + 0x88], rax']
+  replace #115[31:32] ['mov rax, qword ptr [rsp + 0x20]']
+      ours[31:32] ['mov rax, qword ptr [rsp + 0x18]']
+  replace #115[34:37] ['movups xmm0, xmmword ptr [rsp + 0x100]', 'movups xmm1, xmmword ptr [rsp + 0x110]', 'movups xmm2, xmmword ptr [rsp + 0x120]']
+      ours[34:37] ['movups xmm0, xmmword ptr [rsp + 0xd0]', 'movups xmm1, xmmword ptr [rsp + 0xe0]', 'movups xmm2, xmmword ptr [rsp + 0xf0]']
+  replace #115[41:42] ['mov qword ptr [rsp + 0x28], rbx']
+      ours[41:42] ['mov qword ptr [rsp + 0x20], rbx']
+  replace #115[44:45] ['mov rax, qword ptr [rsp + 0xb8]']
+      ours[44:45] ['mov rax, qword ptr [rsp + 0x80]']
+  replace #115[47:49] ['lea rdi, [rsp + 0x68]', 'mov rsi, qword ptr [rsp + 0x50]']
+      ours[47:49] ['lea rdi, [rsp + 0x28]', 'mov rsi, qword ptr [rsp + 0x88]']
+  rebuilt call relocations:
+    _rjem_malloc
+    <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<fam_a_decode::User as serde_core::de::Deserialize>::deseri
+    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alloc::collections::btree::set::BTreeSet<_> as serde_core::de::Deserialize>::deserialize::SeqVisitor<fam_a_decod
+    <alloc::raw_vec::RawVec<(fam_a_decode::User, alloc::collections::btree::set::BTreeSet<fam_a_decode::Token>)>>::grow_one
+    
+    <alloc::collections::btree::map::BTreeMap<fam_a_decode::Token, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+    _rjem_sdallocx
+    <rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>
+    alloc::raw_vec::handle_error
+    <alloc::collections::btree::map::BTreeMap<fam_a_decode::Token, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+    core::panicking::panic_in_cleanup
+    <alloc::collections::btree::map::BTreeMap<fam_a_decode::Token, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+    _rjem_sdallocx
+    _Unwind_Resume
+    core::panicking::panic_in_cleanup
+    
+    _Unwind_Resume
+    core::panicking::panic_in_cleanup
+0x5982040 1427 B vs 1230 B, 286 vs 254 ins, 35 runs, ratio 0.3815
+  <<fam_a_decode::L1Map<_, _> as serde_core::de::Deserialize>::deserialize::Rows<fam_a_decode::User, alloc::collections::btree::set::BTreeSet<fam_a_decode::Token>> as serde_core::de::Visitor>::visit_map::<&mut rmp_serde::decode::MapAccess<rmp
+  replace #115[6:9] ['sub rsp, 0x158', 'mov qword ptr [rsp + 0xb0], rdi', 'mov qword ptr [rsp + 0xb8], rsi']
+      ours[6:9] ['sub rsp, 0x128', 'mov qword ptr [rsp + 0x78], rdi', 'mov qword ptr [rsp + 0x80], rsi']
+  replace #115[22:26] ['mov qword ptr [rsp + 0x18], rbx', 'mov qword ptr [rsp + 0x20], rax', 'mov qword ptr [rsp + 0x28], 0', 'mov rax, qword ptr [rsp + 0xb8]']
+      ours[22:26] ['mov qword ptr [rsp + 0x10], rbx', 'mov qword ptr [rsp + 0x18], rax', 'mov qword ptr [rsp + 0x20], 0', 'mov rax, qword ptr [rsp + 0x80]']
+  replace #115[27:28] ['mov qword ptr [rsp + 0x50], rax']
+      ours[27:28] ['mov qword ptr [rsp + 0x88], rax']
+  replace #115[31:32] ['mov rax, qword ptr [rsp + 0x20]']
+      ours[31:32] ['mov rax, qword ptr [rsp + 0x18]']
+  replace #115[34:37] ['movups xmm0, xmmword ptr [rsp + 0x100]', 'movups xmm1, xmmword ptr [rsp + 0x110]', 'movups xmm2, xmmword ptr [rsp + 0x120]']
+      ours[34:37] ['movups xmm0, xmmword ptr [rsp + 0xd0]', 'movups xmm1, xmmword ptr [rsp + 0xe0]', 'movups xmm2, xmmword ptr [rsp + 0xf0]']
+  replace #115[41:42] ['mov qword ptr [rsp + 0x28], rbx']
+      ours[41:42] ['mov qword ptr [rsp + 0x20], rbx']
+  replace #115[44:45] ['mov rax, qword ptr [rsp + 0xb8]']
+      ours[44:45] ['mov rax, qword ptr [rsp + 0x80]']
+  replace #115[47:49] ['lea rdi, [rsp + 0x68]', 'mov rsi, qword ptr [rsp + 0x50]']
+      ours[47:49] ['lea rdi, [rsp + 0x28]', 'mov rsi, qword ptr [rsp + 0x88]']
+  rebuilt call relocations:
+    _rjem_malloc
+    <&mut rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>> as serde_core::de::Deserializer>::deserialize_newtype_struct::<<fam_a_decode::User as serde_core::de::Deserialize>::deseri
+    <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alloc::collections::btree::set::BTreeSet<_> as serde_core::de::Deserialize>::deserialize::SeqVisitor<fam_a_decod
+    <alloc::raw_vec::RawVec<(fam_a_decode::User, alloc::collections::btree::set::BTreeSet<fam_a_decode::Token>)>>::grow_one
+    
+    <alloc::collections::btree::map::BTreeMap<fam_a_decode::Token, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+    _rjem_sdallocx
+    <rmp_serde::decode::Error as serde_core::de::Error>::custom::<&str>
+    alloc::raw_vec::handle_error
+    <alloc::collections::btree::map::BTreeMap<fam_a_decode::Token, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+    core::panicking::panic_in_cleanup
+    <alloc::collections::btree::map::BTreeMap<fam_a_decode::Token, alloc::collections::btree::set_val::SetValZST> as core::ops::drop::Drop>::drop
+    _rjem_sdallocx
+    _Unwind_Resume
+    core::panicking::panic_in_cleanup
+    
+    _Unwind_Resume
+    core::panicking::panic_in_cleanup

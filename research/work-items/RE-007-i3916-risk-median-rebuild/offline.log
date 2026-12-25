@@ -1,32 +1,26 @@
-warning: unexpected `cfg` condition value: `mipsel`
-  --> /home/user/cl/i3916/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
-   |
-48 |     target_arch = "mipsel",
-   |     ^^^^^^^^^^^^^^--------
-   |                   |
-   |                   help: there is a expected value with a similar name: `"mips64"`
-   |
-   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
-   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-   = note: `#[warn(unexpected_cfgs)]` on by default
-
-warning: unexpected `cfg` condition value: `powerpc64le`
-  --> /home/user/cl/i3916/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
-   |
-57 |     target_arch = "powerpc64le",
-   |     ^^^^^^^^^^^^^^-------------
-   |                   |
-   |                   help: there is a expected value with a similar name: `"powerpc64"`
-   |
-   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
-   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
-
-median 0x452aec0: target 340 B / 99 insns, rebuilt 339 B / 99 insns, raw-equal 234, instruction differences 0
-  call encodings (target, rebuilt opcode): [('ff159945fb01', 'ff'), ('ff150646fb01', 'ff'), ('ff156c45fb01', 'ff'), ('ff15ee44fb01', 'ff'), ('ff1515e2fb01', 'e8'), ('ff159444fb01', 'ff'), ('e83c5aec01', 'e8')]
-  control flipped byte at 0x452aed2 detected: True
-driftsort_main 0x36eeba0: target 277 B / 77 insns, rebuilt 277 B / 77 insns, raw-equal 247, instruction differences 0
-  call encodings (target, rebuilt opcode): [('ff158108df02', 'ff'), ('ff155a08df02', 'ff'), ('e8b3c37b00', 'e8'), ('ff153808df02', 'ff'), ('ff151108df02', 'ff'), ('e8b51dd002', 'e8'), ('ff15f307df02', 'ff'), ('e89b1dd002', 'e8')]
-  control flipped byte at 0x36eebb2 detected: True
-control median vs 0x36eeba0 differs: True
-object 809bbdd452b06419-cgu.07.rcgu.o: sort call relocation R_X86_64_PLT32
+$ python3 research/work-items/RE-007-i3916-risk-median-rebuild/verify.py --rebuild   # 2026-12-23T08:39:04Z, rustc 1.95.0 (59807616e 2026-04-14), on 5be57a1ab6
+rebuilt _RNvCs7wNOOGAexvF_6median6median: 340 B at 0x2dcf0 in the linked binary; relocations from median-b710a0c10f813a3f.median.57b22a7fc9b58641-cgu.05
+rebuild equals committed bodies.bin outside relocation fields (14 field bytes moved) and has the same relocation records: True
+median 0x452aec0: 99/99 instructions, 0 instruction differences
+cross-check driftsort_main 0x36eeba0 (registered elsewhere): 277 B vs 277 B, 77/77 instructions, 0 instruction differences
+median 0x452aec0..0x452b014: 340 B, raw-equal 312, relocation bytes 28, non-relocation 312/312 equal, relocation-qualified True
+target GOT calls 6 = recorded GOTPCREL fields; slots relocated; sort slot 0x64e91d0 -> 0x36eeba0: True
+  control flipped rebuilt byte +0x0: rejected
+  control flipped rebuilt byte +0xa8: rejected
+  control flipped rebuilt byte +0x14f: rejected
+  control one relocation record dropped: rejected
+  control first relocation field shifted by one: rejected
+  control body against driftsort_main 0x36eeba0: rejected
+  control body against the next FDE 0x452b020: rejected
+  control binary-crate shape (direct e8 sort call, 339 B): rejected
+1/1 complete FDE relocation-qualified, 340 target bytes, 312 raw-equal bytes, 0 non-relocation differences, 8 negative controls rejected
 OK
+$ cargo +1.95.0 test --offline --locked -p median
+test tests::odd_takes_middle_of_sorted_copy ... ok
+test tests::even_floor_midpoint_without_overflow ... ok
+test tests::empty_is_zero ... ok
+test tests::input_is_not_modified ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -m pytest -q tests/test_risk_median_115.py
+2 passed in 2.40s

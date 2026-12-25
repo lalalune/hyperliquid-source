@@ -1,0 +1,42 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 126bde4 3db8470..3db8983 1299B 293 instructions
+FDE ec33d4 44dcf80..44dd1a4 548B 138 instructions
+FDE ea5250 43bd910..43bd99e 142B 41 instructions
+LSDA 30ca84 ffff011d0090040000900408ec0900bb07b301ea0900bc091cee0900d8093b0000
+Resume PLT 63f0a50 JUMP_SLOT 64ee178 _Unwind_Resume
+share peers 44dd11d->64df830 44dd146->64e4ea8 44dd17f->64e4ea8 44dd19e->64df620
+normal CFG: capacity/pointer/length initialization dominates 6 protected calls
+[3db8470,3db8680) landing=0 action=0
+[3db8680,3db8688) landing=3db895c action=0
+[3db882b,3db88de) landing=3db895a action=0
+[3db892c,3db8948) landing=3db895e action=0
+[3db8948,3db8983) landing=0 action=0
+3db8503 -> 37c5ba0 resolved=37c5ba0 landing=0
+3db8525 -> 44dcf80 resolved=44dcf80 landing=0
+3db857d -> 64df480 resolved=6355830 landing=0
+3db8683 -> 37c5ba0 resolved=37c5ba0 landing=3db895c
+3db883e -> 43bd910 resolved=43bd910 landing=3db895a
+3db889b -> 64e4ea8 resolved=4524e40 landing=3db895a
+3db88d8 -> 64e4ea8 resolved=4524e40 landing=3db895a
+3db8933 -> 64df830 resolved=1680c10 landing=3db895e
+3db8942 -> 64df620 resolved=1680cbf landing=3db895e
+3db8954 -> 64df498 resolved=141e264 landing=0
+3db8975 -> 64df4a0 resolved=635de30 landing=0
+3db897e -> 63f0a50 resolved=63f0a50 landing=0
+CFA=rsp+272 at protected calls, pads, release and resume
+3db895a eb02         jmp 0x3db895e
+3db895c eb00         jmp 0x3db895e
+3db895e 4889c3       mov rbx, rax
+3db8961 488b3424     mov rsi, qword ptr [rsp]
+3db8965 4885f6       test rsi, rsi
+3db8968 7411         je 0x3db897b
+3db896a 488b7c2408   mov rdi, qword ptr [rsp + 8]
+3db896f 48c1e605     shl rsi, 5
+3db8973 31d2         xor edx, edx
+3db8975 ff15256b7202 call qword ptr [rip + 0x2726b25]
+3db897b 4889df       mov rdi, rbx
+3db897e e8cd806302   call 0x63f0a50
+REJECT iterator skips release landing mismatch 3db8683
+REJECT 16-byte stride ('0x3db896f', 'shl rsi, 4', 'shl rsi, 5')
+REJECT length as pointer ('0x3db896a', 'mov rdi, qword ptr [rsp + 0x10]', 'mov rdi, qword ptr [rsp + 8]')
+PASS 5 ranges, 12 calls, 6 protected, 3 landing entries, 3 rejected controls

@@ -1,0 +1,59 @@
+OK 0x2698000 1484 B, 1320 non-relocation bytes equal, 1330 raw-equal, 41 relocations
+    offset=135 destination=0x26990d0 registered=node115-fp-storage-block-26990d0
+    offset=157 destination=0x26990d0 registered=node115-fp-storage-block-26990d0
+    offset=170 destination=0x2697f20 registered=node115-fp-storage-reader-2697f20
+    offset=190 destination=0x64e61a0 got=0x5d34c90 registered=node115-vendor-5d34c90
+    offset=206 destination=0x64e5bb8 got=0x5d34520 registered=node115-vendor-5d34520
+    offset=322 destination=0x64e5ba8 got=0x5d34890 registered=node115-vendor-5d34890
+    offset=346 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=387 destination=0x64e5bb0 got=0x5d34840 registered=node115-vendor-5d34840
+    offset=411 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=449 destination=0x64e20a8 got=0x5d34810 registered=node115-rocksdb-link-5d34810
+    offset=479 destination=0x64e20a8 got=0x5d34810 registered=node115-rocksdb-link-5d34810
+    offset=501 destination=0x64e50d0 got=0x5d348f0 registered=node115-rocksdb-link-5d348f0
+    offset=556 destination=0x64e20b0 got=0x5d34900 registered=node115-rocksdb-link-5d34900
+    offset=605 destination=0x64df9f8 got=bcmp registered=None
+    offset=651 destination=0x64dfb50 got=memcmp registered=None
+    offset=733 destination=0x64e20b8 got=0x5d34920 registered=node115-rocksdb-link-5d34920
+    offset=824 destination=0x26985d0 registered=node115-fp-storage-errors-26985d0
+    offset=899 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=931 destination=0x64df508 got=memcpy registered=None
+    offset=970 destination=0x64e61a8 got=0x5963570 registered=node115-harness-rematch-05-5963570
+    offset=1004 destination=0x64df508 got=memcpy registered=None
+    offset=1072 destination=0x64e50e0 got=0x5d348e0 registered=node115-rocksdb-link-5d348e0
+    offset=1115 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1124 destination=0x64e50a8 got=0x5d347e0 registered=node115-rocksdb-link-5d347e0
+    offset=1135 destination=0x64e5b88 got=0x5d34d20 registered=node115-vendor-5d34d20
+    offset=1158 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1221 destination=0x231bc30 registered=node115-storage-archive-projection-231bc30
+    offset=1249 destination=0x64301c0 unchecked_data=True
+    offset=1255 destination=0x64df830 got=0x1680c10 registered=node115-std-1680c10
+    offset=1273 destination=0x26b51d0 registered=node115-storage-archive-pair-drop-26b51d0
+    offset=1281 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=1310 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1323 destination=0x26ac0f0 registered=node115-sysroot-storage-reads-26ac0f0
+    offset=1356 destination=0x2437f20 registered=node115-sysroot-storage-reads-2437f20
+    offset=1384 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1421 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1450 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1460 destination=0x26a7a70 registered=node115-vecdrop-variant-26a7a70
+    offset=1468 destination=0x63f0a50 registered=None
+    offset=1474 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=1480 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 1484, "relocations": 41}
+NEGATIVE 0x2698000 bit 0 at +0x0 rejected: FAIL: 0x2698000: non-relocation differences at [0]
+NEGATIVE 0x2698000 bit 3 at +0xd rejected: FAIL: 0x2698000: non-relocation differences at [13]
+NEGATIVE 0x2698000 bit 1 at +0x20 rejected: FAIL: 0x2698000: non-relocation differences at [32]
+NEGATIVE 0x2698000 bit 5 at +0x48 rejected: FAIL: 0x2698000: non-relocation differences at [72]
+NEGATIVE 0x2698000 bit 7 at +0x70 rejected: FAIL: 0x2698000: non-relocation differences at [112]
+NEGATIVE 0x2698000 bit 2 at +0x90 rejected: FAIL: 0x2698000: non-relocation differences at [144]
+NEGATIVE 0x2698000 bit 4 at +0xc2 rejected: FAIL: 0x2698000: non-relocation differences at [194]
+NEGATIVE 0x2698000 bit 6 at +0xf0 rejected: FAIL: 0x2698000: non-relocation differences at [240]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x2698000: non-relocation differences at [135]
+SELF-TEST OK: 8 bit controls, 10 E8/E9 destinations at FDE starts
+NEGATIVE source control (key parsed directly instead of over 0..count) 0x2698000 rejected: FAIL: 0x2698000: compiled 1516 B, FDE 1484 B
+NEGATIVE source control (decode result turned into an Option with ok()) 0x2698000 rejected: FAIL: 0x2698000: non-relocation differences at [841, 860, 861, 862, 863, 864, 865, 868, 869, 870, 871, 872, 87
+NEGATIVE source control (bounds checked through the reference, then read) 0x2698000 rejected: FAIL: 0x2698000: non-relocation differences at [41, 42, 43, 44, 45, 46, 47]
+NEGATIVE source control (limit tested with > instead of >=) 0x2698000 rejected: FAIL: 0x2698000: non-relocation differences at [1033]
+NEGATIVE source control (key read without the small helper) 0x2698000 rejected: FAIL: 0x2698000: compiled 1490 B, FDE 1484 B
+REBUILD OK: two identical builds, 0 registry crates

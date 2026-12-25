@@ -8,6 +8,7 @@ fn perp_dex_limits_distinguishes_main_from_a_failed_lookup() {
     let dir = std::env::temp_dir().join(format!("hl-perp-dex-limits-{}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let state = ServerState {
+        vault_summaries: VaultSummaries::default(),
         engine: Arc::new(RwLock::new(
             NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
         )),
@@ -16,15 +17,13 @@ fn perp_dex_limits_distinguishes_main_from_a_failed_lookup() {
         shutdown: Arc::new(AtomicBool::new(false)),
         evm_router: MethodRouter::new(),
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
-        info_limiter: Mutex::new(InfoRequestRateLimiter::new(1_200, 60_000)),
-        started_at: Instant::now(),
     };
     let ask = |body: &str| {
         let req = Request {
             method: "POST".into(),
             path: INFO_HTTP_PATH.into(),
             content_type: Some("application/json".into()),
-            body: body.as_bytes().to_vec(),
+            body: Some(body.as_bytes().to_vec()),
         };
         dispatch_request(&req, IpAddr::V4(std::net::Ipv4Addr::LOCALHOST), &state)
     };

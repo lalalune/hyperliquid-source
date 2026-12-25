@@ -1,0 +1,7 @@
+PASS (REBUILD): rebuilt bodies match the committed bytes
+CONTROL two integer words in place of the name: 2534 B, non-relocation differences 13: rejected
+CONTROL inputs 16 bytes larger: 2534 B, non-relocation differences 60: rejected
+CONTROL result with its own Vec drop: 2616 B, non-relocation differences None: rejected
+0x2b29f80: 2534 B, 2208 raw-equal, 80 relocations, 29 LSDA rows, unwind equal, 0 other differences
+0x2b215d0: 2614 B, 2279 raw-equal, 82 relocations, 32 LSDA rows, unwind equal, 0 other differences
+PASS: 2/2 windows relocation-qualified, controls=5/5 rejected

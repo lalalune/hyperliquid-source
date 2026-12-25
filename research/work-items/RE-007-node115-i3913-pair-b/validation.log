@@ -1,0 +1,33 @@
+RE-007-node115-i3913-pair-b #3913 fees (static, no ELF execution)
+$ git rev-parse HEAD
+fb4f397ddf1f5141c760ade4036d4f99407dc2b3
+$ uname -sm && python3 -V && python3 -B -c "import capstone; print(capstone.__version__)"
+Linux x86_64
+Python 3.14.10
+5.0.7
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ CARGO_BUILD_JOBS=1 CARGO_NET_OFFLINE=true RUSTUP_AUTO_INSTALL=0 python3 -B research/work-items/RE-007-node115-i3913-pair-b/verify.py
+RE-007-node115-i3913-pair-b #3913 fees #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=on --crate-type=lib --crate-name=fees_probe --emit=obj -Ccodegen-units=2 --out-dir <scratch> probe.rs (twice)
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers) --threads=1 -shared --eh-frame-hdr -o fees.so *.o (twice)
+Two identical builds, shared CIE 0xca6ed8 24 raw equal
+0x3c154d0 not-bound -> FDE 0xe511d4 96 bytes, raw differences [4, 5, 6, 8, 9, 10, 11] placed 0, xrefs 2 calls 5
+0x3c15810 not-bound -> FDE 0xe51234 80 bytes, raw differences [4, 5, 6, 8, 9, 10, 11] placed 0, xrefs 2 calls 4
+0x3c17390 not-bound -> FDE 0xe51284 76 bytes, raw differences [4, 5, 6, 8, 9, 10, 11] placed 0, xrefs 5 calls 3
+Rejected controls {'cie_and_fde_low_bit': 276, 'rela_low_bit': 12}
+PASS work/i3913-pair-b/records.json 067dbf749efb4a3a76b6e7a70bda5aa2e17dc2d0833aa6c2726c25ecb20ace83
+$ cmp work/i3913-pair-b/records.json research/work-items/RE-007-node115-i3913-pair-b/records.json
+PASS (byte-identical)
+$ git rev-parse HEAD
+ba795cb0008e1b81050d2b19c43dc3b44dfcd76b
+$ python3 -B research/work-items/RE-007-node115-i3913-pair-b/verify.py
+RE-007-node115-i3913-pair-b #3913 fees #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=on --crate-type=lib --crate-name=fees_probe --emit=obj -Ccodegen-units=2 --out-dir <scratch> probe.rs (twice)
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers) --threads=1 -shared --eh-frame-hdr -o fees.so *.o (twice)
+Two identical builds, shared CIE 0xca6ed8 24 raw equal
+0x3c154d0 not-bound -> FDE 0xe511d4 96 bytes, raw differences [4, 5, 6, 8, 9, 10, 11] placed 0, xrefs 2 calls 5
+0x3c15810 not-bound -> FDE 0xe51234 80 bytes, raw differences [4, 5, 6, 8, 9, 10, 11] placed 0, xrefs 2 calls 4
+0x3c17390 not-bound -> FDE 0xe51284 76 bytes, raw differences [4, 5, 6, 8, 9, 10, 11] placed 0, xrefs 5 calls 3
+Rejected controls {'cie_and_fde_low_bit': 276, 'rela_low_bit': 12}
+PASS work/i3913-pair-b/records.json 79cdce5a4a6468795c963ca72d964a27c29c066f8dda672cdfbf4d88de5207df

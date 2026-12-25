@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-consensus-mempool-extract-if-next-239ad30",
+   "component": "consensus",
+   "target": "node115",
+   "start": 37334320,
+   "end": 37334978,
+   "label": "alloc btree_map::ExtractIf::next for the consensus mempool BTreeMap<[u8;32], Entry> retain (0x239ad30) [stand-in type arguments]",
+   "target_body_sha256": "01a1252c22e6840f2d063d1a2e5cdcd80ab483d23be17973472c0c10abba71a2",
+   "source": {
+    "path": "research/work-items/RE-001-i3924-consensus-mempool-extract-if-next/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 658,
+    "body_sha256": "d2e45fb6ed4af4880d91143ecb8d3465896ac0dac150dc4ec9165283f07759c9"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-001-i3924-consensus-mempool-extract-if-next/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-i3924-consensus-mempool-extract-if-next/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   },
+   "dependency": "rust-alloc"
+  }
+ ]
+}

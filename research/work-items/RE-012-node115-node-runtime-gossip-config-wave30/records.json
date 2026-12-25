@@ -1,0 +1,431 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "records": [
+  {
+   "start": 90464752,
+   "end": 90465287,
+   "source_offset": 0,
+   "target_body_sha256": "85b6a1ea680b231dd078919b98a03fcd0c44c3d3d32c4f1672d1453da184473b",
+   "source_body_sha256": "64f89d3d7c94825e7e763a1f15ea258887167ec6902831e8fec19962342b5c54",
+   "bytes": 535,
+   "relocation_bytes": 84,
+   "non_relocation_bytes": 451,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 88,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 101,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 131,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 144,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 170,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 183,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 251,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 276,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 289,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 305,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 332,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 348,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 372,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 400,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 442,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 461,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 468,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 479,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 506,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 525,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 531,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x92a7a4",
+    "0x5096950",
+    "0x92a7b1",
+    "0x5072220",
+    "0x92a7be",
+    "0x510d230",
+    "0x57c2230",
+    "0x92a7c3",
+    "0x50823d0",
+    "0x56710b0",
+    "0x92a7e2",
+    "0x5072220",
+    "0x5672c70",
+    "0x64e0b08",
+    "0x5963a10",
+    "0x91c251",
+    "0x64a1eb8",
+    "0x64df730",
+    "0x5963a10",
+    "0x64ab600",
+    "0x64df520"
+   ],
+   "component": "node-runtime",
+   "owner_evidence": "field and type names: deserializer literal \"struct GossipConfigInner with 6 elements\" at 0x90f9aa follows the keys root_node_ips, try_new_peers, reserved_peer_ips, n_gossip_peers, split_client_blocks; node/src/gossip_config.rs path literal at 0x449032; only caller 0x50df110, a differing-callee copy of the storage savep body 0x422f030 (MessagePack for a .rmp extension, pretty JSON otherwise)",
+   "role": "<GossipConfigInner as Serialize>::serialize for the serde_json pretty Vec writer: keys root_node_ips, try_new_peers, chain (entry inlined, Chain::serialize out of line), reserved_peer_ips, n_gossip_peers, then split_client_blocks only when it is not the default",
+   "rust_type": "<node::gossip_config::GossipConfigInner as serde::Serialize>::serialize::<&mut serde_json::Serializer<&mut Vec<u8>, serde_json::ser::PrettyFormatter>> (serde 1.0.229 derive, serde_json 1.0.154)",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x92a7a4": "anon.4cb1b72328bbce55ea804eff0ffa2c50.15",
+    "0x5096950": "_ZN10serde_core3ser12SerializeMap15serialize_entry",
+    "0x92a7b1": "anon.4cb1b72328bbce55ea804eff0ffa2c50.16",
+    "0x5072220": "_ZN10serde_core3ser12SerializeMap15serialize_entry (instance 2)",
+    "0x92a7be": "anon.4cb1b72328bbce55ea804eff0ffa2c50.17",
+    "0x510d230": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key",
+    "0x57c2230": "_ZN2up1_66_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$up..Chain$GT$9serialize",
+    "0x92a7c3": "anon.4cb1b72328bbce55ea804eff0ffa2c50.18",
+    "0x50823d0": "_ZN10serde_core3ser12SerializeMap15serialize_entry (instance 3)",
+    "0x56710b0": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "0x92a7e2": "anon.4cb1b72328bbce55ea804eff0ffa2c50.20",
+    "0x5672c70": "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$3end",
+    "0x64e0b08": "slot _ZN10serde_json5error5Error6syntax",
+    "0x5963a10": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle",
+    "0x91c251": "anon.9aa0abd288b153821ae57f8835331739.9",
+    "0x64a1eb8": "slot anon.2f70bbf0dc61af02e592be91d3c44ec9.23",
+    "0x64df730": "slot _RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+    "0x64ab600": "slot anon.2f70bbf0dc61af02e592be91d3c44ec9.23 (instance 2)",
+    "0x64df520": "slot _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+   },
+   "lsda_call_sites": null,
+   "lsda_equal": true
+  },
+  {
+   "start": 90465296,
+   "end": 90466253,
+   "source_offset": 535,
+   "target_body_sha256": "e55a4009a910b6854913f88b8e864af8c61e5b21b542f36e668650688a7e2a42",
+   "source_body_sha256": "96a7718845ea69be5c1366ea882d42ebbe50dd2f74089e0db4540c2a44d660b4",
+   "bytes": 957,
+   "relocation_bytes": 108,
+   "non_relocation_bytes": 849,
+   "non_relocation_differences": 0,
+   "relocations": [
+    {
+     "offset": 65,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 110,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 135,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 148,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 175,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 215,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 228,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 282,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 327,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 340,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 362,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 378,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 392,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 401,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 410,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 423,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 462,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 475,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 498,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 524,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 537,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 570,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 700,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 771,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 853,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 877,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 943,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "target_destinations": [
+    "0x57ce100",
+    "0x57ceba0",
+    "0x92a7a4",
+    "0x57cf860",
+    "0x52e56d0",
+    "0x92a7b1",
+    "0x57cf860",
+    "0x57d0b20",
+    "0x92a7be",
+    "0x57cf860",
+    "0x9287c4",
+    "0x935ecd",
+    "0x935ed9",
+    "0x935ee0",
+    "0x935ed2",
+    "0x57cf860",
+    "0x92a7c3",
+    "0x57cf860",
+    "0x52af510",
+    "0x92a7d4",
+    "0x57cf860",
+    "0x57d00b0",
+    "0x5963650",
+    "0x52f0080",
+    "0x92a7e2",
+    "0x56783a0",
+    "0x5963a10"
+   ],
+   "component": "node-runtime",
+   "owner_evidence": "field and type names: deserializer literal \"struct GossipConfigInner with 6 elements\" at 0x90f9aa follows the keys root_node_ips, try_new_peers, reserved_peer_ips, n_gossip_peers, split_client_blocks; node/src/gossip_config.rs path literal at 0x449032; only caller 0x50df110, a differing-callee copy of the storage savep body 0x422f030 (MessagePack for a .rmp extension, pretty JSON otherwise)",
+   "role": "<GossipConfigInner as Serialize>::serialize for the rmp_serde named-map Vec writer: map length 5 or 6 from split_client_blocks, Chain variant names inlined, split_client_blocks through the out-of-line bool field writer",
+   "rust_type": "<node::gossip_config::GossipConfigInner as serde::Serialize>::serialize::<&mut rmp_serde::Serializer<&mut Vec<u8>, rmp_serde::config::StructMapConfig<rmp_serde::config::DefaultConfig>>> (serde 1.0.229 derive, rmp-serde 1.3.0, rmp 0.8.15)",
+   "codegen_units": 16,
+   "operand_pairs": {
+    "0x57ce100": "_ZN3rmp6encode13write_map_len",
+    "0x57ceba0": "_ZN3rmp6encode15write_array_len",
+    "0x92a7a4": "anon.4cb1b72328bbce55ea804eff0ffa2c50.15",
+    "0x57cf860": "_ZN3rmp6encode3str9write_str",
+    "0x52e56d0": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq",
+    "0x92a7b1": "anon.4cb1b72328bbce55ea804eff0ffa2c50.16",
+    "0x57d0b20": "_ZN3rmp6marker6Marker5to_u8",
+    "0x92a7be": "anon.4cb1b72328bbce55ea804eff0ffa2c50.17",
+    "0x9287c4": "unnamed",
+    "0x935ecd": "anon.ecca9acb2b783338522bf25a7e7dc650.25",
+    "0x935ed9": "anon.ecca9acb2b783338522bf25a7e7dc650.27",
+    "0x935ee0": "anon.ecca9acb2b783338522bf25a7e7dc650.28",
+    "0x935ed2": "anon.ecca9acb2b783338522bf25a7e7dc650.26",
+    "0x92a7c3": "anon.4cb1b72328bbce55ea804eff0ffa2c50.18",
+    "0x52af510": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq (instance 2)",
+    "0x92a7d4": "anon.4cb1b72328bbce55ea804eff0ffa2c50.19",
+    "0x57d00b0": "_ZN3rmp6encode4uint10write_uint",
+    "0x5963650": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow",
+    "0x52f0080": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none",
+    "0x92a7e2": "anon.4cb1b72328bbce55ea804eff0ffa2c50.20",
+    "0x56783a0": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field",
+    "0x5963a10": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle"
+   },
+   "lsda_call_sites": null,
+   "lsda_equal": true
+  }
+ ]
+}

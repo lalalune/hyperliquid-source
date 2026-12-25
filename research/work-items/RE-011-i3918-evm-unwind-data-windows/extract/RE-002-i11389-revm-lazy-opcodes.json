@@ -1,0 +1,687 @@
+{
+ "build": "RE-002-i11389-revm-lazy-opcodes",
+ "packet": "RE-002-i11389-revm-lazy-opcodes",
+ "kind": "sh",
+ "argument": "OUT",
+ "env": {},
+ "note": "",
+ "records": [
+  {
+   "start": 43619680,
+   "symbol": "_ZN16revm_interpreter12instructions7control3ret17hd1ade1809fee3f7bE",
+   "record": "feac59e6cf891671",
+   "fde": "1000000004110000000000001100000000000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions7control3ret17hd1ade1809fee3f7bE",
+     0
+    ]
+   ],
+   "cie": "1400000000000000017a5200017810011b0c070890010000",
+   "cie_relocations": [],
+   "lsda": null
+  },
+  {
+   "start": 43620048,
+   "symbol": "_ZN16revm_interpreter12instructions7control6revert17h6335b9dd3a11b733E",
+   "record": "d787f37548bc3b0f",
+   "fde": "10000000b8110000000000001d00000000000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions7control6revert17h6335b9dd3a11b733E",
+     0
+    ]
+   ],
+   "cie": "1400000000000000017a5200017810011b0c070890010000",
+   "cie_relocations": [],
+   "lsda": null
+  },
+  {
+   "start": 70439376,
+   "symbol": "_ZN16revm_interpreter12instructions10arithmetic3exp17hcb7f30bd5a16e5f9E",
+   "record": "6fb12add58a19c10",
+   "fde": "2c0000008c0b0000000000004a010000004f0e10440e5083020317010e10410e08c3440e508302590e10410e08c30000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions10arithmetic3exp17hcb7f30bd5a16e5f9E",
+     0
+    ]
+   ],
+   "cie": "1400000000000000017a5200017810011b0c070890010000",
+   "cie_relocations": [],
+   "lsda": null
+  },
+  {
+   "start": 70465072,
+   "symbol": "_ZN16revm_interpreter12instructions6memory5mcopy17h132edadb7dda8148E",
+   "record": "4a1e28efb87dc928",
+   "fde": "4c000000fc040000000000001f0200000400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020369010e38410e30420e28420e20420e18420e10410e08410e40",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6memory5mcopy17h132edadb7dda8148E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table63",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000d5030000d5033c93040091040e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 70465616,
+   "symbol": "_ZN16revm_interpreter12instructions6memory5mload17h582e0e7fb5235364E",
+   "record": "6ff8cda7a7a32a64",
+   "fde": "40000000c406000000000000380100000400000000420e10420e18420e20420e28410e3083068c058d048e038f0202c10e28420e20420e18420e10420e08410e30000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6memory5mload17h582e0e7fb5235364E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table69",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000a4020000a40206ac0200aa020e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 70466032,
+   "symbol": "_ZN16revm_interpreter12instructions6memory6mstore17h30f4c91f6f226dc2E",
+   "record": "e0aa008cf8a5589c",
+   "fde": "4c0000004c070000000000002d0100000400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202c90e38410e30420e28420e20420e18420e10410e08410e4000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6memory6mstore17h30f4c91f6f226dc2E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table74",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff01100099020000990206a102009f020e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 70466336,
+   "symbol": "_ZN16revm_interpreter12instructions6memory7mstore817hd8a76efa22884761E",
+   "record": "004387cef052e3c9",
+   "fde": "3c0000004c09000000000000f00000000400000000410e10420e18410e2083048e03860202970e18420e10410e08410e20430e18420e10410e08410e20000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6memory7mstore817hd8a76efa22884761E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table81",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000dc010000dc0106e40100e2010e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 70466576,
+   "symbol": "_ZN16revm_interpreter12instructions6system12calldatacopy17hb164c1cbc025d771E",
+   "record": "c510a0661accdd49",
+   "fde": "4c00000060020000000000006b0200000400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b7010e38410e30420e28420e20420e18420e10410e08410e40",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6system12calldatacopy17hb164c1cbc025d771E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table40",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000a6040000a60437df0400dd040e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 70467584,
+   "symbol": "_ZN16revm_interpreter12instructions6system14returndatacopy17h52cd5c2c69399fe7E",
+   "record": "ab43a327ca4f21b2",
+   "fde": "4c0000005003000000000000850200000400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203cc010e38410e30420e28420e20420e18420e10410e08410e40",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6system14returndatacopy17h52cd5c2c69399fe7E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table49",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000b4040000b4043ff50400f304120000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 70468576,
+   "symbol": "_ZN16revm_interpreter12instructions6system8codecopy17hc41ce0e71a5e6320E",
+   "record": "d194042044396d3a",
+   "fde": "4c00000090040000000000007d0200000400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860203b9010e38410e30420e28420e20420e18420e10410e08410e50",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6system8codecopy17hc41ce0e71a5e6320E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table65",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000b8040000b80437f10400ef040e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 70474080,
+   "symbol": "_ZN16revm_interpreter12instructions7control3ret17hd1ade1809fee3f7bE",
+   "record": "feac59e6cf891671",
+   "fde": "1000000004110000000000001100000000000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions7control3ret17hd1ade1809fee3f7bE",
+     0
+    ]
+   ],
+   "cie": "1400000000000000017a5200017810011b0c070890010000",
+   "cie_relocations": [],
+   "lsda": null
+  },
+  {
+   "start": 70474448,
+   "symbol": "_ZN16revm_interpreter12instructions7control6revert17h6335b9dd3a11b733E",
+   "record": "d787f37548bc3b0f",
+   "fde": "10000000b8110000000000001d00000000000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions7control6revert17h6335b9dd3a11b733E",
+     0
+    ]
+   ],
+   "cie": "1400000000000000017a5200017810011b0c070890010000",
+   "cie_relocations": [],
+   "lsda": null
+  },
+  {
+   "start": 82858288,
+   "symbol": "_ZN16revm_interpreter12instructions6memory5mcopy17h132edadb7dda8148E",
+   "record": "4a1e28efb87dc928",
+   "fde": "4c000000fc040000000000001f0200000400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f0386020369010e38410e30420e28420e20420e18420e10410e08410e40",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6memory5mcopy17h132edadb7dda8148E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table63",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000d5030000d5033c93040091040e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82858832,
+   "symbol": "_ZN16revm_interpreter12instructions6memory5mload17h582e0e7fb5235364E",
+   "record": "6ff8cda7a7a32a64",
+   "fde": "40000000c406000000000000380100000400000000420e10420e18420e20420e28410e3083068c058d048e038f0202c10e28420e20420e18420e10420e08410e30000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6memory5mload17h582e0e7fb5235364E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table69",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000a4020000a40206ac0200aa020e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82859248,
+   "symbol": "_ZN16revm_interpreter12instructions6memory6mstore17h30f4c91f6f226dc2E",
+   "record": "e0aa008cf8a5589c",
+   "fde": "4c0000004c070000000000002d0100000400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202c90e38410e30420e28420e20420e18420e10410e08410e4000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6memory6mstore17h30f4c91f6f226dc2E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table74",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff01100099020000990206a102009f020e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82859552,
+   "symbol": "_ZN16revm_interpreter12instructions6memory7mstore817hd8a76efa22884761E",
+   "record": "004387cef052e3c9",
+   "fde": "3c0000004c09000000000000f00000000400000000410e10420e18410e2083048e03860202970e18420e10410e08410e20430e18420e10410e08410e20000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6memory7mstore817hd8a76efa22884761E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table81",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000dc010000dc0106e40100e2010e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82859792,
+   "symbol": "_ZN16revm_interpreter12instructions6system12calldatacopy17hb164c1cbc025d771E",
+   "record": "c510a0661accdd49",
+   "fde": "4c00000060020000000000006b0200000400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203b7010e38410e30420e28420e20420e18420e10410e08410e40",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6system12calldatacopy17hb164c1cbc025d771E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table40",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000a6040000a60437df0400dd040e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82860800,
+   "symbol": "_ZN16revm_interpreter12instructions6system14returndatacopy17h52cd5c2c69399fe7E",
+   "record": "ab43a327ca4f21b2",
+   "fde": "4c0000005003000000000000850200000400000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860203cc010e38410e30420e28420e20420e18420e10410e08410e40",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6system14returndatacopy17h52cd5c2c69399fe7E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table49",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000b4040000b4043ff50400f304120000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82861792,
+   "symbol": "_ZN16revm_interpreter12instructions6system8codecopy17hc41ce0e71a5e6320E",
+   "record": "d194042044396d3a",
+   "fde": "4c00000090040000000000007d0200000400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860203b9010e38410e30420e28420e20420e18420e10410e08410e50",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions6system8codecopy17hc41ce0e71a5e6320E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table65",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ffff011000b8040000b80437f10400ef040e0000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82864464,
+   "symbol": "_ZN16revm_interpreter12instructions8contract4call17h3ffdeb4e63ef3adeE",
+   "record": "af4d92482596088c",
+   "fde": "50000000d801000000000000a00200000400000000410e10420e18420e20420e28420e30410e38470ef00283078c068d058e048f0386020353020e38410e30420e28420e20420e18420e10410e08410ef0020000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions8contract4call17h3ffdeb4e63ef3adeE",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table13",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ff9b1d011600f3040000f3041085050088050a9a050192050e00007f0000000000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82865136,
+   "symbol": "_ZN16revm_interpreter12instructions8contract4call17h8675013cb93214ceE",
+   "record": "96092ed49cac01f0",
+   "fde": "500000007c03000000000000900200000400000000410e10420e18420e20420e28420e30410e38470ef00283078c068d058e048f0386020343020e38410e30420e28420e20420e18420e10410e08410ef0020000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions8contract4call17h8675013cb93214ceE",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table18",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ff9b1d011600e3040000e30410f50400f8040a8a050182050e00007f0000000000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82865792,
+   "symbol": "_ZN16revm_interpreter12instructions8contract4call17ha23c0bfe221ccfc2E",
+   "record": "3442fc44e33d0070",
+   "fde": "50000000d003000000000000ed0200000400000000410e10420e18420e20420e28420e30410e38470e900383078c068d058e048f03860203a4020e38410e30420e28420e20420e18420e10410e08410e90030000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions8contract4call17ha23c0bfe221ccfc2E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table19",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ff9b1d011600c0050000c00510d20500d5050ae70501df050e00007f0000000000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 82866544,
+   "symbol": "_ZN16revm_interpreter12instructions8contract4call17h016a1a29e1c67301E",
+   "record": "db9ad8c134057752",
+   "fde": "50000000dc00000000000000f00200000400000000410e10420e18420e20420e28420e30410e38470ea00383078c068d058e048f03860203a7020e38410e30420e28420e20420e18420e10410e08410ea0030000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions8contract4call17h016a1a29e1c67301E",
+     0
+    ],
+    [
+     17,
+     2,
+     "GCC_except_table10",
+     0
+    ]
+   ],
+   "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+   "cie_relocations": [
+    [
+     19,
+     2,
+     "DW.ref.rust_eh_personality",
+     0
+    ]
+   ],
+   "lsda": "ff9b1d011600c3050000c30510d50500d8050aea0501e2050e00007f0000000000",
+   "lsda_relocations": []
+  },
+  {
+   "start": 88523184,
+   "symbol": "_ZN16revm_interpreter12instructions7control3ret17hd1ade1809fee3f7bE",
+   "record": "feac59e6cf891671",
+   "fde": "1000000004110000000000001100000000000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions7control3ret17hd1ade1809fee3f7bE",
+     0
+    ]
+   ],
+   "cie": "1400000000000000017a5200017810011b0c070890010000",
+   "cie_relocations": [],
+   "lsda": null
+  },
+  {
+   "start": 88523536,
+   "symbol": "_ZN16revm_interpreter12instructions7control6revert17h6335b9dd3a11b733E",
+   "record": "d787f37548bc3b0f",
+   "fde": "10000000b8110000000000001d00000000000000",
+   "fde_relocations": [
+    [
+     8,
+     2,
+     "_ZN16revm_interpreter12instructions7control6revert17h6335b9dd3a11b733E",
+     0
+    ]
+   ],
+   "cie": "1400000000000000017a5200017810011b0c070890010000",
+   "cie_relocations": [],
+   "lsda": null
+  }
+ ]
+}

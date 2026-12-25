@@ -1,0 +1,69 @@
+{
+ "schema_version": 1,
+ "windows": [],
+ "data_windows": [
+  {
+   "id": "node115-storage-jump-table-47b390",
+   "target": "node115",
+   "component": "storage",
+   "label": "jump table of 0x16940b0 (node115-fp-w6-storage-16940b0, 5 cases)",
+   "section": ".rodata",
+   "address": 4699024,
+   "size": 20,
+   "target_body_sha256": "b6dab11526be9ffeb1fac45ba71d0c4d943a4ede9cc1a7851ffb1a418bb56434",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-jump-tables/placed.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 20,
+    "body_sha256": "b6dab11526be9ffeb1fac45ba71d0c4d943a4ede9cc1a7851ffb1a418bb56434"
+   },
+   "source_kind": "rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs",
+   "boundary_basis": "Complete relocatable .rodata input section of the compiled consumer",
+   "evidence": "research/work-items/RE-009-i3910-storage-jump-tables/records.json",
+   "relocations": null
+  },
+  {
+   "id": "node115-storage-jump-table-654650",
+   "target": "node115",
+   "component": "storage",
+   "label": "jump table of 0x2f96fe0 (node115-storage-account-visitor-2f96fe0, 9 cases)",
+   "section": ".rodata",
+   "address": 6637136,
+   "size": 36,
+   "target_body_sha256": "2e6aada1e2537ed3aee9ff722b14910ae926cedcdca99ecb8966caa402d69c0b",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-jump-tables/placed.bin",
+    "encoding": "binary",
+    "offset": 20,
+    "length": 36,
+    "body_sha256": "2e6aada1e2537ed3aee9ff722b14910ae926cedcdca99ecb8966caa402d69c0b"
+   },
+   "source_kind": "rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs",
+   "boundary_basis": "Complete relocatable .rodata input section of the compiled consumer",
+   "evidence": "research/work-items/RE-009-i3910-storage-jump-tables/records.json",
+   "relocations": null
+  },
+  {
+   "id": "node115-storage-jump-table-5d9214",
+   "target": "node115",
+   "component": "storage",
+   "label": "jump table of 0x1fba100 (alt-state-type-1fba100, 47 cases)",
+   "section": ".rodata",
+   "address": 6132244,
+   "size": 188,
+   "target_body_sha256": "c7b715b3eae72fa8b09989a655183454177c969b52786321ee2ed55d29796a77",
+   "source": {
+    "path": "research/work-items/RE-009-i3910-storage-jump-tables/placed.bin",
+    "encoding": "binary",
+    "offset": 56,
+    "length": 188,
+    "body_sha256": "c7b715b3eae72fa8b09989a655183454177c969b52786321ee2ed55d29796a77"
+   },
+   "source_kind": "rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs",
+   "boundary_basis": "Complete relocatable .rodata input section of the compiled consumer",
+   "evidence": "research/work-items/RE-009-i3910-storage-jump-tables/records.json",
+   "relocations": null
+  }
+ ]
+}

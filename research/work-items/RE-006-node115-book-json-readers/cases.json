@@ -1,0 +1,217 @@
+{
+ "builds": {
+  "first": {
+   "manifest": "state/Cargo.toml",
+   "package": "fam_a_decode_bin",
+   "all_units": 17,
+   "cargo": [
+    "--features",
+    "rows"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "orderbook: JSON readers of the book record and of its order slab, and the MessagePack reader of the slab",
+  "issues": "#3915",
+  "notes": "## What the functions do\n\nAll six are serde code generated for order-book records, with the derived visitor inlined.\n\n- `0x1f18c40` and `0x1f71600` read one book from JSON, one copy for each of the two market types. They accept the array form and the object form. The field table has eight names: `halfs`, `oid_to_key`, `cloid_tracker`, `bod`, `asset`, `user_states`, `last_trade_px`, `total_sz`. A repeated name is an error for all eight. An absent name is an error for seven of them; `cloid_tracker` falls back to its default, which is an empty hash map with keys from the thread-local random state (`0x29af3c0`, called at two places).\n- `0x1ecbce0` (called from `0x1f71600`) and `0x1f4b070` (called from `0x1f18c40`) read the order storage of a book, `struct Slab with 3 elements`: `e` (entries), `l` and `n` (two integers). All three names are required.\n- `0x17deff0` (called from `0x1b68ce0`) and `0x17ef280` (called from `0x1adb670`) read the same storage, wrapped in a newtype, from MessagePack.\n\n## What decided the match\n\nThe two copies of each reader are the same code. They differ only in the callees for the market's own price, size and level types. Which copy belongs to which market is not known.\n\n`0x23267e0` drops the entry vector (0x110-byte entries, tag 2 at +0 for a free slot, a vector of 8-byte items at +0x50, an optional vector of 32-byte items at +0x78). In the node:\n\n- it still tests the capacity of the optional vector twice (once for the niche, once for zero). In our builds LLVM merges the two tests when it passes the vector's fields to the drop glue by value, which it does only while every use of that glue is a direct call;\n- the four calls to it in `0x1f18c40`, `0x1f71600`, `0x1ecbce0` and `0x1f4b070` have no exception-table entry, so the callee was already known not to unwind when the readers were compiled. In our builds this is the case only when the vector drop and the raw-vector drop are in one codegen unit.\n\n## Build devices\n\n- The harness is the one of `RE-008-fam-a-order-decoders` (all order-book and exchange records of that packet, read from MessagePack and JSON). Its other records are the extra users of the shared helpers.\n- Every crate of the harness is built with 17 codegen units. Counts 15, 16 and 18 place the raw-vector drop elsewhere.\n- The feature `rows` adds a table with the addresses of two drop-glue functions (the builder record and its option) in the unit of the vector methods. The node must have some other use of these functions that is not a direct call; what it is, is not known.\n\n## Verifier\n\n`verify.py` differs from the common template in two rules. It stores the source paths of compiled panic locations relative to the repository. And it binds a constant by its start: the empty hash table that the default of `cloid_tracker` starts from is one 32-byte constant (node `0x6422a30`: a pointer to 16 bytes of 0xff at `0x450150`, then three zero words; the compiled constant has the same content), and the readers load it in two halves. The template binds a symbol to the place that is read, so one symbol would need two addresses. With the start as the bound address, the second half must be 16 bytes after it.\n\n## Names\n\n`Book`, `Slab` and the field names are strings in the node. The names of the other types, the market types and the module names are descriptive."
+ },
+ "bindings": {
+  "^_ZN59_\\$LT\\$\\$RF\\$mut\\$u20\\$A\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.MapAccess\\$GT\\$8next_key17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x18b0620",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24a7c50",
+  "^_ZN66_\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x18be120",
+  "^_ZN108_\\$LT\\$\\$RF\\$mut\\$u20\\$rmp_serde\\.\\.decode\\.\\.ExtDeserializer\\$LT\\$R\\$C\\$C\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$15deserialize_any17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x17f94a0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core3str8converts9from_utf8(\\.llvm\\.\\d+)?$": "0x16815e0",
+  "^_ZN4core3ptr45drop_in_place\\$LT\\$rmp_serde\\.\\.decode\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x189f500",
+  "^_ZN4core3ptr120drop_in_place\\$LT\\$fam_a_decode\\.\\.book\\.\\.Slab\\$LT\\$fam_a_decode\\.\\.book\\.\\.BookOrder\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x187bf30",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_ZN4core3ptr175drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$fam_a_decode\\.\\.book\\.\\.Slab\\$LT\\$fam_a_decode\\.\\.book\\.\\.BookOrder\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$\\$C\\$rmp_serde\\.\\.decode\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x188d190",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$10peek_error17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d75420",
+  "^_ZN80_\\$LT\\$serde_json\\.\\.de\\.\\.MapAccess\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.MapAccess\\$GT\\$13next_key_seed12has_next_key17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1db9350",
+  "^_ZN68_\\$LT\\$serde_json\\.\\.read\\.\\.StrRead\\$u20\\$as\\$u20\\$serde_json\\.\\.read\\.\\.Read\\$GT\\$9parse_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$12ignore_value17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d75560",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$18deserialize_number17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d77620",
+  "^_ZN80_\\$LT\\$serde_json\\.\\.de\\.\\.SeqAccess\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.SeqAccess\\$GT\\$17next_element_seed16has_next_element17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1dbe700",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$7end_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d77cf0",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$7end_map17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d77b70",
+  "^_ZN66_\\$LT\\$serde_json\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$6custom17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2e31fb0",
+  "^_ZN4core3ptr49drop_in_place\\$LT\\$serde_json\\.\\.error\\.\\.ErrorCode\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1daeb80",
+  "^_ZN10serde_json5error5Error12fix_position17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cf8390",
+  "^_ZN10serde_json2de21Deserializer\\$LT\\$R\\$GT\\$17peek_invalid_type17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d76fd0",
+  "^_ZN4core3ptr175drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$fam_a_decode\\.\\.book\\.\\.Slab\\$LT\\$fam_a_decode\\.\\.book\\.\\.BookOrder\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$\\$C\\$serde_json\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1da2b40",
+  "^_ZN186_\\$LT\\$fam_a_decode\\.\\.book\\.\\._\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.book\\.\\.Book\\$LT\\$M\\$GT\\$\\$GT\\$\\.\\.deserialize\\.\\.__FieldVisitor\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23bd4c0",
+  "^_ZN4core3ptr81drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$fam_a_decode\\.\\.exch\\.\\.CloidTracker\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1db6920",
+  "^_ZN4core3ptr163drop_in_place\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$fam_a_decode\\.\\.exch\\.\\.SeqMap\\$LT\\$fam_a_decode\\.\\.Oid\\$C\\$fam_a_decode\\.\\.book\\.\\.BookOrderKey\\$C\\$rustc_hash\\.\\.FxBuildHasher\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1da2410",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN3std6thread5local17LocalKey\\$LT\\$T\\$GT\\$4with17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x29af3c0",
+  "^_ZN4core3ptr89drop_in_place\\$LT\\$fam_a_decode\\.\\.book\\.\\.BookOrders\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d950c0",
+  "^_ZN4core3ptr57drop_in_place\\$LT\\$fam_a_decode\\.\\.exch\\.\\.UserCloidTracker\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x22fa200",
+  "^_ZN9hashbrown3raw13RawTableInner16drop_inner_table17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a34910",
+  "^_ZN4core3ptr125drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$indexmap\\.\\.Bucket\\$LT\\$fam_a_decode\\.\\.User\\$C\\$fam_a_decode\\.\\.exch\\.\\.UserCloidTracker\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9a580",
+  "^_ZN4core3ptr112drop_in_place\\$LT\\$fam_a_decode\\.\\.exch\\.\\.SeqMap\\$LT\\$fam_a_decode\\.\\.User\\$C\\$fam_a_decode\\.\\.exch\\.\\.UserCloidTracker\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d94cf0",
+  "^_ZN4core3ptr135drop_in_place\\$LT\\$fam_a_decode\\.\\.exch\\.\\.SeqMap\\$LT\\$fam_a_decode\\.\\.Oid\\$C\\$fam_a_decode\\.\\.book\\.\\.BookOrderKey\\$C\\$rustc_hash\\.\\.FxBuildHasher\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9cd10",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.106(\\.llvm\\.\\d+)?$": "0x6420040",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.108(\\.llvm\\.\\d+)?$": "0x6422a30"
+ },
+ "cases": [
+  {
+   "address": "0x17deff0",
+   "build": "first",
+   "symbol": "^_ZN105_\\$LT\\$\\$RF\\$mut\\$u20\\$rmp_serde\\.\\.decode\\.\\.Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$26deserialize_newtype_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "MessagePack reader of an order slab (3 fields) in a newtype, called by 0x1b68ce0: <&mut rmp_serde::Deserializer>::deserialize_newtype_struct",
+   "bindings": {
+    "^_ZN10serde_core2de5Error14invalid_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x17fbb40",
+    "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23267e0",
+    "^_ZN190_\\$LT\\$fam_a_decode\\.\\.book\\.\\._\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.book\\.\\.Slab\\$LT\\$T\\$GT\\$\\$GT\\$\\.\\.deserialize\\.\\.__Visitor\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x18270a0",
+    "^_ZN10serde_core2de7Visitor20visit_newtype_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23942f0",
+    "^_ZN10serde_core2de7Visitor8visit_i817h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2647170",
+    "^_ZN10serde_core2de7Visitor11visit_bytes17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2392500",
+    "^_ZN10serde_core2de7Visitor9visit_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2398190",
+    "^_ZN4core3ptr144drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$fam_a_decode\\.\\.book\\.\\.Entry\\$LT\\$fam_a_decode\\.\\.book\\.\\.BookOrder\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x18842a0",
+    "^_ZN9rmp_serde6decode7any_num17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x14b7aa0",
+     "0x3426eb0"
+    ],
+    "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x19ccaf0",
+     "0x1ab94b0"
+    ]
+   }
+  },
+  {
+   "address": "0x17ef280",
+   "build": "first",
+   "symbol": "^_ZN105_\\$LT\\$\\$RF\\$mut\\$u20\\$rmp_serde\\.\\.decode\\.\\.Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$26deserialize_newtype_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "MessagePack reader of an order slab (3 fields) in a newtype, called by 0x1adb670: <&mut rmp_serde::Deserializer>::deserialize_newtype_struct",
+   "bindings": {
+    "^_ZN10serde_core2de5Error14invalid_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x17fbb40",
+    "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23267e0",
+    "^_ZN190_\\$LT\\$fam_a_decode\\.\\.book\\.\\._\\.\\.\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.book\\.\\.Slab\\$LT\\$T\\$GT\\$\\$GT\\$\\.\\.deserialize\\.\\.__Visitor\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Visitor\\$GT\\$9visit_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1827360",
+    "^_ZN10serde_core2de7Visitor20visit_newtype_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2394c70",
+    "^_ZN10serde_core2de7Visitor8visit_i817h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2646f70",
+    "^_ZN10serde_core2de7Visitor11visit_bytes17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2393270",
+    "^_ZN10serde_core2de7Visitor9visit_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23986b0",
+    "^_ZN4core3ptr144drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$fam_a_decode\\.\\.book\\.\\.Entry\\$LT\\$fam_a_decode\\.\\.book\\.\\.BookOrder\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x18842a0",
+    "^_ZN9rmp_serde6decode7any_num17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x14b7aa0",
+     "0x3428a80"
+    ],
+    "^_ZN9rmp_serde6decode25Deserializer\\$LT\\$R\\$C\\$C\\$GT\\$9any_inner17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x19ccaf0",
+     "0x19f9400"
+    ]
+   }
+  },
+  {
+   "address": "0x1ecbce0",
+   "build": "first",
+   "symbol": "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$18deserialize_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "JSON reader of an order slab (3 fields), second market type: <&mut serde_json::de::Deserializer<StrRead>>::deserialize_struct::<Slab visitor, inlined>",
+   "bindings": {
+    "^_ZN10serde_core2de5Error14invalid_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cf1300",
+    "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23267e0",
+    "^_ZN4core3ptr144drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$fam_a_decode\\.\\.book\\.\\.Entry\\$LT\\$fam_a_decode\\.\\.book\\.\\.BookOrder\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9cc30",
+    "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$15deserialize_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1e31ce0"
+   }
+  },
+  {
+   "address": "0x1f18c40",
+   "build": "first",
+   "symbol": "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$18deserialize_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "JSON reader of a book (8 fields), first market type: <&mut serde_json::de::Deserializer<StrRead>>::deserialize_struct::<Book visitor, inlined>",
+   "bindings": {
+    "^_ZN10serde_core2de5Error14invalid_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cf1300",
+    "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$15deserialize_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1e39fe0",
+    "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$17deserialize_tuple17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1e3fc10",
+    "^_ZN80_\\$LT\\$fam_a_decode\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2d63b70",
+    "^_ZN12fam_a_decode8spot_qty1_84_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.spot_qty\\.\\.Sz\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x269d730",
+    "^_ZN12fam_a_decode8spot_qty1_84_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.spot_qty\\.\\.Px\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x269c160",
+    "^_ZN4core3ptr104drop_in_place\\$LT\\$\\$u5b\\$fam_a_decode\\.\\.book\\.\\.Half\\$LT\\$fam_a_decode\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$u3b\\$\\$u20\\$2\\$u5d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9b6b0",
+    "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x247dc00",
+    "^_ZN94_\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24fc560",
+    "^_ZN4core3ptr83drop_in_place\\$LT\\$fam_a_decode\\.\\.book\\.\\.Book\\$LT\\$fam_a_decode\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d95560",
+    "^_ZN12fam_a_decode4book1_97_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.book\\.\\.BookOrders\\$LT\\$M\\$GT\\$\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23cd170",
+    "^_ZN4core3ptr140drop_in_place\\$LT\\$fam_a_decode\\.\\.L1Map\\$LT\\$fam_a_decode\\.\\.User\\$C\\$fam_a_decode\\.\\.book\\.\\.BookUserState\\$LT\\$fam_a_decode\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9c6e0",
+    "^_ZN4core3ptr138drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$fam_a_decode\\.\\.book\\.\\.Book\\$LT\\$fam_a_decode\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$C\\$serde_json\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1da2790",
+    "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$18deserialize_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x1f4b070",
+     "0x1f6c8f0"
+    ],
+    "^_ZN12fam_a_decode1_74_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.Sz\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x269d730",
+    "^_ZN12fam_a_decode1_74_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.Px\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x269c160",
+    "^_ZN4core3ptr104drop_in_place\\$LT\\$\\$u5b\\$fam_a_decode\\.\\.book\\.\\.Half\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$u3b\\$\\$u20\\$2\\$u5d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9b6b0",
+    "^_ZN4core3ptr83drop_in_place\\$LT\\$fam_a_decode\\.\\.book\\.\\.Book\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d95560",
+    "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x23267e0",
+     "0x2327940"
+    ],
+    "^_ZN4core3ptr140drop_in_place\\$LT\\$fam_a_decode\\.\\.L1Map\\$LT\\$fam_a_decode\\.\\.User\\$C\\$fam_a_decode\\.\\.book\\.\\.BookUserState\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9c6e0",
+    "^_ZN10serde_core2de9SeqAccess12next_element17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x1d6e080",
+     "0x1d70920"
+    ],
+    "^_ZN4core3ptr138drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$fam_a_decode\\.\\.book\\.\\.Book\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$C\\$serde_json\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1da2790"
+   }
+  },
+  {
+   "address": "0x1f4b070",
+   "build": "first",
+   "symbol": "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$18deserialize_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "JSON reader of an order slab (3 fields), first market type: <&mut serde_json::de::Deserializer<StrRead>>::deserialize_struct::<Slab visitor, inlined>",
+   "bindings": {
+    "^_ZN10serde_core2de5Error14invalid_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cf1300",
+    "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23267e0",
+    "^_ZN4core3ptr144drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$fam_a_decode\\.\\.book\\.\\.Entry\\$LT\\$fam_a_decode\\.\\.book\\.\\.BookOrder\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9cc30",
+    "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$15deserialize_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1e33820"
+   }
+  },
+  {
+   "address": "0x1f71600",
+   "build": "first",
+   "symbol": "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$18deserialize_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "JSON reader of a book (8 fields), second market type: <&mut serde_json::de::Deserializer<StrRead>>::deserialize_struct::<Book visitor, inlined>",
+   "bindings": {
+    "^_ZN10serde_core2de5Error14invalid_length17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2cf1300",
+    "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$15deserialize_seq17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1e39fe0",
+    "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$17deserialize_tuple17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1e40cd0",
+    "^_ZN80_\\$LT\\$fam_a_decode\\.\\.L1Map\\$LT\\$K\\$C\\$V\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2d85190",
+    "^_ZN12fam_a_decode8spot_qty1_84_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.spot_qty\\.\\.Sz\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x269de40",
+    "^_ZN12fam_a_decode8spot_qty1_84_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.spot_qty\\.\\.Px\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x269c7a0",
+    "^_ZN4core3ptr104drop_in_place\\$LT\\$\\$u5b\\$fam_a_decode\\.\\.book\\.\\.Half\\$LT\\$fam_a_decode\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$u3b\\$\\$u20\\$2\\$u5d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d97200",
+    "^_ZN99_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.map\\.\\.BTreeMap\\$LT\\$K\\$C\\$V\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2471170",
+    "^_ZN94_\\$LT\\$alloc\\.\\.collections\\.\\.vec_deque\\.\\.VecDeque\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x24fb750",
+    "^_ZN4core3ptr83drop_in_place\\$LT\\$fam_a_decode\\.\\.book\\.\\.Book\\$LT\\$fam_a_decode\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1db8440",
+    "^_ZN12fam_a_decode4book1_97_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.book\\.\\.BookOrders\\$LT\\$M\\$GT\\$\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x23cd1d0",
+    "^_ZN4core3ptr140drop_in_place\\$LT\\$fam_a_decode\\.\\.L1Map\\$LT\\$fam_a_decode\\.\\.User\\$C\\$fam_a_decode\\.\\.book\\.\\.BookUserState\\$LT\\$fam_a_decode\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9c670",
+    "^_ZN4core3ptr138drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$fam_a_decode\\.\\.book\\.\\.Book\\$LT\\$fam_a_decode\\.\\.book\\.\\.SpotMarket\\$GT\\$\\$C\\$serde_json\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1da01a0",
+    "^_ZN98_\\$LT\\$\\$RF\\$mut\\$u20\\$serde_json\\.\\.de\\.\\.Deserializer\\$LT\\$R\\$GT\\$\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Deserializer\\$GT\\$18deserialize_struct17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x1ecbce0",
+     "0x1f6c8f0"
+    ],
+    "^_ZN12fam_a_decode1_74_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.Sz\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x269de40",
+    "^_ZN12fam_a_decode1_74_\\$LT\\$impl\\$u20\\$serde_core\\.\\.de\\.\\.Deserialize\\$u20\\$for\\$u20\\$fam_a_decode\\.\\.Px\\$GT\\$11deserialize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x269c7a0",
+    "^_ZN4core3ptr104drop_in_place\\$LT\\$\\$u5b\\$fam_a_decode\\.\\.book\\.\\.Half\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$u3b\\$\\$u20\\$2\\$u5d\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d97200",
+    "^_ZN4core3ptr83drop_in_place\\$LT\\$fam_a_decode\\.\\.book\\.\\.Book\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1db8440",
+    "^_ZN70_\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$T\\$C\\$A\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.ops\\.\\.drop\\.\\.Drop\\$GT\\$4drop17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x23267e0",
+     "0x2327940"
+    ],
+    "^_ZN4core3ptr140drop_in_place\\$LT\\$fam_a_decode\\.\\.L1Map\\$LT\\$fam_a_decode\\.\\.User\\$C\\$fam_a_decode\\.\\.book\\.\\.BookUserState\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1d9c670",
+    "^_ZN10serde_core2de9SeqAccess12next_element17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x1d71700",
+     "0x1d72630"
+    ],
+    "^_ZN4core3ptr138drop_in_place\\$LT\\$core\\.\\.result\\.\\.Result\\$LT\\$fam_a_decode\\.\\.book\\.\\.Book\\$LT\\$fam_a_decode\\.\\.book\\.\\.PerpMarket\\$GT\\$\\$C\\$serde_json\\.\\.error\\.\\.Error\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1da01a0"
+   }
+  }
+ ]
+}

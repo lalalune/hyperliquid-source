@@ -1,0 +1,227 @@
+{
+ "schema_version": 1,
+ "work_item": "research/work-items/RE-002-i3929-p01-axum-into-route",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-p01axroute-2dd6b50",
+   "start": 48065360,
+   "end": 48065487,
+   "symbol": "_ZN4core3ops8function6FnOnce9call_once17hbf4693f00abd2e84E",
+   "demangled": "core::ops::function::FnOnce::call_once",
+   "object": "axroute-4d714b9348bf08b2.axroute.3ad8f80e8c1cb7bc-cgu.07.rcgu.o",
+   "source_offset": 0,
+   "source_body_sha256": "8a1068cd8414e2254467dff8cd9d9650bdf8176793dae1b9a5290a07124d5984",
+   "target_body_sha256": "c30216bccd4462e7c64c9f02e88578dae62f0aedf15b00170581b8cf3f777a2e",
+   "comparison": {
+    "bytes": 127,
+    "raw_equal_bytes": 104,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 103,
+    "equal_non_relocation_bytes": 103,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     40,
+     41,
+     42,
+     43,
+     74,
+     75,
+     76,
+     77,
+     96,
+     97,
+     98,
+     99,
+     109,
+     110,
+     111,
+     117,
+     118,
+     119,
+     120,
+     123,
+     124,
+     125,
+     126
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 40,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 74,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 123,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 40,
+     "outcome": "equal",
+     "detail": "allocator _rjem_malloc",
+     "symbol": "_rjem_malloc",
+     "field_target": 105772160
+    },
+    {
+     "offset": 74,
+     "outcome": "differs",
+     "detail": "in data: callee core::ptr::drop_in_place<tower::util::map_future::MapFuture<axum::util::MapIntoResponse<ax: length 84 vs 5",
+     "symbol": "",
+     "field_target": 105190392
+    },
+    {
+     "offset": 96,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "field_target": 105772176
+    },
+    {
+     "offset": 109,
+     "outcome": "differs",
+     "detail": "callee core::ptr::drop_in_place<axroute::build::{{closure}}>: length 84 vs 192",
+     "symbol": "_ZN4core3ptr64drop_in_place$LT$axroute..build..$u7b$$u7b$closure$u7d$$u7d$$GT$17h198829b30bc97246E",
+     "field_target": 48182144
+    },
+    {
+     "offset": 117,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 123,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ],
+ "negative_controls": [
+  {
+   "symbol": "_ZN4core3ops8function6FnOnce9call_once17h495c53dfaf286900E.llvm.4725596858562628210",
+   "length": 110,
+   "relocation_qualified": false,
+   "non_relocation_difference_offsets": [
+    4,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    96,
+    97,
+    98,
+    99,
+    104,
+    105
+   ],
+   "at_2dd6ae0": {
+    "fde_length": 110,
+    "relocation_qualified": true,
+    "raw_equal_bytes": 87
+   }
+  }
+ ],
+ "captured_binary_executed": false
+}

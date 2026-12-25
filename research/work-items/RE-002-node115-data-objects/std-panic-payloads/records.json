@@ -1,0 +1,448 @@
+{
+  "node115": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": 2,
+  "std": "20c664087cdc75686db82cb470d79c470bac752333a92774fc4b47ff60232a34",
+  "allocator": "4ce099a84a17a572d82a80b6ff2c1ee1edc424faec31610e9f70f4a1006af36d",
+  "libgcc": "d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb",
+  "tables": {
+    "125": "Relocation section '.rela.data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.125' at offset 0x1ddc20 contains 4 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000018  000004e000000001 R_X86_64_64            0000000000000000 _RNvXs2_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB5_16StaticStrPayloadNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt + 0\n0000000000000020  000004d700000001 R_X86_64_64            0000000000000000 _RNvXs1_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB5_16StaticStrPayloadNtNtCsgEmfK2I1SDS_4core5panic12PanicPayload8take_box + 0\n0000000000000028  0000029700000001 R_X86_64_64            0000000000000000 .text._RNvXs1_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB5_16StaticStrPayloadNtNtCsgEmfK2I1SDS_4core5panic12PanicPayload3get + 0\n0000000000000030  0000029900000001 R_X86_64_64            0000000000000000 .text._RNvXs1_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB5_16StaticStrPayloadNtNtCsgEmfK2I1SDS_4core5panic12PanicPayload6as_str + 0",
+    "126": "Relocation section '.rela.data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.126' at offset 0x1ddc80 contains 5 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000000  000000b100000001 R_X86_64_64            0000000000000000 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNCNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace10__print_fmt0EBO_ + 0\n0000000000000018  000004d600000001 R_X86_64_64            0000000000000000 _RNvXs0_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB5_19FormatStringPayloadNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt + 0\n0000000000000020  000004ef00000001 R_X86_64_64            0000000000000000 _RNvXs_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB4_19FormatStringPayloadNtNtCsgEmfK2I1SDS_4core5panic12PanicPayload8take_box + 0\n0000000000000028  000004ee00000001 R_X86_64_64            0000000000000000 _RNvXs_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB4_19FormatStringPayloadNtNtCsgEmfK2I1SDS_4core5panic12PanicPayload3get + 0\n0000000000000030  000002ed00000001 R_X86_64_64            0000000000000000 .text._RNvYINtNvNtCsjrHSEGnQ3l9_3std9panicking11begin_panic7PayloadReENtNtCsgEmfK2I1SDS_4core5panic12PanicPayload6as_strB9_ + 0"
+  },
+  "links": [
+    {
+      "va": 105656736,
+      "dest": 97154496,
+      "record": "a0314c06000000000800000000000000c075ca0500000000",
+      "swapped": "a0314c06000000000800000000000000c075ca0500000000"
+    },
+    {
+      "va": 105656744,
+      "dest": 97149440,
+      "record": "a8314c060000000008000000000000000062ca0500000000",
+      "swapped": "a8314c060000000008000000000000000062ca0500000000"
+    },
+    {
+      "va": 105656752,
+      "dest": 97149408,
+      "record": "b0314c06000000000800000000000000e061ca0500000000",
+      "swapped": "b0314c06000000000800000000000000f061ca0500000000"
+    },
+    {
+      "va": 105656760,
+      "dest": 97149424,
+      "record": "b8314c06000000000800000000000000f061ca0500000000",
+      "swapped": "b8314c06000000000800000000000000e061ca0500000000"
+    },
+    {
+      "va": 105656768,
+      "dest": 96945056,
+      "record": "c0314c06000000000800000000000000a043c70500000000",
+      "swapped": "c0314c06000000000800000000000000a043c70500000000"
+    },
+    {
+      "va": 105656792,
+      "dest": 97148752,
+      "record": "d8314c06000000000800000000000000505fca0500000000",
+      "swapped": "d8314c06000000000800000000000000505fca0500000000"
+    },
+    {
+      "va": 105656800,
+      "dest": 97165680,
+      "record": "e0314c0600000000080000000000000070a1ca0500000000",
+      "swapped": "e0314c0600000000080000000000000070a1ca0500000000"
+    },
+    {
+      "va": 105656808,
+      "dest": 97165520,
+      "record": "e8314c06000000000800000000000000d0a0ca0500000000",
+      "swapped": "e8314c06000000000800000000000000d0a0ca0500000000"
+    },
+    {
+      "va": 105656816,
+      "dest": 97179136,
+      "record": "f0314c0600000000080000000000000000d6ca0500000000",
+      "swapped": "f0314c0600000000080000000000000000d6ca0500000000"
+    }
+  ],
+  "slots": [
+    {
+      "slot": 105825856,
+      "origin": 105824496,
+      "fields": [
+        [
+          96998096,
+          68
+        ],
+        [
+          96998096,
+          118
+        ]
+      ],
+      "trial": 105907536
+    },
+    {
+      "slot": 105772192,
+      "origin": 105772096,
+      "fields": [
+        [
+          96998096,
+          142
+        ],
+        [
+          96945056,
+          16
+        ],
+        [
+          97165520,
+          134
+        ],
+        [
+          97165680,
+          243
+        ]
+      ],
+      "trial": 105906272
+    },
+    {
+      "slot": 105772784,
+      "origin": 105772496,
+      "fields": [
+        [
+          97148752,
+          30
+        ],
+        [
+          97165520,
+          70
+        ],
+        [
+          97165680,
+          80
+        ]
+      ],
+      "trial": 105906464
+    },
+    {
+      "slot": 105772160,
+      "origin": 105772112,
+      "fields": [
+        [
+          97149440,
+          21
+        ],
+        [
+          97165680,
+          149
+        ]
+      ],
+      "trial": 105906224
+    },
+    {
+      "slot": 105772176,
+      "origin": 105772056,
+      "fields": [
+        [
+          97149440,
+          61
+        ],
+        [
+          97165680,
+          201
+        ]
+      ],
+      "trial": 105906296
+    }
+  ],
+  "relocs": [
+    "Relocation section '.rela.text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNCNvNtNtCsjrHSEGnQ3l9_3std3sys9backtrace10__print_fmt0EBO_' at offset 0x1ca2b8 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000010  0000042300000009 R_X86_64_GOTPCREL      0000000000000000 _rjem_sdallocx - 4",
+    "Relocation section '.rela.text._RNCNvNtCsjrHSEGnQ3l9_3std9panicking13panic_handler0B5_' at offset 0x1cfb68 contains 6 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n000000000000003a  0000034c00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.126 - 4\n0000000000000044  0000047300000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsjrHSEGnQ3l9_3std9panicking15panic_with_hook - 4\n000000000000006c  0000034b00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.125 - 4\n0000000000000076  0000047300000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsjrHSEGnQ3l9_3std9panicking15panic_with_hook - 4\n000000000000008e  0000042300000009 R_X86_64_GOTPCREL      0000000000000000 _rjem_sdallocx - 4\n0000000000000096  0000042800000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4",
+    "Relocation section '.rela.text._RNvXs0_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB5_19FormatStringPayloadNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt' at offset 0x1db268 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n000000000000001e  0000047700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core3fmt5write - 4",
+    "Relocation section '.rela.text._RNvXs1_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB5_16StaticStrPayloadNtNtCsgEmfK2I1SDS_4core5panic12PanicPayload3get' at offset 0x1dbc28 contains 1 entry:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000006  0000040500000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.591 - 4",
+    "Relocation section '.rela.text._RNvXs1_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB5_16StaticStrPayloadNtNtCsgEmfK2I1SDS_4core5panic12PanicPayload8take_box' at offset 0x1dbc40 contains 3 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000015  0000042d00000009 R_X86_64_GOTPCREL      0000000000000000 _rjem_malloc - 4\n0000000000000028  0000040500000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.591 - 4\n000000000000003d  0000044700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error - 4",
+    "Relocation section '.rela.text._RNvXs_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB4_19FormatStringPayloadNtNtCsgEmfK2I1SDS_4core5panic12PanicPayload3get' at offset 0x1dc600 contains 5 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n000000000000003c  0000033c00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.102 - 4\n0000000000000046  0000047700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core3fmt5write - 4\n0000000000000064  0000040a00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.813 - 4\n0000000000000086  0000042300000009 R_X86_64_GOTPCREL      0000000000000000 _rjem_sdallocx - 4\n000000000000008e  0000042800000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4",
+    "Relocation section '.rela.text._RNvXs_NvNtCsjrHSEGnQ3l9_3std9panicking13panic_handlerNtB4_19FormatStringPayloadNtNtCsgEmfK2I1SDS_4core5panic12PanicPayload8take_box' at offset 0x1dc678 contains 7 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n0000000000000046  0000033c00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.102 - 4\n0000000000000050  0000047700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core3fmt5write - 4\n0000000000000095  0000042d00000009 R_X86_64_GOTPCREL      0000000000000000 _rjem_malloc - 4\n00000000000000ac  0000040a00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.eb89d4395b0ead844ef0b45b8b54da85.813 - 4\n00000000000000c9  0000044700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error - 4\n00000000000000f3  0000042300000009 R_X86_64_GOTPCREL      0000000000000000 _rjem_sdallocx - 4\n00000000000000fb  0000042800000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4"
+  ],
+  "hook_trial": "554889e54157415641554154534883ec584589c689cb4989f74989fc48897db8488975c0488955c86a015fff15915386003c020f85c70000004c8b2d32518600418b45003dfdffff3f0f879f0000008d4801f0410fb14d000f859000000049837d080075324c8b7db84c8b65c04c89ff41ff542428488d7d9848890748895708488b45c848894710885f1844887719ff1515538600eb354c8b7db84c8b65c04c89ff41ff542428488d759848890648895608488b45c848894610885e1844887619498b7d08498b4510ff5028e8d9c5020064c60425e8ffffff0084db0f84bf0000004c89ff4c89e6ff15b4518600488b3d7d508600ff159f518600e95effffff0fb6c085c0753f488d45c8488d5598488902488d05e1b8040048894208488d45b848894210488d055eb9040048894218488d354d9d37fa488d7dd7e86aec0400488d7d88eb724c89e741ff57304885c06a0159480f45c8480f44d0488d458848890848895008488d4dc8488d559848890a488d0d82b8040048894a0848894210488d05e3b8040048894218488d35fe9f37fa488d7dd7e80fec0400488d7d80eb17488d35d9eb37fa488d7dd76a5b5ae8f6eb0400488d7d98488907e81aba0200ff15c44f86004889c3e8dcc402004889dfe864557500ff158e4c8600",
+  "hook_relocations": "Relocation section '.rela.text._RNvNtCsjrHSEGnQ3l9_3std9panicking15panic_with_hook' at offset 0x1d7f08 contains 23 entries:\n    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend\n000000000000002d  000004c500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count8increase - 4\n000000000000003c  0000045500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsjrHSEGnQ3l9_3std9panicking4HOOK - 4\n0000000000000091  000004c200000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsjrHSEGnQ3l9_3std9panicking12default_hook - 4\n00000000000000cd  000000aa00000004 R_X86_64_PLT32         0000000000000000 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCsjrHSEGnQ3l9_3std4sync9nonpoison6rwlock15RwLockReadGuardNtNtBP_9panicking4HookEEBP_ - 4\n00000000000000d5  0000021900000017 R_X86_64_TPOFF32       0000000000000000 _RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL + 8\n00000000000000ea  0000048700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvCsfLfy6EI15iL_7___rustc10rust_panic - 4\n00000000000000f1  0000045500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsjrHSEGnQ3l9_3std9panicking4HOOK - 4\n00000000000000f7  0000048600000009 R_X86_64_GOTPCREL      0000000000000000 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync6rwlock5futexNtB2_6RwLock14read_contended - 4\n0000000000000115  0000029f00000002 R_X86_64_PC32          0000000000000000 .text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtRNtNtNtB8_5panic8location8LocationNtB6_7Display3fmtCsjrHSEGnQ3l9_3std - 4\n0000000000000128  000002a200000002 R_X86_64_PC32          0000000000000000 .text._RNvXs1j_NtCsgEmfK2I1SDS_4core3fmtQDNtNtB8_5panic12PanicPayloadEL_NtB6_7Display3fmtCsjrHSEGnQ3l9_3std - 4\n0000000000000133  0000023800000002 R_X86_64_PC32          000000000000094a .Lanon.eb89d4395b0ead844ef0b45b8b54da85.400 - 4\n000000000000013c  000002f500000004 R_X86_64_PLT32         0000000000000000 .text._RNvYNtNtNtNtCsjrHSEGnQ3l9_3std3sys5stdio4unix6StderrNtNtBa_2io5Write9write_fmtBa_ - 4\n0000000000000174  0000029f00000002 R_X86_64_PC32          0000000000000000 .text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtRNtNtNtB8_5panic8location8LocationNtB6_7Display3fmtCsjrHSEGnQ3l9_3std - 4\n0000000000000183  000002a100000002 R_X86_64_PC32          0000000000000000 .text._RNvXs1i_NtCsgEmfK2I1SDS_4core3fmtReNtB6_7Display3fmtCsjrHSEGnQ3l9_3std - 4\n000000000000018e  0000023900000002 R_X86_64_PC32          000000000000096c .Lanon.eb89d4395b0ead844ef0b45b8b54da85.401 - 4\n0000000000000197  000002f500000004 R_X86_64_PLT32         0000000000000000 .text._RNvYNtNtNtNtCsjrHSEGnQ3l9_3std3sys5stdio4unix6StderrNtNtBa_2io5Write9write_fmtBa_ - 4\n00000000000001a4  000003c900000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.eb89d4395b0ead844ef0b45b8b54da85.402 - 4\n00000000000001b0  000002f500000004 R_X86_64_PLT32         0000000000000000 .text._RNvYNtNtNtNtCsjrHSEGnQ3l9_3std3sys5stdio4unix6StderrNtNtBa_2io5Write9write_fmtBa_ - 4\n00000000000001bc  0000007900000004 R_X86_64_PLT32         0000000000000000 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6result6ResultuNtNtNtCsjrHSEGnQ3l9_3std2io5error5ErrorEEB19_ - 4\n00000000000001c2  0000045900000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsjrHSEGnQ3l9_3std7process5abort - 4\n00000000000001ca  000000aa00000004 R_X86_64_PLT32         0000000000000000 .text._RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCsjrHSEGnQ3l9_3std4sync9nonpoison6rwlock15RwLockReadGuardNtNtBP_9panicking4HookEEBP_ - 4\n00000000000001d2  0000042800000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4\n00000000000001d8  0000044a00000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup - 4",
+  "hook_disp32": [
+    45,
+    60,
+    145,
+    205,
+    213,
+    234,
+    241,
+    247,
+    277,
+    296,
+    307,
+    316,
+    372,
+    387,
+    398,
+    407,
+    420,
+    432,
+    444,
+    450,
+    458,
+    466,
+    472
+  ],
+  "trial": {
+    "0x5c812d0": "554889e5534883ec28488b0f488b4108a801753648897df048b80000000000000080488945d8488b5708488b47100fb64810440fb64011488d35b21e8400488d7dd8ff1538f287000f0b488b0948d1e848894dd8488945e0488b5708488b47100fb64810440fb64011488d35481e8400488d7dd8ff1506f287004889c3488b75d84885f67e0c488b7de031d2ff15feec87004889dfe8e6f67600",
+    "0x5ca75c0": "488b07488b5708488b3e488b4e08488b49184889c6ffe1",
+    "0x5ca6200": "554889e5415653488b1f4c8b7708bf10000000ff15179e85004885c074134889184c897008488d15f4db81005b415e5dc3bf08000000be10000000ff15379e8500",
+    "0x5ca61e0": "4889f8488d1536dc8100c3",
+    "0x5ca61f0": "488b07488b5708c3",
+    "0x5c743a0": "488b374885f67e0c488b7f0831d2ff25acbc8800c3",
+    "0x5ca5f50": "31c0483b07711b488b4718488b00488b10488b4808488b3e488b7608ff25aea18500488b4708488b5710488b3e488b4e08488b49184889c6ffe1",
+    "0x5caa170": "554889e5415741564154534883ec304989fe488b1f4889d848f7d87152498b461848c745c80000000048c745d00100000048c745d800000000488b00488b10488b4808488d353e8f8100488d7dc8ff155c5f8500488b45d8488945c00f1045c80f2945b049894610410f1106498b1e4d8b7e084d8b661049c7060000000049c746080100000049c7461000000000bf18000000ff15275e85004885c0741f4889184c8978084c896010488d15009f81004883c4305b415c415e415f5dc3bf08000000be18000000ff153b5e85000f0b4989c6488b75c84885f6741c488b7dd0eb0e4989c64885db740e4c89ff4889de31d2ff15f95d85004c89f7e8e1677400",
+    "0x5caa0d0": "554889e5534883ec384889fb31c0483b07714e488b431848c745e00000000048c745e80100000048c745f000000000488b00488b10488b4808488d35e88f8100488d7de0ff1506608500488b45f0488945d00f1045e00f2945c0488943100f1103488d15e89f81004889d84883c4385b5dc34889c3488b75e04885f6740c488b7de831d2ff15065f85004889dfe8ee687400",
+    "0x5cad600": "31c0c3"
+  },
+  "data125": "0000000000000000100000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "data126": "0000000000000000200000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "hook": "40c64e0600000000080000000000000016b3c90500000000",
+  "word": "0000000000000000",
+  "placed": {
+    "0x5c812d0": "554889e5534883ec28488b0f488b4108a801753648897df048b80000000000000080488945d8488b5708488b47100fb64810440fb64011488d35b21e8400488d7dd8ff1528b386000f0b488b0948d1e848894dd8488945e0488b5708488b47100fb64810440fb64011488d35481e8400488d7dd8ff15f6b286004889c3488b75d84885f67e0c488b7de031d2ff153ee185004889dfe8e6f67600",
+    "0x5ca75c0": "488b07488b5708488b3e488b4e08488b49184889c6ffe1",
+    "0x5ca6200": "554889e5415653488b1f4c8b7708bf10000000ff15679283004885c074134889184c897008488d15f4db81005b415e5dc3bf08000000be10000000ff154f928300",
+    "0x5ca61e0": "4889f8488d1536dc8100c3",
+    "0x5ca61f0": "488b07488b5708c3",
+    "0x5c743a0": "488b374885f67e0c488b7f0831d2ff25ecb08600c3",
+    "0x5ca5f50": "31c0483b07711b488b4718488b00488b10488b4808488b3e488b7608ff257e978300488b4708488b5710488b3e488b4e08488b49184889c6ffe1",
+    "0x5caa170": "554889e5415741564154534883ec304989fe488b1f4889d848f7d87152498b461848c745c80000000048c745d00100000048c745d800000000488b00488b10488b4808488d353e8f8100488d7dc8ff152c558300488b45d8488945c00f1045c80f2945b049894610410f1106498b1e4d8b7e084d8b661049c7060000000049c746080100000049c7461000000000bf18000000ff15775283004885c0741f4889184c8978084c896010488d15009f81004883c4305b415c415e415f5dc3bf08000000be18000000ff15535283000f0b4989c6488b75c84885f6741c488b7dd0eb0e4989c64885db740e4c89ff4889de31d2ff15395283004c89f7e8e1677400",
+    "0x5caa0d0": "554889e5534883ec384889fb31c0483b07714e488b431848c745e00000000048c745e80100000048c745f000000000488b00488b10488b4808488d35e88f8100488d7de0ff15d6558300488b45f0488945d00f1045e00f2945c0488943100f1103488d15e89f81004889d84883c4385b5dc34889c3488b75e04885f6740c488b7de831d2ff15465383004889dfe8ee687400",
+    "0x5cad600": "31c0c3"
+  },
+  "hook_comparison": {
+    "fde": [
+      "0x5c9b316",
+      "0x5c9b4f2",
+      "476",
+      ".text",
+      "0x13cd09c"
+    ],
+    "target": "554889e54157415641554154534883ec584589c689cb4989f74989fc48897db8488975c0488955c86a015fff15011685003c020f85c70000004c8b2d52128500418b45003dfdffff3f0f879f0000008d4801f0410fb14d000f859000000049837d080075324c8b7db84c8b65c04c89ff41ff542428488d7d9848890748895708488b45c848894710885f1844887719ff1585158500eb354c8b7db84c8b65c04c89ff41ff542428488d759848890648895608488b45c848894610885e1844887619498b7d08498b4510ff5028e8298dfdff64c60425a8fbffff0084db0f84bf0000004c89ff4c89e6ff15f4128500488b3d9d118500ff15bf128500e95effffff0fb6c085c0753f488d45c8488d5598488902488d05e1be000048894208488d45b848894210488d055ebf000048894218488d35d4bf7afa488d7dd7e80a210100488d7d88eb724c89e741ff57304885c06a0159480f45c8480f44d0488d458848890848895008488d4dc8488d559848890a488d0d82be000048894a0848894210488d05e3be000048894218488d35e30b7bfa488d7dd7e8af200100488d7d80eb17488d35f6e6cafa488d7dd76a5b5ae896200100488d7d98488907e81a7dfdffff150c4e84004889c3e82c8cfdff4889dfe864557500ff15ce3f8400",
+    "differences": [
+      45,
+      46,
+      47,
+      60,
+      61,
+      62,
+      145,
+      146,
+      147,
+      205,
+      206,
+      207,
+      208,
+      213,
+      214,
+      234,
+      235,
+      236,
+      241,
+      242,
+      243,
+      247,
+      248,
+      249,
+      278,
+      279,
+      297,
+      298,
+      307,
+      308,
+      309,
+      316,
+      317,
+      318,
+      373,
+      374,
+      388,
+      389,
+      398,
+      399,
+      400,
+      407,
+      408,
+      409,
+      420,
+      421,
+      422,
+      432,
+      433,
+      434,
+      445,
+      446,
+      447,
+      450,
+      451,
+      452,
+      458,
+      459,
+      460,
+      461,
+      472,
+      473,
+      474
+    ],
+    "unmasked": 384
+  },
+  "fdes": [
+    [
+      "0x5c812d0",
+      "0x5c8136a",
+      "154",
+      ".text",
+      "0x13cc73c"
+    ],
+    [
+      "0x5ca75c0",
+      "0x5ca75d7",
+      "23",
+      ".text",
+      "0xfe2e58"
+    ],
+    [
+      "0x5ca6200",
+      "0x5ca6241",
+      "65",
+      ".text",
+      "0xfe2b90"
+    ],
+    [
+      "0x5ca61e0",
+      "0x5ca61eb",
+      "11",
+      ".text",
+      "0xfe2b68"
+    ],
+    [
+      "0x5ca61f0",
+      "0x5ca61f8",
+      "8",
+      ".text",
+      "0xfe2b7c"
+    ],
+    [
+      "0x5c743a0",
+      "0x5c743b5",
+      "21",
+      ".text",
+      "0xfe0bfc"
+    ],
+    [
+      "0x5ca5f50",
+      "0x5ca5f8a",
+      "58",
+      ".text",
+      "0xfe2ae8"
+    ],
+    [
+      "0x5caa170",
+      "0x5caa26f",
+      "255",
+      ".text",
+      "0x13cd97c"
+    ],
+    [
+      "0x5caa0d0",
+      "0x5caa162",
+      "146",
+      ".text",
+      "0x13cd950"
+    ],
+    [
+      "0x5cad600",
+      "0x5cad603",
+      "3",
+      ".text",
+      "0xfe3700"
+    ]
+  ],
+  "windows": [
+    {
+      "address": 1029624,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 0,
+      "target_body_sha256": "fc139c1f7daab7117469f1e4ddf03004e842898eb72a300fb65634a0137ec5e6"
+    },
+    {
+      "address": 1029648,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 24,
+      "target_body_sha256": "b484b87155e7a71f401e0bb4b22a2bcda4a947fae306b3c1598795a6172014ba"
+    },
+    {
+      "address": 1029672,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 48,
+      "target_body_sha256": "0a4d7da806fffa0a349a01647d6557019911d4dae4efe57830208d0eceafd4f7"
+    },
+    {
+      "address": 1029696,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 72,
+      "target_body_sha256": "377d4bff4b0577bc2509970b07b86a517c6d652062b3b4aff59a42240b9a1052"
+    },
+    {
+      "address": 1029720,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 96,
+      "target_body_sha256": "a51a794945d3660e8628153fba9143c1483eee9acb66a4ba4dfe384e16bd719c"
+    },
+    {
+      "address": 1029744,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 120,
+      "target_body_sha256": "6685cf7fc50cbd2da1aad6846623124edaef7eb3c707cbede9cfde3e7df548aa"
+    },
+    {
+      "address": 1029768,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 144,
+      "target_body_sha256": "3519eed67195b42c13e0feb0334440126a91c7e7e0fb1c3b7867775d58a03707"
+    },
+    {
+      "address": 1029792,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 168,
+      "target_body_sha256": "fa6a19db1c7cac78975bc080cc831e3d49aed03c016c654e84959d241a62a487"
+    },
+    {
+      "address": 1029816,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 192,
+      "target_body_sha256": "e3834ab080eefd4dedd1f11936efc16d227394220b18eda5c852f00690bfe107"
+    },
+    {
+      "address": 105825856,
+      "section": ".got",
+      "size": 8,
+      "offset": 216,
+      "target_body_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "address": 1422216,
+      "section": ".rela.dyn",
+      "size": 24,
+      "offset": 224,
+      "target_body_sha256": "4252297b620f5a3e84c70ed59d3dd9400c95c2619cb8bc45055a00c9681ec49e"
+    }
+  ],
+  "rejected_flips": 22
+}

@@ -384,6 +384,10 @@ REMOVE_VERDICT = (
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('requirement condition must be exact bool')
+    if type(message) is not str:
+        raise ValueError('requirement message must be exact str')
     if not condition:
         raise ValueError(message)
 
@@ -428,16 +432,49 @@ def read(data, section_list, va, size):
     return offset, data[offset:offset + size]
 
 
+def _require_exact_body(body):
+    if type(body) is not bytes:
+        raise ValueError('instruction body must be exact bytes')
+
+
+def _require_qword(name, value):
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError(f'{name} must be an exact qword')
+
+
 def resolve_e8(body, base, va):
+    _require_exact_body(body)
+    _require_qword('base', base)
+    _require_qword('va', va)
     offset = va - base
+    require(0 <= offset and offset + 5 <= len(body),
+            'E8 instruction is outside the exact body')
+    require(body[offset] == 0xE8,
+            'E8 instruction opcode changed')
     disp = struct.unpack_from('<i', body, offset + 1)[0]
-    return va + 5 + disp
+    target = va + 5 + disp
+    _require_qword('E8 target', target)
+    return target
 
 
 def resolve_slot(body, base, va, length):
+    _require_exact_body(body)
+    _require_qword('base', base)
+    _require_qword('va', va)
+    if type(length) is not int or length != 6:
+        raise ValueError(
+            'slot instruction length must be the exact int 6')
     offset = va - base
+    require(0 <= offset and offset + length <= len(body),
+            'slot instruction is outside the exact body')
+    require(body[offset] == 0xFF,
+            'slot instruction opcode changed')
+    require(body[offset + 1] in (0x15, 0x25),
+            'slot instruction is not a RIP-relative disp32 slot')
     disp = struct.unpack_from('<i', body, offset + length - 4)[0]
-    return va + length + disp
+    target = va + length + disp
+    _require_qword('slot target', target)
+    return target
 
 
 def check_pins(spec, body, start):
@@ -958,7 +995,43 @@ def analyze(data, binary=TARGET):
     return report
 
 
+def _refuse_output_alias(binary, output, names):
+    """Refuse a report name that is the pinned binary.
+
+    A report name hardlinked to the binary resolves to a
+    different path on the same inode, and a symlinked report
+    name (or the binary itself filed under a report name in
+    the output directory) resolves straight to it: either way
+    the report write would truncate the pinned binary this
+    packet attests. Judge the fixed report names plus every
+    existing output entry (dynamic objdump names included)
+    before reading the binary, mkdir, or any write. The
+    binary filed in the output directory under its own name
+    is not a report name and stays allowed.
+    """
+    binary = Path(binary)
+    output = Path(output)
+    candidates = [output / name for name in names]
+    try:
+        candidates += [entry for entry in output.iterdir()
+                       if entry.name != binary.name]
+    except OSError:
+        pass
+    for report in candidates:
+        if report.resolve() == binary.resolve():
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+        try:
+            same = os.path.samefile(report, binary)
+        except OSError:
+            same = False
+        if same:
+            raise ValueError(
+                'output would overwrite the pinned binary: %s' % report)
+
+
 def generate(binary, output):
+    _refuse_output_alias(binary, output, ('frames.txt', 'records.json'))
     data = Path(binary).read_bytes()
     authenticate(data)
     report = analyze(data, binary)

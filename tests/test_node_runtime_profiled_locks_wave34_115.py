@@ -1,0 +1,118 @@
+"""RE-012 packet: node #115 profiled RwLock users 0x4fcac10, 0x4fc4e60, 0x4fc62e0, 0x4fc6ad0, 0x4fc3dc0, 0x4fc92c0, 0x4fc4770, 0x4fc99a0, 0x4fcb590."""
+import hashlib
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-012-node115-node-runtime-profiled-locks-wave34"
+SPEC = importlib.util.spec_from_file_location("node_runtime_profiled_locks_wave34_compare", PACKET / "compare.py")
+COMPARE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(COMPARE)
+
+
+class NodeRuntimeProfiledLocksWave34(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.models = json.loads((PACKET / "model.json").read_text())["models"]
+        cls.stored = json.loads((PACKET / "result.json").read_text())["results"]
+        cls.fresh = [COMPARE.compare(m, c) for m, c in zip(cls.models, COMPARE.CASES["cases"])]
+
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            expected, name = line.split(None, 1)
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), expected, name)
+
+    def test_replay(self):
+        self.assertEqual(self.fresh, self.stored)
+        body, rec = COMPARE.records(self.models, self.fresh)
+        self.assertEqual((PACKET / "bodies.bin").read_bytes(), body)
+        self.assertEqual(json.loads((PACKET / "records.json").read_text()), rec)
+
+    def test_numbers(self):
+        r = self.stored[0]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["target_insns"], r["equal_insns"]), (1283, 1283, 269, 268))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["bound_fields_disagree"]), (36, 36, []))
+        self.assertTrue(r["cfi_equal"])
+        self.assertFalse(r["lsda_equal"])
+        self.assertEqual(r["masked_differing_bytes"], 60)
+        self.assertEqual([b[0] for b in r["insn_blocks"]], ["delete", "insert"])
+        r = self.stored[1]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["target_insns"], r["equal_insns"]), (2335, 2335, 527, 527))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (44, 44, 0))
+        self.assertTrue(r["cfi_equal"] and r["lsda_equal"] and r["augmentation_equal"])
+        self.assertEqual(r["insn_blocks"], [])
+        r = self.stored[2]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"]), (2017, 2017, 432, 432))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (47, 47, 0))
+        self.assertTrue(r["cfi_equal"] and r["lsda_equal"])
+        r = self.stored[3]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"]), (1985, 1985, 427, 428))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (47, 47, 12))
+        self.assertTrue(r["cfi_equal"] and r["lsda_equal"])
+        r = self.stored[4]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"]), (2470, 2470, 494, 494))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (50, 50, 0))
+        self.assertTrue(r["cfi_equal"] and r["lsda_equal"] and r["augmentation_equal"])
+        self.assertEqual(r["insn_blocks"], [])
+        r = self.stored[5]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"]), (1759, 1759, 367, 369))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (51, 51, 68))
+        self.assertTrue(r["cfi_equal"] and r["lsda_equal"] and r["augmentation_equal"])
+        self.assertEqual([b[0] for b in r["insn_blocks"]], ["delete", "insert", "delete", "insert"])
+        r = self.stored[6]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"]), (1766, 1770, 347, 350))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (38, 38, 522))
+        self.assertTrue(r["augmentation_equal"])
+        self.assertFalse(r["cfi_equal"] or r["lsda_equal"])
+        self.assertEqual([b[0] for b in r["insn_blocks"]], ["replace"])
+        r = self.stored[7]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"]), (2075, 2075, 370, 370))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], r["masked_differing_bytes"]), (36, 36, 0))
+        self.assertTrue(r["cfi_equal"] and r["lsda_equal"] and r["augmentation_equal"])
+        self.assertEqual(r["insn_blocks"], [])
+        r = self.stored[8]
+        self.assertEqual((r["target_bytes"], r["model_bytes"], r["equal_insns"], r["target_insns"], r["model_insns"]), (2248, 2261, 355, 443, 443))
+        self.assertEqual((r["relocation_fields"], r["bound_fields_agree"], len(r["bound_fields_disagree"])), (70, 66, 3))
+        self.assertEqual([f["offset"] for f in r["fields"] if f["node_offset"] is None], [1474])
+        self.assertFalse(r["cfi_equal"] or r["lsda_equal"])
+
+    def test_changed_model_rejected(self):
+        for m, c, want in zip(self.models, COMPARE.CASES["cases"], self.stored):
+            bad = dict(m, body=("cc" + m["body"][2:]))
+            self.assertNotEqual(COMPARE.compare(bad, c), want)
+
+    def test_registered_as_candidate(self):
+        shard = json.loads((ROOT / "research/byte-windows/node-runtime-profiled-locks-wave34.json").read_text())
+        w, v, x, y, z, k, m, f = shard["windows"]
+        self.assertIn("unmatched extent-mismatch candidate", f["label"])
+        self.assertEqual(f["comparison_mode"], "extent-mismatch")
+        self.assertNotIn("relocations", f)
+        self.assertEqual((f["start"], f["end"], f["source"]["offset"], f["source"]["length"]),
+                         (0x4fcb590, 0x4fcbe58, 1283 + 2335 + 2017 + 1985 + 2470 + 1759 + 1770 + 2075, 2261))
+        self.assertNotIn("unmatched", m["label"])
+        self.assertEqual((m["start"], m["end"], m["source"]["offset"], m["relocations"]["pointer"]),
+                         (0x4fc99a0, 0x4fca1bb, 1283 + 2335 + 2017 + 1985 + 2470 + 1759 + 1770, ["records", 7, "relocations"]))
+        self.assertIn("unmatched extent-mismatch candidate", k["label"])
+        self.assertEqual(k["comparison_mode"], "extent-mismatch")
+        self.assertEqual((k["start"], k["end"], k["source"]["offset"], k["source"]["length"]),
+                         (0x4fc4770, 0x4fc4e56, 1283 + 2335 + 2017 + 1985 + 2470 + 1759, 1770))
+        # 0x4fc92c0 (q) was upgraded to matched in re-012-node115-state-value-reads.json
+        svr = json.loads((ROOT / "research/byte-windows/re-012-node115-state-value-reads.json").read_text())["windows"]
+        q = next(r for r in svr if r["start"] == 0x4fc92c0)
+        self.assertNotIn("unmatched", q["label"])
+        self.assertEqual((q["start"], q["end"]), (0x4fc92c0, 0x4fc999f))
+        self.assertNotIn("unmatched", z["label"])
+        self.assertEqual((z["start"], z["end"], z["source"]["offset"]), (0x4fc3dc0, 0x4fc4766, 1283 + 2335 + 2017 + 1985))
+        self.assertNotIn("unmatched", x["label"])
+        self.assertIn("unmatched same-extent candidate", y["label"])
+        self.assertEqual([(z["start"], z["source"]["offset"]) for z in (x, y)], [(0x4fc62e0, 1283 + 2335), (0x4fc6ad0, 1283 + 2335 + 2017)])
+        self.assertIn("unmatched same-extent candidate", w["label"])
+        self.assertEqual((w["start"], w["end"]), (0x4fcac10, 0x4fcb113))
+        self.assertNotIn("unmatched", v["label"])
+        self.assertEqual((v["start"], v["end"], v["source"]["offset"]), (0x4fc4e60, 0x4fc577f, 1283))
+
+
+if __name__ == "__main__":
+    unittest.main()

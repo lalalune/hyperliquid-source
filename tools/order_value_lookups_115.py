@@ -254,8 +254,8 @@ def initial_once_byte(image):
 # ---------------------------------------------------------------- lookup world
 
 def hash_of(key, k0, k1):
-    if type(key) is not bytes or type(k0) is not int or type(k1) is not int:
-        raise ValueError('hash_of requires exact bytes key and int k0/k1')
+    if type(key) is not bytes or type(k0) is not int or not 0 <= k0 <= U64 or type(k1) is not int or not 0 <= k1 <= U64:
+        raise ValueError('hash_of requires exact bytes key and int u64 k0/k1')
     return ((int.from_bytes(key, "little") * 0x9e3779b97f4a7c15) ^ (k0 * 3) ^ k1) & U64
 
 
@@ -308,8 +308,8 @@ def _require_fields(obj, *names):
 
 
 def gen_keys(rng, n):
-    if type(n) is not int:
-        raise ValueError('gen_keys requires exact int n')
+    if type(n) is not int or n < 0:
+        raise ValueError('gen_keys requires exact non-negative int n')
     prefix = bytes(rng.below(256) for _ in range(rng.pick((0, 4, 16, 19))))
     seen, keys = set(), []
     while len(keys) < n:
@@ -606,15 +606,25 @@ def total_case(rng):
     return Box(first=first, second=second, key=key)
 
 
+def _exact_pairs(box):
+    pairs = getattr(box, 'pairs', None)
+    if type(pairs) is not list or any(type(pair) is not tuple or len(pair) != 2 or type(pair[0]) is not bytes or type(pair[1]) is not int or not 0 <= pair[1] <= U64 for pair in pairs):
+        raise ValueError('container requires exact list of (bytes key, u64 value) pairs')
+    return pairs
+
+
 def sorted_ok(box):
-    keys = [k for k, _ in box.pairs]
+    keys = [k for k, _ in _exact_pairs(box)]
     return keys == sorted(keys) and len(set(keys)) == len(keys)
 
 
 def container_value(box, key):
     if type(key) is not bytes:
         raise ValueError('container_value requires exact bytes key')
-    return dict(box.pairs).get(key, 0)
+    pairs = _exact_pairs(box)
+    if len({k for k, _ in pairs}) != len(pairs):
+        raise ValueError('container requires exact list of (bytes key, u64 value) pairs without duplicate keys')
+    return dict(pairs).get(key, 0)
 
 
 def total_expected(case, flaw=None):
@@ -698,6 +708,12 @@ def seed_of(body):
 
 
 def cases(body, count):
+    if type(body) is not str or body not in START or type(count) is not int or count < 0:
+        raise ValueError('cases requires exact body name and non-negative int count')
+    return _cases(body, count)
+
+
+def _cases(body, count):
     rng = Lcg(seed_of(body))
     for _ in range(count):
         if body in LOOKUP_BODIES:
@@ -709,6 +725,12 @@ def cases(body, count):
 
 
 def label_of(body, case, outcome):
+    if type(body) is not str or body not in START or type(outcome) is not str:
+        raise ValueError('label_of requires exact body name and outcome text')
+    try:
+        outcome.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('label_of requires exact body name and outcome text')
     if body in LOOKUP_BODIES:
         n = len(case.rows)
         return (f"rows={n if n < 3 else '3+'} key={case.kind if n else 'none'} probe={case.mode if n > 1 else '-'} "
@@ -722,6 +744,8 @@ def label_of(body, case, outcome):
 
 def evaluate(image, body, case, consts, flaw=None):
     """Run the real bytes once; return (matches the rule, label, host-call signature, machine)."""
+    if type(body) is not str or body not in START or type(consts) is not dict or (flaw is not None and flaw not in FLAWS[body]):
+        raise ValueError('evaluate requires exact body name, dict consts and a known flaw or None')
     start = START[body]
     if body in LOOKUP_BODIES:
         how, value, log, m = lookup_actual(image, case, body, start)
@@ -741,6 +765,8 @@ def evaluate(image, body, case, consts, flaw=None):
 
 def attempt(image, body, case, consts, flaw=None):
     """evaluate() that treats an evaluator refusal as a detection (the run left the modelled domain)."""
+    if type(body) is not str or body not in START or type(consts) is not dict or (flaw is not None and flaw not in FLAWS[body]):
+        raise ValueError('attempt requires exact body name, dict consts and a known flaw or None')
     try:
         return evaluate(image, body, case, consts, flaw)[0]
     except (ToolError, cpu.ToolError, cpu.Done, KeyError, TypeError, ValueError, OverflowError):
@@ -759,6 +785,8 @@ FLAWS = {
 
 
 def region(addr, image):
+    if type(addr) is not int or addr < 0:
+        raise ValueError('region requires an exact non-negative int address')
     d = default_record(image)
     for name, base, size in (("state", STATE, 0x10000), ("row", ROWS, 0x1000), ("key", KEY, 0x40), ("bucket", BUCKET, 0x20),
                              ("set", TOTAL, 0x100), ("ring1", RING1, 0x1000), ("ring2", RING2, 0x1000), ("ring", RING, 0x1000),
@@ -780,6 +808,8 @@ def region(addr, image):
 
 def run_battery(image, entries):
     """Main battery: every case runs the real bytes and is compared with the rule."""
+    if type(entries) is not dict:
+        raise ValueError('run_battery requires an exact dict entries sink')
     summary = {"cases": 0, "mismatches": 0}
     labels, sigs, reads = collections.Counter(), collections.Counter(), collections.Counter()
     for body, _ in BODIES:
@@ -803,6 +833,8 @@ def run_battery(image, entries):
 # ---------------------------------------------------------------- mutants
 
 def patch(image, va, new):
+    if type(va) is not int or va < 0 or type(new) not in (bytes, bytearray) or not new or type(getattr(image, 'data', None)) is not bytearray or not callable(getattr(image, 'file_offset', None)):
+        raise ValueError('patch requires an exact non-negative int va and non-empty exact bytes')
     off = image.file_offset(va)
     old = bytes(image.data[off:off + len(new)])
     image.data[off:off + len(new)] = new
@@ -812,6 +844,8 @@ def patch(image, va, new):
 
 def mutation_sites(image, body):
     """(address of the patched byte, kind, new byte): every conditional branch flipped, every imm8 of imul/shift/ALU nudged."""
+    if type(body) is not str or body not in START:
+        raise ValueError('mutation_sites requires an exact body name')
     lo, hi = body_extent(image, START[body])
     data, out = image.data, []
     for insn in sweep(image, lo, hi):
@@ -826,6 +860,8 @@ def mutation_sites(image, body):
 
 
 def mutant_rows(image, entries):
+    if type(entries) is not dict:
+        raise ValueError('mutant_rows requires an exact dict entries sink')
     rows, killed, survived = [], 0, 0
     for body, _ in BODIES:
         consts = body_consts(image, body)
@@ -844,6 +880,8 @@ def mutant_rows(image, entries):
 
 
 def flaw_rows(image, entries):
+    if type(entries) is not dict:
+        raise ValueError('flaw_rows requires an exact dict entries sink')
     rows, detected, total = [], 0, 0
     for body, _ in BODIES:
         consts = body_consts(image, body)
@@ -858,6 +896,8 @@ def flaw_rows(image, entries):
 
 def damage_rows(image, entries):
     """Byte damage and out-of-range inputs; each must be refused or detected."""
+    if type(entries) is not dict:
+        raise ValueError('damage_rows requires an exact dict entries sink')
     rows, detected = [], 0
 
     def record(name, caught):
@@ -902,6 +942,8 @@ def damage_rows(image, entries):
 # ---------------------------------------------------------------- evidence
 
 def function_rows(image):
+    if not all(callable(getattr(image, name, None)) for name in ('fde_of', 'file_offset', 'fetch')) or type(getattr(image, 'data', None)) is not bytearray:
+        raise ValueError('function_rows requires an exact image')
     rows = []
     for body, start in BODIES:
         lo, hi = body_extent(image, start)
@@ -911,6 +953,8 @@ def function_rows(image):
 
 
 def site_rows(image):
+    if not all(callable(getattr(image, name, None)) for name in ('fde_of', 'fetch')) or type(getattr(image, 'data', None)) is not bytearray:
+        raise ValueError('site_rows requires an exact image')
     rows = []
     for body, start in BODIES:
         lo, hi = body_extent(image, start)
@@ -920,6 +964,8 @@ def site_rows(image):
 
 
 def slot_rows(image):
+    if not callable(getattr(image, 'fde_of', None)) or type(getattr(image, 'slots', None)) is not dict or type(getattr(image, 'sections', None)) is not dict or type(getattr(image, 'data', None)) is not bytearray:
+        raise ValueError('slot_rows requires an exact image')
     d = default_record(image)
     rows = [f"{SLOT_DEFAULT:#x}\trelative\t{d:#x}\tpointer to the shared default record; Once word at +0x40 is {initial_once_byte(image)} in the file",
             f"{SLOT_PANIC:#x}\trelative\t{image.slots[SLOT_PANIC]:#x}\tbounds-check panic helper",
@@ -935,14 +981,29 @@ def slot_rows(image):
 def tsv(header, rows):
     if type(header) is not tuple or type(rows) is not list:
         raise ValueError('tsv requires exact header/rows')
+    for text in header + tuple(rows):
+        if type(text) is not str:
+            raise ValueError('tsv requires exact text header/rows')
+        try:
+            text.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('tsv requires exact text header/rows')
     return "\t".join(header) + "\n" + "".join(row + "\n" for row in rows)
 
 
 def digest(blob):
+    if type(blob) not in (bytes, bytearray):
+        raise ValueError('digest requires exact bytes/bytearray blob')
     return hashlib.sha256(blob).hexdigest()
 
 
 def generate(out):
+    if not isinstance(out, pathlib.Path) or not str(out):
+        raise ValueError('generate requires an exact out path')
+    try:
+        str(out).encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('generate requires an exact out path')
     data = bytearray(TARGET.read_bytes())
     if digest(data) != SHA256:
         fail("input binary digest differs from node #115")

@@ -359,6 +359,37 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(T.HEAP_BASE, 8),
                          0x1122334455667788)
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(T.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
+
+class WordHelperExactTests(unittest.TestCase):
+    def test_rotr_words_pack_exact(self):
+        self.assertEqual(T.rotr(0x8000000000000000, 63), 1)
+        self.assertEqual(T.rotr(5, 0), 5)
+        for args in [(True, 1), ((1 << 64) | 2, 1), (-1, 1), (2, True), (2, 64), (2, -1), (2.0, 1)]:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                T.rotr(*args)
+        self.assertEqual(T.words(b'\x01' + bytes(7)), [1])
+        self.assertEqual(T.words(b'\x01' + bytes(7), True), [1 << 56])
+        self.assertEqual(T.words(b'\x01\x02'), [0x0201])  # partial tail (t-short mutant path)
+        for args in [(bytearray(8),), ([1] + [0] * 7,), (bytes(8), 1), (bytes(8), 'yes')]:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                T.words(*args)
+        self.assertEqual(T.pack([1]), b'\x01' + bytes(7))
+        self.assertEqual(T.pack([1], True), bytes(7) + b'\x01')
+        for args in [([True],), ((1,),), (iter([1]),), ([-1],), ([1 << 64],), ([1], 1)]:
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                T.pack(*args)
+
 
 if __name__ == '__main__':
     unittest.main()

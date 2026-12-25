@@ -1,0 +1,54 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "start": 37646976,
+      "end": 37648702,
+      "target_body_sha256": "1e1163d664ed25de9f2ef1adadf09b3854262cac290a65010f1e69eb41908128",
+      "symbol": "_ZN4book22Book$LT$book..Perp$GT$15modify_t23e7280",
+      "source_offset": 0,
+      "source_length": 1710,
+      "source_body_sha256": "10f4408f076b4db9ec533f8f9f0e91b56ea2a5cc07feacd1bba313050f1e1980",
+      "comparison_mode": "extent-mismatch",
+      "target_frame": "0x88",
+      "built_frame": "0x88",
+      "instruction_alignment": {
+        "operands_exact": {
+          "target_instructions": 408,
+          "built_instructions": 409,
+          "equal_instructions": 399
+        },
+        "registers_masked": {
+          "target_instructions": 408,
+          "built_instructions": 409,
+          "equal_instructions": 399
+        }
+      }
+    },
+    {
+      "start": 37648704,
+      "end": 37650430,
+      "target_body_sha256": "2be2af61de0696763f32e67f3f5d08b1fe036c71a1eeb7d078bf3e58fd13f4e3",
+      "symbol": "_ZN4book22Book$LT$book..Spot$GT$15modify_t23e7940",
+      "source_offset": 1710,
+      "source_length": 1707,
+      "source_body_sha256": "b23de9dac9e8321813b150c6a60397aa4a8c397a89ae25f67b6e1628ceb60b9e",
+      "comparison_mode": "extent-mismatch",
+      "target_frame": "0x88",
+      "built_frame": "0x88",
+      "instruction_alignment": {
+        "operands_exact": {
+          "target_instructions": 408,
+          "built_instructions": 408,
+          "equal_instructions": 396
+        },
+        "registers_masked": {
+          "target_instructions": 408,
+          "built_instructions": 408,
+          "equal_instructions": 396
+        }
+      }
+    }
+  ]
+}

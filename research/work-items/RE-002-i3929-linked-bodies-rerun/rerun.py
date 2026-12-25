@@ -14,7 +14,10 @@ the original 4-byte constant rule).
                                    .rodata string must lose its referrers with full constants and
                                    nothing with the 4-byte rule; flipping the byte after a short
                                    (< 4 byte) constant must lose only the next constant's dependants
-                                   with full constants, the short one's too with the 4-byte floor
+                                   with full constants, the short one's too with the 4-byte floor;
+                                   flipping a padding byte after a literal must lose its dependants
+                                   unless #115's own reference set (here: an injected boundary)
+                                   ends the literal before the padding
   rerun.py                         replay this packet's recorded first-party hits on #115 and
                                    print the comparison with the original packet's release run
 """
@@ -143,6 +146,7 @@ def controls(path):
               f'{"ok" if ok else "MISMATCH"}')
     failures += constant_control(path, back, fields)
     failures += short_constant_control(path, back, fields)
+    failures += padding_control(path, back, fields)
     failures += data_controls(path, back)
     return failures
 
@@ -190,6 +194,72 @@ def short_constant_control(path, back, fields):
         failures += not ok
         print(f'control flip byte {x:#x} after the {n}-byte constant {va:#x} {one.bytes_at(va, n + 4)!r} '
               f'({len(direct[va])} direct referrers), {label} constants: {len(got)} lost, {len(want)} expected, '
+              f'{"ok" if ok else "MISMATCH"}')
+    return failures
+
+
+def padding_control(path, back, fields):
+    """Bound a constant by the target's own next reference (constants='full', the padding exception).
+
+    A self-match never uses the exception: both files reference the same addresses. So the control
+    picks a referenced ASCII literal u of L >= 5 nonzero-ended bytes followed by at least 2 zero bytes up
+    to our next referenced address u + n, flips the last padding byte u + n - 1 in the target copy and
+    adds one address to the target's .rodata reference set (code is unchanged, so the rest of the set is
+    the file's own):
+
+      no boundary added                  lost = the literal's dependants, every rule
+      boundary at u + n - 1 (padding)    full: 0 lost; short (no exception): the literal's dependants
+      boundary at u + L - 1 (inside)     full: the literal's dependants (a nonzero byte follows it)
+    """
+    tools = {mode: load_tool(constants=mode) for mode in ('full', 'short')}
+    one = tools['full'].Elf(path)
+    resolve = tools['full'].resolve
+    bounds = resolve.rodata_bounds(tools['full'], one)
+    direct = collections.defaultdict(set)
+    for a, found in fields.items():
+        body = one.body(a)
+        for at, end in found:
+            va = a + end + struct.unpack_from('<i', body, at)[0]
+            if one.section_of(va) == '.rodata':
+                direct[va].add(a)
+    usable = []
+    for u, v in zip(bounds, bounds[1:]):
+        n = v - u
+        if u in direct and 7 <= n <= 64 and not any(tools['full'].jump_table(one, a, u) for a in direct[u]):
+            b = one.bytes_at(u, n)
+            size = len(b.rstrip(b'\0'))
+            if size >= 5 and n - size >= 2 and all(32 <= c < 127 for c in b[:size]):
+                usable.append((len(direct[u]), -u, n, size))
+    if not usable:
+        print('control padding: none in this build')
+        return 1
+    _, u, n, size = max(usable)
+    u = -u
+    x = u + n - 1
+    want = closure(back, ('rodata', u))
+    targets = one._operand_targets
+
+    def run(mode, extra):
+        lb = tools[mode]
+        ours, mutant = lb.Elf(path), flipped(lb, path, x)
+        ours._operand_targets = mutant._operand_targets = targets
+        if extra is not None:
+            mutant._rodata_bounds = sorted(set(lb.resolve.rodata_bounds(lb, mutant)) | {extra})
+        got, _ = self_lost(lb, ours, mutant)
+        return got
+    failures = 0
+    print(f'control padding: literal {u:#x} {one.bytes_at(u, n)!r} ({len(direct[u])} direct referrers), '
+          f'content {size} bytes, next reference +{n}, flip padding byte {x:#x}')
+    for label, mode, extra, expect in (
+            ('no boundary added', 'full', None, want),
+            ('no boundary added', 'short', None, want),
+            (f'target boundary {x:#x} (padding)', 'full', x, set()),
+            (f'target boundary {x:#x} (padding)', 'short', x, want),
+            (f'target boundary {u + size - 1:#x} (inside the literal)', 'full', u + size - 1, want)):
+        got = run(mode, extra)
+        ok = got == expect and (not expect or 0 < len(got) < len(one.fdes))
+        failures += not ok
+        print(f'control padding, {label}, {mode} constants: {len(got)} lost, {len(expect)} expected, '
               f'{"ok" if ok else "MISMATCH"}')
     return failures
 
@@ -289,12 +359,15 @@ def main():
     ap.add_argument('--prefix-constants', action='store_true', help='resolve.py, but the original 4-byte constant rule')
     ap.add_argument('--floor4-constants', action='store_true',
                     help='resolve.py, full constants but at least 4 bytes even for a short constant (the rule before round 5)')
+    ap.add_argument('--no-pad-constants', action='store_true',
+                    help='resolve.py, full constants with the short exception but without the padding one (the round-5 rule)')
     ap.add_argument('--section-data', action='store_true',
                     help='resolve.py, but compare .data/.data.rel.ro references by section only (the original rule)')
     args = ap.parse_args()
     if args.controls:
         return controls(args.controls)
-    constants = 'prefix' if args.prefix_constants else 'full4' if args.floor4_constants else 'full'
+    constants = ('prefix' if args.prefix_constants else 'full4' if args.floor4_constants
+                 else 'short' if args.no_pad_constants else 'full')
     data = 'section' if args.section_data else 'relocs'
     lb = load_tool(args.original, constants, data)
     records = HERE / 'records.json'

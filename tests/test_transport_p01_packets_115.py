@@ -11,7 +11,7 @@ ITEMS = ROOT / 'research/work-items'
 # packet: (functions compared, bytes), (windows registered, bytes)
 PACKETS = {'RE-012-node115-state-encoders': ((35, 20305), (21, 14067)),
            'RE-012-node115-file-mod-time-tracker': ((10, 8180), (5, 3802)),
-           'RE-012-node115-timed-decode': ((5, 1436), (5, 1436)),
+           'RE-012-node115-timed-decode': ((7, 2070), (7, 2070)),
            'RE-012-node115-greeting-two-pass': ((1, 232), (1, 232)),
            'RE-012-node115-bundle-rmp': ((2, 1180), (2, 1180))}
 

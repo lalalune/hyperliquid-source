@@ -1,50 +1,54 @@
-command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   (new snapshot, live registry 2026-12-18)
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   (new snapshot, live registry 2026-12-23 ~08:40 UTC, adds linked-elsewhere from linked.tsv)
 base-instance 10 9072
-caller-only 129 91189
-callers-elsewhere 37 21414
-generic-instance 12 23232
+caller-only 65 51348
+callers-elsewhere 19 12580
+emulated-entry 1 3397
 inlined-into-other 2 32736
-lead 105 60918
-lead-library 25 33921
-library-instance 50 72153
+lead 65 41822
+lead-library 24 33459
+library-instance 32 44382
+linked-elsewhere 4 3171
 other-source 15 93327
-owner-table 6 4355
-registered 693 280201
-source-path 30 163868
-type-strings 4 31334
-functions 1118 inventory matches
+owner-table 3 1690
+pool-literal 2 5726
+registered 717 318384
+source-path 28 161255
+type-strings 1 10812
+functions 988 inventory matches
 registered since the snapshot: consensus 0 elsewhere 0
 consensus windows no longer registered to consensus: 0
 
 command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
 base-instance 10 9072
-caller-only 129 91189
-callers-elsewhere 37 21414
-generic-instance 12 23232
+caller-only 65 51348
+callers-elsewhere 19 12580
+emulated-entry 1 3397
 inlined-into-other 2 32736
-lead 105 60918
-lead-library 25 33921
-library-instance 50 72153
+lead 65 41822
+lead-library 24 33459
+library-instance 32 44382
+linked-elsewhere 4 3171
 other-source 15 93327
-owner-table 6 4355
-registered 693 280201
-source-path 30 163868
-type-strings 4 31334
-functions 1118 inventory matches
+owner-table 3 1690
+pool-literal 2 5726
+registered 717 318384
+source-path 28 161255
+type-strings 1 10812
+functions 988 inventory matches
 registered since the snapshot: consensus 0 elsewhere 0
 consensus windows no longer registered to consensus: 0
-variant names ConsensusError 0x25fbb90 46/46 type-strings callers 0x25ed1c0,0x25eeb10,0x2e21840
-variant names ConsensusError fields 0x25fbb90 15/19 type-strings callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError 0x25fbb90 46/46 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError fields 0x25fbb90 15/19 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
 variant names ConsensusError 0x2e30d40 46/46 registered callers 0x2e1b6b0
 variant names ConsensusError fields 0x2e30d40 19/19 registered callers 0x2e1b6b0
 variant names ConsensusError fields 0x595f650 5/19 registered callers 0x4febca0,0x5105730
-variant names ConsensusError 0x5a2c270 46/46 type-strings callers 0x564a710,0x5a8a880
-variant names ConsensusError fields 0x5a2c270 19/19 type-strings callers 0x564a710,0x5a8a880
+variant names ConsensusError 0x5a2c270 46/46 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError fields 0x5a2c270 19/19 registered callers 0x564a710,0x5a8a880
 variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
 variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
-variant names ConsensusError 0x5a758f0 13/46 type-strings callers 0x5106050
-variant names ConsensusError fields 0x5a758f0 19/19 type-strings callers 0x5106050
-generic 0x14c37f0 callers 96 undecided rows 12 registered elsewhere 6 registered consensus 0
+variant names ConsensusError 0x5a758f0 13/46 registered callers 0x5106050
+variant names ConsensusError fields 0x5a758f0 19/19 registered callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 0 registered elsewhere 20 registered consensus 0
 control dropped window rejected
 control window registered elsewhere rejected
 control caller outside consensus rejected
@@ -53,43 +57,30 @@ control variant names withheld rejected
 control consensus caller of inlined row rejected
 control lead caller unregistered rejected
 control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control pool literals withheld rejected
 
-command (live registry, 2026-12-18): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py
+command (live registry, 2026-12-23): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/generic_owners.py
 helper 0x14c37f0 registered as foundation
-callers 96 {'transport': 4, 'unregistered': 44, 'foundation': 45, 'storage': 3}
+callers 96 {'transport': 4, 'foundation': 89, 'storage': 3}
 
-command: owner-table rows (class, owner and rule from RE-001 owners.tsv.gz)
-0x2ab4180 1290 proved sysroot:core copy same code and destinations as 0x2c99a40
-0x2c99a40 1290 proved sysroot:core drop-slot first slot of a vtable
-0x2dfcf00 85 proved sysroot:core drop-slot first slot of a vtable
-0x5a5c3f0 395 proved sysroot:core drop-slot first slot of a vtable
-0x5a5c580 144 proved sysroot:core drop-slot first slot of a vtable
-0x5a5c610 1151 proved sysroot:core drop-slot first slot of a vtable
-
-command: distinct first-party panic Locations and callers of inlined-into-other rows (inventory.locations)
+command (live registry, 2026-12-23): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/report.py
+section: owner-table rows (class, owner and rule from RE-001 owners.tsv.gz)
+0x5a5c3f0 395 proved sysroot:core drop-slot
+0x5a5c580 144 proved sysroot:core drop-slot
+0x5a5c610 1151 proved sysroot:core drop-slot
+section: distinct first-party panic Locations and callers of inlined-into-other rows (inventory.locations)
 0x2af0660 consensus 6 other 10 files base/src/lu.rs,node/src/consensus/server.rs,node/src/startup.rs callers 0x2aeaef0
 0x2cbbbe0 consensus 6 other 11 files node/src/consensus/server.rs,node/src/startup.rs callers 0x2cb6500
-
-command: callers-elsewhere rows and the live registered owner of each caller (dependency windows as dep:<crate>)
-0x161b4b0 30 callers 0x1616e90=dep,0x1618070=dep
-0x18a49a0 696 callers 0x187f1b0=dep,0x1968f20=storage
-0x230eae0 206 callers 0x2313020=dep,0x243a7b0=dep
-0x24b4d50 206 callers 0x24ae430=dep,0x24b98a0=dep,0x2501670=dep
-0x2781e60 206 callers 0x2825260=dep
+section: callers-elsewhere rows and the live registered owner of each caller (dependency windows as dep)
+0x26d4570 233 callers 0x26a1f70=foundation
 0x29f5860 1222 callers 0x2515db0=dep,0x2516070=dep,0x2518400=dep,0x251a000=dep
 0x29f7dd0 814 callers 0x2c7bc70=dep
-0x2a93cb0 212 callers 0x2aaf230=node-runtime
-0x2ac88f0 35 callers 0x2a64130=node-runtime
-0x2c82830 212 callers 0x2c95690=node-runtime
-0x2c8e830 199 callers 0x2ceec90=transport
-0x2cab610 35 callers 0x2b905a0=node-runtime
 0x2daff70 281 callers 0x273bb10=info-api,0x273bd20=info-api
-0x2dfcbc0 830 callers 0x2e4c690=dep
-0x2e6f390 490 callers 0x2e71ee0=dep,0x2e71fd0=dep
 0x3d5c680 814 callers 0x3c4ca70=dep
 0x4214250 549 callers 0x3d376b0=dep
 0x4214480 549 callers 0x3d2f030=dep
-0x4d6d740 326 callers 0x50e2f80=foundation,0x5a8b130=node-runtime
 0x4d6d890 828 callers 0x4e09ab0=node-runtime
 0x4d99670 965 callers 0x5a2d790=dep
 0x4f35690 194 callers 0x4f44670=dep
@@ -98,14 +89,506 @@ command: callers-elsewhere rows and the live registered owner of each caller (de
 0x4fbbf50 1121 callers 0x4f11940=foundation,0x4f21110=foundation
 0x5347de0 504 callers 0x55cd8a0=assets,0x55cdd30=assets
 0x57d1630 521 callers 0x5b3e880=dep
-0x57e44e0 148 callers 0x4e49490=transport,0x57d8f30=dep
-0x57e7720 206 callers 0x4fca1c0=node-runtime
-0x57f35c0 234 callers 0x4dce480=foundation
 0x5828a30 1355 callers 0x5b57860=storage
-0x5962040 262 callers 0x50f9a90=dep,0x50fb4e0=dep
-0x5a45d00 195 callers 0x5a4bb50=node-runtime,0x5a4bf80=dep,0x5a4daa0=dep,0x5a90520=dep,0x5a99860=dep
-0x5aab4c0 628 callers 0x5a3a150=dep
-0x5b50b60 188 callers 0x5b3ea20=action-wire
-0x5b5a120 4664 callers 0x5b3ea20=action-wire
-0x5b5c430 178 callers 0x5b3ea20=action-wire
-owner sets {'dep': 16, 'dep,storage': 1, 'node-runtime': 6, 'transport': 1, 'info-api': 1, 'foundation,node-runtime': 1, 'foundation': 4, 'assets': 1, 'dep,transport': 1, 'storage': 1, 'dep,node-runtime': 1, 'action-wire': 3}
+0x5a59b10 455 callers 0x59eae00=dep
+0x5b1b440 521 callers 0x5b6d600=dep
+0x5b2d070 343 callers 0x4d54eb0=foundation,0x4d56560=foundation
+section: emulated-entry rows (emulated.tsv, checked against the packet's verify.py constants and the FDE)
+0x2e07a00 0x2e08745 3397 RE-008-node115-vote-time-emulation callers 0x2e098e0=source-path,0x2e157c0=source-path
+section: pool-literal rows: the exclusive .rodata literal, its nearest literals on both sides and their users
+0x2e20050 2734 literal 0x6172d5 b'Making requestadd_txokRe' callers 0x2e07a00=emulated-entry,0x2e13ea0=library-instance,0x2e157c0=source-path
+   before 0x6172ba b'Pruned rpc request throt' 0x2e098e0=source-path
+   after 0x6172e3 b'add_txokRegisteredNotNew' 0x2e1a120=source-path
+0x5a7c7d0 2992 literal 0x93b71a b'external_tx_forwarderext' callers 0x2af0660=inlined-into-other,0x2cbbbe0=inlined-into-other
+   before 0x93b707 b'send_to_destinationexter' 0x5a7c4d0=registered
+   after 0x93b741 b'tx_hash_to_seq_num inser' 0x5a7d380=source-path
+section: linked-elsewhere rows (linked.tsv): call site, its caller and class, crate, stated owner, linked symbol
+0x5954270 linked-elsewhere site 0x5959286 e9e6afffff in 0x5958ef0 registered net_utils transport RE-008-i3926-rpc-request-5958ef0 _ZN4core3ptr51drop_in_place$LT$net_utils..tcp..client..Client$GT$17h12d275cfa690a15bE
+0x5958200 not in set site 0x595905a e8a2f1ffff in 0x5958ef0 registered net_utils transport RE-008-i3926-rpc-request-5958ef0 _ZN4core3ptr219drop_in_place$LT$net_utils..tcp..asynchronous..FrameRead$LT$tokio..net..tcp..stream..TcpStream$GT$..read_bytes$LT$main..read..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8d498d0e52531525E
+0x59587d0 not in set site 0x59591cd e8fff5ffff in 0x5958ef0 registered net_utils transport RE-008-i3926-rpc-request-5958ef0 _ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$17h20dc5ecca13c4c39E
+0x5959dd0 not in set site 0x5959035 e8970d0000 in 0x5958ef0 registered net_utils transport RE-008-i3926-rpc-request-5958ef0 _ZN4core3ptr136drop_in_place$LT$net_utils..tcp..client..$LT$impl$u20$net_utils..tcp..asynchronous..Stream$GT$..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17habca4012193331fcE
+0x5b20230 not in set site 0x5b27eb2 e87a83ffff in 0x5b279e0 registered net_utils transport RE-008-i3926-rpc-call-5b279e0 _ZN4core3ptr51drop_in_place$LT$net_utils..tcp..client..Client$GT$17h12d275cfa690a15bE
+0x5b26c40 linked-elsewhere site 0x5b27b59 e8e3f0ffff in 0x5b279e0 registered net_utils transport RE-008-i3926-rpc-call-5b279e0 _ZN4core3ptr219drop_in_place$LT$net_utils..tcp..asynchronous..FrameRead$LT$tokio..net..tcp..stream..TcpStream$GT$..read_bytes$LT$main..read..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8d498d0e52531525E
+0x5b270c0 linked-elsewhere site 0x5b27cd1 e8ebf3ffff in 0x5b279e0 registered net_utils transport RE-008-i3926-rpc-call-5b279e0 _ZN4core3ptr98drop_in_place$LT$net_utils..tcp..asynchronous..Stream..write_body..$u7b$$u7b$closure$u7d$$u7d$$GT$17h20dc5ecca13c4c39E
+0x5b28d00 not in set site 0x5b27b40 e8bc110000 in 0x5b279e0 registered net_utils transport RE-008-i3926-rpc-call-5b279e0 _ZN4core3ptr136drop_in_place$LT$net_utils..tcp..client..$LT$impl$u20$net_utils..tcp..asynchronous..Stream$GT$..connect..$u7b$$u7b$closure$u7d$$u7d$$GT$17habca4012193331fcE
+0x5b9fda0 linked-elsewhere site 0x4d5458a e812b8e400 in 0x4d54540 registered alloc dependency:rust-alloc RE-008-node115-state-row-order _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hc5ff451cde84cf86E
+section: linked-elsewhere negative case: a probe-only crate name with no <crate>/src/ path in the image
+0x57e22a0 messages rejected: linked.tsv row 0x57e22a0 does not hold
+
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write   (snapshot 2026-12-23 ~11:00 UTC, main 1f0bc1d972)
+base-instance 8 7815
+caller-only 62 50572
+callers-elsewhere 17 11882
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 59 39471
+lead-library 20 32085
+library-instance 32 44382
+linked-elsewhere 3 2918
+other-source 15 93327
+owner-table 3 1690
+pool-literal 2 5726
+registered 720 319901
+source-path 28 161255
+type-strings 1 10812
+functions 973 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/total.py --write   (catalogue byte-coverage.json of main 1f0bc1d972)
+emulated-entry 1 3397 compared 0 raw 0
+not-counted base-instance 8 7815 compared 0 raw 0
+not-counted caller-only 11 8989 compared 0 raw 0
+not-counted callers-elsewhere 17 11882 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 59 39471 compared 0 raw 0
+not-counted lead-library 20 32085 compared 0 raw 0
+not-counted library-instance 32 44382 compared 0 raw 0
+not-counted linked-elsewhere 3 2918 compared 0 raw 0
+not-counted other-source 15 93327 compared 0 raw 0
+not-counted owner-table 3 1690 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 51 41583 compared 0 raw 0
+registered 720 319901 compared 716 raw 179
+source-path 28 161255 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 803 542674 compared 716 raw 179 normalized 537
+summary matches
+control foreign caller rejected
+
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
+base-instance 8 7815
+caller-only 62 50572
+callers-elsewhere 17 11882
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 59 39471
+lead-library 20 32085
+library-instance 32 44382
+linked-elsewhere 3 2918
+other-source 15 93327
+owner-table 3 1690
+pool-literal 2 5726
+registered 720 319901
+source-path 28 161255
+type-strings 1 10812
+functions 973 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+variant names ConsensusError 0x25fbb90 46/46 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError fields 0x25fbb90 15/19 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError 0x2e30d40 46/46 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x2e30d40 19/19 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x595f650 5/19 registered callers 0x4febca0,0x5105730
+variant names ConsensusError 0x5a2c270 46/46 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError fields 0x5a2c270 19/19 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
+variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
+variant names ConsensusError 0x5a758f0 13/46 registered callers 0x5106050
+variant names ConsensusError fields 0x5a758f0 19/19 registered callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 0 registered elsewhere 20 registered consensus 0
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control pool literals withheld rejected
+exit 0
+
+== 2026-12-23 ~12:10 UTC main bfe5eff31f: inventory.py --write && total.py --write
+base-instance 7 7049
+caller-only 54 46414
+callers-elsewhere 16 11093
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 50 32893
+lead-library 20 32085
+library-instance 28 39950
+linked-elsewhere 2 2553
+other-source 15 93327
+owner-table 3 1690
+pool-literal 2 5726
+registered 723 326130
+source-path 28 161255
+type-strings 1 10812
+functions 952 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+emulated-entry 1 3397 compared 0 raw 0
+not-counted base-instance 7 7049 compared 0 raw 0
+not-counted caller-only 8 7878 compared 0 raw 0
+not-counted callers-elsewhere 16 11093 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 50 32893 compared 0 raw 0
+not-counted lead-library 20 32085 compared 0 raw 0
+not-counted library-instance 28 39950 compared 0 raw 0
+not-counted linked-elsewhere 2 2553 compared 0 raw 0
+not-counted other-source 15 93327 compared 0 raw 0
+not-counted owner-table 3 1690 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 46 38536 compared 0 raw 0
+registered 723 326130 compared 719 raw 180
+source-path 28 161255 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 801 545856 compared 719 raw 180 normalized 539
+summary matches
+control foreign caller rejected
+exit 0
+
+command (2026-12-23 ~13:50 UTC, main d607645491): python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write
+base-instance 7 7049
+caller-only 53 46169
+callers-elsewhere 14 9806
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 43 29883
+lead-library 20 32085
+library-instance 25 38825
+linked-elsewhere 2 2553
+other-source 15 93327
+owner-table 2 1546
+pool-literal 2 5726
+registered 717 327447
+source-path 28 161255
+type-strings 1 10812
+functions 932 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/total.py --write ; python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/total.py
+emulated-entry 1 3397 compared 0 raw 0
+not-counted base-instance 7 7049 compared 0 raw 0
+not-counted caller-only 7 6431 compared 0 raw 0
+not-counted callers-elsewhere 14 9806 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 43 29883 compared 0 raw 0
+not-counted lead-library 20 32085 compared 0 raw 0
+not-counted library-instance 25 38825 compared 0 raw 0
+not-counted linked-elsewhere 2 2553 compared 0 raw 0
+not-counted other-source 15 93327 compared 0 raw 0
+not-counted owner-table 2 1546 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 46 39738 compared 0 raw 0
+registered 717 327447 compared 715 raw 180
+source-path 28 161255 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 795 548375 compared 715 raw 180 normalized 535
+summary matches
+control foreign caller rejected
+
+== 2026-12-23 ~15:00 UTC: ancestors-elsewhere rule (callers walked 5 levels) ==
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write
+ancestors-elsewhere 33 20877
+base-instance 7 7049
+caller-only 53 46169
+callers-elsewhere 14 9806
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 10 9006
+lead-library 20 32085
+library-instance 25 38825
+linked-elsewhere 2 2553
+other-source 15 93327
+owner-table 2 1546
+pool-literal 2 5726
+registered 717 327447
+source-path 28 161255
+type-strings 1 10812
+functions 932 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test   (controls only)
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control consensus ancestor of a far lead rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control pool literals withheld rejected
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/total.py --write
+counted 795 548375 compared 715 raw 180 normalized 535
+summary matches
+control foreign caller rejected
+
+== std-inlined section (2026-12-23 ~16:45 UTC, snapshot of the live registry at origin/main 84b3915bfa) ==
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --write
+ancestors-elsewhere 30 19108
+base-instance 7 7049
+caller-only 52 45686
+callers-elsewhere 15 10399
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 10 9006
+lead-library 16 30567
+library-instance 18 29532
+linked-elsewhere 2 2553
+other-source 15 93327
+owner-table 2 1546
+pool-literal 2 5726
+registered 717 327447
+source-path 28 161255
+std-inlined 1 5417
+type-strings 1 10812
+functions 919 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --self-test
+ancestors-elsewhere 30 19108
+base-instance 7 7049
+caller-only 52 45686
+callers-elsewhere 15 10399
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 10 9006
+lead-library 16 30567
+library-instance 18 29532
+linked-elsewhere 2 2553
+other-source 15 93327
+owner-table 2 1546
+pool-literal 2 5726
+registered 717 327447
+source-path 28 161255
+std-inlined 1 5417
+type-strings 1 10812
+functions 919 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+variant names ConsensusError 0x25fbb90 46/46 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError fields 0x25fbb90 15/19 registered callers 0x25ed1c0,0x25eeb10,0x2e21840
+variant names ConsensusError 0x2e30d40 46/46 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x2e30d40 19/19 registered callers 0x2e1b6b0
+variant names ConsensusError fields 0x595f650 5/19 registered callers 0x4febca0,0x5105730
+variant names ConsensusError 0x5a2c270 46/46 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError fields 0x5a2c270 19/19 registered callers 0x564a710,0x5a8a880
+variant names ConsensusError 0x5a72eb0 46/46 type-strings callers 0x59f6ce0
+variant names ConsensusError fields 0x5a72eb0 15/19 type-strings callers 0x59f6ce0
+variant names ConsensusError 0x5a758f0 13/46 registered callers 0x5106050
+variant names ConsensusError fields 0x5a758f0 19/19 registered callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 0 registered elsewhere 21 registered consensus 0
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control consensus ancestor of a far lead rejected
+control std-inlined row with fewer consensus callees rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control pool literals withheld rejected
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/inventory.py --std-rows
+ancestors-elsewhere 30 19108
+base-instance 7 7049
+caller-only 52 45686
+callers-elsewhere 15 10399
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 10 9006
+lead-library 16 30567
+library-instance 18 29532
+linked-elsewhere 2 2553
+other-source 15 93327
+owner-table 2 1546
+pool-literal 2 5726
+registered 717 327447
+source-path 28 161255
+std-inlined 1 5417
+type-strings 1 10812
+functions 919 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+0x1835d70 0x1836002 library-instance consensus_callees 0 sysroot_only False callers 0x1a4cce0 callees 
+0x2317b10 0x2317dae library-instance consensus_callees 1 sysroot_only True callers 0x2af77f0 callees 0x2e11140
+0x2352bb0 0x23532e2 library-instance consensus_callees 0 sysroot_only True callers 0x28ad910 callees 
+0x28b1ab0 0x28b2f10 library-instance consensus_callees 1 sysroot_only True callers 0x2cc00c0 callees 0x28aa050
+0x29eeed0 0x29ef000 library-instance consensus_callees 0 sysroot_only False callers 0x29f7280,0x29f7780 callees 
+0x2cc00c0 0x2cc02cd library-instance consensus_callees 0 sysroot_only True callers 0x2e098e0 callees 
+0x2e08b90 0x2e098d2 library-instance consensus_callees 2 sysroot_only True callers 0x2e098e0 callees 0x2786a20,0x2e08750
+0x2e13ea0 0x2e153c9 std-inlined consensus_callees 9 sysroot_only True callers 0x2af77f0,0x2e098e0,0x2e112f0,0x2e157c0 callees 0x24cdad0,0x27863b0,0x2df9a70,0x2e08750,0x2e153d0,0x2e20b00,0x2e30040,0x2e30150,0x595e5c0
+0x2e32e60 0x2e332cd library-instance consensus_callees 1 sysroot_only True callers 0x2e07a00,0x2e1da10 callees 0x2e30150
+0x480e170 0x480e41e library-instance consensus_callees 1 sysroot_only False callers 0x4951b60 callees 0x595a500
+0x4da74b0 0x4da774f library-instance consensus_callees 0 sysroot_only True callers 0x5a7e540 callees 
+0x4efb270 0x4efb81a library-instance consensus_callees 0 sysroot_only False callers 0x4ef8240 callees 
+0x4faffd0 0x4fb03c5 library-instance consensus_callees 0 sysroot_only True callers 0x2e157c0 callees 
+0x514ef40 0x51506d0 library-instance consensus_callees 0 sysroot_only True callers 0x4de2150 callees 
+0x57bbd90 0x57bbfcf library-instance consensus_callees 0 sysroot_only True callers 0x2e098e0 callees 
+0x57d4af0 0x57d557c library-instance consensus_callees 0 sysroot_only True callers 0x57f1d60 callees 
+0x57e71b0 0x57e73c6 library-instance consensus_callees 0 sysroot_only True callers 0x4dfe6d0 callees 
+0x5862980 0x5862cda library-instance consensus_callees 3 sysroot_only False callers 0x5a79730 callees 0x594bfe0,0x59539d0,0x59572b0
+0x5ba6950 0x5ba6e47 library-instance consensus_callees 0 sysroot_only True callers 0x4e2a3c0,0x4e2bbb0 callees 
+command: python3 -B research/work-items/RE-008-node115-consensus-owned-inventory/total.py --write
+emulated-entry 1 3397 compared 0 raw 0
+not-counted ancestors-elsewhere 30 19108 compared 0 raw 0
+not-counted base-instance 7 7049 compared 0 raw 0
+not-counted caller-only 7 6431 compared 0 raw 0
+not-counted callers-elsewhere 15 10399 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 10 9006 compared 0 raw 0
+not-counted lead-library 16 30567 compared 0 raw 0
+not-counted library-instance 18 29532 compared 0 raw 0
+not-counted linked-elsewhere 2 2553 compared 0 raw 0
+not-counted other-source 15 93327 compared 0 raw 0
+not-counted owner-table 2 1546 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 45 39255 compared 0 raw 0
+registered 717 327447 compared 715 raw 180
+source-path 28 161255 compared 0 raw 0
+std-inlined 1 5417 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 795 553309 compared 715 raw 180 normalized 535
+summary matches
+control foreign caller rejected
+
+== 2026-12-24 ~12:20 UTC, snapshot of the live registry at origin/main 57e7f24b09: inventory.py --write && total.py --write ==
+$ python3 inventory.py --write
+ancestors-elsewhere 24 16328
+base-instance 7 7049
+caller-only 45 40237
+callers-elsewhere 15 11558
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 10 9006
+lead-library 15 29003
+library-instance 14 25365
+linked-elsewhere 1 2298
+other-source 14 91612
+owner-table 2 1546
+pool-literal 2 5726
+registered 731 341147
+source-path 28 161255
+std-inlined 1 5417
+type-strings 1 10812
+functions 913 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+$ python3 total.py --write
+emulated-entry 1 3397 compared 0 raw 0
+not-counted ancestors-elsewhere 24 16328 compared 0 raw 0
+not-counted base-instance 7 7049 compared 0 raw 0
+not-counted caller-only 5 4816 compared 0 raw 0
+not-counted callers-elsewhere 15 11558 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 10 9006 compared 0 raw 0
+not-counted lead-library 15 29003 compared 0 raw 0
+not-counted library-instance 14 25365 compared 0 raw 0
+not-counted linked-elsewhere 1 2298 compared 0 raw 0
+not-counted other-source 14 91612 compared 0 raw 0
+not-counted owner-table 2 1546 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 40 35421 compared 0 raw 0
+registered 731 341147 compared 725 raw 180
+source-path 28 161255 compared 0 raw 0
+std-inlined 1 5417 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 804 563175 compared 725 raw 180 normalized 545
+summary matches
+control foreign caller rejected
+
+== 2026-12-24 ~23:00 UTC, snapshot of the live registry at origin/main ff11645bf7: inventory.py --write, --self-test, total.py --write, --std-rows ==
+$ python3 -B inventory.py --write ; python3 -B inventory.py --self-test | tail -16 ; python3 -B total.py --write
+ancestors-elsewhere 18 13863
+base-instance 5 5499
+caller-only 40 38069
+callers-elsewhere 14 10677
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 8 7756
+lead-library 13 26650
+library-instance 13 21971
+linked-elsewhere 1 2298
+other-source 12 88768
+owner-table 2 1546
+pool-literal 2 5726
+registered 742 357953
+source-path 19 145502
+std-inlined 2 8811
+type-strings 1 10812
+functions 895 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+===
+variant names ConsensusError 0x5a758f0 13/46 registered callers 0x5106050
+variant names ConsensusError fields 0x5a758f0 19/19 registered callers 0x5106050
+generic 0x14c37f0 callers 96 undecided rows 0 registered elsewhere 21 registered consensus 0
+control dropped window rejected
+control window registered elsewhere rejected
+control caller outside consensus rejected
+control generic helper withheld rejected
+control variant names withheld rejected
+control consensus caller of inlined row rejected
+control lead caller unregistered rejected
+control consensus ancestor of a far lead rejected
+control std-inlined row with fewer consensus callees rejected
+control owner table withheld rejected
+control emulation list withheld rejected
+control linked table withheld rejected
+control pool literals withheld rejected
+===
+emulated-entry 1 3397 compared 0 raw 0
+not-counted ancestors-elsewhere 18 13863 compared 0 raw 0
+not-counted base-instance 5 5499 compared 0 raw 0
+not-counted caller-only 4 4422 compared 0 raw 0
+not-counted callers-elsewhere 14 10677 compared 0 raw 0
+not-counted inlined-into-other 2 32736 compared 0 raw 0
+not-counted lead 8 7756 compared 0 raw 0
+not-counted lead-library 13 26650 compared 0 raw 0
+not-counted library-instance 13 21971 compared 0 raw 0
+not-counted linked-elsewhere 1 2298 compared 0 raw 0
+not-counted other-source 12 88768 compared 0 raw 0
+not-counted owner-table 2 1546 compared 0 raw 0
+pool-literal 2 5726 compared 0 raw 0
+private-callee 36 33647 compared 0 raw 0
+registered 742 357953 compared 740 raw 180
+source-path 19 145502 compared 0 raw 0
+std-inlined 2 8811 compared 0 raw 0
+type-strings 1 10812 compared 0 raw 0
+counted 803 565848 compared 740 raw 180 normalized 560
+summary matches
+control foreign caller rejected
+$ python3 -B inventory.py --std-rows
+ancestors-elsewhere 18 13863
+base-instance 5 5499
+caller-only 40 38069
+callers-elsewhere 14 10677
+emulated-entry 1 3397
+inlined-into-other 2 32736
+lead 8 7756
+lead-library 13 26650
+library-instance 13 21971
+linked-elsewhere 1 2298
+other-source 12 88768
+owner-table 2 1546
+pool-literal 2 5726
+registered 742 357953
+source-path 19 145502
+std-inlined 2 8811
+type-strings 1 10812
+functions 895 inventory matches
+registered since the snapshot: consensus 0 elsewhere 0
+consensus windows no longer registered to consensus: 0
+0x2317b10 0x2317dae library-instance consensus_callees 1 sysroot_only True callers 0x2af77f0 callees 0x2e11140
+0x28b1ab0 0x28b2f10 library-instance consensus_callees 1 sysroot_only True callers 0x2cc00c0 callees 0x28aa050
+0x29eeed0 0x29ef000 library-instance consensus_callees 0 sysroot_only False callers 0x29f7280,0x29f7780 callees 
+0x2cc00c0 0x2cc02cd library-instance consensus_callees 0 sysroot_only True callers 0x2e098e0 callees 
+0x2e08b90 0x2e098d2 std-inlined consensus_callees 3 sysroot_only True callers 0x2e098e0 callees 0x2786a20,0x2e08750,0x2e112f0
+0x2e13ea0 0x2e153c9 std-inlined consensus_callees 9 sysroot_only True callers 0x2af77f0,0x2e098e0,0x2e112f0,0x2e157c0 callees 0x24cdad0,0x27863b0,0x2df9a70,0x2e08750,0x2e153d0,0x2e20b00,0x2e30040,0x2e30150,0x595e5c0
+0x480e170 0x480e41e library-instance consensus_callees 1 sysroot_only False callers 0x4951b60 callees 0x595a500
+0x4da74b0 0x4da774f library-instance consensus_callees 0 sysroot_only True callers 0x5a7e540 callees 
+0x4efb270 0x4efb81a library-instance consensus_callees 0 sysroot_only False callers 0x4ef8240 callees 
+0x4faffd0 0x4fb03c5 library-instance consensus_callees 0 sysroot_only True callers 0x2e157c0 callees 
+0x514ef40 0x51506d0 library-instance consensus_callees 0 sysroot_only True callers 0x4de2150 callees 
+0x57bbd90 0x57bbfcf library-instance consensus_callees 0 sysroot_only True callers 0x2e098e0 callees 
+0x57d4af0 0x57d557c library-instance consensus_callees 0 sysroot_only True callers 0x57f1d60 callees 
+0x5862980 0x5862cda library-instance consensus_callees 3 sysroot_only False callers 0x5a79730 callees 0x594bfe0,0x59539d0,0x59572b0
+0x5ba6950 0x5ba6e47 library-instance consensus_callees 0 sysroot_only True callers 0x4e2a3c0,0x4e2bbb0 callees 

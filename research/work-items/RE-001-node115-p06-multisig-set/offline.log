@@ -1,0 +1,68 @@
+$ diff research/work-items/RE-001-node115-alt-l1map-insert/src/l1_map.rs research/work-items/RE-001-node115-p06-multisig-set/src/l1_map.rs
+97a98
+>     #[inline]
+110a112,113
+>     // RE-001-node115-p06-address-map-remove: #115 0x3bf12b0 has this body inlined.
+>     #[inline]
+122a126
+>     #[inline]
+193c197
+<     #[inline(always)]
+---
+>     #[inline]
+195,198c199
+<         match self.insert_entry(value) {
+<             OccupiedEntry::Small { map, idx } => row_value(map, idx),
+<             OccupiedEntry::Large(entry) => entry.into_mut(),
+<         }
+---
+>         self.insert_entry(value).into_mut()
+201c202
+<     #[inline(always)]
+---
+>     #[inline]
+203,205c204,209
+<         if let Self::Small { map, idx, key } = self {
+<             map.insert(idx, (key, value));
+<             return OccupiedEntry::Small { map, idx };
+---
+>         match self {
+>             Self::Small { map, idx, key } => {
+>                 map.insert(idx, (key, value));
+>                 OccupiedEntry::Small { map, idx }
+>             }
+>             Self::Large(entry) => { let mut occ = entry.insert_entry(value); let _ = occ.get_mut(); OccupiedEntry::Large(occ) }
+207,208d210
+<         let Self::Large(entry) = self else { unreachable!() };
+<         OccupiedEntry::Large(entry.insert_entry(value))
+$ bash research/work-items/RE-001-node115-p06-multisig-set/build.sh $TMPDIR/mso2
+    Finished `release` profile [optimized] target(s) in 22.12s
+147
+$ python3 -B research/work-items/RE-001-node115-p06-multisig-set/tools/packet.py research/work-items/RE-001-node115-p06-multisig-set --write --objects $TMPDIR/mso2/objects --lib $TMPDIR/mso2/lib
+objects 147 functions 546; free FDEs 1; hits 1 / 1749 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+wrote 1 windows; superseded 0 ; matched but not taken: []
+$ python3 -B research/work-items/RE-001-node115-p06-multisig-set/tools/packet.py research/work-items/RE-001-node115-p06-multisig-set --rebuild --objects $TMPDIR/mso2/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-001-node115-p06-multisig-set/tools/packet.py research/work-items/RE-001-node115-p06-multisig-set --check 
+    1 functions   1749 bytes  exchange: set (BTreeMap<Address, ()>, u64) for a state::Address in an L1Map<Address, (BTreeMap<Address, ()>, u64)> after 1 <= threshold <= len (Error tag 0x122) and len <= 10 (tag 0x126); called through GOT slot 0x64e7f18
+check: 1 functions, 1749 bytes, 1657 raw-equal, 0 differences outside 24 relocation fields
+operands: {'registered': 7, 'equal': 15, 'location': 2} ; controls: 99 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ python3 -B research/work-items/RE-001-node115-p06-multisig-set/tools/xrefs.py
+R_X86_64_RELATIVE slots with addend 0x3bf1740: ['0x64e7f18']
+call [rip+disp32] sites through those slots: ['0x2c785c0', '0x5610f10', '0x56119a0']
+direct call/jmp rel32 sites to 0x3bf1740: []
+
+Source-form search (scratch builds with the same lib.rs and build.sh; compiled length / raw-equal bytes against 0x3bf1740,
+counted by a plain byte compare of the compiled symbol with the node bytes):
+  original alt-l1map-insert VacantEntry::insert / insert_entry, inline on L1Map insert/entry  : 1749 / 1547 (value copied after the key writes)
+  match-bodied insert_entry, original match-on-result insert                                : 1717 / 732
+  match insert_entry; insert = insert_entry(value).into_mut() under inline(always)          : 1749 / 1605 (frame 0x128 vs 0x108, key tail stored first)
+  same, plain inline on VacantEntry::insert                                                  : 1749 / 1615 (frame 0x128 only)
+  + Large arm via let occ / addr_of!(occ) / separate large_insert fn / fn-pointer call       : frame 0x128 (no change)
+  + Large arm 'let mut occ = entry.insert_entry(value); let _ = occ.get_mut(); Large(occ)'    : 1749 / 1644 (frame 0x108; key tail stored first)
+  + plain inline on VacantEntry::insert_entry as well (this packet)                          : 1749 / 1657, no instruction difference
+Cause of the 0x128 frame (from --emit=mir and -print-before=codegenprepare of the earlier forms): GVN turned the btree
+OccupiedEntry temporary into a copy and dropped its StorageLive/StorageDead, so the inliner gave the 32-byte sret slot
+and the value copy lifetimes over both vacant arms. The get_mut borrow keeps the temporary out of GVN, so its storage
+markers stay in the Large arm and the slot is shared with the Small (key, value) tuple as in #115.

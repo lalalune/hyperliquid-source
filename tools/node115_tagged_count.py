@@ -34,6 +34,8 @@ def verify(data=None):
         raise ValueError('Window count changed')
     seen = set()
     for row in record['windows']:
+        if row['body_sha256'] != record['body_sha256']:
+            raise ValueError('Window body reference changed')
         key = (row['start'], row['end'])
         if key in seen:
             raise ValueError('Window census repeats a function')

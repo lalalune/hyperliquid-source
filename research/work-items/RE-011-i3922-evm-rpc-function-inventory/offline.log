@@ -1,85 +1,102 @@
-$ git rev-parse HEAD
-25bb38caa737df9ccfa3ac4ef88a4233ef470e3c
+$ git rev-parse origin/main  (working tree: origin/main plus this commit)
+ad09483ebf257d462224e00d1cf76c1eee5067f3
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 156,
-   "bytes": 180187,
-   "compared": 156,
-   "raw_equal": 10,
-   "compared_bytes": 180187
+   "functions": 180,
+   "bytes": 223509,
+   "compared": 178,
+   "raw_equal": 13,
+   "compared_bytes": 219126
+  },
+  "B closure-body": {
+   "functions": 2,
+   "bytes": 15472,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
   },
   "B own-location": {
-   "functions": 15,
-   "bytes": 82642,
+   "functions": 7,
+   "bytes": 53978,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 18,
-   "bytes": 7430,
+   "functions": 1,
+   "bytes": 1174,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C typed-callee": {
+   "functions": 2,
+   "bytes": 3681,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-evm-rpc-callers": {
-   "functions": 29,
-   "bytes": 56129,
+   "functions": 5,
+   "bytes": 30720,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-evm-rpc-callers": {
-   "functions": 4,
-   "bytes": 5776,
+   "functions": 1,
+   "bytes": 640,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 189,
-  "bytes": 270259,
-  "compared": 156,
-  "raw_equal": 10,
-  "normalized_only": 146,
-  "compared_bytes": 180187
+  "functions": 192,
+  "bytes": 297814,
+  "compared": 178,
+  "raw_equal": 13,
+  "normalized_only": 165,
+  "compared_bytes": 219126
  }
 }
 $ python3 verify.py
 {
- "rows": 222,
+ "rows": 198,
  "counted": {
-  "functions": 189,
-  "bytes": 270259
+  "functions": 192,
+  "bytes": 297814
  },
  "failures": [],
  "failure_count": 0,
  "negative_controls": {
   "drop_one_B_seed_breaks_C": true,
-  "shift_C_start_rejected": true
+  "shift_C_start_rejected": true,
+  "closure_wrong_shim_rejected": true,
+  "closure_wrong_origin_rejected": true,
+  "typed_wrong_callee_rejected": true,
+  "typed_unlisted_rejected": true
  }
 }
 $ python3 checks.py
-closure FDEs 48 {'A': 33, 'B': 15}
+closure FDEs 48 {'A': 41, 'B': 7}
 reachability classes against this inventory
-  29 ('evm_rpc-referrers-only', 'A')
-  15 ('evm_rpc-referrers-only', 'C')
-  98 ('evm_rpc-referrers-only', 'not listed')
+  33 ('evm_rpc-referrers-only', 'A')
+  109 ('evm_rpc-referrers-only', 'not listed')
   1 ('evm_rpc-referrers-only', 'open')
-  33 ('evm_rpc-source', 'A')
-  15 ('evm_rpc-source', 'B')
+  41 ('evm_rpc-source', 'A')
+  7 ('evm_rpc-source', 'B')
   1 ('method-registration', 'A')
-  11 ('names-other-source', 'A')
-  29 ('names-other-source', 'library')
-  725 ('names-other-source', 'not listed')
+  16 ('names-other-source', 'A')
+  5 ('names-other-source', 'library')
+  744 ('names-other-source', 'not listed')
   21 ('params-object-visitor', 'A')
-  57 ('unattributed', 'A')
+  64 ('unattributed', 'A')
+  2 ('unattributed', 'B')
   3 ('unattributed', 'C')
-  2867 ('unattributed', 'not listed')
-  3 ('unattributed', 'open')
+  2861 ('unattributed', 'not listed')
 counted rows not reached only through evm_rpc roots 4 2058
 A windows whose owners.tsv proved owner is not evm-rpc 16 2506
   16 2506 ('sysroot:core', 'drop-slot')

@@ -1,0 +1,56 @@
+RE-010 #3919 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0xd87d80 [0x2c80670,0x2c80a3d) 973B 4d3c4952b9d5e9d0cf88f08a64914d3dcc6a6cb100680781629a393bee76dc96
+FDE 0xed0598 [0x4556410,0x4556544) 308B 3d150ceb58b41495a86136ef7c0f8b007889d82daeae6284c6916d39c8408fce
+2c80713 mov qword ptr [rsp + 0x20], rax
+2c80718 mov r12, qword ptr [rbp + 0x6c8]
+2c80725 jno 0x2c80774
+2c80774 lea rdi, [rbp + 0x6c8]
+2c8077b lea rsi, [rsp + 0x20]
+2c80780 call 0x4556410
+2c80785 test al, 1
+2c80787 jne 0x2c809c5
+2c8078d cmp rdx, qword ptr [rbp + 0x6e0]
+2c80794 jae 0x2c809c5
+2c8079a add rdx, qword ptr [rbp + 0x6d8]
+2c807a1 xor eax, eax
+2c807a3 cmp rdx, r12
+2c807a6 cmovae rax, r12
+2c807aa sub rdx, rax
+2c807ad mov rax, qword ptr [rbp + 0x6d0]
+2c807b4 imul rcx, rdx, 0xb8
+2c807bb add rax, rcx
+2c807be add rax, 8
+2c807c2 mov r12, qword ptr [rbp + 0x38]
+2c807c6 mov rcx, r12
+2c807c9 inc rcx
+2c807cc mov rdx, 0xffffffffffffffff
+2c807d3 cmove rcx, rdx
+2c807d7 mov qword ptr [rbp + 0x38], rcx
+2c807db mov rbp, qword ptr [r13 + 8]
+2c807df movsd xmm0, qword ptr [rsp]
+2c807e4 addsd xmm0, qword ptr [rip - 0x2827a24]
+2c807ec mov rax, qword ptr [rax + 0x10]
+2c809c5 mov rdi, qword ptr [rsp + 8]
+2c809ca mov qword ptr [rdi], 2
+4556443 mov r10, qword ptr [rcx]
+4556446 mov rdi, qword ptr [rsi]
+4556449 cmp r10, rdi
+455644c seta al
+455644f sbb al, 0
+4556451 movzx eax, al
+4556454 test al, al
+4556456 je 0x455652c
+4556487 cmova rsi, rax
+4556507 cmova rdi, r8
+455652c ret
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+search 310 bytes d98cc3b09ecdc0329faef2977ca7e723d89c9202b48baf4229a01573fc46362e raw_equal False
+matched CFG pairs 88
+rejected condition 0x4556456
+rejected instruction 0x4556487

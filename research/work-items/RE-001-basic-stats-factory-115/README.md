@@ -89,9 +89,12 @@ Node #115 binary `work/hl-node-115.bin`, SHA-256
   `PatternEntry` is 0x70 bytes with the name in SSO and the
   second length copy 15 at +0x28; the `FactoryEntry` is 0x30
   bytes with the manager at +0x20 and the creator at +0x28.
-- Ctor `0x6071a00`: shard bits are 3 when
-  `hardware_concurrency <= 8` (the `0x607187c` default), else the
-  smallest bits >= 4 with `2**bits >= hw`; shard block size is
+- Ctor `0x6071a00`: in `0x60716fc..0x6071713`, 32-bit `%eax` from
+  `hardware_concurrency()` is compared as signed `int32`: shard bits
+  are 3 when `int32(%eax) <= 8` (including `0x80000000..0xffffffff`,
+  the `0x607187c` default), else the smallest bits in `4..30` with
+  `2**bits >= int32(%eax)` for `9..0x40000000` (and non-terminating
+  32-bit `shl`/`jl` for `0x40000001..0x7fffffff`); shard block size is
   `count * 0xce40 + 0x40`; the `"StatisticsOptions"` record is
   `{name, obj+0x28, 0x6506200}`.
 - Matcher: helper `0x61f8430` + sub-matcher `0x61f8280` (modes 2
@@ -140,3 +143,18 @@ This packet was built on a VM with no cargo/rustc, no
 git-lfs and no Ghidra/Java. `make verify` / `make test` /
 `make catalogue-check` were not run here; the packet's own
 `verify.py` and the model tests are the checks that were run.
+
+## Correction: counted release and prefix sum
+
+- `excerpts/stats_dtor.txt`: `6070f3a: mov 0x30(%r13),%rbx` loads the `+0x30`
+  control; `6070f4b`..`6070f58` compare its counts with `0x100000001`;
+  `6071008: movq $0x0,0x8(%rbx)` zeroes both before the calls at `6071010`
+  (dispose) and `6071019` (destroy). Otherwise `6070f71`..`6070f77` drop the
+  use count and `6071032: call 5d35070` runs for the last owner.
+- `0x5d35070` itself is excerpted in
+  `RE-001-registry-find-sibling-115/excerpts/shared_release.txt`: dispose at
+  `5d3507b`, weak-count reload at `5d3508a`, destroy only when it was 1.
+- `excerpts/match_helper.txt`: `61f8469: add %rdx,%rax` / `61f846c: cmp
+  %rax,%r8` wraps the prefix offset sum at qword width.
+- `CountedPtr.release()`, `StatisticsImpl.destroy()` and
+  `PatternEntry._helper()` in `tools/basic_stats_factory_115.py` now match.

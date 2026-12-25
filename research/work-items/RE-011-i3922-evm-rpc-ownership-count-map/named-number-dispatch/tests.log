@@ -1,0 +1,32 @@
+before
+running 5 tests
+test index_is_decoded_before_the_read ... ok
+test named_number_rejections ... ok
+test named_number_visitors ... FAILED
+test named_tags_and_pending ... ok
+test missing_height_replies_the_interpreted_error ... ok
+
+failures:
+
+---- named_number_visitors stdout ----
+
+thread 'named_number_visitors' (24575) panicked at tests/block_number_siblings_115.rs:135:13:
+assertion `left == right` failed: eth_getBlockTransactionCountByNumber latest
+  left: "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32602,\"message\":\"Invalid params\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x1\"}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    named_number_visitors
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+after
+running 5 tests
+test named_number_rejections ... ok
+test index_is_decoded_before_the_read ... ok
+test named_number_visitors ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test named_tags_and_pending ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

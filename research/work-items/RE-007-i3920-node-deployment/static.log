@@ -1,0 +1,148 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0x79dd60[27] = 3
+0x79dd60[68] = 3
+0x79b6e0[68] +0x2f2a40e -> 0x36c5aee
+0x609f00[68] +0x25d1224 -> 0x2bdb124
+0x5fe5ac[0] +0x2349ab5 -> 0x2948061
+0x5fe5ac[1] +0x2349ab5 -> 0x2948061
+0x5fe5ac[7] +0x2349b6e -> 0x294811a
+0x5fe5f4[9] +0x234a45b -> 0x2948a4f
+0x60aeac[9] +0x264dae6 -> 0x2c58992
+0x60ae6c[9] +0x264ccdb -> 0x2c57b47
+
+FDE [0x36c5a80,0x36c5af8) 120 bytes sha256 ff2425f8ca5af9c83458a10b370ab8e33e51ace100def4bced5c7c38f5e5d86c
+0x36c5aee 4883c708                 add rdi, 8
+0x36c5af2 ff25a834e202             jmp qword ptr [rip + 0x2e234a8] -> 0x64e8fa0 -> 0x37bdec0
+
+FDE [0x37bdec0,0x37bdf60) 160 bytes sha256 2b653307f9c07ecc0b784067cc7a7bf4e71f082ce67aac832aa7e0e94ba14a24
+0x37bdec3 b801000000               mov eax, 1
+0x37bdec8 8d51fd                   lea edx, [rcx - 3]
+0x37bdecb 83fa0e                   cmp edx, 0xe
+0x37bdece 7301                     jae 0x37bded1
+0x37bded0 c3                       ret
+0x37bded1 83f902                   cmp ecx, 2
+0x37bded4 72fa                     jb 0x37bded0
+
+FDE [0x2bda7c0,0x2bdb225) 2661 bytes sha256 46572e355e115ded3e73530df8fb202c0687fc9b0de6450b913f941cea6fadc9
+0x2bdb124 4983c708                 add r15, 8
+0x2bdb131 4c89f9                   mov rcx, r15
+0x2bdb134 e847150400               call 0x2c1c680
+
+FDE [0x2c1c680,0x2c1cbc9) 1353 bytes sha256 f913229d93630e8d2eae5677b84956dbb8b6ee8ac1a44b7630e41645181d4081
+0x2c1c6a2 e8c9e4e6ff               call 0x2a8ab70
+0x2c1c736 498daea03c0000           lea rbp, [r14 + 0x3ca0]
+0x2c1c795 498b86780b0000           mov rax, qword ptr [r14 + 0xb78]
+0x2c1c916 66c740102001             mov word ptr [rax + 0x10], 0x120
+0x2c1c92f e8bcb6d2ff               call 0x2947ff0
+0x2c1c971 e83a390000               call 0x2c202b0
+0x2c1c9ac e8ff3c0000               call 0x2c206b0
+0x2c1c9c7 f3410f6f0424             movdqu xmm0, xmmword ptr [r12]
+0x2c1c9e1 e8fa9dd2ff               call 0x29467e0
+
+FDE [0x2947ff0,0x29486f9) 1801 bytes sha256 b611e9eef5fa7f3d35d3aea01c0e0517fcaf44d7308b7108143a79c9e655104a
+0x2948008 0fb60e                   movzx ecx, byte ptr [rsi]
+0x2948061 488b8e88000000           mov rcx, qword ptr [rsi + 0x88]
+0x2948068 4883f965                 cmp rcx, 0x65
+0x2948076 66c7035801               mov word ptr [rbx], 0x158
+0x294811a 4883c608                 add rsi, 8
+0x294812a e8b1ee3100               call 0x2c66fe0
+0x29482a5 ff15bde7b903             call qword ptr [rip + 0x3b9e7bd] -> 0x64e6a68 -> 0x446af70
+0x29482de 66c704245601             mov word ptr [rsp], 0x156
+0x29482ef 4f3bb42778030000         cmp r14, qword ptr [r15 + r12 + 0x378]
+0x294830d 49398708040000           cmp qword ptr [r15 + 0x408], rax
+0x29485a6 450fb6763d               movzx r14d, byte ptr [r14 + 0x3d]
+
+FDE [0x2c46270,0x2c472b3) 4163 bytes sha256 2c45c08b20245b4681803bdc3610d750cf15ec2b9a2e61cb968bc64f005d5ea7
+0x2c46dc4 4531c0                   xor r8d, r8d
+0x2c46dc7 ff156b0e8a03             call qword ptr [rip + 0x38a0e6b] -> 0x64e7c38 -> 0x38b3f90
+
+FDE [0x2c66fe0,0x2c672bd) 733 bytes sha256 ad52663ca7139c910b6492e48ae799a98468b8ea94dccfbe62a3ef24ed91c0d0
+0x2c66ff4 488b4218                 mov rax, qword ptr [rdx + 0x18]
+0x2c66ff8 483d11270000             cmp rax, 0x2711
+0x2c66ffe 720e                     jb 0x2c6700e
+0x2c67000 66c7035801               mov word ptr [rbx], 0x158
+0x2c670ff e85cf4ffff               call 0x2c66560
+0x2c6712a 493b4550                 cmp rax, qword ptr [r13 + 0x50]
+0x2c67130 66b8f800                 mov ax, 0xf8
+0x2c6720a 66b8f800                 mov ax, 0xf8
+
+FDE [0x2c66560,0x2c6672e) 462 bytes sha256 5134293b86343d4f9968d309cb44aa2ffea6239d66eecf40ddcb274bd09b9bb6
+0x2c66575 4983fe64                 cmp r14, 0x64
+0x2c66607 ff155b048803             call qword ptr [rip + 0x388045b] -> 0x64e6a68 -> 0x446af70
+0x2c6662c ff1586038803             call qword ptr [rip + 0x3880386] -> 0x64e69b8 -> 0x421a8b0
+0x2c6664c 66b85801                 mov ax, 0x158
+
+FDE [0x2c47660,0x2c4d2e9) 23689 bytes sha256 60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910
+0x2c4786b e870f70100               call 0x2c66fe0
+0x2c478ad b10e                     mov cl, 0xe
+0x2c49015 e846be85ff               call 0x24a4e60
+0x2c490a3 e8f85e0000               call 0x2c4efa0
+0x2c4912b e8d0b7ffff               call 0x2c44900
+
+FDE [0x4485840,0x448599f) 351 bytes sha256 cc2d83219efbad7aa8247f6dd3aa443e31470db398f9c33240ee74b6e26d4ab2
+0x4485863 4869c210270000           imul rax, rdx, 0x2710
+0x448588b 48c1e205                 shl rdx, 5
+0x448588f 4c8b741020               mov r14, qword ptr [rax + rdx + 0x20]
+0x44858b2 0f84b0000000             je 0x4485968
+0x4485968 31d2                     xor edx, edx
+0x448596a 31c0                     xor eax, eax
+0x448596c eb0d                     jmp 0x448597b
+0x448597b 4d85f6                   test r14, r14
+0x448597e 0f99c1                   setns cl
+0x4485983 20c8                     and al, cl
+
+FDE [0x2c0e9a0,0x2c0eddf) 1087 bytes sha256 01d5cdead70fc2b875b6cf100478d9dd63367b03c3ee1f594ae99612a3b0ef90
+0x2c0eca7 e8549ad3ff               call 0x2948700
+
+FDE [0x2c58950,0x2c58c62) 786 bytes sha256 3ea5260292da8611be13dd7ca9cfb415c5c34737fb4a93ed21eca52ea9a0c9a5
+0x2c58992 b820000000               mov eax, 0x20
+0x2c589a5 4c8b2c01                 mov r13, qword ptr [rcx + rax]
+
+FDE [0x2c57b00,0x2c57e81) 897 bytes sha256 627ab0aedb939c9bd57ab78570c8d940125cb2f4c004fb769623f1c3144e6675
+0x2c57b47 41bd20000000             mov r13d, 0x20
+0x2c57bcb 4b8b042c                 mov rax, qword ptr [r12 + r13]
+
+FDE [0x2948700,0x29491c7) 2759 bytes sha256 7ef4aa931346851ed8a07d10ab4346c70c1e26e2c2e8ae58862a6e0975bad28b
+0x2948a4f 4d8b7c2420               mov r15, qword ptr [r12 + 0x20]
+0x2948a54 4d3bbeb8000000           cmp r15, qword ptr [r14 + 0xb8]
+0x2948a5b 0f8301040000             jae 0x2948e62
+0x2948a66 4883fa65                 cmp rdx, 0x65
+0x2948a6a 0f8397010000             jae 0x2948c07
+0x2948a7a ff1548c6b903             call qword ptr [rip + 0x3b9c648] -> 0x64e50c8 -> 0x421e240
+0x2948aa3 e8d8fd3000               call 0x2c58880
+0x2948c0b 66c743105801             mov word ptr [rbx + 0x10], 0x158
+0x2948e62 66c74310fa00             mov word ptr [rbx + 0x10], 0xfa
+
+FDE [0x421e240,0x421e4dd) 669 bytes sha256 b7976704106b8fce879881cd3d97a05e5b601026561028a371a52ae34523f074
+0x421e251 66bb3b01                 mov bx, 0x13b
+0x421e274 ff15e66b2c02             call qword ptr [rip + 0x22c6be6] -> 0x64e4e60 -> 0x43099f0
+0x421e299 48c7442418e8030000       mov qword ptr [rsp + 0x18], 0x3e8
+0x421e4d4 66bba201                 mov bx, 0x1a2
+
+FDE [0x2c58880,0x2c58947) 199 bytes sha256 6e91696c5c36cdf286a26c2b6a29ea0f11edcea3b2f4230ee877be660f38658f
+0x2c5888d 4881f9a0860100           cmp rcx, 0x186a0
+0x2c58894 761c                     jbe 0x2c588b2
+0x2c58896 66c707ee00               mov word ptr [rdi], 0xee
+0x2c588b9 4c69c258010000           imul r8, rdx, 0x158
+0x2c588c0 4e8b8c0018010000         mov r9, qword ptr [rax + r8 + 0x118]
+0x2c588c8 4881fac3000000           cmp rdx, 0xc3
+0x2c588cf 7734                     ja 0x2c58905
+0x2c588d1 80be9a0b000003           cmp byte ptr [rsi + 0xb9a], 3
+0x2c588d8 752b                     jne 0x2c58905
+0x2c588da 4d85c9                   test r9, r9
+0x2c588dd 742b                     je 0x2c5890a
+0x2c588df 4939c9                   cmp r9, rcx
+0x2c588e2 7639                     jbe 0x2c5891d
+0x2c588e4 4885c9                   test rcx, rcx
+0x2c588e7 7521                     jne 0x2c5890a
+0x2c588e9 66c707ee00               mov word ptr [rdi], 0xee
+0x2c58905 4939c9                   cmp r9, rcx
+0x2c58908 7613                     jbe 0x2c5891d
+0x2c5890d 48898818010000           mov qword ptr [rax + 0x118], rcx
+0x2c58914 66c707a201               mov word ptr [rdi], 0x1a2
+0x2c5891d 66c707ee00               mov word ptr [rdi], 0xee
+rejected 0x2bdb134: 63030912 != 46253696
+rejected 0x2c66ff8: 'cmp rax, 0x12711' != 'cmp rax, 0x2711'
+rejected 0x2c588c8: 'cmp rdx, 0x100c3' != 'cmp rdx, 0xc3'
+rejected 0x2c5890d: 'mov qword ptr [rax + 0x10118], rcx' != 'mov qword ptr [rax + 0x118], rcx'
+PASS 16 FDEs (41890 bytes decoded), 100 selected instructions, 8 table entries, 2 class bytes, 4 controls

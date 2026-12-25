@@ -266,5 +266,29 @@ class FailExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             TOOL_MOD.fail("checked fact")
 
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = t.Image.__new__(t.Image)
+        img.data = bytes(0x100)
+        img.secs = []
+        img.mapped = [(0x1000, 0, 0x100, ".text")]
+        img.relative, img.imports = {}, {}
+        img.text = {"address": 0x1000, "offset": 0, "size": 0x100}
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().section_of(0x1000), (".text", 0))
+        self.assertEqual(self._image().read(0x1000, 4), bytes(4))
+        self.assertEqual(self._image().code(0x1000, 4), bytes(4))
+        for field, call in (("mapped", lambda i: i.section_of(0x1000)),
+                            ("data", lambda i: i.read(0x1000, 4)),
+                            ("mapped", lambda i: i.read(0x1000, 4)),
+                            ("text", lambda i: i.code(0x1000, 4)),
+                            ("data", lambda i: i.code(0x1000, 4))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
+
 if __name__ == "__main__":
     unittest.main()

@@ -166,5 +166,65 @@ class ExactTypeControls(unittest.TestCase):
             b'{\n  "a": {\n    "b": 2\n  },\n'
             b'  "c": [\n    {\n      "b": 2\n    }\n  ]\n}\n')
 
+
+
+class ExactTypeControls_pr13386(unittest.TestCase):
+    def test_exact_operands(self):
+        class Va(int):
+            pass
+        class Keys(list):
+            pass
+        class Text(str):
+            pass
+        class Got(tuple):
+            pass
+        class Map(dict):
+            pass
+        class Blob(bytes):
+            pass
+        class Real(float):
+            pass
+        class Frozen(frozenset):
+            pass
+        data = packet.TARGET.read_bytes()
+        self.assertIsNone(packet.fixed(data, 0x57c9fb0, '488b5e38'))
+        self.assertEqual(packet.rip_target(data, 0x57ca4c7, bytes.fromhex('4c8d05'), 7), 0x648b990)
+        rel = packet.relative_relocations(data)
+        self.assertEqual(packet.location(data, rel, 0x648b990), packet.LOCATIONS[0x648b990])
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fn, args in ((packet.fixed, (Blob(b'\x90'), 0, '90')),
+                         (packet.fixed, (bytearray(b'\x90'), 0, '90')),
+                         (packet.fixed, (b'\x90', True, '90')),
+                         (packet.fixed, (b'\x90', Va(0), '90')),
+                         (packet.fixed, (b'\x90', 0, Text('90'))),
+                         (packet.rip_target, (Blob(b'\x48\x8d\x05\x00\x00\x00\x00'), 0, b'\x48\x8d\x05', 7)),
+                         (packet.rip_target, (b'\x48\x8d\x05\x00\x00\x00\x00', Va(0), b'\x48\x8d\x05', 7)),
+                         (packet.rip_target, (b'\x48\x8d\x05\x00\x00\x00\x00', 0, Blob(b'\x48\x8d\x05'), 7)),
+                         (packet.rip_target, (b'\x48\x8d\x05\x00\x00\x00\x00', 0, b'\x48\x8d\x05', True)),
+                         (packet.location, (Blob(b'x'), {0: 100}, 0)),
+                         (packet.location, (b'x', Map({0: 100}), 0)),
+                         (packet.location, (b'x', {0: 100}, Va(0))),
+                         (packet.lea_census, (Blob(b'x'), 7)),
+                         (packet.lea_census, (b'x', True)),
+                         (packet.bind, (Blob(b'x'), [])),
+                         (packet.render, (Map({'a': 1}),))):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                fn(*args)
+
+
+class BindFrameEntryExactTypeControls(unittest.TestCase):
+    def test_bind_fdes_entries_exact(self):
+        class EntryDict(dict):
+            pass
+        class FdesList(list):
+            pass
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        for fdes in (FdesList([{'start': 0, 'end': 16}]),
+                     [EntryDict(start=0, end=16)],
+                     [{'start': True, 'end': 16}],
+                     [{'start': 0, 'end': True}]):
+            with self.assertRaisesRegex(ValueError, 'exact'):
+                packet.bind(bytes(64), fdes)
+
 if __name__ == '__main__':
     unittest.main()

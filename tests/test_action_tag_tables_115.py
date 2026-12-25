@@ -222,5 +222,19 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(mem.u(t.OBJ_BASE, 8), 0)
 
 
+class TagIndexDomainControls(unittest.TestCase):
+    def test_out_of_domain_tags_refuse(self):
+        # A negative tag used to fall into the low/default arm and a
+        # tag at or past 0x86 + 92 returned an index outside the
+        # 92-entry table, even though both models refuse such tags.
+        for tag in (-1, -0x86, 0xe2, 0xff, 1 << 64):
+            with self.assertRaisesRegex(ValueError, 'outside'):
+                t.tag_index(tag)
+        self.assertEqual(t.tag_index(0), 0x14)
+        self.assertEqual(t.tag_index(0x85), 0x14)
+        self.assertEqual(t.tag_index(0x86), 0)
+        self.assertEqual(t.tag_index(0xe1), 91)
+
+
 if __name__ == '__main__':
     unittest.main()

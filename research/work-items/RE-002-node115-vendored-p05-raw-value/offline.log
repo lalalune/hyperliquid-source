@@ -1,0 +1,19 @@
+$ git rev-parse origin/main
+0b36c6d69587f04779904b8ff34e458a569a728c
+$ bash build.sh $TMPDIR/rv1; bash build.sh $TMPDIR/rv2   (rustc -Vv and last build line of each)
+rustc 1.95.0 (59807616e 2026-04-14)
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 31.91s
+rustc 1.95.0 (59807616e 2026-04-14)
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 29.54s
+$ python3 census.py --write $TMPDIR/rv1 $TMPDIR/rv2
+2 identical builds; excluded {}
+verified {"fdes": 1, "bytes": 200, "raw_equal_bytes": 188, "shapes": 1}
+$ records (start end bytes raw_equal crate symbol)
+0x1d77a00 0x1d77ac8 200 188 serde_json _RINvMs3_NtCsjbMFfXT5ke4_10serde_json2deINtB6_12DeserializerNtNtB8_4read7StrReadE21deserialize_raw_valueNtNvXs7_NtB8_3rawRNtB1L_8RawValueNtNtCsjhzF1dl60lK_10serde_core2de11Deserialize11deserialize16ReferenceVisitorECsdvmyiL87KTj_12evm_rpc_json
+$ overlaps.py   (no output: no overlapping node115 windows)
+$ python3 tools/run_tests.py --only tests/test_vendored_p05_raw_value_115.py
+Isolated unittest discovery: 1 files attempted; 0 failed.

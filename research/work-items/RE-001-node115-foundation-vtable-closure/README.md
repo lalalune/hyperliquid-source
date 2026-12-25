@@ -14,26 +14,27 @@ ELF, and checks that every slot target is a registered window.
 
 | Measure | Count |
 | --- | ---: |
-| vtables listed and re-derived from the ELF | 645 |
-| relocated slots (drop + methods) | 690 (49 drop, 641 method) |
-| distinct slot targets | 180 |
+| vtables listed and re-derived from the ELF | 652 |
+| relocated slots (drop + methods) | 702 (25 drop, 677 method) |
+| distinct slot targets | 189 |
 | slot targets without a registered window | 0 |
 
-Slot targets by registered component: foundation 645, foundation/rust-core 8, foundation/rust-alloc 1, abci 30,
-abci/rust-core 6. The abci slots sit in vtables that also hold a foundation method.
+Slot targets by registered component: foundation 650, foundation/rust-core 10, foundation/vendored-crates 2,
+foundation/rust-alloc 1, abci 30, abci/rust-core 6. The abci slots sit in vtables that also hold a foundation method.
 
-567 of the vtables are `size 0, align 1` with no drop function and one method. The two most shared targets,
+568 of the vtables are `size 0, align 1` with no drop function and one method. The two most shared targets,
 `0x2772ff0` (161 vtables) and `0x36cce90` (157), are 25-byte `Visitor::expecting` bodies that pass the 29-byte text
 `a map or a sequence of tuples` to the formatter's `write_str` (slot 3 of its `dyn Write` vtable) (disassembly and string bytes in [offline.log](offline.log)).
 They are the `&dyn Expected` vtables of the zero-sized map visitor of RE-002-node115-elf-json-small-map, one per
 instance.
 
-Negative check: all 141 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
+Negative check: all 149 first-party foundation windows that any `.data.rel.ro` relocation points at lie in a listed
 vtable (none is referenced from `.data.rel.ro` outside one).
 
-Open: two functions that RE-001-node115-function-owners leads to foundation are slot targets in `.data.rel.ro` and have
-no window: `0x1565360` (255 B, slots `0x63fe5d8`, `0x63fe5e0`) and `0x15d5b00` (430 B, `production.rs:125`, slot
-`0x6401300`). Their vtables hold no registered foundation window, so they are not in the list above.
+Open: one function that RE-001-node115-function-owners leads to foundation is a slot target in `.data.rel.ro` and has
+no window: `0x1565360` (255 B, slots `0x63fe5d8`, `0x63fe5e0`). Its vtables hold no registered foundation window, so they
+are not in the list above. `0x15d5b00` (430 B, `production.rs:125`) is now registered
+(node115-foundation-production-periodic-15d5b00), and its vtable 0x64012e8 [drop 0x15e04b0, 160, 8, 0x15d5b00] is listed.
 
 ## What this does not show
 
@@ -63,3 +64,20 @@ from foundation to node-runtime. Fourteen of the moved windows (0x1500a40, 0x158
 the only foundation entry of fifteen `size 0, align 1` one-method vtables (0x63fbe90, 0x63fbeb0, 0x63fbed0, 0x63fbef0, 0x63fbf10, 0x63fbf50, 0x63ff5d0, 0x649b8f8, 0x649b918, 0x649b958, 0x649b978, 0x649b998, 0x649b9b8, 0x64a0020 and 0x64a4548). `verify.py --seed` drops exactly those fifteen (645 vtables, 690 slots,
 141 first-party foundation windows referenced from `.data.rel.ro`, none outside a listed vtable); every slot target
 is still registered. The fifteen vtables are now listed by RE-012-node115-node-runtime-vtable-closure.
+
+Revision 2026-12-23 (parser). The test had gone red on main (145 != 141): four new first-party windows
+(0x2b47620, 0x4ecf2c0 SeqMap Debug; 0x2e36800, 0x4e03d60 L1Map Debug entries) were referenced from `.data.rel.ro`
+outside a listed vtable. A plain reseed listed them as vtables [fmt, 0, 8] at 0x643b660, 0x649ce88, 0x643ba78,
+0x64bcc58, but the words show [drop, 56, 8, fmt][0, 8, 8, ...] (e.g. 0x643b648: RELATIVE 0x2776be0, 0x38, 0x8,
+RELATIVE 0x2b47620; 0x643b668: 0, 8, 8, RELATIVE 0x2a8d5c0). The old rule read a type's first method as the drop
+pointer of a zero-sized vtable whenever the next vtable had no drop function, which leaves that vtable's align word
+over. `starts()` now rejects a relocated word that has a valid header both 24 bytes before and 8 bytes after it.
+The reseed moves 28 listed vtables 24 bytes back (most to [0, size, align, fmt] of Copy types), joins 0x643ba60 with its
+method, and adds 0x643b648, 0x649ce70 and 0x64bcc40: 648 vtables, 697 slots (24 drop, down from 53 of which 29 were
+methods), 145 first-party foundation windows referenced, none outside a listed vtable, every slot target registered.
+The new drop targets 0x2776be0, 0x4de8a80 (vendored-crates) and 0x5b29190 (rust-core) are registered.
+Second reseed the same day, after main registered 0x15d5b00: 649 vtables, 699 slots, 146 first-party windows, none
+outside a listed vtable, every slot target registered.
+Third reseed the same day, after main registered three `&T` Debug windows (l1map-ref-debug-entries 0x2d49a20,
+0x4d99510, 0x4d9aa20): adds the one-method vtables 0x643ba80, 0x64b6a80 and 0x64bcc60 (size 8, align 8); 652 vtables,
+702 slots, 149 first-party windows, none outside a listed vtable, every slot target registered.

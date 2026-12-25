@@ -61,13 +61,44 @@ eq(m.ends_with("abcid", "id"), 1, "ends_with id")
 eq(m.ends_with("abc", "abcd"), 0, "ends_with suffix too long")
 
 # --- str_compare (0x61d13e0) -----------------------------------------
-eq(m.str_compare("abc", "abc"), 0, "str_compare equal")
-check(m.str_compare("a", "b") < 0, "str_compare less")
-check(m.str_compare("b", "a") > 0, "str_compare greater")
-check(m.str_compare("ab", "abc") < 0, "str_compare prefix short")
-check(m.str_compare("abc", "ab") > 0, "str_compare prefix long")
-eq(m.str_compare("", ""), 0, "str_compare empty")
-check(m.str_compare("", "a") < 0, "str_compare empty vs a")
+# A starts-with predicate: 0x61d140e zeroes eax on a memcmp mismatch
+# over min(len a, len b) bytes, and 0x61d1414 / 0x61d142d set al when
+# that minimum equals len b.
+eq(m.str_compare("abc", "abc"), 1, "str_compare equal")
+eq(m.str_compare("a", "b"), 0, "str_compare less")
+eq(m.str_compare("b", "a"), 0, "str_compare greater")
+eq(m.str_compare("ab", "abc"), 0, "str_compare prefix short")
+eq(m.str_compare("abc", "ab"), 1, "str_compare prefix long")
+eq(m.str_compare("a", ""), 1, "str_compare empty prefix")
+eq(m.str_compare("", ""), 1, "str_compare empty")
+eq(m.str_compare("", "a"), 0, "str_compare empty vs a")
+
+# --- shared release (0x609aafb inline, 0x5d35070) ---------------------
+ctl = m.SharedControl("obj")
+ctl.release()
+eq((ctl.use_count, ctl.weak_count, ctl.disposed, ctl.destroyed),
+   (0, 0, True, True), "release (1, 1) zeroes both counts")
+ctl = m.SharedControl("obj")
+ctl.weak_count = 2
+ctl.release()
+eq((ctl.use_count, ctl.weak_count, ctl.disposed, ctl.destroyed),
+   (0, 1, True, False), "release keeps a weakly held control")
+ctl = m.SharedControl("obj")
+ctl.use_count = (1 << 32) + 2
+ctl.release()
+eq((ctl.use_count, ctl.disposed), (1, False),
+   "release decrements at dword width")
+
+# --- parser status operands (0x60c16ea..0x60c1703) --------------------
+for bad_text, message in (("a", m.MSG_MISMATCHED_PAIR),
+                          ("a;b=1", m.MSG_UNEXPECTED_CHAR),
+                          ("=1", m.MSG_EMPTY_KEY),
+                          ("a={x", m.MSG_MISMATCHED_BRACES),
+                          ("a={x}y", m.MSG_UNEXPECTED_AFTER_NESTED)):
+    eq(m.parse_options(bad_text, m.OptionsMap()).msg, message,
+       "parser message is the first operand")
+# 0x609a148 test %al,%al reads the code byte only.
+eq(m.Status(0x100).is_ok(), True, "status code tested at byte width")
 
 # --- move_assign (0x60b79e0) ------------------------------------------
 holder = [""]
@@ -188,13 +219,12 @@ for kind in (0x14, 0x17, 0, 0x12):
     eq(st.code, 1, "kind %#x error code" % kind)
     eq(st.msg, "Could not find option: : bb",
        "kind %#x error msg" % kind)
-# Kind 0x16 recurses into the entry: the recursive entry
-# resolves desc from the found node (sub_first 0, flags 0)
-# against a memory where base+0 is the delegate node itself,
-# and name5 == key6 (both str_b) takes slot-0x50.
+# Kind 0x16 recurses into the entry (0x609b808..0x609b80f):
+# %r8 stays str_a (name5) and %rbp=str_b goes into %r9 (key6).
+# With str_a != str_b, arg7="a7", and empty memory (node=None),
+# _dot_id_variant1 falls through to delegate.slot_0x50 with key6=str_b.
 log.clear()
 rec_delegate = make_node(slot_0x50=slot50_recorder(log))
-mem = {0x5000: rec_delegate}
 found16 = m.TableNode("n", kind=0x16, sub_first=0, flags=0)
 val, shared = make_value()
 st = m.kind_dispatch(m.Status.ok(), val, rec_delegate, found16,
@@ -204,6 +234,39 @@ eq(len(log), 1, "kind 0x16 recursion calls slot50 once")
 eq(log[0][3], "bb", "kind 0x16 recursion name is str_b")
 eq(log[0][4], "a7", "kind 0x16 recursion arg7")
 eq(shared.use_count, 1, "kind 0x16 recursion releases copy")
+
+# When str_a != str_b and arg7 is empty, _dot_id_variant1 returns ok
+# without calling slot_0x50 (previously name5=str_b==key6 wrongly took slot_0x50).
+log.clear()
+st = m.kind_dispatch(m.Status.ok(), val, rec_delegate, found16,
+                     "aa", "bb", "", 0x5000)
+eq(st.code, 0, "kind 0x16 empty arg7 returns ok")
+eq(len(log), 0, "kind 0x16 empty arg7 skips slot50 when str_a != str_b")
+
+# With has_value=1 and null resolved node, error message carries name5=str_a.
+v_hv, _ = make_value(has_value=1)
+st = m.kind_dispatch(m.Status.ok(), v_hv, rec_delegate, found16,
+                     "outer.opt", "opt", "val", 0x5000)
+eq(st.code, 4, "kind 0x16 has_value null node code 4")
+eq(st.msg, "Option not changeable: outer.opt",
+   "kind 0x16 has_value null node reports name5=str_a")
+
+# With resolved child node via memory and str_a != str_b, variant 1 routes
+# prefix-matched key6 + '=' to find_e70 instead of short-circuiting to slot_0x50.
+seen48_rec = []
+child_node = make_node(
+    slot_0x78=lambda o: "child",
+    slot_0x48=lambda out, o, v, mp, fl: (
+        seen48_rec.append(dict(mp.items())),
+        m.Status.build(0, 0, None))[1],
+)
+log.clear()
+st = m.kind_dispatch(m.Status.ok(), val, rec_delegate, found16,
+                     "outer.child.k", "child.k", "x=9", 0x5000,
+                     memory={0x5000: child_node})
+eq(st.code, 0, "kind 0x16 resolved child find_e70 ok")
+eq(len(log), 0, "kind 0x16 resolved child skips delegate slot50")
+eq(seen48_rec, [{"x": "9"}], "kind 0x16 resolved child invokes find_e70")
 
 # --- resolve_no_equals (0x609b8a0) --------------------------------------
 log.clear()
@@ -347,7 +410,7 @@ st = m.entry(m.Status.ok(), v, delegate,
              m.Desc(offset=0, flags=0), "nm", "other", "a7",
              None, {})
 eq(st.code, 4, "entry null node + arg7 code")
-eq(st.msg, "Option not changeable: : nm",
+eq(st.msg, "Option not changeable: nm",
    "entry null node + arg7 msg")
 # Same, arg7 empty -> success.
 v, _ = make_value(has_value=1)
@@ -386,6 +449,17 @@ st = m.entry(m.Status.ok(), v, delegate,
              0x1000, mem)
 eq(st.code, 0, "entry variant1 no-equals ok")
 eq(len(log), 1, "entry variant1 no-equals dispatches")
+# Variant 1: node-name + "." is a proper prefix of key6 -> the same
+# helper, not slot-0x50 (0x609a9ce, 0x609aa1b).
+seen48.clear()
+log.clear()
+nd = make_node(slot_0x78=lambda o: "comp", slot_0x48=slot48b)
+v, _ = make_value()
+st = m.entry(m.Status.ok(), v, delegate,
+             m.Desc(offset=0, flags=0), "thing", "comp.opt", "a=1",
+             0x1000, {0x1000: nd})
+eq(seen48, [{"a": "1"}], "entry variant1 prefix map")
+eq(len(log), 0, "entry variant1 prefix skips slot50")
 # Variant 1: node-name + "." differs from key6 -> slot-0x50.
 log.clear()
 nd = make_node(slot_0x78=lambda o: "other")
@@ -419,7 +493,7 @@ st = m.entry(m.Status.ok(), v, delegate,
              m.Desc(offset=0, flags=0), "thing.id", "zzz", "nope",
              0x1000, mem)
 eq(st.code, 4, "entry variant2 name mismatch code")
-eq(st.msg, "Option not changeable: : thing.id",
+eq(st.msg, "Option not changeable: thing.id",
    "entry variant2 name mismatch msg")
 # Variant 2: name5 == key6 -> find_norm path. arg7 "id=foo":
 # find_norm returns "foo"; node name "foo" matches; map
@@ -439,7 +513,7 @@ st = m.entry(m.Status.ok(), v, delegate,
              m.Desc(offset=0, flags=0), "same", "same", "id=foo",
              0x1000, mem)
 eq(st.code, 4, "entry variant2 find_norm mismatch code")
-eq(st.msg, "Option not changeable: : same",
+eq(st.msg, "Option not changeable: same",
    "entry variant2 find_norm mismatch msg")
 # Variant 2: name5 == key6 but arg7 has no '=': find_norm
 # returns the name itself; node name equal -> ok.
@@ -520,5 +594,46 @@ except ValueError:
 else:
     check(False, "bool seed refused")
 
+
+# --- entry width/bit checks (0x609a79d movslq, 0x609a861 testb $1, 0x609aaa8 cmpb) ---
+# 1) desc.offset is signed 32-bit (movslq (%rcx),%rdx): 0xFFFFFFFF == -1.
+t_neg = make_node(slot_0x78=lambda o: "okname")
+v_hv2, _ = make_value(has_value=1)
+st = m.entry(m.Status.ok(), v_hv2, delegate,
+             m.Desc(offset=0xFFFFFFFF, flags=0), "x.id", "zzz", "okname",
+             0x1001, {0x1000: t_neg})
+eq(st.code, 0, "entry i32 sign-extended offset 0xFFFFFFFF resolves base - 1")
+# 2) desc.flag_b1 tests bit 0 only (testb $1, 0xb1(%r14)): 2 has bit 0 clear.
+st = m.entry(m.Status.ok(), v_hv2, delegate,
+             m.Desc(offset=0, flags=0, flag_b1=2), "nm", "other", "a7",
+             None, {})
+eq(st.code, 4, "entry flag_b1=2 (bit 0 clear) keeps variant-2 path")
+# 3) value.has_value tests low byte only (cmpb $0, 0x4(%r12)): 0x100 is 0.
+log.clear()
+v_hi, _ = make_value(has_value=0x100)
+st = m.entry(m.Status.ok(), v_hi, delegate,
+             m.Desc(offset=0, flags=0), "n", "n", "a7", None, {})
+eq(st.code, 0, "entry has_value=0x100 (low byte 0) takes name_dispatch")
+eq(len(log), 1, "entry has_value=0x100 calls slot50")
+
+# Zero pointer qwords (0, 1 << 64) are treated as null across Value, element_scan, _resolve_node, and slots
+for _z in (0, 1 << 64):
+    _vz = m.Value(0, 0, "n", 0, 0, 0, 0, _z)
+    _vzc = _vz.copy()
+    check(_vzc.shared is None, "Value.copy treats zero shared qword %r as null" % (_z,))
+    _vz.destroy()
+    check(m.element_scan([m.TableEntry("e", table=_z)], "k", [""]) == (None, None),
+          "element_scan skips zero table qword %r" % (_z,))
+    check(m._resolve_node(m.Desc(offset=0x10), _z, {0x10: "hit"}) is None,
+          "_resolve_node treats zero base qword %r as null" % (_z,))
+    check(m._resolve_node(m.Desc(offset=0, flags=0x200), 0x1000,
+                          {0x1000: {"link": _z}, 0: "bad"}) is None,
+          "_resolve_node treats zero link qword %r as null" % (_z,))
+    _cn = m.ConfigNode(slot_0x48=_z, slot_0x40=_z, slot_0x28=_z)
+    check(m.delegate_impl(m.Status.ok(), _cn, _vzc, m.OptionsMap(), 0).is_ok(),
+          "delegate_impl treats zero slot_0x48 %r as null" % (_z,))
+    check(m.find_e70(_cn, m.Value(1 << 24, 0, "n", 0, 0, 0, 0, None), "x").is_ok(),
+          "find_e70 treats zero slot_0x40/0x28 %r as null" % (_z,))
+check(not m._is_null_qword(False), "bool False is not a null pointer qword")
 
 print("ALL %d CHECKS PASSED" % CHECKS)

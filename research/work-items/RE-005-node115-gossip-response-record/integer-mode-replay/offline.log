@@ -1,0 +1,42 @@
+RE-005, #115 GossipRpcResponse scalar-record offline replay
+Audited base f07bae8005c2feb18ad2973ad16e37c4c02fdd91
+Confirmed relevant files unchanged through origin/main f5dd0bbd82020bbdacbfb5453e00f7c03c7c17b0
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Fixture byte-identical to pre-implementation commit 31d9307cd02508d98597a64cef3aa5f022a3cabf
+Fixture SHA-256 c1c8ae2a3dfc16c6fe46af66e7531b68e6076456dfcc5a77c41717240bc9a291
+Before, the historical manifest rejects tools/gossip_response_record.py after #17422.
+Before, python3 -B tools/gossip_response_record.py exits 1 at corpus().
+ValueError: limited is not an exact integer in range
+The new script passes mode 0 or 1 to relation() in corpus() and both control branches.
+The Python model still rejects bool modes, inexact source, qword and flag parameters.
+python3 -B tools/gossip_response_record.py
+{"captureExecutionOrEmulation": false, "cases": 35692, "fixtureSHA256": "c1c8ae2a3dfc16c6fe46af66e7531b68e6076456dfcc5a77c41717240bc9a291", "status": "PASS", "targetSHA256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}
+python3 -B tools/verify_packets.py (isolated RE-005 packet)
+Verified 1 evidence-packet manifests and 26 entries (0 grandfathered rows reference no committed file).
+python3 -B tests/test_gossip_response_record.py
+PYTHONPATH=tools:tests python3 -B -m unittest -v test_gossip_response_record test_gossip_rust_output_order_115 test_rust_secondary_mutation_binding_order
+37 script checks, five unittest checks passed.
+python3 -B tools/gossip_response_record_rust.py --rustc "$(rustup which --toolchain 1.95.0 rustc)" --output "$OUTPUT"
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+Host probes at opt 0 and 3 each match 35,692 frozen rows and repeat with identical stdout and same-host rlibs.
+Both profiles reproduce the historical output SHA-256 05dd029e6bf100c2a90c09a8b38fa95a6c9fe84be45801043405a0afb66bf38f
+Host rlib hashes differ from the old Windows build. Linux x86_64 rlibs built at both levels and were not executed.
+Compiled control reproduced precharged-four 1668 differing rows
+Compiled control reproduced swap-first-two 8328 differing rows
+Compiled control reproduced flag-charge-two 233 differing rows
+Compiled control reproduced invalid-keeps-marker 8180 differing rows
+Compiled control reproduced some-marker-two 18417 differing rows
+Rejected modified image, static witness reproduced {"imageVA": "0x5aabde7", "label": "flag-limit-ja", "productionAuthenticationRejected": true, "witness": {"charged": 0, "corrupted": "e0:1|4|33", "inputHex": "00000000", "limit": 32, "mode": 1, "original": "e2|4|33"}}
+Rejected modified image, static witness reproduced {"imageVA": "0x5aabe24", "label": "some-marker-two", "productionAuthenticationRejected": true, "witness": {"charged": 0, "corrupted": "e5:1|5|0", "inputHex": "0000000001", "limit": 0, "mode": 0, "original": "e0:1|5|0"}}
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-gossip-response-record/Cargo.toml --lib
+7 passed, 0 failed
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-gossip-response-record/Cargo.toml --lib --release
+7 passed, 0 failed
+No execution or emulation of the capture. No changed fixtures, imported source, code windows or gates.
+git apply --check passed. Patch SHA-256 0fd02954db0d02501d4ca601ba7970aef223f8d267ce7613bdb8b3d12e81bffd

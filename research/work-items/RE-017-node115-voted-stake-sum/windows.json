@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-017-node115-voted-stake-sum",
+  "component": "staking",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 rustc --release --lib --offline --locked --manifest-path harness/Cargo.toml -- -C save-temps -C link-arg=-Wl,--unresolved-symbols=ignore-all; profile opt-level=3, overflow-checks=true, lto=\"thin\", codegen-units=1; bridge crate from src/bridge (SmallMap); save-temps only to retain post-LTO objects",
+  "summary": {
+    "windows": 1,
+    "unique_bodies": 1,
+    "bytes": 418,
+    "raw_equal_bytes": 403,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 402,
+    "bodies_bin_sha256": "89ef104a9850671450c0a60c969576eecaf07a06aabda905472b8432d2d27c2d"
+  },
+  "windows": [
+    {
+      "id": "node115-re017-vsum-4351520",
+      "label": "voted_stake_helper: checked u64 sum of validator stakes for the voters in a BTreeSet<[u8; 32]>, looked up in a hybrid SmallMap<[u8; 32], u64> (VecDeque binary search or BTreeMap); None on overflow (RE-017 reconstruction; only caller has_bridge_quorum 0x422e0f0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 70587680,
+      "end": 70588098,
+      "target_body_sha256": "54bf820c6af8ecd40631cb9c2af156e2892bf873941bb49bcf2d669dd9cfa0e3",
+      "source": {
+        "path": "research/work-items/RE-017-node115-voted-stake-sum/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "89ef104a9850671450c0a60c969576eecaf07a06aabda905472b8432d2d27c2d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored probe (RE-017-node115-voted-stake-sum)",
+      "evidence": "research/work-items/RE-017-node115-voted-stake-sum/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-017-node115-voted-stake-sum/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 24,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 89,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 195,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 311,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-re017-vsum-4351520",
+      "start_hex": "0x4351520",
+      "end_hex": "0x43516c2",
+      "lead": "no Location; one caller 0x422e100 inside 0x422e0f0",
+      "compiled_symbol": "_ZN25staking_voted_stake_probe18voted_stake_helper17h11f6af6443536822E",
+      "bytes": 418,
+      "raw_equal_bytes": 403,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 402,
+      "relocation_count": 4,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        24,
+        25,
+        26,
+        27,
+        89,
+        90,
+        91,
+        92,
+        195,
+        196,
+        197,
+        198,
+        311,
+        312,
+        313
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

@@ -193,13 +193,18 @@ class TestDispatcherTail(unittest.TestCase):
     def test_code3_swallowed_when_byte01_set(self):
         self.assertEqual(dispatcher_factory_tail(3, 1), "swallow-to-ok")
 
-    def test_code0_null_configure_when_byte01_clear(self):
+    def test_code0_null_configure_regardless_of_byte01(self):
+        # 0x5ffa98b..0x5ffa9a2: opts_byte_01 != 0 only swallows code 3;
+        # code 0 falls through to 0x5ffa9a0 (test %al,%al; je 0x5ffaa38)
+        # for both opts_byte_01 == 0 and opts_byte_01 != 0.
         self.assertEqual(dispatcher_factory_tail(0, 0), "null-configure")
+        self.assertEqual(dispatcher_factory_tail(0, 1), "null-configure")
+        self.assertEqual(dispatcher_factory_tail(0x100, 1), "null-configure")
 
     def test_other_codes_propagate(self):
         self.assertEqual(dispatcher_factory_tail(1, 1), "propagate")
         self.assertEqual(dispatcher_factory_tail(3, 0), "propagate")
-        self.assertEqual(dispatcher_factory_tail(0, 1), "propagate")
+        self.assertEqual(dispatcher_factory_tail(1, 0), "propagate")
 
     def test_default_config_options_has_byte01_set(self):
         self.assertEqual(ConfigOptions().byte_01(), 1)
@@ -247,6 +252,8 @@ class TestNativeWidths(unittest.TestCase):
                          "swallow-to-ok")
         self.assertEqual(dispatcher_factory_tail(0x100, 0),
                          "null-configure")
+        self.assertTrue(Status(0x100).is_ok())
+        self.assertFalse(Status(0x103).is_ok())
         self.assertEqual(dispatcher_factory_tail(-253, 1),
                          "swallow-to-ok")
         # Bool/float/int-subclass spellings are not exact codes.
@@ -278,6 +285,26 @@ class TestHelpers(unittest.TestCase):
         self.assertTrue(string_from_cstr("x" * 16)["heap"])
         self.assertTrue(
             string_from_cstr("ROT13BlockCipherOptions")["heap"])
+        # 0x5ff0333: strlen@plt stops at NUL and counts UTF-8 bytes.
+        self.assertEqual(string_from_cstr("abc\x00" + "x" * 20),
+                         {"text": "abc", "heap": False})
+        self.assertTrue(string_from_cstr("\u00e9" * 8)["heap"])
+        # 0x5ffac83: strcmp("ROT13", name) stops at NUL.
+        holder_nul = Holder()
+        st_nul, out_nul = dispatch("ROT13\x00ignored", 16, holder_nul)
+        self.assertEqual(st_nul.code, K_OK)
+        self.assertEqual(out_nul[0], "rot13")
+
+    def test_delegate_name_stops_at_first_nul(self):
+        # 0x5ffad7c: call 0x5ff0300 (strlen@plt at 0x5ff0333) builds the
+        # string passed to 0x5ffa710 from the C-string name.
+        for name, want in (("CTR\x00ignored", "CTR"), ("\x00ROT13", ""),
+                           ("ROT13x\x00", "ROT13x"), ("CTR", "CTR")):
+            holder = Holder()
+            status, outcome = dispatch(name, 32, holder)
+            self.assertEqual(status.code, K_OK)
+            self.assertEqual(outcome, ("delegate", want, 32))
+            self.assertTrue(holder.cipher.is_null())
 
     def test_vtable_slot_21_is_the_factory(self):
         self.assertEqual(CTR_VTABLE_SLOTS[21], FACTORY)
@@ -386,6 +413,41 @@ class TestExactShapes(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wrapper_id_guard(2, bad, 0)
         self.assertEqual(wrapper_id_guard(1, "false", True), "forward")
+
+
+class TestControlBlockRelease5d350c0(unittest.TestCase):
+    def test_control_block_release_updates_weak_count_per_5d350c0(self):
+        # (1, 1) fast path zeroes both counts and destroys the control block.
+        cb1 = ControlBlock(1, 1)
+        self.assertTrue(cb1.release())
+        self.assertEqual((cb1.use_count, cb1.weak_count), (0, 0))
+        self.assertTrue(cb1.destroyed)
+        # (1, 2) slow path (0x5d35070) drops use -> 0 and weak -> 1 without destroying block.
+        cb2 = ControlBlock(1, 2)
+        self.assertTrue(cb2.release())
+        self.assertEqual((cb2.use_count, cb2.weak_count), (0, 1))
+        self.assertFalse(cb2.destroyed)
+
+
+    def test_numeric_non_int_null_spellings_refused_and_dispose_reloads_weak(self):
+        for bad in (False, True, 0.0):
+            with self.assertRaises(ValueError):
+                dispatch("ROT13", 32, Holder(SharedPtr(bad, None)))
+        cb = ControlBlock(use_count=1, weak_count=2)
+        def _dispose():
+            cb.weak_count = 1
+        cb.dispose = _dispose
+        self.assertTrue(cb.release())
+        self.assertEqual(cb.weak_count, 0)
+        self.assertTrue(cb.destroyed)
+
+
+    def test_holder_init_zero_qword_cipher_as_null(self):
+        for np in (0, 1 << 64):
+            h = Holder(np)
+            self.assertIsNone(h.cipher.control)
+        with self.assertRaises(ValueError):
+            Holder(False)
 
 
 if __name__ == "__main__":

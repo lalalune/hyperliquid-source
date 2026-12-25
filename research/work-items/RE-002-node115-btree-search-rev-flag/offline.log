@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-002-node115-btree-search-rev-flag/check.py --out work/rev-flag --register
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1d660c0 RE-002-node115-btree-search-rev-flag/harness/rev-flag units 16: 247 B, 247 of 247 outside 0 fields equal, 247 raw
+0x4d387b0 RE-002-node115-btree-search-rev-flag/harness/rev-flag units 16: 247 B, 247 of 247 outside 0 fields equal, 247 raw
+fixed-byte controls passed for 2 functions
+bodies.bin 853c44acb5e8e6e8afa114336fa1d178999b60a8d79ceef8994479c68db548e8
+records.json ad491f0987aa1942598db03a4fa8f2efa35347b1792d56bda26ba56b44545317
+
+$ python3 -B research/work-items/RE-002-node115-btree-search-rev-flag/controls.py --out work/rev-flag-controls
+as committed               search_tree sizes [247]; equal to 0x1d660c0 outside relocations: True
+derived enum, no Reverse   search_tree sizes [206]; equal to 0x1d660c0 outside relocations: False
+Reverse<Option<bool>>      search_tree sizes [271]; equal to 0x1d660c0 outside relocations: False
+With(Reverse<bool>) first  search_tree sizes [251]; equal to 0x1d660c0 outside relocations: False

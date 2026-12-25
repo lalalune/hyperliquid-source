@@ -1,0 +1,59 @@
+RE-005-node115-i3912-pair-b / action-wire #3912
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+Linux 7.2.15-1-omarchy x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cc (GCC) 16.2.1 20260810
+GNU objdump (GNU Binutils) 2.47
+Python 3.14.10
+capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bcf20cf98d259b0268c1dc0f4f0440fbdeb11068189a302a307ce46fddcabb45  research/work-items/RE-001-i3912-payload-clones/probe/Cargo.lock
+765a52612d17b6b3c95c08277c81185f1f9d3991f55e0f1183b19b4e60b56608  research/work-items/RE-001-i3912-payload-clones/records.json
+859d133eb453816e6d2d8e7604b290cf094d373bb71d409c735e13b691da5968  research/work-items/RE-001-i3912-payload-clones/bodies.bin
+3a15a9ddb3065cd96e8b01392ad2c00b6390b2575d788ecac8a098e21c4d06ba  tools/unwind_compare_115.py
+26cf8a1f90cab39a6d309a53acdd31a275736ce0e860af8064175e2f647e5b73  tools/fde_extents.py
+TMPDIR=$PWD/work/i3912-pair-b CARGO_TARGET_DIR=$TMPDIR/build CARGO_HOME=$TMPDIR/cargo-home CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 RUSTUP_TOOLCHAIN=1.95.0
+$ cargo +1.95.0 rustc --release --locked --offline -j 1 --manifest-path research/work-items/RE-001-i3912-payload-clones/probe/Cargo.toml --bin payload_clones_probe -- -Csave-temps
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling payload-clones-probe v0.1.0
+    Finished `release` profile [optimized] target(s) in 6m 24s
+$ cargo +1.95.0 rustc --release --locked --offline -j 1 --manifest-path research/work-items/RE-001-i3912-payload-clones/probe/Cargo.toml --bin payload_clones_probe -- -Csave-temps -Ccodegen-units=1
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling payload-clones-probe v0.1.0
+    Finished `release` profile [optimized] target(s) in 45.69s
+$ cargo +1.95.0 rustc --release --locked --offline -j 1 --manifest-path research/work-items/RE-001-i3912-payload-clones/probe/Cargo.toml --bin payload_clones_probe -- -Csave-temps -Csymbol-mangling-version=v0
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling payload-clones-probe v0.1.0
+    Finished `release` profile [optimized] target(s) in 25.87s
+$ python3 -B research/work-items/RE-005-node115-i3912-pair-b/verify.py work/i3912-pair-b/first work/i3912-pair-b/second work/i3912-pair-b/third
+RE-005-node115-i3912-pair-b node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d1e300 472/534 raw, 470 fixed, FDE 0x1259c24 padding LSDA 0x3042bc 56 B 8 rows, omitted calls [486], 4 controls rejected
+0x51fece0 473/534 raw, 470 fixed, FDE 0x13315a8 padding LSDA 0x3970f8 56 B 8 rows, omitted calls [486], 4 controls rejected
+0x5b4aa60 531/555 raw, 523 fixed, FDE 0x13bc43c equal LSDA 0x3f5a50 24 B 3 rows, omitted calls [], 4 controls rejected
+0x5b55cf0 481/534 raw, 470 fixed, FDE 0x13be534 padding LSDA 0x3f7044 56 B 8 rows, omitted calls [486], 4 controls rejected
+trailingStop {'start': '0x46d4190', 'fde': '0xef5cd4', 'bytes': 2667, 'raw_equal': 1534, 'fields': 61, 'field_bytes': 244, 'unequal_outside': 900, 'first_outside': 60, 'first_va': '0x46d41cc'}
+paired clones {'functions': 4, 'shared_cie_bytes': 32, 'exact_fdes_after_placement': 1, 'code_bytes': 2157, 'code_raw_equal': 1957, 'code_fixed_equal': 1933, 'target_fde_bytes': 336, 'lsda_bytes': 192, 'payload_bytes': 180, 'calls': 53}
+Single codegen unit extent controls
+OrderAction 454 3eda9b017f7733d5c387fa19b55c9beb550ad384c6add94facc7855695af8fbc rejected
+SetGlobalAction 2998 4b0fb4d38dafeba72b40736562add51c3ddf2a8799442dbedc23e180780b9068 rejected
+v0 symbol mangling, same locked dependencies
+0x3d1e300 472/534 raw, 470 fixed, FDE 0x1259c24 padding LSDA 0x3042bc 56 B 8 rows, omitted calls [486], 4 controls rejected
+0x51fece0 473/534 raw, 470 fixed, FDE 0x13315a8 padding LSDA 0x3970f8 56 B 8 rows, omitted calls [486], 4 controls rejected
+0x5b4aa60 531/555 raw, 523 fixed, FDE 0x13bc43c equal LSDA 0x3f5a50 24 B 3 rows, omitted calls [], 4 controls rejected
+0x5b55cf0 481/534 raw, 470 fixed, FDE 0x13be534 padding LSDA 0x3f7044 56 B 8 rows, omitted calls [486], 4 controls rejected
+trailingStop {'start': '0x46d4190', 'fde': '0xef5cd4', 'bytes': 2667, 'raw_equal': 1534, 'fields': 61, 'field_bytes': 244, 'unequal_outside': 900, 'first_outside': 60, 'first_va': '0x46d41cc'}
+paired clones {'functions': 4, 'shared_cie_bytes': 32, 'exact_fdes_after_placement': 1, 'code_bytes': 2157, 'code_raw_equal': 1957, 'code_fixed_equal': 1933, 'target_fde_bytes': 336, 'lsda_bytes': 192, 'payload_bytes': 180, 'calls': 53}
+PASS 9e87293ceb8582ab505389045636cc7c0d11d0f363bb8dc3f146629661d43bbb records.json

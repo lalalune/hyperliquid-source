@@ -51,6 +51,12 @@ def toff(va):
 
 
 def sections(node):
+    # A bytearray/bytes-subclass image passed unchecked, so a mutable
+    # or subclassed buffer could be parsed as evidence, while a
+    # memoryview died later with a bare AttributeError.  Require the
+    # exact bytes read() returns.
+    if type(node) is not bytes:
+        raise ValueError("sections requires exact bytes data")
     e_shoff = struct.unpack_from("<Q", node, 0x28)[0]
     e_shentsize = struct.unpack_from("<H", node, 0x3A)[0]
     e_shnum = struct.unpack_from("<H", node, 0x3C)[0]
@@ -102,8 +108,44 @@ def parse_eh_frame(node):
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
 
 
+# The only non-instruction lines a stored objdump exhibit may carry:
+# the file-format banner, the section banner, the symbol label, and
+# byte-continuation lines for instructions wider than the byte column.
+_OBJDUMP_BANNER_RE = re.compile(
+    r"^\S.*: +file format elf64-x86-64$"
+    r"|^Disassembly of section \.text:$"
+    r"|^[0-9a-f]+ <.+>:$")
+_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
+
+
 def strict_lines(text):
-    return [l for l in text.splitlines() if STRICT_RE.match(l)]
+    # Every exhibit line must be accounted for. The old filter silently
+    # dropped any line the instruction pattern did not match, so an
+    # exhibit carrying an extra malformed instruction line (e.g. an
+    # uppercase-hex call to the lock-wait helper) still passed the
+    # strict-line, call and EXPECT checks once MANIFEST was recomputed.
+    # Refuse such lines, and require instruction addresses to increase
+    # strictly so a duplicated or shuffled exhibit cannot pass through
+    # by_addr.
+    if type(text) is not str:
+        raise ValueError("strict_lines requires exact str text")
+    out = []
+    prev = None
+    for line in text.splitlines():
+        if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
+                or _OBJDUMP_CONT_RE.match(line):
+            continue
+        if not STRICT_RE.match(line):
+            raise ValueError(
+                "malformed objdump exhibit line: %r" % (line,))
+        addr = addr_of(line)
+        if prev is not None and addr <= prev:
+            raise ValueError(
+                "objdump exhibit addresses not strictly increasing: "
+                "%#x after %#x" % (addr, prev))
+        prev = addr
+        out.append(line)
+    return out
 
 
 def addr_of(line):
@@ -177,9 +219,14 @@ def dst_reg(line):
 
 
 def parse_int(v):
-    if isinstance(v, str):
+    # int(v) coerced bool to 1 and truncated float bounds, so a
+    # malformed bound entered the range list as a plausible int.
+    # Require an exact int or a hex str instead.
+    if type(v) is str:
         return int(v, 16)
-    return int(v)
+    if type(v) is int:
+        return v
+    raise ValueError("range bound requires exact int or hex str")
 
 
 def parse_range(v):

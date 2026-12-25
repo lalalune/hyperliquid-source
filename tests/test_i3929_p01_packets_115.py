@@ -31,7 +31,9 @@ class P01Packets(unittest.TestCase):
                 doc = own.verify(packet, self.target)
                 for r in doc["records"]:
                     w = self.windows[r["id"]]
-                    self.assertEqual((w["start"], w["end"], w["dependency"]), (r["start"], r["end"], r["dependency"]))
+                    self.assertEqual((w["start"], w["end"], w.get("dependency")), (r["start"], r["end"], r["dependency"]))
+                    if not w["source"]["path"].startswith(packet.relative_to(ROOT).as_posix() + "/"):
+                        continue  # superseded: another packet now supplies this window's source body
                     self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
 
     def test_changed_body_byte_is_rejected(self):
@@ -41,6 +43,9 @@ class P01Packets(unittest.TestCase):
             for r in doc["records"]:
                 masked = {r2["offset"] + i for r2 in r["relocations"] for i in range(-4, 12)}
                 free = [i for i in range(r["bytes"]) if i not in masked]
+                if not free:  # bodies shorter than the margin: bytes outside the 4-byte fields themselves
+                    exact = {r2["offset"] + i for r2 in r["relocations"] for i in range(4)}
+                    free = [i for i in range(r["bytes"]) if i not in exact]
                 for at in (free[0], free[len(free) // 2], free[-1]):
                     body = bytearray(bodies[r["source_offset"]:][:r["bytes"]])
                     body[at] ^= 1

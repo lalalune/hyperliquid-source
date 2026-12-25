@@ -1,0 +1,16 @@
+packet: research/work-items/RE-011-node115-p02-url-append-pair
+target: artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+toolchain: rustc 1.95.0 (59807616e 2026-04-14)
+harness: research/work-items/RE-011-node115-p02-url-append-pair/harness (url 2.5.4, form_urlencoded 1.2.1, tikv-jemallocator 0.6.0; codegen-units = 1, thin LTO, overflow checks; Serializer::append_pair called through a black_box fn pointer, no extend_pairs user)
+$ sh research/work-items/RE-011-node115-p02-url-append-pair/harness/build.sh BUILD
+    Finished `release` profile [optimized] target(s) in Ns
+$ python3 research/work-items/RE-011-node115-p02-raw-value-data/fncmp.py BUILD/target/release/deps "SerializerNtCs.*UrlQueryE11append_pair" 0x17094b0:299 0x27400b0:299
+  299 _RNvMs4_CsfXAJDXKK3rE_15form_urlencodedINtB5_10SerializerNtCsblJocK1mgVO_3url8UrlQueryE11append_pairCs6EtAs3EuB0P_11evm_rpc_url  17094b0:EQUAL  27400b0:EQUAL
+$ python3 research/work-items/RE-011-node115-p02-url-append-pair/census.py --write BUILD/target/release/deps ; python3 research/work-items/RE-011-node115-p02-url-append-pair/census.py --verify --rebuild BUILD/target/release/deps
+verified 2 windows 598 bytes 530 raw-equal
+negative controls: codegen units other than 1 (CARGO_PROFILE_RELEASE_CODEGEN_UNITS=N sh research/work-items/RE-011-node115-p02-url-append-pair/harness/build.sh NEW_BUILD; nm -S sizes)
+  CGU 4: Serializer<UrlQuery>::append_pair 108 B + out-of-line free fn form_urlencoded::append_pair 239 B - target 299 with the free fn inlined
+  CGU 16: Serializer<UrlQuery>::append_pair 108 B + out-of-line free fn form_urlencoded::append_pair 239 B - target 299
+negative control: the url-query-drop harness (RE-011-i3922-evm-rpc-url-query-drop, CGU 16, extend_pairs user) inlines the method; only the 239 B free fn is out of line
+context check 0x17094b0 {'append_encoded': '0x1770ca0', 'caller_sites': ['0x17491f6']} 267
+context check 0x27400b0 {'append_encoded': '0x1770ca0', 'caller_sites': ['0x2ae8a30', '0x2cb4240']} 263

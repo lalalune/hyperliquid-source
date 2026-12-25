@@ -23,12 +23,6 @@ pub struct PerpMeta {
     pub(crate) tiers: SmallMap<Tier>,
 }
 
-impl PerpMeta {
-    pub fn info(&self, asset: usize) -> &PerpInfo {
-        let (pdi, index) = (asset / 10_000, asset % 10_000);
-        (if pdi == self.pdi { self.infos.get(index) } else { None }).unwrap()
-    }
-}
 
 #[derive(Clone, Copy)]
 pub enum Leverage {

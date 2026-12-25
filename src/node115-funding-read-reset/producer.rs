@@ -75,3 +75,43 @@ impl Row {
         }
     }
 }
+
+/// Logical exits from the scalar collector. The native bounds failures panic.
+#[derive(Debug, PartialEq, Eq)]
+pub enum FoldError<E> {
+    Book { index: usize, len: usize },
+    Oracle { index: usize, len: usize },
+    Premium(E),
+}
+
+impl CollectedPremium {
+    /// Fold one ordered asset slice into the incoming folder (0x24e5d00).
+    /// The callback receives the full asset, local book and raw oracle word.
+    /// Only a normal return yields a folder for the sample writer.
+    pub fn fold<B, E>(
+        mut folder: Vec<Self>,
+        assets: &[u64],
+        excluded: &std::collections::BTreeSet<u64>,
+        books: &[B],
+        oracles: &[u64],
+        mut premium: impl FnMut(u64, &B, u64) -> Result<Option<f64>, E>,
+    ) -> Result<Vec<Self>, FoldError<E>> {
+        for &asset in assets {
+            if excluded.contains(&asset) {
+                continue;
+            }
+            let index = (asset % 10_000) as usize;
+            let book = books.get(index).ok_or(FoldError::Book {
+                index,
+                len: books.len(),
+            })?;
+            let &oracle = oracles.get(index).ok_or(FoldError::Oracle {
+                index,
+                len: oracles.len(),
+            })?;
+            let value = premium(asset, book, oracle).map_err(FoldError::Premium)?;
+            folder.push(Self::from_result(asset, oracle, value));
+        }
+        Ok(folder)
+    }
+}

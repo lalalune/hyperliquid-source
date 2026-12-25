@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re005-peer-rows-52014f0",
+      "label": "bincode-fork encode of a BTreeMap of GossipRpcResponse peer rows, SizeWriter (0x52014f0)",
+      "component": "serialization",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 85988592,
+      "end": 85989433,
+      "target_body_sha256": "9c7c16f4ed064e85bda99220bb0a70e3be6deb6eb8917e9c87970aa23e046647",
+      "source": {
+        "path": "research/work-items/RE-005-i3907-serialization-upper-dep-closure-w2/placed_code.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 841,
+        "body_sha256": "9c7c16f4ed064e85bda99220bb0a70e3be6deb6eb8917e9c87970aa23e046647"
+      },
+      "source_kind": "independent model of vendored-crate code (bincode-fork encoder, relocations placed)",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO), 12 PC-relative operands placed at observed #115 VAs",
+      "evidence": "research/work-items/RE-005-i3907-serialization-upper-dep-closure-w2/records.json",
+      "prior_candidate": {
+        "id": "node115-re005-peer-rows-52014f0",
+        "label": "bincode-fork encode of a BTreeMap of GossipRpcResponse peer rows, SizeWriter (0x52014f0)",
+        "component": "serialization",
+        "target": "node115",
+        "start": 85988592,
+        "end": 85989433,
+        "target_body_sha256": "9c7c16f4ed064e85bda99220bb0a70e3be6deb6eb8917e9c87970aa23e046647",
+        "source": {
+          "path": "research/work-items/RE-005-node115-serialization-peer-row-encoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 841,
+          "body_sha256": "2903b7cddbd6132f0647aa7a546c2e98e40b8622a369ba9aec231be59f0e3d3d"
+        },
+        "source_kind": "independent model of vendored-crate code (bincode-fork encoder)",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level=3, ThinLTO), unlinked; 3 recorded calls and 9 recorded operands, not placed",
+        "evidence": "research/work-items/RE-005-node115-serialization-peer-row-encoders/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-005-node115-serialization-peer-row-encoders/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        },
+        "dependency": "vendored-crates"
+      }
+    }
+  ]
+}

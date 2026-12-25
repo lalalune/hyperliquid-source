@@ -1,0 +1,37 @@
+{
+ "index-default": {
+  "why": "SeqMap::default() is IndexMap::default(), so an empty map is made by with_capacity_and_hasher(0, _). Its two zero words are stored in the opposite order.",
+  "changes": [
+   [
+    "SeqMap(IndexMap::with_hasher(S::default()))",
+    "SeqMap(IndexMap::default())"
+   ]
+  ]
+ },
+ "frozen-users": {
+  "why": "TokenInfo has 0x158 bytes in the node (0x3da5370), so frozen_users is an optional set.",
+  "changes": [
+   [
+    "pub frozen_users: BTreeSet<User>,",
+    "pub frozen_users: Option<BTreeSet<User>>,"
+   ]
+  ]
+ },
+ "bridge-names": {
+  "why": "The vote records of the bridge are named UserAndUsd and DestinationAndUsd in the node: the readers at 0x289b1a0 and 0x289ae20 pass these names and field lists.",
+  "changes": [
+   [
+    "pub struct UserUsd {",
+    "#[serde(rename = \"UserAndUsd\")] pub struct UserUsd {"
+   ],
+   [
+    "two: VoteTracker<HardQuorum, Hash32, UserUsd, Validator, CValidator, ()>",
+    "two: VoteTracker<HardQuorum, Hash32, records::DestinationAndUsd, Validator, CValidator, ()>"
+   ],
+   [
+    "#[derive(De)] pub struct DestinationAndUsd",
+    "#[derive(De, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)] pub struct DestinationAndUsd"
+   ]
+  ]
+ }
+}

@@ -69,12 +69,12 @@
    "mn": "running minimum, starts at -1",
    "mx": "running maximum, starts at 0"
   },
-  "empty_condition": "first node is the sentinel itself",
+  "empty_condition": "first node is the list sentinel or the final running minimum is UINT64_MAX",
   "first_node": "[sentinel+0x938]",
   "next": "[node+0x938] until back to the sentinel",
   "per_node": {
    "flag": "byte at +0x3d; nonzero skips the node",
-   "value": "unsigned min of qwords at +0x658 and +0x660; zero values skipped"
+   "value": "unsigned max of qwords at +0x658 and +0x660; zero values skipped"
   },
   "sentinel": "[[H+0x68]+0x40]+0x110"
  },
@@ -117,7 +117,7 @@
    "101": 2,
    "12345": 124
   },
-  "wrap_corner": "mn within 99 of 2^64 wraps mn+99 to 98 or less; quotient 0 and the chain walk is skipped"
+  "wrap_corner": "2^64-99 <= mn <= 2^64-2 wraps mn+99 to 97 or less, quotient 0 and the chain walk is skipped"
  },
  "record_zeroing": {
   "dword_at_0": 0,

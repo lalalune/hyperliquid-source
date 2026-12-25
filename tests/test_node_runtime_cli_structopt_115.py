@@ -22,8 +22,8 @@ class CliStructoptTests(unittest.TestCase):
     def test_records_match_the_target_and_log(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")],
                              capture_output=True, text=True, check=True).stdout
-        self.assertIn("23 functions, 60910 bytes, 57114 raw equal, all equal outside operands", out)
-        self.assertIn("rejected bit flips: 56306", out)
+        self.assertIn("24 functions, 61258 bytes, 57410 raw equal, all equal outside operands", out)
+        self.assertIn("rejected bit flips: 56602", out)
         self.assertTrue((PACKET / "offline.log").read_text().endswith(out))
 
 

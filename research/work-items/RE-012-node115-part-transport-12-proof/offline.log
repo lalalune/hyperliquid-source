@@ -1,0 +1,64 @@
+RE-012 #3911 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x2b6aea0..0x2b6bae9
+FDE 0x2cd7d20..0x2cd7d86
+FDE 0x2cd79c0..0x2cd7ab3
+2b6aec6 call 0x2cd7d20
+2b6aee8 cmp al, 0x12
+2b6aeea jne 0x2b6afc4
+2b6af16 call 0x2cd79c0
+2b6af21 cmp r13b, 0x12
+2b6af25 jne 0x2b6b00d
+2b6af2b mov r8d, dword ptr [rsp + 0x44]
+2b6af30 cmp r8, 6
+2b6af34 ja 0x2b6b1f0
+2b6af3a lea rax, [rip - 0x256639d]
+2b6af41 movsxd rcx, dword ptr [rax + r8*4]
+2b6af45 add rcx, rax
+2b6af48 jmp rcx
+2b6b1f0 lea rbp, [rip - 0x2564580]
+2b6b1f7 mov r15d, 3
+2b6b1fd lea rcx, [rip - 0x27195a4]
+0x606c77 Msg 0x451c60 00000000000000000000000006000000
+2b6b204 mov r13b, 5
+2b6b207 jmp 0x2b6b030
+2b6b030 shl r8, 0x20
+2b6b034 shl edi, 8
+2b6b037 or rdi, r8
+2b6b03a movzx eax, r13b
+2b6b03e or rax, rdi
+2b6b041 mov qword ptr [rbx + 8], rax
+2b6b045 mov qword ptr [rbx + 0x10], rbp
+2b6b049 mov qword ptr [rbx + 0x18], r15
+2b6b04d mov qword ptr [rbx + 0x20], rcx
+2b6b051 add r12, 6
+2b6b055 mov qword ptr [rbx], r12
+2b6b06c ret
+table 0x604ba4 a663560268665602606556020e665602c9645602256756026b675602
+0 entry 0x2b6af4a call 0x2b6af59 -> 0x232bd60
+FDE 0x232bd60..0x232be87
+1 entry 0x2b6b20c call 0x2b6b214 -> 0x2e3c6c0
+FDE 0x2e3c6c0..0x2e3cb5f
+2 entry 0x2b6b104 call 0x2b6b10c -> 0x2cd7830
+FDE 0x2cd7830..0x2cd7953
+3 entry 0x2b6b1b2 call 0x2b6b1ba -> 0x2cd7830
+FDE 0x2cd7830..0x2cd7953
+4 entry 0x2b6b06d call 0x2b6b075 -> 0x2cd7830
+FDE 0x2cd7830..0x2cd7953
+5 entry 0x2b6b2c9 call 0x2b6b2d1 -> 0x2706b60
+FDE 0x2706b60..0x2706f91
+6 entry 0x2b6b30f call 0x2b6b317 -> 0x2706fa0
+FDE 0x2706fa0..0x27073de
+rustc 1.95.0 (59807616e 2026-04-14)
+Rust compared
+0 0x232bd60
+1 0x2e3c6c0
+2 0x2cd7830
+3 0x2cd7830
+4 0x2cd7830
+5 0x2706b60
+6 0x2706fa0
+7 Msg 0 6 7
+250 Msg 0 6 250
+256 Msg 0 6 256
+4294967295 Msg 0 6 4294967295
+REJECT slot 6 redirected to slot 5: Rust 6 0x2706fa0, ELF 6 0x2706b60

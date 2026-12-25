@@ -1,0 +1,1487 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 56383632,
+   "end": 56384030,
+   "target_body_sha256": "a11e5a07d32b065cd0306da17a424e2ddc90a992c2a39cdc68e2250a9b8cfcab",
+   "source_length": 398,
+   "source_body_sha256": "0ab8009b89b91fbfd5a9359581886eb152d8e85271f0b779a8015c37be9b9bf4",
+   "symbol": "_ZN10rayon_core3job25StackJob$LT$L$C$F$C$R$GT$10run_inline17hc96203f00211b23fE",
+   "relocations": [
+    {
+     "offset": 86,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 123,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 291,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 297,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 359,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 367,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 380,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 388,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 394,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 86,
+     "kind": 4,
+     "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hcd35daa37082cb52E",
+     "node": "0x3ec0260"
+    },
+    {
+     "offset": 123,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 291,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.3.llvm.14921355156014204432",
+     "node": "0x6465560"
+    },
+    {
+     "offset": 297,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "slot": "0x64df830",
+     "node": "0x1680c10"
+    },
+    {
+     "offset": 306,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.14.llvm.14921355156014204432",
+     "node": "0x6468de8"
+    },
+    {
+     "offset": 312,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "slot": "0x64df848",
+     "node": "0x1681e40"
+    },
+    {
+     "offset": 359,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 367,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": 380,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr192drop_in_place$LT$core..cell..UnsafeCell$LT$rayon_core..job..JobResult$LT$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$deficit_bridge_probe..am..Deficit$GT$$GT$$GT$$GT$$GT$17h3f415b91cdb47fd3E.llvm.14921355156014204432",
+     "node": "0x36d5f10"
+    },
+    {
+     "offset": 388,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": 394,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 398,
+    "raw_equal_bytes": 353,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 350,
+    "equal_non_relocation_bytes": 350,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 747,
+   "role": "rayon-core 1.12.1 StackJob<SpinLatch, call_b closure, LinkedList<Vec<48-byte row>>>::run_inline: calls the bridge helper and drops the JobResult (list of Vec of 48-byte rows, or the panic payload) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0260, registered by RE-007-i3912-risk-deficit-bridge)"
+  },
+  {
+   "start": 56388128,
+   "end": 56388526,
+   "target_body_sha256": "2f42844c0a131b7006ed6ce4d51ca0362ace48d9b454d4579e46ec1d3b4248f3",
+   "source_length": 398,
+   "source_body_sha256": "0ab8009b89b91fbfd5a9359581886eb152d8e85271f0b779a8015c37be9b9bf4",
+   "symbol": "_ZN10rayon_core3job25StackJob$LT$L$C$F$C$R$GT$10run_inline17hc96203f00211b23fE",
+   "relocations": [
+    {
+     "offset": 86,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 123,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 291,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 297,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 359,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 367,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 380,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 388,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 394,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 86,
+     "kind": 4,
+     "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hcd35daa37082cb52E",
+     "node": "0x3ec0cf0"
+    },
+    {
+     "offset": 123,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 291,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.3.llvm.14921355156014204432",
+     "node": "0x6465560"
+    },
+    {
+     "offset": 297,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "slot": "0x64df830",
+     "node": "0x1680c10"
+    },
+    {
+     "offset": 306,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.14.llvm.14921355156014204432",
+     "node": "0x6468de8"
+    },
+    {
+     "offset": 312,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "slot": "0x64df848",
+     "node": "0x1681e40"
+    },
+    {
+     "offset": 359,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 367,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": 380,
+     "kind": 4,
+     "symbol": "_ZN4core3ptr192drop_in_place$LT$core..cell..UnsafeCell$LT$rayon_core..job..JobResult$LT$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$deficit_bridge_probe..am..Deficit$GT$$GT$$GT$$GT$$GT$17h3f415b91cdb47fd3E.llvm.14921355156014204432",
+     "node": "0x36d5f10"
+    },
+    {
+     "offset": 388,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": 394,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 398,
+    "raw_equal_bytes": 352,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 350,
+    "equal_non_relocation_bytes": 350,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 747,
+   "role": "rayon-core 1.12.1 StackJob<SpinLatch, call_b closure, LinkedList<Vec<48-byte row>>>::run_inline: calls the bridge helper and drops the JobResult (list of Vec of 48-byte rows, or the panic payload) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0cf0, registered by RE-007-i3912-risk-deficit-bridge)"
+  },
+  {
+   "start": 56416016,
+   "end": 56417298,
+   "target_body_sha256": "4bd475370c6d9813a710bc98c5f9e5c6b084936e419583cf37a8fe436ed8c976",
+   "source_length": 1282,
+   "source_body_sha256": "f277b7b2626fd39918c16bd000a0d55c1c2d5fd394772d6aabd03bb0f07644da",
+   "symbol": "_ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17he38ff9ba19e54defE",
+   "relocations": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 449,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 522,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 551,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 694,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 882,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 957,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 969,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 976,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 987,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1009,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1021,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1027,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1036,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1042,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1051,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1057,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1073,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1083,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1096,
+     "kind": 23,
+     "addend": 0
+    },
+    {
+     "offset": 1104,
+     "kind": 23,
+     "addend": 8
+    },
+    {
+     "offset": 1125,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1150,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1165,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1173,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1189,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1196,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "symbol": "_ZN15crossbeam_deque5deque15Worker$LT$T$GT$6resize17hf77095326fc4bfd7E.llvm.7645829994056468134",
+     "node": "0x432be90"
+    },
+    {
+     "offset": 258,
+     "kind": 2,
+     "symbol": "_ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h19d252ae6b64b8b8E",
+     "node": "0x37217c0"
+    },
+    {
+     "offset": 449,
+     "kind": 4,
+     "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hcd35daa37082cb52E",
+     "node": "0x3ec0260"
+    },
+    {
+     "offset": 522,
+     "kind": 4,
+     "symbol": "_ZN15crossbeam_deque5deque15Worker$LT$T$GT$3pop17hf7f9dcc36ddb3226E",
+     "node": "0x432bd30"
+    },
+    {
+     "offset": 551,
+     "kind": 4,
+     "symbol": "_ZN15crossbeam_deque5deque16Stealer$LT$T$GT$5steal17hf609ebefb247ec06E",
+     "node": "0x432c0c0"
+    },
+    {
+     "offset": 694,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core6unwind16resume_unwinding17h5937e5bd7239204aE",
+     "slot": "0x64e6ca0",
+     "node": "0x5bbebc0"
+    },
+    {
+     "offset": 882,
+     "kind": 4,
+     "symbol": "_ZN10rayon_core3job25StackJob$LT$L$C$F$C$R$GT$10run_inline17hc96203f00211b23fE",
+     "node": "0x35c5890"
+    },
+    {
+     "offset": 957,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core5sleep5Sleep16wake_any_threads17h589c432a9fdaa093E",
+     "slot": "0x64e6ca8",
+     "node": "0x5bc0d90"
+    },
+    {
+     "offset": 969,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.0.llvm.14921355156014204432",
+     "node": "0x79c43f",
+     "literal": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465"
+    },
+    {
+     "offset": 976,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.2.llvm.14921355156014204432",
+     "node": "0x6465548"
+    },
+    {
+     "offset": 987,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+     "slot": "0x64df730",
+     "node": "0x1680e60"
+    },
+    {
+     "offset": 1009,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h4f34090d4535b4b9E",
+     "slot": "0x64e6cb0",
+     "node": "0x5bbbb60"
+    },
+    {
+     "offset": 1021,
+     "kind": 2,
+     "symbol": "anon.6a009d46e0d149c2eb826eafef2808d2.1.llvm.7645829994056468134",
+     "node": "0x6486948"
+    },
+    {
+     "offset": 1027,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "slot": "0x64df848",
+     "node": "0x1681e40"
+    },
+    {
+     "offset": 1036,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.53197942c6251eaa90ccb7275ab14912.5",
+     "node": "0x6465578"
+    },
+    {
+     "offset": 1042,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "slot": "0x64df848",
+     "node": "0x1681e40"
+    },
+    {
+     "offset": 1051,
+     "kind": 2,
+     "symbol": "anon.6a009d46e0d149c2eb826eafef2808d2.2.llvm.7645829994056468134",
+     "node": "0x6486960"
+    },
+    {
+     "offset": 1057,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+     "slot": "0x64df870",
+     "node": "0x1681dc0"
+    },
+    {
+     "offset": 1073,
+     "kind": 9,
+     "symbol": "_RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup",
+     "slot": "0x64dfe88",
+     "node": "0x5bb19f0"
+    },
+    {
+     "offset": 1083,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+     "slot": "0x64dfe90",
+     "node": "0x6500090"
+    },
+    {
+     "offset": 1096,
+     "kind": 23,
+     "symbol": "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL.llvm.3643936799275306673",
+     "node": "tpoff-1120"
+    },
+    {
+     "offset": 1104,
+     "kind": 23,
+     "symbol": "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL.llvm.3643936799275306673",
+     "node": "tpoff-1120"
+    },
+    {
+     "offset": 1125,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core4join23join_recover_from_panic17h321c33ea5dec79a9E",
+     "slot": "0x64e6cb8",
+     "node": "0x5bc0aa0"
+    },
+    {
+     "offset": 1150,
+     "kind": 4,
+     "symbol": "_ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h66df0da2094d899bE",
+     "node": "0x4591c30"
+    },
+    {
+     "offset": 1165,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr813drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$deficit_bridge_probe..am..Deficit$GT$$GT$$C$rayon..iter..plumbing..bridge_producer_consumer..helper$LT$rayon..vec..DrainProducer$LT$$RF$$u5b$u8$u3b$$u20$20$u5d$$GT$$C$rayon..iter..filter_map..FilterMapConsumer$LT$rayon..iter..flat_map_iter..FlatMapIterConsumer$LT$rayon..iter..extend..ListVecConsumer$C$deficit_bridge_probe..scan..deficits..$u7b$$u7b$closure$u7d$$u7d$$GT$$C$deficit_bridge_probe..scan..deficits..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$C$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$deficit_bridge_probe..am..Deficit$GT$$GT$$GT$$GT$17hac1d941663b01db7E",
+     "node": "0x36e13b0"
+    },
+    {
+     "offset": 1173,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    },
+    {
+     "offset": 1189,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": 1196,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 1282,
+    "raw_equal_bytes": 1177,
+    "relocation_bytes": 112,
+    "non_relocation_bytes": 1170,
+    "equal_non_relocation_bytes": 1170,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 1145,
+   "role": "rayon-core 1.12.1 join_context::<call_b, call_b, LinkedList<Vec<48-byte row>>, ...>::{closure}: runs the left half through the bridge helper, then pops or waits for the right-half StackJob (run_inline 0x35c5890) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0260, registered by RE-007-i3912-risk-deficit-bridge)"
+  },
+  {
+   "start": 56422416,
+   "end": 56423698,
+   "target_body_sha256": "2f51707d3fb78ef6a9bb6b8c95470b8e6c75a6fbbe278b6af165dae80dce33a0",
+   "source_length": 1282,
+   "source_body_sha256": "f277b7b2626fd39918c16bd000a0d55c1c2d5fd394772d6aabd03bb0f07644da",
+   "symbol": "_ZN10rayon_core4join12join_context28_$u7b$$u7b$closure$u7d$$u7d$17he38ff9ba19e54defE",
+   "relocations": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 449,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 522,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 551,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 694,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 882,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 957,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 969,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 976,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 987,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1009,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1021,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1027,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1036,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1042,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1051,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1057,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1073,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1083,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1096,
+     "kind": 23,
+     "addend": 0
+    },
+    {
+     "offset": 1104,
+     "kind": 23,
+     "addend": 8
+    },
+    {
+     "offset": 1125,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1150,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1165,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1173,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1189,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1196,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 205,
+     "kind": 4,
+     "symbol": "_ZN15crossbeam_deque5deque15Worker$LT$T$GT$6resize17hf77095326fc4bfd7E.llvm.7645829994056468134",
+     "node": "0x432be90"
+    },
+    {
+     "offset": 258,
+     "kind": 2,
+     "symbol": "_ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h19d252ae6b64b8b8E",
+     "node": "0x3718f70"
+    },
+    {
+     "offset": 449,
+     "kind": 4,
+     "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hcd35daa37082cb52E",
+     "node": "0x3ec0cf0"
+    },
+    {
+     "offset": 522,
+     "kind": 4,
+     "symbol": "_ZN15crossbeam_deque5deque15Worker$LT$T$GT$3pop17hf7f9dcc36ddb3226E",
+     "node": "0x432bd30"
+    },
+    {
+     "offset": 551,
+     "kind": 4,
+     "symbol": "_ZN15crossbeam_deque5deque16Stealer$LT$T$GT$5steal17hf609ebefb247ec06E",
+     "node": "0x432c0c0"
+    },
+    {
+     "offset": 694,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core6unwind16resume_unwinding17h5937e5bd7239204aE",
+     "slot": "0x64e6ca0",
+     "node": "0x5bbebc0"
+    },
+    {
+     "offset": 882,
+     "kind": 4,
+     "symbol": "_ZN10rayon_core3job25StackJob$LT$L$C$F$C$R$GT$10run_inline17hc96203f00211b23fE",
+     "node": "0x35c6a20"
+    },
+    {
+     "offset": 957,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core5sleep5Sleep16wake_any_threads17h589c432a9fdaa093E",
+     "slot": "0x64e6ca8",
+     "node": "0x5bc0d90"
+    },
+    {
+     "offset": 969,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.0.llvm.14921355156014204432",
+     "node": "0x79c43f",
+     "literal": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465"
+    },
+    {
+     "offset": 976,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.2.llvm.14921355156014204432",
+     "node": "0x6465548"
+    },
+    {
+     "offset": 987,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+     "slot": "0x64df730",
+     "node": "0x1680e60"
+    },
+    {
+     "offset": 1009,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core8registry12WorkerThread15wait_until_cold17h4f34090d4535b4b9E",
+     "slot": "0x64e6cb0",
+     "node": "0x5bbbb60"
+    },
+    {
+     "offset": 1021,
+     "kind": 2,
+     "symbol": "anon.6a009d46e0d149c2eb826eafef2808d2.1.llvm.7645829994056468134",
+     "node": "0x6486948"
+    },
+    {
+     "offset": 1027,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "slot": "0x64df848",
+     "node": "0x1681e40"
+    },
+    {
+     "offset": 1036,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.53197942c6251eaa90ccb7275ab14912.5",
+     "node": "0x6465578"
+    },
+    {
+     "offset": 1042,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "slot": "0x64df848",
+     "node": "0x1681e40"
+    },
+    {
+     "offset": 1051,
+     "kind": 2,
+     "symbol": "anon.6a009d46e0d149c2eb826eafef2808d2.2.llvm.7645829994056468134",
+     "node": "0x6486960"
+    },
+    {
+     "offset": 1057,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_mul_overflow",
+     "slot": "0x64df870",
+     "node": "0x1681dc0"
+    },
+    {
+     "offset": 1073,
+     "kind": 9,
+     "symbol": "_RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup",
+     "slot": "0x64dfe88",
+     "node": "0x5bb19f0"
+    },
+    {
+     "offset": 1083,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+     "slot": "0x64dfe90",
+     "node": "0x6500090"
+    },
+    {
+     "offset": 1096,
+     "kind": 23,
+     "symbol": "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL.llvm.3643936799275306673",
+     "node": "tpoff-1120"
+    },
+    {
+     "offset": 1104,
+     "kind": 23,
+     "symbol": "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL.llvm.3643936799275306673",
+     "node": "tpoff-1120"
+    },
+    {
+     "offset": 1125,
+     "kind": 9,
+     "symbol": "_ZN10rayon_core4join23join_recover_from_panic17h321c33ea5dec79a9E",
+     "slot": "0x64e6cb8",
+     "node": "0x5bc0aa0"
+    },
+    {
+     "offset": 1150,
+     "kind": 4,
+     "symbol": "_ZN98_$LT$alloc..collections..linked_list..LinkedList$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h66df0da2094d899bE",
+     "node": "0x4591c30"
+    },
+    {
+     "offset": 1165,
+     "kind": 4,
+     "symbol": ".text._ZN4core3ptr813drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_core..join..join_context..call_b$LT$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$deficit_bridge_probe..am..Deficit$GT$$GT$$C$rayon..iter..plumbing..bridge_producer_consumer..helper$LT$rayon..vec..DrainProducer$LT$$RF$$u5b$u8$u3b$$u20$20$u5d$$GT$$C$rayon..iter..filter_map..FilterMapConsumer$LT$rayon..iter..flat_map_iter..FlatMapIterConsumer$LT$rayon..iter..extend..ListVecConsumer$C$deficit_bridge_probe..scan..deficits..$u7b$$u7b$closure$u7d$$u7d$$GT$$C$deficit_bridge_probe..scan..deficits..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$C$alloc..collections..linked_list..LinkedList$LT$alloc..vec..Vec$LT$deficit_bridge_probe..am..Deficit$GT$$GT$$GT$$GT$17hac1d941663b01db7E",
+     "node": "0x36e13b0"
+    },
+    {
+     "offset": 1173,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    },
+    {
+     "offset": 1189,
+     "kind": 4,
+     "symbol": "_Unwind_Resume",
+     "node": "0x63f0a50"
+    },
+    {
+     "offset": 1196,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 1282,
+    "raw_equal_bytes": 1178,
+    "relocation_bytes": 112,
+    "non_relocation_bytes": 1170,
+    "equal_non_relocation_bytes": 1170,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 1145,
+   "role": "rayon-core 1.12.1 join_context::<call_b, call_b, LinkedList<Vec<48-byte row>>, ...>::{closure}: runs the left half through the bridge helper, then pops or waits for the right-half StackJob (run_inline 0x35c6a20) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0cf0, registered by RE-007-i3912-risk-deficit-bridge)"
+  },
+  {
+   "start": 57773936,
+   "end": 57774683,
+   "target_body_sha256": "c3926f4606539bcb84bc3e7c199629be6586fda0c5c218db0567a87153040ddd",
+   "source_length": 747,
+   "source_body_sha256": "ae6ed88f4a975759cd044bcfa44b57a1042dd88f33546722c16fa43a957c1bcd",
+   "symbol": "_ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h19d252ae6b64b8b8E",
+   "relocations": [
+    {
+     "offset": 93,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 180,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 372,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 465,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 514,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 520,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 538,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 585,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 644,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 652,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 663,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 670,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 683,
+     "kind": 23,
+     "addend": 0
+    },
+    {
+     "offset": 701,
+     "kind": 23,
+     "addend": 8
+    },
+    {
+     "offset": 735,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 93,
+     "kind": 4,
+     "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hcd35daa37082cb52E",
+     "node": "0x3ec0cf0"
+    },
+    {
+     "offset": 180,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 372,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 465,
+     "kind": 4,
+     "symbol": "_ZN10rayon_core5sleep5Sleep20wake_specific_thread17h76f011fc1e44cf94E.llvm.4267724462477745758",
+     "node": "0x5bc0de0"
+    },
+    {
+     "offset": 492,
+     "kind": 9,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4fc913b2b12aa47aE",
+     "slot": "0x64e0be0",
+     "node": "0x5bc2520"
+    },
+    {
+     "offset": 514,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.53197942c6251eaa90ccb7275ab14912.17",
+     "node": "0x646a318"
+    },
+    {
+     "offset": 520,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "slot": "0x64df830",
+     "node": "0x1680c10"
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.14.llvm.14921355156014204432",
+     "node": "0x6468de8"
+    },
+    {
+     "offset": 538,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "slot": "0x64df848",
+     "node": "0x1681e40"
+    },
+    {
+     "offset": 585,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 644,
+     "kind": 9,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4fc913b2b12aa47aE",
+     "slot": "0x64e0be0",
+     "node": "0x5bc2520"
+    },
+    {
+     "offset": 652,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    },
+    {
+     "offset": 663,
+     "kind": 9,
+     "symbol": "_RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup",
+     "slot": "0x64dfe88",
+     "node": "0x5bb19f0"
+    },
+    {
+     "offset": 670,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+     "slot": "0x64dfe90",
+     "node": "0x6500090"
+    },
+    {
+     "offset": 683,
+     "kind": 23,
+     "symbol": "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL.llvm.3643936799275306673",
+     "node": "tpoff-1120"
+    },
+    {
+     "offset": 701,
+     "kind": 23,
+     "symbol": "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL.llvm.3643936799275306673",
+     "node": "tpoff-1120"
+    },
+    {
+     "offset": 735,
+     "kind": 9,
+     "symbol": "_ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h975f3dcf2ef6c6aaE",
+     "slot": "0x64e6fb8",
+     "node": "0x5bbf660"
+    },
+    {
+     "offset": 743,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 747,
+    "raw_equal_bytes": 676,
+    "relocation_bytes": 72,
+    "non_relocation_bytes": 675,
+    "equal_non_relocation_bytes": 675,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "rayon-core 1.12.1 <StackJob<SpinLatch, call_b closure, LinkedList<Vec<48-byte row>>> as Job>::execute (reached through the job vtable) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0cf0, registered by RE-007-i3912-risk-deficit-bridge)"
+  },
+  {
+   "start": 57808832,
+   "end": 57809579,
+   "target_body_sha256": "862b862a22e92868c8bd8214bc7cd9bb48d1fcbf6d1a654ca0ccbbc311140dce",
+   "source_length": 747,
+   "source_body_sha256": "ae6ed88f4a975759cd044bcfa44b57a1042dd88f33546722c16fa43a957c1bcd",
+   "symbol": "_ZN83_$LT$rayon_core..job..StackJob$LT$L$C$F$C$R$GT$$u20$as$u20$rayon_core..job..Job$GT$7execute17h19d252ae6b64b8b8E",
+   "relocations": [
+    {
+     "offset": 93,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 180,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 372,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 465,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 492,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 514,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 520,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 538,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 585,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 644,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 652,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 663,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 670,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 683,
+     "kind": 23,
+     "addend": 0
+    },
+    {
+     "offset": 701,
+     "kind": 23,
+     "addend": 8
+    },
+    {
+     "offset": 735,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 743,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 93,
+     "kind": 4,
+     "symbol": "_ZN5rayon4iter8plumbing24bridge_producer_consumer6helper17hcd35daa37082cb52E",
+     "node": "0x3ec0260"
+    },
+    {
+     "offset": 180,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 372,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 465,
+     "kind": 4,
+     "symbol": "_ZN10rayon_core5sleep5Sleep20wake_specific_thread17h76f011fc1e44cf94E.llvm.4267724462477745758",
+     "node": "0x5bc0de0"
+    },
+    {
+     "offset": 492,
+     "kind": 9,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4fc913b2b12aa47aE",
+     "slot": "0x64e0be0",
+     "node": "0x5bc2520"
+    },
+    {
+     "offset": 514,
+     "kind": 2,
+     "symbol": ".data.rel.ro..Lanon.53197942c6251eaa90ccb7275ab14912.17",
+     "node": "0x646a318"
+    },
+    {
+     "offset": 520,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "slot": "0x64df830",
+     "node": "0x1680c10"
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "symbol": "anon.53197942c6251eaa90ccb7275ab14912.14.llvm.14921355156014204432",
+     "node": "0x6468de8"
+    },
+    {
+     "offset": 538,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "slot": "0x64df848",
+     "node": "0x1681e40"
+    },
+    {
+     "offset": 585,
+     "kind": 9,
+     "symbol": "_rjem_sdallocx",
+     "slot": "0x64df4a0",
+     "node": "0x635de30"
+    },
+    {
+     "offset": 644,
+     "kind": 9,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h4fc913b2b12aa47aE",
+     "slot": "0x64e0be0",
+     "node": "0x5bc2520"
+    },
+    {
+     "offset": 652,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    },
+    {
+     "offset": 663,
+     "kind": 9,
+     "symbol": "_RNvCsfLfy6EI15iL_7___rustc20___rust_panic_cleanup",
+     "slot": "0x64dfe88",
+     "node": "0x5bb19f0"
+    },
+    {
+     "offset": 670,
+     "kind": 9,
+     "symbol": "_RNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count18GLOBAL_PANIC_COUNT",
+     "slot": "0x64dfe90",
+     "node": "0x6500090"
+    },
+    {
+     "offset": 683,
+     "kind": 23,
+     "symbol": "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL.llvm.3643936799275306673",
+     "node": "tpoff-1120"
+    },
+    {
+     "offset": 701,
+     "kind": 23,
+     "symbol": "_RNvNCNKNvNtNtCsjrHSEGnQ3l9_3std9panicking11panic_count17LOCAL_PANIC_COUNT0s_023___RUST_STD_INTERNAL_VAL.llvm.3643936799275306673",
+     "node": "tpoff-1120"
+    },
+    {
+     "offset": 735,
+     "kind": 9,
+     "symbol": "_ZN74_$LT$rayon_core..unwind..AbortIfPanic$u20$as$u20$core..ops..drop..Drop$GT$4drop17h975f3dcf2ef6c6aaE",
+     "slot": "0x64e6fb8",
+     "node": "0x5bbf660"
+    },
+    {
+     "offset": 743,
+     "kind": 9,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "slot": "0x64df4c0",
+     "node": "0x1680cab"
+    }
+   ],
+   "consistent": true,
+   "comparison": {
+    "bytes": 747,
+    "raw_equal_bytes": 676,
+    "relocation_bytes": 72,
+    "non_relocation_bytes": 675,
+    "equal_non_relocation_bytes": 675,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "source_offset": 0,
+   "role": "rayon-core 1.12.1 <StackJob<SpinLatch, call_b closure, LinkedList<Vec<48-byte row>>> as Job>::execute (reached through the job vtable) of the risk deficit collection (bridge_producer_consumer::helper<DrainProducer<&[u8; 20]>, FilterMapConsumer<FlatMapIterConsumer<ListVecConsumer, F>, G>> 0x3ec0260, registered by RE-007-i3912-risk-deficit-bridge)"
+  }
+ ]
+}

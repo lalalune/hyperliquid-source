@@ -1,0 +1,450 @@
+{
+ "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": "rustc +1.95.0 --edition=2024 -Coverflow-checks=yes -Copt-level=3 --crate-type=cdylib -Clto=thin -Ccodegen-units=5 -Clinker=true -Csave-temps update.rs -o probe.so",
+ "records": [
+  {
+   "role": "changed",
+   "start": 74048224,
+   "end": 74050420,
+   "frame": {
+    "start": 74048224,
+    "end": 74050420,
+    "fde": 19637320,
+    "cie": 17028612,
+    "lsda": 3435240
+   },
+   "symbol": "changed",
+   "source_offset": 0,
+   "source_body_sha256": "859bb75c2cb48d315d6038c7071827874c8450f191a49b0f50c7e240d41213c9",
+   "target_body_sha256": "4d1738424c6bc6ebe918fe239931276c6de8a17cbd4a42a8f724da306c1bd0d5",
+   "lsda_sha256": "5f4950fed360f46174e56c0c6c87ad2a9239147f333107a2033448f901d7bc8d",
+   "lsda_bytes": 76,
+   "relocations": [
+    {
+     "offset": 108,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h59bf480a4ae5acbeE.llvm.15730130543282448796",
+     "target_destination": 59943632,
+     "check": "callee 1220/1220 bytes, equal outside fields"
+    },
+    {
+     "offset": 120,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h0c9f1f398b6a3a50E",
+     "target_destination": 72892368,
+     "check": "callee 895/895 bytes, equal outside fields"
+    },
+    {
+     "offset": 385,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h422c531e8d888c94E",
+     "target_destination": 57708480,
+     "check": "callee 277/277 bytes, equal outside fields"
+    },
+    {
+     "offset": 610,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h1565c21133469768E",
+     "target_destination": 56352944,
+     "check": "callee 568/568 bytes, equal outside fields"
+    },
+    {
+     "offset": 692,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h83a3ce9e4d3e50b9E",
+     "target_destination": 56352944,
+     "check": "callee 568/568 bytes, equal outside fields"
+    },
+    {
+     "offset": 889,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h23f92e4764ebd3d1E",
+     "target_destination": 57722368,
+     "check": "callee 274/274 bytes, equal outside fields"
+    },
+    {
+     "offset": 917,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN6update6l1_map18L1Map$LT$K$C$V$GT$5entry17hffb4b7d9ce1db796E",
+     "target_destination": 63733920,
+     "check": "callee 798/798 bytes, equal outside fields"
+    },
+    {
+     "offset": 927,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN6update6l1_map18Entry$LT$K$C$V$GT$10or_default17h978710836515fbceE",
+     "target_destination": 66164192,
+     "check": "callee 378/377 bytes, DIFFERENT"
+    },
+    {
+     "offset": 1053,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "memcmp",
+     "target_destination": 105773904,
+     "check": "GOT slot, imported"
+    },
+    {
+     "offset": 1167,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN6update6l1_map18L1Map$LT$K$C$V$GT$5entry17hffb4b7d9ce1db796E",
+     "target_destination": 63733920,
+     "check": "callee 798/798 bytes, equal outside fields"
+    },
+    {
+     "offset": 1177,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN6update6l1_map18Entry$LT$K$C$V$GT$10or_default17h978710836515fbceE",
+     "target_destination": 66164192,
+     "check": "callee 378/377 bytes, DIFFERENT"
+    },
+    {
+     "offset": 1193,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6remove17h09497c182c6bb288E",
+     "target_destination": 59781520,
+     "check": "callee 377/377 bytes, equal outside fields"
+    },
+    {
+     "offset": 1221,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN6update52_$LT$impl$u20$update..l1_map..L1Map$LT$K$C$V$GT$$GT$6retain17hb82216c7cddf6af4E",
+     "target_destination": 63870736,
+     "check": "callee 1381/1381 bytes, equal outside fields"
+    },
+    {
+     "offset": 1359,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 1385,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata..Lanon.ddf971bb619702517d30e477a107c3ba.4",
+     "target_destination": 8237949,
+     "check": "literal duplicate sub-deployer"
+    },
+    {
+     "offset": 1419,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 1445,
+     "kind": 2,
+     "addend": 12,
+     "width": 4,
+     "symbol": ".rodata..Lanon.ddf971bb619702517d30e477a107c3ba.5",
+     "target_destination": 8237859,
+     "check": "literal cannot set deployer as sub-deployer"
+    },
+    {
+     "offset": 1456,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata..Lanon.ddf971bb619702517d30e477a107c3ba.5",
+     "target_destination": 8237859,
+     "check": "literal cannot set deployer as sub-deployer"
+    },
+    {
+     "offset": 1684,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h7fe4969af977bb76E",
+     "target_destination": 58513808,
+     "check": "callee 534/534 bytes, equal outside fields"
+    },
+    {
+     "offset": 1814,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_malloc",
+     "target_destination": 105772160,
+     "check": "GOT slot, RELATIVE 0x6355830"
+    },
+    {
+     "offset": 1830,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": ".rodata..Lanon.ddf971bb619702517d30e477a107c3ba.6",
+     "target_destination": 8237927,
+     "check": "literal too many sub-deployers"
+    },
+    {
+     "offset": 1988,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h852a3367016c9be7E",
+     "target_destination": 72944752,
+     "check": "callee 632/632 bytes, equal outside fields"
+    },
+    {
+     "offset": 2015,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 2046,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc3b195b2476b673dE",
+     "target_destination": 60029520,
+     "check": "callee 905/905 bytes, equal outside fields"
+    },
+    {
+     "offset": 2059,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbdde64a3471f233aE",
+     "target_destination": 59967600,
+     "check": "callee 829/829 bytes, equal outside fields"
+    },
+    {
+     "offset": 2087,
+     "kind": 2,
+     "addend": -4,
+     "width": 4,
+     "symbol": "anon.55e18d07e8c86b136c1252559dbc70d8.11.llvm.15730130543282448796",
+     "target_destination": 105312888,
+     "check": "unwrap_failed Location in std, not compared"
+    },
+    {
+     "offset": 2093,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+     "target_destination": 105773104,
+     "check": "GOT slot, RELATIVE 0x1680c10"
+    },
+    {
+     "offset": 2109,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target_destination": 105772184,
+     "check": "GOT slot, RELATIVE 0x141e264"
+    },
+    {
+     "offset": 2141,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_rjem_sdallocx",
+     "target_destination": 105772192,
+     "check": "GOT slot, RELATIVE 0x635de30"
+    },
+    {
+     "offset": 2160,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN4core3ptr162drop_in_place$LT$update..l1_map..L1Map$LT$update..keys..Hip3DeployActionVariant$C$alloc..collections..btree..set..BTreeSet$LT$$u5b$u8$u3b$$u20$20$u5d$$GT$$GT$$GT$17h73b8f7b053cc17a6E",
+     "target_destination": 74379504,
+     "check": "callee 200/200 bytes, equal outside fields"
+    },
+    {
+     "offset": 2178,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbdde64a3471f233aE",
+     "target_destination": 59967600,
+     "check": "callee 829/829 bytes, equal outside fields"
+    },
+    {
+     "offset": 2186,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "import stub"
+    },
+    {
+     "offset": 2192,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target_destination": 105772224,
+     "check": "GOT slot, RELATIVE 0x1680cab"
+    }
+   ],
+   "comparison": {
+    "bytes": 2196,
+    "raw_equal_bytes": 2065,
+    "relocation_bytes": 132,
+    "non_relocation_bytes": 2064,
+    "equal_non_relocation_bytes": 2064,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  },
+  {
+   "role": "retain",
+   "start": 63870736,
+   "end": 63872117,
+   "frame": {
+    "start": 63870736,
+    "end": 63872117,
+    "fde": 19200488,
+    "cie": 17028612,
+    "lsda": 3147416
+   },
+   "symbol": "_ZN6update52_$LT$impl$u20$update..l1_map..L1Map$LT$K$C$V$GT$$GT$6retain17hb82216c7cddf6af4E",
+   "source_offset": 2196,
+   "source_body_sha256": "6ed911004da41bce78593e48417b750bbcdae31d6ca766d3049a887922e1bba4",
+   "target_body_sha256": "4f9335274846956d905a7ad333aafa6982efe7b82bf332d2699481ee70b2ccab",
+   "lsda_sha256": "0b723ca683a74c8f2fb5f7494bf055ae014bc50cbbb4987a52e35e838a4e4d13",
+   "lsda_bytes": 28,
+   "relocations": [
+    {
+     "offset": 69,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11lower_bound17h4f469001d65a00e0E",
+     "target_destination": 56364832,
+     "check": "callee 697/697 bytes, equal outside fields"
+    },
+    {
+     "offset": 93,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10retain_mut17hb77c466fbd763339E",
+     "target_destination": 72673152,
+     "check": "callee 1292/1292 bytes, equal outside fields"
+    },
+    {
+     "offset": 651,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree6remove269_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$18remove_kv_tracking17h189387799b0efa6fE",
+     "target_destination": 56340144,
+     "check": "callee 689/689 bytes, equal outside fields"
+    },
+    {
+     "offset": 791,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h628d45b70e457043E.llvm.15730130543282448796",
+     "target_destination": 59806944,
+     "check": "callee 938/938 bytes, equal outside fields"
+    },
+    {
+     "offset": 1000,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h381b204885f7d281E",
+     "target_destination": 64847056,
+     "check": "callee 557/557 bytes, equal outside fields"
+    },
+    {
+     "offset": 1144,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h381b204885f7d281E",
+     "target_destination": 64847056,
+     "check": "callee 557/557 bytes, equal outside fields"
+    },
+    {
+     "offset": 1273,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc3b195b2476b673dE",
+     "target_destination": 60029520,
+     "check": "callee 905/905 bytes, equal outside fields"
+    },
+    {
+     "offset": 1304,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc3b195b2476b673dE",
+     "target_destination": 60029520,
+     "check": "callee 905/905 bytes, equal outside fields"
+    },
+    {
+     "offset": 1377,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "symbol": "_Unwind_Resume",
+     "target_destination": 104794704,
+     "check": "import stub"
+    }
+   ],
+   "comparison": {
+    "bytes": 1381,
+    "raw_equal_bytes": 1348,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 1345,
+    "equal_non_relocation_bytes": 1345,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ],
+ "inputs": {
+  "cases.rs": "17459b8ded55c3935f32e6bcd075ef8615ff2ecc59eeeb09207e99937d9bf95c",
+  "jem.rs": "6844c170c98a08127b6fd67f63acef0849ff14f4b3e30fb0943f0069673b15da",
+  "keys.rs": "970cbe17a6187bd7caee39430bbfbf4eba5c18bb3250dd82e5ac81d32849feee",
+  "l1_map.rs": "62c3b49aa1d6086ec0d94c1570a54fb33031c214ab60928b696c1243f5022ece",
+  "oracle.tsv": "5a4277465ffcee5bac3fe592d54d85ceb84a39a921343482a7a08bf49e4fce15",
+  "update.rs": "ab9b8604969587b5f373bbf508ca47facafea0639d4ebc5ed2ba15fefc725a82"
+ }
+}

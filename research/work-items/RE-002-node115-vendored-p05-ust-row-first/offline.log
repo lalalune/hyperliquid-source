@@ -1,0 +1,40 @@
+$ bash research/work-items/RE-002-node115-vendored-p05-ust-row-first/build.sh work/p05-ur-a
+exit 0
+$ bash research/work-items/RE-002-node115-vendored-p05-ust-row-first/build.sh work/p05-ur-b
+exit 0
+$ python3 -B research/work-items/RE-002-node115-vendored-p05-ust-row-first/replay.py work/p05-ur-a work/p05-ur-b --write
+RE-002-node115-vendored-p05-ust-row-first a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+0x1dcfff0 1070 outside relocations 962 raw equal 966 mismatch outside [] <SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(New<Hash<20: usize>>, at_40630d0::UserState)>>
+    0x1e3e180 <&mut Deserializer<StrRead> as Deserializer>::deserialize_str::<HexVisitor>
+    0x1e7f640 <&mut Deserializer<StrRead> as Deserializer>::deserialize_struct::<<at_40630d0::UserState as Deserialize>::__Visitor>
+    0x1dbe700 <SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>
+0x1dd2b70 1005 outside relocations 897 raw equal 901 mismatch outside [] <SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(New<Hash<20: usize>>, at_1f16c30::EvmUserState)>>
+    0x1e3e180 <&mut Deserializer<StrRead> as Deserializer>::deserialize_str::<HexVisitor>
+    0x1f16c30 <&mut Deserializer<StrRead> as Deserializer>::deserialize_struct::<<at_1f16c30::EvmUserState as Deserialize>::__Visitor>
+    0x1dbe700 <SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>
+0x1e7f640 4188 outside relocations 3872 raw equal 3870 mismatch outside ['0x1d7', '0x1f7', '0x3fa', '0x5e3', '0x8b4', '0x9e8', '0xaa8', '0xad4'] <&mut Deserializer<StrRead> as Deserializer>::deserialize_struct::<<at_40630d0::UserState as Deserialize>::__Visitor>
+exit 0
+$ python3 -B research/work-items/RE-002-node115-vendored-p05-ust-row-first/register.py --write
+shard ok
+exit 0
+$ python3 -B research/work-items/RE-002-node115-vendored-p05-ust-row-first/replay.py work/p05-ur-a work/p05-ur-b
+RE-002-node115-vendored-p05-ust-row-first a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+0x1dcfff0 1070 outside relocations 962 raw equal 966 mismatch outside [] <SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(New<Hash<20: usize>>, at_40630d0::UserState)>>
+    0x1e3e180 <&mut Deserializer<StrRead> as Deserializer>::deserialize_str::<HexVisitor>
+    0x1e7f640 <&mut Deserializer<StrRead> as Deserializer>::deserialize_struct::<<at_40630d0::UserState as Deserialize>::__Visitor>
+    0x1dbe700 <SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>
+0x1dd2b70 1005 outside relocations 897 raw equal 901 mismatch outside [] <SeqAccess<StrRead> as SeqAccess>::next_element_seed::<PhantomData<(New<Hash<20: usize>>, at_1f16c30::EvmUserState)>>
+    0x1e3e180 <&mut Deserializer<StrRead> as Deserializer>::deserialize_str::<HexVisitor>
+    0x1f16c30 <&mut Deserializer<StrRead> as Deserializer>::deserialize_struct::<<at_1f16c30::EvmUserState as Deserialize>::__Visitor>
+    0x1dbe700 <SeqAccess<_> as SeqAccess>::has_next_element::<StrRead>
+0x1e7f640 4188 outside relocations 3872 raw equal 3870 mismatch outside ['0x1d7', '0x1f7', '0x3fa', '0x5e3', '0x8b4', '0x9e8', '0xaa8', '0xad4'] <&mut Deserializer<StrRead> as Deserializer>::deserialize_struct::<<at_40630d0::UserState as Deserialize>::__Visitor>
+exit 0
+$ python3 -B research/work-items/RE-002-node115-vendored-p05-ust-row-first/register.py
+shard ok
+exit 0
+$ python3 -B -m unittest tests/test_vendored_p05_ust_row_first_115.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 4.644s
+OK
+exit 0

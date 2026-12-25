@@ -88,29 +88,37 @@ impl NvStreamCandidates {
     ) -> Option<Result<(Ipv4Addr, FramedTcpStream), CandidateFailure>> {
         self.attempt(
             random_word,
-            |ip, chain, greeting| {
-                let deadline = Instant::now() + Self::LIVE_TIMEOUT;
-                loop {
-                    if let Ok(stream) = dial(ip, chain) {
-                        match Self::greet_until(stream, greeting, deadline) {
-                            // Only exchange errors take the stream-drop path
-                            // at 0x5a66faa. A decoded reply is definitive.
-                            Err(NodeError::Gossip(_)) => {}
-                            result => return result,
-                        }
-                    }
-                    // 0x5a66fbe stores 2.0. Pending state 6 shares the
-                    // dial timer at 0x5a67089. Ready reloads ip and chain
-                    // at 0x5a67040 without returning to candidate selection.
-                    let remaining = deadline.saturating_duration_since(Instant::now());
-                    std::thread::sleep(remaining.min(Duration::from_secs(2)));
-                    if Instant::now() >= deadline {
-                        return Err(NodeError::PeerTimeout);
-                    }
-                }
-            },
+            |ip, chain, greeting| Self::connect_live(greeting, |_| dial(ip, chain)),
             query_peers,
         )
+    }
+
+    /// The connector 0x5a64aa0 for one peer, for use with
+    /// `NvStream::forward_client_blocks`. The dialer gets what is left of the
+    /// five seconds.
+    pub fn connect_live(
+        greeting: TcpGreeting,
+        mut dial: impl FnMut(Duration) -> Result<FramedTcpStream, NodeError>,
+    ) -> Result<FramedTcpStream, NodeError> {
+        let deadline = Instant::now() + Self::LIVE_TIMEOUT;
+        let remaining = || deadline.saturating_duration_since(Instant::now());
+        loop {
+            if let Ok(stream) = dial(remaining()) {
+                match Self::greet_until(stream, greeting, deadline) {
+                    // Only exchange errors take the stream-drop path
+                    // at 0x5a66faa. A decoded reply is definitive.
+                    Err(NodeError::Gossip(_)) => {}
+                    result => return result,
+                }
+            }
+            // 0x5a66fbe stores 2.0. Pending state 6 shares the
+            // dial timer at 0x5a67089. Ready reloads ip and chain
+            // at 0x5a67040 without returning to candidate selection.
+            std::thread::sleep(remaining().min(Duration::from_secs(2)));
+            if remaining().is_zero() {
+                return Err(NodeError::PeerTimeout);
+            }
+        }
     }
 
     /// One exchange on a supplied stream, without a dialer for retries.

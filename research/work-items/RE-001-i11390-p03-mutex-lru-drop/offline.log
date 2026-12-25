@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-001-i11390-p03-mutex-lru-drop/packet.py --packet research/work-items/RE-001-i11390-p03-mutex-lru-drop --write FIRST_BUILD/target/release/deps
+0x24ae7b0 168 raw 134 split 0 {'function equal': 2, 'got function not in build': 1, 'plt': 3, 'got function equal': 3}
+    0x5a _rjem_sdallocx 0x635de30 got function not in build
+windows 1 bytes 168 raw-equal 134
+$ sh research/work-items/RE-001-i11390-p03-mutex-lru-drop/rebuild.sh NEW_DIRECTORY
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 54.26s
+verified 1 windows 168 bytes 134 raw-equal; 132 one-bit changes rejected
+rebuild gives the same 1 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-mutex-lru-drop/packet.py --packet research/work-items/RE-001-i11390-p03-mutex-lru-drop --verify
+verified 1 windows 168 bytes 134 raw-equal; 132 one-bit changes rejected
+$ python3 -B research/work-items/RE-001-i11390-p03-mutex-lru-drop/observe.py  (data slots and rel32 call/jmp sites in #115)
+rel32 call/jmp to 24ae7b0 from ['0x2505b34']

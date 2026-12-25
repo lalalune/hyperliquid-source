@@ -6,14 +6,14 @@ tracker-serializers every function that loads the field names name, hsc and i
 largest             the 20 largest functions without an overlapping comparison window
 gaps                .text ranges of 32 bytes or more that no function record covers
 """
-import csv, gzip, sys
+import csv, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
 sys.path.insert(0, str(PACKET))
 import decode  # noqa: E402
 from features import Features  # noqa: E402
-from owners import tsv  # noqa: E402
+from owners import stored, tsv  # noqa: E402
 
 TRACKER = 'writes the fields name, hsc, i; only decoders of RawSignatureTracker (l1/src/raw_signature_tracker.rs) read them through the field readers'
 SUSPECTS = {
@@ -27,7 +27,7 @@ READERS = (0x18b42c0, 0x3038d70, 0x48810e0)
 
 def rebuild():
     x = Features(decode.Image(), decode.load())
-    rows = {int(r['start_va'], 16): r for r in csv.DictReader(gzip.open(PACKET / 'owners.tsv.gz', 'rt'), delimiter='\t')}
+    rows = {int(r['start_va'], 16): r for r in csv.DictReader(stored('owners.tsv').splitlines(), delimiter='\t')}
     for r in READERS:
         assert x.callers[r] and all(x.types[c] == {'RawSignatureTracker'} for c in x.callers[r])
     called_by = lambda a: ' '.join(f'{c:#x}={rows[c]["owner"] or "unknown"}' + ''.join(f'[{t}]' for t in sorted(x.types[c])) for c in sorted(x.callers.get(a, ()))[:4])

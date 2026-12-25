@@ -1,0 +1,154 @@
+main: 5732457ad4
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/drop_glue_moves.py --apply (inventory.tsv of main before the move; the twin table it printed)
+windows 0 bytes 0 failed 0
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 4600,
+   "bytes": 4691449,
+   "compared": 4599,
+   "raw_equal": 999,
+   "compared_bytes": 4689696
+  },
+  "C private-callee": {
+   "functions": 10,
+   "bytes": 9852,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "M owner-inventory": {
+   "functions": 6,
+   "bytes": 21838,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-action-wire-callers": {
+   "functions": 9,
+   "bytes": 19374,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open location-minority": {
+   "functions": 3,
+   "bytes": 135006,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-action-wire-callers": {
+   "functions": 1,
+   "bytes": 6219,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 4616,
+  "bytes": 4723139,
+  "compared": 4599,
+  "raw_equal": 999,
+  "normalized_only": 3598,
+  "differs_outside_relocations": 2,
+  "compared_bytes": 4689696
+ }
+}
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/verify.py
+{
+ "rows": 4629,
+ "counted": {
+  "functions": 4616,
+  "bytes": 4723139
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "seed_set": "A",
+  "drop_one_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/checks.py
+issue 3912 items
+  0x3b58cc0 A registered | registered action-wire
+  0x3b57270 A registered | registered action-wire
+  0x50cd9b0 A registered | registered action-wire
+  0x50cee10 A registered | registered action-wire
+  0x50d0cc0 A registered | registered action-wire
+  0x50d20a0 A registered | registered action-wire
+  0x46d0470 A registered | registered action-wire
+  0x46cde00 A registered | registered action-wire
+  0x46d1dd0 M owner-inventory | unregistered
+  0x2bd34f0 A registered | registered action-wire
+  0x36bf4f0 A registered | registered action-wire
+  0x2bd6140 A registered | registered action-wire
+  0x4d8bd80 A registered | registered action-wire
+  0x36b6980 A registered | registered action-wire
+  0x36baef0 A registered | registered action-wire
+  0x36bd1f0 A registered | registered action-wire
+  0x36b8c90 A registered | registered action-wire
+  0x2bd8480 A registered | registered action-wire
+  0x28e7450 A registered | registered action-wire
+  0x46bae40 A registered | registered action-wire
+  0x46c3d40 A registered | registered action-wire
+  0x46bd4e0 A registered | registered action-wire
+  0x50c35b0 A registered | registered action-wire
+  0x50c5a90 A registered | registered action-wire
+  0x28926d0 A registered | registered action-wire
+  0x5b58140 open only-action-wire-callers;call | unregistered
+  0x5430950 A registered | registered action-wire
+  0x5b5ce60 A registered | registered action-wire
+  0x5b6ee00 not in inventory | registered abci:rust-alloc
+  0x3b3a5a0 A registered | registered action-wire
+  0x3b2db30 A registered | registered action-wire
+  0x3b49960 A registered | registered action-wire
+  0x579ea40 A registered | registered action-wire
+  0x3b4d880 A registered | registered action-wire
+  0x28cd7a0 open location-minority | unregistered
+  0x538cd30 open location-minority | unregistered
+  0x5397b50 open location-minority | unregistered
+  0x433e7a0 not in inventory | unregistered
+  0x14cfa80 not in inventory | registered foundation:vendored-crates
+  0x4c0e870 not in inventory | registered risk:vendored-crates
+  0x309de10 not in inventory | registered exchange
+  0x30a0690 not in inventory | registered foundation:vendored-crates
+  0x30cd250 not in inventory | registered orderbook
+  0x184b270 not in inventory | registered risk
+  0x2fd1aa0 not in inventory | registered risk
+  0x4822800 not in inventory | registered risk
+A windows whose owners.tsv owner is not action-wire 619 743964
+  99 164448 ('unknown', '')
+  82 36678 ('lead', 'component:staking')
+  62 59809 ('lead', 'component:dex-registry')
+  57 31165 ('lead', 'component:vaults')
+  41 81219 ('lead', 'crate:serde_json')
+  30 69663 ('lead', 'component:exchange')
+  29 35667 ('lead', 'crate:serde')
+  28 16006 ('lead', 'crate:rmp_serde')
+  21 28979 ('lead', 'component:risk')
+  20 9775 ('lead', 'component:fees')
+  20 7056 ('lead', 'component:bridge')
+  16 95334 ('lead', 'component:node-runtime')
+  16 33291 ('lead', 'sysroot:alloc')
+  15 12720 ('lead', 'component:l1-shared')
+  14 9031 ('lead', 'component:consensus')
+  10 3139 ('lead', 'component:foundation')
+  10 17329 ('lead', 'sysroot:core')
+  10 5779 ('lead', 'component:abci')
+  9 15165 ('proved', 'component:transport')
+  8 4777 ('lead', 'component:orderbook')
+  5 1715 ('lead', 'crate:serde_core')
+  5 1299 ('proved', 'component:orderbook')
+  5 2145 ('proved', 'component:foundation')
+  3 816 ('lead', 'component:assets')
+  2 94 ('lead', 'component:serialization')
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/drop_glue_moves.py --self-test
+self-test windows 37 twin checks reproduced True tagged rust-core 37
+exit 0

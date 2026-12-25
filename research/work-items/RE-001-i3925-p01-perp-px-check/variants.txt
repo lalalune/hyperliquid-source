@@ -1,0 +1,13 @@
+pub fn wire_asset(asset: usize) -> u32 { if (10_000..99_900_000).contains(&asset) { std::hint::cold_path(); asset as u32 + 100_000 } else if asset < 10_000 { asset as u32 } else { u32::MAX } }
+pub fn wire_asset(asset: usize) -> u32 { if asset >= 10_000 && asset < 99_900_000 { std::hint::cold_path(); asset as u32 + 100_000 } else if asset < 10_000 { asset as u32 } else { u32::MAX } }
+pub fn wire_asset(asset: usize) -> u32 { if asset >= 10_000 && asset > 99_899_999 { u32::MAX } else if asset >= 10_000 { std::hint::cold_path(); asset as u32 + 100_000 } else { asset as u32 } }
+pub fn wire_asset(asset: usize) -> u32 { if asset < 10_000 || asset > 99_899_999 { if asset < 10_000 { asset as u32 } else { u32::MAX } } else { std::hint::cold_path(); asset as u32 + 100_000 } }
+pub fn wire_asset(asset: usize) -> u32 { if asset < 10_000 { asset as u32 } else { let w = asset + 100_000; if w < 100_000_000 { w as u32 } else { u32::MAX } } }
+pub fn wire_asset(asset: usize) -> u32 { if asset >= 10_000 { if asset > 99_899_999 { u32::MAX } else { std::hint::cold_path(); asset as u32 + 100_000 } } else { asset as u32 } }
+pub fn wire_asset(asset: usize) -> u32 { if asset > 9_999 && asset < 99_900_000 { std::hint::cold_path(); asset as u32 + 100_000 } else if asset > 9_999 { u32::MAX } else { asset as u32 } }
+pub fn wire_asset(asset: usize) -> u32 { if asset >= 10_000 { let w = asset + 100_000; if w >= 100_000_000 { return u32::MAX; } std::hint::cold_path(); return w as u32; } asset as u32 }
+pub fn wire_asset(asset: usize) -> u32 { if asset < 10_000 || asset > 99_899_999 { if asset > 9_999 { u32::MAX } else { asset as u32 } } else { std::hint::cold_path(); asset as u32 + 100_000 } }
+pub fn wire_asset(asset: usize) -> u32 { match asset > 9_999 { false => asset as u32, true => if asset > 99_899_999 { u32::MAX } else { std::hint::cold_path(); asset as u32 + 100_000 } } }
+pub fn wire_asset(asset: usize) -> u32 { match asset < 10_000 || asset > 99_899_999 { true => match asset > 9_999 { false => asset as u32, true => u32::MAX }, false => { std::hint::cold_path(); asset as u32 + 100_000 } } }
+pub fn wire_asset(asset: usize) -> u32 { if asset > 9_999 { if asset > 99_899_999 { u32::MAX } else { asset as u32 + 100_000 } } else { asset as u32 } }
+pub fn wire_asset(asset: usize) -> u32 { if asset < 10_000 { asset as u32 } else if asset > 99_899_999 { u32::MAX } else { asset as u32 + 100_000 } }

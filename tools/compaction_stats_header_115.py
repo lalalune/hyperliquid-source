@@ -134,7 +134,9 @@ def _snprintf(buf, offset, maxlen, text):
 def header_row(label, second=None):
     """The 21-column header row (without truncation) for a label."""
     names = _second_map(second)
-    for key in COLUMN_KEYS:
+    # 0x5eeddea..0x5eee1a5 (main.txt): map::at / inlined lower_bound lookups
+    # run in descending key order 21, 20, 19, ..., 3, 1.
+    for key in reversed(COLUMN_KEYS):
         if key not in names:
             raise MissingKeyError(key)
     cols = [_c_string(label)] + [_c_string(names[k]) for k in COLUMN_KEYS]
@@ -155,13 +157,15 @@ def format_header(name, label, second=None):
     mirroring the binary's map::at throw.
     """
     names = _second_map(second)
-    for key in COLUMN_KEYS:
+    # 0x5eedde5 formats the title line with `name` before the 20 map::at
+    # lookups run in descending key order (0x5eeddea..0x5eee1a5: 21..1).
+    header = HEADER_FMT % _c_string(name)
+    for key in reversed(COLUMN_KEYS):
         if key not in names:
             raise MissingKeyError(key)
     # The caller's stack buffer is 2024 bytes; the formatter never
     # writes past offset 2000 (the three snprintf budgets sum to 2000).
     buf = bytearray(2024)
-    header = HEADER_FMT % _c_string(name)
     n1 = _snprintf(buf, 0, MAXLEN, header)
     pos1 = min(n1, MAXLEN)
     row = header_row(label, names)

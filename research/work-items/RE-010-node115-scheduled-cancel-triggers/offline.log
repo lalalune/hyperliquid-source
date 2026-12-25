@@ -1,0 +1,25 @@
+$ python3 -B verify.py
+5 runs match target.txt
+control 0x22f20fc detected: the mode given to the sweep of a book; reply expire events 2 0 twaps 0
+control 0x23f64cf detected: mode 0 selects no stored order; reply expire events 2 0 twaps 0
+control 0x22f211f detected: the last argument 0 skips the TWAPs; reply expire events 4 0 twaps 1
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test ledger_restart --test modify --test perp_orders --test trades
+test result: ok. 329 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+# One fault at a time in src/hl-node/src/schedule_cancel.rs, then --lib scheduled_cancel
+FAULT: in triggers.cancel_all_for_user(&user) -> in Vec::<node115_orderbook::trigger::TriggerOrder>::new()
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 326 filtered out
+FAULT: *count = count.saturating_sub(1); -> let _ = count;
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 326 filtered out
+FAULT: venue.perp_books.entry_or_default(asset).untrack_cloid(user, cloid, order.oid); -> let _ = asset;
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 326 filtered out
+UNCHANGED
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 326 filtered out

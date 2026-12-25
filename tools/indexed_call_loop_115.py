@@ -89,8 +89,19 @@ def indexed_call_loop(obj, a, b, c, flag, callee):
     # TypeError at the first call site, unlike every other
     # malformed model input here, which refuses with ValueError.
     # The no-call arm above never touches it, so it stays
-    # unchecked there.
-    if not callable(callee):
+    # unchecked there. The callable probe must also resolve
+    # __call__, contained: callable() alone only checks the
+    # slot exists, so a callee whose metaclass __call__
+    # property raises on access passed the gate and leaked
+    # that raw exception at the first call site instead of
+    # this refusal.
+    try:
+        is_callable = callable(callee)
+        if is_callable:
+            callee.__call__
+    except Exception:
+        is_callable = False
+    if not is_callable:
         raise ValueError("callee is not callable")
     index = 0
     while True:

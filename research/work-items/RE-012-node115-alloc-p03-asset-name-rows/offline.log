@@ -1,0 +1,65 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ git rev-parse HEAD (base)
+f0f08db722a3d1e7a58b11395990709079a0231d
+$ bash research/work-items/RE-012-node115-alloc-p03-asset-name-rows/build.sh BUILD_A   (fresh directory)
+$ bash research/work-items/RE-012-node115-alloc-p03-asset-name-rows/build.sh BUILD_B   (fresh directory)
+(build logs: cargo Finished; objects listed below)
+$ cat BUILD_A/names.sha256
+  796729994e6a815f58bf674ca175b7314107770df52f19865d6fe33602866655  rows/top.rows.rows.228848f345f7a5ab-cgu.00.rcgu.o.rcgu.o
+  829651a0596d51ea7cd7abe836ebfa3a3bb6c1a5d6c7bca4b41f56ffb055dde6  rows/top.rows.rows.228848f345f7a5ab-cgu.01.rcgu.o.rcgu.o
+  e9b1d3aa7a95b8dfc1aa45ed385d5f325f99131c30b335bde8b89efe9403904e  rows/top.rows.rows.228848f345f7a5ab-cgu.02.rcgu.o.rcgu.o
+  a19dd9dcb4d3c80c2483c93fdcbeb990d6cae64c3bfdd3afb647a32ea84e1b58  rows/top.rows.rows.228848f345f7a5ab-cgu.03.rcgu.o.rcgu.o
+  a95ace3b9779e14d29c63393d56397287bcde19c48f4087c98367a494de365fe  rows/top.rows.rows.228848f345f7a5ab-cgu.04.rcgu.o.rcgu.o
+  b45ed8ec82d1f16571373fdbb8573a981a8697b191d35a4aef485a59ef8a6a1d  rows/top.rows.rows.228848f345f7a5ab-cgu.05.rcgu.o.rcgu.o
+  177be8f644de5c195f307ae876f41e8988636e94adc9627d7ed4de21e770c89b  rows/top.rows.rows.228848f345f7a5ab-cgu.06.rcgu.o.rcgu.o
+  d4e8a2152b71d2a9b222ffa0e1766f4abd3e5571e8b2d67f11902643aa81a133  rows/top.rows.rows.228848f345f7a5ab-cgu.07.rcgu.o.rcgu.o
+  dff7eb9f0e9ce4002b9185c5ee5754d51e68d821c8ace2e094ad8e64305e708a  rows/top.rows.rows.228848f345f7a5ab-cgu.08.rcgu.o.rcgu.o
+  f29c2f9010db6afcaeb03292c80ccc94d019b036828fc095705f252e6c58525e  rows/top.rows.rows.228848f345f7a5ab-cgu.09.rcgu.o.rcgu.o
+  fe680fce37496762971ac14ea882f603ec4fe5f362291a7a6821660d9baab3a3  rows/top.rows.rows.228848f345f7a5ab-cgu.10.rcgu.o.rcgu.o
+  88394cc272ad4d3d95d201e16c53a5b250fb34cdb082add5828bcbcea6a95be8  rows/top.rows.rows.228848f345f7a5ab-cgu.11.rcgu.o.rcgu.o
+  ec4bd02e81190bbc06509659c88eff1ab5d79820387cbf0fa664c5f11f23d0f3  rows/top.rows.rows.228848f345f7a5ab-cgu.12.rcgu.o.rcgu.o
+  8245ca6f7cc9d8786211371d3f96c39d21178ea71dd805f5f9897e92e32a33bd  rows/top.rows.rows.228848f345f7a5ab-cgu.13.rcgu.o.rcgu.o
+  d82dff83ae5c77a91224767f1bd05de7c93983c5f42b20b85f7dcae960175dc8  rows/top.rows.rows.228848f345f7a5ab-cgu.14.rcgu.o.rcgu.o
+  22bdbc8a2b253a71551b56bb2ba869057a734d0a50759a93d8b3a12f901acf12  rows/top.rows.rows.228848f345f7a5ab-cgu.15.rcgu.o.rcgu.o
+  796729994e6a815f58bf674ca175b7314107770df52f19865d6fe33602866655  changed/top.rows.rows.228848f345f7a5ab-cgu.00.rcgu.o.rcgu.o
+  829651a0596d51ea7cd7abe836ebfa3a3bb6c1a5d6c7bca4b41f56ffb055dde6  changed/top.rows.rows.228848f345f7a5ab-cgu.01.rcgu.o.rcgu.o
+  e9b1d3aa7a95b8dfc1aa45ed385d5f325f99131c30b335bde8b89efe9403904e  changed/top.rows.rows.228848f345f7a5ab-cgu.02.rcgu.o.rcgu.o
+  a19dd9dcb4d3c80c2483c93fdcbeb990d6cae64c3bfdd3afb647a32ea84e1b58  changed/top.rows.rows.228848f345f7a5ab-cgu.03.rcgu.o.rcgu.o
+  a5f93046c7f66cf0afb2bf32cd2ff44eac4a686fb6367fef46d4a3fc5ce95274  changed/top.rows.rows.228848f345f7a5ab-cgu.04.rcgu.o.rcgu.o
+  b45ed8ec82d1f16571373fdbb8573a981a8697b191d35a4aef485a59ef8a6a1d  changed/top.rows.rows.228848f345f7a5ab-cgu.05.rcgu.o.rcgu.o
+  177be8f644de5c195f307ae876f41e8988636e94adc9627d7ed4de21e770c89b  changed/top.rows.rows.228848f345f7a5ab-cgu.06.rcgu.o.rcgu.o
+  d4e8a2152b71d2a9b222ffa0e1766f4abd3e5571e8b2d67f11902643aa81a133  changed/top.rows.rows.228848f345f7a5ab-cgu.07.rcgu.o.rcgu.o
+  dff7eb9f0e9ce4002b9185c5ee5754d51e68d821c8ace2e094ad8e64305e708a  changed/top.rows.rows.228848f345f7a5ab-cgu.08.rcgu.o.rcgu.o
+  f29c2f9010db6afcaeb03292c80ccc94d019b036828fc095705f252e6c58525e  changed/top.rows.rows.228848f345f7a5ab-cgu.09.rcgu.o.rcgu.o
+  fe680fce37496762971ac14ea882f603ec4fe5f362291a7a6821660d9baab3a3  changed/top.rows.rows.228848f345f7a5ab-cgu.10.rcgu.o.rcgu.o
+  88394cc272ad4d3d95d201e16c53a5b250fb34cdb082add5828bcbcea6a95be8  changed/top.rows.rows.228848f345f7a5ab-cgu.11.rcgu.o.rcgu.o
+  ec4bd02e81190bbc06509659c88eff1ab5d79820387cbf0fa664c5f11f23d0f3  changed/top.rows.rows.228848f345f7a5ab-cgu.12.rcgu.o.rcgu.o
+  8245ca6f7cc9d8786211371d3f96c39d21178ea71dd805f5f9897e92e32a33bd  changed/top.rows.rows.228848f345f7a5ab-cgu.13.rcgu.o.rcgu.o
+  d82dff83ae5c77a91224767f1bd05de7c93983c5f42b20b85f7dcae960175dc8  changed/top.rows.rows.228848f345f7a5ab-cgu.14.rcgu.o.rcgu.o
+  22bdbc8a2b253a71551b56bb2ba869057a734d0a50759a93d8b3a12f901acf12  changed/top.rows.rows.228848f345f7a5ab-cgu.15.rcgu.o.rcgu.o
+$ diff BUILD_A/names.sha256 BUILD_B/names.sha256
+  identical (exit 0)
+$ python3 research/work-items/RE-012-node115-alloc-p03-asset-name-rows/verify.py --objects BUILD_A/rows
+window 2eeb760..2eebe4d 1773 B: 0 differing bytes outside 112 relocation bytes; raw-equal 1664; operands {'function': 8, 'got': 12, 'data': 8}
+body sha256 cb423e3418b1c2b4638ddb8e7fe4da37e329f5959e4c83e0de3abb15d8b99067
+  exit 0
+$ python3 research/work-items/RE-012-node115-alloc-p03-asset-name-rows/verify.py --objects BUILD_B/rows
+window 2eeb760..2eebe4d 1773 B: 0 differing bytes outside 112 relocation bytes; raw-equal 1664; operands {'function': 8, 'got': 12, 'data': 8}
+body sha256 cb423e3418b1c2b4638ddb8e7fe4da37e329f5959e4c83e0de3abb15d8b99067
+  exit 0
+$ python3 research/work-items/RE-012-node115-alloc-p03-asset-name-rows/verify.py --objects BUILD_A/changed   (negative control: divisor 1_000_001.0)
+FAIL: object data .LCPI7_2 differs from node 4599a0
+  exit 1
+$ python3 research/work-items/RE-012-node115-alloc-p03-asset-name-rows/verify.py --check
+check ok: 28 relocation fields, 0 other differences, caller 0x2f14e2e
+  exit 0
+$ python3 research/work-items/RE-012-node115-alloc-p03-asset-name-rows/same_size.py VA SIZE BUILD_A/rows/top.rows*.o   (callee bodies: same length, differing bytes outside relocations)
+  node 2f07d70 496:
+    SAME-SIZE top.rows.rows.228848f345f7a5ab-cgu.09.rcgu.o.rcgu.o _ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits masked 16 diff 0 first []
+  node 2ee7260 120:
+    SAME-SIZE top.rows.rows.228848f345f7a5ab-cgu.04.rcgu.o.rcgu.o _ZN4core3ptr79drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..string..String$C$f64$RP$$GT$$ masked 8 diff 0 first []
+  node 2ef3770 142:
+    SAME-SIZE top.rows.rows.228848f345f7a5ab-cgu.05.rcgu.o.rcgu.o _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hd2b2124dd8c00965E masked 12 diff 0 first []
+$ python3 ~/bin/overlaps.py
+200422 windows 0 overlaps

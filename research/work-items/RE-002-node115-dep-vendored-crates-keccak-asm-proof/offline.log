@@ -1,0 +1,31 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x64df7c8 KECCAK_ASM_SHA3_absorb 0x633a380
+0x64df7d0 KECCAK_ASM_SHA3_squeeze 0x633a460
+0x64df848 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow 0x1681e40
+0x64df508 memcpy GLOB_DAT
+0x64df750 memset GLOB_DAT
+native 67a848a6862bf18c57ae3f6297156b3f6d6a2f5668a05130deafe1804c39b875 location 00000000000000003d000000000000007100000028000000
+keccak-asm-0.1.0 99e95d479b2f564a2c621630b5bdeac4e339c998 6e9f2e35706b6750412e68d2c9e68078f37e42b8bfdbc0d76ab237529c79fc8f
+keccak-asm-0.1.1 92567c668f2e80e330fa525722f7e0234483f334 6e9f2e35706b6750412e68d2c9e68078f37e42b8bfdbc0d76ab237529c79fc8f
+keccak-asm-0.1.2 25ff389885d543ab666cd360fa78997a310f37dd 6e9f2e35706b6750412e68d2c9e68078f37e42b8bfdbc0d76ab237529c79fc8f
+keccak-asm-0.1.3 5ecf93c3e6317df1b279a7d3f7f0ddde855d65ca 6e9f2e35706b6750412e68d2c9e68078f37e42b8bfdbc0d76ab237529c79fc8f
+keccak-asm-0.1.4 7d801fae4b70ad79b57f55fbebf448783db8423e 6e9f2e35706b6750412e68d2c9e68078f37e42b8bfdbc0d76ab237529c79fc8f
+keccak-asm-0.1.5 fbc13c625a4eedc5a1628465e301b8ad4024eb27 bf63dbb40384c72043d3d71c819b0eb9d9be3c51f02ccf465df492bff4c7d745
+keccak-asm-0.1.6 515913447c66eab889ae5ad8645e355277be66ad bf63dbb40384c72043d3d71c819b0eb9d9be3c51f02ccf465df492bff4c7d745
+keccak-asm-0.1.7 16a80602676f8cd221eea635000e07bde5a2f989 bf63dbb40384c72043d3d71c819b0eb9d9be3c51f02ccf465df492bff4c7d745
+keccak-asm-0.1.8 86468098f550e4e19bfead7212a242c67d679d58 bf63dbb40384c72043d3d71c819b0eb9d9be3c51f02ccf465df492bff4c7d745
+keccak-asm-0.1.9 ce6d06afb38e47234f42ccc66c254be9ebf0ad6e 42fa27df307f1c03e0e56face8061edb5829ed7314110cf34704be3a4ff115ea
+['keccak-asm-0.1.0', 'keccak-asm-0.1.1', 'keccak-asm-0.1.2', 'keccak-asm-0.1.3', 'keccak-asm-0.1.4'] finalize 118 40
+['keccak-asm-0.1.5', 'keccak-asm-0.1.6', 'keccak-asm-0.1.7', 'keccak-asm-0.1.8'] finalize 113 40
+['keccak-asm-0.1.9'] finalize 119 40
+rustc +1.95.0 --edition=2021 --crate-type=lib -O -C overflow-checks=y --emit=obj -A dead_code --remap-path-prefix=state.rs=/home/ubuntu/hl/code_Mainnet/z_vendor/keccak-asm/src/state.rs probe.rs
+0x1435bd0 short fde 0xca89bc instructions 76 prior 323 ThinLTO exact 339 3a5f45e0a8d60c24605b010f549344940b1806c48652303a37326bf6f214f378
+rejected changed absorb slot at 0x1435c56
+0x144aca0 short fde 0xca9a4c instructions 76 prior 323 ThinLTO exact 339 8ec67677b5a2825437605d1da9da6632fd565baa578b41e4c179f58c59ed4f2b
+0x467eee0 short fde 0xef1940 instructions 76 prior 323 ThinLTO exact 339 044c8d460f2d6380a8b4bc7d1b80b14e63383f7ce2253c2a68a03fead6ada09e
+0x5bd6a30 short fde 0xfd8cec instructions 76 prior 327 ThinLTO exact 339 9d7288c67825205eaf967ca6f99916273266ee40096452bf7757a229b56cf74b
+0x144fe30 slice fde 0xcaa19c instructions 75 prior 322 ThinLTO exact 338 fb2bd9e822757d0a30ce482325d3d847f3c09e171a68098575126c168782c533
+fresh vec_ref and words 8c54c9eb1df5e3dace9700c86b4f771f465eab7ec6a81f5610a6d9113248b8c9 differ at [19, 114, 134, 146, 162, 165, 168, 171, 180, 188, 210, 215, 223, 237, 240, 249, 268, 284, 297, 300, 319]
+0x467ed80 vec_ref fde 0xef1904 instructions 78 prior 331 ThinLTO exact 347 979d15df04acb7da01870cbf4b0f40af52367428eb2011b75212817cace95b06
+fresh exact whole bodies 1694
+previous 1949 placed 2041 gain 92

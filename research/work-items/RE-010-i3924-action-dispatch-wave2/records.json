@@ -1,0 +1,114 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Ctarget-cpu=x86-64",
+    "-Ccodegen-units=16"
+  ],
+  "total_bytes": 789,
+  "total_raw_equal_bytes": 766,
+  "total_relocations": 6,
+  "deterministic_double_build": true,
+  "negative_controls": [
+    {
+      "name": "status_pending_instead_of_active",
+      "built_length": 803,
+      "non_reloc_diffs": 803,
+      "rejected": true
+    },
+    {
+      "name": "wrong_error_string_len",
+      "built_length": 789,
+      "non_reloc_diffs": 2,
+      "rejected": true
+    },
+    {
+      "name": "wrong_map_offset_148",
+      "built_length": 789,
+      "non_reloc_diffs": 7,
+      "rejected": true
+    },
+    {
+      "name": "ok_or_else_instead_of_ok_or",
+      "built_length": 650,
+      "non_reloc_diffs": 789,
+      "rejected": true
+    }
+  ],
+  "rust_unit_tests": [
+    "test tests::large_map_finds_active_and_rejects_inactive_or_missing ... ok",
+    "test tests::small_map_finds_active_and_rejects_inactive_or_missing ... ok",
+    "test tests::stops_at_first_name_match_even_if_later_entry_active ... ok",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s"
+  ],
+  "records": [
+    {
+      "id": "node115-i3924-outcome-find-active-venue-420e150",
+      "label": "action-dispatch OutcomeTracker::find_active_venue (0x420e150, 789 B)",
+      "component": "action-dispatch",
+      "dependency": "first-party",
+      "source_kind": "clean-room rebuild",
+      "start": 69263696,
+      "end": 69264485,
+      "target_body_sha256": "78500a73ba7ff655e51c3f4d13495c4661343c70699cf670af90b7e32938abe1",
+      "source_body_sha256": "d53d562890d427e09dff06e88546fc40d7c809754c6c4b9696fd9b2130764c52",
+      "source_offset": 0,
+      "source_length": 789,
+      "raw_equal_bytes": 766,
+      "non_relocation_diffs": 0,
+      "harness_symbol": "_ZN17find_active_venue7handler17find_active_venue17he29d4885dca04f90E",
+      "relocations": [
+        {
+          "offset": 376,
+          "width": 4,
+          "kind": 9,
+          "symbol": "bcmp",
+          "addend": -4,
+          "node_target": 105773560
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "kind": 2,
+          "symbol": "",
+          "addend": -4,
+          "node_target": 8161996
+        },
+        {
+          "offset": 470,
+          "width": 4,
+          "kind": 4,
+          "symbol": "",
+          "addend": -4,
+          "node_target": 69411024
+        },
+        {
+          "offset": 482,
+          "width": 4,
+          "kind": 9,
+          "symbol": "bcmp",
+          "addend": -4,
+          "node_target": 105773560
+        },
+        {
+          "offset": 582,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_ZN17find_active_venue10next_large17h5921fbff05c701ccE",
+          "addend": -4,
+          "node_target": 58475008
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "kind": 2,
+          "symbol": "",
+          "addend": -4,
+          "node_target": 8161996
+        }
+      ]
+    }
+  ]
+}

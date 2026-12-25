@@ -1,0 +1,7 @@
+# bx_qdbnz7gh (Linux x86-64), 2026-12-23, main 29b944b3d4 plus this change:
+# cargo +1.95.0 test -j2 --offline --locked -q --manifest-path src/exchange/Cargo.toml --test distribute_funding_115 --test spot_call_115
+# (quiet mode: the per-test names were not printed; spot_call_115 holds 4 tests:
+#  place_spot_limit_prints_the_target_lines, edited_spot_vectors_are_detected,
+#  place_spot_limit_charges_the_target_fees, edited_fee_vectors_are_detected)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s

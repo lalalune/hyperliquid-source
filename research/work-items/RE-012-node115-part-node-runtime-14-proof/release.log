@@ -1,0 +1,39 @@
+   Compiling node115-startup-admission v0.1.0 (/var/tmp/hl115/part-node-runtime-14/tree/src/node115-startup-admission)
+   Compiling node115-startup-path-join v0.1.0 (/var/tmp/hl115/part-node-runtime-14/tree/src/node115-startup-path-join)
+    Finished `release` profile [optimized] target(s) in 1.13s
+     Running unittests src/lib.rs (work/r14build/release/deps/node115_startup_path_join-3c2529ad8508d1f8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (work/r14build/release/deps/adversarial_115-f435c7cb21eb69d1)
+
+running 2 tests
+test failed_entries_and_outer_err_never_invoke_metadata_callback ... ok
+test join_path_bytes_edge_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/capacity.rs (work/r14build/release/deps/capacity-03df04d3c6bddf66)
+
+running 2 tests
+test absolute_child_reuses_base_storage_until_it_overflows ... ok
+test separator_and_child_can_trigger_distinct_growth_steps ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/join.rs (work/r14build/release/deps/join-9e0d65c6cfcd324c)
+
+running 3 tests
+test error_and_failed_entry_skip_metadata_and_nested_view_uses_result ... ok
+test exact_path_push_bytes_without_normalization ... ok
+test metadata_sees_joined_bytes_before_utf8_filter_and_nul_is_excluded ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_startup_path_join
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -63,7 +63,7 @@ class StaticPacketTests(unittest.TestCase):
                     offset, _ = collector.read(self.data, int(address, 16) + position, 1)
                     mutated[offset] ^= 1
                     with self.assertRaisesRegex(ValueError, 'changed native anchor'):
-                        collector.anchors(mutated)
+                        collector.anchors(bytes(mutated))
                     mutated[offset] ^= 1
 
     def test_claim_bytes_are_the_documented_originals_and_reject_counterfactuals(self):
@@ -74,7 +74,7 @@ class StaticPacketTests(unittest.TestCase):
             changed[offset] = (original + 1) & 0xff
             with self.subTest(address=hex(address)):
                 with self.assertRaisesRegex(ValueError, 'changed native anchor'):
-                    collector.anchors(changed)
+                    collector.anchors(bytes(changed))
 
     def test_claim_bytes_lie_inside_an_anchor(self):
         spans = [(int(a, 16), int(a, 16) + len(bytes.fromhex(r)))

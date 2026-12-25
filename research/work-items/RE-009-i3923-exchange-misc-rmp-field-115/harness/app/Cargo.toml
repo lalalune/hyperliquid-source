@@ -1,0 +1,14 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+license = "MIT"
+
+[[bin]]
+name = "msg"
+path = "src/main.rs"
+
+[dependencies]
+ctx = { path = "../ctx" }
+tikv-jemallocator = "=0.6.0"

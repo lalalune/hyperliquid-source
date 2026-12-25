@@ -372,5 +372,32 @@ _src = inline(b"new")
 move_assign(_dst, _src)
 check("exact stored slots still move", _dst.content() == b"new")
 
+
+# Exact stored pointer/buffer fields 1815: is_inline and
+# HeapBuffer.content refuse malformed stored spellings with
+# ValueError instead of answering/dying raw; exact arms unchanged.
+check("exact inline arm reads inline", inline(b"hi").is_inline is True)
+check("exact heap arm reads non-inline", heap(b"hi").is_inline is False)
+check("exact null arm reads non-inline",
+      StringObj(null_pointer=True).is_inline is False)
+for _bad_ptr in ("\ud800", 12345, ["inline"]):
+    _obj = inline(b"hi")
+    _obj.ptr = _bad_ptr
+    _refused("malformed stored ptr refused by is_inline",
+             lambda _obj=_obj: _obj.is_inline)
+_obj = inline(b"hi")
+del _obj.ptr
+_refused("deleted ptr slot refused by is_inline", lambda: _obj.is_inline)
+_buf = HeapBuffer(b"abc", capacity=10)
+check("exact heap content unchanged", _buf.content()[:3] == b"abc")
+for _bad_data in ("\ud800", [97, 98, 99], None):
+    _buf = HeapBuffer(b"abc", capacity=10)
+    _buf.data = _bad_data
+    _refused("malformed stored heap data refused by content",
+             _buf.content)
+_buf = HeapBuffer(b"abc", capacity=10)
+del _buf.data
+_refused("deleted heap data slot refused by content", _buf.content)
+
 if __name__ == "__main__":
     sys.exit(main())

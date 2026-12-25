@@ -10,8 +10,140 @@ RoundVisitor 3 windows -> l1-shared
 ConsensusTxHash 5 windows -> l1-shared
 HashSignatureTracker 4 windows -> abci
 HardQuorumPolicy 3 windows -> l1-shared
-windows 183 bytes 117450
-type paths 8 caller chains 5
+NRoundsVisitor 3 windows -> l1-shared
+NRounds 1 windows -> l1-shared
+BlsRSBytes 5 windows -> l1-shared
+windows 192 bytes 119829
+type paths 9 caller chains 5
+errors [] registry mismatches []
+control type path rejected
+control chain edge rejected
+control chain source rejected
+control extent rejected
+control caller rejected
+control key rejected
+
+command (live registry, 2026-12-23): python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/nrounds.py
+0x2d4a750 end 0x2d4a769 callers [('0x2d15c00', 'foundation/vendored-crates')] data users []
+0x452a1c0 end 0x452a1d9 callers [('0x4524ba0', 'foundation/vendored-crates')] data users []
+0x53d64d0 end 0x53d64e9 callers [('0x535eae0', 'foundation/vendored-crates')] data users []
+0x535eac0 end 0x535ead1 callers [('0x4a844c0', 'staking'), ('0x4bf13e0', 'staking')] data users []
+0x23bd7e0 end 0x23bda1d callers [('0x2d3fb10', 'action-wire')] data users []
+0x23bda20 end 0x23bdb3c callers [('0x25abda0', 'foundation/vendored-crates')] data users []
+0x3663f60 end 0x366419d callers [('0x44c69b0', 'action-wire')] data users []
+0x534c020 end 0x534c13c callers [('0x507f740', 'foundation/vendored-crates')] data users []
+0x534c140 end 0x534c37d callers [('0x5928410', 'action-wire')] data users []
+0x4a844c0 staking <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deseriali
+0x4bf13e0 staking <rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deseriali
+0x59a5700 foundation L1Map<User, NRounds> MessagePack visit_seq (0x59a5700) [2 of 2 measured callees have the compiled size; other value types of this layout are possible]
+0x59aa200 foundation L1Map<User, NRounds> MessagePack visit_seq (0x59aa200) [2 of 2 measured callees have the compiled size; other value types of this layout are possible]
+0x2d3fb10 action-wire Serialize for RegisterValidatorAction
+0x44c69b0 action-wire Serialize for RegisterValidatorAction
+0x5928410 action-wire Serialize for RegisterValidatorAction
+
+command (live registry, 2026-12-23, after l1-shared-lead moved BlsRSBytes to action-wire): python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/verify.py --self-test
+ValueState 58 windows -> l1-shared
+UniqueKeyState 62 windows -> l1-shared
+VoteTrackerInner 32 windows -> l1-shared
+VoteTrackerItem 3 windows -> l1-shared
+NoVoter 3 windows -> l1-shared
+RawSignatureTracker 3 windows -> l1-shared
+Round 7 windows -> l1-shared
+RoundVisitor 3 windows -> l1-shared
+ConsensusTxHash 5 windows -> l1-shared
+HashSignatureTracker 4 windows -> abci
+HardQuorumPolicy 3 windows -> l1-shared
+NRoundsVisitor 3 windows -> l1-shared
+NRounds 1 windows -> l1-shared
+BlsRSBytes 5 windows -> action-wire
+windows 192 bytes 119829
+type paths 9 caller chains 5
+errors [] registry mismatches []
+control type path rejected
+control chain edge rejected
+control chain source rejected
+control extent rejected
+control caller rejected
+control key rejected
+
+command (live registry, 2026-12-23, after RetiredSigner -> staking and ActionCloneHelper rows added): python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/verify.py --self-test
+ValueState 58 windows -> l1-shared
+UniqueKeyState 62 windows -> l1-shared
+VoteTrackerInner 32 windows -> l1-shared
+VoteTrackerItem 3 windows -> l1-shared
+NoVoter 3 windows -> l1-shared
+RawSignatureTracker 3 windows -> l1-shared
+Round 7 windows -> l1-shared
+RoundVisitor 3 windows -> l1-shared
+ConsensusTxHash 5 windows -> l1-shared
+HashSignatureTracker 4 windows -> abci
+HardQuorumPolicy 3 windows -> l1-shared
+NRoundsVisitor 3 windows -> l1-shared
+NRounds 1 windows -> l1-shared
+BlsRSBytes 5 windows -> action-wire
+RetiredSigner 3 windows -> staking
+ActionCloneHelper 3 windows -> action-wire
+windows 198 bytes 121837
+type paths 9 caller chains 5
+errors [] registry mismatches []
+control type path rejected
+control chain edge rejected
+control chain source rejected
+control extent rejected
+control caller rejected
+control key rejected
+command: python3 -B tools/run_tests.py --only test_consensus_i3926_relocations_wave3_115.py (failed before ActionCloneHelper rows: previous.json semantic mismatch, node115-re008-string-pair-clone-5b5c100 missing)
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+command (live registry, 2026-12-23, after EpochValues -> staking): python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/verify.py --self-test
+ValueState 58 windows -> l1-shared
+UniqueKeyState 62 windows -> l1-shared
+VoteTrackerInner 32 windows -> l1-shared
+VoteTrackerItem 3 windows -> l1-shared
+NoVoter 3 windows -> l1-shared
+RawSignatureTracker 3 windows -> l1-shared
+Round 7 windows -> l1-shared
+RoundVisitor 3 windows -> l1-shared
+ConsensusTxHash 5 windows -> l1-shared
+HashSignatureTracker 4 windows -> abci
+HardQuorumPolicy 3 windows -> l1-shared
+NRoundsVisitor 3 windows -> l1-shared
+NRounds 1 windows -> l1-shared
+BlsRSBytes 5 windows -> action-wire
+RetiredSigner 3 windows -> staking
+ActionCloneHelper 3 windows -> action-wire
+EpochValues 2 windows -> staking
+windows 200 bytes 122983
+type paths 9 caller chains 5
+errors [] registry mismatches []
+control type path rejected
+control chain edge rejected
+control chain source rejected
+control extent rejected
+control caller rejected
+control key rejected
+
+command (live registry, 2026-12-23, after UserUsd -> l1-shared): python3 -B research/work-items/RE-008-node115-consensus-owner-corrections/verify.py --self-test
+ValueState 58 windows -> l1-shared
+UniqueKeyState 62 windows -> l1-shared
+VoteTrackerInner 32 windows -> l1-shared
+VoteTrackerItem 3 windows -> l1-shared
+NoVoter 3 windows -> l1-shared
+RawSignatureTracker 3 windows -> l1-shared
+Round 7 windows -> l1-shared
+RoundVisitor 3 windows -> l1-shared
+ConsensusTxHash 5 windows -> l1-shared
+HashSignatureTracker 4 windows -> abci
+HardQuorumPolicy 3 windows -> l1-shared
+NRoundsVisitor 3 windows -> l1-shared
+NRounds 1 windows -> l1-shared
+BlsRSBytes 5 windows -> action-wire
+RetiredSigner 3 windows -> staking
+ActionCloneHelper 3 windows -> action-wire
+EpochValues 2 windows -> staking
+UserUsd 1 windows -> l1-shared
+windows 201 bytes 123318
+type paths 9 caller chains 5
 errors [] registry mismatches []
 control type path rejected
 control chain edge rejected

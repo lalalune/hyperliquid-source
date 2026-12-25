@@ -84,6 +84,12 @@ class BookFlagsAbciCopyTests(unittest.TestCase):
         for w in rows.values():
             i, r = by_start[w['start']]
             self.assertEqual(w['end'], r['end'])
+            if w['start'] == 0x3699620:
+                self.assertEqual(w['evidence'], 'research/work-items/RE-010-node115-bookflags-signed-entry/records.json')
+                self.assertEqual(w['source']['body_sha256'],
+                                 '1e9ce0803951c381d8bb49954f1dfe5f3e3a19694950a97c945988039d9904b3')
+                self.assertEqual(w['prior_candidate']['id'], w['id'])
+                w = w['prior_candidate']
             self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
             self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
             self.assertEqual('partial' in w['source_kind'], w['start'] == 0x3699620)

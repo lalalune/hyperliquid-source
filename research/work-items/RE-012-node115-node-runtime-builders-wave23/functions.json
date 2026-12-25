@@ -1,0 +1,58 @@
+[
+ {
+  "role": "builder: fresh nonce, record with variant tag 0xc4 and one flag byte, handed by value to the signer",
+  "rust_type": "nb::mk_c4(bool, u64, u64) -> Out (record layout is a stand-in)",
+  "codegen_units": 16,
+  "symbol": "nb5mk_c4",
+  "bytes": 149,
+  "addresses": [
+   {
+    "start": "0x5a70c20",
+    "component": "node-runtime",
+    "owner_evidence": "no direct caller; reached only through GOT slot 0x64e73e8, called from 0x2ae41e0 and 0x2cde430, both RE-001 node-runtime leads (inlined-location); passes its record to the signer 0x38d9c60 (slot 0x64e6c60), which calls action-wire Action::is_not_exempt 0x36c3000"
+   }
+  ]
+ },
+ {
+  "role": "builder: fresh nonce, record with variant tag 0xc3 and one flag byte, handed by value to the signer",
+  "rust_type": "nb::mk_c3(bool, u64, u64) -> Out (record layout is a stand-in)",
+  "codegen_units": 16,
+  "symbol": "nb5mk_c3",
+  "bytes": 149,
+  "addresses": [
+   {
+    "start": "0x5a70cc0",
+    "component": "node-runtime",
+    "owner_evidence": "no direct caller; reached only through GOT slot 0x64e7400, called from 0x2ae41e0 and 0x2cde430, both RE-001 node-runtime leads (inlined-location); passes its record to the signer 0x38d9c60 (slot 0x64e6c60), which calls action-wire Action::is_not_exempt 0x36c3000"
+   }
+  ]
+ },
+ {
+  "role": "builder: fresh nonce, record with variant tag 0xa8, a 20-byte value and two flag bytes, handed by value to the signer",
+  "rust_type": "nb::mk_a8(bool, [u8; 20], u64, bool, u64) -> Out (record layout is a stand-in)",
+  "codegen_units": 16,
+  "symbol": "nb5mk_a8",
+  "bytes": 188,
+  "addresses": [
+   {
+    "start": "0x5a70d60",
+    "component": "node-runtime",
+    "owner_evidence": "no direct caller; reached only through GOT slot 0x64e73e0, called from 0x2ae41e0 and 0x2cde430, both RE-001 node-runtime leads (inlined-location); passes its record to the signer 0x38d9c60 (slot 0x64e6c60), which calls action-wire Action::is_not_exempt 0x36c3000; the call at 0x2ae47b2 passes the wallet built by 0x564a410 (hl_node.rs:493-494, registered node-runtime)"
+   }
+  ]
+ },
+ {
+  "role": "log writer: formats node_logs{}/{} from an empty String and a name, opens it through 0x1546700 and wraps the result through 0x1546000",
+  "rust_type": "nb::log_writer(&str) -> Wr (callee types are stand-ins)",
+  "codegen_units": 16,
+  "symbol": "nb10log_writer",
+  "bytes": 265,
+  "addresses": [
+   {
+    "start": "0x5a70f30",
+    "component": "node-runtime",
+    "owner_evidence": "no direct caller; reached only through GOT slot 0x64e7358, called from 0x2ad4dc0, 0x2ad5020, 0x2af0660, 0x2cbbbe0 (RE-001 node-runtime leads), 0x2e1b6b0 (consensus, three sites) and 0x5a62220 (child peers status log task, gossip_rpc.rs); the format string is node_logs{}/{}"
+   }
+  ]
+ }
+]

@@ -1,0 +1,19 @@
+[workspace]
+
+[package]
+name = "freeze-10e8-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "probe.rs"
+crate-type = ["cdylib"]
+
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"

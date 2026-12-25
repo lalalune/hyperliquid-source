@@ -1,0 +1,79 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 37/37 verified (x86_115 + GNU readelf)
+twin_isomorphism: 0x25d3f20 vs 0x59ffa30 bytes=3467/3467 insns=762/762 identical=660 same_target_reloc=79 twin_target_reloc=23 other_diff=0 direct_calls=14(9_distinct)
+anchors: relative_slots=26/26 glob_dat=2/2 rodata=16/16 locations=6/6
+vectors: 28 (both twins = 56 runs), steps_a=28435, steps_b=28435, sha256=dddac6ac431f61a0c167f6fb822a995babfed7b6931bba5dbbd769dd29eaf2ef
+out_poison_independence: 28/28 vectors identical across 0xA5/0x00/0xCC on BOTH twins
+coverage: 0x25d3f20 load_checkpoint_twin_a 655/762 insns (3467 B)
+coverage: 0x59ffa30 load_checkpoint_twin_b 655/762 insns (3467 B)
+coverage: 0x1696b90 checkpoint_complete_marker_path 66/96 insns (403 B)
+coverage: 0x25fa9c0 twin_a_rsplit_next 83/133 insns (497 B)
+coverage: 0x5a5d060 twin_b_rsplit_next 83/133 insns (497 B)
+coverage: 0x2600610 twin_a_limited_display 28/28 insns (120 B)
+coverage: 0x582a220 twin_b_limited_display 28/28 insns (120 B)
+coverage: 0x14cd3b0 limited_writer_write_str 23/23 insns (73 B)
+elf_mutants: 46/46 KILLED (semantic_only=46/46, fault_kills=0, objdump_verified=39/39, rodata=7/7)
+  elf_mutant 0x25d3f45 KILLED by c01_missing_outer_basic[A] (twinA_entry_once_jne_to_je)
+  elf_mutant 0x25d3f9d KILLED by c01_missing_outer_basic[A] (twinA_outer_is_dir_je_to_jne)
+  elf_mutant 0x25d4098 KILLED by c01_missing_outer_basic[A] (twinA_err_return_once_jne_to_je)
+  elf_mutant 0x25d4124 KILLED by c06_no_heights_empty_dir[A] (twinA_empty_paths_je_to_jne)
+  elf_mutant 0x25d4137 KILLED by c10_no_complete_six_rejected_vec_grow[A] (twinA_reverse_paths_skip_always)
+  elf_mutant 0x25d429b KILLED by c12_no_complete_all_skipped_empty_rejected[A] (twinA_parse_len1_plus_guard)
+  elf_mutant 0x25d42b8 KILLED by c25_override_plus_prefix_and_distinct_dup_order[A] (twinA_parse_leading_plus_strip)
+  elf_mutant 0x25d42ce KILLED by c12_no_complete_all_skipped_empty_rejected[A] (twinA_parse_long_digit_threshold_17_to_21)
+  elf_mutant 0x25d42f9 KILLED by c20_mixed_accepted_and_rejected_once_sticky[A] (twinA_parse_short_digit_upper_9_to_8)
+  elf_mutant 0x25d435a KILLED by c23_u64_max_and_zero_and_17digit[A] (twinA_parse_long_digit_upper_9_to_8)
+  elf_mutant 0x25d4366 KILLED by c12_no_complete_all_skipped_empty_rejected[A] (twinA_parse_long_add_carry_ignored)
+  elf_mutant 0x25d43ce KILLED by c13_single_global_hit[A] (twinA_global_marker_short_circuit_disabled)
+  elf_mutant 0x25d4412 KILLED by c09_no_complete_single_rejected_once_sticky[A] (twinA_evm_marker_shard_2_to_0)
+  elf_mutant 0x25d4453 KILLED by c14_single_evm_fallback_hit[A] (twinA_evm_marker_accept_disabled)
+  elf_mutant 0x25d44c6 KILLED by c09_no_complete_single_rejected_once_sticky[A] (twinA_reject_once1_jne_to_je)
+  elf_mutant 0x25d44d0 KILLED by c09_no_complete_single_rejected_once_sticky[A] (twinA_reject_once2_jne_to_je)
+  elf_mutant 0x25d4599 KILLED by c13_single_global_hit[A] (twinA_nonempty_once_jne_to_je)
+  elf_mutant 0x25d49d3 KILLED by c13_single_global_hit[A] (twinA_exact_height_match_je_to_jne)
+  elf_mutant 0x59ffa55 KILLED by c01_missing_outer_basic[B] (twinB_entry_once_jne_to_je)
+  elf_mutant 0x59ffaad KILLED by c01_missing_outer_basic[B] (twinB_outer_is_dir_je_to_jne)
+  elf_mutant 0x59ffba8 KILLED by c01_missing_outer_basic[B] (twinB_err_return_once_jne_to_je)
+  elf_mutant 0x59ffc34 KILLED by c06_no_heights_empty_dir[B] (twinB_empty_paths_je_to_jne)
+  elf_mutant 0x59ffc47 KILLED by c10_no_complete_six_rejected_vec_grow[B] (twinB_reverse_paths_skip_always)
+  elf_mutant 0x59ffdab KILLED by c12_no_complete_all_skipped_empty_rejected[B] (twinB_parse_len1_plus_guard)
+  elf_mutant 0x59ffdc8 KILLED by c25_override_plus_prefix_and_distinct_dup_order[B] (twinB_parse_leading_plus_strip)
+  elf_mutant 0x59ffdde KILLED by c12_no_complete_all_skipped_empty_rejected[B] (twinB_parse_long_digit_threshold_17_to_21)
+  elf_mutant 0x59ffe09 KILLED by c20_mixed_accepted_and_rejected_once_sticky[B] (twinB_parse_short_digit_upper_9_to_8)
+  elf_mutant 0x59ffe6a KILLED by c23_u64_max_and_zero_and_17digit[B] (twinB_parse_long_digit_upper_9_to_8)
+  elf_mutant 0x59ffe76 KILLED by c12_no_complete_all_skipped_empty_rejected[B] (twinB_parse_long_add_carry_ignored)
+  elf_mutant 0x59ffede KILLED by c13_single_global_hit[B] (twinB_global_marker_short_circuit_disabled)
+  elf_mutant 0x59fff22 KILLED by c09_no_complete_single_rejected_once_sticky[B] (twinB_evm_marker_shard_2_to_0)
+  elf_mutant 0x59fff63 KILLED by c14_single_evm_fallback_hit[B] (twinB_evm_marker_accept_disabled)
+  elf_mutant 0x59fffd6 KILLED by c09_no_complete_single_rejected_once_sticky[B] (twinB_reject_once1_jne_to_je)
+  elf_mutant 0x59fffe0 KILLED by c09_no_complete_single_rejected_once_sticky[B] (twinB_reject_once2_jne_to_je)
+  elf_mutant 0x5a000a9 KILLED by c13_single_global_hit[B] (twinB_nonempty_once_jne_to_je)
+  elf_mutant 0x5a004e3 KILLED by c13_single_global_hit[B] (twinB_exact_height_match_je_to_jne)
+  elf_mutant 0x260061f KILLED by c04_missing_outer_over_10k_limited[A] (twinA_limited_display_budget_10000_to_9744)
+  elf_mutant 0x582a22f KILLED by c04_missing_outer_over_10k_limited[B] (twinB_limited_display_budget_10000_to_9744)
+  elf_mutant 0x14cd3d3 KILLED by c04_missing_outer_over_10k_limited[A] (limited_writer_utf8_boundary_bf_to_7f)
+  elf_mutant 0x434745 KILLED by c01_missing_outer_basic[A] (rodata_checkpoint_subdir_suffix)
+  elf_mutant 0x433a2a KILLED by c01_missing_outer_basic[A] (rodata_missing_outer_template)
+  elf_mutant 0x44bb59 KILLED by c09_no_complete_single_rejected_once_sticky[A] (rodata_global_marker_template)
+  elf_mutant 0x4369b1 KILLED by c09_no_complete_single_rejected_once_sticky[A] (rodata_no_complete_template)
+  elf_mutant 0x43594d KILLED by c06_no_heights_empty_dir[A] (rodata_no_heights_template)
+  elf_mutant 0x5f2608 KILLED by c04_missing_outer_over_10k_limited[A] (rodata_twinA_truncation_suffix)
+  elf_mutant 0x9365e5 KILLED by c04_missing_outer_over_10k_limited[B] (rodata_twinB_truncation_suffix)
+rust_mutants: 16/16 KILLED (rc=101, test result: FAILED.)
+  rust_mutant db_home_checkpoint_subdir_drop_slash KILLED
+  rust_mutant db_home_find_checkpoint_at_wrong_height KILLED
+  rust_mutant checkpoint_home_base_suffix KILLED
+  rust_mutant exact_select_ne_height KILLED
+  rust_mutant exact_select_take_first_ignoring_height KILLED
+  rust_mutant exact_select_ok_returns_none KILLED
+  rust_mutant discovery_outer_is_dir_inverted KILLED
+  rust_mutant discovery_sort_ascending_instead_of_descending KILLED
+  rust_mutant discovery_global_marker_typo KILLED
+  rust_mutant discovery_evm_marker_wrong_shard KILLED
+  rust_mutant discovery_reject_single_once_instead_of_two KILLED
+  rust_mutant discovery_nonempty_once_inverted KILLED
+  rust_mutant discovery_no_complete_drop_rejected_list KILLED
+  rust_mutant discovery_no_heights_error_prefix KILLED
+  rust_mutant discovery_predicate_accept_dir_as_marker_file KILLED
+  rust_mutant limited_display_budget_9999 KILLED
+STATUS: PASS

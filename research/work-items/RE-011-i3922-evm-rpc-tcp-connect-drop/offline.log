@@ -1,0 +1,23 @@
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-tcp-connect-drop/verify.py
+functions 1 of 1 bytes 27
+relocations 2 {'equal': 1, 'open': 1} | functions without any 0
+functions with every reference equal 0 bytes 0
+functions with more than one equal instance 0
+control: one call reference moved by eight bytes -> functions lost 1
+control: one code byte changed -> functions lost 1
+ok
+
+$ git rev-parse HEAD
+62695bb74d8abe8e8e08284b0cfcc80ece376291
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh research/work-items/RE-011-i3922-evm-rpc-tcp-connect-drop/build.sh BUILD_A ; sh research/work-items/RE-011-i3922-evm-rpc-tcp-connect-drop/build.sh BUILD_B   (two directories, last line of build.log)
+    Finished `release` profile [optimized] target(s) in 33.10s
+    Finished `release` profile [optimized] target(s) in 29.05s
+$ PYTHONPATH=research/work-items/RE-011-i3922-evm-rpc-tcp-connect-drop python3 -B research/work-items/RE-011-i3922-evm-rpc-tcp-connect-drop/extract.py 'BUILD_A/target/release/deps/evm_rpc_tc-*.rcgu.o' OUT_A $(cat research/work-items/RE-011-i3922-evm-rpc-tcp-connect-drop/addresses.txt)
+objects 294 nodes 694 code 268 bytes 86428
+$ (same for BUILD_B into OUT_B) ; cmp OUT_A and OUT_B objects.bin/objects.json against the packet copies
+identical
+
+Same build, not claimed here (already registered extents): timeout::<TcpSocket::connect future> is 440 B
+(= 0x16f6d70) and the TcpSocket::connect poll is 0x424 B (#115 0x16f5e80 is 994 B).

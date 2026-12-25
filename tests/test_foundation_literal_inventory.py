@@ -1,6 +1,8 @@
 '''Run the node #115 RE-015 literal inventory checker against saved evidence.'''
 import copy
 import importlib.util
+import os
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -54,6 +56,47 @@ class LiteralInventoryTest(unittest.TestCase):
         recorded['unverified_claim'] = 'not derived from pinned bytes'
         self.assertIn('evidence fields', self.tool.compare(recorded, self.derived))
         self.assertEqual(['evidence record'], self.tool.compare([], self.derived))
+
+
+    def test_output_report_refuses_packet_subdir_and_hardlinks(self):
+        # --output inside the packet (not just the packet dir
+        # itself) wrote derived.json into the pinned packet, and
+        # a report hardlinked to a pinned input truncated it:
+        # resolved paths differ, the inode does not. Both refuse
+        # before mkdir creates anything.
+        tool = self.tool
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            packet = root / 'packet'
+            packet.mkdir()
+            evidence = packet / 'evidence.json'
+            evidence.write_text('{"pinned": true}\n')
+            target = root / 'hl-node'
+            target.write_bytes(b'pinned-target')
+            saved = (tool.PACKET, tool.EVIDENCE, tool.TARGET)
+            tool.PACKET, tool.EVIDENCE, tool.TARGET = (
+                packet, evidence, target)
+            try:
+                for out in (packet, packet / 'sub'):
+                    with self.assertRaisesRegex(
+                            ValueError, 'evidence packet'):
+                        tool._output_report(out)
+                self.assertFalse((packet / 'sub').exists())
+                for pinned in (evidence, target):
+                    out = root / ('out-' + pinned.name)
+                    out.mkdir()
+                    os.link(pinned, out / 'derived.json')
+                    before = pinned.read_bytes()
+                    with self.assertRaisesRegex(
+                            ValueError, 'pinned input'):
+                        tool._output_report(out)
+                    self.assertEqual(pinned.read_bytes(), before)
+                plain = root / 'plain'
+                self.assertEqual(tool._output_report(plain),
+                                 plain / 'derived.json')
+                self.assertFalse(plain.exists())
+            finally:
+                tool.PACKET, tool.EVIDENCE, tool.TARGET = saved
 
 
 if __name__ == '__main__':

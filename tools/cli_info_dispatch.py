@@ -93,6 +93,8 @@ def parse_sections(data):
     allocated address range inside 64 bits; anything else is rejected rather
     than silently dropped, truncated or first-match aliased.
     """
+    if type(data) is not bytes:
+        raise ValueError('parse_sections requires exact bytes data')
     if len(data) < 64 or data[:4] != b'\x7fELF' or data[4] != 2 or data[5] != 1:
         raise AssertionError('target is not a little-endian ELF64 file')
     if data[6] != 1:
@@ -468,9 +470,19 @@ def load_evidence(path=EVIDENCE):
     rejected instead of last-key-wins / NaN silently attesting the packet."""
     def reject_constant(name):
         raise AssertionError('evidence holds non-JSON constant %s' % name)
+    def finite_float(text):
+        # An overflowing literal such as 1e999 is valid JSON syntax but
+        # decodes to inf, smuggling the same non-finite value past
+        # reject_constant that the NaN/Infinity constants are refused for.
+        from math import isfinite
+        value = float(text)
+        if not isfinite(value):
+            raise AssertionError('evidence holds non-finite number %s' % text)
+        return value
     recorded = json.loads(Path(path).read_text(encoding='utf-8'),
                           object_pairs_hook=_unique_object,
-                          parse_constant=reject_constant)
+                          parse_constant=reject_constant,
+                          parse_float=finite_float)
     if not isinstance(recorded, dict):
         raise AssertionError('evidence.json must hold a JSON object')
     return recorded

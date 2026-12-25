@@ -426,7 +426,7 @@ def _load_require():
 class RequireExactTests(_ut.TestCase):
     def test_require_exact(self):
         ns = _load_require()
-        for args in [(bytearray(b'ab'), [], 0x1000, '61'), (b'ab', [], True, '61'), (b'ab', [], 0x1000, 'AB'), (b'ab', [], 0x1000, 'zz'), (b'ab', [], 0x1000, 'abc'), (b'ab', [], 0x1000, ''), (b'ab', [], 0x1000, b'61'), (b'ab', [], 0x1000, '61', 1)]:
+        for args in [(memoryview(b'ab'), [], 0x1000, '61'), (b'ab', [], True, '61'), (b'ab', [], 0x1000, 'AB'), (b'ab', [], 0x1000, 'zz'), (b'ab', [], 0x1000, 'abc'), (b'ab', [], 0x1000, ''), (b'ab', [], 0x1000, b'61'), (b'ab', [], 0x1000, '61', 1)]:
             with self.assertRaisesRegex(ValueError, "exact"):
                 ns["require"](*args)
         self.assertEqual(ns['require'](b'ab', [], 0x1000, '61'), b'a')
@@ -452,6 +452,17 @@ class AbciResultDigestExactStoredFieldsTest(unittest.TestCase):
         for field in ('type', 'flags', 'address', 'offset', 'size'):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 m.map_range([respell(good, field)], 110, 5, True)
+
+
+class AbciResultDigestSurrogateJsonTest(unittest.TestCase):
+    def test_json_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(m.encode_json({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                m.encode_json(bad)
 
 if __name__ == '__main__':
     unittest.main()

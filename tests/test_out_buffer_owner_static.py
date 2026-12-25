@@ -117,12 +117,12 @@ class OutBufferOwnerTests(unittest.TestCase):
         # addend breaks the binding derivation.
         changed=bytearray(self.data);changed[self.rela_field_offset(subject.CONSUMER_SLOT,16)]^=1
         with self.assertRaisesRegex(ValueError,'slot binding'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_memcpy_binding_counterfactual(self):
         changed=bytearray(self.data);changed[self.rela_field_offset(subject.MEMCPY_SLOT,8)+7]^=1
         with self.assertRaisesRegex(ValueError,'memcpy binding'):
-            subject.analyze(changed)
+            subject.analyze(bytes(changed))
 
     def test_owner_body_counterfactuals(self):
         # Each mutation is rejected with its specific error: the
@@ -131,34 +131,34 @@ class OutBufferOwnerTests(unittest.TestCase):
         for va in (0x15a3b90,0x15a411f,0x15a402a):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_census_counterfactual(self):
         # One byte inside an out-slot lea encoding removes that
         # access from the census pattern set (the setup pin over
         # the same bytes rejects it first, with its own error).
         with self.assertRaisesRegex(ValueError,'changed'):
-            subject.analyze(self.mutate(0x15a3f3a+3))
+            subject.analyze(bytes(self.mutate(0x15a3f3a+3)))
 
     def test_callee_call_counterfactual(self):
         # Flipping the first callee call's opcode byte breaks the
         # pinned call and the direct-call census.
         with self.assertRaisesRegex(ValueError,'changed'):
-            subject.analyze(self.mutate(0x15a3f5f))
+            subject.analyze(bytes(self.mutate(0x15a3f5f)))
 
     def test_boundary_counterfactuals(self):
         for va in (0x141e3a0,0x15ae430,0x156d840):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError,'body changed'):
-                    subject.analyze(self.mutate(va))
+                    subject.analyze(bytes(self.mutate(va)))
 
     def test_boundary_citation_counterfactuals(self):
         # The re-pinned construction and delivery sites are
         # checked, not just the boundary body hashes.
         with self.assertRaisesRegex(ValueError,'consumer capacity store changed|consumer alloc call changed|changed'):
-            subject.analyze(self.mutate(0x141e49d))
+            subject.analyze(bytes(self.mutate(0x141e49d)))
         with self.assertRaisesRegex(ValueError,'changed'):
-            subject.analyze(self.mutate(0x15ae500))
+            subject.analyze(bytes(self.mutate(0x15ae500)))
 
     def test_public_identity_rejection_precedes_output(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -175,3 +175,40 @@ class OutBufferOwnerTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+import ast as _ast
+from pathlib import Path as _Path
+import unittest as _ut
+
+
+class _B(bytes):
+    pass
+
+
+class _S(str):
+    pass
+
+
+def _load_pin():
+    # Extract _pin() by AST: importing the verifier may run it
+    # against the materialised hl-node artifact.
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "out_buffer_owner_static.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name == "_pin"]
+    assert len(nodes) == 1
+    ns = {"EvidenceError": type("EvidenceError", (Exception,), {}),
+          "DerivationError": type("DerivationError", (Exception,), {})}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "out_buffer_owner_static.py", "exec"), ns)
+    return ns
+
+
+class PinExactTests(_ut.TestCase):
+    def test_pin_exact(self):
+        ns = _load_pin()
+        for args in [(_B(b'ab'), 0, 0, '61', 'x'), (b'ab', True, 1, '61', 'x'), (b'ab', 0, True, '62', 'x'), (b'ab', 0, 0, _S('61'), 'x'), (b'ab', 0, 0, '61', 123)]:
+            with self.assertRaisesRegex(ValueError, "exact"):
+                ns["_pin"](*args)
+        ns['_pin'](b'ab', 0, 0, '61', 'checked pin')
+        ns['_pin'](bytearray(b'ab'), 0, 1, '62', 'checked pin')
+

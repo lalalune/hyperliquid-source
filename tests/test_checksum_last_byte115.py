@@ -12,11 +12,11 @@ class ChecksumLastByteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
         cls.table = cls.checked['table']
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -98,8 +98,8 @@ class ChecksumLastByteTests(unittest.TestCase):
             '662c61f4dbb92f43954a850644475a2d9a300c93e71ba28750577166904a3736')
 
     def test_mask_constant_is_unique_in_text(self):
-        secs = m.unique_sections(self.data)
-        self.assertEqual(m.mask_constant_sites(self.data, secs),
+        secs = m.unique_sections(bytes(self.data))
+        self.assertEqual(m.mask_constant_sites(bytes(self.data), secs),
                          [m.MASK_IMMEDIATE_ADDR])
 
     def test_windows_reject_corruption(self):

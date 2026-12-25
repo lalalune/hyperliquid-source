@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 census.py --verify
+0x5644710   616 B raw-equal   581 relocations  11 exchange [rust-core]: core::array::try_from_trusted_iterator instance for the clone of a [Vec<16-byte Clone entry>; 3] state field (callers 0x54b1049, 0x54bd68c, 0x54cfe30, 0x54d5b5a, 0x55f1c3e)
+functions 1, bytes 616, raw-equal 581, differences outside relocation fields 0
+$ python3 census.py --operands
+0x5644710
+  +0x50 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error | 0x64df498 .got -> 0x141e264
+  +0x6a _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0xee _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error | 0x64df498 .got -> 0x141e264
+  +0x105 _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x17f _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error | 0x64df498 .got -> 0x141e264
+  +0x193 _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x21e .rodata..Lanon.d8b36413a96c2574497094a8602f3c0e.0 | 0x92a700 .rodata b'assertion failed: iter.s'
+  +0x225 .data.rel.ro..Lanon.d8b36413a96c2574497094a8602f3c0e.2 | 0x64aad28 .data.rel.ro -> 0x44da15
+  +0x230 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic | 0x64df730 .got -> 0x1680e60
+  +0x25c .text._ZN4core3ptr99drop_in_place$LT$core..array..Guard$LT$alloc..vec..Vec$LT$hl_i3908_p02 | 0x562a3a0 function of 94 B
+  +0x264 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+$ python3 census.py --rebuild  (cargo warnings about vendored tikv-jemallocator cfg values omitted)
+0x5644710   616 B raw-equal   581 relocations  11 exchange [rust-core]: core::array::try_from_trusted_iterator instance for the clone of a [Vec<16-byte Clone entry>; 3] state field (callers 0x54b1049, 0x54bd68c, 0x54cfe30, 0x54d5b5a, 0x55f1c3e)
+functions 1, bytes 616, raw-equal 581, differences outside relocation fields 0
+clean rebuild gives all 1 bodies

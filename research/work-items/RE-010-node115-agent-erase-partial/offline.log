@@ -18,3 +18,7 @@ movups 0xa4(%rsp),%xmm0
 movaps %xmm0,0x20(%rsp)
 mov    0xb4(%rsp),%eax
 mov    %eax,0x30(%rsp)
+
+$ python3 -B research/work-items/RE-010-node115-agent-erase-partial/verify.py   (2026-12-22: require() shim passes bool(ok), byte_progress.require takes an exact bool since bad2042874)
+{"archive_sha256": "f1a48ba3211ab83178cf0c8088b21745761093078a78f881925e3d83c9b198d3", "bad_displacements_rejected": 50, "changed_offsets": [372, 373, 496, 497, 615, 621, 622, 711, 712, 825, 826, 899, 900, 1133, 1134, 1148, 1149, 1157, 1158, 1164, 1165, 1170, 1171, 1177, 1178, 1186, 1187, 1223, 1224, 1231, 1232, 1237, 1238], "live_sha256": "60f6da8b4734bc9fd71072e4679e7aaacdc2239c3a27bd1980688fd821e823d5", "raw_equal_bytes": 1136, "relocation_sites": 25, "sibling_redirection_rejected": 142, "variant": "partial", "witness_changes": [615, 616, 617, 899, 900, 901], "witness_sha256": "50b44aec175e4c27acbd3cca96a62e6bdc7f1475dfa3195fc4a4fdb3511317e5"}
+[1241, 1131, 1141]

@@ -1,0 +1,34 @@
+   Compiling node115-msgpack-number-identifier v0.1.0 (/var/tmp/hl115/part-action-wire-07/tree/src/node115-msgpack-number-identifier)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.12s
+     Running unittests src/lib.rs (work/aw07/build/debug/deps/node115_msgpack_number_identifier-1c096e44bf0853d2)
+
+running 2 tests
+test tests::copy_variant_counts_are_the_observed_dispatch_bounds ... ok
+test tests::matches_all_frozen_dispatcher_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/adversarial_115.rs (work/aw07/build/debug/deps/adversarial_115-4326398b93063ca5)
+
+running 5 tests
+test non_scalar_markers_pass_through_without_consuming_payload ... ok
+test exact_variant_bounds_across_all_five_copies_and_unsigned_widths ... ok
+test short_payloads_report_exact_node115_eof_addresses_and_consumed_bytes ... ok
+test signed_integers_sign_extend_across_all_widths ... ok
+test unit_bool_and_float_bit_promotions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wire.rs (work/aw07/build/debug/deps/wire-436b1dc17cf1e90c)
+
+running 2 tests
+test marker_and_payload_eof_have_different_origins ... ok
+test wire_fixints_and_peeked_payloads ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_msgpack_number_identifier
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

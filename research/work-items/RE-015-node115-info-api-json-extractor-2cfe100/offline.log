@@ -1,0 +1,202 @@
+== 2026-12-23 info-api-lead, repository root
+$ python3 research/work-items/RE-015-node115-info-api-json-extractor-2cfe100/refs.py
+rela words naming 0x2cfe100 ['0x6450468']
+call/jmp rel32 to 0x2cfe100 []
+0x6450450 0000000000000000300100000000000008000000000000000000000000000000 size 0x130 align 8 slots {'0x0': '0x2dee600', '0x18': '0x2cfe100'}
+0x6453150 0000000000000000400200000000000008000000000000000000000000000000 size 0x240 align 8 slots {'0x0': '0x2deded0', '0x18': '0x2e45a40'}
+
+$ code users of vtables 0x6450450, 0x6453150 (RE-015-node115-info-api-data-objects/observations.json)
+0x6450450 32 Rust vtable [{'fde': '0x2e3ed10', 'size': 10179, 'window': 'info-api'}]
+
+$ python3 research/work-items/RE-015-node115-info-api-json-extractor-2cfe100/compare.py $TMPDIR/wr/t3   (committed harness, empty target dir)
+== <axum_extra::extract::with_rejection::WithRejection<E,R> as axum_core::extract::FromRequest<S,B>>::from_request::{{closure}}
+node  0x2cfe100 738 B 166 insns
+built 0x82420 709 B 157 insns
+diff lines 46
+--- node
++++ built
+@@ -43,3 +43,3 @@
+-movabs r13,
+-mov    r12,QWORD PTR [rsp+0x88]
+-cmp    r12,r13
++movabs rbp,
++mov    r13,QWORD PTR [rsp+0x88]
++cmp    r13,rbp
+@@ -47 +47 @@
+-mov    QWORD PTR [r14],r13
++mov    QWORD PTR [r14],rbp
+@@ -59,2 +59,2 @@
+-mov    rbp,QWORD PTR [rbx+0x120]
+-mov    rax,QWORD PTR [rbp+0x0]
++mov    r12,QWORD PTR [rbx+0x120]
++mov    rax,QWORD PTR [r12]
+@@ -65 +65 @@
+-mov    rsi,QWORD PTR [rbp+0x8]
++mov    rsi,QWORD PTR [r12+0x8]
+@@ -68 +68 @@
+-mov    rax,QWORD PTR [rbp+0x10]
++mov    rax,QWORD PTR [r12+0x10]
+@@ -77,2 +77,2 @@
+-dec    r13
+-cmp    r12,r13
++dec    rbp
++cmp    r13,rbp
+@@ -99 +99 @@
+-mov    QWORD PTR [r14],r12
++mov    QWORD PTR [r14],r13
+@@ -137,10 +136,0 @@
+-mov    rsi,QWORD PTR [rbp+0x8]
+-test   rsi,rsi
+-je
+-mov    rax,QWORD PTR [rbp+0x10]
+-tzcnt  rcx,rax
+-xor    edx,edx
+-cmp    rax,rsi
+-cmova  edx,ecx
+-cmp    rax,0x11
+-cmovae edx,ecx
+@@ -148 +138,2 @@
+-call   QWORD PTR [rip+]
++mov    rsi,r12
++call
+node facts:
+2cfe117: movzx eax,BYTE PTR [rsi+0x128]
+2cfe131: mov BYTE PTR [rbx+0x129],0x0
+2cfe140: mov edx,0x110
+2cfe165: mov edi,0x240
+2cfe184: mov edx,0x240
+2cfe199: lea rax,[rip+0x3754fb0] # 6453150 <__register_atfork@plt+0x615c0>
+2cfe1c8: movabs r13,0x8000000000000037
+2cfe27e: cmp BYTE PTR [rbx+0x129],0x1
+2cfe2ef: mov BYTE PTR [rbx+0x128],al
+2cfe30f: mov esi,0x240
+2cfe31c: lea rdi,[rip+0x375214d] # 6450470 <__register_atfork@plt+0x5e8e0>
+2cfe329: lea rdi,[rip+0x3752140] # 6450470 <__register_atfork@plt+0x5e8e0>
+2cfe339: mov BYTE PTR [rbx+0x128],0x2
+2cfe3b6: cmp BYTE PTR [rbx+0x129],0x0
+2cfe3c7: mov BYTE PTR [rbx+0x128],0x2
+== <axum::json::Json<T> as axum_core::extract::FromRequest<S,B>>::from_request::{{closure}}
+node  0x2e45a40 1485 B 315 insns
+built 0x83ff0 1450 B 306 insns
+diff lines 74
+--- node
++++ built
+@@ -16 +16 @@
+-mov    r12,rdx
++mov    r13,rdx
+@@ -46 +46 @@
+-mov    rdx,r12
++mov    rdx,r13
+@@ -58,2 +58,2 @@
+-mov    r15,QWORD PTR [rsp+0xc0]
+-mov    r12,QWORD PTR [rsp+0xc8]
++mov    r12,QWORD PTR [rsp+0xc0]
++mov    r15,QWORD PTR [rsp+0xc8]
+@@ -83,4 +83,4 @@
+-test   r15,r15
+-je
+-mov    QWORD PTR [rsp+0x30],r15
+-mov    QWORD PTR [rsp+0x38],r12
++test   r12,r12
++je
++mov    QWORD PTR [rsp+0x30],r12
++mov    QWORD PTR [rsp+0x38],r15
+@@ -92 +92 @@
+-mov    QWORD PTR [rsp+0x68],r12
++mov    QWORD PTR [rsp+0x68],r15
+@@ -104,2 +104,2 @@
+-mov    r15,QWORD PTR [rsp+0xb8]
+-cmp    r15,rbp
++mov    r12,QWORD PTR [rsp+0xb8]
++cmp    r12,rbp
+@@ -127 +127 @@
+-mov    r12d,0x3
++mov    r15d,0x3
+@@ -146 +146 @@
+-mov    r15,QWORD PTR [rsp]
++mov    r12,QWORD PTR [rsp]
+@@ -151 +151 @@
+-mov    r12d,0x4
++mov    r15d,0x4
+@@ -159 +159 @@
+-mov    r15,QWORD PTR [rsp]
++mov    r12,QWORD PTR [rsp]
+@@ -163 +163 @@
+-mov    r12,QWORD PTR [rsp+0xc0]
++mov    r15,QWORD PTR [rsp+0xc0]
+@@ -182,2 +182,2 @@
+-mov    rbp,r15
+-mov    r15,QWORD PTR [rsp]
++mov    rbp,r12
++mov    r12,QWORD PTR [rsp]
+@@ -192,2 +192,2 @@
+-mov    QWORD PTR [r14+0x8],r12
+-mov    QWORD PTR [r14+0x10],r15
++mov    QWORD PTR [r14+0x8],r15
++mov    QWORD PTR [r14+0x10],r12
+@@ -219 +219 @@
+-mov    r12d,0x2
++mov    r15d,0x2
+@@ -263,12 +263,3 @@
+-mov    rsi,QWORD PTR [rbp+0x8]
+-test   rsi,rsi
+-je
+-mov    rax,QWORD PTR [rbp+0x10]
+-tzcnt  rcx,rax
+-xor    edx,edx
+-cmp    rax,rsi
+-cmova  edx,ecx
+-cmp    rax,0x11
+-cmovae edx,ecx
+-mov    rdi,r13
+-call   QWORD PTR [rip+]
++mov    rdi,r13
++mov    rsi,rbp
++call
+
+$ python3 research/work-items/RE-015-node115-info-api-json-extractor-2cfe100/classify.py COMPARE_OUTPUT_FILE   (the output above)
+<axum_extra::extract::with_rejection::WithRejection<E,R> as  node-lines 22 built-lines 13 after register canonicalisation: node-only 12 built-only 3
+  node-only: ['mov    rax,QWORD PTR [R+0x0]', 'mov    rsi,QWORD PTR [R+0x8]', 'test   rsi,rsi', 'je', 'mov    rax,QWORD PTR [R+0x10]', 'tzcnt  rcx,rax', 'xor    edx,edx', 'cmp    rax,rsi', 'cmova  edx,ecx', 'cmp    rax,0x11', 'cmovae edx,ecx', 'call   QWORD PTR [rip+]']
+  built-only: ['mov    rax,QWORD PTR [R]', 'mov    rsi,R', 'call']
+<axum::json::Json<T> as axum_core::extract::FromRequest<S,B> node-lines 33 built-lines 24 after register canonicalisation: node-only 11 built-only 2
+  node-only: ['mov    rsi,QWORD PTR [R+0x8]', 'test   rsi,rsi', 'je', 'mov    rax,QWORD PTR [R+0x10]', 'tzcnt  rcx,rax', 'xor    edx,edx', 'cmp    rax,rsi', 'cmova  edx,ecx', 'cmp    rax,0x11', 'cmovae edx,ecx', 'call   QWORD PTR [rip+]']
+  built-only: ['mov    rsi,R', 'call']
+
+== Control: committed harness with serde_json = "=1.0.151" (no unbounded_depth), cargo --locked
+Json<T>::from_request closure: 0x83ff0 size 0x5a8 (1,448 B)
+built: 841c3: mov BYTE PTR [rsp+0x88],0x80
+node:  2e45c13: mov WORD PTR [rsp+0x88],0x8000
+
+== Exploration builds of 0x2cfe100 in a scratch copy of harness/ before unbounded_depth (sizes from nm -S of the WithRejection closure)
+InfoRequest V0(String, u64 x4) = 56 B, no dp*: 0x292 (658 B), 150 insns; diff: frame 0x2b8 vs 0x2c8, Ok copy 8 B shorter
+InfoRequest V0(String, u64 x5) = 64 B, no dp*: 0x2a2 (674 B), 150 insns; diff: one call to drop_in_place<Request<Body>> (node: Parts drop + Body drop), landing-pad Box::drop out of line
+with dp0..dp5: 0x2c5 (709 B)
+for n in 1 2 3 4 5 6 8 12 16 32: [profile.release.package.wrx] codegen-units = n -> 0x2c5 for every n
+plus db0..db3 (drop Pin<Box<dyn Future<Output = Result<Json<InfoRequest>, JsonRejection>>>>), codegen-units 16 and 1 -> 0x2c5, 0x2c5
+
+== Diagnostics (scratch copy of harness/, never in the recipe)
+$ RUSTFLAGS="-Cllvm-args=-pass-remarks-missed=inline" cargo +1.95.0 build --locked --release -v   (Box::drop remarks naming the two polls or their drop glue)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9dcac61120a52ff2E' not inlined into '_ZN4core3ptr266drop_in_place$LT$$LT$axum_extra..extract..with_rejection..WithRejection$LT$axum..json..Json$LT$wrx..InfoRequest$GT$$C$wrx..Rej$GT$$u20$as$u20$axum_core..extract..FromRequest$LT$$LP$$RP$$C$hyper..body..body..Body$GT$$GT$..from_request..$u7b$$u7b$closure$u7d$$u7d$$GT$17h6c568670e2cfe3c8E' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h46c52523b31fb154E' not inlined into '_ZN4core3ptr301drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$core..result..Result$LT$axum_extra..extract..with_rejection..WithRejection$LT$axum..json..Json$LT$wrx..InfoRequest$GT$$C$wrx..Rej$GT$$C$wrx..Rej$GT$$u2b$core..marker..Send$GT$$GT$$GT$17ha7b8f540ce83928eE' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h530836ac34f5428dE' not inlined into '_ZN4core3ptr197drop_in_place$LT$$LT$axum..json..Json$LT$wrx..InfoRequest$GT$$u20$as$u20$axum_core..extract..FromRequest$LT$$LP$$RP$$C$hyper..body..body..Body$GT$$GT$..from_request..$u7b$$u7b$closure$u7d$$u7d$$GT$17h575e99c7b20dc1abE' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9dcac61120a52ff2E' not inlined into '_ZN4core3ptr263drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$core..result..Result$LT$axum..json..Json$LT$wrx..InfoRequest$GT$$C$axum..extract..rejection..JsonRejection$GT$$u2b$core..marker..Send$GT$$GT$$GT$17hf62ab612bbf4d875E' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h530836ac34f5428dE' not inlined into '_ZN90_$LT$axum..json..Json$LT$T$GT$$u20$as$u20$axum_core..extract..FromRequest$LT$S$C$B$GT$$GT$12from_request28_$u7b$$u7b$closure$u7d$$u7d$17hcd40f17e8e2aecebE' because too costly to inline (cost=50, threshold=45)
+'_ZN72_$LT$alloc..boxed..Box$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9dcac61120a52ff2E' not inlined into '_ZN128_$LT$axum_extra..extract..with_rejection..WithRejection$LT$E$C$R$GT$$u20$as$u20$axum_core..extract..FromRequest$LT$S$C$B$GT$$GT$12from_request28_$u7b$$u7b$closure$u7d$$u7d$17h5a312d51a6624d56E' because too costly to inline (cost=50, threshold=45)
+
+$ RUSTC_BOOTSTRAP=1 cargo +1.95.0 rustc --locked --release --bin wrx -- -Zprint-mono-items=yes   (unit of the polls, their drop glue and the Box<dyn Future> drops)
+cgu.3[Internal] fn <axum::Json<InfoRequest> as axum::extract::FromRequest<(), hyper::Body>>::from_request::<'_, '_>::{closure#0}
+cgu.3[Internal] fn <axum_extra::extract::WithRejection<axum::Json<InfoRequest>, Rej> as axum::extract::FromRequest<(), hyper::Body>>::from_request::<'_, '_>::{closure
+cgu.2[Internal] fn <std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::JsonRejection>> + std::mar
+cgu.3[Internal] fn <std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::JsonRejection>> + std::mar
+cgu.3[Internal] fn <std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum_extra::extract::WithRejection<axum::Json<InfoRequest>, Rej>, Rej>> + std
+cgu.2[External] fn <std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::JsonRejectio
+cgu.3[Internal] fn <std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::JsonRejectio
+cgu.3[Internal] fn std::boxed::Box::<{async block@<axum::Json<InfoRequest> as axum::extract::FromRequest<(), hyper::Body>>::from_request<'_, '_>::{closure#0}}>::new
+cgu.3[Internal] fn std::boxed::Box::<{async block@<axum_extra::extract::WithRejection<axum::Json<InfoRequest>, Rej> as axum::extract::FromRequest<(), hyper::Body>>::f
+cgu.3[Internal] fn std::pin::Pin::<&mut std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rej
+cgu.3[Internal] fn std::ptr::drop_in_place::<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract::rejection::J
+cgu.3[Internal] fn std::ptr::drop_in_place::<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum_extra::extract::WithRejection<axum::Json<InfoRe
+cgu.3[Internal] fn std::ptr::drop_in_place::<std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum::Json<InfoRequest>, axum::extract
+cgu.3[Internal] fn std::ptr::drop_in_place::<std::pin::Pin<std::boxed::Box<dyn std::future::Future<Output = std::result::Result<axum_extra::extract::WithRejection<axu
+cgu.3[Internal] fn std::ptr::drop_in_place::<{async block@<axum::Json<InfoRequest> as axum::extract::FromRequest<(), hyper::Body>>::from_request<'_, '_>::{closure#0}}
+cgu.3[Internal] fn std::ptr::drop_in_place::<{async block@<axum_extra::extract::WithRejection<axum::Json<InfoRequest>, Rej> as axum::extract::FromRequest<(), hyper::B

@@ -1,0 +1,21 @@
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps -Clink-arg=-Wl,--emit-relocs --crate-type=rlib address.rs
+rustc +1.95.0 --edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Ccodegen-units=16 -Csave-temps -Clink-arg=-Wl,--emit-relocs --extern address=libaddress.rlib probe.rs
+order 0x5940be0+0x4b -> user .data.rel.ro..Lanon.1f6cd20ec925689bdf0445c894d97291.3 0x50758->0x1b010 node 0x64b11a8->0x4301aa0 0000000000000000140000000000000001000000000000000000000000000000
+order 0x5940be0+0x71 -> fee .data.rel.ro..Lanon.1f6cd20ec925689bdf0445c894d97291.8 0x50798->0x1b060 node 0x64b6c40->0x5960b20 0000000000000000080000000000000008000000000000000000000000000000
+order 0x5940be0+0x8d -> vector .data.rel.ro..Lanon.1f6cd20ec925689bdf0445c894d97291.9 0x507b8->0x1b3c0 node 0x64b6c60->0x5b08c30 0000000000000000080000000000000008000000000000000000000000000000
+vector 0x5b08c30+0x52 -> item .data.rel.ro.anon.eeac82c1d21da4b1381a378c62dab109.0.llvm.8585101852607903251 0x507d8->0x1ad00 node 0x64a1950->0x5941770 0000000000000000080000000000000008000000000000000000000000000000
+item 0x5941770+0x6e -> share .data.rel.ro..Lanon.1f6cd20ec925689bdf0445c894d97291.4 0x50778->0x1ade0 node 0x64b6b00->0x53d4ce0 0000000000000000080000000000000008000000000000000000000000000000
+item 0x5941770+0x46 -> user .data.rel.ro..Lanon.1f6cd20ec925689bdf0445c894d97291.3 0x50758->0x1b010 node 0x64b11a8->0x4301aa0 0000000000000000140000000000000001000000000000000000000000000000
+0x64b6c40 adjacent rejected RELATIVE slot and pointee
+0x64b6c40 interior rejected RELATIVE slot and pointee
+0x64b6c40 missing rejected RELATIVE slot and pointee
+0x64b6c40 extra rejected RELATIVE slot and pointee
+0x64b6c40 size rejected whole file image
+0x64b6c40 dirty-slot rejected whole file image
+0x64b6c60 adjacent rejected RELATIVE slot and pointee
+0x64b6c60 interior rejected RELATIVE slot and pointee
+0x64b6c60 missing rejected RELATIVE slot and pointee
+0x64b6c60 extra rejected RELATIVE slot and pointee
+0x64b6c60 size rejected whole file image
+0x64b6c60 dirty-slot rejected whole file image
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5 tables 160 file bytes

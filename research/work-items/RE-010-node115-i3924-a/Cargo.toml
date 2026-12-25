@@ -1,0 +1,15 @@
+[package]
+name = "i3924-evm-users"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "compare"
+path = "main.rs"
+
+[dependencies]
+action-wire = { path = "../../../src/action-wire" }
+
+[workspace]

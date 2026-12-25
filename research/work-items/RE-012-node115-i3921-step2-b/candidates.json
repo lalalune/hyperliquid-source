@@ -1,0 +1,411 @@
+{
+  "data_windows": [
+    {
+      "address": 105129728,
+      "boundary_basis": "Complete Rust switch or vtable section, or its two Elf64_Rela records",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-snapshot-6442700",
+      "label": "Info API fileSnapshot snapshot inner poll vtable",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+        "pointer": [
+          "data",
+          0,
+          "relocations"
+        ]
+      },
+      "section": ".data.rel.ro",
+      "size": 32,
+      "source": {
+        "body_sha256": "742cc2fdf411e5686d059b79a9b854355f84e29d38c968ec7adec60a0247a870",
+        "encoding": "binary",
+        "length": 32,
+        "offset": 988,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "target": "node115",
+      "target_body_sha256": "742cc2fdf411e5686d059b79a9b854355f84e29d38c968ec7adec60a0247a870"
+    },
+    {
+      "address": 411096,
+      "boundary_basis": "Complete Rust switch or vtable section, or its two Elf64_Rela records",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-snapshot-645d8",
+      "label": "Info API fileSnapshot snapshot inner poll vtable relocations",
+      "relocations": null,
+      "section": ".rela.dyn",
+      "size": 48,
+      "source": {
+        "body_sha256": "068760e322446ebf90bc6369cefaf897e44a3814b662f3df9bd6605861795069",
+        "encoding": "binary",
+        "length": 48,
+        "offset": 1020,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "target": "node115",
+      "target_body_sha256": "068760e322446ebf90bc6369cefaf897e44a3814b662f3df9bd6605861795069"
+    },
+    {
+      "address": 105132080,
+      "boundary_basis": "Complete Rust switch or vtable section, or its two Elf64_Rela records",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-snapshot-6443030",
+      "label": "Info API fileSnapshot snapshot outer poll vtable",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+        "pointer": [
+          "data",
+          2,
+          "relocations"
+        ]
+      },
+      "section": ".data.rel.ro",
+      "size": 32,
+      "source": {
+        "body_sha256": "8bc95672811100f1abd7271d914c5a8dfc546309014b6d4460bcc2b7e9bc24a0",
+        "encoding": "binary",
+        "length": 32,
+        "offset": 1068,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "target": "node115",
+      "target_body_sha256": "8bc95672811100f1abd7271d914c5a8dfc546309014b6d4460bcc2b7e9bc24a0"
+    },
+    {
+      "address": 414600,
+      "boundary_basis": "Complete Rust switch or vtable section, or its two Elf64_Rela records",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-snapshot-65388",
+      "label": "Info API fileSnapshot snapshot outer poll vtable relocations",
+      "relocations": null,
+      "section": ".rela.dyn",
+      "size": 48,
+      "source": {
+        "body_sha256": "b970556883ffec2ac03d230522b1b426f8823981305072afceb6e3a68659b8c3",
+        "encoding": "binary",
+        "length": 48,
+        "offset": 1100,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "target": "node115",
+      "target_body_sha256": "b970556883ffec2ac03d230522b1b426f8823981305072afceb6e3a68659b8c3"
+    },
+    {
+      "address": 6291932,
+      "boundary_basis": "Complete Rust switch or vtable section, or its two Elf64_Rela records",
+      "component": "info-api",
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-snapshot-6001dc",
+      "label": "Info API fileSnapshot snapshot outer poll resume table",
+      "relocations": null,
+      "section": ".rodata",
+      "size": 16,
+      "source": {
+        "body_sha256": "c9f435a0121f0a1a0a38d1c70424ef59d6080c2abcb164a556b50320de349867",
+        "encoding": "binary",
+        "length": 16,
+        "offset": 1148,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "target": "node115",
+      "target_body_sha256": "c9f435a0121f0a1a0a38d1c70424ef59d6080c2abcb164a556b50320de349867"
+    }
+  ],
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
+      "component": "info-api",
+      "end": 43489913,
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-fp-w8-info-api-29799d0",
+      "label": "Info API fileSnapshot snapshot inner poll",
+      "prior_candidate": {
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
+        "component": "info-api",
+        "end": 43489913,
+        "evidence": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
+        "id": "node115-fp-w8-info-api-29799d0",
+        "label": "info-api info-api abci_state_info_handler inner async poll (0x29799d0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
+        "prior_candidate": {
+          "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
+          "component": "info-api",
+          "end": 43489913,
+          "evidence": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+          "id": "node115-fp-w8-info-api-29799d0",
+          "label": "info-api info-api abci_state_info_handler inner async poll (0x29799d0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+            "pointer": [
+              "records",
+              12,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "ac16f8e38441f90cc0b92aa4c3dd49cb7ca4f8fec0db5ae025daec3d817e8c6f",
+            "encoding": "binary",
+            "offset": 2531,
+            "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/bodies.bin"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 43489744,
+          "target": "node115",
+          "target_body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
+          "pointer": [
+            "records",
+            76,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "abe960b205685d494b3a77e31f96e40e75aed100a0b741cf3a48908da48c2617",
+          "encoding": "binary",
+          "offset": 10420,
+          "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-code.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43489744,
+        "target": "node115",
+        "target_body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c",
+        "encoding": "binary",
+        "length": 169,
+        "offset": 0,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43489744,
+      "target": "node115",
+      "target_body_sha256": "8e8d1845333233db33b5600622a9f637c6e8bf0395a7d56903899b70a6f2cb4c"
+    },
+    {
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
+      "component": "info-api",
+      "end": 43508136,
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-fp-w8-info-api-297dfe0",
+      "label": "Info API fileSnapshot snapshot outer poll",
+      "prior_candidate": {
+        "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
+        "component": "info-api",
+        "end": 43508136,
+        "evidence": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
+        "id": "node115-fp-w8-info-api-297dfe0",
+        "label": "info-api info-api abci_state_info_handler outer async_trait poll (0x297dfe0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
+        "prior_candidate": {
+          "boundary_basis": "Exact node #115 .text FDE consolidated from RE-015-node115-stream-f-logic-wave2-byte-matches",
+          "component": "info-api",
+          "end": 43508136,
+          "evidence": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+          "id": "node115-fp-w8-info-api-297dfe0",
+          "label": "info-api info-api abci_state_info_handler outer async_trait poll (0x297dfe0) (RE-015-node115-stream-f-logic-wave2-byte-matches)",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/census.json",
+            "pointer": [
+              "records",
+              30,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "c2216f743957ddb54b8b95f91a176845de5e5670fa2157acff2c84cf3ae025de",
+            "encoding": "binary",
+            "offset": 9161,
+            "path": "research/work-items/RE-001-node115-first-party-wave8-consolidation/bodies.bin"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 43507680,
+          "target": "node115",
+          "target_body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json",
+          "pointer": [
+            "records",
+            120,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "628bbb11224723fdf1a610d8730b09867a43d9e5645db6e9696767d249e3240f",
+          "encoding": "binary",
+          "offset": 21450,
+          "path": "research/work-items/RE-012-i3921-info-api-reference-placements/linked-code.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43507680,
+        "target": "node115",
+        "target_body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed",
+        "encoding": "binary",
+        "length": 456,
+        "offset": 169,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43507680,
+      "target": "node115",
+      "target_body_sha256": "3d40f6d478f3bb1afa849435e6c5336b8cadc5d6f090b5d780d120c432dcd2ed"
+    },
+    {
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
+      "component": "info-api",
+      "end": 43958373,
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-api-i3921-drop-29ec020",
+      "label": "Info API fileSnapshot snapshot argument drop",
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
+        "component": "info-api",
+        "end": 43958373,
+        "evidence": "research/work-items/RE-015-node115-info-api-service-future-drops/records.json",
+        "id": "node115-info-api-i3921-drop-29ec020",
+        "label": "Destructor of the snapshot query",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-info-api-service-future-drops/records.json",
+          "pointer": [
+            "records",
+            5,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "9e0e5948f5b49804f2d5be52caa772b41772642d3be98c6ea5c52e963f6aee39",
+          "encoding": "binary",
+          "length": 69,
+          "offset": 705,
+          "path": "research/work-items/RE-015-node115-info-api-service-future-drops/bodies.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43958304,
+        "target": "node115",
+        "target_body_sha256": "8446525e4b9e5ea4d6c17688ceb0d9b3554bbf653c86363cc9f18dae454623e3"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "8446525e4b9e5ea4d6c17688ceb0d9b3554bbf653c86363cc9f18dae454623e3",
+        "encoding": "binary",
+        "length": 69,
+        "offset": 625,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43958304,
+      "target": "node115",
+      "target_body_sha256": "8446525e4b9e5ea4d6c17688ceb0d9b3554bbf653c86363cc9f18dae454623e3"
+    },
+    {
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
+      "component": "info-api",
+      "end": 43967115,
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-api-i3921-drop-29ee240",
+      "label": "Info API fileSnapshot snapshot inner drop",
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
+        "component": "info-api",
+        "end": 43967115,
+        "evidence": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
+        "id": "node115-info-api-i3921-drop-29ee240",
+        "label": "Destructor of the boxed inner info-api request future behind 0x29efee0 (vtable 0x6442700)",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
+          "pointer": [
+            "records",
+            2,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "dfa48cb6fd3ba723b02ad91b7a3d06f275a16e6a9dc651cfeb9e1ddab4e99a56",
+          "encoding": "binary",
+          "length": 75,
+          "offset": 54,
+          "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/bodies.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43967040,
+        "target": "node115",
+        "target_body_sha256": "eb072fd0f10ac7b7ca1bdc3d3d7a6bfc3aa77df338e7da78eba042002116a89a"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "eb072fd0f10ac7b7ca1bdc3d3d7a6bfc3aa77df338e7da78eba042002116a89a",
+        "encoding": "binary",
+        "length": 75,
+        "offset": 694,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43967040,
+      "target": "node115",
+      "target_body_sha256": "eb072fd0f10ac7b7ca1bdc3d3d7a6bfc3aa77df338e7da78eba042002116a89a"
+    },
+    {
+      "boundary_basis": "Full header-indexed #115 FDE and full rustc STT_FUNC section",
+      "component": "info-api",
+      "end": 43974587,
+      "evidence": "research/work-items/RE-012-node115-i3921-step2-b/records.json",
+      "id": "node115-info-api-i3921-drop-29efee0",
+      "label": "Info API fileSnapshot snapshot outer drop",
+      "prior_candidate": {
+        "boundary_basis": "Complete #115 .text FDE and complete rustc 1.95.0 function section",
+        "component": "info-api",
+        "end": 43974587,
+        "evidence": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
+        "id": "node115-info-api-i3921-drop-29efee0",
+        "label": "Destructor of a boxed info-api request future (vtable 0x6443030, constructor 0x297ca50)",
+        "relocations": {
+          "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/records.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "75d2cca088cd2553372b88065503a8f7d3b90ed05d68cb63bcb285cca1875edf",
+          "encoding": "binary",
+          "length": 219,
+          "offset": 156,
+          "path": "research/work-items/RE-015-node115-info-api-s64d-future-drop/bodies.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 43974368,
+        "target": "node115",
+        "target_body_sha256": "07c1d79be398701594294dd69b3c0c75263f8ccd354c1eba5af0835d92d0a6b8"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "07c1d79be398701594294dd69b3c0c75263f8ccd354c1eba5af0835d92d0a6b8",
+        "encoding": "binary",
+        "length": 219,
+        "offset": 769,
+        "path": "research/work-items/RE-012-node115-i3921-step2-b/placed.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 ThinLTO, explicit ELF placement",
+      "start": 43974368,
+      "target": "node115",
+      "target_body_sha256": "07c1d79be398701594294dd69b3c0c75263f8ccd354c1eba5af0835d92d0a6b8"
+    }
+  ]
+}

@@ -166,7 +166,7 @@ class AddressSetEvidence(unittest.TestCase):
         entry = next(row for row in self.relocs if row[0] == 0x64EC338)
         data[entry[5] + 16] ^= 1
         with self.assertRaisesRegex(ValueError, "relocation mismatch"):
-            packet.collect_relocs(packet.Image(data))
+            packet.collect_relocs(packet.Image(bytes(data)))
 
     def test_duplicate_selected_relocation_is_rejected(self):
         data = bytearray(self.data)
@@ -174,7 +174,7 @@ class AddressSetEvidence(unittest.TestCase):
         pos = entry[5]
         data[pos + 24:pos + 48] = data[pos:pos + 24]
         with self.assertRaisesRegex(ValueError, "duplicate selected relocation"):
-            packet.collect_relocs(packet.Image(data))
+            packet.collect_relocs(packet.Image(bytes(data)))
 
     def test_mutated_dynamic_symbol_is_rejected(self):
         data = bytearray(self.data)
@@ -185,7 +185,7 @@ class AddressSetEvidence(unittest.TestCase):
         self.assertGreaterEqual(at, begin)
         data[at] ^= 1
         with self.assertRaisesRegex(ValueError, "relocation mismatch"):
-            packet.collect_relocs(packet.Image(data))
+            packet.collect_relocs(packet.Image(bytes(data)))
 
     def test_unwind_record_length_corruption_is_rejected(self):
         rows = json.loads((self.out / "functions.json").read_text())
@@ -207,7 +207,7 @@ class AddressSetEvidence(unittest.TestCase):
         data[int(header["file_offset"], 16)] = 0
         fde = {"start": 0x5C05E70, "end": 0x5C060FE, "lsda": 0x3FD598}
         with self.assertRaisesRegex(ValueError, "LPStart"):
-            packet.parse_lsda(packet.Image(data), fde)
+            packet.parse_lsda(packet.Image(bytes(data)), fde)
 
     def test_lsda_wrong_fde_range_is_rejected(self):
         fde = {"start": 0x5C05E70, "end": 0x5C05E80, "lsda": 0x3FD598}
@@ -409,6 +409,27 @@ class ExactLocateAndProbeInsertTest(unittest.TestCase):
         self.assertEqual(packet.probe_insert(
             controls, keys, b'\x01' + bytes(19), 0, 1)['duplicate'], False)
 
+
+
+class DeletedFieldControls(unittest.TestCase):
+    def _image(self):
+        img = packet.Image.__new__(packet.Image)
+        img.data = bytes(0x1100)
+        img.sections = [{"name": ".text", "type": 1, "flags": 2,
+                         "address": 0, "offset": 0x100, "size": 0x1000}]
+        return img
+    def test_deleted_image_fields_refused(self):
+        self.assertEqual(self._image().section(".text")["offset"], 0x100)
+        self.assertEqual(self._image().locate(0, 1)[1], 0x100)
+        self.assertEqual(self._image().read(0, 4), bytes(4))
+        for field, call in (("sections", lambda i: i.section(".text")),
+                            ("sections", lambda i: i.locate(0, 1)),
+                            ("data", lambda i: i.read(0, 4)),
+                            ("sections", lambda i: i.read(0, 4))):
+            img = self._image()
+            delattr(img, field)
+            with self.assertRaises(ValueError):
+                call(img)
 
 if __name__ == "__main__":
     unittest.main()

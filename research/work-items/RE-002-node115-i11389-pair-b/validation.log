@@ -1,0 +1,51 @@
+RE-002-node115-i11389-pair-b #11389
+Initial HEAD b3bf5274e4bec670e6f22d8c41234b90500762dc
+$ git rev-parse HEAD origin/main
+ba795cb0008e1b81050d2b19c43dc3b44dfcd76b
+4777e4091375cc1917d6a0fa6e9704853f30d3d7
+Linux 7.2.15-1-omarchy x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rg -o "node115-i3929-hse3-3b6a760" research/byte-windows.json
+node115-i3929-hse3-3b6a760
+Offline scratch copy of local registry cache. Initial stand-alone resolution refused yanked serde 1.0.229. Reused existing pinned lock entries, pruned offline with Cargo.
+$ CARGO_HOME=$PWD/work/i11389-pair-b/cargo bash research/work-items/RE-002-node115-i11389-pair-b/build.sh
+first
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling serde_core v1.0.229
+   Compiling paste v1.0.15
+   Compiling serde v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling rmp-serde v1.3.0
+   Compiling tagged_byte v0.0.0 (research/work-items/RE-002-node115-i11389-pair-b)
+    Finished `release` profile [optimized] target(s) in 46.12s
+second
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling paste v1.0.15
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling rmp v0.8.14
+   Compiling rmp-serde v1.3.0
+   Compiling tagged_byte v0.0.0 (research/work-items/RE-002-node115-i11389-pair-b)
+    Finished `release` profile [optimized] target(s) in 30.39s
+$ python3 -B research/work-items/RE-002-node115-i11389-pair-b/verify.py
+RE-002-node115-i11389-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3b6a760 prior node115-i3929-hse3-3b6a760 [8, 10, 11, 21, 28]
+SIGNED 98 /120 raw, fixed differences [8, 10, 21]
+UNSIGNED 101 /120 raw, fixed differences []
+two builds agree; placed 120/120; rejected 120 mutations, 5 wrong placements, 2 start shifts, short body and missing RELA
+cbadaddcf7124578e2916846abe78a38e6a01af21be8d089307f6f05d08bfac3  research/work-items/RE-002-node115-i11389-pair-b/records.json
+ee4206bf542b3678b458ab7673588e3ef8f52c4ac9189936eead2591e35ec817  research/work-items/RE-002-node115-i11389-pair-b/Cargo.lock

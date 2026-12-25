@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p14-factory-capture-2cfe530",
+   "label": "RPC factory consume and prepare shared request, second factory table 0x64504b8 (callback at +0, capture bool + four Arcs; Arc payload types modelled, not established) [callee size differs at +0x12a, +0x158] (0x2cfe530)",
+   "component": "evm-rpc",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 47179056,
+   "end": 47179418,
+   "target_body_sha256": "937ed174fa9d16c73d254f0adde1ab0d4e73f7a79a5121bd23779701366b0cfd",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "dcb61758b83896107484e96f8170a3fc1dfd519c5505f8cd54527fce98f7cc67"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO, router-captures Factory/Make model (RE-011-i3922-router-captures) with a five-field capture",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p14-factory-capture-2cfe8a0",
+   "label": "RPC factory clone, second factory table 0x64504b8 (callback at +0, capture bool + four Arcs; Arc payload types modelled, not established) [callee size differs at +0xa3] (0x2cfe8a0)",
+   "component": "evm-rpc",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 47179936,
+   "end": 47180117,
+   "target_body_sha256": "2153ee77fb54cc61dea856b038c3cbd5c3a1b6b063779efa578543bc1924a9c4",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/bodies.bin",
+    "encoding": "binary",
+    "offset": 362,
+    "body_sha256": "b620d16c49727c841ec93c043c93778ded70816f64408486b6c75053d015bf95"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO, router-captures Factory/Make model (RE-011-i3922-router-captures) with a five-field capture",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-factory-capture/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

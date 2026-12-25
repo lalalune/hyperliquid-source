@@ -211,23 +211,29 @@ def test_native_width_exactness():
     with pytest.raises(ValueError):
         opts.sleep_for_microseconds(5)
     assert opts.sleep_count == 0
-    # Wide durations wrap at signed qword width.
+    # 0x6025b70 executes movslq %esi,%rax: duration_us is signed 32-bit
+    # int (micros), sign-extended to 64-bit before lock add %rax,0x40(%rdi).
     opts = EmulatedClockOptions(FakeClock(), mock_sleep=True)
-    opts.sleep_for_microseconds((1 << 64) + 250)
+    opts.sleep_for_microseconds((1 << 32) + 250)
     assert opts.offset_us == 250 and opts.now_micros() == 1_000_250
+    opts2 = EmulatedClockOptions(FakeClock(), mock_sleep=True)
+    opts2.sleep_for_microseconds(1 << 31)
+    assert opts2.offset_us == -(1 << 31)
+    wrapped2 = FakeClock()
+    opts3 = EmulatedClockOptions(wrapped2)
+    opts3.sleep_for_microseconds(0xFFFFFFFF)
+    assert wrapped2.slept == [-1] and opts3.real_sleeps == [-1]
 
 
-def test_sleep_count_wraps_at_signed_qword_width():
-    # The +0x38 sleep count sits between the +0x30 stored time and
-    # the +0x40 offset, both signed qwords: incrementing the
-    # maximum count wraps to the minimum instead of leaving the
-    # non-native value 2**63 in the field.
+def test_sleep_count_wraps_at_u32_width():
+    # 0x6025b44 executes `lock addl $0x1,0x38(%rdi)`: +0x38 is a 32-bit
+    # dword counter (u32), so 0xffffffff wraps to 0.
     opts = EmulatedClockOptions(FakeClock(), mock_sleep=True)
-    opts.sleep_count = (1 << 63) - 1
+    opts.sleep_count = 0xFFFFFFFF
     opts.sleep_for_microseconds(1)
-    assert opts.sleep_count == -(1 << 63)
+    assert opts.sleep_count == 0
     opts.sleep_for_microseconds(1)
-    assert opts.sleep_count == -(1 << 63) + 1
+    assert opts.sleep_count == 1
 
 
 def test_wrapped_callee_required_before_state_stores():
@@ -257,3 +263,27 @@ def test_wrapped_callee_required_before_state_stores():
                  opts.get_current_time):
         with pytest.raises(ValueError):
             read()
+
+
+def test_set_option_checks_name_before_parsing_value():
+    # OptionTypeInfo map lookup (0x6505960 / 0x6505920) runs before the
+    # setter calls parse_bool (0x61d1480), so an unknown option raises
+    # KeyError even when the value spelling is invalid.
+    opts = EmulatedClockOptions(FakeClock())
+    with pytest.raises(KeyError):
+        opts.set_option("unknown_option", "not_a_bool")
+    with pytest.raises(KeyError):
+        opts.set_option("supports_direct_io", 123)
+
+
+def test_now_micros_and_now_nanos_return_unsigned_u64():
+    # NowMicros (0x60259e0) and NowNanos (0x60259a0) return uint64_t in %rax.
+    wrapped = FakeClock(micros=(1 << 63) - 10, nanos=(1 << 64) - 500)
+    opts = EmulatedClockOptions(wrapped, mock_sleep=True)
+    opts.sleep_for_microseconds(20)
+    assert opts.now_micros() == (1 << 63) + 10
+    assert opts.now_nanos() == 19_500
+    opts2 = EmulatedClockOptions(FakeClock(), time_elapse_only_sleep=True)
+    opts2.sleep_for_microseconds(-1)
+    assert opts2.now_micros() == (1 << 64) - 1
+    assert opts2.now_nanos() == (1 << 64) - 1000

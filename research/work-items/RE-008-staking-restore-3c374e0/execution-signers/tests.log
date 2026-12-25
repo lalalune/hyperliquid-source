@@ -1,0 +1,57 @@
+333 Counter({'weights': 4752, 'members': 1892, 'output_ring': 306, 'signer_ring': 305, 'bonus': 260, 'weight_ring': 224, 'weight_collisions': 168, 'tag3': 112, 'tag1': 110, 'tag2': 110, 'weight_tree': 108, 'empty_bonus': 40, 'unit': 36, 'signer_tree': 27, 'output_tree': 26, 'sum_overflow': 9, 'negative_difference': 8, 'nonempty_zero': 6, 'prefix_only': 6, 'multiply_overflow': 3, 'tag0': 1})
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 12919 visited 10531094 steps 10 controls
+d0c12f9e54b65f8c2eb9e9280f6ac4a473b5874a1fd4ca5b73b2b3a980cca949  research/work-items/RE-012-node115-gossip-stake-projection/cases.jsonl
+1a1ab4f985955c20e5465cf59aaf25babb189345fc7ec47a4c5c77fb8a020447  research/work-items/RE-012-node115-gossip-stake-projection/records.json
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.32s
+     Running tests/execution_signers.rs (src/node115-staking/target/debug/deps/execution_signers-b46f79fceb9a85aa)
+
+running 1 test
+test member_projection_is_single_step_and_independent_of_selection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/proposer_stakes.rs (src/node115-staking/target/debug/deps/proposer_stakes-5c565876f3499821)
+
+running 2 tests
+test miss_is_distinct_from_all_jailed_and_empty_union ... ok
+test independent_snapshots_filter_before_sum_and_union_after_filter ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signer_weights_115.rs (src/node115-staking/target/debug/deps/signer_weights_115-c0bacb64854b5644)
+
+running 1 test
+test signer_weight_vectors_match_the_model ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.32s
+332 payloads matched, 4752 weights and 1892 members
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `release` profile [optimized] target(s) in 10.18s
+     Running tests/execution_signers.rs (src/node115-staking/target/release/deps/execution_signers-b3e07f9df556b0d8)
+
+running 1 test
+test member_projection_is_single_step_and_independent_of_selection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/proposer_stakes.rs (src/node115-staking/target/release/deps/proposer_stakes-0b539fe567bf70ee)
+
+running 2 tests
+test miss_is_distinct_from_all_jailed_and_empty_union ... ok
+test independent_snapshots_filter_before_sum_and_union_after_filter ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signer_weights_115.rs (src/node115-staking/target/release/deps/signer_weights_115-b66ba3dfb2947aa9)
+
+running 1 test
+test signer_weight_vectors_match_the_model ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.76s
+332 payloads matched, 4752 weights and 1892 members

@@ -1,0 +1,93 @@
+0x1864ff0   220 move       C      -                                  exchange | callers 0x1c441c0:exchange
+0x2272770  1180 move       C      -                                  action-wire | callers 0x29090a0:action-wire
+0x22755b0  1152 move       C      -                                  action-wire | callers 0x2909480:action-wire
+0x22e6f10   163 move       C      -                                  action-wire | callers 0x28ff740:action-wire
+0x22e6fc0   156 move       C      -                                  action-wire | callers 0x28ffab0:action-wire
+0x25d3240   252 move       V      Hint                               exchange | VARIANTS 0x6432c68 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]
+0x25d3340   278 move       V      Hint                               exchange | VARIANTS 0x6432c68 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]
+0x2748820  1510 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x643ae90 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x2748e10  1524 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x643ae90 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x2749410   279 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x643ae90 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x2749530   278 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x643ae90 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x28813f0   638 move       V      UserOutcomeAction                  action-wire | VARIANTS 0x643fa38 x4 [splitOutcome, mergeOutcome, mergeQuestion, negateOutcome]
+0x2881670   652 move       V      UserOutcomeAction                  action-wire | VARIANTS 0x643fa38 x4 [splitOutcome, mergeOutcome, mergeQuestion, negateOutcome]
+0x2881900   225 move       V      UserOutcomeAction                  action-wire | VARIANTS 0x643fa38 x4 [splitOutcome, mergeOutcome, mergeQuestion, negateOutcome]
+0x28819f0   203 move       V      UserOutcomeAction                  action-wire | VARIANTS 0x643fa38 x4 [splitOutcome, mergeOutcome, mergeQuestion, negateOutcome]
+0x2886700  3516 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x643fe38 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x28874c0  3530 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x643fe38 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x2888290   707 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x643fe38 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x2888560   727 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x643fe38 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x2889450   526 move       G      -                                  action-wire | VARIANTS 0x643ff78 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels
+0x2889660   540 move       G      -                                  action-wire | VARIANTS 0x643ff78 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels
+0x2889880   162 move       G      -                                  action-wire | VARIANTS 0x643ff78 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 3 levels
+0x28ffcd0   365 move       C      -                                  action-wire | FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x255f1c0:foundation/vendored-crates, 0x29032d0
+0x28ffe40   497 move       C      -                                  action-wire | FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x2522fd0:action-wire/vendored-crates, 0x290481
+0x2901190   335 move       F      RegisterTemplateArgs               action-wire | FIELDS 0x6440800,0x648c270,0x64a13f8 = {id, keywordToHint, nameAndDescription, role}
+0x29012e0   561 move       F      RegisterTemplateArgs               action-wire | FIELDS 0x6440800,0x648c270,0x64a13f8 = {id, keywordToHint, nameAndDescription, role}
+0x29082d0   326 move       F      UnvalidatedTemplateInstance        exchange | FIELDS 0x6440860,0x648c2d0,0x64a1458 = {deployerFeeScale, id, keywordToValue}
+0x2908420   552 move       F      UnvalidatedTemplateInstance        exchange | FIELDS 0x6440860,0x648c2d0,0x64a1458 = {deployerFeeScale, id, keywordToValue}
+0x29086e0   326 move       F      RegisterTokensAndOutcomeArgs       action-wire | FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}
+0x2908830   766 move       F      RegisterTokensAndOutcomeArgs       action-wire | FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}
+0x2908b30   812 move       C      -                                  action-wire | callers 0x21f5cd0:foundation/vendored-crates, 0x2901c80:action-wire
+0x2908e60   432 move       F      RegisterTokensAndOutcomeArgs       action-wire | FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}
+0x29090a0   983 move       C      -                                  action-wire | callers 0x2901c80:action-wire
+0x2909480   551 move       F      RegisterTokensAndQuestionArgs      action-wire | FIELDS 0x64408c0,0x648c330,0x64a14b8 = {fallbackNameAndDescription, namedOutcomes, questionNameAndDescription, quoteToken}
+0x29098c0   573 move       G      -                                  action-wire | FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue}; generic-caller walk 2 levels
+0x2909c40   284 move       G      -                                  action-wire | FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue}; generic-caller walk 2 levels
+0x2ed83c0   326 move       G      -                                  info-api | FIELDS none = {amount, choice, id}; generic-caller walk 2 levels
+0x2ee2640   362 move       G      -                                  info-api | FIELDS none = {description, id, name, role}; generic-caller walk 2 levels
+0x2f10ab0   365 move       C      -                                  action-wire | FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x2eac3b0:foundation/vendored-crates, 0x2f10d70
+0x2f10c20   335 move       F      RegisterTemplateArgs               action-wire | FIELDS 0x6440800,0x648c270,0x64a13f8 = {id, keywordToHint, nameAndDescription, role}
+0x2f12730   326 move       F      UnvalidatedTemplateInstance        exchange | FIELDS 0x6440860,0x648c2d0,0x64a1458 = {deployerFeeScale, id, keywordToValue}
+0x2f12880   326 move       F      RegisterTokensAndOutcomeArgs       action-wire | FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}
+0x2f129d0   284 move       G      -                                  action-wire | FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue}; generic-caller walk 2 levels
+0x2f164a0   408 move       G      -                                  info-api | FIELDS none = {description, fallbackOutcome, name, question, settledNamedOutcomes}; generic-caller walk 2 levels
+0x2f16880   381 move       C      -                                  info-api | FIELDS none = {description, fallbackOutcome, name, namedOutcomes, question}; callers 0x2ef7df0:info-api
+0x2f16a00   378 move       C      -                                  info-api | FIELDS none = {deployers, feeScale, outcomes, questions}; callers 0x2efecb0:info-api
+0x2f16b80   514 move       G      -                                  info-api | FIELDS none = {deployerFeeScale, description, name, outcome, quoteToken, sideSpecs, venue}; generic-caller walk 2 levels
+0x2f16d90   514 move       G      -                                  info-api | FIELDS none = {deployerFeeScale, description, name, outcome, quoteToken, sideSpecs, venue}; generic-caller walk 2 levels
+0x2f16fa0   326 move       G      -                                  info-api | FIELDS none = {description, name, question}; generic-caller walk 2 levels
+0x2f170f0   284 move       C      -                                  info-api | FIELDS none = {nActiveOutcomesRemaining, nDailyOutcomesRemaining}; callers 0x2efd690:info-api
+0x2f17210   409 move       R      -                                  info-api | reference chain 0x2f17210<-0x2a3a2c0; 0x2a3a2c0<-0x29dcc70; 0x29dcc70<-0x2979280; top 0x2979280 info-api info_server/src/abci_state_info_handler.rs:81
+0x2f173b0   549 move       R      -                                  info-api | reference chain 0x2f173b0<-0x2a3ceb0; 0x2a3ceb0<-0x29c7e40; 0x29c7e40<-0x2979e70; top 0x2979e70 info-api info_server/src/abci_state_info_handler.rs:81
+0x3675b90   156 move       C      -                                  action-wire | callers 0x44b81c0:action-wire
+0x3675c30   163 move       C      -                                  action-wire | callers 0x44b83e0:action-wire
+0x3bdfd00  1510 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x6476260 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x3be02f0  1524 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x6476260 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x3be08f0   279 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x6476260 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x3be0a10   278 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x6476260 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x445a030  3516 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x648b0c8 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x445adf0  3530 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x648b0c8 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x445bbc0   727 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x648b0c8 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x445bea0   707 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x648b0c8 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x445c430   526 move       G      -                                  action-wire | VARIANTS 0x648b1b8 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels
+0x445c640   540 move       G      -                                  action-wire | VARIANTS 0x648b1b8 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels
+0x445c860   162 move       G      -                                  action-wire | VARIANTS 0x648b1b8 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 3 levels
+0x44622a0   278 move       V      Hint                               exchange | VARIANTS 0x648b458 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]
+0x44623c0   252 move       V      Hint                               exchange | VARIANTS 0x648b458 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]
+0x44b8750   497 move       C      -                                  action-wire | FIELDS 0x6440760,0x648c1d0,0x64a1358 = {details, nameAndDescription, outcome, settleFraction}; callers 0x44bb100:action-wire, 0x4624cc0:action-wire/ve
+0x44b9c50   561 move       F      RegisterTemplateArgs               action-wire | FIELDS 0x6440800,0x648c270,0x64a13f8 = {id, keywordToHint, nameAndDescription, role}
+0x44be0a0   460 move       C      -                                  action-wire | FIELDS none = {parent, question, questionOutcome, sideNames, standaloneOutcome}; callers 0x44b9c50:action-wire
+0x44bef60   552 move       F      UnvalidatedTemplateInstance        exchange | FIELDS 0x6440860,0x648c2d0,0x64a1458 = {deployerFeeScale, id, keywordToValue}
+0x44bf220   672 move       F      RegisterTokensAndOutcomeArgs       action-wire | FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}
+0x44bf4c0   812 move       C      -                                  action-wire | callers 0x4127f30:foundation/vendored-crates, 0x44ba320:action-wire
+0x44bf7f0   432 move       F      RegisterTokensAndOutcomeArgs       action-wire | FIELDS 0x6440890,0x648c300,0x64a1488 = {nameAndDescription, quoteToken, sideNames}
+0x44bfa30   983 move       C      -                                  action-wire | callers 0x44ba320:action-wire
+0x44bfe10   551 move       F      RegisterTokensAndQuestionArgs      action-wire | FIELDS 0x64408c0,0x648c330,0x64a14b8 = {fallbackNameAndDescription, namedOutcomes, questionNameAndDescription, quoteToken}
+0x44c0250   573 move       G      -                                  action-wire | FIELDS 0x6440900,0x6440860,0x648c370,0x648c2d0,0x64a1458 = {id, keywordToValue}; generic-caller walk 2 levels
+0x4d6c110  1524 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x4d6c710   278 move       V      OutcomeSubDeployerActionVariant    exchange | VARIANTS 0x649c398 x5 [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, settleOutcom
+0x50b8080  3530 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x64a0fc0 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x50b8e50   727 move       V      OutcomeDeployOperation             action-wire | VARIANTS 0x64a0fc0 x13 [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, settleQuestion2, changeOutcomeDescription, regis
+0x50b98d0   540 move       G      -                                  action-wire | VARIANTS 0x64a10f0 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 2 levels
+0x50b9af0   162 move       G      -                                  action-wire | VARIANTS 0x64a10f0 x3 [standaloneOutcome, question, questionOutcome]; generic-caller walk 3 levels
+0x50bc720   156 move       G      -                                  action-wire | generic-caller walk 2 levels
+0x5274280  1651 move       C      -                                  exchange | callers 0x53638e0:exchange
+0x5478dd0   252 move       V      Hint                               exchange | VARIANTS 0x64aa080 x7 [dateTime, date, string, shortString, hlPerp, uInt, uDecimal]
+SUMMARY move       action-wire  windows  54 bytes  42555
+SUMMARY move       exchange     windows  21 bytes  13923
+SUMMARY move       info-api     windows  11 bytes   4451
+rows 86 (pinned 86)
+moved windows registered under their type owner: 86 of 86
+pinned 86, live 86, changed 0
+RESULT PASS

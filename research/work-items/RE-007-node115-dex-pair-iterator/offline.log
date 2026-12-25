@@ -1,0 +1,60 @@
+Linux x86-64, independent Rust probe, two clean offline builds
+python3 -B frames.py --rebuild
+96db3e26b2453f40cb759869bf0bc6d6ae8d02c3
+artifacts/node/115/hl-node: OK
+Wed Dec 23 01:06:07 AM UTC 2026
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+clean build 1 {'frames.json': '4bb80df7936c5e43dc6eaeb303cdc9e15834217f47913342e46c11a4c9526938', 'bodies.bin': 'f297c8fd559c2e46e74c417b0f6b11d3a0ae2c8bef41f596baf14a80b05c7c4b'}
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+clean build 2 {'frames.json': '4bb80df7936c5e43dc6eaeb303cdc9e15834217f47913342e46c11a4c9526938', 'bodies.bin': 'f297c8fd559c2e46e74c417b0f6b11d3a0ae2c8bef41f596baf14a80b05c7c4b'}
+0x2bf2a60 size=525 fixed=493 fields=8 CFI=32 LSDA=0 calls=[(472, '0x234d370')]
+0x54cf1b0 size=525 fixed=493 fields=8 CFI=32 LSDA=0 calls=[(472, '0x5b97860')]
+0x54cf3c0 size=525 fixed=493 fields=8 CFI=32 LSDA=0 calls=[(472, '0x5b97860')]
+0x234d370 size=975 fixed=943 fields=8 CFI=68 LSDA=22 calls=[(78, '0x262ec80'), (497, '0x262ec80'), (791, '0x231e050')]
+0x5b97860 size=975 fixed=943 fields=8 CFI=68 LSDA=22 calls=[(78, '0x4e19e90'), (497, '0x4e19e90'), (791, '0x5963a10')]
+0x262ec80 size=613 fixed=597 fields=4 CFI=36 LSDA=15 calls=[]
+0x4e19e90 size=613 fixed=597 fields=4 CFI=36 LSDA=15 calls=[]
+0x231e050 size=142 fixed=130 fields=3 CFI=28 LSDA=0 calls=[(96, '0x231dc90')]
+0x5963a10 size=142 fixed=130 fields=3 CFI=28 LSDA=0 calls=[(96, '0x5963650')]
+0x231dc90 size=233 fixed=217 fields=4 CFI=40 LSDA=0 calls=[]
+0x5963650 size=233 fixed=217 fields=4 CFI=40 LSDA=0 calls=[]
+11 FDEs, 5501 bytes, object raw=5274 linked raw=5273, fixed=5253, fields=62, internal edges=11
+rejected 10506 body, 248 displacement and 810 unwind mutations
+
+python3 tools/run_tests.py --only (files below)
+
+test_dex_pair_frames_115.py
+Ran 4 tests in 1.197s
+OK
+
+test_dex_registry_pair_setter_115.py
+Ran 3 tests in 1.935s
+OK
+
+test_dexreg_set_price_pair_115.py
+Ran 2 tests in 3.389s
+OK
+
+test_foundation_i3906_l1map_iter_wave1_115.py
+Ran 3 tests in 59.680s
+OK
+
+test_unwind_compare_115_exact.py
+Ran 2 tests in 0.001s
+OK
+
+Isolated unittest discovery: 2 files attempted; 0 failed.
+Isolated unittest discovery: 1 files attempted; 0 failed.
+Isolated unittest discovery: 1 files attempted; 0 failed.
+Isolated unittest discovery: 1 files attempted; 0 failed.

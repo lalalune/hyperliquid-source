@@ -1,0 +1,43 @@
+{
+ "cases": 1503,
+ "charged": 147,
+ "fee_alerts": 3,
+ "outcomes": {
+  "arm": {
+   "0x152": 80,
+   "0x1a2": 148,
+   "0xee:cannot use same base and quote token": 12,
+   "panic:bounds l1/src/spot_meta.rs:590:25": 48,
+   "panic:panic l1/src/spot_meta.rs:1055:9": 48,
+   "panic:panic l1/src/spot_meta.rs:119:33": 48
+  },
+  "direct": {
+   "0x152": 29,
+   "0x1a2": 15,
+   "0xee:cannot use USDC as base token": 1,
+   "0xee:cannot use same base and quote token": 1,
+   "0xee:token is not quote token": 3,
+   "0xef": 3,
+   "panic:panic l1/src/spot_meta.rs:119:33": 2
+  },
+  "spot": {
+   "0x152": 7,
+   "0x18c": 60,
+   "0x18d": 72,
+   "0x18f": 154,
+   "0x190": 60,
+   "0x1a2": 181,
+   "0xc4": 48,
+   "0xee:cannot use USDC as base token": 44,
+   "0xee:cannot use same base and quote token": 20,
+   "0xee:duplicate spot asset": 15,
+   "0xee:token is not quote token": 99,
+   "0xee:too many spots": 20,
+   "0xee:unexpected first spot asset": 6,
+   "0xef": 196,
+   "0xfa": 80,
+   "panic:panic l1/src/spot_meta.rs:1055:9": 3
+  }
+ },
+ "refused_after_append": 48
+}

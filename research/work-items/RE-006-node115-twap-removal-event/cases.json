@@ -1,0 +1,113 @@
+{
+ "builds": {
+  "main-u6": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6
+  }
+ },
+ "auto_readme": {
+  "title": "A TWAP leaves its tracker with a last event: three perpetual and three spot copies",
+  "issues": "#3915",
+  "notes": "**What the functions do.** `fn(tracker, user: &[u8; 20], id: u64, status, state, events: &mut Vec<Event>)`, six registers: tracker rdi,\nuser rsi, ID rdx, status by pointer rcx (24 bytes, passed by value), state r8, events r9.\n\n1. The user is copied and the TWAP is taken out of the tracker (0x2d2c6e0 / 0x5a10250 perpetual, 0x2d2d020 / 0x5a10560 spot). An error is\n   dropped without a trace, then the status is dropped (only its text variant owns memory).\n2. The result is a 0x70-byte record: tag 0 = waits for its trigger price, tag 1 = runs, payload at +8.\n3. Perpetual only: asset / 10000 selects the clearinghouse (asset at payload +0x10 or +0; `Vec` at state +0x7c0 in 0x2d32de0 and 0x5a17dd0,\n   at +0x1330 in 0x5a18190, stride 0x510). Outside the vector the function panics in `unwrap` at\n   `l1/src/dex_registry/clearinghouses.rs:11:29` with error 0x156. The error value is built before the bounds decision is used and\n   dropped through 0x44e0810, so the source is `get(dex).ok_or(error)` and not `ok_or_else`.\n4. The 0x78-byte display record comes from 0x2a81a70 / 0x5182b60 (running) or 0x2a81140 / 0x5181da0 (trigger); spot: 0x2a81550 / 0x5182640\n   and 0x2a80cb0 / 0x51821b0, with the spot metadata at state +0x90.\n5. Event variant 4 is pushed: display record and status at +8 (0x90 bytes), ID at +0x98, the 12-byte block time (state +0x60) at +0xa0, the\n   user at +0xac. The event has 0x2b8 bytes in the perpetual and 0x2c8 bytes in the spot market.\n\nThis agrees with the behaviour that RE-006-twap-finish-115 derived by evaluating the bytes of 0x5a17dd0, 0x5a18190, 0x5a18550 and 0x5a18840;\nthe two copies 0x2d32de0 and 0x2d32af0 of the other crate are new here.\n\n**Observed**: offsets, sizes, constants, order of loads and stores, call targets, panic location. **Inferred**: all names; that status 1 means\nterminated and 2 finished (the callers pass these two); that the tag bit separates waiting and running TWAPs.\n\n**What the source shape shows.**\n- The status, the user and the time are copied in this order before the display record. That is a constructor with the arguments\n  (status, user, time, record, ID), not a struct literal with the record first.\n- The user copy stays at its place only when the code that builds the event was optimized as a function of its own that loads the user\n  reference from memory. With a plain `&User` argument LLVM's InstCombine reads the user late. So the event is built in a closure that\n  captures the user, the time and the ID by reference and takes (record, status).\n- The address of the block time is computed in an earlier block (`add r12, 0x60` after the calls): the closure captures a reference to the\n  field, and a call that a later stage removed stood between that point and the copy.\n- `Err(e) => drop(e)` copies the error before the drop and tests a 32-bit tag; `let else` or `Err(_)` would drop it in place.\n\n**Build devices**: 6 or more codegen units (6 are used here); `#[inline(never)]` on the functions, the two `take` stand-ins, the display records\nand one user of each `Vec::push` in the crate `events`, which owns `RawVec::grow_one`; the call `trace(..)` in the closure, a diagnostic\nfunction in a unit of its own that LLVM removes after the ThinLTO import (what the node has at this place is unknown); the crate `l1err` with a\n0x70-byte error whose payloads force a drop glue with a possible write; the crate `lookup`, which owns the second drop glue copy; a\ntrait gives the two state layouts one source. The bodies of `take` and of the display records are stand-ins and are not registered."
+ },
+ "bindings": {
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN4core3ptr35drop_in_place\\$LT\\$l1err\\.\\.L1Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30"
+ },
+ "cases": [
+  {
+   "address": "0x2d32af0",
+   "build": "main-u6",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_20node115_twap_removal7removal11finish_spotNtNtB4_5state10ShortStateEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [probe names]",
+   "bindings": {
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_20node115_twap_removal7trackerNtB5_11SpotTracker4take(\\.llvm\\.\\d+)?$": "0x2d2d020",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x2df6730",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view12spot_running(\\.llvm\\.\\d+)?$": "0x2a81550",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view12spot_trigger(\\.llvm\\.\\d+)?$": "0x2a80cb0",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5962310",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_6events9SpotEventECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x2ddd6e0"
+   }
+  },
+  {
+   "address": "0x2d32de0",
+   "build": "main-u6",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_20node115_twap_removal7removal6finishNtNtB4_5state10ShortStateEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "node115_twap_removal::removal::finish::<node115_twap_removal::state::ShortState> [probe names]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x2df6730",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59630a0",
+    "^_RNvMs0_NtCs[0-9A-Za-z]+_20node115_twap_removal7trackerNtB5_7Tracker4take(\\.llvm\\.\\d+)?$": "0x2d2c6e0",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view7running(\\.llvm\\.\\d+)?$": "0x2a81a70",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view7trigger(\\.llvm\\.\\d+)?$": "0x2a81140",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_6events5EventECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x2ddacb0"
+   }
+  },
+  {
+   "address": "0x5a17dd0",
+   "build": "main-u6",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_20node115_twap_removal7removal6finishNtNtB4_5state10ShortStateEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "node115_twap_removal::removal::finish::<node115_twap_removal::state::ShortState> [probe names]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x5a4a6f0",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59630a0",
+    "^_RNvMs0_NtCs[0-9A-Za-z]+_20node115_twap_removal7trackerNtB5_7Tracker4take(\\.llvm\\.\\d+)?$": "0x5a10250",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view7running(\\.llvm\\.\\d+)?$": "0x5182b60",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view7trigger(\\.llvm\\.\\d+)?$": "0x5181da0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_6events5EventECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x5a3e1d0"
+   }
+  },
+  {
+   "address": "0x5a18190",
+   "build": "main-u6",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_20node115_twap_removal7removal6finishNtNtB4_5state9LongStateEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "node115_twap_removal::removal::finish::<node115_twap_removal::state::LongState> [probe names]",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x5a4a6f0",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x59630a0",
+    "^_RNvMs0_NtCs[0-9A-Za-z]+_20node115_twap_removal7trackerNtB5_7Tracker4take(\\.llvm\\.\\d+)?$": "0x5a10250",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view7running(\\.llvm\\.\\d+)?$": "0x5182b60",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view7trigger(\\.llvm\\.\\d+)?$": "0x5181da0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_6events5EventECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x5a3e1d0"
+   }
+  },
+  {
+   "address": "0x5a18550",
+   "build": "main-u6",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_20node115_twap_removal7removal11finish_spotNtNtB4_5state10ShortStateEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [probe names]",
+   "bindings": {
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_20node115_twap_removal7trackerNtB5_11SpotTracker4take(\\.llvm\\.\\d+)?$": "0x5a10560",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x5a4a6f0",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view12spot_running(\\.llvm\\.\\d+)?$": "0x5182640",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view12spot_trigger(\\.llvm\\.\\d+)?$": "0x51821b0",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5962310",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_6events9SpotEventECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x5a40ae0"
+   }
+  },
+  {
+   "address": "0x5a18840",
+   "build": "main-u6",
+   "symbol": "^_RINvNtCs[0-9A-Za-z]+_20node115_twap_removal7removal11finish_spotNtNtB4_5state10ShortStateEB4_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "node115_twap_removal::removal::finish_spot::<node115_twap_removal::state::ShortState> [probe names]",
+   "bindings": {
+    "^_RNvMs1_NtCs[0-9A-Za-z]+_20node115_twap_removal7trackerNtB5_11SpotTracker4take(\\.llvm\\.\\d+)?$": "0x5a10560",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_5l1err7L1ErrorECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x5a4a6f0",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view12spot_running(\\.llvm\\.\\d+)?$": "0x5182640",
+    "^_RNvNtCs[0-9A-Za-z]+_20node115_twap_removal4view12spot_trigger(\\.llvm\\.\\d+)?$": "0x51821b0",
+    "^_ZN5alloc7raw_vec19RawVec\\$LT\\$T\\$C\\$A\\$GT\\$8grow_one17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5962310",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_6events9SpotEventECs[0-9A-Za-z]+_20node115_twap_removal(\\.llvm\\.\\d+)?$": "0x5a40ae0"
+   }
+  }
+ ]
+}

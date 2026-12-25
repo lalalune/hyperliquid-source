@@ -1,0 +1,106 @@
+{
+  "evidence_sha256": {
+    "research/work-items/RE-010-node115-i3925-step2-a/placed.bin": "e4a2be82a9959c28d391d7c794964b82cce9a916d3e6eced244b68e0b9492443",
+    "research/work-items/RE-010-node115-i3925-step2-a/records.json": "6fde71f5935ec7364a2f49c06d116fe69cfbf7de7243e30e5faca0a7b33c4dda"
+  },
+  "schema_version": 1,
+  "targets": {
+    "node115": {
+      "path": "artifacts/node/115/hl-node",
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+    }
+  },
+  "windows": [
+    {
+      "boundary_basis": "Complete #115 FDE and typed Rust STT_FUNC, caller withheld, 17 compiler fields placed, LSDA checked",
+      "component": "action-dispatch",
+      "end": 46153410,
+      "evidence": "research/work-items/RE-010-node115-i3925-step2-a/records.json",
+      "id": "node115-fp-action-dispatch-sub_account_modify-2c03970",
+      "label": "SubAccountModify admission, optional name clone and child key dispatch",
+      "prior_candidate": {
+        "boundary_basis": "Complete node #115 .text FDE and Rust ELF function section from RE-010-node115-sub-account-modify",
+        "component": "action-dispatch",
+        "end": 46153410,
+        "evidence": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave1/comparison.json",
+        "id": "node115-fp-action-dispatch-sub_account_modify-2c03970",
+        "label": "SubAccountModify admission, optional name clone and child key dispatch",
+        "prior_candidate": {
+          "boundary_basis": "Complete node #115 .text FDE and Rust ELF function section from RE-010-node115-sub-account-modify",
+          "component": "action-dispatch",
+          "end": 46153410,
+          "evidence": "research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json",
+          "id": "node115-fp-action-dispatch-sub_account_modify-2c03970",
+          "label": "SubAccountModify admission, optional name clone and child key dispatch",
+          "prior_candidate": {
+            "evidence": "research/work-items/RE-010-node115-sub-account-modify/records.json",
+            "relocations": {
+              "path": "research/work-items/RE-010-node115-sub-account-modify/records.json",
+              "pointer": [
+                "builds",
+                0,
+                "relocations"
+              ]
+            },
+            "source": {
+              "body_sha256": "0e7e82af0125c7cca20f457844c5c467d624cbcbf67316bf7a0203b87987d3d4",
+              "encoding": "hex",
+              "offset": 0,
+              "path": "research/work-items/RE-010-node115-sub-account-modify/rebuilt.hex"
+            }
+          },
+          "relocations": {
+            "path": "research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json",
+            "pointer": [
+              "records",
+              6,
+              "relocations"
+            ]
+          },
+          "source": {
+            "body_sha256": "b7dcef81b64f94c7a62853b20c429466ece27c9e31994a25161e4d75d508a47c",
+            "encoding": "binary",
+            "length": 1362,
+            "offset": 5786,
+            "path": "research/work-items/RE-010-i3924-action-dispatch-peer-relocations/placed.bin"
+          },
+          "source_kind": "first-party clean-room rebuild",
+          "start": 46152048,
+          "target": "node115",
+          "target_body_sha256": "e4a2be82a9959c28d391d7c794964b82cce9a916d3e6eced244b68e0b9492443"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave1/comparison.json",
+          "pointer": [
+            "records",
+            4,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "10a206c9ef869443a46b1b27e4eacaed8e57f68c145c99fc616142966eec020c",
+          "encoding": "binary",
+          "length": 1362,
+          "offset": 1947,
+          "path": "research/work-items/RE-010-i3924-action-dispatch-relocations-wave1/placed.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 46152048,
+        "target": "node115",
+        "target_body_sha256": "e4a2be82a9959c28d391d7c794964b82cce9a916d3e6eced244b68e0b9492443"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "e4a2be82a9959c28d391d7c794964b82cce9a916d3e6eced244b68e0b9492443",
+        "encoding": "binary",
+        "length": 1362,
+        "offset": 0,
+        "path": "research/work-items/RE-010-node115-i3925-step2-a/placed.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 46152048,
+      "target": "node115",
+      "target_body_sha256": "e4a2be82a9959c28d391d7c794964b82cce9a916d3e6eced244b68e0b9492443"
+    }
+  ]
+}

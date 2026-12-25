@@ -24,7 +24,11 @@ level.  Value rules, all read from the binary:
     compression_per_level is empty; otherwise one
     compression[i] line per element is logged.
   * bottommost_compression 0xff prints "Disabled".
+  * table_properties_collectors prints each name followed by ";",
+    the last one included; an empty vector prints nothing after ": ".
 """
+
+import math
 
 # InfoLogLevel values used by the leveled log helper 0x5fceda0.
 DEBUG_LEVEL = 0
@@ -270,6 +274,13 @@ NAME_NULL_DEFAULTS = {
 }
 
 
+MASK64 = 0xFFFFFFFFFFFFFFFF
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _byte(value, name):
     # The value rules read these fields as single bytes (module
     # docstring): bits above bit 7 are not in the object, and a
@@ -289,19 +300,95 @@ def bool_str(value):
     return "true" if _byte(value, "bool") != 0 else "false"
 
 
+def _signed_byte(value, name):
+    # 0x60b6870 (`movsbl 0xe9(%rbx),%edx`) and 0x60b6b20
+    # (`movsbl 0xe8(%rbx),%edx`) sign-extend the byte in the cold
+    # unknown_<n> blocks (and 0x60b58c8/0x60b59a0 compare with `jg`).
+    v = _byte(value, name)
+    return v - 0x100 if v >= 0x80 else v
+
+
+def _u32(value, name):
+    return _exact_int(value, name) & 0xFFFFFFFF
+
+
+def _s32(value, name):
+    v = _exact_int(value, name) & 0xFFFFFFFF
+    return v - 0x100000000 if v >= 0x80000000 else v
+
+
+def _u64(value, name):
+    return _exact_int(value, name) & 0xFFFFFFFFFFFFFFFF
+
+
+# The 9 bool-typed %d fields loaded via `movzbl ...(%rbx),%ecx` in 0x60b50c0
+# (see fields.tsv: lines 42, 51, 61, 63, 66, 70, 71, 72, 73).
+BYTE_SCALAR_KEYS = frozenset({
+    "level_compaction_dynamic_level_bytes",
+    "disable_auto_compactions",
+    "compaction_options_fifo.allow_compaction",
+    "inplace_update_support",
+    "memtable_whole_key_filtering",
+    "optimize_filters_for_hits",
+    "paranoid_file_checks",
+    "force_consistency_checks",
+    "report_bg_io_stats",
+})
+
+
 def registry_name(table, value):
-    """A registry byte, or the unknown_<n> fallback the cold blocks build."""
-    value = _byte(value, "registry value")
-    name = table.get(value)
+    """A registry lookup, or the unknown_<n> fallback the cold blocks build.
+
+    CompactionStopStyle (+0x100) is a 32-bit signed int (0x60b5aea `mov`,
+    0x60b6500 cold block); CompactionStyle (+0xe8) and CompactionPri (+0xe9)
+    are signed bytes (`movsbl` at 0x60b6b20 / 0x60b6870).
+    """
+    if table is COMPACTION_STOP_STYLE_NAMES:
+        v = _s32(value, "registry value")
+    else:
+        v = _signed_byte(value, "registry value")
+    name = table.get(v)
     if name is not None:
         return name
-    return f"unknown_{value}"
+    return f"unknown_{v}"
+
+
+def _exact_int(value, name):
+    # Scalar struct fields are fixed-width integers: a bool, float or
+    # string must not silently coerce/truncate into one (True -> 1,
+    # 2.9 -> 2, "7" -> 7).  None keeps the documented missing default.
+    if value is None:
+        return 0
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _exact_number(value, name):
+    # %f fields are doubles; exact int/float only, no bool/str coercion.
+    if value is None:
+        return 0.0
+    if type(value) not in (int, float):
+        raise ValueError("%s must be an exact number" % name)
+    return float(value)
 
 
 def should_log(logger_level, message_level):
-    """The 0x5fceda0 gate: emit only when the logger level is <= the
-    message level.  A HEADER (5) message therefore always emits."""
-    return logger_level <= message_level
+    """The 0x5fceda0 gate (0x5fcee42..0x5fcee48): emit only when the
+    unsigned low byte of logger_level (%al) is <= the unsigned low byte
+    of message_level (%bpl) (`cmp %bpl,%al; ja 5fcee63`).  For valid
+    InfoLogLevel values 0..5 a HEADER (5) message always emits; raw
+    bytes > 5 (such as 6 or 0xff) suppress HEADER too."""
+    if type(logger_level) is not int or type(message_level) is not int:
+        raise ValueError("log levels must be exact integers")
+    return (logger_level & 0xFF) <= (message_level & 0xFF)
+
+
+def _c_str(value):
+    """A string as "%s" prints it.  The dump passes only a char pointer
+    (0x60b5269 / 0x60b7086 load the std::string data pointer, never its
+    length), so output stops at the first NUL."""
+    return value.split("\x00", 1)[0] if type(value) is str else value
 
 
 def _py_fmt(fmt):
@@ -331,12 +418,16 @@ def dump_lines(opts):
             continue
         if line == 44:
             for i, value in enumerate(opts.get(key, [])):
-                out.append(_py_fmt(fmt) % (i, value))
+                out.append(_py_fmt(fmt) % (i, _s32(value, key)))
             continue
         if line == 62:
-            out.append(_py_fmt(fmt) % ", ".join(opts.get(key, [])))
+            # 0x60b5e06 / 0x60b6450 write one ';' (0x3b) after every
+            # name, the last included; 0x60b5e69..0x60b5ec2 copies the
+            # whole stream buffer, so nothing is trimmed.
+            out.append(_py_fmt(fmt) % "".join(
+                name + ";" for name in opts.get(key, [])))
             continue
-        if line in (87, 88, 89) and opts.get("blob_cache") is None:
+        if line in (87, 88, 89) and _is_null_qword(opts.get("blob_cache")):
             continue
         if line == 91:
             # Cold-block re-emission of line 11; only reached when the
@@ -351,13 +442,13 @@ def dump_lines(opts):
             continue
         value = opts.get(key)
         if kind == "name":
-            if value is None:
+            if _is_null_qword(value):
                 value = NAME_NULL_DEFAULTS.get(key)
             if key == "table_factory" and value == "default":
                 value = "BlockBasedTable"
             if key == "sst_partitioner_factory" and value == "default":
                 value = "SstPartitionerFixedPrefixFactory"
-            out.append(_py_fmt(fmt) % value)
+            out.append(_py_fmt(fmt) % _c_str(value))
         elif kind == "bool":
             byte = 0 if value is None else value
             out.append(_py_fmt(fmt) % bool_str(byte))
@@ -375,17 +466,38 @@ def dump_lines(opts):
             out.append(_py_fmt(fmt) % registry_name(table, byte))
         elif kind == "slot":
             if key == "blob_cache_options":
-                out.append(_py_fmt(fmt) % (opts.get(key) or ""))
+                out.append(_py_fmt(fmt) % _c_str(opts.get(key) or ""))
             elif key == "blob_cache":
-                out.append(_py_fmt(fmt) % value)
+                out.append(_py_fmt(fmt) % _c_str(value))
             else:
-                out.append(fmt % (value or ""))
+                out.append(fmt % _c_str(value or ""))
         else:  # scalar
             if key == "blob_cache_prepopulated":
-                out.append(_py_fmt(fmt) % ("flush only" if (value or 0) == 1
-                                  else "disabled"))
+                # 0x60b62ae: `cmpb $0x1,0x1e0(%rbx)` tests the low byte.
+                b = _byte(0 if value is None else value, key)
+                out.append(_py_fmt(fmt) % (
+                    "flush only" if b == 1 else "disabled"))
             elif fmt.endswith("%f"):
-                out.append(_py_fmt(fmt) % float(value or 0))
+                number = _exact_number(value, key)
+                if math.isnan(number):
+                    # The dump hands the raw double field to the C
+                    # "%f" conversion; glibc prints "-nan" when the
+                    # NaN sign bit is set (the x86 default QNaN),
+                    # where Python's "%f" drops the sign.
+                    text = "-nan" if math.copysign(1.0, number) < 0 \
+                        else "nan"
+                    out.append(_py_fmt(fmt)[:-2] + text)
+                else:
+                    out.append(_py_fmt(fmt) % number)
+            elif key in BYTE_SCALAR_KEYS:
+                b = _byte(0 if value is None else value, key)
+                out.append(_py_fmt(fmt) % b)
+            elif fmt.endswith("%u"):
+                out.append(_py_fmt(fmt) % _u32(value, key))
+            elif fmt.endswith("%lu") or fmt.endswith("%zu"):
+                out.append(_py_fmt(fmt) % _u64(value, key))
+            elif fmt.endswith("%d"):
+                out.append(_py_fmt(fmt) % _s32(value, key))
             else:
-                out.append(_py_fmt(fmt) % int(value or 0))
+                out.append(_py_fmt(fmt) % _exact_int(value, key))
     return out

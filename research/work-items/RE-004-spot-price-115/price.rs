@@ -27,14 +27,12 @@ pub fn convert(meta: &Meta, index: usize, price: f64) -> Result<NonZeroU64, Fail
     finish(meta, index, from_float(price)?)
 }
 
-fn digits(tokens: &[Token], pair: &Spot) -> u8 {
-    let token = |i: usize| tokens.get(i).unwrap();
-    token(pair.quote).wei - token(pair.base).size
-}
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;
 
 fn finish(meta: &Meta, index: usize, value: Decimal) -> Result<NonZeroU64, Failure> {
-    let pair = &meta.spots[index];
-    let places = digits(&meta.tokens, pair);
+    let pair = meta.spot(index);
+    let places = meta.digits(pair);
     let units = scale(&value, 2, places).map_err(|_| Failure::Invalid)?;
     if units == 0 {
         return Err(Failure::Invalid);

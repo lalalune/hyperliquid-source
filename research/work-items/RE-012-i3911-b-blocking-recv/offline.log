@@ -60,3 +60,20 @@ python3 tools/catalogue.py
 Catalogue and progress tables regenerated.
 python3 tools/catalogue.py --check
 Catalogue and progress tables match pinned inputs.
+
+== 2026-12-19 rebuild on a58efa8864 from the historical channel source (net_utils/src/channel.rs, sha256 553ed5bd.., copied from RE-012-i3911-channel-send-history) and serde_json =1.0.152 ==
+$ sha256sum research/work-items/RE-012-i3911-b-blocking-recv/net_utils/src/channel.rs research/work-items/RE-012-i3911-channel-send-history/channel-before-send.rs
+553ed5bd53ff40185d0e4e91bdd42fa242db8265c119a339e37d2b4e3f1e4b30  research/work-items/RE-012-i3911-b-blocking-recv/net_utils/src/channel.rs
+553ed5bd53ff40185d0e4e91bdd42fa242db8265c119a339e37d2b4e3f1e4b30  research/work-items/RE-012-i3911-channel-send-history/channel-before-send.rs
+$ bash research/work-items/RE-012-i3911-b-blocking-recv/rebuild.sh
+    Finished `release` profile [optimized] target(s) in 34.98s
+0x5ab6df0 extent 1221 raw object 1055 raw linked 1085 outside relocation fields 1021 LSDA rows 13
+exit 0
+$ python3 -B -m unittest tests/test_transport_b_blocking_recv_115.py
+Ran 4 tests in 0.387s
+
+OK
+$ python3 -B research/work-items/RE-012-i3911-channel-send-history/replay.py
+three original source hashes verified, receiver identical, three substitutions rejected
+$ python3 -B research/work-items/RE-012-i3911-channel-send-history/replay.py   (after its manifest check was relaxed to path coverage, see that README)
+three original source hashes verified, receiver identical, three substitutions rejected, three manifests bound to the historical file

@@ -1,0 +1,18 @@
+$ python3 research/work-items/RE-026-i3924-two-map-wrapper/verify.py --write
+rebuilt: 1 functions equal the committed bodies
+0x2c506f0..0x2c509a6   694 B,   8 relocation fields, 5 unproven: equal outside relocations
+    unproven +0x34 call -> 0x64e7c80 (rebuilt: _ZN3ext5parse17hd622d7bd31be3f51E)
+    unproven +0x6f call -> 0x64e7c80 (rebuilt: _ZN3ext5parse17hd622d7bd31be3f51E)
+    unproven +0xd6 call -> 0x2c509b0 (rebuilt: _ZN2wp5inner17hbe22fe878f883ca6E)
+    unproven +0x257 jmp -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+    unproven +0x287 call -> 0x2447830 (rebuilt: _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h982a581ffc8748e2E.llvm.17919285853941179281)
+OK: 1 functions, 694 bytes, 8 relocation fields, 5 destinations with unproven content
+$ python3 research/work-items/RE-026-i3924-two-map-wrapper/verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x2c506f0..0x2c509a6   694 B,   8 relocation fields, 5 unproven: equal outside relocations
+    unproven +0x34 call -> 0x64e7c80 (rebuilt: _ZN3ext5parse17hd622d7bd31be3f51E)
+    unproven +0x6f call -> 0x64e7c80 (rebuilt: _ZN3ext5parse17hd622d7bd31be3f51E)
+    unproven +0xd6 call -> 0x2c509b0 (rebuilt: _ZN2wp5inner17hbe22fe878f883ca6E)
+    unproven +0x257 jmp -> 0x64df4a0 (rebuilt: _rjem_je_sdallocx)
+    unproven +0x287 call -> 0x2447830 (rebuilt: _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h982a581ffc8748e2E.llvm.17919285853941179281)
+OK: 1 functions, 694 bytes, 8 relocation fields, 5 destinations with unproven content

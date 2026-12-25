@@ -1,0 +1,76 @@
+RE-012 #3927 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+relative slots [('0x64df4a0', '0x635de30'), ('0x64e0e58', '0x152d390')] resume slot 0x64ee178
+FDE 0x1057598 [0x15b58c0,0x15b59d2) LSDA 0x17f458
+ffff011000cd010000cd012bfd0100f8011a0000 [(0, 205, 0, 0), (205, 248, 253, 0), (248, 274, 0, 0)]
+15b58f8 488d7c2408 lea rdi, [rsp + 8]
+15b5902 e8699bf8ff call 0x153f470
+15b5945 e89644f8ff call 0x1539de0
+15b599d e89e13f1ff call 0x14c6d40
+15b59b2 ff15a0b4f204 call qword ptr [rip + 0x4f2b4a0]
+15b59bd 4889c3 mov rbx, rax
+15b59c0 488d7c2408 lea rdi, [rsp + 8]
+15b59c5 e8f6980000 call 0x15bf2c0
+15b59ca 4889df mov rdi, rbx
+15b59cd e87eb0e304 call 0x63f0a50
+rejected +0xc fd->f5 cleanup interval
+rejected +0x104 08->00 instruction +0x100
+FDE 0x10575d4 [0x15b59e0,0x15b5af2) LSDA 0x17f46c
+ffff011000cd010000cd012bfd0100f8011a0000 [(0, 205, 0, 0), (205, 248, 253, 0), (248, 274, 0, 0)]
+15b5a18 488d7c2408 lea rdi, [rsp + 8]
+15b5a22 e819b0f8ff call 0x1540a40
+15b5a65 e87643f8ff call 0x1539de0
+15b5abd e87e12f1ff call 0x14c6d40
+15b5ad2 ff1580b3f204 call qword ptr [rip + 0x4f2b380]
+15b5add 4889c3 mov rbx, rax
+15b5ae0 488d7c2408 lea rdi, [rsp + 8]
+15b5ae5 e8d6970000 call 0x15bf2c0
+15b5aea 4889df mov rdi, rbx
+15b5aed e85eafe304 call 0x63f0a50
+rejected +0xc fd->f5 cleanup interval
+rejected +0x104 08->00 instruction +0x100
+FDE 0xcba454 [0x15bf2c0,0x15bf33c) LSDA 0x0
+15bf2c0 4157 push r15
+15bf2c2 4156 push r14
+15bf2c4 4155 push r13
+15bf2c6 4154 push r12
+15bf2c8 53 push rbx
+15bf2c9 4989fe mov r14, rdi
+15bf2cc 488b5f08 mov rbx, qword ptr [rdi + 8]
+15bf2d0 4c8b7f10 mov r15, qword ptr [rdi + 0x10]
+15bf2d4 4d85ff test r15, r15
+15bf2d7 7435 je 0x15bf30e
+15bf2d9 4c8d6308 lea r12, [rbx + 8]
+15bf2dd 4c8b2dbc01f204 mov r13, qword ptr [rip + 0x4f201bc]
+15bf2e4 eb13 jmp 0x15bf2f9
+15bf2e6 662e0f1f840000000000 nop word ptr cs:[rax + rax]
+15bf2f0 4983c418 add r12, 0x18
+15bf2f4 49ffcf dec r15
+15bf2f7 7415 je 0x15bf30e
+15bf2f9 498b7424f8 mov rsi, qword ptr [r12 - 8]
+15bf2fe 4885f6 test rsi, rsi
+15bf301 74ed je 0x15bf2f0
+15bf303 498b3c24 mov rdi, qword ptr [r12]
+15bf307 31d2 xor edx, edx
+15bf309 41ffd5 call r13
+15bf30c ebe2 jmp 0x15bf2f0
+15bf30e 498b06 mov rax, qword ptr [r14]
+15bf311 4885c0 test rax, rax
+15bf314 741c je 0x15bf332
+15bf316 48c1e003 shl rax, 3
+15bf31a 488d3440 lea rsi, [rax + rax*2]
+15bf31e 4889df mov rdi, rbx
+15bf321 31d2 xor edx, edx
+15bf323 5b pop rbx
+15bf324 415c pop r12
+15bf326 415d pop r13
+15bf328 415e pop r14
+15bf32a 415f pop r15
+15bf32c ff256e01f204 jmp qword ptr [rip + 0x4f2016e]
+15bf332 5b pop rbx
+15bf333 415c pop r12
+15bf335 415d pop r13
+15bf337 415e pop r14
+15bf339 415f pop r15
+15bf33b c3 ret
+rejected +0x33 18->10 instruction +0x30
+PASS 4 protected calls, 2 pads, 1 common cleanup, 5 corruptions

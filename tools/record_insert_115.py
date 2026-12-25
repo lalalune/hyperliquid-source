@@ -29,7 +29,8 @@ table. The phases, in order:
    the product slot dispatch (slots 0x30/0x28/0x38, or slot
    0x40 when the context pointer is null) against the GOT
    canonicals and then updates the caller's counters struct
-   (count +1, total += key total, typed +1 when type != 0);
+   (count +1, total += key total, typed +1 when the type byte
+   is 0, 0x5f0eb1c);
    flag == 0 runs the +0xc78 filter gate, the map
    find-or-insert 0x5f0e660 and the product slot dispatch
    (slots 0x20/0x18/0x8), or the direct slot-0x10/slot-0x8
@@ -53,20 +54,24 @@ table. The phases, in order:
    the filter state is null.
 7. The +0xc18/+0xc20 min-install (this packet closes the
    open unknown from #3322, which recorded the writer of
-   owner+0xc18 as unknown): the two CAS loops install the
+   owner+0xc18 as unknown), one rule per path. flag != 0
+   (0x5f0ec22..0x5f0ec64): the two CAS loops install the
    key-part as the new minimum — block A when (old-1) >=
    the key-part unsigned, block B when +0xc20 is the
    sentinel or the key-part is below +0xc20 and +0xc18
    equals +0xc20, is the sentinel, or is above the
-   key-part. When +0xc18 is still 0 afterwards — exactly
-   when the key-part is 0 — the first-install path stores
-   it and, when +0xc20 is still the sentinel, copies it
-   there too.
-8. Tail, by type: type 0xf allocates the 0x48-byte control
-   and installs one shared_ptr per table entry (N = 1 <<
-   *(owner+0xd18)), under the +0xce8 mutex when the flag is
-   non-zero; any other type runs the once helper 0x5f07490
-   and the lazy resolver 0x5f074e0 (#3304/#3322) on the owner.
+   key-part; +0xc20 is never written. flag == 0
+   (0x5f0ef33..0x5f0ef3d, 0x5f0f188..0x5f0f1b7): only when
+   +0xc18 is 0 is the key-part stored there and, when
+   +0xc20 is still the sentinel, copied to +0xc20 too; a
+   nonzero +0xc18 is left alone, even above the key-part.
+8. Tail: flag == 0 runs the once helper 0x5f07490 on the
+   owner for every type (0x5f0ef46); flag != 0 never does.
+   Type 0xf then allocates the 0x48-byte control and installs
+   one shared_ptr per table entry (N = 1 << *(owner+0xd18)),
+   under the +0xce8 mutex when the flag is non-zero. Every
+   type, 0xf included (0x5f0f201 jumps to 0x5f0ef58), ends
+   with the lazy resolver 0x5f074e0 (#3304/#3322).
 9. The out status is zeroed (bytes 0..5 and 8..15; bytes
    6..7 are never written by this window).
 
@@ -75,6 +80,8 @@ callee 0x61c3530 is cited by contract only (as in the merged
 packets) and injected as `hash64` in the tests. The 32-bit
 hash 0x61c34a0 is implemented exactly.
 """
+
+import numbers
 
 MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
@@ -92,7 +99,15 @@ TYPE_CLASS_BITS = 0x100081  # bits 0, 7, 20: those types bump
 def _is_null_pointer(value):
     # A pointer slot is a qword: None or an exact integer wrapping
     # to zero at 64 bits is the null pointer; opaque tokens and
-    # nonzero values stay live.
+    # nonzero values stay live. A bool/float/complex/Decimal/
+    # Fraction or int-subclass spelling hashes and compares equal
+    # to the qword it aliases, so it is refused rather than read
+    # as a live context pointer selecting the non-null dispatch
+    # arm (a Decimal(0) context took slot 0x38, not the null
+    # slot-0x40 arm its spelling denotes).
+    if isinstance(value, numbers.Number) and type(value) is not int:
+        raise ValueError(
+            "context pointer is not an exact qword spelling")
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
 
@@ -219,12 +234,15 @@ def build_key(part1, part2, keypart, typ, width):
     """Mirror the key build in 0x5f0e890: varint(L1+8) +
     part1 + trailer + varint(L2) + part2 + width zero bytes.
     The trailer is (keypart << 8 | type) as 8 little-endian
-    bytes; the tail is where the resolve step stores."""
+    bytes; the tail is where the resolve step stores. The
+    shift is shl $0x8,%rax (0x5f0e9f6), so the key-part's top
+    byte is discarded."""
     length1 = len(part1) + 8
     out = bytearray()
     out += encode_varint32(length1)
     out += part1
-    out += ((keypart << 8) | (typ & 0xFF)).to_bytes(8, "little")
+    out += (((keypart << 8) & MASK64) | (typ & 0xFF)).to_bytes(
+        8, "little")
     out += encode_varint32(len(part2))
     out += part2
     out += bytes(width)
@@ -317,12 +335,17 @@ def bloom_insert(words, first, num_probes, data):
     set two bits in word (first_mix ^ i), where the bit
     positions come from the rolling hash (low 6 bits and
     bits 6..11), the hash rolling right by 12 each probe.
+    The loop is bottom-tested on the +0x4 dword, so probe 0
+    always runs, even when num_probes reads as 0.
     `words` is a dict index -> u64, standing in for the
     filter's word array (sparse, so any index is valid)."""
     h = hash32(data, HASH32_SEED)
     mix_hi = (((first & MASK32) * h) & MASK64) >> 32
     state = (h * GOLDEN64) & MASK64
-    for i in range(num_probes):
+    # 0x5f0eed9/0x5f0ebb8/0x5f0f0ee/0x5f0f24c enter the body before any count
+    # check; cmp 0x4(%rbp),%esi with jb (0x5f0ef17, 0x5f0ec06,
+    # 0x5f0f127, 0x5f0f29a) only decides on a further probe.
+    for i in range(max(num_probes & MASK32, 1)):
         index = (mix_hi ^ i) & MASK64
         bits = ((1 << (state & 63)) | (1 << ((state >> 6) & 63)))
         words[index] = words.get(index, 0) | bits
@@ -349,17 +372,24 @@ def _cas_min_install(c18, c20, rbx):
     return c18
 
 
-def min_install(c18, c20, rbx):
-    """The full +0xc18/+0xc20 install of 0x5f0e890: the CAS
-    loops, then the first-install path at 0x5f0f188 when
-    +0xc18 is still 0 (store rbx, and copy it to +0xc20
-    when +0xc20 is still the sentinel). Returns (c18, c20)."""
-    c18 = _cas_min_install(c18, c20, rbx)
+def first_install(c18, c20, rbx):
+    """The flag==0 install (0x5f0ef33..0x5f0ef3d, 0x5f0f188..
+    0x5f0f1b7): a nonzero +0xc18 is left alone; a zero one
+    takes rbx, which is also copied to +0xc20 when that is
+    still the sentinel. Returns (c18, c20)."""
     if c18 == 0:
         c18 = rbx
         if c20 == C20_SENTINEL:
             c20 = rbx
     return (c18, c20)
+
+
+def min_install(c18, c20, rbx):
+    """The CAS loops followed by the first-install rule.
+    Returns (c18, c20). No single call of 0x5f0e890 runs both
+    (see record_insert); this composition is kept for the
+    packet's verify.py, which pins two of its values."""
+    return first_install(_cas_min_install(c18, c20, rbx), c20, rbx)
 
 
 def fresh_owner(width=8, table_bits=0):
@@ -385,8 +415,10 @@ def fresh_owner(width=8, table_bits=0):
 
 def pick_product(owner, typ):
     """The product for a type: +0xa58 when type is 0xf,
-    +0xa50 otherwise (0x5f0e959..0x5f0e97f)."""
-    return owner["products"][0xA58 if typ == TYPE_TABLE else 0xA50]
+    +0xa50 otherwise (0x5f0e959..0x5f0e97f). The compare is
+    cmp $0xf,%r15b (0x5f0e971), so only the low byte counts."""
+    return owner["products"][
+        0xA58 if typ & 0xFF == TYPE_TABLE else 0xA50]
 
 
 def get_buffer(product, size):
@@ -405,6 +437,15 @@ def get_buffer(product, size):
     return out[0]
 
 
+def _call_slot38(slots, keybuf):
+    """The ungated call *0x38(%rax) at 0x5f0eb07. There is no
+    canonical compare on this slot; "canonical" marks a product
+    whose slot body is not supplied."""
+    if slots[0x38] != "canonical":
+        slots[0x38](keybuf)
+    return ("ok", 0x38)
+
+
 def dispatch_commit(product, context, keybuf, map_value=None):
     """Mirror the product slot dispatch. `product` maps slot
     offsets to 'canonical' or a callable returning a bool
@@ -414,11 +455,12 @@ def dispatch_commit(product, context, keybuf, map_value=None):
     on the map path; a false result builds the TryAgain
     status. The context pointer being null selects the
     slot-0x40 arm; otherwise slots 0x30, then 0x28, then
-    0x38 are tried in order."""
+    0x38 are tried in order. Both arms share the slot-0x38
+    call at 0x5f0eb07, whose result is not tested."""
     slots = product["slots"]
     if _is_null_pointer(context):
         if slots[0x40] == "canonical":
-            return ("ok", 0x38)
+            return _call_slot38(slots, keybuf)
         result = slots[0x40](keybuf)
         return ("ok" if result else "try_again", 0x40)
     if slots[0x30] != "canonical":
@@ -427,7 +469,7 @@ def dispatch_commit(product, context, keybuf, map_value=None):
     if slots[0x28] != "canonical":
         slots[0x28](keybuf, context)
         return ("ok", 0x28)
-    return ("ok", 0x38)
+    return _call_slot38(slots, keybuf)
 
 
 def dispatch_flag0_direct(product, keybuf):
@@ -513,6 +555,12 @@ def record_insert(owner, out, part1, part2, keypart, typ,
         # Refuse a malformed out before any phase mutates
         # anything.
         raise ValueError("out must be a 16-byte bytearray")
+    # Type and flag are byte operands at every use: %r15b/%r14
+    # (movzbl %r15b,%r14d) at 0x5f0e971, 0x5f0eb1c, 0x5f0ec66,
+    # 0x5f0ee31, 0x5f0ee3c and 0x5f0ef4b; cmpb $0x0,0x48(%rsp)
+    # at 0x5f0eaae, 0x5f0ecc1 and 0x5f0f1d0.
+    typ &= 0xFF
+    flag &= 0xFF
     events = []
     width = owner["width"]
     product = pick_product(owner, typ)
@@ -521,19 +569,23 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     events.append("buffer")
     built = build_key(part1[0], part2[0], keypart, typ, width)
     keybuf[:len(built)] = built
-    # Resolve the value into the tail (0x5f09e90).
+    # Resolve the value into the tail (0x5f09e90): 0x5f0e9fd movzbl %r15b,%r14d
+    # followed by 0x5f0ea32 mov %r14d,%r8d passes (typ & 0xFF) as the 5th arg.
     stored = resolve_value(
-        direct, part1, part2, len(part1[0]) & 0xFF, keypart,
+        direct, part1, part2, typ & 0xFF, keypart,
         width, hash64)
     keybuf[total - width:total] = stored
     events.append("resolve")
     # Validate, only when a protection object is present.
     # The validated length is total - width (0x5f0ea61):
     # the width-byte tail holding the resolved value is
-    # not part of the ProtectionInfo record.
+    # not part of the ProtectionInfo record. The minimum key
+    # length comes from *(*(owner+0x10)+0x28) (0x5f09b77,
+    # 0x5f09b7d), the same qword 0x5f0ea9e..0x5f0eaa6 subtracts
+    # for pair2 below: one field, "cap_offset".
     if protection is not None:
         ok, message = validate_key(
-            bytes(keybuf[:total - width]), owner.get("capacity", 0),
+            bytes(keybuf[:total - width]), owner.get("cap_offset", 0),
             protection, hash64)
         if not ok:
             events.append("validate_fail")
@@ -563,15 +615,16 @@ def record_insert(owner, out, part1, part2, keypart, typ,
             return _try_again(out, events)
         # The caller's counters struct (0x5f0eb0a..0x5f0eb21);
         # this path never touches the owner counter fields.
-        if counters is not None:
+        if not _is_null_pointer(counters):
             counters["count"] += 1
             counters["total"] += total
-            if typ != 0:
+            # 0x5f0eb1c: test %r15b,%r15b; jne 0x5f0eb26; addq $1,0x10(%rax).
+            if (typ & 0xFF) == 0:
                 counters["typed"] += 1
             events.append("counters")
     else:
         filter78 = owner["filter78_obj"]
-        if filter78 is not None and filter78["slot_a0"](pair78):
+        if not _is_null_pointer(filter78) and filter78["slot_a0"](pair78):
             data, length = filter78["slot_98"](pair78)
             value_slot = map_find_or_insert(
                 owner, data, length)
@@ -601,21 +654,35 @@ def record_insert(owner, out, part1, part2, keypart, typ,
     # 2, when *(owner+0x30) != 0: pair2 hashed directly.
     state = owner["filter_state"]
     obj = owner["filter_obj"]
-    if state is not None and obj is not None:
-        if obj["slot_a0"](pair2):
+    if not _is_null_pointer(state):
+        if not _is_null_pointer(obj) and obj["slot_a0"](pair2):
             data, length = obj["slot_98"](pair2)
             bloom_insert(state["words"], state["first"],
                          state["probes"], data[:length])
             events.append("bloom")
-        if owner["c30"] != 0:
+        # 0x5f0eb3d..0x5f0ec17: null +0xc58 jumps to 0x5f0ec17 (cmpb $0x0,0x30(%r13)),
+        # so bloom2 runs whenever filter_state (+0xc60) is non-null and byte +0x30 != 0.
+        if (owner["c30"] & 0xFF) != 0:
             bloom_insert(state["words"], state["first"],
                          state["probes"],
                          pair2[0][:pair2[1]])
             events.append("bloom2")
-    # The +0xc18/+0xc20 min-install (0x5f0ec22..0x5f0f1b7).
-    owner["c18"], owner["c20"] = min_install(
-        owner["c18"], owner["c20"], keypart)
+    # The +0xc18/+0xc20 install. Every flag!=0 exit of the bloom
+    # block goes to the CAS loops at 0x5f0ec22, which only write
+    # +0xc18; every flag==0 exit goes to 0x5f0ef33, which tests
+    # +0xc18 for zero and never runs the CAS loops.
+    if flag != 0:
+        owner["c18"] = _cas_min_install(
+            owner["c18"], owner["c20"], keypart)
+    else:
+        owner["c18"], owner["c20"] = first_install(
+            owner["c18"], owner["c20"], keypart)
     events.append("min_install")
+    # Only the flag==0 path passes 0x5f0ef43..0x5f0ef46 (the once
+    # helper), before the type test at 0x5f0ef4b; the CAS loops
+    # exit to 0x5f0ec66 or 0x5f0ef4b, past that call.
+    if flag == 0:
+        events.append("once")
     # Tail by type.
     if typ == TYPE_TABLE:
         if flag != 0:
@@ -623,8 +690,9 @@ def record_insert(owner, out, part1, part2, keypart, typ,
             events.append("mutex_lock")
         install_shared(owner)
         events.append("shared_install")
-    else:
-        events.append("once_resolver")
+    # 0x5f0ef58..0x5f0ef5b: the type-0xf install rejoins here
+    # (jmp at 0x5f0f201), so the resolver runs for every type.
+    events.append("resolver")
     # Zero the out status (bytes 0..5 and 8..15).
     out[0:6] = bytes(6)
     out[8:16] = bytes(8)

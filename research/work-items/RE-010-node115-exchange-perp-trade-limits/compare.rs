@@ -234,7 +234,7 @@ fn main() {
             bid: 0,
         };
         let entry = PerpMatchEntry {
-            pending: PerpBookOrder { oid: 123, order },
+            pending: PerpBookOrder { oid: 123, order, builder: None },
             price: Px(price as u64),
             requested_lots: quantity as u64,
         };

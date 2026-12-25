@@ -1,0 +1,35 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+e126760da6c684a88e07efa6a7559ba7c7017d1073f010f905f73e63c7ccc02f  price.rs
+f6a654c837c51bc2fc00f83d58318607b6f30fec364a00f09b6172129e591fb5  libLLVM.so.22.1-rust-1.95.0-stable
+Python 3.14.10 pyelftools 0.33 Capstone 5.0.7
+cc (GCC) 16.2.1 20260810
+rustc 2670 b4a92816cdefff7cb52134dede4f6fdcf87fcc168003d32ff9a18789097744dd two links agree
+control 2670 b4a92816cdefff7cb52134dede4f6fdcf87fcc168003d32ff9a18789097744dd two links agree
+opening 2667 8af9c0e2e0a070d2a5b43db021721109b44210d945c709fcd22d48f01a28b9b6 two links agree
+closing 2670 d8568905eb5a8b7ca32f907b9f85905c3d1c8d40ecef95e573c397aeb137be34 two links agree
+both 2667 2f30c4c14616eda3b8e5a69b9cc89a588e3386502c5a58c78abfc9be19a4d2e4 two links agree
+
+running 1 test
+test tagged_wire ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_complete_replay (tests.test_action_wire_trailing_stop_capacity_115.TrailingCapacity.test_complete_replay) ... ok
+test_corrupt_link_and_frame (tests.test_action_wire_trailing_stop_capacity_115.TrailingCapacity.test_corrupt_link_and_frame) ... ok
+test_full_edge_and_equal_size_control (tests.test_action_wire_trailing_stop_capacity_115.TrailingCapacity.test_full_edge_and_equal_size_control) ... ok
+test_relocation_shape (tests.test_action_wire_trailing_stop_capacity_115.TrailingCapacity.test_relocation_shape) ... ok
+test_all_references (tests.test_action_wire_trailing_stop_frames_115.TrailingFrames.test_all_references) ... ok
+test_complete_comparison (tests.test_action_wire_trailing_stop_frames_115.TrailingFrames.test_complete_comparison) ... ok
+test_scheduling_and_branch_controls (tests.test_action_wire_trailing_stop_frames_115.TrailingFrames.test_scheduling_and_branch_controls) ... ok
+test_wrong_frame_and_stack (tests.test_action_wire_trailing_stop_frames_115.TrailingFrames.test_wrong_frame_and_stack) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 11.572s
+
+OK

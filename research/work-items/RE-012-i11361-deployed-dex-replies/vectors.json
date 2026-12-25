@@ -1,0 +1,474 @@
+[
+ {
+  "case": "signed",
+  "rows": [
+   null,
+   {
+    "name": "xyz",
+    "full": "Test market",
+    "updater": "0808080808080808080808080808080808080808",
+    "assets": [
+     "xyz:ZZ",
+     "xyz:AA"
+    ],
+    "caps": [
+     [
+      10000,
+      3500000
+     ],
+     [
+      10001,
+      1000000
+     ]
+    ],
+    "subs": [
+     [
+      9,
+      [
+       "0808080808080808080808080808080808080808"
+      ]
+     ],
+     [
+      14,
+      [
+       "0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e"
+      ]
+     ]
+    ],
+    "limits": [
+     11,
+     12,
+     13
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+    "funding": []
+   },
+   {
+    "name": "abc",
+    "full": "Test market",
+    "updater": "0808080808080808080808080808080808080808",
+    "assets": [
+     "abc:BTC"
+    ],
+    "caps": [],
+    "subs": [
+     [
+      9,
+      [
+       "0808080808080808080808080808080808080808"
+      ]
+     ]
+    ],
+    "limits": [
+     11,
+     12,
+     13
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e",
+    "funding": []
+   }
+  ],
+  "perpDexs": "[null,{\"name\":\"xyz\",\"fullName\":\"Test market\",\"deployer\":\"0x5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d\",\"oracleUpdater\":\"0x0808080808080808080808080808080808080808\",\"feeRecipient\":null,\"assetToStreamingOiCap\":[[\"xyz:AA\",\"1.0\"],[\"xyz:ZZ\",\"3.5\"]],\"subDeployers\":[[\"setOracle\",[\"0x0808080808080808080808080808080808080808\"]],[\"setOpenInterestCaps\",[\"0x0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e\"]]],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]},{\"name\":\"abc\",\"fullName\":\"Test market\",\"deployer\":\"0x0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e\",\"oracleUpdater\":\"0x0808080808080808080808080808080808080808\",\"feeRecipient\":null,\"assetToStreamingOiCap\":[],\"subDeployers\":[[\"setOracle\",[\"0x0808080808080808080808080808080808080808\"]]],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]}]",
+  "perpDexLimits": {
+   "": "null",
+   "xyz": "{\"totalOiCap\":\"0.000011\",\"oiSzCapPerPerp\":\"12.0\",\"maxTransferNtl\":\"0.000013\",\"coinToOiCap\":[[\"xyz:AA\",\"1.0\"],[\"xyz:ZZ\",\"3.5\"]]}",
+   "abc": "{\"totalOiCap\":\"0.000011\",\"oiSzCapPerPerp\":\"12.0\",\"maxTransferNtl\":\"0.000013\",\"coinToOiCap\":[]}"
+  }
+ },
+ {
+  "case": "funding maps",
+  "rows": [
+   null,
+   {
+    "name": "xyz",
+    "full": "x",
+    "updater": null,
+    "assets": [
+     "xyz:B",
+     "xyz:A"
+    ],
+    "caps": [],
+    "subs": [],
+    "limits": [
+     50000000000000,
+     100000000000,
+     5000000000000
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "0101010101010101010101010101010101010101",
+    "funding": [
+     [
+      [
+       10000,
+       2.5
+      ],
+      [
+       10001,
+       0.5
+      ]
+     ],
+     [
+      [
+       10001,
+       0.0001
+      ]
+     ],
+     [
+      [
+       10000,
+       0.01
+      ]
+     ]
+    ]
+   }
+  ],
+  "perpDexs": "[null,{\"name\":\"xyz\",\"fullName\":\"x\",\"deployer\":\"0x0101010101010101010101010101010101010101\",\"oracleUpdater\":null,\"feeRecipient\":null,\"assetToStreamingOiCap\":[],\"subDeployers\":[],\"assetToFundingMultiplier\":[[\"xyz:A\",\"0.5\"],[\"xyz:B\",\"2.5\"]],\"assetToFundingInterestRate\":[[\"xyz:A\",\"0.0001\"]],\"assetToFundingClamp\":[[\"xyz:B\",\"0.01\"]]}]",
+  "perpDexLimits": {
+   "": "null",
+   "xyz": "{\"totalOiCap\":\"50000000.0\",\"oiSzCapPerPerp\":\"100000000000.0\",\"maxTransferNtl\":\"5000000.0\",\"coinToOiCap\":[]}"
+  }
+ },
+ {
+  "case": "main only",
+  "rows": [
+   null
+  ],
+  "perpDexs": "[null]",
+  "perpDexLimits": {
+   "": "null"
+  }
+ },
+ {
+  "case": "a new DEX",
+  "rows": [
+   null,
+   {
+    "name": "xyz",
+    "full": "Test market",
+    "updater": "0808080808080808080808080808080808080808",
+    "assets": [
+     "xyz:AA"
+    ],
+    "caps": [],
+    "subs": [
+     [
+      9,
+      [
+       "0808080808080808080808080808080808080808"
+      ]
+     ]
+    ],
+    "limits": [
+     50000000000000,
+     100000000000,
+     5000000000000
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "0101010101010101010101010101010101010101",
+    "funding": []
+   }
+  ],
+  "perpDexs": "[null,{\"name\":\"xyz\",\"fullName\":\"Test market\",\"deployer\":\"0x0101010101010101010101010101010101010101\",\"oracleUpdater\":\"0x0808080808080808080808080808080808080808\",\"feeRecipient\":null,\"assetToStreamingOiCap\":[],\"subDeployers\":[[\"setOracle\",[\"0x0808080808080808080808080808080808080808\"]]],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]}]",
+  "perpDexLimits": {
+   "": "null",
+   "xyz": "{\"totalOiCap\":\"50000000.0\",\"oiSzCapPerPerp\":\"100000000000.0\",\"maxTransferNtl\":\"5000000.0\",\"coinToOiCap\":[]}"
+  }
+ },
+ {
+  "case": "no oracle updater",
+  "rows": [
+   null,
+   {
+    "name": "abc",
+    "full": "",
+    "updater": null,
+    "assets": [
+     "abc:Q"
+    ],
+    "caps": [],
+    "subs": [],
+    "limits": [
+     50000000000000,
+     100000000000,
+     5000000000000
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "0101010101010101010101010101010101010101",
+    "funding": []
+   }
+  ],
+  "perpDexs": "[null,{\"name\":\"abc\",\"fullName\":\"\",\"deployer\":\"0x0101010101010101010101010101010101010101\",\"oracleUpdater\":null,\"feeRecipient\":null,\"assetToStreamingOiCap\":[],\"subDeployers\":[],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]}]",
+  "perpDexLimits": {
+   "": "null",
+   "abc": "{\"totalOiCap\":\"50000000.0\",\"oiSzCapPerPerp\":\"100000000000.0\",\"maxTransferNtl\":\"5000000.0\",\"coinToOiCap\":[]}"
+  }
+ },
+ {
+  "case": "caps of two of three assets",
+  "rows": [
+   null,
+   {
+    "name": "xyz",
+    "full": "Test market",
+    "updater": "0808080808080808080808080808080808080808",
+    "assets": [
+     "xyz:AA",
+     "xyz:BB",
+     "xyz:CC"
+    ],
+    "caps": [
+     [
+      10000,
+      1000000000000
+     ],
+     [
+      10002,
+      1234567
+     ]
+    ],
+    "subs": [
+     [
+      9,
+      [
+       "0808080808080808080808080808080808080808"
+      ]
+     ]
+    ],
+    "limits": [
+     50000000000000,
+     100000000000,
+     5000000000000
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "0101010101010101010101010101010101010101",
+    "funding": []
+   }
+  ],
+  "perpDexs": "[null,{\"name\":\"xyz\",\"fullName\":\"Test market\",\"deployer\":\"0x0101010101010101010101010101010101010101\",\"oracleUpdater\":\"0x0808080808080808080808080808080808080808\",\"feeRecipient\":null,\"assetToStreamingOiCap\":[[\"xyz:AA\",\"1000000.0\"],[\"xyz:CC\",\"1.234567\"]],\"subDeployers\":[[\"setOracle\",[\"0x0808080808080808080808080808080808080808\"]]],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]}]",
+  "perpDexLimits": {
+   "": "null",
+   "xyz": "{\"totalOiCap\":\"50000000.0\",\"oiSzCapPerPerp\":\"100000000000.0\",\"maxTransferNtl\":\"5000000.0\",\"coinToOiCap\":[[\"xyz:AA\",\"1000000.0\"],[\"xyz:CC\",\"1.234567\"]]}"
+  }
+ },
+ {
+  "case": "two DEXes and sub-deployers",
+  "rows": [
+   null,
+   {
+    "name": "xyz",
+    "full": "Test market",
+    "updater": "0808080808080808080808080808080808080808",
+    "assets": [
+     "xyz:AA"
+    ],
+    "caps": [],
+    "subs": [
+     [
+      9,
+      [
+       "0808080808080808080808080808080808080808"
+      ]
+     ]
+    ],
+    "limits": [
+     50000000000000,
+     100000000000,
+     5000000000000
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "0101010101010101010101010101010101010101",
+    "funding": []
+   },
+   {
+    "name": "abc",
+    "full": "a \"b\"\\",
+    "updater": null,
+    "assets": [
+     "abc:Q"
+    ],
+    "caps": [
+     [
+      20000,
+      1
+     ]
+    ],
+    "subs": [
+     [
+      8,
+      [
+       "0909090909090909090909090909090909090909",
+       "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a"
+      ]
+     ],
+     [
+      12,
+      [
+       "0909090909090909090909090909090909090909"
+      ]
+     ],
+     [
+      3,
+      [
+       "0909090909090909090909090909090909090909"
+      ]
+     ]
+    ],
+    "limits": [
+     1,
+     2,
+     3
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "0101010101010101010101010101010101010101",
+    "funding": []
+   }
+  ],
+  "perpDexs": "[null,{\"name\":\"xyz\",\"fullName\":\"Test market\",\"deployer\":\"0x0101010101010101010101010101010101010101\",\"oracleUpdater\":\"0x0808080808080808080808080808080808080808\",\"feeRecipient\":null,\"assetToStreamingOiCap\":[],\"subDeployers\":[[\"setOracle\",[\"0x0808080808080808080808080808080808080808\"]]],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]},{\"name\":\"abc\",\"fullName\":\"a \\\"b\\\"\\\\\",\"deployer\":\"0x0101010101010101010101010101010101010101\",\"oracleUpdater\":null,\"feeRecipient\":null,\"assetToStreamingOiCap\":[[\"abc:Q\",\"0.000001\"]],\"subDeployers\":[[\"registerAsset\",[\"0x0909090909090909090909090909090909090909\",\"0x0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a\"]],[\"haltTrading\",[\"0x0909090909090909090909090909090909090909\"]],[{\"hip3Star\":\"cancel\"},[\"0x0909090909090909090909090909090909090909\"]]],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]}]",
+  "perpDexLimits": {
+   "": "null",
+   "xyz": "{\"totalOiCap\":\"50000000.0\",\"oiSzCapPerPerp\":\"100000000000.0\",\"maxTransferNtl\":\"5000000.0\",\"coinToOiCap\":[]}",
+   "abc": "{\"totalOiCap\":\"0.000001\",\"oiSzCapPerPerp\":\"2.0\",\"maxTransferNtl\":\"0.000003\",\"coinToOiCap\":[[\"abc:Q\",\"0.000001\"]]}"
+  }
+ },
+ {
+  "case": "a fee recipient, and the maps as trees",
+  "rows": [
+   null,
+   {
+    "name": "xyz",
+    "full": "Test market",
+    "updater": "0808080808080808080808080808080808080808",
+    "assets": [
+     "xyz:AA",
+     "xyz:BB"
+    ],
+    "caps": [
+     [
+      10000,
+      5000000
+     ],
+     [
+      10001,
+      9007199254740993
+     ]
+    ],
+    "subs": [
+     [
+      9,
+      [
+       "0808080808080808080808080808080808080808"
+      ]
+     ]
+    ],
+    "limits": [
+     18446744073709551615,
+     0,
+     999999
+    ],
+    "shape": "tree",
+    "fee": "0909090909090909090909090909090909090909",
+    "deployer": "0101010101010101010101010101010101010101",
+    "funding": []
+   }
+  ],
+  "perpDexs": "[null,{\"name\":\"xyz\",\"fullName\":\"Test market\",\"deployer\":\"0x0101010101010101010101010101010101010101\",\"oracleUpdater\":\"0x0808080808080808080808080808080808080808\",\"feeRecipient\":\"0x0909090909090909090909090909090909090909\",\"assetToStreamingOiCap\":[[\"xyz:AA\",\"5.0\"],[\"xyz:BB\",\"9007199254.7409915924\"]],\"subDeployers\":[[\"setOracle\",[\"0x0808080808080808080808080808080808080808\"]]],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]}]",
+  "perpDexLimits": {
+   "": "null",
+   "xyz": "{\"totalOiCap\":\"18446744073709.55078125\",\"oiSzCapPerPerp\":\"0.0\",\"maxTransferNtl\":\"0.999999\",\"coinToOiCap\":[[\"xyz:AA\",\"5.0\"],[\"xyz:BB\",\"9007199254.7409915924\"]]}"
+  }
+ },
+ {
+  "case": "caps of assets out of name order",
+  "rows": [
+   null,
+   {
+    "name": "xyz",
+    "full": "x",
+    "updater": null,
+    "assets": [
+     "xyz:ZZ",
+     "xyz:B",
+     "xyz:AA"
+    ],
+    "caps": [
+     [
+      10000,
+      1000000
+     ],
+     [
+      10001,
+      2000000
+     ],
+     [
+      10002,
+      3000000
+     ]
+    ],
+    "subs": [],
+    "limits": [
+     50000000000000,
+     100000000000,
+     5000000000000
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "0101010101010101010101010101010101010101",
+    "funding": []
+   }
+  ],
+  "perpDexs": "[null,{\"name\":\"xyz\",\"fullName\":\"x\",\"deployer\":\"0x0101010101010101010101010101010101010101\",\"oracleUpdater\":null,\"feeRecipient\":null,\"assetToStreamingOiCap\":[[\"xyz:AA\",\"3.0\"],[\"xyz:B\",\"2.0\"],[\"xyz:ZZ\",\"1.0\"]],\"subDeployers\":[],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]}]",
+  "perpDexLimits": {
+   "": "null",
+   "xyz": "{\"totalOiCap\":\"50000000.0\",\"oiSzCapPerPerp\":\"100000000000.0\",\"maxTransferNtl\":\"5000000.0\",\"coinToOiCap\":[[\"xyz:AA\",\"3.0\"],[\"xyz:B\",\"2.0\"],[\"xyz:ZZ\",\"1.0\"]]}"
+  }
+ },
+ {
+  "case": "a cap of an unknown asset",
+  "rows": [
+   null,
+   {
+    "name": "xyz",
+    "full": "x",
+    "updater": null,
+    "assets": [
+     "xyz:AA"
+    ],
+    "caps": [
+     [
+      10001,
+      7000000
+     ],
+     [
+      20000,
+      8000000
+     ]
+    ],
+    "subs": [],
+    "limits": [
+     50000000000000,
+     100000000000,
+     5000000000000
+    ],
+    "shape": "ring",
+    "fee": null,
+    "deployer": "0101010101010101010101010101010101010101",
+    "funding": []
+   }
+  ],
+  "perpDexs": "[null,{\"name\":\"xyz\",\"fullName\":\"x\",\"deployer\":\"0x0101010101010101010101010101010101010101\",\"oracleUpdater\":null,\"feeRecipient\":null,\"assetToStreamingOiCap\":[[\"\",\"8.0\"]],\"subDeployers\":[],\"assetToFundingMultiplier\":[],\"assetToFundingInterestRate\":[],\"assetToFundingClamp\":[]}]",
+  "perpDexLimits": {
+   "": "null",
+   "xyz": "{\"totalOiCap\":\"50000000.0\",\"oiSzCapPerPerp\":\"100000000000.0\",\"maxTransferNtl\":\"5000000.0\",\"coinToOiCap\":[[\"\",\"8.0\"]]}"
+  }
+ }
+]

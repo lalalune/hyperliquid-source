@@ -1,0 +1,12 @@
+[
+ {
+  "label": "ABCI order row wire encoder: [asset u32 BE, px u64 BE, sz u64 BE] concat, flag byte (is_buy | reduce_only<<1 | order-type code<<2 | has_cloid<<6), trigger px BE for Trigger orders, 16-byte cloid when present; unmatched same-extent candidate, partial: one load placement, one branch test and one reserve block order differ",
+  "component": "action-wire",
+  "symbol": [
+   "encode"
+  ],
+  "starts": [
+   "0x3be5030"
+  ]
+ }
+]

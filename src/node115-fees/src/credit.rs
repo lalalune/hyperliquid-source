@@ -165,8 +165,10 @@ pub fn settle_fill_fee(
     if side_kind == 2 {
         return Ok(false);
     }
-    let scaled = rec.scale_x100()?;
+    // #115 credits at 0x4489b71 before the checked scaler at 0x4489d52.
+    // A scale error leaves this write and its overflow report in place.
     ledger.extra_credit(user, token_key, extra_credit_amount, sink);
+    let scaled = rec.scale_x100()?;
     ledger.distribute(user, token_key, &scaled, sink);
     Ok(true)
 }

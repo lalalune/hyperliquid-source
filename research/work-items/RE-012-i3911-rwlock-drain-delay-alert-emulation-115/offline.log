@@ -1,0 +1,65 @@
+target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact_fdes: 65/65 verified (target=3, helper=46, leaf=16, readelf_verified=65/65)
+callers: 0x47718a0(e8=0,rel=0x64e70a0) 0x47744e0(e8=0x4771af3,rel=0) 0x4773b90(e8=0x477df30,rel=0)
+anchors: relative_slots=27/27, glob_dat=4/4, rodata_bytes=8/8, locations=4/4
+vectors: 70 (drain=19, frame=17, savep=34), total_steps=312830, sha256=2ab5cb315cf612333cd33d935445c1597f7b90a38aeb3269659e186fd2f5451e
+poison_independence: 70/70 vectors identical across 0xA5/0x00/0xCC
+coverage: 0x47718a0 rwlock_drain 248/289 insns (248/248 reachable, 1305 B)
+coverage: 0x47744e0 delay_report_frame 173/203 insns (173/173 reachable, 791 B)
+coverage: 0x4773b90 alert_savep 181/205 insns (181/181 reachable, 862 B)
+elf_mutants: 36/36 KILLED (objdump_verified=36/36, fault_kills=0)
+  elf_mutant 0x47718e0 KILLED by d03_due_true_empty (0x47718a0 items!=0 setne->sete)
+  elf_mutant 0x47718e6 KILLED by d04_stream_none_no_rotation (0x47718a0 drain gate cmp dl,1->2)
+  elf_mutant 0x47718e8 KILLED by d01_due_false_empty (0x47718a0 drain gate jne->je)
+  elf_mutant 0x4771a09 KILLED by d04_stream_none_no_rotation (0x47718a0 stream Some vs None jne->je)
+  elf_mutant 0x4771a37 KILLED by d08_daily_rotation_open_before_drop (0x47718a0 rotation None skip je->jne)
+  elf_mutant 0x4771b14 KILLED by d10_flush_local0_global1_skips (0x47718a0 extra_flush cmp 0->1)
+  elf_mutant 0x4771b15 KILLED by d10_flush_local0_global1_skips (0x47718a0 extra_flush local gate je->jne)
+  elf_mutant 0x4771b23 KILLED by d11_flush_local1_global0_skips (0x47718a0 EXTRA_FLUSH global gate je->jne)
+  elf_mutant 0x4771b3d KILLED by d13_flush_local2_noncanonical_global1_err_dropped (0x47718a0 flush err drop check je->jne)
+  elf_mutant 0x4774521 KILLED by d07_basic_named_no_rotation_no_flush (0x47744e0 outer JSON open '[' -> '{')
+  elf_mutant 0x477455a KILLED by d07_basic_named_no_rotation_no_flush (0x47744e0 tuple separator ',' -> ':')
+  elf_mutant 0x477456d KILLED by f12_exact_cap128_grow_before_rbracket (0x47744e0 L1Map Small/Large jno->jo)
+  elf_mutant 0x4774527 KILLED by d07_basic_named_no_rotation_no_flush (0x47744e0 initial '[' len 1->0)
+  elf_mutant 0x477459e KILLED by d07_basic_named_no_rotation_no_flush (0x47744e0 Small empty len==0 je->jne)
+  elf_mutant 0x477463f KILLED by f15_map_ser_err_heap_msg_tag0 (0x47744e0 map ser ok check je->jne)
+  elf_mutant 0x47746c4 KILLED by d07_basic_named_no_rotation_no_flush (0x47744e0 outer JSON close ']' -> '}')
+  elf_mutant 0x477470f KILLED by d07_basic_named_no_rotation_no_flush (0x47744e0 line terminator LF -> CR)
+  elf_mutant 0x47762aa KILLED by d07_basic_named_no_rotation_no_flush (0x4776230 delay seq open '[' -> '{')
+  elf_mutant 0x4776634 KILLED by d07_basic_named_no_rotation_no_flush (0x4776230 delay tuple sep ',' -> ':')
+  elf_mutant 0x4773bc0 KILLED by a01_dev_null_skip (0x4773b90 /dev/null len cmp 9->10)
+  elf_mutant 0x4773bd8 KILLED by a01_dev_null_skip (0x4773b90 /dev/null byte[8] 'l'->'m')
+  elf_mutant 0x4773c29 KILLED by a16_rmp_lower_fixint_0 (0x4773b90 Component::Normal tag 9->8)
+  elf_mutant 0x4773c73 KILLED by a16_rmp_lower_fixint_0 (0x4773b90 extension dot '.' -> '-')
+  elf_mutant 0x4773c7d KILLED by a13_json_dotfile_rmp (0x4773b90 dotfile leading-dot skip je->jne)
+  elf_mutant 0x4773c90 KILLED by a16_rmp_lower_fixint_0 (0x4773b90 rmp ext len mov ecx,3->2)
+  elf_mutant 0x4773c9c KILLED by a04_json_default_100 (0x4773b90 eq_ignore_ascii_case je->jne)
+  elf_mutant 0x4773cda KILLED by a16_rmp_lower_fixint_0 (0x4773b90 rmp fixmap len 1->2)
+  elf_mutant 0x4773cf7 KILLED by a16_rmp_lower_fixint_0 (0x4773b90 rmp named-field key skip je->jne)
+  elf_mutant 0x4773d04 KILLED by a16_rmp_lower_fixint_0 (0x4773b90 rmp key len 27->26)
+  elf_mutant 0x4773d88 KILLED by a02_near_dev_null_byte8_diff (0x4773b90 pretty JSON indent len 2->1)
+  elf_mutant 0x4773dd5 KILLED by a02_near_dev_null_byte8_diff (0x4773b90 ensure_dirs err branch jne->je)
+  elf_mutant 0x7e1447 KILLED by d07_basic_named_no_rotation_no_flush (rodata WriterDelay key 'n'->'m')
+  elf_mutant 0x7e1448 KILLED by d07_basic_named_no_rotation_no_flush (rodata WriterDelay key 'total'->'Total')
+  elf_mutant 0x7e144d KILLED by d07_basic_named_no_rotation_no_flush (rodata WriterDelay key 'max'->'Max')
+  elf_mutant 0x4659e5 KILLED by a16_rmp_lower_fixint_0 (rodata ext literal 'rmp'->'smp')
+  elf_mutant 0x7e1c4f KILLED by a02_near_dev_null_byte8_diff (rodata AlertConfig key 'bucket...'->'Bucket...')
+rust_mutants: 17/17 KILLED (rc=101, test result: FAILED.)
+  rust_mutant drain_skip_tick_when_empty KILLED
+  rust_mutant drain_ignore_due_flag KILLED
+  rust_mutant drain_reuse_first_now KILLED
+  rust_mutant drain_clone_instead_of_take KILLED
+  rust_mutant report_collect_map_regression KILLED
+  rust_mutant report_field_name_n KILLED
+  rust_mutant report_field_name_total KILLED
+  rust_mutant report_field_name_max KILLED
+  rust_mutant report_swap_total_and_max KILLED
+  rust_mutant rwlock_caller_slash_not_replaced KILLED
+  rust_mutant rwlock_collapse_keep_first KILLED
+  rust_mutant savep_skip_dev_null_disabled KILLED
+  rust_mutant savep_case_sensitive_rmp KILLED
+  rust_mutant savep_rmp_unnamed_vec KILLED
+  rust_mutant savep_compact_json_instead_of_pretty KILLED
+  rust_mutant savep_rmp_error_prefix_dropped KILLED
+  rust_mutant savep_json_error_prefix_dropped KILLED
+STATUS: PASS

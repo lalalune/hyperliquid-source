@@ -29,7 +29,7 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 CORE = ("foundation", "rust-core")
 # Probes whose direct callees are opaque stand-ins (their bodies are not #115 code).
-STANDIN_CALLEES = {"a280", "b280", "c297", "d113", "e338", "g438", "i419", "i419b"}
+STANDIN_CALLEES = {"a280", "b280", "c297", "d113", "e338", "g438", "i419", "i419b", "m788", "k1058", "y913"}
 # (key, mangled-name regex, size, (component, dependency), label, addresses)
 SPEC = [
     ("g94", r"^_ZN4core3ptr\d+drop_in_place\$LT\$core\.\.array\.\.Guard\$LT\$alloc\.\.vec\.\.Vec\$LT\$\$u5b\$u64", 94, CORE,
@@ -59,7 +59,17 @@ SPEC = [
     ("i419b", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.i419\.\.S\$GT\$", 419,
      ("node-runtime", None), "drop_in_place of a struct holding a Vec-or-BTreeMap enum and two Vecs (layout stand-in)",
      (0x5637fd0,)),
+    ("m788", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.m788\.\.f\.\.\$u7b\$\$u7b\$closure", 788, CORE,
+     "core drop_in_place of an async fn future with one suspend point (eight params, their copies, two Box<X>, an Option<BTreeMap>; layout stand-in)",
+     (0x2a9f4a0,)),
+    ("k1058", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.k1058\.\.f\.\.\$u7b\$\$u7b\$closure", 1058,
+     ("node-runtime", None), "drop_in_place of an async fn future with two suspend points (a boxed future, then an inner async fn; 13 saved locals promoted to the prefix, 17 drop flags; layout stand-in)",
+     (0x2ac67f0, 0x2ca8ff0)),
+    ("y913", r"^_ZN4core3ptr\d+drop_in_place\$LT\$probes\.\.y913\.\.y\.\.\$u7b\$\$u7b\$closure", 913,
+     ("node-runtime", None), "drop_in_place of an async fn future with three suspend points (two nested spawn-and-join futures, a future owning both Arc copies; layout stand-in)",
+     (0x2a973a0,)),
 ]
+
 
 
 def need(ok, msg):

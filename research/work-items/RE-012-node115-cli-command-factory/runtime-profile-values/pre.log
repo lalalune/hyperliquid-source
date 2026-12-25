@@ -1,0 +1,53 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+70b614a9afb6c95c90f7c95f3f70d9096218b84b1b46c2604b8ee3b7a76ba41c  src/node-runtime/Cargo.lock
+c65b5a67370080bf178fc100ba3c5647197a09995041943ce8c85be691192fc1  src/node-runtime/src/cli.rs
+0ce16b43cd10a151f87f012203743b52a11d6087e977c2860b33522680fec2d9  src/node-runtime/tests/profile_occurrences.rs
+     Running tests/child_scope.rs (work/runtime/debug/deps/child_scope-90750ac29a914a79)
+
+running 2 tests
+test action_dispatch_receives_only_the_action_record ... ok
+test snapshot_switches_are_local_and_counted_by_name ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/profile_occurrences.rs (work/runtime/debug/deps/profile_occurrences-dcf52f35ece1d497)
+
+running 2 tests
+test callbacks_visit_all_values_before_the_duplicate_check ... commission-bps invalid=0 expected=invalid u64 got=failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+commission-bps invalid=1 expected=invalid u64 got=failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+commission-bps invalid=2 expected=invalid u64 got=failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+commission-bps invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--commission-bps' was provided more than once, but cannot be used multiple times
+disable-delegations invalid=0 expected=invalid bool got=failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+disable-delegations invalid=1 expected=invalid bool got=failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+disable-delegations invalid=2 expected=invalid bool got=failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+disable-delegations invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--disable-delegations' was provided more than once, but cannot be used multiple times
+node-ip invalid=0 expected=NodeIpParseError got=failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+node-ip invalid=1 expected=NodeIpParseError got=failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+node-ip invalid=2 expected=NodeIpParseError got=failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+node-ip invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--node-ip' was provided more than once, but cannot be used multiple times
+signer invalid=0 expected=invalid address got=failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+signer invalid=1 expected=invalid address got=failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+signer invalid=2 expected=invalid address got=failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+signer invalid=3 expected=more than once got=failed to parse hl-node args: The argument '--signer' was provided more than once, but cannot be used multiple times
+
+thread 'callbacks_visit_all_values_before_the_duplicate_check' (114894) panicked at tests/profile_occurrences.rs:49:5:
+assertion `left == right` failed
+  left: 12
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test scan_errors_precede_callbacks_and_first_bad_value_wins ...
+thread 'scan_errors_precede_callbacks_and_first_bad_value_wins' (114895) panicked at tests/profile_occurrences.rs:68:5:
+assertion failed: parse_args(&args[..5]).unwrap_err().to_string().ends_with(": x")
+FAILED
+
+failures:
+
+failures:
+    callbacks_visit_all_values_before_the_duplicate_check
+    scan_errors_precede_callbacks_and_first_bad_value_wins
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test profile_occurrences`

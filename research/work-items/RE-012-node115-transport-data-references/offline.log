@@ -1,0 +1,46 @@
+$ git rev-parse --short HEAD
+fd27d668f3
+$ python3 research/work-items/RE-012-node115-transport-data-references/data_refs.py
+group	targets	covered
+.data	25	0
+.data.rel.ro	51	14
+.data.rel.ro location	131	108
+.rodata	254	59
+total	461	181
+consumer windows	237	
+location crate net_utils	37	
+location crate vendored tokio	21	
+location crate vendored lz4_flex	20	
+location crate base	16	
+location crate sysroot	15	
+location crate vendored serde_json	11	
+location crate vendored rmp-serde	8	
+location crate z_forks	2	
+location crate vendored serde_core	1	
+$ python3 research/work-items/RE-012-node115-transport-data-references/data_refs.py --check
+check OK
+$ awk -F'\t' 'NR>1 && $4!="" {print $2"\t"$5}' research/work-items/RE-012-node115-transport-data-references/references.tsv | sort | uniq -c
+      1 .data.rel.ro	bridge/vendored-crates
+     16 .data.rel.ro	foundation
+      1 .data.rel.ro	foundation/rust-alloc
+      2 .data.rel.ro	foundation/rust-core
+      8 .data.rel.ro	foundation/rust-std
+     44 .data.rel.ro	foundation/vendored-crates
+      1 .data.rel.ro	serialization
+      1 .data.rel.ro	serialization/rust-core
+      2 .data.rel.ro	storage/rust-std
+     37 .data.rel.ro	transport
+      6 .data.rel.ro	transport/rust-core
+      3 .data.rel.ro	transport/rust-std
+      6 .rodata	foundation/native-libraries
+      2 .rodata	foundation/rust-alloc
+      1 .rodata	foundation/rust-core
+     10 .rodata	foundation/vendored-crates
+      4 .rodata	serialization
+      6 .rodata	serialization/rust-core
+     27 .rodata	transport
+      3 .rodata	vaults
+$ awk -F'\t' 'NR>1 && $4=="" {print $2}' research/work-items/RE-012-node115-transport-data-references/references.tsv | sort | uniq -c
+     25 .data
+     60 .data.rel.ro
+    195 .rodata

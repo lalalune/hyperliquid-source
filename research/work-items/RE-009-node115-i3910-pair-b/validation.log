@@ -1,0 +1,44 @@
+$ git rev-parse HEAD
+83bb201e3d9b90e3a98fbcd76d7cc39c9759cc40
+$ uname -sm
+Linux x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ objdump --version
+GNU objdump (GNU Binutils) 2.47
+$ python3 -V
+Python 3.14.10
+$ nm -S -C work/i3910-pair-b/thin/probe | grep Swap
+0000000000020d60 00000000000000bb t core::ptr::drop_in_place<snapshot_drops::Swap200>
+0000000000020e20 00000000000000bb t core::ptr::drop_in_place<snapshot_drops::Swap208>
+$ python3 -B research/work-items/RE-009-node115-i3910-pair-b/verify.py
+RE-009-node115-i3910-pair-b artifacts/node/115/hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+build 1 CGU 0/1 ad14ddb432c020f20b5766943915bfe3f1dd94ff98ad73a2c83a631a5889dc1c d6e81840d89b87bc37b65449333006f3411c78eee675c9d8e2d75c492379b2b0
+build 2 CGU 0/1 ad14ddb432c020f20b5766943915bfe3f1dd94ff98ad73a2c83a631a5889dc1c d6e81840d89b87bc37b65449333006f3411c78eee675c9d8e2d75c492379b2b0
+lsda {'raw_equal': 260, 'placed_equal': 260, 'bytes': 260}
+frame {'raw_equal': 433, 'placed_equal': 488, 'bytes': 488}
+cie {'raw_equal': 28, 'placed_equal': 32, 'bytes': 32}
+text {'raw_equal': 2317, 'placed_equal': 2605, 'bytes': 2605}
+rows 35 edges 75 low-bit controls 3385
+rejected
+  wrong compiler LSDA symbol
+  alter action filter
+  move pad inside instruction
+  truncate row stream
+  redirect to identical sibling LSDA
+  change personality addend
+PASS records.json 06c358ca684079d0ed7d248a66d197d12a7fd9eaeeea08e54f0be442bb32b59d
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ git rev-parse HEAD
+ba795cb0008e1b81050d2b19c43dc3b44dfcd76b
+$ git diff --exit-code 83bb201e3d9b90e3a98fbcd76d7cc39c9759cc40 ba795cb0008e1b81050d2b19c43dc3b44dfcd76b -- research/work-items/RE-009-i3910-storage-snapshot-drops-wave2 research/byte-windows/fp-storage.json research/byte-windows/storage-a-snapshot-vectors.json
+PASS unchanged Rust packet and registry shards at local main

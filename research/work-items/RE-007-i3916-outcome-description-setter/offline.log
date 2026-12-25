@@ -1,0 +1,200 @@
+RE-007-i3916-outcome-description-setter a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+clean cargo +1.95.0 build --release --offline --locked
+rejected outcome_description_setter opcode +0 - difference outside relocation fields: ['0x0', '0xbb', '0xbc', '0xbd', '0xbe', '0xbf', '0xc0', '0xc1', '0xc2', '0xc3']
+rejected outcome_description_setter target +100 - difference outside relocation fields: ['0x64', '0xbb', '0xbc', '0xbd', '0xbe', '0xbf', '0xc0', '0xc1', '0xc2', '0xc3']
+rejected outcome_description_setter target end - difference outside relocation fields: ['0xbb', '0xbc', '0xbd', '0xbe', '0xbf', '0xc0', '0xc1', '0xc2', '0xc3', '0x14a']
+rejected outcome_description_setter short - extent
+rejected outcome_description_setter placed - unplaced field at +92
+rejected outcome_description_setter missing relocation - difference outside relocation fields: ['0x5c', '0x5d', '0x5e', '0xbb', '0xbc', '0xbd', '0xbe', '0xbf', '0xc0', '0xc1', '0xc2', '0xc3']
+rejected outcome_description_setter other callee - call at +92
+rejected outcome_description_setter other GOT symbol - GOT slot 64df4a0
+rejected outcome_description_setter other line - location fields at +283
+rejected outcome_description_setter other file - location file at +283
+outcome_description_setter object 4157415641554154534883ec104989ce4889fb48895424084c8bbea00000004d85ff0f849e0000004983ff0175154c8bae98000000493b95980000007456e9830000004c8da690000000488bbec80000004989f5488bb6d0000000e800000000488d5424084c89e74889c6e800000000a80174524c39fa0f839b0000004d8bad980000004d85ed743d488d049248c1e0054901c54d8b3e4d8b66084d8b76104981feb90b000072394d85ff740e4c89e74c89fe31d2ff150000000066c70358014c897318eb4166c7035501498b364885f67434498b7e0831d2ff1500000000eb26498b75584885f6740c498b7d6031d2ff15000000004d897d584d8965604d89756866c703a2014889d84883c4105b415c415d415e415fc3488d05000000004889d74c89fe4889c2ff15000000000f0b4889c3498b364885f6740c498b7e0831d2ff15000000004889dfe800000000
+outcome_description_setter target 4157415641554154534883ec104989ce4889fb48895424084c8bbea00000004d85ff0f849e0000004983ff0175154c8bae98000000493b95980000007456e9830000004c8da690000000488bbec80000004989f5488bb6d0000000e850e9b000488d5424084c89e74889c6e800992c00a80174524c39fa0f839b0000004d8bad980000004d85ed743d488d049248c1e0054901c54d8b3e4d8b66084d8b76104981feb90b000072394d85ff740e4c89e74c89fe31d2ff15d56a8d024c89731866c7035801eb4166c7035501498b364885f67434498b7e0831d2ff15b16a8d02eb26498b75584885f6740c498b7d6031d2ff159a6a8d024d897d584d8965604d89756866c703a2014889d84883c4105b415c415d415e415fc3488d0519b188024889d74c89fe4889c2ff15e26b8d020f0b4889c3498b364885f6740c498b7e0831d2ff15496a8d024889dfe8f17f7e02
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": [
+    {
+      "key": "outcome_description_setter",
+      "component": "risk",
+      "start": 62949648,
+      "end": 62949983,
+      "symbol": "set_outcome_description",
+      "source_sha256": "e1d3fbbe41821b5447ed8e1be4cb9baf6f556ddb5c3dfc686658189699aa68e2",
+      "target_body_sha256": "f61dc89cfae4ddb04a9e805e6cafdcbabedba79ebb81a58a5fdb0b3b957639fe",
+      "raw_equal": 293,
+      "non_relocation_equal": 290,
+      "differing_offsets": [
+        92,
+        93,
+        94,
+        109,
+        110,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        219,
+        220,
+        221,
+        222,
+        242,
+        243,
+        244,
+        245,
+        283,
+        284,
+        285,
+        286,
+        298,
+        299,
+        300,
+        301,
+        323,
+        324,
+        325,
+        326,
+        331,
+        332,
+        333,
+        334
+      ],
+      "callers": [],
+      "caller_fdes": [
+        [
+          46504288,
+          46512832
+        ],
+        [
+          89980560,
+          89989104
+        ],
+        [
+          89989104,
+          89997648
+        ]
+      ],
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 242,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 323,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 92,
+          "source": "<indexmap::map::IndexMap<u64, exch::Outcome>>::hash::<u64>",
+          "target": "direct call to FDE 47172c0..4717433"
+        },
+        {
+          "offset": 108,
+          "source": "<indexmap::map::core::IndexMapCore<u64, exch::Outcome>>::get_index_of::<u64>",
+          "target": "direct call to FDE 3ed2280..3ed2374"
+        },
+        {
+          "offset": 183,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 219,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 242,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 283,
+          "source": "loc:/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs",
+          "target": "Location 6493b48: /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs:820:30"
+        },
+        {
+          "offset": 298,
+          "source": "core::panicking::panic_bounds_check",
+          "target": "GOT 64df620 -> RELATIVE 1680cbf (FDE start)"
+        },
+        {
+          "offset": 323,
+          "source": "_rjem_sdallocx",
+          "target": "GOT 64df4a0 -> RELATIVE 635de30 (FDE start)"
+        },
+        {
+          "offset": 331,
+          "source": "_Unwind_Resume",
+          "target": "PLT stub 63f0a50 -> GOT 64ee178 JUMP_SLOT _Unwind_Resume"
+        }
+      ],
+      "data_hex": {
+        "283": "3900000000000000340300001e000000"
+      }
+    }
+  ]
+}
+outcome_description_setter: 293/335 raw equal, 290/299 outside 9 relocation fields (unmatched same-extent candidate)
+$ objdump -dw -Mintel --start-address=0x3c089cb --stop-address=0x3c089d4 artifacts/node/115/hl-node | tail -2
+ 3c089cb:	4c 89 73 18          	mov    QWORD PTR [rbx+0x18],r14
+ 3c089cf:	66 c7 03 58 01       	mov    WORD PTR [rbx],0x158

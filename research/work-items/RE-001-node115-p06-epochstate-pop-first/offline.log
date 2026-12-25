@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-001-node115-p06-epochstate-pop-first/build.sh $TMPDIR/pp
+16
+$ python3 -B research/work-items/RE-001-node115-p06-epochstate-pop-first/tools/packet.py research/work-items/RE-001-node115-p06-epochstate-pop-first --rebuild --objects $TMPDIR/pp/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-001-node115-p06-epochstate-pop-first/tools/packet.py research/work-items/RE-001-node115-p06-epochstate-pop-first --check
+    1 functions    681 bytes  foundation base/src/l1_map L1Map<BridgeEpoch, EpochState>::pop_first, staking epoch map: pop the first row (deque or btree pop_first), demote a tree below 32 rows through Vec<(u64, EpochState)>::from_iter [u64 key and EpochState layout stand-ins]
+check: 1 functions, 681 bytes, 660 raw-equal, 0 differences outside 6 relocation fields
+operands: {'registered': 4, 'equal': 2} ; controls: 38 one-bit changes and 1 one-byte shifts rejected
+superseded: 0 partial windows removed from the registry; 0 prior candidate bodies re-read, each still differs outside the new relocation fields
+$ python3 -c (relocation outcomes from records.json)
+registered callee _RNvMs7_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_13OccupiedEntryyNtC; destination 0x3711fc0 is registered window node115-rsc-3711fc0; the probe's own callee compiles to a different body: callee _RNvMs7_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_13OccupiedEntryyNtC: length 267 vs 270
+registered callee _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTyNtCs32gj3y4fnmh_4main10EpochS; destination 0x3ddb0e0 is registered window p06-epochstate-collect-3ddb0e0; the probe's own callee compiles to a different body: callee _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTyNtCs32gj3y4fnmh_4main10EpochS: length 690 vs 695
+registered callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyNtCs32gj3y4fnmh_4mai; destination 0x3932f00 is registered window node115-alt-decode3-3932f00; the probe's own callee compiles to a different body: callee _RNvXNtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB2_8BTreeMapyNtCs32gj3y4fnmh_4mai: length 205 vs 194
+registered callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionTyNtCs32gj3y4fnmh_4main; destination 0x3cef770 is registered window node115-p06-stptr-3cef770; the probe's own callee compiles to a different body: callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_6option6OptionTyNtCs32gj3y4fnmh_4main: length 244 vs 250
+equal plt _Unwind_Resume
+equal callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+$ python3 research/work-items/RE-001-node115-p06-epochstate-pop-first/tools/xrefs.py 0x3ceb2f0
+R_X86_64_RELATIVE slots with addend 0x3ceb2f0: []
+call [rip+disp32] sites through those slots: []
+rel32 call/jmp sites to 0x3ceb2f0: [('0x36cb055', 'call')]

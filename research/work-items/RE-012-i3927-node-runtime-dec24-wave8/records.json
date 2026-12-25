@@ -1,0 +1,245 @@
+{
+ "work_item": "RE-012-i3927-node-runtime-dec24-wave8",
+ "issue": 3927,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustflags": "-Clink-arg=-Wl,--unresolved-symbols=ignore-all -Clink-arg=-Wl,--emit-relocs -Clink-arg=-Wl,--no-relax",
+ "bodies_sha256": "55ac6462c8ab3a857b5096627cdc60bb5d0cd428d56515d605199d03f86e1e55",
+ "records": [
+  {
+   "id": "node115-nr-dec24-w8-5b74af0",
+   "key": "rows",
+   "label": "alloc Vec::from_iter over the rows of a small-or-large map filtered by a one-byte field (layout stand-in) (0x5b74af0)",
+   "component": "node-runtime",
+   "dependency": "rust-alloc",
+   "start": 95898352,
+   "end": 95898762,
+   "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iterE",
+   "source_offset": 0,
+   "length": 410,
+   "source_body_sha256": "f9d4921d9e05b9d39c81dd8f2746dfd989bc9835ea92b6ee3fc9634b43adb5be",
+   "target_body_sha256": "f0895cca6e8304861862a3502001a762d4a2bbeb6f36783cf4d1b3b297b8121f",
+   "raw_equal_bytes": 386,
+   "relocation_bytes": 28,
+   "relocations": [
+    {
+     "offset": 36,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 78,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 196,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 259,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 366,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 398,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 406,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 36,
+     "symbol": "_ZN105_$LT$node_runtime_dec24_wave8..IterMut$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "4e1a100"
+    },
+    {
+     "offset": 78,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 196,
+     "symbol": "_ZN105_$LT$node_runtime_dec24_wave8..IterMut$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "4e1a100"
+    },
+    {
+     "offset": 259,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "destination": "5963a10"
+    },
+    {
+     "offset": 366,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 398,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 406,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    }
+   ]
+  },
+  {
+   "id": "node115-nr-dec24-w8-5acc1a0",
+   "key": "keys",
+   "label": "alloc Vec::from_iter over the 20-byte keys of a small-or-large map that are not in a B-tree set (layout stand-in) (0x5acc1a0)",
+   "component": "node-runtime",
+   "dependency": "rust-alloc",
+   "start": 95207840,
+   "end": 95208303,
+   "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iterE",
+   "source_offset": 410,
+   "length": 463,
+   "source_body_sha256": "fc905c0b486f33be07d46f057283752d8465cc79c915467e2b7e9f37188d78f9",
+   "target_body_sha256": "1f64985073a6723a5ee0624a3867f932383cf2a6f98129e111f3a38a61a1af6d",
+   "raw_equal_bytes": 439,
+   "relocation_bytes": 28,
+   "relocations": [
+    {
+     "offset": 33,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 81,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 270,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 327,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 418,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 451,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 459,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 33,
+     "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_foldE",
+     "destination": "54403d0"
+    },
+    {
+     "offset": 81,
+     "symbol": "_rjem_malloc",
+     "destination": "6355830"
+    },
+    {
+     "offset": 270,
+     "symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_foldE",
+     "destination": "54403d0"
+    },
+    {
+     "offset": 327,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handleE",
+     "destination": "5963a10"
+    },
+    {
+     "offset": 418,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "141e264"
+    },
+    {
+     "offset": 451,
+     "symbol": "_rjem_sdallocx",
+     "destination": "635de30"
+    },
+    {
+     "offset": 459,
+     "symbol": "_Unwind_Resume",
+     "destination": "63f0a50"
+    }
+   ]
+  },
+  {
+   "id": "node115-nr-dec24-w8-54403d0",
+   "key": "find",
+   "label": "core Map::try_fold that finds the next 20-byte map key not in a B-tree set (layout stand-in) (0x54403d0)",
+   "component": "node-runtime",
+   "dependency": "rust-core",
+   "start": 88343504,
+   "end": 88343942,
+   "compiled_symbol": "_ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_foldE",
+   "source_offset": 873,
+   "length": 438,
+   "source_body_sha256": "7185e47a680ab5bc425b2c84cf76dbee30ff4a0186e6bad0516f83ea9c466ca7",
+   "target_body_sha256": "d63a10f85b4913b030001b30d252efb3e22a89a7e2daa4acf71b547842dbd8a9",
+   "raw_equal_bytes": 430,
+   "relocation_bytes": 8,
+   "relocations": [
+    {
+     "offset": 51,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 164,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 51,
+     "symbol": "memcmp",
+     "destination": "64dfb50"
+    },
+    {
+     "offset": 164,
+     "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4nextE",
+     "destination": "5135060"
+    }
+   ]
+  }
+ ]
+}

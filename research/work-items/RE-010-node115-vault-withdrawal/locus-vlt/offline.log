@@ -1,0 +1,175 @@
+f6fb368c987fe2aa512024761558cab777ccf4b0
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+4258cc02061af8c3c670b6e5dd3a31cfc25b43deccdc330bcf36198495918df8  research/work-items/RE-010-node115-vault-withdrawal/lockup-wire/replay.py
+c7a2fc3cf3e4e4a4954c4c55989ee195540f44c20bb4cd4ed5ed527e943e607b  research/work-items/RE-010-node115-vault-withdrawal/vault-rows/readback.py
+cae3ffdd105df8e528cfbb9f46207c07992188a86887536701ad6fb603d1b4d7  research/work-items/RE-010-node115-vault-withdrawal/vault-rows/records.tsv
+7914d92b477b3893a92034ca7d8962e61a87bbd2dca47f54c1f71c887e873dd4  src/node115-abci/Cargo.lock
+6683b2a7b8dcd61dca4c0af723ad6a32747eea10527dcd0dc2ba11b4d9926fb1  src/node115-abci/src/state/state_vaults.rs
+50d05f2073ec7b7e2428813f545165960dbf3d4a8f09febc1a408132b90b65ae  src/node115-abci/src/state/state_maps.rs
+ce77df8ca43cd4b3ee85e713c8e3f78e623907d7eecdb1f28ad5f54398586eb0  src/node115-abci/src/state/state_file.rs
+e567841a7859f44644f5bc1fe8541476fdc4a18d3e74adad7066c55b61018f49  src/node115-abci/tests/locus_vaults.rs
+Locus field return and collection dispatch
+ 1ac9183:	48 8d bc 24 70 0c 00 00 	lea    rdi,[rsp+0xc70]
+ 1ac918b:	4c 89 fe             	mov    rsi,r15
+ 1ac918e:	e8 ed 97 ea ff       	call   1972980
+ 1ac9193:	8b b4 24 70 0c 00 00 	mov    esi,DWORD PTR [rsp+0xc70]
+ 1972ab5:	e8 d6 41 e4 00       	call   27b6c90
+ 1972b63:	e8 98 87 e6 00       	call   27db300
+ 27b6dc7:	e8 64 56 33 ff       	call   1aec430
+ 1afae12:	e8 19 16 ff ff       	call   1aec430
+ 2da9379:	f3 0f 6f 01          	movdqu xmm0,XMMWORD PTR [rcx]
+ 2da937d:	f3 0f 6f 89 d0 00 00 00 	movdqu xmm1,XMMWORD PTR [rcx+0xd0]
+ 2da9385:	66 0f 74 c8          	pcmpeqb xmm1,xmm0
+ 2da9389:	66 0f 6e 41 10       	movd   xmm0,DWORD PTR [rcx+0x10]
+ 2da938e:	66 0f 6e 91 e0 00 00 00 	movd   xmm2,DWORD PTR [rcx+0xe0]
+ 2da9396:	48 81 c1 d0 00 00 00 	add    rcx,0xd0
+ 2da939d:	66 0f 74 d0          	pcmpeqb xmm2,xmm0
+ 2da93a1:	66 0f db d1          	pand   xmm2,xmm1
+ 2da93a5:	66 0f d7 d2          	pmovmskb edx,xmm2
+ 2da93a9:	81 fa ff ff 00 00    	cmp    edx,0xffff
+ 2da93af:	75 bf                	jne    2da9370
+ 2da93ed:	49 83 fc 40          	cmp    r12,0x40
+ 2da93f1:	76 5a                	jbe    2da944d
+ 2da93f3:	49 69 cc d0 00 00 00 	imul   rcx,r12,0xd0
+ 2da94b1:	49 83 fc 15          	cmp    r12,0x15
+ 2da94b5:	73 1a                	jae    2da94d1
+ 2da94b7:	48 8d 4c 24 10       	lea    rcx,[rsp+0x10]
+ 2da94bc:	ba 01 00 00 00       	mov    edx,0x1
+ 2da94c1:	4c 89 f7             	mov    rdi,r14
+ 2da94c4:	4c 89 e6             	mov    rsi,r12
+ 2da94c7:	e8 34 f2 91 ff       	call   26c8700
+Before reader at f47858f9439ca243e424d85a3ae37a66eb945404
+error[E0432]: unresolved import `node115_abci::state::state_vaults::read_vault_lockups`
+ --> tests/locus_vaults.rs:6:5
+  |
+6 | use node115_abci::state::state_vaults::read_vault_lockups;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `read_vault_lockups` in `state::state_vaults`
+Control rebuilding map from inner vault_user
+running 2 tests
+test manually_supplied_state_must_bound_the_field ... ok
+test both_collection_encodings_preserve_keys_clocks_and_error_order ... FAILED
+
+failures:
+
+---- both_collection_encodings_preserve_keys_clocks_and_error_order stdout ----
+
+thread 'both_collection_encodings_preserve_keys_clocks_and_error_order' (868397) panicked at tests/locus_vaults.rs:81:17:
+assertion `left == right` failed
+  left: 1
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    both_collection_encodings_preserve_keys_clocks_and_error_order
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test locus_vaults`
+profile dev
+     Running tests/locus_vaults.rs
+test manually_supplied_state_must_bound_the_field ... ok
+test both_collection_encodings_preserve_keys_clocks_and_error_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/named_checkpoint.rs
+test both_layouts_have_the_same_named_envelope ... ok
+test compact_bad_tags_and_earlier_child_errors ... ok
+test stops_at_the_first_failing_child_even_after_partial_output ... ok
+test compact_values_are_independent_across_packed_bytes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_file.rs
+test absent_field_tables_match_the_115_site_counts ... ok
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test reader_names_match_writer_order ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test array_records_and_their_lengths ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/state_file_forms.rs
+test bin_records_are_byte_sequences ... ok
+test mutated_rows_are_refused ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_maps.rs
+test a_whole_state_file_yields_its_maps ... ok
+test earlier_fields_share_the_corrected_refusals ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/state_trackers.rs
+test a_whole_state_file_yields_its_trackers ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/state_vaults.rs
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_lockups.rs
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+profile release
+     Running tests/locus_vaults.rs
+test manually_supplied_state_must_bound_the_field ... ok
+test both_collection_encodings_preserve_keys_clocks_and_error_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/named_checkpoint.rs
+test both_layouts_have_the_same_named_envelope ... ok
+test compact_bad_tags_and_earlier_child_errors ... ok
+test stops_at_the_first_failing_child_even_after_partial_output ... ok
+test compact_values_are_independent_across_packed_bytes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_file.rs
+test aliases_unknown_keys_and_defaulted_fields ... ok
+test absent_field_tables_match_the_115_site_counts ... ok
+test duplicates_are_rejected_including_through_an_alias ... ok
+test array_records_and_their_lengths ... ok
+test depth_budget_is_the_decoder_budget ... ok
+test chain_and_values_of_any_shape_are_framed ... ok
+test fixture_splits_into_every_child_and_ignores_aux ... ok
+test reader_names_match_writer_order ... ok
+test root_errors_come_from_the_root_visitor ... ok
+test each_absent_locus_field_is_rejected_or_defaulted ... ok
+test the_first_rejected_field_in_field_order_is_reported ... ok
+test each_absent_exchange_field_is_rejected_or_defaulted ... ok
+test truncation_and_corruption_never_pass ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_file_forms.rs
+test mutated_rows_are_refused ... ok
+test bin_records_are_byte_sequences ... ok
+test values_that_are_not_records_fail_as_in_115 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_maps.rs
+test earlier_fields_share_the_corrected_refusals ... ok
+test a_whole_state_file_yields_its_maps ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_trackers.rs
+test a_whole_state_file_yields_its_trackers ... ok
+test a_changed_record_is_caught ... ok
+test every_record_matches_the_interpreted_reader ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/state_vaults.rs
+test writer_preserves_bits_before_reader_validation ... ok
+test field_matches_map_and_sequence_readers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vault_lockups.rs
+test invalid_duration_is_not_an_absent_field ... ok
+test lockup_inputs_survive_the_enclosing_record ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `node115-abci` (lib) generated 10 warnings (run `cargo clippy --fix --lib -p node115-abci -- --no-deps` to apply 5 suggestions)

@@ -1,0 +1,75 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "bindings": {
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_RINvNtCs[0-9A-Za-z]+_17state_value_reads4lock11owned_queryNtNtB4_5model5QueryNtBV_5ChainNtBV_7OutcomeEB4_(\\.llvm\\.\\d+)?$": "0x2a098b0",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_17state_value_reads5model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_17state_value_reads4lock5TimedTNtNtBL_5model7OutcomeINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29ec000",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_17state_value_reads5model7OutcomeEBK_(\\.llvm\\.\\d+)?$": "0x29e7280",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTNtNtCs[0-9A-Za-z]+_17state_value_reads5model7OutcomeINtNtB4_6option6OptiondEEEBL_(\\.llvm\\.\\d+)?$": "0x29e9de0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_17state_value_reads5model5QueryEBK_(\\.llvm\\.\\d+)?$": "0x29eba30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_17state_value_reads5model5texts(\\.llvm\\.\\d+)?$": "0x297bcb0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_17state_value_reads5model7StringsEBK_(\\.llvm\\.\\d+)?$": "0x29f2e20",
+  "^_RINvNtCs[0-9A-Za-z]+_17state_value_reads5model4infoNCNCNvNtB4_5reads9r_2a5642000EB4_(\\.llvm\\.\\d+)?$": "0x2b7d0a0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_17state_value_reads4lock5TimedTINtNtCs[0-9A-Za-z]+_5alloc5boxed3BoxNtNtBL_5model4InfoEINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29e5210",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc5boxed3BoxNtNtCs[0-9A-Za-z]+_17state_value_reads5model4InfoEEB1j_(\\.llvm\\.\\d+)?$": "0x29f2690",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_17state_value_reads5model4InfoEBK_(\\.llvm\\.\\d+)?$": "0x29ee570",
+  "^_ZN7sampler14auction_status17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2f055b0",
+  "^_RNvNtCs[0-9A-Za-z]+_17state_value_reads5model6encode(\\.llvm\\.\\d+)?$": "0x58610b0",
+  "^_RNvNtCs[0-9A-Za-z]+_17state_value_reads5model4push(\\.llvm\\.\\d+)?$": "0x57e77f0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30"
+ },
+ "cases": [
+  {
+   "address": "0x2a4dc20",
+   "symbol": "^_RNCINvM.*r_2a4dc20",
+   "component": "info-api",
+   "label": "profiled read closure: simulation query by value (0x2a098b0)",
+   "build": "main"
+  },
+  {
+   "address": "0x2a52620",
+   "symbol": "^_RNCINvM.*r_2a52620",
+   "component": "info-api",
+   "label": "profiled read closure: two-query text reply by name (0x297bcb0)",
+   "build": "main"
+  },
+  {
+   "address": "0x2a56420",
+   "symbol": "^_RNCINvM.*r_2a56420",
+   "component": "info-api",
+   "label": "profiled read closure: boxed 0x248-byte info of an optional user (0x2b7d0a0)",
+   "build": "main"
+  },
+  {
+   "address": "0x2a56b40",
+   "symbol": "^_RNCINvM.*r_2a56b40",
+   "component": "info-api",
+   "label": "profiled read closure: gas auction status of one deployment kind (0x2f055b0)",
+   "build": "main"
+  },
+  {
+   "address": "0x4fc92c0",
+   "symbol": "^_RNCINvM.*r_4fc92c0",
+   "component": "node-runtime",
+   "label": "profiled read closure: encode a frame and pass it to the links of an address (0x57e77f0)",
+   "build": "main"
+  }
+ ]
+}

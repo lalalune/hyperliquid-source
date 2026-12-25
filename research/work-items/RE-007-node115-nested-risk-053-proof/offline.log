@@ -1,0 +1,56 @@
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RELATIVE 0x64e95d8 -> FDE 0x448b800..0x448b967
+fold 0x3bebbaf ff1523da8f02
+unique sibling range candidate 0x7cf4cc
+peer 0x44a9765 488d35e422fe01 ff1531b70302
+l1/src/clearinghouse/position.rs 204 57 copies 1
+l1/src/qtys/impl_ntl.rs 70 1 copies 10
+RELATIVE 0x64e6dc0 -> FDE 0x3c43150..0x3c432f4
+RELATIVE 0x64e8ba8 -> FDE 0x38b54b0..0x38b55f3
+RELATIVE 0x64e9508 -> FDE 0x38b5300..0x38b54a9
+RELATIVE 0x64df830 -> FDE 0x1680c10..0x1680c29
+RELATIVE 0x64e4ea8 -> FDE 0x4524e40..0x4524fb1
+3c213f48e26c8936866bd89784a5d538f7566b8ae4e6a954981ee354403c08e5 research/work-items/RE-007-node115-position-summary/probe.rs
+25e82310261359993440519306466fa599af6a67ccb9157ce9a1193ce961bccf src/node115-margin-range/margin-leaf-b/src/lib.rs
+c2aaff638716fc4a88eb5b54e7bfdad80db6e5042fc81b0653615b98de077583 src/clearinghouse/src/position_summary.rs
+752bb291c5ed80e09afa0dc76c27bd7872ed2c4fdf6c638073de775802475739 src/clearinghouse/src/margin_tiers.rs
+dded0d5b13ab793f82b0d9e8cf8cb289cbbf20250250c1259a5f671481c72f45 src/clearinghouse/src/margin_user_state.rs
+480b7e2d5983cfc65ce2384b714a0d7f0c15323ee419a701efa2d3f67119d8a8 src/clearinghouse/src/margin_resolver.rs
+compiler text 4157415641554154534883ec204885d20f88120100004989d64989f44c0faf76100f80010100004889fb4d89f749f7df4d0f48fe0fb6c1488d0d00000000486314814801caffe2418b4c24044c89f848c1e820752a4489f831d2f7f141833c24017454e99e000000418b4c2404410fb6c039c80f42c84c89f848c1e82074d64c89f831d248f7f141833c24017429eb76418b5424384989e54c89ef4c89ceff15000000004c89ef4c89feff150000000041833c2401754f4d8b6424084c89f14c01e170714989ce4c8963204889432831c04d85f6490f4fc6b901000000eb29418b5424384989e54c89ef4c89ceff15000000004c89ef4c89feff150000000041833c240174b131c94c897308488943104c897b1848890b4889d84883c4205b415c415d415e415fc3488d3d00000000ff150000000048c1f93f48ba00000000000000804831ca4d01e6488d35000000004c0f40f231ff4989c5ff15000000004c89e8e960ffffff
+compiler table 0000000000000000000000000000000000000000
+text RELA 0x3a 2 .rodata._ZN5probe16position_summary7summary17h497b4a320535c07bE -4 0x7cf4cc
+text RELA 0xa0 9 _ZN5probe15margin_resolver7resolve17hecad678e1e6c30cdE -4 0x64e6dc0
+text RELA 0xac 9 _ZN5probe16position_summary11maintenance17h49ec5347e924203aE -4 0x64e8ba8
+text RELA 0xef 9 _ZN5probe15margin_resolver7resolve17hecad678e1e6c30cdE -4 0x64e6dc0
+text RELA 0xfb 9 _ZN5probe16position_summary8backstop17h3cbe28a03f098cfeE -4 0x64e9508
+text RELA 0x12b 2 .data.rel.ro..Lanon.cb714dec195d17b6609f726ad4c0ce64.45 -4 0x648be00
+text RELA 0x131 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -4 0x64df830
+text RELA 0x14c 2 .data.rel.ro..Lanon.cb714dec195d17b6609f726ad4c0ce64.44 -4 0x648ba50
+text RELA 0x15b 9 _ZN5probe16position_summary17report_saturation17h9b6192e5d4eb5502E -4 0x64e4ea8
+table RELA 0x0 2 .text._ZN5probe16position_summary7summary17h497b4a320535c07bE 0xb0 arm 0x448b8b0
+table RELA 0x4 2 .text._ZN5probe16position_summary7summary17h497b4a320535c07bE 0x4b arm 0x448b847
+table RELA 0x8 2 .text._ZN5probe16position_summary7summary17h497b4a320535c07bE 0x98 arm 0x448b890
+table RELA 0xc 2 .text._ZN5probe16position_summary7summary17h497b4a320535c07bE 0xeb arm 0x448b8df
+table RELA 0x10 2 .text._ZN5probe16position_summary7summary17h497b4a320535c07bE 0x78 arm 0x448b868
+text 28e48e2f74911cafdf7b586d07be0f397e428608f6283d6185fa112472f33b1d raw differences [58, 59, 60, 61, 160, 161, 162, 163, 172, 173, 174, 175, 239, 240, 241, 242, 251, 252, 253, 254, 299, 300, 302, 305, 306, 307, 308, 333, 335, 347, 348, 349, 350] placed differences 0
+table 23063d7dd5ae83c550711dcbe1c55baf8093b3681ed9b8e189840fad66c8fa35 raw differences [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] placed differences 0
+target table e4c3cb037bc3cb03c4c3cb0313c4cb039cc3cb03
+instructions 102 direct branches 13
+0x448b834 0fb6c1 movzx eax, cl
+0x448b837 488d0d8e3c34fc lea rcx, [rip - 0x3cbc372]
+0x448b83e 48631481 movsxd rdx, dword ptr [rcx + rax*4]
+0x448b842 4801ca add rdx, rcx
+0x448b845 ffe2 jmp rdx
+0x448b8df 418b542438 mov edx, dword ptr [r12 + 0x38]
+0x448b8e4 4989e5 mov r13, rsp
+0x448b8e7 4c89ef mov rdi, r13
+0x448b8ea 4c89ce mov rsi, r9
+0x448b8ed ff15cdb40502 call qword ptr [rip + 0x205b4cd]
+0x448b8f3 4c89ef mov rdi, r13
+0x448b8f6 4c89fe mov rsi, r15
+0x448b8f9 ff1509dc0502 call qword ptr [rip + 0x205dc09]
+leaf 5ea2f03724183fab2501f7608a167962b44a01fc8f5888e74c06dcb6dc0899d0 0x38b532d e89e2d4200 0x3cd80d0
+rejected swap modes 2/3 mismatch +0x8
+rejected backstop slot bit mismatch +0xfb
+rejected truncate caller extent

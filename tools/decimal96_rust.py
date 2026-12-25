@@ -57,6 +57,23 @@ def build(args):
     version = subprocess.check_output([str(args.rustc), '-vV'], text=True, timeout=30)
     native.need(version.startswith('rustc 1.95.0 '), 'this packet pins research compiler Rust1.95.0')
     before = {p.name: native.digest(p.read_bytes()) for p in (source, args.rustc, args.linker, Path(__file__))}
+    # Validate every mutation binding, including the secondary
+    # 'scale -= 1;' rewrite the ignore-scale-cap mutant also needs,
+    # before creating the must-be-new output directory. That rewrite
+    # was an unchecked replace inside the mutant loop: a drifted
+    # spelling silently left the decrement in place (the mutant then
+    # underflowed instead of comparing values), and extra occurrences
+    # were all rewritten, broadening the mutant unchecked.
+    text = source.read_text(encoding='utf-8-sig')
+    mutants_spec = [
+        ('truncate-high-limb', '(u128::from(hi) << 64)', '(u128::from(hi & 0) << 64)'),
+        ('negative-zero', 'coefficient: 0, flags: 0', 'coefficient: 0, flags'),
+        ('scale-zero-flags', 'Normalized { coefficient, flags };', 'Normalized { coefficient, flags: flags & 0x8000_0000 };'),
+        ('ignore-scale-cap', 'while scale > 0 && coefficient % 10 == 0 {', 'while coefficient % 10 == 0 {'),
+    ]
+    for name, old, new in mutants_spec:
+        native.need(text.count(old) == 1, 'ambiguous production mutant site')
+    native.need(text.count('scale -= 1;') == 1, 'ambiguous production mutant site')
     out = args.output
     out.mkdir(parents=True)
     inputs = b''.join(b'\t'.join(line.split(b'\t')[:4])+b'\n' for line in expected.splitlines())
@@ -108,14 +125,7 @@ def build(args):
     repeat = profile('optimized-repeat', source, 3)
     native.need(repeat['library_sha256'] == profiles[1]['library_sha256'], 'optimized own library differs on repeat')
     mutants = []
-    text = source.read_text(encoding='utf-8-sig')
-    for name, old, new in [
-        ('truncate-high-limb', '(u128::from(hi) << 64)', '(u128::from(hi & 0) << 64)'),
-        ('negative-zero', 'coefficient: 0, flags: 0', 'coefficient: 0, flags'),
-        ('scale-zero-flags', 'Normalized { coefficient, flags };', 'Normalized { coefficient, flags: flags & 0x8000_0000 };'),
-        ('ignore-scale-cap', 'while scale > 0 && coefficient % 10 == 0 {', 'while coefficient % 10 == 0 {'),
-    ]:
-        native.need(text.count(old) == 1, 'ambiguous production mutant site')
+    for name, old, new in mutants_spec:
         folder = out/('source-'+name)
         folder.mkdir()
         path = folder/'lib.rs'
@@ -123,7 +133,7 @@ def build(args):
         (folder/'target-vectors.tsv').write_bytes(expected)
         if name == 'ignore-scale-cap':
             # Incorrect cap mutant must still finish normally for value comparison.
-            path.write_text(path.read_text().replace('scale -= 1;', 'scale = scale.saturating_sub(1);'))
+            path.write_text(path.read_text().replace('scale -= 1;', 'scale = scale.saturating_sub(1);', 1))
         mutants.append(profile('mutant-'+name, path, 0, mutant=True))
     native.need(before == {p.name: native.digest(p.read_bytes()) for p in (source, args.rustc, args.linker, Path(__file__))}, 'build input changed')
     native.need(native.digest(args.binary.read_bytes()) == native.SHA, 'target input changed')

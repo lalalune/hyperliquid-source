@@ -63,6 +63,12 @@ def read(data, va, n):
     # unchecked, so a malformed operand could pin the wrong bytes.
     if type(data) is not bytes or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes data and int va/n')
+    # va/n are qword address/extent values: a negative n passed the
+    # mapping test (va + n shrinks) and returned b'' instead of
+    # refusing, and an extent ending past 2**64 wraps the qword end.
+    if not 0 <= va <= 0xffffffffffffffff or not 0 <= n <= 0xffffffffffffffff \
+            or va + n > 0x10000000000000000:
+        raise ValueError('read requires qword va/n extent')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -77,6 +83,10 @@ def require(condition, message):
         raise ValueError('requirement condition must be exact bool')
     if type(message) is not str:
         raise ValueError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('requirement message must be UTF-8 text') from None
     if not condition:
         raise ValueError(message)
 
@@ -97,6 +107,12 @@ def pin(body, rel, expected, message):
     # malformed label.
     if type(body) is not bytes or type(rel) is not int or type(expected) is not bytes or type(message) is not str:
         raise ValueError('pin requires exact bytes body/expected, int rel and str message')
+    # An empty expected pinned vacuously at any rel (even past the
+    # body), a negative rel sliced from the tail, and a blank label
+    # recorded no fact; the extent must lie inside the body.
+    if rel < 0 or not expected or rel + len(expected) > len(body) \
+            or not message.strip():
+        raise ValueError('pin requires in-bounds rel, non-empty expected and label')
     require(body[rel:rel + len(expected)] == expected,
             f'{message} changed')
 

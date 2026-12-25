@@ -1,0 +1,217 @@
++ cd /home/user/w/constants-p01/research/work-items/RE-015-node115-base-latency-observer-record
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ ./build.sh /home/user/tmp/constants-p01/obs
+warning: unexpected `cfg` condition value: `bench`
+   --> chrono/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unused import: `crate::opaque`
+ --> base/src/metrics.rs:1:5
+  |
+1 | use crate::opaque;
+  |     ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `name` and `extra` are never read
+   --> base/src/histogram.rs:106:5
+    |
+105 | pub struct Histogram {
+    |            --------- fields in this struct
+106 |     name: String,
+    |     ^^^^
+...
+116 |     extra: u64,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+/home/user/tmp/constants-p01/obs/target/release/hl
++ ./extract.py /home/user/tmp/constants-p01/obs/target/release/hl
+{"comparison_mode": "extent-mismatch", "end": "0x1548ba3", "frame": ["sub rsp,0x238", "sub rsp,0x218"], "matched": false, "mnemonic_lcs": 511, "node_instructions": 1172, "node_sha256": "ad0ddf28cea31d842b5fdd7b5c5847b8fa2be823f2dd54dbe818371be048bc81", "node_size": 5747, "operand_exact_lcs": 220, "ours_instructions": 971, "ours_sha256": "8d099b66d1ab2cc6dc61a3fbfc174fa5a9a408c45b1ce20c088672dfa39a8f7b", "ours_size": 4887, "ours_symbol": "base::histogram::Histogram::observe (probe-delta/base/src/histogram.rs, build.sh defaults)", "start": "0x1547530", "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"}
++ ./extract.py --check
+records reproduce
++ ./sweep.sh /home/user/tmp/constants-p01/obs
+warning: unexpected `cfg` condition value: `bench`
+   --> chrono/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unused import: `crate::opaque`
+ --> base/src/metrics.rs:1:5
+  |
+1 | use crate::opaque;
+  |     ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `name` and `extra` are never read
+   --> base/src/histogram.rs:94:5
+    |
+ 93 | pub struct Histogram {
+    |            --------- fields in this struct
+ 94 |     name: String,
+    |     ^^^^
+...
+104 |     extra: u64,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+== v4_baseline.rs
+{"ours_size": 5430, "ours_instructions": 1091, "mnemonic_lcs": 484, "operand_exact_lcs": 187, "frame": ["sub rsp,0x238", "sub rsp,0x218"]}
+warning: unexpected `cfg` condition value: `bench`
+   --> chrono/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unused import: `crate::opaque`
+ --> base/src/metrics.rs:1:5
+  |
+1 | use crate::opaque;
+  |     ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `name` and `extra` are never read
+   --> base/src/histogram.rs:94:5
+    |
+ 93 | pub struct Histogram {
+    |            --------- fields in this struct
+ 94 |     name: String,
+    |     ^^^^
+...
+104 |     extra: u64,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+== v5_drop_samples_early.rs
+{"ours_size": 5506, "ours_instructions": 1111, "mnemonic_lcs": 530, "operand_exact_lcs": 183, "frame": ["sub rsp,0x238", "sub rsp,0x218"]}
+warning: unexpected `cfg` condition value: `bench`
+   --> chrono/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unused import: `crate::opaque`
+ --> base/src/metrics.rs:1:5
+  |
+1 | use crate::opaque;
+  |     ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `name` and `extra` are never read
+   --> base/src/histogram.rs:106:5
+    |
+105 | pub struct Histogram {
+    |            --------- fields in this struct
+106 |     name: String,
+    |     ^^^^
+...
+116 |     extra: u64,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+== v6_nonneg_sums.rs
+{"ours_size": 5585, "ours_instructions": 1120, "mnemonic_lcs": 574, "operand_exact_lcs": 184, "frame": ["sub rsp,0x238", "sub rsp,0x208"]}
+warning: unexpected `cfg` condition value: `bench`
+   --> chrono/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unused import: `crate::opaque`
+ --> base/src/metrics.rs:1:5
+  |
+1 | use crate::opaque;
+  |     ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `name` and `extra` are never read
+   --> base/src/histogram.rs:106:5
+    |
+105 | pub struct Histogram {
+    |            --------- fields in this struct
+106 |     name: String,
+    |     ^^^^
+...
+116 |     extra: u64,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+== v7_saturating_get.rs
+{"ours_size": 5481, "ours_instructions": 1113, "mnemonic_lcs": 537, "operand_exact_lcs": 210, "frame": ["sub rsp,0x238", "sub rsp,0x208"]}
+warning: unexpected `cfg` condition value: `bench`
+   --> chrono/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unused import: `crate::opaque`
+ --> base/src/metrics.rs:1:5
+  |
+1 | use crate::opaque;
+  |     ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `name` and `extra` are never read
+   --> base/src/histogram.rs:106:5
+    |
+105 | pub struct Histogram {
+    |            --------- fields in this struct
+106 |     name: String,
+    |     ^^^^
+...
+116 |     extra: u64,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+== v8_saturating_scaled.rs
+{"ours_size": 5482, "ours_instructions": 1114, "mnemonic_lcs": 622, "operand_exact_lcs": 211, "frame": ["sub rsp,0x238", "sub rsp,0x208"]}
++ ./callers.py
+GOT slots holding 0x1547530: 0x64e1010
+direct calls: 0
+indirect calls through those slots: 68
+0x154953b 0x15ed5e9 0x15ed63a 0x2af7792 0x2bb38a6 0x2bdf803 0x2be0607 0x2be1055 0x2be1817 0x2be1da7 0x2be6b85 0x2be7997 0x2be8315 0x2c7242c 0x2c7290f 0x2c7e42b 0x422a558 0x422ab41 0x422c0de 0x422c6d8 0x422cea1 0x422d37b 0x422da38 0x422df1b 0x478079b 0x47858c4 0x4dff810 0x51c9b84 0x51c9c12 0x5483df9 0x5484519 0x548713c 0x548760f 0x548a27c 0x548a74f 0x548d9a6 0x548dbb6 0x54aa9bc 0x54ab41c 0x54abc6f 0x54ac1ff 0x54b156c 0x54b23df 0x54b37af 0x54b73dc 0x54b7e3c 0x54b860c 0x54b8b5c 0x54bdba9 0x54bea1c 0x54bfdbc 0x56176db 0x5617afb 0x5617f1b 0x561832b 0x5647b98 0x5648212 0x5648878 0x5648ea2 0x56494d8 0x564a290 0x57e765a 0x595dc04 0x5a34daf 0x5a6e8f8 0x5a6edbe 0x5b299ec 0x5b2a24c

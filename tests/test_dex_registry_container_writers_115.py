@@ -154,5 +154,42 @@ class HardcodedCopiesTests(unittest.TestCase):
                                  (cp['copy'], stage))
 
 
+
+class HeaderCountWidthTests(unittest.TestCase):
+    """m_header's count is a native u32; wider/non-exact counts must refuse
+    rather than mask into a truncated msgpack header.  Needs no binary."""
+
+    def test_out_of_width_counts_refused_without_writing(self):
+        class Count(int):
+            pass
+
+        for n in (True, Count(3), -1, 1 << 32, (1 << 32) + 5, 1 << 64, 3.0, '3', None):
+            vec, log = tool.Vec(64, b''), []
+            with self.assertRaises(tool.Reject, msg=repr(n)):
+                tool.m_header(vec, n, log)
+            self.assertEqual(bytes(vec.buf), b'', repr(n))
+            self.assertEqual(log, [], repr(n))
+
+    def test_u32_boundary_counts_still_write(self):
+        for n, expect in ((0, b'\x90'), (15, b'\x9f'), (16, b'\xdc\x00\x10'),
+                          (0xffff, b'\xdc\xff\xff'), (0x10000, b'\xdd\x00\x01\x00\x00'),
+                          (0xffffffff, b'\xdd\xff\xff\xff\xff')):
+            vec, log = tool.Vec(64, b''), []
+            tool.m_header(vec, n, log)
+            self.assertEqual(bytes(vec.buf), expect, hex(n))
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('MASK', lambda: tool.Rng(1)), ('HEAP_BASE', lambda: tool.Machine(None, set(), {}, {}, set())), ('NICHE', lambda: tool.state_tuple((0, 0, 0), 0)), ('COPIES', lambda: tool.derive_copies(None, {})), ('hashlib', lambda: tool.check_input(b'')), ('json', lambda: tool.build(b'', None))]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
 if __name__ == '__main__':
     unittest.main()

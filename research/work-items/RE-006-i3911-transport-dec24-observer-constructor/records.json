@@ -1,0 +1,270 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "--target",
+  "x86_64-unknown-linux-gnu"
+ ],
+ "rustflags": "-Csave-temps -Clinker=true",
+ "source_control_sizes": {
+  "date read in line": 927,
+  "timer built set": 884,
+  "capacity declared before totals": 909
+ },
+ "records": [
+  {
+   "role": "Latency observer constructor",
+   "start": 22318000,
+   "end": 22318909,
+   "source_offset": 0,
+   "source_size": 909,
+   "source_body_sha256": "47866d36cc30c942ce03bc7d7f254a293bd999571ff308099d0575a1c3ba5a72",
+   "target_body_sha256": "c3170fc950213862ae36e96ef5708fdde181ae700d2059620f390a0e12f3eb8b",
+   "relocations": [
+    {
+     "offset": 41,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono6offset3utc3Utc3now",
+     "width": 4,
+     "destination": 105777552
+    },
+    {
+     "offset": 80,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_5alloc7raw_vec12handle_error",
+     "width": 4,
+     "destination": 105772184
+    },
+    {
+     "offset": 111,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "width": 4,
+     "destination": 105772160
+    },
+    {
+     "offset": 138,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "width": 4,
+     "destination": 105772296
+    },
+    {
+     "offset": 165,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono6offset3utc3Utc3now",
+     "width": 4,
+     "destination": 105777552
+    },
+    {
+     "offset": 189,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6chrono5naive8datetime13NaiveDateTime18checked_add_offset",
+     "width": 4,
+     "destination": 105777848
+    },
+    {
+     "offset": 226,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "width": 4,
+     "destination": 105772296
+    },
+    {
+     "offset": 264,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN8observer5scale6factor",
+     "width": 4,
+     "destination": 105779208
+    },
+    {
+     "offset": 770,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon",
+     "width": 4,
+     "destination": 4610743
+    },
+    {
+     "offset": 777,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "width": 4,
+     "destination": 104841568
+    },
+    {
+     "offset": 788,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core6option13expect_failed",
+     "width": 4,
+     "destination": 105772912
+    },
+    {
+     "offset": 816,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr76drop_in_place$LT$core..option..Option$LT$observer..liner..DailyLiner$GT$$GT$",
+     "width": 4,
+     "destination": 22345616
+    },
+    {
+     "offset": 829,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr76drop_in_place$LT$core..option..Option$LT$observer..liner..DailyLiner$GT$$GT$",
+     "width": 4,
+     "destination": 22345616
+    },
+    {
+     "offset": 858,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "width": 4,
+     "destination": 105772192
+    },
+    {
+     "offset": 881,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr76drop_in_place$LT$core..option..Option$LT$observer..liner..DailyLiner$GT$$GT$",
+     "width": 4,
+     "destination": 22345616
+    },
+    {
+     "offset": 891,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr76drop_in_place$LT$core..option..Option$LT$observer..liner..DailyLiner$GT$$GT$",
+     "width": 4,
+     "destination": 22345616
+    },
+    {
+     "offset": 899,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "width": 4,
+     "destination": 104794704
+    },
+    {
+     "offset": 905,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "width": 4,
+     "destination": 105772224
+    }
+   ],
+   "literals": {
+    "770": "4c6f63616c2074696d65206f7574206f662072616e676520666f7220604e616976654461746554696d6560",
+    "777": "430200000e000000"
+   },
+   "comparison": {
+    "bytes": 909,
+    "raw_equal_bytes": 845,
+    "relocation_bytes": 72,
+    "non_relocation_bytes": 837,
+    "equal_non_relocation_bytes": 837,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     41,
+     42,
+     43,
+     44,
+     80,
+     81,
+     82,
+     83,
+     111,
+     112,
+     113,
+     114,
+     138,
+     139,
+     140,
+     141,
+     165,
+     166,
+     167,
+     168,
+     189,
+     190,
+     191,
+     192,
+     226,
+     227,
+     228,
+     229,
+     264,
+     265,
+     266,
+     267,
+     770,
+     771,
+     772,
+     773,
+     777,
+     778,
+     779,
+     780,
+     788,
+     789,
+     790,
+     791,
+     816,
+     817,
+     829,
+     830,
+     858,
+     859,
+     860,
+     861,
+     881,
+     882,
+     891,
+     892,
+     899,
+     900,
+     901,
+     902,
+     905,
+     906,
+     907,
+     908
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "unwind": {
+    "fde_hex": "5000000000000000000000008d0300000400000000410e10420e18420e20420e28420e30410e38470ea00683078c068d058e048f03860203a3020e38410e30420e28420e20420e18420e10410e08410ea0060000",
+    "lsda_hex": "ff9b390135004b00004b09e506005442000096012bc60600c101450000860206a406008c02f3030000ff0519c60600a70658870701ff060e00007f0000000000",
+    "target_fde_hex": "50000000a8280100008d4f008d03000004179812ff410e10420e18420e20420e28420e30410e38470ea00683078c068d058e048f03860203a3020e38410e30420e28420e20420e18420e10410e08410ea0060000"
+   }
+  }
+ ],
+ "source_sha256": {
+  "Cargo.lock": "5923ced803eeba3b7ca4d2dab1512a340afba172c541f3c52a1bfe15ea1ec033",
+  "Cargo.toml": "e7590c620e0475e9380c5df5400f054ae9307a805717dbba39212cca662234b7",
+  "main.rs": "c60b861fb393ce32cb23dbc5b92b13f1d0358d137d21c3f903a471030a986525",
+  "observer/Cargo.toml": "9274be4be22f1fec475ce3489b727cbd03292e0520b11d073e579e85c0d43577",
+  "observer/lib.rs": "f1f4e70b94cd1e4ad4e3e5ec94e0baef0b2aa301ca3694db12ec1e261fa99fbe",
+  "observer/liner.rs": "38ef2f133f1087461919af6406b8edae146de046cb98cabd7530859d85cf83ae",
+  "observer/scale.rs": "5416620faaf241b4835a4adb770cea38d2afe504a933fcccdaca8e02e234a986"
+ }
+}

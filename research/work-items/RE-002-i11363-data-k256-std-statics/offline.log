@@ -1,0 +1,8 @@
+# Command: python3 research/work-items/RE-002-i11363-data-k256-std-statics/verify.py
+VERIFIED .data statics: 5 objects, 34,141 B raw-equal, 1 R_X86_64_RELATIVE relocation(s)
+  control-1 flipped k256 static byte: rejected (compare_data failed)
+  control-2 dropped k256 relocation: rejected (Data window must record every dynamic relocation in its extent)
+  control-3 wrong k256 relocation addend: rejected (Data relocation differs from the authenticated .rela.dyn entry)
+# Toolchains:
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3

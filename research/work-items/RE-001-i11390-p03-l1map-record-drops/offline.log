@@ -1,0 +1,40 @@
+$ sh research/work-items/RE-001-i11390-p03-l1map-record-drops/rebuild.sh $TMPDIR/rd2
+rustc 1.95.0 (59807616e 2026-04-14)
+0
+    Finished `release` profile [optimized] target(s) in 49.37s
+verified 6 windows 1980 bytes 1830 raw-equal; 1812 one-bit changes rejected
+rebuild gives the same 6 bodies
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-record-drops/packet.py --verify
+verified 6 windows 1980 bytes 1830 raw-equal; 1812 one-bit changes rejected
+$ python3 -B research/work-items/RE-001-i11390-p03-l1map-record-drops/packet.py --write $TMPDIR/rd2/release/deps
+0x23038a0 266 raw 240 split 0 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x29 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x24444f0 function differs (922 bytes here, 938 in target)
+    0xcc _ZN4core3ptr120drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u6 0x2477960 function differs (849 bytes here, 845 in target)
+    0xe9 _rjem_sdallocx 0x635de30 got function not in build
+0x594d070 266 raw 242 split 0 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x29 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51dfbc0 function differs (922 bytes here, 938 in target)
+    0xcc _ZN4core3ptr120drop_in_place$LT$alloc..collections..btree..map..BTreeMap$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u6 0x524b280 function differs (849 bytes here, 845 in target)
+    0xe9 _rjem_sdallocx 0x635de30 got function not in build
+0x2301c00 362 raw 336 split 1 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x29 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x244be40 function differs (922 bytes here, 938 in target)
+    0xce _rjem_sdallocx 0x635de30 got function not in build
+    0x137 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x2447f90 function differs (922 bytes here, 938 in target)
+0x594bc90 362 raw 338 split 1 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x29 _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51e48d0 function differs (922 bytes here, 938 in target)
+    0xce _rjem_sdallocx 0x635de30 got function not in build
+    0x137 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51dc470 function differs (922 bytes here, 938 in target)
+0x23119a0 362 raw 336 split 1 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x2a _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x2450bb0 function differs (922 bytes here, 938 in target)
+    0xce _rjem_sdallocx 0x635de30 got function not in build
+    0x137 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x244c5a0 function differs (922 bytes here, 938 in target)
+0x5957790 362 raw 338 split 1 {'got function not in build': 2, 'function differs': 2, 'function equal': 1, 'plt': 1, 'got function equal': 1}
+    0x2a _rjem_sdallocx 0x635de30 got function not in build
+    0x97 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51e0e30 function differs (922 bytes here, 938 in target)
+    0xce _rjem_sdallocx 0x635de30 got function not in build
+    0x137 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next 0x51e3a10 function differs (922 bytes here, 938 in target)
+windows 6 bytes 1980 raw-equal 1830

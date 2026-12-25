@@ -1,0 +1,17 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-i11390-p01-hyper-conn-task-drop/build.sh OUT   (OUT=$TMPDIR/hcm/out)
+built codegen-units 16 objects 276
+$ ls OUT/cgu16/p13app-*.rcgu.o | wc -l
+276
+$ python3 -B research/work-items/RE-002-i11390-p01-hyper-conn-task-drop/pack.py OUT
+candidates at 2abe9d0: 1 with the Map drop symbol, 0 other bodies
+match 2abe9d0 10 B raw_equal 6 relocation fields 1 equal 0 differs 1 unverified 0
+  field {"offset": 5, "outcome": "differs", "detail": "callee core::ptr::drop_in_place<hyper::client::conn::ProtoClient<hyper_tls::stream::MaybeHttpsStr: length 584 vs 805", "symbol": "_ZN4core3ptr164drop_in_place$LT$hyper..client..conn..ProtoClient$LT$hyper_tls..stream..MaybeHttpsStream$LT$tokio..net..tcp.
+vtable {'referrers': ['0x64491a0'], 'drop': '0x2abe9d0', 'size': '0x1f8', 'align': '0x8', 'poll': '0x2b73060'}
+registered callee 0x2aa35a0 node115-hhinst-2aa35a0 registered poll 0x2b73060 node115-vc13-hconnmap-2b73060
+
+Negative result: fork-tls build of RE-002-node115-hyper-h2-instances (RE-002-i3929-p01-hyper-fork-client harness + buf-lines.patch + tls-only-probe.patch, hl_hf_probe codegen-units 14; the build whose ProtoClient drop equals node 0x2aa35a0)
+$ nm -S --defined-only FORKTLS/hl_hf_probe-*.o | grep 756drop_in_place.*Map.*MapErr.*conn..Connection | sort -u
+0000000000000322 _ZN4core3ptr756drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_future..MapErr$
+=> no 10-byte body: in that build the ProtoClient drop is inlined into the 0x322-byte Map drop; relmatch finds no candidate at 0x2abe9d0.

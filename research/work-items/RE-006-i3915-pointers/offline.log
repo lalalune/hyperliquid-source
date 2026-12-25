@@ -1,0 +1,251 @@
+RE-006 #3915 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static reads on source base 7f21f18d2f99514a8d8d5c84635931ecb883bada
+Linux 7.0.0-44-generic x86_64
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+P=research/work-items/RE-006-i3915-pointers
+WORK=work/pointers
+$ python3 -B $P/users.py > $P/users.tsv
+54 target addresses, 383 references, 229 distinct users
+selected user owners: Counter({'orderbook': 47, 'open': 4})
+$ rustfmt --edition 2021 --check $P/{common,multi,state/lib,wire/lib}.rs
+exit 0
+$ bash $P/build.sh $WORK/cleana
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+running 2 tests
+test tests::sequence_boundaries ... Slab empty sequence -> invalid length 0, expected struct Slab with 3 elements
+Book empty sequence -> invalid length 0, expected struct Book with 8 elements
+Level empty sequence -> invalid length 5, expected struct Level with 6 elements
+OrderCore empty sequence -> invalid length 7, expected struct OrderCore with 9 elements
+TwapState empty sequence -> invalid length 0, expected struct TwapState with 7 elements
+PerpData empty sequence -> invalid length 3, expected struct PerpData with 5 elements
+ok
+test tests::variants ... ["l", "limit", "m", "market", "T", "takeProfitMarket", "t", "takeProfitLimit", "S", "stopMarket", "s", "stopLimit", "closeForVaultWithdrawal", "v", "d", "spotDustConversion", "b", "borrowLendLiquidation", "twapSlice", "w", "trailingStopMarket", "z"] ["s", "p"]
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test tests::field_boundaries ... field 0 of 2 out of bounds = false
+field 1 of 2 out of bounds = false
+field 2 of 2 out of bounds = true
+field 18446744073709551615 of 2 out of bounds = true
+field 0 of 3 out of bounds = false
+field 2 of 3 out of bounds = false
+field 3 of 3 out of bounds = true
+field 18446744073709551615 of 3 out of bounds = true
+ok
+test tests::shared_fields ... Cancel / CancelByCloid ["cancels", "f"], TwapCancel ["a", "asset", "t", "twapId"], ModifyWire empty sequence -> invalid length 0, expected struct ModifyWire with 2 elements
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+860b1dfa8fa3a1b0a77948a4518f32c883ad8d81990ffb8c40921a1c2688360d  state.o
+2b293642c7f3b929c6882f8ed68d295a28332b6e4dc63c22e630608676081389  wire.o
+b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584  maps0.o
+01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7  maps1.o
+Existing dependency warnings (stderr summary)
+      2 warning: `chrono` (lib) generated 1 warning
+      2 warning: `fam_a_decode` (lib) generated 2 warnings (run `cargo fix --lib -p fam_a_decode` to apply 2 suggestions)
+      2 warning: `rmp` (lib) generated 1 warning
+      2 warning: struct `MarkerWriteError` is never constructed
+      2 warning: unexpected `cfg` condition value: `bench`
+      4 warning: unused variable: `b`
+$ bash $P/build.sh $WORK/cleanb
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+running 2 tests
+test tests::sequence_boundaries ... Slab empty sequence -> invalid length 0, expected struct Slab with 3 elements
+Book empty sequence -> invalid length 0, expected struct Book with 8 elements
+Level empty sequence -> invalid length 5, expected struct Level with 6 elements
+OrderCore empty sequence -> invalid length 7, expected struct OrderCore with 9 elements
+TwapState empty sequence -> invalid length 0, expected struct TwapState with 7 elements
+PerpData empty sequence -> invalid length 3, expected struct PerpData with 5 elements
+ok
+test tests::variants ... ["l", "limit", "m", "market", "T", "takeProfitMarket", "t", "takeProfitLimit", "S", "stopMarket", "s", "stopLimit", "closeForVaultWithdrawal", "v", "d", "spotDustConversion", "b", "borrowLendLiquidation", "twapSlice", "w", "trailingStopMarket", "z"] ["s", "p"]
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test tests::field_boundaries ... field 0 of 2 out of bounds = false
+field 1 of 2 out of bounds = false
+field 2 of 2 out of bounds = true
+field 18446744073709551615 of 2 out of bounds = true
+field 0 of 3 out of bounds = false
+field 2 of 3 out of bounds = false
+field 3 of 3 out of bounds = true
+field 18446744073709551615 of 3 out of bounds = true
+ok
+test tests::shared_fields ... Cancel / CancelByCloid ["cancels", "f"], TwapCancel ["a", "asset", "t", "twapId"], ModifyWire empty sequence -> invalid length 0, expected struct ModifyWire with 2 elements
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+860b1dfa8fa3a1b0a77948a4518f32c883ad8d81990ffb8c40921a1c2688360d  state.o
+2b293642c7f3b929c6882f8ed68d295a28332b6e4dc63c22e630608676081389  wire.o
+b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584  maps0.o
+01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7  maps1.o
+Existing dependency warnings (stderr summary)
+      2 warning: `chrono` (lib) generated 1 warning
+      2 warning: `fam_a_decode` (lib) generated 2 warnings (run `cargo fix --lib -p fam_a_decode` to apply 2 suggestions)
+      2 warning: `rmp` (lib) generated 1 warning
+      2 warning: struct `MarkerWriteError` is never constructed
+      2 warning: unexpected `cfg` condition value: `bench`
+      4 warning: unused variable: `b`
+$ for n in state wire maps0 maps1; do cmp "$WORK/cleana/$n.o" "$WORK/cleanb/$n.o"; done
+state.o identical
+wire.o identical
+maps0.o identical
+maps1.o identical
+$ python3 -B $P/compare.py --objects "$WORK/cleana" "$WORK/cleanb"
+RE-006 #3915 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+two builds agree {'state.o': '860b1dfa8fa3a1b0a77948a4518f32c883ad8d81990ffb8c40921a1c2688360d', 'wire.o': '2b293642c7f3b929c6882f8ed68d295a28332b6e4dc63c22e630608676081389', 'maps0.o': 'b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584', 'maps1.o': '01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7'}
+0x641ce88   8 B raw equal,  1 slots, RandomState::new KEYS LocalKey, use 0x1bc3696
+0x641ec70  16 B raw equal,  1 slots, Slab, use 0x18270c6
+0x641ecb0  16 B raw equal,  1 slots, Book, use 0x1827e1d
+0x641f060  16 B raw equal,  1 slots, TwapState, use 0x1843da5
+0x641f1d0  16 B raw equal,  1 slots, PerpData, use 0x18e190b
+0x641f960  32 B raw equal,  1 slots, std::collections::HashMap empty table, use 0x184faae
+0x6421df8  16 B raw equal,  1 slots, Level, use 0x1eb9774
+0x6421e58  16 B raw equal,  1 slots, OrderCore, use 0x1eb425a
+0x6422118  16 B raw equal,  1 slots, TwapState, use 0x1e9a0dc
+0x6422a30  32 B raw equal,  1 slots, std::collections::HashMap empty table, use 0x1e94e03
+0x642b0b8  16 B raw equal,  1 slots, ModifyWire, use 0x20beee5
+0x6432948  16 B raw equal,  1 slots, serde_derive numeric field bound (2), use 0x2010646
+0x6432968  32 B raw equal,  2 slots, OrderTypeWire, use 0x25cfb3c
+0x6432998 352 B raw equal, 22 slots, OrderDescription, use 0x25d032c
+0x6432af8  32 B raw equal,  2 slots, CancelAction / CancelByCloidAction, use 0x25d0894
+0x643e2d8  48 B raw equal,  3 slots, ModifyAction, use 0x286ab2c
+0x643edf8  32 B raw equal,  2 slots, TwapOrderAction, use 0x2877136
+0x6440008  32 B raw equal,  2 slots, RetracementWire, use 0x288a7d2
+0x6443960  64 B raw equal,  4 slots, TwapCancelAction, use 0x299d9ad
+0x6450d18  48 B raw equal,  3 slots, OrderAction, use 0x2d11fd0
+0x6450d48  16 B raw equal,  1 slots, serde_derive numeric field bound (3), use 0x20743da
+0x6450de8  32 B raw equal,  2 slots, BatchModifyAction, use 0x2d12c7a
+0x64624c8   8 B raw equal,  1 slots, RandomState::new KEYS LocalKey, use 0x316f606
+0x6464640  16 B raw equal,  1 slots, TwapState, use 0x2fca7e5
+0x6464f10  32 B raw equal,  1 slots, std::collections::HashMap empty table, use 0x2fd670e
+0x64685b8  48 B raw equal,  3 slots, OrderAction, use 0x3664390
+0x6475e50  16 B raw equal,  1 slots, serde_derive numeric field bound (2), use 0x39ff316
+0x6475e90  32 B raw equal,  2 slots, CancelAction / CancelByCloidAction, use 0x3bd2574
+0x6475eb0  48 B raw equal,  3 slots, ModifyAction, use 0x3bd275c
+0x6475fc0  32 B raw equal,  2 slots, TwapOrderAction, use 0x3bd6b76
+0x647d3d0  16 B raw equal,  1 slots, TwapState, use 0x3fe18f5
+0x6483cc8  32 B raw equal,  2 slots, BatchModifyAction, use 0x41fea3a
+0x648a798  32 B raw equal,  2 slots, OrderTypeWire, use 0x444defc
+0x648a978 352 B raw equal, 22 slots, OrderDescription, use 0x445077c
+0x6491f48  64 B raw equal,  4 slots, TwapCancelAction, use 0x468e1fd
+0x64929f8  32 B raw equal,  2 slots, CancelAction / CancelByCloidAction, use 0x46939a4
+0x6492b68  32 B raw equal,  2 slots, RetracementWire, use 0x4695672
+0x64978f0   8 B raw equal,  1 slots, RandomState::new KEYS LocalKey, use 0x49cd066
+0x6499a68  16 B raw equal,  1 slots, TwapState, use 0x481bd25
+0x649a358  32 B raw equal,  1 slots, std::collections::HashMap empty table, use 0x482731e
+0x64a1240  32 B raw equal,  2 slots, ReferenceOracleKey, use 0x50ba32d
+0x64a2be8  16 B raw equal,  1 slots, serde_derive numeric field bound (2), use 0x56c40d7
+0x64a2bf8  32 B raw equal,  2 slots, OrderTypeWire, use 0x5171e6c
+0x64a2d88  32 B raw equal,  2 slots, CancelAction / CancelByCloidAction, use 0x5172884
+0x64a2da8  48 B raw equal,  3 slots, ModifyAction, use 0x517298c
+0x64a3158  32 B raw equal,  2 slots, BatchModifyAction, use 0x517596a
+0x64a3268  32 B raw equal,  2 slots, RetracementWire, use 0x51767f2
+0x64a6d68  32 B raw equal,  2 slots, TwapOrderAction, use 0x5354966
+0x64a6fd8  64 B raw equal,  4 slots, TwapCancelAction, use 0x53576dd
+0x64b5bd0  48 B raw equal,  3 slots, OrderAction, use 0x58c4000
+0x64b5c00  16 B raw equal,  1 slots, serde_derive numeric field bound (3), use 0x56f9d3a
+totals {'objects': 51, 'raw_equal_bytes': 2136, 'slots': 131, 'rodata_extents': 111, 'rodata_distinct_bytes': 865, 'eligible_objects': 48, 'eligible_bytes': 2112, 'eligible_slots': 128, 'eligible_starts': 51, 'witness_starts': 54, 'fn_once_raw_equal': 135, 'fn_once_after_placement': 180, 'local_key_after_placement': 135}
+corruption rejected {'byte_flips': 2136, 'short_long_body': 102, 'addend_kind_missing': 393, 'fn_once_byte_flips': 180, 'fn_once_extent_tls_offset_and_peers': 12, 'referent_byte_flips': 1108, 'raw_identical_wrong_probe': 13, 'short_long_field_count': 56, 'slot_swap': 28}
+Live inventory excluding this shard: 206 addresses, 50 open, 50 in this study, 0 outside
+Live inventory including eligible rows: 203 covered. Unregistered: ['0x641ce88', '0x64624c8', '0x64978f0']
+action-wire 25 objects, 992 B
+orderbook 13 objects, 880 B
+risk 1 objects, 32 B
+rust-std 4 objects, 128 B
+vendored-crates 5 objects, 80 B
+64e63e8686c27b4cc12b5e0e39239ceae1953f6b5719285af9f0f4aa77cbec3f research/work-items/RE-006-i3915-pointers/probe.bin
+8577f9ed353bf7cb16cafa34113a0f7d2b4b5795e7166d5c8a92771dbe7796cf research/work-items/RE-006-i3915-pointers/records.json
+c107f8cb1bf68d16f5b854e090600fb89d4a76cf3dabcd7077b4ff81ae46cc6a research/data-windows/ob-pointers.json
+$ python3 -B $P/compare.py > "$WORK/replay.log"
+cmp replay after excluding the build-only object-hash line: identical
+
+Temporary catalogue reader check with only the proposed shard; no registry writes outside scratch.
+$ python3 -B - <<PY
+from pathlib import Path
+import json, os, sys, tempfile
+sys.path.insert(0,'tools')
+from byte_progress import load_coverage, digest
+
+packet = 'research/work-items/RE-006-i3915-pointers'
+shard = 'research/data-windows/ob-pointers.json'
+sources = [packet+'/records.json', packet+'/probe.bin']
+manifest = json.loads(Path('research/data-windows.json').read_bytes())
+registry = dict(schema_version=1, targets=manifest['targets'], windows=[], shards=[shard],
+                evidence_sha256={f:digest(Path(f).read_bytes()) for f in sources})
+components = json.loads(Path('research/components.json').read_bytes())['components']
+with tempfile.TemporaryDirectory(dir=os.environ['WORK']) as tmp:
+    root = Path(tmp)
+    for path in [*sources, shard, 'provenance/artifacts.json', 'artifacts/node/115/hl-node']:
+        dest = root / path
+        dest.parent.mkdir(exist_ok=True, parents=True)
+        os.link(path, dest)
+    path = 'research/data-windows.json'
+    (root / path).write_text(json.dumps(registry))
+    totals = load_coverage(root, path, components)['data_totals']['node115']
+    print('temporary shard-only load_coverage', totals)
+    if totals['raw_equal_windows'] != 48 or totals['bytes'] != 2112:
+        raise ValueError(totals)
+PY
+temporary shard-only load_coverage {'bytes': 2112, 'raw_equal_bytes': 2112, 'relocation_bytes': 1024, 'non_relocation_bytes': 1088, 'equal_non_relocation_bytes': 1088, 'windows': 48, 'raw_equal_windows': 48, 'relocation_qualified_windows': 48}
+
+Local registry sweep on two fixed revisions. Input starts from data.tsv, spans from all data-windows.json entries and indexed shards, selected users from inventory.tsv.
+7f21f18d2f99514a8d8d5c84635931ecb883bada 50 open starts 27988 existing windows
+selected users reviewed: 47 of 51
+selected addresses absent in old inventory: 0x6421df8 0x6421e58 0x6422118 0x647d3d0
+pointers 206 before 156 after 203 open ['0x641ce88', '0x64624c8', '0x64978f0'] no collisions for 48 windows
+9728374280b7051d25c9b045f9c806268a5b8a74 54 open starts 32918 existing windows
+selected users reviewed: 51 of 51
+selected addresses absent in old inventory:
+pointers 210 before 156 after 207 open ['0x641ce88', '0x64624c8', '0x64978f0'] no collisions for 48 windows
+added 0x6422118 0x6421e58 0x6421df8 0x647d3d0 covered
+
+Earlier model boundary check (preliminary Cargo test harness, no binary executed except rebuilt Rust tests)
+$ $WORK/state/release/deps/ob_state_metadata-f2f5cd8b30097cf1 tests::sequence_boundaries --exact --nocapture
+
+running 1 test
+Slab empty sequence -> invalid length 0, expected struct Slab with 3 elements
+Book empty sequence -> invalid length 0, expected struct Book with 8 elements
+Level empty sequence -> invalid length 5, expected struct Level with 6 elements
+OrderCore empty sequence -> invalid length 7, expected struct OrderCore with 9 elements
+TwapState empty sequence -> invalid length 0, expected struct TwapState with 7 elements
+PerpData empty sequence -> invalid length 0, expected struct PerpData with 5 elements
+test tests::sequence_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+$ $WORK/state/release/deps/ob_state_metadata-10849965883d0d0a tests::sequence_boundaries --exact --nocapture
+
+running 1 test
+Slab empty sequence -> invalid length 0, expected struct Slab with 3 elements
+Book empty sequence -> invalid length 0, expected struct Book with 8 elements
+Level empty sequence -> invalid length 5, expected struct Level with 6 elements
+OrderCore empty sequence -> invalid length 7, expected struct OrderCore with 9 elements
+TwapState empty sequence -> invalid length 0, expected struct TwapState with 7 elements
+PerpData empty sequence -> invalid length 3, expected struct PerpData with 5 elements
+test tests::sequence_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s

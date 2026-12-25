@@ -1,0 +1,14 @@
+[package]
+name = "family_b_bin"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+json = ["family_b/json"]
+second = ["family_b/second"]
+rmp = ["family_b/rmp"]
+
+[dependencies]
+family_b = { path = "../l" }
+family_c = { path = "../c" }
+family_d = { path = "../d" }

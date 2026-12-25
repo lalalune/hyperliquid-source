@@ -25,11 +25,11 @@ in the node #115 binary:
   are installed.  Otherwise the gate field (+0x8d8), when nonzero, is
   passed to the grow callee; a nonzero grow result installs the block,
   a zero grow result reloads the block hint and falls through to the
-  block callee with (object, block hint).  Installation sets remaining
-  (+0x8d0) to hint minus size; with consume set, cursor (+0x8c8) is
-  block start plus size and end (+0x8c0) is block start plus hint;
-  with consume clear, cursor is block start and end is block start
-  plus remaining.  Both arms return the block start.
+  block callee with (object, block hint).  Installation sets remaining (+0x8d0) to hint minus size; with consume
+  set, cursor (+0x8c8) is block start plus size, end (+0x8c0) is block
+  start plus hint, and block start is returned; with consume clear,
+  cursor is block start, end is block start plus remaining, and block
+  start plus remaining is returned (``add %rdx,%rax`` at 0x605d757).
 
 Callees 0x605d000 (grow/new block), 0x605d3c0 (block allocation),
 0x5fceda0 (report), 0x61d1f30 (error-string construction),
@@ -161,7 +161,10 @@ class Arena115:
         dispose = _hook(hooks, "dispose")
         tmp = None
         try:
-            tmp = build_string(errno())
+            # 0x605d8c5: mov (%rax),%esi loads a 32-bit dword errno before
+            # calling 0x61d1f30 (build_string).
+            err_val = _exact(errno(), "errno") & 0xFFFFFFFF
+            tmp = build_string(err_val)
             data = _slot(tmp, "data")
             is_sso = _slot(tmp, "is_sso")
             # The temp is a basic_string: its data is exact text
@@ -244,11 +247,25 @@ class Arena115:
             raise ValueError("cannot install a null block")
         hint = _u64(hint)
         size = _u64(size)
+        # The installed block spans [block, block + hint) and must
+        # hold the size-byte allocation: a hint below the size (the
+        # grow arm installs the gate value as the hint, so a gate
+        # below the request reaches here) wraps remaining to nearly
+        # 2**64 and parks the cursor past the block end, and a
+        # block whose span wraps the address space installs an end
+        # below the block start. Neither spelling is a block any
+        # allocator can hand back; refuse before any field write.
+        if size > hint:
+            raise ValueError("installed block is smaller than the allocation")
+        if block > MASK64 - hint:
+            raise ValueError("installed block span wraps the address space")
         self.remaining = _u64(hint - size)
         if _exact(consume, "consume") & 0xFF:
             self.cursor = _u64(block + size)
             self.end = _u64(block + hint)
-        else:
-            self.cursor = block
-            self.end = _u64(block + self.remaining)
-        return block
+            return block
+        # 0x605d750..0x605d769: mov %rax,0x8c8(%rbx); add %rdx,%rax;
+        # mov %rax,0x8c0(%rbx); ... ret -- returns block + remaining.
+        self.cursor = block
+        self.end = _u64(block + self.remaining)
+        return self.end

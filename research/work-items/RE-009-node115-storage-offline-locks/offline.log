@@ -49,3 +49,11 @@ test binary_signature_parity_and_address_boundaries ... ok
 test typed_point_value_and_every_truncation ... ok
 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 vendor.py --self-test   (2026-12-23, after 850c6162db/68ab6f85a1 moved archive-block and checkpoint-hash to cpufeatures 0.3.2)
+Verified 96 vendored packages and 6115 files; 3 storage locks with 0 external sources.
+Negative controls rejected (5/5).
+cpufeatures-0.3.1 is no longer locked by the three storage crates; vendor.py now accepts it only because
+src/hl-node, src/node115-alt-trading-action-deserialize, src/node115-alt-trading-action-serialize and
+src/node115-risk-oracle-writer-inline still path-patch src/node115-db/vendor/cpufeatures-0.3.1.
+Archive comparison (--archives) was not rerun: the .crate/.license archive directory is not on this machine.

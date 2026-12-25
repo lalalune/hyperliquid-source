@@ -16,6 +16,7 @@ that index. The occupied path never updates the index.
 import json
 import os
 import sys
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from hash_table_rehash_115 import (  # noqa: E402
@@ -193,23 +194,21 @@ def test_hash_code_read_once_and_snapshotted():
     # previously bucketed by the unvalidated second value (20 ->
     # bucket 4 below instead of 19 -> bucket 3), and a non-integer
     # second value crashed mid-loop with the chain already rewired.
-    class ChangingHashNode(Node):
-        @property
-        def hash_code(self):
-            self.reads += 1
-            return 19 if self.reads == 1 else 20
-
-        @hash_code.setter
-        def hash_code(self, value):
-            self.reads = 0
-
+    # The property sits on Node itself: rehash refuses subclasses.
     table, nodes = table_of([10, 0])
-    changing = ChangingHashNode(0)
-    changing.next = None
-    nodes[0].next = changing
-    nodes[1] = changing
-    rehash(table, 8)
-    assert changing.reads == 1
+    changing = nodes[1]
+    reads = []
+
+    def hash_code(node):
+        if node is not changing:
+            return node.__dict__["hash_code"]
+        reads.append(node)
+        return 19 if len(reads) == 1 else 20
+
+    with mock.patch.object(Node, "hash_code",
+                           property(hash_code), create=True):
+        rehash(table, 8)
+    assert len(reads) == 1
     assert table.head is changing
     assert changing.next is nodes[0]
     assert table.buckets[3] is HEAD
@@ -403,6 +402,53 @@ def test_old_array_layout_must_be_exact():
     assert rehash(table, 4)["freed_old_array"] is True
     table, _ = table_of([4], count=1, embedded=True)
     assert rehash(table, 4)["freed_old_array"] is False
+
+
+
+def test_refusals_do_not_repr_rejected_inputs():
+    # Every refusal interpolated the rejected value with %r, so a
+    # value whose __repr__ raises escaped as that error instead of
+    # the model's ValueError, at all seven refusal sites.
+    class Boom:
+        def __repr__(self):
+            raise RuntimeError("boom-repr")
+
+    cases = [
+        lambda: rehash(Boom(), 4),
+        lambda: rehash(Table([None], 1, None, embedded=Boom()), 4),
+        lambda: rehash(Table(Boom(), 1, None), 4),
+        lambda: rehash(Table([None], Boom(), None), 4),
+        lambda: rehash(Table([None], 1, None), Boom()),
+        lambda: rehash(Table([None], 1, Boom()), 4),
+        lambda: rehash(Table([None], 1, Node(Boom())), 4),
+    ]
+    for fn in cases:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError refusal")
+    # Genuine path unchanged.
+    table, _ = table_of([5, 9, 2])
+    assert rehash(table, 4)["bucket_count"] == 4
+
+
+def test_zero_qword_head_and_next_treated_as_null():
+    for null_ptr in (0, 1 << 64):
+        t_empty = Table([None] * 4, 4, null_ptr)
+        res = rehash(t_empty, 2)
+        assert res["bucket_count"] == 2 and t_empty.head is None
+        n = Node(7, nxt=null_ptr)
+        t_one = Table([None] * 4, 4, n)
+        rehash(t_one, 3)
+        assert t_one.head is n and n.next is None
+    try:
+        rehash(Table([None] * 4, 4, False), 2)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool head accepted")
 
 
 def _run_all():

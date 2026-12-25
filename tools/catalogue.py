@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate node #115 scope and evidence tables from authenticated inputs."""
 import argparse
+import bisect
 import csv
 import fnmatch
 import hashlib
@@ -117,6 +118,12 @@ def render_dependency_progress(coverage):
 # copies so the generated file stays below GitHub's 100 MB per-file limit; join
 # on id with the registry to recover them.
 REGISTRY_COPY_FIELDS = ('prior_candidate', 'source', 'boundary_basis', 'relocations', 'evidence')
+# Offsets of every unequal byte, operand fields included. They took a sixth of the
+# file. bytes - raw_equal_bytes gives their number, non_relocation_difference_offsets
+# still lists the ones outside operand fields, and byte_progress.compare recomputes
+# the full list from the pinned bodies.
+RECOMPUTED_FIELDS = ('raw_difference_offsets',)
+OMITTED_FIELDS = (*REGISTRY_COPY_FIELDS, *RECOMPUTED_FIELDS)
 
 
 def published_coverage(coverage):
@@ -124,13 +131,22 @@ def published_coverage(coverage):
     # that field for those consumers and omit its duplicate on other code
     # rows. The registry still holds it for every window, keyed by id.
     def code_window(row):
-        fields = REGISTRY_COPY_FIELDS if row['raw_equal'] else (*REGISTRY_COPY_FIELDS, 'source_kind')
+        fields = OMITTED_FIELDS if row['raw_equal'] else (*OMITTED_FIELDS, 'source_kind')
         return {k: v for k, v in row.items() if k not in fields}
 
     result = {**coverage, 'windows': [code_window(row) for row in coverage['windows']]}
     if coverage.get('data_windows'):
-        result['data_windows'] = [{k: v for k, v in row.items() if k not in REGISTRY_COPY_FIELDS}
-                                  for row in coverage['data_windows']]
+        # The registry uses address/size. The published comparison already
+        # carries the same range as start/bytes for both code and data.
+        def data_window(row):
+            fields = OMITTED_FIELDS
+            if 'start' in row and row.get('address') == row['start']:
+                fields = (*fields, 'address')
+            if 'bytes' in row and row.get('size') == row['bytes']:
+                fields = (*fields, 'size')
+            return {k: v for k, v in row.items() if k not in fields}
+
+        result['data_windows'] = [data_window(row) for row in coverage['data_windows']]
     return result
 
 def update_readme_progress(readme, block):
@@ -211,18 +227,31 @@ def validate_progress(components, progress, root):
     graph = {c['id']: c['depends_on'] for c in components}
     visiting = set()
     visited = set()
-    def visit(node):
-        if node in visiting:
-            raise ValueError('Dependency cycle')
-        if node in visited:
-            return
-        visiting.add(node)
-        for dep in graph[node]:
-            visit(dep)
-        visiting.remove(node)
-        visited.add(node)
-    for node in graph:
-        visit(node)
+    # Explicit stack, not recursion: a dependency chain a few
+    # hundred components deep used to raise RecursionError
+    # instead of the cycle verdict (or a clean pass). Each frame
+    # holds the node and its remaining dependency iterator, so
+    # visiting/visited transitions match the recursive walk.
+    for start in graph:
+        if start in visited:
+            continue
+        visiting.add(start)
+        stack = [(start, iter(graph[start]))]
+        while stack:
+            node, deps = stack[-1]
+            descended = False
+            for dep in deps:
+                if dep in visiting:
+                    raise ValueError('Dependency cycle')
+                if dep not in visited:
+                    visiting.add(dep)
+                    stack.append((dep, iter(graph[dep])))
+                    descended = True
+                    break
+            if not descended:
+                visiting.remove(node)
+                visited.add(node)
+                stack.pop()
 
 
 def authenticated_binary(root, relative):
@@ -354,7 +383,8 @@ def _replaced_packets(root, path):
     records.json is a duplicate-free object whose replaces_scope_of names
     discovered packets, and inventory.tsv has one start, end and size
     column, uniform rows, 0x addresses, a positive size equal to
-    end - start, and no duplicated start.
+    end - start, and no duplicated start. Counted extents must also not overlap
+    each other or a registered window, or their bytes count twice.
     """
     name = path.parent.name
     def invalid(reason):
@@ -366,8 +396,7 @@ def _replaced_packets(root, path):
     records = path.parent / 'records.json'
     if records.is_file():
         try:
-            data = json.loads(records.read_text(encoding='utf-8'),
-                              object_pairs_hook=_unique_object)
+            data = _loads_json(records.read_text(encoding='utf-8'))
         except (ValueError, UnicodeDecodeError) as error:
             raise invalid(f'records.json is not valid duplicate-free JSON ({error})')
         if not isinstance(data, dict):
@@ -435,6 +464,21 @@ def _inventory_entries(root, path):
     return entries
 
 
+def check_inventory_components(root, components):
+    """Refuse a mapped/owned inventory packet that names no registered module.
+
+    module_code skips such a packet because its callers may ask about only some
+    modules. The published percentages use every module, so there a misspelled or
+    renamed component would silently drop the packet from its denominator.
+    """
+    known = {c['id'] for c in components}
+    for path in sorted((Path(root) / 'research/work-items').glob('*-inventory/inventory.tsv')):
+        packet = INVENTORY_PACKET.fullmatch(path.parent.name)
+        if packet and packet[1] not in known:
+            raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                             f'unknown component {packet[1]}')
+
+
 def module_code(root, components, coverage):
     """Map each module to {function start: (bytes, matched)} for its known first-party code.
 
@@ -445,11 +489,17 @@ def module_code(root, components, coverage):
     root = Path(root).resolve()
     code = {c['id']: {} for c in components}
     registered = set()
+    registered_extents = []
     for w in coverage['windows']:
         if w['target'] == 'node115':
             registered.add(w['start'])
+            registered_extents.append((w['start'], w['start'] + w['bytes']))
             if 'dependency' not in w:
                 code[w['component']][w['start']] = (w['bytes'], w['relocation_qualified'])
+    registered_extents.sort()
+    registered_ends = []
+    for _, end in registered_extents:
+        registered_ends.append(max(end, registered_ends[-1] if registered_ends else end))
     paths = sorted((root / 'research/work-items').glob('*-inventory/inventory.tsv'))
     discovered = {path.parent.name for path in paths}
     replaced = set()
@@ -460,6 +510,7 @@ def module_code(root, components, coverage):
                                  f'replaces_scope_of names undiscovered packet {hidden}')
             replaced.add(hidden)
     inventoried = {c['id']: {} for c in components}
+    inventoried_extents = {c['id']: [] for c in components}
     for path in paths:
         packet = INVENTORY_PACKET.fullmatch(path.parent.name)
         if not packet or packet[1] not in code or path.parent.name in replaced:
@@ -467,12 +518,39 @@ def module_code(root, components, coverage):
         for start, size, owner_class in _inventory_entries(root, path):
             if start in registered or owner_class.startswith(NOT_OWNED):
                 continue
-            previous = inventoried[packet[1]].setdefault(start, size)
-            if previous != size:
+            previous = inventoried[packet[1]].get(start)
+            if previous is not None:
+                if previous != size:
+                    raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                                     f'start {start:#x} already inventoried for '
+                                     f'{packet[1]} with size {previous}, not {size}')
+                continue
+            end = start + size
+            at = bisect.bisect_right(registered_extents, (start, end))
+            crosses = bool(at) and registered_ends[at - 1] > start
+            left, cursor = size, start
+            while not crosses and at < len(registered_extents) and registered_extents[at][0] < end:
+                # A window of only part of this function (say, a matched suffix)
+                # already counts its own bytes; keep the rest of the function here.
+                window_start, window_end = registered_extents[at]
+                crosses = window_end > end
+                left -= max(0, window_end - max(cursor, window_start))
+                cursor = max(cursor, window_end)
+                at += 1
+            if crosses:
                 raise ValueError(f'Invalid inventory packet {path.parent.name}: '
-                                 f'start {start:#x} already inventoried for '
-                                 f'{packet[1]} with size {previous}, not {size}')
-            code[packet[1]][start] = (size, False)
+                                 f'extent {start:#x}..{end:#x} overlaps a registered window')
+            extents = inventoried_extents[packet[1]]
+            at = bisect.bisect_right(extents, (start, end))
+            if (at and extents[at - 1][1] > start) or \
+                    (at < len(extents) and extents[at][0] < end):
+                raise ValueError(f'Invalid inventory packet {path.parent.name}: '
+                                 f'extent {start:#x}..{end:#x} overlaps another '
+                                 f'inventoried extent for {packet[1]}')
+            extents.insert(at, (start, end))
+            inventoried[packet[1]][start] = size
+            if left:
+                code[packet[1]][start] = (left, False)
     return code
 
 
@@ -544,8 +622,31 @@ def _unique_object(pairs):
     return result
 
 
+def _reject_constant(name):
+    raise ValueError(f'Non-finite number in catalogue input: {name}')
+
+
+def _finite_float(text):
+    value = float(text)
+    if value != value or value in (float('inf'), float('-inf')):
+        raise ValueError(f'Non-finite number in catalogue input: {text}')
+    return value
+
+
+def _loads_json(raw):
+    # Strict catalogue JSON, as in byte_progress.loads_evidence: duplicate
+    # keys, NaN/Infinity constants and overflowing literals such as 1e999
+    # (which float() decodes to inf) are refused. Component rows are copied
+    # verbatim into the generated research/catalogue/components.json, so a
+    # non-finite value accepted here was re-emitted as the invalid JSON
+    # tokens NaN/Infinity in the published catalogue.
+    return json.loads(raw, object_pairs_hook=_unique_object,
+                      parse_constant=_reject_constant,
+                      parse_float=_finite_float)
+
+
 def _load_json(path):
-    return json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
+    return _loads_json(Path(path).read_text(encoding='utf-8'))
 
 
 def generate(root=ROOT):
@@ -555,6 +656,7 @@ def generate(root=ROOT):
     validate_progress(components, progress, root)
     if progress.get('baseline') != 'node115' or any(c['artifact'] != 'node115' for c in components):
         raise ValueError('Only node115 belongs in the active reconstruction scope')
+    check_inventory_components(root, components)
     data = authenticated_binary(root, 'artifacts/node/115/hl-node')
     from elf_index import unwind_index
     _, index = unwind_index(data)
@@ -578,8 +680,12 @@ def generate(root=ROOT):
     questions_json, questions_md = render_question_catalogue(root)
     questions = json.loads(questions_json, object_pairs_hook=_unique_object).get('questions', [])
     accepted, total = progress_totals(components, progress)
+    # One file with both kinds of window passed GitHub's 100 MiB per-file limit, so data rows have their own.
+    published = published_coverage(coverage)
+    data_rows = published.pop('data_windows', [])
     result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
-              'research/catalogue/byte-coverage.json': json.dumps(published_coverage(coverage), separators=(',', ':'))+'\n',
+              'research/catalogue/byte-coverage.json': json.dumps(published, separators=(',', ':'))+'\n',
+              'research/catalogue/data-coverage.json': json.dumps({'data_windows': data_rows}, separators=(',', ':'))+'\n',
               'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
               'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, module_code(root, components, coverage), _load_json(root / SCORECARD)['release_requirements'])),
               'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),

@@ -1,0 +1,21 @@
+RE-002-p04-usdc-ntl-field-rmp offline log (2026-12-23T11:44Z); paths: TMPDIR scratch target dirs
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --offline --locked --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-002-p04-usdc-ntl-field-rmp/harness/Cargo.toml (CARGO_TARGET_DIR=<pk>)
+    Finished `release` profile [optimized] target(s) in 9.73s
+$ python3 -B research/work-items/RE-002-p04-usdc-ntl-field-rmp/census.py --generate <pk>/x86_64-unknown-linux-gnu/release/deps
+{'window_count': 3, 'total_bytes': 591, 'raw_equal_bytes': 556, 'unique_bodies': 1, 'callee_rows': {'different length': 3, 'equal outside relocations': 3}}
+$ python3 -B research/work-items/RE-002-p04-usdc-ntl-field-rmp/census.py --verify
+VERIFIED: 3 FDEs, 591 B (556 raw-equal)
+[exit 0]
+$ CARGO_TARGET_DIR=<pk> python3 -B research/work-items/RE-002-p04-usdc-ntl-field-rmp/census.py --verify --rebuild
+warning: struct `MarkerWriteError` is never constructed
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+VERIFIED: 3 FDEs, 591 B (556 raw-equal), every body rebuilt
+$ CARGO_TARGET_DIR=<pkc> python3 -B research/work-items/RE-002-p04-usdc-ntl-field-rmp/controls.py
+0-harness usdc_ntl_scale writer sizes: [197]
+1-no-filler usdc_ntl_scale writer sizes: [194]

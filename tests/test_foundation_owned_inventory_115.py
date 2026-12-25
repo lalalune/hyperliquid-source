@@ -31,8 +31,8 @@ class FoundationOwnedInventory(unittest.TestCase):
 
     def test_caller_rule_rows_are_not_counted(self):
         moved = [r for r in rows("candidates.tsv") if "direct callers registered" in r["evidence"]]
-        self.assertEqual(len(moved), 9)
-        self.assertEqual(sum(int(r["size"]) for r in moved), 13236)
+        self.assertEqual(len(moved), 2)
+        self.assertEqual(sum(int(r["size"]) for r in moved), 2030)
         self.assertTrue(all(r["class"] == "lead-elsewhere" for r in moved))
 
     def test_split_and_totals(self):

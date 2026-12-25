@@ -1,0 +1,55 @@
+warning: function `record_at` is never used
+  --> work/risk-ratio/real/../../../src/node115-overflow-event/src/overflow_event.rs:61:15
+   |
+61 | pub(crate) fn record_at(kind: Kind, site: Site) {
+   |               ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+
+running 7 tests
+test cases::divide_before_scale_and_round_to_binary64 ... ok
+test cases::every_ring_split_and_deep_tree ... ok
+test cases::invalid_oracle_before_zero_total_and_after_debits ... ok
+test cases::layout ... ok
+test cases::returning_saturation_sink_in_both_passes ... ok
+test cases::selected_words_and_unsigned_remainder ... ok
+test cases::skipped_rows_never_index_and_zero_total_never_debits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+collector
+0x3db8470 1299 bytes 23 RELA 2cab5d046cc9596ba7c8182a9e397259204ed1e23eddaa439a97161a9cccbc80
+0x44dcf80 548 bytes 14 RELA 0705fa4e70cb22f64b88771103f407d5f5255691dd4fec14932e1ef70d753379
+0x37c5ba0 548 bytes 4 RELA 439704e4528401e65ca4e3462ff71d72d28c16d1f340844f8228e311ddbc3230
+0x43bd910 142 bytes 3 RELA c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8
+0x43bd550 233 bytes 4 RELA 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778
+0x1680c10 25 bytes 2 RELA 5bbb1d7174354dbba3efa51601811787d0aa6394fa7d90e509edfe5b156c8527
+0x1680cbf 61 bytes 3 RELA 038efe360c4882da2b401423972cfc7b5b34d0eb10cd4ace2e7342ca5d217e19
+0x141e264 21 bytes 2 RELA 3b82fadea1d0c20a7981794a19d845743827296b6590da474cc6d05c6af10011
+0x4524e40 369 bytes 26 RELA 0x3d660 90f94ec9b06ee074420d09c83569a686fe797f2ea609b5d109c41607e52597f9
+0x3cded00 1177 bytes 13 RELA 0x3e590 8231491e2f5e1b9ace7ce856f54ed5f3c09182c907f37fbd17c4696c7dec44b6
+0x6355830 194 bytes 4 RELA 178 outside _rjem_malloc
+0x635de30 165 bytes 4 RELA 149 outside _rjem_sdallocx
+0x635a790 11 bytes 1 RELA 7 outside _rjem_rallocx
+0x635a7a0 7975 bytes 158 RELA 7343 outside _rjem_realloc
+0x63577f0 12182 bytes 230 RELA 11262 outside _rjem_mallocx
+fixtures
+0x3db8470 1299 bytes 23 RELA 2cab5d046cc9596ba7c8182a9e397259204ed1e23eddaa439a97161a9cccbc80
+0x44dcf80 548 bytes 14 RELA 0705fa4e70cb22f64b88771103f407d5f5255691dd4fec14932e1ef70d753379
+0x37c5ba0 548 bytes 4 RELA 439704e4528401e65ca4e3462ff71d72d28c16d1f340844f8228e311ddbc3230
+0x43bd910 142 bytes 3 RELA c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8
+0x43bd550 233 bytes 4 RELA 2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778
+0x1680c10 25 bytes 2 RELA 5bbb1d7174354dbba3efa51601811787d0aa6394fa7d90e509edfe5b156c8527
+0x1680cbf 61 bytes 3 RELA 038efe360c4882da2b401423972cfc7b5b34d0eb10cd4ace2e7342ca5d217e19
+0x141e264 21 bytes 2 RELA 3b82fadea1d0c20a7981794a19d845743827296b6590da474cc6d05c6af10011
+0x4524e40 369 bytes 26 RELA 0x6e4d0 90f94ec9b06ee074420d09c83569a686fe797f2ea609b5d109c41607e52597f9
+0x3cded00 1177 bytes 13 RELA 0x6f870 8231491e2f5e1b9ace7ce856f54ed5f3c09182c907f37fbd17c4696c7dec44b6
+0x6355830 194 bytes 4 RELA 178 outside _rjem_malloc
+0x635de30 165 bytes 4 RELA 149 outside _rjem_sdallocx
+0x635a790 11 bytes 1 RELA 7 outside _rjem_rallocx
+0x635a7a0 7975 bytes 158 RELA 7343 outside _rjem_realloc
+0x63577f0 12182 bytes 230 RELA 11262 outside _rjem_mallocx

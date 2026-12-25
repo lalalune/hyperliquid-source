@@ -1,0 +1,61 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-nr-dec24-w4-2abdf30",
+   "label": "core drop_in_place of an async fn future with four suspend points that awaits the open future and then a future taking over its socket and tables (layout stand-in) (0x2abdf30)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 44818224,
+   "end": 44819494,
+   "target_body_sha256": "f13deb1e9370a4ff5a47fbb0d9aa4f80b6cf56f76b9b80ce5cca1f494dfb1c42",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave4/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1270,
+    "body_sha256": "bceb94800c8e878661788af220f9118ef416bbf9fbdcf088c1d7ba21b361ef12"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave4/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave4/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
+   "id": "node115-nr-dec24-w4-2ca1ca0",
+   "label": "core drop_in_place of an async fn future with four suspend points that awaits the open future and then a future taking over its socket and tables (layout stand-in) (0x2ca1ca0)",
+   "component": "node-runtime",
+   "target": "node115",
+   "start": 46800032,
+   "end": 46801302,
+   "target_body_sha256": "c02755d20659178499a83c2575325f5b163ba6508c5b18496bcfb4f85954e8bb",
+   "source": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave4/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1270,
+    "body_sha256": "bceb94800c8e878661788af220f9118ef416bbf9fbdcf088c1d7ba21b361ef12"
+   },
+   "source_kind": "Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins)",
+   "boundary_basis": "Complete .eh_frame FDE equal to one compiled function of the same length",
+   "evidence": "research/work-items/RE-012-i3927-node-runtime-dec24-wave4/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-i3927-node-runtime-dec24-wave4/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   },
+   "dependency": "rust-core"
+  }
+ ]
+}

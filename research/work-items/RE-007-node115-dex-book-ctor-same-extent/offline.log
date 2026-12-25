@@ -1,0 +1,31 @@
+$ python3 research/work-items/RE-007-node115-dex-book-ctor-same-extent/check.py
+window 0x38cca40 0x38ccc1d target 477 source 477
+bytes 477
+raw_equal_bytes 408
+relocation_bytes 43
+non_relocation_bytes 434
+equal_non_relocation_bytes 405
+raw_equal False
+relocation_qualified False
+non-relocation difference offsets [13, 16, 349, 350, 351, 352, 353, 356, 357, 358, 359, 360, 361, 362, 363, 367, 368, 369, 370, 371, 372, 373, 374, 378, 379, 380, 381, 382, 388]
+instructions with non-relocation differences (offset: target | source):
+  +0x00b: mov r14, rdx | mov r15, rdx
+  +0x00e: mov r15, rsi | mov r14, rsi
+  +0x15d: mov qword ptr [rbx + 0x110], r15 | mov qword ptr [rbx + 0xe8], 0
+  +0x164: mov qword ptr [rbx + 0xe8], 0 | -
+  +0x16f: mov qword ptr [rbx + 0xf0], 8 | -
+  +0x17a: movups xmmword ptr [rbx + 0xf8], xmm0 | mov qword ptr [rbx + 0x108], r15
+  +0x181: mov qword ptr [rbx + 0x108], r14 | mov qword ptr [rbx + 0x110], r14
+
+$ python3 research/work-items/RE-007-node115-dex-book-ctor-same-extent/extract.py work/dex-book-ctor --check   (rustc 1.95.0, fresh target dir)
+body equal True 477
+relocations equal (symbol names aside) True 10
+
+$ sh research/work-items/RE-007-node115-dex-book-ctor-same-extent/controls.sh work/dex-book-ctor-controls
+baseline bytes 477 out-of-line KEYS initializer True panic_in_cleanup pad True
+no-overflow-checks bytes 471 out-of-line KEYS initializer True panic_in_cleanup pad False
+codegen-units-1 bytes 479 out-of-line KEYS initializer False panic_in_cleanup pad True
+
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)

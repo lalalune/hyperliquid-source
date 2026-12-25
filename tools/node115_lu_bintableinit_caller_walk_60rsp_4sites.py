@@ -465,25 +465,28 @@ def parse_elf_sections(data):
             for name, (addr, off, size, _typ, _ent) in secs.items()}
 
 
-# DWARF encoded-pointer sizes by format nibble (DW_EH_PE_*).
-_ENC_SIZE = {0x01: 2, 0x02: 4, 0x03: 8, 0x04: 8, 0x05: 8, 0x06: 8,
-             0x07: 8, 0x08: 8, 0x09: 2, 0x0A: 4, 0x0B: 8, 0x0C: 8,
-             0x0D: 8, 0x0E: 8, 0x0F: 8}
+# DW_EH_PE_* sizes by format nibble: udata2/4/8 and sdata2/4/8. The #115
+# CIEs at 0x103d604 and 0x13d7108 record a 4-byte personality as 0x9b.
+_ENC_SIZE = {0x02: 2, 0x03: 4, 0x04: 8, 0x0A: 2, 0x0B: 4, 0x0C: 8}
 
 
 def _read_encoded(data, off, enc, limit):
     if type(enc) is not int or enc == 0xFF:
         raise ValueError("encoded pointer format is not exact: %r" % (enc,))
     fmt = enc & 0x0F
-    if fmt == 0x00:  # DW_EH_PE_absptr
-        size = 8
+    if fmt == 0x01:  # DW_EH_PE_uleb128
+        _value, end = uleb(data, off)
+    elif fmt == 0x09:  # DW_EH_PE_sleb128
+        _value, end = sleb(data, off)
+    elif fmt == 0x00:  # DW_EH_PE_absptr
+        end = off + 8
     elif fmt in _ENC_SIZE:
-        size = _ENC_SIZE[fmt]
+        end = off + _ENC_SIZE[fmt]
     else:
         raise ValueError("unknown encoded pointer format: %#x" % enc)
-    if off + size > limit or off + size > len(data):
+    if end > limit or end > len(data):
         raise ValueError("truncated encoded pointer at %d" % off)
-    return off + size
+    return end
 
 
 def parse_eh_fdes(data, eh):

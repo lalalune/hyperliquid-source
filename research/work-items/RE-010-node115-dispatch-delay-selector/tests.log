@@ -1,0 +1,31 @@
+     Running tests/preflight_delay.rs (work/build/debug/deps/preflight_delay-8c8f14b1d9af3d3b)
+
+running 2 tests
+test invalid_views_do_not_use_the_native_fallback ... ok
+test detached_native_records ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/wrapped_handlers.rs (work/build/debug/deps/wrapped_handlers-2d17256090277cde)
+
+running 2 tests
+test wrapped_schedule_keeps_alias_and_original_distinct ... ok
+test target_clock_and_deadline_branches ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_empty_placement_claim (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_empty_placement_claim) ... ok
+test_extent (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_extent) ... ok
+test_mutated_operand_even_with_rehashed_source (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_mutated_operand_even_with_rehashed_source) ... ok
+test_partition (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_partition) ... ok
+test_replay (tests.test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_replay) ... ok
+test_live_replay_rejects_withdrawn_placed_source (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_live_replay_rejects_withdrawn_placed_source) ... ok
+test_manifest_and_hygiene (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_schema_zero_peeking_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 241.929s
+
+OK
+PASS #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 74 withdrawn windows / 100206 bytes / 879 placed fields

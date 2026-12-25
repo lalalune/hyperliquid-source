@@ -1,0 +1,47 @@
+[workspace]
+
+[package]
+name = "tcp-polls-115"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+net-utils = { path = "../../../../../src/net-utils", features = ["async-tcp"] }
+tokio = { version = "=1.52.3", features = ["time"] }
+anyhow = "=1.0.86"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+# The net-utils partition changes whether LLVM promotes the io::Error drop
+# argument at 0x477aa10. Keep this setting specific to the comparison.
+[profile.release.package.net-utils]
+codegen-units = 32
+
+[[bin]]
+name = "tcp-polls-115"
+path = "../../../../../research/work-items/RE-012-node115-tcp-stream-polls/src/bin/report.rs"
+
+[patch.crates-io]
+anyhow = { path = "../../../../../src/node115-base/vendor/anyhow-1.0.86" }
+autocfg = { path = "../../../../../src/node-runtime/vendor/autocfg-1.5.1" }
+bytes = { path = "../../../../../src/net-utils/vendor/bytes-1.12.2" }
+cfg-if = { path = "../../../../../src/net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../../../../../src/net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../../../../../src/net-utils/vendor/lock_api-0.4.14" }
+mio = { path = "../../../../../src/net-utils/vendor/mio-1.2.5" }
+num-traits = { path = "../../../../../src/node-runtime/vendor/num-traits-0.2.19" }
+parking_lot = { path = "../../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../../../../../src/net-utils/vendor/parking_lot_core-0.9.12" }
+pin-project-lite = { path = "../../../../../src/net-utils/vendor/pin-project-lite-0.2.19" }
+scopeguard = { path = "../../../../../src/net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../../../../../src/net-utils/vendor/smallvec-1.16.6" }
+socket2 = { path = "../../../../../src/net-utils/vendor/socket2-0.6.5" }
+tikv-jemalloc-sys = { path = "../../../../../research/work-items/RE-012-node115-tcp-write-polls/sys" }
+tikv-jemallocator = { path = "../../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+tokio = { path = "../../../../../src/node115-db/vendor/tokio-1.52.3" }
+windows-sys = { path = "../../../../../research/work-items/RE-006-node115-transport-unwind-closure-dec24/stubs/windows-sys" }

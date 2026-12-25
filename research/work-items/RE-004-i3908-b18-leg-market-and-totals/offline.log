@@ -33,3 +33,15 @@ warning: unexpected `cfg` condition value: `powerpc64le`
 warning: `tikv-jemallocator` (lib) generated 2 warnings
    Compiling hl_i3908_b18_bin v0.0.0 (research/work-items/RE-004-i3908-b18-leg-market-and-totals/harness/bin)
     Finished `release` profile [optimized] target(s) in 1m 13s
+
+== 2026-12-22 operand-content audit (l1/src/spot_meta.rs:119:33 (token lookup unwrap) and :590:25 (spot index), l1/src/qtys/mod.rs:834:1 (overflowing signed-quantity addition), and the vendored indexmap 2.10.0 src/map.rs:762:26 for the outcome lookup, which the harness now takes from indexmap itself instead of a hand model (company users of the map type as in b4 keep its helpers out of line; the directory prefix of vendored paths differs only by build directory))
+$ CARGO_TARGET_DIR=$T RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-i3908-b18-leg-market-and-totals/harness/Cargo.toml
+exit 0
+$ python3 tools/operand_audit_115.py research/work-items/RE-004-i3908-b18-leg-market-and-totals $T/x86_64-unknown-linux-gnu/release/deps
+0x3bec100 543 node115-fp-i3908-b18-assets-3bec100 ok _ZN15hl_i3908_b18_l26totals14merged_3bec10017h819d69595581cd10E 11
+0x3d1a320 562 node115-fp-i3908-b18-assets-3d1a320 ok _ZN15hl_i3908_b18_l13leg17shown_leg_3d1a32017h312f31743428233aE 18
+windows 2 checked 2 mismatches 0 of which panic-location file only 0
+$ python3 research/work-items/RE-004-i3908-b18-leg-market-and-totals/census.py --verify --rebuild
+   Compiling hl_i3908_b18_bin v0.0.0 (research/work-items/RE-004-i3908-b18-leg-market-and-totals/harness/bin)
+    Finished `release` profile [optimized] target(s) in 24.88s
+Verified 2 complete FDEs, 2 first-party (1105 B, raw_equal=997 B / 90.23%)

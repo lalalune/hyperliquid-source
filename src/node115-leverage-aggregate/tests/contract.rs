@@ -1,5 +1,5 @@
 use node115_leverage_aggregate::*;
-use std::collections::BTreeMap;
+use node115_leverage_aggregate::RowMap;
 #[test]
 fn independent_integer_reference() {
     let mut counts = [0; 3];
@@ -23,10 +23,10 @@ fn independent_integer_reference() {
             size: 1,
             leverage: 2,
         };
-        let mut users = BTreeMap::from([(
+        let mut users = RowMap::from([(
             user_key,
             User {
-                assets: BTreeMap::from([(10001, row.clone()), (u64::MAX, unrelated.clone())]),
+                assets: RowMap::from([(10001, row.clone()), (u64::MAX, unrelated.clone())]),
                 aggregate: v[2].parse().unwrap(),
             },
         )]);
@@ -66,10 +66,10 @@ fn independent_integer_reference() {
     assert!(counts.iter().all(|&n| n > 100));
 }
 fn run(row: Row, aggregate: u64, new: u32) -> (Result<(), Fault>, User) {
-    let mut users = BTreeMap::from([(
+    let mut users = RowMap::from([(
         [0; 20],
         User {
-            assets: BTreeMap::from([(1, row)]),
+            assets: RowMap::from([(1, row)]),
             aggregate,
         },
     )]);

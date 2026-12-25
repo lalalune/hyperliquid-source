@@ -1,0 +1,7 @@
+$ bash research/work-items/RE-002-i11390-p01-ethers-pubkey-address/build.sh work/p01-ethpk/out
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-i11390-p01-ethers-pubkey-address/pack.py work/p01-ethpk/out
+objects 272 functions 622; free FDEs 135313; hits 2451 / 293675 B ; no contradicted reference 1384 / 262611 B ; every reference equal 1307 / 190073 B
+match 16a22e0 426 B raw_equal 378 relocation fields 12 equal 11 differs 1 unverified 0
+differing field: callee <k256::arithmetic::affine::AffinePoint as elliptic_curve::sec1::ToEncodedPoint<k256::Secp2: length 478 vs 400
+EXIT 0

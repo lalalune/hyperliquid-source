@@ -24,6 +24,12 @@ from fde_extents import fde_extents
 from abci_compact_root115 import relative_relocations
 
 
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def require(ok, message):
     if type(ok) is not bool:
         raise ValueError('requirement condition must be exact bool')
@@ -47,6 +53,7 @@ def _exact_field(record, name):
 
 
 def _exact_section_rows(rows):
+    _require_fields('_exact_field')
     if type(rows) not in (list, tuple):
         raise ValueError('invalid section rows')
     for row in rows:
@@ -75,6 +82,7 @@ def _exact_table(data, sec, label):
 
 
 def file_bytes(secs, data, va, size):
+    _require_fields('_exact_section_rows', 'require')
     require(type(data) is bytes and type(va) is int and type(size) is int,
             'file_bytes inputs must be exact bytes and int va/size')
     _exact_section_rows(secs)
@@ -90,6 +98,7 @@ def file_bytes(secs, data, va, size):
 
 
 def analyze(data):
+    _require_fields('ALLOCATOR', 'CONSTRUCTOR', 'PARENT', 'ROOT', 'SHA', 'SIZE', '_exact_table', 'capstone', 'fde_extents', 'file_bytes', 'hashlib', 'relative_relocations', 'require', 'sections', 'struct', 'xc')
     require(type(data) is bytes, 'analysis input must be exact bytes')
     require(len(data) == SIZE, 'wrong node #115 file size')
     digest = hashlib.sha256(data).hexdigest()
@@ -318,6 +327,7 @@ def analyze(data):
 
 
 def generate(out):
+    _require_fields('Path', 'TARGET', 'analyze', 'json')
     report = analyze(TARGET.read_bytes())
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)

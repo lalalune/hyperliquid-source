@@ -1,0 +1,10 @@
+main: bc9bb86bba
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/quorum_moves.py --apply
+(applied 3; the checks it printed before the move showed registry (foundation, vendored-crates) for all three, see RE-001 moved-windows.tsv old columns)
+$ python3 research/work-items/RE-010-node115-action-wire-function-inventory/quorum_moves.py
+type-owners QuorumStatus: component:abci reviewed
+0x288a160 node115-alt-action-deserialize-288a160 351 B registry ('abci', ''); label names QuorumStatus visit_enum: True; VoteGlobalAction literal at ['0x288a1ff'] -> ok
+0x289be20 node115-alt-action-deserialize-289be20 931 B registry ('abci', ''); label names QuorumStatus deserialize: True; VoteGlobalAction literal at [] -> ok
+0x535af40 node115-alt-action-deserialize-535af40 351 B registry ('abci', ''); label names QuorumStatus visit_enum: True; VoteGlobalAction literal at ['0x535afdf'] -> ok
+windows 3 failed 0
+exit 0

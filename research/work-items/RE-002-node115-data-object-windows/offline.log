@@ -1,0 +1,40 @@
+# capture builds on Linux x86-64 (rustc 1.95.0), rebuild.py with DLOC_COMPARE=capture.py; the run was stopped after these
+alt-action-deserializers-harness+releases 319s {"tag": "alt-action-deserializers-harness+releases", "objects": 381, "paired_compiled_functions": 14391, "node_functions": 45242, "node_functions_with_data": {"different": 1780, "equal": 25647, "callee": 11204, "open": 6}, "bytes": {"callee .data.rel.ro": 47168, "equal .data": 2465, "equal .data.rel.ro": 208632, "equal .rodata": 1523217, "open .rodata": 112}}
+captured 6350 sections 211097 bytes
+i3929-h2-tracing-log-census-harness 137s {"tag": "i3929-h2-tracing-log-census-harness", "objects": 220, "paired_compiled_functions": 3673, "node_functions": 8675, "node_functions_with_data": {"equal": 2369, "different": 1715, "callee": 131, "open": 27}, "bytes": {"callee .data.rel.ro": 6080, "equal .data": 8359, "equal .data.rel.ro": 95280, "equal .rodata": 195815, "open .data": 8, "open .rodata": 2264}}
+captured 2761 sections 103639 bytes
+i3929-h2-tracing-log-census-harness+releases 229s {"tag": "i3929-h2-tracing-log-census-harness+releases", "objects": 220, "paired_compiled_functions": 3652, "node_functions": 8632, "node_functions_with_data": {"equal": 2377, "different": 1699, "callee": 122, "open": 27}, "bytes": {"callee .data.rel.ro": 5832, "equal .data": 7279, "equal .data.rel.ro": 88176, "equal .rodata": 189868, "open .data": 8, "open .rodata": 2264}}
+captured 2608 sections 95455 bytes
+node115-vendor-census-build1 566s {"tag": "node115-vendor-census-build1", "objects": 1655, "paired_compiled_functions": 7224, "node_functions": 5659, "node_functions_with_data": {"different": 2022, "equal": 551, "callee": 372, "open": 7}, "bytes": {"callee .data.rel.ro": 21496, "equal .data": 31772, "equal .data.rel.ro": 9720, "equal .rodata": 37553, "open .data.rel.ro": 32, "open .rodata": 1632}}
+captured 367 sections 41492 bytes
+# node115-elf-json-small-map (both) and alt-action-deserializers-harness (baseline) were captured in an earlier run of the same command
+# second capture run (same command, 3 jobs per slot)
+node115-thinlto-std-vendor-census-sv2 287s {"tag": "node115-thinlto-std-vendor-census-sv2", "objects": 1849, "paired_compiled_functions": 10735, "node_functions": 11938, "node_functions_with_data": {"equal": 2923, "callee": 285, "different": 2144, "open": 38}, "bytes": {"callee .data.rel.ro": 12352, "equal .data": 2819, "equal .data.rel.ro": 59880, "equal .rodata": 172828, "open .data": 8, "open .rodata": 3032}}
+captured 1993 sections 62699 bytes
+node115-thinlto-std-vendor-census-sv2+releases 252s {"tag": "node115-thinlto-std-vendor-census-sv2+releases", "objects": 1846, "paired_compiled_functions": 11085, "node_functions": 12088, "node_functions_with_data": {"equal": 3423, "callee": 312, "different": 1755, "open": 30}, "bytes": {"callee .data.rel.ro": 12360, "equal .data": 2863, "equal .data.rel.ro": 75376, "equal .rodata": 185637, "open .data": 8, "open .rodata": 2792}}
+captured 2466 sections 78239 bytes
+node115-deps-wave-requests 137s {"tag": "node115-deps-wave-requests", "objects": 95, "paired_compiled_functions": 5863, "node_functions": 33516, "node_functions_with_data": {"equal": 7510, "different": 2139, "callee": 17119, "open": 6}, "bytes": {"callee .data.rel.ro": 92912, "equal .data": 2465, "equal .data.rel.ro": 113360, "equal .rodata": 266318, "open .rodata": 112}}
+captured 3301 sections 115825 bytes
+node115-deps-wave-requests+releases 128s {"tag": "node115-deps-wave-requests+releases", "objects": 94, "paired_compiled_functions": 5865, "node_functions": 33552, "node_functions_with_data": {"equal": 7618, "different": 2064, "callee": 17123, "open": 6}, "bytes": {"callee .data.rel.ro": 92912, "equal .data": 2465, "equal .data.rel.ro": 114288, "equal .rodata": 266749, "open .rodata": 112}}
+captured 3339 sections 116753 bytes
+alt-trading-state-json-decoders-harness metadata:  failed to load source for dependency `allocator-api2`
+alt-trading-state-json-decoders-harness+releases metadata:  failed to load source for dependency `allocator-api2`
+node115-deps-wave-operations 120s {"tag": "node115-deps-wave-operations", "objects": 73, "paired_compiled_functions": 5018, "node_functions": 31908, "node_functions_with_data": {"equal": 6706, "different": 1931, "callee": 17020, "open": 6}, "bytes": {"callee .data.rel.ro": 93392, "equal .data": 2465, "equal .data.rel.ro": 95760, "equal .rodata": 394446, "open .rodata": 112}}
+captured 2743 sections 98225 bytes
+node115-deps-wave-operations+releases 103s {"tag": "node115-deps-wave-operations+releases", "objects": 72, "paired_compiled_functions": 5049, "node_functions": 31929, "node_functions_with_data": {"equal": 6753, "different": 1885, "callee": 17020, "open": 6}, "bytes": {"callee .data.rel.ro": 93392, "equal .data": 2465, "equal .data.rel.ro": 96456, "equal .rodata": 394582, "open .rodata": 112}}
+captured 2772 sections 98921 bytes
+alt-top-state-trackers-harness 394s {"tag": "alt-top-state-trackers-harness", "objects": 65, "paired_compiled_functions": 22512, "node_functions": 50432, "node_functions_with_data": {"equal": 32756, "different": 1593, "callee": 5836, "open": 6}, "bytes": {"callee .data.rel.ro": 25152, "equal .data": 2451, "equal .data.rel.ro": 176104, "equal .rodata": 2612662, "open .rodata": 112}}
+captured 5423 sections 178555 bytes
+alt-top-state-trackers-harness+releases 419s {"tag": "alt-top-state-trackers-harness+releases", "objects": 65, "paired_compiled_functions": 22512, "node_functions": 50432, "node_functions_with_data": {"equal": 32792, "different": 1557, "callee": 5836, "open": 6}, "bytes": {"callee .data.rel.ro": 25152, "equal .data": 2451, "equal .data.rel.ro": 176200, "equal .rodata": 2612662, "open .rodata": 112}}
+captured 5427 sections 178651 bytes
+node115-vendor-census-build2 140s {"tag": "node115-vendor-census-build2", "objects": 1370, "paired_compiled_functions": 3828, "node_functions": 4040, "node_functions_with_data": {"different": 1073, "callee": 312, "equal": 377, "open": 6}, "bytes": {"callee .data.rel.ro": 13072, "equal .data": 252, "equal .data.rel.ro": 4104, "equal .rodata": 17418, "open .data.rel.ro": 32, "open .rodata": 1620}}
+captured 149 sections 4356 bytes
+node115-vendor-census-build2+releases 149s {"tag": "node115-vendor-census-build2+releases", "objects": 1370, "paired_compiled_functions": 3830, "node_functions": 4040, "node_functions_with_data": {"different": 1072, "callee": 312, "equal": 378, "open": 6}, "bytes": {"callee .data.rel.ro": 13072, "equal .data": 252, "equal .data.rel.ro": 4152, "equal .rodata": 17418, "open .data.rel.ro": 32, "open .rodata": 1620}}
+captured 151 sections 4404 bytes
+caps done
+$ python3 register.py --write   (against main 2c8072f821)
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 17
+{"bytes": 14928, "captured": 12251, "components": {"action-wire": 2, "dex-registry": 3, "evm": 3, "foundation": 395, "info-api": 1}, "dependencies": {"-": 6, "rust-alloc": 6, "rust-core": 13, "socket2": 1, "vendored-crates": 378}, "dependency_bytes": {"-": 1152, "rust-alloc": 144, "rust-core": 432, "socket2": 24, "vendored-crates": 13176}, "left_out": {"only pointer slots": 115, "registered by another packet": 11732}, "left_out_bytes": {"only pointer slots": 6624, "registered by another packet": 419059}, "section_bytes": {".data": 0, ".data.rel.ro": 14928}, "sections": 404, "slots": 714} 2125790bea67a894aa61ea89405d029c9d70711e206b866ef7eadf1e3a5dcd13
+byte_progress.load_coverage, this shard alone: all 404 windows raw-equal, 14928 bytes
+$ python3 -m unittest tests.test_node115_data_object_windows
+OK

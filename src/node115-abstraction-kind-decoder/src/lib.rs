@@ -51,6 +51,35 @@ impl Node115AbstractionKind {
     }
 }
 
+/// Failures after JSON string parsing. The delimiter cases correspond to
+/// peek_error arguments 3 (end) and 6 (wrong delimiter).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum KeyError {
+    UnknownName,
+    UnexpectedEnd,
+    ExpectedColon,
+}
+
+impl Node115AbstractionKind {
+    /// Finish a JSON object variant key (callers 0x1deba10 and 0x3f7f820).
+    /// Supply the decoded name and the unread bytes after the closing quote.
+    /// On a delimiter error, only the intervening whitespace is consumed.
+    pub fn finish_json_key(name: &[u8], unread: &mut &[u8]) -> Result<Self, KeyError> {
+        let kind = Self::from_bytes(name).ok_or(KeyError::UnknownName)?;
+        while let Some((&byte, rest)) = unread.split_first() {
+            match byte {
+                b' ' | b'\t' | b'\n' | b'\r' => *unread = rest,
+                b':' => {
+                    *unread = rest;
+                    return Ok(kind);
+                }
+                _ => return Err(KeyError::ExpectedColon),
+            }
+        }
+        Err(KeyError::UnexpectedEnd)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::Node115AbstractionKind;

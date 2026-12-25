@@ -75,6 +75,20 @@ def test_manager_ops():
     for op in (2, 3, 4, 99):
         value, code = m.manager(op, functor_ptr=0xDEAD)
         check("op%d no-op" % op, value is None and code == 0)
+    # 0x5fcc664/0x5fcc668 test %edx only: bits above 31 are unread.
+    check("op reads as a dword (get_type_info)",
+          m.manager(1 << 32) == (0x64CDA00, 0))
+    check("op reads as a dword (get_functor_ptr)",
+          m.manager((1 << 32) + 1, functor_ptr=0xDEAD) == (0xDEAD, 0))
+    check("op reads as a dword (clone no-op)",
+          m.manager((1 << 32) + 2, functor_ptr=0xDEAD) == (None, 0))
+    for op in (False, True, 0.0, 1.0):
+        try:
+            m.manager(op, functor_ptr=0xDEAD)
+        except ValueError:
+            check("non-integer op %r refused" % op, True)
+        else:
+            check("non-integer op %r refused" % op, False)
 
 
 def test_builder_to_copy():
@@ -165,7 +179,10 @@ def test_status_move():
     check("move moves state", dst.state == "new")
     check("move zeroes src subcode", src.subcode == 0)
     check("move nulls src state", src.state is None)
-    check("move keeps src code byte", src.code == 3)
+    # 0x5fcdf86 movb $0x0,(%rsi) clears the source code byte too.
+    check("move zeroes src code byte", src.code == 0)
+    wide = m.status_move(m.Status(), m.Status(code=0x103))
+    check("move copies the code at byte width", wide.code == 3)
     # Self-move is a no-op.
     self_status = m.Status(code=5, subcode=6, state="keep")
     m.status_move(self_status, self_status)
@@ -296,6 +313,39 @@ def test_host_adopts_by_slot_0x90_name():
                   _noop_translator(), _noop_factory(), _noop_second())
     check("slot-0x90 adopt installs", dest.obj is current.obj)
     check("slot-0x90 adopt empties status", out.is_empty())
+
+    # 0x5fd4750 / 0x5fd4a40 and 0x5d2e79f / 0x5d2e7c5 measure slot 0x70 and
+    # slot 0x90 const char* with strlen@plt (stopping at first NUL) and
+    # compare against std::string name_string length + memcmp.
+    nul_clock = m.Clock(name_70=b"SystemClock\x00tail",
+                        name_90=b"Alias\x00extra", slot_90_is_default=False)
+    check("predicate slot-0x70 truncates at first NUL",
+          m.default_slot_0x80_predicate(nul_clock, b"SystemClock") is True)
+    check("predicate slot-0x70 rejects embedded NUL in std::string input",
+          m.default_slot_0x80_predicate(nul_clock, b"SystemClock\x00tail") is False)
+    check("predicate slot-0x90 truncates at first NUL",
+          m.default_slot_0x80_predicate(nul_clock, b"Alias") is True)
+    check("predicate slot-0x90 rejects embedded NUL in std::string input",
+          m.default_slot_0x80_predicate(nul_clock, b"Alias\x00extra") is False)
+
+    cur_nul = _make_current(name_70=b"SystemClock\x00tail",
+                            name_90=b"Alias\x00extra", slot_90_default=False)
+    d1, o1 = m.SharedPtr(), m.Status(code=7)
+    m.create_host(o1, {"byte_1": False}, b"SystemClock", d1, cur_nul,
+                  _noop_translator(), _noop_factory(), _noop_second())
+    check("create_host adopts slot-0x70 truncated at first NUL",
+          d1.obj is cur_nul.obj and o1.is_empty())
+    d2, o2 = m.SharedPtr(), m.Status(code=7)
+    m.create_host(o2, {"byte_1": False}, b"Alias", d2, cur_nul,
+                  _noop_translator(), _noop_factory(), _noop_second())
+    check("create_host adopts slot-0x90 truncated at first NUL",
+          d2.obj is cur_nul.obj and o2.is_empty())
+    d3, o3 = m.SharedPtr(), m.Status()
+    m.create_host(o3, {"byte_1": False}, b"SystemClock\x00tail", d3, cur_nul,
+                  _noop_translator(status=m.Status(code=5)),
+                  _noop_factory(), _noop_second())
+    check("create_host does not adopt std::string carrying embedded NUL tail",
+          d3.obj is None and o3.code == 5)
 
 
 def test_host_predicate_false_goes_default():
@@ -617,7 +667,113 @@ def test_host_control_lifetime():
               and cur.control.use == 1)
 
 
+def test_native_widths():
+    # 0x5fd49ba addl / _M_release: use and weak are dwords.
+    cb = m.CountedBase(use=1 << 32, weak=1)
+    cb.release(True, lambda c: None)
+    check("release wraps use at dword width", cb.use == 0xFFFFFFFF)
+    cb = m.CountedBase(use=(1 << 32) + 1, weak=(1 << 32) + 1)
+    check("packed counts read as dwords", cb.packed() == m.PACKED_LAST)
+
+    def host(status, name=b"", factory=None, second=None, cfg=None):
+        clock = m.Clock(name_70=b"SystemClock", slot_90_is_default=True)
+        current = m.SharedPtr(clock, m.CountedBase(use=1, weak=1))
+        out = m.Status(code=9)
+        m.create_host(out, cfg or {}, b"other", m.SharedPtr(), current,
+                      lambda c, n: (status, name, None), factory,
+                      second or (lambda s, c, d, cur: m.Status()))
+        return out
+
+    # 0x5fd489f cmpb $0x0,0x20(%rsp).
+    check("translator code tested at byte width",
+          host(m.Status(code=0x100, state="t")).state is None)
+    # 0x5fd4ace movzbl / 0x5fd4ad9 cmp $0x3,%al, 0x5fd4ac9 cmpb.
+    unsupported = lambda f, n, s: m.Status(code=3, state="f")
+    check("config byte 1 tested at byte width",
+          host(m.Status(), b"x", unsupported,
+               cfg={"byte_1": 0x100}).code == 3)
+    check("config byte 1 set drops NotSupported",
+          host(m.Status(), b"x", unsupported,
+               cfg={"byte_1": 1}).code == 0)
+    # 0x5fd4990 test %al,%al on the predicate result.
+    clock = m.Clock(name_70=b"SystemClock", slot_90_is_default=True,
+                    predicate_80=lambda n: 0x100)
+    dest = m.SharedPtr()
+    m.create_host(m.Status(), {}, b"other", dest,
+                  m.SharedPtr(clock, m.CountedBase()),
+                  lambda c, n: (m.Status(), b"", None), None, None)
+    check("predicate result tested at byte width", dest.obj is None)
+
+
+def test_cold_release_0x5d35070():
+    # 0x5fd4ca1 -> 0x5d350c0 -> 0x5d35070: invoker slow-path release (use=1, weak=2)
+    # calls _M_dispose(), decrements weak_count 2->1, does not call _M_destroy().
+    events = []
+    cb = m.CountedBase(use=1, weak=2,
+                       dispose=lambda c: events.append("dispose"),
+                       destroy=lambda c: events.append("destroy"))
+    slot = m.SharedPtr(obj="PosixClock", control=cb)
+    m.invoker(m.Status(code=5), None, b"id", b"", [slot], lambda *a: None)
+    check("invoker cold release ran dispose", events == ["dispose"])
+    check("invoker cold release decremented weak 2->1",
+          cb.use == 0 and cb.weak == 1 and cb.disposed and not cb.destroyed)
+
+    # 0x5fd49c3 (_adopt) -> 0x5d350c0 -> 0x5d35070: reloading weak after
+    # _M_dispose() sees weak dropped 2->1 and invokes _M_destroy().
+    events2 = []
+
+    def drop_weak(c):
+        events2.append("dispose")
+        c.weak -= 1
+
+    old_cb = m.CountedBase(use=1, weak=2,
+                           dispose=drop_weak,
+                           destroy=lambda c: events2.append("destroy"))
+    dest = m.SharedPtr(obj="OldClock", control=old_cb)
+    cur = _make_current()
+    m.create_host(m.Status(), {}, b"SystemClock", dest, cur,
+                  lambda *a: None, None, None)
+    check("adopt cold release reloaded weak and destroyed",
+          events2 == ["dispose", "destroy"]
+          and old_cb.use == 0 and old_cb.weak == 0 and old_cb.destroyed)
+
+    # 0x5fd4955 (default empty-map reset) with use=1, weak=0 wraps weak -> 0xffffffff.
+    events3 = []
+    cb3 = m.CountedBase(use=1, weak=0,
+                        dispose=lambda c: events3.append("dispose"),
+                        destroy=lambda c: events3.append("destroy"))
+    dest3 = m.SharedPtr(obj="OldClock", control=cb3)
+    m.create_host(m.Status(), {}, b"other", dest3, _make_current(),
+                  lambda c, n: (m.Status(), b"", 0), None, None)
+    check("default reset cold release wraps weak 0->0xffffffff without destroy",
+          events3 == ["dispose"] and cb3.weak == 0xFFFFFFFF and not cb3.destroyed)
+
+
+def test_status_move_subcode_u8_and_copy_record_u32():
+    # 0x5fcdf7d..0x5fcdf89 copies both code (+0x00) and subcode (+0x01) as
+    # single bytes (movzbl -> mov %al).
+    dst = m.Status(code=1, subcode=2, state=b"old")
+    src = m.Status(code=0x104, subcode=0x305, state=b"new")
+    m.status_move(dst, src)
+    check("status_move truncates code to low byte", dst.code == 4)
+    check("status_move truncates subcode to low byte", dst.subcode == 5)
+    check("status_move clears src fields", src.is_empty())
+    # 0x5e332cf/0x5e33419/0x5e33427 copy offset, type, verification, and
+    # flags at 32-bit dword width.
+    src_rec = m.build_record(0, 0, 0)
+    src_rec["+0x00"] = (1 << 32) | 0x18
+    src_rec["+0xa8"] = (1 << 32) | 22
+    src_rec["+0xac"] = (1 << 32) | 3
+    src_rec["+0xb0"] = (1 << 32) | 0x401
+    out_rec = m.copy_record({}, src_rec)
+    check("copy_record masks offset to u32", out_rec["+0x00"] == 0x18)
+    check("copy_record masks type to u32", out_rec["+0xa8"] == 22)
+    check("copy_record masks verification to u32", out_rec["+0xac"] == 3)
+    check("copy_record masks flags to u32", out_rec["+0xb0"] == 0x401)
+
+
 def main():
+    test_native_widths()
     test_builder_layout()
     test_builder_temp_cleanup_noop()
     test_manager_ops()
@@ -642,6 +798,8 @@ def main():
     test_default_init_registers()
     test_null_qword_pointers()
     test_host_control_lifetime()
+    test_cold_release_0x5d35070()
+    test_status_move_subcode_u8_and_copy_record_u32()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0

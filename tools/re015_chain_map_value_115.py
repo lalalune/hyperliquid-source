@@ -68,6 +68,29 @@ TEXT = {
 }
 
 
+def _pinned(name, expected):
+    # TARGET_SHA256/KEY/CODEC/CALL_SITE are the pinned
+    # digest, map key and codec call: rebound, the
+    # digest gate spelled another binary as the target
+    # or a shortened key still matched its first bytes
+    # and was reported under the fixstr(16) marker;
+    # deleted, they crashed raw.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_keys(name, keys):
+    # TEXT/CAPACITY_PATHS values are verified
+    # against the binary, but dropping entries
+    # crashed raw on the call-site read or
+    # silently dropped the capacity-fallback
+    # evidence from the report.
+    value = globals().get(name)
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
 def load_codec():
     path = ROOT / 'tools/re015_chain_codec_115.py'
     spec = importlib.util.spec_from_file_location('chain_codec_115', path)
@@ -77,6 +100,23 @@ def load_codec():
 
 
 def extract(data, authenticate=True):
+    _pinned('TARGET_SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('CALLER_FDE', (0x2406120, 0x24064e4))
+    _pinned('CALL_SITE', 0x24062c7)
+    _pinned('CODEC', 0x2674b80)
+    _pinned('KEY_VA', 0x455a90)
+    _pinned('KEY', b'hyperliquidChain')
+    _pinned('VALUE_FLOW', (0x2406277, 0x24062cc))
+    _pinned('KEY_PATH_EDGES', (
+        (0x2406280, '753f', 1, 2, 0x24062c1),
+        (0x240628c, '0f84ae010000', 2, 6, 0x2406440),
+        (0x24062a8, '0f86bf010000', 2, 6, 0x240646d),
+    ))
+    _pinned_keys('TEXT', {0x2406277, 0x240627b, 0x2406280,
+                          0x2406296, 0x24062ae, 0x24062b5,
+                          0x24062c1, 0x24062c4, 0x24062c7,
+                          0x2674b87})
+    _pinned_keys('CAPACITY_PATHS', {0x2406440, 0x240646d})
     digest = hashlib.sha256(data).hexdigest()
     if authenticate and digest != TARGET_SHA256:
         raise ValueError(f'target digest mismatch: {digest}')

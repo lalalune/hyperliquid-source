@@ -69,6 +69,7 @@ use node115_consensus::commit::{
     has_strict_two_thirds_quorum_u128,
 };
 use node115_db::db_home::{DbHome, DbHomeError, LoadLatestCheckpointError};
+use node115_db::db_hub::DbKind;
 use node115_db::rocks_db::{
     DbWriteBatchOp, RocksDbShard, RocksDbTooLargeError, ShardKvStore, validate_tcp_rocksdb_size,
 };
@@ -96,19 +97,25 @@ pub use crate::client_block_sync::{
     ClientBlockSyncError, QcConsensusHook, VerifiedBatchSummary, VerifiedClientBatch,
 };
 use crate::client_block_sync::{
-    client_block_hash_key, client_block_round, client_parent_cert_round, client_parent_hash,
-    client_parent_round, client_to_node_block, decode_client_blocks_reply_exact,
-    decode_single_client_wire, encode_client_blocks_reply, normalize_clients,
-    verify_client_blocks_wire, verify_client_stream,
+    client_block_digest, client_block_hash_key, client_block_round, client_parent_cert_round,
+    client_parent_hash, client_parent_round, client_to_node_block,
+    decode_client_blocks_reply_exact, decode_single_client_wire, encode_client_blocks_reply,
+    normalize_clients, verify_client_blocks_wire, verify_client_stream,
 };
 use crate::epochs::EpochTracker;
 use crate::evm_blocks::{EvmBlockStore, StoredEvmBlock, StoredEvmReceipt, StoredEvmTx};
+use crate::global_votes::DisabledNodes;
 use crate::l1_validators::L1Validators;
 use crate::ledgers::Ledgers;
 use crate::perp_ledger::PerpLedger;
 
 #[cfg(test)]
+mod deployment_tests;
+
+#[cfg(test)]
 mod user_role_tests;
+pub(crate) mod read_precompiles;
+mod referrer_states;
 
 /// Roles a fresh node #115 lookup can establish from the local ledgers.
 pub(crate) enum UserRole {
@@ -127,11 +134,20 @@ const LEDGERS_FILE: &str = "ledgers.bin";
 /// Older checkpoints lack it; empty when no HyperEVM blocks were executed.
 const EVM_BLOCKS_FILE: &str = "evm_blocks.bin";
 
+/// Verified `#115` `Client` blocks encoded in native `ClientBlocks` wire format
+/// (`node115-replay-wire-encoder` `0x5aaa810 -> 0x4fb65f0`) so a restarted node
+/// can resume serving verified `#115` blocks to peers. Older checkpoints lack it.
+const VERIFIED_CLIENTS_FILE: &str = "verified_clients.bin";
+
 /// Column family shared by live EVM state and gossip snapshots.
 const EVM_KV_FAMILY: &str = "default";
 
 /// Maximum decompressed local checkpoint payload admitted for restore (16 MiB).
 pub(crate) const MAX_CHECKPOINT_BYTES: u64 = 16 * 1024 * 1024;
+
+/// Default count of completed checkpoint directories retained on disk after publishing
+/// a new checkpoint, matching `#115` count-based maintenance (`0x4d98c40 -> 0x38c51f0`).
+pub const DEFAULT_RETAINED_CHECKPOINTS: usize = 100;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NodeBlock {
@@ -468,13 +484,45 @@ fn new_abci_state(checkpoint_path: PathBuf, height: u64, round: u64) -> AbciStat
     )
 }
 
-/// Return the live EVM store to the state being resumed. Blocks write to it
-/// before their checkpoint exists, so a kill leaves it ahead. Node #115 also
-/// rebuilds its live `EvmState` from the selected checkpoint (`0x44681e0`).
-fn reset_live_store(
-    mut store: Box<dyn ShardKvStore>,
+/// Compiled only with the non-default `fault-injection` feature. With
+/// `HL_NODE_FAULT=reset-live-store`, the opened live store is wrapped so that
+/// listing its keys fails. Only `reset_live_store` lists keys, so the next
+/// `adopt` fails while every read and write still reaches the real store.
+#[cfg(feature = "fault-injection")]
+mod fault {
+    use super::{DbWriteBatchOp, ShardKvStore};
+    use std::io;
+
+    struct FailingReset(Box<dyn ShardKvStore>);
+
+    impl ShardKvStore for FailingReset {
+        fn get(&self, cf: &str, key: &[u8]) -> io::Result<Option<Vec<u8>>> {
+            self.0.get(cf, key)
+        }
+        fn keys(&self, _cf: &str) -> io::Result<Vec<Vec<u8>>> {
+            Err(io::Error::other("injected fault: live store reset"))
+        }
+        fn write_batch(&mut self, ops: &[DbWriteBatchOp]) -> io::Result<()> {
+            self.0.write_batch(ops)
+        }
+    }
+
+    pub(super) fn arm(store: &mut Option<Box<dyn ShardKvStore>>) {
+        if std::env::var_os("HL_NODE_FAULT").is_some_and(|value| value == "reset-live-store")
+            && let Some(inner) = store.take()
+        {
+            *store = Some(Box::new(FailingReset(inner)));
+        }
+    }
+}
+
+/// Return a live native RocksDB shard store to the exact expected key set.
+/// Blocks write to it before their checkpoint exists, so a kill leaves it ahead.
+/// Node #115 also rebuilds its live `EvmState` from the selected checkpoint (`0x44681e0`).
+fn sync_store_in_place(
+    store: &mut dyn ShardKvStore,
     expected: &BTreeMap<Vec<u8>, Vec<u8>>,
-) -> Result<Box<dyn ShardKvStore>, EngineError> {
+) -> Result<(), EngineError> {
     let keys = store.keys(EVM_KV_FAMILY)?;
     let mut matches = keys.len() == expected.len();
     for (key, value) in expected {
@@ -484,7 +532,7 @@ fn reset_live_store(
         matches = store.get(EVM_KV_FAMILY, key)?.as_ref() == Some(value);
     }
     if matches {
-        return Ok(store);
+        return Ok(());
     }
     // RocksDB applies this batch atomically: stale post-checkpoint keys and
     // altered values cannot survive while expected keys are being restored.
@@ -502,6 +550,14 @@ fn reset_live_store(
         value: value.clone(),
     }));
     store.write_batch(&ops)?;
+    Ok(())
+}
+
+fn reset_live_store(
+    mut store: Box<dyn ShardKvStore>,
+    expected: &BTreeMap<Vec<u8>, Vec<u8>>,
+) -> Result<Box<dyn ShardKvStore>, EngineError> {
+    sync_store_in_place(&mut *store, expected)?;
     Ok(store)
 }
 
@@ -542,6 +598,10 @@ pub struct NodeEngine {
     db_home: DbHome,
     /// Absent while blocks are replayed on a detached engine.
     evm_kv_store: Option<Box<dyn ShardKvStore>>,
+    /// Live native RocksDB `Exchange` shard mirror (absent on detached/inspect engines).
+    exchange_kv_store: Option<Box<dyn ShardKvStore>>,
+    /// Live native RocksDB `Rpc` shard mirror (absent on detached/inspect engines).
+    rpc_kv_store: Option<Box<dyn ShardKvStore>>,
     abci_state: AbciState,
     binary_hardfork_version: u64,
     state_time: (u64, u64),
@@ -556,6 +616,7 @@ pub struct NodeEngine {
     bucket_guard: BucketGuard,
     last_begin_block_phases: Vec<&'static str>,
     last_action_results: Vec<ActionResult>,
+    last_reward_claims: Vec<block_actions::ClaimEvent>,
     ledgers: Ledgers,
     evm_blocks: EvmBlockStore,
     abci_state_root: [u8; 32],
@@ -599,11 +660,54 @@ impl NodeEngine {
         fs::create_dir_all(db_home.checkpoint_subdir())?;
         checkpoint_dir::recover(&db_home.checkpoint_subdir())?;
         let mut engine = Self::load_checkpoint(chain, db_home)?;
-        let store = node115_rocksdb_checkpoint::NativeShardKvStore::open(
-            engine.db_home.root(), RocksDbShard::EvmState,
-        )?;
-        // Only a verified checkpoint may replace the live store.
-        engine.evm_kv_store = Some(reset_live_store(Box::new(store), &engine.evm_kvs)?);
+        // Validate every shard group guard before creating any native shard directory.
+        for shard in [
+            RocksDbShard::EvmState,
+            RocksDbShard::Exchange,
+            RocksDbShard::Rpc,
+        ] {
+            shard.check_home(engine.db_home.root())?;
+        }
+        // Open and reconcile all three native RocksDB shards concurrently so
+        // startup latency stays bounded by a single RocksDB open.
+        let root = engine.db_home.root();
+        let expected_evm = &engine.evm_kvs;
+        let expected_exchange = engine.expected_exchange_kvs();
+        let expected_rpc = engine.expected_rpc_kvs();
+        let (evm_res, exchange_res, rpc_res) = std::thread::scope(|scope| {
+            let h_evm = scope.spawn(|| {
+                let store = node115_rocksdb_checkpoint::NativeShardKvStore::open(
+                    root,
+                    RocksDbShard::EvmState,
+                )?;
+                reset_live_store(Box::new(store), expected_evm)
+            });
+            let h_exchange = scope.spawn(|| {
+                let store = node115_rocksdb_checkpoint::NativeShardKvStore::open(
+                    root,
+                    RocksDbShard::Exchange,
+                )?;
+                reset_live_store(Box::new(store), &expected_exchange)
+            });
+            let h_rpc = scope.spawn(|| {
+                let store = node115_rocksdb_checkpoint::NativeShardKvStore::open(
+                    root,
+                    RocksDbShard::Rpc,
+                )?;
+                reset_live_store(Box::new(store), &expected_rpc)
+            });
+            (
+                h_evm.join().expect("evm shard open thread panicked"),
+                h_exchange.join().expect("exchange shard open thread panicked"),
+                h_rpc.join().expect("rpc shard open thread panicked"),
+            )
+        });
+        // Only a verified checkpoint may replace the live stores.
+        engine.evm_kv_store = Some(evm_res?);
+        engine.exchange_kv_store = Some(exchange_res?);
+        engine.rpc_kv_store = Some(rpc_res?);
+        #[cfg(feature = "fault-injection")]
+        fault::arm(&mut engine.evm_kv_store);
         Ok(engine)
     }
 
@@ -636,13 +740,42 @@ impl NodeEngine {
         if let Some(store) = self.evm_kv_store.take() {
             next.evm_kv_store = Some(reset_live_store(store, &next.evm_kvs)?);
         }
+        if let Some(store) = self.exchange_kv_store.take() {
+            let expected = next.expected_exchange_kvs();
+            next.exchange_kv_store = Some(reset_live_store(store, &expected)?);
+        }
+        if let Some(store) = self.rpc_kv_store.take() {
+            let expected = next.expected_rpc_kvs();
+            next.rpc_kv_store = Some(reset_live_store(store, &expected)?);
+        }
         *self = next;
         Ok(())
     }
 
     fn load_checkpoint(chain: ChainName, db_home: DbHome) -> Result<Self, EngineError> {
+        // `inspect`/`detached` load without `checkpoint_dir::recover` (they
+        // must not mutate a directory a running node owns), so a publish
+        // killed after the old directory moved to `.replaced-<height>` is
+        // still the newest complete checkpoint here. Without this, the
+        // sole checkpoint reads as fabricated genesis and a replaced newer
+        // height reads as the older live one.
+        let interrupted =
+            checkpoint_dir::interrupted_replacement(&db_home.checkpoint_subdir());
         match db_home.load_latest_checkpoint_with_payload_file("checkpoint.bin") {
-            Ok(candidate) => Self::restore_checkpoint(chain, db_home, candidate.height),
+            Ok(candidate) => match interrupted {
+                Some((height, dir)) if height > candidate.height => {
+                    Self::restore_checkpoint(chain, db_home, height, dir)
+                }
+                _ => Self::restore_checkpoint(chain, db_home, candidate.height, candidate.path),
+            },
+            Err(
+                LoadLatestCheckpointError::OuterDirDoesNotExist { .. }
+                | LoadLatestCheckpointError::NoCheckpointsToLoad { .. }
+                | LoadLatestCheckpointError::UnableToLoadAnyCurrentCheckpoint { .. },
+            ) if interrupted.is_some() => {
+                let (height, dir) = interrupted.expect("checked above");
+                Self::restore_checkpoint(chain, db_home, height, dir)
+            }
             Err(
                 LoadLatestCheckpointError::OuterDirDoesNotExist { .. }
                 | LoadLatestCheckpointError::NoCheckpointsToLoad { .. },
@@ -652,6 +785,8 @@ impl NodeEngine {
                     chain,
                     db_home,
                     evm_kv_store: None,
+                    exchange_kv_store: None,
+                    rpc_kv_store: None,
                     abci_state: new_abci_state(cp_root, 0, 0),
                     binary_hardfork_version: BINARY_HARDFORK_VERSION,
                     state_time: (0, 0),
@@ -666,6 +801,7 @@ impl NodeEngine {
                     bucket_guard: BucketGuard::new(60_000),
                     last_begin_block_phases: Vec::new(),
                     last_action_results: Vec::new(),
+                    last_reward_claims: Vec::new(),
                     ledgers: Ledgers::new(chain),
                     evm_blocks: EvmBlockStore::new(),
                     abci_state_root: [0u8; 32],
@@ -682,10 +818,10 @@ impl NodeEngine {
         chain: ChainName,
         db_home: DbHome,
         height: u64,
+        cp_dir: PathBuf,
     ) -> Result<Self, EngineError> {
-        let cp_dir = db_home.checkpoint_dir_for_height(height);
         let cp_path = cp_dir.join("checkpoint.bin");
-        let lt_path = db_home.lt_hashes_path(height);
+        let lt_path = cp_dir.join("lt_hashes.json");
         let meta_path = cp_dir.join("abci_state_meta.json");
 
         let committed_round = match fs::read(&meta_path) {
@@ -773,10 +909,115 @@ impl NodeEngine {
             ledgers.evm.record_block_hash(block_height, block.hash);
         }
 
+        let raw_kv_len = rec.evm_kvs.len();
         let evm_kvs: BTreeMap<Vec<u8>, Vec<u8>> = rec.evm_kvs.into_iter().collect();
+        if evm_kvs.len() != raw_kv_len {
+            return Err(EngineError::CheckpointLoad(
+                "duplicate keys in checkpoint evm_kvs".into(),
+            ));
+        }
         let last_verified_block_digest = evm_kvs
             .get(&client_block_hash_key(rec.round))
             .and_then(|bytes| <[u8; 32]>::try_from(bytes.as_slice()).ok());
+
+        let verified_clients_path = cp_dir.join(VERIFIED_CLIENTS_FILE);
+        let verified_clients = match fs::read(&verified_clients_path) {
+            Ok(bytes) if bytes.is_empty() => BTreeMap::new(),
+            Ok(bytes) => {
+                let decoded = decode_client_blocks_reply_exact(&bytes, MAX_CHECKPOINT_BYTES)
+                    .map_err(|e| {
+                        EngineError::CheckpointLoad(format!(
+                            "{}: {e}",
+                            verified_clients_path.display()
+                        ))
+                    })?
+                    .map_err(|peer_err| {
+                        EngineError::CheckpointLoad(format!(
+                            "{}: unexpected ClientBlocksError {peer_err}",
+                            verified_clients_path.display()
+                        ))
+                    })?;
+                if decoded.len() > CLIENT_BLOCK_CACHE_LIMIT {
+                    return Err(EngineError::CheckpointLoad(format!(
+                        "{}: client count {} exceeds cache limit {CLIENT_BLOCK_CACHE_LIMIT}",
+                        verified_clients_path.display(),
+                        decoded.len()
+                    )));
+                }
+                let mut map = BTreeMap::new();
+                let mut prev_round: Option<u64> = None;
+                let mut last_restored_round: Option<u64> = None;
+                let mut last_restored_digest: Option<[u8; 32]> = None;
+                for client in decoded {
+                    let round = client_block_round(&client.block.header.parent);
+                    if round > rec.round {
+                        return Err(EngineError::CheckpointLoad(format!(
+                            "{}: client round {round} exceeds checkpoint round {}",
+                            verified_clients_path.display(),
+                            rec.round
+                        )));
+                    }
+                    if let Some(prev) = prev_round
+                        && round <= prev
+                    {
+                        return Err(EngineError::CheckpointLoad(format!(
+                            "{}: non-increasing client round {round} after {prev}",
+                            verified_clients_path.display()
+                        )));
+                    }
+                    let digest = client_block_digest(&client.block.header);
+                    let recorded = evm_kvs.get(&client_block_hash_key(round)).and_then(|raw| {
+                        <[u8; 32]>::try_from(raw.as_slice()).ok()
+                    });
+                    if recorded != Some(digest) {
+                        return Err(EngineError::CheckpointLoad(format!(
+                            "{}: client digest mismatch at round {round}",
+                            verified_clients_path.display()
+                        )));
+                    }
+                    if client.attachments.len() != client.block.header.hashes.len() {
+                        return Err(EngineError::CheckpointLoad(format!(
+                            "{}: attachment count mismatch at round {round}",
+                            verified_clients_path.display()
+                        )));
+                    }
+                    for (expected_hash, att) in client
+                        .block
+                        .header
+                        .hashes
+                        .iter()
+                        .zip(&client.attachments)
+                    {
+                        let computed =
+                            node115_consensus::nested_certificate::keccak::keccak256(&att.bytes);
+                        if att.hash != *expected_hash || computed != *expected_hash {
+                            return Err(EngineError::CheckpointLoad(format!(
+                                "{}: attachment hash mismatch at round {round}",
+                                verified_clients_path.display()
+                            )));
+                        }
+                    }
+                    prev_round = Some(round);
+                    last_restored_round = Some(round);
+                    last_restored_digest = Some(digest);
+                    map.insert(round, client);
+                }
+                if let (Some(tip), Some(r_round), Some(r_digest)) =
+                    (last_verified_block_digest, last_restored_round, last_restored_digest)
+                    && (r_round != rec.round || r_digest != tip)
+                {
+                    return Err(EngineError::CheckpointLoad(format!(
+                        "{}: tip mismatch (round {r_round} vs {})",
+                        verified_clients_path.display(),
+                        rec.round
+                    )));
+                }
+                map
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => BTreeMap::new(),
+            Err(err) => return Err(err.into()),
+        };
+
         let mut commit_store =
             TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round);
         if rec.height == 0 && rec.round > 0 {
@@ -794,6 +1035,8 @@ impl NodeEngine {
             chain,
             db_home,
             evm_kv_store: None,
+            exchange_kv_store: None,
+            rpc_kv_store: None,
             abci_state: new_abci_state(cp_dir, rec.height, rec.round),
             binary_hardfork_version: BINARY_HARDFORK_VERSION,
             state_time: (rec.height, 0),
@@ -802,17 +1045,26 @@ impl NodeEngine {
             evm_kvs,
             lt_hashes,
             applied_blocks: rec.applied_blocks,
-            verified_clients: BTreeMap::new(),
+            verified_clients,
             last_verified_block_digest,
             commit_store,
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
             last_action_results: Vec::new(),
+            last_reward_claims: Vec::new(),
             ledgers,
             evm_blocks,
             abci_state_root: [0u8; 32],
             restored_from_checkpoint: Some(rec.height),
         };
+        let computed_evm_kvs_digest = engine.compute_evm_kvs_digest();
+        if computed_evm_kvs_digest != rec.evm_kvs_digest {
+            return Err(EngineError::CheckpointLoad(format!(
+                "checkpoint evm_kvs_digest mismatch: expected {}, computed {}",
+                format_hex_32(&rec.evm_kvs_digest),
+                format_hex_32(&computed_evm_kvs_digest),
+            )));
+        }
         let computed = engine.compute_state_root()?;
         if computed != rec.abci_state_root {
             return Err(EngineError::StateRootMismatch {
@@ -821,6 +1073,7 @@ impl NodeEngine {
             });
         }
         engine.abci_state_root = computed;
+        engine.abci_state.hardfork_height = engine.ledgers.freeze.height;
 
         // Cross-check companion `lt_hashes.json` written by `DbHome::lt_hashes_path`
         // including exact node #115 `accounts_hash`, `contracts_hash`, `storage_hash` checksums.
@@ -835,6 +1088,14 @@ impl NodeEngine {
         if sidecar.abci_state_root != format_hex_32(&computed) {
             return Err(EngineError::LtHashesMismatch {
                 path: lt_path, reason: "abci_state_root differs".into(),
+            });
+        }
+        if let Some(recorded_evm_digest) = sidecar.evm_kvs_digest.as_deref()
+            && recorded_evm_digest != format_hex_32(&computed_evm_kvs_digest)
+        {
+            return Err(EngineError::LtHashesMismatch {
+                path: lt_path,
+                reason: "evm_kvs_digest differs".into(),
             });
         }
         for (name, recorded, actual, checksum) in [
@@ -880,7 +1141,28 @@ impl NodeEngine {
     }
 
     pub fn set_hardfork_height(&mut self, height: Option<u64>) {
+        self.ledgers.freeze.height = height;
         self.abci_state.hardfork_height = height;
+        self.refresh_state_root();
+    }
+
+    pub(crate) fn data_dir(&self) -> &Path {
+        self.db_home.root()
+    }
+
+    /// The last height of the chain, once validators have scheduled it.
+    pub fn freeze_height(&self) -> Option<u64> {
+        self.ledgers.freeze.height
+    }
+
+    /// How many blocks can still be applied, when a freeze is scheduled.
+    pub(crate) fn blocks_before_freeze(&self) -> Option<u64> {
+        self.abci_state.hardfork_height.map(|height| height.saturating_sub(self.latest_height()))
+    }
+
+    /// The scheduled freeze height was reached. No block can follow.
+    pub fn is_frozen(&self) -> bool {
+        self.abci_state.is_frozen()
     }
 
     pub fn set_feature_version(&mut self, version: u8) {
@@ -949,6 +1231,11 @@ impl NodeEngine {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
+    /// The vault count that decides whether the vaultSummaries cache is rebuilt.
+    pub(crate) fn vault_count(&self) -> usize {
+        self.ledgers.vaults.len()
+    }
+
     pub(crate) fn vault_summaries(
         &self,
     ) -> Result<Vec<info_api::response::vault_summaries::VaultSummary>, &'static str> {
@@ -974,7 +1261,24 @@ impl NodeEngine {
         let tiers = trading.fee_tiers.as_ref().ok_or("no fee schedule")?;
         let subs = self.ledgers.sub_accounts.addresses_of(user);
         let today = crate::fee_tiers::day(self.exchange_time_ms());
-        Ok(tiers.user_fees(trading.base_rates(), user, &subs, today)?.json())
+        let mut fees = tiers.user_fees(trading.base_rates(), user, &subs, today)?;
+        fees.staking_link = self.staking_link(user);
+        fees.active_referral_discount = self.ledgers.referral_links.active_discount(
+            user, &self.ledgers.referrals, tiers.referral_discount,
+        );
+        Ok(fees.json())
+    }
+
+    /// The exchange relationship read by `userFees` at +0x4c10 in the recording layout.
+    pub fn staking_link(&self, user: &[u8; 20]) -> Option<crate::user_fees::StakingLink> {
+        use crate::user_fees::StakingLink;
+        let row = self.ledgers.staking_links.get(user)?;
+        match row.tag {
+            0 => Some(StakingLink::Requested { staking_user: row.peer }),
+            1 => Some(StakingLink::TradingUser { staking_user: row.peer }),
+            2 => Some(StakingLink::StakingUser { trading_user: row.peer }),
+            _ => None,
+        }
     }
 
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
@@ -1179,6 +1483,24 @@ impl NodeEngine {
         self.evm_kvs.get(key).map(Vec::as_slice)
     }
 
+    /// Read a key directly from the live native RocksDB `Exchange` shard (`default` family).
+    pub fn persistent_exchange_storage_get(&self, key: &[u8]) -> Option<Vec<u8>> {
+        self.exchange_kv_store
+            .as_ref()?
+            .get(EVM_KV_FAMILY, key)
+            .ok()
+            .flatten()
+    }
+
+    /// Read a key directly from the live native RocksDB `Rpc` shard (`default` family).
+    pub fn persistent_rpc_storage_get(&self, key: &[u8]) -> Option<Vec<u8>> {
+        self.rpc_kv_store
+            .as_ref()?
+            .get(EVM_KV_FAMILY, key)
+            .ok()
+            .flatten()
+    }
+
     /// Enforce node #115's 100 GB TCP-streamed RocksDB ceiling (`0x5a69415`).
     pub fn validate_rocksdb_stream_size(size_bytes: u64) -> Result<(), RocksDbTooLargeError> {
         validate_tcp_rocksdb_size(size_bytes)
@@ -1359,9 +1681,20 @@ impl NodeEngine {
         self.ledgers.quote_tokens.as_ref()
     }
 
+    /// Install the deployment snapshot. Absence keeps actions requiring
+    /// this state unsupported and preserves the earlier checkpoint encoding.
+    pub fn set_deployment(&mut self, deployment: Option<crate::perp_deploy::Deployment>) {
+        self.ledgers.deployment = deployment;
+        self.refresh_state_root();
+    }
+
+    pub fn deployment(&self) -> Option<&crate::perp_deploy::Deployment> {
+        self.ledgers.deployment.as_ref()
+    }
+
     /// `0x3c497c0` on the known quote tokens, with the wei decimals of the registered token.
-    /// hl-node keeps no spot pairs or deployer fee shares, so the caller gives the pairs listed
-    /// for the token, its deployer trading fee share and the quote token of every pair.
+    /// The direct helper takes the token's pairs and fee share from the caller.
+    /// Signed actions use the deployment snapshot.
     pub fn enable_quote_token(
         &mut self,
         token: usize,
@@ -1565,9 +1898,40 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.l1_validators, get_mut: |l| &mut l.l1_validators }
     }
 
+    /// The validators and node IPs that the node of one of them ends for.
+    pub fn disabled_nodes_mut(&mut self) -> LedgerMut<'_, DisabledNodes> {
+        LedgerMut { engine: self, get: |l| &l.disabled_nodes, get_mut: |l| &mut l.disabled_nodes }
+    }
+
+    /// The votes of validators on the L1. Blocks take no `validatorL1Vote`
+    /// without a tracker, or while the period of the epochs is 0.
+    pub fn l1_votes_mut(&mut self) -> LedgerMut<'_, Option<crate::l1_votes::L1Votes>> {
+        LedgerMut { engine: self, get: |l| &l.l1_votes, get_mut: |l| &mut l.l1_votes }
+    }
+
+    pub fn disabled_nodes(&self) -> &DisabledNodes {
+        &self.ledgers.disabled_nodes
+    }
+
     /// `bridge2_withdraw_fee` in 10^-6 USD. Blocks take no `withdraw3` without it.
     pub fn withdraw_fee_mut(&mut self) -> LedgerMut<'_, Option<u64>> {
         LedgerMut { engine: self, get: |l| &l.withdraw_fee, get_mut: |l| &mut l.withdraw_fee }
+    }
+
+    /// Ordered rewardsClaim records for the last committed block. Like
+    /// action results these start empty on checkpoint restore.
+    pub fn last_reward_claims(&self) -> &[block_actions::ClaimEvent] {
+        &self.last_reward_claims
+    }
+
+    /// Independent entry and valuation prices for nonzero spot tokens.
+    pub fn reward_prices_mut(&mut self) -> LedgerMut<'_, block_actions::RewardPrices> {
+        LedgerMut { engine: self, get: |l| &l.claims.prices, get_mut: |l| &mut l.claims.prices }
+    }
+
+    /// Quota period and fee share from the local fee tracker.
+    pub fn referral_terms_mut(&mut self) -> LedgerMut<'_, crate::trades::ReferralTerms> {
+        LedgerMut { engine: self, get: |l| &l.referral_links.terms, get_mut: |l| &mut l.referral_links.terms }
     }
 
     pub fn l1_validators(&self) -> &L1Validators {
@@ -1584,6 +1948,11 @@ impl NodeEngine {
 
     pub fn delegations(&self) -> &DelegationState {
         &self.ledgers.delegations
+    }
+
+    #[cfg(test)]
+    pub(crate) fn settings_mut(&mut self) -> LedgerMut<'_, crate::ledgers::AccountSettings> {
+        LedgerMut { engine: self, get: |l| &l.settings, get_mut: |l| &mut l.settings }
     }
 
     pub fn perps_mut(&mut self) -> LedgerMut<'_, PerpLedger> {
@@ -1663,16 +2032,21 @@ impl NodeEngine {
             .map_or_else(Vec::new, |unit| crate::delegation::rows(&self.ledgers.delegations, user, unit))
     }
 
-    fn summary_in_native_units(&self, user: &StakingAddress, unit: f64) -> DelegatorSummary {
+    /// `0x3c3ae00`: delegated, undelegated and pending wei, and the count of pending withdrawals.
+    fn delegator_wei(&self, user: &StakingAddress) -> [u64; 4] {
         let delegated = crate::delegation::delegated(&self.ledgers.delegations, user);
         let pending = self.ledgers.withdrawals.pending_by_user.get(user).copied().unwrap_or_default();
-        // 0x3c3b241 takes pending wei out before converting the available amount.
         let available = self.staking_user_balance(user).saturating_sub(pending.pending_wei);
+        [delegated, available, pending.pending_wei, pending.pending_count]
+    }
+
+    fn summary_in_native_units(&self, user: &StakingAddress, unit: f64) -> DelegatorSummary {
+        let [delegated, available, pending, n_pending_withdrawals] = self.delegator_wei(user);
         DelegatorSummary {
             delegated: delegated as f64 / unit,
             undelegated: available as f64 / unit,
-            total_pending_withdrawal: pending.pending_wei as f64 / unit,
-            n_pending_withdrawals: pending.pending_count,
+            total_pending_withdrawal: pending as f64 / unit,
+            n_pending_withdrawals,
         }
     }
 
@@ -1725,6 +2099,7 @@ impl NodeEngine {
         self.upsert_evm_kv(key, value.to_vec())?;
         let root = self.compute_state_root()?;
         self.abci_state_root = root;
+        self.sync_live_exchange_state(false);
         Ok(root)
     }
 
@@ -1759,6 +2134,7 @@ impl NodeEngine {
         self.upsert_evm_kv(key, bytecode)?;
         let root = self.compute_state_root()?;
         self.abci_state_root = root;
+        self.sync_live_exchange_state(false);
         Ok(root)
     }
 
@@ -1802,6 +2178,13 @@ impl NodeEngine {
         &self.evm_blocks
     }
 
+    /// Number of the latest HyperEVM block, 0 before the first one. #115 keeps this block in the
+    /// EVM state (+0x1b40) and numbers EVM blocks from it, apart from the L1 height
+    /// (RE-012-i11361-evm-head).
+    pub fn evm_head(&self) -> u64 {
+        self.evm_blocks.blocks().last_key_value().map_or(0, |(&number, _)| number)
+    }
+
     pub fn has_evm_blocks(&self) -> bool {
         !self.evm_blocks.is_empty()
     }
@@ -1833,15 +2216,16 @@ impl NodeEngine {
         self.evm_blocks.latest_parent_gas(is_big_block)
     }
 
-    /// Whether `hash` identifies the current tip block (the executed EVM block hash if one
-    /// was executed at `latest_height()`, otherwise the local block digest).
-    pub fn matches_tip_block_hash(&self, hash: [u8; 32]) -> bool {
-        let tip = self.latest_height();
-        if let Some(block) = self.evm_block_at(tip) {
-            block.hash == hash
-        } else {
-            self.block_digest_at_height(tip) == Some(hash)
-        }
+    /// Record `#115` HyperEVM system transactions for an executed EVM block height and
+    /// recompute `abci_state_root` so persisted checkpoints commit to them.
+    pub fn record_evm_system_transactions(
+        &mut self,
+        height: u64,
+        system_transactions: Vec<StoredEvmTx>,
+    ) -> Result<(), String> {
+        self.evm_blocks.set_system_transactions(height, system_transactions)?;
+        self.refresh_state_root();
+        Ok(())
     }
 
     /// Mutably borrow the integrated HyperEVM state adapter.
@@ -1858,7 +2242,7 @@ impl NodeEngine {
         spec_id: HyperEvmSpecId,
     ) -> HyperEvmBlockEnv {
         HyperEvmBlockEnv::build(
-            self.latest_height(),
+            self.evm_head().saturating_add(1),
             timestamp,
             EvmBlockKind::from_using_big_blocks(self.ledgers.using_big_blocks),
             raw_base_fee_wei,
@@ -1915,7 +2299,7 @@ impl NodeEngine {
         is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
         sink: &mut dyn evm::L1EffectSink,
     ) -> Result<evm::BlockOutput, evm::ExecError> {
-        let height = self.latest_height();
+        let height = self.evm_head().saturating_add(1);
         let res = evm::build_small_evm_block_and_apply_l1_effects(
             &mut self.ledgers.evm,
             height,
@@ -1947,7 +2331,7 @@ impl NodeEngine {
         is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
         sink: &mut dyn evm::L1EffectSink,
     ) -> Result<evm::BlockOutput, evm::ExecError> {
-        let height = self.latest_height();
+        let height = self.evm_head().saturating_add(1);
         let res = evm::build_big_evm_block_and_apply_l1_effects(
             &mut self.ledgers.evm,
             height,
@@ -1965,6 +2349,40 @@ impl NodeEngine {
         Ok(res)
     }
 
+    /// Build the next EVM block of a lane from the transaction pools (`0x29a6b90`). The base fee follows from the
+    /// lane's own last block (`0x433dc40`), whatever the other lane did. Returns the output and the transactions that
+    /// ran, in order.
+    #[allow(clippy::too_many_arguments)]
+    pub fn build_evm_block_from_pools(
+        &mut self,
+        kind: EvmBlockKind,
+        timestamp: u64,
+        cfg: evm::ExecutorConfig,
+        pools: &mut evm::block_nonces::EvmPools<evm::Transaction>,
+        read_provider: Option<&dyn ReadPrecompileProvider>,
+        is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
+        sink: &mut dyn evm::L1EffectSink,
+    ) -> Result<(evm::BlockOutput, Vec<evm::Transaction>), evm::ExecError> {
+        let height = self.evm_head().saturating_add(1);
+        let big = kind == EvmBlockKind::Big;
+        let base_fee = evm_rpc::gas_price::gas_price_quote(self.latest_evm_parent_gas(big))
+            .expect("the base fee of a lane stays far below u64::MAX");
+        let env =
+            HyperEvmBlockEnv::build(height, timestamp, kind, base_fee, HyperEvmSpecId::NODE_115, 0, height, 0);
+        let (output, ran) = evm::build_evm_block_from_pools(
+            &mut self.ledgers.evm,
+            env,
+            cfg.clone(),
+            pools,
+            read_provider,
+            is_core_writer_action_disabled,
+            sink,
+        )?;
+        self.record_executed_evm_block(height, timestamp, big, base_fee, &cfg, &ran, &output);
+        self.refresh_state_root();
+        Ok((output, ran))
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn record_executed_evm_block(
         &mut self,
@@ -1980,7 +2398,8 @@ impl NodeEngine {
             self.evm_blocks
                 .block_by_number(height - 1)
                 .map(|b| b.hash)
-                .unwrap_or_else(|| self.ledgers.evm.recorded_block_hash(height - 1))
+                .or_else(|| self.ledgers.evm.recorded_block_hash(height - 1))
+                .unwrap_or_default()
         } else {
             [0u8; 32]
         };
@@ -1996,13 +2415,13 @@ impl NodeEngine {
             txs,
             output,
             |hash| self.evm_blocks.has_tx_hash_outside_block(hash, height),
-            |hash| self.evm_blocks.has_block_hash_outside_block(hash, height),
         );
         let block_hash = stored.hash;
         self.evm_blocks
             .insert_block(stored)
             .expect("from_execution_checked guarantees unique restorable block");
         self.ledgers.evm.record_block_hash(height, block_hash);
+        self.sync_live_rpc_block(height);
     }
 
     pub fn state_summary_json(&self) -> String {
@@ -2032,19 +2451,32 @@ impl NodeEngine {
     }
 
     fn upsert_evm_kv(&mut self, k: Vec<u8>, v: Vec<u8>) -> Result<(), EngineError> {
-        if let Some(store) = &mut self.evm_kv_store {
-            store.write_batch(&[DbWriteBatchOp::Put {
-                cf: EVM_KV_FAMILY.to_string(),
-                key: k.clone(),
-                value: v.clone(),
-            }])?;
+        self.upsert_evm_kv_batch(&[(k, v)])
+    }
+
+    fn upsert_evm_kv_batch(&mut self, pairs: &[(Vec<u8>, Vec<u8>)]) -> Result<(), EngineError> {
+        if pairs.is_empty() {
+            return Ok(());
         }
-        let old_enc = self.evm_kvs.get(&k).map(|old_v| encode_kv_entry(&k, old_v));
-        let new_enc = encode_kv_entry(&k, &v);
-        self.lt_hashes
-            .storage_hash
-            .replace(old_enc.as_deref(), &new_enc);
-        self.evm_kvs.insert(k, v);
+        if let Some(store) = &mut self.evm_kv_store {
+            let ops: Vec<DbWriteBatchOp> = pairs
+                .iter()
+                .map(|(k, v)| DbWriteBatchOp::Put {
+                    cf: EVM_KV_FAMILY.to_string(),
+                    key: k.clone(),
+                    value: v.clone(),
+                })
+                .collect();
+            store.write_batch(&ops)?;
+        }
+        for (k, v) in pairs {
+            let old_enc = self.evm_kvs.get(k).map(|old_v| encode_kv_entry(k, old_v));
+            let new_enc = encode_kv_entry(k, v);
+            self.lt_hashes
+                .storage_hash
+                .replace(old_enc.as_deref(), &new_enc);
+            self.evm_kvs.insert(k.clone(), v.clone());
+        }
         Ok(())
     }
 
@@ -2080,44 +2512,71 @@ impl NodeEngine {
             });
         }
 
-        let plan = block_actions::plan(&block.tx_payload, self.chain, &self.ledgers)
-            .map_err(EngineError::BlockActions)?;
-        self.last_action_results = match plan {
-            Some(plan) => self.run_actions(plan, block.round).map_err(EngineError::BlockActions)?,
-            None => {
-                self.ledgers.epochs.begin_block(block.round);
-                Vec::new()
-            }
-        };
-        // Other staking work at the end of a block, such as rewards, is missing.
-        let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
-        epochs.end_block(validators, delegations);
-
-        // Execute node #115 `Exchange::begin_block` (`0x2bdf8f0`) 7 periodic phases in VA order.
-        self.last_begin_block_phases = BeginBlockPhase::SCHEDULE_ORDER
-            .iter()
-            .map(|phase| phase.name())
-            .collect();
-
-
-        // Deterministic rolling block digest using node115-abci-blake3
+        // Precompute rolling block digest and atomic RocksDB write batch before mutating state.
         let mut pre = Vec::with_capacity(64 + block.tx_payload.len());
         pre.extend_from_slice(&self.blocks_digest);
         pre.extend_from_slice(&block.height.to_le_bytes());
         pre.extend_from_slice(&block.round.to_le_bytes());
         pre.extend_from_slice(&block.proposer_id.to_le_bytes());
         pre.extend_from_slice(&block.tx_payload);
-        self.blocks_digest = blake3_hash(&pre);
+        let next_blocks_digest = blake3_hash(&pre);
 
-        // Homomorphically update `LtHashes::accounts_hash` and `storage_hash` (`0x3c287d0`)
-        self.lt_hashes.accounts_hash.mix_in(&self.blocks_digest);
         let height_key = evm_rpc::store::build_block_height_key(b"blk:", block.height);
-        self.upsert_evm_kv(height_key, self.blocks_digest.to_vec())?;
-        for (k, v) in &block.evm_kvs_writes {
-            self.upsert_evm_kv(k.clone(), v.clone())?;
-        }
+        let mut kv_writes = Vec::with_capacity(1 + block.evm_kvs_writes.len());
+        kv_writes.push((height_key, next_blocks_digest.to_vec()));
+        kv_writes.extend(block.evm_kvs_writes.iter().cloned());
+
+        let plan = block_actions::plan(&block.tx_payload, self.chain, &self.ledgers)
+            .map_err(EngineError::BlockActions)?;
+        let mut reward_claims = Vec::new();
+        let action_results = match plan {
+            Some(plan) => {
+                let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())
+                    .map_err(EngineError::BlockActions)?;
+                self.ledgers.epochs.begin_block(block.round);
+                let results = match plan.run_with_claims(&mut self.ledgers, (block.height, block.round), &mut reward_claims) {
+                    Ok(results) => results,
+                    Err(err) => {
+                        // Actions do not reach the adapter, and a copy lacks its warm slots.
+                        std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
+                        self.ledgers = before;
+                        return Err(EngineError::BlockActions(err));
+                    }
+                };
+                // Other staking work at the end of a block, such as rewards, is missing.
+                let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
+                epochs.end_block(validators, delegations);
+                if let Err(err) = self.upsert_evm_kv_batch(&kv_writes) {
+                    std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
+                    self.ledgers = before;
+                    return Err(err);
+                }
+                results
+            }
+            None => {
+                self.upsert_evm_kv_batch(&kv_writes)?;
+                self.ledgers.epochs.begin_block(block.round);
+                // Other staking work at the end of a block, such as rewards, is missing.
+                let Ledgers { epochs, validators, delegations, .. } = &mut self.ledgers;
+                epochs.end_block(validators, delegations);
+                Vec::new()
+            }
+        };
+
+        self.last_action_results = action_results;
+        self.last_reward_claims = reward_claims;
+        // Execute node #115 `Exchange::begin_block` (`0x2bdf8f0`) 7 periodic phases in VA order.
+        self.last_begin_block_phases = BeginBlockPhase::SCHEDULE_ORDER
+            .iter()
+            .map(|phase| phase.name())
+            .collect();
+
+        self.blocks_digest = next_blocks_digest;
+        // Homomorphically update `LtHashes::accounts_hash` (`0x3c287d0`)
+        self.lt_hashes.accounts_hash.mix_in(&self.blocks_digest);
 
         self.abci_state.advance_block(block.round);
+        self.abci_state.hardfork_height = self.ledgers.freeze.height;
         self.state_time = (self.latest_height(), 0);
         self.applied_blocks.push(block);
 
@@ -2125,21 +2584,8 @@ impl NodeEngine {
 
         let root = self.compute_state_root()?;
         self.abci_state_root = root;
+        self.sync_live_exchange_state(true);
         Ok(root)
-    }
-
-    /// Run the actions of a block. The begin-block phases do not change the
-    /// ledgers here, so a block can still be refused at this point.
-    fn run_actions(&mut self, plan: block_actions::Plan, round: u64) -> Result<Vec<ActionResult>, String> {
-        let mut before = Ledgers::decode(self.chain, &self.ledgers.encode())?;
-        self.ledgers.epochs.begin_block(round);
-        let results = plan.run(&mut self.ledgers, round);
-        if results.is_err() {
-            // Actions do not reach the adapter, and a copy lacks its warm slots.
-            std::mem::swap(&mut before.evm, &mut self.ledgers.evm);
-            self.ledgers = before;
-        }
-        results
     }
 
     /// Convenience wrapper applying a monotonic block using current `(state_round, state_time)`
@@ -2162,6 +2608,7 @@ impl NodeEngine {
         }
         let cp_root = self.db_home.checkpoint_subdir();
         self.abci_state = new_abci_state(cp_root, 0, round);
+        self.abci_state.hardfork_height = self.ledgers.freeze.height;
         self.commit_store = TwoChainCommitStore::new(round, round);
         self.commit_store.zero_hash_round = round;
         Ok(())
@@ -2298,6 +2745,25 @@ impl NodeEngine {
         let mut sim_round = self.latest_round();
         let mut prepared = Vec::with_capacity(clients.len());
 
+        // A state past or at the freeze height takes no block.
+        if let Some(hf) = self.abci_state.hardfork_height {
+            if hf < base_height {
+                return Err(EngineError::AbciPrecondition(
+                    ApplyBlockPreconditionError::HardforkHeightBelowCurrent {
+                        hardfork_height: hf,
+                        current_height: base_height,
+                    },
+                )
+                .into());
+            }
+            if hf == base_height {
+                return Err(EngineError::AbciPrecondition(
+                    ApplyBlockPreconditionError::StateFrozen { height: base_height },
+                )
+                .into());
+            }
+        }
+
         // Pre-validate every ABCI precondition and block translation BEFORE any state mutation.
         for (offset, client) in clients.iter().enumerate() {
             let current_h = base_height
@@ -2314,22 +2780,8 @@ impl NodeEngine {
             let header_actions = client.block.header.hashes.len() as u64;
             let payload_actions = client.attachments.len() as u64;
 
-            if let Some(hf) = self.abci_state.hardfork_height {
-                if hf < current_h {
-                    return Err(EngineError::AbciPrecondition(
-                        ApplyBlockPreconditionError::HardforkHeightBelowCurrent {
-                            hardfork_height: hf,
-                            current_height: current_h,
-                        },
-                    )
-                    .into());
-                }
-                if hf == current_h {
-                    return Err(EngineError::AbciPrecondition(
-                        ApplyBlockPreconditionError::StateFrozen { height: current_h },
-                    )
-                    .into());
-                }
+            if self.abci_state.hardfork_height == Some(current_h) {
+                break;
             }
             if round <= parent_round {
                 return Err(EngineError::AbciPrecondition(
@@ -2384,8 +2836,13 @@ impl NodeEngine {
         let mut iter = clients.into_iter().zip(prepared);
         let mut applied = 0usize;
         let mut last_digest = self.last_verified_block_digest.unwrap_or([0u8; 32]);
-        for batch in verified_batches {
+        'batches: for batch in verified_batches {
             for _ in 0..batch.count {
+                // The #115 worker reads no block after this one (`0x5a6e4e4`).
+                // A vote in the last block may have set the height.
+                if self.is_frozen() {
+                    break 'batches;
+                }
                 let (
                     client,
                     (
@@ -2457,11 +2914,11 @@ impl NodeEngine {
         &mut self,
         pairs: impl IntoIterator<Item = (Vec<u8>, Vec<u8>)>,
     ) -> Result<[u8; 32], EngineError> {
-        for (k, v) in pairs {
-            self.upsert_evm_kv(k, v)?;
-        }
+        let pairs: Vec<(Vec<u8>, Vec<u8>)> = pairs.into_iter().collect();
+        self.upsert_evm_kv_batch(&pairs)?;
         let root = self.compute_state_root()?;
         self.abci_state_root = root;
+        self.sync_live_exchange_state(false);
         Ok(root)
     }
 
@@ -2515,14 +2972,201 @@ impl NodeEngine {
             .map_err(|e| EngineError::Codec(format!("reduction tree encode failed: {e:?}")))
     }
 
+    /// Expected local snapshot keys persisted in the native RocksDB `Exchange` shard.
+    /// These local keys use `#115`'s native `Exchange` RocksDB open profile without
+    /// claiming wire compatibility with `#115`'s internal history-table row codecs.
+    fn expected_exchange_kvs(&self) -> BTreeMap<Vec<u8>, Vec<u8>> {
+        let mut out = BTreeMap::new();
+        let ledgers = self.ledgers.encode();
+        let has_state = self.latest_height() > 0
+            || self.latest_round() > 0
+            || !self.applied_blocks.is_empty()
+            || !ledgers.is_empty();
+        if has_state {
+            let mut head = Vec::with_capacity(80);
+            head.extend_from_slice(&self.latest_height().to_le_bytes());
+            head.extend_from_slice(&self.latest_round().to_le_bytes());
+            head.extend_from_slice(&self.blocks_digest);
+            head.extend_from_slice(&self.abci_state_root);
+            out.insert(b"exchange/head".to_vec(), head);
+        }
+        if !ledgers.is_empty() {
+            out.insert(b"exchange/ledgers".to_vec(), ledgers);
+        }
+        for block in &self.applied_blocks {
+            if let Ok(encoded) = encode_to_vec(block, standard()) {
+                let mut key = Vec::with_capacity(15 + 8);
+                key.extend_from_slice(b"exchange/block/");
+                key.extend_from_slice(&block.height.to_be_bytes());
+                out.insert(key, encoded);
+            }
+        }
+        out
+    }
+
+    /// Expected executed HyperEVM block and transaction index keys persisted in the
+    /// native RocksDB `Rpc` shard under `#115`'s `DbKind` prefixes (`Eb`, `En`, `Et`).
+    fn expected_rpc_kvs(&self) -> BTreeMap<Vec<u8>, Vec<u8>> {
+        let mut out = BTreeMap::new();
+        for (&number, block) in self.evm_blocks.blocks() {
+            out.insert(
+                DbKind::EvmBlocks.prefixed_key(&number.to_be_bytes()),
+                EvmBlockStore::encode_single_block(block),
+            );
+            out.insert(
+                DbKind::EvmBlockNumbers.prefixed_key(&block.hash),
+                number.to_be_bytes().to_vec(),
+            );
+            for (tx_index, tx) in block.transactions.iter().enumerate() {
+                let mut loc = Vec::with_capacity(16);
+                loc.extend_from_slice(&number.to_be_bytes());
+                loc.extend_from_slice(&(tx_index as u64).to_be_bytes());
+                out.insert(DbKind::EvmTxs.prefixed_key(&tx.hash), loc);
+            }
+        }
+        out
+    }
+
+    fn sync_live_exchange_state(&mut self, include_latest_block: bool) {
+        if self.exchange_kv_store.is_none() {
+            return;
+        }
+        let ledgers = self.ledgers.encode();
+        let has_state = self.latest_height() > 0
+            || self.latest_round() > 0
+            || !self.applied_blocks.is_empty()
+            || !ledgers.is_empty();
+        let mut ops = Vec::with_capacity(3);
+        if has_state {
+            let mut head = Vec::with_capacity(80);
+            head.extend_from_slice(&self.latest_height().to_le_bytes());
+            head.extend_from_slice(&self.latest_round().to_le_bytes());
+            head.extend_from_slice(&self.blocks_digest);
+            head.extend_from_slice(&self.abci_state_root);
+            ops.push(DbWriteBatchOp::Put {
+                cf: EVM_KV_FAMILY.to_string(),
+                key: b"exchange/head".to_vec(),
+                value: head,
+            });
+        } else {
+            ops.push(DbWriteBatchOp::Delete {
+                cf: EVM_KV_FAMILY.to_string(),
+                key: b"exchange/head".to_vec(),
+            });
+        }
+        if !ledgers.is_empty() {
+            ops.push(DbWriteBatchOp::Put {
+                cf: EVM_KV_FAMILY.to_string(),
+                key: b"exchange/ledgers".to_vec(),
+                value: ledgers,
+            });
+        } else {
+            ops.push(DbWriteBatchOp::Delete {
+                cf: EVM_KV_FAMILY.to_string(),
+                key: b"exchange/ledgers".to_vec(),
+            });
+        }
+        if include_latest_block
+            && let Some(block) = self.applied_blocks.last()
+            && let Ok(encoded) = encode_to_vec(block, standard())
+        {
+            let mut key = Vec::with_capacity(15 + 8);
+            key.extend_from_slice(b"exchange/block/");
+            key.extend_from_slice(&block.height.to_be_bytes());
+            ops.push(DbWriteBatchOp::Put {
+                cf: EVM_KV_FAMILY.to_string(),
+                key,
+                value: encoded,
+            });
+        }
+        if let Some(store) = &mut self.exchange_kv_store {
+            let _ = store.write_batch(&ops);
+        }
+    }
+
+    fn sync_live_rpc_block(&mut self, height: u64) {
+        let Some(block) = self.evm_blocks.block_by_number(height) else {
+            return;
+        };
+        if self.rpc_kv_store.is_none() {
+            return;
+        }
+        let mut ops = Vec::with_capacity(2 + block.transactions.len());
+        ops.push(DbWriteBatchOp::Put {
+            cf: EVM_KV_FAMILY.to_string(),
+            key: DbKind::EvmBlocks.prefixed_key(&height.to_be_bytes()),
+            value: EvmBlockStore::encode_single_block(block),
+        });
+        ops.push(DbWriteBatchOp::Put {
+            cf: EVM_KV_FAMILY.to_string(),
+            key: DbKind::EvmBlockNumbers.prefixed_key(&block.hash),
+            value: height.to_be_bytes().to_vec(),
+        });
+        for (tx_index, tx) in block.transactions.iter().enumerate() {
+            let mut loc = Vec::with_capacity(16);
+            loc.extend_from_slice(&height.to_be_bytes());
+            loc.extend_from_slice(&(tx_index as u64).to_be_bytes());
+            ops.push(DbWriteBatchOp::Put {
+                cf: EVM_KV_FAMILY.to_string(),
+                key: DbKind::EvmTxs.prefixed_key(&tx.hash),
+                value: loc,
+            });
+        }
+        if let Some(store) = &mut self.rpc_kv_store {
+            let _ = store.write_batch(&ops);
+        }
+    }
+
     fn refresh_state_root(&mut self) {
         self.abci_state_root =
             self.compute_state_root().expect("fixed 32-byte leaves always encode");
+        self.sync_live_exchange_state(false);
+    }
+
+    /// Prune completed checkpoint directories beyond the newest `keep` heights via
+    /// `#115` count-based maintenance (`DbHome::prune_checkpoints_with`, `0x38c51f0`).
+    /// Refuses `keep == 0` so the latest completed checkpoint cannot be deleted.
+    pub fn prune_checkpoints(&self, keep: usize) -> Result<usize, EngineError> {
+        if keep == 0 {
+            return Err(EngineError::CheckpointLoad(
+                "checkpoint retention count must be at least 1".into(),
+            ));
+        }
+        let mut removed = 0usize;
+        match self.db_home.prune_checkpoints_with(
+            keep,
+            |path| {
+                fs::remove_dir_all(path)?;
+                removed += 1;
+                Ok(())
+            },
+            std::thread::sleep,
+        ) {
+            Ok(()) => Ok(removed),
+            Err(
+                node115_db::db_home::ScanError::Missing(_)
+                | node115_db::db_home::ScanError::NoHeights(_)
+                | node115_db::db_home::ScanError::NoComplete(_),
+            ) => Ok(0),
+            Err(node115_db::db_home::ScanError::Listing(err)) => Err(EngineError::Io(err)),
+        }
     }
 
     /// Persist a verifiable checkpoint (`checkpoint.bin` + `lt_hashes.json`) under
-    /// `DbHome::checkpoint_dir_for_height(self.latest_height)`.
+    /// `DbHome::checkpoint_dir_for_height(self.latest_height)` and prune older
+    /// checkpoints beyond `DEFAULT_RETAINED_CHECKPOINTS` (`#115` `0x4d98c40 -> 0x38c51f0`).
     pub fn persist_checkpoint(&self) -> Result<PathBuf, EngineError> {
+        self.persist_checkpoint_retaining(DEFAULT_RETAINED_CHECKPOINTS)
+    }
+
+    /// Persist a verifiable checkpoint and retain at most `keep` newest completed
+    /// checkpoint directories on disk (must be `>= 1`).
+    pub fn persist_checkpoint_retaining(&self, keep: usize) -> Result<PathBuf, EngineError> {
+        if keep == 0 {
+            return Err(EngineError::CheckpointLoad(
+                "checkpoint retention count must be at least 1".into(),
+            ));
+        }
         let evm_kvs_digest = self.compute_evm_kvs_digest();
         let rec = CheckpointRecord {
             chain_id: chain_to_u8(self.chain),
@@ -2583,6 +3227,21 @@ impl NodeEngine {
         );
         let ledgers = self.ledgers.encode();
         let evm_blocks = self.evm_blocks.encode();
+        let verified_clients_bytes = if self.verified_clients.is_empty() {
+            Vec::new()
+        } else {
+            let refs: Vec<&Client> = self.verified_clients.values().collect();
+            let encoded = encode_client_blocks_reply(&refs).map_err(|e| {
+                EngineError::Codec(format!("verified_clients encode failed: {e}"))
+            })?;
+            if encoded.len() as u64 > MAX_CHECKPOINT_BYTES {
+                return Err(EngineError::Codec(format!(
+                    "verified_clients payload exceeds restore limit: {} > {MAX_CHECKPOINT_BYTES} bytes",
+                    encoded.len(),
+                )));
+            }
+            encoded
+        };
         let cp_dir = self.db_home.checkpoint_dir_for_height(self.latest_height());
         checkpoint_dir::publish(
             &cp_dir,
@@ -2591,11 +3250,15 @@ impl NodeEngine {
                 // Written even when empty, so that it always replaces an older one.
                 (LEDGERS_FILE, &ledgers),
                 (EVM_BLOCKS_FILE, &evm_blocks),
+                (VERIFIED_CLIENTS_FILE, &verified_clients_bytes),
                 ("lt_hashes.json", lt_json.as_bytes()),
                 ("abci_state_meta.json", meta_json.as_bytes()),
                 ("CHECKPOINT_COMPLETE", b""),
             ],
         )?;
+        // Prune stale checkpoints only AFTER the new checkpoint is durably published.
+        // Non-fatal removal errors match `#115` (`0x38c551d`) and never invalidate `cp_dir`.
+        let _ = self.prune_checkpoints(keep);
         Ok(cp_dir)
     }
 }
@@ -2619,6 +3282,8 @@ where
 #[derive(serde::Deserialize)]
 struct CheckpointHashSummary {
     abci_state_root: String,
+    #[serde(default)]
+    evm_kvs_digest: Option<String>,
     accounts_hash: LaneSummary,
     contracts_hash: LaneSummary,
     storage_hash: LaneSummary,
@@ -2777,7 +3442,13 @@ mod leading_vaults_tests;
 mod user_vault_equities_tests;
 
 #[cfg(test)]
+mod vault_blocks_tests;
+
+#[cfg(test)]
 mod vault_summaries_tests;
+
+#[cfg(test)]
+mod vault_summaries_cache_tests;
 
 #[cfg(test)]
 mod evm_kv_atomicity_tests {
@@ -2808,6 +3479,191 @@ mod evm_kv_atomicity_tests {
                 Ok(())
             }
         }
+    }
+
+    #[test]
+    fn disable_trader_and_the_next_signed_action_commit_together() {
+        use action_wire::eip712::ChainSelector;
+        use action_wire::user::{ContainerMode, DataMode, SignedAction, UserAction, UserSignedAction};
+        use node115_staking::link_staking_state::Link;
+
+        let dir = std::env::temp_dir().join(format!("hl-disable-trader-{}-{}", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        std::fs::create_dir(&dir).unwrap();
+        let open = || NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+        let mut engine = open();
+        let nonce = 1_735_689_601_234;
+        let chain = ChainSelector::Testnet;
+        let curve = &node115_consensus::verification_primitives().curve;
+        // Derive both fixture accounts from the public records themselves.
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let noop = SignedAction { signature, vault_address: None, action: b"\x81\xa4type\xa4noop",
+            is_frontend: false, nonce, expires_after: None };
+        let trader = noop.recover_named_signer(chain, curve).unwrap();
+        let action = UserAction::StakingLinkDisableTradingUser { trading_user: trader, nonce };
+        let mut signature_chain_id_le = [0; 32];
+        signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let body = UserSignedAction { signature_chain_id_le, chain, action }
+            .encode(ContainerMode::Map, DataMode::Binary).unwrap();
+        let disable = SignedAction { action: &body, ..noop };
+        let peer = disable.recover_named_signer(chain, curve).unwrap();
+        assert_ne!(peer, trader);
+        let block = || NodeBlock { height: 1, round: 1, proposer_id: 0,
+            tx_payload: block_actions::encode_payload(nonce, &[disable, noop, noop]).unwrap(), evm_kvs_writes: vec![] };
+        engine.ledgers.spot.user_states.entry(trader).or_default();
+        engine.ledgers.staking_links.insert(trader, Link { tag: 1, peer });
+        engine.ledgers.staking_links.insert(peer, Link { tag: 2, peer: trader });
+        engine.refresh_state_root();
+        let links = engine.ledgers.staking_links.clone();
+        let before = engine.ledgers.encode();
+        let store = engine.evm_kv_store.replace(Box::new(ToggleFailStore { fail: Arc::new(AtomicBool::new(true)) }));
+        assert!(engine.apply_block(block()).is_err());
+        assert_eq!(engine.ledgers.encode(), before);
+        assert_eq!(engine.latest_height(), 0);
+        engine.evm_kv_store = store;
+        let root = engine.apply_block(block()).unwrap();
+        assert_eq!(engine.last_action_results(),
+            [ActionResult::Applied, ActionResult::Rejected(0x120), ActionResult::Rejected(0xcd)]);
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        let restored = open();
+        assert_eq!(restored.abci_state_root(), root);
+        assert_eq!(restored.ledgers.restricted, [trader].into());
+        assert_eq!(restored.ledgers.staking_links, links);
+        drop(restored);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn link_staking_user_commits_both_sides_and_their_fee_replies_together() {
+        use crate::trades::{TradeTerms, Trading};
+        use action_wire::eip712::ChainSelector;
+        use action_wire::user::{ContainerMode, DataMode, SignedAction, UserAction, UserSignedAction};
+        use node115_base::bucket_guard::BucketGuard;
+        use node115_staking::link_staking_state::Link;
+
+        let dir = std::env::temp_dir().join(format!("hl-link-{}-{}", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        std::fs::create_dir(&dir).unwrap();
+        let open = || NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+        let mut engine = open();
+        let trader = [0x77; 20];
+        let nonce = 1_735_689_601_234;
+        let action = UserAction::LinkStakingUser { user: trader, is_finalize: true, nonce };
+        let chain = ChainSelector::Testnet;
+        let mut signature_chain_id_le = [0; 32];
+        signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let body = UserSignedAction { signature_chain_id_le, chain, action }
+            .encode(ContainerMode::Map, DataMode::Binary).unwrap();
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let signed = SignedAction { signature, vault_address: None, action: &body, is_frontend: false,
+            nonce, expires_after: None };
+        let peer = signed.recover_named_signer(chain, &node115_consensus::verification_primitives().curve).unwrap();
+        let block = || NodeBlock { height: 1, round: 1, proposer_id: 0,
+            tx_payload: block_actions::encode_payload(nonce, &[signed]).unwrap(), evm_kvs_writes: vec![] };
+        // Seed only the pending request. Finalization never reads a stake row.
+        engine.ledgers.staking_links.insert(trader, Link { tag: 0, peer });
+        let terms = TradeTerms { fee_rates: [0.0; 2], quote_price: 1.0, fee_shares: vec![],
+            fee_remainder: [9; 20], max_withdraw_leverage: 10 };
+        let mut trading = Trading::new(terms, BucketGuard::new(1_000), BucketGuard::new(0));
+        trading.fee_tiers = Some(crate::fee_tiers::FeeTiers::default());
+        engine.ledgers.perps.trading = Some(trading);
+        engine.refresh_state_root();
+        let link = |e: &NodeEngine, user| {
+            let json = e.user_fees_json(&user).unwrap();
+            serde_json::from_str::<serde_json::Value>(&json).unwrap()["stakingLink"].clone()
+        };
+        let before = engine.ledgers.encode();
+        let store = engine.evm_kv_store.replace(Box::new(ToggleFailStore { fail: Arc::new(AtomicBool::new(true)) }));
+        assert!(engine.apply_block(block()).is_err());
+        assert_eq!(engine.ledgers.encode(), before);
+        assert_eq!(link(&engine, trader), serde_json::json!({"type":"requested", "stakingUser":format_hex_20(&peer)}));
+        assert!(link(&engine, peer).is_null());
+        engine.evm_kv_store = store;
+        let root = engine.apply_block(block()).unwrap();
+        assert_eq!(engine.last_action_results(), [ActionResult::Applied]);
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        let restored = open();
+        assert_eq!(restored.abci_state_root(), root);
+        assert_eq!(link(&restored, trader), serde_json::json!({"type":"tradingUser", "stakingUser":format_hex_20(&peer)}));
+        assert_eq!(link(&restored, peer), serde_json::json!({"type":"stakingUser", "tradingUser":format_hex_20(&trader)}));
+        drop(restored);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn claim_rewards_rolls_back_with_storage_and_only_committed_events_are_visible() {
+        use action_wire::user::{ContainerMode, L1Action, SignedAction};
+        use node115_fees::credit::FeeCell;
+        let dir = std::env::temp_dir().join(format!("hl-claim-{}-{}", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        std::fs::create_dir(&dir).unwrap();
+        let open = || NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+        let mut engine = open();
+        let body = L1Action::ClaimRewards {}.encode(ContainerMode::Map).unwrap();
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let now = 1_735_689_601_234;
+        let signed = SignedAction { signature, vault_address: None, action: &body,
+            is_frontend: false, nonce: now, expires_after: None };
+        let user = signed.recover_named_signer(action_wire::eip712::ChainSelector::Testnet,
+            &node115_consensus::verification_primitives().curve).unwrap();
+        let payload = block_actions::encode_payload(now, &[signed]).unwrap();
+        let block = |height| NodeBlock { height, round: height, proposer_id: 0,
+            tx_payload: payload.clone(), evm_kvs_writes: vec![] };
+        engine.register_spot_token(SpotTokenSpec { name: "USDC".into(), sz_decimals: 2, wei_decimals: 8 });
+        engine.credit_spot_user_balance(user, 0, 25).unwrap();
+        engine.ledgers.referral_links.fees.insert((user, 0),
+            FeeCell { credit: 125_000_000, primary_paid: 19, ..Default::default() });
+        engine.ledgers.referral_links.fees.insert((user, 1),
+            FeeCell { credit: 999_999, ..Default::default() });
+        engine.refresh_state_root();
+
+        // A valid token precedes an unknown key. Earlier writer mutations must
+        // disappear when the local engine refuses to commit that block.
+        let before = engine.ledgers.encode();
+        assert!(matches!(engine.apply_block(block(1)), Err(EngineError::BlockActions(reason))
+            if reason.contains("MissingMetadata")));
+        assert_eq!(engine.ledgers.encode(), before);
+        assert!(engine.last_reward_claims().is_empty());
+        engine.register_spot_token(SpotTokenSpec { name: "ABC".into(), sz_decimals: 3, wei_decimals: 6 });
+        engine.reward_prices_mut().entry.insert(1, 77);
+        let before = engine.ledgers.encode();
+        let store = engine.evm_kv_store.replace(Box::new(ToggleFailStore { fail: Arc::new(AtomicBool::new(true)) }));
+        assert!(engine.apply_block(block(1)).is_err());
+        assert_eq!(engine.ledgers.encode(), before);
+        assert_eq!(engine.latest_height(), 0);
+        assert!(engine.last_reward_claims().is_empty());
+        engine.evm_kv_store = store;
+
+        let root = engine.apply_block(block(1)).unwrap();
+        assert_eq!(engine.last_action_results(), [ActionResult::Applied]);
+        let [event] = engine.last_reward_claims() else { panic!("one paid token") };
+        assert_eq!(event.recipients, [user]);
+        assert_eq!(event.label, "USDC");
+        assert_eq!(event.quantity, 1.25);
+        assert_eq!(engine.ledgers.spot.user_states[&user][&0].total, 125_000_025);
+        assert_eq!(engine.ledgers.claims.values[&user], 125);
+        assert_eq!(engine.ledgers.claims.claimed[&(user, 0)], 125_000_000);
+        assert_eq!(engine.ledgers.referral_links.fees[&(user, 0)].primary_paid, 19);
+        assert_eq!(engine.ledgers.referral_links.fees[&(user, 0)].credit, 0);
+        assert_eq!(engine.ledgers.referral_links.fees[&(user, 1)].credit, 999_999);
+        let after = engine.ledgers.encode();
+        engine.persist_checkpoint().unwrap();
+        drop(engine);
+        let mut restored = open();
+        assert_eq!(restored.abci_state_root(), root);
+        assert_eq!(restored.ledgers.encode(), after);
+        assert!(restored.last_reward_claims().is_empty());
+        restored.apply_block(block(2)).unwrap();
+        assert_eq!(restored.last_action_results(), [ActionResult::Rejected(0xcd)]);
+        assert!(restored.last_reward_claims().is_empty());
+        assert_eq!(restored.ledgers.spot.user_states[&user][&0].total, 125_000_025);
+        drop(restored);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
@@ -2850,6 +3706,132 @@ mod evm_kv_atomicity_tests {
         engine.set_evm_code([0xaa; 20], vec![0x60, 0x00]).unwrap();
         assert_eq!(engine.evm_kv_count(), 1);
         assert_eq!(engine.lt_hashes().storage_hash.n_elements, 1);
+
+        drop(engine);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn apply_block_and_evm_kvs_batch_write_failure_preserve_all_state() {
+        let dir = std::env::temp_dir().join(format!(
+            "hl-apply-block-atomicity-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir(&dir).unwrap();
+
+        let mut engine = NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap();
+        let fail = Arc::new(AtomicBool::new(true));
+        engine.evm_kv_store = Some(Box::new(ToggleFailStore { fail: fail.clone() }));
+
+        let before_root = engine.abci_state_root();
+        let before_accounts = engine.lt_hashes().accounts_hash.clone();
+        let before_storage = engine.lt_hashes().storage_hash.clone();
+
+        // Failing multi-key `apply_evm_kvs_pairs` must not mutate any key or hash.
+        let batch_err = engine.apply_evm_kvs_pairs([
+            (b"k1".to_vec(), b"v1".to_vec()),
+            (b"k2".to_vec(), b"v2".to_vec()),
+        ]);
+        assert!(batch_err.is_err());
+        assert_eq!(engine.evm_kv_count(), 0);
+        assert_eq!(engine.lt_hashes().storage_hash, before_storage);
+        assert_eq!(engine.abci_state_root(), before_root);
+
+        // Failing `apply_block` must not advance height, blocks_digest, accounts_hash, or evm_kvs.
+        let blk = NodeBlock {
+            height: 1,
+            round: 2,
+            proposer_id: 7,
+            tx_payload: b"atomic-block-1".to_vec(),
+            evm_kvs_writes: vec![
+                (b"slot:a".to_vec(), b"1".to_vec()),
+                (b"slot:b".to_vec(), b"2".to_vec()),
+            ],
+        };
+        assert!(engine.apply_block(blk.clone()).is_err());
+        assert_eq!(engine.latest_height(), 0);
+        assert_eq!(engine.latest_round(), 0);
+        assert_eq!(engine.applied_blocks().len(), 0);
+        assert_eq!(engine.evm_kv_count(), 0);
+        assert_eq!(engine.lt_hashes().accounts_hash, before_accounts);
+        assert_eq!(engine.lt_hashes().storage_hash, before_storage);
+        assert_eq!(engine.abci_state_root(), before_root);
+        assert_eq!(engine.compute_state_root().unwrap(), before_root);
+
+        // Once RocksDB writes recover, retrying the same block succeeds deterministically.
+        fail.store(false, Ordering::SeqCst);
+        let root1 = engine.apply_block(blk).unwrap();
+        assert_eq!(engine.latest_height(), 1);
+        assert_eq!(engine.evm_kv_count(), 3); // blk:1 + slot:a + slot:b
+        assert_eq!(engine.abci_state_root(), root1);
+        assert_eq!(engine.compute_state_root().unwrap(), root1);
+
+        // Signed-action block whose RocksDB batch fails must also roll back ledger mutations.
+        let action_body = action_wire::user::orders::OrderAction::Cancel {
+            cancels: vec![action_wire::user::orders::Cancel { asset: 0, oid: 1 }],
+            f: false,
+        }
+        .encode(action_wire::user::ContainerMode::Map)
+        .unwrap();
+        let mut signature = [1u8; 65];
+        signature[64] = 27;
+        let signed = action_wire::user::SignedAction {
+            signature,
+            vault_address: None,
+            action: &action_body,
+            is_frontend: false,
+            nonce: 1_735_689_600_000,
+            expires_after: None,
+        };
+        let curve = node115_consensus::verification_primitives().curve;
+        let signer = signed
+            .recover_named_signer(action_wire::eip712::ChainSelector::Testnet, &curve)
+            .unwrap();
+        engine.credit_spot_user_balance(signer, 0, 0).unwrap();
+        {
+            let mut risk = node115_orderbook::matching::UnboundedRiskOracle::default();
+            let req = node115_orderbook::matching::InsertOrderRequest {
+                oid: 1,
+                user: signer,
+                side: Side::Bid,
+                limit_px: Px(100),
+                sz: Sz(5),
+                tif: node115_orderbook::tif_name_codec::Tif::Gtc,
+                reduce_only: false,
+                timestamp: 1,
+                cloid: None,
+                builder: None,
+            };
+            engine
+                .books_mut()
+                .insert_order(0, req, &mut risk, &mut NoopOverflowSink)
+                .unwrap();
+        }
+        let pre_action_root = engine.abci_state_root();
+        let tx_payload = crate::block_actions::encode_payload(1_735_689_600_000, &[signed]).unwrap();
+        let action_blk = NodeBlock {
+            height: 2,
+            round: 4,
+            proposer_id: 0,
+            tx_payload,
+            evm_kvs_writes: vec![(b"after-action".to_vec(), b"v".to_vec())],
+        };
+        fail.store(true, Ordering::SeqCst);
+        assert!(engine.apply_block(action_blk.clone()).is_err());
+        assert_eq!(engine.latest_height(), 1);
+        assert_eq!(engine.open_orders_for_user(&signer).len(), 1);
+        assert_eq!(engine.abci_state_root(), pre_action_root);
+        assert_eq!(engine.compute_state_root().unwrap(), pre_action_root);
+
+        fail.store(false, Ordering::SeqCst);
+        engine.apply_block(action_blk).unwrap();
+        assert_eq!(engine.latest_height(), 2);
+        assert_eq!(engine.open_orders_for_user(&signer).len(), 0);
 
         drop(engine);
         let _ = std::fs::remove_dir_all(&dir);

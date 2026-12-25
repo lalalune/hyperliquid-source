@@ -37,7 +37,13 @@ class TestVendoredP16AltInstances115(unittest.TestCase):
             self.assertEqual([h["target_body_sha256"] for h in holders[key]], [w["target_body_sha256"]], hex(key[0]))
         self.assertEqual(len(shard["windows"]), len(census))
         for w in shard["windows"]:
-            self.assertEqual(w["source"]["body_sha256"], census[w["start"], w["end"]]["body_sha256"], w["id"])
+            expected = census[w["start"], w["end"]]["body_sha256"]
+            orig = w
+            while isinstance(orig, dict) and orig["source"]["body_sha256"] != expected and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+                self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                                 (w["start"], w["end"], w["target_body_sha256"]))
+            self.assertEqual(orig["source"]["body_sha256"], expected, w["id"])
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ class AgentJsonSerializePartial115Tests(unittest.TestCase):
         spec.loader.exec_module(replay)
         image = bytearray(node.read_bytes())
         self.assertEqual(replay.digest(image), replay.SHA)
-        secs = replay.sections(image)
+        secs = replay.sections(bytes(image))
         fdes = replay.eh_frame_records(image, secs)[1]
         callers = {"MainAgent": 0x3be9170, "ExtraAgent": 0x3be99b0}
         _, bodies = replay.check_image(image, secs, fdes, callers)
@@ -82,7 +82,7 @@ class AgentJsonSerializePartial115Tests(unittest.TestCase):
         spec.loader.exec_module(replay)
         data = bytearray(node.read_bytes())
         self.assertEqual(replay.digest(data), replay.SHA)
-        secs = replay.sections(data)
+        secs = replay.sections(bytes(data))
         fdes = replay.eh_frame_records(data, secs)[1]
         callers = {k: start for k, start, *_ in replay.TARGETS}
         bodies = {k: replay.read(data, secs, start, end - start) for k, start, end, _ in replay.TARGETS}

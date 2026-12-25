@@ -1,4 +1,3 @@
-$ bash research/work-items/RE-004-account-credits-115/replay.sh
 rustc 1.95.0 (59807616e 2026-04-14)
 binary: rustc
 commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
@@ -7,8 +6,54 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 3.12.3 5.0.7 0.33
-2f32dd079a48800e73a8477915aba06c2a06af16b27520666163f7b9510f5dee  credit.rs
+c8d1dc493c4e9755ada3db8bbad272972969ffa4f30cbe30b61a46de609c29f0  credit.rs
 ce244d819a20d67fd5d4a02ec93391ee8b46885c266eaf33bb54a42dbdd894c3  src/node115-risk-spot-keyed-refresh/Cargo.lock
+warning: creating a shared reference to mutable static
+   --> /home/user/tmp/assets-lead/wt/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:167:33
+    |
+167 |         .or_else(|err| unsafe { THE_REGISTRY.as_ref().ok_or(err) })
+    |                                 ^^^^^^^^^^^^^^^^^^^^^ shared reference to mutable static
+    |
+    = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+    = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+
+warning: creating a mutable reference to mutable static
+   --> /home/user/tmp/assets-lead/wt/src/net-utils/vendor/rayon-core-1.12.1/src/registry.rs:194:55
+    |
+194 |             .map(|registry: Arc<Registry>| unsafe { &*THE_REGISTRY.get_or_insert(registry) })
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ mutable reference to mutable static
+    |
+    = note: mutable references to mutable statics are dangerous; it's undefined behavior if any other pointer to the static is used or if any other reference is created for the static while the mutable reference lives
+    = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+  --> vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.01s
+
 running 8 tests
 test tests::active_aggregate ... ok
 test tests::conversion_first ... ok
@@ -31,7 +76,7 @@ RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278f
 0x4717ed0 1064 vs 210 unmatched
 0x3708fc0 2576 vs 277 unmatched
 0x3903190 841 vs 377 unmatched
-records.json 7ad5e55ebb06983936cc78d0a6d1e03bb25afbba4ea9012b5146d351876d7090
+records.json e680dac66b9f89701013b290b42491bb966c26293b2591741449dcd0d672c3a7
 bodies.bin 6c063d6f8486a132b1d25b1762f1d0460e8572fb50db5b2713ebda19c48b2d9f
 RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 0x4477930 926 / 964 raw, 10 placed, CFI checked, LSDA bytes 0 masked matches 1 mutations rejected 974
@@ -43,5 +88,5 @@ RE-004 #3908 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278f
 0x4717ed0 1064 vs 210 unmatched
 0x3708fc0 2576 vs 277 unmatched
 0x3903190 841 vs 377 unmatched
-records.json 7ad5e55ebb06983936cc78d0a6d1e03bb25afbba4ea9012b5146d351876d7090
+records.json e680dac66b9f89701013b290b42491bb966c26293b2591741449dcd0d672c3a7
 bodies.bin 6c063d6f8486a132b1d25b1762f1d0460e8572fb50db5b2713ebda19c48b2d9f

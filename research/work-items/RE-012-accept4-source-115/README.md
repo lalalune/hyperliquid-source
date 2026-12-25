@@ -59,10 +59,12 @@ not authenticate the original toolchain or explain the mismatch by itself;
 the candidate is explicitly a nonmatching diagnostic build. See
 [dependency-leads.json](dependency-leads.json).
 
-One `node115-mio-accept4` unequal-extent dependency candidate is registered in
+One `node115-mio-accept4` unequal-extent dependency candidate was registered in
 `research/byte-windows.json`. [The audit](registration-audit.json) confirms
-all previous aligned totals and comparisons are unchanged. No acceptance gate
-advances. Crate/version identity, original compiler/build flags, Rust layout
+all previous aligned totals and comparisons were unchanged by it. The packet
+RE-002-node115-tokio-mio-waker-link later replaced that candidate with an exact
+rebuild of all 260 bytes (window `node115-vendor-475b050`); verify.py checks
+that this window owns the interval. No acceptance gate advances. Crate/version identity, original compiler/build flags, Rust layout
 equivalence, integrated source-built node and whole-ELF equivalence remain open.
 The bounded package-version regex found no Mio version string in this capture;
 source correspondence is not unique original-version attribution.

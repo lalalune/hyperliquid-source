@@ -1,0 +1,48 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "action-wire: MessagePack writers of a delayed action, second copy in the node",
+  "issues": "#3912",
+  "notes": "## What the functions do\n\nBoth write one delayed action with rmp-serde as a map or an array of six fields: `user` (20 bytes at +0x110), `action` (+0x10, by its own writer), `id` (+0x100, a record of the two integers `height` and `tx_index`), `is_frontend` (+0x124), `expires_after` (an optional integer at +0) and `broadcaster` (an enum at +0x125 with the arms `Evm`, 32 bytes, and `Broadcaster`, an address). `0x2755c50` writes into the buffer that rmp-serde uses for a sequence of unknown length, `0x2755900` into the caller's buffer. Their only caller is `0x21fc220`, the writer of the map from a time to the actions that wait for it.\n\nRE-010-i3924-delayed-action-rmp-serialize and RE-022-i3924-delayed-action-vecref-serialize matched three siblings (`0x4d75830`, `0x4d75be0`, `0x3beeb30`). The two functions here are the same source in another crate.\n\n## What decided the match\n\n- The address is a newtype named `Address` around the 20 bytes, inside another newtype. Its writer goes through `serialize_newtype_struct` of rmp-serde (`0x226e3e0`, `0x2277b70`), which compares the name with that of an extension type.\n- LLVM treats a call as cold when its block runs in less than 2 percent of all calls of the function, and then builds in only what costs less than 45. Every `?` halves the frequency. That is why the keys `user`, `action` and `id` are written in place, the later keys by calls, and why the field writer of `broadcaster` stays a function of its own (`0x282de90`, `0x282f570`). The keys therefore only come out right when the number of checks before them is right.\n- `height` must be a plain integer, or a type whose writer lives in the same codegen unit. Only then does LLVM pass the two integers of `id` by value, and load both before the key is written, as the node does.\n\n## Build devices\n\n- `Action` is a stand-in of 240 bytes with a writer of its own.\n- The crate `pre` holds the global allocator, so that it is not in the crate under study.\n- Sixteen codegen units, which is also the default. The parts of `users.rs` and the fillers `weigh` in `main.rs` are optional (`--cfg`) and are off in this build; they were used to look at other partitions.\n\n## Names\n\nThe field names, `Address`, `Evm` and `Broadcaster` are strings of the node. The names of the other types and modules are ours."
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode13write_map_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x25e7670",
+  "^_RINvNtCs[0-9A-Za-z]+_3rmp6encode15write_array_lenQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x25e7940",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x25e8750",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerQNtB6_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structNtNtCs[0-9A-Za-z]+_7delayed4addr4H160EB2x_(\\.llvm\\.\\d+)?$": "0x2277b70",
+  "^_RINvXNtCs[0-9A-Za-z]+_7delayed5delayNtB3_6ActionNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB1F_14FallibleWriterEEB5_(\\.llvm\\.\\d+)?$": "0x2bce570",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintQNtNtCs[0-9A-Za-z]+_9rmp_serde6encode14FallibleWriterECs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x25e9c70",
+  "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB5_10SerializerQNtB5_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer14serialize_boolCs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x226a240",
+  "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB5_10SerializerQNtB5_14FallibleWriterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer14serialize_noneCs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x226a420",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundQNtB6_14FallibleWriterNtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_7delayed5delay11BroadcasterEB2S_(\\.llvm\\.\\d+)?$": "0x282f570",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structNtNtCs[0-9A-Za-z]+_7delayed4addr4H160EB2K_(\\.llvm\\.\\d+)?$": "0x226e3e0",
+  "^_RINvXNtCs[0-9A-Za-z]+_7delayed5delayNtB3_6ActionNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB5_(\\.llvm\\.\\d+)?$": "0x2bcbbf0",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x25e8bf0",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x25e9f10",
+  "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB5_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer14serialize_boolCs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x226a340",
+  "^_RNvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB5_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer14serialize_noneCs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x226a3b0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtNtB8_6config13DefaultConfigENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtNtCs[0-9A-Za-z]+_7delayed5delay11BroadcasterEB35_(\\.llvm\\.\\d+)?$": "0x282de90",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_7delayed(\\.llvm\\.\\d+)?$": "0x231e050"
+ },
+ "cases": [
+  {
+   "address": "0x2755900",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_7delayed5delays0_1__NtB5_13DelayedActionNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB1V_14FallibleWriterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "DelayedAction Serialize, MessagePack, borrowed buffer (second copy)"
+  },
+  {
+   "address": "0x2755c50",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_7delayed5delays0_1__NtB5_13DelayedActionNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "DelayedAction Serialize, MessagePack, owned buffer (second copy)"
+  }
+ ]
+}

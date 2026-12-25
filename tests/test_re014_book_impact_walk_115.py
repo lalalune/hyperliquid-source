@@ -70,7 +70,8 @@ class SpecTests(unittest.TestCase):
         del aliased[0x00]
         with self.assertRaises(KeyError):
             walk.spec_scale(aliased)
-        negative = dict(record, **{0x60: -1})
+        # Record keys are integer offsets, which dict(**...) refuses.
+        negative = {**record, 0x60: -1}
         self.assertEqual(walk.spec_scale(negative),
                          {"panic": ("panic", walk.LOCATIONS["scale_mul"])})
 
@@ -178,6 +179,46 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(measure["negative_controls"], measure["negative_detected"])
         self.assertGreaterEqual(measure["cases"], 10000)
 
+class RngGuard(unittest.TestCase):
+    def test_seed_and_below_guards(self):
+        rng = walk.Rng(5)
+        self.assertTrue(0 <= rng.below(10) < 10)
+        self.assertIsInstance(walk.Rng(walk.M64).u64(), int)
+        for seed in (-1, walk.M64 + 1, True, 1.5, "5"):
+            with self.assertRaises(ValueError):
+                walk.Rng(seed)
+        for count in (0, -1, 2.5, True, "10"):
+            with self.assertRaises(ValueError):
+                rng.below(count)
+
+
+
+
+class ExactStoredFieldControls(unittest.TestCase):
+    def test_respelled_fields_refuse(self):
+        # A str-subclass key hash-equal to a field name in the
+        # case dict supplied that field to spec_walk through
+        # dict lookup, and a deleted field crashed raw with
+        # KeyError. Exact stored keys behave the same.
+        class Resp(str):
+            pass
+
+        def respell(case, field):
+            case[Resp(field)] = case.pop(field)
+            return case
+
+        case = example(TWO_LEVELS, TWO_ARENA, 500)
+        self.assertEqual(walk.spec_walk(case), {"ret": 100, "events": []})
+        with self.assertRaises(ValueError):
+            walk.spec_walk(respell(example(TWO_LEVELS, TWO_ARENA, 500), "target"))
+        with self.assertRaises(ValueError):
+            walk.spec_walk(respell(example(TWO_LEVELS, TWO_ARENA, 500), "rows"))
+        with self.assertRaises(ValueError):
+            walk.spec_walk(respell(example([(5, 2, 0)], [(1, 0, 9, 4)], 10, flag=3), "flag"))
+        case = example(TWO_LEVELS, TWO_ARENA, 500)
+        del case["target"]
+        with self.assertRaises(ValueError):
+            walk.spec_walk(case)
 
 if __name__ == "__main__":
     unittest.main()

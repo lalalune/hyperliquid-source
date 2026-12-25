@@ -1,0 +1,65 @@
+RE-002-node115-i11364-pair-b  #11364  offline build and comparison
+$ git rev-parse HEAD origin/main
+fb4f397ddf1f5141c760ade4036d4f99407dc2b3
+4777e4091375cc1917d6a0fa6e9704853f30d3d7
+$ uname -sm; python3 -V; objdump --version | head -1; rustc +1.95.0 -Vv; cargo +1.95.0 -V
+Linux x86_64
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+P=research/work-items/RE-002-node115-i11364-pair-b
+W=work/i11364-pair-b
+Completed build commands (quiet, independent target and Cargo roots)
+$ sh "$P/build.sh" > "$W/replay1.path" && sh "$P/build.sh" > "$W/replay2.path"
+build 1 selected objects
+88ac39eddb1c7563194ee6bca89dc2190f67273d55e54753e0ff4b08fb753e78  test16/x86_64-unknown-linux-gnu/release/deps/exch.exch.e67f69d53698c499-cgu.08.rcgu.o
+ea72d7fe1e54af35789945a6ad09062b7b61ecf34cd16d221b694fda84edf4c5  test4/x86_64-unknown-linux-gnu/release/deps/exch.exch.3f1dc8dca994d9e3-cgu.1.rcgu.o
+$ python3 -B "$P/verify.py" "$(cat "$W/replay1.path")" > "$W/run1.json"
+cmp records.json run1.json PASS
+build 2 selected objects
+88ac39eddb1c7563194ee6bca89dc2190f67273d55e54753e0ff4b08fb753e78  test16/x86_64-unknown-linux-gnu/release/deps/exch.exch.e67f69d53698c499-cgu.08.rcgu.o
+ea72d7fe1e54af35789945a6ad09062b7b61ecf34cd16d221b694fda84edf4c5  test4/x86_64-unknown-linux-gnu/release/deps/exch.exch.3f1dc8dca994d9e3-cgu.1.rcgu.o
+$ python3 -B "$P/verify.py" "$(cat "$W/replay2.path")" > "$W/run2.json"
+cmp records.json run2.json PASS
+674978bff6e390bdf289c6bd91ee95c11289c41a053258404d9eeb3f59d2837d  research/work-items/RE-002-node115-i11364-pair-b/records.json
+674978bff6e390bdf289c6bd91ee95c11289c41a053258404d9eeb3f59d2837d  work/i11364-pair-b/run1.json
+674978bff6e390bdf289c6bd91ee95c11289c41a053258404d9eeb3f59d2837d  work/i11364-pair-b/run2.json
+CGUs 16 abb006aabe9d95f1 FDE 3 of 3 96 152 trailing nops 7
+CGUs 4 e40d49855a007772 FDE 11 of 11 444 496 trailing nops 3
+0x2cfb470 0x2cfb5d2 0x1199388 0x278ba8 322 raw padding -> equal e40d49855a007772
+0x2cfc3e0 0x2cfc542 0x1199558 0x278ca4 322 raw padding -> equal e40d49855a007772
+0x3bcb9a0 0x3bcbb02 0x1240b68 0x2f63ac 326 raw padding -> equal e40d49855a007772
+0x3bcc440 0x3bcc5a2 0x1240cd8 0x2f64dc 326 raw padding -> equal e40d49855a007772
+0x4d55b50 0x4d55cb2 0x12f3020 0x375880 327 raw padding -> equal e40d49855a007772
+0x4d55e30 0x4d55f92 0x12f3088 0x3758b8 327 raw padding -> equal e40d49855a007772
+{'windows': 6, 'literal_equal_per_window': 322, 'body_length': 354, 'raw_equal_bodies': 0, 'baseline_padding': 6, 'placed_equal': 6, 'lsda_raw_equal': 6}
+REJECT length / FDE placement
+REJECT CIE backlink / FDE placement
+REJECT initial PC / FDE placement
+REJECT range / FDE placement
+REJECT LSDA pointer / FDE placement
+REJECT CFA operand / FDE placement
+REJECT last nop / FDE placement
+REJECT extra padding / FDE placement
+REJECT personality / CIE placement
+REJECT type encoding / LSDA bytes
+REJECT landing pad / LSDA bytes
+REJECT literal / literal text
+REJECT masked displacement / call destinations
+REJECT other copy / call destinations
+PASS 14 negative controls
+Final shared checkout replay
+$ git rev-parse HEAD
+c6a201f3d929ab621c6d81e0a853e1f9382fce58
+$ python3 -B "$P/verify.py" "$(cat "$W/replay2.path")" > "$W/final.json"
+$ cmp "$W/final.json" "$P/records.json" && sha256sum "$W/final.json"
+674978bff6e390bdf289c6bd91ee95c11289c41a053258404d9eeb3f59d2837d  work/i11364-pair-b/final.json

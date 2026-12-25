@@ -1,0 +1,10 @@
+$ python3 research/work-items/RE-019-i3924-spot-unit-reply-record/verify.py --write
+rebuilt: 1 functions equal the committed bodies
+0x2c74c60..0x2c74e3c   476 B,   6 relocation fields, 1 unproven: equal outside relocations
+    unproven +0x1ca call -> 0x2c92f40 (rebuilt: _ZN4core3ptr32drop_in_place$LT$nr_probe..R$GT$17he1645be81a55b287E)
+OK: 1 functions, 476 bytes, 6 relocation fields, 1 destinations with unproven content
+$ python3 research/work-items/RE-019-i3924-spot-unit-reply-record/verify.py --build
+rebuilt: 1 functions equal the committed bodies
+0x2c74c60..0x2c74e3c   476 B,   6 relocation fields, 1 unproven: equal outside relocations
+    unproven +0x1ca call -> 0x2c92f40 (rebuilt: _ZN4core3ptr32drop_in_place$LT$nr_probe..R$GT$17he1645be81a55b287E)
+OK: 1 functions, 476 bytes, 6 relocation fields, 1 destinations with unproven content

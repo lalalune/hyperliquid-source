@@ -177,13 +177,56 @@ fn variant_table_matches_the_derived_arms() {
                 "variant {variant:#x}"
             );
             let kind = kinds.iter().find(|(name, _)| *name == parts[2]).unwrap().1;
+            // The original table fixes all child indices and widths. The
+            // later VTG replays bind previously unknown
+            // descriptors to their visit and create methods.
+            let kind = match (parts[1], kind) {
+                ("0x6493f88", PFieldKind::Unmapped) => PFieldKind::InlineChoice,
+                ("0x6493e70", PFieldKind::Unmapped) => PFieldKind::ThreeWay,
+                ("0x648f8d8", PFieldKind::Unmapped) => PFieldKind::InnerVote,
+                ("0x64940f0", PFieldKind::Unmapped) => PFieldKind::OptionalVote,
+
+                ("0x6493f60", PFieldKind::Unmapped) => PFieldKind::BalanceChoice,
+                ("0x6494050", PFieldKind::Unmapped) => PFieldKind::Group48,
+                ("0x6494078", PFieldKind::Unmapped) => PFieldKind::MapBytesGroup,
+                ("0x64940a0", PFieldKind::Unmapped) => PFieldKind::MapTagGroup,
+
+                ("0x6493dd0", PFieldKind::Unmapped) => PFieldKind::Group104,
+                ("0x6493df8", PFieldKind::Unmapped) => PFieldKind::Group56,
+                ("0x6494028", PFieldKind::Unmapped) => PFieldKind::Group168,
+
+                ("0x6493d80", PFieldKind::Unmapped) => PFieldKind::Tag3,
+                ("0x6493da8", PFieldKind::Unmapped) => PFieldKind::OptionalRecord,
+                ("0x6494000", PFieldKind::Unmapped) => PFieldKind::RecordChoice,
+
+                ("0x6493c18", PFieldKind::Unmapped) => PFieldKind::NamedPairs,
+                ("0x6491580", PFieldKind::Unmapped) => PFieldKind::Dwords,
+                ("0x6493d30", PFieldKind::Unmapped) => PFieldKind::Words,
+                ("0x6493e20", PFieldKind::Unmapped) => PFieldKind::Addresses,
+
+                ("0x6493bf0", PFieldKind::Unmapped) => PFieldKind::MapBytesU64,
+                ("0x6493c40", PFieldKind::Unmapped) => PFieldKind::MapBytesRaw4,
+                ("0x6493c68", PFieldKind::Unmapped) => PFieldKind::MapBytesU8,
+                ("0x6493c90", PFieldKind::Unmapped) => PFieldKind::MapBytesU8,
+                ("0x6493cb8", PFieldKind::Unmapped) => PFieldKind::MapRaw32U8,
+                ("0x6493ce0", PFieldKind::Unmapped) => PFieldKind::MapAddressU8,
+                ("0x6493f10", PFieldKind::Unmapped) => PFieldKind::MapU64U8,
+
+                ("0x648f798" | "0x6493f38", PFieldKind::Unmapped) => PFieldKind::U8,
+                ("0x6493fb0", PFieldKind::Unmapped) => PFieldKind::OptionTag3,
+                ("0x6493fd8", PFieldKind::Unmapped) => PFieldKind::Tag3,
+                ("0x64940c8", PFieldKind::Unmapped) => PFieldKind::Tag4,
+                ("0x6494140", PFieldKind::Unmapped) => PFieldKind::TaggedPair,
+                ("0x64941b8" | "0x64941e0", PFieldKind::Unmapped) => PFieldKind::WordChoice,
+                ("0x6494208", PFieldKind::Unmapped) => PFieldKind::OptionalReversePair,
+                _ => kind,
+            };
             assert_eq!(
                 table_kinds[index], kind,
                 "variant {variant:#x} field {index}"
             );
-            if kind.is_mapped() {
-                assert_eq!(Some(parse_hex(parts[3])), kind.size(), "{field}");
-            }
+            assert!(kind.is_mapped(), "{field}");
+            assert_eq!(Some(parse_hex(parts[3])), kind.size(), "{field}");
             if let Some(width) = kind.width() {
                 assert_eq!(parse_hex(parts[3]), width);
             }
@@ -223,18 +266,18 @@ fn slot32_trackers_with_p_match_the_emulated_oracle() {
 }
 
 #[test]
-fn unmapped_and_malformed_values_are_rejected() {
+fn invalid_variants_and_malformed_values_are_rejected() {
     assert_eq!(VtgP::new(114, vec![]), Err(VtgPError::UnknownVariant(114)));
     assert_eq!(
         VtgP::new(P_DATAFUL_VARIANT, values(vec![vec![0; 0xf0]])),
-        Err(VtgPError::Unmapped {
+        Err(VtgPError::FieldShape {
             variant: 0x4d,
             field: 0
         })
     );
     assert_eq!(
         VtgP::new(2, values(vec![vec![0; 0x20]])),
-        Err(VtgPError::Unmapped {
+        Err(VtgPError::FieldShape {
             variant: 2,
             field: 0
         })
@@ -488,4 +531,154 @@ fn controls_change_the_root() {
     assert_ne!(some, none);
     assert_ne!(some, keyed);
     assert_ne!(none, keyed);
+}
+
+#[test]
+fn sequence_kinds_require_typed_elements() {
+    for (tag, kind) in [
+        (0x06, PField::NamedPairs(vec![], vec![])),
+        (0x0a, PField::Dwords(vec![])),
+        (0x16, PField::Words(vec![])),
+    ] {
+        assert!(VtgP::new(tag, vec![kind]).is_ok());
+        for wrong in [PField::Value(vec![]), PField::Addresses(vec![])] {
+            assert_eq!(
+                VtgP::new(tag, vec![wrong]),
+                Err(VtgPError::FieldShape {
+                    variant: tag,
+                    field: 0
+                })
+            );
+        }
+    }
+    let pair = vec![
+        PField::Value(vec![0; 8]),
+        PField::Addresses(vec![]),
+        PField::Addresses(vec![]),
+    ];
+    assert!(VtgP::new(0x24, pair.clone()).is_ok());
+    let mut wrong = pair;
+    wrong[2] = PField::Value(vec![0; 20]);
+    assert_eq!(
+        VtgP::new(0x24, wrong),
+        Err(VtgPError::FieldShape {
+            variant: 0x24,
+            field: 2
+        })
+    );
+}
+
+#[test]
+fn nested_lists_check_count_and_inner_type() {
+    for arm in [0x20, 0x22, 0x57] {
+        let kind = P_VARIANTS[usize::from(arm)].1[0];
+        let specs = kind.group().unwrap();
+        for &(off, field) in specs {
+            assert!(off + field.size().unwrap() <= kind.size().unwrap());
+        }
+        for entry in [
+            PField::Group(vec![]),
+            PField::Group(vec![PField::Optional(None); specs.len()]),
+            PField::Value(vec![0; kind.size().unwrap()]),
+        ] {
+            // The nine fields of 0x57 are all optional.
+            if arm == 0x57 && matches!(&entry,PField::Group(g) if g.len()==9) {
+                assert!(VtgP::new(arm, vec![entry]).is_ok());
+            } else {
+                assert!(VtgP::new(arm, vec![entry]).is_err());
+            }
+        }
+        assert!(
+            VtgP::new(
+                arm,
+                vec![PField::Group(vec![PField::Group(vec![]); specs.len()])]
+            )
+            .is_err()
+        );
+    }
+}
+
+#[test]
+fn choice_fields_have_disjoint_shapes() {
+    for index in [3, 4] {
+        assert!(VtgP::new(0x4b, vec![PField::Alternative(index, vec![])]).is_ok());
+        assert!(
+            VtgP::new(
+                0x4b,
+                vec![PField::Alternative(index, vec![PField::Value(vec![1])])]
+            )
+            .is_err()
+        );
+    }
+    for index in [0, 1, 2, 5, 6, 255] {
+        assert!(VtgP::new(0x4b, vec![PField::Alternative(index, vec![])]).is_err());
+    }
+    assert!(
+        VtgP::new(
+            0x4b,
+            vec![PField::Alternative(2, vec![PField::Map(vec![])])]
+        )
+        .is_ok()
+    );
+    assert!(
+        VtgP::new(
+            0x4b,
+            vec![PField::Alternative(2, vec![PField::Value(vec![0; 32])])]
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn inner_votes_require_checked_vote_streams() {
+    use node115_abci::abci_hash::{validator_vote_key::VoteKey, vtg_tracker::VoteProjection};
+    let vote = PField::Vote(VoteProjection::new(&VoteKey::V4(42, "a")).unwrap());
+    assert!(VtgP::new(0x54, vec![vote.clone()]).is_ok());
+    assert!(VtgP::new(0x5e, vec![vote.clone()]).is_err());
+    assert!(VtgP::new(0x54, vec![PField::Value(vec![0; 176])]).is_err());
+    assert!(
+        VtgP::new(
+            0x5e,
+            vec![PField::Alternative(
+                1,
+                vec![PField::Alternative(5, vec![vote])]
+            )]
+        )
+        .is_ok()
+    );
+    assert!(VtgP::new(0x5e, vec![PField::Alternative(1, vec![])]).is_err());
+}
+
+#[test]
+fn low_word_switch_defines_every_payload_child_exactly_once() {
+    let mut children = Vec::new();
+    for tag in 0..18 {
+        let arm = PFieldKind::InlineChoice.alternative(tag).unwrap();
+        assert_eq!(arm.discriminant, 38);
+        for &(child, offset, kind) in arm.fields {
+            children.push(child);
+            assert!(offset + kind.size().unwrap() <= 240);
+        }
+        assert!(VtgP::new(P_DATAFUL_VARIANT, vec![PField::Alternative(tag, vec![])]).is_err());
+    }
+    assert_eq!(children, (0..38).collect::<Vec<_>>());
+    assert!(PFieldKind::InlineChoice.alternative(18).is_none());
+}
+
+#[test]
+fn list_visitors_reject_incomplete_or_invalid_columns_before_reduction() {
+    use PFieldKind::{Address, Tag4};
+    use node115_abci::abci_hash::vtg_tracker::reduce_field_lists;
+    let address = Some(PField::Value(vec![3; 20]));
+    let ordinal = Some(PField::Value(vec![2]));
+    let good = [address.clone(), ordinal.clone()];
+    for bad in [
+        [address.clone(), None],
+        [None, ordinal.clone()],
+        [Some(PField::Value(vec![0; 19])), ordinal],
+        [address, Some(PField::Value(vec![4]))],
+    ] {
+        assert!(reduce_field_lists([Address, Tag4], [good.clone(), bad]).is_none());
+    }
+    assert!(reduce_field_lists([Address, Tag4], [good]).is_some());
 }

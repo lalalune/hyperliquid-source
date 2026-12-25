@@ -287,4 +287,37 @@ check(not PatternEntry("A", [(":", 3), ("B", 3)]).matches("A:\uff14\uff12B4"),
 check(PatternEntry("X", [(":", 3)]).matches("X:42"),
       "mode 3 tail still accepts ASCII digits")
 
+# The element mode is a u32 field: bool/float/str/int-subclass
+# spellings refuse instead of aliasing a mode via int(), and a
+# wide spelling reads at dword width (2**32 + 2 is mode 2, so the
+# tail must end exactly), including after mutation.
+class _ModeSubclass(int):
+    pass
+
+
+for _bad_mode in (True, 2.9, "2", _ModeSubclass(2), None):
+    try:
+        PatternEntry("CTR", [("://test", _bad_mode)])
+    except ValueError:
+        CHECKS[0] += 1
+    else:
+        raise AssertionError(f"mode {_bad_mode!r} raises")
+check(PatternEntry("CTR", [("://test", 2 ** 32 + 2)]).elements
+      == [("://test", 2)], "wide mode reads as u32 mode 2")
+check(PatternEntry("CTR", [("://test", 2 ** 32 + 2)]).matches("CTR://test"),
+      "wide mode 2 still matches exact tail")
+check(not PatternEntry("CTR", [("://test", 2 ** 32 + 2)])
+      .matches("CTR://testx"), "wide mode 2 rejects extra tail")
+_p_mut = PatternEntry("CTR", [("://test", 2)])
+_p_mut.elements = [("://test", 2 ** 32 + 2)]
+check(not _p_mut.matches("CTR://testx"),
+      "mutated wide mode reads as u32 mode 2")
+_p_mut.elements = [("://test", True)]
+try:
+    _p_mut.matches("CTR://test")
+except ValueError:
+    CHECKS[0] += 1
+else:
+    raise AssertionError("mutated bool mode raises")
+
 print(f"{CHECKS[0]} checks passed")

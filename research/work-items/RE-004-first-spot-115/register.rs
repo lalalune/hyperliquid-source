@@ -48,7 +48,7 @@ pub fn register(m: &mut Meta, stamp: [u32; 3], pair: [usize; 2]) -> Result<usize
     if !allowed(m, quote) {
         return Err(Static("token is not quote token"));
     }
-    let token = m.tokens.get_mut(base).unwrap();
+    let token = spot_meta::token_mut(&mut m.tokens, base);
     if m.spots.is_empty() {
         if base != 1 || token.name != "PURR" {
             return Err(Static("unexpected first spot asset"));
@@ -82,3 +82,5 @@ pub fn reserve(v: &mut Vec<usize>, n: usize) {
 
 #[cfg(test)]
 mod controls;
+#[path = "l1/src/spot_meta.rs"]
+mod spot_meta;

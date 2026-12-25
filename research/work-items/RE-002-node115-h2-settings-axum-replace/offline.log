@@ -1,0 +1,20 @@
+$ rebuild.py --build A
+built h1-5-16 260
+built h2-2-16 257
+built h2-28-16 283
+$ rebuild.py --build B
+built h1-5-16 260
+built h2-2-16 257
+built h2-28-16 283
+$ rebuild.py --write A B
+{"functions": 3, "windows": 3, "bytes": 7706, "relocation_fields": 200, "operands": {"constant": 30, "destination": 139, "imported": 12, "location": 19}, "crates": {"anyhow": [1, 300], "axum": [1, 2698], "h2": [1, 4708]}}
+$ rebuild.py --builds B
+0x24a2190 4708 h1-5-16
+0x29f12b0 300 h2-2-16
+0x2a8f060 2698 h2-28-16
+$ python3 -B -m unittest tests.test_node115_h2_settings_axum_replace
+......
+----------------------------------------------------------------------
+Ran 6 tests in 5.081s
+
+OK

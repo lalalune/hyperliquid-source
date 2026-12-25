@@ -1,0 +1,1259 @@
+{
+  "base": "636f5ad4768ce4760ec783a4c3c56e9799c9eb8f",
+  "callers": {
+    "cleanup": {
+      "landing_code": "4989c6eb4a4989c6488d7c2450e85d8df9ffe957010000ff1592319b034989c7e9840000004989c7488dbc2470040000e8fa78f8ffeb724989c641c70702000000488dbc2458080000ff1580559b03488dbc2490000000e863b5f6ffe918010000ff1548319b03",
+      "lsda": "0x263fbc",
+      "selected": [
+        [
+          "0x2b2c078",
+          "e8c3ceb6ff",
+          "0x2b2c061",
+          "0x2b2c07d",
+          "0x2b2c37e",
+          "0x5"
+        ],
+        [
+          "0x2b2c1a7",
+          "e8947af8ff",
+          "0x2b2c1a0",
+          "0x2b2c1ac",
+          "0x2b2c348",
+          "0x5"
+        ],
+        [
+          "0x2b2c1d9",
+          "ff1531439b03",
+          "0x2b2c1cc",
+          "0x2b2c1df",
+          "0x2b2c311",
+          "0x5"
+        ],
+        [
+          "0x2b2c368",
+          "e863b5f6ff",
+          "0x2b2c360",
+          "0x2b2c36d",
+          "0x2b2c372",
+          "0x1"
+        ]
+      ]
+    },
+    "edges": [
+      [
+        "0x2b2be60",
+        "0x2b2c368",
+        "e863b5f6ff",
+        "call",
+        "0x2a978d0"
+      ],
+      [
+        "0x2ab3c40",
+        "0x2ab3cf2",
+        "e9d93bfeff",
+        "jmp",
+        "0x2a978d0"
+      ],
+      [
+        "0x2b16f30",
+        "0x2b16ff1",
+        "e8da08f8ff",
+        "call",
+        "0x2a978d0"
+      ]
+    ],
+    "poll_symbol": "_ZN4core3ptr547drop_in_place$LT$core..result..Result$LT$node115_archive_block..EvmArchiveBlock$LT$node115_archive_block..checked..CheckedBlock$C$node115_archive_block..wire..ReceiptWire$C$node115_archive_block..wire..SystemTxWire$C$node115_archive_block..wire..UniqueMap$LT$alloy_primitives..bits..address..Address$C$node115_archive_block..wire..UniqueMap$LT$node115_archive_block..wire..ReadPrecompileInput$C$node115_archive_block..wire..ReadPrecompileResult$GT$$GT$$C$alloy_primitives..bits..address..Address$GT$$C$block_join..async_reader..ReaderError$GT$$GT$"
+  },
+  "comparison": {
+    "bytes": 792,
+    "equal_non_relocation_bytes": 696,
+    "non_relocation_bytes": 696,
+    "non_relocation_difference_offsets": [],
+    "raw_difference_offsets": [
+      96,
+      97,
+      142,
+      143,
+      144,
+      145,
+      182,
+      183,
+      184,
+      185,
+      197,
+      198,
+      199,
+      200,
+      228,
+      229,
+      230,
+      231,
+      425,
+      426,
+      427,
+      428,
+      456,
+      457,
+      458,
+      459,
+      467,
+      468,
+      469,
+      470,
+      511,
+      512,
+      513,
+      514,
+      544,
+      545,
+      546,
+      547,
+      579,
+      580,
+      581,
+      582,
+      587,
+      588,
+      589,
+      590,
+      593,
+      594,
+      595,
+      596,
+      631,
+      632,
+      633,
+      634,
+      653,
+      654,
+      665,
+      666,
+      667,
+      673,
+      674,
+      675,
+      676,
+      701,
+      702,
+      703,
+      704,
+      741,
+      742,
+      743,
+      744,
+      753,
+      754,
+      755,
+      768,
+      769,
+      770,
+      776,
+      777,
+      778,
+      779,
+      782,
+      783,
+      784,
+      785,
+      788,
+      789,
+      790,
+      791
+    ],
+    "raw_equal": false,
+    "raw_equal_bytes": 703,
+    "relocation_bytes": 96,
+    "relocation_qualified": true
+  },
+  "composed": {
+    "jem_shim.rs": "2453bb6e42b9ab4a9c2923375a2028306f3779902360e0149787a496c553458e",
+    "point.rs": "ff7aff47b81505070ebb897acce3f3dd61048dac93c084300e59a4df33c6ef3a",
+    "rethp.rs": "628ed2fd8c7cb19f2d9c94b4f2c7122d5960d22e89c2bfe65a5550c50f28218b"
+  },
+  "end": 44661736,
+  "helpers": {
+    "cross_checks": [
+      [
+        "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h07ecf0dc311c0075E",
+        81,
+        "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+        36767040
+      ],
+      [
+        "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h07ecf0dc311c0075E",
+        116,
+        "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+        36767040
+      ],
+      [
+        "_ZN4core3ptr75drop_in_place$LT$alloc..vec..Vec$LT$point_result..receipts..Receipt$GT$$GT$17h39303bec5cef0762E",
+        46,
+        "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+        36767040
+      ],
+      [
+        "_ZN4core3ptr75drop_in_place$LT$alloc..vec..Vec$LT$point_result..receipts..Receipt$GT$$GT$17h39303bec5cef0762E",
+        142,
+        "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+        36767040
+      ],
+      [
+        "_ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$point_result..sys..SystemTx$GT$$GT$17h6a0251ddf4e32907E",
+        8,
+        "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h07ecf0dc311c0075E",
+        36863616
+      ],
+      [
+        "_ZN4core3ptr164drop_in_place$LT$point_result..maps..Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$GT$$GT$17h1d77d6ec4d4ebd6cE",
+        150,
+        "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h443a1a0e3d2e1166E",
+        38277856
+      ],
+      [
+        "_ZN4core3ptr164drop_in_place$LT$point_result..maps..Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$GT$$GT$17h1d77d6ec4d4ebd6cE",
+        186,
+        "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233",
+        38467408
+      ],
+      [
+        "_ZN4core3ptr164drop_in_place$LT$point_result..maps..Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$GT$$GT$17h1d77d6ec4d4ebd6cE",
+        197,
+        "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233",
+        38467408
+      ],
+      [
+        "_ZN4core3ptr164drop_in_place$LT$point_result..maps..Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$GT$$GT$17h1d77d6ec4d4ebd6cE",
+        259,
+        "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233",
+        38467408
+      ]
+    ],
+    "templates": {
+      "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233": {
+        "candidates": [
+          "0x24af750",
+          "0x4530ce0",
+          "0x57dcb00"
+        ],
+        "chosen": "0x24af750",
+        "fde": "0x11152b0",
+        "fixed": 348,
+        "length": 388,
+        "raw": "554157415641554154534883ec484885f60f84030100004889f34989fe4983c6384989e7eb6d662e0f1f840000000000498b4ee84885c90f8491000000498b56f0498b46f848c74424080000000048894c2410488954241848c74424280000000048894c24304889542438b90100000048890c2448894c242048894424404c89ffe8000000004983c63848ffcb0f8487000000498b6ee04889e848f7d87091498b76f84885f6742c498b46f04839e8b900000000480f43cd4829c84889e94829c14989f54929cd76144889eeeb1531c931c0eb9c4531ed31f631c0eb064801c64531ed4d8b66e8486bf8584c01e74829c6e8000000004c89e74c89eee8000000004885ed7480486bf5584c89e731d2ff1500000000e96cffffff4883c4485b415c415d415e415f5dc34989c7eb0e4989c74c89e74c89eee8000000004885ed741f486bf5584c89e731d2ff1500000000eb0eff15000000004989c70f1f44000048ffcb74114d8d66384c89f7e8000000004d89e6ebea4c89ffe800000000ff1500000000",
+        "raw_equal": 349,
+        "rela": [
+          [
+            130,
+            4,
+            "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5c1992011c55ff79E",
+            -4
+          ],
+          [
+            242,
+            4,
+            "_ZN4core3ptr93drop_in_place$LT$$u5b$$LP$point_result..maps..Input$C$point_result..maps..Output$RP$$u5d$$GT$17h1d17c7d386d7b7c4E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            253,
+            4,
+            "_ZN4core3ptr93drop_in_place$LT$$u5b$$LP$point_result..maps..Input$C$point_result..maps..Output$RP$$u5d$$GT$17h1d17c7d386d7b7c4E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            273,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            312,
+            4,
+            "_ZN4core3ptr93drop_in_place$LT$$u5b$$LP$point_result..maps..Input$C$point_result..maps..Output$RP$$u5d$$GT$17h1d17c7d386d7b7c4E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            332,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            340,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ],
+          [
+            365,
+            4,
+            "_ZN4core3ptr141drop_in_place$LT$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$GT$17ha7220c7d5db45212E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            378,
+            4,
+            "_Unwind_Resume",
+            -4
+          ],
+          [
+            384,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ]
+        ],
+        "target_sha256": "7ce76dca1ef0a1a99688ccde8c0da318907bacbb9f41f4bf72d6d51dc1decce1"
+      },
+      "_ZN4core3ptr164drop_in_place$LT$point_result..maps..Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$GT$$GT$17h1d77d6ec4d4ebd6cE": {
+        "candidates": [
+          "0x2aaa230",
+          "0x29e8d50",
+          "0x277cea0",
+          "0x2dee7a0",
+          "0x26ad4f0",
+          "0x2306750",
+          "0x1896930",
+          "0x3f33130",
+          "0x4355550",
+          "0x4356130",
+          "0x51bc630",
+          "0x562d5d0",
+          "0x57de2b0",
+          "0x5b185e0"
+        ],
+        "chosen": "0x2aaa230",
+        "fde": "0x1174cd8",
+        "fixed": 265,
+        "length": 297,
+        "raw": "415741564154534883ec484c8b274c89e048f7d8713e488b4f084885c97461488b5710488b471848c74424080000000048894c2410488954241848c74424280000000048894c24304889542438b901000000eb30488b77184885f6743f488b471031c94c39e0490f43cc4829c84c89e14829c14989f64929ce762a4c89e6eb2b31c931c048890c2448894c242048894424404889e7e800000000eb4c4531f631f631c0eb064801c64531f6488b5f08486bf8384801df4829c6e8000000004889df4c89f6e8000000004d85e4741a496bf4384889df31d24883c4485b415c415e415fff25000000004883c4485b415c415e415fc34989c7eb0e4989c74889df4c89f6e8000000004d85e4740f496bf4384889df31d2ff15000000004c89ffe800000000ff1500000000",
+        "raw_equal": 265,
+        "rela": [
+          [
+            150,
+            4,
+            "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h443a1a0e3d2e1166E",
+            -4
+          ],
+          [
+            186,
+            4,
+            "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            197,
+            4,
+            "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            228,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            259,
+            4,
+            "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            279,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            287,
+            4,
+            "_Unwind_Resume",
+            -4
+          ],
+          [
+            293,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ]
+        ],
+        "target_sha256": "64d6be0ce68af3e3cb3be533193159aa700ac7a7cd3a3bdf41dbff66bc64367b"
+      },
+      "_ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17hcb6f41a823cb89acE": {
+        "candidates": [
+          "0x2aa5160",
+          "0x29e67d0",
+          "0x2c8ff60",
+          "0x277aef0",
+          "0x26ac2d0",
+          "0x3016d70",
+          "0x1da3ea0",
+          "0x188f050",
+          "0x3cfbf50",
+          "0x452f820",
+          "0x4863860",
+          "0x4def3d0",
+          "0x51b9ce0",
+          "0x562b310",
+          "0x5a44fa0"
+        ],
+        "chosen": "0x2aa5160",
+        "fde": "0x1173c08",
+        "fixed": 394,
+        "length": 446,
+        "raw": "55415741564155415453504889fb4c8b7f084c8b6f1049ffc54c89ff0f1f40004983fd0174144c8da75001000049ffcde8000000004c89e7ebe6488b034885c074124869f0500100004c89ff31d2ff15000000004c8b7b204c8b6b28498d7f5849ffc5666666662e0f1f8400000000004983fd01741e488b47e8488b77f0488b57f84c8da70003000049ffcdff50204c89e7ebdc488b43184885c0741348c1e008488d34404c89ff31d2ff1500000000488b43304889c148f7d970247322488b7b3848c1e004488d344031d24883c4085b415c415d415e415f5dff25000000004883c4085b415c415d415e415f5dc34989c666666666662e0f1f84000000000049ffcd7422498dac2400030000498b4424e8498b7424f0498b5424f84c89e7ff50204989ecebd9488b43184885c0745d48c1e008488d34404c89ff31d2ff1500000000eb48ff15000000004989c6669049ffcd7415498dac24500100004c89e7e8000000004989ecebe6488b034885c074124869f0500100004c89ff31d2ff1500000000488d7b18e800000000488b43304885c07e14488b7b3848c1e004488d344031d2ff15000000004c89f7e800000000ff1500000000ff1500000000",
+        "raw_equal": 395,
+        "rela": [
+          [
+            49,
+            4,
+            "_ZN4core3ptr45drop_in_place$LT$rethp..TransactionSigned$GT$17h6d8c0c7aa2287fc0E.llvm.5464950875567245836",
+            -4
+          ],
+          [
+            80,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            172,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            220,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            319,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            327,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ],
+          [
+            353,
+            4,
+            "_ZN4core3ptr45drop_in_place$LT$rethp..TransactionSigned$GT$17h6d8c0c7aa2287fc0E.llvm.5464950875567245836",
+            -4
+          ],
+          [
+            384,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            393,
+            4,
+            ".text._ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$rethp..Header$GT$$GT$17h7b653e06dd98b92dE",
+            -4
+          ],
+          [
+            422,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            430,
+            4,
+            "_Unwind_Resume",
+            -4
+          ],
+          [
+            436,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ],
+          [
+            442,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ]
+        ],
+        "target_sha256": "c5543638a44a06fbb444e7b627a92028e510e215a5dc83519970f348516b0915"
+      },
+      "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836": {
+        "candidates": [
+          "0x29f11c0",
+          "0x29f0d70",
+          "0x277e690",
+          "0x26b3fa0",
+          "0x26ae430",
+          "0x2310540",
+          "0x18a59f0",
+          "0x189e050",
+          "0x3d57ed0",
+          "0x3d8de10",
+          "0x3d93d70",
+          "0x171af90",
+          "0x16c8270",
+          "0x4357180",
+          "0x43572e0",
+          "0x4f348e0",
+          "0x563bd10",
+          "0x563c6f0",
+          "0x5b1bfc0",
+          "0x5b243e0",
+          "0x5be6100",
+          "0x5be7160",
+          "0x5be7740"
+        ],
+        "chosen": "0x2310540",
+        "fde": "0x10f4e58",
+        "fixed": 215,
+        "length": 239,
+        "raw": "55415741564155415453504989fe488b5f084c8b6f1049ffc54c8b25000000004989dfeb2566662e0f1f840000000000498b4718498b7720498d7f30498b57284983c75049ffcdff50204983fd017417498b374885f674d8498b7f0848c1e60531d241ffd4ebc9498b064885c0742148c1e004488d34804889df31d24883c4085b415c415d415e415f5dff25000000004883c4085b415c415d415e415f5dc34989c466666666662e0f1f84000000000049ffcd7411498d6f504c89ffe8000000004989efebea498b064885c0741348c1e004488d34804889df31d2ff15000000004c89e7e800000000ff1500000000",
+        "raw_equal": 215,
+        "rela": [
+          [
+            28,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            140,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            189,
+            4,
+            "_ZN4core3ptr48drop_in_place$LT$point_result..receipts..Log$GT$17h3b8275550f807b20E.llvm.5464950875567245836",
+            -4
+          ],
+          [
+            221,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            229,
+            4,
+            "_Unwind_Resume",
+            -4
+          ],
+          [
+            235,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ]
+        ],
+        "target_sha256": "695a9238a9bc69c3f229cff6b47f9b9c65c2c217eeacbd3a04d98f8afcef0d09"
+      },
+      "_ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$point_result..sys..SystemTx$GT$$GT$17h6a0251ddf4e32907E": {
+        "candidates": [
+          "0x2ac26c0",
+          "0x29f2dc0",
+          "0x27839f0",
+          "0x2e02260",
+          "0x26b5ba0",
+          "0x2312560",
+          "0x18a86d0",
+          "0x3f43800",
+          "0x4357a30",
+          "0x51c7b30",
+          "0x56407e0",
+          "0x57e52c0",
+          "0x5b267d0"
+        ],
+        "chosen": "0x2ac26c0",
+        "fde": "0x117a38c",
+        "fixed": 78,
+        "length": 94,
+        "raw": "415653504889fbe800000000488b034885c0741b488b7b0848c1e005488d34c031d24883c4085b415eff25000000004883c4085b415ec34989c6488b034885c07414488b7b0848c1e005488d34c031d2ff15000000004c89f7e800000000",
+        "raw_equal": 78,
+        "rela": [
+          [
+            8,
+            4,
+            "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h07ecf0dc311c0075E",
+            -4
+          ],
+          [
+            43,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            82,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            90,
+            4,
+            "_Unwind_Resume",
+            -4
+          ]
+        ],
+        "target_sha256": "3e49264d66285bc585d537cb219743f2a31bf5e0b3058402dd678041379a60b6"
+      },
+      "_ZN4core3ptr75drop_in_place$LT$alloc..vec..Vec$LT$point_result..receipts..Receipt$GT$$GT$17h39303bec5cef0762E": {
+        "candidates": [
+          "0x2abb810",
+          "0x29efcc0",
+          "0x2781b80",
+          "0x2777430",
+          "0x2ddca10",
+          "0x2dfe060",
+          "0x26b3210",
+          "0x242af30",
+          "0x2315060",
+          "0x22fe220",
+          "0x18a4f00",
+          "0x3d106d0",
+          "0x3d93f40",
+          "0x16a0590",
+          "0x14c5390",
+          "0x4233c10",
+          "0x44e3500",
+          "0x4740c10",
+          "0x474ac60"
+        ],
+        "chosen": "0x2abb810",
+        "fde": "0x1178da0",
+        "fixed": 168,
+        "length": 192,
+        "raw": "55415741564155415453504989fe488b5f084c8b6f1049ffc54889df0f1f40004983fd0174114c8d672849ffcde8000000004c89e7ebe9498b064885c0742148c1e003488d34804889df31d24883c4085b415c415d415e415f5dff25000000004883c4085b415c415d415e415f5dc34989c766666666662e0f1f84000000000049ffcd7412498d6c24284c89e7e8000000004989ecebe9498b064885c0741348c1e003488d34804889df31d2ff15000000004c89ffe800000000ff1500000000",
+        "raw_equal": 168,
+        "rela": [
+          [
+            46,
+            4,
+            "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+            -4
+          ],
+          [
+            92,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            142,
+            4,
+            "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+            -4
+          ],
+          [
+            174,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            182,
+            4,
+            "_Unwind_Resume",
+            -4
+          ],
+          [
+            188,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ]
+        ],
+        "target_sha256": "1103808d478a0e14ba8399121e22d801a3cb5fa3f091f5821af6698d0b660a03"
+      },
+      "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h07ecf0dc311c0075E": {
+        "candidates": [
+          "0x2327e80"
+        ],
+        "chosen": "0x2327e80",
+        "fde": "0x10f86d0",
+        "fixed": 145,
+        "length": 173,
+        "raw": "41574156415453504c8b7f104d85ff7446488b5f0849bc00000000000000804881c3e0000000eb140f1f8400000000004881c32001000049ffcf741b488dbb20ffffffe8000000004c392374e34889dfe800000000ebd94883c4085b415c415e415fc34989c6eb104989c64c392374084889dfe8000000004883c3400f1f400049ffcf74144c8da3200100004889dfe8000000004c89e3ebe74c89f7e800000000ff1500000000ff1500000000",
+        "raw_equal": 145,
+        "rela": [
+          [
+            68,
+            4,
+            "_ZN4core3ptr43drop_in_place$LT$rethp..TransactionWire$GT$17h9e220e9e08e6c95eE.llvm.5464950875567245836",
+            -4
+          ],
+          [
+            81,
+            4,
+            "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+            -4
+          ],
+          [
+            116,
+            4,
+            "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+            -4
+          ],
+          [
+            144,
+            4,
+            "_ZN4core3ptr48drop_in_place$LT$point_result..sys..SystemTx$GT$17hd513fd5afa251122E.llvm.5464950875567245836",
+            -4
+          ],
+          [
+            157,
+            4,
+            "_Unwind_Resume",
+            -4
+          ],
+          [
+            163,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ],
+          [
+            169,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ]
+        ],
+        "target_sha256": "31bca5c2001a237cdb309a0f9fb7a37d12e7200cef564fd5f9405a9670049b93"
+      },
+      "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h443a1a0e3d2e1166E": {
+        "candidates": [
+          "0x24812e0",
+          "0x39403e0",
+          "0x5254400"
+        ],
+        "chosen": "0x24812e0",
+        "fde": "0x1111ee4",
+        "fixed": 382,
+        "length": 430,
+        "raw": "554157415641554154534883ec684889fb488d7c24084889dee800000000488b4424084885c00f84260100004c8d7424204c8d7c2408eb780f1f840000000000488b4d084885c90f84b5000000488b5510488b451848c74424280000000048894c2430488954243848c74424480000000048894c24504889542458b90100000048894c242048894c244048894424604c89f7e8000000004c89ff4889dee800000000488b4424084885c00f84a2000000488b4c241848c1e105488d2c08488b34084889f048f7d80f8073ffffff488b4d184885c97435488b45104839f0ba00000000480f43d64829d04889f24829c24989cc4929d4771b4801c14531e44889ceeb1031c931c0e975ffffff4531e431f631c04c8b6d08486bf8584c01ef4829c6e8000000004c89ef4c89e6e800000000488b45004885c00f845affffff488b7d08486bf05831d2ff1500000000e945ffffff4883c4685b415c415d415e415f5dc34989c6eb0e4989c64c89ef4c89e6e800000000488b45004885c0741b488b7d08486bf05831d2ff1500000000eb09ff15000000004989c64889dfe8000000004c89f7e800000000ff1500000000",
+        "raw_equal": 387,
+        "rela": [
+          [
+            26,
+            4,
+            "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he272efe492d09a0bE.llvm.9747789370090389787",
+            -4
+          ],
+          [
+            147,
+            4,
+            "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h5c1992011c55ff79E",
+            -4
+          ],
+          [
+            158,
+            4,
+            "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17he272efe492d09a0bE.llvm.9747789370090389787",
+            -4
+          ],
+          [
+            289,
+            4,
+            "_ZN4core3ptr93drop_in_place$LT$$u5b$$LP$point_result..maps..Input$C$point_result..maps..Output$RP$$u5d$$GT$17h1d17c7d386d7b7c4E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            300,
+            4,
+            "_ZN4core3ptr93drop_in_place$LT$$u5b$$LP$point_result..maps..Input$C$point_result..maps..Output$RP$$u5d$$GT$17h1d17c7d386d7b7c4E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            329,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            368,
+            4,
+            "_ZN4core3ptr93drop_in_place$LT$$u5b$$LP$point_result..maps..Input$C$point_result..maps..Output$RP$$u5d$$GT$17h1d17c7d386d7b7c4E.llvm.6464952571866710233",
+            -4
+          ],
+          [
+            393,
+            9,
+            "_rjem_sdallocx",
+            -4
+          ],
+          [
+            401,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ],
+          [
+            412,
+            4,
+            "_ZN4core3ptr279drop_in_place$LT$$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..DropGuard$LT$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$C$alloc..alloc..Global$GT$$GT$17h878342aeaf8ea4e5E.llvm.9747789370090389787",
+            -4
+          ],
+          [
+            420,
+            4,
+            "_Unwind_Resume",
+            -4
+          ],
+          [
+            426,
+            9,
+            "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+            -4
+          ]
+        ],
+        "target_sha256": "4835f99c970bd32e8f46109ce4251487ef47efbddcc89407ddc711202d12cbcd"
+      }
+    }
+  },
+  "inputs": {
+    "research/work-items/RE-009-i3910-point-task/census.json": "5a5ef5354044b1171102fadd351c750b537a0873e2913c6372b9c47c83b21026",
+    "research/work-items/RE-009-i3910-storage-snapshot-drops-wave2/jem_shim.rs": "0cf5fa5113e83d7257e55cf910aeee502beeac0e66aa2ddebdf0313ac3f40ef3",
+    "research/work-items/RE-009-node115-i3910-pair-b/verify.py": "2ba2d2c7a883946d40f7d502cc0bd75d232a05546e57c4a2a48c2715f0f68ef5",
+    "research/work-items/RE-009-node115-i3910-step2-a/build.py": "965d6c85c141a3e5849ab357e861d0022e3a524d261d2c7b307a6e927b3be80e",
+    "research/work-items/RE-009-node115-i3910-step2-a/cases.rs": "04fca432ca4f800d40b58e6abb8502baee6fc44422d8f038046b81370f9e298d",
+    "research/work-items/RE-009-node115-i3910-step2-a/point.rs": "c1b781945eff469091f99e345ae8f84d106e87c10df316d4ed4926d886fafded",
+    "research/work-items/RE-011-evm-archive-row-drop-230e6e0/roots.rs": "526ac6e9ecdfc06cf984c30fda6bd764e8344a416f9066835a645b9caacb28da",
+    "research/work-items/RE-011-evm-tx-collect-1768fe0/transactions.rs": "40f0e449fc045c26a466d5726005796841d64b3462622c28ae6ec61572a4b706",
+    "research/work-items/RE-011-node115-evm-block-node-176cc20/harness/hlevm/src/lib.rs": "a14d945a28a8fab92cbfc85ee05573d08359e69f62723829779d382f2a03899a",
+    "src/node115-base/vendor/anyhow-1.0.86/src": "ad6ea8d21253fdab5c63b9f702da6c21a9f257c3fbcbfef0b85ae9947b24a3b2",
+    "src/node115-db/archive-block/async_reader.rs": "18435699bc18c94cbfd35fb2f96892a7803b0817bfc6f431c8cc8b3ca0788ff5",
+    "src/node115-db/vendor/once_cell-1.21.4/src": "be9ec63e970d443bf25553d130929715ef02bdbb25a5f7cf52c79c5d9c083478",
+    "tools/byte_progress.py": "5fd412405de352a2564ece719eea60f9b542b9c4f53251aecc63a5519a2723a4"
+  },
+  "object_sha256": "007fca42a804648dbbc8710b9b11140c2c329a5a9bf9d5645329fe97d7a63783",
+  "placed": "4157415641554154534883ec504889fb833f027530488b43084883f8020f82e001000083f8020f844e01000083f803488b73104885f60f84c7010000488b7b18e9a9010000488b4340488b7348488d7b58488b5350ff5020488dbb30030000e82cd80000488bbb800300004c8ba38803000049ffc466662e0f1f8400000000004983fc0174114c8d7f2849ffcce8de8b87ff4c89ffebe9488b83780300004885c07417488bbb8003000048c1e003488d348031d2ff15167ba4034c8dbb900300004c89ffe8e70489ff498b074885c07417488bbb9803000048c1e005488d34c031d2ff15e87aa403488bb3a80300004889f048f7d8714b488b8bb00300004885c90f8489000000488b93b8030000488b83c003000048c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb52488b8bc00300004885c97461488b83b803000031d24839f0480f43d64829d04889f24829c24989cf4929d777474801c14531ff4889ceeb3c488b7b10488b074883c4505b415c415d415e415fff2031c931c048894c240848894c24284889442448488d7c2408e863989effeb544531ff31f631c04c8ba3b0030000486bf8384c01e74829c6e8b47ca1ff4c89e74c89fee8a97ca1ff488b83a80300004885c07420488bbbb0030000486bf03831d24883c4505b415c415d415e415fff25cd79a4034883c4505b415c415d415e415fc34989c6eb0e4989c64c89e74c89fee85c7ca1ff488b83a80300004885c00f84d0000000488bbbb0030000486bf03831d2ff158979a4034c89f7e8318f9503ff159b79a4034989c6498b074885c00f8491000000488bbb9803000048c1e005488d34c031d2ff155579a403eb784989c6eb0f4989c6488dbb30030000e8ffd50000488dbb78030000e8a33c0200eb4aff154b79a4034989c60f1f84000000000049ffcc74114d8d6f284c89ffe8af8987ff4d89efebea488b83780300004885c07417488bbb8003000048c1e003488d348031d2ff15e778a403488dbb90030000e8fbaa02004881c3a80300004889dfe85c2601004c89f7e8748e9503ff15de78a403ff15d878a403",
+  "raw": "4157415641554154534883ec504889fb833f027530488b43084883f8020f82e001000083f8020f844e01000083f803488b73104885f60f84c7010000488b7b18e9a9010000488b4340488b7348488d7b58488b5350ff5020488dbb30030000e800000000488bbb800300004c8ba38803000049ffc466662e0f1f8400000000004983fc0174114c8d7f2849ffcce8000000004c89ffebe9488b83780300004885c07417488bbb8003000048c1e003488d348031d2ff15000000004c8dbb900300004c89ffe800000000498b074885c07417488bbb9803000048c1e005488d34c031d2ff1500000000488bb3a80300004889f048f7d8714b488b8bb00300004885c90f8489000000488b93b8030000488b83c003000048c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb52488b8bc00300004885c97461488b83b803000031d24839f0480f43d64829d04889f24829c24989cf4929d777474801c14531ff4889ceeb3c488b7b10488b074883c4505b415c415d415e415fff2031c931c048894c240848894c24284889442448488d7c2408e800000000eb544531ff31f631c04c8ba3b0030000486bf8384c01e74829c6e8000000004c89e74c89fee800000000488b83a80300004885c07420488bbbb0030000486bf03831d24883c4505b415c415d415e415fff25000000004883c4505b415c415d415e415fc34989c6eb0e4989c64c89e74c89fee800000000488b83a80300004885c00f84d0000000488bbbb0030000486bf03831d2ff15000000004c89f7e800000000ff15000000004989c6498b074885c00f8491000000488bbb9803000048c1e005488d34c031d2ff1500000000eb784989c6eb0f4989c6488dbb30030000e800000000488dbb78030000e800000000eb4aff15000000004989c60f1f84000000000049ffcc74114d8d6f284c89ffe8000000004d89efebea488b83780300004885c07417488bbb8003000048c1e003488d348031d2ff1500000000488dbb90030000e8000000004881c3a80300004889dfe8000000004c89f7e800000000ff1500000000ff1500000000",
+  "raw_sha256": "56227b6a4f22aca89d9ac6914bbde29a1c32a7aa1c187805523cbb04c0d09d22",
+  "rejected_receipt": "0x29f11c0",
+  "relocations": [
+    {
+      "addend": -4,
+      "destination": "0x2aa5160",
+      "kind": 4,
+      "offset": 96,
+      "opcode": "call",
+      "site": "0x2a9792f",
+      "symbol": ".text._ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17hcb6f41a823cb89acE",
+      "value": 55340
+    },
+    {
+      "addend": -4,
+      "destination": "0x2310540",
+      "kind": 4,
+      "offset": 142,
+      "opcode": "call",
+      "site": "0x2a9795d",
+      "symbol": "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+      "value": -7894050
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4a0",
+      "kind": 9,
+      "offset": 182,
+      "opcode": "call",
+      "site": "0x2a97984",
+      "symbol": "_rjem_sdallocx",
+      "value": 61111062
+    },
+    {
+      "addend": -4,
+      "destination": "0x2327e80",
+      "kind": 4,
+      "offset": 197,
+      "opcode": "call",
+      "site": "0x2a97994",
+      "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h07ecf0dc311c0075E",
+      "value": -7797529
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4a0",
+      "kind": 9,
+      "offset": 228,
+      "opcode": "call",
+      "site": "0x2a979b2",
+      "symbol": "_rjem_sdallocx",
+      "value": 61111016
+    },
+    {
+      "addend": -4,
+      "destination": "0x24812e0",
+      "kind": 4,
+      "offset": 425,
+      "opcode": "call",
+      "site": "0x2a97a78",
+      "symbol": "_ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h443a1a0e3d2e1166E",
+      "value": -6383517
+    },
+    {
+      "addend": -4,
+      "destination": "0x24af750",
+      "kind": 4,
+      "offset": 456,
+      "opcode": "call",
+      "site": "0x2a97a97",
+      "symbol": "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233",
+      "value": -6193996
+    },
+    {
+      "addend": -4,
+      "destination": "0x24af750",
+      "kind": 4,
+      "offset": 467,
+      "opcode": "call",
+      "site": "0x2a97aa2",
+      "symbol": "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233",
+      "value": -6194007
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4a0",
+      "kind": 9,
+      "offset": 511,
+      "opcode": "jmp",
+      "site": "0x2a97acd",
+      "symbol": "_rjem_sdallocx",
+      "value": 61110733
+    },
+    {
+      "addend": -4,
+      "destination": "0x24af750",
+      "kind": 4,
+      "offset": 544,
+      "opcode": "call",
+      "site": "0x2a97aef",
+      "symbol": "_ZN4core3ptr151drop_in_place$LT$$u5b$$LP$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$RP$$u5d$$GT$17hdfd28083c1cbdf38E.llvm.6464952571866710233",
+      "value": -6194084
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4a0",
+      "kind": 9,
+      "offset": 579,
+      "opcode": "call",
+      "site": "0x2a97b11",
+      "symbol": "_rjem_sdallocx",
+      "value": 61110665
+    },
+    {
+      "addend": -4,
+      "destination": "0x63f0a50",
+      "kind": 4,
+      "offset": 587,
+      "opcode": "call",
+      "site": "0x2a97b1a",
+      "symbol": "_Unwind_Resume",
+      "value": 60133169
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4c0",
+      "kind": 9,
+      "offset": 593,
+      "opcode": "call",
+      "site": "0x2a97b1f",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "value": 61110683
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4a0",
+      "kind": 9,
+      "offset": 631,
+      "opcode": "call",
+      "site": "0x2a97b45",
+      "symbol": "_rjem_sdallocx",
+      "value": 61110613
+    },
+    {
+      "addend": -4,
+      "destination": "0x2aa5160",
+      "kind": 4,
+      "offset": 653,
+      "opcode": "call",
+      "site": "0x2a97b5c",
+      "symbol": ".text._ZN4core3ptr37drop_in_place$LT$hlevm..BlockBody$GT$17hcb6f41a823cb89acE",
+      "value": 54783
+    },
+    {
+      "addend": -4,
+      "destination": "0x2abb810",
+      "kind": 4,
+      "offset": 665,
+      "opcode": "call",
+      "site": "0x2a97b68",
+      "symbol": ".text._ZN4core3ptr75drop_in_place$LT$alloc..vec..Vec$LT$point_result..receipts..Receipt$GT$$GT$17h39303bec5cef0762E",
+      "value": 146595
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4c0",
+      "kind": 9,
+      "offset": 673,
+      "opcode": "call",
+      "site": "0x2a97b6f",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "value": 61110603
+    },
+    {
+      "addend": -4,
+      "destination": "0x2310540",
+      "kind": 4,
+      "offset": 701,
+      "opcode": "call",
+      "site": "0x2a97b8c",
+      "symbol": "_ZN4core3ptr52drop_in_place$LT$point_result..receipts..Receipt$GT$17hdddb804cd6cd46d5E.llvm.5464950875567245836",
+      "value": -7894609
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4a0",
+      "kind": 9,
+      "offset": 741,
+      "opcode": "call",
+      "site": "0x2a97bb3",
+      "symbol": "_rjem_sdallocx",
+      "value": 61110503
+    },
+    {
+      "addend": -4,
+      "destination": "0x2ac26c0",
+      "kind": 4,
+      "offset": 753,
+      "opcode": "call",
+      "site": "0x2a97bc0",
+      "symbol": ".text._ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$point_result..sys..SystemTx$GT$$GT$17h6a0251ddf4e32907E",
+      "value": 174843
+    },
+    {
+      "addend": -4,
+      "destination": "0x2aaa230",
+      "kind": 4,
+      "offset": 768,
+      "opcode": "call",
+      "site": "0x2a97bcf",
+      "symbol": ".text._ZN4core3ptr164drop_in_place$LT$point_result..maps..Map$LT$$u5b$u8$u3b$$u20$20$u5d$$C$point_result..maps..Map$LT$point_result..maps..Input$C$point_result..maps..Output$GT$$GT$$GT$17h1d77d6ec4d4ebd6cE",
+      "value": 75356
+    },
+    {
+      "addend": -4,
+      "destination": "0x63f0a50",
+      "kind": 4,
+      "offset": 776,
+      "opcode": "call",
+      "site": "0x2a97bd7",
+      "symbol": "_Unwind_Resume",
+      "value": 60132980
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4c0",
+      "kind": 9,
+      "offset": 782,
+      "opcode": "call",
+      "site": "0x2a97bdc",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "value": 61110494
+    },
+    {
+      "addend": -4,
+      "destination": "0x64df4c0",
+      "kind": 9,
+      "offset": 788,
+      "opcode": "call",
+      "site": "0x2a97be2",
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+      "value": 61110488
+    }
+  ],
+  "runtime": {
+    "jump_slot": [
+      [
+        105832824,
+        7,
+        "_Unwind_Resume",
+        0
+      ]
+    ],
+    "relative": [
+      [
+        105772192,
+        8,
+        104193584
+      ],
+      [
+        105772224,
+        8,
+        23596203
+      ],
+      [
+        105839144,
+        8,
+        97179568
+      ]
+    ],
+    "resume_stub": "ff2522d70f00"
+  },
+  "start": 44660944,
+  "symbol": "_ZN4core3ptr113drop_in_place$LT$core..result..Result$LT$point_result..rows..BlockAndReceipts$C$point_result..ReaderError$GT$$GT$17h3e3b3de167d50374E",
+  "target_body_sha256": "52c0fd62ca1241f7fe44918e15cefc394566da7bf59065921ac1f4aae7454d02",
+  "target_hex": "4157415641554154534883ec504889fb833f027530488b43084883f8020f82e001000083f8020f844e01000083f803488b73104885f60f84c7010000488b7b18e9a9010000488b4340488b7348488d7b58488b5350ff5020488dbb30030000e82cd80000488bbb800300004c8ba38803000049ffc466662e0f1f8400000000004983fc0174114c8d7f2849ffcce8de8b87ff4c89ffebe9488b83780300004885c07417488bbb8003000048c1e003488d348031d2ff15167ba4034c8dbb900300004c89ffe8e70489ff498b074885c07417488bbb9803000048c1e005488d34c031d2ff15e87aa403488bb3a80300004889f048f7d8714b488b8bb00300004885c90f8489000000488b93b8030000488b83c003000048c74424100000000048894c2418488954242048c74424300000000048894c24384889542440b901000000eb52488b8bc00300004885c97461488b83b803000031d24839f0480f43d64829d04889f24829c24989cf4929d777474801c14531ff4889ceeb3c488b7b10488b074883c4505b415c415d415e415fff2031c931c048894c240848894c24284889442448488d7c2408e863989effeb544531ff31f631c04c8ba3b0030000486bf8384c01e74829c6e8b47ca1ff4c89e74c89fee8a97ca1ff488b83a80300004885c07420488bbbb0030000486bf03831d24883c4505b415c415d415e415fff25cd79a4034883c4505b415c415d415e415fc34989c6eb0e4989c64c89e74c89fee85c7ca1ff488b83a80300004885c00f84d0000000488bbbb0030000486bf03831d2ff158979a4034c89f7e8318f9503ff159b79a4034989c6498b074885c00f8491000000488bbb9803000048c1e005488d34c031d2ff155579a403eb784989c6eb0f4989c6488dbb30030000e8ffd50000488dbb78030000e8a33c0200eb4aff154b79a4034989c60f1f84000000000049ffcc74114d8d6f284c89ffe8af8987ff4d89efebea488b83780300004885c07417488bbb8003000048c1e003488d348031d2ff15e778a403488dbb90030000e8fbaa02004881c3a80300004889dfe85c2601004c89f7e8748e9503ff15de78a403ff15d878a403",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "unwind": {
+    "cie": {
+      "fields": {
+        "19": 88810513
+      },
+      "placed_equal": 32,
+      "raw_equal": 28,
+      "source": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+      "target": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+      "va": "0x103d604"
+    },
+    "fde": {
+      "fields": {
+        "4": 1260028,
+        "8": 26372300,
+        "17": -15836885
+      },
+      "placed_equal": 120,
+      "raw_equal": 109,
+      "source": "740000008c00000000000000180300000400000000420e10420e18420e20420e28410e30440e800183068c058d048e038f020378010e30410e28420e20420e18420e10420e08420e800102640e30410e28420e20420e18420e10420e08460e8001440e30410e28420e20420e18420e10420e08410e800100",
+      "target": "74000000fc391300cc68920118030000042b590eff420e10420e18420e20420e28410e30440e800183068c058d048e038f020378010e30410e28420e20420e18420e10420e08420e800102640e30410e28420e20420e18420e10420e08460e8001440e30410e28420e20420e18420e10420e08410e800100",
+      "va": "0x1170ffc"
+    },
+    "header": "0xbe4594",
+    "lsda": {
+      "fields": {},
+      "placed_equal": 92,
+      "raw_equal": 92,
+      "source": "ff9b55015055038205005f05fd04008d0105a50500c10108d50400c901fe010000c70305960400cc030b91040099040bcf0401a4046800008c05059f05019805058c0601b5050c920601f005148c060184061400007f000000000000",
+      "target": "ff9b55015055038205005f05fd04008d0105a50500c10108d50400c901fe010000c70305960400cc030b91040099040bcf0401a4046800008c05059f05019805058c0601b5050c920601f005148c060184061400007f000000000000",
+      "va": "0x256938"
+    },
+    "rela": [
+      [
+        283,
+        2,
+        "DW.ref.rust_eh_personality",
+        0
+      ],
+      [
+        408,
+        2,
+        ".text._ZN4core3ptr113drop_in_place$LT$core..result..Result$LT$point_result..rows..BlockAndReceipts$C$point_result..ReaderError$GT$$GT$17h3e3b3de167d50374E",
+        0
+      ],
+      [
+        417,
+        2,
+        ".gcc_except_table._ZN4core3ptr113drop_in_place$LT$core..result..Result$LT$point_result..rows..BlockAndReceipts$C$point_result..ReaderError$GT$$GT$17h3e3b3de167d50374E",
+        0
+      ]
+    ],
+    "sites": [
+      [
+        85,
+        88,
+        642,
+        0
+      ],
+      [
+        95,
+        100,
+        637,
+        0
+      ],
+      [
+        141,
+        146,
+        677,
+        0
+      ],
+      [
+        193,
+        201,
+        597,
+        0
+      ],
+      [
+        201,
+        455,
+        0,
+        0
+      ],
+      [
+        455,
+        460,
+        534,
+        0
+      ],
+      [
+        460,
+        471,
+        529,
+        0
+      ],
+      [
+        537,
+        548,
+        591,
+        1
+      ],
+      [
+        548,
+        652,
+        0,
+        0
+      ],
+      [
+        652,
+        657,
+        671,
+        1
+      ],
+      [
+        664,
+        669,
+        780,
+        1
+      ],
+      [
+        693,
+        705,
+        786,
+        1
+      ],
+      [
+        752,
+        772,
+        780,
+        1
+      ],
+      [
+        772,
+        792,
+        0,
+        0
+      ]
+    ]
+  }
+}

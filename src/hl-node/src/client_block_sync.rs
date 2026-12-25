@@ -26,10 +26,11 @@ use std::sync::{Arc, Mutex};
 
 use bincode_fork::{ByteVec, Decode, DecoderImpl, SliceReader, standard};
 use net_utils::ClientBlocksError;
+use action_wire::user::{NamedAction, SignedAction as WireSignedAction, SignedBody};
 use node_runtime::{
     error::NodeError,
     gossip_rpc::decode_client_blocks,
-    peer_sync::{ClientBatchError, ConsensusHook, NvExecution, NvProposers},
+    peer_sync::{ClientBatchError, ConsensusHook, NvExecution, NvProposers, SignedActionBundle},
 };
 use node115_certificate_caller::{
     Block as SigningBlock, Decision, Parent as SigningParent, TimeoutRow, Timestamp, block_digest,
@@ -746,8 +747,241 @@ impl ConsensusHook for QcConsensusHook {
     }
 }
 
-/// Prefix for canonical non-action `#115` client block payloads mixed into `blocks_digest`.
-const VERIFIED_CLIENT_PAYLOAD_TAG: &[u8; 8] = b"HL115CB1";
+/// Prefix for canonical `#115` verified client block payloads carrying real
+/// `Header.timestamp`, block digest, proposer, and raw `Client.attachments`
+/// (which may carry real `#115` `SignedActionBundle` payloads at `0x36abb10`).
+pub(crate) const VERIFIED_CLIENT_PAYLOAD_TAG: &[u8; 8] = b"HL115CB1";
+
+/// Minimum total byte length enforced by `#115` `SignedActionBundle::decode` (`0x36abb10`).
+pub const MIN_SIGNED_ACTION_BUNDLE_BYTES: usize = 135;
+
+/// Decoded `#115` `SignedActionBundle` (`0x36abb10` / `0x38d8420` / `0x38d96c0`)
+/// recovered from a `Client.attachments` entry.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DecodedClientBundle {
+    pub broadcaster: [u8; 20],
+    pub broadcaster_nonce: u64,
+    /// Each action in the named MessagePack form that is signed, and its record.
+    /// The record's own `action` is empty.
+    signed: Vec<(Vec<u8>, WireSignedAction<'static>)>,
+}
+
+impl DecodedClientBundle {
+    pub fn actions(&self) -> impl Iterator<Item = WireSignedAction<'_>> {
+        self.signed.iter().map(|(action, record)| WireSignedAction {
+            action,
+            ..*record
+        })
+    }
+}
+
+/// Decoded `VERIFIED_CLIENT_PAYLOAD_TAG` (`HL115CB1`) payload view for `block_actions::plan`.
+pub(crate) struct VerifiedClientPayload<'a> {
+    pub timestamp_secs: i64,
+    pub timestamp_nanos: u32,
+    pub attachments: Vec<([u8; 32], &'a [u8])>,
+}
+
+fn write_msgpack_array_len(out: &mut Vec<u8>, len: usize) -> Result<(), ClientBlockSyncError> {
+    let n = u32::try_from(len)
+        .map_err(|_| ClientBlockSyncError::Decode("action bundle count exceeds u32".into()))?;
+    if n < 16 {
+        out.push(0x90 | (n as u8));
+    } else if n <= u16::MAX as u32 {
+        out.push(0xdc);
+        out.extend_from_slice(&(n as u16).to_be_bytes());
+    } else {
+        out.push(0xdd);
+        out.extend_from_slice(&n.to_be_bytes());
+    }
+    Ok(())
+}
+
+fn write_msgpack_usize(out: &mut Vec<u8>, value: usize) -> Result<(), ClientBlockSyncError> {
+    let n = u64::try_from(value)
+        .map_err(|_| ClientBlockSyncError::Decode("action span exceeds u64".into()))?;
+    if n <= 0x7f {
+        out.push(n as u8);
+    } else if n <= u8::MAX as u64 {
+        out.push(0xcc);
+        out.push(n as u8);
+    } else if n <= u16::MAX as u64 {
+        out.push(0xcd);
+        out.extend_from_slice(&(n as u16).to_be_bytes());
+    } else if n <= u32::MAX as u64 {
+        out.push(0xce);
+        out.extend_from_slice(&(n as u32).to_be_bytes());
+    } else {
+        out.push(0xcf);
+        out.extend_from_slice(&n.to_be_bytes());
+    }
+    Ok(())
+}
+
+/// Encode signed actions into the real `#115` `SignedActionBundle` wire format
+/// decoded by `0x36abb10` / `0x38d8420` / `0x38d96c0` (`kind = 0` MessagePack
+/// action body at `0x36b6980`).
+///
+/// `sign_broadcaster` receives `keccak256(signed_prefix)` and returns the
+/// broadcaster signature in `#115` native little-endian `(r_le, s_le, v)` layout.
+pub fn encode_signed_action_bundle(
+    actions: &[WireSignedAction<'_>],
+    broadcaster_nonce: u64,
+    sign_broadcaster: impl FnOnce(&[u8; 32]) -> [u8; 65],
+) -> Result<Vec<u8>, ClientBlockSyncError> {
+    let mut lengths = Vec::with_capacity(actions.len());
+    let mut payload = Vec::new();
+    for action in actions {
+        let start = payload.len();
+        let mut r_be = [0u8; 32];
+        let mut s_be = [0u8; 32];
+        for i in 0..32 {
+            r_be[i] = action.signature[31 - i];
+            s_be[i] = action.signature[63 - i];
+        }
+        payload.extend_from_slice(&r_be);
+        payload.extend_from_slice(&s_be);
+        payload.push(action.signature[64]);
+        payload.extend_from_slice(&action.nonce.to_be_bytes());
+        match action.vault_address {
+            None => payload.push(0),
+            Some(addr) => {
+                payload.push(1);
+                payload.extend_from_slice(&addr);
+            }
+        }
+        payload.push(u8::from(action.is_frontend));
+        match action.expires_after {
+            None => payload.push(0),
+            Some(exp) => {
+                payload.push(1);
+                payload.extend_from_slice(&exp.to_be_bytes());
+            }
+        }
+        // `0x38d96c0` kind 0 -> `0x36b6980` MessagePack `Action::deserialize`.
+        payload.push(0);
+        payload.extend_from_slice(action.action);
+        let span_len = payload.len() - start;
+        if span_len < 76 {
+            return Err(ClientBlockSyncError::Decode(format!(
+                "encoded action span shorter than #115 minimum 76 bytes: {span_len}"
+            )));
+        }
+        lengths.push(span_len);
+    }
+
+    let mut header = Vec::new();
+    write_msgpack_array_len(&mut header, lengths.len())?;
+    for len in lengths {
+        write_msgpack_usize(&mut header, len)?;
+    }
+    // `#115` `0x36abb10` requires >= 135 bytes and `0x32679a0` tolerates trailing
+    // bytes inside the declared header when encoding an empty bundle.
+    let min_signed_prefix = MIN_SIGNED_ACTION_BUNDLE_BYTES - 65;
+    let current_prefix = 4 + header.len() + payload.len() + 8;
+    if current_prefix < min_signed_prefix {
+        header.resize(header.len() + (min_signed_prefix - current_prefix), 0);
+    }
+    let header_len = u32::try_from(header.len())
+        .map_err(|_| ClientBlockSyncError::Decode("bundle header exceeds u32".into()))?;
+
+    let mut out = Vec::with_capacity(4 + header.len() + payload.len() + 8 + 65);
+    out.extend_from_slice(&header_len.to_be_bytes());
+    out.extend_from_slice(&header);
+    out.extend_from_slice(&payload);
+    out.extend_from_slice(&broadcaster_nonce.to_be_bytes());
+
+    let digest = node115_consensus::nested_certificate::keccak::keccak256(&out);
+    let sig_le = sign_broadcaster(&digest);
+    let mut r_be = [0u8; 32];
+    let mut s_be = [0u8; 32];
+    for i in 0..32 {
+        r_be[i] = sig_le[31 - i];
+        s_be[i] = sig_le[63 - i];
+    }
+    out.extend_from_slice(&r_be);
+    out.extend_from_slice(&s_be);
+    out.push(sig_le[64]);
+    Ok(out)
+}
+
+/// Decode a single `#115` `Client.attachments` payload as a `SignedActionBundle`
+/// (`0x36abb10` -> `0x1536a90` broadcaster recovery -> `0x38d8420` -> `0x38d96c0`
+/// body: MessagePack, the compact order form or the packed MultiSig record). Returns
+/// `None` on any invalid bundle, matching `#115` `0x4fad390` (`0x4fad4a6` drops
+/// non-`0x1a2` attachments).
+pub fn decode_signed_action_bundle(
+    bytes: &[u8],
+    curve: &node115_consensus::RecoveryContext,
+) -> Option<DecodedClientBundle> {
+    let bundle = SignedActionBundle::decode(bytes, curve, |form, body| {
+        // 0x38d8634 passes 1: a MultiSig is permitted here.
+        // A node writes most MessagePack bodies as arrays (0x36c5720). Signers hash the map.
+        let named = SignedBody::decode_form(form, body, true).ok()?.named()?;
+        NamedAction::parse(&named)?;
+        Some(named)
+    })?;
+    let broadcaster = *bundle.broadcaster();
+    let broadcaster_nonce = bundle.broadcaster_nonce;
+    let signed = bundle
+        .signed_actions
+        .into_iter()
+        .map(|sa| {
+            let record = WireSignedAction {
+                signature: sa.signature_le(),
+                vault_address: sa.vault_address(),
+                action: &[],
+                is_frontend: sa.is_frontend,
+                nonce: sa.nonce,
+                expires_after: sa.expires_after,
+            };
+            (sa.action, record)
+        })
+        .collect();
+    Some(DecodedClientBundle {
+        broadcaster,
+        broadcaster_nonce,
+        signed,
+    })
+}
+
+/// Parse a `VERIFIED_CLIENT_PAYLOAD_TAG` (`HL115CB1`) block payload back into its
+/// `#115` header timestamp and raw attachment spans.
+pub(crate) fn decode_verified_client_payload(payload: &[u8]) -> Option<VerifiedClientPayload<'_>> {
+    let mut rest = payload.strip_prefix(VERIFIED_CLIENT_PAYLOAD_TAG)?;
+    if rest.len() < 8 + 8 + 8 + 4 + 32 + 20 + 8 {
+        return None;
+    }
+    let _round = u64::from_le_bytes(rest[0..8].try_into().ok()?);
+    let _parent_round = u64::from_le_bytes(rest[8..16].try_into().ok()?);
+    let timestamp_secs = i64::from_le_bytes(rest[16..24].try_into().ok()?);
+    let timestamp_nanos = u32::from_le_bytes(rest[24..28].try_into().ok()?);
+    let count = usize::try_from(u64::from_le_bytes(rest[80..88].try_into().ok()?)).ok()?;
+    rest = &rest[88..];
+    let mut attachments = Vec::with_capacity(count.min(1024));
+    for _ in 0..count {
+        if rest.len() < 40 {
+            return None;
+        }
+        let hash: [u8; 32] = rest[0..32].try_into().ok()?;
+        let len = usize::try_from(u64::from_le_bytes(rest[32..40].try_into().ok()?)).ok()?;
+        rest = &rest[40..];
+        if rest.len() < len {
+            return None;
+        }
+        let (bytes, tail) = rest.split_at(len);
+        attachments.push((hash, bytes));
+        rest = tail;
+    }
+    if !rest.is_empty() {
+        return None;
+    }
+    Some(VerifiedClientPayload {
+        timestamp_secs,
+        timestamp_nanos,
+        attachments,
+    })
+}
 
 /// Deterministic `evm_kvs` key recording the verified `#115` block digest for `round`.
 pub(crate) fn client_block_hash_key(round: u64) -> Vec<u8> {

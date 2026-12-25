@@ -2,8 +2,8 @@
 
 //! Exact variant-name visitor for node #115 `IndexedArtifactContentSerde`.
 //!
-//! This implements name-to-index recognition only. The enum entry, variant
-//! seed, object access, struct payload bodies, and allocator/error callees are
+//! Includes the unknown-name diagnostic. The enum entry, variant
+//! seed, object access, struct payload bodies, and allocated error objects are
 //! outside this crate's scope.
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -49,5 +49,29 @@ impl IndexedArtifactVariant {
             "PublisherBinaryMetadata" => Some(Self::PublisherBinaryMetadata),
             _ => None,
         }
+    }
+}
+
+/// The rejected spelling, borrowed until the diagnostic is formatted.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct UnknownVariant<'a>(&'a str);
+
+impl<'a> TryFrom<&'a str> for IndexedArtifactVariant {
+    type Error = UnknownVariant<'a>;
+
+    fn try_from(name: &'a str) -> Result<Self, Self::Error> {
+        Self::from_name(name).ok_or(UnknownVariant(name))
+    }
+}
+
+impl core::fmt::Display for UnknownVariant<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "unknown variant `{}`, expected one of ", self.0)?;
+        let [first, rest @ ..] = IndexedArtifactVariant::ALL;
+        write!(f, "`{}`", first.name())?;
+        for variant in rest {
+            write!(f, ", `{}`", variant.name())?;
+        }
+        Ok(())
     }
 }

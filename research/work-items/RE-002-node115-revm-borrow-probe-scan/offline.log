@@ -1,0 +1,119 @@
+$ cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu --manifest-path harness/Cargo.toml
+$ python3 census.py --verify --rebuild
+0x2972200   398 B raw-equal   370 relocations   7 evm [vendored-crates]: REVM 41.0.0 revm-context JournalInner::eip7708_emit_burn_remaining_balance_logs (borrowed-database probe instance)
+0x4f00a90   415 B raw-equal   382 relocations   9 assets [vendored-crates]: REVM 41.0.0 revm-context Context::with_db (borrowed-database probe instance)
+0x4f00f10   991 B raw-equal   879 relocations  29 assets [vendored-crates]: REVM 41.0.0 revm-handler MainBuilder::build_mainnet for Context (borrowed-database probe instance)
+functions 3, bytes 1804, raw-equal 1631, differences outside relocation fields 0
+clean rebuild gives all 3 bodies
+$ python3 census.py --operands
+0x2972200
+  +0x6d _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$ | 0x2346480 function of 526 B
+  +0xee .text._ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$16eip7708_burn_log17hd05dc | 0x2970eb0 function of 559 B
+  +0x10d _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x13a _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17hda036753ae53ed98E | 0x26d4140 function of 314 B
+  +0x158 _ZN4core5slice4sort6stable14driftsort_main17hdc7010432ddc8dc3E | 0x64e6d70 .got -> 0x36e3660
+  +0x182 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x18a _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+0x4f00a90
+  +0x1d _ZN12revm_context7journal5inner25JournalInner$LT$ENTRY$GT$3new17h5965753b7d9861ebE | 0x5463f90 function of 1165 B
+  +0x61 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x125 _ZN4core3ptr131drop_in_place$LT$revm_context..journal..inner..JournalInner$LT$revm_context | 0x4f2e5c0 function of 744 B
+  +0x145 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x17a _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x182 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x18d _ZN4core3ptr51drop_in_place$LT$revm_context..context..Context$GT$17hd4ad15c603a57193E.llvm | 0x4f33780 function of 309 B
+  +0x195 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x19b _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+0x4f00f10
+  +0x2e memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0xd5 anon.7ccbd151ac68b4f1e9f52312597f4d11.10.llvm.8479921827381386333 | 0x649eea0 .data.rel.ro -> 0x4f06540
+  +0xe5 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0xec anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0xfb anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0x10a anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0x119 anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0x128 anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0x137 anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0x154 _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x171 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x18f anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0x1e1 anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0x1f0 anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0x216 anon.7ccbd151ac68b4f1e9f52312597f4d11.14.llvm.8479921827381386333 | 0x919658 .rodata b'\x00\x00\x03\x00\x05\x00\x03\x00\x05\x00\x05\x00\x05\x00\x05\x00\x08\x00\x08\x00\n\x00\x05\x00'
+  +0x27d .rodata..Lswitch.table._ZN140_$LT$revm_context..context..Context$LT$BLOCK$C$TX$C$CFG$C$DB$ | 0x919b8e .rodata b'\x00\x00\x00\x00\x01\x01\x02\x03\x03\x03\x03\x04\x05\x06\x06\x00\x00\x00\x19\x00\x00\x00\x00\x00'
+  +0x295 _ZN15revm_precompile11Precompiles3new9INSTANCES17hb6a6a65c6fdb7c84E.llvm.10262014685896405 | 0x64fe070 .data b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x2b0 _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x2e4 _ZN5alloc3vec16Vec$LT$T$C$A$GT$11resize_with17hd9675f484f4391b8E | 0x5b2bd30 function of 427 B
+  +0x309 memcpy | 0x64df508 .got b'\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+  +0x36d _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error | 0x64df490 .got -> 0x141e251
+  +0x37c _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17hb5763726696c3869E | 0x5bee318 function of 73 B
+  +0x391 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error | 0x64df498 .got -> 0x141e264
+  +0x3a0 _ZN4core3ptr73drop_in_place$LT$alloc..vec..Vec$LT$revm_handler..frame..EthFrame$GT$$GT$17h | 0x563caf0 function of 86 B
+  +0x3a8 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+  +0x3bb _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x3cd _ZN4core3ptr181drop_in_place$LT$revm_context..context..Context$LT$revm_context..block..Blo | 0x4f31150 function of 309 B
+  +0x3d5 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0x3db _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+
+== 2026-12-23: 0x2972200 removed (registered first by RE-002-i11389-revm-rand on main); bodies.bin, windows.json, specs.json rewritten without it
+$ python3 research/work-items/RE-002-node115-revm-borrow-probe-scan/census.py --verify
+0x4f00a90   415 B raw-equal   382 relocations   9 assets [vendored-crates]: REVM 41.0.0 revm-context Context::with_db (borrowed-database probe instance)
+0x4f00f10   991 B raw-equal   879 relocations  29 assets [vendored-crates]: REVM 41.0.0 revm-handler MainBuilder::build_mainnet for Context (borrowed-database probe instance)
+functions 2, bytes 1406, raw-equal 1261, differences outside relocation fields 0
+
+RE-010 #3912 and RE-002 #11389, Linux x86-64 #115, 5c2044a8b61a3ff3ba972ee624fe31784f3fe8c6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+make catalogue blocked signer validation on f00aaa6bfb0. Excerpt and failed control before correcting the pointers.
+            'Overlapping/out-of-bounds relocation field')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/byte_progress.py", line 19, in require
+    raise ValueError(message)
+ValueError: Overlapping/out-of-bounds relocation field
+make: *** [Makefile:30: catalogue] Error 1
+python3 -B -m unittest -v tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_registered_rows
+test_registered_rows (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_registered_rows) ... FAIL
+
+======================================================================
+FAIL: test_registered_rows (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_registered_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_revm_borrow_probe_scan_115.py", line 40, in test_registered_rows
+    self.assertEqual(window["relocations"], {
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+        "path": window["evidence"], "pointer": ["relocations", i],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    })
+    ^^
+AssertionError: {'pat[45 chars]borrow-probe-scan/windows.json', 'pointer': ['relocations', 1]} != {'pat[45 chars]borrow-probe-scan/windows.json', 'pointer': ['relocations', 0]}
+  {'path': 'research/work-items/RE-002-node115-revm-borrow-probe-scan/windows.json',
+-  'pointer': ['relocations', 1]}
+?                             ^
+
++  'pointer': ['relocations', 0]}
+?                             ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.173s
+
+FAILED (failures=1)
+After renumbering, with the equivalent registry from bb9af5df7aa
+python3 -B research/work-items/RE-002-node115-revm-borrow-probe-scan/census.py --verify
+0x4f00a90   415 B raw-equal   382 relocations   9 assets [vendored-crates]: REVM 41.0.0 revm-context Context::with_db (borrowed-database probe instance)
+0x4f00f10   991 B raw-equal   879 relocations  29 assets [vendored-crates]: REVM 41.0.0 revm-handler MainBuilder::build_mainnet for Context (borrowed-database probe instance)
+functions 2, bytes 1406, raw-equal 1261, differences outside relocation fields 0
+python3 -B -m unittest -v tests/test_revm_borrow_probe_scan_115.py
+test_comparison (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_comparison) ... ok
+test_registered_rows (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_registered_rows) ... ok
+test_tampering_is_rejected (tests.test_revm_borrow_probe_scan_115.RevmBorrowProbeTests.test_tampering_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 18.236s
+
+OK
+make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+Separate first-party census reached the residual check. Excerpt
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+AssertionError: False is not true

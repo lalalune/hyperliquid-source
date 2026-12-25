@@ -118,8 +118,8 @@ _SUBREGS = {
 
 def _int(value, what, low, high):
     if type(value) is not int or not low <= value <= high:
-        raise ValueError("%s must be an exact int in [%d, %d]: %r"
-                         % (what, low, high, value))
+        raise ValueError("%s must be an exact int in [%d, %d]"
+                         % (what, low, high))
     return value
 
 
@@ -194,9 +194,12 @@ def _json_value(value, what, exact, seen, depth):
         for item in value:
             _json_value(item, what, exact, seen, depth + 1)
     elif type(value) is str:
-        _text(value, what + " string")
+        # Prior packets (exact=False) record binary literals with
+        # control bytes and integers wider than 64 bits.
+        if exact:
+            _text(value, what + " string")
     elif type(value) is int:
-        if not -(1 << 63) <= value <= _U64:
+        if exact and not -(1 << 63) <= value <= _U64:
             raise ValueError("%s int out of range: %r" % (what, value))
     elif exact and (value is None or type(value) is bool):
         # This packet's records legitimately carry bool/null facts
@@ -210,7 +213,7 @@ def _json_value(value, what, exact, seen, depth):
     elif value is not None and type(value) is not bool and not (
             type(value) is float and value == value
             and abs(value) != float("inf")):
-        raise ValueError("%s carries a non-JSON value: %r" % (what, value))
+        raise ValueError("%s carries a non-JSON value" % what)
     return value
 
 
@@ -511,15 +514,31 @@ def _collect_ranges(obj, out, skipped):
                     items = v
                 elif isinstance(v, dict):
                     items = list(v.values())
+                elif type(v) is int:
+                    continue  # a recorded count carries no range
                 else:
                     skipped.append((k, "not-a-list"))
                     continue
+                # Some pinned prior packets list bare window names or range
+                # strings here; a name carries no range.
+                strings_only = all(type(e) is str for e in items)
+                if all(type(e) is int for e in items):
+                    continue  # a tally by category
                 for e in items:
+                    if strings_only and ".." not in e:
+                        continue
+                    if strings_only:
+                        try:
+                            out.append(parse_range(e))
+                        except ValueError:
+                            skipped.append((k, "bad-range"))
+                        continue
                     if not isinstance(e, dict):
                         skipped.append((k, "not-a-record"))
                         continue
                     for rk in ("range", "fde_range", "address_range"):
-                        if rk in e:
+                        # An integer here is an FDE size, not a range claim.
+                        if rk in e and type(e[rk]) is not int:
                             try:
                                 out.append(parse_range(e[rk]))
                             except ValueError:

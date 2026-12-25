@@ -41,8 +41,14 @@ class LevelCheck518f240(unittest.TestCase):
         ws = list(bw["windows"])
         for rel in bw.get("shards", []):
             ws += json.loads((ROOT / rel).read_text())["windows"]
-        hits = [w["id"] for w in ws if w.get("target") == "node115" and w["start"] < 0x518f82b and 0x518f240 < w["end"]]
-        self.assertEqual(hits, [])
+        hits = [w for w in ws if w.get("target") == "node115" and w["start"] < 0x518f82b and 0x518f240 < w["end"]]
+        # RE-006-i3915-levelcheck registered this function later, with its own body. This near miss still claims nothing.
+        near_miss = json.loads((PKT / "records.json").read_text())["body_sha256"]
+        self.assertLessEqual(len(hits), 1)
+        for w in hits:
+            self.assertEqual((w["start"], w["end"]), (0x518f240, 0x518f82b))
+            self.assertNotIn(PKT.name, json.dumps(w))
+            self.assertNotEqual(w["source"]["body_sha256"], near_miss)
 
 
 if __name__ == "__main__":

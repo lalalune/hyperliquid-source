@@ -1,0 +1,200 @@
+[
+ {
+  "start": "0x448b800",
+  "size": 359,
+  "symbol": "16position_summary7summary17h",
+  "window": "node115-risk-position-summary-448b800",
+  "packet": "RE-007-node115-position-summary",
+  "build": "rustc +1.95.0 --crate-type=lib --edition=2021 -C opt-level=3 -C overflow-checks=on --emit=obj research/work-items/RE-007-node115-position-summary/probe.rs -o OBJDIR/position-summary/probe.o",
+  "objdir": "position-summary"
+ },
+ {
+  "start": "0x22e3b60",
+  "size": 672,
+  "symbol": "OracleKind$GT$11deserialize",
+  "window": "node115-i3925-p01-22e3b60",
+  "packet": "RE-001-i3925-p01-unit-enum-json",
+  "objdir": "unit-enum-json",
+  "build": "bash research/work-items/RE-001-i3925-p01-unit-enum-json/rebuild.sh OBJDIR/unit-enum-json"
+ },
+ {
+  "start": "0x1e5b990",
+  "size": 5959,
+  "symbol": "Deserialize11deserialize9___VisitorEB2x_",
+  "window": "node115-user-state-json-1e5b990",
+  "packet": "RE-007-node115-user-state-json",
+  "objdir": "user-state-json",
+  "build": "bash research/work-items/RE-007-node115-user-state-json/build.sh OBJDIR/usj-b; mkdir -p OBJDIR/user-state-json; mv OBJDIR/usj-b/objects/* OBJDIR/user-state-json/"
+ },
+ {
+  "start": "0x406a900",
+  "size": 17755,
+  "symbol": "Deserialize11deserialize9___VisitorEB2v_",
+  "window": "node115-risk-spot-ch-json-406a900",
+  "packet": "RE-007-risk-spot-clearinghouse-json",
+  "objdir": "spot-clearinghouse-json",
+  "build": "bash research/work-items/RE-007-risk-spot-clearinghouse-json/build.sh OBJDIR/spot-b; mkdir -p OBJDIR/spot-clearinghouse-json; cp OBJDIR/spot-b/target/release/deps/*.o OBJDIR/spot-clearinghouse-json/"
+ },
+ {
+  "start": "0x1a212f0",
+  "size": 7971,
+  "symbol": "Deserialize11deserialize9___VisitorEB1H_",
+  "window": "node115-config-median-state-1a212f0",
+  "packet": "RE-002-node115-config-median-user-state-readers",
+  "objdir": "config-median",
+  "build": "RUNS=first PROGRAMS=state12 bash research/work-items/RE-002-node115-config-median-user-state-readers/build.sh OBJDIR/cfg-b; mkdir -p OBJDIR/config-median; find OBJDIR/cfg-b -name *.o -exec cp -n -t OBJDIR/config-median {} +"
+ },
+ {
+  "start": "0x4a426f0",
+  "size": 7971,
+  "symbol": "Deserialize11deserialize9___VisitorEB1H_",
+  "window": "node115-config-median-state-4a426f0",
+  "packet": "RE-002-node115-config-median-user-state-readers",
+  "objdir": "config-median",
+  "build": "RUNS=first PROGRAMS=state12 bash research/work-items/RE-002-node115-config-median-user-state-readers/build.sh OBJDIR/cfg-b; mkdir -p OBJDIR/config-median; find OBJDIR/cfg-b -name *.o -exec cp -n -t OBJDIR/config-median {} +"
+ },
+ {
+  "start": "0x1929ae0",
+  "size": 12631,
+  "symbol": "Deserialize11deserialize9___VisitorEB1F_",
+  "window": "node115-owned-tree-1929ae0",
+  "packet": "RE-009-node115-owned-tree-map-readers",
+  "objdir": "otm",
+  "build": "bash research/work-items/RE-009-node115-owned-tree-map-readers/build.sh OBJDIR/otm"
+ },
+ {
+  "start": "0x4b21510",
+  "size": 12631,
+  "symbol": "Deserialize11deserialize9___VisitorEB1F_",
+  "window": "node115-owned-tree-4b21510",
+  "packet": "RE-009-node115-owned-tree-map-readers",
+  "objdir": "otm",
+  "build": "bash research/work-items/RE-009-node115-owned-tree-map-readers/build.sh OBJDIR/otm"
+ },
+ {
+  "start": "0x1f228c0",
+  "size": 16355,
+  "symbol": "Deserialize11deserialize9___VisitorEB2v_",
+  "window": "node115-re004-funding-tracker-json-1f228c0",
+  "packet": "RE-004-node115-funding-tracker-json-reader",
+  "objdir": "funding-tracker",
+  "build": "CARGO_INCREMENTAL=0 CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0 -C linker=true\" cargo +1.95.0 build --release --offline --locked --quiet --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-004-node115-funding-tracker-json-reader/harness/Cargo.toml --target-dir OBJDIR/ft-b; mkdir -p OBJDIR/funding-tracker; cp OBJDIR/ft-b/x86_64-unknown-linux-gnu/release/deps/alt_state_decode_bin-*.o OBJDIR/funding-tracker/"
+ },
+ {
+  "start": "0x40d5a00",
+  "size": 16387,
+  "symbol": "Deserialize11deserialize9___VisitorEB2v_",
+  "window": "node115-re004-funding-tracker-json-40d5a00",
+  "packet": "RE-004-node115-funding-tracker-json-reader",
+  "objdir": "funding-tracker-second",
+  "build": "CARGO_INCREMENTAL=0 CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0 -C linker=true\" cargo +1.95.0 build --release --offline --locked --quiet --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-004-node115-funding-tracker-json-reader/harness-second/Cargo.toml --features second --target-dir OBJDIR/ft2-b; mkdir -p OBJDIR/funding-tracker-second; cp OBJDIR/ft2-b/x86_64-unknown-linux-gnu/release/deps/p05_json_bin-*.o OBJDIR/funding-tracker-second/"
+ },
+ {
+  "start": "0x274e5a0",
+  "size": 850,
+  "symbol": "risk_margin_table_serdes",
+  "window": "node115-risk-margin-table-serde-w2-274e5a0",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x274edf0",
+  "size": 1027,
+  "symbol": "risk_margin_table_serdes",
+  "window": "node115-risk-margin-table-serde-w2-274edf0",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x274f200",
+  "size": 156,
+  "symbol": "risk_margin_table_serdes",
+  "window": "node115-risk-margin-table-serde-w2-274f200",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x274f300",
+  "size": 690,
+  "symbol": "_31node115_risk_margin_table_serde",
+  "window": "node115-risk-margin-table-serde-w2-274f300",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x274f5c0",
+  "size": 346,
+  "symbol": "_31node115_risk_margin_table_serde",
+  "window": "node115-risk-margin-table-serde-w2-274f5c0",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x38b5970",
+  "size": 1027,
+  "symbol": "risk_margin_table_serdes",
+  "window": "node115-risk-margin-table-serde-w2-38b5970",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x38b5d80",
+  "size": 850,
+  "symbol": "risk_margin_table_serdes",
+  "window": "node115-risk-margin-table-serde-w2-38b5d80",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x38b65d0",
+  "size": 156,
+  "symbol": "risk_margin_table_serdes",
+  "window": "node115-risk-margin-table-serde-w2-38b65d0",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x38b66d0",
+  "size": 690,
+  "symbol": "_31node115_risk_margin_table_serde",
+  "window": "node115-risk-margin-table-serde-w2-38b66d0",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x38b6bc0",
+  "size": 346,
+  "symbol": "_31node115_risk_margin_table_serde",
+  "window": "node115-risk-margin-table-serde-w2-38b6bc0",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x4d72350",
+  "size": 346,
+  "symbol": "_31node115_risk_margin_table_serde",
+  "window": "node115-risk-margin-table-serde-w2-4d72350",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ },
+ {
+  "start": "0x4d724b0",
+  "size": 690,
+  "symbol": "_31node115_risk_margin_table_serde",
+  "window": "node115-risk-margin-table-serde-w2-4d724b0",
+  "packet": "RE-007-i3916-risk-margin-table-serde-wave2",
+  "objdir": "margin-table",
+  "build": "cd src/node115-risk-margin-table-serde; CARGO_INCREMENTAL=0 RUSTFLAGS=\"-Csymbol-mangling-version=v0 -Csave-temps\" cargo +1.95.0 rustc --offline --locked --release --bin risk_margin_table_serde --target-dir OBJDIR/mts-b -- -Clinker=true; mkdir -p OBJDIR/margin-table; cp OBJDIR/mts-b/release/deps/risk_margin_table_serde-*.rcgu.o OBJDIR/margin-table/ (not the no-opt or .rcgu.o.rcgu.o files)"
+ }
+]

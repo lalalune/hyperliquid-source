@@ -1,0 +1,52 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "target": "o"
+  },
+  "main-u6": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6,
+   "target": "o"
+  }
+ },
+ "auto_readme": {
+  "title": "vectors collected from two ring layouts and from borrowed tree rows",
+  "issues": "#11390 #3929",
+  "notes": "All three functions are `Vec::from_iter` bodies of the Rust library over iterators whose length is known, so the vector is allocated once at its exact size.\n\nWhat the node code shows:\n\n- `0x236bbf0` moves 16-byte rows out of a `VecDeque`: the word at +0 through an integer register and the word at +8 with `movsd`, so the\n  second field is a floating-point value. Its two callers, `0x23b8320` and `0x23b9ba0`, are registered as `BTreeMap::from_iter`.\n- `0x2374d40` moves 32-byte rows with two 16-byte copies out of a `VecDeque`. Its two callers, `0x23b5550` and `0x23b6620`, are registered as\n  `BTreeMap::from_iter`, so the row is taken to be a 32-byte key without a value (a set).\n- `0x5b772f0` walks a `BTreeMap` by reference and writes pairs of pointers (16-byte slots): key at node +0x378 with stride 20, value at\n  node +0 with stride 80, parent index at +0x454, length at +0x456, edges from +0x458. Its caller `0x51f57d0` is registered as a rayon shared iterator\n  over a `BTreeMap`; rayon collects the rows of a borrowed tree into such a vector. `0x5b790b0` (packet RE-009-abci-begin-pairs) is the same\n  body for an 88-byte value.\n\nInferred: all type and function names. The value words are layout stand-ins.\n\nBuild devices: the harness of packet RE-002-node115-ring-row-collectors, with four more row types. 31 row types are instantiated next to 48 plain integer\nfunctions, so that the callers form one unit and the library code the others; every collector has two callers, so that it stays a function;\n`other_tree` and `other_words` are second users of the shared reserve helper. The two ring collectors are equal at 2 units, the borrowed\nrows at 6 units (in the 2-unit build the tree step is optimised differently: 749 bytes).\n\nStill open: `0x234bec0` (786 bytes), the borrowed rows with an 88-byte value called from `0x2425870` and `0x2425d20`. The 6-unit build has the same\ninstructions (784 bytes) with other registers: the node keeps the first argument and later the buffer pointer in one register."
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10"
+ },
+ "cases": [
+  {
+   "address": "0x236bbf0",
+   "build": "main",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTydEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterCs[0-9A-Za-z]+_1o(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(u64, f64)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(u64, f64), alloc::collections::vec_deque::into_iter::IntoIter<(u64, f64)>>>::from_i [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2374d40",
+   "build": "main",
+   "symbol": "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecTAhj20_uEEINtB4_18SpecFromIterNestedB13_INtNtNtNtB8_11collections9vec_deque9into_iter8IntoIterB13_EE9from_iterCs[0-9A-Za-z]+_1o(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<([u8; 32], ())> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<([u8; 32], ()), alloc::collections::vec_deque::into_iter::IntoIter<([u8; 32], () [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x5b772f0",
+   "build": "main-u6",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTRAhj14_RAyja_EEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections5btree3map4IterBW_B13_EE9from_iterCs[0-9A-Za-z]+_1o(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(&[u8; 20], &[u64; 10])> as alloc::vec::spec_from_iter::SpecFromIter<(&[u8; 20], &[u64; 10]), alloc::collections::btree::map::Iter<[u8; 20], [u64; 10]>>> [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

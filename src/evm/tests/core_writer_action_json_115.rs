@@ -61,3 +61,30 @@ fn refused_and_inactive_actions_build_nothing() {
     assert!(core_writer_action_json(&raw, HyperliquidChain::Local).is_none());
     assert_eq!(HyperliquidChain::from_context_byte(4), None);
 }
+
+#[test]
+fn send_asset_from_main_account_has_null_from_sub_account() {
+    // Action 13 from the main account encodes `fromSubAccount` as the zero
+    // address; the field is an `Option<Address>`, so it serializes as null,
+    // not as "0x0000000000000000000000000000000000000000".
+    let mut raw = vec![1u8, 0, 0, 13];
+    let word = |raw: &mut Vec<u8>, value: u64| {
+        let mut w = [0u8; 32];
+        w[24..].copy_from_slice(&value.to_be_bytes());
+        raw.extend_from_slice(&w);
+    };
+    let mut destination = [0u8; 32];
+    destination[12] = 0x11;
+    raw.extend_from_slice(&destination);
+    raw.extend_from_slice(&[0u8; 32]); // fromSubAccount = address(0)
+    word(&mut raw, 0); // sourceDexOrSpot
+    word(&mut raw, u64::from(u32::MAX)); // destinationDexOrSpot = spot (null)
+    word(&mut raw, 1); // token
+    word(&mut raw, 100); // wei
+    assert_eq!(
+        core_writer_action_json(&raw, HyperliquidChain::Mainnet).as_deref(),
+        Some(
+            "{\"type\":\"SystemSendAssetAction\",\"destination\":\"0x1100000000000000000000000000000000000000\",\"fromSubAccount\":null,\"sourceDexOrSpot\":0,\"destinationDexOrSpot\":null,\"token\":1,\"wei\":100}"
+        )
+    );
+}

@@ -1,0 +1,30 @@
+$ git rev-parse origin/main
+24c3f82a5731f139a75ca3836eb0741465d2f19c
+$ python3 research/work-items/RE-009-node115-l1-create-vault-tuple-writer/check.py --out SCRATCH   (verification against the committed bodies.bin and records.json)
+node 115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ 574 B  10 relocations _ZN9rmp_serde6encode11write_named17h2436eb20fc6670e5E
+       census ['0x41d4c70']
+       0x41d4c70 rmp_serde::encode::write_named::<Vec<u8>, (Address, CreateVaultAction)>, owned Vec<u8> writer, called by the vault address hash 0x38d2ef0: 534 of 534 bytes outside relocation fields equal, 535 raw-equal of 574
+ 574 B  10 relocations _ZN9rmp_serde6encode11write_named17h4f6e634ed71a0348E
+       census ['0x41d4c70']
+bodies.bin 1eccb24515662be7d0368f92fda92b08ede94089cce2b1cd5c20bbf0fd331437
+records.json a29c08f97417709ce48d414da51098bf704c473dbc4f515efe7d090ea9471988
+(189 compiled write_named bodies in the probe objects; the 187 with an empty census are omitted here)
+
+$ negative control: same probe source built with cargo default RUSTFLAGS (no --import-instr-limit=65), 16 codegen units, linked binary
+$ nm -S SCRATCH/wave5-direct-ser | write_named instances calling the create_vault serializer
+0000000000141010 584 B
+$ instruction diff (capstone, branch/call/rip displacements normalized) of that 584 B body against node 0x41d4c70 (574 B)
+--- 
++++ 
+@@ -130,8 +130,6 @@
+ mov rax, qword ptr [rsp + 0x28]
+ mov qword ptr [rsp + 8], rax
+-mov rax, qword ptr [rsp + 8]
+-lea rax, [rax*2]
+-test rax, rax
+-je
++cmp qword ptr [rsp + 8], 0
++jle
+ mov rdi, qword ptr [rsp + 0x30]
+ mov rsi, qword ptr [rsp + 8]

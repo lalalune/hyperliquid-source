@@ -1,0 +1,136 @@
+{
+ "records": [
+  {
+   "start": 83609568,
+   "end": 83609837,
+   "source_offset": 0,
+   "source_body_sha256": "7918082196034499e541e191fb775ddf0c314044384ebfc845bdb1f14bc1a6f4",
+   "target_body_sha256": "613f959b03d2b3465e60ff3a03a718d667e6c01aa01bd4d1e9f4bc4ebe7c0c8c",
+   "bytes": 269,
+   "relocation_bytes": 44,
+   "raw_differing_bytes": 39,
+   "non_relocation_difference_offsets": [],
+   "relocations": [
+    {
+     "offset": 21,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 51,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 95,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 119,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 157,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 177,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 223,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 246,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "target_destinations": [
+    "0x5c842e0",
+    "0x5c842e0",
+    "0x5c84210",
+    "0x5c842e0",
+    "0x5c84210",
+    "0x64e1028",
+    "0x64e01f8",
+    "0x64e0f38",
+    "0x63f0a50",
+    "0x64e0f38",
+    "0x64df4c0"
+   ],
+   "lsda": {
+    "end": 269,
+    "ttype_encoding": 155,
+    "call_sites": [
+     [
+      0,
+      45,
+      0,
+      0
+     ],
+     [
+      45,
+      54,
+      229,
+      0
+     ],
+     [
+      99,
+      151,
+      0,
+      0
+     ],
+     [
+      250,
+      11,
+      263,
+      1
+     ]
+    ]
+   },
+   "operand_pairs": {
+    "0x5c842e0": "<std::sys::pal::unix::time::Timespec>::now",
+    "0x5c84210": "<std::sys::pal::unix::time::Timespec>::sub_timespec",
+    "0x64e1028": "GOT:sampler::sample_one_in",
+    "0x64e01f8": "GOT:<parking_lot::raw_mutex::RawMutex>::lock_slow",
+    "0x64e0f38": "GOT:<parking_lot::raw_mutex::RawMutex>::unlock_slow",
+    "0x63f0a50": "_Unwind_Resume@plt",
+    "0x64df4c0": "GOT:core::panicking::panic_in_cleanup"
+   },
+   "model_lsda_equal": true
+  }
+ ]
+}

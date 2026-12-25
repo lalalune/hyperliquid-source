@@ -1,0 +1,974 @@
+$ python3 -B research/work-items/RE-001-i3919-bole-three-attempt-5491190-partial/compare.py BUILD_DIR --diff --disasm
+toolchain: 1.95.0 (59807616e 2026-04-14); run 2026-12-25T00:31Z
+target 0x5491190 4772 B 874 ins
+target locations: ['/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46', 'l1/src/bole/user_state.rs:239:44', 'l1/src/qtys/impl_wei.rs:6:1', 'l1/src/qtys/mod.rs:835:1']
+target f64 constants: [0.99, 0.9, 1.01, 1.8446744073709552e+19, 1.8446744073709552e+19, 9.223372036854776e+18, 1.844674407370955e+19]
+target calls in order: got:0x369a210 0x548f430 0x35bf460 0x4556410 0x35bf460 got:slot0x64df508 0x4556410 got:0x36a0040 got:0x635de30 0x522eeb0 0x5853850 0x51e06d0 0x4dc8a10 0x4da7270 0x5a0b6e0 got:0x635de30 got:slot0x64df508 got:slot0x64df508 got:0x63efec0 got:0x36945b0 got:r12 got:r12 got:0x36a0200 got:slot0x64df508 0x51e06d0 0x51e06d0 got:0x4524e40 got:0x4524e40 got:0x4524e40 got:0x635de30 0x51e06d0 got:slot0x64df508 got:slot0x64df508 got:0x3bf4fa0 got:slot0x64df508 got:0x635de30 0x51e06d0 got:0x1680c10 0x5637a30 got:0x1680cab 0x5639000 got:0x1680cab 0x5636db0 got:0x1680cab got:slot0x64df508 0x5628210 0x63f0a50 got:0x1680cab
+target direct callers: ['0x55a0025', '0x55a0245'] | returns result pointer in rax: False
+  5491190 push rbp
+  5491191 push r15
+  5491193 push r14
+  5491195 push r13
+  5491197 push r12
+  5491199 push rbx
+  549119a sub rsp, 0x928
+  54911a1 mov qword ptr [rsp + 0x28], rdi
+  54911a6 lea rbx, [rdx + 0x4c]
+  54911aa mov eax, dword ptr [rdx + 0x5c]
+  54911ad mov dword ptr [rsp + 0x2f0], eax
+  54911b4 movups xmm0, xmmword ptr [rdx + 0x4c]
+  54911b8 movaps xmmword ptr [rsp + 0x2e0], xmm0
+  54911c0 mov rax, qword ptr [rdx + 0x30]
+  54911c4 mov qword ptr [rsp + 0x18], rax
+  54911c9 mov r12, qword ptr [rdx + 0x10]
+  54911cd mov rax, qword ptr [rdx + 0x18]
+  54911d1 mov qword ptr [rsp + 0x60], rax
+  54911d6 mov rcx, qword ptr [rdx]
+  54911d9 mov rax, qword ptr [rdx + 8]
+  54911dd mov qword ptr [rsp + 0x218], rax
+  54911e5 lea r14, [rdx + 0x40]
+  54911e9 mov r15, qword ptr [rdx + 0x20]
+  54911ed mov rbp, qword ptr [rdx + 0x28]
+  54911f1 mov rax, qword ptr [rdx + 0x38]
+  54911f5 test rax, rax
+  54911f8 jne 0x5491229
+  54911fa mov eax, dword ptr [rbx + 0x10]
+  54911fd mov dword ptr [rsp + 0x390], eax
+  5491204 movups xmm0, xmmword ptr [rbx]
+  5491207 movaps xmmword ptr [rsp + 0x380], xmm0
+  549120f lea rax, [rsp + 0x380]
+  5491217 mov rdi, rsi
+  549121a mov rsi, rax
+  549121d mov r13, rcx
+  5491220 call qword ptr [rip + 0x1055272]  ; 0x64e6498
+  5491226 mov rcx, r13
+  5491229 mov qword ptr [rsp + 0x1e8], r15
+  5491231 lea rdx, [r15 + 0x10]
+  5491235 mov qword ptr [rsp + 0x208], rdx
+  549123d mov rdx, rax
+  5491240 mov eax, dword ptr [r14 + 8]
+  5491244 mov dword ptr [rsp + 0xb8], eax
+  549124b mov rax, qword ptr [r14]
+  549124e mov qword ptr [rsp + 0xb0], rax
+  5491256 mov eax, dword ptr [rbx + 0x10]
+  5491259 mov dword ptr [rsp + 0x310], eax
+  5491260 movupd xmm0, xmmword ptr [rbx]
+  5491264 movapd xmmword ptr [rsp + 0x300], xmm0
+  549126d mov qword ptr [rsp + 0x380], 4
+  5491279 mov qword ptr [rsp + 0x340], 0
+  5491285 mov qword ptr [rsp + 0x348], 3
+  5491291 mov qword ptr [rsp + 0x350], 0
+  549129d mov qword ptr [rsp + 0x360], 1
+  54912a9 movabs rax, 0x3fefae147ae147ae
+  54912b3 mov qword ptr [rsp + 0x368], rax
+  54912bb mov qword ptr [rsp + 0x370], 1
+  54912c7 movabs rax, 0x3feccccccccccccd
+  54912d1 mov qword ptr [rsp + 0x378], rax
+  54912d9 lea rax, [rdx + 0x20]
+  54912dd mov qword ptr [rsp + 0x1f8], rax
+  54912e5 mov qword ptr [rsp + 0x38], rdx
+  54912ea mov rax, qword ptr [rdx]
+  54912ed mov qword ptr [rsp + 0x200], rax
+  54912f5 lea rax, [r12 - 1]
+  54912fa mov qword ptr [rsp + 0x1d8], rax
+  5491302 mov eax, r12d
+  5491305 xor al, 1
+  5491307 mov byte ptr [rsp + 0x17], al
+  549130b mov qword ptr [rsp + 0x40], r12
+  5491310 and r12d, 1
+  5491314 shl r12d, 4
+  5491318 mov qword ptr [rsp + 0x58], r12
+  549131d mov r15d, 4
+  5491323 xor r14d, r14d
+  5491326 mov dword ptr [rsp + 0x10], eax
+  549132a mov qword ptr [rsp + 0x210], rcx
+  5491332 nop word ptr cs:[rax + rax]
+  5491340 mov rax, r14
+  5491343 shl rax, 4
+  5491347 lea rdx, [rsp + 0x350]
+  549134f mov r13, qword ptr [rdx + rax]
+  5491353 movsd xmm2, qword ptr [rdx + rax + 8]
+  5491359 mov eax, dword ptr [rsp + 0xb8]
+  5491360 mov dword ptr [rsp + 0x228], eax
+  5491367 mov rax, qword ptr [rsp + 0xb0]
+  549136f mov qword ptr [rsp + 0x220], rax
+  5491377 mov rbx, qword ptr [rsp + 0x218]
+  549137f test cl, cl
+  5491381 mov rcx, qword ptr [rsp + 0x40]
+  5491386 mov rsi, qword ptr [rsp + 0x38]
+  549138b jne 0x549140e
+  5491391 movsd qword ptr [rsp + 0x30], xmm2
+  5491397 mov word ptr [rsp + 0xd0], 0
+  54913a1 mov qword ptr [rsp + 0xc0], 0
+  54913ad mov qword ptr [rsp + 8], rbp
+  54913b2 mov rax, qword ptr [rsp + 0x208]
+  54913ba mov qword ptr [rsp], rax
+  54913be lea rdi, [rsp + 0x230]
+  54913c6 mov rdx, qword ptr [rsp + 0x18]
+  54913cb mov r8, qword ptr [rsp + 0x60]
+  54913d0 lea r9, [rsp + 0xc0]
+  54913d8 call 0x548f430
+  54913dd cmp byte ptr [rsp + 0x230], 0
+  54913e5 je 0x5491400
+  54913e7 movzx eax, byte ptr [rsp + 0x231]
+  54913ef mov dword ptr [rsp + 0x10], eax
+  54913f3 mov r13d, 3
+  54913f9 jmp 0x5491690
+  54913fe nop 
+  5491400 mov rbx, qword ptr [rsp + 0x238]
+  5491408 movsd xmm2, qword ptr [rsp + 0x30]
+  549140e test r13, r13
+  5491411 je 0x54914fb
+  5491417 xorpd xmm0, xmm0
+  549141b ucomisd xmm2, xmm0
+  549141f mov r13d, 3
+  5491425 jb 0x5491495
+  5491427 movsd xmm0, qword ptr [rip - 0x5038377]  ; 0x4590b8
+  549142f ucomisd xmm0, xmm2
+  5491433 jb 0x5491495
+  5491435 movq xmm0, rbx
+  549143a punpckldq xmm0, xmmword ptr [rip - 0x5040232]  ; 0x451210
+  5491442 subpd xmm0, xmmword ptr [rip - 0x50412da]  ; 0x450170
+  549144a movapd xmm1, xmm0
+  549144e unpckhpd xmm1, xmm0
+  5491452 addsd xmm1, xmm0
+  5491456 mulsd xmm2, xmm1
+  549145a movq rax, xmm2
+  549145f movabs rcx, 0x7fffffffffffffff
+  5491469 and rax, rcx
+  549146c xorpd xmm0, xmm0
+  5491470 movabs rcx, 0x7fefffffffffffff
+  549147a cmp rax, rcx
+  549147d jg 0x54914b4
+  549147f ucomisd xmm0, xmm2
+  5491483 ja 0x54914a0
+  5491485 ucomisd xmm2, qword ptr [rip - 0x50383fd]  ; 0x459090
+  549148d ja 0x54914a0
+  549148f movapd xmm0, xmm2
+  5491493 jmp 0x54914b4
+  5491495 mov al, 2
+  5491497 mov dword ptr [rsp + 0x10], eax
+  549149b jmp 0x5491690
+  54914a0 xorpd xmm1, xmm1
+  54914a4 maxsd xmm1, xmm2
+  54914a8 movsd xmm0, qword ptr [rip - 0x5038420]  ; 0x459090
+  54914b0 minsd xmm0, xmm1
+  54914b4 cvttsd2si rax, xmm0
+  54914b9 mov rcx, rax
+  54914bc sar rcx, 0x3f
+  54914c0 movapd xmm1, xmm0
+  54914c4 subsd xmm1, qword ptr [rip - 0x503816c]  ; 0x459360
+  54914cc cvttsd2si rdx, xmm1
+  54914d1 and rdx, rcx
+  54914d4 or rdx, rax
+  54914d7 xorpd xmm1, xmm1
+  54914db ucomisd xmm0, xmm1
+  54914df mov ebx, 0
+  54914e4 cmovae rbx, rdx
+  54914e8 ucomisd xmm0, qword ptr [rip - 0x5038798]  ; 0x458d58
+  54914f0 mov rax, 0xffffffffffffffff
+  54914f7 cmova rbx, rax
+  54914fb mov rax, qword ptr [rsp + 0x18]
+  5491500 mov qword ptr [rsp + 0x230], rax
+  5491508 mov r13, qword ptr [rbp]
+  549150c movabs rax, 0x8000000000000000
+  5491516 cmp r13, rax
+  5491519 jne 0x5491570
+  549151b mov rsi, qword ptr [rbp + 8]
+  549151f test rsi, rsi
+  5491522 je 0x5491670
+  5491528 mov rdx, qword ptr [rbp + 0x10]
+  549152c lea rdi, [rsp + 0xc0]
+  5491534 lea rcx, [rsp + 0x230]
+  549153c call 0x35bf460
+  5491541 cmp dword ptr [rsp + 0xc0], 1
+  5491549 je 0x5491670
+  549154f imul rax, qword ptr [rsp + 0xd8], 0xb0
+  549155b add rax, qword ptr [rsp + 0xc8]
+  5491563 jmp 0x54915b7
+  5491565 nop word ptr cs:[rax + rax]
+  5491570 mov rdi, rbp
+  5491573 lea rsi, [rsp + 0x230]
+  549157b call 0x4556410
+  5491580 test al, 1
+  5491582 jne 0x5491670
+  5491588 cmp rdx, qword ptr [rbp + 0x18]
+  549158c jae 0x5491670
+  5491592 add rdx, qword ptr [rbp + 0x10]
+  5491596 cmp rdx, r13
+  5491599 mov eax, 0
+  549159e cmovae rax, r13
+  54915a2 sub rdx, rax
+  54915a5 mov rax, qword ptr [rbp + 8]
+  54915a9 imul rcx, rdx, 0xb8
+  54915b0 add rax, rcx
+  54915b3 add rax, 8
+  54915b7 mov r12, qword ptr [rax + 0x18]
+  54915bb mov r13, qword ptr [rax + 0x20]
+  54915bf mov rax, r13
+  54915c2 add rax, r12
+  54915c5 jb 0x5491fe5
+  54915cb mov qword ptr [rsp + 0x30], rax
+  54915d0 mov eax, dword ptr [rsp + 0x310]
+  54915d7 mov dword ptr [rsp + 0x330], eax
+  54915de movapd xmm0, xmmword ptr [rsp + 0x300]
+  54915e7 movapd xmmword ptr [rsp + 0x320], xmm0
+  54915f0 mov qword ptr [rsp + 0x70], rbx
+  54915f5 test rbx, rbx
+  54915f8 je 0x549167e
+  54915fe mov rax, qword ptr [rsp + 0x18]
+  5491603 mov qword ptr [rsp + 0x230], rax
+  549160b mov rbx, qword ptr [rbp]
+  549160f movabs rax, 0x8000000000000000
+  5491619 cmp rbx, rax
+  549161c jne 0x549170b
+  5491622 mov rsi, qword ptr [rbp + 8]
+  5491626 test rsi, rsi
+  5491629 je 0x549178d
+  549162f mov rdx, qword ptr [rbp + 0x10]
+  5491633 lea rdi, [rsp + 0xc0]
+  549163b lea rcx, [rsp + 0x230]
+  5491643 call 0x35bf460
+  5491648 cmp dword ptr [rsp + 0xc0], 1
+  5491650 je 0x549178d
+  5491656 imul rbx, qword ptr [rsp + 0xd8], 0xb0
+  5491662 add rbx, qword ptr [rsp + 0xc8]
+  549166a jmp 0x549174b
+  549166f nop 
+  5491670 mov r13d, 3
+  5491676 mov al, 9
+  5491678 mov dword ptr [rsp + 0x10], eax
+  549167c jmp 0x5491690
+  549167e mov r13d, 2
+  5491684 nop word ptr cs:[rax + rax]
+  5491690 mov r15, r13
+  5491693 mov qword ptr [rsp + 0x380], r15
+  549169b mov eax, dword ptr [rsp + 0x10]
+  549169f mov byte ptr [rsp + 0x388], al
+  54916a6 mov edx, 0xff
+  54916ab lea rdi, [rsp + 0x389]
+  54916b3 lea rsi, [rsp + 0x829]
+  54916bb call qword ptr [rip + 0x104de47]  ; 0x64df508
+  54916c1 mov rax, qword ptr [rsp + 0x68]
+  54916c6 mov qword ptr [rsp + 0x488], rax
+  54916ce movzx eax, byte ptr [rsp + 0x15]
+  54916d3 mov byte ptr [rsp + 0x490], al
+  54916da mov rcx, qword ptr [rsp + 0x210]
+  54916e2 test rcx, rcx
+  54916e5 jne 0x5492175
+  54916eb lea rax, [r15 - 5]
+  54916ef cmp rax, -2
+  54916f3 jb 0x5492175
+  54916f9 inc r14
+  54916fc cmp r14, 3
+  5491700 jne 0x5491340
+  5491706 jmp 0x5492175
+  549170b mov rdi, rbp
+  549170e lea rsi, [rsp + 0x230]
+  5491716 call 0x4556410
+  549171b test al, 1
+  549171d jne 0x549178d
+  549171f cmp rdx, qword ptr [rbp + 0x18]
+  5491723 jae 0x549178d
+  5491725 add rdx, qword ptr [rbp + 0x10]
+  5491729 cmp rdx, rbx
+  549172c mov eax, 0
+  5491731 cmovae rax, rbx
+  5491735 sub rdx, rax
+  5491738 mov rax, qword ptr [rbp + 8]
+  549173c imul rcx, rdx, 0xb8
+  5491743 lea rbx, [rax + rcx]
+  5491747 add rbx, 8
+  549174b lea rdi, [rsp + 0xc0]
+  5491753 mov rsi, rbx
+  5491756 lea rdx, [rip + 0x1018b4b]  ; 0x64aa2a8
+  549175d call qword ptr [rip + 0x10560cd]  ; 0x64e7830
+  5491763 cmp byte ptr [rsp + 0xc0], 1
+  549176b jne 0x549184a
+  5491771 movzx eax, byte ptr [rsp + 0xc1]
+  5491779 mov dword ptr [rsp + 0x10], eax
+  549177d mov ebx, 3
+  5491782 cmp r15, 1
+  5491786 jbe 0x54917a2
+  5491788 jmp 0x5491ed6
+  549178d mov al, 9
+  549178f mov dword ptr [rsp + 0x10], eax
+  5491793 mov ebx, 3
+  5491798 cmp r15, 1
+  549179c ja 0x5491ed6
+  54917a2 mov rax, qword ptr [rsp + 0x430]
+  54917aa movabs rcx, 0x8000000000000000
+  54917b4 cmp rax, rcx
+  54917b7 jne 0x5491824
+  54917b9 mov rcx, qword ptr [rsp + 0x438]
+  54917c1 test rcx, rcx
+  54917c4 lea r15, [rsp + 0xc0]
+  54917cc je 0x54918e5
+  54917d2 mov rdx, qword ptr [rsp + 0x440]
+  54917da mov rax, qword ptr [rsp + 0x448]
+  54917e2 mov qword ptr [rsp + 0xc8], 0
+  54917ee mov qword ptr [rsp + 0xd0], rcx
+  54917f6 mov qword ptr [rsp + 0xd8], rdx
+  54917fe mov qword ptr [rsp + 0xe8], 0
+  549180a mov qword ptr [rsp + 0xf0], rcx
+  5491812 mov qword ptr [rsp + 0xf8], rdx
+  549181a mov ecx, 1
+  549181f jmp 0x54918e9
+  5491824 test rax, rax
+  5491827 je 0x5491ed6
+  549182d mov rdi, qword ptr [rsp + 0x438]
+  5491835 shl rax, 3
+  5491839 lea rsi, [rax + rax*4]
+  549183d xor edx, edx
+  549183f call qword ptr [rip + 0x104dc5b]  ; 0x64df4a0
+  5491845 jmp 0x5491ed6
+  549184a mov rax, qword ptr [rsp + 0xc8]
+  5491852 mov qword ptr [rsp + 0x48], rax
+  5491857 movabs rax, 0x8000000000000000
+  5491861 cmp qword ptr [rsp + 0x200], rax
+  5491869 jne 0x54918a8
+  549186b mov rax, qword ptr [rsp + 0x38]
+  5491870 cmp qword ptr [rax + 0x18], 0
+  5491875 je 0x5491930
+  549187b mov rsi, qword ptr [rax + 8]
+  549187f test rsi, rsi
+  5491882 je 0x549236b
+  5491888 mov rdx, qword ptr [rax + 0x10]
+  549188c lea rdi, [rsp + 0x230]
+  5491894 call 0x522eeb0
+  5491899 movabs rax, 0x8000000000000000
+  54918a3 jmp 0x5491952
+  54918a8 lea rdi, [rsp + 0xc0]
+  54918b0 mov rsi, qword ptr [rsp + 0x38]
+  54918b5 call 0x5853850
+  54918ba mov rax, qword ptr [rsp + 0xc0]
+  54918c2 lea rcx, [rsp + 0xc8]
+  54918ca movupd xmm0, xmmword ptr [rcx]
+  54918ce movapd xmmword ptr [rsp + 0x230], xmm0
+  54918d7 mov rcx, qword ptr [rcx + 0x10]
+  54918db mov qword ptr [rsp + 0x240], rcx
+  54918e3 jmp 0x5491952
+  54918e5 xor ecx, ecx
+  54918e7 xor eax, eax
+  54918e9 mov qword ptr [rsp + 0xc0], rcx
+  54918f1 mov qword ptr [rsp + 0xe0], rcx
+  54918f9 mov qword ptr [rsp + 0x100], rax
+  5491901 nop word ptr cs:[rax + rax]
+  5491910 lea rdi, [rsp + 0x748]
+  5491918 mov rsi, r15
+  549191b call 0x51e06d0
+  5491920 cmp qword ptr [rsp + 0x748], 0
+  5491929 jne 0x5491910
+  549192b jmp 0x5491ed6
+  5491930 mov qword ptr [rsp + 0x230], 0
+  549193c mov qword ptr [rsp + 0x240], 0
+  5491948 movabs rax, 0x8000000000000000
+  5491952 mov rcx, qword ptr [rsp + 0x240]
+  549195a lea rsi, [rsp + 0x80]
+  5491962 mov qword ptr [rsi + 0x10], rcx
+  5491966 mov rcx, qword ptr [rsp + 0x230]
+  549196e mov qword ptr [rsi], rcx
+  5491971 mov rcx, qword ptr [rsp + 0x238]
+  5491979 mov qword ptr [rsi + 8], rcx
+  549197d mov rdx, qword ptr [rsp + 0x1f8]
+  5491985 mov rcx, qword ptr [rdx + 0x10]
+  5491989 mov qword ptr [rsi + 0x28], rcx
+  549198d movupd xmm0, xmmword ptr [rdx]
+  5491991 movupd xmmword ptr [rsi + 0x18], xmm0
+  5491996 mov qword ptr [rsp + 0x78], rax
+  549199b lea r12, [rsp + 0xc0]
+  54919a3 mov rdi, r12
+  54919a6 lea rsi, [rsp + 0x78]
+  54919ab mov rdx, qword ptr [rsp + 0x18]
+  54919b0 call 0x4dc8a10
+  54919b5 mov rdi, r12
+  54919b8 call 0x4da7270
+  54919bd mov r13, rax
+  54919c0 xor ecx, ecx
+  54919c2 cmp dword ptr [rsp + 0x40], 2
+  54919c7 setae cl
+  54919ca mov rax, qword ptr [rsp + 0x58]
+  54919cf lea rsi, [r13 + rax + 8]
+  54919d4 mov rax, qword ptr [r13 + rax + 8]
+  54919d9 mov qword ptr [rsp + 0x1e0], rax
+  54919e1 movups xmm0, xmmword ptr [rbx + 0x40]
+  54919e5 movups xmm1, xmmword ptr [rbx + 0x50]
+  54919e9 movaps xmmword ptr [rsp + 0x4b0], xmm1
+  54919f1 movaps xmmword ptr [rsp + 0x4a0], xmm0
+  54919f9 movups xmm0, xmmword ptr [rbx + 0x60]
+  54919fd movups xmm1, xmmword ptr [rbx + 0x70]
+  5491a01 lea rax, [rsp + 0x4c0]
+  5491a09 movups xmmword ptr [rax + 0x10], xmm1
+  5491a0d movups xmmword ptr [rax], xmm0
+  5491a10 movups xmm0, xmmword ptr [rbx + 0x80]
+  5491a17 movups xmm1, xmmword ptr [rbx + 0x90]
+  5491a1e lea rdx, [rsp + 0xc8]
+  5491a26 movups xmmword ptr [rdx + 0x88], xmm1
+  5491a2d movups xmmword ptr [rdx + 0x78], xmm0
+  5491a31 mov eax, dword ptr [rbx + 0xa8]
+  5491a37 mov dword ptr [rdx + 0xa0], eax
+  5491a3d mov rax, qword ptr [rbx + 0xa0]
+  5491a44 mov qword ptr [rdx + 0x98], rax
+  5491a4b movups xmm0, xmmword ptr [rbx + 0x20]
+  5491a4f movaps xmmword ptr [rsp + 0xe0], xmm0
+  5491a57 movups xmm0, xmmword ptr [rbx + 0x30]
+  5491a5b movaps xmmword ptr [rsp + 0xf0], xmm0
+  5491a63 movaps xmm0, xmmword ptr [rsp + 0x4a0]
+  5491a6b movapd xmm1, xmmword ptr [rsp + 0x4b0]
+  5491a74 movapd xmm2, xmmword ptr [rsp + 0x4c0]
+  5491a7d movaps xmm3, xmmword ptr [rsp + 0x4d0]
+  5491a85 movups xmmword ptr [rdx + 0x68], xmm3
+  5491a89 movupd xmmword ptr [rdx + 0x58], xmm2
+  5491a8e movupd xmmword ptr [rdx + 0x48], xmm1
+  5491a93 movups xmmword ptr [rdx + 0x38], xmm0
+  5491a97 movups xmm0, xmmword ptr [rbx + 0x10]
+  5491a9b movaps xmmword ptr [rsp + 0xd0], xmm0
+  5491aa3 movupd xmm0, xmmword ptr [rbx]
+  5491aa7 movapd xmmword ptr [rsp + 0xc0], xmm0
+  5491ab0 mov qword ptr [rsp + 0x1d0], rsi
+  5491ab8 mov qword ptr [rsp], rsi
+  5491abc movzx ebx, byte ptr [rsp + 0x17]
+  5491ac1 and ebx, 1
+  5491ac4 lea rdi, [rsp + 0x230]
+  5491acc mov rsi, r12
+  5491acf mov edx, ebx
+  5491ad1 lea r8, [rsp + 0x27]
+  5491ad6 lea r9, [rsp + 0x70]
+  5491adb call 0x5a0b6e0
+  5491ae0 mov qword ptr [rsp + 0x1f0], r13
+  5491ae8 mov rcx, qword ptr [rsp + 0x230]
+  5491af0 movzx eax, byte ptr [rsp + 0x238]
+  5491af8 cmp rcx, 2
+  5491afc jne 0x5491b43
+  5491afe mov r13b, 1
+  5491b01 mov edx, eax
+  5491b03 mov rax, qword ptr [rsp + 0x78]
+  5491b08 movabs rcx, 0x8000000000000000
+  5491b12 cmp rax, rcx
+  5491b15 je 0x5491c31
+  5491b1b test rax, rax
+  5491b1e mov ebx, edx
+  5491b20 je 0x5491eb0
+  5491b26 mov rdi, qword ptr [rsp + 0x80]
+  5491b2e shl rax, 3
+  5491b32 lea rsi, [rax + rax*4]
+  5491b36 xor edx, edx
+  5491b38 call qword ptr [rip + 0x104d962]  ; 0x64df4a0
+  5491b3e jmp 0x5491eb0
+  5491b43 mov edx, 0xa7
+  5491b48 lea rdi, [rsp + 0x6a1]
+  5491b50 lea rsi, [rsp + 0x239]
+  5491b58 mov r13d, eax
+  5491b5b mov r12, rcx
+  5491b5e call qword ptr [rip + 0x104d9a4]  ; 0x64df508
+  5491b64 mov qword ptr [rsp + 0x1c8], r12
+  5491b6c mov qword ptr [rsp + 0x5f0], r12
+  5491b74 mov byte ptr [rsp + 0x16], r13b
+  5491b79 mov byte ptr [rsp + 0x5f8], r13b
+  5491b81 mov edx, 0xa7
+  5491b86 lea rdi, [rsp + 0x5f9]
+  5491b8e lea rsi, [rsp + 0x6a1]
+  5491b96 call qword ptr [rip + 0x104d96c]  ; 0x64df508
+  5491b9c mov rcx, qword ptr [rsp + 0x70]
+  5491ba1 test rcx, rcx
+  5491ba4 je 0x5491c16
+  5491ba6 mov r12, qword ptr [rsp + 0x1f0]
+  5491bae add r12, qword ptr [rsp + 0x58]
+  5491bb3 cmp dword ptr [rsp + 0x40], 1
+  5491bb8 mov qword ptr [rsp + 0x50], rcx
+  5491bbd jbe 0x5491c96
+  5491bc3 mov rcx, qword ptr [rsp + 0x1e0]
+  5491bcb test rcx, rcx
+  5491bce mov rsi, qword ptr [rsp + 0x48]
+  5491bd3 je 0x5491f56
+  5491bd9 mov rax, qword ptr [rsp + 0x1d0]
+  5491be1 mov rax, qword ptr [rax]
+  5491be4 mov r13b, 1
+  5491be7 mov dl, 1
+  5491be9 cmp rax, rcx
+  5491bec ja 0x5491c19
+  5491bee mov r13, rsi
+  5491bf1 mul qword ptr [r12]
+  5491bf5 mov rdi, rax
+  5491bf8 mov rsi, rdx
+  5491bfb mov rdx, rcx
+  5491bfe xor ecx, ecx
+  5491c00 call qword ptr [rip + 0x104def2]  ; 0x64dfaf8
+  5491c06 test rdx, rdx
+  5491c09 je 0x5491f8e
+  5491c0f mov dl, 3
+  5491c11 jmp 0x5491f58
+  5491c16 xor r13d, r13d
+  5491c19 mov rax, qword ptr [rsp + 0x78]
+  5491c1e movabs rcx, 0x8000000000000000
+  5491c28 cmp rax, rcx
+  5491c2b jne 0x5491b1b
+  5491c31 mov rcx, qword ptr [rsp + 0x80]
+  5491c39 test rcx, rcx
+  5491c3c mov ebx, edx
+  5491c3e je 0x5491e73
+  5491c44 mov rdx, qword ptr [rsp + 0x88]
+  5491c4c mov rax, qword ptr [rsp + 0x90]
+  5491c54 mov qword ptr [rsp + 0xc8], 0
+  5491c60 mov qword ptr [rsp + 0xd0], rcx
+  5491c68 mov qword ptr [rsp + 0xd8], rdx
+  5491c70 mov qword ptr [rsp + 0xe8], 0
+  5491c7c mov qword ptr [rsp + 0xf0], rcx
+  5491c84 mov qword ptr [rsp + 0xf8], rdx
+  5491c8c mov ecx, 1
+  5491c91 jmp 0x5491e77
+  5491c96 mov r13, qword ptr [r12]
+  5491c9a mov rax, r13
+  5491c9d add rax, rcx
+  5491ca0 mov rdx, qword ptr [rsp + 0x48]
+  5491ca5 jb 0x549200a
+  5491cab xor r9d, r9d
+  5491cae cmp dword ptr [rsp + 0x40], 2
+  5491cb3 setae r9b
+  5491cb7 mov qword ptr [r12], rax
+  5491cbb lea rax, [rsp + 0x5f0]
+  5491cc3 mov qword ptr [rsp], rax
+  5491cc7 lea rdi, [rsp + 0x78]
+  5491ccc mov rsi, qword ptr [rsp + 0x38]
+  5491cd1 mov rcx, qword ptr [rsp + 0x18]
+  5491cd6 mov r8d, ebx
+  5491cd9 call qword ptr [rip + 0x1055b59]  ; 0x64e7838
+  5491cdf mov dword ptr [rsp + 0x10], eax
+  5491ce3 cmp byte ptr [rsp + 0x10], 0x11
+  5491ce8 jne 0x5491ede
+  5491cee mov rax, qword ptr [rsp + 0xa8]
+  5491cf6 lea rcx, [rsp + 0x7ef]
+  5491cfe mov qword ptr [rcx + 0x30], rax
+  5491d02 movups xmm0, xmmword ptr [rsp + 0x78]
+  5491d07 movupd xmm1, xmmword ptr [rsp + 0x88]
+  5491d10 movupd xmm2, xmmword ptr [rsp + 0x98]
+  5491d19 movupd xmmword ptr [rcx + 0x20], xmm2
+  5491d1e movupd xmmword ptr [rcx + 0x10], xmm1
+  5491d23 movups xmmword ptr [rcx], xmm0
+  5491d26 mov edx, 0xa7
+  5491d2b lea rbx, [rsp + 0x748]
+  5491d33 mov rdi, rbx
+  5491d36 lea rsi, [rsp + 0x6a1]
+  5491d3e mov r12, qword ptr [rip + 0x104d7c3]  ; 0x64df508
+  5491d45 call r12
+  5491d48 mov eax, dword ptr [rsp + 0x330]
+  5491d4f lea rcx, [rsp + 0xc8]
+  5491d57 mov dword ptr [rcx + 0xf8], eax
+  5491d5d movapd xmm0, xmmword ptr [rsp + 0x320]
+  5491d66 movupd xmmword ptr [rcx + 0xe8], xmm0
+  5491d6e mov rax, qword ptr [rsp + 0x1c8]
+  5491d76 mov qword ptr [rsp + 0xc0], rax
+  5491d7e movzx eax, byte ptr [rsp + 0x16]
+  5491d83 mov byte ptr [rsp + 0xc8], al
+  5491d8a mov edx, 0xdf
+  5491d8f lea rdi, [rsp + 0xc9]
+  5491d97 mov rsi, rbx
+  5491d9a call r12
+  5491d9d mov rax, qword ptr [rsp + 0x18]
+  5491da2 mov qword ptr [rsp + 0x1a8], rax
+  5491daa mov rdx, qword ptr [rbp + 0x20]
+  5491dae lea rdi, [rsp + 0xc0]
+  5491db6 lea rsi, [rsp + 0x220]
+  5491dbe call qword ptr [rip + 0x1055a64]  ; 0x64e7828
+  5491dc4 mov r12, qword ptr [rsp + 0xd8]
+  5491dcc mov rbx, qword ptr [rsp + 0xe0]
+  5491dd4 mov rax, rbx
+  5491dd7 add rax, r12
+  5491dda mov rdi, qword ptr [rsp + 0x50]
+  5491ddf jb 0x5492036
+  5491de5 mov rcx, rax
+  5491de8 mov rdx, qword ptr [rsp + 0x30]
+  5491ded sub rcx, rdx
+  5491df0 jb 0x549206d
+  5491df6 mov dl, 0x10
+  5491df8 mov dword ptr [rsp + 0x10], edx
+  5491dfc jbe 0x5492082
+  5491e02 cmp rcx, rdi
+  5491e05 jne 0x5492082
+  5491e0b cmp dword ptr [rsp + 0x1d8], 2
+  5491e13 setb cl
+  5491e16 cmp qword ptr [rsp + 0x60], rdi
+  5491e1b setb dl
+  5491e1e mov sil, 5
+  5491e21 mov dword ptr [rsp + 0x10], esi
+  5491e25 test cl, dl
+  5491e27 jne 0x5492082
+  5491e2d cmp rax, qword ptr [rsp + 0x30]
+  5491e32 setae byte ptr [rsp + 0x15]
+  5491e37 mov rbx, rdi
+  5491e3a mov r13, qword ptr [rsp + 0xc0]
+  5491e42 movzx eax, byte ptr [rsp + 0xc8]
+  5491e4a mov dword ptr [rsp + 0x10], eax
+  5491e4e mov edx, 0xff
+  5491e53 lea rdi, [rsp + 0x829]
+  5491e5b lea rsi, [rsp + 0xc9]
+  5491e63 call qword ptr [rip + 0x104d69f]  ; 0x64df508
+  5491e69 mov qword ptr [rsp + 0x68], rbx
+  5491e6e jmp 0x5491690
+  5491e73 xor ecx, ecx
+  5491e75 xor eax, eax
+  5491e77 mov qword ptr [rsp + 0xc0], rcx
+  5491e7f mov qword ptr [rsp + 0xe0], rcx
+  5491e87 mov qword ptr [rsp + 0x100], rax
+  5491e8f nop 
+  5491e90 lea rdi, [rsp + 0x230]
+  5491e98 lea rsi, [rsp + 0xc0]
+  5491ea0 call 0x51e06d0
+  5491ea5 cmp qword ptr [rsp + 0x230], 0
+  5491eae jne 0x5491e90
+  5491eb0 movzx eax, bl
+  5491eb3 mov ecx, dword ptr [rsp + 0x10]
+  5491eb7 movzx ecx, cl
+  5491eba test r13b, r13b
+  5491ebd cmovne ecx, eax
+  5491ec0 mov dword ptr [rsp + 0x10], ecx
+  5491ec4 movzx ebx, r13b
+  5491ec8 or rbx, 2
+  5491ecc cmp r15, 1
+  5491ed0 jbe 0x54917a2
+  5491ed6 mov r15, rbx
+  5491ed9 jmp 0x5491693
+  5491ede mov rax, qword ptr [rsp + 0x78]
+  5491ee3 movabs rcx, 0x8000000000000000
+  5491eed cmp rax, rcx
+  5491ef0 jne 0x5491f78
+  5491ef6 mov rcx, qword ptr [rsp + 0x80]
+  5491efe test rcx, rcx
+  5491f01 je 0x5491f96
+  5491f07 mov rdx, qword ptr [rsp + 0x88]
+  5491f0f mov rax, qword ptr [rsp + 0x90]
+  5491f17 mov qword ptr [rsp + 0xc8], 0
+  5491f23 mov qword ptr [rsp + 0xd0], rcx
+  5491f2b mov qword ptr [rsp + 0xd8], rdx
+  5491f33 mov qword ptr [rsp + 0xe8], 0
+  5491f3f mov qword ptr [rsp + 0xf0], rcx
+  5491f47 mov qword ptr [rsp + 0xf8], rdx
+  5491f4f mov ecx, 1
+  5491f54 jmp 0x5491f9a
+  5491f56 mov dl, 0x10
+  5491f58 mov r13b, 1
+  5491f5b mov rax, qword ptr [rsp + 0x78]
+  5491f60 movabs rcx, 0x8000000000000000
+  5491f6a cmp rax, rcx
+  5491f6d je 0x5491c31
+  5491f73 jmp 0x5491b1b
+  5491f78 test rax, rax
+  5491f7b je 0x5491793
+  5491f81 mov rdi, qword ptr [rsp + 0x80]
+  5491f89 jmp 0x549210a
+  5491f8e mov rdx, r13
+  5491f91 jmp 0x5491cab
+  5491f96 xor ecx, ecx
+  5491f98 xor eax, eax
+  5491f9a mov qword ptr [rsp + 0xc0], rcx
+  5491fa2 mov qword ptr [rsp + 0xe0], rcx
+  5491faa mov qword ptr [rsp + 0x100], rax
+  5491fb2 nop word ptr cs:[rax + rax]
+  5491fc0 lea rdi, [rsp + 0x230]
+  5491fc8 lea rsi, [rsp + 0xc0]
+  5491fd0 call 0x51e06d0
+  5491fd5 cmp qword ptr [rsp + 0x230], 0
+  5491fde jne 0x5491fc0
+  5491fe0 jmp 0x5491793
+  5491fe5 xor edi, edi
+  5491fe7 lea rsi, [rip + 0xff548a]  ; 0x6487478
+  5491fee call qword ptr [rip + 0x1052eb4]  ; 0x64e4ea8
+  5491ff4 add r13, r12
+  5491ff7 mov rax, 0xffffffffffffffff
+  5491ffe cmovb r13, rax
+  5492002 mov rax, r13
+  5492005 jmp 0x54915cb
+  549200a xor edi, edi
+  549200c lea rsi, [rip + 0xff544d]  ; 0x6487460
+  5492013 call qword ptr [rip + 0x1052e8f]  ; 0x64e4ea8
+  5492019 add r13, qword ptr [rsp + 0x50]
+  549201e mov rax, 0xffffffffffffffff
+  5492025 cmovb r13, rax
+  5492029 mov rax, r13
+  549202c mov rdx, qword ptr [rsp + 0x48]
+  5492031 jmp 0x5491cab
+  5492036 mov r13, rdi
+  5492039 xor edi, edi
+  549203b lea rsi, [rip + 0xff5436]  ; 0x6487478
+  5492042 call qword ptr [rip + 0x1052e60]  ; 0x64e4ea8
+  5492048 add rbx, r12
+  549204b mov rax, 0xffffffffffffffff
+  5492052 cmovb rbx, rax
+  5492056 mov rax, rbx
+  5492059 mov rdi, r13
+  549205c mov rcx, rax
+  549205f mov rdx, qword ptr [rsp + 0x30]
+  5492064 sub rcx, rdx
+  5492067 jae 0x5491df6
+  549206d mov rcx, rdx
+  5492070 sub rcx, rax
+  5492073 mov dl, 0x10
+  5492075 mov dword ptr [rsp + 0x10], edx
+  5492079 cmp rcx, rdi
+  549207c je 0x5491e2d
+  5492082 mov rax, qword ptr [rsp + 0x170]
+  549208a movabs rcx, 0x8000000000000000
+  5492094 cmp rax, rcx
+  5492097 jne 0x54920f9
+  5492099 mov rcx, qword ptr [rsp + 0x178]
+  54920a1 test rcx, rcx
+  54920a4 je 0x549212e
+  54920aa mov rdx, qword ptr [rsp + 0x180]
+  54920b2 mov rax, qword ptr [rsp + 0x188]
+  54920ba mov qword ptr [rsp + 0x238], 0
+  54920c6 mov qword ptr [rsp + 0x240], rcx
+  54920ce mov qword ptr [rsp + 0x248], rdx
+  54920d6 mov qword ptr [rsp + 0x258], 0
+  54920e2 mov qword ptr [rsp + 0x260], rcx
+  54920ea mov qword ptr [rsp + 0x268], rdx
+  54920f2 mov ecx, 1
+  54920f7 jmp 0x5492132
+  54920f9 test rax, rax
+  54920fc je 0x5491793
+  5492102 mov rdi, qword ptr [rsp + 0x178]
+  549210a shl rax, 3
+  549210e lea rsi, [rax + rax*4]
+  5492112 xor edx, edx
+  5492114 call qword ptr [rip + 0x104d386]  ; 0x64df4a0
+  549211a mov ebx, 3
+  549211f cmp r15, 1
+  5492123 jbe 0x54917a2
+  5492129 jmp 0x5491ed6
+  549212e xor ecx, ecx
+  5492130 xor eax, eax
+  5492132 mov qword ptr [rsp + 0x230], rcx
+  549213a mov qword ptr [rsp + 0x250], rcx
+  5492142 mov qword ptr [rsp + 0x270], rax
+  549214a nop word ptr [rax + rax]
+  5492150 lea rdi, [rsp + 0x5f0]
+  5492158 lea rsi, [rsp + 0x230]
+  5492160 call 0x51e06d0
+  5492165 cmp qword ptr [rsp + 0x5f0], 0
+  549216e jne 0x5492150
+  5492170 jmp 0x5491793
+  5492175 cmp r15, 4
+  5492179 jne 0x5492184
+  549217b mov cl, 5
+  549217d mov rax, qword ptr [rsp + 0x28]
+  5492182 jmp 0x54921ae
+  5492184 lea rdi, [rsp + 0x4e0]
+  549218c mov edx, 0x10f
+  5492191 lea rsi, [rsp + 0x389]
+  5492199 call qword ptr [rip + 0x104d369]  ; 0x64df508
+  549219f cmp r15, 3
+  54921a3 jne 0x54921ca
+  54921a5 mov rax, qword ptr [rsp + 0x28]
+  54921aa mov ecx, dword ptr [rsp + 0x10]
+  54921ae mov byte ptr [rax + 8], cl
+  54921b1 mov qword ptr [rax], 3
+  54921b8 add rsp, 0x928
+  54921bf pop rbx
+  54921c0 pop r12
+  54921c2 pop r13
+  54921c4 pop r14
+  54921c6 pop r15
+  54921c8 pop rbp
+  54921c9 ret 
+  54921ca lea rdi, [rsp + 0x389]
+  54921d2 lea rsi, [rsp + 0x4e0]
+  54921da mov edx, 0x10f
+  54921df call qword ptr [rip + 0x104d323]  ; 0x64df508
+  54921e5 mov qword ptr [rsp + 0x380], r15
+  54921ed mov eax, dword ptr [rsp + 0x10]
+  54921f1 mov byte ptr [rsp + 0x388], al
+  54921f8 cmp r15, 2
+  54921fc je 0x549224f
+  54921fe cmp byte ptr [rsp + 0x490], 0
+  5492206 je 0x549224f
+  5492208 mov rcx, qword ptr [rsp + 0x488]
+  5492210 mov eax, dword ptr [rsp + 0x2f0]
+  5492217 mov dword ptr [rsp + 0x4f0], eax
+  549221e movapd xmm0, xmmword ptr [rsp + 0x2e0]
+  5492227 movapd xmmword ptr [rsp + 0x4e0], xmm0
+  5492230 lea rsi, [rsp + 0x4e0]
+  5492238 mov rdi, qword ptr [rsp + 0x1e8]
+  5492240 mov rdx, qword ptr [rsp + 0x18]
+  5492245 call qword ptr [rip + 0x1054255]  ; 0x64e64a0
+  549224b test al, al
+  549224d je 0x549226c
+  549224f lea rsi, [rsp + 0x380]
+  5492257 mov edx, 0x118
+  549225c mov rdi, qword ptr [rsp + 0x28]
+  5492261 call qword ptr [rip + 0x104d2a1]  ; 0x64df508
+  5492267 jmp 0x54921b8
+  549226c mov rax, qword ptr [rsp + 0x28]
+  5492271 mov byte ptr [rax + 8], 5
+  5492275 mov qword ptr [rax], 3
+  549227c mov rax, qword ptr [rsp + 0x430]
+  5492284 movabs rcx, 0x8000000000000000
+  549228e cmp rax, rcx
+  5492291 jne 0x54922ef
+  5492293 mov rcx, qword ptr [rsp + 0x438]
+  549229b test rcx, rcx
+  549229e je 0x5492315
+  54922a0 mov rdx, qword ptr [rsp + 0x440]
+  54922a8 mov rax, qword ptr [rsp + 0x448]
+  54922b0 mov qword ptr [rsp + 0x4e8], 0
+  54922bc mov qword ptr [rsp + 0x4f0], rcx
+  54922c4 mov qword ptr [rsp + 0x4f8], rdx
+  54922cc mov qword ptr [rsp + 0x508], 0
+  54922d8 mov qword ptr [rsp + 0x510], rcx
+  54922e0 mov qword ptr [rsp + 0x518], rdx
+  54922e8 mov ecx, 1
+  54922ed jmp 0x5492319
+  54922ef test rax, rax
+  54922f2 je 0x54921b8
+  54922f8 mov rdi, qword ptr [rsp + 0x438]
+  5492300 shl rax, 3
+  5492304 lea rsi, [rax + rax*4]
+  5492308 xor edx, edx
+  549230a call qword ptr [rip + 0x104d190]  ; 0x64df4a0
+  5492310 jmp 0x54921b8
+  5492315 xor ecx, ecx
+  5492317 xor eax, eax
+  5492319 mov qword ptr [rsp + 0x4e0], rcx
+  5492321 mov qword ptr [rsp + 0x500], rcx
+  5492329 mov qword ptr [rsp + 0x520], rax
+  5492331 lea rbx, [rsp + 0xc0]
+  5492339 lea r14, [rsp + 0x4e0]
+  5492341 nop word ptr cs:[rax + rax]
+  5492350 mov rdi, rbx
+  5492353 mov rsi, r14
+  5492356 call 0x51e06d0
+  549235b cmp qword ptr [rsp + 0xc0], 0
+  5492364 jne 0x5492350
+  5492366 jmp 0x54921b8
+  549236b lea rdi, [rip + 0x1011b46]  ; 0x64a3eb8
+  5492372 call qword ptr [rip + 0x104d4b8]  ; 0x64df830
+  5492378 ud2 
+  549237a mov r14, rax
+  549237d lea rdi, [rsp + 0xc0]
+  5492385 call 0x5637a30
+  549238a jmp 0x5492419
+  549238f call qword ptr [rip + 0x104d12b]  ; 0x64df4c0
+  5492395 mov r14, rax
+  5492398 lea rdi, [rsp + 0x380]
+  54923a0 call 0x5639000
+  54923a5 jmp 0x5492426
+  54923a7 call qword ptr [rip + 0x104d113]  ; 0x64df4c0
+  54923ad jmp 0x5492416
+  54923af jmp 0x5492416
+  54923b1 mov r14, rax
+  54923b4 lea rdi, [rsp + 0x78]
+  54923b9 call 0x5636db0
+  54923be jmp 0x5492419
+  54923c0 call qword ptr [rip + 0x104d0fa]  ; 0x64df4c0
+  54923c6 jmp 0x5492416
+  54923c8 mov r14, rax
+  54923cb mov qword ptr [rsp + 0x380], rbx
+  54923d3 mov eax, dword ptr [rsp + 0x10]
+  54923d7 mov byte ptr [rsp + 0x388], al
+  54923de lea rsi, [rsp + 0x829]
+  54923e6 mov edx, 0xff
+  54923eb lea rdi, [rsp + 0x389]
+  54923f3 call qword ptr [rip + 0x104d10f]  ; 0x64df508
+  54923f9 mov rax, qword ptr [rsp + 0x68]
+  54923fe mov qword ptr [rsp + 0x488], rax
+  5492406 movzx eax, byte ptr [rsp + 0x15]
+  549240b mov byte ptr [rsp + 0x490], al
+  5492412 jmp 0x5492419
+  5492414 jmp 0x5492416
+  5492416 mov r14, rax
+  5492419 lea rdi, [rsp + 0x380]
+  5492421 call 0x5628210
+  5492426 mov rdi, r14
+  5492429 call 0x63f0a50
+  549242e call qword ptr [rip + 0x104d08c]  ; 0x64df4c0
+build probe: cargo +1.95.0 build --release --offline --locked (CARGO_INCREMENTAL=0, RUSTFLAGS=-Cllvm-args=-import-instr-limit=60)
+probe simulate 4419 B 815 ins | equal normalized ins 181 of 874 | mnemonic ratio 0.660
+probe shape: equal in order 439 of 874 | shape ratio 0.520 | equal as multiset 735 of 874
+probe calls in order: user_bole _ZN5hl_us4bole10user_state10max_amount _ZN5hl_us4bole10user_state11search_tree 1VecDeque$LT$T$C$A$GT$16binary_search_by _ZN5hl_us4bole10user_state11search_tree 1VecDeque$LT$T$C$A$GT$16binary_search_by equity 2ebd451742a88E.llvm.16271102137469180890 $u20$as$u20$core..clone..Clone$GT$5clone le10user_state18L1Map$LT$K$C$V$GT$5entry er_state18Entry$LT$K$C$V$GT$10or_default _ZN5hl_us4bole10user_state6change rbp rbp _DYNAMIC check_delta memcpy accrue 754ba3a7f0ad6E.llvm.16271102137469180890 memcpy _rjem_sdallocx _rjem_sdallocx r14 754ba3a7f0ad6E.llvm.16271102137469180890 _rjem_sdallocx r14 754ba3a7f0ad6E.llvm.16271102137469180890 overflow_event r14 r14 overflow_event overflow_event memcpy hold_ok memcpy _rjem_sdallocx 754ba3a7f0ad6E.llvm.16271102137469180890 _DYNAMIC $LT$hl_us..bole..user_state..Payload$GT$ _state..Payload$C$u64$C$bool$RP$$GT$$GT$ LT$hl_us..bole..user_state..UserBole$GT$ _DYNAMIC memcpy _us..bole..user_state..Error$GT$$GT$$GT$ _Unwind_Resume _DYNAMIC
+replace node: ['sub rsp, 0x928', 'mov qword ptr [rsp + 0x28], rdi', 'lea rbx, [rdx + 0x4c]', 'mov eax, dword ptr [rdx + 0x5c]', 'mov dword ptr [rsp + 0x2f0], eax', 'movups xmm0, xmmword ptr [rdx + 0x4c]', 'movaps xmmword ptr [rsp + 0x2e0], xmm0', 'mov rax, qword ptr [rdx + 0x30]'] probe: ['sub rsp, 0x6d8', 'mov qword ptr [rsp + 0x30], rdi', 'mov rax, qword ptr [rdx]', 'mov qword ptr [rsp + 0x48], rax', 'mov rax, qword ptr [rdx + 8]', 'mov qword ptr [rsp + 0x1e8], rax', 'mov r15, qword ptr [rdx + 0x10]']
+replace node: ['mov rcx, qword ptr [rdx]', 'mov rax, qword ptr [rdx + 8]', 'mov qword ptr [rsp + 0x218], rax', 'lea r14, [rdx + 0x40]', 'mov r15, qword ptr [rdx + 0x20]', 'mov rbp, qword ptr [rdx + 0x28]', 'mov rax, qword ptr [rdx + 0x38]', 'test rax, rax'] probe: ['mov rbx, qword ptr [rdx + 0x20]', 'mov rax, qword ptr [rdx + 0x28]', 'mov qword ptr [rsp + 8], rax', 'mov rax, qword ptr [rdx + 0x30]', 'mov qword ptr [rsp + 0x10], rax', 'mov rcx, qword ptr [rdx + 0x38]', 'mov eax, dword ptr [rdx + 0x5c]', 'mov dword ptr [rsp + 0x1b0], eax']
+replace node: ['mov eax, dword ptr [rbx + 0x10]', 'mov dword ptr [rsp + 0x390], eax', 'movups xmm0, xmmword ptr [rbx]', 'movaps xmmword ptr [rsp + 0x380], xmm0', 'lea rax, [rsp + 0x380]'] probe: ['lea rax, [rdx + 0x4c]', 'mov ecx, dword ptr [rax + 0x10]', 'mov dword ptr [rsp + 0x90], ecx', 'movupd xmm0, xmmword ptr [rax]', 'movapd xmmword ptr [rsp + 0x80], xmm0', 'lea rax, [rsp + 0x80]']
+replace node: ['mov r13, rcx'] probe: ['mov r14, rdx']
+replace node: ['mov rcx, r13', 'mov qword ptr [rsp + 0x1e8], r15', 'lea rdx, [r15 + 0x10]', 'mov qword ptr [rsp + 0x208], rdx', 'mov rdx, rax', 'mov eax, dword ptr [r14 + 8]', 'mov dword ptr [rsp + 0xb8], eax', 'mov rax, qword ptr [r14]'] probe: ['mov rdx, r14', 'mov qword ptr [rsp + 0x468], 4', 'mov qword ptr [rsp + 0x318], 3', 'lea rsi, [rsp + 0x320]', 'mov qword ptr [rsp + 0x320], 0', 'mov qword ptr [rsp + 0x330], 1', 'mov rcx, rax']
+replace node: ['mov qword ptr [rsp + 0x368], rax', 'mov qword ptr [rsp + 0x370], 1'] probe: ['mov qword ptr [rsp + 0x338], rax', 'mov qword ptr [rsp + 0x340], 1']
+replace node: ['mov qword ptr [rsp + 0x378], rax', 'lea rax, [rdx + 0x20]'] probe: ['mov qword ptr [rsp + 0x348], rax', 'add rdx, 0x40', 'mov qword ptr [rsp + 0x1f0], rdx', 'mov qword ptr [rsp + 0x1d0], rbx', 'lea rax, [rbx + 0x10]', 'mov qword ptr [rsp + 0x1e0], rax', 'mov qword ptr [rsp + 0x38], rcx', 'lea rax, [rcx + 0x20]']
+replace node: ['mov qword ptr [rsp + 0x38], rdx', 'mov rax, qword ptr [rdx]', 'mov qword ptr [rsp + 0x200], rax', 'lea rax, [r12 - 1]', 'mov qword ptr [rsp + 0x1d8], rax', 'mov eax, r12d', 'xor al, 1', 'mov byte ptr [rsp + 0x17], al'] probe: ['mov eax, dword ptr [rsp + 0x1b0]', 'mov dword ptr [rsp + 0x300], eax', 'movapd xmm0, xmmword ptr [rsp + 0x1a0]', 'movapd xmmword ptr [rsp + 0x2f0], xmm0', 'mov rax, qword ptr [rsp + 0x10]', 'mov qword ptr [rsp + 0x28], rax', 'mov rbx, qword ptr [rsp + 0x1e8]', 'cmp byte ptr [rsp + 0x48], 0']
+replace node: ['mov rax, r14', 'shl rax, 4', 'lea rdx, [rsp + 0x350]', 'mov r13, qword ptr [rdx + rax]', 'movsd xmm2, qword ptr [rdx + rax + 8]', 'mov eax, dword ptr [rsp + 0xb8]', 'mov dword ptr [rsp + 0x228], eax', 'mov rax, qword ptr [rsp + 0xb0]'] probe: ['mov rbx, qword ptr [rsp + 0x248]', 'movsd xmm2, qword ptr [rsp + 0x40]', 'cmp r13, 1']
+delete node: ['movsd qword ptr [rsp + 0x30], xmm2', 'mov word ptr [rsp + 0xd0], 0', 'mov qword ptr [rsp + 0xc0], 0', 'mov qword ptr [rsp + 8], rbp', 'mov rax, qword ptr [rsp + 0x208]', 'mov qword ptr [rsp], rax', 'lea rdi, [rsp + 0x230]', 'mov rdx, qword ptr [rsp + 0x18]'] probe: []
+replace node: ['mov r13d, 3'] probe: ['mov ebp, 3', 'mov r13b, 2']
+insert node: [] probe: ['ucomisd xmm2, xmm0', 'jb T', 'movsd xmm0, qword ptr [rip+R]']
+replace node: ['ja T', 'ucomisd xmm2, qword ptr [rip+R]', 'ja T'] probe: ['jb T']
+delete node: ['jmp T', 'mov al, 2', 'mov dword ptr [rsp + 0x10], eax'] probe: []
+replace node: ['mov rax, qword ptr [rsp + 0x18]', 'mov qword ptr [rsp + 0x230], rax', 'mov r13, qword ptr [rbp]'] probe: ['mov rdi, qword ptr [rsp + 8]', 'mov r14, qword ptr [rdi]']
+replace node: ['cmp r13, rax'] probe: ['cmp r14, rax']
+replace node: ['mov rsi, qword ptr [rbp + 8]'] probe: ['mov rsi, qword ptr [rdi + 8]', 'mov ebp, 3', 'mov r13b, 9']
+replace node: ['mov rdx, qword ptr [rbp + 0x10]', 'lea rdi, [rsp + 0xc0]', 'lea rcx, [rsp + 0x230]'] probe: ['mov rdx, qword ptr [rdi + 0x10]', 'lea rdi, [rsp + 0x80]', 'lea rcx, [rsp + 0x28]']
+replace node: ['cmp dword ptr [rsp + 0xc0], 1'] probe: ['cmp dword ptr [rsp + 0x80], 1']
+replace node: ['imul rax, qword ptr [rsp + 0xd8], 0xb0', 'add rax, qword ptr [rsp + 0xc8]'] probe: ['imul rbp, qword ptr [rsp + 0x98], 0xb0', 'add rbp, qword ptr [rsp + 0x88]']
+replace node: ['mov rdi, rbp', 'lea rsi, [rsp + 0x230]'] probe: ['lea rsi, [rsp + 0x28]', 'call T', 'mov ebp, 3', 'mov r13b, 9', 'test al, 1', 'jne T', 'mov rcx, qword ptr [rsp + 8]', 'cmp rdx, qword ptr [rcx + 0x18]']
+replace node: ['cmp rdx, qword ptr [rbp + 0x18]'] probe: ['mov rax, qword ptr [rsp + 8]', 'cmp rdx, qword ptr [rax + 0x18]']
+replace node: ['add rdx, qword ptr [rbp + 0x10]', 'cmp rdx, r13'] probe: ['mov rcx, qword ptr [rsp + 8]', 'add rdx, qword ptr [rcx + 0x10]', 'cmp rdx, r14']
+replace node: ['cmovae rax, r13'] probe: ['cmovae rax, r14']
+replace node: ['mov rax, qword ptr [rbp + 8]'] probe: ['mov rax, qword ptr [rcx + 8]']
+replace node: ['add rax, rcx', 'add rax, 8', 'mov r12, qword ptr [rax + 0x18]', 'mov r13, qword ptr [rax + 0x20]', 'mov rax, r13', 'add rax, r12', 'jb T', 'mov qword ptr [rsp + 0x30], rax'] probe: ['lea rsi, [rax + rcx]', 'add rsi, 8', 'lea rdi, [rsp + 0x240]']
+replace node: ['cmp byte ptr [rsp + 0xc0], 1'] probe: ['cmp byte ptr [rsp + 0x240], 0']
+replace node: ['movzx eax, byte ptr [rsp + 0xc1]', 'mov dword ptr [rsp + 0x10], eax', 'mov ebx, 3', 'cmp r15, 1', 'jbe T', 'jmp T', 'mov al, 9', 'mov dword ptr [rsp + 0x10], eax'] probe: ['mov r14, qword ptr [rsp + 0x248]', 'movabs rax, 0x8000000000000000', 'mov rcx, qword ptr [rsp + 0x38]', 'cmp qword ptr [rcx], rax', 'mov rax, rcx', 'mov qword ptr [rsp + 0x50], r14']
+delete node: ['mov rcx, qword ptr [rsp + 0x438]', 'test rcx, rcx', 'lea r15, [rsp + 0xc0]', 'je T', 'mov rdx, qword ptr [rsp + 0x440]', 'mov rax, qword ptr [rsp + 0x448]', 'mov qword ptr [rsp + 0xc8], 0', 'mov qword ptr [rsp + 0xd0], rcx'] probe: []
+replace node: ['lea rdi, [rsp + 0x230]'] probe: ['lea rdi, [rsp + 0x80]']
+insert node: [] probe: ['jmp T', 'mov ebp, 3', 'mov r13b, 9', 'jmp T', 'lea rdi, [rsp + 0x80]', 'mov rsi, rax', 'call T', 'mov rax, qword ptr [rsp + 0x80]']
+insert node: [] probe: ['mov qword ptr [rsp + 0x208], rax', 'mov rax, qword ptr [rsp + 0x250]', 'lea rcx, [rsp + 0x210]', 'mov qword ptr [rcx + 0x10], rax', 'mov rax, qword ptr [rsp + 0x240]', 'mov qword ptr [rcx], rax', 'mov rax, qword ptr [rsp + 0x248]', 'mov qword ptr [rcx + 8], rax']
+replace node: ['lea rdi, [rsp + 0xc0]', 'mov rsi, qword ptr [rsp + 0x38]', 'call T', 'mov rax, qword ptr [rsp + 0xc0]', 'lea rcx, [rsp + 0xc8]', 'movupd xmm0, xmmword ptr [rcx]', 'movapd xmmword ptr [rsp + 0x230], xmm0', 'mov rcx, qword ptr [rcx + 0x10]'] probe: ['mov edx, 0xa7', 'lea rdi, [rsp + 0x631]', 'lea rsi, [rsp + 0x249]', 'mov rbp, qword ptr [rip+R]', 'mov r13, rcx', 'call rbp', 'mov qword ptr [rsp + 0x1b8], r13', 'mov qword ptr [rsp + 0x580], r13']
+replace node: ['mov qword ptr [rsp + 0xc0], rcx', 'mov qword ptr [rsp + 0xe0], rcx', 'mov qword ptr [rsp + 0x100], rax'] probe: ['mov qword ptr [rsp + 0x80], rcx', 'mov qword ptr [rsp + 0xa0], rcx', 'mov qword ptr [rsp + 0xc0], rax']
+replace node: ['lea rdi, [rsp + 0x748]', 'mov rsi, r15'] probe: ['lea rdi, [rsp + 0x240]', 'lea rsi, [rsp + 0x80]']
+replace node: ['cmp qword ptr [rsp + 0x748], 0'] probe: ['cmp qword ptr [rsp + 0x240], 0']
+replace node: ['jmp T', 'mov qword ptr [rsp + 0x230], 0', 'mov qword ptr [rsp + 0x240], 0', 'movabs rax, 0x8000000000000000', 'mov rcx, qword ptr [rsp + 0x240]', 'lea rsi, [rsp + 0x80]', 'mov qword ptr [rsi + 0x10], rcx', 'mov rcx, qword ptr [rsp + 0x230]'] probe: ['mov edx, 0xff', 'lea rdi, [rsp + 0x80]', 'lea rsi, [rsp + 0x350]', 'call qword ptr [rip + T]', 'cmp qword ptr [rsp + 0x70], 1', 'ja T', 'mov rax, qword ptr [rsp + 0x518]']
+insert node: [] probe: ['jne T', 'mov rcx, qword ptr [rsp + 0x520]', 'test rcx, rcx']
+insert node: [] probe: ['mov rdx, qword ptr [rsp + 0x528]', 'mov rax, qword ptr [rsp + 0x530]', 'mov qword ptr [rsp + 0x358], 0', 'mov qword ptr [rsp + 0x360], rcx', 'mov qword ptr [rsp + 0x368], rdx', 'mov qword ptr [rsp + 0x378], 0', 'mov qword ptr [rsp + 0x380], rcx', 'mov qword ptr [rsp + 0x388], rdx']
+delete node: ['mov ebx, edx'] probe: []
+replace node: ['mov rdi, qword ptr [rsp + 0x80]'] probe: ['mov rdi, qword ptr [rsp + 0x520]']
+replace node: ['mov edx, 0xa7', 'lea rdi, [rsp + 0x6a1]', 'lea rsi, [rsp + 0x239]', 'mov r13d, eax', 'mov r12, rcx', 'call qword ptr [rip + T]', 'mov qword ptr [rsp + 0x1c8], r12', 'mov qword ptr [rsp + 0x5f0], r12'] probe: ['mov r12b, 0x10', 'mov rax, qword ptr [rsp + 0x208]']
+insert node: [] probe: ['je T', 'test rax, rax', 'je T', 'mov rdi, qword ptr [rsp + 0x210]', 'shl rax, 3', 'lea rsi, [rax + rax*4]', 'xor edx, edx', 'call qword ptr [rip + T]']
+replace node: ['mov rcx, qword ptr [rsp + 0x80]', 'test rcx, rcx', 'mov ebx, edx'] probe: ['lea rbx, [rsp + 0x80]', 'mov r14, qword ptr [rip+R]', 'jmp T', 'test rax, rax']
+replace node: ['mov rdx, qword ptr [rsp + 0x88]', 'mov rax, qword ptr [rsp + 0x90]', 'mov qword ptr [rsp + 0xc8], 0', 'mov qword ptr [rsp + 0xd0], rcx', 'mov qword ptr [rsp + 0xd8], rdx', 'mov qword ptr [rsp + 0xe8], 0', 'mov qword ptr [rsp + 0xf0], rcx', 'mov qword ptr [rsp + 0xf8], rdx'] probe: ['mov rdi, qword ptr [rsp + 0x138]', 'shl rax, 3', 'lea rsi, [rax + rax*4]', 'xor edx, edx', 'call qword ptr [rip + T]']
+replace node: ['mov r13, qword ptr [r12]', 'mov rax, r13', 'add rax, rcx', 'mov rdx, qword ptr [rsp + 0x48]', 'jb T', 'xor r9d, r9d', 'cmp dword ptr [rsp + 0x40], 2', 'setae r9b'] probe: ['cmp rax, rdi', 'setae byte ptr [rsp + 6]', 'mov rbp, qword ptr [rsp + 0x80]', 'mov rbx, r13', 'movzx r13d, byte ptr [rsp + 0x88]']
+replace node: ['lea rdi, [rsp + 0x829]', 'lea rsi, [rsp + 0xc9]', 'call qword ptr [rip + T]'] probe: ['lea rdi, [rsp + 0x350]', 'lea rsi, [rsp + 0x89]', 'mov r14, qword ptr [rip+R]', 'call r14']
+replace node: ['mov qword ptr [rsp + 0xc0], rcx', 'mov qword ptr [rsp + 0xe0], rcx', 'mov qword ptr [rsp + 0x100], rax', 'nop ', 'lea rdi, [rsp + 0x230]', 'lea rsi, [rsp + 0xc0]'] probe: ['mov qword ptr [rsp + 0x240], rcx', 'mov qword ptr [rsp + 0x260], rcx', 'mov qword ptr [rsp + 0x280], rax', 'nop dword ptr [rax + rax]', 'lea rdi, [rsp + 0x450]', 'lea rsi, [rsp + 0x240]']
+replace node: ['cmp qword ptr [rsp + 0x230], 0'] probe: ['cmp qword ptr [rsp + 0x450], 0']
+replace node: ['movzx eax, bl', 'mov ecx, dword ptr [rsp + 0x10]', 'movzx ecx, cl', 'test r13b, r13b', 'cmovne ecx, eax', 'mov dword ptr [rsp + 0x10], ecx', 'movzx ebx, r13b', 'or rbx, 2'] probe: ['mov ebp, 3']
+replace node: ['mov rax, qword ptr [rsp + 0x78]', 'movabs rcx, 0x8000000000000000', 'cmp rax, rcx'] probe: ['xor edi, edi', 'lea rsi, [rip+R]', 'call qword ptr [rip + T]', 'add r14, r13', 'mov rax, 0xffffffffffffffff', 'cmovb r14, rax', 'mov rax, r14', 'test rbx, rbx']
+replace node: ['mov rcx, qword ptr [rsp + 0x80]', 'test rcx, rcx', 'je T', 'mov rdx, qword ptr [rsp + 0x88]', 'mov rax, qword ptr [rsp + 0x90]', 'mov qword ptr [rsp + 0xc8], 0', 'mov qword ptr [rsp + 0xd0], rcx', 'mov qword ptr [rsp + 0xd8], rdx'] probe: ['mov ebp, 2', 'mov r13d, r12d', 'nop dword ptr [rax + rax]', 'mov r14, qword ptr [rip+R]', 'mov edx, 0xff', 'lea rbx, [rsp + 0x80]', 'mov rdi, rbx', 'lea rsi, [rsp + 0x350]']
+replace node: ['mov dl, 0x10', 'mov r13b, 1', 'mov rax, qword ptr [rsp + 0x78]', 'movabs rcx, 0x8000000000000000', 'cmp rax, rcx', 'je T', 'jmp T', 'test rax, rax'] probe: ['nop word ptr [rax + rax]', 'cmp qword ptr [rsp + 0x48], 0', 'lea rcx, [rsp + 0x320]', 'jne T', 'cmp rbp, 3', 'jne T', 'cmp r15, 3']
+replace node: ['add r13, r12', 'mov rax, 0xffffffffffffffff', 'cmovb r13, rax', 'mov rax, r13'] probe: ['mov rax, qword ptr [r12]', 'add rax, r13', 'mov rcx, 0xffffffffffffffff', 'cmovb rax, rcx', 'mov rcx, qword ptr [rsp + 0x18]']
+replace node: ['add r13, qword ptr [rsp + 0x50]', 'mov rax, 0xffffffffffffffff', 'cmovb r13, rax', 'mov rax, r13', 'mov rdx, qword ptr [rsp + 0x48]', 'jmp T', 'mov r13, rdi', 'xor edi, edi'] probe: ['add rbx, r14']
+replace node: ['mov rdi, r13', 'mov rcx, rax', 'mov rdx, qword ptr [rsp + 0x30]', 'sub rcx, rdx', 'jae T', 'mov rcx, rdx', 'sub rcx, rax', 'mov dl, 0x10'] probe: ['jmp T', 'mov r12b, 5', 'jmp T', 'cmp rbp, 3']
+replace node: ['mov rcx, qword ptr [rsp + 0x178]', 'test rcx, rcx', 'je T', 'mov rdx, qword ptr [rsp + 0x180]', 'mov rax, qword ptr [rsp + 0x188]', 'mov qword ptr [rsp + 0x238], 0', 'mov qword ptr [rsp + 0x240], rcx', 'mov qword ptr [rsp + 0x248], rdx'] probe: ['mov r15, qword ptr [rsp + 0x30]', 'mov byte ptr [r15 + 8], r12b', 'mov qword ptr [r15], 3', 'mov rax, r15', 'add rsp, 0x6d8']
+replace node: ['lea rdi, [rsp + 0x389]', 'lea rsi, [rsp + 0x4e0]'] probe: ['lea rdi, [rsp + 0x89]']
+insert node: [] probe: ['lea rsi, [rsp + 0x471]']
+replace node: ['mov qword ptr [rsp + 0x380], r15', 'mov eax, dword ptr [rsp + 0x10]', 'mov byte ptr [rsp + 0x388], al', 'cmp r15, 2'] probe: ['mov qword ptr [rsp + 0x80], rbp', 'mov byte ptr [rsp + 0x88], r12b', 'cmp rbp, 2', 'mov r15, qword ptr [rsp + 0x30]']
+replace node: ['cmp byte ptr [rsp + 0x490], 0'] probe: ['cmp byte ptr [rsp + 0x190], 0']
+replace node: ['mov rcx, qword ptr [rsp + 0x488]', 'mov eax, dword ptr [rsp + 0x2f0]', 'mov dword ptr [rsp + 0x4f0], eax', 'movapd xmm0, xmmword ptr [rsp + 0x2e0]', 'movapd xmmword ptr [rsp + 0x4e0], xmm0', 'lea rsi, [rsp + 0x4e0]', 'mov rdi, qword ptr [rsp + 0x1e8]', 'mov rdx, qword ptr [rsp + 0x18]'] probe: ['lea rsi, [rsp + 0x1a0]', 'mov rdi, qword ptr [rsp + 0x1d0]', 'mov rdx, qword ptr [rsp + 0x10]']
+replace node: ['lea rsi, [rsp + 0x380]'] probe: ['lea rsi, [rsp + 0x80]']
+replace node: ['mov rdi, qword ptr [rsp + 0x28]'] probe: ['mov rdi, r15']
+replace node: ['mov rax, qword ptr [rsp + 0x28]', 'mov byte ptr [rax + 8], 5', 'mov qword ptr [rax], 3', 'mov rax, qword ptr [rsp + 0x430]'] probe: ['mov byte ptr [r15 + 8], 5', 'mov qword ptr [r15], 3', 'mov rax, qword ptr [rsp + 0x130]']
+replace node: ['mov rcx, qword ptr [rsp + 0x438]'] probe: ['mov rcx, qword ptr [rsp + 0x138]']
+replace node: ['mov rdx, qword ptr [rsp + 0x440]', 'mov rax, qword ptr [rsp + 0x448]', 'mov qword ptr [rsp + 0x4e8], 0', 'mov qword ptr [rsp + 0x4f0], rcx', 'mov qword ptr [rsp + 0x4f8], rdx', 'mov qword ptr [rsp + 0x508], 0', 'mov qword ptr [rsp + 0x510], rcx', 'mov qword ptr [rsp + 0x518], rdx'] probe: ['mov rdx, qword ptr [rsp + 0x140]', 'mov rax, qword ptr [rsp + 0x148]', 'mov qword ptr [rsp + 0x358], 0', 'mov qword ptr [rsp + 0x360], rcx', 'mov qword ptr [rsp + 0x368], rdx', 'mov qword ptr [rsp + 0x378], 0', 'mov qword ptr [rsp + 0x380], rcx', 'mov qword ptr [rsp + 0x388], rdx']
+replace node: ['mov rdi, qword ptr [rsp + 0x438]'] probe: ['mov rdi, qword ptr [rsp + 0x138]']
+replace node: ['mov qword ptr [rsp + 0x4e0], rcx', 'mov qword ptr [rsp + 0x500], rcx', 'mov qword ptr [rsp + 0x520], rax', 'lea rbx, [rsp + 0xc0]', 'lea r14, [rsp + 0x4e0]', 'nop word ptr cs:[rax + rax]'] probe: ['mov qword ptr [rsp + 0x350], rcx', 'mov qword ptr [rsp + 0x370], rcx', 'mov qword ptr [rsp + 0x390], rax', 'lea rbx, [rsp + 0x240]', 'lea r14, [rsp + 0x350]', 'nop dword ptr [rax]']
+replace node: ['cmp qword ptr [rsp + 0xc0], 0'] probe: ['cmp qword ptr [rsp + 0x240], 0']
+replace node: ['mov r14, rax', 'lea rdi, [rsp + 0xc0]'] probe: ['mov rbx, rax', 'lea rdi, [rsp + 0x80]', 'call T', 'jmp T', 'mov rbx, rax', 'lea rdi, [rsp + 0x80]', 'call T', 'jmp T']
+replace node: ['mov r14, rax', 'lea rdi, [rsp + 0x380]', 'call T', 'jmp T'] probe: ['mov rbx, rax', 'mov qword ptr [rsp + 0x468], rbp', 'mov byte ptr [rsp + 0x470], r12b', 'lea rsi, [rsp + 0x80]', 'mov edx, 0xff', 'lea rdi, [rsp + 0x471]']
+insert node: [] probe: ['mov rax, qword ptr [rsp + 0x68]', 'mov qword ptr [rsp + 0x570], rax', 'movzx eax, byte ptr [rsp + 6]', 'mov byte ptr [rsp + 0x578], al']
+replace node: ['mov r14, rax', 'lea rdi, [rsp + 0x78]'] probe: ['jmp T', 'mov rbx, rax', 'lea rdi, [rsp + 0x468]']
+replace node: ['jmp T', 'call qword ptr [rip + T]', 'jmp T', 'mov r14, rax', 'mov qword ptr [rsp + 0x380], rbx', 'mov eax, dword ptr [rsp + 0x10]', 'mov byte ptr [rsp + 0x388], al', 'lea rsi, [rsp + 0x829]'] probe: ['mov rdi, rbx']
+
+## Controls (same compare.py; packet copied to a scratch dir, ROOT pointed at the checkout, RUSTFLAGS edited)
+$ previous probe (commit 08f7fb193c, user_state.rs before this change), RUSTFLAGS=-Cllvm-args=-import-instr-limit=60
+probe simulate 4441 B 823 ins | equal normalized ins 196 of 874 | mnemonic ratio 0.592
+probe shape: equal in order 283 of 874 | shape ratio 0.334 | equal as multiset 717 of 874
+$ previous probe (commit 08f7fb193c), RUSTFLAGS empty (the build of that commit)
+probe simulate 4836 B 915 ins | equal normalized ins 203 of 874 | mnemonic ratio 0.535
+probe shape: equal in order 360 of 874 | shape ratio 0.402 | equal as multiset 722 of 874
+$ this probe, RUSTFLAGS empty
+probe simulate 5036 B 941 ins | equal normalized ins 186 of 874 | mnemonic ratio 0.534
+probe shape: equal in order 411 of 874 | shape ratio 0.453 | equal as multiset 760 of 874
+$ objdump -d -Mintel --start-address=SIMULATE --stop-address=SIMULATE+40 BUILD_DIR/release/libhl_us.so (frame of this probe)
+sub    rsp,0x6d8
+$ node frame: see the --disasm listing above, 549119a sub rsp, 0x928

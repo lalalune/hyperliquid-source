@@ -1,0 +1,51 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x126bde4 cie=0x103d604 0x3db8470..0x3db8983
+FDE 0xec33d4 cie=0xca6ed8 0x44dcf80..0x44dd1a4
+FDE 0xcc3078 cie=0xca6ed8 0x1680cbf..0x1680cfc
+FDE 0xcc3008 cie=0xca6ed8 0x1680c10..0x1680c29
+FDE 0x12aa518 cie=0x103d604 0x4524e40..0x4524fb1
+xref 3db8525 call 0x44dcf80 caller instructions=293
+peer 3db871f movq xmm2, qword ptr [rip - 0x3967517] -> 451210
+peer 3db872b movapd xmm3, xmmword ptr [rip - 0x39685c3] -> 450170
+peer 3db878f movsd xmm1, qword ptr [rip - 0x395ef8f] -> 459808
+peer 3db879d ucomisd xmm0, qword ptr [rip - 0x395f445] -> 459360
+peer 3db87b4 movsd xmm2, qword ptr [rip - 0x395efb4] -> 459808
+peer 3db87c0 movsd xmm1, qword ptr [rip - 0x395f468] -> 459360
+peer 3db87d1 ucomisd xmm1, qword ptr [rip - 0x395f989] -> 458e50
+peer 3db8894 lea rsi, [rip + 0x26d31b5] -> 648ba50 l1/src/qtys/impl_ntl.rs:70:1 3db889b call 64e4ea8 -> 4524e40 quantity_alert
+peer 3db88d1 lea rsi, [rip + 0x26d3178] -> 648ba50 l1/src/qtys/impl_ntl.rs:70:1 3db88d8 call 64e4ea8 -> 4524e40 quantity_alert
+peer 3db892c lea rdi, [rip + 0x26d31f5] -> 648bb28 l1/src/clearinghouse/clearinghouse.rs:179:98 3db8933 call 64df830 -> 1680c10 unwrap_failed
+peer 3db893b lea rdx, [rip + 0x26d30de] -> 648ba20 l1/src/clearinghouse/oracle/oracle.rs:433:18 3db8942 call 64df620 -> 1680cbf panic_bounds_check
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
++08f R_X86_64_PC32 .LCPI1_0=00003043000030450000000000000000 A=-4 S/G=451210 prediction=fd41f7fb
++09b R_X86_64_PC32 .LCPI1_1=00000000000030430000000000003045 A=-4 S/G=450170 prediction=5131f7fb
++106 R_X86_64_PC32 .LCPI1_2=000000000000e0c3 A=-4 S/G=459808 prediction=7ec7f7fb
++114 R_X86_64_PC32 .LCPI1_3=000000000000e043 A=-4 S/G=459360 prediction=c8c2f7fb
++12c R_X86_64_PC32 .LCPI1_3=000000000000e043 A=-4 S/G=459360 prediction=b0c2f7fb
++13d R_X86_64_PC32 .LCPI1_4=ffffffffffffdf43 A=-4 S/G=458e50 prediction=8fbdf7fb
++199 R_X86_64_PC32 l1/src/lib.rs:75:79 unwrap_failed A=-4 S/G=648bb28 prediction=0beafa01
++19f R_X86_64_GOTPCREL unwrap_failed A=-4 S/G=64df830 prediction=0d270002
++1b5 R_X86_64_PC32 l1/src/lib.rs:34:35 quantity_alert A=-4 S/G=648ba50 prediction=17e9fa01
++1c8 R_X86_64_GOTPCREL quantity_alert A=-4 S/G=64e4ea8 prediction=5c7d0002
++1ee R_X86_64_PC32 l1/src/lib.rs:34:35 quantity_alert A=-4 S/G=648ba50 prediction=dee8fa01
++201 R_X86_64_GOTPCREL quantity_alert A=-4 S/G=64e4ea8 prediction=237d0002
++217 R_X86_64_PC32 l1/src/lib.rs:74:22 panic_bounds_check A=-4 S/G=648ba20 prediction=85e8fa01
++220 R_X86_64_GOTPCREL panic_bounds_check A=-4 S/G=64df620 prediction=7c240002
+unplaced .text 55415741564155415453504889d34c8b2648ba4b598638d6c56d344889d848f7e24d8b042448c1ea0b4869d2102700004889d84829d0498b70104839f00f83d1010000498b5008488d044048c1e0054c8b7402204d85f60f8839010000488b51104c0faff20f802b010000498b442408488b004885c00f84a40000004c89f148f7d9490f48ce66480f6ec1f30f7e0d00000000660f62c1660f281500000000660f5cc2660f28d8660f15d8f20f58d866480f6ec0660f62c1660f5cc2660f28c8660f15c8f20f58c8498b4424180f57c0f2480f2a00f20f5ed9f20f59c366480f7ec048beffffffffffffff7f4821f0660f57c948b9ffffffffffffef7f4839c87f32f20f101500000000660f2ed07714660f2e0500000000770a660f28c8eb1431c0eb5df20f5fd0f20f100d00000000f20f5dcaf2480f2cc1660f2e0d00000000480f47c631ed660f2ec9480f4be84989ed4d29f5704c4d8b6424204d8b3c244c89f84829e8706d4989042448895f08488957104c896f184c897720b8010000004889074889f84883c4085b415c415d415e415f5dc3488d3d00000000ff15000000000f99c00fb6c04801f04989ed4d29f5488d35000000004c0f40e848893c2431ff4989d7ff15000000004c89fa488b3c24eb820f99c00fb6c048b9ffffffffffffff7f4801c84929ef488d35000000004c0f40f848893c2431ff4889d5ff15000000004889ea488b3c244c89f8e954ffffff488d15000000004889c7ff1500000000
+44dd00b f30f7e0dfd41f7fb movq xmm1, qword ptr [rip - 0x408be03]
+44dd017 660f28155131f7fb movapd xmm2, xmmword ptr [rip - 0x408ceaf]
+44dd082 f20f10157ec7f7fb movsd xmm2, qword ptr [rip - 0x4083882]
+44dd090 660f2e05c8c2f7fb ucomisd xmm0, qword ptr [rip - 0x4083d38]
+44dd0a8 f20f100db0c2f7fb movsd xmm1, qword ptr [rip - 0x4083d50]
+44dd0b9 660f2e0d8fbdf7fb ucomisd xmm1, qword ptr [rip - 0x4084271]
+44dd116 488d3d0beafa01 lea rdi, [rip + 0x1faea0b]
+44dd11d ff150d270002 call qword ptr [rip + 0x200270d]
+44dd132 488d3517e9fa01 lea rsi, [rip + 0x1fae917]
+44dd146 ff155c7d0002 call qword ptr [rip + 0x2007d5c]
+44dd16b 488d35dee8fa01 lea rsi, [rip + 0x1fae8de]
+44dd17f ff15237d0002 call qword ptr [rip + 0x2007d23]
+44dd194 488d1585e8fa01 lea rdx, [rip + 0x1fae885]
+44dd19e ff157c240002 call qword ptr [rip + 0x200247c]
+share instructions=138 raw=496/548 differences=52 predicted=56 outside=492 total=548/548
+rejected 14 displacement corruptions and 1 opcode corruption after digest check
+rejected swapped bounds/unwrap GOT bindings ['0x19f', '0x220']

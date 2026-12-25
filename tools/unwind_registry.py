@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""Validate and import per-window node #115 unwind results for the byte-window registry (#11364).
+
+Provides:
+  1. Strict validation of optional per-window `unwind` records attached to byte-window entries
+     (without modifying SHA-256-pinned tools/byte_progress.py).
+  2. Deterministic import and best-verdict merge of committed #11364 unwind ledgers
+     (bulk results.tsv, build-variants results.tsv, lsda-section-audit native7.tsv,
+     callsite-windows settled records, staking-unwind-115 results.tsv, and any
+     RE-002-i11364-unwind-sweep-*/results.tsv), re-authenticating every `equal`
+     verdict digest against artifacts/node/115/hl-node.
+
+Static parsing only; the captured node binary is never executed.
+"""
+import argparse
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import unwind_compare_115 as uc  # noqa: E402
+
+VALID_RESULTS = ("equal", "padding", "call-site-ranges", "cfa-and-table")
+RANK = {name: i for i, name in enumerate(VALID_RESULTS)}
+HEX16 = re.compile(r"^[0-9a-f]{16}$")
+
+BULK_RESULTS = "research/work-items/RE-002-node115-unwind-comparison/results.tsv"
+BV_RESULTS = "research/work-items/RE-002-i11364-build-variants/results.tsv"
+NATIVE7_RESULTS = "research/work-items/RE-002-i11364-lsda-section-audit/native7.tsv"
+CALLSITE_RECORDS = "research/work-items/RE-002-i11364-callsite-windows/records.json"
+STAKING_RESULTS = "research/work-items/RE-002-i11364-staking-unwind-115/results.tsv"
+
+
+def require(ok, message):
+    if type(ok) is not bool:
+        raise ValueError("require condition must be exact bool")
+    if type(message) is not str:
+        raise ValueError("require message must be exact str")
+    if not ok:
+        raise ValueError(message)
+
+
+def frame_digest(frame):
+    """Canonical 16-hex SHA-256 digest of a parsed unwind record over unwind_compare_115.FIELDS."""
+    key = repr([frame[f] for f in uc.FIELDS]).encode()
+    return hashlib.sha256(key).hexdigest()[:16]
+
+
+def frame_sizes(frame):
+    """(fde_bytes, lsda_bytes) matching RE-002-node115-unwind-comparison/compare.py."""
+    return 16 + len(frame["cfa"]), len(frame["lsda"] or b"")
+
+
+def validate_unwind_record(record, start, target):
+    """Strictly validate one per-window `unwind` registry object against authenticated node #115."""
+    require(isinstance(record, dict), "unwind record must be a JSON object")
+    allowed = {"result", "record", "fde_bytes", "lsda_bytes", "evidence", "harness", "symbol"}
+    extra = set(record) - allowed
+    require(not extra, f"unknown unwind record fields: {sorted(extra)}")
+    for key in ("result", "record", "fde_bytes", "lsda_bytes", "evidence"):
+        require(key in record, f"missing required unwind field: {key}")
+
+    result = record["result"]
+    ident = record["record"]
+    fde_bytes = record["fde_bytes"]
+    lsda_bytes = record["lsda_bytes"]
+    evidence = record["evidence"]
+
+    require(type(result) is str and result in VALID_RESULTS, f"invalid unwind result: {result!r}")
+    require(type(ident) is str and bool(HEX16.match(ident)), f"invalid 16-hex unwind record digest: {ident!r}")
+    require(type(fde_bytes) is int and fde_bytes > 0, "fde_bytes must be a positive int")
+    require(type(lsda_bytes) is int and lsda_bytes >= 0, "lsda_bytes must be a non-negative int")
+    require(type(evidence) is str and len(evidence) > 0, "evidence must be a non-empty path string")
+    if "harness" in record and record["harness"] is not None:
+        require(type(record["harness"]) is str and len(record["harness"]) > 0, "harness must be a non-empty string")
+    if "symbol" in record and record["symbol"] is not None:
+        require(type(record["symbol"]) is str and len(record["symbol"]) > 0, "symbol must be a non-empty string")
+
+    require(type(start) is int and start in target.fdes, f"window start {start:#x} has no FDE in node #115")
+    frame = target.frame(start)
+    want_fde, want_lsda = frame_sizes(frame)
+    require(fde_bytes == want_fde, f"{start:#x}: fde_bytes {fde_bytes} != node {want_fde}")
+    require(lsda_bytes == want_lsda, f"{start:#x}: lsda_bytes {lsda_bytes} != node {want_lsda}")
+    matches_node = (frame_digest(frame) == ident)
+    require(matches_node == (result == "equal"),
+            f"{start:#x}: result={result!r} disagrees with node digest check (matches={matches_node})")
+    return True
+
+
+def import_ledgers(target, root=ROOT, exclude=()):
+    """Import and merge all committed #11364 unwind ledgers, returning start_va -> validated unwind dict.
+
+    exclude: repo-relative sweep results.tsv paths to leave out (a sweep computing its own prior)."""
+    root = Path(root)
+    # exclude names files, not spellings: a sweep excluding its
+    # own results.tsv by a ./, ../, absolute or symlinked spelling
+    # must still be left out, or it imports its own prior as
+    # evidence. Judge every entry by where it resolves, relative
+    # to root when it is not absolute.
+    excluded = set()
+    for entry in exclude:
+        candidate = Path(entry)
+        if not candidate.is_absolute():
+            candidate = root / candidate
+        excluded.add(candidate.resolve())
+    merged = {}
+
+    def put(va, rec):
+        validate_unwind_record(rec, va, target)
+        prev = merged.get(va)
+        if prev is None or RANK[rec["result"]] < RANK[prev["result"]]:
+            merged[va] = rec
+
+    # 1. Bulk ledger
+    bulk_path = root / BULK_RESULTS
+    if bulk_path.is_file():
+        for line in bulk_path.read_text().splitlines()[1:]:
+            parts = line.split("\t")
+            va = int(parts[0], 16)
+            fde_b, lsda_b = frame_sizes(target.frame(va))
+            put(va, {"result": parts[1], "record": parts[2], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
+                     "evidence": BULK_RESULTS})
+
+    # 2. Build-variants supplement
+    bv_path = root / BV_RESULTS
+    if bv_path.is_file():
+        for line in bv_path.read_text().splitlines()[1:]:
+            parts = line.split("\t")
+            va = int(parts[0], 16)
+            fde_b, lsda_b = frame_sizes(target.frame(va))
+            put(va, {"result": parts[3], "record": parts[4], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
+                     "evidence": BV_RESULTS, "harness": parts[7], "symbol": parts[8]})
+
+    # 3. Native-7 supplement
+    n7_path = root / NATIVE7_RESULTS
+    if n7_path.is_file():
+        for line in n7_path.read_text().splitlines()[1:]:
+            parts = line.split("\t")
+            va = int(parts[0], 16)
+            put(va, {"result": parts[3], "record": parts[4], "fde_bytes": int(parts[6]), "lsda_bytes": int(parts[7]),
+                     "evidence": NATIVE7_RESULTS, "harness": parts[8], "symbol": parts[9]})
+
+    # 4. Settled call-site windows (records.json)
+    cs_path = root / CALLSITE_RECORDS
+    if cs_path.is_file():
+        doc = json.loads(cs_path.read_text())
+        for w in doc.get("windows", []):
+            status = w.get("status", "")
+            if status.startswith("settled"):
+                va = int(w["start"], 16)
+                fr = target.frame(va)
+                fde_b, lsda_b = frame_sizes(fr)
+                put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b, "lsda_bytes": lsda_b,
+                         "evidence": CALLSITE_RECORDS})
+
+    # 5. Staking unwind ledger (explicit 16-hex compiled_record digest per this-packet row)
+    st_path = root / STAKING_RESULTS
+    if st_path.is_file():
+        lines = st_path.read_text().splitlines()
+        if len(lines) >= 2:
+            hdr = lines[0].split("\t")
+            i_st, i_res, i_crec = hdr.index("start"), hdr.index("result"), hdr.index("compiled_record")
+            for line in lines[1:]:
+                parts = line.split("\t")
+                if len(parts) <= i_crec:
+                    continue
+                res, crec = parts[i_res], parts[i_crec]
+                if res in VALID_RESULTS and HEX16.match(crec):
+                    va = int(parts[i_st], 16)
+                    if va in target.fdes:
+                        fde_b, lsda_b = frame_sizes(target.frame(va))
+                        put(va, {"result": res, "record": crec, "fde_bytes": fde_b, "lsda_bytes": lsda_b,
+                                 "evidence": STAKING_RESULTS})
+
+    # 6. Any sweep supplement packets (e.g. RE-002-i11364-unwind-sweep-w1/results.tsv)
+    for sweep in sorted((root / "research/work-items").glob("RE-002-i11364-unwind-sweep-*/results.tsv")):
+        rel = str(sweep.relative_to(root))
+        if sweep.resolve() in excluded:
+            continue
+        lines = sweep.read_text().splitlines()
+        if len(lines) < 2:
+            continue
+        hdr = lines[0].split("\t")
+        idx_start = hdr.index("start")
+        idx_res = hdr.index("result")
+        idx_rec = hdr.index("record")
+        for line in lines[1:]:
+            parts = line.split("\t")
+            va = int(parts[idx_start], 16)
+            if va not in target.fdes:
+                continue
+            fde_b, lsda_b = frame_sizes(target.frame(va))
+            put(va, {"result": parts[idx_res], "record": parts[idx_rec], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
+                     "evidence": rel})
+
+    return merged
+
+
+def summarize_registry_unwind(target, root=ROOT):
+    """Compute exact live unwind coverage across research/catalogue/byte-coverage.json."""
+    root = Path(root)
+    cat = json.loads((root / "research/catalogue/byte-coverage.json").read_bytes())
+    compared = {}
+    for w in cat["windows"]:
+        if w.get("target", "node115") != "node115":
+            continue
+        fde = target.fdes.get(w["start"])
+        if w["relocation_qualified"] and fde and fde["end"] == w["end"]:
+            compared[w["start"]] = compared.get(w["start"], False) or w["raw_equal"]
+    merged = import_ledgers(target, root)
+
+    by_verdict = Counter()
+    lsda_by_verdict = Counter()
+    fde_bytes_by_verdict = Counter()
+    lsda_bytes_by_verdict = Counter()
+    open_compared = 0
+    open_compared_lsda = 0
+
+    for va in compared:
+        rec = merged.get(va)
+        has_lsda = target.fdes[va]["lsda"] is not None
+        if rec is None:
+            open_compared += 1
+            if has_lsda:
+                open_compared_lsda += 1
+        else:
+            r = rec["result"]
+            by_verdict[r] += 1
+            fde_bytes_by_verdict[r] += rec["fde_bytes"]
+            lsda_bytes_by_verdict[r] += rec["lsda_bytes"]
+            if has_lsda:
+                lsda_by_verdict[r] += 1
+
+    return {
+        "target_sha256": uc.SHA256,
+        "all_fdes": len(target.fdes),
+        "all_lsdas": sum(1 for f in target.fdes.values() if f["lsda"] is not None),
+        "compared_complete_fdes": len(compared),
+        "compared_lsdas": sum(1 for va in compared if target.fdes[va]["lsda"] is not None),
+        "uncompared_fdes": len(target.fdes) - len(compared),
+        "ledger_entries_total": len(merged),
+        "compared_with_unwind_result": len(compared) - open_compared,
+        "compared_without_unwind_result": open_compared,
+        "compared_lsdas_without_unwind_result": open_compared_lsda,
+        "by_verdict": dict(sorted(by_verdict.items())),
+        "lsdas_by_verdict": dict(sorted(lsda_by_verdict.items())),
+        "fde_bytes_by_verdict": dict(sorted(fde_bytes_by_verdict.items())),
+        "lsda_bytes_by_verdict": dict(sorted(lsda_bytes_by_verdict.items())),
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--summary", action="store_true", help="Print JSON coverage summary over current catalogue")
+    args = ap.parse_args()
+    target = uc.load_target()
+    summary = summarize_registry_unwind(target, ROOT)
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main()

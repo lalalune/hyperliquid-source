@@ -1,0 +1,368 @@
+{
+ "builds": {
+  "maps": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2,
+   "cargo": [
+    "--features",
+    "maps"
+   ]
+  },
+  "main-u8": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8
+  },
+  "main-u3": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3
+  },
+  "main-u4": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "auto_readme": {
+  "title": "RE-010 · Library clones and one derived clone behind the exchange state clone",
+  "issues": "#3919, #3912, #11390, #11389, #3929",
+  "notes": "## What these functions are\n\nThe node clones its exchange state in 0x55ea030 (40,220 bytes, not matched here). That clone and the clones of the rows below it call library code for each map of the state: `BTreeMap::clone::clone_subtree`, `VecDeque::clone` with its row loops, and `IndexMap::clone`. This packet has 32 such library instances and one derived clone, `ActionTracker::clone` (0x5205d50, 665 bytes).\n\nThe harness is one crate with the types of the exchange state and a single function, `snapshot`, that clones the whole state. All instances below come out of that one clone, except the two `IndexMap::clone` (see below).\n\n## Observed\n\n- The clone 0x5b45e30 reads rows of 0x510 bytes. The field offsets it reads are written as compile-time checks in `src/oracle_hip3.rs`; the offsets of the outer state are in `src/exchange.rs` and `src/locus.rs` (from RE-008-abci-state-fields-115 and RE-008-locus-msc-fields-115).\n- The order of the calls in 0x55ea030, 0x5b45e30 and 0x5b41380 follows the order of the fields in the harness types, because a derived clone runs in declaration order. The exception is the EVM state in 0x55ea030: the node has other calls there, the harness has a stand-in.\n- 0x4ed3810 copies rows of 0xe8 bytes with the 200-byte value first, then the hash, then the 20-byte key. 0x4ed18a0 copies rows of 48 bytes whole.\n\n## Inferred\n\n- All type and field names. They come from the packets RE-008-fam-a-order-decoders (`state/l`, the source of most types), RE-007-i3920-dex-metadata-reader and RE-007-node115-dex-registry-identity-batch-9 (the rows of the deployed perpetual dexes).\n- The type arguments of the library functions are examples that compile to the same bytes.\n- `Hip3DeployerFeeState` is `Copy`: with a plain `Clone` the row loop of 0x4ed18a0 became a separate function (measured at 16 units).\n\nStand-ins: `HyperEvmStandIn` (0xbb8 bytes), `OhStandIn`, `UstUserState` (64 bytes), the `u64` key of `ValidatorL1VoteTracker.at2`, and `Action` (226 variants of 240 bytes with an out-of-line clone and drop). None of the functions here contains code of a stand-in.\n\n## Build devices\n\n- Codegen-unit counts. The count decides which loops stay separate functions. A sweep over 1 to 64 units gave the four builds used here. The counts are a choice of this harness, not a claim about the node's build.\n- `snapshot` is used as a function pointer, `#[inline(never)]`.\n- The feature `maps` builds only the clones of index maps with plain rows, 14 of them behind function pointers. With the two registered ones alone, no count from 1 to 8 units gave the node's bodies.\n- The global allocator is tikv-jemallocator 0.6.0, as in the node.\n"
+ },
+ "bindings": {
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvXsm_NtCs[0-9A-Za-z]+_14exchange_clone8spot_evmNtB5_14Aqav2TokenInfoNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$": "0x3915a40",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvXs4_NtCs[0-9A-Za-z]+_9hashbrown5tableINtB5_9HashTablejENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_14exchange_clone(\\.llvm\\.\\d+)?$": "0x4ecf350",
+  "^_RNvMs4_NtCs[0-9A-Za-z]+_5alloc7raw_vecNtB5_11RawVecInner11finish_growCs[0-9A-Za-z]+_14exchange_clone(\\.llvm\\.\\d+)?$": "0x5963650",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_8indexmap3map4core12IndexMapCoreNtCs[0-9A-Za-z]+_14exchange_clone4UserB1x_EEB1z_(\\.llvm\\.\\d+)?$": "0x4e4d890",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtCs[0-9A-Za-z]+_8indexmap3map4core12IndexMapCoreNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtB1z_4exch19AbstractionCountersEEB1z_(\\.llvm\\.\\d+)?$": "0x4e4f120",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone4UserNtB2a_15EpochDelegationNtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x523b5b0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs[0-9A-Za-z]+_14exchange_clone4UserNtB15_15EpochDelegationEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB15_(\\.llvm\\.\\d+)?$": "0x58328b0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeuINtCs[0-9A-Za-z]+_14exchange_clone10ValueStateNtB2c_10CValidatorB2S_uENtNtBe_5alloc6GlobalEB2c_(\\.llvm\\.\\d+)?$": "0x5236aa0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTuINtCs[0-9A-Za-z]+_14exchange_clone10ValueStateNtB17_10CValidatorB1N_uEEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB17_(\\.llvm\\.\\d+)?$": "0x5857570",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeuINtCs[0-9A-Za-z]+_14exchange_clone10ValueStateNtB2c_4H160NtB2c_7NoVoterNtB2c_4TimeENtNtBe_5alloc6GlobalEB2c_(\\.llvm\\.\\d+)?$": "0x52273c0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTuINtCs[0-9A-Za-z]+_14exchange_clone10ValueStateNtB17_4H160NtB17_7NoVoterNtB17_4TimeEEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB17_(\\.llvm\\.\\d+)?$": "0x584eee0",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtNtCs[0-9A-Za-z]+_14exchange_clone4exch9BoleTokenINtB2a_6LegMapNtB2a_17UserTokenLegStateENtNtBe_5alloc6GlobalEB2c_(\\.llvm\\.\\d+)?$": "0x522eeb0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtCs[0-9A-Za-z]+_14exchange_clone4exch9BoleTokenINtB15_6LegMapNtB15_17UserTokenLegStateEEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB17_(\\.llvm\\.\\d+)?$": "0x5853850",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone10CValidatorINtNtB2a_5small11LatestValueNtB2a_2PxENtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x52133e0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs[0-9A-Za-z]+_14exchange_clone10CValidatorINtNtB15_5small11LatestValueNtB15_2PxEEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB15_(\\.llvm\\.\\d+)?$": "0x5834be0",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone4UserNtB2a_3WeiNtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x5218500",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs[0-9A-Za-z]+_14exchange_clone4UserNtB15_3WeiEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB15_(\\.llvm\\.\\d+)?$": "0x582fba0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtNtBe_6string6StringNtNtCs[0-9A-Za-z]+_14exchange_clone5votes11KeywordHintNtNtBe_5alloc6GlobalEB2x_(\\.llvm\\.\\d+)?$": "0x5217bb0",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTNtNtB6_6string6StringNtNtCs[0-9A-Za-z]+_14exchange_clone5votes11KeywordHintEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB1s_(\\.llvm\\.\\d+)?$": "0x5841080",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_14exchange_clone8trackers12TemplateRoleEBK_(\\.llvm\\.\\d+)?$": "0x50f21d0",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtB2a_8trackers14VaultUserStateNtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x522bc40",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtB15_8trackers14VaultUserStateEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB15_(\\.llvm\\.\\d+)?$": "0x582f200",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtBa_7set_val9SetValZSTNtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x521b4d0",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeuINtCs[0-9A-Za-z]+_14exchange_clone14UniqueKeyStateuNtB2c_10CValidatorB2X_uENtNtBe_5alloc6GlobalEB2c_(\\.llvm\\.\\d+)?$": "0x520e000",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTuINtCs[0-9A-Za-z]+_14exchange_clone14UniqueKeyStateuNtB17_10CValidatorB1S_uEEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB17_(\\.llvm\\.\\d+)?$": "0x58495e0",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone10CValidatorNtB2a_3WeiNtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x5216c40",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs[0-9A-Za-z]+_14exchange_clone10CValidatorNtB15_3WeiEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB15_(\\.llvm\\.\\d+)?$": "0x582e850",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_14exchange_clone11VoteTrackerNtBJ_10HardQuorumuuNtBJ_10CValidatorB1J_uEEBJ_(\\.llvm\\.\\d+)?$": "0x51bbc20",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtB2a_4book13BoleUserStateNtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x5211940",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtB16_4book13BoleUserStateENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB16_(\\.llvm\\.\\d+)?$": "0x51b14a0",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone6TwapIdINtNtB2a_4book11WaitingTwapNtB2O_10PerpMarketENtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x521ff50",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs[0-9A-Za-z]+_14exchange_clone6TwapIdINtNtB16_4book11WaitingTwapNtB1K_10PerpMarketEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB16_(\\.llvm\\.\\d+)?$": "0x51ba870",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone6TwapIdINtNtB2a_4book9TwapStateNtB2O_10PerpMarketENtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$": "0x5233ae0",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtCs[0-9A-Za-z]+_14exchange_clone6TwapIdINtNtB16_4book9TwapStateNtB1K_10PerpMarketEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB16_(\\.llvm\\.\\d+)?$": "0x51ba700",
+  "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtNtCs[0-9A-Za-z]+_14exchange_clone4exch9BoleTokenNtB2a_7ReserveNtNtBe_5alloc6GlobalEB2c_(\\.llvm\\.\\d+)?$": "0x5234050",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtCs[0-9A-Za-z]+_14exchange_clone4exch9BoleTokenNtB16_7ReserveENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB18_(\\.llvm\\.\\d+)?$": "0x51b2af0",
+  "^_RNvXsa_NtCs[0-9A-Za-z]+_5alloc3vecINtB5_3VecNtNtB7_6string6StringENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneCs[0-9A-Za-z]+_14exchange_clone(\\.llvm\\.\\d+)?$": "0x5b48650",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_14exchange_clone4book13BoleUserStateEBK_(\\.llvm\\.\\d+)?$": "0x51c3ea0"
+ },
+ "cases": [
+  {
+   "address": "0x25158d0",
+   "build": "main-u8",
+   "symbol": "^_RINvXs2_NtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iterINtB6_4IterTNtNtCs[0-9A-Za-z]+_14exchange_clone11oracle_hip318ReferenceOracleKeyNtNtB1e_5small11ErrDurGuardEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4folduNCINvNtNtB2O_8adapters3map8map_foldRB19_B19_uNvYB19_NtNtB2Q_5clone5Clone5cloneNCINvNvXs_NtB3Q_9enumerateINtB59_9EnumeratepEB2I_4fold9enumerateB19_uNCINvNvB2I_8for_each4callTjB19_ENCINvMs1_B8_INtB8_8VecDequeB19_E10write_iterINtNtB3Q_6cloned6ClonedBY_EE0E0E0E0EB1e_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "ring iterator fold, rows (ReferenceOracleKey, ErrDurGuard) [example type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2516b70",
+   "build": "main-u8",
+   "symbol": "^_RINvXs2_NtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iterINtB6_4IterTNtNtCs[0-9A-Za-z]+_14exchange_clone4exch4PerpNtNtB1e_5small16DeterministicEmaEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4folduNCINvNtNtB2w_8adapters3map8map_foldRB19_B19_uNvYB19_NtNtB2y_5clone5Clone5cloneNCINvNvXs_NtB3y_9enumerateINtB4R_9EnumeratepEB2q_4fold9enumerateB19_uNCINvNvB2q_8for_each4callTjB19_ENCINvMs1_B8_INtB8_8VecDequeB19_E10write_iterINtNtB3y_6cloned6ClonedBY_EE0E0E0E0EB1e_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "ring iterator fold, rows (Perp, DeterministicEma) [example type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2518060",
+   "build": "main-u8",
+   "symbol": "^_RINvXs2_NtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iterINtB6_4IterTNtNtCs[0-9A-Za-z]+_14exchange_clone11oracle_hip318ReferenceOracleKeyNtNtB1e_5small11ErrDurGuardEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator8try_folduNCINvNtNtB2O_8adapters6cloned14clone_try_foldB19_uINtNtNtB2Q_3ops12control_flow11ControlFlowINtNtB4G_9try_trait17NeverShortCircuituEENCINvNvXs_NtB3U_4takeINtB66_4TakepEB2I_8try_fold5checkB19_uB5h_NCINvMs0_B5k_B5h_10wrap_mut_2uB19_NCINvNvXs_NtB3U_9enumerateINtB7F_9EnumeratepEB2I_4fold9enumerateB19_uNCINvNvB2I_8for_each4callTjB19_ENCINvMs1_B8_INtB8_8VecDequeB19_E10write_iterIB6i_INtNtB3U_12by_ref_sized10ByRefSizedINtB3S_6ClonedBY_EEEE0E0E0E0E0E0B4B_EB1e_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "ring iterator try_fold, rows (ReferenceOracleKey, ErrDurGuard) [example type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x4509ec0",
+   "build": "main-u8",
+   "symbol": "^_RINvXs2_NtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iterINtB6_4IterTNtNtCs[0-9A-Za-z]+_14exchange_clone4exch4PerpNtNtB1e_5small16DeterministicEmaEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator4folduNCINvNtNtB2w_8adapters3map8map_foldRB19_B19_uNvYB19_NtNtB2y_5clone5Clone5cloneNCINvNvXs_NtB3y_9enumerateINtB4R_9EnumeratepEB2q_4fold9enumerateB19_uNCINvNvB2q_8for_each4callTjB19_ENCINvMs1_B8_INtB8_8VecDequeB19_E10write_iterINtNtB3y_6cloned6ClonedBY_EE0E0E0E0EB1e_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "ring iterator fold, second copy, rows (Perp, DeterministicEma) [example type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x450d100",
+   "build": "main-u3",
+   "symbol": "^_RINvXs2_NtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iterINtB6_4IterTNtCs[0-9A-Za-z]+_14exchange_clone5TokenNtNtB1c_8spot_evm14Aqav2TokenInfoEENtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits8iterator8Iterator8try_folduNCINvNtNtB2r_8adapters6cloned14clone_try_foldB19_uINtNtNtB2t_3ops12control_flow11ControlFlowINtNtB4j_9try_trait17NeverShortCircuituEENCINvNvXs_NtB3x_4takeINtB5J_4TakepEB2l_8try_fold5checkB19_uB4U_NCINvMs0_B4X_B4U_10wrap_mut_2uB19_NCINvNvXs_NtB3x_9enumerateINtB7i_9EnumeratepEB2l_4fold9enumerateB19_uNCINvNvB2l_8for_each4callTjB19_ENCINvMs1_B8_INtB8_8VecDequeB19_E10write_iterIB5V_INtNtB3x_12by_ref_sized10ByRefSizedINtB3v_6ClonedBY_EEEE0E0E0E0E0E0B4e_EB1c_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "ring iterator try_fold, rows (Token, Aqav2TokenInfo) [example type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x4ed18a0",
+   "build": "maps",
+   "symbol": "^_RNvXs1J_NtCs[0-9A-Za-z]+_14exchange_clone4exchINtB6_6SeqMapNtB6_4PerpNtNtB8_11oracle_hip320Hip3DeployerFeeStateENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB8_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "indexmap 2.7.1 IndexMap::clone, rows (Perp, Hip3DeployerFeeState) [example type arguments]",
+   "bindings": {
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.6(\\.llvm\\.\\d+)?$": [
+     "0x649d610",
+     "0x649d620"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4ed3810",
+   "build": "maps",
+   "symbol": "^_RNvXs1J_NtCs[0-9A-Za-z]+_14exchange_clone4exchINtB6_6SeqMapNtB8_4UserNtB6_19AbstractionCountersENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB8_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "indexmap 2.7.1 IndexMap::clone, rows (User, AbstractionCounters) [example type arguments]",
+   "bindings": {
+    "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.6(\\.llvm\\.\\d+)?$": [
+     "0x649d610",
+     "0x649d620"
+    ]
+   },
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x4fd4ca0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtNtCs[0-9A-Za-z]+_14exchange_clone11oracle_hip318ReferenceOracleKeyNtNtB27_8trackers27ReferenceOracleConfigChangeEEENtNtNtB9_6traits8iterator8Iterator4folduNCINvNvXs_NtB7_9enumerateINtB4J_9EnumeratepEB3V_4fold9enumerateB22_uNCINvNvB3V_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterBP_E0E0E0EB27_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator fold, rows (ReferenceOracleKey, ReferenceOracleConfigChange) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fd5ac0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone10CValidatorNtNtB25_4misc27PublisherVisorVersionReportEEENtNtNtB9_6traits8iterator8Iterator4folduNCINvNvXs_NtB7_9enumerateINtB4i_9EnumeratepEB3u_4fold9enumerateB22_uNCINvNvB3u_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterBP_E0E0E0EB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator fold, rows (CValidator, PublisherVisorVersionReport) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fd5d70",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone4UserINtNtBb_6option6OptionNtNtB25_11oracle_hip313StarUserStateEEEENtNtNtB9_6traits8iterator8Iterator4folduNCINvNvXs_NtB7_9enumerateINtB4s_9EnumeratepEB3E_4fold9enumerateB22_uNCINvNvB3E_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterBP_E0E0E0EB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator fold, rows (User, Option<StarUserState>) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fd63a0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone4UserNtB25_14ValidatorStateEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB3V_4TakepEB33_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B4K_B4H_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB68_9EnumeratepEB33_4fold9enumerateB22_uNCINvNvB33_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB46_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB4M_12control_flow11ControlFlowB4H_EEB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (User, ValidatorState) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fd68d0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone6TwapIdINtNtB25_4book9TwapStateNtB2J_10PerpMarketEEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4i_4TakepEB3q_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B57_B54_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6v_9EnumeratepEB3q_4fold9enumerateB22_uNCINvNvB3q_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4t_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB59_12control_flow11ControlFlowB54_EEB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (TwapId, TwapState) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fd95a0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTuINtCs[0-9A-Za-z]+_14exchange_clone14UniqueKeyStateuNtB27_10CValidatorB2S_uEEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4b_4TakepEB3j_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B50_B4X_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6o_9EnumeratepEB3j_4fold9enumerateB22_uNCINvNvB3j_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4m_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB52_12control_flow11ControlFlowB4X_EEB27_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows ((), UniqueKeyState<(), CValidator, CValidator, ()>) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fda120",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone4H160INtB25_14UniqueKeyStateuB23_NtB25_7NoVoterNtB25_4TimeEEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4r_4TakepEB3z_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B5g_B5d_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6E_9EnumeratepEB3z_4fold9enumerateB22_uNCINvNvB3z_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4C_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB5i_12control_flow11ControlFlowB5d_EEB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (H160, UniqueKeyState<(), H160, NoVoter, Time>) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fdb420",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtB25_4book13BoleUserStateEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB41_4TakepEB39_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B4Q_B4N_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6e_9EnumeratepEB39_4fold9enumerateB22_uNCINvNvB39_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4c_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB4S_12control_flow11ControlFlowB4N_EEB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (User, BoleUserState) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fdb8a0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtNtCs[0-9A-Za-z]+_14exchange_clone11oracle_hip318ReferenceOracleKeyINtB25_19MedianStreamTrackerNtB27_2PxEEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4F_4TakepEB3N_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B5u_B5r_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6S_9EnumeratepEB3N_4fold9enumerateB22_uNCINvNvB3N_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4Q_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB5w_12control_flow11ControlFlowB5r_EEB27_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (ReferenceOracleKey, MedianStreamTracker<Px>) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fdc220",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone6TwapIdINtNtB25_4book11WaitingTwapNtB2J_10PerpMarketEEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4l_4TakepEB3t_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B5a_B57_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6y_9EnumeratepEB3t_4fold9enumerateB22_uNCINvNvB3t_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4w_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB5c_12control_flow11ControlFlowB57_EEB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (TwapId, WaitingTwap) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fdc5b0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtNtCs[0-9A-Za-z]+_14exchange_clone4exch9BoleTokenINtB25_6LegMapNtB25_17UserTokenLegStateEEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4p_4TakepEB3x_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B5e_B5b_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6C_9EnumeratepEB3x_4fold9enumerateB22_uNCINvNvB3x_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4A_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB5g_12control_flow11ControlFlowB5b_EEB27_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (BoleToken, LegMap<UserTokenLegState>) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fe02d0",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone4UserINtNtBb_6option6OptionNtNtB25_11oracle_hip313StarUserStateEEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4w_4TakepEB3E_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B5l_B5i_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6J_9EnumeratepEB3E_4fold9enumerateB22_uNCINvNvB3E_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4H_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB5n_12control_flow11ControlFlowB5i_EEB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (User, Option<StarUserState>) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fe1290",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone4TimeNtNtB25_6bridge10EthEventIdEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB40_4TakepEB38_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B4P_B4M_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6d_9EnumeratepEB38_4fold9enumerateB22_uNCINvNvB38_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4b_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB4R_12control_flow11ControlFlowB4M_EEB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (Time, EthEventId) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fe1c00",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone9ValidatorNtNtB25_7staking14ValidatorStateEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4a_4TakepEB3i_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B4Z_B4W_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6n_9EnumeratepEB3i_4fold9enumerateB22_uNCINvNvB3i_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4l_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB51_12control_flow11ControlFlowB4W_EEB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (Validator, ValidatorState) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x4fe2980",
+   "build": "main-u4",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone10CValidatorNtNtB25_4misc27PublisherVisorVersionReportEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4m_4TakepEB3u_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B5b_B58_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6z_9EnumeratepEB3u_4fold9enumerateB22_uNCINvNvB3u_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4x_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB5d_12control_flow11ControlFlowB58_EEB25_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "cloned ring iterator try_fold, rows (CValidator, PublisherVisorVersionReport) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x50f4170",
+   "build": "main-u4",
+   "symbol": "^_RINvYINtNtNtCs[0-9A-Za-z]+_4core5slice4iter4IterTNtNtCs[0-9A-Za-z]+_14exchange_clone4exch9BoleTokenNtBM_7ReserveEENtNtNtNtBa_4iter6traits8iterator8Iterator8try_folduQNCINvNtNtB1S_8adapters6cloned14clone_try_foldBJ_uINtNtNtBa_3ops12control_flow11ControlFlowINtNtB3u_9try_trait17NeverShortCircuituEENCINvNvXs_NtB2J_4takeINtB4T_4TakepEB1M_8try_fold5checkBJ_uB44_NCINvMs0_B47_B44_10wrap_mut_2uBJ_NCINvNvXs_NtB2J_9enumerateINtB6q_9EnumeratepEB1M_4fold9enumerateBJ_uNCINvNvB1M_8for_each4callTjBJ_ENCINvMs1_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB80_8VecDequeBJ_E10write_iterIB55_INtNtB2J_12by_ref_sized10ByRefSizedINtB2H_6ClonedINtNtB80_4iter4IterBJ_EEEEE0E0E0E0E0E0B3p_EBO_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "slice iterator try_fold of a ring clone, rows (BoleToken, Reserve) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x50f4580",
+   "build": "main-u4",
+   "symbol": "^_RINvYINtNtNtCs[0-9A-Za-z]+_4core5slice4iter4IterTNtNtCs[0-9A-Za-z]+_14exchange_clone5votes10TemplateIdNtNtBO_11oracle_hip38TemplateEENtNtNtNtBa_4iter6traits8iterator8Iterator8try_folduQNCINvNtNtB2b_8adapters6cloned14clone_try_foldBJ_uINtNtNtBa_3ops12control_flow11ControlFlowINtNtB3N_9try_trait17NeverShortCircuituEENCINvNvXs_NtB32_4takeINtB5c_4TakepEB25_8try_fold5checkBJ_uB4n_NCINvMs0_B4q_B4n_10wrap_mut_2uBJ_NCINvNvXs_NtB32_9enumerateINtB6J_9EnumeratepEB25_4fold9enumerateBJ_uNCINvNvB25_8for_each4callTjBJ_ENCINvMs1_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB8j_8VecDequeBJ_E10write_iterIB5o_INtNtB32_12by_ref_sized10ByRefSizedINtB30_6ClonedINtNtB8j_4iter4IterBJ_EEEEE0E0E0E0E0E0B3I_EBO_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "slice iterator try_fold of a ring clone, rows (TemplateId, Template) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x50f8a80",
+   "build": "main-u4",
+   "symbol": "^_RINvYINtNtNtCs[0-9A-Za-z]+_4core5slice4iter4IterTNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtBM_8trackers5VaultEENtNtNtNtBa_4iter6traits8iterator8Iterator8try_folduQNCINvNtNtB1P_8adapters6cloned14clone_try_foldBJ_uINtNtNtBa_3ops12control_flow11ControlFlowINtNtB3r_9try_trait17NeverShortCircuituEENCINvNvXs_NtB2G_4takeINtB4Q_4TakepEB1J_8try_fold5checkBJ_uB41_NCINvMs0_B44_B41_10wrap_mut_2uBJ_NCINvNvXs_NtB2G_9enumerateINtB6n_9EnumeratepEB1J_4fold9enumerateBJ_uNCINvNvB1J_8for_each4callTjBJ_ENCINvMs1_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB7X_8VecDequeBJ_E10write_iterIB52_INtNtB2G_12by_ref_sized10ByRefSizedINtB2E_6ClonedINtNtB7X_4iter4IterBJ_EEEEE0E0E0E0E0E0B3m_EBM_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "slice iterator try_fold of a ring clone, rows (User, Vault) [example type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_14exchange_clone5L1MapNtBJ_4UserNtNtBJ_8trackers14VaultUserStateEEBJ_(\\.llvm\\.\\d+)?$": "0x50f2380"
+   }
+  },
+  {
+   "address": "0x5205d50",
+   "build": "main-u4",
+   "symbol": "^_RNvXs6_NtCs[0-9A-Za-z]+_14exchange_clone8exchangeNtB5_13ActionTrackerNtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "ActionTracker::clone (derived; type and field names inferred)"
+  },
+  {
+   "address": "0x5211940",
+   "build": "main-u4",
+   "symbol": "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtB2a_4book13BoleUserStateNtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "BTreeMap::clone::clone_subtree, rows (User, BoleUserState) [example type arguments]",
+   "dependency": "rust-alloc",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_14exchange_clone4book13BoleUserStateEBK_(\\.llvm\\.\\d+)?$": [
+     "0x4c32a80",
+     "0x51c3ea0"
+    ]
+   }
+  },
+  {
+   "address": "0x521ff50",
+   "build": "main-u4",
+   "symbol": "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone6TwapIdINtNtB2a_4book11WaitingTwapNtB2O_10PerpMarketENtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "BTreeMap::clone::clone_subtree, rows (TwapId, WaitingTwap) [example type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x5233ae0",
+   "build": "main-u4",
+   "symbol": "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtCs[0-9A-Za-z]+_14exchange_clone6TwapIdINtNtB2a_4book9TwapStateNtB2O_10PerpMarketENtNtBe_5alloc6GlobalEB2a_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "BTreeMap::clone::clone_subtree, rows (TwapId, TwapState) [example type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x5234050",
+   "build": "main-u4",
+   "symbol": "^_RINvNvXs0_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCs[0-9A-Za-z]+_4core5clone5Clone5clone13clone_subtreeNtNtCs[0-9A-Za-z]+_14exchange_clone4exch9BoleTokenNtB2a_7ReserveNtNtBe_5alloc6GlobalEB2c_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "BTreeMap::clone::clone_subtree, rows (BoleToken, Reserve) [example type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x561c990",
+   "build": "main-u4",
+   "symbol": "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5implsQNCINvNtNtNtBb_4iter8adapters3map8map_foldRTNtNtCs[0-9A-Za-z]+_14exchange_clone4exch9BoleTokenNtB1x_7ReserveEB1u_uNvYB1u_NtNtBb_5clone5Clone5cloneNCINvNvXs_NtBV_9enumerateINtB3i_9EnumeratepENtNtNtBX_6traits8iterator8Iterator4fold9enumerateB1u_uNCINvNvB3Q_8for_each4callTjB1u_ENCINvMs1_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB5n_8VecDequeB1u_E10write_iterINtNtBV_6cloned6ClonedINtNtB5n_4iter4IterB1u_EEE0E0E0E0INtB7_5FnMutTuB1t_EE8call_mutB1z_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "row clone closure of a ring clone, rows (BoleToken, Reserve) [example type arguments]",
+   "dependency": "rust-core"
+  },
+  {
+   "address": "0x561de40",
+   "build": "main-u8",
+   "symbol": "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5implsQNCINvNtNtNtBb_4iter8adapters3map8map_foldRTNtCs[0-9A-Za-z]+_14exchange_clone4UserNtNtB1x_8trackers5VaultEB1u_uNvYB1u_NtNtBb_5clone5Clone5cloneNCINvNvXs_NtBV_9enumerateINtB3f_9EnumeratepENtNtNtBX_6traits8iterator8Iterator4fold9enumerateB1u_uNCINvNvB3N_8for_each4callTjB1u_ENCINvMs1_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB5k_8VecDequeB1u_E10write_iterINtNtBV_6cloned6ClonedINtNtB5k_4iter4IterB1u_EEE0E0E0E0INtB7_5FnMutTuB1t_EE8call_mutB1x_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "row clone closure of a ring clone, rows (User, Vault) [example type arguments]",
+   "dependency": "rust-core",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtCs[0-9A-Za-z]+_14exchange_clone5L1MapNtBJ_4UserNtNtBJ_8trackers14VaultUserStateEEBJ_(\\.llvm\\.\\d+)?$": "0x56422a0"
+   }
+  },
+  {
+   "address": "0x561e320",
+   "build": "main-u8",
+   "symbol": "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core3ops8function5implsQNCINvNtNtNtBb_4iter8adapters3map8map_foldRTNtNtCs[0-9A-Za-z]+_14exchange_clone4exch4PerpNtB1x_10AnnotationEB1u_uNvYB1u_NtNtBb_5clone5Clone5cloneNCINvNvXs_NtBV_9enumerateINtB3h_9EnumeratepENtNtNtBX_6traits8iterator8Iterator4fold9enumerateB1u_uNCINvNvB3P_8for_each4callTjB1u_ENCINvMs1_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB5m_8VecDequeB1u_E10write_iterINtNtBV_6cloned6ClonedINtNtB5m_4iter4IterB1u_EEE0E0E0E0INtB7_5FnMutTuB1t_EE8call_mutB1z_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "row clone closure of a ring clone, rows (Perp, Annotation) [example type arguments]",
+   "dependency": "rust-core"
+  }
+ ]
+}

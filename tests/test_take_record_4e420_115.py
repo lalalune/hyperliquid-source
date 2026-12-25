@@ -8,6 +8,8 @@ call ranges and cold fragment are checked in slot-reload/replay.py.
 """
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -511,6 +513,77 @@ def test_pointer_spellings_refused():
     print("ok: bool/float/subclass pointer spellings refused")
 
 
+def test_decimal_fraction_pointer_spellings_refuse():
+    # Decimal/Fraction register as numbers.Number and compare
+    # equal to the null qword, but are not that pointer: a
+    # Decimal(0)/Fraction(0) slot used to take the live path
+    # (fill, destroy, sized delete) instead of refusing like
+    # 0.0 before the acquire.
+    for bad in (Decimal(0), Fraction(0), Decimal(0x1000),
+                Fraction(0x1000)):
+        source, calls, hooks = harness(bad)
+        out = Record(value=7, flags=8, pointer="pre-init")
+        try:
+            run(out, source, *hooks)
+        except ModelError:
+            pass
+        else:
+            raise AssertionError("bad slot spelling accepted: %r" % (bad,))
+        assert calls == [], calls
+        assert (out.value, out.flags, out.pointer) == (7, 8, "pre-init")
+        for dest, src in (
+                (Record(1, 1, pointer=bad), Record(2, 2, pointer="new")),
+                (Record(1, 1, pointer=None), Record(2, 2, pointer=bad))):
+            deleted = []
+            try:
+                move_assign(dest, src, deleted.append)
+            except ModelError:
+                pass
+            else:
+                raise AssertionError(
+                    "bad record pointer accepted: %r" % (bad,))
+            assert deleted == []
+            assert (dest.value, dest.flags) == (1, 1)
+            assert (src.value, src.flags) == (2, 2)
+    # Controls: exact int/str/object pointer spellings still run.
+    source, calls, hooks = harness(0x1000)
+    out = Record()
+    run(out, source, *hooks)
+    assert out.pointer == "data"
+    assert ("destroy", 0x1000) in calls
+    print("ok: Decimal/Fraction pointer spellings refused")
+
+
+
+def test_protected_calls_base_exception_unwind():
+    # The landing pad runs on BaseException unwinds too: a
+    # live out pointer is deleted, the guard released, and
+    # the identical exception resumes, on both arms.
+    for slot in ("initial", None):
+        for failure in (KeyboardInterrupt(), SystemExit(3)):
+            source, calls, hooks = harness(slot)
+            out = Record(7, 8, "pre-init")
+
+            def fail(temp, *args, failure=failure):
+                calls.append(("callee", args))
+                out.pointer = "live"
+                raise failure
+
+            acquire, release, _, destroy, delete, _, free = hooks
+            try:
+                run(out, source, acquire, release, fail, destroy,
+                    delete, fail, free)
+            except BaseException as caught:
+                assert caught is failure
+            else:
+                raise AssertionError("base exception was swallowed")
+            args = (slot,) if slot else (
+                REPORT_CODE, REPORT_MESSAGE, REPORT_DETAIL)
+            assert calls == [("acquire", "G"), ("callee", args),
+                             ("delete_array", "live"),
+                             ("release", "G")]
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -526,9 +599,11 @@ def main():
     test_post_fill_pointer_and_delete_order()
     test_report_skips_reload()
     test_protected_calls_unwind()
+    test_protected_calls_base_exception_unwind()
     test_acquire_has_no_cleanup()
     test_exact_shapes_and_callees()
     test_pointer_spellings_refused()
+    test_decimal_fraction_pointer_spellings_refuse()
     print("ALL MODEL TESTS PASSED")
 
 

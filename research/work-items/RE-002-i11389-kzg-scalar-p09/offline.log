@@ -1,0 +1,24 @@
+$ git rev-parse HEAD
+c7b58eb246dfbf3270e2deeeaed2702b95db2a2e
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 3550 distinct bodies 1 raw-equal bytes 3408
+operands {'got': 43, 'bytes': 3, 'callee': 1, 'plt': 1}
+compared callees with equal code 1 with other code 0
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 48}
+$ python3 rebuild.py --build $TMPDIR/kb3
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 3550 distinct bodies 1 raw-equal bytes 3408
+operands {'got': 43, 'bytes': 3, 'callee': 1, 'plt': 1}
+compared callees with equal code 1 with other code 0
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 48}
+$ python3 control.py $TMPDIR/kc2
+targets refused by the operand check: []
+reasons: {}
+cgu16 equal targets 2 of 2 compiled [('<revm_precompile::interface::DefaultCrypto as revm_precompile::interface::Crypto>::verify_kzg_proof', 3550), ('revm_precompile::kzg_point_evaluation::blst::read_scalar_canonical', 259)]
+targets refused by the operand check: []
+reasons: {}
+zero192 equal targets 0 of 2 compiled [('<revm_precompile::interface::DefaultCrypto as revm_precompile::interface::Crypto>::verify_kzg_proof', 3852), ('revm_precompile::kzg_point_evaluation::blst::read_scalar_canonical', 259)]

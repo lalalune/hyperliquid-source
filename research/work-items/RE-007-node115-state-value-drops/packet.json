@@ -1,0 +1,51 @@
+{
+ "id_prefix": "node115-state-value-drops-",
+ "shard": "research/byte-windows/dep-rust-core-state-value-drops.json",
+ "source_kind": "Rust drop glue and map builder code of layout-equivalent probe types, rustc 1.95.0",
+ "min_bytes": 10,
+ "symbol": "",
+ "any_registered_callee": true,
+ "label": "%(instance)s (%(start)s)",
+ "targets": {
+  "0x5954ff0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0xe8-byte value at +0x60 of the clearinghouse element: an IndexMap, two B-trees, a ring-or-B-tree map and a nested value (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x5b1bb70": {
+   "instance": "core (rustc 1.95.0) drop_in_place of the 0x130-byte two-variant value of the clearinghouse element, copy that calls the box drop (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x266cb20": {
+   "instance": "alloc (rustc 1.95.0) DedupSortedIter::next over owned rows with a (u64, 20-byte) key and a pair of maps in the value (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  "0x4d5db60": {
+   "instance": "alloc (rustc 1.95.0) DedupSortedIter::next over owned rows with a (u64, 20-byte) key and a pair of maps in the value (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-alloc"
+  },
+  "0x59599d0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of an order-state value: two ring-or-B-tree maps in an array, two nested values, a vector of 0x110-byte options and a map (layout stand-ins)",
+   "component": "risk",
+   "dependency": "rust-core"
+  },
+  "0x29ee570": {
+   "instance": "core (rustc 1.95.0) drop_in_place of an information value: five vectors, a ring-or-B-tree map, a B-tree and two nested values (layout stand-ins)",
+   "component": "foundation",
+   "dependency": "rust-core"
+  },
+  "0x242c100": {
+   "instance": "core (rustc 1.95.0) drop_in_place of an order-book value: a B-tree, an optional B-tree, three vectors (elements of 0x278 bytes) and a map of vectors (layout stand-ins)",
+   "component": "orderbook",
+   "dependency": "rust-core"
+  },
+  "0x242e2e0": {
+   "instance": "core (rustc 1.95.0) drop_in_place of an order-book value: a B-tree, an optional B-tree, three vectors (elements of 0x288 bytes) and a map of vectors (layout stand-ins)",
+   "component": "orderbook",
+   "dependency": "rust-core"
+  }
+ }
+}

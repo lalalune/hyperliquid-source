@@ -1,0 +1,14 @@
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Wrong writer, same 274 bytes, rejected at +94 (27 vs 11)
+0x25dad80 0xd2b618 792 / 835 raw, 791 fixed, 11 fields, CFI equal (candidate)
+0x231e050 do_reserve_and_handle local 142 target 142
+0x2762e40 Trigger$GT$9serialize local 972 target 889
+0x25da5c0 0xd2b598 815 / 863 raw, 815 fixed, 12 fields, CFI equal (prior)
+0x231e050 do_reserve_and_handle local 142 target 142
+0x25db0d0 0xd2b654 240 / 274 raw, 238 fixed, 9 fields, CFI equal (candidate)
+0x2278880 serialize_struct_variant local 242 target 195
+0x227bbb0 serialize_newtype_variant local 160 target 143
+0x25e8750 write_str local 539 target 1184
+0x25da920 0xd2b5c4 135 / 165 raw, 129 fixed, 9 fields, CFI equal (prior)
+0x25e8750 write_str local 539 target 1184
+Both t field tails, Tif edges, five-case tables, literals, bit flips and extent controls passed.

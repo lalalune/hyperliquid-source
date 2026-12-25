@@ -101,7 +101,9 @@ class ExactTypeControls(unittest.TestCase):
             pass
         class Frozen(frozenset):
             pass
-        self.assertEqual(packet.rip_target(b'\x48\x8d\x05\x01\x00\x00\x00', 0, b'\x48\x8d\x05', 7), 8)
+        # read_va resolves a virtual address in an ELF image.
+        self.assertEqual(packet.rip_target(packet.TARGET.read_bytes(), 0x5a6ce51,
+                                           b'\x48\x8d\x3d', 7), 0x93afe8)
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
         from pathlib import Path as _P
         class _SubPath(_P):
@@ -119,6 +121,43 @@ class ExactTypeControls(unittest.TestCase):
                          (packet.generate, (), {'output': _SubPath('y')})):
             with self.assertRaisesRegex(ValueError, 'exact'):
                 fn(*args, **kw)
+
+
+class HardforkHashesReceiverRenderExactTest(unittest.TestCase):
+    def test_render_requires_exact_nested_evidence(self):
+        # Only the top-level dict was exact-checked: fabricated
+        # nested values rendered as if they were bind evidence.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        for bad in ({'a': 1.5}, {'a': (1,)}, {1: 'a'},
+                    {'a': b'x'}, {'a': float('nan')}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('struct', lambda: packet.rip_target(b'\x00' * 8, 0, b'', 4)), ('json', lambda: packet.render({'a': 1})), ('FIXED', lambda: packet.bind(b'', [])), ('re', lambda: packet.block_frees(b'', [])), ('PUSH_SITES', lambda: packet.bind(b'', []))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)
 
 if __name__ == '__main__':
     unittest.main()

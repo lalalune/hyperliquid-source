@@ -1,0 +1,272 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Cembed-bitcode=yes",
+    "--out-dir=out",
+    "-Ccodegen-units=4",
+    "-Clto=thin",
+    "--crate-type=bin",
+    "--crate-name=main",
+    "-Csave-temps",
+    "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+    "main.rs"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "main.rs": "ec0e9fcddb40bfd69d2cedceda625685b38b13a1f340c145d8ef5aa55f8ff0fc"
+ },
+ "got": {
+  "0x64dfdb8": "0x5ce86d0",
+  "0x64dfdc8": "0x5ce8da0",
+  "0x64df4a0": "0x635de30",
+  "0x64df4c0": "0x1680cab"
+ },
+ "direct_callers": [
+  "0x5a49f50",
+  "0x5a4a0c7",
+  "0x5a4a127",
+  "0x5a839ed",
+  "0x5a84455",
+  "0x5a89ab9",
+  "0x5a8a0a1"
+ ],
+ "control": {
+  "edit": [
+   "main.rs",
+   "*self.0.add(0x19a) = 0",
+   "*self.0.add(0x19c) = 0"
+  ],
+  "mutated_size": 340,
+  "target_size": 340
+ },
+ "records": [
+  {
+   "start": 94618624,
+   "end": 94618964,
+   "role": "drop_in_place of an async block (state +0x198): state 0 drops the Vec<Split> upvar at +0; state 3 drops the nested Arc enum (+0x118/+0x120) and value +0x128 when +0x190 and +0x188 are 3, then the Vec at +0x48, clearing flags +0x19a, +0x199, +0x19b",
+   "symbol": "drop_5a3c400",
+   "source_body_sha256": "9a814803bd306c128046a7cb92cce15854115983f7196f9a586d04190f459a20",
+   "target_body_sha256": "dd9e49cb938c1404fccd1e86541777b95ed62ff50f9a2b84450c336441a0a515",
+   "prediction_sha256": "dd9e49cb938c1404fccd1e86541777b95ed62ff50f9a2b84450c336441a0a515",
+   "comparison": {
+    "bytes": 340,
+    "raw_equal_bytes": 297,
+    "relocation_bytes": 60,
+    "non_relocation_bytes": 280,
+    "equal_non_relocation_bytes": 280,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     73,
+     74,
+     75,
+     83,
+     85,
+     112,
+     113,
+     114,
+     127,
+     128,
+     129,
+     139,
+     140,
+     141,
+     158,
+     160,
+     182,
+     183,
+     184,
+     217,
+     218,
+     219,
+     225,
+     226,
+     227,
+     244,
+     245,
+     246,
+     252,
+     253,
+     254,
+     279,
+     280,
+     281,
+     301,
+     302,
+     303,
+     328,
+     329,
+     330,
+     336,
+     337,
+     338
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 73,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 83,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 112,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 127,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 139,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 158,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 182,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 217,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 225,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 244,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 252,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 279,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 301,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 328,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 336,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "arc_drop_slow_b",
+     "destination": 105774536
+    },
+    {
+     "role": "drop_5b4c550",
+     "destination": 95733072
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "arc_drop_slow_a",
+     "destination": 105774520
+    },
+    {
+     "role": "drop_5a52490",
+     "destination": 94708880
+    },
+    {
+     "role": "drop_5b4c550",
+     "destination": 95733072
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "drop_5a52490",
+     "destination": 94708880
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "drop_5a4d1a0",
+     "destination": 94687648
+    },
+    {
+     "role": "panic_in_cleanup",
+     "destination": 105772224
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}

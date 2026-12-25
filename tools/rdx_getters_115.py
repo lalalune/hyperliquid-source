@@ -35,11 +35,14 @@ MASK32 = (1 << 32) - 1
 
 def _exact(value, name="field"):
     if type(value) is not int:
-        raise ValueError("%s is not an exact integer: %r" % (name, value))
+        # Static refusal: %r on the rejected value invoked its
+        # __repr__, so a raising repr replaced this ValueError
+        # with its own exception on the refusal path itself.
+        raise ValueError("%s is not an exact integer" % name)
     return value
 
 
-def _exact_dict(value, name):
+def _exact_dict(value, name, allowed):
     # State shapes are plain dicts: a dict subclass can lie
     # through __getitem__ about the slot the leaf loads, and a
     # str-subclass key can lie through __hash__/__eq__ to spell
@@ -49,6 +52,10 @@ def _exact_dict(value, name):
     for key in value:
         if type(key) is not str:
             raise ValueError("%s keys must be exact strings" % name)
+        # An undocumented extra key hides beside the shape the
+        # packet pins, so the record is not the documented one.
+        if key not in allowed:
+            raise ValueError("%s carries undocumented keys" % name)
     return value
 
 
@@ -72,8 +79,9 @@ def leaf550(obj):
     The load at 0x5e4b558 is a qword ``mov 0xe0(%rax),%rax``, so the
     returned value is read at qword width.
     """
-    _exact_dict(obj, "obj")
-    return _exact(_exact_dict(obj["slot68"], "slot68")["field_e0"],
+    _exact_dict(obj, "obj", {"slot68"})
+    return _exact(_exact_dict(obj["slot68"], "slot68",
+                              {"field_e0"})["field_e0"],
                   "field_e0") & MASK64
 
 
@@ -84,13 +92,13 @@ def leaf560(obj, refresh):
     by contract, return ignored), then returns MASK64 (signed -1)
     for the empty list or the first node's payload otherwise.
     """
-    _exact_dict(obj, "obj")
+    _exact_dict(obj, "obj", {"head_first"})
     # The pre-refresh head is validated (existence and shape)
     # before refresh runs, so a malformed record cannot run
     # the callee and only then refuse.
     first = obj["head_first"]
     if first is not None:
-        _exact_dict(first, "head_first")
+        _exact_dict(first, "head_first", {"payload"})
     if not callable(refresh):
         raise ValueError("refresh must be callable")
     refresh(obj)
@@ -101,7 +109,7 @@ def leaf560(obj, refresh):
     first = obj["head_first"]
     if first is None:
         return MASK64
-    _exact_dict(first, "head_first")
+    _exact_dict(first, "head_first", {"payload"})
     # mov 0x10(%rax),%rax at 0x5e4b583: payload is a qword load.
     return _exact(first["payload"], "payload") & MASK64
 
@@ -135,7 +143,7 @@ def getter_d(outer, out, obj, refresh):
 def getter_e(outer, out, obj):
     """Getter 0x5eeb700: *out = ptr if count > 0 else 0; return 1."""
     _exact_out(out)
-    _exact_dict(obj, "obj")
+    _exact_dict(obj, "obj", {"count", "ptr"})
     count = _to_signed32(obj["count"])
     # mov 0x1128(%rdx),%rax / mov %rax,(%rsi): ptr moves as a qword.
     # ptr is only read on the positive arm.

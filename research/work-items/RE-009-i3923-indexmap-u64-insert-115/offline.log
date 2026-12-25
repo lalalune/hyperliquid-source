@@ -1,0 +1,11 @@
+$ python3 -B research/work-items/RE-009-i3923-indexmap-u64-insert-115/verify.py --rebuild --self-test
+rebuild: 1 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2a8d340
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2a8d350
+control rejected: dropped relocation: bytes or extent differ at 0x2a8d340
+control rejected: wrong callee: destination at 0x2a8d363
+control rejected: duplicate window: duplicate window
+indexmap: 1 windows, 54 bytes, 50 raw-equal, 0 differences outside relocation fields
+calls: 1, of which 0 reach a callee this build also reproduces
+callees not reproduced here: 0x26edfe0/924

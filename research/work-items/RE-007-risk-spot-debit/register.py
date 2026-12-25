@@ -1,4 +1,4 @@
-"""Register the debit extent mismatch and the complete tracker separately."""
+"""Register the complete debit and the complete tracker."""
 import hashlib
 import json
 from pathlib import Path
@@ -8,20 +8,22 @@ sys.path.insert(0, "tools")
 import vaults_registry_i3925 as registry
 
 p = Path(__file__).resolve().parent.relative_to(Path.cwd().resolve())
-r = json.loads((p/"records.json").read_text())
+doc = json.loads((p/"records.json").read_text())
+r = doc["records"][0]
 window = {
     "id": "node115-risk-spot-debit-5aefb10",
-    "component": "risk", "target": "node115", "comparison_mode": "extent-mismatch",
+    "component": "risk", "target": "node115",
     "start": r["start"], "end": r["end"],
     "label": "Spot debit, two recipient credits and residual pool (0x5aefb10)",
     "target_body_sha256": r["target_body_sha256"],
     "source_kind": "first-party clean-room rebuild",
-    "boundary_basis": "Complete .eh_frame FDE and whole rustc 1.95.0 split STT_FUNC, unequal extents",
+    "boundary_basis": "Complete .eh_frame FDE and whole rustc 1.95.0 split STT_FUNC, equal outside 35 RELA fields",
     "evidence": str(p/"records.json"),
     "source": {"path": str(p/"bodies.bin"), "encoding": "binary", "offset": 0,
-               "length": r["source_length"], "body_sha256": r["source_body_sha256"]},
+               "length": r["size"], "body_sha256": r["source_body_sha256"]},
+    "relocations": {"path": str(p/"records.json"), "pointer": ["records", 0, "relocations"]},
 }
-tr = r["tracker"]
+tr = doc["tracker"]
 windows = [window, {
     "id": "node115-risk-spot-tracker-3c003c0",
     "component": "risk", "target": "node115",
@@ -38,7 +40,7 @@ windows = [window, {
 for w in registry.load()["windows"]:
     for candidate in windows:
         if (w["target"] == "node115" and w["start"] < candidate["end"]
-                and candidate["start"] < w["end"] and w != candidate):
+                and candidate["start"] < w["end"] and w["id"] != candidate["id"]):
             raise ValueError(w["id"])
 hashes = {str(p/n): hashlib.sha256((p/n).read_bytes()).hexdigest()
           for n in ("records.json", "bodies.bin", "tracker.bin")}

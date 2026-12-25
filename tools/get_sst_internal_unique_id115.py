@@ -79,6 +79,12 @@ import random
 import struct
 from pathlib import Path
 
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
 M64 = (1 << 64) - 1
 M32 = (1 << 32) - 1
 MASK62 = (1 << 62) - 1
@@ -163,6 +169,7 @@ def _exact_qword(value, name):
     # True aliased file number 1, a float crashed raw on the mask,
     # and an int subclass could spell a different qword through
     # __and__ than its face value.
+    _require_fields('M64')
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value & M64
@@ -178,35 +185,43 @@ def _exact_bool(value, name):
 
 
 def _u64(buf, off):
+    _require_fields('struct')
     return struct.unpack_from("<Q", buf, off)[0]
 
 
 def _u32(buf, off):
+    _require_fields('struct')
     return struct.unpack_from("<I", buf, off)[0]
 
 
 def _bswap64(x):
+    _require_fields('struct')
     return struct.unpack("<Q", struct.pack(">Q", x))[0]
 
 
 def _bswap32(x):
+    _require_fields('M32', 'struct')
     return struct.unpack("<I", struct.pack(">I", x & M32))[0]
 
 
 def _rotl32(x, r):
+    _require_fields('M32')
     return ((x << r) | (x >> (32 - r))) & M32
 
 
 def _swap32(x):
+    _require_fields('_bswap32')
     return _bswap32(x)
 
 
 def _mul128_fold64(a, b):
+    _require_fields('M64')
     p = a * b
     return (p & M64) ^ (p >> 64)
 
 
 def _xxh3_avalanche(h):
+    _require_fields('M64', 'PRIME64_3')
     h &= M64
     h ^= h >> 37
     h = (h * PRIME64_3) & M64
@@ -215,6 +230,7 @@ def _xxh3_avalanche(h):
 
 
 def _rrmxmx(h):
+    _require_fields('M64', 'PRIME_MX1', 'PRIME_MX2')
     h &= M64
     h ^= h >> 33
     h = (h * PRIME_MX1) & M64
@@ -225,6 +241,7 @@ def _rrmxmx(h):
 
 
 def _xorshift(h, r):
+    _require_fields('M64')
     return (h ^ (h >> r)) & M64
 
 
@@ -236,6 +253,7 @@ def _xorshift(h, r):
 # from the published xxh3.h formulas.
 
 def _mix16b(data, data_off, secret, sec_off, seed):
+    _require_fields('M64', '_mul128_fold64', '_u64')
     lo = _u64(data, data_off) ^ ((_u64(secret, sec_off) + seed) & M64)
     hi = _u64(data, data_off + 8) ^ ((_u64(secret, sec_off + 8) - seed) & M64)
     return _mul128_fold64(lo, hi)
@@ -243,6 +261,7 @@ def _mix16b(data, data_off, secret, sec_off, seed):
 
 def _xxh3_128(data, seed, secret=KSECRET):
     """ROCKSDB_XXH3_128bits / _withSeed for len <= 128 (seed 0 / seed)."""
+    _require_fields('M32', 'M64', 'PRIME64_1', 'PRIME64_2', 'PRIME64_4', 'PRIME_MX2B', '_bswap32', '_bswap64', '_mix16b', '_rotl32', '_rrmxmx', '_swap32', '_u32', '_u64', '_xorshift', '_xxh3_avalanche')
     n = len(data)
     seed &= M64
     if n > 128:
@@ -324,21 +343,25 @@ def _xxh3_128(data, seed, secret=KSECRET):
 
 def xxh3_128bits(data):
     """ROCKSDB_XXH3_128bits(data, len), len <= 128. Returns (low64, high64)."""
+    _require_fields('_xxh3_128')
     return _xxh3_128(data, 0)
 
 
 def xxh3_128bits_with_seed(data, seed):
     """ROCKSDB_XXH3_128bits_withSeed(data, len, seed), len <= 128."""
+    _require_fields('_xxh3_128')
     return _xxh3_128(data, seed)
 
 
 def _ref_mix16b(data, off, secret, sec_off, seed):
+    _require_fields('M64', '_mul128_fold64', '_u64')
     lo = _u64(data, off) ^ ((_u64(secret, sec_off) + seed) & M64)
     hi = _u64(data, off + 8) ^ ((_u64(secret, sec_off + 8) - seed) & M64)
     return _mul128_fold64(lo, hi)
 
 
 def _ref_len_17to128_128b(data, secret, seed):
+    _require_fields('M64', 'PRIME64_1', 'PRIME64_2', 'PRIME64_4', '_ref_mix16b', '_u64', '_xxh3_avalanche')
     n = len(data)
     acc = (n * PRIME64_1) & M64
     acc2 = 0
@@ -364,6 +387,7 @@ def _ref_len_17to128_128b(data, secret, seed):
 
 def _ref_len_0to128(data, secret, seed):
     """Independent reference for the 128-bit one-shots, from xxh3.h."""
+    _require_fields('M32', 'M64', 'PRIME64_1', 'PRIME64_2', 'PRIME_MX2B', '_bswap32', '_bswap64', '_ref_len_17to128_128b', '_rotl32', '_rrmxmx', '_swap32', '_u32', '_u64', '_xorshift', '_xxh3_avalanche')
     n = len(data)
     seed &= M64
     if n == 0:
@@ -410,10 +434,12 @@ def _ref_len_0to128(data, secret, seed):
 
 
 def ref_128bits(data):
+    _require_fields('KSECRET', '_ref_len_0to128')
     return _ref_len_0to128(data, KSECRET, 0)
 
 
 def ref_128bits_with_seed(data, seed):
+    _require_fields('KSECRET', '_ref_len_0to128')
     return _ref_len_0to128(data, KSECRET, seed)
 
 # --- DecodeSessionId: transliteration of 0x61af500..0x61affaf. ---
@@ -446,6 +472,7 @@ def decode_session_id(data):
     the two words are None and the message is the .rodata text the
     binary builds; the Status code is always 3 (kNotSupported).
     """
+    _require_fields('DECODE_ERRORS', 'M64', 'MASK62', '_digit_value', '_exact_bytes')
     data = _exact_bytes(data, "db_session_id")
     n = len(data)
     if n == 0:
@@ -482,6 +509,7 @@ def decode_session_id_model(data):
     int(s, 36) conversion cannot accept anything the binary would
     reject (Python's int() would also take signs and whitespace).
     """
+    _require_fields('DECODE_ERRORS', 'M64', 'MASK62', '_digit_value', '_exact_bytes')
     data = _exact_bytes(data, "db_session_id")
     n = len(data)
     if n == 0:
@@ -514,6 +542,7 @@ def hash2x64(data, seed=None):
     Unseeded runs with seed 0. Lengths above 128 are out of scope
     (the one-shot delegates to the len_129to240 / hashLong helpers).
     """
+    _require_fields('_exact_bytes', '_exact_qword', 'xxh3_128bits', 'xxh3_128bits_with_seed')
     data = _exact_bytes(data, "data")
     if seed is None:
         low, high = xxh3_128bits(data)
@@ -525,6 +554,7 @@ def hash2x64(data, seed=None):
 
 def hash2x64_model(data, seed=None):
     """Independent model of the Hash2x64 wrappers."""
+    _require_fields('_exact_bytes', '_exact_qword', 'ref_128bits', 'ref_128bits_with_seed')
     data = _exact_bytes(data, "data")
     if seed is None:
         low, high = ref_128bits(data)
@@ -567,6 +597,7 @@ def get_sst_internal_unique_id(db_id, db_session_id, file_number,
     third word in that case. out0/out1 are None on error: the binary
     returns before writing anything to the out buffer.
     """
+    _require_fields('GET_SST_ERRORS', 'M64', 'STATUS_NOT_SUPPORTED', 'STATUS_OK', '_exact_bool', '_exact_bytes', '_exact_qword', 'decode_session_id', 'hash2x64')
     db_id = _exact_bytes(db_id, "db_id")
     db_session_id = _exact_bytes(db_session_id, "db_session_id")
     file_number = _exact_qword(file_number, "file_number")
@@ -614,6 +645,7 @@ def get_sst_internal_unique_id_model(db_id, db_session_id, file_number,
     Same branch structure, written against the model helpers so a
     misread of one register flow shows up as a mismatch.
     """
+    _require_fields('GET_SST_ERRORS', 'M64', 'STATUS_NOT_SUPPORTED', 'STATUS_OK', '_exact_bool', '_exact_bytes', '_exact_qword', 'decode_session_id_model', 'hash2x64_model')
     db_id = _exact_bytes(db_id, "db_id")
     db_session_id = _exact_bytes(db_session_id, "db_session_id")
     file_number = _exact_qword(file_number, "file_number")
@@ -656,6 +688,7 @@ def get_sst_internal_unique_id_model(db_id, db_session_id, file_number,
 # --- Binary grounding. ---
 
 def _read_binary(binary_path):
+    _require_fields('ARTIFACT_SHA256', 'Path', 'hashlib')
     blob = Path(binary_path).read_bytes()
     if hashlib.sha256(blob).hexdigest() != ARTIFACT_SHA256:
         raise ValueError("binary digest mismatch: %s" % binary_path)
@@ -664,6 +697,7 @@ def _read_binary(binary_path):
 
 def verify_binary(binary_path):
     """Hash the bound bodies and byte-compare the default secret."""
+    _require_fields('FUNCTIONS', 'KSECRET', 'KSECRET_VA', '_read_binary', 'hashlib')
     blob = _read_binary(binary_path)
     for name, start, end, target in FUNCTIONS:
         body = blob[start - 0x1000:end - 0x1000]
@@ -678,6 +712,7 @@ def verify_binary(binary_path):
 
 def census_targets():
     """Map start address -> census target_body_sha256."""
+    _require_fields('CENSUS_PATH', 'Path', 'json')
     root = Path(__file__).resolve().parents[1]
     census = json.loads((root / CENSUS_PATH).read_text())
     return {r["start"]: r["target_body_sha256"] for r in census["records"]}
@@ -689,10 +724,12 @@ BASE36 = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 def _rng():
+    _require_fields('random')
     return random.Random(0x61AFFE0)
 
 
 def _rand_base36(rng, length):
+    _require_fields('BASE36')
     return bytes(rng.choice(BASE36) for _ in range(length))
 
 
@@ -710,6 +747,7 @@ def generate_cases():
     get_sst: 1,200 end-to-end cases over realistic and boundary
     inputs in both strict and lenient mode, both flag values.
     """
+    _require_fields('PRIME64_1', 'STATUS_NOT_SUPPORTED', 'STATUS_OK', '_rand_base36', '_rand_bytes', '_rng', 'decode_session_id', 'get_sst_internal_unique_id', 'hash2x64')
     rng = _rng()
     cases = []
 
@@ -846,6 +884,7 @@ def generate_cases():
 
 def verify(binary_path):
     """Ground the binary, then re-run all cases against the models."""
+    _require_fields('STATUS_NOT_SUPPORTED', 'STATUS_OK', 'decode_session_id', 'decode_session_id_model', 'generate_cases', 'get_sst_internal_unique_id', 'get_sst_internal_unique_id_model', 'hash2x64', 'hash2x64_model', 'verify_binary', 'xxh3_128bits')
     verify_binary(binary_path)
     cases = generate_cases()
     mismatches = 0

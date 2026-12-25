@@ -60,3 +60,7 @@ $ python3 research/work-items/RE-005-node115-serialization-abci-greeting-decode-
 0x450980 u32 words: (0, 0, 0, 5, 4244438264, 4244438268)
 0x935bfc jump table i32: (82755360, 82755472, 82755463, 82755454, 82755673, 82755676) -> targets ['0x5821b1c', '0x5821b8c', '0x5821b83', '0x5821b7a', '0x5821c55', '0x5821c58']
 exit 0
+
+$ python3 -B research/work-items/RE-005-node115-serialization-abci-greeting-decode-from-slice/rebuild.py --rebuild   (2026-12-19: rebuild comparison ignores registered_at_destination ids, as --check already did)
+  reloc +1155 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> node field points at 0x64df4c0
+REBUILD OK: 0x5821aa0..0x5821f27 1159 B, 1080 raw-equal, 1067/1067 non-relocation bytes equal, 23 relocations (92 B)

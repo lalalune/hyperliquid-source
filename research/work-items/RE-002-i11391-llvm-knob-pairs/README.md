@@ -7,11 +7,11 @@
 - Source commit / reference commit: the project-authored (MIT) `RE-002-node115-deps-wave-requests`
   probe and its `Cargo.lock`, vendored crates from `src/*/vendor` only. Base `origin/main` at the
   `base_commit` of `knob-census.json`. Nothing was downloaded; nothing was executed.
-- Claim status: observation (50 controlled offline builds, two independent sets of 25, compared with
+- Claim status: observation (60 controlled offline builds, two independent sets of 30, compared with
   #115 under relocation masks) and the scoped inferences stated below. No byte window, coverage or
   progress gate is added.
 - Scope included: the five LLVM options that #115 harness packets pass with `-C llvm-args`
-  most often, given to every crate, to the final crate only, or to one non-final crate through a
+  most often, plus five of the next most frequent ones, given to every crate, to the final crate only, or to one non-final crate through a
   `RUSTC_WRAPPER`. Scope excluded: other LLVM options and PGO.
 
 ## Question
@@ -30,7 +30,7 @@ stable way to pass a flag to one crate), or for one other crate through a rustc 
 ## Method
 
 `knob_build.sh` builds the requests probe at the inferred #115 profile: opt-level 3, thin LTO,
-16 codegen units and overflow checks on. It makes 18 variants. Each one adds one
+16 codegen units and overflow checks on. It makes 23 variants. Each one adds one
 `-C llvm-args=-<knob>=<value>` against `base`. The values are the ones packets use most, plus
 explicit restatements of the defaults:
 
@@ -39,11 +39,15 @@ explicit restatements of the defaults:
 - `icc`: `-inline-cold-callsite-threshold` 60, 90
 - `ihint`: `-inlinehint-threshold` 480, 205
 - `icold`: `-inlinecold-threshold` 45, 120
+- `x-`: the next options of the census, verbatim: `-inline-instr-cost=7` (default 5),
+  `-simplifycfg-sink-common=false` (default true), `-force-import-all`,
+  `-rotation-max-header-size=4` (default 16) and `-inline-call-penalty=25` (default 25).
 - `bin-it180`, `bin-it225` and `bin-iil70` give the knob to the final `requests` crate only.
   With thin LTO, that rustc process also runs the ThinLTO import and backend over every crate's
   modules. The dependencies' pre-link optimisation keeps the defaults.
 
-`iil100` and `icold45` restate LLVM defaults and serve as no-op controls. `it250` restates the
+`iil100`, `icold45` and `x-inline-call-penalty=25` restate LLVM defaults and serve as no-op
+controls. `it250` restates the
 threshold that LLVM uses at O3 when the option is unset (OptAggressiveThreshold).
 
 `wrapper_build.sh` gives one knob to one non-final crate only, through `knob_wrapper.sh` as
@@ -87,6 +91,11 @@ It joins them to the registry windows that cite each packet.
 | final crate only, `-inline-threshold=180` | 28 | 202 / 1 | 7,069 | 22,062 / 138 |
 | final crate only, `-inline-threshold=225` | 37 | 192 / 0 | 6,995 | 22,131 / 133 |
 | final crate only, `-import-instr-limit=70` | 225 | 4 / 0 | 28,101, code byte-identical to global `iil70` | 1,053 / 161 |
+| `-inline-call-penalty=25` (default restated) | 229 | 0 / 0 | 28,993, code byte-identical to base | 0 / 0 |
+| `-inline-instr-cost=7` | 35 | 203 / 9 | 6,807 | 22,296 / 110 |
+| `-simplifycfg-sink-common=false` | 39 | 190 / 0 | 26,523 | 2,542 / 72 |
+| `-force-import-all` | 190 | 40 / 1 | 28,506 | 546 / 59 |
+| `-rotation-max-header-size=4` | 229 | 0 / 0 | 28,355 | **638 / 0** |
 
 No corrupted record target is reproduced. A second, independent build set gives an identical
 `knob-pairs.json`.
@@ -101,7 +110,8 @@ The records lost by the near-default variants are serde `ContentDeserializer` an
 The only records any variant gains are:
 
 - `iil50`: eight 536-byte alloc `DedupSortedIter` bodies (0x266ab90 ... 0x4d5c510)
-- `bin-it180`: one serde body, 0x5692a20
+- `bin-it180` and `-force-import-all`: one serde body, 0x5692a20
+- `-inline-instr-cost=7`: the same nine
 
 The probe packet registered all nine from its own 5-unit (`u5`) and 2-unit (`u2`) builds. Its
 `build.sh` passes no `-C llvm-args`, so the default options reproduce every gained record at
@@ -121,16 +131,18 @@ One crate only, through `RUSTC_WRAPPER` (`wrapper-pairs.json`, same base, both b
 | **`deps_requests`** (instantiating crate): `-inline-threshold=225` | yes | **50** | 8,530 | 20,464 / 1 |
 
 Census: 823 of 12,885 work items pass some `-C llvm-args`, many only `-threads`. Packets that
-name one of the five tested knobs back 1,700 of 128,093 registered #115 windows
+name one of the five main knobs back 1,700 of 128,093 registered #115 windows
 (1,188,366 of 69,505,768 bytes, 1.7%). For `-inline-threshold` alone the figures are 317 packets
 and 1,019 windows (487,838 B). The most frequent literal is 225 (120 occurrences), which is
 below the O3 default of 250, not equal to it.
 
 ## Inferences
 
-- **None of the five options is set globally in #115.** Each tested value changes the dependency
-  code and reproduces fewer #115 records than the default. The smallest loss is 2 records
-  (`iil200`, `ihint480`). The default build is never beaten on records or on whole-image FDEs.
+- **None of the ten options is set globally in #115.** Each tested value changes the dependency
+  code and matches fewer #115 FDEs than the default. All but one also reproduce fewer records;
+  the smallest loss is 2 records (`iil200`, `ihint480`). `-rotation-max-header-size=4` keeps all
+  229 records. It is excluded only on the whole image: it loses 638 FDEs that base matches and
+  gains none. The default build is never beaten on records or on whole-image FDEs.
   Every record that a variant gains is also reproduced by a default-option build at another unit
   count. Since one global RUSTFLAGS value applies to every crate, the default LLVM options are
   inferred for the dependency code this harness models.
@@ -163,9 +175,9 @@ below the O3 default of 250, not equal to it.
   const-hex) and one instantiating crate. A per-crate knob on a #115 crate whose code this harness
   does not instantiate is not excluded. On crates that only supply generic or library code, the
   effect is nearly invisible, 0 to 4 FDEs here.
-- Other LLVM options are not tested. 823 packets use some `llvm-args` beyond these five, for
-  example `-inline-instr-cost`, `-simplifycfg-sink-common` and `-rotation-max-header-size`. PGO is
-  not tested either. RUSTFLAGS is not embedded, so the full set stays unresolved.
+- Options outside the ten are not tested, for example `-force-attribute`,
+  `-tail-dup-placement-threshold` and `-likely-branch-weight`. Each appears in 17 or fewer recipes,
+  and many recipes pass only `-threads`. PGO is not tested either. RUSTFLAGS is not embedded, so the full set stays unresolved.
 - The 21 records the 16-unit base misses come from the probe's other unit counts and feature
   set. They are a partition effect recorded by `RE-002-i11391-codegen-units-sweep`, not a knob
   effect.
@@ -174,7 +186,7 @@ below the O3 default of 250, not equal to it.
 
 ```sh
 p=research/work-items/RE-002-i11391-llvm-knob-pairs
-bash $p/knob_build.sh && OUT=$PWD/work/i11391-knob2 bash $p/knob_build.sh      # 2 x 18 builds, ~40 s each, 16 vCPUs
+bash $p/knob_build.sh && OUT=$PWD/work/i11391-knob2 bash $p/knob_build.sh      # 2 x 23 builds, ~40 s each, 16 vCPUs
 bash $p/wrapper_build.sh && OUT=$PWD/work/i11391-knob2 bash $p/wrapper_build.sh  # 2 x 7 builds (base shared)
 python3 -B $p/knob_compare.py work/i11391-knob work/i11391-knob2 --write          # second root must be identical
 python3 -B $p/wrapper_compare.py work/i11391-knob work/i11391-knob2 --write
@@ -196,7 +208,7 @@ Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, cargo 1.95.0, `--offline --loc
 
 Given `--rebuild-root`, it also re-scores an independent build set.
 
-Next question: do the remaining LLVM options in the census change dependency code against
-#115 in the same way? Pair-test `-inline-instr-cost`, `-simplifycfg-sink-common` and
-`-rotation-max-header-size`, or a first-party harness that instantiates its own code, for example
-the l1 Location window crate.
+Next question: does a first-party harness that instantiates its own code reproduce its
+registered windows only at the default options? A candidate is the crate that holds the l1
+Location window. This would test the per-crate path on a #115 first-party crate rather than on the
+probe's stand-in.

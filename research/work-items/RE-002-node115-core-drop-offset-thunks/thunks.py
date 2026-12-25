@@ -19,6 +19,7 @@ TARGET = base.TARGET
 SHARD = "research/byte-windows/dep-rust-core-drop-offset-thunks.json"
 CANDIDATES = [0x3D908A0, 0x3D95580, 0x5B0C560]
 SIZE = 9
+REPORT = str((HERE / "records.json").relative_to(ROOT))
 NAMES = ("drop_in_place$LT$off..At8$GT$", "drop_in_place$LT$off..At16$GT$")
 sha = base.sha
 
@@ -105,8 +106,13 @@ def verify():
         print(f"0x{start:x} add rdi,{t[3]}; jmp 0x{dest:x} ({dest_id}); vtable slot 0x{slot:x} size {size} align {align}; non-relocation 5/5")
     for x in top["rejected"]:
         rec, why = examine(n, ws, bodies, x["start"])
-        assert rec is None and why == x["reason"]
-        print(hex(x["start"]), "rejected:", why)
+        if rec is not None:
+            # Its callee has been named as drop glue since, and another packet registered the thunk.
+            assert x["reason"] == "jmp target is not a registered drop-glue window"
+            assert ws[x["start"]]["end"] == x["start"] + SIZE and ws[x["start"]]["evidence"] != REPORT
+        else:
+            assert why == x["reason"]
+        print(hex(x["start"]), "rejected:", x["reason"])
     print(len(top["records"]), "windows,", SIZE * len(top["records"]), "bytes, relocation-qualified;", len(top["rejected"]), "rejected")
 
 

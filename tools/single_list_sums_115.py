@@ -224,15 +224,26 @@ def composite(outer, g_func):
     list_header = _attr(inner, "list_header", "inner")
     if not callable(g_func):
         raise ValueError("G callee is not callable")
-    # Both window sums run before G is called: a payload
-    # malformed only for window B (e.g. missing a78) must refuse
-    # with no callee side effect, like the record operands above.
+    # Both window sums run before G is called as a preflight guard:
+    # a payload malformed only for window B refuses with no callee
+    # side effect, like the record operands above.
     sum_a = sum_a70(list_header)
-    sum_b = sum_a78(list_header)
+    sum_a78(list_header)
     base = (record_a70 + sum_a
             + _exact_qword(g_func((field30 + 0x40) & MASK64),
                            "G result")) & MASK64
-    doubled = (2 * ((sum_b + record_a78) & MASK64)) & MASK64
+    # 0x5eeb5bb..0x5eeb5d7 reloads outer+0x788, inner+0x8e8,
+    # record+0xa78, and inner+0x8f8 after G returns, then invokes
+    # window B (0x5f13100) on the reloaded list header.
+    post_inner = _inner(outer)
+    post_record = _attr(post_inner, "record", "inner")
+    if type(post_record) is not dict:
+        raise ValueError("record is not an exact dict")
+    post_record_a78 = _exact_qword(_field(post_record, "a78", "record"),
+                                   "record a78")
+    post_list_header = _attr(post_inner, "list_header", "inner")
+    sum_b = sum_a78(post_list_header)
+    doubled = (2 * ((sum_b + post_record_a78) & MASK64)) & MASK64
     if doubled < base:
         result = (base - doubled) & MASK64
     else:

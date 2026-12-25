@@ -36,6 +36,8 @@ from iterator_vtable_tail import (
     VectorIterator,
     call_slot,
 )
+import unittest
+import iterator_vtable_tail as packet
 
 INTERNAL_KEY = b"user-key\x00\x00\x00\x00\x00\x00\x00\x01"  # 8-byte trailer
 USER_KEY = b"user-key"
@@ -343,3 +345,16 @@ def test_vtable_slot_exact_stored_keys():
     assert call_slot(it, 14) is True
     it.__dict__["VTABLE"] = {}
     assert call_slot(it, 14) is True
+
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('STATUS_OK', lambda: packet.Status(0).ok()), ('_exact_bool', lambda: packet.PinnedIteratorsManager()), ('STATUS_NOT_SUPPORTED', lambda: packet.not_supported()), ('IterBoundCheck', lambda: packet.IteratorWrapper(None))]
+        for field, call in cases:
+            saved = getattr(packet, field)
+            delattr(packet, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(packet, field, saved)

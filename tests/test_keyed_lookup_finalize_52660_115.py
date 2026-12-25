@@ -575,6 +575,55 @@ def test_fields_read_from_exact_stored_slots():
                          RecordingHooks()) == 1)
 
 
+def test_root_reloaded_after_aux_lookup():
+    # 0x5d526b8 calls 0x606ca40 before 0x5d526bd loads key->root (0xcb0(%r13)).
+    # 1. aux_lookup populates a previously empty tree.
+    class PopulateHooks(RecordingHooks):
+        def aux_lookup(self, aux, value1, value2, node):
+            super().aux_lookup(aux, value1, value2, node)
+            aux.root = TreeNode(12)
+
+    node = Node(Key(None))
+    hooks = PopulateHooks()
+    check("post-lock populated root matches",
+          lookup_52660(node.key, 5, 20, node, hooks) == 1
+          and node.fields == {OUT1_OFFSET: 12})
+    check("post-lock populated root call order",
+          [e[0] for e in hooks.events]
+          == ["aux_lookup", "payload", "aux_release"])
+
+    # 2. aux_lookup clears an existing tree before the walk.
+    class ClearHooks(RecordingHooks):
+        def aux_lookup(self, aux, value1, value2, node):
+            super().aux_lookup(aux, value1, value2, node)
+            aux.root = None
+
+    node2 = Node(Key(TreeNode(10)))
+    hooks2 = ClearHooks()
+    check("post-lock cleared root returns 0",
+          lookup_52660(node2.key, 5, 20, node2, hooks2) == 0
+          and node2.fields == {})
+    check("post-lock cleared root releases aux",
+          [e[0] for e in hooks2.events] == ["aux_lookup", "aux_release"])
+
+    # 3. aux_lookup deletes key.root -> ValueError with aux_release in finally.
+    class DeleteRootHooks(RecordingHooks):
+        def aux_lookup(self, aux, value1, value2, node):
+            super().aux_lookup(aux, value1, value2, node)
+            del aux.root
+
+    node3 = Node(Key(TreeNode(10)))
+    hooks3 = DeleteRootHooks()
+    try:
+        lookup_52660(node3.key, 5, 20, node3, hooks3)
+    except ValueError:
+        check("post-lock deleted root raises", True)
+    else:
+        check("post-lock deleted root raises", False)
+    check("post-lock deleted root still releases aux",
+          [e[0] for e in hooks3.events] == ["aux_lookup", "aux_release"])
+
+
 def main():
     test_constants()
     test_output_gate_precedes_key_and_tree_walk()
@@ -601,6 +650,7 @@ def main():
     test_deleted_modelled_fields_refused()
     test_forged_header_sentinel_refused()
     test_fields_read_from_exact_stored_slots()
+    test_root_reloaded_after_aux_lookup()
     print("%d checks pass" % len(CHECKS))
 
 

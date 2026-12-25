@@ -1,0 +1,52 @@
+OK 0x38c3240 2129 B, 1989 non-relocation bytes equal, 2000 raw-equal, 35 relocations
+    offset=191 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=337 destination=0x64df568 got=memmove registered=None
+    offset=374 destination=0x64df508 got=memcpy registered=None
+    offset=431 destination=0x64e9530 got=0x38c2a40 registered=node115-evm-account-put-38c2a40
+    offset=568 destination=0x452020 equal_data_bytes=16
+    offset=582 destination=0x4537f0 equal_data_bytes=16
+    offset=674 destination=0x64f01d8 unchecked_data=True
+    offset=698 destination=0x3c27ba0 registered=node115-fp-abci-lthash-erase-3c27ba0
+    offset=747 destination=0x3c27d10 registered=node115-fp-abci-lthash-erase-3c27d10
+    offset=780 destination=0x64e4fa8 got=0x5bde820 registered=node115-tokio-revm-bytecode-arc-5bde820
+    offset=843 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=896 destination=0x64e4fa8 got=0x5bde820 registered=node115-tokio-revm-bytecode-arc-5bde820
+    offset=1038 destination=0x3c27a20 registered=node115-fp-abci-lthash-erase-3c27a20
+    offset=1482 destination=0x3c287d0 registered=node115-fp-abci-lthash-update-3c287d0
+    offset=1534 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1600 destination=0x64e4fa8 got=0x5bde820 registered=node115-tokio-revm-bytecode-arc-5bde820
+    offset=1668 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1677 destination=0x64f01c0 unchecked_data=True
+    offset=1705 destination=0x64f01d8 unchecked_data=True
+    offset=1722 destination=0x63fe250 unchecked_data=True
+    offset=1729 destination=0x63fe278 unchecked_data=True
+    offset=1735 destination=0x64df9f0 got=0x5c87d50 registered=node115-std-5c87d50
+    offset=1795 destination=0x3dddbf0 registered=node115-w3-thinlto-rust-core-3dddbf0
+    offset=1902 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1941 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1962 destination=0x3ec3f80 registered=node115-i3929-spw1-3ec3f80
+    offset=1975 destination=0x38ebf50 registered=node115-fde-twin-38ebf50
+    offset=1983 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+    offset=2024 destination=0x64e4fa8 got=0x5bde820 registered=node115-tokio-revm-bytecode-arc-5bde820
+    offset=2037 destination=0x3ec3f80 registered=node115-i3929-spw1-3ec3f80
+    offset=2088 destination=0x3ec4260 registered=node115-i3929-dw4-3ec4260
+    offset=2101 destination=0x38ebf50 registered=node115-fde-twin-38ebf50
+    offset=2111 destination=0x3ec4180 registered=node115-w3-thinlto-vendored-crates-3ec4180
+    offset=2119 destination=0x63f0a50 registered=None
+    offset=2125 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 2129, "relocations": 35}
+NEGATIVE 0x38c3240 bit 0 at +0x0 rejected: FAIL: 0x38c3240: non-relocation differences at [0]
+NEGATIVE 0x38c3240 bit 3 at +0xd rejected: FAIL: 0x38c3240: non-relocation differences at [13]
+NEGATIVE 0x38c3240 bit 1 at +0x20 rejected: FAIL: 0x38c3240: non-relocation differences at [32]
+NEGATIVE 0x38c3240 bit 5 at +0x48 rejected: FAIL: 0x38c3240: non-relocation differences at [72]
+NEGATIVE 0x38c3240 bit 7 at +0x70 rejected: FAIL: 0x38c3240: non-relocation differences at [112]
+NEGATIVE 0x38c3240 bit 2 at +0x90 rejected: FAIL: 0x38c3240: non-relocation differences at [144]
+NEGATIVE 0x38c3240 bit 4 at +0xc3 rejected: FAIL: 0x38c3240: non-relocation differences at [195]
+NEGATIVE 0x38c3240 bit 6 at +0xf0 rejected: FAIL: 0x38c3240: non-relocation differences at [240]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x38c3240: non-relocation differences at [191]
+SELF-TEST OK: 8 bit controls, 12 E8/E9 destinations at FDE starts
+NEGATIVE source control (nothing before the loop can unwind) 0x38c3240 rejected: FAIL: 0x38c3240: non-relocation differences at [27, 28, 29, 30, 31, 32, 33, 34, 101, 103, 104, 106, 108, 111, 
+NEGATIVE source control (slot copy without a closure) 0x38c3240 rejected: FAIL: 0x38c3240: compiled 2152 B, FDE 2129 B
+NEGATIVE source control (slot bound by value) 0x38c3240 rejected: FAIL: 0x38c3240: compiled 2144 B, FDE 2129 B
+NEGATIVE source control (result passed by value to the empty test) 0x38c3240 rejected: FAIL: 0x38c3240: non-relocation differences at [443, 444, 445, 446, 447, 448, 449, 451, 452, 453, 454, 455, 45
+REBUILD OK: two identical builds, 0 registry crates

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-re008-rejection-25ed1c0",
+      "target": "node115",
+      "component": "consensus",
+      "start": 39768512,
+      "end": 39770090,
+      "label": "Mempool add_rpc_tx rejection report with borrowed consensus error",
+      "target_body_sha256": "821e7416f7a4d4ee013922f5032a110ce19f8a9965fb44ca34065a3ddd620b0e",
+      "source": {
+        "path": "research/work-items/RE-008-node115-m-consensus-a/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1578,
+        "body_sha256": "4ef29298085000cf824eae026e71454f62c9e042b0fcd6a36273e837d065c98a"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO first-party mempool rejection report",
+      "boundary_basis": "Complete #115 FDE, producer E8, object section and linked STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re008-rejection-25eeb10",
+      "target": "node115",
+      "component": "consensus",
+      "start": 39774992,
+      "end": 39776573,
+      "label": "Mempool add_tx rejection report with borrowed consensus error",
+      "target_body_sha256": "80309f3208c0bb1246050bc3d6efeb03011daeb953207c6650ed4fc1beb87e65",
+      "source": {
+        "path": "research/work-items/RE-008-node115-m-consensus-a/bodies.bin",
+        "encoding": "binary",
+        "offset": 1578,
+        "length": 1581,
+        "body_sha256": "5e806cf904e64e5c94980a384423286621c77b89ec05bb9a81aa06af139a0b29"
+      },
+      "source_kind": "Rust 1.95.0 ThinLTO first-party mempool rejection report",
+      "boundary_basis": "Complete #115 FDE, producer E8, object section and linked STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-m-consensus-a/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+ "shard": "research/byte-windows/list-writers.json",
+ "targets": [
+  {
+   "start": "0x25637a0",
+   "label": "compact JSON array of (address, inner L1Map) pairs of an L1Map, collect_seq",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "split/nested-303ba853b53bf8a3.nested.1d76c157c8d6db91-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_seq17h0e76e76dd56ec6ffE"
+  },
+  {
+   "start": "0x2eac9e0",
+   "label": "compact JSON array of (index, decimal amount) pairs of an L1Map, collect_seq",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "joined/infos-bd76470cbce8301e.infos.65e6bab311bd364f-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_seq17hfafb4f0ea0b4b7a3E"
+  },
+  {
+   "start": "0x2eae410",
+   "label": "compact JSON array of (index, 48-byte struct) pairs of an L1Map, collect_seq",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "joined/infos-bd76470cbce8301e.infos.65e6bab311bd364f-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_seq17h74426303388081caE"
+  },
+  {
+   "start": "0x2eb3470",
+   "label": "compact JSON array of (coin name, decimal amount) pairs of an L1Map, collect_seq",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "joined/infos-bd76470cbce8301e.infos.65e6bab311bd364f-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser10Serializer11collect_seq17h238a81ff93bbb913E"
+  },
+  {
+   "start": "0x2ebc2b0",
+   "label": "compact JSON map entry holding a list of (address, decimal amount) pairs, serialize_entry",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "joined/infos-bd76470cbce8301e.infos.65e6bab311bd364f-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17he7ca430f32091467E"
+  },
+  {
+   "start": "0x2ebf2e0",
+   "label": "compact JSON map entry holding a list of (index, decimal amount) pairs, serialize_entry",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "joined/infos-bd76470cbce8301e.infos.65e6bab311bd364f-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h597b18ee9523b7a0E"
+  },
+  {
+   "start": "0x2ec0090",
+   "label": "compact JSON map entry holding an optional index, serialize_entry",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "joined/infos-bd76470cbce8301e.infos.65e6bab311bd364f-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h0b38608e7bb4b1aaE"
+  },
+  {
+   "start": "0x2ec4350",
+   "label": "compact JSON map entry holding a list of indices, serialize_entry",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "joined/infos-bd76470cbce8301e.infos.65e6bab311bd364f-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h018337fd8c076bd7E"
+  },
+  {
+   "start": "0x2ec5f70",
+   "label": "compact JSON map entry holding a BTreeSet of indices, serialize_entry",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "joined/infos-bd76470cbce8301e.infos.65e6bab311bd364f-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h4972f5163f0075e1E"
+  },
+  {
+   "start": "0x419ad60",
+   "label": "rmp_serde Serializer::serialize_newtype_struct of a list of 20-byte addresses as hexadecimal text",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "records4/fields-aabd48475f067b9b.fields.19e82ea3955aa0ed-cgu.2.rcgu.o",
+   "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17hc541175ebe635504E"
+  },
+  {
+   "start": "0x41a48b0",
+   "label": "rmp_serde Serializer::serialize_newtype_struct of a list of 20-byte addresses as hexadecimal text",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "records4/fields-aabd48475f067b9b.fields.19e82ea3955aa0ed-cgu.2.rcgu.o",
+   "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$24serialize_newtype_struct17he348a9d02684c907E"
+  },
+  {
+   "start": "0x41b1080",
+   "label": "MessagePack map entry holding an optional unsigned integer, serialize_entry",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "records4/fields-aabd48475f067b9b.fields.19e82ea3955aa0ed-cgu.2.rcgu.o",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h7875c49e3c12ce1dE"
+  },
+  {
+   "start": "0x50830b0",
+   "label": "indented JSON map entry holding an L1Map of 41-byte pairs, serialize_entry",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "object": "split/links-8b8eb4af60c586ad.links.b31b1f308f23b7fa-cgu.00.rcgu.o",
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hd24d4416c0cabddcE"
+  },
+  {
+   "start": "0x5afebd0",
+   "label": "indented JSON struct {destination, usd}, Serialize",
+   "component": "foundation",
+   "dependency": "",
+   "object": "records3/fields-cd8a5a20d7c3cdd4.fields.b53c286c109bf0bf-cgu.0.rcgu.o",
+   "symbol": "_ZN6fields1_72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$fields..UsdMove$GT$9serialize17h914bd75ee6b216efE"
+  }
+ ]
+}

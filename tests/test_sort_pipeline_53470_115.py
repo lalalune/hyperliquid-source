@@ -287,3 +287,50 @@ def test_sort_entry_refuses_noncallable_comparators_before_swaps():
     else:
         raise AssertionError("deleted data slot accepted")
 
+
+
+def test_slot_refusals_do_not_repr_the_refused_value():
+    class Exploding:
+        def __repr__(self):
+            raise RuntimeError("boom")
+
+    c = SsoList([(1, 0), (2, 1)])
+    for make in (lambda: c.slot(Exploding()),
+                 lambda: c.store(Exploding(), (9, 9)),
+                 lambda: c.address_kind(Exploding())):
+        try:
+            make()
+        except IndexError:
+            pass
+        else:
+            raise AssertionError("exploding index not refused")
+    assert c.data == [(1, 0), (2, 1)]
+
+
+def test_introsort_loop_recurses_right_half_before_left_half():
+    # 0x5d4c650..0x5d4c6aa passes [cut, hi) into the recursive call at 0x5d4c682
+    # and tail-loops [lo, cut). With two halves both > 16 elements, post-partition
+    # comparisons must visit right-half keys before left-half keys.
+    from tools.sort_pipeline_53470_115 import SsoList, introsort_loop, partition, median_to_first
+    items = [(i, 0) for i in range(40, 0, -1)]
+    probe = SsoList(list(items))
+    median_to_first(probe, 0, len(items), lambda x: x[0], lambda a, b: 0)
+    cut = partition(probe, 0, len(items), lambda x: x[0], lambda a, b: 0)
+    assert cut > 16 and len(items) - cut > 16
+    pivot_val = min(x[0] for x in probe.data[cut:])
+
+    seen_after_first = []
+    c = SsoList(list(items))
+    def rec_key(elem):
+        seen_after_first.append(elem[0])
+        return elem[0]
+
+    dry_calls = [0]
+    dry = SsoList(list(items))
+    median_to_first(dry, 0, len(items), lambda e: (dry_calls.__setitem__(0, dry_calls[0] + 1), e[0])[1], lambda a, b: 0)
+    partition(dry, 0, len(items), lambda e: (dry_calls.__setitem__(0, dry_calls[0] + 1), e[0])[1], lambda a, b: 0)
+
+    introsort_loop(c, 0, len(items), 10, rec_key, lambda a, b: 0)
+    post = seen_after_first[dry_calls[0]:]
+    assert post, "expected recursive comparisons after first partition"
+    assert post[0] >= pivot_val, f"expected right-half key >= {pivot_val}, got {post[0]}"

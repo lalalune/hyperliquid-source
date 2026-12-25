@@ -1,0 +1,104 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-012 #3921: Seven profiled read closures of info queries that carry a name",
+  "issues": "#3921",
+  "notes": "Each function is the closure that `ProfiledRwLock::compute_read` runs inside its outer lock scope, for one query of the info server. RDI is\nthe reply, RSI the closure environment {query by value, &lock, &call site}.\n\nObserved in the node code\n\n| Function | Query bytes | Lock, site at | Reply bytes | Reader | Cleanup: measurement, reply, reply with overlap |\n|---|---|---|---|---|---|\n| 0x2a44610 | 0x18 (string) | +0x18, +0x20 | 0x70 | 0x297b8c0 (perpDexLimits) | 0x29ea8e0, 0x29e4f80, 0x29e76f0 |\n| 0x2a48550 | 0x18 (string) | +0x18, +0x20 | 0x70 | 0x297bfa0 (perpAnnotation) | 0x29ea660, 0x29e4e60, 0x29e74a0 |\n| 0x2a54310 | 0x18 (string) | +0x18, +0x20 | 0x70 | 0x297b760 (meta) | 0x29e9c60, 0x29e1890, 0x29e6680 |\n| 0x2a4b590 | 0x30 (string, 20-byte user) | +0x30, +0x38 | 0x70 | 0x297acc0 (subAccounts) | 0x29eb6c0, 0x29e5fb0, 0x29e91e0 |\n| 0x2a4ac50 | 0x30 | +0x30, +0x38 | 0x70 | 0x297ae90 (openOrders) | 0x29ea400, 0x29e3600, 0x29e71c0 |\n| 0x2a46df0 | 0x30 | +0x30, +0x38 | 0x80 | 0x297bb50 (clearinghouseState) | 0x29ea370, 0x29e3570, 0x29e7130 |\n| 0x2a51d10 | 0x20 (string, u32) | +0x20, +0x28 | 0x80 | 0x297c430 (marginTable) | 0x29e5e80 for all |\n\n- Sequence: copy the 24-byte call site; read the enabling byte lock+0xb20; time the acquisition of the raw lock at +0x6a8 (slow path\n  0x5bb1a60); with tracking (+0x28, absent when the nanoseconds at +0x128 are 1,000,000,000) take the entry time against the origin at\n  +0x120; call the reader with the query by value and the boxed chain at +0xb00; with tracking load the writer stamp at +0x118 and compute\n  the overlap; release the guard; take the hold time; if the enabling byte and lock+0x6a0 are set call 0x1562120 with 50 and ignore its\n  result; record an overlap through 0x4771f70(tracking, site, seconds); if wait plus hold exceeds 3.0 seconds and the mode byte at 0x64f06c0\n  asks for it, force the lazy value at 0x64f01c0.\n- A non-finite wait or hold counts as 0.0. The overlap is taken while the guard is held and recorded after its release.\n- The query is dropped by the reader. On unwinding before that call the closure releases the guard first and the name after it.\n- Three separate cleanup functions per reply type show three layers: the timed measurement, the pair of reply and overlap, and the reply.\n\nWhat the source shape had to say for equal bytes\n\n- The measurement takes the acquisition as a closure of its own, declared before the reader. Otherwise the two releases of the name on the\n  unwind paths are not merged (22 bytes more).\n- The tracking field reaches the helper as an argument, so its address is formed before the measurement.\n- The stack slot of the site copy is live before the reader closure is stored, and the copy follows it. This decides which half of the\n  24 bytes is copied first.\n- wait, held and value are fields of a struct. In a tuple the value keeps its place behind both times; in the struct a 16-byte aligned reply comes first.\n\nInferred: all names. The query names follow the readers, which other packets identify; `L1Map`, `Annotation`, `Meta`, `MarginTable` and the row types\nfix only size, alignment, release order and niches, read from the cleanup functions. The reader bodies are placeholders.\n\nCompared with `src/net-utils/src/rw_lock.rs`: `compute_read` agrees on taking the overlap under the guard, releasing, sampling and then\nrecording. It has neither the wait and hold measurement nor the check for more than three seconds, which all seven functions contain.\n\nBuild devices: `#[inline(never)]` on the outer scope and on the reader stubs; a second crate `sampler` for everything outside the reading crate (sampler, recorder,\nmode, writer stamp accessor, error cleanup); the lazy report value in another module, so that it is a named symbol; `hold`, a second owner of\n`Option<Annotation>` and `Meta` in the module of the closures, because in the node 0x2a40320 and 0x29ee570 also call their cleanups 0x29f4cd0 and 0x29ef6b0;\nstand-in types. The seven bodies are equal at 2, 4, 8, 12 and 16 codegen units; at one unit the closures with a plain string query differ.\n\nOpen: the readers themselves and the callers of the scope."
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_RNvNtCs[0-9A-Za-z]+_15dex_named_reads5model10dex_limits(\\.llvm\\.\\d+)?$": "0x297b8c0",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_15dex_named_reads5model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_15dex_named_reads4lock5TimedTINtNtB4_6result6ResultINtNtB4_6option6OptionINtNtBL_5model5L1MapNtNtCs[0-9A-Za-z]+_5alloc6string6StringyEENtCs[0-9A-Za-z]+_7sampler11ActionErrorEIB1P_dEEEEBL_(\\.llvm\\.\\d+)?$": "0x29ea8e0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtB4_6option6OptionINtNtCs[0-9A-Za-z]+_15dex_named_reads5model5L1MapNtNtCs[0-9A-Za-z]+_5alloc6string6StringyEENtCs[0-9A-Za-z]+_7sampler11ActionErrorEEB1t_(\\.llvm\\.\\d+)?$": "0x29e4f80",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtB4_6result6ResultINtNtB4_6option6OptionINtNtCs[0-9A-Za-z]+_15dex_named_reads5model5L1MapNtNtCs[0-9A-Za-z]+_5alloc6string6StringyEENtCs[0-9A-Za-z]+_7sampler11ActionErrorEIB14_dEEEB1u_(\\.llvm\\.\\d+)?$": "0x29e76f0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_15dex_named_reads5model19clearinghouse_state(\\.llvm\\.\\d+)?$": "0x297bb50",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_15dex_named_reads4lock5TimedTINtNtB4_6result6ResultNtNtBL_5model18ClearinghouseStateNtCs[0-9A-Za-z]+_7sampler11ActionErrorEINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29ea370",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_15dex_named_reads5model18ClearinghouseStateNtCs[0-9A-Za-z]+_7sampler11ActionErrorEEB16_(\\.llvm\\.\\d+)?$": "0x29e3570",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_15dex_named_reads5model18ClearinghouseStateNtCs[0-9A-Za-z]+_7sampler11ActionErrorEINtNtB4_6option6OptiondEEEB17_(\\.llvm\\.\\d+)?$": "0x29e7130",
+  "^_RNvNtCs[0-9A-Za-z]+_15dex_named_reads5model10annotation(\\.llvm\\.\\d+)?$": "0x297bfa0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_15dex_named_reads4lock5TimedTINtNtB4_6result6ResultINtNtB4_6option6OptionNtNtBL_5model10AnnotationENtCs[0-9A-Za-z]+_7sampler11ActionErrorEIB1P_dEEEEBL_(\\.llvm\\.\\d+)?$": "0x29ea660",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtB4_6option6OptionNtNtCs[0-9A-Za-z]+_15dex_named_reads5model10AnnotationENtCs[0-9A-Za-z]+_7sampler11ActionErrorEEB1s_(\\.llvm\\.\\d+)?$": "0x29e4e60",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtB4_6result6ResultINtNtB4_6option6OptionNtNtCs[0-9A-Za-z]+_15dex_named_reads5model10AnnotationENtCs[0-9A-Za-z]+_7sampler11ActionErrorEIB14_dEEEB1t_(\\.llvm\\.\\d+)?$": "0x29e74a0",
+  "^_RNvNtCs[0-9A-Za-z]+_15dex_named_reads5model11open_orders(\\.llvm\\.\\d+)?$": "0x297ae90",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_15dex_named_reads4lock5TimedTINtNtB4_6result6ResultINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtBL_5model9OpenOrderENtCs[0-9A-Za-z]+_7sampler11ActionErrorEINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29ea400",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_15dex_named_reads5model9OpenOrderENtCs[0-9A-Za-z]+_7sampler11ActionErrorEEB1D_(\\.llvm\\.\\d+)?$": "0x29e3600",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtB4_6result6ResultINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_15dex_named_reads5model9OpenOrderENtCs[0-9A-Za-z]+_7sampler11ActionErrorEINtNtB4_6option6OptiondEEEB1E_(\\.llvm\\.\\d+)?$": "0x29e71c0",
+  "^_RNvNtCs[0-9A-Za-z]+_15dex_named_reads5model12sub_accounts(\\.llvm\\.\\d+)?$": "0x297acc0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_15dex_named_reads4lock5TimedTINtNtB4_6result6ResultINtNtB4_6option6OptionINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtBL_5model10SubAccountEENtCs[0-9A-Za-z]+_7sampler11ActionErrorEIB1P_dEEEEBL_(\\.llvm\\.\\d+)?$": "0x29eb6c0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtB4_6option6OptionINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_15dex_named_reads5model10SubAccountEENtCs[0-9A-Za-z]+_7sampler11ActionErrorEEB1Z_(\\.llvm\\.\\d+)?$": "0x29e5fb0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtB4_6result6ResultINtNtB4_6option6OptionINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtNtCs[0-9A-Za-z]+_15dex_named_reads5model10SubAccountEENtCs[0-9A-Za-z]+_7sampler11ActionErrorEIB14_dEEEB20_(\\.llvm\\.\\d+)?$": "0x29e91e0",
+  "^_RNvNtCs[0-9A-Za-z]+_15dex_named_reads5model12margin_table(\\.llvm\\.\\d+)?$": "0x297c430",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultIBH_NtNtCs[0-9A-Za-z]+_15dex_named_reads5model11MarginTableNtCs[0-9A-Za-z]+_7sampler11ActionErrorEB1Y_EEB1a_(\\.llvm\\.\\d+)?$": "0x29e5e80",
+  "^_RNvNtCs[0-9A-Za-z]+_15dex_named_reads5model4meta(\\.llvm\\.\\d+)?$": "0x297b760",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_15dex_named_reads4lock5TimedTINtNtB4_6result6ResultNtNtBL_5model4MetaNtCs[0-9A-Za-z]+_7sampler11ActionErrorEINtNtB4_6option6OptiondEEEEBL_(\\.llvm\\.\\d+)?$": "0x29e9c60",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_15dex_named_reads5model4MetaNtCs[0-9A-Za-z]+_7sampler11ActionErrorEEB16_(\\.llvm\\.\\d+)?$": "0x29e1890",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeTINtNtB4_6result6ResultNtNtCs[0-9A-Za-z]+_15dex_named_reads5model4MetaNtCs[0-9A-Za-z]+_7sampler11ActionErrorEINtNtB4_6option6OptiondEEEB17_(\\.llvm\\.\\d+)?$": "0x29e6680"
+ },
+ "cases": [
+  {
+   "address": "0x2a44610",
+   "symbol": "^_RNCINvM.*r_2a44610",
+   "component": "info-api",
+   "label": "profiled read closure: perpDexLimits by DEX name",
+   "build": "main"
+  },
+  {
+   "address": "0x2a46df0",
+   "symbol": "^_RNCINvM.*r_2a46df0",
+   "component": "info-api",
+   "label": "profiled read closure: clearinghouseState by DEX name and user",
+   "build": "main"
+  },
+  {
+   "address": "0x2a48550",
+   "symbol": "^_RNCINvM.*r_2a48550",
+   "component": "info-api",
+   "label": "profiled read closure: perpAnnotation by asset name",
+   "build": "main"
+  },
+  {
+   "address": "0x2a4ac50",
+   "symbol": "^_RNCINvM.*r_2a4ac50",
+   "component": "info-api",
+   "label": "profiled read closure: openOrders by DEX name and user",
+   "build": "main"
+  },
+  {
+   "address": "0x2a4b590",
+   "symbol": "^_RNCINvM.*r_2a4b590",
+   "component": "info-api",
+   "label": "profiled read closure: subAccounts by DEX name and user",
+   "build": "main"
+  },
+  {
+   "address": "0x2a51d10",
+   "symbol": "^_RNCINvM.*r_2a51d10",
+   "component": "info-api",
+   "label": "profiled read closure: marginTable by DEX name and table id",
+   "build": "main"
+  },
+  {
+   "address": "0x2a54310",
+   "symbol": "^_RNCINvM.*r_2a54310",
+   "component": "info-api",
+   "label": "profiled read closure: meta by DEX name",
+   "build": "main"
+  }
+ ]
+}

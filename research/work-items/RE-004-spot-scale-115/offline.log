@@ -6,8 +6,33 @@ host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
 3.12.3 5.0.7 0.33
-70c60767c3505ada18ffd5a8f1f1f2c0564dd240b03e270bd351450682084e5a  research/work-items/RE-004-spot-scale-115/scale.rs
+6b955f5729925935774e90456d7ba1cfd067c4a4f0ff4b3253a55c9c4fd4dcc5  research/work-items/RE-004-spot-scale-115/scale.rs
 0a041fb0cefbb64cf0e4c48692b77cfe80beea1e3de9abda7b71cfe0c2be6a21  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/Cargo.lock
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/tmp/assets-lead/wt/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.01s
 
 running 6 tests
 test tests::layout ... ok
@@ -30,4 +55,4 @@ table 0x7cab68 256 products, decimal parsing differs at 195
 0x50ea210 FDE 0x131c220 raw 775 placed 855 CFI extra nops 4 LSDA 0x38d220 mutations rejected 855 including masked 84
 0x50eed70 FDE 0xf51f0c raw 87 placed 95 CFI extra nops 0 LSDA 0x0 mutations rejected 95 including masked 8
 bodies.bin d7e83f5f3e47b45697a2873e3fd967b58910671d5caae60e07d1214fe77499b1
-records.json 9bab3cf8c34acee0c8dc2e592ce9f99b80c0ab18ff680da61826c8a489ccfeb0
+records.json 949dd14568b1a84e5ef1100fcebfd870375b574ad15aed312c906a58dd0c2338

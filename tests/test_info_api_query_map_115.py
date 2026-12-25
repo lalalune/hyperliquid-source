@@ -20,7 +20,7 @@ class InfoApiQueryMapTest(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "map.py"), "--self-test"],
                              cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn("10 negative controls rejected", run.stdout)
+        self.assertIn("11 negative controls rejected", run.stdout)
         self.assertIn("PASS: 55 arms, 48 boxed futures, 44 with a wrapper and timed closure, "
                       "22 with a state-pointer reader", run.stdout)
 

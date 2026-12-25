@@ -9,6 +9,7 @@ installed on this VM).
 
 import sys
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 from seq_time_entry_insert_55670_115 import (  # noqa: E402
@@ -205,27 +206,24 @@ def test_matching_prefix_cannot_select_a_missing_node():
 
 
 def test_slot_loads_stop_at_selected_node():
-    class Traced:
-        def __init__(self, i):
-            self.i = i
+    # Nodes must be exact, so loads are traced at the field reader.
+    read_field = insert.__globals__["_field"]
 
-        @property
-        def slot(self):
-            trace.append(("slot", self.i))
-            return EXPECTED_SLOT if self.i < depth else 0x777
-
-        @property
-        def next_node(self):
-            trace.append(("next", self.i))
-            assert self.i < depth
-            return Traced(self.i + 1)
+    def traced_field(obj, name):
+        if type(obj) is Node:
+            trace.append((name, nodes.index(obj)))
+        return read_field(obj, name)
 
     for depth in range(5):
         trace = []
         events = []
-        insert(Holder(Traced(0), 0x5D48710, 0), _producer(), None, _consumer(1), events)
+        nodes = [Node(EXPECTED_SLOT) for _ in range(depth)] + [Node(0x777)]
+        for left, right in zip(nodes, nodes[1:]):
+            left.next_node = right
+        with mock.patch.dict(insert.__globals__, {"_field": traced_field}):
+            insert(Holder(nodes[0], 0x5D48710, 0), _producer(), None, _consumer(1), events)
         assert events[0] == ("producer", depth)
-        assert trace == [(op, i) for i in range(depth) for op in ("slot", "next")] + [
+        assert trace == [(op, i) for i in range(depth) for op in ("slot", "next_node")] + [
             ("slot", depth)
         ]
 
@@ -445,3 +443,23 @@ def test_deleted_modelled_fields_refuse_cleanly():
     events = []
     assert insert(Holder(node, 0x5D48710, 77), _producer(),
                   lambda h: 9, _consumer(1), events) == 1
+
+
+def test_consumer_base_exception_still_releases_lock():
+    # The landing pad releases the lock on every unwind out
+    # of the consumer; catching only Exception let a
+    # KeyboardInterrupt/SystemExit skip the release.
+    for exc in (KeyboardInterrupt(), SystemExit(3)):
+        events = []
+
+        def consume(target, r13, length, exc=exc):
+            raise exc
+
+        try:
+            insert(_holder([0x111]), _producer(),
+                   lambda h: 9, consume, events)
+        except BaseException as raised:
+            assert raised is exc
+        else:
+            raise AssertionError("base exception did not propagate")
+        assert events[-2:] == [("release_landing",), ("resume",)], events

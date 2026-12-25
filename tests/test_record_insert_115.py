@@ -6,6 +6,8 @@ Usage (from the repository root):
 """
 
 import sys
+from decimal import Decimal
+from fractions import Fraction
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -248,7 +250,19 @@ def main():
             & model.MASK64
     words0 = {}
     model.bloom_insert(words0, 0x1000, 0, b"hello")
-    check(words0 == {}, "bloom zero probes sets nothing")
+    # The probe loop is bottom-tested (0x5f0eed9 enters the body,
+    # 0x5f0ef17 cmp 0x4(%rbp),%esi / jb repeats it), so a zero
+    # count still sets probe 0's two bits.
+    words1 = {}
+    model.bloom_insert(words1, 0x1000, 1, b"hello")
+    check(len(words1) == 1, "bloom one probe sets one word")
+    check(words0 == words1, "bloom zero probes still runs probe 0")
+    # The count is the dword at +0x4: bits above 31 never read.
+    for wide, low in ((1 << 32, 1), ((1 << 32) + 3, 3)):
+        got, want = {}, {}
+        model.bloom_insert(got, 0x1000, wide, b"hello")
+        model.bloom_insert(want, 0x1000, low, b"hello")
+        check(got == want, "bloom probe count %#x reads as a dword" % wide)
 
     # Min-install (0x5f0ec22 / 0x5f0f188). Block A installs
     # rbx when (old-1) >= rbx; block B, gated on C20 being
@@ -313,6 +327,25 @@ def main():
         check(model.dispatch_commit(product, null_context, b"k") ==
               ("ok", 0x40),
               "commit null-qword context -> slot 0x40 arm")
+    # Inexact numeric context spellings refuse before any slot
+    # runs: Decimal(0)/0.0/False alias the null qword yet took
+    # the live-context arm (slot 0x38) instead of slot 0x40.
+    class _SubInt(int):
+        pass
+    for bad_context in (False, True, 0.0, 1.0, 0j, 1 + 0j,
+                        Decimal(0), Decimal(1), Fraction(0),
+                        Fraction(1), _SubInt(0), _SubInt(1)):
+        try:
+            model.dispatch_commit(product, bad_context, b"k")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "inexact context spelling accepted: %r"
+                % (bad_context,))
+        CHECKS[0] += 1
+    check(model.dispatch_commit(product, 0x1234, b"k") ==
+          ("ok", 0x38), "commit exact-int context -> live arm")
     product["slots"][0x40] = "canonical"
     product["slots"][0x20] = lambda k, v: True
     check(model.dispatch_map(product, b"k", [None]) ==
@@ -377,7 +410,8 @@ def main():
     check("resolve" in events and "direct:0x8" in events,
           "end-to-end ran resolve and the direct arm")
     check("min_install" in events, "end-to-end ran min-install")
-    check("once_resolver" in events, "end-to-end ran the tail")
+    check(events[-2:] == ["once", "resolver"],
+          "end-to-end ran the tail")
     counters = args["counters"]
     check(counters["count"] == 0,
           "flag 0 never touches the caller counters")
@@ -387,9 +421,30 @@ def main():
           owner["a68"] == model.key_total(b"key", b"val", 8),
           "flag 0 updates the owner counters")
     check(owner["a78"] == 0, "owner a78 not bumped for type 3")
-    check(owner["c18"] == 42 and
-          owner["c20"] == model.C20_SENTINEL,
+    # 0x5f0f1a0..0x5f0f1b0: +0xc20 still holds the sentinel, so
+    # the flag==0 first install copies the key-part there too.
+    check(owner["c18"] == 42 and owner["c20"] == 42,
           "end-to-end first install of the keypart")
+    # The two paths install differently. flag==0 tests +0xc18 for
+    # zero (0x5f0ef3a/0x5f0ef3d) and otherwise leaves both fields
+    # alone; flag!=0 runs the CAS loops (0x5f0ec22..0x5f0ec64),
+    # which lower +0xc18 and never write +0xc20.
+    sentinel = model.C20_SENTINEL
+    for flag, before, keypart, after in (
+            (0, (100, 100), 42, (100, 100)),
+            (0, (0, 7), 42, (42, 7)),
+            (0, (0, sentinel), 0, (0, 0)),
+            (1, (0, sentinel), 42, (42, sentinel)),
+            (1, (100, sentinel), 42, (42, sentinel)),
+            (1, (1, sentinel), 0, (0, sentinel))):
+        owner_m = model.fresh_owner()
+        owner_m["products"][0xA50] = canonical_product()
+        owner_m["c18"], owner_m["c20"] = before
+        model.record_insert(
+            owner_m, bytearray(16),
+            **insert_args(flag=flag, context=object(), keypart=keypart))
+        check((owner_m["c18"], owner_m["c20"]) == after,
+              "flag %d install of %d over %r" % (flag, keypart, before))
 
     # End to end, flag 1: the caller counters move and the
     # owner counter fields do not.
@@ -408,8 +463,34 @@ def main():
     check(args["counters"]["total"] ==
           model.key_total(b"key", b"val", 8),
           "flag 1 caller total is the key total")
-    check(args["counters"]["typed"] == 1,
-          "flag 1 caller typed for type 3")
+    check(args["counters"]["typed"] == 0,
+          "flag 1 caller typed stays 0 for nonzero type 3 (0x5f0eb1c test %r15b,%r15b; jne skips)")
+    # 0x5f0eb1c..0x5f0eb21 increments counters["typed"] (+0x10) iff (typ & 0xff) == 0.
+    for ztyp in (0, 0x100):
+        owner_z = model.fresh_owner()
+        owner_z["products"][0xA50] = canonical_product()
+        owner_z["products"][0xA58] = canonical_product()
+        args_z = insert_args(typ=ztyp, flag=1, context=object())
+        model.record_insert(owner_z, bytearray(16), **args_z)
+        check(args_z["counters"]["typed"] == 1,
+              "flag 1 caller typed increments when (typ & 0xff) == 0 (%#x)" % ztyp)
+
+    # 0x5f0e9fd/0x5f0ea32: resolve_value 5th arg (%r8d) is typ & 0xff, NOT len(part1[0]) & 0xff.
+    seen_hash_calls = []
+
+    def capture_hash(data, length, seed):
+        seen_hash_calls.append((bytes(data), length, seed))
+        return 0
+
+    owner_r = model.fresh_owner()
+    owner_r["products"][0xA50] = canonical_product()
+    owner_r["products"][0xA58] = canonical_product()
+    model.record_insert(
+        owner_r, bytearray(16),
+        **insert_args(part1=(b"key", 3), typ=7, direct=None, hash64=capture_hash))
+    byte_calls = [c for c in seen_hash_calls if c[2] == model.HASH64_SEEDS[2]]
+    check(len(byte_calls) == 1 and byte_calls[0][0] == b"",
+          "record_insert passes typ & 0xff (not len(part1)) to resolve_value")
     check(owner["a70"] == 0 and owner["a68"] == 0,
           "flag 1 never touches the owner counters")
 
@@ -424,6 +505,47 @@ def main():
         model.record_insert(owner, out, **insert_args(typ=typ))
         check(owner["a78"] == want,
               "owner a78 for type %#x" % typ)
+
+    # Type and flag are byte operands: cmp $0xf,%r15b (0x5f0e971,
+    # 0x5f0ef4b), cmp $0x14,%r15b (0x5f0ee31) and cmpb
+    # $0x0,0x48(%rsp) (0x5f0eaae) never see the bits above 7.
+    for typ, want in ((0x100, 1), (0x107, 1), (0x114, 1),
+                      (0x103, 0), (-1, 0)):
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = canonical_product()
+        model.record_insert(owner, bytearray(16), **insert_args(typ=typ))
+        check(owner["a78"] == want,
+              "owner a78 reads type %#x as a byte" % typ)
+    owner = model.fresh_owner()
+    owner["products"][0xA58] = canonical_product()
+    events = model.record_insert(
+        owner, bytearray(16), **insert_args(typ=0x10F))[2]
+    check("shared_install" in events,
+          "type 0x10f picks +0xa58 and the table tail")
+    owner = model.fresh_owner()
+    owner["products"][0xA50] = canonical_product()
+    events = model.record_insert(
+        owner, bytearray(16), **insert_args(flag=0x100))[2]
+    check("direct:0x8" in events and owner["a70"] == 1,
+          "flag 0x100 takes the flag==0 path")
+
+    # The tail calls per (type, flag). The once helper call at
+    # 0x5f0ef46 is on the flag==0 path only, ahead of the type
+    # test at 0x5f0ef4b; the type-0xf install rejoins at
+    # 0x5f0ef58 (jmp at 0x5f0f201), so 0x5f074e0 always runs.
+    for typ, flag, want in (
+            (0x01, 0, ["once", "resolver"]),
+            (0x01, 1, ["resolver"]),
+            (0x0F, 0, ["once", "shared_install", "resolver"]),
+            (0x0F, 1, ["mutex_lock", "shared_install", "resolver"])):
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = canonical_product()
+        owner["products"][0xA58] = canonical_product()
+        events = model.record_insert(
+            owner, bytearray(16),
+            **insert_args(typ=typ, flag=flag, context=object()))[2]
+        check(events[events.index("min_install") + 1:] == want,
+              "tail calls for type %#x flag %d" % (typ, flag))
 
     # End to end, type 0xf installs the shared_ptr table.
     owner = model.fresh_owner(table_bits=1)
@@ -553,6 +675,25 @@ def main():
     status, message, events = model.record_insert(
         owner, out, **insert_args())
     check("bloom2" in events, "bloom variant 2 ran with c30")
+    # 0x5f0eb36..0x5f0ec17: null filter_obj (+0xc58) skips variant 1 (je 0x5f0ec17)
+    # and still runs variant 2 whenever filter_state (+0xc60) is non-null and byte c30 != 0.
+    owner_b2 = model.fresh_owner()
+    owner_b2["products"][0xA50] = canonical_product()
+    owner_b2["products"][0xA58] = canonical_product()
+    owner_b2["filter_obj"] = None
+    owner_b2["filter_state"] = {"first": 0x1000, "probes": 2, "words": {}}
+    owner_b2["c30"] = 1
+    status, message, events = model.record_insert(
+        owner_b2, bytearray(16), **insert_args())
+    check("bloom" not in events and "bloom2" in events,
+          "bloom variant 2 runs even when filter_obj (+0xc58) is None")
+    check(len(owner_b2["filter_state"]["words"]) > 0,
+          "bloom variant 2 populated words with filter_obj None")
+    owner_b2["c30"] = 0x100  # cmpb $0x0,0x30(%r13) tests the low byte only
+    status, message, events = model.record_insert(
+        owner_b2, bytearray(16), **insert_args())
+    check("bloom2" not in events,
+          "bloom variant 2 skipped when (c30 & 0xff) == 0")
 
     # A non-canonical product slot 0 supplies the buffer.
     owner = model.fresh_owner()
@@ -602,6 +743,80 @@ def main():
                 else list(bad_out)
             check(after == snapshot,
                   "malformed out left untouched")
+
+    # 0x5f0e9f6 shl $0x8,%rax is a 64-bit shift: the key-part's top
+    # byte leaves the trailer, while the resolve step (0x5f0ea38) and
+    # the min-install (0x5f0ef33) still see the whole qword.
+    for keypart in ((1 << 56) - 1, 1 << 56, 0xAB00000000001234,
+                    model.MASK64):
+        want = ((keypart << 8) & model.MASK64) | 7
+        built = model.build_key(b"ABC", b"DE", keypart, 7, 0)
+        check(built[4:12] == want.to_bytes(8, "little"),
+              "trailer of key-part %#x is a 64-bit shift" % keypart)
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = canonical_product()
+        status = model.record_insert(
+            owner, bytearray(16), **insert_args(keypart=keypart))[0]
+        check(status == "ok" and owner["c18"] == keypart,
+              "insert completes for key-part %#x" % keypart)
+
+    # 0x5f0eb07 call *0x38(%rax): with the gated slots canonical, both
+    # flag!=0 arms (0x5f0eafc fall-through, 0x5f0f178 je) call slot
+    # 0x38 once with the key buffer and do not test its result.
+    for context in (object(), None):
+        seen = []
+
+        def slot38(keybuf):
+            seen.append(bytes(keybuf))
+            return False
+
+        product = canonical_product()
+        product["slots"][0x38] = slot38
+        owner = model.fresh_owner()
+        owner["products"][0xA50] = product
+        args = insert_args(flag=1, context=context)
+        status, message, events = model.record_insert(
+            owner, bytearray(16), **args)
+        check(len(seen) == 1 and seen[0][:12] ==
+              model.build_key(b"key", b"", 42, 3, 0)[:12],
+              "flag 1 calls slot 0x38 once with the key buffer")
+        check(status == "ok" and "commit:0x38" in events
+              and args["counters"]["count"] == 1,
+              "slot 0x38 result is not tested")
+        # A gated slot that is taken replaces the slot-0x38 call.
+        product["slots"][0x40 if context is None else 0x30] = \
+            lambda *a: True
+        model.record_insert(
+            owner, bytearray(16), **insert_args(flag=1, context=context))
+        check(len(seen) == 1, "slot 0x38 not called after a gated slot")
+
+    for _np in (0, 1 << 64):
+        _ow = model.fresh_owner()
+        _ow["products"][0xA50] = canonical_product()
+        _ow["filter78_obj"] = _np
+        _ow["filter_state"] = _np
+        _ow["filter_obj"] = _np
+        _args = insert_args(flag=1, context=None)
+        _args["protection"] = None
+        _args["counters"] = _np
+        _res = model.record_insert(_ow, bytearray(16), **_args)
+        check(_res[0] == "ok" and "counters" not in _res[2] and "bloom" not in _res[2],
+              "record_insert treats zero qword ptrs %#x as null (flag=1)" % _np)
+        _args0 = insert_args(flag=0, context=None)
+        _args0["protection"] = None
+        _res0 = model.record_insert(_ow, bytearray(16), **_args0)
+        check(_res0[0] == "ok" and "bloom" not in _res0[2],
+              "record_insert treats zero qword ptrs %#x as null (flag=0)" % _np)
+    # Protection value 0 is a valid integer hash (not a null pointer) and must still validate.
+    _ow_p = model.fresh_owner()
+    _ow_p["products"][0xA50] = canonical_product()
+    _args_p = insert_args(flag=0, context=None)
+    _args_p["protection"] = 0
+    _args_p["direct"] = 0
+    _args_p["hash64"] = lambda data, length, seed: 0
+    _res_p = model.record_insert(_ow_p, bytearray(16), **_args_p)
+    check(_res_p[0] == "ok" and "validate_ok" in _res_p[2],
+          "record_insert keeps protection=0 as a valid non-null hash value")
 
     print("ALL %d CHECKS PASSED" % CHECKS[0])
 

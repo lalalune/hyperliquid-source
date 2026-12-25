@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete #115 .text FDE and Rust STT_FUNC, three decoded GOT callers, same placed FDE and LSDA",
+      "component": "risk",
+      "end": 62949983,
+      "evidence": "research/work-items/RE-010-node115-i3919-step2-b/records.json",
+      "id": "node115-i3916-outcome-description-setter-3c08910",
+      "label": "OutcomeDeploy set_outcome_description (0x3c08910), all nine operands placed",
+      "prior_candidate": {
+        "boundary_basis": "Complete node #115 .eh_frame FDE reached through GOT slot 0x64e7d68 from three indirect calls (0x2c59af1, 0x55d0021, 0x55d2181); equal-length Rust 1.95.0 ThinLTO build, all 9 relocation destinations checked",
+        "component": "risk",
+        "end": 62949983,
+        "evidence": "research/work-items/RE-007-i3916-outcome-description-setter/records.json",
+        "id": "node115-i3916-outcome-description-setter-3c08910",
+        "label": "unmatched same-extent candidate: outcome description setter (get_mut in the outcomes IndexMap at Book+0x90, Err 0x155 when missing; text over 3000 bytes freed, Err 0x158 with the length; else the old String is freed and replaced); 9 bytes differ, two error stores in swapped order (0x3c08910)",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-outcome-description-setter/records.json",
+          "pointer": [
+            "functions",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "e1d3fbbe41821b5447ed8e1be4cb9baf6f556ddb5c3dfc686658189699aa68e2",
+          "encoding": "binary",
+          "length": 335,
+          "offset": 0,
+          "path": "research/work-items/RE-007-i3916-outcome-description-setter/body.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 62949648,
+        "target": "node115",
+        "target_body_sha256": "f61dc89cfae4ddb04a9e805e6cafdcbabedba79ebb81a58a5fdb0b3b957639fe"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "f61dc89cfae4ddb04a9e805e6cafdcbabedba79ebb81a58a5fdb0b3b957639fe",
+        "encoding": "binary",
+        "length": 335,
+        "offset": 0,
+        "path": "research/work-items/RE-010-node115-i3919-step2-b/placed.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 62949648,
+      "target": "node115",
+      "target_body_sha256": "f61dc89cfae4ddb04a9e805e6cafdcbabedba79ebb81a58a5fdb0b3b957639fe"
+    },
+    {
+      "boundary_basis": "Complete #115 .text FDE and Rust STT_FUNC, three decoded GOT callers, same placed FDE and LSDA",
+      "component": "risk",
+      "end": 62950981,
+      "evidence": "research/work-items/RE-010-node115-i3919-step2-b/records.json",
+      "id": "node115-i3916-question-description-setter-3c08d00",
+      "label": "OutcomeDeploy set_question_description (0x3c08d00), all nine operands placed",
+      "prior_candidate": {
+        "boundary_basis": "Complete node #115 .eh_frame FDE reached through GOT slot 0x64e7d90 from three indirect calls (0x2c59f2e, 0x55d045e, 0x55d25be); equal-length Rust 1.95.0 ThinLTO build, all 9 relocation destinations checked",
+        "component": "risk",
+        "end": 62950981,
+        "evidence": "research/work-items/RE-007-i3916-question-description-setter/records.json",
+        "id": "node115-i3916-question-description-setter-3c08d00",
+        "label": "unmatched same-extent candidate: question description setter (get_mut in the questions IndexMap at Book+0xd8, Err 0x155 when missing; text over 3000 bytes freed, Err 0x158 with the length; else the old String is freed and replaced); 9 bytes differ, two error stores in swapped order (0x3c08d00)",
+        "relocations": {
+          "path": "research/work-items/RE-007-i3916-question-description-setter/records.json",
+          "pointer": [
+            "functions",
+            0,
+            "relocations"
+          ]
+        },
+        "source": {
+          "body_sha256": "7618a43177007d9a6a5a6bf9cb49ad8b648b97461f4a75fdefec30e9836cc591",
+          "encoding": "binary",
+          "length": 325,
+          "offset": 0,
+          "path": "research/work-items/RE-007-i3916-question-description-setter/body.bin"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "start": 62950656,
+        "target": "node115",
+        "target_body_sha256": "e09d8976ff564712e560aaf4cf4d9278ab13f35c2eb7f6d6f8a20d665180c6c2"
+      },
+      "relocations": null,
+      "source": {
+        "body_sha256": "e09d8976ff564712e560aaf4cf4d9278ab13f35c2eb7f6d6f8a20d665180c6c2",
+        "encoding": "binary",
+        "length": 325,
+        "offset": 335,
+        "path": "research/work-items/RE-010-node115-i3919-step2-b/placed.bin"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 62950656,
+      "target": "node115",
+      "target_body_sha256": "e09d8976ff564712e560aaf4cf4d9278ab13f35c2eb7f6d6f8a20d665180c6c2"
+    }
+  ]
+}

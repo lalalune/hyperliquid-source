@@ -45,11 +45,17 @@ def main():
               shard_bits_for(hw) == bits)
     check("shard block 8 shards", shard_block_size(3) == 8 * SHARD_SIZE + 0x40,
           hex(shard_block_size(3)))
-    try:
-        shard_bits_for(1 << 62)
-        check("shard bits huge raises", False, "no raise")
-    except OverflowError:
-        check("shard bits huge raises", True)
+    # 0x60716fc..0x6071713 compares 32-bit %eax as signed int32.
+    check("shard bits 0x80000000 -> 3 (signed <= 8)", shard_bits_for(0x80000000) == 3)
+    check("shard bits 0xffffffff -> 3 (signed <= 8)", shard_bits_for(0xFFFFFFFF) == 3)
+    check("shard bits 1<<62 wraps low32=0 -> 3", shard_bits_for(1 << 62) == 3)
+    check("shard bits 0x40000000 -> 30", shard_bits_for(0x40000000) == 30)
+    for bad_hw in (0x40000001, 0x7FFFFFFF):
+        try:
+            shard_bits_for(bad_hw)
+            check("shard bits non-terminating %#x raises" % bad_hw, False, "no raise")
+        except ValueError:
+            check("shard bits non-terminating %#x raises" % bad_hw, True)
 
     # --- StatisticsImpl layout (ctor 0x6071a00) ---
     obj = StatisticsImpl(hardware_concurrency=4)
@@ -118,17 +124,24 @@ def main():
     check("pattern short length rejects",
           not tampered.matches("BasicStatistics"))
 
-    # Sub-pattern token modes (0x61f8280).
+    # Sub-pattern token modes (0x61f8280): mode 2 matches the
+    # record text literally; modes 3/4 validate the token
+    # before the record text found at or after pos + 1 (an
+    # empty record text finds at pos + 1) and return the
+    # position just after the record text.
     check("submatch mode2 exact", submatch(2, "v1", "v1", 0) == 2)
     check("submatch mode2 rejects", submatch(2, "v1", "v2", 0) == -1)
-    check("submatch mode3 int", submatch(3, "", "42", 0) == 2)
-    check("submatch mode3 negative", submatch(3, "", "-7", 0) == 2)
+    check("submatch mode2 leaves rest", submatch(2, "v1", "v1x", 0) == 2)
+    check("submatch mode3 int", submatch(3, "", "42", 0) == 1)
+    check("submatch mode3 separator", submatch(3, "-", "5-", 0) == 2)
+    check("submatch mode3 negative token needs separator",
+          submatch(3, "", "-7", 0) == -1)
     check("submatch mode3 rejects", submatch(3, "", "x", 0) == -1)
-    check("submatch mode4 float", submatch(4, "", "1.5", 0) == 3)
-    check("submatch mode4 int ok", submatch(4, "", "12", 0) == 2)
+    check("submatch mode4 float", submatch(4, "", "1.5", 0) == 1)
+    check("submatch mode4 int ok", submatch(4, "", "12", 0) == 1)
     check("submatch mode4 rejects", submatch(4, "", ".", 0) == -1)
     check("submatch mode4 double dot",
-          submatch(4, "", "1.2.3", 0) == 3)
+          submatch(4, "", "1.2.3", 0) == 1)
     # Prefix-plus-token pattern: "node" + integer token. The bare
     # name still matches when the flag is set (0x61f8550: the exact
     # name is accepted without consulting the sub-patterns).
@@ -139,6 +152,25 @@ def main():
           prefixed.matches("node"))
     check("prefix+int rejects trailing",
           not prefixed.matches("node42x"))
+    # Multi-record patterns (0x61f8430 loop): each record is
+    # matched with the previous record's mode (initially 2),
+    # and the final token is validated by the last record's
+    # mode in the tail (0x61f8598).
+    check("multi literal+int tail",
+          PatternEntry("node", sub_patterns=[(2, "v"), (3, "")])
+          .matches("nodev42"))
+    check("multi separator+int tail",
+          PatternEntry("node", sub_patterns=[(3, "-"), (3, "x")])
+          .matches("node-5x9"))
+    check("multi two literals",
+          PatternEntry("node", sub_patterns=[(2, "ab"), (2, "cd")])
+          .matches("nodeabcd"))
+    check("multi int tail needs token",
+          not PatternEntry("node", sub_patterns=[(3, "5")])
+          .matches("node5"))
+    check("multi mode0 tail unchecked",
+          PatternEntry("node", sub_patterns=[(0, "x")])
+          .matches("nodexzz"))
     # Helper 0x61f84b4: pattern_len must equal the pattern length
     # exactly; a prefix_len longer than the pattern never matches,
     # even when the bytes at the prefix position would parse.
@@ -254,6 +286,45 @@ def main():
         else:
             check("non-positive weak count refused untouched", False)
 
+    # 0x6070f58 (1, 1) arm: 0x6071008 zeroes both counts before the
+    # dispose call at 0x6071010.
+    seen = []
+
+    class _Watch(CountedPtr):
+        def dispose(self):
+            seen.append((self.use_count, self.weak_count))
+            super().dispose()
+
+    watched = _Watch(StatisticsImpl(hardware_concurrency=1),
+                     COUNTED_IMPL_VPTR)
+    watched.release()
+    check("(1, 1) release zeroes counts before dispose",
+          seen == [(0, 0)] and watched.destroyed, seen)
+    # A remaining weak reference keeps the control block alive.
+    weak_held = CountedPtr(StatisticsImpl(hardware_concurrency=1),
+                           COUNTED_IMPL_VPTR)
+    weak_held.weak_count = 2
+    weak_held.release()
+    check("weak reference keeps the control block",
+          weak_held.disposed and not weak_held.destroyed
+          and (weak_held.use_count, weak_held.weak_count) == (0, 1))
+    # Destructor 0x6070f3a..0x6070f7a releases the +0x30 control.
+    for uses, left in ((1, 0), (2, 1)):
+        owner = StatisticsImpl(hardware_concurrency=1)
+        held = CountedPtr(StatisticsImpl(hardware_concurrency=1),
+                          COUNTED_IMPL_VPTR)
+        held.use_count = uses
+        owner.shared_slot = held
+        owner.destroy()
+        check("dtor releases the shared slot at use %d" % uses,
+              held.use_count == left and held.destroyed is (left == 0)
+              and owner.shared_slot is None)
+    # 0x61f8469 add %rdx,%rax wraps offset + prefix length mod 2**64.
+    wrapped = PatternEntry("CTR", offset=(1 << 64) - 1,
+                           sub_patterns=((2, "://test"),))
+    check("prefix offset sum wraps at qword width",
+          wrapped.matches("CTR://test") is True)
+
     # Missing/malformed slots refuse cleanly instead of crashing raw.
     tampered = PatternEntry("BasicStatistics")
     del tampered.extra_patterns
@@ -287,6 +358,37 @@ def main():
         check("destroyed factory refused", True)
     else:
         check("destroyed factory refused", False)
+    # Regression: std::string byte lengths (0x61f828b, 0x61f868b) and dtor clearing options_records (0x6070f87).
+    check("PatternEntry.name_length uses UTF-8 bytes", PatternEntry("\u00e9").name_length == 2)
+    check("submatch byte pos for multibyte", submatch(2, "\u00e9", "\u00e9x", 0) == 2)
+    check("extra_patterns prefix_len uses bytes", PatternEntry("zz", extra_patterns=[("\u00e9", 2)]).matches("\u00e9"))
+    check("offset gate uses UTF-8 byte length", PatternEntry("a", offset=2, sub_patterns=[(0, "")]).matches("a\u00e9"))
+    _ds = StatisticsImpl(); _ds.destroy()
+    check("StatisticsImpl.destroy clears options_records", _ds.options_records == [])
+    # 0x60710b9 / 0x6071be7: zero pointer qwords as null
+    from basic_stats_factory_115 import CountedPtr as _CP, _Slot as _SL
+    for z in (0, 1 << 64):
+        cp_z = _CP(z, COUNTED_IMPL_VPTR)
+        check("CountedPtr normalizes zero obj qword %r" % (z,), cp_z.obj is None)
+        cp_z.obj = z
+        cp_z.dispose()
+        check("CountedPtr.dispose skips mutated zero obj qword %r" % (z,),
+              not cp_z.disposed)
+        fe_z = FactoryEntry(PatternEntry("BasicStatistics"))
+        sl_z = _SL(z)
+        created_z = fe_z.create(sl_z)
+        check("FactoryEntry.create replaces zero old slot qword %r" % (z,),
+              type(created_z) is StatisticsImpl and sl_z.get() is created_z)
+    for fn, lbl in (
+        (lambda: _CP(False, COUNTED_IMPL_VPTR), "CountedPtr refuses bool False obj"),
+        (lambda: FactoryEntry(PatternEntry("BasicStatistics")).create(_SL(False)),
+         "FactoryEntry.create refuses bool False old occupant"),
+    ):
+        try:
+            fn()
+            check(lbl, False)
+        except ValueError:
+            check(lbl, True)
     reset_for_tests()
 
     print()

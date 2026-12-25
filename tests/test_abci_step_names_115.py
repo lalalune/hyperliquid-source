@@ -170,7 +170,7 @@ class TruncatedInputRegressionTests(unittest.TestCase):
 
     def test_render_rejects_fabricated_values(self):
         self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
-        for bad in ({'a': b'x'}, {1: 'a'}, {'a': 1.5}, {'a': [{'b': b'x'}]}):
+        for bad in ({'a': b'x'}, {1: 'a'}, {'a': float('nan')}, {'a': [{'b': b'x'}]}):
             with self.assertRaises(ValueError):
                 packet.render(bad)
 
@@ -198,5 +198,53 @@ class RenderCycleTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.render({'a': loop})
 
+
+
+class ExactTypeRelocationControls(unittest.TestCase):
+    def test_relocations_require_exact_bytes(self):
+        import struct
+        from unittest import mock
+        data = struct.pack('<QQq', 0x100, 8, 0x200)
+        secs = [{'type': 4, 'name': '.rela.dyn', 'offset': 0, 'size': len(data)}]
+        with mock.patch.object(packet, 'sections', lambda data: secs):
+            self.assertEqual(packet.relocations(data), [(0x100, 8, 0x200)])
+            with self.assertRaises(ValueError):
+                packet.relocations(bytearray(data))
+
+
+class AbciStepNamesSurrogateRenderTest(unittest.TestCase):
+    def test_render_refuses_surrogate_text(self):
+        # Exact str keys/values were accepted without a UTF-8
+        # check, so a lone surrogate rendered as the invalid
+        # JSON escape for U+D800 instead of refusing.
+        self.assertEqual(packet.render({'a': 'x'}), b'{\n  "a": "x"\n}\n')
+        for bad in ({'a': '\ud800'}, {'\ud800': 1}, {'a': ['\udfff']}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+
+
+class Surrogate0915Test(unittest.TestCase):
+    def test_refuses_malformed_input_0915(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(binary=Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(output=Path('\ud800'))
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(binary='\ud800')
+        with self.assertRaisesRegex(ValueError, "generate"):
+            packet.generate(output='')
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            packet.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            packet.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        self.assertEqual(packet.render({"a": 1}), b'{\n  "a": 1\n}\n')
 if __name__ == '__main__':
     unittest.main()

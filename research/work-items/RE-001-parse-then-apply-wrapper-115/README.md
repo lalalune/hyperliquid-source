@@ -60,3 +60,20 @@ contract (#4320/#4349), and the apply-loop rules; 16 tests in
 No cargo/rustc, no git-lfs, no Ghidra on this VM. `make verify`,
 `make test`, and catalogue-check were not run in a tooled environment;
 the packet's own `verify.py` and the model tests were run here.
+
+## Evidence
+
+- `fn-60c1bb0-wrapper.objdump.txt`:
+  - `60c1c33: 80 3c 24 00    cmpb   $0x0,(%rsp)` (wrapper tests `Status::code_` at 8-bit width)
+- `fn-60c18b0-apply-loop.objdump.txt`:
+  - `60c1962: 0f b6 44 24 40 movzbl 0x40(%rsp),%eax`
+  - `60c196c: 84 c0          test   %al,%al`
+  - `60c1a81: 0f b6 44 24 40 movzbl 0x40(%rsp),%eax`
+  - `60c1a8b: 84 c0          test   %al,%al`
+- `fn-60c1d50-caller-c.objdump.txt`:
+  - `60c2129: 0f b6 03       movzbl (%rbx),%eax`
+  - `60c212c: 84 c0          test   %al,%al`
+
+## Model update
+
+- `Status.ok` in `tools/parse_then_apply_wrapper_115.py` now masks `self.code` to 8 bits (`_byte(self.code, "status code") == OK`) to match `cmpb $0x0, (%rsp)` and `movzbl 0x40(%rsp), %eax; test %al, %al`.

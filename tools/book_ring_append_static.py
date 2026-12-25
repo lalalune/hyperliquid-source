@@ -137,11 +137,21 @@ def require(condition, message):
         raise ValueError('requirement condition must be exact bool')
     if type(message) is not str:
         raise ValueError('requirement message must be exact str')
+    try:
+        message.encode('utf-8')
+    except UnicodeEncodeError:
+        raise ValueError('requirement message must be UTF-8 text') from None
     if not condition:
         raise ValueError(message)
 
 
 def hx(value):
+    # A bool/int-subclass value formatted unchecked (True ->
+    # '0x1'), recording a malformed address in the evidence; a
+    # negative or over-qword exact int is the same malformed
+    # address ('0x-1' / 17+ hex digits), so refuse it too.
+    if type(value) is not int or not 0 <= value < 1 << 64:
+        raise ValueError('hx requires exact int value in qword range')
     return f'0x{value:x}'
 
 
@@ -162,6 +172,8 @@ def relative_relocations(data):
 
 
 def read(data, section_list, va, size):
+    if type(data) is not bytes or type(section_list) is not list or type(va) is not int or type(size) is not int or size <= 0:
+        raise ValueError('read requires exact bytes data, exact list section_list, exact int va and positive exact int size')
     matches = [
         section for section in section_list
         if section['type'] != 8
@@ -191,6 +203,17 @@ def location(data, section_list, relas, record_va):
 def signed_key(value, side_byte):
     """The pinned key rule: +[order+0xb0] for a nonzero side byte at
     +0xd2, its two's-complement negation for a zero side byte."""
+    # The qword is read as a signed 64-bit key and the side is one
+    # byte.  Masking unchecked inputs aliases values no such field
+    # can hold (1 << 63 wraps to -(1 << 63), True reads as 1), and
+    # any truthy object (256, 'x', 1.0) passed as a nonzero side
+    # byte, so refuse anything outside the native widths first.
+    if type(value) is not int or not -(1 << 63) <= value < 1 << 63:
+        raise ValueError(
+            'signed_key value must be exact int in signed qword range')
+    if type(side_byte) is not int or not 0 <= side_byte <= 0xFF:
+        raise ValueError(
+            'signed_key side_byte must be exact int in byte range')
     value &= 0xFFFFFFFFFFFFFFFF
     if side_byte:
         return value - (1 << 64) if value >> 63 else value

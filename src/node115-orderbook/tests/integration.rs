@@ -167,6 +167,8 @@ fn resting_reduce_only_and_margin_clamping() {
     };
     let mut sink = NoopOverflowSink;
 
+    // Synthetic stale makers for the match step. Admission would reject a
+    // flat reduce-only ask and cap an oversized ask before it could rest.
     // Resting reduce-only Ask with 0 position -> cancelled with ReduceOnly (`0x5911f83`).
     book.insert_order(order_req(30, user(2), Side::Ask, 100, 10, Tif::Gtc, true), &mut risk, &mut sink)
         .unwrap();
@@ -186,10 +188,12 @@ fn resting_reduce_only_and_margin_clamping() {
     assert_eq!((out.fills[1].maker_oid, out.fills[1].sz), (32, Sz(3)));
     assert_eq!(
         out.cancelled_resting,
+        // #115 0x5903a47 processes margin statuses before the deferred
+        // reduce-only cancellations at 0x5903b50 (RE-006-i3915-lifecycle).
         vec![
+            (32, RestingCancelReason::InsufficientMargin),
             (30, RestingCancelReason::ReduceOnly),
             (31, RestingCancelReason::ReduceOnly),
-            (32, RestingCancelReason::InsufficientMargin),
         ]
     );
     assert_eq!(out.status, OrderStatus::Resting { oid: 33, remaining: Sz(13) });

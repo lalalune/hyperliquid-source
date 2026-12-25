@@ -60,6 +60,8 @@ class Reject(Exception):
 
 
 def u64(x):
+    if type(x) is not int:
+        raise ValueError('u64 requires exact int value')
     return x & MASK
 
 
@@ -228,8 +230,8 @@ def decode(image, va):
         kw.update(op='cmp', rm=('reg', 0), imm=imm(1), size=1, ext='imm')
     elif not two and 0xb8 <= op <= 0xbf:
         r = (op - 0xb8) | (rex_b << 3)
-        v = imm(8) if w else imm(4)
-        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 4)
+        v = imm(8) if w else imm(2) if opsize16 else imm(4)
+        kw.update(op='movimm', reg=r, imm=v, size=8 if w else 2 if opsize16 else 4)
     elif not two and 0xb0 <= op <= 0xb7:
         if not rex and op >= 0xb4:
             raise Reject('legacy high-byte register at 0x%x' % va)
@@ -597,7 +599,8 @@ class Recorder:
 
     def __init__(self, form, pools):
         _check_form(form)
-        _check_int(pools, 'pools')
+        if pools is not None:  # the borrow/lend recorder has no variant pool
+            _check_int(pools, 'pools')
         self.form = form
         self.pools = pools
         self.events = []
@@ -1337,7 +1340,28 @@ def tsv(header, rows):
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # and TSV cells could not be written as UTF-8.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('render requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('render requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def render(result):
+    _refuse_surrogate_text(result)
     s = result['summary']
     return {
         'functions.tsv': tsv(('entry', 'family', 'form', 'fde_end', 'fde_bytes', 'decoded_instructions', 'lsda', 'sha256'),

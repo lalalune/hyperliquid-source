@@ -223,6 +223,13 @@ def main():
                                     ("node", "u", 0x48)],
           "deleted unread inline capacity stays unread")
 
+    for null_ptr in (0, 1 << 64):
+        check(destroy_chain(null_ptr) == [], "zero qword head destroys nothing")
+        n = Node("z", child=null_ptr, next_=null_ptr)
+        check(destroy_chain(n) == [("string", "z", None), ("node", "z", 0x48)],
+              "zero qword child/next treated as null")
+    expect_raises(lambda: destroy_chain(False), "bool head refused")
+
     print("%d checks pass" % CHECKS[0])
 
 

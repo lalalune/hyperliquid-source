@@ -91,6 +91,11 @@ same, not which node type it is.
 
 Owner correction (2026-12-18, risk lead, #3916): `functions.tsv` first gave the types `Reserve`, `Reserves` and `Hip3BackstopLiquidatorParams` to `risk`. The owners table has lead owner `exchange` for the Reserve and Reserves readers and `dex-registry` for the Hip3BackstopLiquidatorParams readers, and the registry already files these types visitors and `expecting` functions under those components. Their 19 windows now carry those components; bytes, bodies and relocations are unchanged. The check is at the end of [offline.log](offline.log). The same table proves owner `risk` (rule own-type, file) for all 16 `Oracle` and `ReferenceOracle` functions, which `functions.tsv` had given to `dex-registry`; none of them has a window yet, so only the list changes.
 
+Owner correction (2026-12-23, #3925): the vaults function inventory (d139df4b57) moved the two
+`VaultRelationship` seed readers 0x2867660 and 0x4447ba0 (199 bytes each) from `bridge` and from `foundation`
+with dependency `vendored-crates` to `vaults` in the shard. The type is a vaults type, so this packet now follows
+that: `extra.tsv` and `census.json` give both windows `vaults`. Bytes, bodies and relocations are unchanged.
+
 ## Not matched
 
 Every address of `functions.tsv` without a window is listed with its length in
@@ -154,3 +159,10 @@ python3 -B "$p/census.py" --verify DIR,DIR   # every window from fresh objects
 Owner correction 2026-12-19: the three Hyperliquidity visit_seq readers 0x1826cd0, 0x2fab5b0 and 0x47fea80 are l1-shared
 (type of l1/src/hyperliquidity.rs; RE-001-node115-function-owners moved them, and an exchange label in functions.tsv
 had undone it). Bodies unchanged.
+
+Dependency correction 2026-12-22 (exchange lead, #3919): the three rmp_serde
+`SeqAccess::next_element::<NonZero<u64>>` windows 0x18bb8b0, 0x3041e40 and 0x488f670 are generic rmp_serde code over a
+core type, called from exchange readers. They keep component exchange and now carry dependency vendored-crates, like the
+same specializations in RE-010-i3919-wide-seq. Bodies, extents and raw-equal bytes unchanged.
+
+Owner correction (2026-12-24, dex-registry lead, #3920): the MedianStreamTracker readers 0x18cee20 0x19ada30 0x30f0ee0 0x4b68980 0x4c17d60 (rmp any_inner), 0x40d4800 (JSON) and the family_b visitors 0x186ce80 0x48414c0 move from dex-registry to foundation, and 0x334d170 to exchange. Each direct caller lies in a registered window of that component: the L1Map<ReferenceOracleKey, MedianStreamTracker> visitors and tuple visitors (foundation; 0x40d4800 from the foundation ValidatorL1StreamTracker JSON reader 0x4029300) and the exchange ValidatorL1StreamTracker decoder 0x3387290 (0x334d170). The sibling visitors 0x186cbb0/0x4841730, the expecting functions and the JSON readers 0x1e9c640/0x1ed02e0/0x3ffdde0 were already foundation. Bytes, bodies and relocations are unchanged; the rows are in RE-001-node115-function-owners/moved-windows.tsv.

@@ -588,9 +588,9 @@ def check_model_tests():
     out = subprocess.run(
         [sys.executable, "tests/test_skiplist_rep_factory_115.py"],
         capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "all 160 checks passed" not in out.stdout:
+    if out.returncode != 0 or "all 180 checks passed" not in out.stdout:
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (160 checks)")
+    print("model tests ok (180 checks)")
 
 
 def main():

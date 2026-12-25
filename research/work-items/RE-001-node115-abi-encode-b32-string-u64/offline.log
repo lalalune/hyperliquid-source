@@ -1,0 +1,55 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ grep -A2 -E 'name = .(ethers-core|ethabi).$' research/work-items/RE-001-node115-abi-encode-b32-string-u64/harness/Cargo.lock
+name = "ethabi"
+version = "18.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+--
+name = "ethers-core"
+version = "2.0.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+$ python3 research/work-items/RE-001-node115-abi-encode-b32-string-u64/verify.py --rebuild
+rebuilt _ZN72_$LT$$LP$A$C$B$C$C$RP$$u20$as$u20$ethers_core..abi..codec..AbiEncode$GT$6encode17hd3c452c687081769E 453 B, 14 relocations
+0x44e67b0 453 B {'raw_equal_bytes': 397, 'relocation_bytes': 56, 'raw_equal': False, 'relocation_qualified': True} relocs 14
+   negative controls {'bit_flips_rejected': 397, 'bit_flip_sites': 397, 'reloc_shifts_rejected': 14, 'truncation_rejected': 1}
+   masked occurrences in .text ['0x44e67b0']
+   +0x1a _rjem_malloc -> 0x64df480 0x6355830 node115-native-w3-tls-0315 (foundation/native-libraries)
+   +0x31 _rjem_malloc -> 0x64df480 0x6355830 node115-native-w3-tls-0315 (foundation/native-libraries)
+   +0xd4 ZN6ethabi7encoder6encode17h800f5dfc99d31cebE -> 0x64e0140 0x169e350 node115-action-wire-domain-169e350 (action-wire/vendored-crates)
+   +0xfe .token..token..Token$GT$17h16f1fe314d540033E -> 0x3d8fae0  node115-action-wire-struct-3d8fae0 (action-wire/rust-core)
+   +0x113 _rjem_sdallocx -> 0x64df4a0 0x635de30 node115-native-w3-tls-0320 (foundation/native-libraries)
+   +0x134 lNYArtu3iFV_5alloc5alloc18handle_alloc_error -> 0x64df490 0x141e251 node115-reserve-failure-141e251 (foundation/rust-alloc)
+   +0x146 NtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498 0x141e264 node115-std-141e264 (foundation/rust-alloc)
+   +0x153 en..token..Token$GT$$GT$17hd955317bbdd7f80eE -> 0x44e3500  node115-w20-unattributed-b-44e3500 (foundation/rust-core)
+   +0x15b EmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 0x1680cab node115-std-1680cab (foundation/rust-core)
+   +0x16e _rjem_sdallocx -> 0x64df4a0 0x635de30 node115-native-w3-tls-0320 (foundation/native-libraries)
+   +0x18d .token..token..Token$GT$17h16f1fe314d540033E -> 0x3d8fae0  node115-action-wire-struct-3d8fae0 (action-wire/rust-core)
+   +0x1a2 EmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 0x1680cab node115-std-1680cab (foundation/rust-core)
+   +0x1b9 _rjem_sdallocx -> 0x64df4a0 0x635de30 node115-native-w3-tls-0320 (foundation/native-libraries)
+   +0x1c1 _Unwind_Resume -> 0x63f0a50  None
+   rel32 sites into 0x44e67b0 ['0x36c8eef']
+VERIFIED research/work-items/RE-001-node115-abi-encode-b32-string-u64: 1 FDE relocation-qualified, 453 B, 0 non-relocation differences
+$ python3 research/work-items/RE-001-node115-abi-encode-b32-string-u64/verify.py
+0x44e67b0 453 B {'raw_equal_bytes': 397, 'relocation_bytes': 56, 'raw_equal': False, 'relocation_qualified': True} relocs 14
+   negative controls {'bit_flips_rejected': 397, 'bit_flip_sites': 397, 'reloc_shifts_rejected': 14, 'truncation_rejected': 1}
+   masked occurrences in .text ['0x44e67b0']
+   +0x1a _rjem_malloc -> 0x64df480 0x6355830 node115-native-w3-tls-0315 (foundation/native-libraries)
+   +0x31 _rjem_malloc -> 0x64df480 0x6355830 node115-native-w3-tls-0315 (foundation/native-libraries)
+   +0xd4 ZN6ethabi7encoder6encode17h800f5dfc99d31cebE -> 0x64e0140 0x169e350 node115-action-wire-domain-169e350 (action-wire/vendored-crates)
+   +0xfe .token..token..Token$GT$17h16f1fe314d540033E -> 0x3d8fae0  node115-action-wire-struct-3d8fae0 (action-wire/rust-core)
+   +0x113 _rjem_sdallocx -> 0x64df4a0 0x635de30 node115-native-w3-tls-0320 (foundation/native-libraries)
+   +0x134 lNYArtu3iFV_5alloc5alloc18handle_alloc_error -> 0x64df490 0x141e251 node115-reserve-failure-141e251 (foundation/rust-alloc)
+   +0x146 NtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x64df498 0x141e264 node115-std-141e264 (foundation/rust-alloc)
+   +0x153 en..token..Token$GT$$GT$17hd955317bbdd7f80eE -> 0x44e3500  node115-w20-unattributed-b-44e3500 (foundation/rust-core)
+   +0x15b EmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 0x1680cab node115-std-1680cab (foundation/rust-core)
+   +0x16e _rjem_sdallocx -> 0x64df4a0 0x635de30 node115-native-w3-tls-0320 (foundation/native-libraries)
+   +0x18d .token..token..Token$GT$17h16f1fe314d540033E -> 0x3d8fae0  node115-action-wire-struct-3d8fae0 (action-wire/rust-core)
+   +0x1a2 EmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x64df4c0 0x1680cab node115-std-1680cab (foundation/rust-core)
+   +0x1b9 _rjem_sdallocx -> 0x64df4a0 0x635de30 node115-native-w3-tls-0320 (foundation/native-libraries)
+   +0x1c1 _Unwind_Resume -> 0x63f0a50  None
+   rel32 sites into 0x44e67b0 ['0x36c8eef']
+VERIFIED research/work-items/RE-001-node115-abi-encode-b32-string-u64: 1 FDE relocation-qualified, 453 B, 0 non-relocation differences

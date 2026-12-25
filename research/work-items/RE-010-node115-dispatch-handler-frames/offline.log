@@ -1,0 +1,76 @@
+RE-010 #3924 #11364 static Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Earlier full verifier failures
+python3 -B research/work-items/RE-008-staking-token-delegate/verify.py
+    assert (HERE / name).read_bytes() == content
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+python3 -B research/work-items/RE-001-i3906-line-serializer-targets/build.py
+tools/byte_progress.py: FAILED
+python3 -B research/work-items/RE-010-node115-dispatch-handler-frames/rebuild.py (selected stdout)
+
+running 1 test
+test both_contexts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+RE-002-node115-l1map-keys-collect verify exit 0 objects 428
+RE-004-i3908-p02l-journal-writer verify exit 0 objects 316
+RE-001-i3917-action-dispatch-error-vec verify exit 0 objects 56
+RE-010-node115-trailing-stop-handler verify exit 0 objects 8
+RE-010-node115-reduction-classifier verify exit 0 objects 6
+python3 -B research/work-items/RE-010-node115-dispatch-handler-frames/replay.py --objects
+RE-010 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+asset_scope 0x25e3b00 323 raw 300 outside fields 299 rejected 13
+order 0x25e4260 548 raw 526 outside fields 524 rejected 13
+batch 0x25e4030 548 raw 525 outside fields 524 rejected 13
+cancel 0x2608f40 564 raw 541 outside fields 540 rejected 13
+cloid 0x250f3d0 580 raw 561 outside fields 556 rejected 13
+order 0x2f100 548 -> 0x25e4260 548
+liquidate 0x2f570 2408 -> 0x262bc00 1659
+cancel_by_cloid 0x2e6c0 580 -> 0x250f3d0 580
+batch 0x2eed0 548 -> 0x25e4030 548
+vault_distribute 0x30640 129 -> 0x283c800 129
+create_vault 0x30460 129 -> 0x283b520 129
+cancel 0x2f330 564 -> 0x2608f40 564
+vault_modify 0x304f0 129 -> 0x283c0b0 129
+vault_transfer 0x30590 129 -> 0x283c800 129
+asset 0x2ed80 323 -> 0x25e3b00 323
+net 0x2e910 947 -> 0x25e3c50 981
+92/92 table destinations, 11/11 calls, rejected 24 redirects and 2 limit changes
+0x2bdb920 raw 335 / 374 outside fields 326 / 326
+0x1506710 292 raw 260 fields 8 FDE 0x104b778  equal
+0x2360840 756 raw 726 fields 8 FDE 0x10fc854  equal
+0x236fc70 756 raw 726 fields 8 FDE 0x10fdccc  equal
+0x23853b0 181 raw 177 fields 1 FDE 0xd044a0 padding equal
+0x250f3d0 580 raw 561 fields 6 FDE 0x111dd48  equal
+0x25e3b00 323 raw 300 fields 6 FDE 0x1122648  equal
+0x25e4030 548 raw 525 fields 6 FDE 0x11226d0  equal
+0x25e4260 548 raw 526 fields 6 FDE 0x1122724  equal
+0x2608f40 564 raw 541 fields 6 FDE 0x1123940  padding
+0x285c730 173 raw 169 fields 1 FDE 0xd62470 padding equal
+0x2bdb920 374 raw 335 fields 12 FDE 0xd8577c  equal
+0x2cfe960 704 raw 673 fields 8 FDE 0xd9050c  equal
+0x41d5cb0 91 raw 88 fields 1 FDE 0xe7f298  equal
+0x420cba0 153 raw 134 fields 5 FDE 0x129743c  padding
+0x4d8e0a0 2600 raw 2279 fields 92 FDE 0xf1f9e0  equal
+0x51fcd30 917 raw 821 fields 24 FDE 0x13314ac  equal
+0x532ec80 181 raw 177 fields 1 FDE 0xf6bd34 padding equal
+0x5342cd0 173 raw 169 fields 1 FDE 0xf707d4 padding equal
+0x5349d90 291 raw 271 fields 5 FDE 0x1345744 call-site-ranges equal
+0x5349ec0 291 raw 271 fields 5 FDE 0x1345784 call-site-ranges equal
+0x55e8d30 741 raw 733 fields 3 FDE 0xf86960  equal
+0x55f3d50 720 raw 697 fields 7 FDE 0xf86a98  padding
+0x5869130 611 raw 567 fields 13 FDE 0x1384dbc  padding
+0x59227c0 472 raw 422 fields 14 FDE 0xfb5998  equal
+0x5b84ad0 756 raw 729 fields 8 FDE 0x13c1a48  equal
+0x5ba1990 756 raw 729 fields 8 FDE 0x13c4da0  equal
+equal 22 12504 text bytes
+padding 4 2048 text bytes

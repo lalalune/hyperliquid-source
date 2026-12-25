@@ -73,3 +73,5 @@ run. On resumed base 2a79462134, `make doctor`, `make verify` and
 was changed by this packet. Full repository testing is reported separately
 from the seven focused controls and three Rust tests; no full-suite pass is
 claimed.
+
+2026-12-22: the shared classifier lib (dispatch-low-asset-scopes/lib) includes RE-004 harness files, which since f67f0d4da0 call crate::spot_meta; lib.rs now includes spot_meta.rs too, so the lib builds again. The packet was regenerated with verify.py --rebuild --write: linked addresses and ThinLTO symbol hashes moved, every count of equal bytes outside relocation fields is unchanged, and raw-equal counts changed only where a relocation field now happens to share a byte with the node (offline.log).

@@ -95,7 +95,8 @@ class TestRelease(unittest.TestCase):
         for line in manifest:
             digest, _, path = line.partition("  ")
             entries[path] = digest
-        self.assertEqual(len(entries), 15)
+        self.assertEqual(len(entries), 16)
+        self.assertEqual(sorted(entries), sorted(TOOL_MOD.MANIFEST_NAMES))
         for path, digest in entries.items():
             target = (PACKET / path).resolve()
             self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(),

@@ -438,5 +438,60 @@ class DeletedFieldControls(unittest.TestCase):
         self.assertEqual(memory.read(tool.HEAP_BASE, 8),
                          0x1122334455667788)
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(tool.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
+
+
+class Surrogate0845Test(unittest.TestCase):
+    def test_refuses_malformed_input_0845(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        class _Img:
+            blob = b""
+            mapped = []
+        _result = {"targets": [], "paths": [], "edges": [], "outcomes": [], "calls": [],
+                    "display": [], "panics": [], "wrong": [], "constants": [], "inputs": [],
+                    "runs": {"chain": [], "grid": [], "edge": []}, "totals": {},
+                    "counts": {}, "edge_runs": 0, "digest": "x", "tags": {}}
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            tool.analyse('\ud800')
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            tool.analyse(_Img(), full='\ud800')
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            tool.analyse(_Img(), vectors='\ud800')
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            tool.analyse(_Img(), grid_step='\ud800')
+        with self.assertRaisesRegex(ValueError, "analyse"):
+            tool.analyse(_Img(), grid_step=0)
+        with self.assertRaisesRegex(ValueError, "render"):
+            tool.render('\ud800')
+        with self.assertRaisesRegex(ValueError, "render"):
+            tool.render(dict(_result, outcomes=[('\ud800',)]))
+        with self.assertRaisesRegex(ValueError, "render"):
+            tool.render(dict(_result, digest='\ud800'))
+        with self.assertRaisesRegex(ValueError, "render"):
+            tool.render(dict(_result, totals={'\ud800': 1}))
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(ValueError, "main"):
+            tool.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            tool.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        _files = tool.render(_result)
+        self.assertIn("evidence.json", _files)
+        self.assertIn('"cases": 0', _files["measure.json"])
 if __name__ == "__main__":
     unittest.main()

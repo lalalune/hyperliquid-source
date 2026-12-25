@@ -1,0 +1,37 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "content_value",
+   "units": 7
+  }
+ },
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: `serde_json::Value` read into serde's `Content`, node #115 function 0x2631d50",
+  "issues": "#11389, #3929",
+  "notes": "The function turns a `serde_json::Value` into the buffered `Content` that serde reads untagged enums and flattened structs from. It is\n`<Value as Deserializer>::__deserialize_content_v1::<ContentVisitor>` of serde_json 1.0.152 and serde 1.0.229. Two of its callers, `0x26fdcd0` and\n`0x26fe030`, are readers of `alloy_rpc_types_eth::filter::ValueOrArray`; the harness has the same shape in `OneOrMany`.\n\nWhat the node code shows:\n\n- The map is an `IndexMap` (feature `preserve_order`): the function frees a hashbrown table and drops a `vec::IntoIter` of 104-byte buckets.\n- The two hashbrown panic locations are `hashbrown-0.15.2/src/raw/mod.rs` 2489:9 and 169:43 in the node's `z_vendor` directory. indexmap 2.7.1 with\n  hashbrown 0.15.2 gives both. The older harness of RE-002-node115-thinlto-wave3-census compiles the same code bytes with hashbrown 0.17.2, but its\n  location is `raw.rs` 2642:9, so that build was rejected.\n\nThe other readers in `main` are a build device. The node calls `visit_array`, the `IntoIter` drop, `invalid_length` and two drop functions from here,\nand rustc keeps them out of line only when they have more users. The set of users and the unit count (7) come from a random search over 12 optional\nusers and 11 unit counts. They say nothing about which types the node reads."
+ },
+ "bindings": {
+  "^_RINvNtNtCs[0-9A-Za-z]+_10serde_json5value2de11visit_arrayNtNtNtNtCs[0-9A-Za-z]+_5serde7private2de7content14ContentVisitorECs[0-9A-Za-z]+_13content_value(\\.llvm\\.\\d+)?$": "0x27389c0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvXsj_NtNtNtCs[0-9A-Za-z]+_5serde7private2de7contentNtB6_14ContentVisitorNtNtCs[0-9A-Za-z]+_10serde_core2de7Visitor9visit_mapQNtNtNtCs[0-9A-Za-z]+_10serde_json5value2de15MapDeserializerECs[0-9A-Za-z]+_13content_value(\\.llvm\\.\\d+)?$": "0x21e0830",
+  "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterINtCs[0-9A-Za-z]+_8indexmap6BucketNtNtB9_6string6StringNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropCs[0-9A-Za-z]+_13content_value(\\.llvm\\.\\d+)?$": "0x2827460",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueECs[0-9A-Za-z]+_13content_value(\\.llvm\\.\\d+)?$": "0x26ae950",
+  "^_RNvYNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorNtNtCs[0-9A-Za-z]+_10serde_core2de5Error14invalid_lengthCs[0-9A-Za-z]+_13content_value(\\.llvm\\.\\d+)?$": "0x2cf1300",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_10serde_core7private7content7ContentECs[0-9A-Za-z]+_13content_value(\\.llvm\\.\\d+)?$": "0x26b1b00",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_10serde_json5value2de15MapDeserializerECs[0-9A-Za-z]+_13content_value(\\.llvm\\.\\d+)?$": "0x26b1da0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2631d50",
+   "build": "main",
+   "symbol": "^_RINvYNtNtCs[0-9A-Za-z]+_10serde_json5value5ValueNtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer24___deserialize_content_v1NtNtNtNtCs[0-9A-Za-z]+_5serde7private2de7content14ContentVisitorECs[0-9A-Za-z]+_13content_value(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<serde_json::value::Value as serde_core::de::Deserializer>::__deserialize_content_v1::<serde::private::de::content::ContentVisitor>",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

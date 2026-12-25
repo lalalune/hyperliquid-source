@@ -1,0 +1,44 @@
+RE-007-node115-i3916-pair-a offline Linux #115
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU readelf (GNU Binutils) 2.47
+GNU objdump (GNU Binutils) 2.47
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+95b0c0b42e68adeb1bf32ce67b7aebfe2b6c8c5b72e39ac4c55469c77ba5034f  src/node115-risk-book-chain/src/main.rs
+2c86e3fc9529b13f081a267c33d14595c16cf7cd4828c443e364632ccfa449a2  src/node115-risk-spot-price-route/main.rs
+563b3618e61212f0e5fc9ddd51169fa9bf6f0b23a08c9bbc3f05ac3a9f03b179  src/node115-risk-spot-price-route/ext.rs
+90e166877d41bbd7d0326d0bda86ed02014be13ab8ff7b22405e358b60681b42  src/node115-assets/src/scaled_product.rs
+db01c47009bada0d7ca100d6a648f859fde329e89b9ae99d5d59a7b32d782799  research/work-items/RE-004-i3908-b19-wire-asset-and-scaled-product/harness/l1/src/spot_meta.rs
++ bash research/work-items/RE-007-node115-i3916-pair-a/build.sh work/i3916-pair-a/first --tests
+
+running 3 tests
+test ext::bridge_uses_original_pairs_quote_and_truncates_before_retry ... ok
+test ext::direct_wins_and_missing_bridge_skips_reads ... ok
+test ext::invalid_quote_exponent - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ bash research/work-items/RE-007-node115-i3916-pair-a/build.sh work/i3916-pair-a/second
++ sha256sum work/i3916-pair-a/first/route.o work/i3916-pair-a/second/route.o
+555c9ff80192051bccbf5d5dd8dc2d25f3951afb49503de195bdd44d7da739d8  work/i3916-pair-a/first/route.o
+555c9ff80192051bccbf5d5dd8dc2d25f3951afb49503de195bdd44d7da739d8  work/i3916-pair-a/second/route.o
++ cmp work/i3916-pair-a/first/route.o work/i3916-pair-a/second/route.o
++ python3 -B research/work-items/RE-007-node115-i3916-pair-a/verify.py
+RE-007-node115-i3916-pair-a node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two equal objects 555c9ff80192051bccbf5d5dd8dc2d25f3951afb49503de195bdd44d7da739d8
+0x3bf61d0 836 raw 754 RELA 19 placed 823 differences [[447, 79, 71], [451, 203, 195], [464, 71, 79], [476, 0, 1], [481, 0, 1], [607, 200, 192], [623, 76, 68], [624, 0, 1], [628, 68, 76], [629, 0, 1], [633, 224, 225], [642, 208, 209], [648, 17, 16]]
+0x47172c0 371 raw 367 RELA 1 placed 371 differences []
+0x3ed2180 244 raw 212 RELA 8 placed 244 differences []
+0x3ed2b10 244 raw 212 RELA 8 placed 244 differences []
+0x3c201e0 421 raw 397 RELA 6 placed 421 differences []
+0x45927a0 471 raw 471 RELA 0 placed 471 differences []
+{'size': 2587, 'raw_equal': 2413, 'nonrelocation_bytes': 2419, 'placed_equal': 2574, 'windows': 6, 'raw_exact': 1, 'exact_after_placement': 5, 'unresolved': 1} {'single_bit_rejections': 2587, 'shifted_destinations': 42, 'swapped_lookup_differences': {'0x3ed2180': [122, 123, 124, 130, 131], '0x3ed2b10': [122, 123, 124, 130, 131]}}
+PASS records.json 3fa149cabc883f5f59b15487dbad1990b59e5555bc4422f1dbfc9f1687bf302a
++ cmp work/i3916-pair-a/records.json research/work-items/RE-007-node115-i3916-pair-a/records.json

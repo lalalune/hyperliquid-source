@@ -1,0 +1,136 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "operands": [
+  {
+   "offset": 52,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+  },
+  {
+   "offset": 83,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_malloc"
+  },
+  {
+   "offset": 106,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "memcpy"
+  },
+  {
+   "offset": 206,
+   "kind": 4,
+   "addend": -4,
+   "symbol": ".text._ZN4core3ptr99drop_in_place$LT$votes..l1_map..L1Map$LT$u64$C$alloc..vec..Vec$LT$alloc..string..String$GT$$GT$$GT$17h<hash>E"
+  },
+  {
+   "offset": 214,
+   "kind": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume"
+  },
+  {
+   "offset": 220,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+  }
+ ],
+ "records": [
+  {
+   "start": 66118528,
+   "end": 66118752,
+   "component": "l1-shared",
+   "name": "7Tracker3new",
+   "label": "l1-shared RawSignatureTracker constructor (owner from layout and caller, see README Owner): l1_vote_tracker state constructor: { name: String (from &str), two f64, L1Map::default() }, map built first and dropped on unwind; called once by 0x3691520 with the name l1_vote_tracker",
+   "source_offset": 0,
+   "source_body_sha256": "45a7caf22c094dc84364b42877383f6ab2ed47df0032993f55275a7a7ab6d55a",
+   "target_body_sha256": "7f89edd4ab7ea38d0a73e0907cd6327c264126ec990fdf2e315e1a3e305917bb",
+   "bytes": 224,
+   "equal_outside_operands": 200,
+   "raw_difference_offsets": [
+    52,
+    53,
+    54,
+    55,
+    83,
+    84,
+    85,
+    86,
+    106,
+    107,
+    108,
+    109,
+    206,
+    207,
+    208,
+    209,
+    214,
+    215,
+    216,
+    217,
+    220,
+    221,
+    222,
+    223
+   ],
+   "relocations": [
+    {
+     "offset": 52,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df498",
+     "role": "GOT slot -> 0x141e264"
+    },
+    {
+     "offset": 83,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df480",
+     "role": "GOT slot -> 0x6355830"
+    },
+    {
+     "offset": 106,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df508",
+     "role": "GOT slot -> memcpy"
+    },
+    {
+     "offset": 206,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x36d72f0",
+     "role": "callee"
+    },
+    {
+     "offset": 214,
+     "kind": 4,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x63f0a50",
+     "role": "callee"
+    },
+    {
+     "offset": 220,
+     "kind": 9,
+     "addend": -4,
+     "width": 4,
+     "destination": "0x64df4c0",
+     "role": "GOT slot -> 0x1680cab"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "byte_flips_rejected": 224,
+  "omitted_operands_rejected": 6
+ }
+}

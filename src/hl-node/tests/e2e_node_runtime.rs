@@ -48,7 +48,8 @@ use node115_staking::stake_requirement::{
 };
 use node115_staking::withdrawal_queue::WithdrawalQueueError;
 
-const FILE_SNAPSHOT: &str = r#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"a","includeHeightInOutput":false}"#;
+/// No referrer is stored, so no file is needed to see the reply (`0x26a4970`).
+const FILE_SNAPSHOT: &str = r#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"/dev/null","includeHeightInOutput":false}"#;
 
 fn unique_temp_dir(label: &str) -> PathBuf {
     let nanos = SystemTime::now()
@@ -164,15 +165,14 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         let status: serde_json::Value = serde_json::from_str(&health.body).unwrap();
         assert_eq!(status["subsystems"], hl_node::wiring::startup_crates().len());
 
-        // POST /info (exchangeStatus, fileSnapshot unavailable locally, unknown rejected)
+        // POST /info (exchangeStatus, fileSnapshot, unknown rejected)
         let info_ok =
             http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("POST /info");
         assert_eq!(info_ok.status_code, 200);
         assert_eq!(info_ok.body, r#"{"specialStatuses":null,"time":0}"#);
 
         let snapshot = http_post(addr, "/info", FILE_SNAPSHOT).expect("fileSnapshot");
-        assert_eq!(snapshot.status_code, 500);
-        assert_eq!(snapshot.body, r#"{"error":"fileSnapshot requires state that is not loaded"}"#);
+        assert_eq!((snapshot.status_code, snapshot.body.as_str()), (200, "null"));
 
         let info_bad =
             http_post(addr, "/info", r#"{"type":"notARealVariant"}"#).expect("bad /info");
@@ -188,6 +188,8 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         assert_eq!(chain_id.status_code, 200);
         assert!(chain_id.body.contains("\"result\":\"0x3e6\""));
 
+        // Three L1 blocks and no EVM block: the EVM head is a number of its own
+        // (RE-012-i11361-evm-head).
         for id in [r#""desk\"/quote""#, "null", "18446744073709551615"] {
             let request = format!(
                 r#"{{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":{id}}}"#
@@ -195,18 +197,18 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
             let reply = http_post(addr, "/evm", &request).expect("correlated block number");
             assert_eq!(
                 reply.body,
-                format!(r#"{{"jsonrpc":"2.0","id":{id},"result":"0x3"}}"#)
+                format!(r#"{{"jsonrpc":"2.0","id":{id},"result":"0x0"}}"#)
             );
         }
 
         let extension = r#"{"jsonrpc":"2.0","context":{"id":"context"},"method":"eth_blockNumber","params":[],"id":"actual"}"#;
         let reply = http_post(addr, "/evm", extension).expect("top-level correlation");
-        assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":"actual","result":"0x3"}"#);
+        assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":"actual","result":"0x0"}"#);
 
         let notice = r#"{"jsonrpc":"2.0","method":"eth_blockNumber","params":[]}"#;
-        let reply = http_post(addr, "/evm", notice).expect("block notification");
-        assert_eq!(reply.status_code, 204);
-        assert!(reply.body.is_empty());
+        let reply = http_post(addr, "/evm", notice).expect("request without an id");
+        assert_eq!(reply.status_code, 200);
+        assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}}"#);
 
         let blk_num = http_post(
             addr,
@@ -215,7 +217,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         )
         .expect("eth_blockNumber");
         assert_eq!(blk_num.status_code, 200);
-        assert!(blk_num.body.contains("\"result\":\"0x3\""));
+        assert!(blk_num.body.contains("\"result\":\"0x0\""));
 
         let ver = http_post(
             addr,
@@ -260,8 +262,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
 
         let info_after =
             http_post(addr, "/info", FILE_SNAPSHOT).expect("info after restart");
-        assert_eq!(info_after.status_code, 500);
-        assert!(!info_after.body.contains(&expected_root_hex));
+        assert_eq!((info_after.status_code, info_after.body.as_str()), (200, "null"));
         let health = http_get(addr, "/health").expect("health after restart");
         assert_eq!(health.status_code, 200);
         assert!(health.body.contains("\"height\":3"));
@@ -274,7 +275,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         )
         .expect("evm after restart");
         assert_eq!(evm_after.status_code, 200);
-        assert!(evm_after.body.contains("\"result\":\"0x3\""));
+        assert!(evm_after.body.contains("\"result\":\"0x0\""));
 
         server.stop();
     }
@@ -617,8 +618,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     assert_eq!(exchange.status_code, 200);
     assert!(exchange.body.contains("\"specialStatuses\""));
     let snapshot = http_post(addr, "/info", FILE_SNAPSHOT).unwrap();
-    assert_eq!(snapshot.status_code, 500);
-    assert!(!snapshot.body.contains("storageHashChecksum"));
+    assert_eq!((snapshot.status_code, snapshot.body.as_str()), (200, "null"));
     assert_eq!(shared.read().unwrap().lt_hashes().checksums().2, expected_storage_cs);
 
     let spot_meta = http_post(addr, "/info", r#"{"type":"spotMeta"}"#).expect("POST spotMeta");
@@ -631,8 +631,8 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":10,"method":"eth_getBlockByNumber","params":["latest",false]}"#,
     )
     .expect("eth_getBlockByNumber");
-    // The state root is not a block hash: it would change for the same block.
-    assert!(block_rpc.body.contains(r#""number":"0x3""#), "{}", block_rpc.body);
+    // No EVM block yet. An L1 block and its digest are not one.
+    assert!(block_rpc.body.contains(r#""message":"invalid block height: 0""#), "{}", block_rpc.body);
     assert!(!block_rpc.body.contains(&expected_root_hex));
 
     let fee_hist = http_post(
@@ -641,7 +641,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":11,"method":"eth_feeHistory","params":[5,"latest",[]]}"#,
     )
     .expect("eth_feeHistory");
-    assert_eq!(fee_hist.body, r#"{"jsonrpc":"2.0","id":11,"error":{"code":-32000,"message":"eth_feeHistory requires EVM state that is not loaded"}}"#);
+    assert_eq!(fee_hist.body, r#"{"jsonrpc":"2.0","id":11,"error":{"code":-32602,"message":"invalid block range"}}"#);
 
     let logs = http_post(
         addr,
@@ -649,7 +649,10 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":12,"method":"eth_getLogs","params":[{}]}"#,
     )
     .expect("eth_getLogs");
-    assert!(logs.body.contains("\"result\":[]"));
+    assert_eq!(
+        logs.body,
+        r#"{"jsonrpc":"2.0","id":12,"error":{"code":-32602,"message":"invalid block range"}}"#
+    );
 
     let tx_unsent = http_post(
         addr,
@@ -676,8 +679,8 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":16,"method":"eth_getBalance","params":["0x0000000000000000000000000000000000000001","0x1"]}"#,
     )
     .expect("eth_getBalance historical");
-    assert!(historical_balance.body.contains("\"error\":{\"code\":-32000"), "{}", historical_balance.body);
-    assert!(!historical_balance.body.contains("\"result\""));
+    // #115 ignores the block argument (RE-012-i11361-simulation-context).
+    assert_eq!(historical_balance.body, r#"{"jsonrpc":"2.0","id":16,"result":"0x0"}"#);
 
     let bad_balance_addr = http_post(
         addr,
@@ -693,8 +696,10 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":18,"method":"eth_getSystemTxsByBlockNumber","params":["latest"]}"#,
     )
     .expect("eth_getSystemTxsByBlockNumber");
-    assert!(sys_txs.body.contains("\"error\":{\"code\":-32000"), "{}", sys_txs.body);
-    assert!(!sys_txs.body.contains("\"result\""));
+    assert_eq!(
+        sys_txs.body,
+        r#"{"jsonrpc":"2.0","id":18,"error":{"code":-32603,"message":"invalid block height: 0"}}"#
+    );
 
     let tx_bad = http_post(
         addr,

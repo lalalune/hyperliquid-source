@@ -1,0 +1,224 @@
+[
+ {
+  "start": "0x1a59020",
+  "size": 14105,
+  "symbol": "12AgentTracker",
+  "window": "node115-agent-seq84-1a59020",
+  "packet": "RE-001-agent-seq-180fd00",
+  "objdir": "agent-seq",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; mkdir -p OBJDIR/agent-seq; cp work/NAME/full/seq_bin.libseq.seq.*-cgu.0.rcgu.o.rcgu.o OBJDIR/agent-seq/"
+ },
+ {
+  "start": "0x1a5d780",
+  "size": 6325,
+  "symbol": "14Hyperliquidity",
+  "window": "node115-hyperliquidity-default-1a5d780",
+  "packet": "RE-001-hyperliquidity-1a5d780",
+  "objdir": "hyperliquidity",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-hyperliquidity-1a5d780/build.sh NAME; mkdir -p OBJDIR/hyperliquidity; cp work/NAME/hyper/hyp_bin.libhyp.hyp.*-cgu.00.rcgu.o.rcgu.o OBJDIR/hyperliquidity/"
+ },
+ {
+  "start": "0x3090750",
+  "size": 6325,
+  "symbol": "14Hyperliquidity",
+  "window": "node115-dcopy-3090750",
+  "packet": "RE-001-hyperliquidity-1a5d780",
+  "objdir": "hyperliquidity",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-hyperliquidity-1a5d780/build.sh NAME; mkdir -p OBJDIR/hyperliquidity; cp work/NAME/hyper/hyp_bin.libhyp.hyp.*-cgu.00.rcgu.o.rcgu.o OBJDIR/hyperliquidity/"
+ },
+ {
+  "start": "0x4a22f10",
+  "size": 6325,
+  "symbol": "14Hyperliquidity",
+  "window": "node115-dcopy-4a22f10",
+  "packet": "RE-001-hyperliquidity-1a5d780",
+  "objdir": "hyperliquidity",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-hyperliquidity-1a5d780/build.sh NAME; mkdir -p OBJDIR/hyperliquidity; cp work/NAME/hyper/hyp_bin.libhyp.hyp.*-cgu.00.rcgu.o.rcgu.o OBJDIR/hyperliquidity/"
+ },
+ {
+  "start": "0x46f3fc0",
+  "size": 240,
+  "symbol": "e2b_chain_ext_config",
+  "window": "node115-fp-w8-l1-shared-46f3fc0",
+  "packet": "RE-010-node115-action-logic-byte-matches",
+  "objdir": "std-logic",
+  "build": "(the std_logic build of RE-001-i3914-l1-shared-jump-tables/verify.py with -C save-temps added to the second command) mkdir -p W OBJDIR/std-logic; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-name e2b_lib --crate-type=lib -C lto=thin research/work-items/RE-010-node115-action-logic-byte-matches/std_logic/e2b_lib.rs -o W/libe2b_lib.rlib; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-name action_logic_std --extern e2b_lib=W/libe2b_lib.rlib -C lto=thin -C save-temps research/work-items/RE-010-node115-action-logic-byte-matches/std_logic/main.rs -o W/std_logic; cp W/std_logic.action_logic_std.*-cgu.0.rcgu.o OBJDIR/std-logic/"
+ },
+ {
+  "start": "0x1553730",
+  "size": 106,
+  "symbol": "l1_shared_node_role_fmt_display",
+  "window": "node115-fp-w4-1553730",
+  "packet": "RE-007-node115-stream-e2-logic-byte-matches",
+  "objdir": "stream-e2",
+  "build": "mkdir -p OBJDIR/stream-e2; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-type=rlib --crate-name=node115_stream_e2_logic_byte_matches --emit=obj -o OBJDIR/stream-e2/e2.o research/work-items/RE-007-node115-stream-e2-logic-byte-matches/lib.rs"
+ },
+ {
+  "start": "0x1543ce0",
+  "size": 234,
+  "symbol": "l1_shared_node_role_4_visit_str",
+  "window": "node115-fp-w4-1543ce0",
+  "packet": "RE-007-node115-stream-e2-logic-byte-matches",
+  "objdir": "stream-e2",
+  "build": "mkdir -p OBJDIR/stream-e2; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-type=rlib --crate-name=node115_stream_e2_logic_byte_matches --emit=obj -o OBJDIR/stream-e2/e2.o research/work-items/RE-007-node115-stream-e2-logic-byte-matches/lib.rs"
+ },
+ {
+  "start": "0x57c3c90",
+  "size": 234,
+  "symbol": "l1_shared_node_role_4_visit_str",
+  "window": "node115-fp-w4-57c3c90",
+  "packet": "RE-007-node115-stream-e2-logic-byte-matches",
+  "objdir": "stream-e2",
+  "build": "mkdir -p OBJDIR/stream-e2; rustc +1.95.0 --edition=2021 -C opt-level=3 -C overflow-checks=yes --crate-type=rlib --crate-name=node115_stream_e2_logic_byte_matches --emit=obj -o OBJDIR/stream-e2/e2.o research/work-items/RE-007-node115-stream-e2-logic-byte-matches/lib.rs"
+ },
+ {
+  "start": "0x57d5580",
+  "size": 3696,
+  "symbol": "locate28_",
+  "window": "node115-i3914-vote-deque-57d5580",
+  "packet": "RE-001-agent-vote-57d5580",
+  "objdir": "vote",
+  "build": "(RE-001-agent-vote-57d5580/build.sh, side first only, with -C save-temps added to the final rustc) tmp=$(bash build.sh); mkdir -p OBJDIR/vote; cp $tmp/first/search.round.*-cgu.1.rcgu.o OBJDIR/vote/"
+ },
+ {
+  "start": "0x24a8b30",
+  "size": 3696,
+  "symbol": "locate28_",
+  "window": "node115-xcopy-24a8b30",
+  "packet": "RE-001-agent-vote-57d5580",
+  "objdir": "vote",
+  "build": "(RE-001-agent-vote-57d5580/build.sh, side first only, with -C save-temps added to the final rustc) tmp=$(bash build.sh); mkdir -p OBJDIR/vote; cp $tmp/first/search.round.*-cgu.1.rcgu.o OBJDIR/vote/"
+ },
+ {
+  "start": "0x17f5f80",
+  "size": 7385,
+  "symbol": "16VoteGlobalAction",
+  "window": "node115-p02-decode-17f5f80",
+  "packet": "RE-008-node115-vendored-p02-decoders",
+  "objdir": "p02",
+  "build": "CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked (in research/work-items/RE-008-node115-vendored-p02-decoders/harness); mkdir -p OBJDIR/p02; cp W/release/deps/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/p02/"
+ },
+ {
+  "start": "0x2f7b110",
+  "size": 7385,
+  "symbol": "16VoteGlobalAction",
+  "window": "node115-p02-decode-2f7b110",
+  "packet": "RE-008-node115-vendored-p02-decoders",
+  "objdir": "p02",
+  "build": "CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked (in research/work-items/RE-008-node115-vendored-p02-decoders/harness); mkdir -p OBJDIR/p02; cp W/release/deps/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/p02/"
+ },
+ {
+  "start": "0x47cbfd0",
+  "size": 7385,
+  "symbol": "16VoteGlobalAction",
+  "window": "node115-p02-decode-47cbfd0",
+  "packet": "RE-008-node115-vendored-p02-decoders",
+  "objdir": "p02",
+  "build": "CARGO_TARGET_DIR=W RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked (in research/work-items/RE-008-node115-vendored-p02-decoders/harness); mkdir -p OBJDIR/p02; cp W/release/deps/alt_state_decode_bin-*.alt_state_decode-*.alt_state_decode.*-cgu.00.rcgu.o.rcgu.o OBJDIR/p02/"
+ },
+ {
+  "start": "0x3fe4f20",
+  "size": 4210,
+  "symbol": "20ColdHardQuorumPolicyyuNtB2t_9ValidatorNtB2t_7NoVoterNtB2t_9Signature",
+  "window": "node115-p07-json2b-3fe4f20",
+  "packet": "RE-001-node115-foundation-p07-json-second-band-b",
+  "objdir": "p07",
+  "build": "RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked --features second --manifest-path research/work-items/RE-001-node115-vendored-p05-json-access/harness/Cargo.toml --target-dir W (the build.sh of RE-001-node115-foundation-p07-json-second-band with v0 mangling added, so the instance is named); mkdir -p OBJDIR/p07; cp the W/release/deps/p05_json_bin-*p05_json*.rcgu.o objects that define a ColdHardQuorumPolicy visitor to OBJDIR/p07/"
+ },
+ {
+  "start": "0x40f88e0",
+  "size": 4195,
+  "symbol": "6Hash32NtB2t_9ValidatorNtB2t_7NoVoterNtB2t_9Signature",
+  "window": "node115-p07-json2-40f88e0",
+  "packet": "RE-001-node115-foundation-p07-json-second-band",
+  "objdir": "p07",
+  "build": "RUSTFLAGS=\"-C save-temps -C symbol-mangling-version=v0\" cargo +1.95.0 build --release --offline --locked --features second --manifest-path research/work-items/RE-001-node115-vendored-p05-json-access/harness/Cargo.toml --target-dir W (the build.sh of RE-001-node115-foundation-p07-json-second-band with v0 mangling added, so the instance is named); mkdir -p OBJDIR/p07; cp the W/release/deps/p05_json_bin-*p05_json*.rcgu.o objects that define a ColdHardQuorumPolicy visitor to OBJDIR/p07/"
+ },
+ {
+  "start": "0x1ed1180",
+  "size": 11662,
+  "symbol": "12AgentTracker",
+  "window": "node115-agent-json-147-1ed1180",
+  "packet": "RE-001-json-agent-1ed1180",
+  "objdir": "json-agent",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-agent-pending-3029af0/build.sh NAME; bash research/work-items/RE-001-json-agent-1ed1180/build.sh NAME; mkdir -p OBJDIR/json-agent; cp work/NAME/json_agent/owned/seq_bin.libseq.seq.*-cgu.1.rcgu.o.rcgu.o OBJDIR/json-agent/"
+ },
+ {
+  "start": "0x40b9cd0",
+  "size": 11895,
+  "symbol": "12AgentTracker",
+  "window": "node115-agent-json-147-40b9cd0",
+  "packet": "RE-001-json-agent-1ed1180",
+  "objdir": "json-agent-trialselc",
+  "build": "bash research/work-items/RE-001-agent-seq-180fd00/build.sh NAME; bash research/work-items/RE-001-agent-pending-3029af0/build.sh NAME; bash research/work-items/RE-001-json-agent-1ed1180/build.sh NAME; bash research/work-items/RE-001-i3914-l1-shared-jump-table-data/trialsel_local.sh NAME; mkdir -p OBJDIR/json-agent-trialselc; cp work/NAME/trialsel_local/seq_bin.libseq.seq.*-cgu.*.rcgu.o.rcgu.o OBJDIR/json-agent-trialselc/"
+ },
+ {
+  "start": "0x4084aa0",
+  "size": 4055,
+  "symbol": "18deserialize_struct",
+  "window": "alt-trading-json-4084aa0",
+  "packet": "RE-010-alt-trading-state-json-decoders",
+  "objdir": "trading-second",
+  "build": "cd research/work-items/RE-010-alt-trading-state-json-decoders/harness; CARGO_TARGET_DIR=TARGET RUSTFLAGS=\"-C save-temps\" cargo +1.95.0 build --release --offline --locked -p alt_trading_json_decode_bin --features alt_trading_json_decode/second; mkdir -p OBJDIR/trading-second; cp TARGET/release/deps/*alt_trading_json_decode.*rcgu.o.rcgu.o OBJDIR/trading-second/"
+ },
+ {
+  "start": "0x1f48870",
+  "size": 3973,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-1f48870",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-one",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f82010",
+  "size": 3993,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f82010",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f80c30",
+  "size": 4352,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f80c30",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f83c50",
+  "size": 4192,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f83c50",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f84de0",
+  "size": 4207,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f84de0",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ },
+ {
+  "start": "0x3f86a60",
+  "size": 4347,
+  "symbol": "read7StrRead",
+  "window": "node115-re010-signature-tracker-json-3f86a60",
+  "packet": "RE-010-node115-signature-tracker-json",
+  "objdir": "stj-second",
+  "build": "bash research/work-items/RE-010-node115-signature-tracker-json/build.sh TARGET; mkdir -p OBJDIR/stj-one OBJDIR/stj-second; cp TARGET/one/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-one/; cp TARGET/second/release/deps/signature_tracker_json-*.signature_tracker_json.*-cgu.*.rcgu.o OBJDIR/stj-second/",
+  "dependency": "vendored-crates"
+ }
+]

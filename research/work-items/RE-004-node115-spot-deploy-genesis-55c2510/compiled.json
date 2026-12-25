@@ -1,0 +1,66 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "records": [
+    {
+      "start": 89924880,
+      "end": 89927084,
+      "target_body_sha256": "f4c667158afced8d34efbd075902824dcf87478d757e3a2d9cc43471fbf8883e",
+      "symbol": "deploy_genesis_a",
+      "raw_equal_bytes": 726,
+      "source_offset": 0,
+      "source_length": 2243,
+      "source_body_sha256": "44f009cef57806eb4233cdb216499707ad457bda8aed468c219b251950e10bb1",
+      "comparison_mode": "extent-mismatch",
+      "target_frame": "0x298",
+      "built_frame": "0x2a8",
+      "instruction_alignment": {
+        "operands_exact": {
+          "target_instructions": 460,
+          "built_instructions": 465,
+          "equal_instructions": 301
+        },
+        "registers_masked": {
+          "target_instructions": 460,
+          "built_instructions": 465,
+          "equal_instructions": 320
+        },
+        "registers_and_stack_masked": {
+          "target_instructions": 460,
+          "built_instructions": 465,
+          "equal_instructions": 415
+        }
+      }
+    },
+    {
+      "start": 89927088,
+      "end": 89929334,
+      "target_body_sha256": "1eecfb2d568ec841a6086724fc84360e037538467c28a5dfddf0a63abf77d98c",
+      "symbol": "deploy_genesis_b",
+      "raw_equal_bytes": 531,
+      "source_offset": 2243,
+      "source_length": 2243,
+      "source_body_sha256": "d5208514ff18f0f16172b8fc1c60bfaea25039edd3f460efb2b696cadfc31709",
+      "comparison_mode": "extent-mismatch",
+      "target_frame": "0x208",
+      "built_frame": "0x2a8",
+      "instruction_alignment": {
+        "operands_exact": {
+          "target_instructions": 465,
+          "built_instructions": 465,
+          "equal_instructions": 301
+        },
+        "registers_masked": {
+          "target_instructions": 465,
+          "built_instructions": 465,
+          "equal_instructions": 329
+        },
+        "registers_and_stack_masked": {
+          "target_instructions": 465,
+          "built_instructions": 465,
+          "equal_instructions": 408
+        }
+      }
+    }
+  ]
+}

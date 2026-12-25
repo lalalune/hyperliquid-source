@@ -152,5 +152,25 @@ class ExactTypeControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.frame_finder([respell(good[0], 'end')])
 
+
+class LineFramerCensusRenderCycleTest(unittest.TestCase):
+    def test_render_refuses_cyclic_evidence(self):
+        # _strict_value recursed with no cycle tracking, so a cyclic
+        # exact dict/list died with RecursionError, not ValueError.
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        shared = {'x': 1}
+        self.assertEqual(
+            packet.render({'a': shared, 'b': shared}),
+            b'{\n  "a": {\n    "x": 1\n  },\n  "b": {\n    "x": 1\n  }\n}\n')
+        cyclic = {}
+        cyclic['self'] = cyclic
+        with self.assertRaises(ValueError):
+            packet.render(cyclic)
+        loop = []
+        loop.append(loop)
+        with self.assertRaises(ValueError):
+            packet.render({'a': loop})
+
+
 if __name__ == '__main__':
     unittest.main()

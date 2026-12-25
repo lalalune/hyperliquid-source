@@ -1,0 +1,107 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 Capstone 5.0.7
+FDE 0x60e7200 0x60e7844 file 0x60e6200 fb433f5bea3bc4d82626dd210b219e38e4fd4588983037c0b767ff23a93d93a1
+FDE 0x616bd60 0x616beac file 0x616ad60 5680596a85a5810082875d361be174363d5b2b435a5c2494bc72543840138972
+text E8/E9 candidates to 0x616bd60 ['0x60e7325']
+0x60e7200 f30f1efa endbr64
+0x60e7204 4157 push r15
+0x60e7206 4156 push r14
+0x60e7208 4589c6 mov r14d, r8d
+0x60e720b 4155 push r13
+0x60e720d 4d89cd mov r13, r9
+0x60e7210 4154 push r12
+0x60e7212 4189d4 mov r12d, edx
+0x60e7215 55 push rbp
+0x60e7216 4889f5 mov rbp, rsi
+0x60e7219 53 push rbx
+0x60e721a 4881ec98000000 sub rsp, 0x98
+0x60e7221 488b5f08 mov rbx, qword ptr [rdi + 8]
+0x60e7225 48897c2408 mov qword ptr [rsp + 8], rdi
+0x60e722a f30f6f8310020000 movdqu xmm0, xmmword ptr [rbx + 0x210]
+0x60e7232 48890c24 mov qword ptr [rsp], rcx
+0x60e7236 0f12d0 movhlps xmm2, xmm0
+0x60e7239 64488b042528000000 mov rax, qword ptr fs:[0x28]
+0x60e7242 4889842488000000 mov qword ptr [rsp + 0x88], rax
+0x60e724a 31c0 xor eax, eax
+0x60e724c 66480f7ed7 movq rdi, xmm2
+0x60e7251 c74424500d000000 mov dword ptr [rsp + 0x50], 0xd
+0x60e7259 48c744245800000000 mov qword ptr [rsp + 0x58], 0
+0x60e7262 c644246001 mov byte ptr [rsp + 0x60], 1
+0x60e7267 0f29442440 movaps xmmword ptr [rsp + 0x40], xmm0
+0x60e726c 4885ff test rdi, rdi
+0x60e726f 742f je 0x60e72a0
+0x60e72a0 31c9 xor ecx, ecx
+0x60e72a2 660fefc0 pxor xmm0, xmm0
+0x60e72a6 31c0 xor eax, eax
+0x60e72a8 66894c2461 mov word ptr [rsp + 0x61], cx
+0x60e72ad 0f11442468 movups xmmword ptr [rsp + 0x68], xmm0
+0x60e72b2 4889442478 mov qword ptr [rsp + 0x78], rax
+0x60e72b7 4d85ed test r13, r13
+0x60e72ba 4c8d7c2420 lea r15, [rsp + 0x20]
+0x60e72bf 4889ea mov rdx, rbp
+0x60e72c2 f30f7e8358060000 movq xmm0, qword ptr [rbx + 0x658]
+0x60e72ca 488b0424 mov rax, qword ptr [rsp]
+0x60e72ce 4c0f44ed cmove r13, rbp
+0x60e72d2 4c89ff mov rdi, r15
+0x60e72d5 488bb350060000 mov rsi, qword ptr [rbx + 0x650]
+0x60e72dc 41b804000000 mov r8d, 4
+0x60e72e2 31c9 xor ecx, ecx
+0x60e72e4 0f164508 movhps xmm0, qword ptr [rbp + 8]
+0x60e72e8 0f1100 movups xmmword ptr [rax], xmm0
+0x60e72eb e890d3f6ff call 0x6054680
+0x60e72f0 807c242000 cmp byte ptr [rsp + 0x20], 0
+0x60e72f5 0f8595020000 jne 0x60e7590
+0x60e72fb 488b7c2428 mov rdi, qword ptr [rsp + 0x28]
+0x60e7300 4885ff test rdi, rdi
+0x60e7303 7405 je 0x60e730a
+0x60e730a 488b5508 mov rdx, qword ptr [rbp + 8]
+0x60e730e 488b7500 mov rsi, qword ptr [rbp]
+0x60e7312 410fbecc movsx ecx, r12b
+0x60e7316 4488a42483000000 mov byte ptr [rsp + 0x83], r12b
+0x60e731e 0fbebb80050000 movsx edi, byte ptr [rbx + 0x580]
+0x60e7325 e8364a0800 call 0x616bd60
+0x60e732a 4189c4 mov r12d, eax
+0x60e732d 4180fe01 cmp r14b, 1
+0x60e7331 752d jne 0x60e7360
+0x60e7360 488bb350060000 mov rsi, qword ptr [rbx + 0x650]
+0x60e7367 4489a42484000000 mov dword ptr [rsp + 0x84], r12d
+0x60e736f 4c8d642430 lea r12, [rsp + 0x30]
+0x60e7374 31c9 xor ecx, ecx
+0x60e7376 488d842483000000 lea rax, [rsp + 0x83]
+0x60e737e 41b804000000 mov r8d, 4
+0x60e7384 4c89e2 mov rdx, r12
+0x60e7387 4c89ff mov rdi, r15
+0x60e738a 4889442430 mov qword ptr [rsp + 0x30], rax
+0x60e738f 48c744243805000000 mov qword ptr [rsp + 0x38], 5
+0x60e7398 e8e3d2f6ff call 0x6054680
+0x616bd60 f30f1efa endbr64
+0x616bd64 4154 push r12
+0x616bd66 4989d4 mov r12, rdx
+0x616bd69 55 push rbp
+0x616bd6a 53 push rbx
+0x616bd6b 4889f3 mov rbx, rsi
+0x616bd6e 4883ec10 sub rsp, 0x10
+0x616bd72 884c240c mov byte ptr [rsp + 0xc], cl
+0x616bd76 4080ff03 cmp dil, 3
+0x616bd7a 0f84a8000000 je 0x616be28
+0x616bd80 7f66 jg 0x616bde8
+0x616bde8 4080ff04 cmp dil, 4
+0x616bdec 752a jne 0x616be18
+0x616bdee 4889df mov rdi, rbx
+0x616bdf1 4889d6 mov rsi, rdx
+0x616bdf4 e857f80600 call 0x61db650
+0x616bdf9 0fb65c240c movzx ebx, byte ptr [rsp + 0xc]
+0x616bdfe 4883c410 add rsp, 0x10
+0x616be02 69dbd983906b imul ebx, ebx, 0x6b9083d9
+0x616be08 31c3 xor ebx, eax
+0x616be0a 89d8 mov eax, ebx
+0x616be0c 5b pop rbx
+0x616be0d 5d pop rbp
+0x616be0e 415c pop r12
+0x616be10 c3 ret
+rejected 0x60e730a 488b5509 mov rdx, qword ptr [rbp + 9]
+rejected 0x60e731e 0fbebb81050000 movsx edi, byte ptr [rbx + 0x581]
+rejected 0x60e7367 4489a42485000000 mov dword ptr [rsp + 0x85], r12d
+rejected 0x60e738f 48c744243804000000 mov qword ptr [rsp + 0x38], 4
+rejected 0x616bdf1 4889d7 mov rdi, rdx
+rejected 0x616bdf4 e856f80600 call 0x61db64f
+rejected 0x616be02 69dbd883906b imul ebx, ebx, 0x6b9083d8

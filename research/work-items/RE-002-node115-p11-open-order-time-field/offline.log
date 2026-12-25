@@ -1,0 +1,11 @@
+$ bash research/work-items/RE-002-node115-p11-open-order-time-field/build.sh $TMPDIR/oo2   (second clean build in another directory)
+
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 32.46s
+$ python3 -B research/work-items/RE-002-node115-p11-open-order-time-field/census.py --write $TMPDIR/oo2
+('foundation', 'vendored-crates') 1 307
+windows 1 bytes 307 {'already registered': 387}
+$ python3 -B research/work-items/RE-002-node115-p11-open-order-time-field/census.py --register
+registered research/byte-windows/fp-p11-open-order-time-field.json 1 windows
+$ python3 -B research/work-items/RE-002-node115-p11-open-order-time-field/census.py --verify --rebuild $TMPDIR/oo
+verified 1 windows 307 bytes 267 raw-equal

@@ -174,7 +174,7 @@ def register():
     W = []
     for i, r in enumerate(verify()):
         name = "rmp-serde 1.3.0" if r["crate"] == "rmp_serde" else "serde_core 1.0.229"
-        W.append(dict(id=PREFIX + "%x" % r["start"], component="foundation", dependency="vendored-crates", target="node115",
+        W.append(dict(id=PREFIX + "%x" % r["start"], component="consensus" if r["shard"] == "g9" else "foundation", dependency="vendored-crates", target="node115",
                       label="%s generic over stand-in types: %s (%#x)" % (name, r["function"], r["start"]),
                       start=r["start"], end=r["end"], target_body_sha256=r["target_body_sha256"],
                       source=dict(path=REL + "/bodies.bin", encoding="binary", offset=r["source_offset"],

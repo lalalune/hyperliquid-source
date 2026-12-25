@@ -1,0 +1,27 @@
+eth_chainId                closure 0x2d01390: 10 requests, 10 results,  0 errors
+net_version                closure 0x2cffb40: 10 requests, 10 results,  0 errors
+web3_clientVersion         closure 0x2d01520: 10 requests, 10 results,  0 errors
+eth_blockNumber            closure 0x2d00810:  7 requests,  7 results,  0 errors
+eth_syncing                closure 0x2d00f80:  6 requests,  6 results,  0 errors
+eth_maxPriorityFeePerGas   closure 0x2d01090:  6 requests,  6 results,  0 errors
+eth_gasPrice               closure 0x2d011b0:  7 requests,  7 results,  0 errors
+eth_bigBlockGasPrice       closure 0x2d016d0:  7 requests,  7 results,  0 errors
+eth_getBalance             closure 0x2d009f0: 93 requests, 29 results, 64 errors
+eth_getTransactionCount    closure 0x2cffd50: 93 requests, 29 results, 64 errors
+eth_getCode                closure 0x2d00290: 93 requests, 29 results, 64 errors
+eth_getStorageAt           closure 0x2d018b0: 155 requests, 60 results, 95 errors
+eth_usingBigBlocks         closure 0x2cff780: 93 requests, 60 results, 33 errors
+requests: 590
+the database fails to read the account:
+  eth_getBalance           {"jsonrpc":"2.0","id":1,"result":"0x0"}
+  eth_getTransactionCount  {"jsonrpc":"2.0","id":1,"result":"0x0"}
+  eth_getCode              {"jsonrpc":"2.0","id":1,"result":"0x"}
+  eth_getStorageAt         {"jsonrpc":"2.0","id":1,"result":"0x0000000000000000000000000000000000000000000000000000000000000000"}
+changes to the target:
+  the id of the chain from +0x380 (0x2d013c8): eth_chainId gives "0x0", not "0x3e4"
+  the head from +0x39e0 (0x2a3ec3d, 0x2a3ed26): eth_blockNumber gives "0x0", not "0x2"
+  a floor of 100000001 wei (0x2a53721): eth_gasPrice gives "0x5f5e101", not "0x5f5e100"
+  the base fee from +0x3b50 (0x2a53730): eth_gasPrice gives "0x5f5e100", not "0x14dc9380"
+  the nonce from +0x38 of the account (0x2a479f1): eth_getTransactionCount gives "0xcccccccccccccccc", not "0x7"
+  a slot is read without an account (0x43c8a20): eth_getStorageAt gives "0x00000000000000000000000000000000000000000000000000000000000000ee", not "0x0000000000000000000000000000000000000000000000000000000000000000"
+  the choice of big blocks from +0x1d (0x2a38560, 0x2a386d6): eth_usingBigBlocks gives false, not true

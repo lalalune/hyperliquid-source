@@ -1,0 +1,178 @@
+{
+  ".eh_frame": [
+    "0xca6ed8",
+    "0xca6ed8",
+    7803772
+  ],
+  ".eh_frame_hdr": [
+    "0xb9ea40",
+    "0xb9ea40",
+    1082516
+  ],
+  ".rodata": [
+    "0x430400",
+    "0x430400",
+    7792192
+  ],
+  ".text": [
+    "0x1419300",
+    "0x1418300",
+    83719936
+  ],
+  "baseline": {
+    "audit_overlaps": [
+      [
+        "objects.tsv.xz",
+        "61ac0b\t2700\ttext, referenced\t0\tvendored-crates"
+      ]
+    ],
+    "registry_overlaps": [
+      [
+        "node115-decoder-literal-486995",
+        "0x486995",
+        2700,
+        "4ae4093120e064cff3ea2fa98768e279a65ecd2c219346e36c2fcd8b46e7f818"
+      ]
+    ]
+  },
+  "build": {
+    "command": [
+      "rustup",
+      "run",
+      "1.95.0",
+      "rustc",
+      "--edition=2018",
+      "--crate-type=lib",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "codegen-units=1",
+      "--emit=obj",
+      "probe.rs",
+      "-o",
+      "probe.o"
+    ],
+    "object_sha256": [
+      "7b1458214b02487c7f3d81321d8cc21555c837cc914b3aefa632b67543001c8b",
+      "7b1458214b02487c7f3d81321d8cc21555c837cc914b3aefa632b67543001c8b"
+    ],
+    "offset": 3032,
+    "pc32": [
+      22,
+      -4
+    ],
+    "section": ".rodata..Lanon.74435e4ecdd7ac49b09d447865b7a53d.2",
+    "section_index": 23,
+    "size": 2700,
+    "wrapper_hex": "0fb7076683f863761a83c09c0fb7c0488d0c40488d05000000004801c8ba03000000c350488d3d00000000ff1500000000"
+  },
+  "caller": {
+    "cie": "0x103d604",
+    "cie_hex": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+    "end": "0x2e61e64",
+    "fde": "0x11b4084",
+    "fde_hex": "54000000846a1700a4aeca01342f000004e3670dff410e10420e18420e20420e28420e30410e38470ed00683078c068d058e048f0386020331250e38410e30420e28420e20420e18420e10410e08410ed006000000000000",
+    "id": "node115-i3929-hitoa-2e5ef30",
+    "local_relocation": {
+      "addend": -4,
+      "kind": 2,
+      "offset": 2166,
+      "width": 4
+    },
+    "nonrelocation_mismatch_VAs": [
+      "0x2e5f468",
+      "0x2e5f469",
+      "0x2e5f46a",
+      "0x2e5f46b",
+      "0x2e5f46c",
+      "0x2e5f46d",
+      "0x2e5f46e",
+      "0x2e5f46f",
+      "0x2e5f481",
+      "0x2e5f482",
+      "0x2e5f483",
+      "0x2e5f484",
+      "0x2e5f485",
+      "0x2e5f486",
+      "0x2e5f487",
+      "0x2e5f488",
+      "0x2e5f8d4",
+      "0x2e5f8d5",
+      "0x2e5f8d6",
+      "0x2e5f8d7",
+      "0x2e5f8d8",
+      "0x2e5f8d9",
+      "0x2e5f8da",
+      "0x2e5f8db",
+      "0x2e5f8ec",
+      "0x2e5f8ed",
+      "0x2e5f8ee",
+      "0x2e5f8ef",
+      "0x2e5f8f0",
+      "0x2e5f8f1",
+      "0x2e5f8f2",
+      "0x2e5f8f3"
+    ],
+    "raw_equal": 11196,
+    "relocation_bytes": 964,
+    "size": 12084,
+    "source_sha256": "354a8402e9e201232c9d4e6af3a4a01a837f3ab9352a2d3c03dd0e660a23575a",
+    "symbol": "_ZN85_$LT$hyper..proto..h1..role..Server$u20$as$u20$hyper..proto..h1..Http1Transaction$GT$6encode17h8d98520239bddb5cE",
+    "target_sha256": "e7931d5fb284dff4eea352b676e73cb66c095e46f0bd3ed9eccb4dd32a7108c9",
+    "va": "0x2e5ef30"
+  },
+  "comparison": {
+    "bytes": 2700,
+    "compiled_sha256": "4ae4093120e064cff3ea2fa98768e279a65ecd2c219346e36c2fcd8b46e7f818",
+    "decimal_entries": 900,
+    "end": "0x61b697",
+    "first": "100101102",
+    "last": "997998999",
+    "masked": 0,
+    "mismatches": [],
+    "node_sha256": "4ae4093120e064cff3ea2fa98768e279a65ecd2c219346e36c2fcd8b46e7f818",
+    "raw_equal": 2700,
+    "start": "0x61ac0b"
+  },
+  "inputs": {
+    "Cargo.lock": "7e008207100f185e07c786bbc96d54a4d9c63c30ec769af0c542ea15b2110b9e",
+    "bodies.bin": "63c8ec93719c93dd11c4eebf26072a6e2ca144806261900c62e31e16ba653e28",
+    "census.json": "faf0fed8b23840ebc989619b5d5c4832c3fdbddee488e6870f8cbad4621a30a9",
+    "equal-ranges.tsv.xz": "d08ff54726f82fa8fea671b6e943d383284a5c51e42069dc7bf6cca60787dc3d",
+    "http-0.2.12.crate": "601cbb57e577e2f5ef5be8e7b83f0f63994f25aa94d673e54a92d5c516d101f1",
+    "http-0.2.12/src/status.rs": "fd9d1c1670bde5f94934ff2a9fa9c7f2db5bbe32a750e4e202bf2775b5c5cac3",
+    "hyper-0.14.29.crate": "f361cde2f109281a220d4307746cdfd5ee3f410da58a70377762396775634b33",
+    "hyper-0.14.29/src/proto/h1/role.rs": "f672ed78abda4605cd27cc390ff16ce715093af0c4edba9bb221ea0aedddcfe4",
+    "objects.tsv.xz": "c54a35311bb02f2216852af463835d4f17c5f443daac8d6954b18e4aa8e0ef8b",
+    "probe.rs": "32f0a0dcfe6ece96cbf7efc519b3a5ac8631f7ee396e069ce3baef44038eccda"
+  },
+  "path": {
+    "end": "0x2e5f7eb",
+    "field": "0x2e5f7a6",
+    "lea_candidates": [
+      [
+        "0x2e5f7a3",
+        "488d0d61b47bfd",
+        "0x61ac0b"
+      ]
+    ],
+    "linked_hex": "498b470848b9485454502f312e3148890c30c644300820498b77104883c60949897710488b43100fb768686683fd630f8665240000498b074829f04883f8020f86991f000083c59c0fb7c5488d0440488d0d61b47bfd498b57080fb67c010240887c32020fb7040166890432498b07498b77104883c603498977104839f00f847b1f0000498b4708c60430204d8b771049ffc64d897710",
+    "placed_equal": 151,
+    "start": "0x2e5f754",
+    "unlinked_hex": "498b470848b9485454502f312e3148890c30c644300820498b77104883c60949897710488b43100fb768686683fd630f8665240000498b074829f04883f8020f86991f000083c59c0fb7c5488d0440488d0d00000000498b57080fb67c010240887c32020fb7040166890432498b07498b77104883c603498977104839f00f847b1f0000498b4708c60430204d8b771049ffc64d897710"
+  },
+  "rejected": {
+    "flip_0": true,
+    "flip_1350": true,
+    "flip_2699": true,
+    "shifted_PC32": true,
+    "shifted_data": true,
+    "truncated": true,
+    "twin_PC32": true
+  },
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": "artifacts/node/115/hl-node",
+  "task": "RE-002-node115-i11363-pair-b"
+}

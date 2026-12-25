@@ -1,0 +1,21 @@
+RE-011-node115-i3922-lookup-placements #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Fresh build 1 bb721aea9aeb4ceafb25fe3a27c7a4dabac95b6327828ae28831caecc3e3d460
+Disjoint placement 66 reads, 46 fields
+0x2a35640..0x2a35dde placed 1950/1950
+0x251af8..0x251b44 exception data 76/76
+Rejected 46 shifted fields, 1950 code and 76 table flips, 3 adjacent changes
+Historical controls passed, 52 comparison failures, 6 interpreter mutations
+Alternate construction retained at 1910/1950
+Fresh build 2 bb721aea9aeb4ceafb25fe3a27c7a4dabac95b6327828ae28831caecc3e3d460
+Matched 204/204 synthetic Rust and interpreted outputs
+records.json deda7c63b1073ebb5cc163b8d89a8cfda0c6a100cca3b507b99963124a4d44af
+placed.bin 77d729e130412c78ff3d07cfc0a6fa6bacf5b576276b91dffaaf44346034b1a5
+candidates.json 8c2d95b4d3107e34600dce0419e487c1702437b1ad55eb83725f42b6931a5d75
+PASS 1950 placed code bytes and 76 exception table bytes

@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, digest, require
+require = (lambda ok, message, _r=require: _r(bool(ok), message))  # noqa: E731; byte_progress.require takes an exact bool since bad2042874
 from elf_index import sections
 from fde_extents import eh_frame_records
 
@@ -134,23 +135,29 @@ RELINKS = {
 # Fresh links carry symbol and relocation evidence. A bare body still needs an
 # exact archived hash. The two opaque helpers are identified on the probe
 # side only, without claiming either helper matches its node counterpart.
+# rustc inlines VacantEntry insertion into the probe's BTreeMap insert or not
+# depending on crate hashes, which follow the checkout path, so it has two layouts.
 HELPERS = {
-    116: ("_ZN17agent_links_probe8index_of", 123, [(97, 4), (111, 4)],
-          "04abc685c0b72c17a976c4b2d242c6388845f08c12d38238822ab14426ad1e4a"),
-    590: ("_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert",
-          335, [(44, 9), (304, 4)],
-          "8cdfa748ff63e40c25a588dc2b88cdfcac533f39af1adeb09a05c8ac670cd9aa"),
+    116: ("_ZN17agent_links_probe8index_of", [
+        (123, [(97, 4), (111, 4)],
+         "04abc685c0b72c17a976c4b2d242c6388845f08c12d38238822ab14426ad1e4a")]),
+    590: ("_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$6insert", [
+        (335, [(44, 9), (304, 4)],
+         "8cdfa748ff63e40c25a588dc2b88cdfcac533f39af1adeb09a05c8ac670cd9aa"),
+        (592, [(43, 9), (403, 4), (424, 9), (563, 9), (570, 2), (577, 2), (588, 9)],
+         "d8d88d66c040affe8b64684c431df6554744af73b3d53b96bfac270c31907bae")]),
 }
 
 
 def check_helper(off, name, body, fields):
-    stem, size, expected, fingerprint = HELPERS[off]
+    stem, layouts = HELPERS[off]
     require(re.fullmatch(re.escape(stem) + r"17h[0-9a-f]{16}E", name), "wrong linked helper")
-    require(len(body) == size and fields == expected, "changed helper layout")
+    match = [want for size, expected, want in layouts if len(body) == size and fields == expected]
+    require(len(match) == 1, "changed helper layout")
     fixed = bytearray(body)
     for pos, _ in fields:
         fixed[pos:pos + 4] = bytes(4)
-    require(digest(fixed) == fingerprint, "changed helper instructions")
+    require(digest(fixed) == match[0], "changed helper instructions")
 
 
 def check_linked_body(body, va, refs, symbols, imports, read, rows):

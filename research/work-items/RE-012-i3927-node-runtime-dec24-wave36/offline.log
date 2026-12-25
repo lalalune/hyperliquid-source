@@ -1,0 +1,7 @@
+unwind 5a32270 result equal
+unwind 5b9b0f0 result padding
+two offline builds with an empty CARGO_HOME: identical
+controls {"one_bit_flips_rejected": 2807, "structural_controls_rejected": 12}
+5a32270 1313 bytes, 1299 raw-equal, 16 in relocation fields, compare
+5b9b0f0 1566 bytes, 1515 raw-equal, 56 in relocation fields, collect
+PASS 2 windows, 2879 bytes

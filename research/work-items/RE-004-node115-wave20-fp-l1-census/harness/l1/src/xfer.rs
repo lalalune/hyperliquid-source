@@ -37,7 +37,7 @@ impl LedgerB {
             return Err(L1Err::NothingToMove2);
         }
         let bal = self.balance(user);
-        let amt: i64 = amount.try_into().unwrap();
+        let amt: i64 = crate::qtys::signed(amount);
         if bal < amt as u64 {
             return Err(L1Err::InsufficientBalance);
         }
@@ -77,7 +77,7 @@ impl Ledger {
             return Err(L1Err::NothingToMove);
         }
         let bal = self.balance(user);
-        let amt: i64 = amount.try_into().unwrap();
+        let amt: i64 = crate::qtys::signed(amount);
         if bal < amt as u64 {
             return Err(L1Err::InsufficientBalance);
         }

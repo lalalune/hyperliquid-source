@@ -34,6 +34,8 @@ MAKE_SHARED_TAG = "St19_Sp_make_shared_tag"
 PATTERN_ENTRY_TYPEINFO = "N7rocksdb13ObjectLibrary12PatternEntryE"
 LIBRARY_CB_VTABLE = 0x64D00F0
 FRESH_COUNTS = 0x100000001
+MASK32 = (1 << 32) - 1
+MAX_VECTOR_CAPACITY = 0x7FFFFFFFFFFFFFF
 BLOCK_SIZE = 0xD0
 OBJECT_SIZE = 0xC0
 LIBRARY_BLOCK_SIZE = 0x90
@@ -66,6 +68,15 @@ BUILD_DATE = "rocksdb_build_date:2023-04-06 16:38:52"
 selector = 0
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x61f8773 / 0x61f87ba / 0x61f87d0 / 0x61f8827 / 0x61f88cb /
+    # 0x61f8def / 0x61f8f6c test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 class ControlBlock:
     """The 0x10-byte header of a make-shared block."""
 
@@ -73,8 +84,8 @@ class ControlBlock:
         if type(vtable) is not int or type(use) is not int or type(weak) is not int:
             raise ValueError('ControlBlock requires exact int vtable/use/weak')
         self.vtable = vtable
-        self.use = use
-        self.weak = weak
+        self.use = use & MASK32
+        self.weak = weak & MASK32
         self.disposed = False
         self.destroyed = False
         self.events = []
@@ -82,28 +93,36 @@ class ControlBlock:
     def _update(self, delta):
         if type(delta) is not int:
             raise ValueError('_update requires exact int delta')
-        # The binary gates every count update on the selector byte.
-        self.events.append("lock xadd" if selector == 0 else "plain addl")
-        self.use += delta
+        # 0x61f8a44 / 0x61f8f37 / 0x61f8f93: cmpb $0x0,(%rax) tests only low byte.
+        self.events.append("lock xadd" if (selector & 0xFF) == 0 else "plain addl")
+        self.use = (self.use + delta) & MASK32
 
     def release_use(self, owner):
         """_M_release on the use count. Returns True when this
         release is the last use, so _M_dispose + _M_destroy run."""
-        if self.use == 1 and self.weak == 1:
-            # Fast path (1, 1): dispose + destroy inline.
+        use = self.use & MASK32
+        weak = self.weak & MASK32
+        if ((weak << 32) | use) == FRESH_COUNTS:
+            # Fast path (1, 1): 0x61f8a97 movq $0x0, 0x8(%rbp) zeroes both
+            # use and weak counts before calling _M_dispose and _M_destroy.
+            self.use = 0
+            self.weak = 0
             self._dispose(owner)
             self._destroy()
             return True
         self._update(-1)
-        if self.use == 0:
+        if use == 1:
             self._dispose(owner)
             self.release_weak()
             return True
         return False
 
     def release_weak(self):
-        self.weak -= 1
-        if self.weak == 0:
+        # 0x61f87dc / 0x5d35085: cmpb $0x0,(%rax) tests low byte of selector 0x64ed290.
+        self.events.append("lock xadd" if (selector & 0xFF) == 0 else "plain addl")
+        old_weak = self.weak & MASK32
+        self.weak = (old_weak - 1) & MASK32
+        if old_weak == 1:
             self._destroy()
 
     def _dispose(self, owner):
@@ -121,14 +140,16 @@ class ControlBlock:
     def get_deleter(self, typeinfo_name):
         if type(typeinfo_name) is not str:
             raise ValueError('get_deleter requires exact str typeinfo_name')
-        """_M_get_deleter: the _Sp_make_shared_tag typeinfo
-        returns the object; `*`-prefixed names return None;
-        otherwise the name must equal this block's typeinfo."""
-        if typeinfo_name == MAKE_SHARED_TAG:
-            return self
+        """_M_get_deleter (0x61f8180): returns this+0x10 iff the
+        argument typeinfo is _Sp_make_shared_tag (GOT 0x64ecdc8 or
+        strcmp against 0x96c770 "St19_Sp_make_shared_tag");
+        `*`-prefixed names and all other typeinfos (including the
+        control block's own typeinfo) return None."""
         if typeinfo_name.startswith("*"):
             return None
-        return self if typeinfo_name == CONTROL_BLOCK_TYPEINFO else None
+        # 0x61f81a7 calls strcmp@plt against 0x96c770 ("St19_Sp_make_shared_tag"),
+        # stopping at the first NUL byte.
+        return self if typeinfo_name.split("\x00", 1)[0] == MAKE_SHARED_TAG else None
 
 
 class SharedPtr:
@@ -139,12 +160,12 @@ class SharedPtr:
         self.cb = cb
 
     def copy(self):
-        if self.cb is not None:
+        if not _is_null_qword(self.cb):
             self.cb._update(1)
         return SharedPtr(self.obj, self.cb)
 
     def release(self):
-        if self.cb is None:
+        if _is_null_qword(self.cb):
             return False
         done = self.cb.release_use(self.obj)
         self.cb = None
@@ -160,7 +181,7 @@ class WeakPtr:
         self.cb = cb
 
     def release(self):
-        if self.cb is None:
+        if _is_null_qword(self.cb):
             return
         self.cb.release_weak()
         self.cb = None
@@ -187,14 +208,14 @@ class MapNode:
         delete the node, then move to the left sibling."""
         if type(events) is not list:
             raise ValueError('destroy requires exact list events')
-        if self.right is not None:
+        if not _is_null_qword(self.right):
             self.right.destroy(events)
-        if self.weak is not None:
+        if not _is_null_qword(self.weak):
             self.weak.release()
             events.append("release weak %s" % self.key)
         events.append("destroy key %s" % self.key)
         events.append("delete node %s" % self.key)
-        if self.left is not None:
+        if not _is_null_qword(self.left):
             self.left.destroy(events)
 
 
@@ -214,22 +235,39 @@ class RegistryMap:
     def insert(self, key, weak):
         if type(key) is not str:
             raise ValueError('insert requires exact str key')
+        # std::map::insert does not replace an existing key: a
+        # duplicate insert returns the existing node and leaves
+        # the tree, node index, and count unchanged (the passed
+        # weak_ptr is not adopted). Building a second node here
+        # made count disagree with the node index and destroy
+        # released/deleted the same key twice.
+        existing = self.nodes.get(key)
+        if existing is not None:
+            return existing
         node = MapNode(key, weak)
         self.nodes[key] = node
-        if self.root is None:
+        # The RB header's left/right point at the minimum/maximum
+        # node once the tree is non-empty (they are the header
+        # itself only when empty); insert never moved them, so
+        # begin()/rbegin() anchors stayed on the header forever.
+        if self.leftmost is self or key < self.leftmost.key:
+            self.leftmost = node
+        if self.rightmost is self or key > self.rightmost.key:
+            self.rightmost = node
+        if _is_null_qword(self.root):
             self.root = node
             self.count = 1
             return node
         cur = self.root
         while True:
             if key < cur.key:
-                if cur.left is None:
+                if _is_null_qword(cur.left):
                     cur.left = node
                     node.parent = cur
                     break
                 cur = cur.left
             else:
-                if cur.right is None:
+                if _is_null_qword(cur.right):
                     cur.right = node
                     node.parent = cur
                     break
@@ -242,9 +280,11 @@ class RegistryMap:
         0x61f87a0 walks the root the same way rec-destroy does."""
         if type(events) is not list:
             raise ValueError('destroy requires exact list events')
-        if self.root is not None:
+        if not _is_null_qword(self.root):
             self.root.destroy(events)
         self.root = None
+        self.leftmost = self
+        self.rightmost = self
         self.count = 0
         self.nodes = {}
 
@@ -261,13 +301,13 @@ class SharedPtrVector:
 
     def append(self, shared):
         if len(self.items) == self.capacity:
-            new_capacity = max(1, self.capacity * 2)
+            new_capacity = min(max(1, self.capacity * 2), MAX_VECTOR_CAPACITY)
             self.capacity = new_capacity
             self.events.append("grow to %d" % new_capacity)
         # _M_realloc_insert copies the 16-byte element from *rdx
         # and bumps the copied control block's use count, on
         # both the grow and the in-place paths.
-        if shared.cb is not None:
+        if not _is_null_qword(shared.cb):
             shared.cb._update(1)
         self.items.append(SharedPtr(shared.obj, shared.cb))
 
@@ -323,7 +363,7 @@ class ObjectRegistry:
         empty or the creator's manager is null; otherwise 0.
         The creator is invoked with (new library, name) after
         the library is appended and the mutex released."""
-        if not name or creator is None:
+        if not name or _is_null_qword(creator):
             return -1
         # A non-callable creator used to be discovered only after
         # the name and library were already registered, stranding
@@ -348,15 +388,20 @@ class ObjectRegistry:
         self.lock()
         self.libraries.append(temp)
         self.unlock()
-        creator(library, name)
+        result = creator(library, name)
         temp.release()
+        # 0x61f8f68 -> 0x61f8fd0 (saved/restored across temp.release at
+        # 0x61f9083/0x61f909e and 0x61f90b3/0x61f90bc): return creator's %eax.
+        if type(result) is int:
+            r32 = result & MASK32
+            return r32 - (1 << 32) if r32 >= (1 << 31) else r32
         return 0
 
     def dispose(self):
         """Control-block _M_dispose 0x61f8760: release the
         parent shared_ptr, destroy the map tree, destroy the
         names vector, destroy the libraries vector."""
-        if self.parent is not None:
+        if not _is_null_qword(self.parent):
             self.parent.release()
             self.events.append("release parent")
             self.parent = None
@@ -414,7 +459,7 @@ def construct(default_lib, registrar_nodes):
                 or type(entry[0]) is not str:
             raise ValueError('construct requires exact '
                              '(name, creator) registrar entries')
-        if entry[0] and entry[1] is not None \
+        if entry[0] and not _is_null_qword(entry[1]) \
                 and not callable(entry[1]):
             raise ValueError('construct requires callable '
                              'registrar creators')

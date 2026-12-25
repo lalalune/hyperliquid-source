@@ -1,0 +1,41 @@
+main: b3983b4a01
+$ python3 research/work-items/RE-010-node115-action-wire-serde-name-arrays/names.py --scan
+0x642ee70 2 of run 2 ['v', 'o'] referenced by 0x1df08b0 0x1e20a00 0x23bd610 0x23bd6d0 0x267d940 0x2686030
+0x642f160 2 of run 2 ['s', 'v'] referenced by 0x1ded7f0 0x1e234f0 0x22a8bf0 0x23c27e0 0x23c28a0
+0x6440a88 12 of run 12 ['a', 'asset', 'b', 'isBuy', 's', 'sz', 'r', 'reduceOnly', 'm', 'minutes', 'randomize', 't'] referenced by 0x292b300 0x292b470
+0x6472f28 16 of run 16 ['registerToken', 'registerToken2', 'userGenesis', 'genesis', 'registerSpot', 'registerHyperliquidity', 'requestEvmContract', 'setFullName', 'setTokenAnnotation', 'setDeployerTradingFeeShare', 'setDeployerLabel', 'enableFreezePrivilege', 'freezeUser', 'revokeFreezePrivilege', 'enableQuoteToken', 'disableQuoteToken'] referenced by 0x3b50bc0 0x3b516c0 0x3b521e0 0x3b52530
+0x6473078 4 of run 4 ['splitOutcome', 'mergeOutcome', 'mergeQuestion', 'negateOutcome'] referenced by 0x3b52cf0 0x3b52f70 0x3b53200 0x3b532c0
+0x6476a60 12 of run 12 ['a', 'asset', 'b', 'isBuy', 's', 'sz', 'r', 'reduceOnly', 'm', 'minutes', 'randomize', 't'] referenced by 0x3c4b540 0x3c4b690
+0x6483bd8 2 of run 2 ['v', 'o'] referenced by 0x38997b0 0x389efb0 0x3f7e8c0 0x3fba4a0 0x41fddd0 0x41fde90
+0x6483ca8 2 of run 2 ['s', 'v'] referenced by 0x3f7dbe0 0x3fb9990 0x41fe8c0 0x41fe980 0x4519760
+0x648c250 2 of run 2 ['venue', 'operation'] referenced by 0x36b6980 0x36b8c90 0x36baef0 0x36bd1f0 0x36bf4f0
+0x64a3520 12 of run 12 ['a', 'asset', 'b', 'isBuy', 's', 'sz', 'r', 'reduceOnly', 'm', 'minutes', 'randomize', 't'] referenced by 0x51ab3a0
+0x64aa060 2 of run 2 ['s', 'v'] referenced by 0x4d42960 0x5474d00 0x5474dc0
+0x64af6b8 4 of run 4 ['splitOutcome', 'mergeOutcome', 'mergeQuestion', 'negateOutcome'] referenced by 0x57a2d60 0x57a2ff0
+0x64b5b60 2 of run 2 ['v', 'o'] referenced by 0x58c3d10 0x58c3dd0 0x58d4bc0 0x58d5700
+13 name arrays referenced only by action-wire code windows; 6 distinct; 1184 B; skipped {'a referencing function is not an untagged action-wire window': 664, 'no element count common to all referencing functions': 3, 'overlaps a registered data window': 301, 'variant list of UserAbstraction, type owner exchange (reviewed)': 1}
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-serde-name-arrays/names.py --build $TMPDIR/nprobe3
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-serde-name-arrays/names.py --objects $TMPDIR/nprobe3
+probe name arrays 6 for 13 #115 records
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-serde-name-arrays/names.py --verify
+0x642ee70 32 B raw_equal True ['v', 'o']
+0x642f160 32 B raw_equal True ['s', 'v']
+0x6440a88 192 B raw_equal True ['a', 'asset', 'b', 'isBuy', 's', 'sz', 'r', 'reduceOnly', 'm', 'minutes', 'randomize', 't']
+0x6472f28 256 B raw_equal True ['registerToken', 'registerToken2', 'userGenesis', 'genesis', 'registerSpot', 'registerHyperliquidity', 'requestEvmContract', 'setFullName', 'setTokenAnnotation', 'setDeployerTradingFeeShare', 'setDeployerLabel', 'enableFreezePrivilege', 'freezeUser', 'revokeFreezePrivilege', 'enableQuoteToken', 'disableQuoteToken']
+0x6473078 64 B raw_equal True ['splitOutcome', 'mergeOutcome', 'mergeQuestion', 'negateOutcome']
+0x6476a60 192 B raw_equal True ['a', 'asset', 'b', 'isBuy', 's', 'sz', 'r', 'reduceOnly', 'm', 'minutes', 'randomize', 't']
+0x6483bd8 32 B raw_equal True ['v', 'o']
+0x6483ca8 32 B raw_equal True ['s', 'v']
+0x648c250 32 B raw_equal True ['venue', 'operation']
+0x64a3520 192 B raw_equal True ['a', 'asset', 'b', 'isBuy', 's', 'sz', 'r', 'reduceOnly', 'm', 'minutes', 'randomize', 't']
+0x64aa060 32 B raw_equal True ['s', 'v']
+0x64af6b8 64 B raw_equal True ['splitOutcome', 'mergeOutcome', 'mergeQuestion', 'negateOutcome']
+0x64b5b60 32 B raw_equal True ['v', 'o']
+13 of 13 arrays raw-equal, 1184 B
+exit 0
+$ python3 research/work-items/RE-010-node115-action-wire-serde-name-arrays/names.py --register
+registered 13 data windows 1184 B
+exit 0

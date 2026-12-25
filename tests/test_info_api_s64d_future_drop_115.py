@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from byte_progress import load_registry  # noqa: E402
+from registry_history import packet_row  # noqa: E402
 
 PACKET = ROOT / 'research/work-items/RE-015-node115-info-api-s64d-future-drop'
 
@@ -28,9 +29,9 @@ class InfoApiS64dFutureDropTest(unittest.TestCase):
                              (record['id'], record['end'], 'info-api'))
             self.assertEqual(row['target_body_sha256'], record['target_sha256'])
             own = str((PACKET / 'records.json').relative_to(ROOT))
-            if row['evidence'] != own:
-                # a later relocation-placement packet may take over the row; it must name this window
-                self.assertIn(record['id'], (ROOT / row['evidence']).read_text())
+            if row['evidence'] != own and record['id'] not in (ROOT / row['evidence']).read_text():
+                # a later packet that does not name this window must keep its row
+                self.assertEqual(packet_row(self, row, PACKET.name)['evidence'], own)
 
 
 if __name__ == '__main__':

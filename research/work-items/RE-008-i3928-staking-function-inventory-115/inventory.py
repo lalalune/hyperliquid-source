@@ -3,7 +3,7 @@
 The captured binary is read as data and never run. Rules are in README.md.
 Usage: python3 inventory.py [--write]   (prints the summary; --write also rewrites inventory.tsv and summary.json)
 """
-import collections, gzip, json, sys
+import collections, gzip, json, re, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
@@ -16,9 +16,26 @@ from features import Features  # noqa: E402
 ME = 'staking'
 SYSROOT = ('/rustc/',)
 LOWER = {'foundation', 'transport'}
+COUNTED = ('A', 'B', 'M', 'C', 'T', 'P')
+API_MIN = 2
 
 
 FOREIGN_PATHS = ("l1/src/action/", "l1/src/exchange/")
+TWIN_MIN = 8
+
+
+def field_tokens():
+    """Field names and struct texts that a function loads (RE-008-i3928-staking-residual-ownership-115 image115)."""
+    sys.path.insert(0, str(PACKET.parent / 'RE-008-i3928-staking-residual-ownership-115'))
+    from image115 import Image
+    img = Image((ROOT / 'artifacts/node/115/hl-node').read_bytes())
+    return lambda va: frozenset(t for t in img.tokens(va) if t.startswith(('field:', 'text:struct ')))
+
+
+def twin_of(va, tok, a_tokens):
+    """An A window whose field and struct tokens (at least TWIN_MIN) all appear in this function."""
+    mine = tok(va)
+    return next((a for a in sorted(a_tokens) if a_tokens[a] <= mine), None)
 
 
 def mapped_seeds():
@@ -62,6 +79,26 @@ def F_and_callers():
     return F, collections.defaultdict(set, {va: F.callers[va] | data_callers[va] for va in set(F.callers) | set(data_callers)})
 
 
+def got_callers(starts):
+    """Callers through GOT slots: every call or jmp [rip+disp32] whose slot holds an R_X86_64_RELATIVE target."""
+    import bisect
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import x86_115
+    img = x86_115.load_image(ROOT / 'artifacts/node/115/hl-node')
+    rel, blob, text = img.relative(), img.blob, img.named['.text']
+    va, off, size = text['address'], text['offset'], text['size']
+    out = collections.defaultdict(set)
+    code = bytes(blob[off:off + size])
+    for m in re.finditer(rb'(?=\xff[\x15\x25])', code):
+        at = m.start()
+        disp = int.from_bytes(code[at + 2:at + 6], 'little', signed=True)
+        target = rel.get(va + at + 6 + disp)
+        j = bisect.bisect_right(starts, va + at) - 1
+        if target is not None and j >= 0:
+            out[target].add(starts[j])
+    return out
+
+
 def build():
     F, _ = F_and_callers()
     data_callers = F.data_callers
@@ -96,6 +133,10 @@ def build():
         if va in F.by and va not in rows and va not in reg and not elsewhere(va):
             rows[va] = ["M", "mapped-closure", label]
     spread = {va for va, r in rows.items() if r[0] in ('A', 'B', 'M') and not elsewhere(va)}
+    tok = field_tokens()
+    a_tokens = {va: tok(va) for va, r in rows.items() if r[0] == 'A'}
+    a_tokens = {va: t for va, t in a_tokens.items() if len(t) >= TWIN_MIN}
+    got = got_callers(sorted(F.by))
     changed = True
     while changed:
         changed = False
@@ -103,10 +144,15 @@ def build():
             if va in rows or va in reg:
                 continue
             callers = F.callers[va] | data_callers[va]
-            if not callers or not callers <= spread or set(comp(va)) - {ME}:
+            if not callers or not callers | got[va] <= spread or set(comp(va)) - {ME}:
                 continue
             how = 'vtable' if data_callers[va] - F.callers[va] else 'call'
-            if crate(va):
+            twin = twin_of(va, tok, a_tokens) if crate(va) else None
+            if twin is not None:
+                rows[va] = ['T', 'derive-twin;' + how, '%x' % twin]
+                spread.add(va)
+                changed = True
+            elif crate(va):
                 rows[va] = ['library', 'only-' + ME + '-callers;' + how, ','.join(crate(va))]
             elif F.locations[va]:
                 rows[va] = ['open', 'only-' + ME + '-callers;' + how, 'sysroot Locations only: generic library code or inlined; ' + own.get(va, {}).get('owner', '')]
@@ -116,6 +162,19 @@ def build():
                 rows[va] = ['C', 'private-callee;' + how, ' '.join(sorted('%x' % c for c in callers)[:4])]
                 spread.add(va)
                 changed = True
+    counted = {va for va, r in rows.items() if r[0] in COUNTED}
+    callees = collections.defaultdict(set)
+    for va, cs in F.callers.items():
+        for c in cs:
+            callees[c].add(va)
+    for va in sorted(F.by):
+        if va in rows or va in reg or elsewhere(va) or set(comp(va)) - {ME}:
+            continue
+        callers = F.callers[va] | data_callers[va] | got[va]
+        mine = callees[va] & counted
+        if callers & counted and len(mine) >= API_MIN:
+            rows[va] = ['P', 'api;%d/%d-callers;%d-callees' % (len(callers & counted), len(callers), len(mine)),
+                        ' '.join(sorted('%x' % c for c in callers - counted)[:4])]
     out = []
     for va in sorted(rows):
         set_, rule, note = rows[va]
@@ -134,7 +193,7 @@ def summarize(out):
         w = cmp.get(va)
         if w and w['end'] == end:
             k[2] += 1; k[3] += bool(w['raw_equal']); k[4] += end - va
-    counted = [r for r in out if r[2] in ('A', 'B', 'M', 'C')]
+    counted = [r for r in out if r[2] in COUNTED]
     total = {'functions': len(counted), 'bytes': sum(e - v for v, e, *_ in counted)}
     compared = [r for r in counted if r[0] in cmp and cmp[r[0]]['end'] == r[1]]
     total['compared'] = len(compared)

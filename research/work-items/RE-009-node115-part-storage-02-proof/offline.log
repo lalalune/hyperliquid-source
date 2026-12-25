@@ -1,0 +1,66 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x10699b4 [0x1692ca0,0x1692fe9) 01f207a1ef95d113cf325e6b26a93e18260f89a6d96269823b1b70f75383be75
+FDE 0x106a190 [0x1698c00,0x1698d08) 11109149d99aa6899c84940ecd2201b11d322584a00b4247fefa5a3713568694
+1692cae 4189cd mov r13d, ecx
+1692d0f 498b4718 mov rax, qword ptr [r15 + 0x18]
+1692d13 4885c0 test rax, rax
+1692d16 0f8450020000 je 0x1692f6c
+1692d1c 498b4f20 mov rcx, qword ptr [r15 + 0x20]
+1692d20 450fb6e5 movzx r12d, r13b
+1692d24 0fb77062 movzx esi, word ptr [rax + 0x62]
+1692d28 4889f7 mov rdi, rsi
+1692d2b 48f7df neg rdi
+1692d2e 48c7c2ffffffff mov rdx, 0xffffffffffffffff
+1692d35 66662e0f1f840000000000 nop word ptr cs:[rax + rax]
+1692d40 4c8d0417 lea r8, [rdi + rdx]
+1692d44 4983f8ff cmp r8, -1
+1692d48 7436 je 0x1692d80
+1692d4a 440fb6441065 movzx r8d, byte ptr [rax + rdx + 0x65]
+1692d50 4d39c4 cmp r12, r8
+1692d53 410f9cc1 setl r9b
+1692d57 410f9fc0 setg r8b
+1692d5b 4528c8 sub r8b, r9b
+1692d5e 48ffc2 inc rdx
+1692d61 4180f801 cmp r8b, 1
+1692d65 74d9 je 0x1692d40
+1692d67 410fb6f0 movzx esi, r8b
+1692d6b 85f6 test esi, esi
+1692d6d 7425 je 0x1692d94
+1692d6f eb12 jmp 0x1692d83
+1692d71 6666666666662e0f1f840000000000 nop word ptr cs:[rax + rax]
+1692d80 4889f2 mov rdx, rsi
+1692d83 4883e901 sub rcx, 1
+1692d87 0f82df010000 jb 0x1692f6c
+1692d8d 488b44d070 mov rax, qword ptr [rax + rdx*8 + 0x70]
+1692d92 eb90 jmp 0x1692d24
+1692d94 4189ef mov r15d, ebp
+1692d97 488b6cd008 mov rbp, qword ptr [rax + rdx*8 + 8]
+1692d9c 4883c510 add rbp, 0x10
+1692dfc 4889ef mov rdi, rbp
+1692e02 e8f95d0000 call 0x1698c00
+rustc 1.95.0 (59807616e 2026-04-14)
+root=0x0 height=1 equal=256 hits=0 mutated +8 to +0 mismatches=0
+root=0x100000 height=0 equal=256 hits=11 mutated +8 to +0 mismatches=11
+root=0x100000 height=1 equal=256 hits=35 mutated +8 to +0 mismatches=35
+test tests::descends_after_nonmatching_nodes_and_ignores_high_query_bits ... ok
+test tests::rejects_non_native_node_layouts ... ok
+test tests::frozen_native_lookup_cases ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test lookup_masks_query_to_low_byte_and_honors_zero_height_and_multi_level_descent ... ok
+test rejects_invalid_node_layouts_with_exact_error_precedence ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test empty_root_descends_to_slot_zero_only_with_height ... ok
+test reject_invalid_images_without_following_host_pointers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test tests::frozen_native_lookup_cases ... ok
+test tests::rejects_non_native_node_layouts ... ok
+test tests::descends_after_nonmatching_nodes_and_ignores_high_query_bits ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test rejects_invalid_node_layouts_with_exact_error_precedence ... ok
+test lookup_masks_query_to_low_byte_and_honors_zero_height_and_multi_level_descent ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test empty_root_descends_to_slot_zero_only_with_height ... ok
+test reject_invalid_images_without_following_host_pointers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,68 @@
+RE-012 #3911 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 archive 373f5eceeeab7925e0c1098212f2fbc4d416adec9d35051a6ab251e824c1854a
+probe 0ecb29b37b3300cc68a2fabc5829da3c2e381fd4f039a9bda3cdc1f550ebae7a pyelftools 0.32 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+slots {'memcpy': '0x64df508', 'panic_bounds_check': '0x64df620', '5panic': '0x64df730', 'slice_index_fail': '0x64df570', 'panic_const_add_overflow': '0x64df520', 'panic_const_mul_overflow': '0x64df870', 'panic_const_sub_overflow': '0x64df848'}
+FDE 0xf00bc0 0x477e5c0 0x477e6d4
+FDE 0xf00c94 0x477e950 0x477f036
+FDE 0xf00ce4 0x477f040 0x477f746
+FDE 0xf00d34 0x477f750 0x477f8ba
+FDE 0xf00c48 0x477e7c0 0x477e941
+call 0x2b7a433 ff1567d39603 0x64e77a0 0x477e950
+call 0x2b7a562 ff1540d29603 0x64e77a8 0x477f040
+call 0x5ab5d26 ff15741aa300 0x64e77a0 0x477e950
+call 0x5ab5e3f ff156319a300 0x64e77a8 0x477f040
+location median 0x64970c0
+independent builds agree
+0x477e5c0 before 236 after 276 fields 10 rejected destinations 10 bit flips 276 17da7d9bf180ba7aeb551ee5980eeede3b1ecd6803e6910f4fcb35220e7c5fb1
+0x477e950 before 1546 after 1766 fields 56 rejected destinations 58 bit flips 1766 6bbf4f2caa7869a9c95ab8bcbd2fbd594efe8550c7664cb69c0b8008b2165372
+0x477f040 before 1580 after 1798 fields 56 rejected destinations 58 bit flips 1798 85a2b5f978c0d82e6c3f454aec3a951d6dbcea1d7122ea639c5f86bfbe34ba6d
+0x477f750 before 326 after 362 fields 9 rejected destinations 9 bit flips 362 c96b8ad889a07617743a61b7ce97748259fec29da6cf72df5d7b3c8eb899441a
+total 3688 -> 4202 mask=none 97df4689f62c7ed7965d3d52e5106f4136225ec41d344126413d68ccf1da23c0
+RPC 5ab57d5 ff15b51fa300 0x64e7790 0x477f8c0 FDE 0x12c8354 2658 5a04a45a8ce6efb965a849e53c91672f2f5520506023bd693c82e3292ee5efcd
+0x56 9 _rjem_calloc 0x64df598 7efcd501 alternatives 0
+0xc8 2 /src/block/decompress_safe.rs:190:33 0x6496fe8 5c76d101 alternatives 0
+0xfd 9 memmove 0x64df568 a7fbd501 alternatives 0
+0x3cf 4 _ZN66_$LT$lz4_flex..sink..SliceSink$u20$as$u20$lz4_flex..sink..Sink$GT$22extend_from_slice_wild17hb867cc531acb6ad1E 0x477e5c0 2de9ffff alternatives 0
+0x4e2 9 memset 0x64df750 aaf9d501 alternatives 0
+0x686 2 /slice/index.rs:1020:51 0x64976e8 9e77d101 alternatives 13
+0x70c 4 _ZN6anyhow5error72_$LT$impl$u20$core..convert..From$LT$E$GT$$u20$for$u20$anyhow..Error$GT$4from17hc2de9c961c9d9508E 0x4775f10 405fffff alternatives 0
+0x731 2 /src/block/decompress_safe.rs:138:41 0x6497048 5370d101 alternatives 0
+0x740 2 /src/sink.rs:174:42 0x6496f28 246fd101 alternatives 0
+0x752 9 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 0x64df570 5af5d501 alternatives 0
+0x75e 2 /slice/index.rs:1020:51 0x64976e8 c676d101 alternatives 13
+0x769 9 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 0x64df570 43f5d501 alternatives 0
+0x775 2 64657374206973206f7574206f6620626f756e6473 0x7e1c3a 011c06fc alternatives 2
+0x77c 2 /src/sink.rs:184:21 0x6496ec8 886ed101 alternatives 0
+0x787 9 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt 0x64df6b8 6df6d501 alternatives 0
+0x7e7 9 _rjem_sdallocx 0x64df4a0 f5f3d501 alternatives 0
+0x80a 9 _ZN71_$LT$lz4_flex..block..DecompressError$u20$as$u20$core..fmt..Display$GT$3fmt17hcef59e49b3a6da10E 0x64eaff0 22afd601 alternatives 0
+0x81f 4 _ZN6anyhow9__private10format_err17hc004f5d1c17add69E 0x477e770 8de6ffff alternatives 0
+0x851 2 /src/sink.rs:194:13 0x6496f58 436ed101 alternatives 0
+0x85d 2 /src/sink.rs:194:30 0x6496f40 1f6ed101 alternatives 0
+0x86f 9 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check 0x64df620 edf4d501 alternatives 0
+0x87b 2 /slice/index.rs:1031:55 0x6497700 c175d101 alternatives 7
+0x88e 9 _RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail 0x64df570 1ef4d501 alternatives 0
+0x89a 2 64657374206973206f7574206f6620626f756e6473 0x7e1c3a dc1a06fc alternatives 2
+0x8a1 2 /src/sink.rs:184:21 0x6496ec8 636dd101 alternatives 0
+0x8b0 9 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt 0x64df6b8 44f5d501 alternatives 0
+0x8bc 2 6c7a34206279746573206f766572206c696d6974 0x7e1aea 6a1906fc alternatives 0
+0x91c 2 _ZN93_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h6bf8f4abd24964cbE 0x4769f70 909dfeff alternatives 0
+0x935 2 _ZN91_$LT$node115_base..limited_display..LimitedDisplay$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h14c9e7759e6c1ac9E 0x4769ef0 f79cfeff alternatives 0
+0x965 2 c010204040205b6275662e6c656e28293a20c0185d2040205b756e636f6d707265737365645f73697a653a20c00e5d2040205b6d61785f6c656e3a20c0015d00 0x4405c3 9a03ccfb alternatives 0
+0x97b 9 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner 0x64df6e8 a9f4d501 alternatives 0
+0x983 4 _ZN6anyhow5error31_$LT$impl$u20$anyhow..Error$GT$3msg17h7bc8ae148b41a30dE 0x4775b40 f958ffff alternatives 0
+0x98f 2 /src/block/decompress_safe.rs:39:9 0x6496fa0 4d6dd101 alternatives 0
+0x998 2 /src/block/decompress_safe.rs:39:9 0x6496fa0 446dd101 alternatives 0
+0x9ab 2 /src/sink.rs:184:40 0x6496eb0 416cd101 alternatives 0
+0x9b5 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow 0x64df520 a7f2d501 alternatives 0
+0x9c6 2 /src/block/decompress_safe.rs:227:12 0x6497018 8e6dd101 alternatives 0
+0x9cf 2 /src/block/decompress_safe.rs:194:33 0x6497000 6d6dd101 alternatives 0
+0x9ee 9 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow 0x64df848 96f5d501 alternatives 0
+0x9fa 2 /src/sink.rs:125:9 0x6496f88 ca6cd101 alternatives 0
+0xa06 2 /src/block/decompress_safe.rs:286:23 0x6496fd0 066dd101 alternatives 0
+0xa16 9 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error 0x64df498 bef1d501 alternatives 0
+0xa1d 2 /src/block/decompress_safe.rs:289:24 0x6496fb8 d76cd101 alternatives 0
+0xa26 2 /src/block/decompress_safe.rs:196:31 0x6497030 466dd101 alternatives 0
+0xa56 9 _rjem_sdallocx 0x64df4a0 86f1d501 alternatives 0
+0xa5e 4 _Unwind_Resume 0x63f0a50 2e07c701 alternatives 0
+raw 2479 placed 2658 10a9048db35784eedbcd3273dff3b2c159163a9cc0b8fc080c8d4b09a6c7ab92 no masks; rejected 83 destinations and 2658 bit flips

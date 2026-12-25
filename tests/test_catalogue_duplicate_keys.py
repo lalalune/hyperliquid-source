@@ -165,5 +165,26 @@ class CatalogueDuplicateKeyTests(unittest.TestCase):
                 catalogue.generate(root)
 
 
+class CatalogueNonFiniteJsonTests(unittest.TestCase):
+    def test_load_json_refuses_non_finite_numbers(self):
+        for payload in ('{"x": NaN}', '{"x": Infinity}', '{"x": -Infinity}',
+                        '{"x": 1e999}', '{"x": -1e999}',
+                        '{"components": [{"id": "a", "weight": NaN}]}'):
+            with self.subTest(payload=payload), \
+                    tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'input.json'
+                path.write_text(payload, encoding='utf-8')
+                with self.assertRaisesRegex(
+                        ValueError, 'Non-finite number in catalogue input'):
+                    catalogue._load_json(path)
+
+    def test_load_json_accepts_finite_numbers(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'input.json'
+            path.write_text('{"x": 1.5, "y": -2e3, "z": 3}', encoding='utf-8')
+            self.assertEqual(catalogue._load_json(path),
+                             {'x': 1.5, 'y': -2000.0, 'z': 3})
+
+
 if __name__ == '__main__':
     unittest.main()

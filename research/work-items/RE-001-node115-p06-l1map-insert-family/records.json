@@ -1,0 +1,1655 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p06-l1map-insert-3cdad90",
+   "start": 63810960,
+   "end": 63812254,
+   "instance": "foundation base/src/l1_map L1Map<BridgeEpoch, EpochState>::insert (types of RE-001-node115-p06-epochstate-pop-first) [layout stand-in types]; called from the staking snapshot step 0x36cab90",
+   "probe_symbol": "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert",
+   "same_code": [
+    "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert"
+   ],
+   "symbol": "_ZN24node115_p06_l1map_insert6l1_map18L1Map$LT$K$C$V$GT$6insert17he9ad4d19ed30a7abE",
+   "source_offset": 0,
+   "source_body_sha256": "ffda3663b7094085fe3413134da36727d681d2e55ab2db67a0a6426b5fce6842",
+   "relocations": [
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 367,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 635,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 648,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 676,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1009,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1067,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1074,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1085,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1092,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1099,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1110,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1141,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1168,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1176,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1255,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1263,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1276,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1284,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1290,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 175,
+     "outcome": "equal",
+     "detail": "callee <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h74c529517b300db6E",
+     "field_target": 64860384
+    },
+    {
+     "offset": 206,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h88986e974b080048E",
+     "field_target": 59977472
+    },
+    {
+     "offset": 267,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::vec_deque::VecDeque<T,A>::binary_search_by",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hb605b7735d0fb6c2E",
+     "field_target": 72685584
+    },
+    {
+     "offset": 347,
+     "outcome": "registered",
+     "detail": "callee FromIterato; destination 0x3880bd0 is registered window node115-alt-l1map-library-3880bd0; the probe's own callee compiles to a different body: callee <alloc::collections::btree::map::BTreeMap<K,V> as core::iter::traits::collect::FromIterato: length 472 vs 471",
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h0264cee44bc9757cE",
+     "field_target": 59247568,
+     "window": "node115-alt-l1map-library-3880bd0"
+    },
+    {
+     "offset": 367,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h88986e974b080048E",
+     "field_target": 59977472
+    },
+    {
+     "offset": 447,
+     "outcome": "registered",
+     "detail": "callee insert_mut; destination 0x454aea0 is registered window node115-rsc-454aea0",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h9b3c42a30b31c0e8E",
+     "field_target": 72658592,
+     "window": "node115-rsc-454aea0"
+    },
+    {
+     "offset": 635,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<[(node115_p06_l1map_insert::BridgeEpoch,node115_p06_l1map_insert:",
+     "symbol": "_ZN4core3ptr115drop_in_place$LT$$u5b$$LP$node115_p06_l1map_insert..BridgeEpoch$C$node115_p06_l1map_insert..EpochState$RP$$u5d$$GT$17h250fc2ea976f1924E",
+     "field_target": 72575264
+    },
+    {
+     "offset": 648,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<[(node115_p06_l1map_insert::BridgeEpoch,node115_p06_l1map_insert:",
+     "symbol": "_ZN4core3ptr115drop_in_place$LT$$u5b$$LP$node115_p06_l1map_insert..BridgeEpoch$C$node115_p06_l1map_insert..EpochState$RP$$u5d$$GT$17h250fc2ea976f1924E",
+     "field_target": 72575264
+    },
+    {
+     "offset": 676,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1009,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hc73954b995b16e20E",
+     "field_target": 57695392
+    },
+    {
+     "offset": 1067,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "",
+     "field_target": 8151629
+    },
+    {
+     "offset": 1074,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00B\\x00\\x00\\x00\\x1b\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 1085,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 1092,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.0",
+     "field_target": 8151629
+    },
+    {
+     "offset": 1099,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00%\\x00\\x00\\x00@\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.2",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 1110,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 1141,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<[(node115_p06_l1map_insert::BridgeEpoch,node115_p06_l1map_insert:",
+     "symbol": "_ZN4core3ptr115drop_in_place$LT$$u5b$$LP$node115_p06_l1map_insert..BridgeEpoch$C$node115_p06_l1map_insert..EpochState$RP$$u5d$$GT$17h250fc2ea976f1924E",
+     "field_target": 72575264
+    },
+    {
+     "offset": 1168,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1176,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1255,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<node115_p06_l1map_insert::EpochState>",
+     "symbol": "",
+     "field_target": 64005296
+    },
+    {
+     "offset": 1263,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1276,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<node115_p06_l1map_insert::EpochState>",
+     "symbol": "_ZN4core3ptr57drop_in_place$LT$node115_p06_l1map_insert..EpochState$GT$17h0b8836f33e6c8e58E",
+     "field_target": 66296272
+    },
+    {
+     "offset": 1284,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1290,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-p06-l1map-insert-3cdbf10",
+   "start": 63815440,
+   "end": 63816922,
+   "instance": "foundation base/src/l1_map L1Map<[u8; 20], V80>::insert, V80 = 80-byte value with an owned buffer at +0 and an L1Map of 32-byte rows at +0x18 (dropped by 0x3d11b20) [layout stand-in value type]; called from 0x420d885",
+   "probe_symbol": "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert",
+   "same_code": [
+    "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert"
+   ],
+   "symbol": "_ZN24node115_p06_l1map_insert6l1_map18L1Map$LT$K$C$V$GT$6insert17hcf341c44f729836eE",
+   "source_offset": 1294,
+   "source_body_sha256": "65f69527357b05f1994a3da361e01fcdd41383f1e0b6466e29895ebdbace0f14",
+   "relocations": [
+    {
+     "offset": 173,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 206,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 351,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 495,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 517,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 542,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 611,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1118,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1290,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1297,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1308,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1315,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1322,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1333,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1363,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1443,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1451,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1464,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1472,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1478,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 173,
+     "outcome": "registered",
+     "detail": "callee from_iter; destination 0x3dc6170 is registered window node115-foundation-vector-entries-3dc6170; the probe's own callee compiles to a different body: callee <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter: length 785 vs 694",
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h492675c7d2b1b3d3E",
+     "field_target": 64774512,
+     "window": "node115-foundation-vector-entries-3dc6170"
+    },
+    {
+     "offset": 206,
+     "outcome": "registered",
+     "detail": "callee drop; destination 0x3932d00 is registered window node115-sysroot-btree-sort-w1-3932d00",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3b167e4e91a39efaE",
+     "field_target": 59976960,
+     "window": "node115-sysroot-btree-sort-w1-3932d00"
+    },
+    {
+     "offset": 269,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::vec_deque::VecDeque<T,A>::binary_search_by",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h14d0478f03405079E",
+     "field_target": 72698592
+    },
+    {
+     "offset": 351,
+     "outcome": "registered",
+     "detail": "callee FromIterato; destination 0x3880720 is registered window node115-alloc-p03-rows-3880720; the probe's own callee compiles to a different body: callee <alloc::collections::btree::map::BTreeMap<K,V> as core::iter::traits::collect::FromIterato: length 427 vs 474",
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hf50d9d9fca52d539E",
+     "field_target": 59246368,
+     "window": "node115-alloc-p03-rows-3880720"
+    },
+    {
+     "offset": 373,
+     "outcome": "registered",
+     "detail": "callee drop; destination 0x3932d00 is registered window node115-sysroot-btree-sort-w1-3932d00",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3b167e4e91a39efaE",
+     "field_target": 59976960,
+     "window": "node115-sysroot-btree-sort-w1-3932d00"
+    },
+    {
+     "offset": 495,
+     "outcome": "registered",
+     "detail": "callee insert_mut; destination 0x454c750 is registered window node115-dcopy-454c750; the probe's own callee compiles to a different body: callee alloc::collections::vec_deque::VecDeque<T,A>::insert_mut: length 320 vs 319",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17hf7fa9eb3cd21ff16E",
+     "field_target": 72664912,
+     "window": "node115-dcopy-454c750"
+    },
+    {
+     "offset": 517,
+     "outcome": "registered",
+     "detail": "callee drop; destination 0x458bff0 is registered window node115-alt-l1map-ops-458bff0",
+     "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hebf6f44445dccc4cE",
+     "field_target": 72925168,
+     "window": "node115-alt-l1map-ops-458bff0"
+    },
+    {
+     "offset": 542,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 611,
+     "outcome": "equal",
+     "detail": "import memcmp",
+     "symbol": "memcmp",
+     "field_target": 105773904
+    },
+    {
+     "offset": 1118,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h87c142637e6107d5E",
+     "field_target": 57728192
+    },
+    {
+     "offset": 1290,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "",
+     "field_target": 8151629
+    },
+    {
+     "offset": 1297,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00B\\x00\\x00\\x00\\x1b\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 1308,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 1315,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.0",
+     "field_target": 8151629
+    },
+    {
+     "offset": 1322,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00%\\x00\\x00\\x00@\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.2",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 1333,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 1363,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1443,
+     "outcome": "registered",
+     "detail": "callee V80>; destination 0x3d11b20 is registered window node115-xcopy-3d11b20; the probe's own callee compiles to a different body: callee core::ptr::drop_in_place<node115_p06_l1map_insert::V80>: length 222 vs 70",
+     "symbol": "",
+     "field_target": 64035616,
+     "window": "node115-xcopy-3d11b20"
+    },
+    {
+     "offset": 1451,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1464,
+     "outcome": "registered",
+     "detail": "callee V80>; destination 0x3f42240 is registered window node115-xcopy-3f42240; the probe's own callee compiles to a different body: callee core::ptr::drop_in_place<node115_p06_l1map_insert::V80>: length 222 vs 70",
+     "symbol": "_ZN4core3ptr50drop_in_place$LT$node115_p06_l1map_insert..V80$GT$17h478c50f1b6c61000E",
+     "field_target": 66331200,
+     "window": "node115-xcopy-3f42240"
+    },
+    {
+     "offset": 1472,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1478,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-p06-l1map-insert-3cdd700",
+   "start": 63821568,
+   "end": 63823178,
+   "instance": "foundation base/src/l1_map L1Map<[u8; 20], V88>::insert, V88 = 88-byte value with two owned byte buffers at +0 and +0x18 (dropped by 0x3d11330) [layout stand-in value type]; called from staking code 0x3c3d96f, 0x3c3e9bc",
+   "probe_symbol": "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert",
+   "same_code": [
+    "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert"
+   ],
+   "symbol": "_ZN24node115_p06_l1map_insert6l1_map18L1Map$LT$K$C$V$GT$6insert17h7adc493f0c6d24a0E",
+   "source_offset": 2776,
+   "source_body_sha256": "927edaabd490a0f4f559ed42091c19823a45875efa00151c096b347b9fa4d6be",
+   "relocations": [
+    {
+     "offset": 173,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 209,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 512,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 528,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 552,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 638,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1194,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1381,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1388,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1399,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1406,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1413,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1424,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1456,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1511,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1519,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1551,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1559,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1571,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1579,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1592,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1600,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1606,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 173,
+     "outcome": "equal",
+     "detail": "callee <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17hbd07d3ccc1a7720cE",
+     "field_target": 64689264
+    },
+    {
+     "offset": 209,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h04d94bd9aef3652cE",
+     "field_target": 59984384
+    },
+    {
+     "offset": 264,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::vec_deque::VecDeque<T,A>::binary_search_by",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hff0fda028eac4b88E",
+     "field_target": 72699056
+    },
+    {
+     "offset": 347,
+     "outcome": "registered",
+     "detail": "callee FromIterato; destination 0x3894aa0 is registered window node115-alt-l1map-library-3894aa0; the probe's own callee compiles to a different body: callee <alloc::collections::btree::map::BTreeMap<K,V> as core::iter::traits::collect::FromIterato: length 398 vs 397",
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17h954614474a633f16E",
+     "field_target": 59329184,
+     "window": "node115-alt-l1map-library-3894aa0"
+    },
+    {
+     "offset": 378,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h04d94bd9aef3652cE",
+     "field_target": 59984384
+    },
+    {
+     "offset": 512,
+     "outcome": "registered",
+     "detail": "callee insert_mut; destination 0x4549ea0 is registered window node115-rsc-4549ea0",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17he710ff4689029725E",
+     "field_target": 72654496,
+     "window": "node115-rsc-4549ea0"
+    },
+    {
+     "offset": 528,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hbe00a4114bc9e1f9E",
+     "field_target": 72935760
+    },
+    {
+     "offset": 552,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 638,
+     "outcome": "equal",
+     "detail": "import memcmp",
+     "symbol": "memcmp",
+     "field_target": 105773904
+    },
+    {
+     "offset": 1194,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h236685dacaf737e4E",
+     "field_target": 57741360
+    },
+    {
+     "offset": 1381,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "",
+     "field_target": 8151629
+    },
+    {
+     "offset": 1388,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00B\\x00\\x00\\x00\\x1b\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 1399,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 1406,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.0",
+     "field_target": 8151629
+    },
+    {
+     "offset": 1413,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00%\\x00\\x00\\x00@\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.2",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 1424,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 1456,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1511,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<node115_p06_l1map_insert::Profile>",
+     "symbol": "_ZN4core3ptr54drop_in_place$LT$node115_p06_l1map_insert..Profile$GT$17hbf762423c67d301cE",
+     "field_target": 64033584
+    },
+    {
+     "offset": 1519,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1551,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<node115_p06_l1map_insert::Profile>",
+     "symbol": "_ZN4core3ptr54drop_in_place$LT$node115_p06_l1map_insert..Profile$GT$17hbf762423c67d301cE",
+     "field_target": 64033584
+    },
+    {
+     "offset": 1559,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1571,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<node115_p06_l1map_insert::Profile>",
+     "symbol": "_ZN4core3ptr54drop_in_place$LT$node115_p06_l1map_insert..Profile$GT$17hbf762423c67d301cE",
+     "field_target": 64033584
+    },
+    {
+     "offset": 1579,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1592,
+     "outcome": "equal",
+     "detail": "callee core::ptr::drop_in_place<node115_p06_l1map_insert::Profile>",
+     "symbol": "_ZN4core3ptr54drop_in_place$LT$node115_p06_l1map_insert..Profile$GT$17hbf762423c67d301cE",
+     "field_target": 66328944
+    },
+    {
+     "offset": 1600,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1606,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  },
+  {
+   "id": "node115-p06-l1map-insert-3cde740",
+   "start": 63825728,
+   "end": 63827189,
+   "instance": "foundation base/src/l1_map L1Map<String, String>::insert (48-byte rows; key and value buffers freed with alignment 1) [stand-in types]; called from 0x44c2a75",
+   "probe_symbol": "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert",
+   "same_code": [
+    "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert"
+   ],
+   "symbol": "_ZN24node115_p06_l1map_insert6l1_map18L1Map$LT$K$C$V$GT$6insert17h2f03457fb6c6cbf3E",
+   "source_offset": 4386,
+   "source_body_sha256": "df224497dcf2f4cf64d1ff5dd6b0e6bed83729c9e93371cea09d20fa2eb83a43",
+   "relocations": [
+    {
+     "offset": 172,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 205,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 326,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 379,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 490,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 534,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 704,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 816,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1043,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1158,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1233,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1240,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1251,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1258,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1265,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1276,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1312,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1403,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1449,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1457,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 172,
+     "outcome": "equal",
+     "detail": "callee <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17had8b900b1cbbaee5E",
+     "field_target": 64735536
+    },
+    {
+     "offset": 205,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8f037d340321d137E",
+     "field_target": 59970608
+    },
+    {
+     "offset": 254,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::vec_deque::VecDeque<T,A>::binary_search_by",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hb0ba59b14059b9edE",
+     "field_target": 72725264
+    },
+    {
+     "offset": 326,
+     "outcome": "registered",
+     "detail": "callee FromIterato; destination 0x3894df0 is registered window node115-alt-l1map-library-3894df0; the probe's own callee compiles to a different body: callee <alloc::collections::btree::map::BTreeMap<K,V> as core::iter::traits::collect::FromIterato: length 400 vs 399",
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hf777ea4d9bda283fE",
+     "field_target": 59330032,
+     "window": "node115-alt-l1map-library-3894df0"
+    },
+    {
+     "offset": 379,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8f037d340321d137E",
+     "field_target": 59970608
+    },
+    {
+     "offset": 490,
+     "outcome": "registered",
+     "detail": "callee insert_mut; destination 0x4549d80 is registered window node115-sg-4549d80",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h22882572e963d35bE",
+     "field_target": 72654208,
+     "window": "node115-sg-4549d80"
+    },
+    {
+     "offset": 506,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hf1ff7e438c4dff7bE",
+     "field_target": 72942640
+    },
+    {
+     "offset": 534,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 704,
+     "outcome": "equal",
+     "detail": "import memcmp",
+     "symbol": "memcmp",
+     "field_target": 105773904
+    },
+    {
+     "offset": 816,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1043,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry",
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17he25143e79315841cE",
+     "field_target": 57740208
+    },
+    {
+     "offset": 1158,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1233,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "",
+     "field_target": 8151629
+    },
+    {
+     "offset": 1240,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00B\\x00\\x00\\x00\\x1b\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 1251,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 1258,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.0",
+     "field_target": 8151629
+    },
+    {
+     "offset": 1265,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00%\\x00\\x00\\x00@\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.2",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 1276,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 1312,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1403,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1449,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1457,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-p06-l1map-insert-3ce1720",
+   "start": 63837984,
+   "end": 63839043,
+   "instance": "foundation base/src/l1_map L1Map<u64, BTreeSet<[u8; 20]>>::insert (32-byte rows; value drop 0x392ea10) [layout stand-in types]; called from 0x420b950 (ABCI history record helper 0x420b900) and 0x420bd3b",
+   "probe_symbol": "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert",
+   "same_code": [
+    "node115_p06_l1map_insert::l1_map::L1Map<K,V>::insert"
+   ],
+   "symbol": "_ZN24node115_p06_l1map_insert6l1_map18L1Map$LT$K$C$V$GT$6insert17hd807cd954d19c057E",
+   "source_offset": 5847,
+   "source_body_sha256": "ba3ab66bd7bb98aced36033f2858effad2cee4ae85bf8b6035b1b43e951cfce3",
+   "relocations": [
+    {
+     "offset": 175,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 343,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 360,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 423,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 439,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 753,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 869,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 876,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 887,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 894,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 901,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 912,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 946,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1022,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1030,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1041,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1049,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1055,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 175,
+     "outcome": "equal",
+     "detail": "callee <alloc::vec::Vec<T> as alloc::vec::spec_from_iter::SpecFromIter<T,I>>::from_iter",
+     "symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h49d89775a88c7e28E",
+     "field_target": 64763488
+    },
+    {
+     "offset": 204,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7bc2e57031f6c1dbE",
+     "field_target": 59989632
+    },
+    {
+     "offset": 263,
+     "outcome": "equal",
+     "detail": "callee alloc::collections::vec_deque::VecDeque<T,A>::binary_search_by",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17hbcd65a904580f9a8E",
+     "field_target": 72715952
+    },
+    {
+     "offset": 343,
+     "outcome": "registered",
+     "detail": "callee FromIterato; destination 0x3893f30 is registered window node115-alt-l1map-library-3893f30; the probe's own callee compiles to a different body: callee <alloc::collections::btree::map::BTreeMap<K,V> as core::iter::traits::collect::FromIterato: length 408 vs 407",
+     "symbol": "_ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hc82fbd0b3c810492E",
+     "field_target": 59326256,
+     "window": "node115-alt-l1map-library-3893f30"
+    },
+    {
+     "offset": 360,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7bc2e57031f6c1dbE",
+     "field_target": 59989632
+    },
+    {
+     "offset": 423,
+     "outcome": "registered",
+     "detail": "callee insert_mut; destination 0x454ad70 is registered window node115-rsc-454ad70",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h57edfc8f1970c9fbE",
+     "field_target": 72658288,
+     "window": "node115-rsc-454ad70"
+    },
+    {
+     "offset": 439,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::vec_deque::VecDeque<T,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h9dc1da0df9f1e9d4E",
+     "field_target": 72926432
+    },
+    {
+     "offset": 463,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 753,
+     "outcome": "registered",
+     "detail": "callee insert_entry; destination 0x3706300 is registered window node115-fde-twin-3706300",
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17hf1496e262ddda905E",
+     "field_target": 57697024,
+     "window": "node115-fde-twin-3706300"
+    },
+    {
+     "offset": 869,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "",
+     "field_target": 8151629
+    },
+    {
+     "offset": 876,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00B\\x00\\x00\\x00\\x1b\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 887,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 894,
+     "outcome": "equal",
+     "detail": "data b'Out of bounds access'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.0",
+     "field_target": 8151629
+    },
+    {
+     "offset": 901,
+     "outcome": "location",
+     "detail": "panic Location base/src/l1_map/entry.rs:64:17 in #115; the build's Location names the model file instead: data b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x13\\x00\\x00\\x00\\x00\\x00\\x00\\x00%\\x00\\x00\\x00@\\x00\\x00\\x00' vs b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x18\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x11\\x00\\x00\\x00'",
+     "symbol": "anon.32726741b9671691da06710d0c3143e9.2",
+     "field_target": 105372808,
+     "location": [
+      "base/src/l1_map/entry.rs",
+      64,
+      17
+     ]
+    },
+    {
+     "offset": 912,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+     "field_target": 105772912
+    },
+    {
+     "offset": 946,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 1022,
+     "outcome": "registered",
+     "detail": "callee drop; destination 0x392ea10 is registered window node115-rsc-392ea10",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hed06eedf7b4851d9E",
+     "field_target": 59959824,
+     "window": "node115-rsc-392ea10"
+    },
+    {
+     "offset": 1030,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    },
+    {
+     "offset": 1041,
+     "outcome": "registered",
+     "detail": "callee drop; destination 0x392ea10 is registered window node115-rsc-392ea10",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hed06eedf7b4851d9E",
+     "field_target": 59959824,
+     "window": "node115-rsc-392ea10"
+    },
+    {
+     "offset": 1049,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 1055,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}

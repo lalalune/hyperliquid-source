@@ -4,7 +4,7 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`, read as data; nothing is executed.
 - **Claim status:** extents and registrations are observations; ownership is an inference, stated per class and
   taken from the [RE-001 owner table](../RE-001-node115-function-owners/README.md). No gate changes.
-  `total_function_windows` stays null: 388 counted rows are leads, not proofs.
+  `total_function_windows` stays null: 144 counted rows are leads, not proofs.
 
 ## What it does
 
@@ -20,19 +20,19 @@ this inventory instead of the mapped one. A packet must opt in with this key; no
 
 | Class | Functions | Bytes | Counted | Evidence |
 | --- | ---: | ---: | --- | --- |
-| `registered` | 5,950 | 4,493,557 | yes | a first-party foundation window starts here (registry snapshot [registry.tsv](registry.tsv)) |
-| `proved-own-type` | 8 | 18,605 | yes | owner table: derive string names a foundation type |
-| `base-location` | 114 | 240,639 | yes | only `base/src` Locations; base files travel (inlined into users), so this is a strong lead, not proof |
-| `lead-inventory` | 171 | 249,749 | yes | owner table lead: only the mapped inventory lists it |
-| `lead-callers-first-party` | 198 | 151,039 | yes | owner table lead: all direct callers are foundation |
-| `lead-type-unsettled` | 18 | 59,585 | yes | owner table lead: names a type whose owner is a guess |
+| `registered` | 6,025 | 4,330,898 | yes | a first-party foundation window starts here (registry snapshot [registry.tsv](registry.tsv)) |
+| `proved-own-type` | 0 | 0 | yes | owner table: derive string names a foundation type |
+| `base-location` | 90 | 210,444 | yes | only `base/src` Locations; base files travel (inlined into users), so this is a strong lead, not proof |
+| `lead-inventory` | 61 | 120,167 | yes | owner table lead: only the mapped inventory lists it |
+| `lead-callers-first-party` | 77 | 76,131 | yes | owner table lead: all direct callers are foundation |
+| `lead-type-unsettled` | 5 | 17,542 | yes | owner table lead: names a type whose owner is a guess |
 | `lead-inlined-location` | 1 | 871 | yes | owner table lead: most Locations are foundation |
-| `registered_elsewhere` | 1,635 | 3,462,868 | no | window registered to another module or a library |
-| `owner-elsewhere` | 77 | 649,583 | no | owner table proves another owner, e.g. `0x199ce60` Exchange, `0x40ebcb0` FeeTracker |
-| `lead-elsewhere` | 55 | 151,571 | no | owner table leads to another owner, or (caller rule) every direct caller is registered to one other first-party component |
-| `unknown` | 7 | 10,479 | no | no owner evidence |
+| `registered_elsewhere` | 1,913 | 4,370,219 | no | window registered to another module or a library |
+| `owner-elsewhere` | 26 | 284,276 | no | owner table proves another owner, e.g. `0x199ce60` Exchange, `0x40ebcb0` FeeTracker |
+| `lead-elsewhere` | 30 | 73,266 | no | owner table leads to another owner, or (caller rule) every direct caller is registered to one other first-party component |
+| `unknown` | 6 | 4,732 | no | no owner evidence |
 
-Total 8,234 functions; counted 6,460 functions, 5,214,045 bytes. Leads are counted, so the scope does not shrink
+Total 8,234 functions; counted 6,259 functions, 4,756,053 bytes. Leads are counted, so the scope does not shrink
 just because an owner is undecided.
 
 ## Caller rule (2026-12-19)
@@ -41,9 +41,8 @@ The owner table leads a function to foundation when only the mapped inventory li
 foundation, or when it names a type whose owner is a guess. [callers.py](callers.py) decodes the direct callers of every
 row from the image (call and jump edges of the RE-001 component-ownership decoder) into [callers.tsv](callers.tsv).
 When every direct caller of such a lead row is a window registered to one other first-party component (no dependency
-tag), the row becomes `lead-elsewhere` and is not counted. That applies to 9 rows (13,236 B): `0x15494d0` info-api,
-`0x26aa030` transport, `0x2c7e9d0` and `0x50e7c90` node-runtime, `0x2fc7210` risk, `0x334d170` exchange,
-`0x4dddf70` orderbook, `0x50d9c50` abci, `0x50e3dc0` consensus (offline.log). Observation: the call edges and
+tag), the row becomes `lead-elsewhere` and is not counted. That applies to 2 rows (2,030 B) at this refresh: `0x2c7e9d0` node-runtime and `0x4ddd750` action-dispatch (offline.log).
+The earlier rows `0x15494d0`, `0x26aa030`, `0x2fc7210`, `0x334d170`, `0x4dddf70`, `0x50d9c50`, `0x50e7c90` and `0x50e3dc0` have since been registered. Observation: the call edges and
 the callers' registrations. Inference: the owner; a lone caller is a lead, not a proof, so the rows stay leads, just not
 foundation ones. Rows whose callers carry a dependency tag (serde_json or rmp_serde generics calling a derived element
 body) are left alone: there the element type decides the owner, not the caller.
@@ -54,12 +53,13 @@ From [scope.py](scope.py) ([offline.log](offline.log)), registry at this commit:
 
 | Scope | Functions | Bytes | Matched bytes | Share |
 | --- | ---: | ---: | ---: | ---: |
-| before (mapped inventory) | 6,530 | 5,902,571 | 4,572,971 | 77.5% |
-| after (this inventory) | 6,608 | 5,296,778 | 4,572,971 | 86.3% |
+| before (mapped inventory) | 6,542 | 5,303,135 | 4,585,252 | 86.5% |
+| after (this inventory) | 6,558 | 5,022,093 | 4,585,252 | 91.3% |
 
-The 137 functions (805,410 B) that leave the scope are the `owner-elsewhere`, `lead-elsewhere` and `unknown` rows. The 215 that
-join (199,617 B) are owner-table leads that the mapped inventory never listed, mostly `lead-callers-first-party`. The scope also counts
-every registered first-party foundation window outside this inventory. No window is added or moved, so matched bytes do not change.
+The 62 functions (362,274 B) that leave the scope are the `owner-elsewhere`, `lead-elsewhere` and `unknown` rows. The 78 that
+join (81,232 B) are owner-table leads that the mapped inventory never listed, mostly `lead-callers-first-party`. The scope also counts
+every registered first-party foundation window outside this inventory. Refresh 2026-12-23 on dadcac8841: matched bytes fell from 4,776,778
+because 2196044bdb tagged 64 serde monomorph windows (325,051 B) vendored-crates, which leaves first-party scope. No window is added or moved, so matched bytes do not change.
 
 ## Limits
 

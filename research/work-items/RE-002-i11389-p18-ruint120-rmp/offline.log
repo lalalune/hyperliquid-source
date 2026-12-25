@@ -1,0 +1,84 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh build.sh pk1; sh build.sh pk2   (two fresh target directories)
+$ python3 -B census.py --generate pk1/release/deps pk2/release/deps
+2 windows, 1039 bytes, 903 raw-equal, 2 compiled bodies, 16 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild pk2/release/deps
+fresh build contains all 2 bodies
+2 windows, 1039 bytes, 903 raw-equal, 2 compiled bodies, 16 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --survey pk1/release/deps
+43c3c20 484 bytes: qualified True, raw-equal 416, closest body length 484
+43c44c0 555 bytes: qualified True, raw-equal 487, closest body length 555
+$ python3 -B sweep_survey.py pk1/release/deps   (best same-length body for each node FDE of this ruint/rmp family; tuple = relocation-qualified, raw-equal bytes, symbol hash)
+0x43c3c20 484 (True, 416, '17h9af5cfe3b8758c28E')
+0x43c3e10 379 None
+0x43c4270 298 None
+0x43c44c0 555 (True, 487, '17habe71452fd47897cE')
+0x43cb2a0 256 (False, 18, '17h5537461d78483658E')
+0x4199e30 332 (False, 27, '17h2e70bd97deea345fE')
+ruint lengths [108, 117, 179, 216, 228, 258, 270, 271, 279, 302, 327, 330, 332, 384, 386, 391, 409, 426, 439, 454, 466, 484, 485, 512, 555]
+sbytes lengths [65, 127, 177, 189]
+$ control 1: the unchanged RE-002-node115-deps-wave-alloy-serde probe (vendored ruint 1.21.1) at codegen-units 4: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 cargo +1.95.0 build --release --offline --locked --features <all> --manifest-path ../RE-002-node115-deps-wave-alloy-serde/Cargo.toml into ctl4
+$ python3 -B census.py --survey ctl4/release/deps
+43c3c20 484 bytes: qualified False, raw-equal 388, closest body length 484
+43c44c0 555 bytes: qualified False, raw-equal 460, closest body length 555
+$ python3 -B sweep_survey.py ctl4/release/deps
+0x43c3c20 484 (False, 388, '17h45f822b61c7603e7E')
+0x43c3e10 379 (False, 292, '17h32a5f6407250061eE')
+0x43c4270 298 (False, 211, '17h4758e88f9d8b7969E')
+0x43c44c0 555 (False, 460, '17h24c87991fe2ca98aE')
+0x43cb2a0 256 None
+0x4199e30 332 (False, 5, '17hda567e3d9f4e959eE')
+ruint lengths [108, 117, 179, 216, 228, 258, 270, 271, 279, 283, 293, 298, 302, 379, 388, 390, 397, 454, 467, 474, 484, 493, 506, 555, 577]
+sbytes lengths [131, 177, 189, 321]
+$ control 2: the probe with ruint 1.20.0 (registry source tree patched in by path) at codegen-units 1, 2, 3, 5, 6, 8, 16; python3 -B sweep_survey.py dpN/release/deps for each (codegen-units 4 of the same tree gives the two matches above)
+cgu1
+0x43c3c20 484 None
+0x43c3e10 379 None
+0x43c4270 298 None
+0x43c44c0 555 None
+0x43cb2a0 256 None
+0x4199e30 332 (False, 19, '17h0d2018d4b0c00ce5E')
+cgu2
+0x43c3c20 484 None
+0x43c3e10 379 (False, 22, '17h24353bcd649aaed0E')
+0x43c4270 298 None
+0x43c44c0 555 None
+0x43cb2a0 256 None
+0x4199e30 332 None
+cgu3
+0x43c3c20 484 None
+0x43c3e10 379 None
+0x43c4270 298 None
+0x43c44c0 555 None
+0x43cb2a0 256 None
+0x4199e30 332 (False, 5, '17hbb4a003077d87627E')
+cgu5
+0x43c3c20 484 None
+0x43c3e10 379 None
+0x43c4270 298 None
+0x43c44c0 555 None
+0x43cb2a0 256 (False, 18, '17h29045c7be6973fa2E')
+0x4199e30 332 (False, 28, '17hb4f7262b0d30bb7eE')
+cgu6
+0x43c3c20 484 (False, 388, '17h1d483e02c5c41becE')
+0x43c3e10 379 (False, 46, '17h727e862537c9573aE')
+0x43c4270 298 None
+0x43c44c0 555 (False, 460, '17h833b3b4efbc347e9E')
+0x43cb2a0 256 None
+0x4199e30 332 (False, 5, '17h62818c9340e198f8E')
+cgu8
+0x43c3c20 484 None
+0x43c3e10 379 (False, 46, '17h0978a76b42f56506E')
+0x43c4270 298 None
+0x43c44c0 555 None
+0x43cb2a0 256 None
+0x4199e30 332 None
+cgu16
+0x43c3c20 484 (False, 388, '17h497f152fbc07de3fE')
+0x43c3e10 379 (False, 46, '17hcc8526fbb56d1209E')
+0x43c4270 298 None
+0x43c44c0 555 (False, 460, '17h2cdc25cec360946eE')
+0x43cb2a0 256 None
+0x4199e30 332 (False, 5, '17hde3470cffab58f27E')
+SWDONE

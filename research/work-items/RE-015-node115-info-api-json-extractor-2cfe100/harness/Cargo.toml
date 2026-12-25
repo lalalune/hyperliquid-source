@@ -1,0 +1,27 @@
+[package]
+name = "wrx"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace]
+
+[[bin]]
+name = "wrx"
+path = "main.rs"
+
+[dependencies]
+axum = { version = "=0.6.20", default-features = false, features = ["json"] }
+axum-core = "=0.3.4"
+axum-extra = { version = "=0.8.0", default-features = false }
+async-trait = "=0.1.83"
+hyper = { version = "=0.14.29" }
+http = "=0.2.12"
+bytes = "=1.11.1"
+serde = "1"
+serde_json = { version = "=1.0.151", features = ["unbounded_depth"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

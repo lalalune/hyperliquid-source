@@ -1,0 +1,284 @@
+{
+ "id": "node115-hyper-partition",
+ "shard": "research/byte-windows/dep-vendored-hyper-partition.json",
+ "sets": {
+  "client": {
+   "kind": "client"
+  },
+  "axum": {
+   "kind": "axum"
+  },
+  "axum-h2-8": {
+   "kind": "axum",
+   "config": [
+    "profile.release.package.h2.codegen-units=8"
+   ]
+  },
+  "axum-all-8": {
+   "kind": "axum",
+   "config": [
+    "profile.release.codegen-units=8"
+   ]
+  },
+  "axum-all-10": {
+   "kind": "axum",
+   "config": [
+    "profile.release.codegen-units=10"
+   ]
+  }
+ },
+ "builds": [
+  {
+   "name": "client-129-9",
+   "set": "client",
+   "family": "client",
+   "seed": 129,
+   "units": 9
+  },
+  {
+   "name": "client-139-12",
+   "set": "client",
+   "family": "client",
+   "seed": 139,
+   "units": 12
+  },
+  {
+   "name": "client-25-3",
+   "set": "client",
+   "family": "client",
+   "seed": 25,
+   "units": 3
+  },
+  {
+   "name": "client-3-5",
+   "set": "client",
+   "family": "client",
+   "seed": 3,
+   "units": 5
+  },
+  {
+   "name": "client-81-32",
+   "set": "client",
+   "family": "client",
+   "seed": 81,
+   "units": 32
+  },
+  {
+   "name": "client-84-16",
+   "set": "client",
+   "family": "client",
+   "seed": 84,
+   "units": 16
+  },
+  {
+   "name": "client-8-16",
+   "set": "client",
+   "family": "client",
+   "seed": 8,
+   "units": 16
+  },
+  {
+   "name": "client-97-16",
+   "set": "client",
+   "family": "client",
+   "seed": 97,
+   "units": 16
+  },
+  {
+   "name": "client-9-6",
+   "set": "client",
+   "family": "client",
+   "seed": 9,
+   "units": 6
+  },
+  {
+   "name": "axum-107-4",
+   "set": "axum",
+   "family": "axum",
+   "seed": 107,
+   "units": 4
+  },
+  {
+   "name": "axum-129-9",
+   "set": "axum",
+   "family": "axum",
+   "seed": 129,
+   "units": 9
+  },
+  {
+   "name": "axum-26-6",
+   "set": "axum",
+   "family": "axum",
+   "seed": 26,
+   "units": 6
+  },
+  {
+   "name": "axum-35-24",
+   "set": "axum",
+   "family": "axum",
+   "seed": 35,
+   "units": 24
+  },
+  {
+   "name": "axum-55-12",
+   "set": "axum",
+   "family": "axum",
+   "seed": 55,
+   "units": 12
+  },
+  {
+   "name": "axum-84-18",
+   "set": "axum",
+   "family": "axum",
+   "seed": 84,
+   "units": 18
+  },
+  {
+   "name": "axum-85-6",
+   "set": "axum",
+   "family": "axum",
+   "seed": 85,
+   "units": 6
+  },
+  {
+   "name": "axum-95-5",
+   "set": "axum",
+   "family": "axum",
+   "seed": 95,
+   "units": 5
+  },
+  {
+   "name": "axum-h2-8-2-4",
+   "set": "axum-h2-8",
+   "family": "axum",
+   "seed": 2,
+   "units": 4
+  },
+  {
+   "name": "axum-all-8-2-8",
+   "set": "axum-all-8",
+   "family": "axum",
+   "seed": 2,
+   "units": 8
+  },
+  {
+   "name": "client-x-433-12",
+   "set": "client",
+   "family": "clientX",
+   "seed": 433,
+   "units": 12
+  },
+  {
+   "name": "axum-all-10-5-10",
+   "set": "axum-all-10",
+   "family": "axum",
+   "seed": 5,
+   "units": 10
+  }
+ ],
+ "ownership": [
+  {
+   "symbol": "^_ZN\\d+_?(\\$LT\\$)?matchit",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "matchit 0.7.3 {name}",
+   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)"
+  },
+  {
+   "symbol": "^_ZN\\d*_?(\\$LT\\$)?(5)?hyper|^_ZN\\d+_\\$LT\\$hyper\\.\\.",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "hyper 0.14 {name}",
+   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)"
+  },
+  {
+   "symbol": "^_ZN2h2|^_ZN\\d+_\\$LT\\$h2\\.\\.",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "h2 0.3.26 {name}",
+   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)"
+  },
+  {
+   "symbol": "^_ZN4axum",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "axum 0.6.20 {name}",
+   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)"
+  },
+  {
+   "symbol": "^_ZN(10native_tls|16tokio_native_tls|7openssl|\\d+_\\$LT\\$openssl)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "native-tls 0.2.14 stack {name}",
+   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)"
+  },
+  {
+   "symbol": "^_ZN4http",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "http 0.2.12 {name}",
+   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)"
+  },
+  {
+   "symbol": "futures_util",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "futures-util 0.3.31 instance for hyper {name}",
+   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)"
+  },
+  {
+   "symbol": "drop_in_place",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "drop glue {name}",
+   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)"
+  },
+  {
+   "symbol": ".",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "generic instance {name}",
+   "source_kind": "published-crate rebuild (generated driver, varied codegen partition)"
+  }
+ ],
+ "targets": [
+  "0x1463900",
+  "0x14e7860",
+  "0x14e7a00",
+  "0x14f7200",
+  "0x1530360",
+  "0x15af9d0",
+  "0x15b0100",
+  "0x15dbfb0",
+  "0x1604e40",
+  "0x16d3050",
+  "0x16d3e20",
+  "0x16ef630",
+  "0x16f1af0",
+  "0x1760bd0",
+  "0x17ad510",
+  "0x22de850",
+  "0x22deb20",
+  "0x232f240",
+  "0x24a02f0",
+  "0x24a0900",
+  "0x294f520",
+  "0x2a0fce0",
+  "0x2a1a210",
+  "0x2a712a0",
+  "0x2afc480",
+  "0x2afd400",
+  "0x2afeb00",
+  "0x2b01010",
+  "0x2b6f160",
+  "0x2b6fd50",
+  "0x2b774d0",
+  "0x2b778f0",
+  "0x2bacc20",
+  "0x2ccc770",
+  "0x2ccd620",
+  "0x2d4adf0",
+  "0x2e277c0",
+  "0x2e90b50"
+ ]
+}

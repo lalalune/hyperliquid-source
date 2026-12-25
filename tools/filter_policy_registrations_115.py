@@ -27,7 +27,9 @@ the builtin creator 0x612de10 does no parsing at all.
 
 Matching: the model's find_factory implements the documented reading of
 the PatternEntry -- the requested name's first ':'-segment must equal
-the entry name, and among same-name entries the one whose option
+the entry name or one of its recorded pattern parts (the alias names
+in the table below, e.g. 'rocksdb.BloomFilter' beside 'bloomfilter'),
+and among same-name entries the one whose option
 elements match the trailing segments wins (most specific). The exact
 matching semantics of PatternEntry Matches (0x61f8670) are cited, not
 pinned, so the matcher is a model of the recorded pattern, not a
@@ -39,6 +41,12 @@ The plain and ':' ribbon factories build 0x48-byte RibbonFilterPolicy
 objects (vtable 0x64d52e0). Whether upstream intends that is an open
 unknown; the invoker bodies are pinned, the intent is not.
 """
+
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
 
 # The pinned routines.
 REGISTRAR = 0x6137FE0          # builtin FilterPolicy registrar
@@ -63,7 +71,8 @@ MAP_KEY = "FilterPolicy"
 
 # The nine managers: one 0x2d-byte template at 0x612d2a0 + k*0x30.
 # Op 0 stores the lambda typeinfo into *rdi, op 1 stores rsi into *rdi,
-# op 2 (clone) and op 3 (destroy) are no-ops (stateless lambdas).
+# op 2 (clone) and op 3 (destroy) are no-ops (stateless lambdas), as
+# is every other op: 0x612d2a4..0x612d2ab test only for 0 and 1.
 MANAGER_OP_TYPEINFO = 0
 MANAGER_OP_FUNCTOR_PTR = 1
 MANAGER_OP_CLONE = 2
@@ -79,6 +88,7 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 
 def _signed(value, name, bits=32):
+    _require_fields('_exact')
     value = _exact(value, name, (1 << bits) - 1)
     return value - (1 << bits) if value >= (1 << (bits - 1)) else value
 
@@ -99,6 +109,7 @@ class FactoryEntry:
     def __init__(self, index, entry_name, pattern_parts, option_elements,
                  manager, invoker, call_site, policy_class, size,
                  vtable, typeinfo, ctor):
+        _require_fields('_exact', '_text')
         if type(index) is not int or index < 0:
             raise ValueError("index must be an exact count")
         self.index = index
@@ -111,9 +122,10 @@ class FactoryEntry:
         self.pattern_parts = [_text(part, "pattern part")
                               for part in pattern_parts]
         # option_elements: list of (text, tag) pairs, e.g. (":false", 2).
+        # The tag is a dword (movl $0x2,0x20(%r15) at 0x613832f).
         self.option_elements = [
             (_text(text, "option element"),
-             _exact(tag, "option tag", 0xFF))
+             _exact(tag, "option tag", 0xFFFFFFFF))
             for text, tag in option_elements]
         self.manager = _exact(manager, "manager")
         self.invoker = _exact(invoker, "invoker")
@@ -189,6 +201,7 @@ class Policy:
     """A policy object built by a creator invoker."""
 
     def __init__(self, policy_class, size, vtable, bits=None, int_param=None):
+        _require_fields('_exact', '_signed', '_text')
         self.policy_class = _text(policy_class, "policy class")
         self.size = _exact(size, "size")
         self.vtable = _exact(vtable, "vtable")
@@ -212,6 +225,7 @@ class Policy:
 
 def split_name(name):
     """The observed ':'-split contract of 0x61d2380 (cited, not pinned)."""
+    _require_fields('_text')
     return _text(name, "name").split(":")
 
 
@@ -223,6 +237,7 @@ def parse_double(text):
     none of which the native parse produces a finite bits value
     from; an overflowing exponent refuses instead of yielding inf.
     """
+    _require_fields('_text')
     text = _text(text, "double text")
     body = text[1:] if text[:1] in ("+", "-") else text
     mantissa, sep, exponent = body.lower().partition("e")
@@ -248,6 +263,7 @@ def parse_int(text):
     ASCII decimal only (no underscores/whitespace/unicode digits),
     read at signed-dword width like the native int.
     """
+    _require_fields('_signed', '_text')
     text = _text(text, "int text")
     body = text[1:] if text[:1] in ("+", "-") else text
     if not body or not body.isascii() or not body.isdigit():
@@ -263,8 +279,9 @@ def _option_matches(entry, parts):
     carries a third ':'-separated part. Entries without option elements
     match any suffix.
     """
+    _require_fields('_exact', '_text')
     elements = [(_text(text, "option element"),
-                 _exact(tag, "option tag", 0xFF))
+                 _exact(tag, "option tag", 0xFFFFFFFF))
                 for text, tag in entry.option_elements]
     if not elements:
         return True
@@ -284,14 +301,20 @@ def find_factory(requested_name):
     """Select the factory for a requested name, or None.
 
     Model of the PatternEntry match: the first ':'-segment must equal
-    the entry name; among same-name entries the one with the most
-    matching option elements wins. The exact Matches (0x61f8670)
-    semantics are cited, not pinned.
+    the entry name or one of its pattern parts (the recorded alias
+    names, e.g. 'rocksdb.BloomFilter' for the 'bloomfilter' entries);
+    among same-name entries the one with the most matching option
+    elements wins. The exact Matches (0x61f8670) semantics are cited,
+    not pinned.
     """
+    _require_fields('REGISTRATIONS', '_option_matches', '_text', 'split_name')
     parts = split_name(requested_name)
     best = None
     for entry in REGISTRATIONS:
-        if parts[0] != _text(entry.entry_name, "entry name"):
+        names = [_text(entry.entry_name, "entry name")]
+        names.extend(_text(part, "pattern part")
+                     for part in entry.pattern_parts)
+        if parts[0] not in names:
             continue
         if not _option_matches(entry, parts):
             continue
@@ -308,6 +331,7 @@ def create(requested_name, slot=None):
     dropping the reference, as the invokers do through vtable slot 1).
     Raises LookupError when no factory matches.
     """
+    _require_fields('Policy', '_exact', 'find_factory', 'parse_double', 'parse_int', 'split_name')
     if slot is not None and type(slot) is not dict:
         raise ValueError("slot must be a dict or None")
     entry = find_factory(requested_name)
@@ -336,8 +360,10 @@ def manager_op(manager, op, functor=None):
     """The lambda manager template (0x612d2a0 shape).
 
     Op 0 returns the lambda typeinfo, op 1 returns the functor pointer,
-    op 2 (clone) and op 3 (destroy) are no-ops returning None.
+    every other op, clone (2) and destroy (3) included, falls through
+    to 0x612d2ad (xor eax,eax; ret) and stores nothing: None.
     """
+    _require_fields('MANAGER_OP_FUNCTOR_PTR', 'MANAGER_OP_TYPEINFO', 'REGISTRATIONS', '_exact')
     manager = _exact(manager, "manager")
     if manager not in {entry.manager for entry in REGISTRATIONS}:
         raise ValueError("unknown manager %#x" % manager)
@@ -347,6 +373,4 @@ def manager_op(manager, op, functor=None):
     if op == MANAGER_OP_FUNCTOR_PTR:
         # The functor pointer is read only on this arm.
         return _exact(functor, "functor pointer")
-    if op in (MANAGER_OP_CLONE, MANAGER_OP_DESTROY):
-        return None
-    raise ValueError(f"unknown manager op {op}")
+    return None

@@ -70,6 +70,17 @@ records, selected = [], []
 archive_data = bytearray()
 
 
+def matches(w, dst):
+    """Does the window of another packet agree with these target bytes outside its relocations?"""
+    begin, rel = w["source"].get("offset", 0), []
+    if w.get("relocations"):
+        rel = json.loads(Path(w["relocations"]["path"]).read_bytes())
+        for step in w["relocations"]["pointer"]:
+            rel = rel[step]
+    body = Path(w["source"]["path"]).read_bytes()[begin:begin+w["source"].get("length", len(dst))]
+    return compare(body, dst, rel)["relocation_qualified"]
+
+
 def register(s, name, key, expected, context):
     body, rel = funcs[name]
     dst = data(s)
@@ -97,6 +108,12 @@ def register(s, name, key, expected, context):
     records.append(dict(start=s, end=ends[s], source_offset=offset, symbol=name, relocations=rel,
                         key=key, comparison=result, edges=expected, context=context, branches=branches(dst),
                         source_body_sha256=sha(body), target_body_sha256=sha(dst)))
+    better = [w for w in windows if w["id"] == ident and w["evidence"] != str(evidence)]
+    if better:  # the registry holds another packet's comparison under this id: it must be a complete match
+        w, = better
+        check((w["start"], w["end"]) == (s, ends[s]) and matches(w, dst), key)
+        selected.append(w)
+        return
     selected.append(dict(id=ident, target="node115", component="transport", dependency="rust-core",
                          label=f"Writer iterator cleanup model, original type unknown ({name})",
                          source_kind="rustc 1.95.0 ThinLTO unplaced compiler section",

@@ -1,0 +1,8 @@
+$ cd harness; CARGO_INCREMENTAL=0 cargo +1.95.0 rustc --release --offline --locked --lib -q -- -Csave-temps -Csymbol-mangling-version=v0
+0x58c2440 431 B  tNtCsgEmfK2I1SDS_4core7convert4FromINtB2_14UserStateSerdeBE_EE4fromB2_@7  non-relocation diffs 0  raw-equal 400/431  relocations 9
+0x58c2440: 4 distinct targets are FDE starts
+0x58c2440 relocations: 9 fields, 7 distinct symbols, each reaching one node address: 0x4d55220, 0x5242f10, 0x5246090, 0x58599f0, 0x63f0a50, 0x64df4a0, 0x64df4c0
+0x58c25f0 431 B  tNtCsgEmfK2I1SDS_4core7convert4FromINtB2_14UserStateSerdeBE_EE4fromB2_@7  non-relocation diffs 0  raw-equal 400/431  relocations 9
+0x58c25f0: 4 distinct targets are FDE starts
+0x58c25f0 relocations: 9 fields, 7 distinct symbols, each reaching one node address: 0x4d54d50, 0x5242f10, 0x5246090, 0x58599f0, 0x63f0a50, 0x64df4a0, 0x64df4c0
+functions 2, bytes 862, raw-equal 800, non-relocation diffs 0

@@ -1,0 +1,11 @@
+[package]
+name = "base_shell"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "=1.0.228", features = ["derive"] }
+hashbrown = { version = "=0.15.2", default-features = false, features = ["allocator-api2", "inline-more", "equivalent", "raw-entry"] }
+indexmap = { version = "=2.7.1", features = ["serde"] }

@@ -438,15 +438,17 @@ def section_named(secs, name):
     return found[0]
 
 
+# The corruption controls damage bytearray copies of the target bytes, so the
+# raw operand of the three checks below is an exact bytes or bytearray.
 def check_body(raw, expected_hash):
-    if type(raw) is not bytes or type(expected_hash) is not str:
+    if type(raw) not in (bytes, bytearray) or type(expected_hash) is not str:
         raise ValueError('check_body requires exact bytes raw and exact str expected_hash')
     if hashlib.sha256(raw).hexdigest() != expected_hash:
         raise ValueError('selected FDE body changed')
 
 
 def read_field(raw, expected, offset, width, signed=False):
-    if (type(raw) is not bytes or type(expected) is not str
+    if (type(raw) not in (bytes, bytearray) or type(expected) is not str
             or type(offset) is not int or type(width) is not int
             or type(signed) is not bool):
         raise ValueError('read_field requires exact bytes/str/int/int/bool operands')
@@ -456,7 +458,7 @@ def read_field(raw, expected, offset, width, signed=False):
 
 
 def check_pattern(raw, expected):
-    if type(raw) is not bytes or type(expected) is not str:
+    if type(raw) not in (bytes, bytearray) or type(expected) is not str:
         raise ValueError('check_pattern requires exact bytes raw and exact str expected')
     if raw != bytes.fromhex(expected):
         raise ValueError('selected register/data-flow pattern changed')
@@ -763,11 +765,26 @@ def model_common_index(category):
     return 0 if category < 2 else category - 1
 
 
+def _respelled(record, names):
+    # Only an exact str key is the documented field: a
+    # str-subclass key hash-equal to a field name was found by
+    # record.get(name) / name in record / record[name], so the
+    # record read a key that is not the documented field.
+    # Respelled keys for fields a given arm never reads, and
+    # unrelated extra keys, stay unread.
+    return any(type(key) is not str and isinstance(key, str)
+               and key in names for key in record)
+
+
 def model_three_key_writes(key, joins):
     """Model only the stores on the documented success branch."""
     if type(key) is not bytes or len(key) != 20:
         raise ValueError('expected a 20-byte key')
     if (type(joins) is not dict
+            or _respelled(joins, ('prepared_tag',
+                                  'simple_precheck_flag_offset',
+                                  'simple_precheck_flag_value',
+                                  'simple_precheck_key_offsets'))
             or type(joins.get('prepared_tag')) is not int
             or not 0 <= joins['prepared_tag'] <= 0xffff
             or type(joins.get('simple_precheck_flag_offset')) is not int
@@ -793,6 +810,9 @@ def model_simple_case(key, joins, *, parent_tag, action_tag, category, map_marke
             parent_tag, action_tag, category, map_marker, map_count,
             scan_marker, scan_count, mode, parent_option))
             or type(joins) is not dict
+            or _respelled(joins, ('first_bucket_parent_tag', 'prepared_tag',
+                                  'common_selector_threshold',
+                                  'high_bit_sentinel', 'mode_skip_value'))
             or any(type(joins.get(k)) is not int or joins[k] < 0 for k in (
                 'first_bucket_parent_tag', 'prepared_tag',
                 'common_selector_threshold', 'high_bit_sentinel',
@@ -842,7 +862,28 @@ def tsv(header, rows):
     return out.getvalue().encode('utf-8')
 
 
+def _refuse_surrogate_text(value, active=()):
+    # A lone surrogate is an exact str but not UTF-8 text:
+    # json.dumps would emit it as an invalid JSON escape
+    # instead of refusing.
+    if type(value) is str:
+        try:
+            value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise ValueError('JSON requires UTF-8 text') from None
+    elif type(value) in (dict, list, tuple):
+        if id(value) in active:
+            raise ValueError('JSON requires acyclic values')
+        active = active + (id(value),)
+        items = value.items() if type(value) is dict else enumerate(value)
+        for key, item in items:
+            if type(value) is dict:
+                _refuse_surrogate_text(key, active)
+            _refuse_surrogate_text(item, active)
+
+
 def json_bytes(value):
+    _refuse_surrogate_text(value)
     return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode()
 
 

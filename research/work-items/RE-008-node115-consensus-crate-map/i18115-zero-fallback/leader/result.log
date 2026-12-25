@@ -1,0 +1,110 @@
+artifacts/node/115/hl-node: OK
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+0050b420 0000000000000050 00174cf8 FDE cie=0039672c pc=0000000002e19920..0000000002e1a118
+00000000064e0840  0000000000000008 R_X86_64_RELATIVE                         5cf1fc0
+00000000064e86f0  0000000000000008 R_X86_64_RELATIVE                         595cb30
+ 2e19920:	55                   	push   rbp
+ 2e19921:	41 57                	push   r15
+ 2e19923:	41 56                	push   r14
+ 2e19925:	41 55                	push   r13
+ 2e19927:	41 54                	push   r12
+ 2e19929:	53                   	push   rbx
+ 2e1992a:	48 81 ec b8 01 00 00 	sub    rsp,0x1b8
+ 2e19931:	49 89 d4             	mov    r12,rdx
+ 2e19934:	48 89 f3             	mov    rbx,rsi
+ 2e19937:	48 b9 01 00 00 00 00 00 00 80 	movabs rcx,0x8000000000000001
+ 2e19941:	4c 8b b7 e0 0a 00 00 	mov    r14,QWORD PTR [rdi+0xae0]
+ 2e19948:	4c 39 f6             	cmp    rsi,r14
+ 2e1994b:	72 2f                	jb     2e1997c
+ 2e1994d:	49 89 ff             	mov    r15,rdi
+ 2e19950:	48 89 d8             	mov    rax,rbx
+ 2e19953:	48 ff c0             	inc    rax
+ 2e19956:	48 c7 c5 ff ff ff ff 	mov    rbp,0xffffffffffffffff
+ 2e1995d:	48 0f 45 e8          	cmovne rbp,rax
+ 2e19961:	48 89 af e0 0a 00 00 	mov    QWORD PTR [rdi+0xae0],rbp
+ 2e19968:	49 8b 04 24          	mov    rax,QWORD PTR [r12]
+ 2e1996c:	48 89 04 24          	mov    QWORD PTR [rsp],rax
+ 2e19970:	48 39 c8             	cmp    rax,rcx
+ 2e19973:	75 1e                	jne    2e19993
+ 2e19975:	31 d2                	xor    edx,edx
+ 2e19977:	e9 00 01 00 00       	jmp    2e19a7c
+ 2e1997c:	49 39 0c 24          	cmp    QWORD PTR [r12],rcx
+ 2e19980:	0f 84 57 06 00 00    	je     2e19fdd
+ 2e19986:	4c 89 e7             	mov    rdi,r12
+ 2e19989:	e8 e2 f5 fd ff       	call   2df8f70
+ 2e1998e:	e9 4a 06 00 00       	jmp    2e19fdd
+ 2e19993:	4d 8d af 88 07 00 00 	lea    r13,[r15+0x788]
+ 2e1999a:	49 8b 8f 60 07 00 00 	mov    rcx,QWORD PTR [r15+0x760]
+ 2e199a1:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2e199a6:	4c 89 ee             	mov    rsi,r13
+ 2e199a9:	4c 89 f2             	mov    rdx,r14
+ 2e199ac:	ff 15 3e ed 6c 03    	call   QWORD PTR [rip+0x36ced3e]        # 64e86f0
+ 2e199b2:	4c 89 f0             	mov    rax,r14
+ 2e199b5:	48 ff c0             	inc    rax
+ 2e199b8:	48 c7 c2 ff ff ff ff 	mov    rdx,0xffffffffffffffff
+ 2e199bf:	48 0f 45 d0          	cmovne rdx,rax
+ 2e199c3:	49 8b 8f 60 07 00 00 	mov    rcx,QWORD PTR [r15+0x760]
+ 2e199ca:	48 8d 7c 24 50       	lea    rdi,[rsp+0x50]
+ 2e199cf:	4c 89 ee             	mov    rsi,r13
+ 2e199d2:	ff 15 18 ed 6c 03    	call   QWORD PTR [rip+0x36ced18]        # 64e86f0
+ 2e199d8:	49 8b 87 e8 0a 00 00 	mov    rax,QWORD PTR [r15+0xae8]
+ 2e199df:	31 d2                	xor    edx,edx
+ 2e19e63:	41 c6 87 a0 0a 00 00 01 	mov    BYTE PTR [r15+0xaa0],0x1
+ 2e19e6b:	49 8d b7 88 07 00 00 	lea    rsi,[r15+0x788]
+ 2e19e72:	49 8b 97 e0 0a 00 00 	mov    rdx,QWORD PTR [r15+0xae0]
+ 2e19e79:	49 8b 8f 60 07 00 00 	mov    rcx,QWORD PTR [r15+0x760]
+ 2e19e80:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 2e19e85:	ff 15 65 e8 6c 03    	call   QWORD PTR [rip+0x36ce865]        # 64e86f0
+ 2e19e8b:	80 7c 24 08 2e       	cmp    BYTE PTR [rsp+0x8],0x2e
+ 2e19e90:	0f 85 bc 00 00 00    	jne    2e19f52
+ 2e19e96:	f3 0f 6f 44 24 09    	movdqu xmm0,XMMWORD PTR [rsp+0x9]
+ 2e19e9c:	66 0f 7f 44 24 50    	movdqa XMMWORD PTR [rsp+0x50],xmm0
+ 2e19ea2:	8b 44 24 19          	mov    eax,DWORD PTR [rsp+0x19]
+ 2e19ea6:	89 44 24 60          	mov    DWORD PTR [rsp+0x60],eax
+ 2e19eaa:	f3 41 0f 6f 8f c0 0b 00 00 	movdqu xmm1,XMMWORD PTR [r15+0xbc0]
+ 2e19eb3:	66 48 0f 6e d0       	movq   xmm2,rax
+ 2e19eb8:	66 41 0f 6e 9f d0 0b 00 00 	movd   xmm3,DWORD PTR [r15+0xbd0]
+ 2e19ec1:	66 0f 74 da          	pcmpeqb xmm3,xmm2
+ 2e19ec5:	66 0f 74 c8          	pcmpeqb xmm1,xmm0
+ 2e19ec9:	66 0f db cb          	pand   xmm1,xmm3
+ 2e19ecd:	66 0f d7 c1          	pmovmskb eax,xmm1
+ 2e19ed1:	3d ff ff 00 00       	cmp    eax,0xffff
+ 2e19ed6:	0f 85 01 01 00 00    	jne    2e19fdd
+ 2e19edc:	4d 8b a7 b8 0a 00 00 	mov    r12,QWORD PTR [r15+0xab8]
+ 2e19ee3:	bf 01 00 00 00       	mov    edi,0x1
+ 2e19ee8:	e8 f3 a3 e6 02       	call   5c842e0
+ 2e19eed:	49 8b 8f a8 0a 00 00 	mov    rcx,QWORD PTR [r15+0xaa8]
+ 2e19ef4:	48 01 c8             	add    rax,rcx
+ 2e19ef7:	40 0f 90 c6          	seto   sil
+ 2e19efb:	48 85 c9             	test   rcx,rcx
+ 2e19efe:	0f 98 c1             	sets   cl
+ 2e19f01:	40 30 f1             	xor    cl,sil
+ 2e19f04:	0f 85 3b 01 00 00    	jne    2e1a045
+ 2e19f0a:	41 03 97 b0 0a 00 00 	add    edx,DWORD PTR [r15+0xab0]
+ 2e19f11:	81 fa 00 ca 9a 3b    	cmp    edx,0x3b9aca00
+ 2e19f17:	72 20                	jb     2e19f39
+ 2e19f19:	81 c2 00 36 65 c4    	add    edx,0xc4653600
+ 2e19f1f:	81 fa 00 ca 9a 3b    	cmp    edx,0x3b9aca00
+ 2e19f25:	0f 94 c1             	sete   cl
+ 2e19f28:	48 ff c0             	inc    rax
+ 2e19f2b:	0f 80 21 01 00 00    	jo     2e1a052
+ 2e19f31:	84 c9                	test   cl,cl
+ 2e19f33:	0f 85 0c 01 00 00    	jne    2e1a045
+ 2e19f39:	4c 89 e7             	mov    rdi,r12
+ 2e19f3c:	48 89 c6             	mov    rsi,rax
+ 2e19f3f:	ff 15 fb 68 6c 03    	call   QWORD PTR [rip+0x36c68fb]        # 64e0840
+ 2e19f45:	41 c6 87 c0 0a 00 00 01 	mov    BYTE PTR [r15+0xac0],0x1
+ 2e19f4d:	e9 8b 00 00 00       	jmp    2e19fdd
+rustc 1.95.0 (59807616e 2026-04-14)
+cd47df028bfde1384bb5d9e650a329f593817d3a4c8628232800110fab508e6a  src/node115-consensus/Cargo.lock
+2ace608b42658071383a8517ca53c34cba2db8bb934c7a40251a03781986c4bb  src/node115-consensus/src/proposer.rs
+9c3bd3ee091f890f5dba04fc86d4bba9f5300c6737660d88873523e459f2ab39  src/node115-consensus/src/round_progression.rs
+cur=400 cert=399 tc=true calls=[] resets=0/23
+cur=399 cert=399 tc=false calls=[(400, 3)] resets=1/23
+cur=400 cert=400 tc=false calls=[(401, 1)] resets=1/23
+cur=400 cert=400 tc=true calls=[(400, 3), (401, 1), (401, 1)] resets=1/23
+cur=399 cert=400 tc=true calls=[(399, 2), (400, 3), (401, 1)] resets=1/23
+cur=400 cert=401 tc=true calls=[(400, 3), (401, 1), (402, 3)] resets=1/23
+cur=401 cert=401 tc=true calls=[(401, 1), (402, 3), (402, 3)] resets=1/23
+cur=6430 cert=6430 tc=false calls=[(6431, 1)] resets=1/23
+cases=184 single_byte_positions=20 early_filter_reset_differences=8

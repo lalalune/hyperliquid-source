@@ -30,3 +30,13 @@ Test results: [Local tests, versions and command output](validation.txt). Reposi
 Proof of change: Reproduce with `python3 -B research/work-items/RE-010-node115-exchange-leg/verify.py` and `python3 -B research/work-items/RE-010-node115-exchange-leg/identity.py` from the repository root. Rust 1.95.0 and cached locked dependencies are required. The scripts compare to archived results by default.
 
 Runtime logs: [Offline comparisons](validation.txt) cover 4,648 guard cases with zero mismatches. The [earlier scaling replay](../RE-010-node115-exchange-transitions/scaling.json) preserved the exact same 12,006 inputs, outputs and baseline differences after refreshing only its local source digest. No captured executable or user state is used at runtime.
+
+
+## Review fix, 2026-12-23 (assets lead)
+
+Node 115 loads `l1/src/spot_meta.rs:119:33` (token row lookup unwrap) and `1206:57` (token scale unwrap) in 0x4217e60.
+The probe had both in `rounded.rs`. They are now `spot_meta::token_row` and `spot_meta::token_scale` in
+`l1/src/spot_meta.rs` (a `[path]` module placed on those lines and columns by padding; names provisional), and
+`identity.py` passes `--remap-path-prefix PACKET/l1=l1` and records `data_equal: true` for both bindings (it compares the
+built Location with the #115 one it already reads). rebuilt.hex is unchanged (279 / 299 raw equal, 0 non-relocation
+differences); bindings.json changed only in these two source Locations. validation.txt has the commands and output.

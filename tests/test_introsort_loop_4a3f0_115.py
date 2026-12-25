@@ -1,7 +1,10 @@
 """Tests for the node #115 pair introsort loop model (0x5d4a3f0, RE-001)."""
 import random
 import unittest
+import os
+import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from tools.introsort_loop_4a3f0_115 import (
     adjust_heap,
     heapsort,
@@ -50,20 +53,26 @@ class IntrosortLoopTest(unittest.TestCase):
                  for _ in range(40)]
         self.assertEqual(introsort_loop(pairs, 0), sorted(pairs))
 
-    def test_negative_or_noninteger_depth_refused(self):
-        # A budget below zero (or a float/bool spelling) never
-        # reaches the depth == 0 heapsort fallback after
-        # decrementing, so it must refuse instead of silently
-        # partitioning past the budget.
+    def test_noninteger_depth_refused(self):
         pairs = [(i, i) for i in range(40, 0, -1)]
-        for depth in (-1, -5, 0.5, True, "2"):
+        for depth in (0.5, True, "2"):
             with self.assertRaises(ValueError):
                 introsort_loop(pairs, depth)
 
-    def test_depth_read_at_signed64_width(self):
+    def test_sign_bit_depth_partitions_without_heapsort(self):
+        # 0x5d4a417 and 0x5d4a5f0 test rdx/r14 for zero only, so a
+        # budget with bit 63 set never takes the heapsort fallback.
+        rng = random.Random(42)
+        pairs = [(rng.randrange(50), rng.randrange(50))
+                 for _ in range(40)]
+        unlimited = introsort_loop(pairs, 1000)
+        self.assertNotEqual(unlimited, introsort_loop(pairs, 0))
+        for depth in (-1, -5, (1 << 64) - 1, 1 << 63):
+            self.assertEqual(introsort_loop(pairs, depth), unlimited)
+
+    def test_depth_read_at_qword_width(self):
         # The budget arrives in rdx: bits above bit 63 never
-        # participate, and the sign bit makes the wide spelling
-        # of a negative budget refuse like the negative itself.
+        # participate.
         rng = random.Random(42)
         pairs = [(rng.randrange(50), rng.randrange(50))
                  for _ in range(40)]
@@ -73,9 +82,6 @@ class IntrosortLoopTest(unittest.TestCase):
                          sorted(pairs))
         self.assertEqual(introsort_loop(pairs, (1 << 64) + 1),
                          introsort_loop(pairs, 1))
-        for depth in ((1 << 64) - 1, 1 << 63):
-            with self.assertRaises(ValueError):
-                introsort_loop(pairs, depth)
 
     def test_loop_output_completed_by_insertion_sort(self):
         rng = random.Random(7)

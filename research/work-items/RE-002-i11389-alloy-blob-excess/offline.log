@@ -1,0 +1,28 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh build.sh A; sh build.sh B   (fresh target directories; harness/ as committed, ruint 1.20.0)
+$ python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps
+432a680 365 bytes: qualified True, raw-equal 313, closest body length 365
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+1 windows, 365 bytes, 313 raw-equal, 1 compiled bodies, 10 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+1 windows, 365 bytes, 313 raw-equal, 1 compiled bodies, 10 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py
+1 windows, 365 bytes, 313 raw-equal, 1 compiled bodies, 10 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ owner and source: objdump of #115 0x432a680 panics through locations in .data.rel.ro (decoded from the target image)
+0x6485018 z_vendor/alloy-eips/src/eip7840.rs 138:36   (excess_blob_gas + blob_gas_used)
+0x6485030 z_vendor/alloy-eips/src/eip7840.rs 126:9    (target_blob_count * DATA_GAS_PER_BLOB)
+0x6485048 z_vendor/alloy-eips/src/eip7840.rs 147:49   (max_blob_count - target_blob_count)
+0x6485060 z_vendor/alloy-eips/src/eip7840.rs 147:33   (blob_gas_used * .. / max_blob_count)
+0x6485078 z_vendor/alloy-eips/src/eip7840.rs 149:13   (excess_blob_gas + scaled_excess)
+These line/column pairs are the alloy-eips 2.1.1 source lines of BlobParams::next_block_excess_blob_gas_osaka.
+$ only caller: direct call at 0x433de6f (rdi = stack slot holding a header pointer, rsi = &Option<BlobParams> written by 0x4309bf0)
+$ owners.tsv.gz row: 0x432a680 0x432a7ed 365 0 lead crate:alloy_eips library-location
+$ controls during development (builds deleted; not reproduced by build.sh):
+  harness with inline(never) wrappers calling maybe_next_block_excess_blob_gas directly: maybe_ inlined into the wrappers,
+    next_block_excess_blob_gas out of line at 392 B with &Header argument promotion -> no 365 B body (survey: closest 392)
+  maybe_ taken by address, without extra fake_exponential callers: fake_exponential inlined, body 4454 B (survey: closest 4454)
+  harness/ as committed but ruint 1.21.1: qualified True, raw-equal 313 (same instructions); ruint 1.20.0 kept, as in RE-002-i11389-revm-inspect-log
+  normalized objdump diff (displacements stripped) of the committed body against #115: no instruction differs
+$ git grep 0x430b930 origin/main research/byte-windows: fake_exponential already registered as data-equal-430b930 (not counted here)

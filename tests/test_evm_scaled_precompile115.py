@@ -443,5 +443,51 @@ class NeedExactTests(_ut.TestCase):
         ns['need'](b'a', b'a', 'checked bytes')
 
 
+
+def _load_model_scaled_09():
+    src = (_Path(__file__).resolve().parents[1] / "tools" / "evm_scaled_precompile115.py").read_text()
+    tree = _ast.parse(src)
+    nodes = [n for n in tree.body
+             if isinstance(n, _ast.FunctionDef) and n.name in ("model_scaled_09", "saturating_scale")]
+    assert len(nodes) == 2
+    ns = {"U64_MAX": (1 << 64) - 1}
+    exec(compile(_ast.Module(body=nodes, type_ignores=[]), "evm_scaled_precompile115.py", "exec"), ns)
+    return ns
+
+
+class RouteExactSpellingTests(unittest.TestCase):
+    def test_route_and_payload_refuse_inexact_spellings(self):
+        class EvilKey(bytes):
+            def __eq__(self, other):
+                return True
+            __hash__ = bytes.__hash__
+        scaled = [{'key_hex': 'ff' * 20}]
+        with self.assertRaises(ValueError):
+            p.select_route(EvilKey(b'\x00' * 20), True, scaled, [])
+        with self.assertRaises(ValueError):
+            p.select_route(b'\x11' * 20, False, [],
+                           [{'key_hex': '11' * 20,
+                             'private_index_accepted': 'yes'}])
+        with self.assertRaises(ValueError):
+            p.model_scaled_09(10 ** 9, [0] * 213, 1)
+        with self.assertRaises(ValueError):
+            p.model_scaled_09(10 ** 9, bytearray(213), 1)
+        self.assertEqual(
+            p.select_route(b'\xff' * 20, True, scaled, []), 'scaled')
+        self.assertEqual(
+            p.model_scaled_09(10 ** 9, bytes(213), 1), ('success', 0))
+
+
+class ModelScaled09ExactPayloadTests(_ut.TestCase):
+    def test_payload_must_be_exact_bytes(self):
+        model = _load_model_scaled_09()["model_scaled_09"]
+        payload = bytes(213)
+        for bad in (bytearray(payload), _B(payload), list(payload), memoryview(payload)):
+            with self.assertRaisesRegex(ValueError, "exact bytes"):
+                model(0, bad, 10)
+        self.assertEqual(model(0, payload, 10), ("success", 0))
+        self.assertEqual(model(0, bytes(212), 10), ("length", None))
+
+
 if __name__ == '__main__':
     unittest.main()

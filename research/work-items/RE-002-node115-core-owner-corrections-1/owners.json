@@ -1,0 +1,42 @@
+{
+ "target": "node115",
+ "rule": "A window belongs to the crate that defines the function item its recorded symbol names (RE-002-node115-alloc-owner-corrections-2). For a legacy symbol <A as B>::f the orphan rule puts the impl in the crate of A or of B: A when A is not a sysroot type, otherwise B. drop_in_place glue and harness stand-in types (probe::*) are left out.",
+ "corrections": [
+  {
+   "id": "node115-w2-thinlto-5c4f000",
+   "start": "0x5c4f000",
+   "end": "0x5c4f0fa",
+   "bytes": 250,
+   "registry": "research/byte-windows/dep-rust-core-01.json",
+   "crate": "serde",
+   "from": "rust-core",
+   "to": "vendored-crates",
+   "symbol_prefix": "_ZN128_$LT$$LT$serde..de..WithDecimalPoint$u20$as$u20$core..",
+   "kind": "trait impl of a core trait on a type defined in serde"
+  },
+  {
+   "id": "node115-w4-thinlto-rust-core-1df18c0",
+   "start": "0x1df18c0",
+   "end": "0x1df19eb",
+   "bytes": 299,
+   "registry": "research/byte-windows/dep-rust-core-01.json",
+   "crate": "serde",
+   "from": "rust-core",
+   "to": "vendored-crates",
+   "symbol_prefix": "_ZN81_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serd",
+   "kind": "trait impl of a serde trait on a core type"
+  },
+  {
+   "id": "node115-w4-thinlto-rust-core-3f84cb0",
+   "start": "0x3f84cb0",
+   "end": "0x3f84ddb",
+   "bytes": 299,
+   "registry": "research/byte-windows/dep-rust-core-01.json",
+   "crate": "serde",
+   "from": "rust-core",
+   "to": "vendored-crates",
+   "symbol_prefix": "_ZN81_$LT$core..marker..PhantomData$LT$T$GT$$u20$as$u20$serd",
+   "kind": "trait impl of a serde trait on a core type"
+  }
+ ]
+}

@@ -445,6 +445,11 @@ class RMachine(core.Machine):
 
 
 def new_image(patches=()):
+    if type(patches) not in (list, tuple) or any(
+            type(patch) not in (list, tuple) or len(patch) != 2
+            or type(patch[0]) is not int or type(patch[1]) is not int
+            or patch[0] < 0 or not 0 <= patch[1] <= 255 for patch in patches):
+        raise ValueError("new_image requires exact patch pairs")
     data = bytearray(BINARY.read_bytes())
     image = core.Image(data)
     for off, value in patches:
@@ -810,10 +815,18 @@ def coverage_rows(image, executed):
 EQUIVALENT_REASON = {}
 
 
-def main():
+def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(arg) is not str or not arg for arg in argv)):
+        raise SystemExit("main requires an exact argv list of strings")
+    if argv is not None:
+        try:
+            for arg in argv:
+                arg.encode("utf-8")
+        except UnicodeEncodeError:
+            raise SystemExit("main requires an exact argv list of strings")
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if hashlib.sha256(BINARY.read_bytes()).hexdigest() != SHA256:
         raise SystemExit("binary digest differs from node #115")
     out = pathlib.Path(args.out)

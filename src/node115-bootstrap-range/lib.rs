@@ -127,3 +127,6 @@ mod progression_tests {
         );
     }
 }
+
+/// Scalar transitions after the optional bootstrap replay worker.
+pub mod replay;

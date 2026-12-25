@@ -1,0 +1,19 @@
+$ bash research/work-items/RE-001-i11390-p03-kzg-read-scalar/rebuild.sh $TMPDIR/r1   (run from the repository root)
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 1m 10s
+verified 1 windows 259 bytes 253 raw-equal; 251 one-bit changes rejected
+rebuild gives the same 1 bodies
+259 _ZN15revm_precompile20kzg_point_evaluation4blst21read_scalar_canonical
+
+$ packet.py --write on the same build: reference verdicts
+0x5c1aec0 259 raw 253 split 0 {'got function not in build': 2}
+    0x1e blst_scalar_from_bendian 0x5d1ffd0 got function not in build
+    0x27 blst_scalar_fr_check 0x5d1fe50 got function not in build
+windows 1 bytes 259 raw-equal 253
+
+$ #115 .rela.dyn R_X86_64_RELATIVE entries of the two GOT slots read at +0x1e and +0x27
+0x64ec3c8 -> 0x5d1ffd0 ['node115-vendor-5d1ffd0 BLST 0.3.17 blst_scalar_from_bendian']
+0x64ec3d0 -> 0x5d1fe50 ['node115-vendor-5d1fe50 BLST 0.3.17 blst_scalar_fr_check']
+
+$ diff revm-precompile 36.0.3 vs 41.0.0 src/kzg_point_evaluation/blst.rs
+identical

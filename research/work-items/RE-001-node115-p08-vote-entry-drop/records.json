@@ -1,0 +1,103 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "captured_binary_executed": false,
+ "records": [
+  {
+   "id": "node115-p08-vote-entry-drop-5b25ff0",
+   "start": 95576048,
+   "end": 95576318,
+   "instance": "an entry holding a ValidatorL1VoteAction at +0x20 (dropped first) and an Option<BTreeSet<[u8; 20]>> at +0 (plain fields not visible; Entry is a stand-in name)",
+   "probe_symbol": "core::ptr::drop_in_place<p08_vote_entry::Entry>",
+   "same_code": [
+    "core::ptr::drop_in_place<p08_vote_entry::Entry>"
+   ],
+   "symbol": "_ZN4core3ptr42drop_in_place$LT$p08_vote_entry..Entry$GT$17h5aed7ad72f136dfdE",
+   "source_offset": 0,
+   "source_body_sha256": "33f5006e237f403bd102ff4995d7826b402f8954703c860ccc322ffc327a13bf",
+   "relocations": [
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 93,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 252,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 260,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "resolution": [
+    {
+     "offset": 82,
+     "outcome": "equal",
+     "detail": "allocator _rjem_sdallocx",
+     "symbol": "_rjem_sdallocx",
+     "field_target": 105772192
+    },
+    {
+     "offset": 93,
+     "outcome": "registered",
+     "detail": "callee OutcomeDeployOpe; destination 0x5b24a50 is registered window node115-alt-action-deserialize-5b24a50; the probe's own callee compiles to a different body: callee core::ptr::drop_in_place<node115_alt_trading_action_deserialize::outcome::OutcomeDeployOpe: length 1061 vs 1189",
+     "symbol": "",
+     "field_target": 95570512,
+     "window": "node115-alt-action-deserialize-5b24a50"
+    },
+    {
+     "offset": 215,
+     "outcome": "registered",
+     "detail": "callee dying_next; destination 0x51dc470 is registered window node115-w20-sysroot-mono-51dc470; the probe's own callee compiles to a different body: callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: 766 bytes differ",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9327d793c1922bdbE",
+     "field_target": 85836912,
+     "window": "node115-w20-sysroot-mono-51dc470"
+    },
+    {
+     "offset": 252,
+     "outcome": "equal",
+     "detail": "callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h84adf7ec556b2e58E",
+     "field_target": 86254864
+    },
+    {
+     "offset": 260,
+     "outcome": "equal",
+     "detail": "plt _Unwind_Resume",
+     "symbol": "_Unwind_Resume",
+     "field_target": 104794704
+    },
+    {
+     "offset": 266,
+     "outcome": "equal",
+     "detail": "callee _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "field_target": 105772224
+    }
+   ]
+  }
+ ]
+}

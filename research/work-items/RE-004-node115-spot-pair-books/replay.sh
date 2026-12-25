@@ -12,13 +12,14 @@ cargo +1.95.0 build --offline --locked -j4 --release --target x86_64-unknown-lin
 d="$out/target/x86_64-unknown-linux-gnu/release/deps"
 jem=("$d"/libtikv_jemallocator-*.rlib)
 test "${#jem[@]}" = 1
-flags=(--target x86_64-unknown-linux-gnu --edition=2021 -Copt-level=3 -Ccodegen-units=8
+flags=(--remap-path-prefix "$p/=" --target x86_64-unknown-linux-gnu --edition=2021 -Copt-level=3 -Ccodegen-units=8
        -Coverflow-checks=on -Ldependency="$d" --extern tikv_jemallocator="${jem[0]}")
 for pass in a b wrong; do
     src="$p/books.rs"
     if [[ $pass == wrong ]]; then
-        sed 's/pairs\[it.pair\]\[1\]/pairs[it.pair][2]/' "$src" >"$out/books.rs"
+        sed 's/spot_meta::pair(pairs, it.pair)\[1\]/spot_meta::pair(pairs, it.pair)[2]/' "$src" >"$out/books.rs"
         src="$out/books.rs"
+        cp -r "$p/l1" "$out/l1"
     fi
     mkdir "$out/$pass"
     rustc +1.95.0 "${flags[@]}" -Clto=thin -Csave-temps -Cllvm-args=-threads=4 \

@@ -1,0 +1,9 @@
+RE-002 #11363 RocksDB/Snappy .got and merged-string .rela.dyn forward prediction log (2026-12-25)
+Host: hl115-pr-2 (Ubuntu 24.04, GCC 13.3.0, Python 3.12.3 -O -B)
+Target: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+
+Predicted: 616 records (598 .got + 18 merged_str) = 14,784 B across 12 windows (0 mismatches)
+Skipped: 3,522 relaxed non-GOT loads, 2,270 external-symbol GOT refs, 4 ambiguous short strings
+Double-build determinism: PASS
+predict.py --check: PASS (616 records, 14,784 B, 12 windows)
+predict.py --self-test: PASS (5/5 corruptions rejected, uncorrupted control accepted)

@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Rebuild probe.rs and compare the complete #115 Vec::dedup_by body called by L1Map::from_iter 0x3bcb6c0.
+
+The caller is registered by RE-001-oracle-map-3bcb6c0 (component foundation), whose build.sh
+generates probe.rs; that packet names 0x3d9b0c0 in a comment but did not register it. dedup_by
+compares the Key tag, then id, then kind of each 56-byte row, keeps the later row and needs no
+drop (the value is all Option of Copy types), so the body has no relocations.
+
+Uses the batch-1 rlib verifier with -Crelocation-model=pic, a deterministic double build,
+and byte/source negative controls.
+
+  verify.py            rebuild twice, compare, run every control
+  verify.py --static   recheck the committed bytes and records only (no rustc)
+  verify.py --write    rebuild, then rewrite bodies.bin and records.json
+"""
+import importlib.util
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location(
+    "staking_identity_batch_1", HERE.parent / "RE-008-node115-staking-identity-batch-1/verify.py")
+base = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(base)
+require = base.require
+
+PLT32, GOTPCREL = base.PLT32, base.GOTPCREL
+FLAGS = [
+    "--edition=2024",
+    "--crate-type=rlib",
+    "--crate-name=p",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Crelocation-model=pic",
+]
+
+TRIGGERS = dict(
+    collect="dedup_by_oracle_key_row56",
+)
+
+base.HERE = HERE
+base.FLAGS = FLAGS
+base.FUNCTIONS = dict(
+    dedup_by_oracle_key_row56=(0x3D9B0C0, 0x3D9B27A, []),
+)
+
+base.SOURCE_CONTROLS = [
+    ("dedup_by_oracle_key_row56", "    Kind(OracleKind),", "    Kind(u64),"),
+    ("dedup_by_oracle_key_row56", "            if a.0 == b.0 {", "            if a.0 == b.0 && std::hint::black_box(true) {"),
+]
+
+
+def check_bindings(name, target, relocations):
+    """Every compiler relocation must have the planned kind, callee and target destination.
+
+    GOTPCREL fields sit either in call [rip+slot] (ff 15) or in mov reg, [rip+slot] (8b /r).
+    """
+    start, _, plan = base.FUNCTIONS[name]
+    require(len(relocations) == len(plan), f"{name} relocation count")
+    for (at, kind, addend, symbol), (offset, want, fragment, address, _) in zip(relocations, plan):
+        require((at, kind, addend) == (offset, want, -4) and fragment in symbol, f"{name} relocation")
+        if kind == PLT32:
+            require(target[at - 1] == 0xE8, f"{name} opcode")
+        else:
+            require(target[at - 2:at] == b"\xff\x15" or target[at - 2] == 0x8B, f"{name} opcode")
+        require(start + at + 4 + struct.unpack_from("<i", target, at)[0] == address, f"{name} destination")
+
+
+def build(source):
+    """Build the rlib and resolve each Vec::dedup_by through trigger -> L1Map::from_iter -> dedup_by."""
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        (folder / "probe.rs").write_text(source)
+        subprocess.run(
+            ["rustc", "+1.95.0", *FLAGS, "probe.rs", "-o", "libp.rlib"],
+            cwd=folder, check=True, capture_output=True, text=True,
+        )
+        objects = [base.Object(m) for m in base.members((folder / "libp.rlib").read_bytes())]
+    funcs = dict()
+    for obj in objects:
+        for sym in obj.symbols:
+            name = sym[0] if isinstance(sym, tuple) else sym
+            if name in TRIGGERS or "from_iter" in name or "dedup_by" in name:
+                res = obj.function(name)
+                if res is not None:
+                    funcs[name] = res
+    found = dict()
+    for trig, logical in TRIGGERS.items():
+        require(trig in funcs, f"missing trigger {trig}")
+        fi = [s for _, _, _, s in funcs[trig][1] if "L1Map" in s and "from_iter" in s]
+        require(len(fi) == 1 and fi[0] in funcs, f"{trig}: from_iter callee {fi}")
+        dd = [s for _, _, _, s in funcs[fi[0]][1] if "dedup_by" in s]
+        require(len(dd) == 1 and dd[0] in funcs, f"{trig}: dedup_by callee {dd}")
+        found[logical] = funcs[dd[0]]
+    require(len(set(id(v) for v in found.values())) == len(TRIGGERS), "duplicate dedup_by symbol")
+    return found
+
+
+base.build = build
+base.check_bindings = check_bindings
+
+if __name__ == "__main__":
+    base.main()

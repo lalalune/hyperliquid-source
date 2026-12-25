@@ -1,0 +1,711 @@
+Linux x86-64 source base, then archive-presence and block-bloom patches applied
+fd7a1462031a914540399eb9d74243eb02b142af
+040000 tree 6c9741b5e1b7cd2d702d43f37ece0baa7e15c202	src
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+2d549ccc9823ef2acd5f3e69c2f57ce33a39fd5454cade6df3b3af0a2d6efa24  src/evm-rpc/src/handlers.rs
+dc78b47e18e9e0a73434b357722b6d19506021b32f7f953e591e38f8271e0941  src/evm-rpc/tests/handlers_and_routing.rs
+11c9b09dedc86ea00aed3275146bc96fba8b12f9c82295d109036c09c1b88744  src/hl-node/src/http_server/evm_rpc_views.rs
+dc67f845b14af9c6d8d73b0ee8d85ab7191042869f9e7af5e06050d2ff95f047  src/hl-node/tests/evm_blocks_and_rpc.rs
+
+New tests before the bloom response was wired
+     Running tests/handlers_and_routing.rs (target/debug/deps/handlers_and_routing-119b903a6dd8359a)
+
+running 1 test
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... FAILED
+
+failures:
+
+---- block_bloom_covers_only_its_own_receipts_in_both_transaction_views stdout ----
+
+thread 'block_bloom_covers_only_its_own_receipts_in_both_transaction_views' (171087) panicked at tests/handlers_and_routing.rs:520:17:
+assertion `left == right` failed: eth_getBlockByNumber full=false height=2 bits=[]
+  left: None
+ right: Some("0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    block_bloom_covers_only_its_own_receipts_in_both_transaction_views
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`
+     Running tests/evm_blocks_and_rpc.rs (target/debug/deps/evm_blocks_and_rpc-73ec049cbbbee452)
+
+running 1 test
+test executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart ... FAILED
+
+failures:
+
+---- executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart stdout ----
+
+thread 'executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart' (171197) panicked at tests/evm_blocks_and_rpc.rs:406:9:
+assertion `left == right` failed
+  left: Null
+ right: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.11s
+
+error: test failed, to rerun pass `--test evm_blocks_and_rpc`
+
+Corrected replies
+    Finished `test` profile [unoptimized] target(s) in 4.65s
+     Running unittests src/lib.rs (target/debug/deps/evm_rpc-3b4bc92a22dfbe12)
+
+running 12 tests
+test fee_history::tests::earliest_resolves_to_the_tip_like_latest ... ok
+test fee_history::tests::latest_pending_and_numeric_ranges_are_unchanged ... ok
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test get_block_full_txs_tests::get_block_rejects_non_bool_full_txs_param ... ok
+test handlers::unknown_method_tests::unknown_method_with_object_or_scalar_params_returns_method_not_found ... ok
+test param_sequence::tests::a_bad_value_ends_the_sequence ... ok
+test param_sequence::tests::a_missing_bracket_is_reported_and_leaves_the_text ... ok
+test param_sequence::tests::optional_values_may_be_null_or_absent ... ok
+test param_sequence::tests::reads_values_in_order_then_reports_the_end ... ok
+test permit_pools::tests::clipped_counts_and_independent_timeout_selection ... ok
+test permit_pools::tests::reload_updates_both_slots_before_cloning_and_preserves_old_handles ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/base_fee_params_native.rs (target/debug/deps/base_fee_params_native-8a3d3a9fb3bacd8d)
+
+running 3 tests
+test every_chain_uses_the_built_constant_kind ... ok
+test lookup_matches_every_native_vector ... ok
+test near_miss_lookups_are_rejected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/behavior_emulation_115.rs (target/debug/deps/behavior_emulation_115-2919b87f76137943)
+
+running 2 tests
+test all_29_registered_methods_dispatch_end_to_end ... ok
+test matches_all_153_emulated_node115_evm_rpc_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_array_commas.rs (target/debug/deps/block_array_commas-87503e801d00f905)
+
+running 1 test
+test missing_first_tx_does_not_emit_leading_comma_in_block_or_receipts_json ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_hash_missing_115.rs (target/debug/deps/block_hash_missing_115-04afcbeea4293100)
+
+running 3 tests
+test index_is_decoded_before_the_lookup ... ok
+test known_hash_without_block_replies_the_interpreted_error ... ok
+test unknown_hash_is_null_and_known_block_replies ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_id_text.rs (target/debug/deps/block_id_text-ee446a4accdd84a9)
+
+running 3 tests
+test fixed_hash_keeps_wire_byte_order ... ok
+test hash_width_is_checked_before_its_digits ... ok
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_number_missing_115.rs (target/debug/deps/block_number_missing_115-fb32fca6611f6452)
+
+running 5 tests
+test above_head_is_not_null ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test named_tags_read_their_height ... ok
+test pending_is_null ... ok
+test receipts_by_hash ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_number_siblings_115.rs (target/debug/deps/block_number_siblings_115-4febfae6c6456216)
+
+running 9 tests
+test hash_array_order_and_width ... ok
+test hash_array_rejections ... ok
+test index_is_decoded_before_the_read ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test named_hash_rejections ... ok
+test named_hash_visitors ... ok
+test named_number_rejections ... ok
+test named_number_visitors ... ok
+test named_tags_and_pending ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/block_query.rs (target/debug/deps/block_query-9dc3a9e04361ef6d)
+
+running 3 tests
+test canceled_after_first_poll_releases_each_read ... ok
+test missing_block_bypasses_conversions_and_errors_propagate ... ok
+test ready_keeps_the_projection_inputs_across_suspension ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_read.rs (target/debug/deps/block_read-07f743eb6cee8269)
+
+running 3 tests
+test cancel_drops_reader ... ok
+test pending_selector_bypasses_read_and_failure_preserves_payload ... ok
+test selector_jump_table_and_resume ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_block_native.rs (target/debug/deps/fee_history_block_native-4c7f77a0fe430e76)
+
+running 5 tests
+test block_rewards_match_the_reward_window_vectors ... ok
+test body_entries_match_every_native_vector ... ok
+test helper_matches_every_native_vector ... ok
+test near_miss_models_are_rejected ... ok
+test tail_entries_match_every_native_vector ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/fee_history_future_native.rs (target/debug/deps/fee_history_future_native-4ebc50a3440bccbc)
+
+running 1 test
+test whole_fee_history_values_equal_the_driven_future ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fee_history_handler.rs (target/debug/deps/fee_history_handler-6e746af4d4eed2c1)
+
+running 19 tests
+test a_block_missing_from_the_range_rejects_the_request ... ok
+test complete_ranges_ignore_neighbouring_blocks ... ok
+test missing_block_precedes_reward_underflow ... ok
+test next_base_fee_overflow_is_not_a_result ... ok
+test next_base_fee_uses_the_parameters_active_at_the_last_block ... ok
+test per_block_entries_and_next_block_tail_follow_the_native_vectors ... ok
+test percentile_order_is_checked_before_the_range_read ... ok
+test percentile_pairs_gate_weighted_rewards ... ok
+test positional_count_rejects_invalid_digits_and_overflow_before_capping ... ok
+test positional_count_selects_rows_before_reward_encoding ... ok
+test positional_count_zero_skips_bad_pairs_and_omits_reward ... ok
+test positional_newest_folds_hex_prefix_before_explicit_height_lookup ... ok
+test positional_newest_folds_tags_before_pending_adjustment ... ok
+test positional_newest_still_rejects_bad_selectors_before_zero_shortcut ... ok
+test reward_option_null_still_counts_as_seen_before_zero_shortcut ... ok
+test reward_option_omitted_or_null_skips_the_field ... ok
+test reward_option_present_keeps_one_row_per_block ... ok
+test rewards_follow_the_native_reward_window ... ok
+test rewards_subtract_the_block_base_fee ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_native.rs (target/debug/deps/fee_history_native-e70e35c7756e6d7b)
+
+running 1 test
+test selection_matches_native_rows_total_and_rewards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_result.rs (target/debug/deps/fee_history_result-2020abf626496d10)
+
+running 5 tests
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+test optional_blob_fields_are_independent ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fee_history_zero_count.rs (target/debug/deps/fee_history_zero_count-5de4738a35879da7)
+
+running 3 tests
+test zero_omits_rewards_even_when_requested ... ok
+test zero_skips_semantic_checks_that_reject_one_block ... ok
+test zero_still_requires_typed_parameters ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forward_params.rs (target/debug/deps/forward_params-148ea8db758b6f83)
+
+running 8 tests
+test argument_type_errors_keep_the_first_value_and_map_cleanup_position ... ok
+test byte_type_errors_consume_only_scalars ... ok
+test duplicate_position_stops_before_colon_only_after_a_valid_first_value ... ok
+test integer_position_precedes_array_cleanup_and_duplicate_keys ... ok
+test invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll ... ok
+test missing_data_tracks_only_the_outer_request_in_a_batch ... ok
+test named_and_positional_values_share_the_forward_poll ... ok
+test named_missing_position_is_relative_to_params_and_includes_brace ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/forward_response.rs (target/debug/deps/forward_response-6f05f35b8d35bd1b)
+
+running 2 tests
+test only_admitted_forwards_consume_completions ... ok
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/get_logs_limits_115.rs (target/debug/deps/get_logs_limits_115-7b66b1109ee67494)
+
+running 1 test
+test get_logs_matches_the_interpreted_poll ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/get_logs_scan_115.rs (target/debug/deps/get_logs_scan_115-7cdf7854aa9c5f55)
+
+running 1 test
+test get_logs_results_match_the_interpreted_scan ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/handlers_and_routing.rs (target/debug/deps/handlers_and_routing-119b903a6dd8359a)
+
+running 11 tests
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+test all_29_node115_methods_registered_and_exercised ... ok
+test block_blob_gas_used ... ok
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... ok
+test block_number_archive_routes ... ok
+test receipt_blob_gas_price ... ok
+test receipt_blob_gas_price_follows_inner_receipt ... ok
+test receipt_field_order_both_methods ... ok
+test system_archive_presence ... ok
+test system_transaction_objects ... ok
+test transaction_number_archive_routes ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/hex_u64_strict.rs (target/debug/deps/hex_u64_strict-227b577930634ec0)
+
+running 1 test
+test parse_hex_u64_rejects_leading_plus_sign ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/debug/deps/integration-90b71f585ae874b6)
+
+running 5 tests
+test all_29_methods_register_and_reject_duplicates ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test fee_history_and_store_key_codecs ... ok
+test permit_limiter_and_filter_bounds ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/json_string_rfc8259.rs (target/debug/deps/json_string_rfc8259-780c5fd03e50663f)
+
+running 1 test
+test parse_str_enforces_rfc8259_escapes_surrogates_and_linear_utf8 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/log_json_115.rs (target/debug/deps/log_json_115-24d0b818f3b4810f)
+
+running 2 tests
+test get_logs_reply_carries_the_header_timestamp_and_removed_false ... ok
+test log_json_matches_the_interpreted_writer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/permit_refresh.rs (target/debug/deps/permit_refresh-d8481401d89cb8c2)
+
+running 1 test
+test late_release_targets_the_acquired_pool_even_when_its_limit_returns ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_block_read_115.rs (target/debug/deps/receipt_block_read_115-4dfa04dc813c1c6e)
+
+running 2 tests
+test missing_block_replies_the_interpreted_error ... ok
+test the_block_is_read_by_height_alone ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_effective_price_115.rs (target/debug/deps/receipt_effective_price_115-5339e8fd0ed9e487)
+
+running 3 tests
+test effective_price_rule_edges ... ok
+test receipt_price_matches_every_interpreted_arm ... ok
+test receipt_replies_carry_the_derived_price ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receipt_logs_115.rs (target/debug/deps/receipt_logs_115-9b9dc9a4bd45a4e4)
+
+running 5 tests
+test blob_gas_used_follows_the_builder_shift_and_overflow_test ... ok
+test blob_gas_used_is_derived_from_the_stored_transaction ... ok
+test block_receipts_take_the_block_locator_and_position ... ok
+test receipt_logs_and_gas_match_the_interpreted_builder ... ok
+test receipt_replies_follow_the_interpreted_builder ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/registration.rs (target/debug/deps/registration-a4ae3cc6227d93da)
+
+running 2 tests
+test all_26_registrations_survive_insertion_errors ... ok
+test independent_futures_hold_the_server_until_completion_or_cancellation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/request_future.rs (target/debug/deps/request_future-8f340e076d60b2b8)
+
+running 5 tests
+test cancelled_handler_releases_request_state_in_frame_order ... ok
+test completion_releases_the_handler_state_before_encoding ... ok
+test rejected_parameters_answer_without_a_handler ... ok
+test simulations_do_not_retain_extensions_while_pending ... ok
+test unpolled_request_releases_every_capture_once ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/request_poll.rs (target/debug/deps/request_poll-2125eb8d57143435)
+
+running 3 tests
+test first_bad_positional_argument_answers_without_a_handler ... ok
+test object_arguments_are_read_together ... ok
+test positional_arguments_follow_declaration_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/system_tx_builder_115.rs (target/debug/deps/system_tx_builder_115-2e08cb2d42adfc1c)
+
+running 3 tests
+test block_query_system_bridges_to_system_tx_builder_client ... ok
+test high_level_hype_and_erc20_constructors_match_node115_vectors ... ok
+test replays_all_25_native_node115_vectors_byte_for_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/transaction.rs (target/debug/deps/transaction-18a101f2b933311d)
+
+running 3 tests
+test acquisition_error_and_absent_keys_skip_inner_poll ... ok
+test cancellation_releases_once_without_resolving_again ... ok
+test resume_in_place_and_release_after_ready ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests evm_rpc
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized] target(s) in 11.64s
+     Running tests/e2e_node_runtime.rs (target/debug/deps/e2e_node_runtime-59dfe6b02201defe)
+
+running 10 tests
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests/evm_blocks_and_rpc.rs (target/debug/deps/evm_blocks_and_rpc-73ec049cbbbee452)
+
+running 4 tests
+test eth_get_logs_filtering_limits_and_oversized_response_budget ... ok
+test executed_hyperevm_blocks_serve_all_wired_evm_rpc_methods_and_persist_across_restart ... ok
+test missing_archive_row_and_executed_block_without_logs_have_different_replies ... ok
+test negative_controls_historical_refusal_missing_heights_and_strict_param_validation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+
+     Running tests/evm_rpc_earliest_tag.rs (target/debug/deps/evm_rpc_earliest_tag-4377980c14b8a724)
+
+running 1 test
+test earliest_tag_resolves_to_block_zero_not_chain_tip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/evm_rpc_synchronized_ops_w2.rs (target/debug/deps/evm_rpc_synchronized_ops_w2-83759fb610200c14)
+
+running 3 tests
+test all_29_evm_rpc_methods_match_target_on_synchronized_restarted_follower ... ok
+test full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging ...
+running 1 test
+test full_disk_rlimit_fsize_preserves_prior_checkpoint_and_cleans_staging ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.05s
+
+ok
+test synchronized_node_records_bounded_memory_and_disk_growth_over_120_blocks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running tests/offline_server_and_state_api.rs (target/debug/deps/offline_server_and_state_api-509f3fd66fc23ad4)
+
+running 2 tests
+test compiled_hl_node_live_http_server_clean_shutdown_and_offline_inspection ... ok
+test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+    Finished `test` profile [unoptimized] target(s) in 30.55s
+     Running unittests src/lib.rs (target/debug/deps/hl_node-da701ea3a69a8168)
+
+running 25 tests
+test http_server::active_asset_data::tests::custom_tier_cap_clamps_max_trade_sz_but_keeps_available_to_trade ... ok
+test http_server::active_asset_data::tests::default_leverage_clamps_builtin_table_at_20x ... ok
+test http_server::active_asset_data::tests::open_position_and_underwater_closing_floor ... ok
+test http_server::active_asset_data::tests::rejects_invalid_market_or_coin_inputs ... ok
+test http_server::active_asset_data::tests::zero_and_sentinel_addresses_mask_stored_balances_and_leverage ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::perp_dex_limits_tests::perp_dex_limits_distinguishes_main_from_a_failed_lookup ... ok
+test http_server::perp_dexs_tests::perp_dexs_matches_the_configured_exchange_and_never_counts_markets ... ok
+test http_server::refused_writers::dex_replies_match_the_node_115_handler ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test http_server::rpc_params::tests::log_bounds_follow_the_interpreted_poll ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test http_server::spot_meta_tests::connection_tracker_releases_slots_on_drop_and_worker_panic ... ok
+test http_server::spot_meta_tests::file_snapshot_l4_snapshots_enforces_localhost_before_path_limit ... ok
+test http_server::spot_meta_tests::info_route_enforces_user_ip_and_handle_request_rate_limiter ... ok
+test http_server::spot_meta_tests::shutdown_does_not_wait_full_deadline_for_stalled_slowloris_client ... ok
+test http_server::spot_meta_tests::single_packet_oversized_header_returns_431 ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test http_server::tests::eth_call_and_estimate_gas_parse_before_permit_and_release_on_all_outcomes ... ok
+test http_server::tests::eth_get_logs_enforces_filter_permit_on_long_spans_and_releases_on_all_outcomes ... ok
+test http_server::tests::evm_rpc_json_replies_match_evm_rpc_server_byte_for_byte ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 231 filtered out; finished in 1.03s
+
+
+Single-source mutation controls
+take-one
+     Running tests/handlers_and_routing.rs (target/debug/deps/handlers_and_routing-119b903a6dd8359a)
+
+running 1 test
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... FAILED
+
+failures:
+
+---- block_bloom_covers_only_its_own_receipts_in_both_transaction_views stdout ----
+
+thread 'block_bloom_covers_only_its_own_receipts_in_both_transaction_views' (177478) panicked at tests/handlers_and_routing.rs:520:17:
+assertion `left == right` failed: eth_getBlockByNumber full=false height=1 bits=[236, 260, 381, 556, 688, 778, 814, 867, 958, 1030, 1092, 1546, 1822, 1936, 2009]
+  left: Some("0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000400000000000000000000008000000000000000000000000000000000000000000010000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000")
+ right: Some("0x00000000020000000000000000010000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000400000000000000000400000000000000000000008000000000000400000000400000000000000000000010000000000000000000000000000000010000000000000000000000000000000000000000000200000000000000000000000000000100000100000000000000000000000000000000000000000000000000000000000")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    block_bloom_covers_only_its_own_receipts_in_both_transaction_views
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`
+reverse-byte-order
+     Running tests/handlers_and_routing.rs (target/debug/deps/handlers_and_routing-119b903a6dd8359a)
+
+running 1 test
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... FAILED
+
+failures:
+
+---- block_bloom_covers_only_its_own_receipts_in_both_transaction_views stdout ----
+
+thread 'block_bloom_covers_only_its_own_receipts_in_both_transaction_views' (177744) panicked at tests/handlers_and_routing.rs:520:17:
+assertion `left == right` failed: eth_getBlockByNumber full=false height=1 bits=[260, 556, 688, 867, 958, 1092]
+  left: Some("0x00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000100000000000000000000000000000000000000000008000000000000000000004000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")
+ right: Some("0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000400000000000000000000008000000000000000000000000000000000000000000010000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    block_bloom_covers_only_its_own_receipts_in_both_transaction_views
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`
+all-receipts
+     Running tests/handlers_and_routing.rs (target/debug/deps/handlers_and_routing-119b903a6dd8359a)
+
+running 1 test
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... FAILED
+
+failures:
+
+---- block_bloom_covers_only_its_own_receipts_in_both_transaction_views stdout ----
+
+thread 'block_bloom_covers_only_its_own_receipts_in_both_transaction_views' (177986) panicked at tests/handlers_and_routing.rs:520:17:
+assertion `left == right` failed: eth_getBlockByNumber full=false height=2 bits=[]
+  left: Some("0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000400000000000000000000008000000000000000000000000000000000000000000010000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000")
+ right: Some("0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    block_bloom_covers_only_its_own_receipts_in_both_transaction_views
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`
+address-only
+     Running tests/handlers_and_routing.rs (target/debug/deps/handlers_and_routing-119b903a6dd8359a)
+
+running 1 test
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... FAILED
+
+failures:
+
+---- block_bloom_covers_only_its_own_receipts_in_both_transaction_views stdout ----
+
+thread 'block_bloom_covers_only_its_own_receipts_in_both_transaction_views' (178242) panicked at tests/handlers_and_routing.rs:520:17:
+assertion `left == right` failed: eth_getBlockByNumber full=false height=1 bits=[260, 556, 688, 867, 958, 1092]
+  left: Some("0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")
+ right: Some("0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000400000000000000000000008000000000000000000000000000000000000000000010000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    block_bloom_covers_only_its_own_receipts_in_both_transaction_views
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handlers_and_routing`
+
+Restored source in debug and release
+    Finished `test` profile [unoptimized] target(s) in 0.85s
+     Running tests/handlers_and_routing.rs (target/debug/deps/handlers_and_routing-119b903a6dd8359a)
+
+running 1 test
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 16.60s
+     Running tests/handlers_and_routing.rs (target/release/deps/handlers_and_routing-d114e2c28a7c35e2)
+
+running 1 test
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+Source refresh with both changes applied, same toolchain and suite commands
+cc7652c8d1880e66fe2262ded09e27b99f261b15
+040000 tree 8b056e91210a06ec7c5bb96cd3dcefd15f973c3a	src
+c9dbe567f4f43ea953a2e89c7bf11123ef8e03148fbf55a0b9ec029655d975b3  src/evm-rpc/src/handlers.rs
+dc78b47e18e9e0a73434b357722b6d19506021b32f7f953e591e38f8271e0941  src/evm-rpc/tests/handlers_and_routing.rs
+f5b90dc02af64e176c67bd0b22c117c3bfef00ac0a88a9ac26ab485fb017b23f  src/hl-node/src/http_server.rs
+11c9b09dedc86ea00aed3275146bc96fba8b12f9c82295d109036c09c1b88744  src/hl-node/src/http_server/evm_rpc_views.rs
+dc67f845b14af9c6d8d73b0ee8d85ab7191042869f9e7af5e06050d2ff95f047  src/hl-node/tests/evm_blocks_and_rpc.rs
+56254966133aa5540e931b5b3ddd54345ac0008dc1d71e6bfe5257bfbf16bd04  src/hl-node/tests/evm_rpc_earliest_tag.rs
+d953756736a84ea69e64062f47129bd7b067c3a0d2426ee37fd0975075778ded  src/hl-node/tests/e2e_node_runtime.rs
+8a7091ca3127b0ca4fdf8db9b4bbdfac2ad8b6493136910e23091f8eba296f35  src/hl-node/tests/offline_server_and_state_api.rs
+latest-rpc.log
+     Running unittests src/lib.rs (target/debug/deps/evm_rpc-3b4bc92a22dfbe12)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/base_fee_params_native.rs (target/debug/deps/base_fee_params_native-8a3d3a9fb3bacd8d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/behavior_emulation_115.rs (target/debug/deps/behavior_emulation_115-2919b87f76137943)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_array_commas.rs (target/debug/deps/block_array_commas-87503e801d00f905)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_hash_missing_115.rs (target/debug/deps/block_hash_missing_115-04afcbeea4293100)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_id_text.rs (target/debug/deps/block_id_text-ee446a4accdd84a9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_number_missing_115.rs (target/debug/deps/block_number_missing_115-fb32fca6611f6452)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_number_siblings_115.rs (target/debug/deps/block_number_siblings_115-4febfae6c6456216)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_query.rs (target/debug/deps/block_query-9dc3a9e04361ef6d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_read.rs (target/debug/deps/block_read-07f743eb6cee8269)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_block_native.rs (target/debug/deps/fee_history_block_native-4c7f77a0fe430e76)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+     Running tests/fee_history_future_native.rs (target/debug/deps/fee_history_future_native-4ebc50a3440bccbc)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_handler.rs (target/debug/deps/fee_history_handler-6e746af4d4eed2c1)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_native.rs (target/debug/deps/fee_history_native-e70e35c7756e6d7b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_result.rs (target/debug/deps/fee_history_result-2020abf626496d10)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_zero_count.rs (target/debug/deps/fee_history_zero_count-5de4738a35879da7)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_params.rs (target/debug/deps/forward_params-148ea8db758b6f83)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_response.rs (target/debug/deps/forward_response-6f05f35b8d35bd1b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/get_logs_limits_115.rs (target/debug/deps/get_logs_limits_115-7b66b1109ee67494)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/get_logs_scan_115.rs (target/debug/deps/get_logs_scan_115-7cdf7854aa9c5f55)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/handlers_and_routing.rs (target/debug/deps/handlers_and_routing-119b903a6dd8359a)
+test block_bloom_covers_only_its_own_receipts_in_both_transaction_views ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/hex_u64_strict.rs (target/debug/deps/hex_u64_strict-227b577930634ec0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (target/debug/deps/integration-90b71f585ae874b6)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/json_string_rfc8259.rs (target/debug/deps/json_string_rfc8259-780c5fd03e50663f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/log_json_115.rs (target/debug/deps/log_json_115-24d0b818f3b4810f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/permit_refresh.rs (target/debug/deps/permit_refresh-d8481401d89cb8c2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_block_read_115.rs (target/debug/deps/receipt_block_read_115-4dfa04dc813c1c6e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_effective_price_115.rs (target/debug/deps/receipt_effective_price_115-5339e8fd0ed9e487)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/receipt_logs_115.rs (target/debug/deps/receipt_logs_115-9b9dc9a4bd45a4e4)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/registration.rs (target/debug/deps/registration-a4ae3cc6227d93da)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/request_future.rs (target/debug/deps/request_future-8f340e076d60b2b8)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/request_poll.rs (target/debug/deps/request_poll-2125eb8d57143435)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/system_tx_builder_115.rs (target/debug/deps/system_tx_builder_115-2e08cb2d42adfc1c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/transaction.rs (target/debug/deps/transaction-18a101f2b933311d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+latest-node.log
+     Running tests/e2e_node_runtime.rs (target/debug/deps/e2e_node_runtime-3cb921b391b72b77)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+     Running tests/evm_blocks_and_rpc.rs (target/debug/deps/evm_blocks_and_rpc-c5fd5a7f785b29e8)
+test missing_archive_row_and_executed_block_without_logs_have_different_replies ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+     Running tests/evm_rpc_earliest_tag.rs (target/debug/deps/evm_rpc_earliest_tag-ba9bc38f61f350ec)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/evm_rpc_synchronized_ops_w2.rs (target/debug/deps/evm_rpc_synchronized_ops_w2-e221b3a84a9df7b0)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+     Running tests/offline_server_and_state_api.rs (target/debug/deps/offline_server_and_state_api-fd208664e52a9ef8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+latest-http.log
+     Running unittests src/lib.rs (target/debug/deps/hl_node-db86ff906ca77064)
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 231 filtered out; finished in 0.86s

@@ -1,0 +1,21 @@
+part	input	result
+freeze file	height 7, freeze None	go on
+freeze file	height 7, freeze 8	go on
+freeze file	height 7, freeze 7	write 7, go on
+freeze file	height 7, freeze 6	assertion
+freeze file	height 0, freeze 0	write 0, go on
+freeze file	height 10, freeze 10	write 10, go on
+freeze file	height 100, freeze 100	write 100, go on
+freeze file	height 999, freeze 999	write 999, go on
+freeze file	height 1000, freeze 1000	write 1000, go on
+freeze file	height 99999, freeze 99999	write 99999, go on
+freeze file	height 123456789, freeze 123456789	write 123456789, go on
+freeze file	height 18446744073709551615, freeze 18446744073709551615	write 18446744073709551615, go on
+freeze file	height 18446744073709551615, freeze 0	assertion
+freeze file	height 7, freeze 7, write fails	write 7, unwrap
+checkpoint	touch fails 0, link fails 0	touch, link, go on
+checkpoint	touch fails 0, link fails 1	touch, link, drop the error, go on
+checkpoint	touch fails 1, link fails 0	touch, unwrap
+checkpoint	touch fails 1, link fails 1	touch, unwrap
+panic	freeze file	called `Result::unwrap()` on an `Err` value, node/src/node.rs:664:90
+panic	checkpoint	called `Result::unwrap()` on an `Err` value, l1/src/abci/state.rs:201:32

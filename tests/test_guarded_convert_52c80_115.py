@@ -167,6 +167,36 @@ def test_conversion_unwind_releases_original_member_once():
                           ("release", "mutex-token")], events
 
 
+
+def test_conversion_base_exception_unwind_releases_member_once():
+    # The 0x5d52cdc pad releases on every unwind: a conversion
+    # raising KeyboardInterrupt/SystemExit must not leave the
+    # acquire unmatched (except Exception skipped the pad).
+    from unittest.mock import patch
+    import guarded_convert_52c80_115 as model
+
+    for failure in (KeyboardInterrupt(), SystemExit(3)):
+        for first, memory in ((0x1000, {0x1000 - 0x18: 0x8000}),
+                              (0x2000, {0x3000 - 8: 0x5000,
+                                        0x51e8: 0x8000})):
+            events = []
+            owner = make_owner(first, 0x2000, 0x3000)
+
+            def convert(mem, element, failure=failure, owner=owner):
+                owner["mutex_0x9c8"] = "replacement"
+                raise failure
+
+            with patch.object(model, "predicate_value", convert):
+                try:
+                    guarded_convert(owner, memory, events)
+                except BaseException as exc:
+                    assert exc is failure
+                else:
+                    raise AssertionError("expected the original exception")
+            assert events == [("acquire", "mutex-token"),
+                              ("release", "mutex-token")], events
+
+
 def test_owner_load_order_before_selection():
     reads = []
 
@@ -330,6 +360,56 @@ def test_non_dict_owner_refused():
         assert events == []
 
 
+def test_malformed_owner_slots_refuse_before_acquire():
+    # A missing/non-exact slot qword is a malformed model
+    # input: it must refuse before the acquire is reported,
+    # like the lying memory/events and non-dict owner above,
+    # instead of leaving an acquire trace with no release.
+    memory = {0x1000 - 0x18: 0x42, 0x42: 0x5000,
+              0x5000 + 0x58: 0}
+    missing = make_owner(0x1000, 0x2000, 0x3000)
+    del missing["slot_0xb58"]
+    for bad_owner, error in (
+            (make_owner(True, 0x2000, 0x3000), ValueError),
+            (make_owner(0x1000, 0x2000, "0x3000"), ValueError),
+            (missing, KeyError)):
+        events = []
+        try:
+            guarded_convert(bad_owner, dict(memory), events)
+        except error:
+            pass
+        else:
+            raise AssertionError("malformed owner slot accepted")
+        assert events == []
+    # An owner read that raises on a slot likewise reports
+    # no acquire; the read order itself is unchanged (the
+    # load-order pin above still passes).
+    class ExplodingOwner(dict):
+        def __getitem__(self, key):
+            if key == "slot_0xb68":
+                raise RuntimeError("boom")
+            return super().__getitem__(key)
+
+    events = []
+    try:
+        guarded_convert(
+            ExplodingOwner(make_owner(0x1000, 0x2000, 0x3000)),
+            dict(memory), events)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("exploding owner read accepted")
+    assert events == []
+    # Control: a well-formed owner still traces acquire,
+    # convert, release in order.
+    events = []
+    assert guarded_convert(make_owner(0x1000, 0x2000, 0x3000),
+                           dict(memory), events) == 0x5001
+    assert events == [("acquire", "mutex-token"),
+                      ("convert", 0x42, 0x5000),
+                      ("release", "mutex-token")]
+
+
 if __name__ == "__main__":
     tests = [
         test_first_branch_predicate_set,
@@ -343,6 +423,7 @@ if __name__ == "__main__":
         test_unmapped_selection_raises,
         test_unmapped_reads_stop_without_simulating_unwind,
         test_conversion_unwind_releases_original_member_once,
+        test_conversion_base_exception_unwind_releases_member_once,
         test_owner_load_order_before_selection,
         test_converter_exception_ranges_in_node_115,
         test_release_is_last_even_when_flag_clear,
@@ -350,6 +431,7 @@ if __name__ == "__main__":
         test_lying_memory_and_events_refused,
         test_exact_memory_and_owner_keys,
         test_non_dict_owner_refused,
+        test_malformed_owner_slots_refuse_before_acquire,
     ]
     for test in tests:
         test()

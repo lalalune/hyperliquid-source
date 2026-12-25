@@ -100,15 +100,42 @@ def main():
     n += check("capacity reset to 0", reg.capacity == 0)
     n += check("vec_ptr reset to the dangling pointer 8", reg.vec_ptr == DANGLING_PTR)
     n += check("count reset to 0", reg.count == 0)
-    n += check("guard incremented to 1 after drain", reg.guard == 1)
+    # 0x5ca5410 sets the guard to -1 before the empty-count exit, so the
+    # inc at 0x5ca549b stores 0 at 0x5ca54c9.
+    n += check("guard back to 0 after drain", reg.guard == 0)
     n += check("array freed", reg.freed is True)
 
-    # --- guard panics: registration after drain, and re-entrant registration.
+    # --- a drained registry accepts registrations and drains again.
+    n += check("registration after drain succeeds",
+               reg.register_dtor("D", lambda t: seen.append(("D", t)))[0]
+               == "slow-path" and reg.capacity == 4 and reg.freed is False)
+    n += check("second drain runs the new entry",
+               [t for _, t in reg.run_dtors()] == ["D"]
+               and seen[-1] == ("D", "D") and reg.guard == 0)
+
+    # --- capacity 0: 0x5ca5477/0x5ca5481 skip the free, guard = 0.
+    empty = DtorRegistry()
+    n += check("empty drain makes no calls", empty.run_dtors() == [])
+    n += check("empty drain frees nothing", empty.freed is False)
+    n += check("empty drain leaves guard 0", empty.guard == 0)
+
+    # --- a dtor may register: the guard is 0 across the call (0x5ca544d).
+    nested = DtorRegistry()
+    nested.register_dtor("outer", lambda t: nested.register_dtor(
+        "inner", lambda u: None))
+    n += check("dtor-registered entry drains in the same run",
+               [t for _, t in nested.run_dtors()] == ["outer", "inner"])
+
+    # --- 0x5ca545c re-checks the guard after every dtor call.
+    dirty = DtorRegistry()
+    dirty.register_dtor("G", lambda t: setattr(dirty, "guard", 1))
     try:
-        reg.register_dtor("D", lambda t: None)
-        n += check("registration after drain panics", False)
-    except RegistrationPanic:
-        n += check("registration after drain panics", True)
+        dirty.run_dtors()
+        n += check("non-zero guard after a dtor panics", False)
+    except RunnerPanic:
+        n += check("non-zero guard after a dtor panics", True)
+
+    # --- guard panics: re-entrant registration, runner entry.
     reg2 = DtorRegistry()
     reg2.guard = -1  # registration in progress
     try:
@@ -116,7 +143,7 @@ def main():
         n += check("re-entrant registration panics", False)
     except RegistrationPanic:
         n += check("re-entrant registration panics", True)
-    reg2.guard = 1  # runner already ran
+    reg2.guard = 1  # any non-zero guard
     try:
         reg2.run_dtors()
         n += check("runner with guard != 0 panics", False)

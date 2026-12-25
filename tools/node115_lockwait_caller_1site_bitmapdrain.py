@@ -95,14 +95,50 @@ def read(path):
 
 
 def toff(va):
+    # A bool/float va silently produced a bool/float offset.
+    if type(va) is not int:
+        raise TypeError('toff requires exact int va')
     return va - 0x1000
 
 
+STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
+# The only non-instruction lines a stored objdump exhibit may carry:
+# the file-format banner, the section banner, the symbol label, and
+# byte-continuation lines for instructions wider than the byte column.
+_OBJDUMP_BANNER_RE = re.compile(
+    r"^\S.*: +file format elf64-x86-64$"
+    r"|^Disassembly of section \.text:$"
+    r"|^[0-9a-f]+ <.+>:$")
+_OBJDUMP_CONT_RE = re.compile(r"^\s*[0-9a-f]+:\t(?:[0-9a-f]{2} )+\s*$")
+
+
 def strict_lines(text):
+    # Every exhibit line must be accounted for. The old filter silently
+    # dropped any line the instruction pattern did not match, so an
+    # exhibit carrying an extra malformed instruction line (e.g. an
+    # uppercase-hex call to the lock-wait helper) still passed the
+    # strict-line, call and EXPECT checks once MANIFEST was recomputed.
+    # Refuse such lines, and require instruction addresses to increase
+    # strictly so a duplicated or shuffled exhibit cannot pass through
+    # by_addr.
+    if type(text) is not str:
+        raise ValueError("strict_lines requires exact str text")
     out = []
+    prev = None
     for line in text.splitlines():
-        if re.match(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]", line):
-            out.append(line)
+        if not line.strip() or _OBJDUMP_BANNER_RE.match(line) \
+                or _OBJDUMP_CONT_RE.match(line):
+            continue
+        if not STRICT_RE.match(line):
+            raise ValueError(
+                "malformed objdump exhibit line: %r" % (line,))
+        addr = addr_of(line)
+        if prev is not None and addr <= prev:
+            raise ValueError(
+                "objdump exhibit addresses not strictly increasing: "
+                "%#x after %#x" % (addr, prev))
+        prev = addr
+        out.append(line)
     return out
 
 
@@ -125,18 +161,41 @@ def operands_of(line):
 
 
 def parse_int(v):
-    if isinstance(v, str):
+    # int(v) coerced bool to 1, truncated float bounds and accepted
+    # signed/underscored/whitespace hex, so a malformed bound entered
+    # the range list as a plausible int. Require an exact
+    # non-negative int or an exact 0x hex str instead.
+    if type(v) is int and v >= 0:
+        return v
+    if type(v) is str and re.fullmatch(r"0x[0-9a-fA-F]+", v):
         return int(v, 16)
-    return int(v)
+    raise ValueError("range bound requires exact int or 0x hex str")
 
 
 def parse_range(v):
-    if isinstance(v, str) and ".." in v:
-        a, b = v.split("..")
-        return (int(a, 16), int(b, 16))
-    if isinstance(v, list) and len(v) == 2:
-        return (parse_int(v[0]), parse_int(v[1]))
-    return None
+    # The bare split/int parse crashed collect_ranges on malformed
+    # "a..b" text (no try at the caller) and silently collected
+    # reversed, signed, underscored or subclass ranges. Require the
+    # exact recorded form -- forward 0x lo..hi with an optional
+    # validated "(N bytes)" annotation, or a 2-list of exact bounds --
+    # and raise ValueError otherwise so the caller can skip it.
+    if type(v) is str:
+        m = re.fullmatch(
+            r"\s*(0x[0-9a-fA-F]+)\s*\.\.\s*(0x[0-9a-fA-F]+)"
+            r"(?:\s*\(([0-9]+) bytes\))?\s*", v)
+        if not m:
+            raise ValueError("range requires exact 0x lo..hi hex str")
+        lo, hi = int(m.group(1), 16), int(m.group(2), 16)
+        if m.group(3) is not None and int(m.group(3)) != hi - lo:
+            raise ValueError("range byte annotation mismatch")
+    elif type(v) is list and len(v) == 2:
+        lo, hi = parse_int(v[0]), parse_int(v[1])
+    else:
+        raise ValueError(
+            "range requires exact 0x lo..hi hex str or 2-list")
+    if hi <= lo:
+        raise ValueError("range must be non-empty and forward")
+    return (lo, hi)
 
 
 SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde", "scan")
@@ -157,10 +216,12 @@ def collect_ranges(obj, out, skipped):
                     if not isinstance(e, dict):
                         continue
                     for rk in ("range", "fde_range", "address_range"):
-                        if rk in e:
-                            r = parse_range(e[rk])
-                            if r is not None:
-                                out.append(r)
+                        # An integer here is an FDE size, not a range claim.
+                        if rk in e and type(e[rk]) is not int:
+                            try:
+                                out.append(parse_range(e[rk]))
+                            except ValueError:
+                                skipped.append((rk, "bad-range"))
                     for a, b in PAIR_KEYS:
                         if a in e and b in e:
                             try:
@@ -280,6 +341,12 @@ def parse_eh_frame(data):
 
 
 def sections(node):
+    # A bytearray/bytes-subclass image passed unchecked, so a mutable
+    # or subclassed buffer could be parsed as evidence, while a
+    # memoryview died later with a bare AttributeError.  Require the
+    # exact bytes read() returns.
+    if type(node) is not bytes:
+        raise ValueError("sections requires exact bytes data")
     e_shoff = struct.unpack_from("<Q", node, 0x28)[0]
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", node, 0x3A)
     secs = []

@@ -1,0 +1,104 @@
+$ git rev-parse HEAD
+a928db34582b4af944a7e7fb60ec2a0ef412988e
+$ git log -1 --format=%H -- research/catalogue/byte-coverage.json
+fc7550449aa5d6ffa8f253f43f5b585115846df0
+$ python3 inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 600,
+   "bytes": 1025843,
+   "compared": 594,
+   "raw_equal": 166,
+   "compared_bytes": 1014559
+  },
+  "B own-location-travelling": {
+   "functions": 1,
+   "bytes": 12999,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C private-callee": {
+   "functions": 15,
+   "bytes": 16562,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "M mapped-closure": {
+   "functions": 12,
+   "bytes": 38443,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "V ownership-verdict": {
+   "functions": 18,
+   "bytes": 56086,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-evm-callers": {
+   "functions": 9,
+   "bytes": 31193,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open location-minority": {
+   "functions": 5,
+   "bytes": 68871,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "open only-evm-callers": {
+   "functions": 4,
+   "bytes": 4353,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 646,
+  "bytes": 1149933,
+  "compared": 594,
+  "raw_equal": 166,
+  "normalized_only": 428,
+  "compared_bytes": 1014559
+ }
+}
+$ python3 verify.py
+{
+ "rows": 664,
+ "counted": {
+  "functions": 646,
+  "bytes": 1149933
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_seed_breaks_C": true,
+  "shift_C_start_rejected": true
+ }
+}
+$ python3 checks.py
+mapped inventory evm_owned rows 1130 {'A': 257, 'B': 1, 'M': 12, 'V': 1, 'absent': 854, 'open': 5}
+absent evm_owned rows by sources {'registered_evm_window': 821, 'src_cited': 26, 'fork_boundary:reth_fork': 4, 'src_cited,fork_boundary:revm_interpreter': 1, 'read_precompile_cluster': 1, 'registered_evm_window,src_cited': 1}
+A windows whose owners.tsv owner is not evm 132 107809
+  68 60396 ('lead', 'crate')
+  32 32589 ('lead', 'component')
+  26 11868 ('unknown', '')
+  3 894 ('lead', 'sysroot')
+  3 2062 ('proved', 'crate')
+$ python3 - (A rows of inventory.tsv without a same-extent evm window in research/catalogue/byte-coverage.json)
+6 11284
+0x38e1060 1782 node115-evm-position-read-38e1060
+0x38e41f0 1676 node115-evm-position-read-38e41f0
+0x38e5d00 1964 node115-evm-i3918-lending-38e5d00
+0x3d48af0 1916 node115-fp-abci-lthash-store-3d48af0
+0x3d49270 2021 node115-fp-abci-lthash-store-3d49270
+0x3d49a60 1925 node115-fp-abci-lthash-store-3d49a60

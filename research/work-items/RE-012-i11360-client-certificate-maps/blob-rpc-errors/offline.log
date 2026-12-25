@@ -1,0 +1,82 @@
+RE-012 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 81 interpreted replies
+1-missing 254 0 short:1 -> U64(UnexpectedEnd { additional: 1 })
+1-len2-0 254 0 short:2 -> U64(UnexpectedEnd { additional: 2 })
+1-len2-1 254 1 short:1 -> U64(UnexpectedEnd { additional: 1 })
+1-len4-0 254 0 short:4 -> U64(UnexpectedEnd { additional: 4 })
+1-len4-1 254 1 short:3 -> U64(UnexpectedEnd { additional: 3 })
+1-len4-2 254 2 short:2 -> U64(UnexpectedEnd { additional: 2 })
+1-len4-3 254 3 short:1 -> U64(UnexpectedEnd { additional: 1 })
+1-len8-0 254 0 short:8 -> U64(UnexpectedEnd { additional: 8 })
+1-len8-1 254 1 short:7 -> U64(UnexpectedEnd { additional: 7 })
+1-len8-2 254 2 short:6 -> U64(UnexpectedEnd { additional: 6 })
+1-len8-3 254 3 short:5 -> U64(UnexpectedEnd { additional: 5 })
+1-len8-4 254 4 short:4 -> U64(UnexpectedEnd { additional: 4 })
+1-len8-5 254 5 short:3 -> U64(UnexpectedEnd { additional: 3 })
+1-len8-6 254 6 short:2 -> U64(UnexpectedEnd { additional: 2 })
+1-len8-7 254 7 short:1 -> U64(UnexpectedEnd { additional: 1 })
+1-bad254 254 2 integer:3:4 -> U64(Invalid { expected_raw: 3, found_raw: 4 })
+1-bad255 254 2 integer:3:12 -> U64(Invalid { expected_raw: 3, found_raw: 12 })
+1-data0 257 0 blob -> UnexpectedEnd { additional: 3 }
+1-limit0 257 0 limit -> U64(Limit)
+1-data1 257 1 blob -> UnexpectedEnd { additional: 2 }
+1-limit1 257 1 limit -> U64(Limit)
+1-data2 257 2 blob -> UnexpectedEnd { additional: 1 }
+1-limit2 257 2 limit -> U64(Limit)
+1-carry0 18446744073709551615 2 blob -> UnexpectedEnd { additional: 18446744073709551359 }
+1-carry1 254 2 limit -> U64(Limit)
+1-carry254 254 2 limit -> U64(Limit)
+1-ok 257 0 clients:1 -> clients:1
+2-missing 297 0 short:1 -> U64(UnexpectedEnd { additional: 1 })
+2-len2-0 297 0 short:2 -> U64(UnexpectedEnd { additional: 2 })
+2-len2-1 297 1 short:1 -> U64(UnexpectedEnd { additional: 1 })
+2-len4-0 297 0 short:4 -> U64(UnexpectedEnd { additional: 4 })
+2-len4-1 297 1 short:3 -> U64(UnexpectedEnd { additional: 3 })
+2-len4-2 297 2 short:2 -> U64(UnexpectedEnd { additional: 2 })
+2-len4-3 297 3 short:1 -> U64(UnexpectedEnd { additional: 1 })
+2-len8-0 297 0 short:8 -> U64(UnexpectedEnd { additional: 8 })
+2-len8-1 297 1 short:7 -> U64(UnexpectedEnd { additional: 7 })
+2-len8-2 297 2 short:6 -> U64(UnexpectedEnd { additional: 6 })
+2-len8-3 297 3 short:5 -> U64(UnexpectedEnd { additional: 5 })
+2-len8-4 297 4 short:4 -> U64(UnexpectedEnd { additional: 4 })
+2-len8-5 297 5 short:3 -> U64(UnexpectedEnd { additional: 3 })
+2-len8-6 297 6 short:2 -> U64(UnexpectedEnd { additional: 2 })
+2-len8-7 297 7 short:1 -> U64(UnexpectedEnd { additional: 1 })
+2-bad254 297 2 integer:3:4 -> U64(Invalid { expected_raw: 3, found_raw: 4 })
+2-bad255 297 2 integer:3:12 -> U64(Invalid { expected_raw: 3, found_raw: 12 })
+2-data0 300 0 blob -> UnexpectedEnd { additional: 3 }
+2-limit0 300 0 limit -> U64(Limit)
+2-data1 300 1 blob -> UnexpectedEnd { additional: 2 }
+2-limit1 300 1 limit -> U64(Limit)
+2-data2 300 2 blob -> UnexpectedEnd { additional: 1 }
+2-limit2 300 2 limit -> U64(Limit)
+2-carry0 18446744073709551615 2 blob -> UnexpectedEnd { additional: 18446744073709551316 }
+2-carry1 297 2 limit -> U64(Limit)
+2-carry297 297 2 limit -> U64(Limit)
+2-ok 300 0 clients:1 -> clients:1
+3-missing 340 0 short:1 -> U64(UnexpectedEnd { additional: 1 })
+3-len2-0 340 0 short:2 -> U64(UnexpectedEnd { additional: 2 })
+3-len2-1 340 1 short:1 -> U64(UnexpectedEnd { additional: 1 })
+3-len4-0 340 0 short:4 -> U64(UnexpectedEnd { additional: 4 })
+3-len4-1 340 1 short:3 -> U64(UnexpectedEnd { additional: 3 })
+3-len4-2 340 2 short:2 -> U64(UnexpectedEnd { additional: 2 })
+3-len4-3 340 3 short:1 -> U64(UnexpectedEnd { additional: 1 })
+3-len8-0 340 0 short:8 -> U64(UnexpectedEnd { additional: 8 })
+3-len8-1 340 1 short:7 -> U64(UnexpectedEnd { additional: 7 })
+3-len8-2 340 2 short:6 -> U64(UnexpectedEnd { additional: 6 })
+3-len8-3 340 3 short:5 -> U64(UnexpectedEnd { additional: 5 })
+3-len8-4 340 4 short:4 -> U64(UnexpectedEnd { additional: 4 })
+3-len8-5 340 5 short:3 -> U64(UnexpectedEnd { additional: 3 })
+3-len8-6 340 6 short:2 -> U64(UnexpectedEnd { additional: 2 })
+3-len8-7 340 7 short:1 -> U64(UnexpectedEnd { additional: 1 })
+3-bad254 340 2 integer:3:4 -> U64(Invalid { expected_raw: 3, found_raw: 4 })
+3-bad255 340 2 integer:3:12 -> U64(Invalid { expected_raw: 3, found_raw: 12 })
+3-data0 343 0 blob -> UnexpectedEnd { additional: 3 }
+3-limit0 343 0 limit -> U64(Limit)
+3-data1 343 1 blob -> UnexpectedEnd { additional: 2 }
+3-limit1 343 1 limit -> U64(Limit)
+3-data2 343 2 blob -> UnexpectedEnd { additional: 1 }
+3-limit2 343 2 limit -> U64(Limit)
+3-carry0 18446744073709551615 2 blob -> UnexpectedEnd { additional: 18446744073709551273 }
+3-carry1 340 2 limit -> U64(Limit)
+3-carry340 340 2 limit -> U64(Limit)
+3-ok 343 0 clients:1 -> clients:1

@@ -263,3 +263,96 @@ def test_null_qword_pointers_skip_member_calls():
                        ("member_call", "obj+0xb0", 0x5D35C30),
                        ("dispose_string", "obj+0x38[0]", "short"),
                        ("plain_return",)], ops
+
+
+def test_inexact_numeric_pointer_spellings_refuse():
+    # Bool/int-subclass, float, complex, Decimal and Fraction spellings
+    # of qword 0/1 compare equal to the exact qwords but are not pointer
+    # qwords: +0x1f0, record +0x210 and element +0x38 must refuse them
+    # instead of emitting a member call and sized free for a null.
+    from decimal import Decimal
+    from fractions import Fraction
+
+    class Qword(int):
+        pass
+
+    for bad in (False, True, Qword(0), Qword(1), 0.0, 1.0, 0j, 1 + 0j,
+                Decimal(0), Decimal(1), Fraction(0), Fraction(1)):
+        for place in ("ptr_1f0", "elem_210", "elems_38"):
+            obj = _empty()
+            if place == "ptr_1f0":
+                obj["ptr_1f0"] = bad
+            elif place == "elem_210":
+                obj["records"] = [dict(_record(), elem_210=bad)]
+            else:
+                obj["elems_38"] = [(bad, ("a", None))]
+            try:
+                run_teardown(obj)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError((place, bad))
+
+
+def test_refusals_are_static_for_exploding_repr():
+    # Refusals must not render the refused value: formatting it with
+    # %r would invoke its __repr__, letting a raising repr replace
+    # the ValueError (and running repr side effects on refusal).
+    class Evil:
+        calls = 0
+
+        def __repr__(self):
+            type(self).calls += 1
+            raise RuntimeError("repr boom")
+
+    class EvilInt(int):
+        calls = 0
+
+        def __repr__(self):
+            type(self).calls += 1
+            raise RuntimeError("repr boom")
+
+    class EvilStr(str):
+        calls = 0
+
+        def __repr__(self):
+            type(self).calls += 1
+            raise RuntimeError("repr boom")
+
+    def refuses(fn):
+        Evil.calls = 0
+        EvilInt.calls = 0
+        EvilStr.calls = 0
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed value was not refused")
+        assert Evil.calls == 0 and EvilInt.calls == 0
+        assert EvilStr.calls == 0
+
+    def with_field(field, value):
+        obj = _empty()
+        obj[field] = value
+        return obj
+
+    # _members: non-dict object, and non-plain-str required key.
+    refuses(lambda: run_teardown(Evil()))
+    obj = _empty()
+    del obj["ptr_1f0"]
+    obj[EvilStr("ptr_1f0")] = None
+    refuses(lambda: run_teardown(obj))
+    # _bool, _vector.
+    refuses(lambda: run_teardown(with_field("flag_148", Evil())))
+    refuses(lambda: run_teardown(with_field("records", Evil())))
+    # _string, and _qword via a heap capacity.
+    refuses(lambda: run_teardown(with_field("strvec_68", [Evil()])))
+    refuses(lambda: run_teardown(
+        with_field("strvec_68", [("a", EvilInt(1))])))
+    # _pair.
+    refuses(lambda: run_teardown(with_field("elems_38", [Evil()])))
+
+    # Well-formed input is unchanged.
+    assert run_teardown(_empty()) == [
+        ("member_call", "obj+0xb0", 0x5D35C30), ("plain_return",)]

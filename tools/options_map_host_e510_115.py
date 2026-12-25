@@ -36,6 +36,21 @@ GATE_FAIL = "name-gate-fail"
 PROCEED = "proceed"
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _byte(value, name):
+    # Status::code_ is a 1-byte field (cmpb $0x0 at 0x609e637, movzbl at
+    # 0x609e819 and 0x609e8a0): exact integer only, masked to low 8 bits.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFF
+
+
 def parse_kv_text(text):
     """The map parser 0x60c1190. Returns (status_code, entries, message).
 
@@ -43,7 +58,7 @@ def parse_kv_text(text):
     are reported then.
     """
     code, message, entries = parse(text)
-    return code, {} if code else entries, message
+    return code, {} if _byte(code, "status code") != OK else entries, message
 
 
 def id_configure_helper(name, object_id, caller_map, default_name=""):
@@ -62,7 +77,7 @@ def id_configure_helper(name, object_id, caller_map, default_name=""):
     if "=" not in name:
         return OK, name, caller_map
     status, parsed, _msg = parse_kv_text(name)
-    if status != OK:
+    if _byte(status, "status code") != OK:
         return OK, name, {}
     caller_map.update(parsed)
     if "id" not in caller_map:
@@ -84,6 +99,11 @@ def _exact_name(value, label):
     return value
 
 
+def _cstr_prefix(value):
+    """Truncate at the first NUL byte to match strlen@plt on const char*."""
+    return value.split("\x00", 1)[0]
+
+
 def base_predicate(name, object_name, nickname):
     """Model of the base slot-16 predicate 0x5d2e770.
 
@@ -92,13 +112,17 @@ def base_predicate(name, object_name, nickname):
     """
     name = _exact_name(name, "name")
     object_name = _exact_name(object_name, "object name")
-    if nickname is not None:
+    if _is_null_qword(nickname):
+        nickname = None
+    else:
         nickname = _exact_name(nickname, "nickname")
     if name == "":
         return False
-    if name == object_name:
+    # 0x5d2e79f / 0x5d2e7c5: Name() and NickName() return const char*
+    # measured with strlen@plt, compared to std::string name via memcmp@plt.
+    if name == _cstr_prefix(object_name):
         return True
-    if nickname is not None and name == nickname:
+    if nickname is not None and name == _cstr_prefix(nickname):
         return True
     return False
 
@@ -119,13 +143,17 @@ def name_gate(out_name, object_name, nickname, slot16_override=None):
         return slot16_override
     out_name = _exact_name(out_name, "name")
     object_name = _exact_name(object_name, "object name")
-    if nickname is not None:
+    if _is_null_qword(nickname):
+        nickname = None
+    else:
         nickname = _exact_name(nickname, "nickname")
     if out_name == "":
         return False
-    if out_name == object_name:
+    # 0x609e675 / 0x609e6a8: inline base predicate measures Name()/NickName()
+    # with strlen@plt and compares against std::string out_name with memcmp.
+    if out_name == _cstr_prefix(object_name):
         return True
-    if nickname is not None and out_name == nickname:
+    if nickname is not None and out_name == _cstr_prefix(nickname):
         return True
     return False
 
@@ -158,7 +186,10 @@ class SharedPtr:
         self.weak_count = _dword(weak_count, "weak_count")
 
     def combined(self):
-        return (self.weak_count << 32) | self.use_count
+        # 0x609e96e: mov 0x8(%rbp), %rdx reads packed 32-bit (use, weak).
+        use = _dword(self.use_count, "use_count")
+        weak = _dword(self.weak_count, "weak_count")
+        return (weak << 32) | use
 
     def release_after_copy(self, single_threaded):
         """The host's teardown of the copied ConfigOptions' shared_ptr.
@@ -171,9 +202,14 @@ class SharedPtr:
         decrement to zero calls the release helper.
         """
         if self.combined() == COMBINED_ONE_ONE:
+            # 0x609ef4f: movq $0x0, 0x8(%rbp) zeroes both use_count and
+            # weak_count before calling dispose (*0x10) and destroy (*0x18).
+            self.use_count = 0
+            self.weak_count = 0
             return ["dispose", "destroy"]
-        old_use = self.use_count
-        self.use_count = (self.use_count - 1) & MASK32
+        # 0x609e999: mov 0x8(%rbp), %eax reads use_count at 32-bit dword width.
+        old_use = _dword(self.use_count, "use_count")
+        self.use_count = (old_use - 1) & MASK32
         if old_use == 1:
             return ["release-helper"]
         return []
@@ -186,8 +222,9 @@ def release_helper(control):
     Returns the action list.
     """
     actions = ["dispose"]
-    old_weak = control.weak_count
-    control.weak_count = (control.weak_count - 1) & MASK32
+    # 0x5d3508a: mov 0xc(%rbx), %eax reads weak_count at 32-bit dword width.
+    old_weak = _dword(control.weak_count, "weak_count")
+    control.weak_count = (old_weak - 1) & MASK32
     if old_weak == 1:
         actions.append("destroy")
     return actions
@@ -253,7 +290,7 @@ def configure_host(name, opts, obj, caller_map,
     caller_map = dict(caller_map)
     if name == "" or name == default_name:
         return OK, "", {}, EMPTY_PATH
-    if obj is None:
+    if _is_null_qword(obj):
         status, out_name, caller_map = id_configure_helper(
             name, "", caller_map, default_name)
         return status, out_name, caller_map, NULL_OBJECT
@@ -268,17 +305,25 @@ def configure_host(name, opts, obj, caller_map,
         raise ValueError("obj carries undocumented keys")
     status, out_name, caller_map = id_configure_helper(
         name, obj["id"], caller_map, default_name)
-    if status != OK:
+    # 0x609e637: cmpb $0x0, (%rbx) checks the low Status code byte.
+    if _byte(status, "id-helper status") != OK:
         return status, out_name, caller_map, "id-helper error"
     if not name_gate(out_name, obj["name"], obj.get("nickname"),
                      obj.get("slot16_override")):
         return OK, out_name, caller_map, GATE_FAIL
     opts_copy = copy_config(opts)
     status, text = serialize(opts_copy)
-    if status != OK:
-        return status, out_name, caller_map, "serialize error"
+    # 0x609e80f..0x609e82b: serialize writes a stack temporary Status at
+    # 0x70(%rsp), frees its state buffer, tests %bpl, and on non-OK jumps
+    # directly to epilogue 0x609e93e -> 0x609ea03 without overwriting the
+    # caller's sret Status at (%rbx), which still holds kOk from 0x609e637.
+    if _byte(status, "serialize status") != OK:
+        return OK, out_name, caller_map, "serialize error"
     status, entries, _message = parse(text)
-    if status != OK:
-        return status, out_name, caller_map, "parse error"
+    # 0x609e896..0x609e8b2: parse writes a stack temporary Status at
+    # 0x60(%rsp), frees its state buffer, tests %bpl, and on non-OK jumps
+    # to 0x609e934 -> 0x609ea03 without overwriting (%rbx) (still kOk).
+    if _byte(status, "parse status") != OK:
+        return OK, out_name, caller_map, "parse error"
     merged, _inserted = merge_maps(caller_map, entries)
     return OK, out_name, merged, PROCEED

@@ -133,6 +133,29 @@ def test_timestamp_suffix():
     b = WriteBatch()
     rec, _path = b.append_record("put", 0, b"k", b"v", ts_size=1)
     check(rec[2:4] == b"k\x00", "1-byte timestamp suffix")
+    check(rec == b"\x01\x02k\x00\x01v",
+          "timestamped put leaves value unsuffixed")
+    # DeleteRange suffixes BOTH begin_key and end_key with ts_size NUL bytes
+    # (mid_deleterange 0x5fc1f2e..0x5fc1f86 builds 2-part SliceParts for both
+    # begin_key and end_key; inner_deleterange 0x5fc1bb4..0x5fc1cb3 encodes both).
+    b = WriteBatch()
+    rec, path = b.append_record("deleterange", 0, b"key", b"end", ts_size=4)
+    check(path == "inner", "timestamped deleterange path is inner")
+    check(rec == b"\x0f\x07key\x00\x00\x00\x00\x07end\x00\x00\x00\x00",
+          "timestamped deleterange suffixes both begin_key and end_key")
+    # Non-default CF + run_operation end-to-end check.
+    status, batch, _rec, path = run_operation(
+        "deleterange", Status(), CfResolve(ts_size=4, cf_id=2), b"a", b"z")
+    check(status.ok and path == "inner",
+          "timestamped deleterange pipeline returns OK via inner")
+    check(bytes(batch.rep[12:]) ==
+          b"\x0e\x02\x05a\x00\x00\x00\x00\x05z\x00\x00\x00\x00",
+          "timestamped deleterange CF record suffixes both keys")
+    # Merge keeps value unsuffixed (only key receives the timestamp suffix).
+    b = WriteBatch()
+    rec, _path = b.append_record("merge", 0, b"k", b"val", ts_size=2)
+    check(rec == b"\x02\x03k\x00\x00\x03val",
+          "timestamped merge leaves value unsuffixed")
 
 
 def test_status_layout():
@@ -198,6 +221,26 @@ def test_pipeline_success():
           b"\x01\x07key\x00\x00\x00\x00\x01v",
           "timestamped put record bytes")
     check(len(seen) == 1, "timestamped put still dispatches")
+
+    # Virtual slot 0xe0 writes its Status directly into sret out (%rbx)
+    # across all six impls (impl_put.txt 0x5e9447a..0x5e9447d et al.).
+    def failing_dispatch(db_object, batch, op):
+        return Status(code=5, subcode=2, message="io failure on " + op)
+
+    for op, value in (("put", b"v"), ("delete", None),
+                      ("singledelete", None), ("merge", b"v"),
+                      ("deleterange", b"end"), ("putentity", b"v")):
+        status, batch, rec, path = run_operation(
+            op, Status(), CfResolve(ts_size=0, cf_id=0),
+            b"key", value, dispatch=failing_dispatch)
+        check(not status.ok and status.code == 5 and status.subcode == 2
+              and status.message == "io failure on " + op,
+              "%s propagates non-OK Status returned by slot 0xe0 dispatch" % op)
+        check(status is rec, "%s returned status is dispatch status" % op)
+        check(batch is not None and batch.count == 1,
+              "%s failing dispatch still carries built batch" % op)
+        check(path == ("inner" if op == "putentity" else "tail"),
+              "%s failing dispatch keeps append path" % op)
 
 
 def test_pipeline_errors():
@@ -305,6 +348,13 @@ def test_native_width_fields():
         check(b.count == 0 and len(b.rep) == 12,
               "refused ts size leaves batch untouched")
     check(Status(code=65536).ok, "status code u16 zero is OK")
+    check(Status(code=0x0100).ok,
+          "status code low byte zero (cmpb $0x0) is OK even when high byte is nonzero")
+    out_hi, b_hi, _rec_hi, path_hi = run_operation(
+        "put", Status(code=0x0100, message="ignored"),
+        CfResolve(ts_size=0, cf_id=0), b"k", b"v")
+    check(out_hi.ok and b_hi is not None and b_hi.count == 1 and path_hi == "tail",
+          "wrapper cmpb $0x0 takes OK path when Status code low byte is zero")
     raw = Status(code=65536, subcode=(1 << 32) + 7).to_bytes(
         msg_ptr=(1 << 64) + 0x1234)
     check(struct.unpack_from("<H", raw, 0)[0] == 0,
@@ -447,6 +497,8 @@ def main():
     test_native_width_fields()
     test_deleted_modelled_fields_refused()
     test_respelled_modelled_fields_refused()
+    test_guard_strdup_nul_and_resolve_u16_code()
+    test_zero_pointer_qwords()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
@@ -487,9 +539,6 @@ def test_deleted_modelled_fields_refused():
     out, batch, _rec, _path = run_operation("put", g, r, b"k", b"v")
     check(out.ok and batch.count == 1, "unread messages stay unread")
 
-
-if __name__ == "__main__":
-    sys.exit(main())
 
 def test_respelled_modelled_fields_refused():
     # A str-subclass key hash-equal to a field name is not that
@@ -537,3 +586,76 @@ def test_respelled_modelled_fields_refused():
     out, batch, _rec, _path = run_operation("put", g, r, b"k", b"v")
     check(out.ok and batch.count == 1,
           "respelled messages stay unread")
+
+
+def test_guard_strdup_nul_and_resolve_u16_code():
+    # All six wrappers deep-copy non-null guard_status.message via 0x61cf610
+    # (strlen@plt + __strncpy_chk), truncating at the first NUL byte.
+    for op in ("put", "delete", "singledelete", "deleterange", "merge", "putentity"):
+        val = b"v" if op in ("put", "merge", "putentity", "deleterange") else None
+        out, batch, rec, path = run_operation(
+            op, Status(INVALID_ARGUMENT, 7, "guard err\x00hidden"),
+            CfResolve(), b"k", val)
+        check(out.code == INVALID_ARGUMENT and out.subcode == 7
+              and out.message == "guard err" and batch is None
+              and rec is None and path is None,
+              "%s wrapper 0x61cf610 truncates guard message at NUL" % op)
+    # All six middles load 16-bit (code_, subcode_) via movzwl and store
+    # mov %r8w/%r9w,(%rbx) on non-OK resolve status.
+    for op in ("put", "delete", "singledelete", "deleterange", "merge", "putentity"):
+        val = b"v" if op in ("put", "merge", "putentity", "deleterange") else None
+        out, batch, rec, path = run_operation(
+            op, Status(), CfResolve(code=0x0304, message="cf err"), b"k", val)
+        check(out.code == 0x0304 and out.message == "cf err"
+              and batch is None and rec is None and path is None,
+              "%s middle preserves full 16-bit resolve code word" % op)
+
+
+def test_zero_pointer_qwords():
+    for z in (0, 1 << 64):
+        # 0x5fc4dd5: null CF handle qword -> InvalidArgument for putentity
+        out, batch, rec, path = run_operation("putentity", Status(), z, b"k", b"v")
+        check(out.code == INVALID_ARGUMENT and out.message == NO_CF_HANDLE_MSG
+              and batch is None and rec is None and path is None,
+              "putentity treats zero resolve qword %r as null" % (z,))
+        # Other ops reject null resolve with the null-resolve ValueError
+        try:
+            run_operation("put", Status(), z, b"k", b"v")
+        except ValueError as exc:
+            check("resolve must be an exact CfResolve for put" in str(exc),
+                  "put refuses zero resolve qword %r" % (z,))
+        else:
+            check(False, "put refuses zero resolve qword %r" % (z,))
+        # Wrapper null Status::state_ message qword skips strdup
+        gs = Status(INVALID_ARGUMENT, 0, z)
+        check(gs.message is None, "Status normalizes zero message qword %r" % (z,))
+        gs.message = z
+        out2, _, _, _ = run_operation("put", gs, CfResolve(), b"k", b"v")
+        check(out2.code == INVALID_ARGUMENT and out2.message is None,
+              "wrapper treats mutated zero guard message qword %r as null" % (z,))
+        # Non-OK CfResolve null message qword
+        cf = CfResolve(code=INVALID_ARGUMENT, message=z)
+        check(cf.message is None, "CfResolve normalizes zero message qword %r" % (z,))
+        cf.message = z
+        out3, _, _, _ = run_operation("put", Status(), cf, b"k", b"v")
+        check(out3.code == INVALID_ARGUMENT and out3.message is None,
+              "middle treats mutated zero resolve message qword %r as null" % (z,))
+    # bool False must not alias null pointer qwords
+    for fn, lbl in (
+        (lambda: run_operation("putentity", Status(), False, b"k", b"v"),
+         "putentity refuses bool False resolve"),
+        (lambda: Status(INVALID_ARGUMENT, 0, False),
+         "Status refuses bool False message"),
+        (lambda: CfResolve(code=INVALID_ARGUMENT, message=False),
+         "CfResolve refuses bool False message"),
+    ):
+        try:
+            fn()
+        except ValueError:
+            check(True, lbl)
+        else:
+            check(False, lbl)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

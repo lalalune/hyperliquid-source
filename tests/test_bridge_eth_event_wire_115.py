@@ -198,5 +198,40 @@ class ExpectExactTests(_ut.TestCase):
         with self.assertRaisesRegex(Exception, "checked fact"):
             expect(None, False, "checked fact")
 
+class ImageOffsetGuard(unittest.TestCase):
+    def test_offset_requires_exact_int_va(self):
+        img = object.__new__(wire.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16, "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        self.assertEqual(img.offset(0x100F), 15)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+
+
+
+class Surrogate1045Test(unittest.TestCase):
+    def test_refuses_malformed_input_1045(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(wire.EvidenceError, "load_image"):
+            wire.load_image(wire.pathlib.Path('\ud800'))
+        with self.assertRaisesRegex(wire.EvidenceError, "load_image"):
+            wire.load_image('')
+        with self.assertRaisesRegex(wire.EvidenceError, "load_image"):
+            wire.load_image(wire.BINARY, expected='\ud800')
+        with self.assertRaisesRegex(wire.EvidenceError, "main"):
+            wire.main(['\ud800'])
+        with self.assertRaisesRegex(wire.EvidenceError, "main"):
+            wire.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(wire.EvidenceError, "main"):
+            wire.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            wire.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaisesRegex(wire.EvidenceError, "mismatch"):
+            wire.load_image(wire.BINARY, "0" * 64)
 if __name__ == '__main__':
     unittest.main()

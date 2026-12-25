@@ -20,7 +20,7 @@ pub struct Selection<'a> {
 pub fn pair_indices(filter: Selection<'_>) -> Vec<usize> {
     let end = filter.end;
     let mut matching =
-        (filter.start..end).filter(|&index| filter.meta.pairs[index][1] == *filter.key);
+        (filter.start..end).filter(|&index| filter.meta.spot(index)[1] == *filter.key);
     let Some(first) = matching.next() else {
         return Vec::new();
     };

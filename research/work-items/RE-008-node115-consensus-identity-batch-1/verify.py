@@ -21,7 +21,7 @@ def build(path):
     source = path / old.SOURCE
     source.parent.mkdir(parents=True)
     shutil.copyfile(BASE / "write.rs", source)
-    subprocess.run(BUILD, cwd=path, check=True)
+    subprocess.run(BUILD[:len(old.FLAGS)] + [old.REMAP] + BUILD[len(old.FLAGS):], cwd=path, check=True)
     results = [sha((path / "writers.bc").read_bytes())]
     for mode in ("baseline", "scheduled"):
         subprocess.run([sys.executable, "-B", HERE / "compile.py", mode], cwd=path, check=True)

@@ -1,0 +1,17 @@
+$ ./build.sh OUT
+OUT/release/deps
+[exit 0]
+$ python3 match.py --object OUT/release/deps
+object drop_in_place::<openssl::ssl::error::Error>: 38 B, equals rebuilt.bin and named relocations: True
+drop_in_place::<openssl::ssl::error::Error> 0x230aea0..0x230aec6: 38 B, raw equal 30, masked 8, unmasked equal True, relocations bound 2/2
+match.json reproduces: True
+[exit 0]
+$ python3 match.py --verify
+drop_in_place::<openssl::ssl::error::Error> 0x230aea0..0x230aec6: 38 B, raw equal 30, masked 8, unmasked equal True, relocations bound 2/2
+match.json reproduces: True
+[exit 0]
+$ python3 controls.py SCRATCH
+control unmodified: 0x230aea0 [38]/1
+control no-io-error-vtable: 0x230aea0 [42]/0
+control no-second-ssl-error-user: 0x230aea0 []/0
+[exit 0]

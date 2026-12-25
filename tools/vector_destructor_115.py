@@ -48,8 +48,17 @@ MASK64 = (1 << 64) - 1
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
     if type(value) is not int:
-        raise ValueError("%s is not a qword: %r" % (name, value))
+        raise ValueError("%s is not a qword" % name)
     return value & MASK64
+
+
+def _is_null_qword(value):
+    """Null test for the node pointer qwords (list heads, +0x18
+    child, +0x10 next): `test %rbp,%rbp` at 0x5d5e2b0/0x5d5e317 on
+    the heads, `test %r14,%r14` at 0x5d5e303/0x5d5e36a on +0x10,
+    and `test %rdi,%rdi` at 0x5d4cfd0 on the +0x18 child.
+    """
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 STRINGS_BEFORE_TREES = (0x3B8, 0x398, 0x368)
@@ -84,14 +93,14 @@ class StringField:
 
     def __init__(self, kind, capacity=0):
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         self.kind = kind
         self.capacity = capacity
 
     def delete_size(self):
         kind = _field(self, "kind")
         if type(kind) is not str or kind not in ("inline", "heap"):
-            raise ValueError("bad string kind %r" % (kind,))
+            raise ValueError("bad string kind")
         if kind != "heap":
             return None
         return (_qword("capacity", _field(self, "capacity")) + 1) & MASK64
@@ -110,7 +119,7 @@ class Node:
 
 def _check_string(field, seen_strings):
     if type(field) is not StringField:
-        raise ValueError("bad string field %r" % (field,))
+        raise ValueError("bad string field")
     field.delete_size()
     if _field(field, "kind") == "heap":
         # One heap field object is one owned buffer at one
@@ -125,20 +134,33 @@ def _check_string(field, seen_strings):
 
 
 def _check_list(head, seen, seen_strings):
-    node = head
-    while node is not None:
+    # Explicit stack instead of recursion on the child chain:
+    # a child chain a few hundred nodes deep died with
+    # RecursionError during validation, before any delete was
+    # modelled, while the host walk has no such depth bound.
+    # (node, expanded): an unexpanded node is validated and
+    # queues its string checks under its child chain, then
+    # moves to the next sibling, exactly as the recursive
+    # form ordered them.
+    stack = [(head, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if _is_null_qword(node):
+            continue
+        if expanded:
+            _check_string(_field(node, "str_b"), seen_strings)
+            _check_string(_field(node, "str_a"), seen_strings)
+            stack.append((_field(node, "next"), False))
+            continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r"
-                             % (_field(node, "label"),))
+            raise ValueError("cyclic tree at node")
         if type(_field(node, "label")) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
-        _check_list(_field(node, "child"), seen, seen_strings)
-        _check_string(_field(node, "str_b"), seen_strings)
-        _check_string(_field(node, "str_a"), seen_strings)
-        node = _field(node, "next")
+        stack.append((node, True))
+        stack.append((_field(node, "child"), False))
 
 
 def _check_element(element, seen, seen_strings):
@@ -161,23 +183,36 @@ def _check_element(element, seen, seen_strings):
 
 
 def _destroy_list(head, deletes, seen):
-    node = head
-    while node is not None:
+    # Explicit stack instead of recursion on the child chain,
+    # for the same reason as _check_list: a deep child chain
+    # raised RecursionError part-way through the deletes.
+    # (node, expanded) keeps child subtree, strings, node,
+    # next sibling order at any depth.
+    stack = [(head, False)]
+    while stack:
+        node, expanded = stack.pop()
+        if _is_null_qword(node):
+            continue
+        if expanded:
+            size = _field(node, "str_b").delete_size()
+            if size is not None:
+                deletes.append(
+                    ("delete-string-B", _field(node, "label"), size))
+            size = _field(node, "str_a").delete_size()
+            if size is not None:
+                deletes.append(
+                    ("delete-string-A", _field(node, "label"), size))
+            deletes.append(
+                ("delete-node", _field(node, "label"), NODE_SIZE))
+            stack.append((_field(node, "next"), False))
+            continue
         if type(node) is not Node:
             raise ValueError("dangling node reference")
         if id(node) in seen:
-            raise ValueError("cyclic tree at node %r"
-                             % (_field(node, "label"),))
+            raise ValueError("cyclic tree at node")
         seen.add(id(node))
-        _destroy_list(_field(node, "child"), deletes, seen)
-        size = _field(node, "str_b").delete_size()
-        if size is not None:
-            deletes.append(("delete-string-B", _field(node, "label"), size))
-        size = _field(node, "str_a").delete_size()
-        if size is not None:
-            deletes.append(("delete-string-A", _field(node, "label"), size))
-        deletes.append(("delete-node", _field(node, "label"), NODE_SIZE))
-        node = _field(node, "next")
+        stack.append((node, True))
+        stack.append((_field(node, "child"), False))
 
 
 def _destroy_element(element, deletes, seen):

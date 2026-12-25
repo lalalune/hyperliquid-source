@@ -1,0 +1,116 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-abci-vtg-drop-4df9000",
+   "component": "abci",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "Slot 32 VoteGlobalAction key destructor (0x4df9000)",
+   "start": 81760256,
+   "end": 81761106,
+   "target_body_sha256": "336144eeac88d19faf3928fc1e6e7e45e7b35c6e4aaca97999fbea9f89ffb2e5",
+   "source_kind": "Rust 1.95.0 ThinLTO vote ordering model and consuming iterator steps",
+   "boundary_basis": "Complete ELF FDE and STT_FUNC, slot 32 descriptor, branch targets and unwind",
+   "source": {
+    "path": "research/work-items/RE-009-abci-vtg-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 850,
+    "body_sha256": "772fbce07f5af9d10d3eae00de1fa44e7d506d0a117e53ce879126f85a5c90b8"
+   },
+   "evidence": "research/work-items/RE-009-abci-vtg-drop/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-abci-vtg-drop/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-abci-oh-row-4e1a9b0",
+   "component": "abci",
+   "target": "node115",
+   "label": "ABCI OH row visitor for Time and nested vector (0x4e1a9b0)",
+   "start": 81897904,
+   "end": 81898252,
+   "target_body_sha256": "9e555e46bcc58c5e1509803b92c8aec74a9674dac34eb2710fa82d148ba5c84e",
+   "source_kind": "Rust 1.95.0 ThinLTO two-child row with singleton payload wrapper",
+   "boundary_basis": "Full ELF FDE and STT_FUNC, descriptor 0x64b0310 and unwind records",
+   "source": {
+    "path": "research/work-items/RE-009-abci-oh-row/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 348,
+    "body_sha256": "c010d9e5f8eaa51a3ef58faa8dfb3b78c644d582b0c716d24ba99800e9ec2a9f"
+   },
+   "evidence": "research/work-items/RE-009-abci-oh-row/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-abci-oh-row/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-abci-zip-bridge-5b37320",
+   "component": "abci",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "label": "Rayon 1.10.0 zip bridge for 59 ABCI root slots (0x5b37320)",
+   "start": 95646496,
+   "end": 95647211,
+   "target_body_sha256": "dcd8fd30dee61469892c9699080d8b4886d5481468c8140030fb11069d686d86",
+   "source_kind": "Rust 1.95.0 ThinLTO vendored Rayon zip of mutable slice and owned array",
+   "boundary_basis": "Full ELF FDE and STT_FUNC, callback 0x57c3b30 and both split panic locations",
+   "source": {
+    "path": "research/work-items/RE-009-abci-zip-bridge/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 715,
+    "body_sha256": "0f9d86f2187f8396f1aceac2bb9cabb6a85f74625a1c50c5c95ad02b1796f34d"
+   },
+   "evidence": "research/work-items/RE-009-abci-zip-bridge/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-abci-zip-bridge/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-abci-txenv-41f8060",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "label": "alloy_consensus EthereumTxEnvelope<TxEip4844> as Clone::clone (0x41f8060)",
+   "start": 69173344,
+   "end": 69177782,
+   "target_body_sha256": "9050f6d5aeed64870f31601bf2367404c756f0a1077e36312cef209d4bdd8953",
+   "source_kind": "alloy-consensus 2.1.1 (MIT OR Apache-2.0) compiled with Rust 1.95.0",
+   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+   "source": {
+    "path": "research/work-items/RE-009-abci-tx-envelope-clone/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 4438,
+    "body_sha256": "65a40c0876466d6c08b673ff788d76d9211b2c59c1320b4446270ccc533e3f1c"
+   },
+   "evidence": "research/work-items/RE-009-abci-tx-envelope-clone/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-abci-tx-envelope-clone/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

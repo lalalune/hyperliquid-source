@@ -1,0 +1,17 @@
+[package]
+name = "fam_a_decode_bin"
+version = "0.0.0"
+edition = "2021"
+
+[features]
+default = ["json", "book", "second", "ballast"]
+rmp = ["fam_a_decode/rmp"]
+json = ["fam_a_decode/json"]
+second = ["fam_a_decode/second"]
+ballast = ["fam_a_decode/ballast"]
+book = ["fam_a_decode/book"]
+
+[dependencies]
+fam_a_decode = { path = "../l", default-features = false }
+rmp-serde = "=1.3.0"
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }

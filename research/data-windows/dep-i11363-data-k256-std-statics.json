@@ -1,0 +1,119 @@
+{
+ "schema_version": 1,
+ "windows": [],
+ "data_windows": [
+  {
+   "id": "node115-data-k256-gen-lookup-table-64f3cd8",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": ".data k256::arithmetic::mul::GEN_LOOKUP_TABLE (0x64f3cd8, 31704 B)",
+   "section": ".data",
+   "address": 105856216,
+   "size": 31704,
+   "target_body_sha256": "0609d7118389f2086afa1ea564d1baaebdf2d68f58e9502036b14721d157e772",
+   "source": {
+    "path": "research/work-items/RE-002-i11363-data-k256-std-statics/compiled.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 31704,
+    "body_sha256": "0609d7118389f2086afa1ea564d1baaebdf2d68f58e9502036b14721d157e772"
+   },
+   "source_kind": "Rust 1.95.0 ThinLTO compiled k256 0.13.3 .data static (once_cell::sync::Lazy<LookupTable<ProjectivePoint>>)",
+   "boundary_basis": "Complete 31,704-byte k256::arithmetic::mul::GEN_LOOKUP_TABLE static in .data; its sole R_X86_64_RELATIVE slot at +31696 points to registered k256::arithmetic::mul::precompute_gen_lookup_table (0x2f265e0)",
+   "evidence": "research/work-items/RE-002-i11363-data-k256-std-statics/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11363-data-k256-std-statics/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-data-std-first-panic-64fe400",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": ".data std::panicking::default_hook::FIRST_PANIC (0x64fe400, 1 B)",
+   "section": ".data",
+   "address": 105899008,
+   "size": 1,
+   "target_body_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+   "source": {
+    "path": "research/work-items/RE-002-i11363-data-k256-std-statics/compiled.bin",
+    "encoding": "binary",
+    "offset": 31704,
+    "length": 1,
+    "body_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a"
+   },
+   "source_kind": "published Rust 1.95.0 libstd .data static (std::panicking::default_hook::FIRST_PANIC, AtomicBool=true)",
+   "boundary_basis": "Complete 1-byte AtomicBool static in .data, paired via RE-002-node115-data-objects equal-ranges and compiled libstd symbol",
+   "evidence": "research/work-items/RE-002-i11363-data-k256-std-statics/records.json"
+  },
+  {
+   "id": "node115-data-std-stdout-64fe408",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": ".data std::io::stdio::STDOUT (0x64fe408, 64 B)",
+   "section": ".data",
+   "address": 105899016,
+   "size": 64,
+   "target_body_sha256": "50a483646a59ecbfb1428d718db586c557c40516f2383c33a05902b238818c53",
+   "source": {
+    "path": "research/work-items/RE-002-i11363-data-k256-std-statics/compiled.bin",
+    "encoding": "binary",
+    "offset": 31705,
+    "length": 64,
+    "body_sha256": "50a483646a59ecbfb1428d718db586c557c40516f2383c33a05902b238818c53"
+   },
+   "source_kind": "published Rust 1.95.0 libstd .data static (std::io::stdio::STDOUT)",
+   "boundary_basis": "Complete 64-byte std::io::stdio::STDOUT static in .data, paired via RE-002-node115-data-objects equal-ranges and compiled libstd symbol",
+   "evidence": "research/work-items/RE-002-i11363-data-k256-std-statics/records.json"
+  },
+  {
+   "id": "node115-data-std-gimli-mappings-cache-64fe450",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": ".data std::backtrace_rs::symbolize::gimli::Cache::with_global::MAPPINGS_CACHE (0x64fe450, 2368 B)",
+   "section": ".data",
+   "address": 105899088,
+   "size": 2368,
+   "target_body_sha256": "6fbdc8bf4b03445f48728977b6f09dbd075e2c9e6066dc76ed85819a28ac3c8d",
+   "source": {
+    "path": "research/work-items/RE-002-i11363-data-k256-std-statics/compiled.bin",
+    "encoding": "binary",
+    "offset": 31769,
+    "length": 2368,
+    "body_sha256": "6fbdc8bf4b03445f48728977b6f09dbd075e2c9e6066dc76ed85819a28ac3c8d"
+   },
+   "source_kind": "published Rust 1.95.0 libstd .data static (gimli MAPPINGS_CACHE)",
+   "boundary_basis": "Complete 2,368-byte std::backtrace_rs::symbolize::gimli::Cache::with_global::MAPPINGS_CACHE static in .data, paired via RE-002-node115-data-objects equal-ranges and compiled libstd symbol",
+   "evidence": "research/work-items/RE-002-i11363-data-k256-std-statics/records.json"
+  },
+  {
+   "id": "node115-data-std-rt-cleanup-64fed90",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "label": ".data std::rt::cleanup::CLEANUP (0x64fed90, 4 B)",
+   "section": ".data",
+   "address": 105901456,
+   "size": 4,
+   "target_body_sha256": "9d9f290527a6be626a8f5985b26e19b237b44872b03631811df4416fc1713178",
+   "source": {
+    "path": "research/work-items/RE-002-i11363-data-k256-std-statics/compiled.bin",
+    "encoding": "binary",
+    "offset": 34137,
+    "length": 4,
+    "body_sha256": "9d9f290527a6be626a8f5985b26e19b237b44872b03631811df4416fc1713178"
+   },
+   "source_kind": "published Rust 1.95.0 libstd .data static (std::rt::cleanup::CLEANUP)",
+   "boundary_basis": "Complete 4-byte std::rt::cleanup::CLEANUP static in .data, paired via RE-002-node115-data-objects equal-ranges and compiled libstd symbol",
+   "evidence": "research/work-items/RE-002-i11363-data-k256-std-statics/records.json"
+  }
+ ]
+}

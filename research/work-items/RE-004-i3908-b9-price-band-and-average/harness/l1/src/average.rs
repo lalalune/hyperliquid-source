@@ -74,7 +74,7 @@ const MIN_WINDOW: f64 = 10.0;
 /// Target `0x4525f90` (497 B).
 #[inline(never)]
 pub fn update_4525f90(average: &mut Average, now: &Time, px: u64, asset: usize, meta: &PerpMeta) {
-    let scale = usize::from(6 - meta.info(asset).sz_decimals);
+    let scale = usize::from(meta.px_decimals(asset));
     let px = px as f64 / POW10[scale];
     let dt = match &average.last {
         Some(last) => {

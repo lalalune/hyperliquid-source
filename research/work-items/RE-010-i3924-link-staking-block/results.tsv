@@ -1,0 +1,151 @@
+# caller peer finalize stake before status diagnostic after ordered_upserts
+3	5	1	-	-	16f	Trading user must request before staking user	-	-
+3	5	0	-	-	16f	Staking user has no staked HYPE	-	-
+3	5	0	5,0	-	1a2	-	3,0,5	3,0,5
+3	5	0	1,7;5,18446744073709551615;8,0	-	1a2	-	3,0,5	3,0,5
+3	5	0	1,1;4,7;8,2	-	16f	Staking user has no staked HYPE	-	-
+5	3	1	-	-	16f	Trading user must request before staking user	-	-
+5	3	0	-	-	16f	Staking user has no staked HYPE	-	-
+5	3	0	3,0	-	1a2	-	5,0,3	5,0,3
+5	3	0	1,7;3,18446744073709551615;8,0	-	1a2	-	5,0,3	5,0,3
+5	3	0	1,1;4,7;8,2	-	16f	Staking user has no staked HYPE	-	-
+3	3	1	-	-	16f	Trading user must request before staking user	-	-
+3	3	0	-	-	16f	Staking user has no staked HYPE	-	-
+3	3	0	3,0	-	16f	Cannot link a staking user to itself	-	-
+3	3	0	1,7;3,18446744073709551615;8,0	-	16f	Cannot link a staking user to itself	-	-
+3	3	0	1,1;4,7;8,2	-	16f	Staking user has no staked HYPE	-	-
+3	5	1	-	5,0,3	1a2	-	3,2,5;5,1,3	5,1,3;3,2,5
+3	5	0	-	5,0,3	16f	Staking user has no staked HYPE	5,0,3	-
+3	5	0	5,0	5,0,3	1a2	-	3,0,5;5,0,3	3,0,5
+3	5	0	1,7;5,18446744073709551615;8,0	5,0,3	1a2	-	3,0,5;5,0,3	3,0,5
+3	5	0	1,1;4,7;8,2	5,0,3	16f	Staking user has no staked HYPE	5,0,3	-
+5	3	1	-	5,0,3	16f	Trading user must request before staking user	5,0,3	-
+5	3	0	-	5,0,3	16f	Staking user has no staked HYPE	5,0,3	-
+5	3	0	3,0	5,0,3	1a2	-	5,0,3	5,0,3
+5	3	0	1,7;3,18446744073709551615;8,0	5,0,3	1a2	-	5,0,3	5,0,3
+5	3	0	1,1;4,7;8,2	5,0,3	16f	Staking user has no staked HYPE	5,0,3	-
+3	3	1	-	5,0,3	16f	Trading user must request before staking user	5,0,3	-
+3	3	0	-	5,0,3	16f	Staking user has no staked HYPE	5,0,3	-
+3	3	0	3,0	5,0,3	16f	Cannot link a staking user to itself	5,0,3	-
+3	3	0	1,7;3,18446744073709551615;8,0	5,0,3	16f	Cannot link a staking user to itself	5,0,3	-
+3	3	0	1,1;4,7;8,2	5,0,3	16f	Staking user has no staked HYPE	5,0,3	-
+3	5	1	-	3,0,5	16f	Trading user must request before staking user	3,0,5	-
+3	5	0	-	3,0,5	16f	Staking user has no staked HYPE	3,0,5	-
+3	5	0	5,0	3,0,5	1a2	-	3,0,5	3,0,5
+3	5	0	1,7;5,18446744073709551615;8,0	3,0,5	1a2	-	3,0,5	3,0,5
+3	5	0	1,1;4,7;8,2	3,0,5	16f	Staking user has no staked HYPE	3,0,5	-
+5	3	1	-	3,0,5	1a2	-	3,1,5;5,2,3	3,1,5;5,2,3
+5	3	0	-	3,0,5	16f	Staking user has no staked HYPE	3,0,5	-
+5	3	0	3,0	3,0,5	1a2	-	3,0,5;5,0,3	5,0,3
+5	3	0	1,7;3,18446744073709551615;8,0	3,0,5	1a2	-	3,0,5;5,0,3	5,0,3
+5	3	0	1,1;4,7;8,2	3,0,5	16f	Staking user has no staked HYPE	3,0,5	-
+3	3	1	-	3,0,5	16f	Trading user must request before staking user	3,0,5	-
+3	3	0	-	3,0,5	16f	Staking user has no staked HYPE	3,0,5	-
+3	3	0	3,0	3,0,5	16f	Cannot link a staking user to itself	3,0,5	-
+3	3	0	1,7;3,18446744073709551615;8,0	3,0,5	16f	Cannot link a staking user to itself	3,0,5	-
+3	3	0	1,1;4,7;8,2	3,0,5	16f	Staking user has no staked HYPE	3,0,5	-
+3	5	1	-	3,0,9;5,0,3	1a2	-	3,2,5;5,1,3	5,1,3;3,2,5
+3	5	0	-	3,0,9;5,0,3	16f	Staking user has no staked HYPE	3,0,9;5,0,3	-
+3	5	0	5,0	3,0,9;5,0,3	1a2	-	3,0,5;5,0,3	3,0,5
+3	5	0	1,7;5,18446744073709551615;8,0	3,0,9;5,0,3	1a2	-	3,0,5;5,0,3	3,0,5
+3	5	0	1,1;4,7;8,2	3,0,9;5,0,3	16f	Staking user has no staked HYPE	3,0,9;5,0,3	-
+5	3	1	-	3,0,9;5,0,3	16f	Trading user must request before staking user	3,0,9;5,0,3	-
+5	3	0	-	3,0,9;5,0,3	16f	Staking user has no staked HYPE	3,0,9;5,0,3	-
+5	3	0	3,0	3,0,9;5,0,3	1a2	-	3,0,9;5,0,3	5,0,3
+5	3	0	1,7;3,18446744073709551615;8,0	3,0,9;5,0,3	1a2	-	3,0,9;5,0,3	5,0,3
+5	3	0	1,1;4,7;8,2	3,0,9;5,0,3	16f	Staking user has no staked HYPE	3,0,9;5,0,3	-
+3	3	1	-	3,0,9;5,0,3	16f	Trading user must request before staking user	3,0,9;5,0,3	-
+3	3	0	-	3,0,9;5,0,3	16f	Staking user has no staked HYPE	3,0,9;5,0,3	-
+3	3	0	3,0	3,0,9;5,0,3	16f	Cannot link a staking user to itself	3,0,9;5,0,3	-
+3	3	0	1,7;3,18446744073709551615;8,0	3,0,9;5,0,3	16f	Cannot link a staking user to itself	3,0,9;5,0,3	-
+3	3	0	1,1;4,7;8,2	3,0,9;5,0,3	16f	Staking user has no staked HYPE	3,0,9;5,0,3	-
+3	5	1	-	3,1,9;9,2,3	16f	Trading user must request before staking user	3,1,9;9,2,3	-
+3	5	0	-	3,1,9;9,2,3	16f	Staking user has no staked HYPE	3,1,9;9,2,3	-
+3	5	0	5,0	3,1,9;9,2,3	16f	Trading user already has a link established	3,1,9;9,2,3	-
+3	5	0	1,7;5,18446744073709551615;8,0	3,1,9;9,2,3	16f	Trading user already has a link established	3,1,9;9,2,3	-
+3	5	0	1,1;4,7;8,2	3,1,9;9,2,3	16f	Staking user has no staked HYPE	3,1,9;9,2,3	-
+5	3	1	-	3,1,9;9,2,3	16f	Trading user must request before staking user	3,1,9;9,2,3	-
+5	3	0	-	3,1,9;9,2,3	16f	Staking user has no staked HYPE	3,1,9;9,2,3	-
+5	3	0	3,0	3,1,9;9,2,3	16f	Staking user already has a link established	3,1,9;9,2,3	-
+5	3	0	1,7;3,18446744073709551615;8,0	3,1,9;9,2,3	16f	Staking user already has a link established	3,1,9;9,2,3	-
+5	3	0	1,1;4,7;8,2	3,1,9;9,2,3	16f	Staking user has no staked HYPE	3,1,9;9,2,3	-
+3	3	1	-	3,1,9;9,2,3	16f	Trading user must request before staking user	3,1,9;9,2,3	-
+3	3	0	-	3,1,9;9,2,3	16f	Staking user has no staked HYPE	3,1,9;9,2,3	-
+3	3	0	3,0	3,1,9;9,2,3	16f	Cannot link a staking user to itself	3,1,9;9,2,3	-
+3	3	0	1,7;3,18446744073709551615;8,0	3,1,9;9,2,3	16f	Cannot link a staking user to itself	3,1,9;9,2,3	-
+3	3	0	1,1;4,7;8,2	3,1,9;9,2,3	16f	Staking user has no staked HYPE	3,1,9;9,2,3	-
+3	5	1	-	3,2,9;5,0,3;9,1,3	16f	Staking user already has a link established	3,2,9;5,0,3;9,1,3	-
+3	5	0	-	3,2,9;5,0,3;9,1,3	16f	Staking user has no staked HYPE	3,2,9;5,0,3;9,1,3	-
+3	5	0	5,0	3,2,9;5,0,3;9,1,3	16f	Trading user already has a link established	3,2,9;5,0,3;9,1,3	-
+3	5	0	1,7;5,18446744073709551615;8,0	3,2,9;5,0,3;9,1,3	16f	Trading user already has a link established	3,2,9;5,0,3;9,1,3	-
+3	5	0	1,1;4,7;8,2	3,2,9;5,0,3;9,1,3	16f	Staking user has no staked HYPE	3,2,9;5,0,3;9,1,3	-
+5	3	1	-	3,2,9;5,0,3;9,1,3	16f	Trading user must request before staking user	3,2,9;5,0,3;9,1,3	-
+5	3	0	-	3,2,9;5,0,3;9,1,3	16f	Staking user has no staked HYPE	3,2,9;5,0,3;9,1,3	-
+5	3	0	3,0	3,2,9;5,0,3;9,1,3	16f	Staking user already has a link established	3,2,9;5,0,3;9,1,3	-
+5	3	0	1,7;3,18446744073709551615;8,0	3,2,9;5,0,3;9,1,3	16f	Staking user already has a link established	3,2,9;5,0,3;9,1,3	-
+5	3	0	1,1;4,7;8,2	3,2,9;5,0,3;9,1,3	16f	Staking user has no staked HYPE	3,2,9;5,0,3;9,1,3	-
+3	3	1	-	3,2,9;5,0,3;9,1,3	16f	Trading user must request before staking user	3,2,9;5,0,3;9,1,3	-
+3	3	0	-	3,2,9;5,0,3;9,1,3	16f	Staking user has no staked HYPE	3,2,9;5,0,3;9,1,3	-
+3	3	0	3,0	3,2,9;5,0,3;9,1,3	16f	Cannot link a staking user to itself	3,2,9;5,0,3;9,1,3	-
+3	3	0	1,7;3,18446744073709551615;8,0	3,2,9;5,0,3;9,1,3	16f	Cannot link a staking user to itself	3,2,9;5,0,3;9,1,3	-
+3	3	0	1,1;4,7;8,2	3,2,9;5,0,3;9,1,3	16f	Staking user has no staked HYPE	3,2,9;5,0,3;9,1,3	-
+3	5	1	-	3,1,5;5,2,3	16f	Trading user must request before staking user	3,1,5;5,2,3	-
+3	5	0	-	3,1,5;5,2,3	16f	Staking user has no staked HYPE	3,1,5;5,2,3	-
+3	5	0	5,0	3,1,5;5,2,3	16f	Trading user already has a link established	3,1,5;5,2,3	-
+3	5	0	1,7;5,18446744073709551615;8,0	3,1,5;5,2,3	16f	Trading user already has a link established	3,1,5;5,2,3	-
+3	5	0	1,1;4,7;8,2	3,1,5;5,2,3	16f	Staking user has no staked HYPE	3,1,5;5,2,3	-
+5	3	1	-	3,1,5;5,2,3	16f	Trading user must request before staking user	3,1,5;5,2,3	-
+5	3	0	-	3,1,5;5,2,3	16f	Staking user has no staked HYPE	3,1,5;5,2,3	-
+5	3	0	3,0	3,1,5;5,2,3	16f	Trading user already has a link established	3,1,5;5,2,3	-
+5	3	0	1,7;3,18446744073709551615;8,0	3,1,5;5,2,3	16f	Trading user already has a link established	3,1,5;5,2,3	-
+5	3	0	1,1;4,7;8,2	3,1,5;5,2,3	16f	Staking user has no staked HYPE	3,1,5;5,2,3	-
+3	3	1	-	3,1,5;5,2,3	16f	Trading user must request before staking user	3,1,5;5,2,3	-
+3	3	0	-	3,1,5;5,2,3	16f	Staking user has no staked HYPE	3,1,5;5,2,3	-
+3	3	0	3,0	3,1,5;5,2,3	16f	Cannot link a staking user to itself	3,1,5;5,2,3	-
+3	3	0	1,7;3,18446744073709551615;8,0	3,1,5;5,2,3	16f	Cannot link a staking user to itself	3,1,5;5,2,3	-
+3	3	0	1,1;4,7;8,2	3,1,5;5,2,3	16f	Staking user has no staked HYPE	3,1,5;5,2,3	-
+3	5	1	-	3,2,5;5,1,3	16f	Trading user must request before staking user	3,2,5;5,1,3	-
+3	5	0	-	3,2,5;5,1,3	16f	Staking user has no staked HYPE	3,2,5;5,1,3	-
+3	5	0	5,0	3,2,5;5,1,3	16f	Trading user already has a link established	3,2,5;5,1,3	-
+3	5	0	1,7;5,18446744073709551615;8,0	3,2,5;5,1,3	16f	Trading user already has a link established	3,2,5;5,1,3	-
+3	5	0	1,1;4,7;8,2	3,2,5;5,1,3	16f	Staking user has no staked HYPE	3,2,5;5,1,3	-
+5	3	1	-	3,2,5;5,1,3	16f	Trading user must request before staking user	3,2,5;5,1,3	-
+5	3	0	-	3,2,5;5,1,3	16f	Staking user has no staked HYPE	3,2,5;5,1,3	-
+5	3	0	3,0	3,2,5;5,1,3	16f	Trading user already has a link established	3,2,5;5,1,3	-
+5	3	0	1,7;3,18446744073709551615;8,0	3,2,5;5,1,3	16f	Trading user already has a link established	3,2,5;5,1,3	-
+5	3	0	1,1;4,7;8,2	3,2,5;5,1,3	16f	Staking user has no staked HYPE	3,2,5;5,1,3	-
+3	3	1	-	3,2,5;5,1,3	16f	Trading user must request before staking user	3,2,5;5,1,3	-
+3	3	0	-	3,2,5;5,1,3	16f	Staking user has no staked HYPE	3,2,5;5,1,3	-
+3	3	0	3,0	3,2,5;5,1,3	16f	Cannot link a staking user to itself	3,2,5;5,1,3	-
+3	3	0	1,7;3,18446744073709551615;8,0	3,2,5;5,1,3	16f	Cannot link a staking user to itself	3,2,5;5,1,3	-
+3	3	0	1,1;4,7;8,2	3,2,5;5,1,3	16f	Staking user has no staked HYPE	3,2,5;5,1,3	-
+3	5	1	-	1,0,9;4,0,9;7,0,9;8,0,9	16f	Trading user must request before staking user	1,0,9;4,0,9;7,0,9;8,0,9	-
+3	5	0	-	1,0,9;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;4,0,9;7,0,9;8,0,9	-
+3	5	0	5,0	1,0,9;4,0,9;7,0,9;8,0,9	1a2	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	3,0,5
+3	5	0	1,7;5,18446744073709551615;8,0	1,0,9;4,0,9;7,0,9;8,0,9	1a2	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	3,0,5
+3	5	0	1,1;4,7;8,2	1,0,9;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;4,0,9;7,0,9;8,0,9	-
+5	3	1	-	1,0,9;4,0,9;7,0,9;8,0,9	16f	Trading user must request before staking user	1,0,9;4,0,9;7,0,9;8,0,9	-
+5	3	0	-	1,0,9;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;4,0,9;7,0,9;8,0,9	-
+5	3	0	3,0	1,0,9;4,0,9;7,0,9;8,0,9	1a2	-	1,0,9;4,0,9;5,0,3;7,0,9;8,0,9	5,0,3
+5	3	0	1,7;3,18446744073709551615;8,0	1,0,9;4,0,9;7,0,9;8,0,9	1a2	-	1,0,9;4,0,9;5,0,3;7,0,9;8,0,9	5,0,3
+5	3	0	1,1;4,7;8,2	1,0,9;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;4,0,9;7,0,9;8,0,9	-
+3	3	1	-	1,0,9;4,0,9;7,0,9;8,0,9	16f	Trading user must request before staking user	1,0,9;4,0,9;7,0,9;8,0,9	-
+3	3	0	-	1,0,9;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;4,0,9;7,0,9;8,0,9	-
+3	3	0	3,0	1,0,9;4,0,9;7,0,9;8,0,9	16f	Cannot link a staking user to itself	1,0,9;4,0,9;7,0,9;8,0,9	-
+3	3	0	1,7;3,18446744073709551615;8,0	1,0,9;4,0,9;7,0,9;8,0,9	16f	Cannot link a staking user to itself	1,0,9;4,0,9;7,0,9;8,0,9	-
+3	3	0	1,1;4,7;8,2	1,0,9;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;4,0,9;7,0,9;8,0,9	-
+3	5	1	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Trading user must request before staking user	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-
+3	5	0	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-
+3	5	0	5,0	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	1a2	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	3,0,5
+3	5	0	1,7;5,18446744073709551615;8,0	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	1a2	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	3,0,5
+3	5	0	1,1;4,7;8,2	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-
+5	3	1	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	1a2	-	1,0,9;3,1,5;4,0,9;5,2,3;7,0,9;8,0,9	3,1,5;5,2,3
+5	3	0	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-
+5	3	0	3,0	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	1a2	-	1,0,9;3,0,5;4,0,9;5,0,3;7,0,9;8,0,9	5,0,3
+5	3	0	1,7;3,18446744073709551615;8,0	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	1a2	-	1,0,9;3,0,5;4,0,9;5,0,3;7,0,9;8,0,9	5,0,3
+5	3	0	1,1;4,7;8,2	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-
+3	3	1	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Trading user must request before staking user	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-
+3	3	0	-	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-
+3	3	0	3,0	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Cannot link a staking user to itself	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-
+3	3	0	1,7;3,18446744073709551615;8,0	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Cannot link a staking user to itself	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-
+3	3	0	1,1;4,7;8,2	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	16f	Staking user has no staked HYPE	1,0,9;3,0,5;4,0,9;7,0,9;8,0,9	-

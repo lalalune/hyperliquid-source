@@ -165,5 +165,53 @@ class ChronoScanFamilyTest(unittest.TestCase):
             self.assertNotIn(word + "(", source)
 
 
+
+class DeletedModuleFieldTests(unittest.TestCase):
+    def test_deleted_module_fields_refused(self):
+        cases = [('FILL', lambda: tool.Spec.pack()), ('STR', lambda: tool.Spec().ok(0, 0)), ('MONTHS', lambda: tool.Spec().month(tool.Case(tool.MONTH, b'Sep'))), ('WEEKDAYS', lambda: tool.Spec().weekday(tool.Case(tool.WEEKDAY, b'sun'))), ('LONG_MONTHS', lambda: tool.Spec().long_month(tool.Case(tool.LONG_MONTH, b'September'))), ('WHITESPACE', lambda: tool.Spec().trim_count(b' x')), ('hashlib', lambda: tool.digest(('out', b''))), ('NAMES', lambda: tool.Case(tool.MONTH, b'Sep').label())]
+        for field, call in cases:
+            saved = getattr(tool, field)
+            delattr(tool, field)
+            try:
+                with self.assertRaisesRegex(ValueError, 'missing field'):
+                    call()
+            finally:
+                setattr(tool, field, saved)
+
+
+class PinnedConstants2215Test(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2215(self):
+        # MONTHS=() spelled Sep invalid, WEEKDAYS=() spelled
+        # sun invalid, LONG_MONTHS=() crashed September raw
+        # with IndexError.
+        saved = (tool.MONTHS, tool.WEEKDAYS, tool.LONG_MONTHS)
+        fields = ('MONTHS', 'WEEKDAYS', 'LONG_MONTHS')
+        try:
+            for field, bad, call in (
+                    ('MONTHS', (), lambda: tool.Spec().month(
+                        tool.Case(tool.MONTH, b'Sep'))),
+                    ('WEEKDAYS', (), lambda: tool.Spec().weekday(
+                        tool.Case(tool.WEEKDAY, b'sun'))),
+                    ('LONG_MONTHS', (), lambda: tool.Spec().long_month(
+                        tool.Case(tool.LONG_MONTH, b'September')))):
+                setattr(tool, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        call()
+                finally:
+                    setattr(tool, field, saved[fields.index(field)])
+        finally:
+            tool.MONTHS, tool.WEEKDAYS, tool.LONG_MONTHS = saved
+        spec = tool.Spec()
+        self.assertEqual(spec.month(
+            tool.Case(tool.MONTH, b'Sep'))[1][0x10], 8)
+        self.assertEqual(spec.weekday(
+            tool.Case(tool.WEEKDAY, b'sun'))[1][0x10], 6)
+        self.assertEqual(spec.long_month(
+            tool.Case(tool.LONG_MONTH, b'September'))[1][0x10], 8)
+        got = spec.number(tool.Case(tool.NUMBER, b'12', 1, 2))
+        self.assertEqual(int.from_bytes(got[1][0x10:0x18], 'little'), 12)
+
 if __name__ == "__main__":
     unittest.main()

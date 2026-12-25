@@ -18,6 +18,12 @@ _spec = importlib.util.spec_from_file_location(
     "tro", ROOT / "research/work-items/RE-001-node115-foundation-type-reader-owners/verify.py")
 tro = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tro)
+# RE-012-node115-transport-owner-corrections later moved the GossipPriorityGasAuctionChange readers to action-wire on
+# caller evidence the type table does not have. restore() gives the registry view this review was made for.
+_spec = importlib.util.spec_from_file_location(
+    "corrections", ROOT / "research/work-items/RE-012-node115-transport-owner-corrections/corrections.py")
+corrections = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(corrections)
 ACCEPT = ("reviewed", "file")
 
 
@@ -87,7 +93,7 @@ def main():
         row = {"window_id": c["window_id"], "start_va": c["start_va"], "type": c["type"]}
         if not loc:
             rows.append({**row, "verdict": "not in registry"}); continue
-        w = shards[loc[0]]["windows"][loc[1]]
+        w, = corrections.restore([shards[loc[0]]["windows"][loc[1]]])
         t = owners.get(c["type"], {})
         row["owner"], row["basis"] = t.get("owner", ""), t.get("basis", "")
         row["registered"] = w["component"] + ("/" + w["dependency"] if w.get("dependency") else "")

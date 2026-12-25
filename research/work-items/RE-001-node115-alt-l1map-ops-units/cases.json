@@ -1,0 +1,32 @@
+{
+ "auto_readme": {
+  "title": "RE-001 #11390 #3929: functions of node #115 from the alt-l1map-ops harness at other codegen-unit counts",
+  "issues": "#11390, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "l1map_copies_bytes20_u64-u3": {
+   "manifest": "../RE-001-node115-alt-l1map-ops/Cargo.toml",
+   "package": "l1map-ops-probe",
+   "target": "l1map_copies_bytes20_u64",
+   "cargo": [
+    "--bin",
+    "l1map_copies_bytes20_u64"
+   ],
+   "units": 3
+  }
+ },
+ "bindings": {
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0"
+ },
+ "cases": [
+  {
+   "address": "0x4fe3110",
+   "build": "l1map_copies_bytes20_u64-u3",
+   "symbol": "^_RINvXs_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections9vec_deque4iter4IterTTINtNtCs[0-9A-Za-z]+_24l1map_copies_bytes20_u647layouts5BytesKj14_EyEINtB27_5WordsKj9_EEEENtNtNtB9_6traits8iterator8Iterator8try_folduNCINvNvXs_NtB7_4takeINtB4m_4TakepEB3u_8try_fold5checkB22_uINtNtNtBb_3ops9try_trait17NeverShortCircuituENCINvMs0_B5b_B58_10wrap_mut_2uB22_NCINvNvXs_NtB7_9enumerateINtB6z_9EnumeratepEB3u_4fold9enumerateB22_uNCINvNvB3u_8for_each4callTjB22_ENCINvMs1_B17_INtB17_8VecDequeB22_E10write_iterIB4x_INtNtB7_12by_ref_sized10ByRefSizedBP_EEE0E0E0E0E0INtNtB5d_12control_flow11ControlFlowB58_EEB29_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<core::iter::adapters::cloned::Cloned<alloc::collections::vec_deque::iter::Iter<((l1map_copies_bytes20_u6 [stand-in type arguments]",
+   "dependency": "rust-core"
+  }
+ ]
+}

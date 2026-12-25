@@ -1,0 +1,157 @@
+RE-006 #3915, Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 7f21f18d2f99514a8d8d5c84635931ecb883bada. Build commands and reference hashes in offline.log.
+WORK=$PWD/work/pointers
+P=research/work-items/RE-006-i3915-pointers
+Second root under $WORK/alternate-root, with the Rust packet and required dependencies copied unchanged.
+Initial scratch copy lacked the chrono path dependency. Copied all path dependencies and built afresh.
+Alternate A: (cd "$WORK/alternate-root" && bash "$P/build.sh" "$WORK/othera")
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+32f9ac1c72f71e85f490d3e1f25bb29feb3c07e9c372a3d5e5b6e29f2280d0e6  state.o
+50524ea07f28282beb32cafa1a29ad6dea2f4601101a167c1b783ca64f57cc1d  wire.o
+b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584  maps0.o
+01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7  maps1.o
+Alternate B: (cd "$WORK/alternate-root" && bash "$P/build.sh" "$WORK/otherb")
+A 240s shell timeout stopped the second build during wire dependencies. Retried the same commands, allowing pre-existing output directories (mkdir -p), using its partial cache.
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+32f9ac1c72f71e85f490d3e1f25bb29feb3c07e9c372a3d5e5b6e29f2280d0e6  state.o
+50524ea07f28282beb32cafa1a29ad6dea2f4601101a167c1b783ca64f57cc1d  wire.o
+b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584  maps0.o
+01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7  maps1.o
+$ for n in state wire maps0 maps1; do cmp "$WORK/othera/$n.o" "$WORK/otherb/$n.o"; done
+state identical
+wire identical
+maps0 identical
+maps1 identical
+Pre-fix --objects "$WORK/othera" "$WORK/otherb", exit 1 after the comparisons, digest of original script:
+31ea37ab1af40461c2ded62a8a9f5b03515059d998e81093a340640ba9e348de
+two builds agree {'state.o': '32f9ac1c72f71e85f490d3e1f25bb29feb3c07e9c372a3d5e5b6e29f2280d0e6', 'wire.o': '50524ea07f28282beb32cafa1a29ad6dea2f4601101a167c1b783ca64f57cc1d', 'maps0.o': 'b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584', 'maps1.o': '01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7'}
+totals {'objects': 51, 'raw_equal_bytes': 2136, 'slots': 131, 'rodata_extents': 111, 'rodata_distinct_bytes': 865, 'eligible_objects': 48, 'eligible_bytes': 2112, 'eligible_slots': 128, 'eligible_starts': 51, 'witness_starts': 54, 'fn_once_raw_equal': 135, 'fn_once_after_placement': 180, 'local_key_after_placement': 135}
+ValueError: unequal bytes or extent
+Raw compiler metadata differences by field (clean A vs alternate A)
+      1 blob
+     19 entry
+      2 o
+      1 other_entry
+     19 pc32_section
+     19 section
+     47 source_section
+Example identifier changes
+compiler.sources.book.entry .text.unlikely._ZN17ob_state_metadata4book17ha5d5305114155ecbE .text.unlikely._ZN17ob_state_metadata4book17hb7186ef193375fc5E
+compiler.sources.book.section .data.rel.ro..Lanon.0041e3d248aab9b71240afdc48bbe20f.32 .data.rel.ro..Lanon.368c3fcddd6bee5d756669fd7c2a114a.32
+compiler.sources.order.entry .text._ZN16ob_wire_metadata5order17h5fced404b2eeb754E .text._ZN16ob_wire_metadata5order17h6fec01bba5635afaE
+compiler.sources.order.section .data.rel.ro..Lanon.b1b4f87ef43424a37b1e9bb2e114e1f8.46 .data.rel.ro..Lanon.366e5a1f0e9dec9b32c949974e986900.46
+Fixed replay for all three pairs, followed by replay from disk
+set -euo pipefail
+for pair in 'cleana cleanb' 'cleana othera' 'othera otherb'; do
+ read -r a b <<< "$pair"
+ echo "$a $b"
+ python3 -B $P/compare.py --objects "$WORK/$a" "$WORK/$b" > "$WORK/$a-$b.log"
+ grep -E '^build |^totals|^corruption rejected|^.{64} research/' "$WORK/$a-$b.log"
+done
+python3 -B "$P/compare.py" >"$WORK/replay-v2.log"
+tail -3 "$WORK/replay-v2.log"
+cleana cleanb
+build 1 raw SHA-256 {'state.o': '860b1dfa8fa3a1b0a77948a4518f32c883ad8d81990ffb8c40921a1c2688360d', 'wire.o': '2b293642c7f3b929c6882f8ed68d295a28332b6e4dc63c22e630608676081389', 'maps0.o': 'b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584', 'maps1.o': '01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7'}
+build 1 verified target records 51 compiler ID sets differing from reference {}
+build 2 raw SHA-256 {'state.o': '860b1dfa8fa3a1b0a77948a4518f32c883ad8d81990ffb8c40921a1c2688360d', 'wire.o': '2b293642c7f3b929c6882f8ed68d295a28332b6e4dc63c22e630608676081389', 'maps0.o': 'b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584', 'maps1.o': '01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7'}
+build 2 verified target records 51 compiler ID sets differing from reference {}
+totals {'objects': 51, 'raw_equal_bytes': 2136, 'slots': 131, 'rodata_extents': 111, 'rodata_distinct_bytes': 865, 'eligible_objects': 48, 'eligible_bytes': 2112, 'eligible_slots': 128, 'eligible_starts': 51, 'witness_starts': 54, 'fn_once_raw_equal': 135, 'fn_once_after_placement': 180, 'local_key_after_placement': 135}
+corruption rejected {'byte_flips': 2136, 'short_long_body': 102, 'addend_kind_missing': 393, 'fn_once_byte_flips': 180, 'fn_once_extent_tls_offset_and_peers': 12, 'referent_byte_flips': 1108, 'raw_identical_wrong_probe': 13, 'short_long_field_count': 56, 'slot_swap': 28}
+64e63e8686c27b4cc12b5e0e39239ceae1953f6b5719285af9f0f4aa77cbec3f research/work-items/RE-006-i3915-pointers/probe.bin
+8577f9ed353bf7cb16cafa34113a0f7d2b4b5795e7166d5c8a92771dbe7796cf research/work-items/RE-006-i3915-pointers/records.json
+c107f8cb1bf68d16f5b854e090600fb89d4a76cf3dabcd7077b4ff81ae46cc6a research/data-windows/ob-pointers.json
+cleana othera
+build 1 raw SHA-256 {'state.o': '860b1dfa8fa3a1b0a77948a4518f32c883ad8d81990ffb8c40921a1c2688360d', 'wire.o': '2b293642c7f3b929c6882f8ed68d295a28332b6e4dc63c22e630608676081389', 'maps0.o': 'b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584', 'maps1.o': '01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7'}
+build 1 verified target records 51 compiler ID sets differing from reference {}
+build 2 raw SHA-256 {'state.o': '32f9ac1c72f71e85f490d3e1f25bb29feb3c07e9c372a3d5e5b6e29f2280d0e6', 'wire.o': '50524ea07f28282beb32cafa1a29ad6dea2f4601101a167c1b783ca64f57cc1d', 'maps0.o': 'b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584', 'maps1.o': '01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7'}
+build 2 verified target records 51 compiler ID sets differing from reference {'state.o': 15, 'wire.o': 13}
+totals {'objects': 51, 'raw_equal_bytes': 2136, 'slots': 131, 'rodata_extents': 111, 'rodata_distinct_bytes': 865, 'eligible_objects': 48, 'eligible_bytes': 2112, 'eligible_slots': 128, 'eligible_starts': 51, 'witness_starts': 54, 'fn_once_raw_equal': 135, 'fn_once_after_placement': 180, 'local_key_after_placement': 135}
+corruption rejected {'byte_flips': 2136, 'short_long_body': 102, 'addend_kind_missing': 393, 'fn_once_byte_flips': 180, 'fn_once_extent_tls_offset_and_peers': 12, 'referent_byte_flips': 1108, 'raw_identical_wrong_probe': 13, 'short_long_field_count': 56, 'slot_swap': 28}
+64e63e8686c27b4cc12b5e0e39239ceae1953f6b5719285af9f0f4aa77cbec3f research/work-items/RE-006-i3915-pointers/probe.bin
+8577f9ed353bf7cb16cafa34113a0f7d2b4b5795e7166d5c8a92771dbe7796cf research/work-items/RE-006-i3915-pointers/records.json
+c107f8cb1bf68d16f5b854e090600fb89d4a76cf3dabcd7077b4ff81ae46cc6a research/data-windows/ob-pointers.json
+othera otherb
+build 1 raw SHA-256 {'state.o': '32f9ac1c72f71e85f490d3e1f25bb29feb3c07e9c372a3d5e5b6e29f2280d0e6', 'wire.o': '50524ea07f28282beb32cafa1a29ad6dea2f4601101a167c1b783ca64f57cc1d', 'maps0.o': 'b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584', 'maps1.o': '01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7'}
+build 1 verified target records 51 compiler ID sets differing from reference {'state.o': 15, 'wire.o': 13}
+build 2 raw SHA-256 {'state.o': '32f9ac1c72f71e85f490d3e1f25bb29feb3c07e9c372a3d5e5b6e29f2280d0e6', 'wire.o': '50524ea07f28282beb32cafa1a29ad6dea2f4601101a167c1b783ca64f57cc1d', 'maps0.o': 'b0cd9b9f543535cedffca5028c6fa4b0039e38e3b6cb4df32c0c0defe47d7584', 'maps1.o': '01f1ca764e6409c317bd2655267e98c62cba60ab031153e69f80d199cb1111b7'}
+build 2 verified target records 51 compiler ID sets differing from reference {'state.o': 15, 'wire.o': 13}
+totals {'objects': 51, 'raw_equal_bytes': 2136, 'slots': 131, 'rodata_extents': 111, 'rodata_distinct_bytes': 865, 'eligible_objects': 48, 'eligible_bytes': 2112, 'eligible_slots': 128, 'eligible_starts': 51, 'witness_starts': 54, 'fn_once_raw_equal': 135, 'fn_once_after_placement': 180, 'local_key_after_placement': 135}
+corruption rejected {'byte_flips': 2136, 'short_long_body': 102, 'addend_kind_missing': 393, 'fn_once_byte_flips': 180, 'fn_once_extent_tls_offset_and_peers': 12, 'referent_byte_flips': 1108, 'raw_identical_wrong_probe': 13, 'short_long_field_count': 56, 'slot_swap': 28}
+64e63e8686c27b4cc12b5e0e39239ceae1953f6b5719285af9f0f4aa77cbec3f research/work-items/RE-006-i3915-pointers/probe.bin
+8577f9ed353bf7cb16cafa34113a0f7d2b4b5795e7166d5c8a92771dbe7796cf research/work-items/RE-006-i3915-pointers/records.json
+c107f8cb1bf68d16f5b854e090600fb89d4a76cf3dabcd7077b4ff81ae46cc6a research/data-windows/ob-pointers.json
+64e63e8686c27b4cc12b5e0e39239ceae1953f6b5719285af9f0f4aa77cbec3f research/work-items/RE-006-i3915-pointers/probe.bin
+8577f9ed353bf7cb16cafa34113a0f7d2b4b5795e7166d5c8a92771dbe7796cf research/work-items/RE-006-i3915-pointers/records.json
+c107f8cb1bf68d16f5b854e090600fb89d4a76cf3dabcd7077b4ff81ae46cc6a research/data-windows/ob-pointers.json
+PYTHONPATH=$P python3 -B - <<'PY'
+from pathlib import Path
+from copy import deepcopy
+import os
+from compare import compare_builds, check, reject, extract, corrupt
+from source import Unit
+from tempfile import TemporaryDirectory
+from shutil import copyfile
+
+w = Path(os.environ['WORK'])
+_, base = extract(w/'cleana')
+_, alternate = extract(w/'othera')
+print('different compiler IDs', compare_builds(base, alternate))
+for case in ('digest only', 'symbol name', 'section number', 'slot byte offset', 'PC32 location',
+             'same-size referent', 'callback PLT32', 'LocalKey code', 'table body'):
+    bad = deepcopy(alternate)
+    item = bad['sources']['order']
+    if case == 'digest only':
+        bad['objects']['wire.o'] = base['objects']['wire.o']
+    elif case == 'symbol name':
+        item['entry'] = item['entry'].replace('5order', '5other')
+    elif case == 'section number':
+        item['section'] += '1'
+    elif case == 'slot byte offset':
+        item['fields'][0]['offset'] += 8
+    elif case == 'PC32 location':
+        item['pc32'] += 1
+    elif case == 'same-size referent':
+        item['fields'][0]['text'] = 'ORDERS'
+    elif case == 'callback PLT32':
+        bad['sources']['tls']['fields'][0]['code_rela'][2]['addend'] += 1
+    elif case == 'LocalKey code':
+        bad['local_key_with'] = corrupt(bytes.fromhex(bad['local_key_with']), 0).hex()
+    else:
+        item['body_sha256'] = '0' * 64
+    reject(compare_builds, base, bad)
+    print('rejected', case)
+# Actual ELF corruption on the alternate build, independent of the node.
+with TemporaryDirectory(dir=w) as tmp:
+    out = Path(tmp)
+    for name in alternate['objects']:
+        copyfile(w/'othera'/name, out/name)
+    unit = Unit(out/'wire.o')
+    field = alternate['sources']['order']['fields'][0]
+    section, = [s for s in unit.sec if s.name == field['source_section']]
+    pos = section['sh_offset'] + field['source_offset']
+    dest = out/'wire.o'
+    before = dest.read_bytes()
+    check(before[pos:pos+6] == b'orders', 'unexpected field')
+    dest.write_bytes(corrupt(before, pos))
+    raw, rebuilt = extract(out)
+    check(rebuilt['blob_sha256'] == alternate['blob_sha256'], 'slot bytes changed')
+    reject(compare_builds, base, rebuilt)
+    print('rejected actual wire.o referent flip with unchanged data windows')
+PY
+different compiler IDs {'state.o': 15, 'wire.o': 13}
+rejected digest only
+rejected symbol name
+rejected section number
+rejected slot byte offset
+rejected PC32 location
+rejected same-size referent
+rejected callback PLT32
+rejected LocalKey code
+rejected table body
+rejected actual wire.o referent flip with unchanged data windows

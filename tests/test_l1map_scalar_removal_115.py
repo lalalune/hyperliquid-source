@@ -122,10 +122,16 @@ class ScalarRemoval(unittest.TestCase):
             self.assertEqual(db['evidence_sha256'][str(path.relative_to(ROOT))], V['digest'](path.read_bytes()))
         for i, r in enumerate(self.report['records']):
             w, = [w for w in shard['windows'] if w['start'] == r['start']]
-            source = w['source']
             self.assertEqual((w['end'], w['target_body_sha256']), (r['end'], r['target_body_sha256']))
-            self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
-            self.assertEqual(w['relocations']['path'], str((P / 'records.json').relative_to(ROOT)))
+            rec_rel = str((P / 'records.json').relative_to(ROOT))
+            orig = w
+            while isinstance(orig, dict) and orig.get('evidence') != rec_rel and 'prior_candidate' in orig:
+                orig = orig['prior_candidate']
+                self.assertEqual((orig['start'], orig['end'], orig['target_body_sha256']),
+                                 (w['start'], w['end'], w['target_body_sha256']))
+            source = orig['source']
+            self.assertEqual(orig['relocations']['pointer'], ['records', i, 'relocations'])
+            self.assertEqual(orig['relocations']['path'], rec_rel)
             self.assertEqual((source['offset'], source['length']), (613 * i, 613))
             code = (ROOT / source['path']).read_bytes()[613*i:613*(i+1)]
             self.assertEqual(source['body_sha256'], V['digest'](code))

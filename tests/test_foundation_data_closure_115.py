@@ -48,7 +48,7 @@ class FoundationDataClosureTests(unittest.TestCase):
                 self.assertEqual(a["kind"], b["kind"], t)
 
     def test_known_rows(self):
-        self.assertEqual(self.committed["0x63f8d58"]["kind"], "panic Location")
+        self.assertTrue(self.committed["0x63f8d58"]["covered_by"].startswith("node115-foundation-deplocation-63f8d58|"))
         self.assertEqual(self.committed["0x64df4a0"]["section"], ".got")
 
 

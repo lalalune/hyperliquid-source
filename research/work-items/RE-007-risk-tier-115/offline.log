@@ -1,0 +1,53 @@
+RE-007 #3916 risk node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x38dfb50 0x38e00fa
+prior 372a28bd8a9b3a8465af00fe83dbc891ba7355b1b7c16487458b6e6106ed5886 {'bytes': 1450, 'raw_equal_bytes': 1379, 'relocation_bytes': 56, 'non_relocation_bytes': 1394, 'equal_non_relocation_bytes': 1375, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [60, 61, 62, 63, 67, 68, 69, 70, 177, 178, 179, 180, 342, 343, 344, 345, 448, 449, 450, 459, 460, 461, 543, 544, 545, 546, 547, 563, 564, 565, 566, 568, 569, 570, 996, 997, 998, 999, 1001, 1002, 1003, 1338, 1339, 1340, 1341, 1384, 1385, 1386, 1387, 1391, 1392, 1393, 1394, 1397, 1398, 1399, 1400, 1412, 1413, 1414, 1430, 1431, 1432, 1438, 1439, 1440, 1441, 1444, 1445, 1446, 1447], 'non_relocation_difference_offsets': [543, 544, 545, 546, 547, 563, 564, 565, 566, 568, 569, 570, 996, 997, 998, 999, 1001, 1002, 1003]}
+builds A and B 449c469c6fe1896275548f84bee83b3061428d1d99a1921e11e3547e3d00e084 {'bytes': 1450, 'raw_equal_bytes': 1398, 'relocation_bytes': 56, 'non_relocation_bytes': 1394, 'equal_non_relocation_bytes': 1394, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [60, 61, 62, 63, 67, 68, 69, 70, 177, 178, 179, 180, 342, 343, 344, 345, 448, 449, 450, 459, 460, 461, 1338, 1339, 1340, 1341, 1384, 1385, 1386, 1387, 1391, 1392, 1393, 1394, 1397, 1398, 1399, 1400, 1412, 1413, 1414, 1430, 1431, 1432, 1438, 1439, 1440, 1441, 1444, 1445, 1446, 1447], 'non_relocation_difference_offsets': []}
+instruction order 0x21f 31ff4c89e8 -> 4c89e831ff ('mov rax, r13', 'xor edi, edi')
+instruction order 0x233 4c89efb800000000 -> b8000000004c89ef ('mov eax, 0', 'mov rdi, r13')
+instruction order 0x3e4 4c89efb800000000 -> b8000000004c89ef ('mov eax, 0', 'mov rdi, r13')
+RELA 60 2 12 .Lanon.da633c9e82e851ebd09efe881c0408f0.10 0x458830 a08cb7fc
+RELA 67 2 -4 .Lanon.da633c9e82e851ebd09efe881c0408f0.10 0x458820 898cb7fc
+RELA 177 9 -4 _rjem_sdallocx 0x64df4a0 9bf8bf02
+RELA 342 4 -4 _ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h6ac79265e4a3a03bE 0x370dff0 46e3e2ff
+RELA 448 4 -4 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h905e6c907fe22a15E 0x3db1bd0 bc1e4d00
+RELA 459 4 -4 _ZN6margin7convert17hd4eee3788479adf4E 0x3cc5bd0 b15e3e00
+RELA 1338 9 -4 memcpy 0x64df508 7af4bf02
+RELA 1384 9 -4 _rjem_sdallocx 0x64df4a0 e4f3bf02
+RELA 1391 2 -4 anon.55c727b8e3e49baf1261fdfb89228c7c.3 0x646ebc0 fdeab802
+RELA 1397 9 -4 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830 67f7bf02
+RELA 1412 4 -4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hf86f252d734c86e4E 0x38f0b50 780a0100
+RELA 1430 4 -4 _ZN4core3ptr57drop_in_place$LT$$u5b$margin..Table$u3b$$u20$256$u5d$$GT$17hae4e1ba963c621cbE 0x38f1390 a6120100
+RELA 1438 4 -4 _Unwind_Resume 0x63f0a50 5e09b102
+RELA 1444 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x64df4c0 c8f3bf02
+placed / target 4f490566d815fba8da0f6ed6b8a7bfa063db7139aa6e38d8edd2be8bb7ef8f38 4f490566d815fba8da0f6ed6b8a7bfa063db7139aa6e38d8edd2be8bb7ef8f38 1450
+protected calls [(341, 1403, 0), (447, 1418, 0), (458, 1418, 0), (1395, 1448, 0), (1411, 1442, 1), (1429, 1442, 1)]
+data .data 0x64fb8f0 8200 b3f680f193151a5f5ed164a19c55078e9d175ecb881cdab538b895f9e56f4292 [{'offset': 0, 'width': 8, 'kind': 8, 'addend': 59636560}]
+data .rodata 0x458820 32 f5b8339cb1efc7f3fcb94dcdf8bb3ec191ee016609082e47242ee6253a05da9b []
+data .gcc_except_table 0x2d0f80 52 2fa210e63975b3775cc17913a9aff83fac4164a47bf78f5bdfd31d05f6645fa6 []
+data .eh_frame 0x121f74c 92 88625c6adc8bf2d82b87fe945b1cd4d9f8a8d421871233a2b575c806a03d554a []
+direct 0x370dff0 matched except operands 292 268 268 unwind equal
+direct 0x38f0b50 matched except operands 139 136 135 unwind equal
+direct 0x38f1390 matched except operands 941 925 925 unwind equal
+direct 0x3cc5bd0 matched except operands 294 269 266 unwind equal
+direct 0x3db1bd0 matched except operands 689 634 633 unwind equal
+nested 0x3511390 matched except operands 3402 3226 3226 unwind equal
+nested 0x387b360 unequal extents {'source_length': 688, 'target_length': 394, 'source': '7e1beb0fcf3faf0b7e3a7ae3eb5ffb80c293cb64435bb4e04bb499884cec218d', 'target': '55e75caa50d22f3f6fab25fa5fe961a910620f48ce24d94eea0a6a6520cf849d', 'unwind_diff': ['range', 'cfa', 'lsda']}
+nested 0x39077c0 matched except operands 938 906 906 unwind equal
+nested 0x3d9a120 matched except operands 249 249 249 unwind equal
+nested 0x4370370 matched except operands 191 191 191 unwind equal
+nested 0x43bd550 matched except operands 233 217 217 unwind equal
+nested 0x43bd910 matched except operands 142 130 130 unwind equal
+nested 0x451fd30 matched except operands 139 131 131 unwind equal
+nested 0x4565590 matched except operands 362 330 330 unwind equal
+rejected non-relocation bit flip 0x21f
+rejected non-relocation bit flip 0x233
+rejected non-relocation bit flip 0x3e4
+rejected non-relocation bit flip 0x116
+rejected non-relocation bit flip 0x1d7
+rejected non-relocation bit flip 0x1f1
+rejected non-relocation bit flip 0x522
+rejected 14 shifted operands after all passed masking
+rejected .data bit flip 0x64fd8f0
+rejected .rodata bit flip 0x458828
+rejected .gcc_except_table bit flip 0x2d0f8c
+rejected .eh_frame bit flip 0x121f75d
+rejected incorrect initializer addend despite equal stored bytes

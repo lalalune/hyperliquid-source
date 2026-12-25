@@ -1,0 +1,29 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reference lock 19.0.3 db9c13f1dfc79425931fd184b6bd373dfac7baba50859b01107d5c0e20549cbb
+0x438c04 src/cfg/gas_params.rs
+0x44038f src/journaled_state.rs
+0x44223d src/local.rs
+0x443201 src/transaction.rs
+0x44bb78 src/cfg/gas.rs
+0x44eb84 src/journaled_state/entry.rs
+FDE 0x116b584 0x2a1dd50 3617 c28221aae4aac2ba624634695d1bff00fad4709cfddd64a16e8ce99b71611112
+0x2a1e61c call 0x64e6ff0 RELATIVE 0x5be3cd0
+FDE 0x1313640 0x4fb7b60 3617 574f682abe8e5efd9e28e0a20c5cef524c46ef612615fee939d1be5e12d52fa3
+0x4fb842c call 0x64e6ff0 RELATIVE 0x5be3cd0
+FDE 0x13136f4 0x4fb8990 3617 d9af18f301162afb5d3eb2a3bc7d20aaccacbc68e92d4230c55510ee84962e74
+0x4fb925c call 0x64e6ff0 RELATIVE 0x5be3cd0
+FDE 0x13c8fc0 0x5be3cd0 143 7ff007de92cc101e398af1dfadb78bcbcb4b70d9880da9b99f9bbac2c862e491
+0x5be3cef call 0x64e96d8 RELATIVE 0x5be0aa0
+0x5be3d1a call 0x64e6198 RELATIVE 0x5be0720
+0x5be3d2b call 0x64e6cd8 RELATIVE 0x5be3ec0
+0x5be3d51 call 0x64e6cd8 RELATIVE 0x5be3ec0
+FDE 0xfd9d9c 0x5be0720 882 241d6a1c5a19eb30d77ef4abfbc8f6bc6a6bb81e10c31374a3acde79f70a177f
+FDE 0xfda364 0x5be3ec0 30 5124b3cc65f38e59bf815e56cbb965e2f440510753a53d2de5b37f755dfb6787
+target 488b3f4883ffff7414f048ff4f08750dbe1008000031d2ff25c3b58f00c3
+FDE 0x102d9c8 0x635de30 165 714fc5cdd28a2587427c9dac8a25685ec09695a3a21bc9af0eb09b29ae503f61
+0x5be3ed7 jmp 0x64df4a0 RELATIVE 0x635de30
+sized_free False 488b3f4883ffff7417f048ff4f087510be10080000ba08000000ff2500000000c3 GOTPCREL 28 _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc
+sized_free True 488b3f4883ffff7414f048ff4f08750dbe1008000031d2ff2500000000c3 GOTPCREL 25 _rjem_sdallocx
+rejected stock non-relocation mismatch
+rejected size 2065 non-relocation mismatch
+PASS 30 bytes, 26 exact, 4 GOTPCREL checked separately

@@ -206,3 +206,7 @@ the gate literals, the seven-ones object), and the model tests.
 `python3 tests/test_skiplist_holder_115.py` runs the model checks
 (pytest is not installed on this VM, so the test file runs
 directly).
+
+## Parser note (`0x61d1ef0 -> 0x61d1540`)
+
+`parse_decimal()` models `0x61d1540` (`strtoull` base 10 up to embedded NUL with ASCII whitespace/sign handling, `ValueError` on no digits, `OverflowError` on `ERANGE`, and optional case-insensitive `K/k/M/m/G/g/T/t` shift wrapping modulo `2**64`, ignoring trailing characters).

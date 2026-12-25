@@ -139,7 +139,10 @@ class TestActionWireI3912RelocationsWave1(unittest.TestCase):
         # consume the active registry as though these were compiled ELF bodies.
         # The other tests continue to authenticate and replay the frozen archive.
         self.assertNotEqual(res.returncode, 0)
-        self.assertIn('Target span [0x14cef90, 0x14cf1c1) missing from live registry', res.stderr)
+        # The independently compiled Agent is back. Even with Wave 1's
+        # field cleared, its input had twelve earlier predictions in it.
+        self.assertIn('Masked source SHA-256 mismatch for 0x14cef90 '
+                      '(node115-fp-action-wire-entry-14cef90)', res.stderr)
 
 
 if __name__ == "__main__":

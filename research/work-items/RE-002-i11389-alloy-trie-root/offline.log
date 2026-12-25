@@ -1,0 +1,20 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sh build.sh A; sh build.sh B   (two fresh target directories, harness codegen-units = 2)
+$ python3 -B census.py --generate A/x86_64-unknown-linux-gnu/release/deps B/x86_64-unknown-linux-gnu/release/deps
+1 windows, 342 bytes, 311 raw-equal, 1 compiled bodies, 8 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --rebuild B/x86_64-unknown-linux-gnu/release/deps
+fresh build contains all 1 bodies
+1 windows, 342 bytes, 311 raw-equal, 1 compiled bodies, 8 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 -B census.py --survey A/x86_64-unknown-linux-gnu/release/deps
+430d830 342 bytes: qualified True, raw-equal 311, closest body length 342
+$ control: same harness with CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 into C; python3 -B census.py --survey C/x86_64-unknown-linux-gnu/release/deps
+430d830 342 bytes: qualified False, raw-equal -1, closest body length 340
+$ python3 -B census.py
+1 windows, 342 bytes, 311 raw-equal, 1 compiled bodies, 8 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ diagnostic only (not part of the recipe): RE-012-node115-tcp-write-polls/cgusim.py --manifest harness/Cargo.toml --bin hl_at_probe --units 2 --no-check (target dir moved to TMPDIR, host build scripts linked with the system linker)
+cgusim hl_at_probe: 1091 mono items in 44 initial units; 5 sizes not found (drop glue estimated by shape, others 1)
+sizes solved from rustc unit totals: 0
+initial unit sizes equal to rustc codegen_unit_size_estimate (self-profile): 44/44
+  predicted cgu.0: size 44977, 735 items, initial units 1,9,4,5,7,15,8,3,14,18,10,11,16,12,21,22,13,20,6,25,26,24,29,19,30,2
+  predicted cgu.1: size 39571, 365 items, initial units 0,17,23,27,28,31,32,33,34,35,36,37,38,42,41,40,39,43

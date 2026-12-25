@@ -1,0 +1,108 @@
+Linux x86_64. Offline proof revision 2d89acf0c90c6f1c948a1280a590a5c3e6e793c7.
+Rust test base b22f3d2ff9807dd07018455b53f870bec11f78d0 with the slot 39 changes through 2d89acf0c90c6f1c948a1280a590a5c3e6e793c7 applied.
+Candidate inputs
+67ed016132645ad6a6914e0951d297b34defd44adc32a3c4590e37637d5515b3  src/hl-node/src/checkpoint_root/signature_trackers.rs
+270d4fa34e27e2e84473579ee633eef25a72e14d1e4ce4940ccb3a2a856f0ca9  src/hl-node/src/checkpoint_root/signature_trackers/columns.rs
+6dcd386a22340caccaf4c0befd7a35b355605273e24fa723f7cb18e0c7315646  src/hl-node/src/checkpoint_root/vtg.rs
+e849b8e642078738eee32359baa16e2b9a636d0bac7df0622bfa243c16922101  src/hl-node/tests/checkpoint_root.rs
+
+Original VTG pin failure on the later interpreter
+Traceback (most recent call last):
+  File "research/work-items/RE-009-node115-vtg-record-root/verify.py", line 480, in <module>
+    main()
+  File "research/work-items/RE-009-node115-vtg-record-root/verify.py", line 459, in main
+    records, oracle = build()
+                      ^^^^^^^
+  File "research/work-items/RE-009-node115-vtg-record-root/verify.py", line 439, in build
+    assert sha((ROOT / path).read_bytes()) == pin, path
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: tools/x86_115.py
+
+Before, test changes only.
+prev67.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+test signature_tracker_tree_rejects_corrupt_columns_and_cross_collection_reuse ... FAILED
+test signature_tracker_tree_and_ring_mixtures_reproduce_the_oracle_inputs ... FAILED
+test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... FAILED
+assertion failed: reference.compute_state_root().is_ok()
+missing slot 56
+missing slot 32
+test result: FAILED. 53 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.97s
+
+After, both checkpoint suites.
+tracker66.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+running 56 tests
+test validator_vote_tracker_keeps_sparse_keys_and_traverses_both_member_columns ... ok
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.19s
+     Running tests/checkpoint_vote_keys.rs (work/hl-node-target/debug/deps/checkpoint_vote_keys-225fa62233ac0629)
+running 8 tests
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+Original VTG scripts with the exact historical interpreter.
+coord/pinned68.tar.gz: OK
+2d89acf0c90c6f1c948a1280a590a5c3e6e793c7
+artifacts/node/115/hl-node: OK
+Wed Dec 23 01:54:29 AM UTC 2026
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: 30 functions, 10 descriptors, 13 slots, 81 instructions
+PASS: hand-over + runner replay 17, full slot 32 30, map value 18 runs equal the model
+PASS: controls 6 Some tags, non-empty inner map, 19 result-code checks; 2 mutations
+PASS: 21 oracle lines reproduced
+PASS: 117 dispatch runs equal arms.tsv; 6 helpers decoded by emulation
+PASS: two-list runner 0x41ae280: 13 recording runs; 11 option visitors (8 mapped) in 100 runs
+PASS: three-list runner 0x41adc70: 8 recording runs; 5 map field descriptors (3 mapped); 7 tree-arm runs
+PASS: 80 mapped variants; 226 P runs and 14 slot 32 runs equal the model
+PASS: controls 4 result codes, unmapped variant 0x02 stops; 2 mutations, 2 option mutations, 2 map mutations
+PASS: 126 oracle lines reproduced
+
+Replays with the later interpreter.
+coord/current68.tar.gz: OK
+2d89acf0c90c6f1c948a1280a590a5c3e6e793c7
+artifacts/node/115/hl-node: OK
+Wed Dec 23 01:54:29 AM UTC 2026
+f646596998e8bab825bc2c74037ff4e106696b8001999755cd9f341ed466dd92  tools/x86_115.py
+57 indexed functions, 37 descriptors, 21 slots, 11 thunks, 9 runner group lists, 8 map visitors, 57 exact instructions matched
+BLAKE3 reference passed 6 published vectors; 12 oracle lines reproduced; unprefixed-name control differs
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: 11 tracker and 6 other-runner map visitors share one dispatch template (43 tokens) and one loop template (22 tokens); 1 register variant 0x4da3220 does not; vector visitor 0x5ab9e60 rejected
+PASS: 9 reachability chains re-derived for the visitors added after review
+PASS: 18 visitors emulated on their own bytes: strides, value offsets, descriptors and tree-iterator calls bound; all hand over the replayed slots on 705 layouts each (12690 runs); mutation controls 0x4da1ba0 cmovae->cmovb at 0x4da1c6d: 574 mismatches, 0x4da3220 cmovae->cmovb at 0x4da32f1: 574 mismatches, 0x51362c0 lea rsi, [rcx + 1] -> + 2 at 0x5136422: 56 mismatches
+PASS: tree arm of 18 visitors run with their 12 tree iterators on node images in the iterator's layout: 1422 runs hand over the in-order (node, index) sequence or panic one entry past the end; a null root hands over nothing
+PASS: ring replay agrees with the host model on 403 accepted layouts; 302 rejected layouts leave the backing or repeat a slot; 242 oracle lines reproduced
+RE-009-node115-vtg-record-root equal records after exact interpreter pin substitution, oracle lines 21
+RE-009-node115-vtg-p-variants equal records after exact interpreter pin substitution, oracle lines 126
+
+hl-node --no-fail-fast. Total passed, failed, ignored.
+full68.tar.gz: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ec03b69f3a9fa861f2c3bc5167998262f25faf9cd33d68df111de1baa4484b48  src/hl-node/Cargo.lock
+test both_compact_signature_trackers_match_the_independent_raw_oracle ... ok
+test signature_tracker_tree_rejects_corrupt_columns_and_cross_collection_reuse ... ok
+test vtg_fixture::complete_vtg_subtrees_match_both_preserved_oracles ... ok
+test vtg_fixture::materialized_candidate_streams_match_all_119_preserved_p_cases ... ok
+test vtg_fixture::vtg_tree_cases_preserve_all_record_and_candidate_oracles ... ok
+test signature_tracker_tree_and_ring_mixtures_reproduce_the_oracle_inputs ... ok
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.05s
+TOTAL 658 0 0

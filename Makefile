@@ -1,4 +1,9 @@
-PYTHON ?= python3
+# scripts/setup.sh installs the pinned test packages in .venv. Use it when it
+# exists, also for the python3 that tests start by name.
+PYTHON ?= $(if $(wildcard .venv/bin/python3),.venv/bin/python3,python3)
+ifneq ($(wildcard .venv/bin/python3),)
+export PATH := $(CURDIR)/.venv/bin:$(PATH)
+endif
 .PHONY: setup pull fetch verify test reproduce doctor index fde-index visor-index catalogue catalogue-check provenance rea-install rea-doctor rea-mcp rea-smoke rea-mcp-check rea-native-smoke question-ownership-refresh
 setup:
 	./scripts/setup.sh

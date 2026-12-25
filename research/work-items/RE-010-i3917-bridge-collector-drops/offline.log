@@ -1,0 +1,27 @@
+RE-010 #3917 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=yes -Awarnings -Csymbol-mangling-version=v0 -Clto=thin --crate-name=p --emit=obj --target=x86_64-unknown-linux-gnu --cfg outer -Ccodegen-units=4 [--cfg vector | --cfg joint] p.rs
+ld -shared -o image.so *.o
+collector 12 qualified FDEs 7303 bytes
+extent mismatch 0x3d8b9d0 92 vs 86
+vector 13 qualified FDEs 6480 bytes
+extent mismatch 0x3dd51f0 693 vs 1225
+extent mismatch 0x3d8ca90 203 vs 196
+joint 15 qualified FDEs 7901 bytes
+0x3dd51f0 1225 1180 1177 12 48
+0x3d8ca90 196 171 168 7 32
+0x4531b70 292 265 264 7 40
+0x4530f10 204 185 184 5 16
+0x393b100 1797 1761 1761 9 24
+0x4590880 294 259 258 9 48
+0x4533ad0 116 100 100 4 24
+0x452dd80 330 308 306 6 36
+0x4536a60 139 135 135 1 0
+0x3911120 938 906 906 8 20
+0x3909ff0 834 803 802 8 20
+0x39061a0 938 906 906 8 20
+0x3d8b9d0 86 71 70 4 12
+0x3da3970 308 282 280 7 40
+0x3d8a730 204 185 184 5 16
+Unique VAs 15 object layouts 14
+Bytes, raw, outside RELA, fields, internal calls 7901 7517 7501 100 32
+All three configurations repeated. Controls passed.

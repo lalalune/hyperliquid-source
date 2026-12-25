@@ -341,7 +341,7 @@ def _parse_int(v):
 # Pin the complete observation, then replay both bodies; a same-address claim
 # alone is insufficient. See peer-overlap-replay.md for provenance and limits.
 WRITE_SAMPLING_PEER = 'RE-012-i3911-b-write-sampling'
-WRITE_SAMPLING_ROW_SHA256 = 'd8e2f72d74981dc7b94355319fe86be2419feac9725a740a46460f758c342439'
+WRITE_SAMPLING_ROW_SHA256 = 'fbab1299826bc38ac457c2758aa6f01abefc6e943df6cd0b49cd70a6ab6af702'
 NODE115_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 
 

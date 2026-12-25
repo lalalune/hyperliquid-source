@@ -35,17 +35,12 @@ pub struct Dex {
 }
 
 impl Dex {
-    fn info(&self, asset: usize) -> &PerpInfo {
-        let (pdi, index) = (asset / 10_000, asset % 10_000);
-        (if pdi == self.pdi { self.infos.get(index) } else { None }).unwrap()
-    }
-
     fn is_deployer(&self, user: &User) -> bool {
         self.pdi < 110 && self.deployed.is_some() && self.deployer.is(*user)
     }
 
     fn assets(&self) -> impl Iterator<Item = usize> + '_ {
-        (0..self.infos.len()).map(|index| self.pdi * 10_000 + index)
+        (0..self.infos.len()).map(|index| crate::asset::pdi::encode(self.pdi, index))
     }
 }
 

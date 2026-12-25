@@ -8,7 +8,7 @@
     "size": 105896032
   },
   "placed_path": "research/work-items/RE-009-i3910-storage-relocations-wave3/placed.bin",
-  "placed_sha256": "001137eebf8d9daded70a592c3a7e452e87b44efd502119149a9cb603235de8d",
+  "placed_sha256": "006f83a14f10b9479a73210554c9ca491ddebb19aeaab749b6d53b4b69df0f78",
   "inputs_sha256": "10811471a3409049e0437622a964e49f065b57f096256d300cfd92a534b27517",
   "summary": {
     "window_count": 109,
@@ -17,15 +17,15 @@
     "total_bytes": 26238,
     "non_relocation_differences": 0,
     "prior_relocations": 496,
-    "placed_relocations": 382,
-    "surviving_relocations": 114,
-    "added_raw_equal_reloc_bytes": 1528,
-    "raw_equal_bytes_all": 25808,
+    "placed_relocations": 384,
+    "surviving_relocations": 112,
+    "added_raw_equal_reloc_bytes": 1536,
+    "raw_equal_bytes_all": 25816,
     "exact_raw_equal_windows": 58,
     "exact_raw_equal_window_bytes": 17078,
     "placed_by_basis": {
       "got_glob_dat": 66,
-      "got_rel_foundation": 231,
+      "got_rel_foundation": 233,
       "plt_stub": 67,
       "rodata_pic_jump_table": 18
     }
@@ -7017,7 +7017,7 @@
       "witness_start": 59737568,
       "target_body_sha256": "2a461acc4166c1241fe5ea39ba298c2ba7d571a715239d68771664d444b52535",
       "source_offset": 17516,
-      "source_body_sha256": "871944d5f6f556f29ecb0fa80415b8628c6b21be32f7925c66527e8658449894",
+      "source_body_sha256": "d8b76373af849a33dd2d407720740b1af71102fb274272d5e46a3b2a8cd02282",
       "prior_source_body_sha256": "c2827a8030fc6014c79e62209710ce84b9818f7cf5a934b5803d877f8365c18b",
       "prior_candidate": {
         "evidence": "research/work-items/RE-001-node115-upper-twins/comparison.json",
@@ -7057,12 +7057,6 @@
           "addend": -4
         },
         {
-          "offset": 68,
-          "width": 4,
-          "kind": 9,
-          "addend": -4
-        },
-        {
           "offset": 101,
           "width": 4,
           "kind": 4,
@@ -7073,15 +7067,29 @@
           "width": 4,
           "kind": 4,
           "addend": -4
+        }
+      ],
+      "placed_relocations": [
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": "0x64e6ec8",
+          "basis": "got_rel_foundation",
+          "witness_id": "node115-rust-core-storage-loaded-38f85e0",
+          "prior_bytes_hex": "00000000"
         },
         {
           "offset": 142,
           "width": 4,
           "kind": 9,
-          "addend": -4
-        }
-      ],
-      "placed_relocations": [
+          "addend": -4,
+          "target_va": "0x64e6ec8",
+          "basis": "got_rel_foundation",
+          "witness_id": "node115-rust-core-storage-loaded-38f85e0",
+          "prior_bytes_hex": "00000000"
+        },
         {
           "offset": 150,
           "width": 4,
@@ -7104,10 +7112,10 @@
         }
       ],
       "prior_relocation_count": 9,
-      "placed_relocation_count": 2,
-      "surviving_relocation_count": 7,
+      "placed_relocation_count": 4,
+      "surviving_relocation_count": 5,
       "non_relocation_differences": 0,
-      "raw_equal_bytes": 132,
+      "raw_equal_bytes": 140,
       "exact_raw_equal": false
     },
     {

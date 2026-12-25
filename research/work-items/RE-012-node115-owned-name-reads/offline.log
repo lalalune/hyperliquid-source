@@ -1,0 +1,23 @@
+$ rustc +1.95.0 -V; python3 -c "import capstone, elftools"
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-012-node115-owned-name-reads/verify.py --explore
+r_2a44610 0x2a44610..0x2a44f34: 2340 B, LSDA 0x25258c, reader 0x297b8c0 at +0x1a4 and +0x59c
+r_2a48550 0x2a48550..0x2a48e74: 2340 B, LSDA 0x252884, reader 0x297bfa0 at +0x1a4 and +0x59c
+r_2a54310 0x2a54310..0x2a54c34: 2340 B, LSDA 0x253208, reader 0x297b760 at +0x1a4 and +0x59c
+the three closures are identical outside call targets and rip-relative displacements
+r_2a44610 compiled 2394 target 2340
+r_2a48550 compiled 2457 target 2340
+r_2a54310 compiled 2457 target 2340
+PASS static a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 -B -m unittest tests.test_info_api_owned_name_reads_115
+Ran 4 tests in 0.616s
+
+OK
+$ # variant build of 2026-12-23 (extra functions in the same crate, since removed)
+2394 _ZN10owned_read5reads9r_2a4461028_$u7b$$u7b$closure$u7d$$u7d$17h68e4a641201bab83E
+2457 _ZN10owned_read5reads9r_2a4855028_$u7b$$u7b$closure$u7d$$u7d$17h0571141ebfb896f0E
+2457 _ZN10owned_read5reads9r_2a5431028_$u7b$$u7b$closure$u7d$$u7d$17hcda1cfb82d6bd6b8E
+2375 _ZN10owned_read8variants5v_inl28_$u7b$$u7b$closure$u7d$$u7d$17hc9761e8be858a64dE
+2369 _ZN10owned_read8variants6v_ext328_$u7b$$u7b$closure$u7d$$u7d$17h23f524adeafeb6d1E
+2397 _ZN10owned_read8variants5v_ext28_$u7b$$u7b$closure$u7d$$u7d$17h12ea4b4678260337E
+2397 _ZN10owned_read8variants6v_ext228_$u7b$$u7b$closure$u7d$$u7d$17h66cdd27fbb5d0021E

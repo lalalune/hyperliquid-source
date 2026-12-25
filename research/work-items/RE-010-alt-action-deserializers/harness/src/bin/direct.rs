@@ -18,8 +18,16 @@ fn keep<T: Deserialize<'static>>() {
     black_box(T::deserialize::<&'static mut Json> as fn(_) -> _);
 }
 
+/// Vote quorum status of the state, read directly.
+#[derive(Deserialize)]
+pub enum QuorumStatus<V> {
+    Q(V),
+    N,
+}
+
 fn main() {
     votes();
     keep::<VoteGlobalAction>();
+    keep::<QuorumStatus<VoteGlobalAction>>();
     black_box(keep_ignore as fn(_) -> _);
 }

@@ -1,0 +1,140 @@
+$ git rev-parse HEAD
+5c2f6a5e060e13fc61456b93c251302e12211a3d
+$ python3 research/work-items/RE-009-node115-abci-call-target-closure/calltargets.py
+{"counted_functions": 2394, "distinct_targets": 2096, "by_class": {"counted": {"targets": 676, "bytes": 339026}, "registered": {"targets": 1265, "bytes": 825313}, "unregistered": {"targets": 155, "bytes": 433147}}, "unregistered_by_inventory_set": {"library": {"targets": 99, "bytes": 304111}, "not listed": {"targets": 40, "bytes": 77526}, "open": {"targets": 16, "bytes": 51510}}, "unregistered_called_from_a_compared_window": {"targets": 118, "bytes": 296184}}
+$ python3 research/work-items/RE-009-node115-abci-call-target-closure/verify.py
+functions decoded 2394, call/jump/lea sites 7203, targets 2096, disagreements 0, class drift since written 0
+control drop caller of 0x14c3950: detected
+control move 0x141a8c0 by 1: detected
+$ python3 -c "import csv; r=[x for x in csv.DictReader(open('research/work-items/RE-009-node115-abci-call-target-closure/targets.tsv'),delimiter='\t') if x['class']=='unregistered' and int(x['compared_callers'])]; print(len(r), sum(int(x['size']) for x in r)); [print(x['target_va'],x['size'],x['how'],x['inventory_set'] or '-',x['owners_owner'] or '-',x['owners_class'],x['counted_callers']) for x in sorted(r,key=lambda x:-int(x['size']))]"  (unregistered targets with a compared caller, largest first)
+118 296184
+0x199ce60 22950 call library component:exchange proved 1
+0x32caf70 22950 call library component:exchange proved 1
+0x49da420 22950 call library component:exchange proved 1
+0x4de94a0 4783 call - crate:hashbrown lead 1
+0x52a9060 4094 call library crate:rmp_serde lead 1
+0x52c7300 4003 call library crate:rmp_serde lead 1
+0x2240620 3962 call library crate:rmp_serde lead 1
+0x4183630 3962 call library crate:rmp_serde lead 1
+0x21fc220 3888 call library crate:rmp_serde lead 1
+0x4129620 3888 call library crate:rmp_serde lead 1
+0x52e0e50 3821 call library crate:rmp_serde lead 1
+0x52bab90 3792 call library crate:rmp_serde lead 1
+0x3d14c80 3627 call - - unknown 1
+0x22330d0 3526 call library crate:rmp_serde lead 1
+0x4140b70 3510 call library crate:rmp_serde lead 1
+0x225beb0 3366 call library crate:rmp_serde lead 1
+0x412ad90 3366 call library crate:rmp_serde lead 1
+0x28aa370 3363 call open component:dex-registry lead 1
+0x28ab0a0 3363 call open component:dex-registry lead 1
+0x5373e40 3363 call open component:abci lead 1
+0x5374b70 3363 call open component:abci lead 1
+0x41577f0 3348 call library crate:rmp_serde lead 1
+0x5293d60 3186 call library crate:rmp_serde lead 1
+0x2236e50 2904 call library crate:rmp_serde lead 1
+0x41338d0 2839 call library crate:rmp_serde lead 1
+0x5273250 2823 call library crate:rmp_serde lead 1
+0x529ffb0 2823 call library crate:rmp_serde lead 1
+0x52866d0 2799 call library crate:rmp_serde lead 1
+0x5289e40 2799 call - crate:rmp_serde lead 1
+0x529d140 2678 call library crate:rmp_serde lead 1
+0x2c6c800 2675 call library crate:serde_json lead 1
+0x220da70 2599 call library crate:rmp_serde lead 1
+0x2214ec0 2599 call library crate:rmp_serde lead 1
+0x22086e0 2575 call library crate:rmp_serde lead 1
+0x223e5e0 2575 call - crate:rmp_serde lead 1
+0x2203b00 2413 call library crate:rmp_serde lead 1
+0x41567f0 2413 call library crate:rmp_serde lead 1
+0x5b2a130 2353 call - component:node-runtime proved 2
+0x528bf30 2300 call library crate:rmp_serde lead 1
+0x220f5b0 2271 call library crate:rmp_serde lead 1
+0x52b2d80 2253 call library crate:rmp_serde lead 1
+0x528b320 2250 call library crate:rmp_serde lead 2
+0x2221430 2240 call library crate:rmp_serde lead 1
+0x3d50670 2216 call - - unknown 2
+0x52a4860 2182 call library crate:rmp_serde lead 1
+0x52971d0 2180 call library crate:rmp_serde lead 1
+0x2200060 2093 call library crate:rmp_serde lead 1
+0x4153a80 2093 call library crate:rmp_serde lead 1
+0x239b320 2059 call open sysroot:std lead 1
+0x239c8a0 2059 call open sysroot:std lead 1
+0x51515f0 2059 call open sysroot:std lead 1
+0x51520f0 2059 call open component:abci lead 1
+0x5276700 2057 jmp library crate:rmp_serde lead 1
+0x52d4c90 2057 jmp library crate:rmp_serde lead 1
+0x2210bf0 2042 call library crate:rmp_serde lead 1
+0x4182530 2042 call library crate:rmp_serde lead 1
+0x418db90 2042 call library crate:rmp_serde lead 2
+0x5280dd0 2038 jmp library crate:rmp_serde lead 1
+0x52a53b0 2038 call library crate:rmp_serde lead 1
+0x52b2230 2038 call library crate:rmp_serde lead 2
+0x2212910 1976 jmp library crate:rmp_serde lead 1
+0x4188cf0 1976 jmp library crate:rmp_serde lead 1
+0x2f98060 1963 call library component:action-wire lead 1
+0x223a070 1957 call library crate:rmp_serde lead 1
+0x1813140 1899 call library component:action-wire lead 1
+0x47ea830 1899 call library component:action-wire lead 1
+0x2221cf0 1887 call library crate:rmp_serde lead 1
+0x52c5350 1822 jmp library crate:rmp_serde lead 1
+0x52a5bb0 1734 call library crate:rmp_serde lead 1
+0x223dbe0 1733 call library crate:rmp_serde lead 1
+0x41646f0 1733 call library crate:rmp_serde lead 1
+0x52a1d50 1722 call library crate:rmp_serde lead 1
+0x528a930 1687 call library crate:rmp_serde lead 1
+0x222d8b0 1542 jmp library crate:rmp_serde lead 1
+0x21fbc60 1468 call library crate:rmp_serde lead 1
+0x417d5a0 1468 call library crate:rmp_serde lead 1
+0x52ee940 1461 jmp library crate:rmp_serde lead 1
+0x221a5c0 1445 call library crate:rmp_serde lead 1
+0x2226f60 1445 call library crate:rmp_serde lead 1
+0x412fcb0 1445 call library crate:rmp_serde lead 1
+0x2241880 1441 call library crate:rmp_serde lead 1
+0x52c1b90 1438 jmp library crate:rmp_serde lead 1
+0x222f370 1429 call library crate:rmp_serde lead 2
+0x4150830 1424 call library crate:rmp_serde lead 1
+0x2263480 1384 call library crate:rmp_serde lead 1
+0x417ed50 1384 call library crate:rmp_serde lead 1
+0x2217a10 1270 jmp library crate:rmp_serde lead 1
+0x417fd60 1270 jmp library crate:rmp_serde lead 1
+0x3c2be20 1220 call - - unknown 1
+0x464b6d0 1143 call - crate:serde_json lead 1
+0x25dd010 1096 jmp - - unknown 1
+0x449add0 1062 jmp - - unknown 1
+0x5195dd0 1062 jmp - - unknown 1
+0x3ce1720 1059 call - component:foundation lead 1
+0x452aab0 1033 call - component:foundation lead 1
+0x221d590 922 call - crate:rmp_serde lead 1
+0x4173390 922 call - crate:rmp_serde lead 1
+0x5281c30 922 call - crate:rmp_serde lead 1
+0x2223fa0 778 jmp library crate:rmp_serde lead 1
+0x22f8440 749 call library crate:serde_json lead 1
+0x222f090 732 jmp library crate:rmp_serde lead 1
+0x52c1050 732 jmp library crate:rmp_serde lead 1
+0x413a030 723 jmp library crate:rmp_serde lead 1
+0x3db01e0 722 call - component:foundation lead 1
+0x415a7e0 692 call library crate:rmp_serde lead 1
+0x4161f60 692 call,jmp - crate:rmp_serde lead 2
+0x416d5b0 692 call - crate:rmp_serde lead 1
+0x41730d0 692 call - crate:rmp_serde lead 1
+0x5278fd0 688 jmp library crate:rmp_serde lead 1
+0x3d517e0 626 call - - unknown 28
+0x302a3f0 552 call - - unknown 1
+0x564b740 446 call library crate:rayon lead 1
+0x564bc00 446 call library crate:rayon lead 1
+0x4e17fd0 378 call library crate:serde_core lead 1
+0x247b8b0 372 call - - unknown 1
+0x5249c70 372 call - - unknown 1
+0x46dcc40 199 lea - component:abci lead 1
+0x46dcd10 199 lea - component:abci lead 1
+$ python3 -c "import csv; r=[x for x in csv.DictReader(open('research/work-items/RE-009-node115-abci-call-target-closure/targets.tsv'),delimiter='\t') if x['class']=='unregistered']; import collections; c=collections.Counter(); b=collections.Counter(); [c.update([x['inventory_set'] or 'not listed']) or b.update({x['inventory_set'] or 'not listed':int(x['size'])}) for x in r]; print(dict(c), dict(b)); m=[x for x in r if x['owners_owner']=='component:abci']; print('owners abci', len(m), sum(int(x['size']) for x in m)); [print(x['target_va'],x['size'],x['inventory_set'] or '-',x['owners_rule'],x['counted_callers'],x['compared_callers']) for x in m]"  (unregistered targets by inventory row; those the owners table leads to abci)
+{'library': 99, 'not listed': 40, 'open': 16} {'library': 304111, 'not listed': 77526, 'open': 51510}
+owners abci 9 46449
+0x28aeac0 6121 open callers-first-party 1 0
+0x28b2f10 6121 open callers-first-party 1 0
+0x46dcc40 199 - callers-first-party 1 1
+0x46dcd10 199 - callers-first-party 1 1
+0x51520f0 2059 open inventory 1 1
+0x5373e40 3363 open callers-first-party 1 1
+0x5374b70 3363 open callers-first-party 1 1
+0x5486720 12480 - callers-first-party 1 0
+0x54897e0 12544 - callers-first-party 1 0

@@ -429,3 +429,40 @@ class UnsignedModelTagDomainTests(unittest.TestCase):
                 self.assertEqual(
                     m.unsigned_model(value, 251, 65536, 32,
                                      [251, 252, 253]).hex(), expected)
+
+class SectionExactFieldKeysTest(unittest.TestCase):
+    def test_respelled_section_fields_refused(self):
+        class Resp(str):
+            pass
+
+        sec = dict(name='data', type=1, flags=6, address=0x1000,
+                   offset=0, size=32)
+        self.assertEqual(m.mapping([sec], 0x1000, 1)[1], 0)
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            respelled = {Resp(k) if k == field else k: v
+                         for k, v in sec.items()}
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.mapping([respelled], 0x1000, 1)
+
+
+class EmitJsonExactTextTests(unittest.TestCase):
+    """Canonical JSON text holds Unicode scalars, in values and keys."""
+
+    def test_lone_surrogate_value_and_key_refused(self):
+        for bad in ({'k': '\ud800'}, {'k': '\udfff'},
+                    {'k': 'a\ud800b'}, {'\ud800': 1},
+                    {'\x01': 1}, {'\x7f': 1}, ['\ud800']):
+            with self.subTest(bad=repr(bad)), self.assertRaisesRegex(
+                    ValueError, 'is not exact text'):
+                m.emit_json(bad)
+
+    def test_strict_json_lone_surrogate_not_canonical(self):
+        for blob in (b'{\n  "k": "\\ud800"\n}\n',
+                     b'{\n  "\\ud800": 1\n}\n',
+                     b'{\n  "\\u0001": 1\n}\n'):
+            with self.subTest(blob=blob), self.assertRaises(ValueError):
+                m._strict_json('x.json', blob)
+
+    def test_scalar_text_unchanged(self):
+        self.assertEqual(m.emit_json({'k': 'plain \u00e9'}),
+                         b'{\n  "k": "plain \\u00e9"\n}\n')

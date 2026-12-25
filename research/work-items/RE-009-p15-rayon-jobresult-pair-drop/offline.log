@@ -1,0 +1,27 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ sh research/work-items/RE-009-p15-rayon-jobresult-pair-drop/build.sh $TMPDIR/pda   (first clean build)
+$ (cd research/work-items/RE-009-p15-rayon-jobresult-pair-drop && python3 -B compare.py --build $TMPDIR/pda --write)
+verified {"windows": 1, "bytes": 808, "raw_equal_bytes": 732, "equal_outside_relocations": 728, "constants_equal": 0}   (output of the first build, also reproduced below)
+$ sh research/work-items/RE-009-p15-rayon-jobresult-pair-drop/build.sh $TMPDIR/pdb   (second clean build)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115_collector_rayon v0.0.0 (/home/user/w/vendored-crates-p15/research/work-items/RE-009-p15-rayon-jobresult-pair-drop/rayon)
+    Finished `release` profile [optimized] target(s) in 43.49s
+$ (cd research/work-items/RE-009-p15-rayon-jobresult-pair-drop && python3 -B compare.py --build $TMPDIR/pdb --write)
+verified {"windows": 1, "bytes": 808, "raw_equal_bytes": 732, "equal_outside_relocations": 728, "constants_equal": 0}
+0x36da950 pair_drop 808 bytes, relocation bytes 80 differing [] constants equal 0 of 0
+$ cmp $TMPDIR/pd1.json research/work-items/RE-009-p15-rayon-jobresult-pair-drop/comparison.json && cmp $TMPDIR/pd1.bin research/work-items/RE-009-p15-rayon-jobresult-pair-drop/bodies.bin && echo same   (pd1: files written from the first build)
+same
+$ (cd research/work-items/RE-009-p15-rayon-jobresult-pair-drop && python3 -B compare.py --register)
+registered 1
+$ python3 ~/bin/overlaps.py
+203989 windows 0 overlaps
+
+== Earlier run (2026-12-23, same harness, old check.py since replaced by compare.py): codegen-unit control
+$ for n in 1 2 4 8 32: CARGO_PROFILE_RELEASE_CODEGEN_UNITS=$n cargo +1.95.0 build --release --offline --locked (copy of rayon/), then nm -S on the archive members
+Negative control: size of the pair-drop symbol (JobResult<(CollectResult, CollectResult)>) per unit count
+units=1 sizes: 311
+units=2 sizes: 203
+units=4 sizes: 203 808
+units=8 sizes: 342
+units=32 sizes: 203

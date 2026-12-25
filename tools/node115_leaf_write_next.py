@@ -50,11 +50,19 @@ def normalize_objdump_label(text):
 
 
 def toff(va):
+    if type(va) is not int:
+        raise TypeError('toff requires exact int va')
+    if not 0x1000 <= va <= 0x1000 + BASE_SIZE:
+        raise ValueError('toff va outside #115 image')
     return va - 0x1000
 
 
 def rel32_target(data, site):
+    if type(data) is not bytes:
+        raise TypeError('rel32_target requires exact bytes data')
     off = toff(site)
+    if off + 5 > len(data):
+        raise ValueError('rel32_target site outside data')
     rel = struct.unpack("<i", data[off + 1: off + 5])[0]
     return site + 5 + rel
 

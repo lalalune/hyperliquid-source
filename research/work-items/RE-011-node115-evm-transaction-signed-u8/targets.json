@@ -1,0 +1,17 @@
+{
+ "objects": "evm_transaction_signed_u8*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x22ebb50",
+   "size": 155,
+   "symbol": "node..TransactionSigned$GT$11deserialize",
+   "component": "evm",
+   "label": "<TransactionSigned as Deserialize>::deserialize::<U8Deserializer<rmp_serde::decode::Error>> (from TransactionSignedWire; invalid-type error path) (0x22ebb50)",
+   "context": "only caller 0x18181ca in the (T0, T1) TupleVisitor::visit_seq at 0x18180d0, which reads a msgpack bin as a SeqDeserializer of u8",
+   "call_sites": [
+    "0x18181ca"
+   ]
+  }
+ ],
+ "controls": []
+}

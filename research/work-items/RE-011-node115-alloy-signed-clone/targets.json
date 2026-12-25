@@ -1,0 +1,73 @@
+{
+ "objects": "alloy_signed_clone*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x2330450",
+   "size": 997,
+   "symbol": "alloy_consensus..signed..Signed$LT$T$C$Sig$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "alloy-consensus (1.7.3) <Signed<TxEip7702> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330450)",
+   "context": "two direct callers in #115, the EthereumTxEnvelope clones at 0x22b38a0 and 0x22b32a0",
+   "call_sites": [
+    "0x22b32f8",
+    "0x22b38e1"
+   ]
+  },
+  {
+   "start": "0x2330840",
+   "size": 751,
+   "symbol": "alloy_consensus..signed..Signed$LT$T$C$Sig$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "alloy-consensus (1.7.3) <Signed<TxEip1559> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330840)",
+   "context": "two direct callers in #115, the EthereumTxEnvelope clones at 0x22b38a0 and 0x22b32a0",
+   "call_sites": [
+    "0x22b3311",
+    "0x22b38fe"
+   ]
+  },
+  {
+   "start": "0x2330b30",
+   "size": 703,
+   "symbol": "alloy_consensus..signed..Signed$LT$T$C$Sig$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "alloy-consensus (1.7.3) <Signed<TxEip2930> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330b30)",
+   "context": "two direct callers in #115, the EthereumTxEnvelope clones at 0x22b38a0 and 0x22b32a0",
+   "call_sites": [
+    "0x22b3354",
+    "0x22b3a68"
+   ]
+  },
+  {
+   "start": "0x2330df0",
+   "size": 621,
+   "symbol": "alloy_consensus..signed..Signed$LT$T$C$Sig$GT$$u20$as$u20$core..clone..Clone$GT$5clone",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "alloy-consensus (1.7.3) <Signed<TxLegacy> as Clone>::clone (derived; hash: OnceLock<B256>) (0x2330df0)",
+   "context": "two direct callers in #115, the EthereumTxEnvelope clones at 0x22b38a0 and 0x22b32a0",
+   "call_sites": [
+    "0x22b32df",
+    "0x22b38cd"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "file": "src/main.rs",
+   "old": "    black_box(<EthereumTxEnvelope<TxEip4844> as Clone>::clone as fn(&_) -> _);\n",
+   "new": "",
+   "why": "one envelope caller only (single-call inlining)",
+   "min_lost": 4
+  },
+  {
+   "file": "src/main.rs",
+   "old": "    black_box(<Vec<AccessListItem> as Clone>::clone as fn(&_) -> _);\n",
+   "new": "    let _ = core::marker::PhantomData::<AccessListItem>;\n",
+   "why": "Vec<AccessListItem>::clone address not taken (argument promotion)",
+   "min_lost": 1
+  }
+ ]
+}

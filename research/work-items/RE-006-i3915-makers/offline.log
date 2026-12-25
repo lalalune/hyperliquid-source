@@ -1,0 +1,25 @@
+Linux x86_64 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 Capstone 5.0.7
+rustc --edition=2021 --crate-name makers --crate-type=staticlib -Copt-level=3 -Coverflow-checks=yes -Cembed-bitcode=yes -Crelocation-model=pie -Cllvm-args=-inline-threshold=120 -Clto=thin -Ccodegen-units=16 -Csave-temps -Cpanic=unwind -Clinker-plugin-lto=no lib.rs
+rustc --edition=2021 --cfg test -Copt-level=2 -Coverflow-checks=yes lib.rs
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5911dd0 exact FDE 2415 B 445 instructions 35 calls resolved
+0x50bdcd0 exact FDE 1048 B 234 instructions 9 calls resolved
+0x5912740 exact FDE 2415 B 445 instructions 35 calls resolved
+0x50be0f0 exact FDE 1048 B 234 instructions 9 calls resolved
+two clean static builds agree on all six sections and relocations
+0x5911dd0 maker raw 2305 vs 2415 B; unplaced
+0x50bdcd0 1048 B placed 9 real relocations; 36 differing bytes across 18 instructions
+0x57ccb40 priority raw 956 vs 957 B; unplaced
+0x5912740 maker raw 2305 vs 2415 B; unplaced
+0x50be0f0 1048 B placed 9 real relocations; 36 differing bytes across 18 instructions
+0x57ccf00 priority raw 956 vs 957 B; unplaced
+0x5911dd0 paired=438/445 with-controls=443/445
+0x50bdcd0 paired=228/234 with-controls=234/234
+0x5912740 paired=438/445 with-controls=443/445
+0x50be0f0 paired=228/234 with-controls=234/234
+1316 paired rows agree, 1054638 interpreted steps, 1888 clone releases
+detected 24/24 offline byte corruptions
+results.json 092b8c73ab47a6d88c9921e18c913a4749142cc966b436e11ece2365ca945001
+comparison.txt 2268b033139c1989d73478ff763da6b3d206b7fd7a4be6326bfcd8cf219f94a9
+cases.txt 38bbac6fe212e53fa9bcaa72b363a050bf7d474e58c829a3ef5cf272cf218439
+node.txt == rust.txt 8fda584dceb4af246499cb76e4254aa7728742930e5fe7a31717ee9b84b452d6

@@ -1,0 +1,44 @@
+$ python3 -B research/work-items/RE-012-i3921-row-collectors-234e4a0/verify.py --rebuild --self-test   # 2026-12-24; cargo and lint output omitted
+rebuild: identical bodies and records
+rejected: target digest (target identity)
+rejected: flipped body byte (bytes differ outside relocations)
+rejected: dropped relocation (bytes differ outside relocations)
+rejected: moved relocation (bytes differ outside relocations)
+rejected: shorter extent (FDE bounds)
+rejected: changed source (source digests)
+rejected: missing record (claimed FDEs)
+rejected: callee renamed (one address per symbol, constants and anchors)
+8 negative controls rejected
+0x234e4a0..0x234e5ed 333 B, 302 raw-equal, 32 relocation bytes, _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h777f6fed73c7ceaaE
+0x236be20..0x236bf53 307 B, 276 raw-equal, 32 relocation bytes, _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17ha6a677113b786b81E
+0x2380f50..0x23810c4 372 B, 349 raw-equal, 24 relocation bytes, _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hfa63217ca2ddb537E
+symbol 0x2313630 _ZN4core3ptr57drop_in_place$LT$alloc..vec..Vec$LT$dex_rows..Out$GT$$GT$17h5c7d0152d2fdf464E.llvm.15177003903106564110
+symbol 0x2313690 _ZN4core3ptr61drop_in_place$LT$alloc..vec..Vec$LT$sub_accounts..Out$GT$$GT$17h2039be7134328475E.llvm.9549272245579942197
+symbol 0x2313980 _ZN4core3ptr62drop_in_place$LT$alloc..vec..Vec$LT$sub_accounts2..Out$GT$$GT$17hfb74b6e3d756de4aE.llvm.1820943503246714620
+symbol 0x234e4a0 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h777f6fed73c7ceaaE
+symbol 0x236be20 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17ha6a677113b786b81E
+symbol 0x2380f50 _ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hfa63217ca2ddb537E
+symbol 0x2b80e80 _ZN8dex_rows5build17hcf1f40d2a8e8019dE
+symbol 0x2cfa630 _ZN12sub_accounts5build17hf019f6e2b6b3ac9bE
+symbol 0x2cfa800 _ZN13sub_accounts25build17h8dbb2cf2bbcf452eE
+symbol 0x63f0a50 _Unwind_Resume
+symbol 0x64df480 _rjem_malloc
+symbol 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+symbol 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+symbol 0x64df508 memcpy
+constants compared: 0
+PASS: 3 FDEs, 1012 B compared, 927 raw-equal, 88 relocation bytes, 0 other differences
+
+# scratch control: the same models without module mixed; differing normalized instruction lines, name-units, instructions (o1 = 0x2380f50, o2 = 0x236be20, o3 = 0x234e4a0)
+21 nomix_o1-16 97
+46 nomix_o1-1 87
+21 nomix_o1-2 97
+21 nomix_o1-4 97
+6 nomix_o2-16 82
+8 nomix_o2-1 82
+6 nomix_o2-2 82
+6 nomix_o2-4 82
+13 nomix_o3-16 86
+15 nomix_o3-1 86
+13 nomix_o3-2 86
+13 nomix_o3-4 86

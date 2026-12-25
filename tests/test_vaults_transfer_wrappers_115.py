@@ -425,6 +425,55 @@ class DeletedFieldControls(_ut.TestCase):
         mem.write(TOOL_MOD.HEAP_BASE, 8, 0x1122334455667788)
         self.assertEqual(mem.read(TOOL_MOD.HEAP_BASE, 8), 0x1122334455667788)
 
+class OffsetDrawLcgGuard(unittest.TestCase):
+    def test_guards(self):
+        img = object.__new__(T.Image)
+        img.blob = bytes(32)
+        img.mapped = [{"address": 0x1000, "offset": 0, "size": 16,
+                       "type": 1}]
+        self.assertEqual(img.offset(0x1000), 0)
+        for va in (float(0x1000), True, "4096"):
+            with self.assertRaises(ValueError):
+                img.offset(va)
+        draw = T.Draw(0x5EED5A17)
+        self.assertTrue(0 <= draw.u(10) < 10)
+        for bound in (0, -1, 2.5, True, "10"):
+            with self.assertRaises(ValueError):
+                draw.u(bound)
+        for seed in (-1, T.M64 + 1, True, 1.5):
+            with self.assertRaises(ValueError):
+                next(T.lcg(seed))
+        self.assertIsInstance(next(T.lcg(0)), int)
 
+
+
+class Surrogate1345Test(unittest.TestCase):
+    def test_refuses_malformed_input_1345(self):
+        # Malformed input passed unchecked, so the outcome carried
+        # text that cannot be written as UTF-8 (or died raw)
+        # instead of refusing the input itself.
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(count=-1)
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(count=True)
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(count='\ud800')
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(mutant_cases=0)
+        with self.assertRaisesRegex(T.EvidenceError, "analyse"):
+            T.analyse(mutate='\ud800')
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['\ud800'])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['--out', '\ud800'])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['--out', ''])
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main('--out')
+        with self.assertRaises(SystemExit) as _help:
+            T.main(['--help'])
+        self.assertEqual(_help.exception.code, 0)
+        with self.assertRaisesRegex(T.EvidenceError, "main"):
+            T.main(['--out', 'out', '--cases', '\ud800'])
 if __name__ == "__main__":
     unittest.main()

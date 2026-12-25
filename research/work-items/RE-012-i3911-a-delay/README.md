@@ -48,6 +48,34 @@ serializer (269 versus 326) and error destructor (173 versus 209)
 remain different in this build. No helper identity, complete drain,
 or component milestone is claimed.
 
+## Source pin and serialize form (2026-12-23)
+
+Observation: from 043376195c on, src/net-utils/src/rw_lock/report.rs
+serializes DelayReport with collect_seq. build.py compiled that file
+directly, so the packet stopped reproducing (0x47744e0 rebuilt at 781
+bytes). The packet also pinned serde_json 1.0.154, which no longer
+resolves against net-utils' =1.0.152. It now pins serde_json =1.0.152
+from src/global-constants/vendor and compiles its own copy,
+[delay_report.rs](delay_report.rs), which is report.rs as it was before
+043376195c (the collect_map form). With that copy the rebuild is equal to
+the recorded body: 791 bytes, 735 of 735 bytes equal outside relocation
+fields. records.json and rebuilt.hex are unchanged.
+
+Observation ([callee_brackets.py](callee_brackets.py)): #115 0x4776230,
+the map collector that 0x47744e0 calls, stores [ , ] around each entry
+and between entries, and 0x4771750 stores { }. #115 therefore writes an
+array of [key, stats] pairs, as 043376195c says, and the binding symbol
+collect_map recorded for 0x4776230 names the wrong serde method.
+
+Negative ([variants.py](variants.py)): collect_seq over the mapped
+iterator gives 781 bytes and collect_seq over the raw iterator gives 795.
+Neither matches.
+
+Inference: the caller 0x47744e0 is reproduced only by the collect_map
+call shape. The source form that gives both this caller and the 2,988-byte
+pair-array collector is unknown. src/ keeps collect_seq for behavior. This
+packet credits only 0x47744e0, equal outside relocation fields, as before.
+
 ## Evidence
 
 - Change types: non-ui.

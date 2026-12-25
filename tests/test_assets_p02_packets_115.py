@@ -12,7 +12,13 @@ PACKETS = {
     "RE-004-i3908-p02c-content-serializers": (2, 1242, 1108),
     "RE-004-i3908-p02e-outcome-side-spec": (1, 432, 378),
     "RE-004-i3908-p02f-proposer-observer": (1, 111, 97),
-    "RE-004-i3908-p02g-order-core-pretty": (10, 9168, 8197),
+    "RE-004-i3908-p02g-order-core-pretty": (65, 49395, 45484),
+    "RE-004-i3908-p02i-perp-scale": (1, 854, 806),
+    "RE-004-i3908-p02k-balance-event": (1, 640, 608),
+    "RE-004-i3908-p02l-journal-writer": (1, 917, 821),
+    "RE-004-i3908-p02n-history-window": (2, 2308, 2158),
+    "RE-004-i3908-p02p-perp-price-candidate": (1, 1054, 910),
+    "RE-004-i3908-p02r-array-clone": (1, 616, 581),
 }
 
 
@@ -56,8 +62,13 @@ class AssetsP02Packets(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((packet_dir(packet) / name).read_bytes()).hexdigest(), digest, name)
 
     def test_registered_windows_are_the_packet_windows(self):
-        shard = json.loads((ROOT / "research/byte-windows/assets-p02.json").read_text())["windows"]
-        expected = [w for packet in PACKETS for w in json.loads((packet_dir(packet) / "windows.json").read_text())["windows"]]
+        # The shard also holds windows of packets without a census.py (p02v records.json): compare only these packets.
+        # prior_candidate is registry metadata (archived copies the compiled window replaced), not packet output.
+        shard = [{k: v for k, v in w.items() if k != "prior_candidate"}
+                 for w in json.loads((ROOT / "research/byte-windows/assets-p02.json").read_text())["windows"]
+                 if w["evidence"].split("/")[2] in PACKETS]
+        expected = [{k: v for k, v in w.items() if k != "prior_candidate"}
+                    for packet in PACKETS for w in json.loads((packet_dir(packet) / "windows.json").read_text())["windows"]]
         self.assertEqual(shard, sorted(expected, key=lambda w: w["start"]))
 
 

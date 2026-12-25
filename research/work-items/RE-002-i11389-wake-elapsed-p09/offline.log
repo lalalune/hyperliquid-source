@@ -1,0 +1,21 @@
+$ git rev-parse HEAD
+0cebd0b5952445ade55e59647ad5acdc26dc445e
+$ python3 rebuild.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 239 distinct bodies 1 raw-equal bytes 215
+operands {'got': 3, 'callee': 2, 'plt': 1}
+compared callees with equal code 2 with other code 0
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 6}
+$ python3 rebuild.py --build $TMPDIR/wk4
+targets refused by the operand check: []
+reasons: {}
+rebuild equals the stored record
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+functions 1 bytes 239 distinct bodies 1 raw-equal bytes 215
+operands {'got': 3, 'callee': 2, 'plt': 1}
+compared callees with equal code 2 with other code 0
+controls {'flipped bits refused': 2, 'shifted starts refused': 2, 'omitted relocations refused': 6}
+$ python3 control.py $TMPDIR/ctlw2
+targets refused by the operand check: []
+reasons: {}
+cgu16 equal targets 0 of 1

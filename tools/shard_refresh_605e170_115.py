@@ -61,6 +61,17 @@ def _exact(value, name):
     return value
 
 
+def _pinned(name, expected):
+    # M31/U32/U64 are the routine's pinned widths and modulus:
+    # rebound, the Park-Miller fold, the dword reads and the
+    # entry address all compute at the wrong width; deleted,
+    # they crashed raw. Checked only where each is read (the
+    # fast path never reads M31, as it never reads the seed).
+    if type(globals().get(name)) is not int or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned width" % name)
+
+
 def park_miller_step(seed):
     """One step of the fallback generator, exactly as coded.
 
@@ -74,7 +85,10 @@ def park_miller_step(seed):
     as exact modular arithmetic would give. Seed 0 is also a
     fixed point.
     """
-    t = (_exact(seed, "seed") & U32) * 0x41A7
+    seed = _exact(seed, "seed")
+    _pinned("U32", 0xFFFFFFFF)
+    _pinned("M31", 0x7FFFFFFF)
+    t = (seed & U32) * 0x41A7
     s = ((t & M31) + (t >> 31)) & U32
     if s & 0x80000000:
         s = (s - M31) & U32
@@ -83,7 +97,9 @@ def park_miller_step(seed):
 
 def index_mask(shift_dword):
     """(1 << (shift & 31)) - 1, the 32-bit shl/sub pair."""
-    return ((1 << (_exact(shift_dword, "shift dword") & 31)) - 1) & U32
+    shift_dword = _exact(shift_dword, "shift dword")
+    _pinned("U32", 0xFFFFFFFF)
+    return ((1 << (shift_dword & 31)) - 1) & U32
 
 
 def refresh(array_base, shift_dword, selector, seed):
@@ -101,14 +117,22 @@ def refresh(array_base, shift_dword, selector, seed):
     and the seed word after the call (unchanged off the
     fallback path).
     """
-    selector = _exact(selector, "selector") & U32
+    selector = _exact(selector, "selector")
+    _pinned("U32", 0xFFFFFFFF)
+    _pinned("U64", 0xFFFFFFFFFFFFFFFF)
+    selector &= U32
+    # The fast path never loads the seed word (6ad14fb227), so the
+    # seed is checked and read at dword width only on the fallback
+    # arm; off it the caller's value comes back untouched.
+    shift = _exact(shift_dword, "shift dword") & U32
+    base = _exact(array_base, "array base") & U64
     if selector < 0x80000000:
         value = selector
         seed_after = seed
     else:
-        seed_after = park_miller_step(seed)
+        seed_after = park_miller_step(_exact(seed, "seed") & U32)
         value = seed_after
-    index = value & index_mask(shift_dword)
-    tls_value = index | (1 << (shift_dword & 63))
-    entry = (_exact(array_base, "array base") + index * 64) & U64
+    index = value & index_mask(shift)
+    tls_value = index | (1 << (shift & 63))
+    entry = (base + index * 64) & U64
     return entry, tls_value, seed_after

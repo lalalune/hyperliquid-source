@@ -1,0 +1,31 @@
+{
+ "objects": "k256_signing_key_115*.rcgu.o",
+ "targets": [
+  {
+   "start": "0x15ae7f0",
+   "size": 522,
+   "symbol": "SigningKey",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "label": "ecdsa (0.16.9) SigningKey<Secp256k1>::from_bytes (k256 0.13.4; range check against the curve order, PublicKey::from_secret_scalar 0x15b5d00) (0x15ae7f0)",
+   "context": "six direct callers in #115 (0x1588553, 0x2a45b3b, 0x2a45e2f, 0x2aeb79c, 0x2cb6dbc, 0x564a478); the part list had it as Arc::make_mut",
+   "call_sites": [
+    "0x1588553",
+    "0x2a45b3b",
+    "0x2a45e2f",
+    "0x2aeb79c",
+    "0x2cb6dbc",
+    "0x564a478"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "file": "Cargo.toml",
+   "old": "lto = \"thin\"",
+   "new": "lto = false",
+   "why": "no ThinLTO (lto = false)",
+   "min_lost": 1
+  }
+ ]
+}

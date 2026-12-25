@@ -6,14 +6,14 @@ the node whose key string equals the search key, or the header
 sentinel (header + 0x08) when no such node exists.
 
 Node layout, as read by the routine (other fields are never read):
-  +0x10  left child (node id, or None)
-  +0x18  right child (node id, or None)
+  +0x10  left child (node id; None or a zero qword is null)
+  +0x18  right child (node id; None or a zero qword is null)
   +0x20  key string pointer (modelled as the key bytes)
   +0x28  key string length
 
 Header layout, as read by the routine:
   +0x08  sentinel value returned when nothing is found
-  +0x10  root node id (or None)
+  +0x10  root node id (None or a zero qword is null)
 
 The walk is a lower_bound walk with an equality recheck, transcribed
 literally from the disassembly (see the work-item README for the
@@ -49,6 +49,14 @@ def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
     return value
+
+
+def _link(value, name):
+    # A root/child link is a qword and null when it is zero:
+    # test %r14,%r14 at 0x5d4ec5b, 0x5d4ec7c and 0x5d4ecc8.
+    if value is None:
+        return None
+    return (_exact(value, name) & ((1 << 64) - 1)) or None
 
 
 def _bytes_like(value, name):
@@ -138,10 +146,14 @@ class Tree:
         # header + 0x08 with wrapping addition.
         self.header = _exact(header, "header") & ((1 << 64) - 1)
         self.sentinel = (self.header + 0x08) & ((1 << 64) - 1)
-        self.root = None if root is None else \
-            _exact(root, "root") & ((1 << 64) - 1)
+        self.root = _link(root, "root")
         if self.root == self.sentinel:
             raise ValueError("root must not be the header sentinel")
+        # The header itself is never a node: a root at the header
+        # address would let the walk return the header struct's
+        # own address as a found node.
+        if self.root == self.header:
+            raise ValueError("root must not be the header itself")
         self.nodes = {}
 
     def add(self, node_id, node):
@@ -152,6 +164,8 @@ class Tree:
         # against the sentinel to decide nothing was found.
         if node_id == self.sentinel:
             raise ValueError("node id must not be the header sentinel")
+        if node_id == self.header:
+            raise ValueError("node id must not be the header itself")
         if type(node) is not Node:
             raise ValueError("node must be an exact Node")
         self.nodes[node_id] = node
@@ -182,14 +196,19 @@ def tree_find(tree, key):
         raise ValueError("tree nodes must be an exact dict")
     sentinel = tree.sentinel
     candidate = sentinel
-    node_id = tree.root
+    node_id = _link(tree.root, "root")
     if node_id is None:
         return sentinel
     seen = set()
     while True:
-        node_id = _exact(node_id, "node id") & ((1 << 64) - 1)
         if node_id == sentinel:
             raise ValueError("walk reached the header sentinel as a node")
+        # A mutated root/child link (or a directly forged nodes
+        # entry) can still spell the header address after
+        # construction; the header is never a node, so the walk
+        # must not resolve it as one.
+        if node_id == tree.header:
+            raise ValueError("walk reached the header itself as a node")
         if node_id in seen:
             raise ValueError("cyclic walk at %#x" % node_id)
         seen.add(node_id)
@@ -200,12 +219,12 @@ def tree_find(tree, key):
             raise ValueError("node must be an exact Node")
         cmp = string_compare(node.key, len(node.key), key, len(key))
         if cmp < 0:
-            node_id = node.right
+            node_id = _link(node.right, "node id")
             if node_id is None:
                 break
         else:
             candidate = node_id
-            node_id = node.left
+            node_id = _link(node.left, "node id")
             if node_id is None:
                 break
     if candidate == sentinel:

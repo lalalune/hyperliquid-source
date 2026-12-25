@@ -1,0 +1,134 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x5346420",
+   "end": "0x5346606",
+   "label": "<alloc::collections::btree::set::BTreeSet<T> as core::iter::traits::collect::FromIterator<T>>::from_iter",
+   "symbol": "^_ZN120_\\$LT\\$alloc\\.\\.collections\\.\\.btree\\.\\.set\\.\\.BTreeSet\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.iter\\.\\.traits\\.\\.collect\\.\\.FromIterator\\$LT\\$T\\$GT\\$\\$GT\\$9from_iter17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "bytes": 486,
+   "raw_equal": 451,
+   "fields": [
+    {
+     "offset": 71,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 240,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 341,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h9092bf6c7dfe2cebE",
+     "target": "0x4ca9730"
+    },
+    {
+     "offset": 396,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h69c6f3d1155ab0aeE.llvm.14966070958582867044",
+     "target": "0x53e5830"
+    },
+    {
+     "offset": 417,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+     "target": "0x141e251",
+     "slot": "0x64df490"
+    },
+    {
+     "offset": 433,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 450,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h26ee9fcf1276ec7aE",
+     "target": "0x36f6870",
+     "slot": "0x64e4de0"
+    },
+    {
+     "offset": 474,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 482,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e900183078c068d058e048f0386020363010e38410e30420e28420e20420e18420e10410e08410e9001",
+   "lsda": "ffff011b0095030000950310cd0300a503100000b50311cb0300c60320000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "0a1375a090db72301c23954acb290a6e85cb7e4a6ce8f8b99eddb023c008b2b9",
+   "body_sha256": "4f089a84b137d89739b2408fad0db75ca4236a7409654f362e6811858d5ddb5d",
+   "dependency": "rust-alloc",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+   "target": "0x141e251",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+   "target": "0x141e264",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h69c6f3d1155ab0aeE.llvm.14966070958582867044",
+   "target": "0x53e5830",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_ZN4core5slice4sort6stable14driftsort_main17h26ee9fcf1276ec7aE",
+   "target": "0x36f6870",
+   "basis": "different body: 318 bytes built, 326 in the node"
+  },
+  {
+   "symbol": "_ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Owned$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$9bulk_push17h9092bf6c7dfe2cebE",
+   "target": "0x4ca9730",
+   "basis": "different body: 2119 bytes built, 1713 in the node"
+  },
+  {
+   "symbol": "_rjem_malloc",
+   "target": "0x6355830",
+   "basis": "not compiled by this harness"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}

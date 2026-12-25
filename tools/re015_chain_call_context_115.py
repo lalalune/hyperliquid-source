@@ -28,7 +28,43 @@ KEY_VA = 0x455a90
 KEY_BYTES = b'hyperliquidChain'
 
 
+def _pinned(name, expected):
+    # TARGET_SHA256/KEY_BYTES/CALL_SITE are the pinned
+    # digest, map key and call site: rebound, the digest
+    # gate accepted another binary, a shortened key still
+    # matched its first bytes and was reported as the
+    # fixstr(16) key, or the span lookup crashed raw;
+    # deleted fields were already refused.
+    if type(globals().get(name)) is not type(expected) or \
+            globals().get(name) != expected:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _pinned_keys(name, keys):
+    # TEXT_SPANS values are verified against the
+    # binary, but a dropped span crashed raw on the
+    # report read instead of refusing.
+    value = globals().get(name)
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError("%s constant is not the pinned value" % name)
+
+
+def _require_fields(*names):
+    for name in names:
+        if name not in globals():
+            raise ValueError("state is missing field %r" % name)
+
+
 def extract(data):
+    _require_fields('TARGET_SHA256', 'TEXT_SPANS', 'CALL_SITE', 'CALL_TARGET', 'FDE_RANGE', 'KEY_VA', 'KEY_BYTES', 'sections', 'eh_frame_records')
+    _pinned('TARGET_SHA256', 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
+    _pinned('CALL_SITE', 0x24062c7)
+    _pinned('CALL_TARGET', 0x2674b80)
+    _pinned('FDE_RANGE', (0x2406120, 0x24064e4))
+    _pinned('KEY_VA', 0x455a90)
+    _pinned('KEY_BYTES', b'hyperliquidChain')
+    _pinned_keys('TEXT_SPANS', {0x240627b, 0x2406296, 0x24062ae,
+                                0x24062b5, 0x24062c7})
     if type(data) is not bytes:
         raise ValueError('extract requires exact bytes binary')
     actual_hash = hashlib.sha256(data).hexdigest()

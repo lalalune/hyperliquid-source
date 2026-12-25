@@ -64,5 +64,35 @@ class ReplayTimerTreePointer115Tests(unittest.TestCase):
             evidence.SHA)
 
 
+class TamperedPinnedConstantsTests(unittest.TestCase):
+    def test_tampered_pinned_constants_refused_2045(self):
+        # ANCHORS={} returned a report with no anchor evidence
+        # beside the pointer-identity claim; FDE_SPECS={}
+        # returned no windows from verify_windows; a rebound
+        # SHA was reported as the node #115 identity.
+        saved = (evidence.SHA, evidence.FDE_SPECS, evidence.ANCHORS)
+        try:
+            for field, bad in (('SHA', '0' * 64),
+                               ('FDE_SPECS', {}),
+                               ('ANCHORS', {})):
+                setattr(evidence, field, bad)
+                try:
+                    with self.assertRaisesRegex(
+                            ValueError, 'not the pinned value'):
+                        evidence.verify(b'not node115')
+                finally:
+                    setattr(evidence, field,
+                            saved[('SHA', 'FDE_SPECS',
+                                   'ANCHORS').index(field)])
+            evidence.FDE_SPECS = {}
+            with self.assertRaisesRegex(ValueError, 'not the pinned value'):
+                evidence.verify_windows(b'not node115')
+        finally:
+            evidence.SHA, evidence.FDE_SPECS, evidence.ANCHORS = saved
+        # Intact constants keep the original outcome.
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            evidence.verify(b'not node115')
+
+
 if __name__ == '__main__':
     unittest.main()

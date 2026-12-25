@@ -289,3 +289,44 @@ def test_external_id_words_require_exact_types():
             pass
         else:
             raise AssertionError("aliased id input accepted: %r" % (args,))
+
+def test_hash_words_require_u64_range():
+    assert m.hash2x64(b"abc", 0) == m.hash2x64_model(b"abc", 0)
+    assert m.hash2x64(b"abc", M64) == m.hash2x64_model(b"abc", M64)
+    assert m.bijective_hash2x64(1, 2, 3) == m.bijective_hash2x64_model(1, 2, 3)
+    for fn, args in ((m.hash2x64, (b"abc", -1)),
+                     (m.hash2x64, (b"abc", M64 + 1)),
+                     (m.hash2x64_model, (b"abc", -1)),
+                     (m.hash2x64_model, (b"abc", 1 << 64)),
+                     (m.bijective_hash2x64, (-1, 0, 0)),
+                     (m.bijective_hash2x64, (0, 1 << 64, 0)),
+                     (m.bijective_hash2x64_model, (0, 0, -1)),
+                     (m.bijective_hash2x64_model, (M64 + 1, 0, 0))):
+        try:
+            fn(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out-of-range word accepted: %r" % (args,))
+
+
+def test_deleted_module_fields():
+    cases = [
+        ('struct', lambda: m._u64(b"\x00" * 8, 0)),
+        ('M32', lambda: m._rotl32(1, 1)),
+        ('M64', lambda: m._mul128_fold64(1, 2)),
+        ('_xxh3_128', lambda: m.xxh3_128bits(b"a")),
+        ('PRIME64_3', lambda: m._xxh3_avalanche(1)),
+    ]
+    for field, call in cases:
+        saved = getattr(m, field)
+        delattr(m, field)
+        try:
+            try:
+                call()
+            except ValueError as exc:
+                assert "missing field" in str(exc), field
+            else:
+                raise AssertionError("deleted %s accepted" % field)
+        finally:
+            setattr(m, field, saved)

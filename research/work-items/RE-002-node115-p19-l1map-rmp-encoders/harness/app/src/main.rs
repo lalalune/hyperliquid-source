@@ -28,4 +28,5 @@ fn main() {
     p19_g5::run();
     p19_g7::run();
     p19_g8::run();
+    p19_g9::run();
 }

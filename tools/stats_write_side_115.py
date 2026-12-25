@@ -164,6 +164,12 @@ def bucket_index(value):
     At or above the ceiling goes to the last bucket; otherwise the
     first boundary >= value (lower_bound).
     """
+    # The value is a u64: a bool/float spelling aliased the
+    # bucket, a str crashed raw on the comparison, and bits
+    # above bit 63 named a bucket past the ceiling arm.
+    if type(value) is not int:
+        raise ValueError("bucket value must be an exact integer")
+    value &= MASK64
     if value >= BOUNDARIES[-1]:
         return len(BOUNDARIES) - 1
     lo, hi = 0, len(BOUNDARIES)
@@ -176,6 +182,19 @@ def bucket_index(value):
     return lo
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _exact_int(value, name, mask=MASK64):
+    # A native integer field: bool/float/str spellings (a lone
+    # surrogate id/value included) never alias it, and bits
+    # above the field width wrap off.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def _hash_bytes(data, seed):
     """libstdc++ _Hash_bytes (MurmurHash64A) over data with seed.
 
@@ -185,7 +204,10 @@ def _hash_bytes(data, seed):
     thread-dependent); the algorithm is the documented libstdc++
     one and the model only relies on its determinism and range.
     """
-    if isinstance(data, memoryview):
+    seed = _exact_int(seed, "hash seed")
+    if type(data) in (bytes, bytearray):
+        data = bytes(data)
+    elif isinstance(data, memoryview):
         # A strided/reversed/multi-dimensional view would be gathered
         # or flattened by the slicing below, hashing bytes that are
         # not adjacent in the caller's buffer; only a contiguous
@@ -193,6 +215,10 @@ def _hash_bytes(data, seed):
         if data.ndim != 1 or not data.c_contiguous:
             raise ValueError("data must be a contiguous byte buffer")
         data = data.tobytes()
+    else:
+        # A str spelling (a lone surrogate included) died raw
+        # in int.from_bytes instead of refusing the operand.
+        raise ValueError("data must be an exact byte buffer")
     mask = MASK64
     m = 0xC6A4A7935BD1E995
     r = 47
@@ -209,13 +235,9 @@ def _hash_bytes(data, seed):
         i += 8
     tail = n - i
     if tail:
-        k = 0
-        for j in range(tail):
-            k ^= data[i + j] << (8 * j)
-        k = (k * m) & mask
-        k ^= k >> r
-        k = (k * m) & mask
+        k = int.from_bytes(data[i:], "little")
         h ^= k
+        h = (h * m) & mask
     h ^= h >> r
     h = (h * m) & mask
     h ^= h >> r
@@ -232,7 +254,8 @@ class ThreadSeed:
     """
 
     def __init__(self, state):
-        self.state = state & PARK_MILLER_MOD
+        self.state = _exact_int(state, "thread seed state",
+                                PARK_MILLER_MOD)
 
     @classmethod
     def from_thread_id(cls, thread_id_bytes):
@@ -243,15 +266,18 @@ class ThreadSeed:
         return cls(state)
 
     def next_state(self):
-        """One Park-Miller step, with the binary's exact reduction.
+        """One Park-Miller step, with the binary's exact cmovs reduction
+        (0x606fc31..0x606fc50 / 0x606ffa3..0x606ffc2).
 
-        x = state * 16807; r = (x & m) + (x >> 31); if r >= m:
-        r -= m. For x < 2**62 this equals x % m.
+        x = state * 16807; r = ((x & m) + (x >> 31)) & 0xffffffff;
+        cmovs subtracts 0x7fffffff only when the 32-bit add sets SF
+        (bit 31 set, i.e. r > 0x7fffffff), leaving 0x7fffffff unchanged.
         """
-        x = self.state * PARK_MILLER_MULT
-        r = (x & PARK_MILLER_MOD) + (x >> 31)
-        if r >= PARK_MILLER_MOD:
-            r -= PARK_MILLER_MOD
+        cur = _exact_int(self.state, "thread seed state", 0xFFFFFFFF)
+        x = cur * PARK_MILLER_MULT
+        r = ((x & PARK_MILLER_MOD) + (x >> 31)) & 0xFFFFFFFF
+        if r & 0x80000000:
+            r = (r - PARK_MILLER_MOD) & 0xFFFFFFFF
         self.state = r
         return r
 
@@ -302,13 +328,14 @@ class HistogramRecord:
 
     def record(self, value):
         """Slot 0x20 (0x606b130): bucket++, min/max, count/sum."""
-        value &= MASK64
-        self.buckets[bucket_index(value)] += 1
+        value = _exact_int(value, "histogram value")
+        idx = bucket_index(value)
+        self.buckets[idx] = (self.buckets[idx] + 1) & MASK64
         if value < self.minimum:
             self.minimum = value
         if value > self.maximum:
             self.maximum = value
-        self.count += 1
+        self.count = (self.count + 1) & MASK64
         self.total = (self.total + value) & MASK64
         self.total_sq = (self.total_sq + value * value) & MASK64
 
@@ -326,16 +353,27 @@ class Status:
     """A Status out-param: code 0 is OK (0xe0 writes exactly this)."""
 
     def __init__(self, code=0):
-        self.code = code
+        self.code = _exact_int(code, "status code", 0xFF)
 
     def ok(self):
-        return self.code == 0
+        # Status::code_ at +0x00 is a single byte.
+        return _exact_int(self.code, "status code", 0xFF) == 0
 
 
 class StatisticsImpl:
     """A StatisticsImpl object with its delegate chain."""
 
     def __init__(self, shard_bits=3, delegate=None, enabled=3):
+        if type(shard_bits) is not int or shard_bits < 0:
+            raise ValueError(
+                "shard_bits must be an exact non-negative integer")
+        if type(enabled) is not int:
+            raise ValueError("enabled must be an exact integer")
+        if _is_null_qword(delegate):
+            delegate = None
+        elif not isinstance(delegate, StatisticsImpl):
+            raise ValueError(
+                "delegate must be a StatisticsImpl or None")
         self.enabled = enabled       # +0x20 byte; ctor writes 3
         self.shard_bits = shard_bits  # +0x68 u8
         self.shards = [Shard() for _ in range(1 << shard_bits)]
@@ -350,25 +388,31 @@ class StatisticsImpl:
 
     def delegate_ptr(self):
         """Slot 0x88 (0x606fa30): the delegate pointer, or None."""
-        return self.delegate
+        return None if _is_null_qword(self.delegate) else self.delegate
 
     @staticmethod
     def hist_id_valid(hist_id):
-        """Slot 0xf8 (0x606fa40): hist_id <= 0x33."""
-        return hist_id <= 0x33
+        """Slot 0xf8 (0x606fa40): unsigned 32-bit hist_id <= 0x33."""
+        return _exact_int(hist_id, "hist_id", 0xFFFFFFFF) <= 0x33
 
     # -- shard selection -------------------------------------------
     def _pick_shard(self, cpu, seed):
         """Shared pick for 0xb0/0xd8/0xd0: CPU id, else LCG step."""
         if cpu is not None:
+            if type(cpu) not in (list, tuple) or len(cpu) != 2:
+                raise ValueError("cpu must be an exact pair")
             picked = cpu_shard_pick(cpu[0], cpu[1])
         else:
             picked = -1
         if picked < 0:
-            if seed is None:
+            if not isinstance(seed, ThreadSeed):
                 raise ValueError("fallback shard pick needs a ThreadSeed")
             picked = seed.next_state()
-        return picked & ((1 << self.shard_bits) - 1)
+        # 0x606fbcf..0x606fbdc (and 0x606fc25..0x606fc55):
+        # mov 0x68(%rbx),%ecx; mov $0x1,%edx; shl %cl,%edx; lea -0x1(%rdx),%eax; and %esi,%eax
+        shift = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF) & 31
+        mask = (((1 << shift) & 0xFFFFFFFF) - 1) & 0xFFFFFFFF
+        return (picked & 0xFFFFFFFF) & mask
 
     def _lock(self):
         self.lock_depth += 1
@@ -378,73 +422,114 @@ class StatisticsImpl:
         self.lock_depth -= 1
 
     # -- slot 0xb0: lock-free record tick ---------------------------
+    def _delegate(self):
+        # A delegate mutated to a malformed spelling after
+        # construction refuses before any local write forwards.
+        if _is_null_qword(self.delegate):
+            return None
+        if not isinstance(self.delegate, StatisticsImpl):
+            raise ValueError(
+                "delegate must be a StatisticsImpl or None")
+        return self.delegate
+
     def record_tick(self, ticker_id, value, cpu=None, seed=None):
         """Slot 0xb0 (0x606fba0): gate, pick, lock-add, forward."""
-        if not self.enabled or ticker_id > 0xB1:
+        tid = _exact_int(ticker_id, "ticker_id", 0xFFFFFFFF)
+        value = _exact_int(value, "ticker value")
+        if type(self.enabled) is not int:
+            raise ValueError("enabled must be an exact integer")
+        delegate = self._delegate()
+        if (self.enabled & 0xFF) == 0 or tid > 0xB1:
             return
         shard = self._pick_shard(cpu, seed)
-        self.shards[shard].tickers[ticker_id] = (
-            self.shards[shard].tickers[ticker_id] + (value & MASK64)
+        self.shards[shard].tickers[tid] = (
+            self.shards[shard].tickers[tid] + value
         ) & MASK64
-        if self.delegate is not None:
-            self.delegate.record_tick(ticker_id, value, cpu, seed)
+        if delegate is not None:
+            delegate.record_tick(tid, value, cpu, seed)
 
     # -- unlocked set core 0x6070ac0 ---------------------------------
     def _set_core(self, ticker_id, value):
         """Shard 0 counter := value; every other shard's := 0."""
-        value &= MASK64
-        self.shards[0].tickers[ticker_id] = value
-        for shard in self.shards[1:]:
-            shard.tickers[ticker_id] = 0
+        tid = _exact_int(ticker_id, "ticker_id", 0xFFFFFFFF)
+        value = _exact_int(value, "ticker value")
+        self.shards[0].tickers[tid] = value
+        # 0x6070ad5..0x6070ada: mov 0x68(%rdi),%eax; test %eax,%eax; je 0x6070b1a
+        bits = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF)
+        if bits == 0:
+            return
+        # 0x6070af0..0x6070b18 is a do-while: shard 1 is zeroed before the
+        # first cmp %rax,%rdx / jb, which sees rdx=2. A nonzero dword with
+        # (shard_bits & 63) == 0 therefore still clears shard 1.
+        limit = min(len(self.shards), max(2, 1 << (bits & 63)))
+        for idx in range(1, limit):
+            self.shards[idx].tickers[tid] = 0
 
     # -- slot 0xb8: locked set ticker -------------------------------
     def set_ticker(self, ticker_id, value):
         """Slot 0xb8 (0x6070dc0): lock, set_core, unlock, forward."""
+        tid = _exact_int(ticker_id, "ticker_id", 0xFFFFFFFF)
+        value = _exact_int(value, "ticker value")
+        delegate = self._delegate()
         self._lock()
         try:
-            self._set_core(ticker_id, value)
+            self._set_core(tid, value)
         finally:
             self._unlock()
-        if self.delegate is not None and ticker_id <= 0xB1:
-            self.delegate.set_ticker(ticker_id, value)
+        if delegate is not None and tid <= 0xB1:
+            delegate.set_ticker(tid, value)
 
     # -- slot 0xc0: get-and-reset ticker ----------------------------
     def get_and_reset_ticker(self, ticker_id):
         """Slot 0xc0 (0x6070c50): locked sum + zero; reset the chain."""
+        tid = _exact_int(ticker_id, "ticker_id", 0xFFFFFFFF)
+        bits = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF)
+        delegate = self._delegate()
         total = 0
+        # 0x6070c9c..0x6070cb5: mov 0x68(%r12),%ecx; shl %cl,%rax; cmp %rax,%rdx; jb
+        limit = min(len(self.shards), 1 << (bits & 63))
         self._lock()
         try:
-            for shard in self.shards:
-                total = (total + shard.tickers[ticker_id]) & MASK64
-                shard.tickers[ticker_id] = 0
+            for idx in range(limit):
+                shard = self.shards[idx]
+                total = (total + shard.tickers[tid]) & MASK64
+                shard.tickers[tid] = 0
         finally:
             self._unlock()
-        if self.delegate is not None and ticker_id <= 0xB1:
-            self.delegate.set_ticker(ticker_id, 0)
+        if delegate is not None and tid <= 0xB1:
+            delegate.set_ticker(tid, 0)
         return total
 
     # -- slot 0xd8 / 0xd0: lock-free record histogram ---------------
     def record_histogram(self, hist_id, value, cpu=None, seed=None):
         """Slot 0xd8 (0x606fef0); 0xd0 inlines this same body when
         the object's own slot 0xd8 is the local routine."""
-        if self.enabled <= 1:
+        hid = _exact_int(hist_id, "hist_id", 0xFFFFFFFF)
+        value = _exact_int(value, "histogram value")
+        if type(self.enabled) is not int:
+            raise ValueError("enabled must be an exact integer")
+        delegate = self._delegate()
+        if (self.enabled & 0xFF) <= 1:
             return
         shard = self._pick_shard(cpu, seed)
-        self.shards[shard].histograms[hist_id].record(value)
-        if hist_id <= 0x33 and self.delegate is not None:
-            self.delegate.record_histogram(hist_id, value, cpu, seed)
+        self.shards[shard].histograms[hid].record(value)
+        if hid <= 0x33 and delegate is not None:
+            delegate.record_histogram(hid, value, cpu, seed)
 
     # -- slot 0xe0: reset -------------------------------------------
     def reset(self):
         """Slot 0xe0 (0x6070b30): locked zero + re-init; Status OK."""
+        bits = _exact_int(self.shard_bits, "shard_bits", 0xFFFFFFFF)
+        # 0x6070bb7..0x6070bd0: mov 0x68(%r12),%ecx; shl %cl,%rax; cmp %rax,%rbx; jb
+        limit = min(len(self.shards), 1 << (bits & 63))
         out = Status(0)
         self._lock()
         try:
             for ticker_id in range(TICKER_COUNT):
                 self._set_core(ticker_id, 0)
             for hist_id in range(HISTOGRAM_COUNT):
-                for shard in self.shards:
-                    shard.histograms[hist_id].locked_init()
+                for idx in range(limit):
+                    self.shards[idx].histograms[hist_id].locked_init()
         finally:
             self._unlock()
         return out

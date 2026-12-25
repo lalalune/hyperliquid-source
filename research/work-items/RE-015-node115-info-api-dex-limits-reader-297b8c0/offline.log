@@ -1,0 +1,391 @@
+$ python3 -B research/work-items/RE-015-node115-info-api-dex-limits-reader-297b8c0/compare.py $TMPDIR/dl-t   (2026-12-24 at ff75b3057b, rustc 1.95.0)
+node 0x297b8c0: 653 bytes, 148 instructions
+built dex_limits: 654 bytes, 151 instructions
+raw equal: False
+masked listing lines only in built: 46, only in node: 43
+equal masked instructions (SequenceMatcher blocks): 105
+--- built
++++ node
+@@ -10,9 +10,9 @@
+ lea rsi, [rdx + X]
+-mov rdi, rsp
++lea rdi, [rsp + X]
+ mov rdx, r14
+-call qword ptr [rip]
+-cmp word ptr [rsp], X
++call qword ptr [rip + X]
++cmp word ptr [rsp + X], X
+ jne X
+ movabs rcx, X
+-mov r12, qword ptr [rsp + 8]
++mov r12, qword ptr [rsp + X]
+ xor eax, eax
+@@ -28,3 +28,3 @@
+ movaps xmmword ptr [r15 + X], xmm0
+-movapd xmm0, xmmword ptr [rsp]
++movapd xmm0, xmmword ptr [rsp + X]
+ movapd xmm1, xmmword ptr [rsp + X]
+@@ -41,4 +41,3 @@
+ xor edx, edx
+-call qword ptr [rip]
+-mov rax, r15
++call qword ptr [rip + X]
+ add rsp, X
+@@ -54,9 +53,12 @@
+ mov rax, qword ptr [rsi + X]
++xor ecx, ecx
++mov rdi, rax
+ test rax, rax
++setne dl
+ je X
+-movups xmm0, xmmword ptr [rsi + X]
++mov rdi, qword ptr [rsi + X]
+ mov rsi, qword ptr [rsi + X]
+-mov edx, 1
+-xor ecx, ecx
+-mov edi, 1
++mov cl, dl
++xor edx, edx
++mov r8, rcx
+ jmp X
+@@ -65,41 +67,36 @@
+ je X
+-mov rcx, qword ptr [rsi + X]
+-xor edx, edx
+-cmp rcx, rax
+-cmovae rdx, rax
+-sub rcx, rdx
++mov rdx, qword ptr [rsi + X]
++xor ecx, ecx
++cmp rdx, rax
++cmovae rcx, rax
++sub rdx, rcx
+ mov r8, rax
+-sub r8, rcx
+-mov rdx, rdi
+-sub rdx, r8
++sub r8, rdx
++mov rcx, rdi
++sub rcx, r8
+ ja X
+-add rdi, rcx
+-xor edx, edx
++add rdi, rdx
++xor ecx, ecx
+ mov rax, rdi
+ jmp X
+-xorps xmm0, xmm0
+ xor edx, edx
+ xor eax, eax
+-xor edi, edi
+ xor ecx, ecx
+-jmp X
+-xor ecx, ecx
+-xor eax, eax
+-xor edx, edx
+ mov rsi, qword ptr [rsi + X]
++shl rdx, 4
++add rdx, rsi
++shl rax, 4
++add rax, rsi
+ shl rcx, 4
+ add rcx, rsi
+-shl rax, 4
+-add rax, rsi
+-shl rdx, 4
+-add rdx, rsi
+-mov edi, 2
+-mov qword ptr [rsp], rdi
+-mov qword ptr [rsp + 8], rcx
++mov r8d, 2
++mov qword ptr [rsp], r8
++mov qword ptr [rsp + 8], rdx
+ mov qword ptr [rsp + X], rax
+ mov qword ptr [rsp + X], rsi
+-mov qword ptr [rsp + X], rdx
++mov qword ptr [rsp + X], rcx
+ mov qword ptr [rsp + X], 0
+ mov qword ptr [rsp + X], rax
+-movups xmmword ptr [rsp + X], xmm0
++mov qword ptr [rsp + X], rsi
++mov qword ptr [rsp + X], rdi
+ mov qword ptr [rsp + X], r12
+@@ -109,4 +106,4 @@
+ movsd xmm1, qword ptr [r12 + X]
+-unpcklps xmm1, xmmword ptr [rip]
+-subpd xmm1, xmmword ptr [rip]
++unpcklps xmm1, xmmword ptr [rip - X]
++subpd xmm1, xmmword ptr [rip - X]
+ movapd xmm0, xmm1
+@@ -117,13 +114,13 @@
+ punpcklqdq xmm1, xmm2
+-movdqa xmm2, xmmword ptr [rip]
++movdqa xmm2, xmmword ptr [rip - X]
+ pand xmm2, xmm1
+-por xmm2, xmmword ptr [rip]
++por xmm2, xmmword ptr [rip - X]
+ psrlq xmm1, X
+-por xmm1, xmmword ptr [rip]
+-subpd xmm1, xmmword ptr [rip]
++por xmm1, xmmword ptr [rip - X]
++subpd xmm1, xmmword ptr [rip - X]
+ addpd xmm1, xmm2
+-divpd xmm1, xmmword ptr [rip]
++divpd xmm1, xmmword ptr [rip - X]
+ mov rcx, qword ptr [rsp + X]
+ movups xmm2, xmmword ptr [rsp + X]
+-movaps xmmword ptr [rsp + X], xmm2
++movaps xmmword ptr [rsp], xmm2
+ mov rax, qword ptr [rsp + X]
+@@ -131,3 +128,3 @@
+ mov qword ptr [r15 + 8], rcx
+-movaps xmm2, xmmword ptr [rsp + X]
++movaps xmm2, xmmword ptr [rsp]
+ movups xmmword ptr [r15 + X], xmm2
+@@ -148,3 +145,3 @@
+ xor edx, edx
+-call qword ptr [rip]
++call qword ptr [rip + X]
+ mov rdi, r15
+
+$ python3 -B research/work-items/RE-015-node115-info-api-dex-limits-reader-297b8c0/compare.py $TMPDIR/dl-t   (2026-12-24 at ce87ef4449, rustc 1.95.0; L1Map::iter without an inline hint)
+node 0x297b8c0: 653 bytes, 148 instructions
+built dex_limits: 650 bytes, 149 instructions
+raw equal: False
+masked listing lines only in built: 19, only in node: 18
+equal masked instructions (SequenceMatcher blocks): 130
+--- built
++++ node
+@@ -10,9 +10,9 @@
+ lea rsi, [rdx + X]
+-mov rdi, rsp
++lea rdi, [rsp + X]
+ mov rdx, r14
+-call qword ptr [rip]
+-cmp word ptr [rsp], X
++call qword ptr [rip + X]
++cmp word ptr [rsp + X], X
+ jne X
+ movabs rcx, X
+-mov r12, qword ptr [rsp + 8]
++mov r12, qword ptr [rsp + X]
+ xor eax, eax
+@@ -28,3 +28,3 @@
+ movaps xmmword ptr [r15 + X], xmm0
+-movapd xmm0, xmmword ptr [rsp]
++movapd xmm0, xmmword ptr [rsp + X]
+ movapd xmm1, xmmword ptr [rsp + X]
+@@ -41,4 +41,3 @@
+ xor edx, edx
+-call qword ptr [rip]
+-mov rax, r15
++call qword ptr [rip + X]
+ add rsp, X
+@@ -107,4 +106,4 @@
+ movsd xmm1, qword ptr [r12 + X]
+-unpcklps xmm1, xmmword ptr [rip]
+-subpd xmm1, xmmword ptr [rip]
++unpcklps xmm1, xmmword ptr [rip - X]
++subpd xmm1, xmmword ptr [rip - X]
+ movapd xmm0, xmm1
+@@ -115,13 +114,13 @@
+ punpcklqdq xmm1, xmm2
+-movdqa xmm2, xmmword ptr [rip]
++movdqa xmm2, xmmword ptr [rip - X]
+ pand xmm2, xmm1
+-por xmm2, xmmword ptr [rip]
++por xmm2, xmmword ptr [rip - X]
+ psrlq xmm1, X
+-por xmm1, xmmword ptr [rip]
+-subpd xmm1, xmmword ptr [rip]
++por xmm1, xmmword ptr [rip - X]
++subpd xmm1, xmmword ptr [rip - X]
+ addpd xmm1, xmm2
+-divpd xmm1, xmmword ptr [rip]
++divpd xmm1, xmmword ptr [rip - X]
+ mov rcx, qword ptr [rsp + X]
+ movups xmm2, xmmword ptr [rsp + X]
+-movaps xmmword ptr [rsp + X], xmm2
++movaps xmmword ptr [rsp], xmm2
+ mov rax, qword ptr [rsp + X]
+@@ -129,3 +128,3 @@
+ mov qword ptr [r15 + 8], rcx
+-movaps xmm2, xmmword ptr [rsp + X]
++movaps xmm2, xmmword ptr [rsp]
+ movups xmmword ptr [r15 + X], xmm2
+@@ -133,5 +132,5 @@
+ mov qword ptr [r15 + X], rax
++movhpd qword ptr [r15 + X], xmm1
++movsd qword ptr [r15 + X], xmm0
+ movlpd qword ptr [r15 + X], xmm1
+-movsd qword ptr [r15 + X], xmm0
+-movhpd qword ptr [r15 + X], xmm1
+ mov word ptr [r15], X
+@@ -146,3 +145,3 @@
+ xor edx, edx
+-call qword ptr [rip]
++call qword ptr [rip + X]
+ mov rdi, r15
+
+$ python3 -B research/work-items/RE-015-node115-info-api-dex-limits-reader-297b8c0/compare.py $TMPDIR/dl-t   (2026-12-24 at ce87ef4449, rustc 1.95.0; L1Map::iter without an inline hint, named lookup result, match inside Ok)
+node 0x297b8c0: 653 bytes, 148 instructions
+built dex_limits: 656 bytes, 149 instructions
+raw equal: False
+masked listing lines only in built: 3, only in node: 2
+equal masked instructions (SequenceMatcher blocks): 146
+--- built
++++ node
+@@ -42,3 +42,2 @@
+ call qword ptr [rip+R]
+-mov rax, r15
+ add rsp, X
+@@ -133,5 +132,5 @@
+ mov qword ptr [r15 + X], rax
++movhpd qword ptr [r15 + X], xmm1
++movsd qword ptr [r15 + X], xmm0
+ movlpd qword ptr [r15 + X], xmm1
+-movsd qword ptr [r15 + X], xmm0
+-movhpd qword ptr [r15 + X], xmm1
+ mov word ptr [r15], X
+
+=== run 4 (2026-12-24): both readers in harness/src/lock.rs, the codegen unit of compute_read and its closures; perpAnnotation reader added
+$ rustc --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-015-node115-info-api-dex-limits-reader-297b8c0/compare.py work/dl-target
+node 0x297b8c0: 653 bytes, 148 instructions
+built dex_limits: 653 bytes, 148 instructions
+raw equal: False ; byte positions that differ (relocation fields of the build are zero): 51
+masked listing lines only in built: 2, only in node: 2
+equal masked instructions (SequenceMatcher blocks): 146
+build.compare: REJECT 0x297b8c0 4 fixed bytes differ, first at ['0x1d4', '0x1de', '0x24c', '0x258']
+--- built
++++ node
+@@ -132,5 +132,5 @@
+ mov qword ptr [r15 + X], rax
++movhpd qword ptr [r15 + X], xmm1
++movsd qword ptr [r15 + X], xmm0
+ movlpd qword ptr [r15 + X], xmm1
+-movsd qword ptr [r15 + X], xmm0
+-movhpd qword ptr [r15 + X], xmm1
+ mov word ptr [r15], X
+node 0x297bfa0: 1160 bytes, 237 instructions
+built annotation: 1181 bytes, 239 instructions
+raw equal: False ; byte positions that differ (relocation fields of the build are zero): length differs
+masked listing lines only in built: 34, only in node: 32
+equal masked instructions (SequenceMatcher blocks): 212
+build.compare: REJECT 0x297bfa0 length 1160 1181
+--- built
++++ node
+@@ -8,2 +8,4 @@
+ mov r15, rdi
++mov rbx, qword ptr [rsi]
++mov r14, qword ptr [rsi + 8]
+ mov r12, qword ptr [rsi + X]
+@@ -12,5 +14,2 @@
+ mov r13, rdx
+-mov rax, qword ptr [rsi]
+-mov qword ptr [rsp + 8], rax
+-mov r14, qword ptr [rsi + 8]
+ mov qword ptr [rsp + X], r14
+@@ -37,3 +36,3 @@
+ mov rcx, qword ptr [rsp + X]
+-lea rdi, [rsp + X]
++mov rdi, rsp
+ mov rsi, r14
+@@ -41,4 +40,4 @@
+ call qword ptr [rip+R]
+-movzx eax, word ptr [rsp + X]
+-mov r12, qword ptr [rsp + X]
++movzx eax, word ptr [rsp]
++mov r12, qword ptr [rsp + 8]
+ cmp eax, X
+@@ -60,4 +59,4 @@
+ add rcx, rbp
+-mov rbx, qword ptr [r13 + rbp + X]
+-mov rax, rbx
++mov rax, qword ptr [r13 + rbp + X]
++mov qword ptr [rsp + X], rax
+ neg rax
+@@ -72,3 +71,2 @@
+ xor edi, edi
+-nop
+ mov r9, r8
+@@ -92,7 +90,6 @@
+ jmp T
+-mov rax, qword ptr [rsi]
+-test rax, rax
+-je T
+-mov rdi, qword ptr [rsi + 8]
+-mov rsi, rax
++test rbx, rbx
++je T
++mov rdi, r14
++mov rsi, rbx
+ xor edx, edx
+@@ -103,5 +100,5 @@
+ movzx ecx, word ptr [rsp + X]
+-mov word ptr [rsp + X], cx
++mov word ptr [rsp + 6], cx
+ mov ecx, dword ptr [rsp + X]
+-mov dword ptr [rsp + X], ecx
++mov dword ptr [rsp + 2], ecx
+ mov r12, qword ptr [rsp + X]
+@@ -119,6 +116,5 @@
+ movaps xmmword ptr [rsp + X], xmm0
+-mov rsi, qword ptr [rsp + 8]
+-movzx ecx, word ptr [rsp + X]
++movzx ecx, word ptr [rsp + 6]
+ mov word ptr [r15 + 6], cx
+-mov ecx, dword ptr [rsp + X]
++mov ecx, dword ptr [rsp + 2]
+ mov dword ptr [r15 + 2], ecx
+@@ -138,5 +134,6 @@
+ mov qword ptr [r15 + 8], r12
+-test rsi, rsi
+-je T
+-mov rdi, r14
++test rbx, rbx
++je T
++mov rdi, r14
++mov rsi, rbx
+ xor edx, edx
+@@ -162,4 +159,5 @@
+ xor eax, eax
+-cmp rdx, rbx
+-cmovae rax, rbx
++mov rcx, qword ptr [rsp + X]
++cmp rdx, rcx
++cmovae rax, rcx
+ sub rdx, rax
+@@ -176,3 +174,3 @@
+ movups xmm0, xmmword ptr [rsp + X]
+-movaps xmmword ptr [rsp + X], xmm0
++movaps xmmword ptr [rsp], xmm0
+ movups xmm0, xmmword ptr [rsp + X]
+@@ -190,3 +188,3 @@
+ mov qword ptr [r15 + 8], rcx
+-movaps xmm0, xmmword ptr [rsp + X]
++movaps xmm0, xmmword ptr [rsp]
+ movaps xmm1, xmmword ptr [rsp + X]
+@@ -203,6 +201,6 @@
+ mov word ptr [r15], X
+-mov rsi, qword ptr [rsp + 8]
+-test rsi, rsi
+-je T
+-mov rdi, r14
++test rbx, rbx
++je T
++mov rdi, r14
++mov rsi, rbx
+ xor edx, edx
+@@ -231,6 +229,6 @@
+ mov r15, rax
+-cmp qword ptr [rsp + 8], 0
+-je T
+-mov rdi, r14
+-mov rsi, qword ptr [rsp + 8]
++test rbx, rbx
++je T
++mov rdi, r14
++mov rsi, rbx
+ xor edx, edx

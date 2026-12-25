@@ -1,0 +1,239 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2b425bd 4c8d255a3aacfd lea r12, [rip - 0x253c5a6]
+0x2b425f3 ba50030000 mov edx, 0x350
+0x2b425fe ff1504cf9903 call qword ptr [rip + 0x399cf04]
+0x2b42612 488d353f4b9003 lea rsi, [rip + 0x3904b3f]
+0x2b4261c e87f85ffff call 0x2b3aba0
+0x2b42621 488983f0030000 mov qword ptr [rbx + 0x3f0], rax
+0x2b4262c 4c8dbbf0030000 lea r15, [rbx + 0x3f0]
+0x2b4263b 4c89fe mov rsi, r15
+0x2b42641 e89a843000 call 0x2e4aae0
+0x2b42697 ff5020 call qword ptr [rax + 0x20]
+0x2e4ab71 488b4710 mov rax, qword ptr [rdi + 0x10]
+0x2e4ab7a ff5018 call qword ptr [rax + 0x18]
+0x2b1e108 48c7414002000000 mov qword ptr [rcx + 0x40], 2
+0x2b1e110 4883f802 cmp rax, 2
+0x2b1e12e ba48030000 mov edx, 0x348
+0x2b1e181 ba50030000 mov edx, 0x350
+0x2a9fba7 488bbf20030000 mov rdi, qword ptr [rdi + 0x320]
+0x2a9fbae e8cd3e0200 call 0x2ac3a80
+0x2a9fbb3 488dbb28030000 lea rdi, [rbx + 0x328]
+0x2a9fbbf 488b4330 mov rax, qword ptr [rbx + 0x30]
+0x2a9fbc3 f048ff08 lock dec qword ptr [rax]
+0x2a9fbd3 4883c340 add rbx, 0x40
+path 0x2ae1985 0x2ae1a47 25 taken transfers 2ae19f4>2ae1a32
+0x2ae198c 48894c2420 mov qword ptr [rsp + 0x20], rcx
+0x2ae1991 4889442428 mov qword ptr [rsp + 0x28], rax
+0x2ae1996 488d442420 lea rax, [rsp + 0x20]
+0x2ae199b 48898424b0000000 mov qword ptr [rsp + 0xb0], rax
+0x2ae19d2 4c8dac24b0000000 lea r13, [rsp + 0xb0]
+0x2ae1a44 4c89ee mov rsi, r13
+0x2ae1a47 e894270000 call 0x2ae41e0
+path 0x2ae41e0 0x2ae4627 176 taken transfers
+0x2ae420b 4889742408 mov qword ptr [rsp + 8], rsi
+0x2ae4618 488b742408 mov rsi, qword ptr [rsp + 8]
+0x2ae4627 e8c4680000 call 0x2aeaef0
+path 0x2aeaef0 0x2aec151 278 taken transfers 2aeb00b>2aeb594 2aeb597>2aeb5a7 2aeb5dc>2aebb0a 2aebd86>2aebd9d 2aebe54>2aebe6b 2aec039>2aec0d1
+0x2aeaf3d 4889742418 mov qword ptr [rsp + 0x18], rsi
+0x2aec14c 488b542418 mov rdx, qword ptr [rsp + 0x18]
+0x2aec151 e80a450000 call 0x2af0660
+path 0x2af0660 0x2af0a5f 132 taken transfers 2af06dc>2af07eb
+0x2af069e 4989d5 mov r13, rdx
+0x2af0a5c 4c89ea mov rdx, r13
+0x2af0a5f e80c110500 call 0x2b41b70
+path 0x2b41b70 0x2b42641 218 taken transfers 2b41bf8>2b41c27 2b41c7e>2b41dd3 2b41e20>2b421eb 2b421ef>2b422a8 2b423bb>2b423cf 2b42433>2b42442 2b424e4>2b424f4 2b42500>2b42510
+0x2b41b81 4989d6 mov r14, rdx
+0x2b4263e 4c89f2 mov rdx, r14
+0x2b42641 e89a843000 call 0x2e4aae0
+path 0x2ae1e1d 0x2ae1eeb 23 taken transfers 2ae1e6c>2ae1e7e 2ae1e92>2ae1ed2
+0x2ae1e24 48894c2438 mov qword ptr [rsp + 0x38], rcx
+0x2ae1e29 4889442440 mov qword ptr [rsp + 0x40], rax
+0x2ae1e2e 488d442438 lea rax, [rsp + 0x38]
+0x2ae1e33 48898424682e0000 mov qword ptr [rsp + 0x2e68], rax
+0x2ae1ee3 488db424682e0000 lea rsi, [rsp + 0x2e68]
+0x2ae1eeb e840c51f00 call 0x2cde430
+path 0x2cde430 0x2cde6f4 116 taken transfers
+0x2cde441 4889f3 mov rbx, rsi
+0x2cde6f1 4889de mov rsi, rbx
+0x2cde6f4 e8077efdff call 0x2cb6500
+path 0x2cb6500 0x2cb7771 278 taken transfers 2cb661b>2cb6bb4 2cb6bb7>2cb6bc7 2cb6bfc>2cb712a 2cb73a6>2cb73bd 2cb7474>2cb748b 2cb7659>2cb76f1
+0x2cb654d 4889742408 mov qword ptr [rsp + 8], rsi
+0x2cb776c 488b542408 mov rdx, qword ptr [rsp + 8]
+0x2cb7771 e86a440000 call 0x2cbbbe0
+path 0x2cbbbe0 0x2cbc06b 131 taken transfers 2cbbc61>2cbbdfb
+0x2cbbc1e 4889d5 mov rbp, rdx
+0x2cbc068 4889ea mov rdx, rbp
+0x2cbc06b e8005be8ff call 0x2b41b70
+path 0x2b41b70 0x2b42641 218 taken transfers 2b41bf8>2b41c27 2b41c7e>2b41dd3 2b41e20>2b421eb 2b421ef>2b422a8 2b423bb>2b423cf 2b42433>2b42442 2b424e4>2b424f4 2b42500>2b42510
+0x2b41b81 4989d6 mov r14, rdx
+0x2b4263e 4c89f2 mov rdx, r14
+0x2b42641 e89a843000 call 0x2e4aae0
+0x2e4aaee 4989d7 mov r15, rdx
+0x2e4ab6e 498b17 mov rdx, qword ptr [r15]
+0x2e4ab7a ff5018 call qword ptr [rax + 0x18]
+0x5cdb268 4889f3 mov rbx, rsi
+0x5cdb274 488b02 mov rax, qword ptr [rdx]
+0x5cdb277 488b7a08 mov rdi, qword ptr [rdx + 8]
+0x5cdb27b ff10 call qword ptr [rax]
+0x5cdb29d 4c897310 mov qword ptr [rbx + 0x10], r14
+0x5cdb2a1 4c897b18 mov qword ptr [rbx + 0x18], r15
+0x5cfdce0 f048ff47f0 lock inc qword ptr [rdi - 0x10]
+0x5cfdcee 4889fa mov rdx, rdi
+0x5cfdcf1 c3 ret
+0x2b3aba0 732 8874eef6fcc1d8a7fa6b7ba4d3407478e3c0b33957c408d6b1d8908ce6773f7f b33592b3e2458d7cc2201a464dbb439e5665a536dfedb6fed2a208c3dfa85245
+0x2b3abc3 9 -4 0x64e0848 tokio::runtime::scheduler::Handle::current::h421f3928892a6f59
+0x2b3abdc 9 -4 0x64e16c0 tokio::runtime::task::id::Id::next::NEXT_ID::hf0488dbb98072f4c
+0x2b3ac33 9 -4 0x64df508 memcpy
+slot 0x6449fb0 0x2b1df60 poll _ZN5tokio7runtime4task3raw4poll17hf17c2cd3b975c5daE
+slot 0x6449fb8 0x2b2d620 schedule _ZN5tokio7runtime4task3raw8schedule17hc1f2f9cad625eb9cE
+slot 0x6449fc0 0x2b2d0d0 dealloc _ZN5tokio7runtime4task3raw7dealloc17hd8a15e4626bf3a48E
+slot 0x6449fc8 0x2b16700 try_read_output _ZN5tokio7runtime4task3raw15try_read_output17h7b2a3792db8acb31E
+slot 0x6449fd0 0x2b18da0 drop_join_handle_slow _ZN5tokio7runtime4task3raw21drop_join_handle_slow17h74c84f96c6dd4f4aE
+slot 0x6449fd8 0x2b181b0 drop_abort_handle _ZN5tokio7runtime4task3raw17drop_abort_handle17hb13e79ac53bfed60E
+slot 0x6449fe0 0x2b2ddc0 shutdown _ZN5tokio7runtime4task3raw8shutdown17h7c0d5ef437ff99adE
+0x2b3ac5a 2 -4 0x6449fb0 blocking task table
+0x2b3ace8 9 -4 0x64df590 _rjem_mallocx
+0x2b3ad27 9 -4 0x64df508 memcpy
+0x2b3ad3d 9 -4 0x64e7718 tokio::runtime::blocking::pool::Spawner::spawn_task::hb2ed5b55d030b451
+0x2b3ad67 9 -4 0x64dfdc8 alloc::sync::Arc<T,A>::drop_slow::hac65f97fb9453a74
+0x2b3ad7f 9 -4 0x64dfdb8 alloc::sync::Arc<T,A>::drop_slow::h108f2bc92fdedd88
+0x2b3ada1 9 -4 0x64df490 alloc::alloc::handle_alloc_error
+0x2b3adbd 9 -4 0x64df4b0 <std::io::error::Error as core::fmt::Display>::fmt
+0x2b3adcc 2 -4 0x431a60 1e4f532063616e277420737061776e20776f726b6572207468726561643a20c000
+0x2b3addf 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b3ae0a 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+local helper 0x2a9fba0 377 target 141
+0x2b3ae15 4 -4 0x2a9fba0 core::ptr::drop_in_place<worker::wide::{{closure}}>::h4570637393a34c4f
+cleanup 0x2ab0780 {'compiled': 209, 'target': 209, 'compiled_sha256': 'd500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e', 'target_sha256': '36979d05772cb8e37c2e803b25164cb864be745d0c4fcde6fed988a69d7f7811', 'raw': 189, 'outside': 189, 'edges': ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']}
+0x2b3ae27 4 -4 0x2ab0780 core::ptr::drop_in_place<std::io::error::Error>::h0e448de2221869e9
+0x2b3ae4a 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b3ae5a 4 -4 0x2ab1410 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::he085134a80ca9782
+cleanup 0x2ab55b0 {'compiled': 43, 'target': 43, 'compiled_sha256': '78c38d0a796a225672a79402f09fc978b8581869728b4a63ab51b890eec3cebc', 'target_sha256': 'a1375bb786d11e85d7029f69e66d53f0f2d54da8f5a1035219b34c9f69ca03ba', 'raw': 35, 'outside': 35, 'edges': ['0x64dfdc8', '0x64dfdb8']}
+0x2b3ae64 4 -4 0x2ab55b0 core::ptr::drop_in_place<tokio::runtime::handle::Handle>::hd250ff903eab5416
+0x2b3ae6c 4 -4 0x63f0a50 _Unwind_Resume
+0x2b3ae72 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b3ae78 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+rejected 0x2b3ac5a 0x6449740
+rejected 0x2b3ae5a 0x2aaf040
+rejected shift, short, long and 732 single-bit flips
+FDE 0x1182844 LSDA 0x265c5c 80 ff9b4901441e09ee040027e40200008b0316c80400a103540000f50310ae0500a9041afb0400e00406e80401f10408d00501fe0428a80501b1050dd60501be050ad00501c8051400007f000000000000
+0x2b16700 379 d3338cbb703921690ba9ef86846dd6c8e40d446e10f2e66731f02f590c768763 469780aae3ccedceac7472d575afb7186bcd16fe88d10066bfe8d8b0a9a2918d
+0x2b1671d 9 -4 0x64dfe80 tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2
+0x2b16735 9 -4 0x64df508 memcpy
+0x2b167d4 9 -4 0x64df4a0 _rjem_sdallocx
+local helper 0x2ac3a80 166 target 3464
+0x2b167de 4 -4 0x2ac3a80 core::ptr::drop_in_place<alloc::boxed::Box<worker::State>>::h9691d3f09d0dc7b5
+0x2b167ea 2 -4 0x6068d2 JoinHandle polled after completion
+0x2b167f1 2 -4 0x644a460 /src/runtime/task/core.rs:427:22
+0x2b167fc 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b1682d 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b16855 4 -4 0x63f0a50 _Unwind_Resume
+local helper 0x2aaf100 188 target 188
+0x2b16869 4 -4 0x2aaf100 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>>>::he92abea20c8dcef7
+0x2b16871 4 -4 0x63f0a50 _Unwind_Resume
+0x2b16877 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+rejected 0x2b16869 0x2aade80
+rejected 0x2b167de 0x2a9fba0
+rejected shift, short, long and 379 single-bit flips
+FDE 0x117df4c LSDA 0x262014 52 ff9b2d012700a7010000a70105820200da0108b30200e70119d902008002630000e3020af50201ed020e00007f00000000000000
+0x2aaf100 188 bf9f38297372ab51132ced2e1c3051818dc493afbeff7ebb2064c01589dd14d0 04d820f57c07728fc2f1e5292e42208d16e853f1a1c5688979e74126b9511c7b
+0x2aaf15c 9 -4 0x64df4a0 _rjem_sdallocx
+local helper 0x2a9fba0 377 target 141
+0x2aaf176 4 -4 0x2a9fba0 core::ptr::drop_in_place<worker::wide::{{closure}}>::h4570637393a34c4f
+local helper 0x2ac3a80 166 target 3464
+0x2aaf183 4 -4 0x2ac3a80 core::ptr::drop_in_place<alloc::boxed::Box<worker::State>>::h9691d3f09d0dc7b5
+0x2aaf1b0 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aaf1b8 4 -4 0x63f0a50 _Unwind_Resume
+0x2ab1410 209 2f1ce99b8b93e0d41bf6f5c20d37a0b6cf1adadec506c509c07776cd96287426 065eee16b681e959b43deb4e570db0968dbeaa64a9e972b5034a42f4f3d0651f
+0x2ab142c 9 -4 0x64dfdc0 alloc::sync::Arc<T,A>::drop_slow::h6e197153fc97afea
+local helper 0x2aaf100 189 target 188
+0x2ab1435 4 -4 0x2aaf100 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>>>::he92abea20c8dcef7
+0x2ab1474 9 -4 0x64dfdc0 alloc::sync::Arc<T,A>::drop_slow::h6e197153fc97afea
+local helper 0x2aaf100 189 target 188
+0x2ab1488 4 -4 0x2aaf100 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>>>::he92abea20c8dcef7
+0x2ab1490 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2ab14b5 9 -4 0x64dfdc0 alloc::sync::Arc<T,A>::drop_slow::h6e197153fc97afea
+0x2ab14bd 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2ab14cf 4 -4 0x2ab8fe0 core::ptr::drop_in_place<tokio::runtime::task::core::Trailer>::h0b52c41584af487f
+0x2ab14d7 4 -4 0x63f0a50 _Unwind_Resume
+0x2ab14dd 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b3aba0 732 8874eef6fcc1d8a7fa6b7ba4d3407478e3c0b33957c408d6b1d8908ce6773f7f b33592b3e2458d7cc2201a464dbb439e5665a536dfedb6fed2a208c3dfa85245
+0x2b3abc3 9 -4 0x64e0848 tokio::runtime::scheduler::Handle::current::h421f3928892a6f59
+0x2b3abdc 9 -4 0x64e16c0 tokio::runtime::task::id::Id::next::NEXT_ID::hf0488dbb98072f4c
+0x2b3ac33 9 -4 0x64df508 memcpy
+slot 0x6449fb0 0x2b1df60 poll _ZN5tokio7runtime4task3raw4poll17hf17c2cd3b975c5daE
+slot 0x6449fb8 0x2b2d620 schedule _ZN5tokio7runtime4task3raw8schedule17hc1f2f9cad625eb9cE
+slot 0x6449fc0 0x2b2d0d0 dealloc _ZN5tokio7runtime4task3raw7dealloc17hd8a15e4626bf3a48E
+slot 0x6449fc8 0x2b16700 try_read_output _ZN5tokio7runtime4task3raw15try_read_output17h7b2a3792db8acb31E
+slot 0x6449fd0 0x2b18da0 drop_join_handle_slow _ZN5tokio7runtime4task3raw21drop_join_handle_slow17h74c84f96c6dd4f4aE
+slot 0x6449fd8 0x2b181b0 drop_abort_handle _ZN5tokio7runtime4task3raw17drop_abort_handle17hb13e79ac53bfed60E
+slot 0x6449fe0 0x2b2ddc0 shutdown _ZN5tokio7runtime4task3raw8shutdown17h7c0d5ef437ff99adE
+0x2b3ac5a 2 -4 0x6449fb0 blocking task table
+0x2b3ace8 9 -4 0x64df590 _rjem_mallocx
+0x2b3ad27 9 -4 0x64df508 memcpy
+0x2b3ad3d 9 -4 0x64e7718 tokio::runtime::blocking::pool::Spawner::spawn_task::hb2ed5b55d030b451
+0x2b3ad67 9 -4 0x64dfdc8 alloc::sync::Arc<T,A>::drop_slow::hac65f97fb9453a74
+0x2b3ad7f 9 -4 0x64dfdb8 alloc::sync::Arc<T,A>::drop_slow::h108f2bc92fdedd88
+0x2b3ada1 9 -4 0x64df490 alloc::alloc::handle_alloc_error
+0x2b3adbd 9 -4 0x64df4b0 <std::io::error::Error as core::fmt::Display>::fmt
+0x2b3adcc 2 -4 0x431a60 1e4f532063616e277420737061776e20776f726b6572207468726561643a20c000
+0x2b3addf 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b3ae0a 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+local helper 0x2a9fba0 377 target 141
+0x2b3ae15 4 -4 0x2a9fba0 core::ptr::drop_in_place<worker::wide::{{closure}}>::h4570637393a34c4f
+cleanup 0x2ab0780 {'compiled': 209, 'target': 209, 'compiled_sha256': 'd500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e', 'target_sha256': '36979d05772cb8e37c2e803b25164cb864be745d0c4fcde6fed988a69d7f7811', 'raw': 189, 'outside': 189, 'edges': ['0x64df4a0', '0x64df4a0', '0x64df4a0', '0x64df4a0', '0x63f0a50']}
+0x2b3ae27 4 -4 0x2ab0780 core::ptr::drop_in_place<std::io::error::Error>::h0e448de2221869e9
+0x2b3ae4a 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b3ae5a 4 -4 0x2ab1410 core::ptr::drop_in_place<tokio::runtime::task::core::Cell<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>,tokio::runtime::blocking::schedule::BlockingSchedule>>::he085134a80ca9782
+cleanup 0x2ab55b0 {'compiled': 43, 'target': 43, 'compiled_sha256': '78c38d0a796a225672a79402f09fc978b8581869728b4a63ab51b890eec3cebc', 'target_sha256': 'a1375bb786d11e85d7029f69e66d53f0f2d54da8f5a1035219b34c9f69ca03ba', 'raw': 35, 'outside': 35, 'edges': ['0x64dfdc8', '0x64dfdb8']}
+0x2b3ae64 4 -4 0x2ab55b0 core::ptr::drop_in_place<tokio::runtime::handle::Handle>::hd250ff903eab5416
+0x2b3ae6c 4 -4 0x63f0a50 _Unwind_Resume
+0x2b3ae72 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2b3ae78 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+rejected 0x2b3ac5a 0x6449740
+rejected 0x2b3ae5a 0x2aaf040
+rejected shift, short, long and 732 single-bit flips
+FDE 0x1182844 LSDA 0x265c5c 80 ff9b4901441e09ee040027e40200008b0316c80400a103540000f50310ae0500a9041afb0400e00406e80401f10408d00501fe0428a80501b1050dd60501be050ad00501c8051400007f000000000000
+0x2b16700 379 d3338cbb703921690ba9ef86846dd6c8e40d446e10f2e66731f02f590c768763 469780aae3ccedceac7472d575afb7186bcd16fe88d10066bfe8d8b0a9a2918d
+0x2b1671d 9 -4 0x64dfe80 tokio::runtime::task::harness::can_read_output::h49cb0feacf6381d2
+0x2b16735 9 -4 0x64df508 memcpy
+0x2b167d4 9 -4 0x64df4a0 _rjem_sdallocx
+local helper 0x2ac3a80 166 target 3464
+0x2b167de 4 -4 0x2ac3a80 core::ptr::drop_in_place<alloc::boxed::Box<worker::State>>::h9691d3f09d0dc7b5
+0x2b167ea 2 -4 0x6068d2 JoinHandle polled after completion
+0x2b167f1 2 -4 0x644a460 /src/runtime/task/core.rs:427:22
+0x2b167fc 9 -4 0x64df6b8 core::panicking::panic_fmt
+0x2b1682d 9 -4 0x64df4a0 _rjem_sdallocx
+0x2b16855 4 -4 0x63f0a50 _Unwind_Resume
+local helper 0x2aaf100 188 target 188
+0x2b16869 4 -4 0x2aaf100 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>>>::he92abea20c8dcef7
+0x2b16871 4 -4 0x63f0a50 _Unwind_Resume
+0x2b16877 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+rejected 0x2b16869 0x2aade80
+rejected 0x2b167de 0x2a9fba0
+rejected shift, short, long and 379 single-bit flips
+FDE 0x117df4c LSDA 0x262014 52 ff9b2d012700a7010000a70105820200da0108b30200e70119d902008002630000e3020af50201ed020e00007f00000000000000
+0x2aaf100 188 bf9f38297372ab51132ced2e1c3051818dc493afbeff7ebb2064c01589dd14d0 04d820f57c07728fc2f1e5292e42208d16e853f1a1c5688979e74126b9511c7b
+0x2aaf15c 9 -4 0x64df4a0 _rjem_sdallocx
+local helper 0x2a9fba0 377 target 141
+0x2aaf176 4 -4 0x2a9fba0 core::ptr::drop_in_place<worker::wide::{{closure}}>::h4570637393a34c4f
+local helper 0x2ac3a80 166 target 3464
+0x2aaf183 4 -4 0x2ac3a80 core::ptr::drop_in_place<alloc::boxed::Box<worker::State>>::h9691d3f09d0dc7b5
+0x2aaf1b0 9 -4 0x64df4a0 _rjem_sdallocx
+0x2aaf1b8 4 -4 0x63f0a50 _Unwind_Resume
+0x2ab1410 209 2f1ce99b8b93e0d41bf6f5c20d37a0b6cf1adadec506c509c07776cd96287426 065eee16b681e959b43deb4e570db0968dbeaa64a9e972b5034a42f4f3d0651f
+0x2ab142c 9 -4 0x64dfdc0 alloc::sync::Arc<T,A>::drop_slow::h6e197153fc97afea
+local helper 0x2aaf100 189 target 188
+0x2ab1435 4 -4 0x2aaf100 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>>>::he92abea20c8dcef7
+0x2ab1474 9 -4 0x64dfdc0 alloc::sync::Arc<T,A>::drop_slow::h6e197153fc97afea
+local helper 0x2aaf100 189 target 188
+0x2ab1488 4 -4 0x2aaf100 core::ptr::drop_in_place<tokio::runtime::task::core::Stage<tokio::runtime::blocking::task::BlockingTask<worker::wide::{{closure}}>>>::he92abea20c8dcef7
+0x2ab1490 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2ab14b5 9 -4 0x64dfdc0 alloc::sync::Arc<T,A>::drop_slow::h6e197153fc97afea
+0x2ab14bd 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+0x2ab14cf 4 -4 0x2ab8fe0 core::ptr::drop_in_place<tokio::runtime::task::core::Trailer>::h0b52c41584af487f
+0x2ab14d7 4 -4 0x63f0a50 _Unwind_Resume
+0x2ab14dd 9 -4 0x64df4c0 core::panicking::panic_in_cleanup
+plain capture, same spawn, short reader 372 88e68d220717e0f904f2c86838755e24abc537333976df554154a874ee610134
+bodies.bin af5c6e6129b1aed18a87d763aeafab2aef6ce7162d5b2ab714195885694985d2
+census.json c6bb3dfcaae2c066ecf06fd5863a61f4baa909af6cb9ba309ad3461f046bf26a

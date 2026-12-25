@@ -1,0 +1,256 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "-q"
+ ],
+ "records": [
+  {
+   "name": "base/src/lu.rs thread panic payload to String (&str, String, else Debug)",
+   "component": "foundation",
+   "dependency": null,
+   "start": 22421264,
+   "end": 22421792,
+   "source_symbol": "_ZN4base13panic_message",
+   "codegen_units": 16,
+   "source_offset": 0,
+   "source_body_sha256": "cfe0f51ad7f7a35b13fd89b3ec389ce2932513003c09c39dc944177b01d51fc1",
+   "target_body_sha256": "db4bdedad9020d980babee068cb4504a26d97c201662555fa1c467bcbc6a76de",
+   "comparison": {
+    "bytes": 528,
+    "raw_equal_bytes": 456,
+    "relocation_bytes": 76,
+    "non_relocation_bytes": 452,
+    "equal_non_relocation_bytes": 452,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     43,
+     44,
+     45,
+     77,
+     78,
+     79,
+     80,
+     104,
+     105,
+     106,
+     107,
+     141,
+     142,
+     143,
+     144,
+     168,
+     169,
+     170,
+     171,
+     202,
+     203,
+     204,
+     205,
+     214,
+     215,
+     216,
+     217,
+     226,
+     227,
+     228,
+     229,
+     265,
+     266,
+     267,
+     268,
+     292,
+     293,
+     294,
+     295,
+     369,
+     370,
+     371,
+     372,
+     401,
+     402,
+     403,
+     404,
+     460,
+     461,
+     462,
+     463,
+     468,
+     469,
+     470,
+     471,
+     486,
+     487,
+     494,
+     495,
+     496,
+     497,
+     510,
+     511,
+     518,
+     519,
+     520,
+     521,
+     524,
+     525,
+     526,
+     527
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "destinations": [
+    "+42 constant 16 B equal",
+    "+77 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "+104 constant 16 B equal",
+    "+141 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]",
+    "+168 slot import memcpy",
+    "+202 data 0x14cb200, first 16 bytes equal",
+    "+214 fmt template '{}'",
+    "+226 slot 0x141e3a0 body equal to _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+    "+265 slot 0x6355830 identified callee _rjem_malloc [body differs; registered window: tikv-jemalloc]",
+    "+292 slot import memcpy",
+    "+369 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc]",
+    "+401 slot 0x141e264 body equal to _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+    "+460 slot 0x635de30 identified callee _rjem_sdallocx [body differs; registered window: tikv-jemalloc]",
+    "+468 import _Unwind_Resume",
+    "+486 0x156ad40 body equal to _ZN4core3ptr69drop_in_place$LT$base..panic_message..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "+494 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "+510 0x156ad40 body equal to _ZN4core3ptr91drop_in_place$LT$alloc..boxed..Box$LT$dyn$u20$core..any..Any$u2b$core..marker..Send$GT$$GT$",
+    "+518 import _Unwind_Resume",
+    "+524 slot 0x1680cab body equal to _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "relocations": [
+    {
+     "offset": 42,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 77,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 104,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 141,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 168,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 202,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 214,
+     "type": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 369,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 401,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 460,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 468,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 486,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 494,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 510,
+     "type": 4,
+     "width": 4,
+     "addend": 0
+    },
+    {
+     "offset": 518,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 524,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ],
+ "harness_sha256": {
+  "harness/Cargo.lock": "c37059e3cd556dcc69662dc6aa424df95848ab0028d84351d2589500f498403b",
+  "harness/Cargo.toml": "91d685bd3e9e21f03460e69de168443a2b76ab13a2d3afcffb9ffc5e856b52ce",
+  "harness/app/Cargo.toml": "bfae8b5dda04cd55d9d69cfea43314b974fd8b9a1fbf2b3f3aa237130a13e1c0",
+  "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+  "harness/app/src/main.rs": "c1f762aefa5a6091fd06f60c000e4a6d88b759bc01d4c59aafd8ee2ff102f75d",
+  "harness/base/Cargo.toml": "62246a024685296c2ad0caf29f1c91da26eebce702356fe9068ce9b366c86410",
+  "harness/base/src/lib.rs": "5c9edcf8e5ddf6e33c67b263dce63d832d2ece8c7df253d33fb2009c777a6520"
+ }
+}

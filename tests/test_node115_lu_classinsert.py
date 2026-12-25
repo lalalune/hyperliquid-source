@@ -136,7 +136,7 @@ class ClassInsertTests(unittest.TestCase):
     def test_manifest_covers_packet(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [line.split() for line in f if line.strip()]
-        self.assertEqual(len(entries), 17)
+        self.assertEqual(len(entries), 18)
         for sha, rel in entries:
             p = os.path.normpath(os.path.join(PACKET, rel))
             self.assertTrue(os.path.exists(p), rel)

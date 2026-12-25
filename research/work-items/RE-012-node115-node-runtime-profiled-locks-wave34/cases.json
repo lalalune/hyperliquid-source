@@ -1,0 +1,159 @@
+{
+ "bindings": {
+  "Timespec3now": "0x5c842e0",
+  "Timespec12sub_timespec": "0x5c84210",
+  "RawRwLock16lock_shared_slow": "0x5bb1a60",
+  "RawRwLock18unlock_shared_slow": "0x5bb2110",
+  "RawRwLock19lock_exclusive_slow": "0x5bb2440",
+  "RawRwLock21unlock_exclusive_slow": "0x5bb35f0",
+  "RawMutex9lock_slow": "0x5bb59d0",
+  "RawMutex11unlock_slow": "0x5bb5650",
+  "sampler13sample_one_in": "0x1562120",
+  "sampler6record": "0x4771f70",
+  "sampler5drain": "0x47718a0",
+  "sampler4MODE": "0x64f06c0",
+  "4lock6REPORT$": "0x64f01c0",
+  "5futexNt[A-Za-z0-9]*_4Once4call": "0x5c87d50",
+  "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x6411220",
+  "^anon\\.[0-9a-f]+\\.2\\.llvm": "0x6411248",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.0$": "0x63fe250",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.2$": "0x63fe278",
+  "panicking16panic_in_cleanup$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30",
+  "^memcpy$": "memcpy",
+  "7raw_vec12handle_error$": "0x141e264",
+  "RNtCs[A-Za-z0-9]+_6anyhow5ErrorNtB6_7Display3fmt": "0x4e395b0",
+  "tracker.*5Short.*7Display3fmt": "0x582a220",
+  "sampler6report": "0x150b310",
+  "^anon\\.[0-9a-f]+\\.3\\.llvm": "0x6411220",
+  "7counted7install": "0x59ec200",
+  "7sampler6finish": "0x4770c90",
+  "drop_in_placeINtNtB4_6option6Opt": "0x4f35b00",
+  "drop_in_placeNCNvNtCs[A-Za-z0-9]+_14profiled_locks7counted": "0x4f34390"
+ },
+ "stand_ins": {
+  "7counted7install": "rayon in_worker entry 0x59ec200 (job closure by pointer)",
+  "7sampler6finish": "call counter 0x4770c90 (GOT 0x64eb1a8)",
+  "drop_in_placeINtNtB4_6option6Opt": "drop of Option<Out> 0x4f35b00",
+  "l1map10large_next": "out-of-line btree Iter::next instance 0x5135060 (L1Map crate)",
+  "l1reads6gather": "out-of-line Vec::from_iter instances 0x5acc1a0 (filtered keys) and 0x5accc80 (pairs)",
+  "chainreads11collect_set": "out-of-line BTreeSet<[u8; 20]>::from_iter instance 0x451d7f0",
+  "chainreads6encode": "net_utils tcp/write.rs outlined encode wrapper 0x58610b0 (sret Vec<u8>, value, blocking, description)",
+  "chainreads7deliver": "delivery 0x57e77f0 (protected value, [u8; 20] key by value, Arc<Vec<u8>>)",
+  "drop_in_placeNCNvNtCs[A-Za-z0-9]+_14profiled_locks7counted": "drop of the Job closure 0x4f34390",
+  "installs4sign": "operation inlined into 0x59ed8f0 (not compared; it runs inside the install stand-in)"
+ },
+ "cases": [
+  {
+   "address": "0x4fcac10",
+   "end": "0x4fcb113",
+   "symbol": "lock10enter_into.*counted",
+   "component": "node-runtime",
+   "label": "profiled RwLock compute_write with call counter, rayon install job (scope closure body)"
+  },
+  {
+   "address": "0x4fc4e60",
+   "end": "0x4fc577f",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks7l1reads9r_4fc4e60",
+   "component": "node-runtime",
+   "label": "profiled RwLock read: L1Map<[u8; 20]-sized key, u32> value search (iter().any) in a scope closure",
+   "bindings": {
+    "l1map10large_next": "0x5135060"
+   }
+  },
+  {
+   "address": "0x4fc62e0",
+   "end": "0x4fc6ac1",
+   "symbol": "^_RNvNtCs[A-Za-z0-9]+_14profiled_locks7l1reads9r_4fc62e0$",
+   "component": "node-runtime",
+   "label": "profiled RwLock read: L1Map filtered key collection into Vec<20-byte key> (adapter captures the guarded value)",
+   "bindings": {
+    "l1reads6gather": "0x5acc1a0"
+   }
+  },
+  {
+   "address": "0x4fc6ad0",
+   "end": "0x4fc7291",
+   "symbol": "^_RNvNtCs[A-Za-z0-9]+_14profiled_locks7l1reads9r_4fc6ad0$",
+   "component": "node-runtime",
+   "label": "profiled RwLock read: L1Map pair collection into Vec<24-byte pair>",
+   "bindings": {
+    "l1reads6gather": "0x5accc80"
+   }
+  },
+  {
+   "address": "0x4fc3dc0",
+   "end": "0x4fc4766",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks10chainreads9r_4fc3dc0",
+   "component": "node-runtime",
+   "label": "profiled RwLock read: BTreeSet<[u8; 20]> collected from the chain configuration map, membership test",
+   "bindings": {
+    "chainreads11collect_set": "0x451d7f0",
+    "7sampler12chain_config": "0x46f3fc0",
+    "dying_next": "0x51dc470",
+    "^memcmp$": "memcmp"
+   }
+  },
+  {
+   "address": "0x4fc92c0",
+   "end": "0x4fc999f",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks10chainreads9r_4fc92c0",
+   "component": "node-runtime",
+   "label": "profiled RwLock read: message encoded by the net_utils write.rs wrapper 0x58610b0, wrapped in an Arc and handed with a 20-byte peer key to 0x57e77f0 under the read lock",
+   "bindings": {
+    "chainreads6encode": "0x58610b0",
+    "chainreads7deliver": "0x57e77f0",
+    "5alloc18handle_alloc_error$": "0x141e251"
+   }
+  },
+  {
+   "address": "0x4fc4770",
+   "end": "0x4fc4e56",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks8installs9r_4fc4770",
+   "component": "node-runtime",
+   "label": "profiled RwLock counted read: the operation runs on the owner rayon pool (ThreadPool::install, Registry::in_worker inlined) and returns a 0x40-byte status of record fields and chrono Utc::now(); call counter 0x4770c90",
+   "bindings": {
+    "WORKER_THREAD_STATE": "0x5a39880",
+    "6chrono6offset3utc3Utc3now": "0x1629690",
+    "8LocalKey": "0x4f09eb0",
+    "Registry15in_worker_cross": "0x59e8b20",
+    "^anon\\.[0-9a-f]+\\.0\\.llvm": "0x64b7070"
+   }
+  },
+  {
+   "address": "0x4fc99a0",
+   "end": "0x4fca1bb",
+   "symbol": "^_RNCNvNtCs[A-Za-z0-9]+_14profiled_locks8installs9r_4fc99a0",
+   "component": "node-runtime",
+   "label": "profiled RwLock counted read: the operation runs through the out-of-line rayon Registry::in_worker instance 0x59ed8f0 (node.rs:1023) on the owner pool and returns a 0x58-byte value with two owned byte buffers (drop 0x4f2fdd0); call counter 0x4770c90",
+   "bindings": {
+    "7counted7install": "0x59ed8f0",
+    "drop_in_placeNtNtCs[A-Za-z0-9]+_14profiled_locks8installs6Signed": "0x4f2fdd0"
+   }
+  },
+  {
+   "address": "0x4fcb590",
+   "end": "0x4fcbe58",
+   "symbol": "lock5enter.*freezes",
+   "component": "node-runtime",
+   "mode": "extent-mismatch",
+   "label": "profiled RwLock compute_write (timed result passed through the write sampler): applies a request through the operation 0x56186c0, drops its 0xa8-byte result except one Vec, and returns a 0x50-byte freeze status of the exchange record (height, scheduled_freeze_height with the assert freeze_height >= self.locus.context.height(), base LazyLock 0x64f01c0 forced on the Some path)",
+   "bindings": {
+    "7freezes5apply": "0x56186c0",
+    "freezesNtB5_3ActNt": "0x5b1d0f0",
+    "freezesNtB5_3FinNt": "0x5b232a0",
+    "freezesNtB5_4HistNt": "0x4f33990",
+    "^anon\\.[0-9a-f]+\\.4\\.llvm": "0x64aa278",
+    "9panicking5panic$": "0x1680e60",
+    "drop_in_placeTNtNtCs[A-Za-z0-9]+_14profiled_locks7freezes7Outcome": "0x4f31f60",
+    "drop_in_placeNtNtCs[A-Za-z0-9]+_14profiled_locks7freezes7Outcome": "0x4f30fd0",
+    "drop_in_placeNCNCNvNtCs[A-Za-z0-9]+_14profiled_locks7freezes": "0x4f32fa0",
+    "drop_in_placeNtNtCs[A-Za-z0-9]+_14profiled_locks7freezes4Item": "0x5b20c00",
+    "drop_in_placeINtNtB4_6option6Opt": "0x4f35280",
+    "3VecNtNtCs[A-Za-z0-9]+_14profiled_locks7freezes2Ev": "0x4f2fd70"
+   }
+  }
+ ]
+}

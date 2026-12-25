@@ -146,7 +146,7 @@ class DriverTests(unittest.TestCase):
     def test_manifest_covers_packet(self):
         with open(os.path.join(PACKET, "MANIFEST.sha256")) as f:
             entries = [line.split() for line in f if line.strip()]
-        self.assertEqual(len(entries), 17)
+        self.assertEqual(len(entries), 18)
         for digest, path in entries:
             with open(os.path.normpath(os.path.join(PACKET, path)), "rb") as f:
                 self.assertEqual(hashlib.sha256(f.read()).hexdigest(), digest, path)

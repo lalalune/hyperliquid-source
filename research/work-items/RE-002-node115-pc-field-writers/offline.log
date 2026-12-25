@@ -1,0 +1,65 @@
+$ git rev-parse HEAD
+41d62ae80725989024468be4a5444021ee454364
+$ sha256sum -c <<<'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node'
+artifacts/node/115/hl-node: OK
+$ date -u
+Tue Dec 22 10:55:10 PM UTC 2026
+$ bash research/work-items/RE-002-node115-pc-field-writers/build.sh --with-control
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+src/node-runtime/vendor/rmp-serde-1.3.0/src/encode.rs: OK
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+unmodified rmp-serde [('0x2bbb0b0', 403, 353, 6), ('0x2bbb250', 680, 630, 6), ('0x537ebf0', 403, 361, 6), ('0x537e940', 680, 641, 6), ('0x3694d30', 403, 361, 6), ('0x3695200', 680, 641, 6)]
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+0x2bbb0b0 length 403 raw 359 fixed 359 operands 11 controls 9
+0x2bbb250 length 680 raw 636 fixed 636 operands 11 controls 9
+0x537ebf0 length 403 raw 367 fixed 359 operands 11 controls 9
+0x537e940 length 680 raw 647 fixed 636 operands 11 controls 9
+0x3694d30 length 403 raw 367 fixed 359 operands 11 controls 9
+0x3695200 length 680 raw 647 fixed 636 operands 11 controls 9
+total 3249 raw 3023 fixed 2985 field bytes 264 mismatches 0 controls rejected 54
+unwind 0x2bbb0b0 equal difference count 0
+unwind 0x2bbb250 equal difference count 0
+unwind 0x537ebf0 equal difference count 0
+unwind 0x537e940 equal difference count 0
+unwind 0x3694d30 equal difference count 0
+unwind 0x3695200 equal difference count 0
+unwind records equal 6 exception tables present 0
+bodies.bin 776878254492ee5fc195ec45fd8b342f368c01c35d89c5909d691949f04c7bbb
+rebuilt 0x2bbb0b0 _ZN7deps_pc1_68_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$deps_pc..Pc$GT$9serialize17hcceb1e43678d1a3fE
+rebuilt 0x2bbb250 _ZN7deps_pc1_68_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$deps_pc..Pc$GT$9serialize17hb1371b39755e21f7E
+census.json 4001493e406fd623801d3f888acb532acb59629709b38ffb85f0112a189aa64b
+unwind.json d60063da378634dd4c0b80117e088386cff8dc1c141189b9779bdc5ef0b0ce5c
+windows.json 33c4a462bd38e2bbd1bd5bf9507ac998996c8236f42379f45be091cc8d6f1606
+
+$ git rev-parse HEAD
+41d62ae80725989024468be4a5444021ee454364
+$ sha256sum -c <<<'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node'
+artifacts/node/115/hl-node: OK
+$ date -u
+Tue Dec 22 10:55:42 PM UTC 2026
+$ bash research/work-items/RE-002-node115-pc-field-writers/build.sh --rebuild
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+src/node-runtime/vendor/rmp-serde-1.3.0/src/encode.rs: OK
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+0x2bbb0b0 length 403 raw 359 fixed 359 operands 11 controls 9
+0x2bbb250 length 680 raw 636 fixed 636 operands 11 controls 9
+0x537ebf0 length 403 raw 367 fixed 359 operands 11 controls 9
+0x537e940 length 680 raw 647 fixed 636 operands 11 controls 9
+0x3694d30 length 403 raw 367 fixed 359 operands 11 controls 9
+0x3695200 length 680 raw 647 fixed 636 operands 11 controls 9
+total 3249 raw 3023 fixed 2985 field bytes 264 mismatches 0 controls rejected 54
+unwind 0x2bbb0b0 equal difference count 0
+unwind 0x2bbb250 equal difference count 0
+unwind 0x537ebf0 equal difference count 0
+unwind 0x537e940 equal difference count 0
+unwind 0x3694d30 equal difference count 0
+unwind 0x3695200 equal difference count 0
+unwind records equal 6 exception tables present 0
+bodies.bin 776878254492ee5fc195ec45fd8b342f368c01c35d89c5909d691949f04c7bbb
+rebuilt 0x2bbb0b0 _ZN7deps_pc1_68_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$deps_pc..Pc$GT$9serialize17h5391030dc8b846b7E
+rebuilt 0x2bbb250 _ZN7deps_pc1_68_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$deps_pc..Pc$GT$9serialize17h020c00f43585314fE
+census.json 9eae05250ef571716d9e09fa89de71efdaecd82da2a3cfca5451075dffd28b30
+unwind.json d60063da378634dd4c0b80117e088386cff8dc1c141189b9779bdc5ef0b0ce5c
+windows.json 33c4a462bd38e2bbd1bd5bf9507ac998996c8236f42379f45be091cc8d6f1606

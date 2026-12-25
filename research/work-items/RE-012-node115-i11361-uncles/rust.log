@@ -1,0 +1,116 @@
+patched probe.rs f5a45561441331cb276945815c65b7fd6b7b466b9659e34416c67181c4aff72c
+rustc --edition=2024 --test -Ccodegen-units=1 probe.rs -Ldependency=work/i11361-b-implementation/target/debug/deps --extern evm_rpc=work/i11361-b-implementation/target/debug/libevm_rpc.rlib --extern evm=work/i11361-b-implementation/target/debug/deps/libevm-69978c273983f866.rlib --extern global_constants=work/i11361-b-implementation/target/debug/deps/libglobal_constants-57d24762ee98707b.rlib --extern bincode_fork=work/i11361-b-implementation/target/debug/libbincode_fork.rlib
+
+running 1 test
+test evm_rpc_views::restored_block_has_empty_uncles_in_both_transaction_views ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+
+
+running 1 test
+test synchronized_inputs ... h=23 gas=44430 logs=1 big=false
+h=24 gas=27330 logs=1 big=true
+h=25 gas=27330 logs=1 big=false
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+
+running 1 test
+test synchronized_inputs ... h=23 gas=44430 logs=1 big=false
+h=24 gas=27330 logs=1 big=true
+h=25 gas=27330 logs=1 big=false
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+live.tsv 48163ba43553d533148c39759a49d9787218df064d612e1f96138179f6708836
+restored.tsv 48163ba43553d533148c39759a49d9787218df064d612e1f96138179f6708836
+store.bin 4e408ffaebb37b6613291f96c46494067e3cf0c8c72c966ea28bfef76f603042
+
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling evm-rpc v0.1.0 (src/evm-rpc)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.61s
+     Running tests/block_array_commas.rs (work/worker44/slot-replay/debug/debug/deps/block_array_commas-f8966faa5d17d1cb)
+
+running 2 tests
+test admitted_blocks_have_an_empty_uncle_array_in_both_transaction_views ... ok
+test missing_first_tx_does_not_emit_leading_comma_in_block_or_receipts_json ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_hash_missing_115.rs (work/worker44/slot-replay/debug/debug/deps/block_hash_missing_115-37b962b34390ef61)
+
+running 3 tests
+test index_is_decoded_before_the_lookup ... ok
+test unknown_hash_is_null_and_known_block_replies ... ok
+test known_hash_without_block_replies_the_interpreted_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_number_missing_115.rs (work/worker44/slot-replay/debug/debug/deps/block_number_missing_115-ef978eb292f0cd43)
+
+running 5 tests
+test above_head_is_not_null ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test named_tags_read_their_height ... ok
+test pending_is_null ... ok
+test receipts_by_hash ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_number_siblings_115.rs (work/worker44/slot-replay/debug/debug/deps/block_number_siblings_115-244426cf161fe352)
+
+running 10 tests
+test named_number_rejections ... ok
+test named_number_visitors ... ok
+test missing_height_replies_the_interpreted_error ... ok
+test named_hash_rejections ... ok
+test index_is_decoded_before_the_read ... ok
+test hash_array_order_and_width ... ok
+test named_tags_and_pending ... ok
+test named_hash_visitors ... ok
+test hash_array_rejections ... ok
+test hash_array_probe_cursor ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/handlers_and_routing.rs (work/worker44/slot-replay/debug/debug/deps/handlers_and_routing-69c65c2e62cc16e1)
+
+running 10 tests
+test system_transaction_objects ... ok
+test system_archive_presence ... ok
+test block_number_archive_routes ... ok
+test receipt_blob_gas_price_follows_inner_receipt ... ok
+test all_29_node115_methods_registered_and_exercised ... ok
+test receipt_field_order_both_methods ... ok
+test transaction_number_archive_routes ... ok
+test block_blob_gas_used ... ok
+test receipt_blob_gas_price ... ok
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/worker44/slot-replay/debug/debug/deps/integration-f6e4e1784e6da2a5)
+
+running 5 tests
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test fee_history_and_store_key_codecs ... ok
+test all_29_methods_register_and_reject_duplicates ... ok
+test permit_limiter_and_filter_bounds ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

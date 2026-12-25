@@ -158,17 +158,33 @@ class MemView:
         return int.from_bytes(self.ld(at, 4), "little")
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of the ValueError
+    # every other malformed state gets. Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class MachView(MemView):
     def __init__(self, m):
         self.m = m
 
     def ld(self, at, n):
+        _require_fields(self, "m")
+        if type(at) is not int or type(n) is not int or n < 0:
+            raise ValueError('MachView.ld requires exact int at and exact int n >= 0')
         for lo, hi, buf in self.m.regions:
             if lo <= at and at + n <= hi:
                 return bytes(buf[at - lo:at - lo + n])
         return self.m.image.read(at, n)
 
     def st(self, at, data):
+        _require_fields(self, "m")
         for lo, hi, buf in self.m.regions:
             if lo <= at and at + len(data) <= hi:
                 buf[at - lo:at - lo + len(data)] = data
@@ -181,12 +197,16 @@ class ModelView(MemView):
         self.regions, self.image = regions, image
 
     def ld(self, at, n):
+        _require_fields(self, "regions", "image")
+        if type(at) is not int or type(n) is not int or n < 0:
+            raise ValueError('ModelView.ld requires exact int at and exact int n >= 0')
         for lo, buf in self.regions:
             if lo <= at and at + n <= lo + len(buf):
                 return bytes(buf[at - lo:at - lo + n])
         return self.image.read(at, n)
 
     def st(self, at, data):
+        _require_fields(self, "regions", "image")
         for lo, buf in self.regions:
             if lo <= at and at + len(data) <= lo + len(buf):
                 buf[at - lo:at - lo + len(data)] = data
@@ -314,15 +334,15 @@ class Heap:
 
 # ---------------------------------------------------------------- case layout
 def set_ctrl(ctrl, mask, i, value):
-    if type(ctrl) is not list or type(mask) is not int or type(i) is not int or type(value) is not int:
-        raise ValueError('set_ctrl requires exact list ctrl and exact int mask/i/value')
+    if type(ctrl) not in (list, bytearray) or type(mask) is not int or type(i) is not int or type(value) is not int:
+        raise ValueError('set_ctrl requires exact list/bytearray ctrl and exact int mask/i/value')
     ctrl[i] = value
     ctrl[((i - 16) & mask) + 16] = value
 
 
 def insert_slot(ctrl, mask, h):
-    if type(ctrl) is not list or type(mask) is not int or type(h) is not int:
-        raise ValueError('insert_slot requires exact list ctrl and exact int mask/h')
+    if type(ctrl) not in (list, bytearray) or type(mask) is not int or type(h) is not int:
+        raise ValueError('insert_slot requires exact list/bytearray ctrl and exact int mask/h')
     pos, stride = h & mask, 0
     while True:
         bits = [i for i in range(16) if ctrl[pos + i] & 0x80]

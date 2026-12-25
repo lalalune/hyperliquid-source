@@ -1,0 +1,120 @@
+$ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
+ad09483ebf
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/calltargets.py
+{"counted_functions": 192, "counted_bytes": 297814, "edges": 4638, "edges_by_kind": {"call": 2139, "got": 2264, "lea": 201, "jmp": 34}, "distinct_targets": 651, "got_slots": 133, "got_sites": 2553, "got_slots_relative_to_function": 125, "got_imports": ["bcmp", "memcpy", "memmove"], "by_class": {"counted": {"targets": 96, "bytes": 82053}, "registered": {"targets": 541, "bytes": 284617}, "unregistered": {"targets": 14, "bytes": 65667}}, "by_compare_state": {"differs": 2, "raw-equal": 189, "relocation-only": 429, "uncompared": 31}}
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/verify.py
+functions decoded 192, edges 2343, targets 651, got slots 133 (imports bcmp,memcpy,memmove), disagreements 0
+control drop caller of 0x141ca00: detected
+control move 0x141ca00 by 1: detected
+control drop got slot 0x64df480: detected
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/report.py
+$ python3: summary.json registered_by_component
+  abci                                     1      120
+  abci/rust-core                           1       19
+  action-wire                              2      452
+  action-wire/vendored-crates              1       45
+  consensus/rust-alloc                     3      280
+  constants                                1      106
+  evm                                      3     1015
+  evm-rpc/rust-alloc                       3      935
+  evm-rpc/rust-core                       12     4464
+  evm-rpc/rust-std                         1     1002
+  evm-rpc/vendored-crates                 85    47064
+  evm/vendored-crates                      1       57
+  foundation                              24    21120
+  foundation/native-libraries              2      359
+  foundation/rust-alloc                   38     9728
+  foundation/rust-core                    99    18202
+  foundation/rust-std                     16     6877
+  foundation/vendored-crates             217   157746
+  info-api                                 2      602
+  node-runtime                             1     1835
+  node-runtime/rust-alloc                  1      100
+  staking                                  1      434
+  storage                                  5     3692
+  storage/rust-alloc                       1      173
+  storage/rust-core                        9     2259
+  storage/vendored-crates                  1      454
+  transport                                3     3089
+  transport/rust-alloc                     1       30
+  transport/rust-core                      1       96
+  transport/rust-std                       2      540
+  transport/vendored-crates                3     1722
+$ python3: summary.json unregistered (target, size, how, RE-001 owners row)
+  0x2962aa0   19117 call  component:evm
+  0x1e26230   11373 call  crate:serde_json
+  0x176d6c0    5588 got   sysroot:std
+  0x2a2ffe0    5573 call  crate:keccak_asm
+  0x1720370    4625 got   
+  0x5bdbf30    4239 got   sysroot:alloc
+  0x2a4c480    3162 call  component:node-runtime
+  0x433dc40    2908 got   crate:alloy_evm
+  0x1750060    2344 call  crate:http
+  0x171fb30    2097 got   
+  0x150b310    1951 got   component:foundation
+  0x16bffa0    1526 got   
+  0x16e5ba0     640 call  sysroot:std
+  0x2e4af00     524 call  crate:tokio
+$ python3: summary.json by_compare_state
+  {"differs": 2, "raw-equal": 189, "relocation-only": 429, "uncompared": 31}
+$ python3: registered targets that are not equal outside relocations
+  0x1700bd0 445 registered evm-rpc/vendored-crates uncompared
+  0x17023b0 295 registered evm-rpc/vendored-crates uncompared
+  0x173f540 1127 registered evm-rpc/vendored-crates uncompared
+  0x1d782c0 336 registered evm-rpc/vendored-crates uncompared
+  0x22d7a70 2660 registered evm-rpc/vendored-crates uncompared
+  0x234ae90 354 registered evm-rpc/rust-alloc uncompared
+  0x298d2f0 1719 registered foundation/vendored-crates differs
+  0x298e150 1710 registered foundation/vendored-crates differs
+  0x29f5f00 809 registered evm-rpc/vendored-crates uncompared
+  0x2a00be0 1207 registered evm-rpc/vendored-crates uncompared
+  0x2a18f20 433 registered evm-rpc/vendored-crates uncompared
+  0x2f1dfe0 498 registered evm-rpc/vendored-crates uncompared
+  0x2f1e1e0 351 registered evm-rpc/vendored-crates uncompared
+$ python3: summary.json by_class
+  {"counted": {"targets": 96, "bytes": 82053}, "registered": {"targets": 541, "bytes": 284617}, "unregistered": {"targets": 14, "bytes": 65667}}
+$ python3: unregistered targets by inventory set (library/open = rows the inventory reached but does not count)
+  0x2962aa0   19117 library
+  0x1e26230   11373 not-in-inventory
+  0x176d6c0    5588 not-in-inventory
+  0x2a2ffe0    5573 library
+  0x1720370    4625 not-in-inventory
+  0x5bdbf30    4239 not-in-inventory
+  0x2a4c480    3162 library
+  0x433dc40    2908 not-in-inventory
+  0x1750060    2344 library
+  0x171fb30    2097 not-in-inventory
+  0x150b310    1951 not-in-inventory
+  0x16bffa0    1526 not-in-inventory
+  0x16e5ba0     640 open
+  0x2e4af00     524 library
+  totals {"library": [5, 30720], "not-in-inventory": [8, 34307], "open": [1, 640]}
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/leads.py
+0x26e6df0 size 11831
+  string 0x5f3e66 'cannot specify both blockHash and fromBlock/toBl'
+  string 0x5f3eb2 'exceeded maximum topics lenstatusBBidAAskWeiIpva'
+  string 0x5f3e60 'topicscannot specify both blockHash and fromBloc'
+  string 0x5f3dd7 'blockHashNon-valid require_canonical fieldExpect'
+  string 0x5f3e59 'addresstopicscannot specify both blockHash and f'
+  string 0x5f3e49 'fromBlocktoBlockaddresstopicscannot specify both'
+  string 0x5f3e52 'toBlockaddresstopicscannot specify both blockHas'
+  string 0x5f449a 'internal error: entered unreachable code: invali'
+  location 0x6437838 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/sync/once/futex.rs:91:18
+  location 0x6437760 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9
+  location 0x64229e8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs:570:9
+  location 0x6437298 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-rpc-types-eth/src/filter.rs:1072:21
+  location 0x64379a8 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1445:17
+  location 0x6437990 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs:1434:17
+0x1720370 size 4625
+  location 0x640d190 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-rlp/src/encode.rs:409:9
+  location 0x640cdd8 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-consensus/src/block/mod.rs:347:14
+  location 0x63f46c8 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-consensus/src/block/header.rs:455:9
+  location 0x640d178 /home/ubuntu/hl/code_Mainnet/z_vendor/alloy-rlp/src/encode.rs:354:5
+0x171fb30 size 2097
+0x16bffa0 size 1526
+  string 0x47c3cd 'Response is too big$serde_json::private::RawValu'
+$ python3 -B research/work-items/RE-011-i3922-evm-rpc-call-targets/vtables.py
+data.rel.ro destinations 191, covered by a data window 72, gaps 119
+objects examined 175, code-pointer slots 60, distinct targets 40, data-pointer slots {'.rodata': 120}
+targets by class {'counted': 18, 'registered': 22}
+targets by compare state {'raw-equal': 19, 'relocation-only': 21}

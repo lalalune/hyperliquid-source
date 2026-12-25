@@ -1,0 +1,45 @@
+   Compiling node115-staking v0.1.0 (<repo>/src/node115-staking)
+error[E0599]: no method named `proposer_stakes` found for struct `StakingHistories` in the current scope
+  --> tests/proposer_stakes.rs:40:19
+   |
+40 |     let first = h.proposer_stakes(10, &weights, 2009, &extra).unwrap();
+   |                   ^^^^^^^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `proposer_stakes` found for struct `StakingHistories` in the current scope
+  --> tests/proposer_stakes.rs:45:18
+   |
+45 |     let next = h.proposer_stakes(10, &weights, 2010, &extra).unwrap();
+   |                  ^^^^^^^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `proposer_stakes` found for struct `StakingHistories` in the current scope
+  --> tests/proposer_stakes.rs:59:18
+   |
+59 |     assert_eq!(h.proposer_stakes(10, &w, 100, &extra).unwrap_err(), 100);
+   |                  ^^^^^^^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `proposer_stakes` found for struct `StakingHistories` in the current scope
+  --> tests/proposer_stakes.rs:61:18
+   |
+61 |     assert_eq!(h.proposer_stakes(9, &w, 100, &extra).unwrap_err(), 100);
+   |                  ^^^^^^^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `proposer_stakes` found for struct `StakingHistories` in the current scope
+  --> tests/proposer_stakes.rs:62:19
+   |
+62 |     let empty = h.proposer_stakes(10, &w, 100, &extra).unwrap();
+   |                   ^^^^^^^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `proposer_stakes` found for struct `StakingHistories` in the current scope
+  --> tests/proposer_stakes.rs:67:18
+   |
+67 |     let full = h.proposer_stakes(10, &w, 100, &extra).unwrap();
+   |                  ^^^^^^^^^^^^^^^ method not found in `StakingHistories`
+
+error[E0599]: no method named `proposer_stakes` found for struct `StakingHistories` in the current scope
+  --> tests/proposer_stakes.rs:73:15
+   |
+73 |             h.proposer_stakes(10, &w, 100, &[C].into())
+   |               ^^^^^^^^^^^^^^^ method not found in `StakingHistories`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-staking` (test "proposer_stakes") due to 7 previous errors

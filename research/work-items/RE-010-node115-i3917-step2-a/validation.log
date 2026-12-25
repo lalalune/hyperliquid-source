@@ -1,0 +1,86 @@
++ export TMPDIR=work/i3917-step2-a
++ TMPDIR=work/i3917-step2-a
++ git rev-parse HEAD
+153f76d715f41bfd283725a1f906b1842fc33dbb
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ rustfmt +1.95.0 --edition 2021 --check --config skip_children=true research/work-items/RE-010-node115-i3917-step2-a/probe.rs
++ python3 -Bu research/work-items/RE-010-node115-i3917-step2-a/verify.py
+RE-010-node115-i3917-step2-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86_64 3.14.10 5.0.7 0.33
+Two fresh serial builds agree at 16 and 2 CGUs
+0x57f1080 size 1049 unplaced 1033 fixed 1029 prior 1033 placed 1049
+0x51df810 size 938 unplaced 906 fixed 906 prior 938 placed 938
+0x4d33d30 size 783 unplaced 775 fixed 775 prior 783 placed 783
+0x514e940 size 760 unplaced 752 fixed 752 prior 760 placed 760
+0x514ec40 size 760 unplaced 752 fixed 752 prior 760 placed 760
+0x5b739c0 size 705 unplaced 657 fixed 649 prior 681 placed 705
+0x4de2a50 size 937 unplaced 915 fixed 909 prior 931 placed 937
+0x4de15e0 size 937 unplaced 915 fixed 909 prior 931 placed 937
+Caught {'flips': 6681, 'omissions': 47, 'redirects': 94} plus shifts, truncations and both valid sibling swaps
+Replacement rows only 4 bytes 3628
+Matching exception table sizes [32, 32, 20, 64]
+Matched 18 interpreted states, caught 6 semantic controls
+['flat', '0'] => flat 0 survivors, released []
+['flat', '7'] => flat 0 survivors, released []
+['flat', '7'] => flat 4 survivors, released []
+['flat', '7'] => flat 7 survivors, released []
+['tree', '7'] => flat 3 survivors, released [584]
+['tree', '7'] => flat 0 survivors, released [584]
+['tree', '35'] => flat 31 survivors, released [584, 584, 584, 584, 680]
+['tree', '35'] => tree 32 survivors, released []
+['tree', '35'] => tree 35 survivors, released []
+placed.bin 6182ba395c4b4d7be3b524428aff180c20a6ea74feb13d7ea71d6deba047eb35
+candidates.json f7fbb13e6d073033f7765acf703010196e69ccceb5d33bdc52419ce3195d9107
+records.json f82f8843023f81f9e03655f2d02125f6b7e8ee7fb756aa05702a6c71297fe611
++ python3 -BOu research/work-items/RE-010-node115-i3917-step2-a/verify.py
+RE-010-node115-i3917-step2-a a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86_64 3.14.10 5.0.7 0.33
+Two fresh serial builds agree at 16 and 2 CGUs
+0x57f1080 size 1049 unplaced 1033 fixed 1029 prior 1033 placed 1049
+0x51df810 size 938 unplaced 906 fixed 906 prior 938 placed 938
+0x4d33d30 size 783 unplaced 775 fixed 775 prior 783 placed 783
+0x514e940 size 760 unplaced 752 fixed 752 prior 760 placed 760
+0x514ec40 size 760 unplaced 752 fixed 752 prior 760 placed 760
+0x5b739c0 size 705 unplaced 657 fixed 649 prior 681 placed 705
+0x4de2a50 size 937 unplaced 915 fixed 909 prior 931 placed 937
+0x4de15e0 size 937 unplaced 915 fixed 909 prior 931 placed 937
+Caught {'flips': 6681, 'omissions': 47, 'redirects': 94} plus shifts, truncations and both valid sibling swaps
+Replacement rows only 4 bytes 3628
+Matching exception table sizes [32, 32, 20, 64]
+Matched 18 interpreted states, caught 6 semantic controls
+['flat', '0'] => flat 0 survivors, released []
+['flat', '7'] => flat 0 survivors, released []
+['flat', '7'] => flat 4 survivors, released []
+['flat', '7'] => flat 7 survivors, released []
+['tree', '7'] => flat 3 survivors, released [584]
+['tree', '7'] => flat 0 survivors, released [584]
+['tree', '35'] => flat 31 survivors, released [584, 584, 584, 584, 680]
+['tree', '35'] => tree 32 survivors, released []
+['tree', '35'] => tree 35 survivors, released []
+placed.bin 6182ba395c4b4d7be3b524428aff180c20a6ea74feb13d7ea71d6deba047eb35
+candidates.json f7fbb13e6d073033f7765acf703010196e69ccceb5d33bdc52419ce3195d9107
+records.json f82f8843023f81f9e03655f2d02125f6b7e8ee7fb756aa05702a6c71297fe611
++ python3 -B research/work-items/RE-010-node115-i3917-step2-a/verify.py --live
+overlap research/byte-windows/bridge-p01.json node115-i3917-bridge-retain-57f1080 0x57f1080 0x57f1499 exact False
+overlap research/byte-windows/dep-rust-alloc-01.json node115-foundation-map-lookup-5b739c0 0x5b739c0 0x5b73c81 exact False
+overlap research/byte-windows/fp-bridge.json node115-i3917-bridge-w5-4de15e0 0x4de15e0 0x4de1989 exact False
+overlap research/byte-windows/fp-bridge.json node115-i3917-bridge-w5-4de2a50 0x4de2a50 0x4de2df9 exact False
+Registry 1243 shards plus inline 132174 rows, bridge aligned 349 373819
++ git rev-parse HEAD
+153f76d715f41bfd283725a1f906b1842fc33dbb
++ du -sh work/i3917-step2-a
+5.3M	work/i3917-step2-a
+
+Rerun 2026-12-24T23:58Z (bridge-lead, checkout e047971a36): the box toolchain 1.95.0 now has rust-src, so std
+panic Locations held the local sysroot path (check Location failed). verify.py now passes
+--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit> to rustc (remap_std). records.json unchanged.
+$ python3 verify.py
+records.json f82f8843023f81f9e03655f2d02125f6b7e8ee7fb756aa05702a6c71297fe611
+exit 0

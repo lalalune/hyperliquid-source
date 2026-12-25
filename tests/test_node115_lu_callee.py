@@ -121,7 +121,7 @@ class TestCalleeEvidence(unittest.TestCase):
                              cwd=PACKET, capture_output=True,
                              text=True).stdout
         self.assertNotIn("FAILED", out)
-        self.assertEqual(out.count(": OK"), 15)
+        self.assertEqual(out.count(": OK"), 16)
 
 
 

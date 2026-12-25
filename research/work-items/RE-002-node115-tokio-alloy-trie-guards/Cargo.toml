@@ -1,0 +1,20 @@
+[workspace]
+[package]
+name = "trie_guards"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloy-trie = { version = "=0.9.5", features = ["std", "ethereum", "serde"] }
+alloy-primitives = { version = "=1.6.1", features = ["std", "rlp", "serde"] }
+bytes = "=1.11.1"
+nybbles = "=0.4.8"
+hashbrown = { version = "=0.17.2", default-features = false }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

@@ -157,11 +157,25 @@ def test_int_format():
         (10000000000, "10G"), (123456789012, "123G"),
         (-10000, "-10K"), (-123456789, "-123M"),
         (2 ** 63 - 1, "9223372036G"),
-        (-(2 ** 63), "-9223372036854775808"),
+        # 0x61d09c9..0x61d09e1: __snprintf_chk(buf, 0x13, 2, 0x13, "%li", n)
+        # truncates 20-char INT64_MIN to 18 bytes + NUL.
+        (-(2 ** 63), "-92233720368547758"),
         (2 ** 62, "4611686018G"),
     ]
     for n, want in cases:
         assert m.int_format(n) == want, (n, m.int_format(n), want)
+    # Cross-check INT64_MIN truncation directly against libc snprintf(..., 0x13, "%li", ...).
+    buf = ctypes.create_string_buffer(0x13)
+    LIBC.snprintf(buf, 0x13, b"%li", ctypes.c_long(-(2 ** 63)))
+    want_min = buf.raw.split(b"\x00", 1)[0].decode("ascii")
+    assert want_min == "-92233720368547758", want_min
+    assert m.int_format(-(2 ** 63)) == want_min
+    # Through format_row_bytes: NaN on KeyIn (18) yields INT64_MIN -> 18-char string.
+    nan_metrics = {k: 0.0 for k in range(1, 22)}
+    nan_metrics[18] = float("nan")
+    assert b"-92233720368547758" in m.format_row_bytes("L0", nan_metrics)
+    assert b"-9223372036854775808" not in m.format_row_bytes("L0", nan_metrics)
+
 
 
 def test_int_format_division_matches_magic():
@@ -317,6 +331,29 @@ def test_metrics_must_be_exact_dict():
     # A genuine exact dict still formats.
     metrics = {k: 1.0 for k in range(1, 22)}
     assert "1/1" in m.format_row("L0", metrics)
+
+
+def test_missing_keys_checked_in_binary_descending_order():
+    # main.txt 0x5eed719..0x5eedb61 performs all 21 map::at / lower_bound
+    # lookups in descending key order 21, 20, ..., 2, 1.
+    metrics = {k: 1.0 for k in range(1, 22)}
+    del metrics[1]
+    del metrics[21]
+    try:
+        m.format_row("L0", metrics)
+    except KeyError as exc:
+        assert "21" in str(exc), exc
+    else:
+        raise AssertionError("expected KeyError for missing key 21")
+    metrics2 = {k: 1.0 for k in range(1, 22)}
+    del metrics2[1]
+    del metrics2[2]
+    try:
+        m.format_row("L0", metrics2)
+    except KeyError as exc:
+        assert "2" in str(exc), exc
+    else:
+        raise AssertionError("expected KeyError for missing key 2")
 
 
 if __name__ == "__main__":

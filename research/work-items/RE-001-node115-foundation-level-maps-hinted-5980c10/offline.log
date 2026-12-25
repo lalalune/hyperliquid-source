@@ -1,0 +1,19 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ (cd research/work-items/RE-001-node115-foundation-level-maps-hinted-5980c10/harness && CARGO_INCREMENTAL=0 CARGO_TARGET_DIR=$OUT RUSTFLAGS="-C save-temps -C symbol-mangling-version=v0" cargo +1.95.0 build --release --offline --locked)
+   Compiling alt_u256 v0.0.0 (/home/user/w/foundation-p08/research/work-items/RE-001-node115-foundation-level-maps-hinted-5980c10/harness/u)
+   Compiling alt_state_decode v0.0.0 (/home/user/w/foundation-p08/research/work-items/RE-001-node115-foundation-level-maps-hinted-5980c10/harness/l)
+   Compiling alt_state_decode_bin v0.0.0 (/home/user/w/foundation-p08/research/work-items/RE-001-node115-foundation-level-maps-hinted-5980c10/harness/b)
+    Finished `release` profile [optimized] target(s) in 1m 32s
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-001-node115-foundation-level-maps-hinted-5980c10 --verify --rebuild $OUT/release/deps
+verified 2 windows 2642 bytes 2510 raw-equal
+$ cp $D/plan.json $SCRATCH/ && python3 research/work-items/RE-008-alt-state-decoders/census.py --packet $SCRATCH --write $OUT/release/deps
+('foundation', '') 2 2642
+windows 2 bytes 2642 {'already registered': 43960}
+$ cmp $SCRATCH/bodies.bin $D/bodies.bin && echo bodies-identical
+bodies-identical
+(census.json in the packet = that output with both window symbols set to the neutral Spot-or-Perp label, see README)
+$ python3 research/work-items/RE-008-alt-state-decoders/census.py --packet $D --register
+registered {'research/byte-windows/fp-foundation.json': 2}

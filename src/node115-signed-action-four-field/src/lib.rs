@@ -1,6 +1,7 @@
 //! Selected node #115 signed-action encoders at 0x2406120, 0x2410010 and 0x240ad50.
 
 mod delayed;
+pub mod delayed_json;
 pub use delayed::{encode_action_record, encode_delayed_record};
 mod record;
 mod string_record;

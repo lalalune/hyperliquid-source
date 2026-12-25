@@ -235,7 +235,7 @@ def test_substitution_table_read_only_0845():
                    lambda: SUBSTITUTIONS.__delitem__(BLOCK_CURRENT)):
         try:
             mutate()
-        except TypeError:
+        except (AttributeError, TypeError):  # mappingproxy has no setter
             pass
         else:
             raise AssertionError("substitution table mutated")

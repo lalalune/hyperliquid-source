@@ -9,8 +9,8 @@
   for the "generation" and "freshness" glosses, which are named as such;
   unresolved for the helper internals listed in README
 - Scope included and excluded: included — the complete FDE
-  `0x63e9cd0..0x63ead50` (4,224 bytes), its 50 outgoing direct calls,
-  its 55 incoming direct callers, and the arg tuples at the three
+  `0x63e9cd0..0x63ead4c` (4,220 bytes), its 50 outgoing direct calls,
+  its 56 incoming direct callers, and the arg tuples at the three
   `0x6363660` sites. Excluded — internals of every callee, the
   second argument's pointee, and the per-index struct fields other
   than `+0x10`; earlier packets' bytes, cited by address only.
@@ -23,7 +23,7 @@ Working directory: repository root (worktree
 at any point; all reads are static byte reads and disassembly.
 
 ```sh
-objdump -d --start-address=0x63e9cd0 --stop-address=0x63ead50 artifacts/node/115/hl-node
+objdump -d --start-address=0x63e9cd0 --stop-address=0x63ead4c artifacts/node/115/hl-node
 python3 tools/node115_lu_ctxfeed.py
 python3 -m unittest tests.test_node115_lu_ctxfeed -v
 make doctor verify catalogue-check test
@@ -37,12 +37,14 @@ Coordinate system: `.text` file offset = VA − 0x1000;
 
 ## Evidence
 
-Boundaries, validated: entry `endbr64` at `0x63e9cd0`; next `endbr64`
-at `0x63ead50`; `int3` padding `0x63ead4c..0x63ead50`; single `ret`
-at `0x63e9d5a` (shared epilogue via `0x63e9d39` stack check).
+Boundaries, validated: entry `endbr64` at `0x63e9cd0`; end
+`0x63ead4c` from the `.eh_frame` record at `0x103cb7c` (`pc_range`
+`7c 10 00 00`); `int3` padding `0x63ead4c..0x63ead50`; next `endbr64`
+at `0x63ead50`; single `ret` at `0x63e9d5a` (shared epilogue via
+`0x63e9d39` stack check).
 Raw disassembly of the full FDE was read end to end (1,249 objdump
 lines for the `0x63e9cd0..0x63eb200` window, of which this FDE is the
-first 4,224 bytes); the five exhibits beside this record pin the
+first 4,220 bytes); the five exhibits beside this record pin the
 entry, the gate, the generation dispatch, and two of the three feed
 sites. The third feed site (`0x63ea495`) has the identical arg tuple
 and is verified by the verifier's call-target check, not by an

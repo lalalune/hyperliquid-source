@@ -1,0 +1,263 @@
+RE-010 #3924 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Linux x86-64. Offline observations, fresh test profile. Cargo dependency warnings excluded.
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 research/work-items/RE-010-i3924-register-referrer-block/verify.py
+RE-010 #3924 registerReferrer #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+call 0x2bdc1e1 -> 0x285c730..0x285c7dd tracker +0x7d8 -> [0x64e6a38] -> 0x3c193d0
+call 0x55fa0dd -> 0x5342cd0..0x5342d7d tracker +0x7d8 -> [0x64e6a38] -> 0x3c193d0
+call 0x55fb1ad -> 0x5342d80..0x5342e2d tracker +0x1348 -> [0x64e6a38] -> 0x3c193d0
+fee path 0x2419ee5 ff1555bc0c04
+fee path 0x4489b30 498b5f304883fb020f847f020000
+fee path 0x4489b71 e87a0879ff
+cases 142 x 3 copies, per-copy (tag,error,lookup) {(14, '0', 1): 30, (15, '158', 0): 5, (15, 'a7', 1): 12, (15, 'a8', 1): 23, (15, 'a9', 1): 72}
+case 14 overlay 0x285c742 65->64 detected (15, '158', 0, '-', '-')
+case 0 overlay 0x285c75f 00->01 detected writer entry and user lookup
+case 2 overlay 0x3c1961d 40->41 detected (15, 'a9', 1, '-', '-')
+case 10 overlay 0x3c195d9 72->73 detected (15, 'a9', 1, '-', '-')
+case 20 overlay 0x3c19672 74->75 detected (15, 'a7', 1, '-', '-')
+case 21 overlay 0x3c196fa 75->74 detected code insert after a vacant entry
+
+Base 9c8238245076173cb64643b9d5e19dc931df79d1 with only the new trades.rs test
+$ cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked --test trades register_referrer
+running 1 test
+test register_referrer_needs_fee_credit_and_preserves_code_ownership_on_restart ... FAILED
+
+failures:
+
+---- register_referrer_needs_fee_credit_and_preserves_code_ownership_on_restart stdout ----
+
+thread 'register_referrer_needs_fee_credit_and_preserves_code_ownership_on_restart' (2249607) panicked at tests/trades.rs:316:62:
+called `Result::unwrap()` on an `Err` value: BlockActions("action 1: registerReferrer is not implemented")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    register_referrer_needs_fee_credit_and_preserves_code_ownership_on_restart
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 7.48s
+
+error: test failed, to rerun pass `--test trades`
+
+Candidate
+$ cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked --lib -- block_actions::tests trades::tests ledgers::tests perp_ledger::tests
+running 65 tests
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test block_actions::tests::a_multi_sig_action_is_rejected_before_its_account ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::a_multi_sig_user_has_no_vault_or_sub_account_among_its_members ... ok
+test block_actions::tests::a_batch_weighs_as_much_as_its_rows ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::a_published_snapshot_opens_the_bridge_round_of_its_epoch ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test block_actions::tests::the_block_clock_packs_the_calendar_flags ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... ok
+test block_actions::tests::a_scheduled_cancel_of_other_orders_refuses_the_block ... ok
+test block_actions::tests::a_vault_address_reaches_the_lookup ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test block_actions::tests::register_referrer::an_agent_registers_its_owner_and_a_refusal_consumes_its_nonce ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test block_actions::tests::a_key_acts_for_a_sub_account_of_its_account_from_the_next_block ... ok
+test block_actions::tests::register_referrer::legacy_checkpoints_have_no_implicit_credit_and_duplicate_rows_are_refused ... ok
+test block_actions::tests::funding_is_paid_from_the_samples_of_the_books ... ok
+test block_actions::tests::the_fields_of_a_sub_account_spot_transfer_reach_its_handler ... ok
+test block_actions::tests::a_sub_account_has_the_fees_of_its_owner ... ok
+test block_actions::tests::sub_accounts_info_nests_the_replies_of_each_sub_account ... ok
+test block_actions::tests::register_referrer::same_block_fill_credits_only_the_charged_side ... ok
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... ok
+test block_actions::tests::sub_accounts2_lists_the_dexes_that_each_sub_account_uses ... ok
+test block_actions::tests::register_referrer::wire_admission_and_replay_precede_registration ... ok
+test block_actions::tests::the_leader_acts_for_its_vault_on_the_first_dex ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test block_actions::tests::the_assets_of_an_action_for_a_vault_are_those_of_its_rows ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test block_actions::tests::the_fields_of_vault_actions_reach_their_handlers ... ok
+test trades::tests::a_fill_moves_cash_positions_fees_and_volume ... ok
+test block_actions::tests::the_owner_moves_a_token_between_its_spot_balance_and_a_sub_account ... ok
+test trades::tests::a_new_bucket_clears_the_recent_interest_and_stops_at_open_positions ... ok
+test trades::tests::a_maker_that_cannot_trade_is_removed ... ok
+test trades::tests::a_stored_position_is_not_empty ... ok
+test ledgers::tests::repeated_client_ids_and_their_tracker_survive_a_round_trip ... ok
+test block_actions::tests::the_fields_of_sub_account_actions_reach_their_handlers ... ok
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... ok
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... ok
+test block_actions::tests::volume_allows_more_named_agents ... ok
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... ok
+test trades::tests::an_isolated_position_holds_no_cash ... ok
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... ok
+test block_actions::tests::a_vault_lives_from_its_creation_to_its_last_distribution ... ok
+test trades::tests::orders_with_more_than_a_size_refuse_the_block ... ok
+test trades::tests::margins_follow_the_mark_price_and_the_price_gate_the_oracle_price ... ok
+test trades::tests::closing_a_position_removes_its_reduce_only_orders ... ok
+test trades::tests::a_taker_trades_as_much_as_its_margin_allows ... ok
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... ok
+test trades::tests::an_isolated_position_has_a_balance_of_its_own ... ok
+test trades::tests::state_that_no_trade_touches_stays ... ok
+test trades::tests::trades_keep_the_cash_of_all_accounts ... ok
+test trades::tests::what_is_left_of_an_order_rests_or_not ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... ok
+test block_actions::tests::the_leader_changes_the_flags_of_a_vault ... ok
+test block_actions::tests::vaults_are_created_after_the_checks_of_node_115 ... ok
+test trades::tests::the_leverage_of_open_cross_positions_needs_their_margin ... ok
+test block_actions::tests::vault_transfers_are_checked_in_the_order_of_node_115 ... ok
+test block_actions::tests::register_referrer::block_results_and_both_indexes_follow_the_three_wrappers ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 188 filtered out; finished in 2.58s
+
+$ cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked --test trades --test block_actions --test account_settings
+     Running tests/account_settings.rs (work/dispatch-goal/cargo/debug/deps/account_settings-ec7ae6c66a38114d)
+
+running 1 test
+test settings_are_per_user_and_survive_a_restart ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+     Running tests/block_actions.rs (work/dispatch-goal/cargo/debug/deps/block_actions-e3bec96aed130f02)
+
+running 19 tests
+test the_multi_sig_signers_writer_matches_node_115 ... ok
+test the_sub_accounts_row_writer_matches_node_115 ... ok
+test the_sub_accounts2_row_writer_matches_node_115 ... ok
+test sub_accounts2_has_no_dex_to_refuse ... ok
+test a_block_cancels_only_orders_of_the_signer ... ok
+test an_approval_without_a_perpetual_dex_refuses_the_block ... ok
+test sub_accounts_select_the_dex_before_the_rows ... ok
+test a_multi_sig_action_is_rejected ... ok
+test an_altered_signature_does_not_reach_the_order ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+test a_multi_sig_user_no_longer_signs_with_its_own_key ... ok
+test a_user_with_more_than_ten_approvals_can_only_remove ... ok
+test approvals_are_refused_with_the_tags_of_node_115 ... ok
+test nonces_and_expiry_hold_across_a_restart ... ok
+test user_to_multi_sig_signers_reads_the_tracker_after_a_restart ... ok
+test a_signed_approval_sets_the_fee_that_info_reports ... ok
+test user_rate_limit_counts_the_weight_of_each_admitted_action_after_a_restart ... ok
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... ok
+test exchange_status_has_the_clock_of_the_blocks ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.72s
+
+     Running tests/trades.rs (work/dispatch-goal/cargo/debug/deps/trades-fc4a264fab9ea53e)
+
+running 8 tests
+test a_closed_position_with_trigger_orders_refuses_the_block ... ok
+test a_block_that_needs_missing_state_changes_nothing ... ok
+test a_position_is_answered_over_http_after_a_restart ... ok
+test register_referrer_needs_fee_credit_and_preserves_code_ownership_on_restart ... ok
+test a_scheduled_cancel_is_the_same_after_a_restart ... ok
+test trades_are_the_same_with_restarts_between_blocks ... ok
+test funding_is_the_same_with_restarts_between_blocks ... ok
+test fees_follow_the_volume_of_earlier_days_and_the_stake ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+$ cargo +1.95.0 test --manifest-path src/node115-referral-code/Cargo.toml --offline --locked
+     Running unittests lib.rs (work/dispatch-goal/cargo/debug/deps/node115_referral_code-b78589df9b8cff95)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/address_tree.rs (work/dispatch-goal/cargo/debug/deps/address_tree-89fc04acdb4a1169)
+
+running 1 test
+test internal_hit_skips_children_and_invalid_paths_fail_closed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/code_index.rs (work/dispatch-goal/cargo/debug/deps/code_index-5272389a2424930e)
+
+running 2 tests
+test key_storage_boundaries ... ok
+test skips_unreached_storage ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/code_tree.rs (work/dispatch-goal/cargo/debug/deps/code_tree-b248567ce3a9a586)
+
+running 1 test
+test tree_strings_check_remote_payload_only_when_needed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (work/dispatch-goal/cargo/debug/deps/contract-4df2eda88640c37d)
+
+running 4 tests
+test same_owner_modification_preserves_history_and_remaining ... ok
+test occupied_code_is_rejected_for_absent_record_even_same_owner ... ok
+test volume_and_length_precedence_in_core_and_wrapper ... ok
+test independent_state_sequences ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/deque.rs (work/dispatch-goal/cargo/debug/deps/deque-eb7202df9e19fe31)
+
+running 2 tests
+test snapshot_bounds_and_saturation ... ok
+test wrapped_gate_and_precedence ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/emulated_115.rs (work/dispatch-goal/cargo/debug/deps/emulated_115-91c1ad40cda339f5)
+
+running 1 test
+test interpreted_target_vectors_replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/index.rs (work/dispatch-goal/cargo/debug/deps/index-b1a6204a499f2ae7)
+
+running 1 test
+test address_layout_and_last_byte ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/insert.rs (work/dispatch-goal/cargo/debug/deps/insert-797a811ffed5bc67)
+
+running 1 test
+test paired_commit_and_rejections ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replace_aliasing.rs (work/dispatch-goal/cargo/debug/deps/replace_aliasing-8be27eba7034b06d)
+
+running 2 tests
+test occupied_modify_rejects_old_string_aliasing_address_tree_root ... ok
+test tree_modify_rejects_old_string_aliasing_live_tree_node ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tree.rs (work/dispatch-goal/cargo/debug/deps/tree-f929ebf0ce846f97)
+
+running 2 tests
+test empty_and_invalid_snapshots ... ok
+test separator_decides_registration ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vacant.rs (work/dispatch-goal/cargo/debug/deps/vacant-60366ec5ba26e2a9)
+
+running 1 test
+test allocation_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_referral_code
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -m unittest tests.test_fill_fee_scaling_115 tests.test_node115_referrer_action tests.test_cloid_tracker_restore_115
+...................................................................
+----------------------------------------------------------------------
+Ran 67 tests in 3.263s
+
+OK

@@ -11,10 +11,10 @@ class XXH32StreamingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = bytearray(m.TARGET.read_bytes())
-        cls.checked = m.verify(cls.data)
+        cls.checked = m.verify(bytes(cls.data))
 
     def alter(self, va, size, fn):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         pos = m.file_offset(secs, va, size)
         original = bytes(self.data[pos:pos + size])
         try:
@@ -177,9 +177,9 @@ class XXH32StreamingTests(unittest.TestCase):
             '5e2858a46f0efa7cf256f3008beac389af4e057a5820fea43d0277ae1cd1a010')
 
     def test_prime_immediates_and_rodata_vectors(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for label, va, words in m.RODATA_VECTORS:
-            self.assertEqual(m._rodata_words(self.data, secs, va), words,
+            self.assertEqual(m._rodata_words(bytes(self.data), secs, va), words,
                              f'{label} at {va:#x}')
         for name, site, off, value in m.PRIME_SITES:
             self.assertEqual(m._imm32(self.data, secs, site, off),
@@ -190,9 +190,9 @@ class XXH32StreamingTests(unittest.TestCase):
                          (-m.P1) & m.MASK32)
 
     def test_arm_call_sites(self):
-        secs = m.unique_sections(self.data)
+        secs = m.unique_sections(bytes(self.data))
         for name, site, target in m.ARM_CALLS:
-            self.assertEqual(m._call_target(self.data, secs, site), target,
+            self.assertEqual(m._call_target(bytes(self.data), secs, site), target,
                              f'{name} at {site:#x}')
 
     def test_fde_extents_and_body_hashes(self):
@@ -242,6 +242,59 @@ class StridedUpdateTests(unittest.TestCase):
         state.update(memoryview(b'abcd').cast('H'))
         self.assertEqual(state.digest(), m.xxh32_reference(b'abcd', 0))
 
+
+    def test_deleted_state_fields_refused_before_mutation(self):
+        for field in ('freed', 'initialised', 'total_len',
+                      'mem', 'memsize', 'v1'):
+            state = m.XXH32StreamingState.create()
+            state.reset(0)
+            delattr(state, field)
+            with self.assertRaises(ValueError):
+                state.update(b'x' * 40)
+            with self.assertRaises(ValueError):
+                state.digest()
+        # Refusal happens before total_len moves.
+        state = m.XXH32StreamingState.create()
+        state.reset(0)
+        del state.memsize
+        with self.assertRaises(ValueError):
+            state.update(b'x' * 40)
+        self.assertEqual(state.total_len, 0)
+        state = m.XXH32StreamingState.create()
+        del state.freed
+        with self.assertRaises(ValueError):
+            state.reset(0)
+        with self.assertRaises(ValueError):
+            state.free()
+        # A live state still hashes as before.
+        state = m.XXH32StreamingState.create()
+        state.reset(0)
+        state.update(b'abcd')
+        self.assertEqual(state.digest(),
+                         m.xxh32_reference(b'abcd', 0))
+
+
+
+class Xxh32ExactSeedDataTest(unittest.TestCase):
+    def test_exact_seed_and_data(self):
+        # A bool seed aliased seed 1, a float seed seeded float
+        # lanes, and bytes() fabricated input from an int/list.
+        state = m.XXH32StreamingState.create()
+        for bad_seed in (True, 1.5, '1'):
+            with self.assertRaises(ValueError):
+                state.reset(bad_seed)
+            with self.assertRaises(ValueError):
+                m.xxh32_reference(b'abc', bad_seed)
+        state.reset(0)
+        for bad_data in (5, [97, 98, 99], 'abc'):
+            with self.assertRaises(ValueError):
+                state.update(bad_data)
+            with self.assertRaises(ValueError):
+                m.xxh32_reference(bad_data, 0)
+        # Refused updates moved no state; exact buffers still hash.
+        self.assertEqual(state.total_len, 0)
+        state.update(bytearray(b'abc'))
+        self.assertEqual(state.digest(), m.xxh32_reference(b'abc', 0))
 
 if __name__ == '__main__':
     unittest.main()

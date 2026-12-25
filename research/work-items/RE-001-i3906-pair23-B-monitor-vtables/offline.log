@@ -1,0 +1,47 @@
+RE-001-i3906-pair23-B-monitor-vtables / offline Linux object comparisons
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07
+Darwin arm64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: aarch64-apple-darwin
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.14
+capstone 5.0.7 pyelftools 0.33
+D=work/paired23/tasks/3906-B
+P="$D/overlay/research/work-items/RE-001-i3906-pair23-B-monitor-vtables"
+# Cargo dependency build reused the isolated $D/linux directory. Both object outputs were fresh.
+bash "$P/build.sh" "$D"
+    Finished `release` profile [optimized] target(s) in 1.51s
+79ac3dfdeb06176e870b8e0822754c3d78272675c93c2923fb5ade26d2fb883a  a/monitor.o
+79ac3dfdeb06176e870b8e0822754c3d78272675c93c2923fb5ade26d2fb883a  b/monitor.o
+python3 -B "$P/replay.py" "$D"
+RE-001 #3906 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Raw-equal tables 3 bytes 96
+0x15e04b0 compared target 135 source 135
+0x15d5b00 extent-mismatch target 430 source 2564
+0x15bc390 compared target 90 source 90
+0x15b91d0 extent-mismatch target 349 source 286
+0x15be1a0 extent-mismatch target 209 source 175
+0x5ca5610 external target 6 source external
+Poll outgoing operands 21 selected chain edges 8
+First-party rechecks 5 raw 1 qualified 5 bytes 3839
+Dependency rechecks 18 raw 13 qualified 18 bytes 7780
+Corruptions rejected 26
+python3 -B "$P/replay.py"
+RE-001 #3906 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Raw-equal tables 3 bytes 96
+0x15e04b0 compared target 135 source 135
+0x15d5b00 extent-mismatch target 430 source 2564
+0x15bc390 compared target 90 source 90
+0x15b91d0 extent-mismatch target 349 source 286
+0x15be1a0 extent-mismatch target 209 source 175
+0x5ca5610 external target 6 source external
+Poll outgoing operands 21 selected chain edges 8
+First-party rechecks 5 raw 1 qualified 5 bytes 3839
+Dependency rechecks 18 raw 13 qualified 18 bytes 7780
+Corruptions rejected 26

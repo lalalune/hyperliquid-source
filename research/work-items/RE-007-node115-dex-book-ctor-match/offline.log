@@ -1,0 +1,18 @@
+$ python3 research/work-items/RE-007-node115-dex-book-ctor-match/check.py
+window 0x38cca40 0x38ccc1d bytes=477 raw_equal_bytes=437 non_relocation=434/434 relocation_qualified=True lsda=28/28 relocs_bound=10/10 bit_controls=434
+window 0x23e6390 0x23e656d bytes=477 raw_equal_bytes=438 non_relocation=434/434 relocation_qualified=True lsda=28/28 relocs_bound=10/10 bit_controls=434
+
+$ python3 research/work-items/RE-007-node115-dex-book-ctor-match/extract.py work/dex-book-ctor-match-recheck --check
+body equal True 477
+lsda equal True 28
+relocations equal (symbol names aside) True 10
+
+$ sh research/work-items/RE-007-node115-dex-book-ctor-match/controls.sh work/dex-book-ctor-match-controls
+baseline bytes 477 out-of-line KEYS initializer True panic_in_cleanup pad True
+no-overflow-checks bytes 477 out-of-line KEYS initializer True panic_in_cleanup pad True
+codegen-units-1 bytes 466 out-of-line KEYS initializer False panic_in_cleanup pad True
+u64-px-layout rejected_by_offset_assert True
+
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)

@@ -1,42 +1,55 @@
 $ python3 research/work-items/RE-006-i3915-orderbook-ownership-inventory/inventory.py
 target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-accessor-file:unresolved                        102    217935
-caller-component:elsewhere                       25     39444
-calls-core:orderbook                             22    104610
-core-file:orderbook                              20    177045
-dispatch-callee:elsewhere                        19     68045
-no-file:unresolved                              132    202000
+accessor-file:unresolved                         42     93593
+caller-component:elsewhere                       16     37869
+caller-file:elsewhere                            22    103969
+calls-core:orderbook                             20    102403
+core-file:orderbook                              19    175530
+dispatch-callee:elsewhere                        16     65741
+no-file:unresolved                               29     44760
 other-file:action-wire                            3    135006
 other-file:dex-registry/exchange/foundation/risk     1     46769
-other-file:exchange                              39    304039
+other-file:exchange                              32    292207
 other-file:foundation                             6     14271
-other-file:risk                                  18     34304
-reviewed-first-party:abci                         3      2989
-reviewed-first-party:action-dispatch             12      4410
-reviewed-first-party:action-wire                 15      4564
-reviewed-first-party:assets                       9      4881
-reviewed-first-party:consensus                    2       763
-reviewed-first-party:dex-registry                13      3140
+other-file:risk                                  14     29247
+read-text:assets                                  3      6201
+read-text:consensus                               1     10646
+read-text:exchange                                4     13608
+read-text:l1-shared                               3     12554
+read-text:orderbook                              10     24580
+reviewed-first-party:abci                         2      2656
+reviewed-first-party:action-dispatch             15      6714
+reviewed-first-party:action-wire                 28     11530
+reviewed-first-party:assets                      23     17122
+reviewed-first-party:bridge                       2      2996
+reviewed-first-party:consensus                    3      1896
+reviewed-first-party:dex-registry                16      4716
 reviewed-first-party:evm                          1      1427
 reviewed-first-party:evm-rpc                      1       106
-reviewed-first-party:exchange                     4      3208
-reviewed-first-party:foundation                   1      1215
-reviewed-first-party:orderbook                 1208   1307429
-reviewed-first-party:risk                         5      4981
+reviewed-first-party:exchange                    17     20621
+reviewed-first-party:foundation                   2      1688
+reviewed-first-party:info-api                     7      9293
+reviewed-first-party:orderbook                 1631   2050495
+reviewed-first-party:risk                        21     10706
 reviewed-first-party:storage                      1      1268
-reviewed-first-party:vaults                       1      1649
-reviewed-library:abci                             1       256
+reviewed-first-party:vaults                       6      7318
+reviewed-library:abci                             2       536
 reviewed-library:action-wire                      1       359
 reviewed-library:evm                              1       385
+reviewed-library:evm-rpc                          1       345
+reviewed-library:exchange                         4      3493
 reviewed-library:fees                             1       474
-reviewed-library:foundation                      24     10651
+reviewed-library:foundation                      44     24880
 reviewed-library:orderbook                       15      6014
-universe {'functions': 1706, 'bytes': 2703637}
-all callers orderbook, reviewed owner: {'library': 952, 'orderbook': 333, 'other first-party': 74}
-calls a core-file function, reviewed owner: {'orderbook': 20}
-names a non-accessor file outside l1/src/book, reviewed owner: {'file component': 1014, 'orderbook': 2, 'other': 108}
-all callers reviewed action-dispatch, reviewed owner: {'action-wire': 9, 'bridge': 1, 'dex-registry': 8, 'exchange': 8, 'fees': 4, 'foundation': 3, 'library': 39, 'staking': 2}
-all callers reviewed first-party of one other component, reviewed owner: {'caller component': 5636, 'library': 16701, 'orderbook': 35, 'third component': 958}
-old inventory: 749 functions, 36 now reviewed as another owner or library, 646 owned windows missing from it
-inventory.tsv 1dff75fb9d1a582573eb646f407b22802bcbc03c3361bc2cf7b77f3c6ac9230e
-6 corruptions rejected; total_function_windows stays null
+reviewed-library:risk                             1       647
+universe {'functions': 2087, 'bytes': 3396639}
+all callers orderbook, reviewed owner: {'library': 1470, 'orderbook': 556, 'other first-party': 121}
+calls a core-file function, reviewed owner: {'orderbook': 22}
+names a non-accessor file outside l1/src/book, reviewed owner: {'file component': 1117, 'orderbook': 12, 'other': 129}
+all callers reviewed action-dispatch, reviewed owner: {'abci': 4, 'action-wire': 12, 'assets': 5, 'bridge': 4, 'dex-registry': 9, 'exchange': 13, 'fees': 4, 'foundation': 7, 'library': 62, 'staking': 4, 'vaults': 6}
+all callers reviewed first-party of one other component, reviewed owner: {'caller component': 6842, 'library': 20831, 'orderbook': 63, 'third component': 1599}
+all callers name files of one other component, reviewed owner: {'caller file component': 273, 'library': 583, 'orderbook': 10, 'third component': 315}
+every reviewed first-party callee orderbook, reviewed owner: {'abci': 2, 'action-wire': 12, 'assets': 5, 'dex-registry': 9, 'exchange': 2, 'foundation': 6, 'info-api': 4, 'library': 597, 'node-runtime': 3, 'orderbook': 421, 'risk': 2}
+old inventory: 749 functions, 66 now reviewed as another owner or library, 1049 owned windows missing from it
+inventory.tsv 1f0a6517171712719411722e80e4a6c404f414ae175e1e83c35e2055586f9332
+27 corruptions rejected; total_function_windows stays null

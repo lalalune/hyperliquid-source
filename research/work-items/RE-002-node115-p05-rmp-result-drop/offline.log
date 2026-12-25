@@ -1,0 +1,33 @@
+$ bash research/work-items/RE-002-node115-p05-rmp-result-drop/build.sh $TMPDIR/pb1   (head and tail of the build log)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 42.91s
+
+$ python3 research/work-items/RE-002-node115-p05-rmp-result-drop/census.py record $TMPDIR/pb1/objects
+objects 58 functions 4729; free FDEs 5407; hits 2 / 759 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+recorded {'windows': 2, 'bytes': 759, 'equal_bytes_before_relocation': 718, 'relocations': 11}
+
+$ bash research/work-items/RE-002-node115-p05-rmp-result-drop/build.sh $TMPDIR/pb2   (head and tail of the build log)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+    Finished `release` profile [optimized] target(s) in 38.54s
+
+$ python3 research/work-items/RE-002-node115-p05-rmp-result-drop/census.py rebuild $TMPDIR/pb2/objects
+objects 58 functions 4729; free FDEs 131587; hits 3398 / 501490 B ; no contradicted reference 764 / 225914 B ; every reference equal 740 / 215369 B
+rebuilt 2 of 2 recorded bodies with the same relocations; every reference equal except the listed io::Error callee length
+
+$ python3 research/work-items/RE-002-node115-p05-rmp-result-drop/census.py verify
+verified {'windows': 2, 'bytes': 759, 'equal_bytes_before_relocation': 718, 'relocations': 11}
+
+$ python3 research/work-items/RE-002-node115-p05-rmp-result-drop/census.py self-test
+self-test passed: 5 corrupted records rejected

@@ -1,0 +1,12 @@
+multi-thread: timeout 0x1589e80 234 B, compiled [201, 234], accepted True
+multi-thread: sleep_retry 0x1589ff0 305 B, compiled [305], accepted True
+multi-thread: alert 0x158c120 393 B, compiled [388, 393, 675], accepted True
+multi-thread: send 0x1588cf0 80 B, compiled [80], accepted True
+multi-thread+short-lived-delay: timeout 0x1589e80 234 B, compiled [201, 234], accepted True
+multi-thread+short-lived-delay: sleep_retry 0x1589ff0 305 B, compiled [305], accepted False
+multi-thread+short-lived-delay: alert 0x158c120 393 B, compiled [388, 393, 675], accepted False
+multi-thread+short-lived-delay: send 0x1588cf0 80 B, compiled [80], accepted False
+current-thread: timeout 0x1589e80 234 B, compiled [201, 234], accepted False
+current-thread: sleep_retry 0x1589ff0 305 B, compiled [279], accepted False
+current-thread: alert 0x158c120 393 B, compiled [388, 393, 635], accepted False
+current-thread: send 0x1588cf0 80 B, compiled [80], accepted False

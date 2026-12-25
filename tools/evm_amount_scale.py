@@ -90,6 +90,12 @@ class Unmodelled(Exception):
 
 
 def sections(data):
+    # A bytearray/bytes-subclass image passed unchecked, so a mutable
+    # or subclassed buffer could be parsed as evidence, while a
+    # memoryview died later with a bare AttributeError. Require the
+    # exact bytes the in-repo callers read.
+    if type(data) is not bytes:
+        raise ValueError('sections requires exact bytes data')
     if data[:6] != b'\x7fELF\x02\x01' or len(data) < 64:
         raise EvidenceError('not an ELF64 little-endian file')
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
@@ -118,37 +124,55 @@ def sections(data):
     return out
 
 
+_MISSING = object()
+
+
+def _require_fields(obj, *names):
+    # A field deleted after construction used to crash the read
+    # path with a raw AttributeError instead of a clean refusal.
+    # Preflight before reading.
+    for name in names:
+        if getattr(obj, name, _MISSING) is _MISSING:
+            raise ValueError("state is missing field %r" % name)
+
+
 class Image:
     def __init__(self, data):
         self.data = data
         self.sec = sections(data)
 
     def off(self, va, size=1):
+        _require_fields(self, "sec")
         for addr, off, sz in self.sec.values():
             if addr and addr <= va and va + size <= addr + sz:
                 return off + va - addr
         raise EvidenceError(f'VA {va:#x} is outside every allocated section')
 
     def read(self, va, size):
+        _require_fields(self, "data", "sec")
         o = self.off(va, size)
         return self.data[o:o + size]
 
     def section(self, name):
+        _require_fields(self, "sec")
         try:
             return self.sec[name]
         except KeyError:
             raise EvidenceError(f'missing required section {name}') from None
 
     def text(self):
+        _require_fields(self, "data", "sec")
         addr, off, size = self.section('.text')
         return addr, self.data[off:off + size]
 
     def in_rodata(self, va, size):
+        _require_fields(self, "sec")
         addr, _, sz = self.section('.rodata')
         return addr <= va and va + size <= addr + sz
 
     def slots(self):
         """GOT contents after load: RELATIVE addends, plus the two libc symbols the helpers use."""
+        _require_fields(self, "data", "sec")
         _, off, size = self.section('.rela.dyn')
         if off + size > len(self.data) or size % 24:
             raise EvidenceError('.rela.dyn truncated')
@@ -182,6 +206,7 @@ class Image:
         return out
 
     def relative_relocs(self):
+        _require_fields(self, "data", "sec")
         _, off, size = self.section('.rela.dyn')
         if off + size > len(self.data) or size % 24:
             raise EvidenceError('.rela.dyn truncated')
@@ -527,6 +552,14 @@ class Machine:
 
     def i_mul(self, ops):
         size = self.size(ops[0])
+        if size == 1:
+            # mul r/m8: AX = AL * src, so AH takes the high byte and RDX
+            # is untouched, unlike the DX:AX / EDX:EAX / RDX:RAX forms.
+            raw = self.rd(('r', RAX, 1)) * self.rd(ops[0])
+            self.wr(('r', RAX, 2), raw)
+            self.cf = self.of = raw >> 8 != 0
+            self.zf = self.sf = None
+            return
         bits = size * 8
         lo_op, hi_op = ('r', RAX, size), ('r', RDX, size)
         raw = self.rd(lo_op) * self.rd(ops[0])
@@ -552,6 +585,16 @@ class Machine:
 
     def i_div(self, ops):
         size = self.size(ops[0])
+        if size == 1:
+            # div r/m8: AL = AX / src and AH = AX % src; RDX is untouched,
+            # unlike the DX:AX / EDX:EAX / RDX:RAX forms.
+            num = self.rd(('r', RAX, 2))
+            den = self.rd(ops[0])
+            if den == 0 or num // den >> 8:
+                raise Unmodelled(f'divide fault at {self.pc:#x}')
+            self.wr(('r', RAX, 2), ((num % den) << 8) | (num // den))
+            self.cf = self.of = self.zf = self.sf = None
+            return
         bits = size * 8
         lo_op, hi_op = ('r', RAX, size), ('r', RDX, size)
         num = (self.rd(hi_op) << bits) | self.rd(lo_op)

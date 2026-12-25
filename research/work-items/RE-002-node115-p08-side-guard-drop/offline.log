@@ -1,0 +1,17 @@
+# RE-002-node115-p08-side-guard-drop offline log (2026-12-23T13:39Z); commands run from the repository root, TMPDIR is scratch
+# rustc: rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-p08-side-guard-drop/rebuild.py
+{"functions": 1, "windows": 2, "bytes": 414, "relocation_fields": 10, "drop_in_place": {"windows": 2, "bytes": 414}}
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p08-side-guard-drop/rebuild.py --build $TMPDIR/side-guard-fresh 2>&1 | tail -1
+{"functions": 1, "windows": 2, "bytes": 414, "relocation_fields": 10, "drop_in_place": {"windows": 2, "bytes": 414}}
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p08-side-guard-drop/register.py
+windows 2 shard ok
+(exit 0)
+$ python3 -B research/work-items/RE-002-node115-p08-side-guard-drop/controls.py $TMPDIR/side-guard-ctl
+{"variant": "t300", "length": 207, "node_length": 207, "differing_bytes_outside_relocations": 0, "calls_btreemap_drop": false, "relocations": 5}
+{"variant": "t225", "length": 128, "node_length": 207, "differing_bytes_outside_relocations": null, "calls_btreemap_drop": true, "relocations": 5}
+{"variant": "default", "length": 128, "node_length": 207, "differing_bytes_outside_relocations": null, "calls_btreemap_drop": true, "relocations": 5}
+{"variant": "t300-single-user", "length": 128, "node_length": 207, "differing_bytes_outside_relocations": null, "calls_btreemap_drop": true, "relocations": 5}
+(exit 0)

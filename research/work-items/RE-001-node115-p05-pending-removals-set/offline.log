@@ -1,0 +1,21 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ bash research/work-items/RE-001-node115-p05-pending-removals-set/build.sh work/p05-prset/L60 60
+$ bash research/work-items/RE-001-node115-p05-pending-removals-set/build.sh work/p05-prset/L70 70
+$ bash research/work-items/RE-001-node115-p05-pending-removals-set/build.sh work/p05-prset/L100 100
+$ nm -S --defined-only work/p05-prset/L60/target/release/deps/alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o | grep -E 15deserialize_seq.*8BTreeSet.*7Address.*4Time   (import-instr-limit=60; size in decimal)
+1730 bytes _RINvXs5_NtCsfbNmXFUzmg7_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCslxK5dddYqfy_10serde_core2de12Deserializer15deserialize_seqINtNvXs1m_NtB1j_5implsINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8BTreeSetpENtB1j_11Deserialize11deserialize10SeqVisitorTNtCsgAlCQmAW3G_16alt_state_decode7AddressNtB4r_4TimeEEEB4r_
+882 bytes _RINvXs5_NtCsfbNmXFUzmg7_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCslxK5dddYqfy_10serde_core2de12Deserializer15deserialize_seqINtNvXs_NtCsgAlCQmAW3G_16alt_state_decode4exchINtB2r_6SeqMappppENtB1j_11Deserialize11deserialize5PairsNtB2t_4UserINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8BTreeSetTNtB2t_7AddressNtB2t_4TimeEENtNtNtCsjrHSEGnQ3l9_3std4hash6random11RandomStateEEB2t_
+$ nm -S --defined-only work/p05-prset/L70/target/release/deps/alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o | grep -E 15deserialize_seq.*8BTreeSet.*7Address.*4Time   (import-instr-limit=70; size in decimal)
+2070 bytes _RINvXs5_NtCsfbNmXFUzmg7_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCslxK5dddYqfy_10serde_core2de12Deserializer15deserialize_seqINtNvXs1m_NtB1j_5implsINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8BTreeSetpENtB1j_11Deserialize11deserialize10SeqVisitorTNtCsgAlCQmAW3G_16alt_state_decode7AddressNtB4r_4TimeEEEB4r_
+882 bytes _RINvXs5_NtCsfbNmXFUzmg7_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCslxK5dddYqfy_10serde_core2de12Deserializer15deserialize_seqINtNvXs_NtCsgAlCQmAW3G_16alt_state_decode4exchINtB2r_6SeqMappppENtB1j_11Deserialize11deserialize5PairsNtB2t_4UserINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8BTreeSetTNtB2t_7AddressNtB2t_4TimeEENtNtNtCsjrHSEGnQ3l9_3std4hash6random11RandomStateEEB2t_
+$ nm -S --defined-only work/p05-prset/L100/target/release/deps/alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o | grep -E 15deserialize_seq.*8BTreeSet.*7Address.*4Time   (import-instr-limit=100; size in decimal)
+1704 bytes _RINvXs5_NtCsfbNmXFUzmg7_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCslxK5dddYqfy_10serde_core2de12Deserializer15deserialize_seqINtNvXs1m_NtB1j_5implsINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8BTreeSetpENtB1j_11Deserialize11deserialize10SeqVisitorTNtCsgAlCQmAW3G_16alt_state_decode7AddressNtB4r_4TimeEEEB4r_
+882 bytes _RINvXs5_NtCsfbNmXFUzmg7_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCslxK5dddYqfy_10serde_core2de12Deserializer15deserialize_seqINtNvXs_NtCsgAlCQmAW3G_16alt_state_decode4exchINtB2r_6SeqMappppENtB1j_11Deserialize11deserialize5PairsNtB2t_4UserINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3set8BTreeSetTNtB2t_7AddressNtB2t_4TimeEENtNtNtCsjrHSEGnQ3l9_3std4hash6random11RandomStateEEB2t_
+$ python3 -B research/work-items/RE-001-node115-p05-pending-removals-set/census.py --write work/p05-prset/L60/target/release/deps
+('foundation', 'vendored-crates') 1 1730
+windows 1 bytes 1730 {'already registered': 9673}
+$ python3 -B research/work-items/RE-001-node115-p05-pending-removals-set/census.py --verify --rebuild work/p05-prset/L60/target/release/deps
+verified 1 windows 1730 bytes 1545 raw-equal

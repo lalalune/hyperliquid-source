@@ -1,0 +1,94 @@
+$ git rev-parse HEAD  (working tree: this commit minus the packet)
+f0f08db722a3d1e7a58b11395990709079a0231d
+$ python3 -B inventory.py --write
+{
+ "by_rule": {
+  "A registered": {
+   "functions": 131,
+   "bytes": 103072,
+   "compared": 131,
+   "raw_equal": 41,
+   "compared_bytes": 103072
+  },
+  "C private-callee": {
+   "functions": 3,
+   "bytes": 5162,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "C typed-callee": {
+   "functions": 1,
+   "bytes": 231,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  },
+  "library only-storage-callers": {
+   "functions": 1,
+   "bytes": 1625,
+   "compared": 0,
+   "raw_equal": 0,
+   "compared_bytes": 0
+  }
+ },
+ "total_function_windows": {
+  "functions": 135,
+  "bytes": 108465,
+  "compared": 131,
+  "raw_equal": 41,
+  "normalized_only": 90,
+  "compared_bytes": 103072
+ }
+}
+$ python3 -B verify.py
+{
+ "rows": 136,
+ "counted": {
+  "functions": 135,
+  "bytes": 108465
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_caller_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "typed_wrong_callee_rejected": true,
+  "typed_unlisted_rejected": true
+ }
+}
+rc=0
+$ python3 -B checks.py
+owner-checked decision x this inventory
+  74 ('elsewhere', 'not listed')
+  99 ('lead', 'A')
+  2 ('lead', 'C')
+  11 ('lead', 'not listed')
+  27 ('proved', 'A')
+  3 ('undecided', 'not listed')
+  455 ('upstream', 'not listed')
+proved/lead rows not counted here 11 9634
+  0x1505de0 431 lead registry=foundation/first-party callers=none
+  0x22b6070 421 lead registry=unregistered callers=0x22b6490:info-api/first-party 0x22b7d50:info-api/first-party
+  0x22b6220 609 lead registry=unregistered callers=0x22b6cd0:info-api/first-party 0x22b7510:info-api/first-party
+  0x231bc30 514 lead registry=storage/rust-alloc callers=0x2698000:unregistered
+  0x231e880 779 lead registry=unregistered callers=0x273bd20:info-api/first-party
+  0x231eb90 913 lead registry=unregistered callers=0x2d55d30:dex-registry/first-party
+  0x231ef30 779 lead registry=unregistered callers=0x273bb10:info-api/first-party
+  0x2698000 1484 lead registry=unregistered callers=0x2b230d0:unregistered
+  0x2b3ddb0 747 lead registry=storage/vendored-crates callers=0x2a191e0:storage/first-party
+  0x38c3240 2129 lead registry=unregistered callers=none
+  0x41d5d90 828 lead registry=unregistered callers=none
+counted rows outside proved/lead 7 9163
+  0x1696780 231 C not listed
+  0x3704210 1635 A not listed
+  0x3704880 1523 A not listed
+  0x3704e80 1543 A not listed
+  0x51eb7f0 1438 A not listed
+  0x51ebd90 1438 A not listed
+  0x5828a30 1355 C not listed
+A windows whose owners.tsv proved owner is not storage 0 0
+GOT-edge control: rerun the rules with every call or jump through a .got slot added as a caller edge
+  got edges added 419235
+  0x15028f0 None -> ('C', 'private-callee;call') registry=unregistered callers=none (got only)
+rows changed by got edges 1

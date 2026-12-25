@@ -49,6 +49,11 @@ impl Vaults {
         Ok(rows)
     }
 
+    /// The vault table length that the `num_vaults` stage reads (`[Exchange + 0x15a0]`).
+    pub(crate) fn len(&self) -> usize {
+        self.rows.len()
+    }
+
     /// Build fresh #115 `vaultSummaries` records in ascending vault key order
     /// (`0x2382fa0` -> `0x2ed78c0`). An empty vault table requires no Main
     /// clearinghouse; any unpriceable or incomplete vault fails the whole query.

@@ -216,6 +216,23 @@ def main():
     check(ctrl.destroyed and not ctrl.deleted,
           "{1,2} dispose ran, delete did not")
     check((ctrl.use, ctrl.weak) == (0, 1), "{1,2} counts become {0,1}")
+
+    # If _M_dispose() releases a self-held weak_ptr (enable_shared_from_this,
+    # weak 2 -> 1), 0x5d35070 reloads +0x0c after calling *0x10(%rax), observes
+    # post-dispose weak == 1, decrements it to 0, and invokes _M_destroy().
+    class SelfWeakControl(ControlBlock):
+        def _dispose(self):
+            super()._dispose()
+            self.weak -= 1
+
+    self_weak = SelfWeakControl(VTABLE_CTRL_MANAGER)
+    self_weak.addref_weak()
+    check(release(self_weak) == "destroyed",
+          "{1,2} release with self-weak drop in _dispose destroys control")
+    check(self_weak.destroyed and self_weak.deleted,
+          "{1,2} self-weak drop runs both dispose and delete")
+    check((self_weak.use, self_weak.weak) == (0, 0),
+          "{1,2} self-weak drop leaves counts {0,0}")
     ctrl = ControlBlock(VTABLE_CTRL_MANAGER)
     ctrl.addref_use()
     ctrl.addref_weak()
@@ -456,5 +473,28 @@ def main():
     print("all %d checks passed" % CHECKS[0])
 
 
+# 0x5db882e / 0x60db771 / 0x60db7c5 / 0x60db7eb test 64-bit pointers against 0.
+def _test_zero_pointer_qwords():
+    for zero_ptr in (0, 1 << 64):
+        sp = SharedPtr(zero_ptr, zero_ptr)
+        check(sp.is_null(), f"SharedPtr({zero_ptr:#x}) is null")
+        cp = sp.copy()
+        check(cp.is_null() and cp.ptr == 0 and cp.control == 0,
+              f"SharedPtr.copy preserves 0 null for {zero_ptr:#x}")
+        sp.release()
+        wp = WeakPtr(zero_ptr, zero_ptr)
+        check(wp.ptr == 0 and wp.control == 0,
+              f"WeakPtr({zero_ptr:#x}) treated as null")
+        src = BlockBasedTableFactory()
+        src.role_map = RoleMap({9: 0})
+        src.cache_shared = SharedPtr(zero_ptr, zero_ptr)
+        dst = copy_factory(src)
+        check(dst.holder is None, f"copy_factory skips build on {zero_ptr:#x} shared_ptr")
+        src.cache_shared = zero_ptr
+        dst2 = copy_factory(src)
+        check(dst2.holder is None, f"copy_factory skips build on {zero_ptr:#x} cache_shared")
+
+
 if __name__ == "__main__":
+    _test_zero_pointer_qwords()
     sys.exit(main())

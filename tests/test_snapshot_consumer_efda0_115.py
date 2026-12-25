@@ -77,8 +77,8 @@ class FormatHumanSizeTests(unittest.TestCase):
 class ElapsedTests(unittest.TestCase):
     def test_rules(self):
         self.assertEqual(subject.elapsed_ns(100, 30), 70)
-        self.assertEqual(subject.elapsed_ns(30, 100), 30)
-        self.assertEqual(subject.elapsed_ns(50, 50), 50)
+        self.assertEqual(subject.elapsed_ns(30, 100), 0)
+        self.assertEqual(subject.elapsed_ns(50, 50), 0)
         self.assertEqual(subject.elapsed_ns(0, 0), 0)
         self.assertEqual(subject.elapsed_ns(2**64 - 1, 0), 2**64 - 1)
 
@@ -183,7 +183,7 @@ class RenderTests(unittest.TestCase):
         missing = _snapshot()
         del missing["usage"]
         for bad in (_snapshot(extra=1), LyingDict(_snapshot()),
-                    dict(_snapshot(), **{1: 2}), missing):
+                    {**_snapshot(), 1: 2}, missing):
             with self.assertRaises(ValueError):
                 subject.render_snapshot(bad, chain)
         self.assertIn("Block cache ",

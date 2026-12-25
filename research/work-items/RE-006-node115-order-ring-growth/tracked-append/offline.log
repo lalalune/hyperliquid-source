@@ -1,0 +1,137 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0c1da9ab64c66eb0c7b9da5477377c5028f409f8d69f0ebbf65cc8062302374c  src/node115-order-ring-growth/append.rs
+d50886b75bface8aea3a7b93eaf41d67350497299e236710041a225f9a76f572  src/node115-order-ring-growth/cache.rs
+8a951751581cd1262c81818745877e0045f5bf6601b3567527634c5db6e6acae  src/node115-order-ring-growth/consume.rs
+30484c1969660d349ff30ac0da2070244fb1b09fd3b1223049d1af533c5e17f6  src/node115-order-ring-growth/flat.rs
+2911a9c3a58150ead96027a3a63398850eacf64934ae5028d017f1ae44e4913f  src/node115-order-ring-growth/lib.rs
+5e71ae4ac895bfaa86065334a29beb8879467af5e69ef07e8ade98cbcb8567d2  src/node115-order-ring-growth/prune.rs
+cd76772448e1a82c428f12ba84b4b0197c45298adb8bfe9de1a97ffd784316bb  src/node115-order-ring-growth/tree.rs
+d1109398d007a39743b78f54f838b6021b98d70763c4d7ba33724c5c12904da5  src/node115-order-ring-growth/Cargo.lock
+decaa44a7a89b214a06aff367c89a48436d1104a97f81b83d8cc02a97c62b649  tools/book_insert_ring_115.py
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests lib.rs (work/order-tracked-append/debug/deps/node115_order_ring_growth-c3dbcab8f656812e)
+
+running 16 tests
+test append::repeated_key_still_appends_and_expires ... ok
+test consume::context_pop_at_half_step ... ok
+test cache::cycle_is_local_failure ... ok
+test append::tests::reject_before_mutation ... ok
+test consume::tests::appended_key_survives_growth_and_wrap ... ok
+test consume::tests::invalid_nonempty_descriptor_preserved ... ok
+test prune::crossing_then_flat_hit_on_wrapped_ring ... ok
+test flat::split_search ... ok
+test prune::miss_then_hit_then_stop ... ok
+test prune::promotion_requires_a_new_key ... ok
+test tests::appending_after_growth_preserves_saved_word_and_neighbors ... ok
+test tests::empty_and_contiguous ... ok
+test tests::smaller_segment_and_tie_choose_native_side ... ok
+test tests::target_allocation_bound ... ok
+test tree::remove_across_levels ... ok
+test tests::all_full_small_rings_preserve_whole_rows ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+   Doc-tests node115_order_ring_growth
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+4a79ba75dd5dcad0ceb9eda2b6309a554d76eff9a9dba34d174f49fd4c47d45d  work/order-tracked-append/1/libring.rlib
+4a79ba75dd5dcad0ceb9eda2b6309a554d76eff9a9dba34d174f49fd4c47d45d  work/order-tracked-append/2/libring.rlib
+482 matched
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+0x5911890 0x5910890 08e8b4239e731ee50d74c945e5fe6ae3f8e18d12a5ee8c6ab8725363260558b6
+0x5911a3f e81cd9fcff call 0x58df360
+0x5911a44 4883c410 add rsp, 0x10
+0x5911a48 4c8d05094bba00 lea r8, [rip + 0xba4b09]
+0x5911a4f 498d7e50 lea rdi, [r14 + 0x50]
+0x5911a53 4c8b7c2430 mov r15, qword ptr [rsp + 0x30]
+0x5911a58 4c89fe mov rsi, r15
+0x5911a5b 8b6c2408 mov ebp, dword ptr [rsp + 8]
+0x5911a5f 89ea mov edx, ebp
+0x5911a61 4889c3 mov rbx, rax
+0x5911a64 4889c1 mov rcx, rax
+0x5911a67 e8a4ce4aff call 0x4dbe910
+0x5911a6c 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x5911a71 8b4108 mov eax, dword ptr [rcx + 8]
+0x5911a74 89442474 mov dword ptr [rsp + 0x74], eax
+0x5911a78 488b01 mov rax, qword ptr [rcx]
+0x5911a7b 488944246c mov qword ptr [rsp + 0x6c], rax
+0x5911a80 498b4e30 mov rcx, qword ptr [r14 + 0x30]
+0x5911a84 498b4648 mov rax, qword ptr [r14 + 0x48]
+0x5911a88 4839c8 cmp rax, rcx
+0x5911a8b 7515 jne 0x5911aa2
+0x5911a8d 4c89f7 mov rdi, r14
+0x5911a90 4883c730 add rdi, 0x30
+0x5911a94 ff150e0dbd00 call qword ptr [rip + 0xbd0d0e]
+0x5911a9a 498b4e30 mov rcx, qword ptr [r14 + 0x30]
+0x5911a9e 498b4648 mov rax, qword ptr [r14 + 0x48]
+0x5911aa2 488d5001 lea rdx, [rax + 1]
+0x5911aa6 49895648 mov qword ptr [r14 + 0x48], rdx
+0x5911aaa 49034640 add rax, qword ptr [r14 + 0x40]
+0x5911aae 31d2 xor edx, edx
+0x5911ab0 4839c8 cmp rax, rcx
+0x5911ab3 480f43d1 cmovae rdx, rcx
+0x5911ab7 4829d0 sub rax, rdx
+0x5911aba 498b4e38 mov rcx, qword ptr [r14 + 0x38]
+0x5911abe 48c1e005 shl rax, 5
+0x5911ac2 4c893c01 mov qword ptr [rcx + rax], r15
+0x5911ac6 896c0108 mov dword ptr [rcx + rax + 8], ebp
+0x5911aca 0f10442468 movups xmm0, xmmword ptr [rsp + 0x68]
+0x5911acf 0f1144010c movups xmmword ptr [rcx + rax + 0xc], xmm0
+0x5911ad4 4889d8 mov rax, rbx
+0x5911ad7 4881c478010000 add rsp, 0x178
+detected lost return 0x5911ad6
+0x5911b30 0x5910b30 cecc9282e700d4433aa077e63b65b50eaa287b16d6de32964b7bbb743f5b3223
+0x5911cdf e8acdafcff call 0x58df790
+0x5911ce4 4883c410 add rsp, 0x10
+0x5911ce8 4c8d056948ba00 lea r8, [rip + 0xba4869]
+0x5911cef 498d7e50 lea rdi, [r14 + 0x50]
+0x5911cf3 4c8b7c2430 mov r15, qword ptr [rsp + 0x30]
+0x5911cf8 4c89fe mov rsi, r15
+0x5911cfb 8b6c2408 mov ebp, dword ptr [rsp + 8]
+0x5911cff 89ea mov edx, ebp
+0x5911d01 4889c3 mov rbx, rax
+0x5911d04 4889c1 mov rcx, rax
+0x5911d07 e804cc4aff call 0x4dbe910
+0x5911d0c 488b4c2428 mov rcx, qword ptr [rsp + 0x28]
+0x5911d11 8b4108 mov eax, dword ptr [rcx + 8]
+0x5911d14 89442474 mov dword ptr [rsp + 0x74], eax
+0x5911d18 488b01 mov rax, qword ptr [rcx]
+0x5911d1b 488944246c mov qword ptr [rsp + 0x6c], rax
+0x5911d20 498b4e30 mov rcx, qword ptr [r14 + 0x30]
+0x5911d24 498b4648 mov rax, qword ptr [r14 + 0x48]
+0x5911d28 4839c8 cmp rax, rcx
+0x5911d2b 7515 jne 0x5911d42
+0x5911d2d 4c89f7 mov rdi, r14
+0x5911d30 4883c730 add rdi, 0x30
+0x5911d34 ff156e0abd00 call qword ptr [rip + 0xbd0a6e]
+0x5911d3a 498b4e30 mov rcx, qword ptr [r14 + 0x30]
+0x5911d3e 498b4648 mov rax, qword ptr [r14 + 0x48]
+0x5911d42 488d5001 lea rdx, [rax + 1]
+0x5911d46 49895648 mov qword ptr [r14 + 0x48], rdx
+0x5911d4a 49034640 add rax, qword ptr [r14 + 0x40]
+0x5911d4e 31d2 xor edx, edx
+0x5911d50 4839c8 cmp rax, rcx
+0x5911d53 480f43d1 cmovae rdx, rcx
+0x5911d57 4829d0 sub rax, rdx
+0x5911d5a 498b4e38 mov rcx, qword ptr [r14 + 0x38]
+0x5911d5e 48c1e005 shl rax, 5
+0x5911d62 4c893c01 mov qword ptr [rcx + rax], r15
+0x5911d66 896c0108 mov dword ptr [rcx + rax + 8], ebp
+0x5911d6a 0f10442468 movups xmm0, xmmword ptr [rsp + 0x68]
+0x5911d6f 0f1144010c movups xmmword ptr [rcx + rax + 0xc], xmm0
+0x5911d74 4889d8 mov rax, rbx
+0x5911d77 4881c478010000 add rsp, 0x178
+detected lost return 0x5911d76
+482 74 229582b1b69bb945396d1863d06527c485da948ad7cc842cb79d84e96f95676b
+rejected corrupt trace at 40
+rejected corrupt trace at 52
+rejected corrupt trace at 60

@@ -1,0 +1,86 @@
++ git rev-parse HEAD origin/main
+c46f43fc0e5afb0a7209083e0039c82aabd73194
+f43d954ab3a8ef2b46ae7274ebef8d4aa866a83e
++ git diff --exit-code --name-only HEAD origin/main -- research/byte-windows/fp-evm.json research/byte-windows/dep-rust-std.json research/work-items/RE-011-node115-evm-db-pair-clone tools/elf_index.py tools/fde_extents.py tools/unwind_compare_115.py
++ uname -sm
+Linux x86_64
++ python3 -V
+Python 3.14.10
++ objdump --version
++ head -1
+GNU objdump (GNU Binutils) 2.47
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ grep -m1 'HyperEVM execution' docs/PROGRESS.md
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,051,336 | 595 |
++ grep 0x518d140 research/work-items/RE-011-evm-db-checkpoint-hashes-115/functions.tsv
+outer_checkpoint	0x518d140	0x518d271	0x518c140	305	0x1327ce0	0x103d604	0x392ba0	87eb76e4b2d7004e25b22bda399ce220efee0d312b395a613142c1aec297ebe2
++ grep -iE '518d140|85512512|5a276064f1efb17d' research/work-items/RE-002-node115-unwind-comparison/results.tsv research/work-items/RE-002-node115-unwind-comparison/prior.tsv research/work-items/RE-002-i11364-build-variants/results.tsv research/work-items/RE-002-i11364-padding-positions/results.tsv research/work-items/RE-002-i11364-staking-unwind-115/results.tsv research/work-items/RE-002-i11364-lsda-section-audit/native7.tsv research/work-items/RE-002-i11364-callsite-windows/records.json
++ test 1 = 1
++ git show origin/main:research/work-items/RE-002-i11364-unwind-sweep-w1/results.tsv
++ awk '$1=="518d140" {n++} END {print "sweep-w1 hits",n+0; exit n!=0}'
+sweep-w1 hits 0
++ python3 -B -c $'\nimport json\ndef read(p):\n    with open(p) as f:\n        return json.load(f)\np = "research/data-windows.json"\nshards = read(p)["shards"]\noverlaps = [w["id"] for path in [p]+shards for w in read(path)["data_windows"]\n    for a,n in [(0x1327ce0,56),(0x103d604,32),(0x392ba0,44)]\n    if w["address"] < a+n and a < w["address"]+w["size"]]\nprint(len(shards),"data shards plus root, overlaps",overlaps)\nif overlaps: raise SystemExit(1)'
+300 data shards plus root, overlaps []
++ objdump -d -Mintel --start-address=0x55ed094 --stop-address=0x55ed099 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000055ed094 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x75b39c>:
+ 55ed094:	e8 a7 00 ba ff       	call   518d140 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbbb2f0>
++ objdump -d -Mintel --start-address=0x518d247 --stop-address=0x518d271 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000518d247 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xbbb1e9>:
+ 518d247:	48 8d 3d 6a 6c 31 01 	lea    rdi,[rip+0x1316c6a]        # 64a3eb8 <__register_atfork@plt+0xb2328>
+ 518d24e:	ff 15 dc 25 35 01    	call   QWORD PTR [rip+0x13525dc]        # 64df830 <__register_atfork@plt+0xedca0>
+ 518d254:	0f 0b                	ud2
+ 518d256:	48 89 c3             	mov    rbx,rax
+ 518d259:	48 8d 7c 24 38       	lea    rdi,[rsp+0x38]
+ 518d25e:	e8 2d 5f 03 00       	call   51c3190 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xb852a0>
+ 518d263:	48 89 df             	mov    rdi,rbx
+ 518d266:	e8 e5 37 26 01       	call   63f0a50 <_Unwind_Resume@plt>
+ 518d26b:	ff 15 4f 22 35 01    	call   QWORD PTR [rip+0x135224f]        # 64df4c0 <__register_atfork@plt+0xed930>
++ sha256sum research/work-items/RE-011-node115-i3918-pair-b/verify.py research/work-items/RE-011-node115-i3918-pair-b/records.json
+61e2e2d550b52608d1f0f8c3a4acb50b08c460ddab75d0e695a5922a21794295  research/work-items/RE-011-node115-i3918-pair-b/verify.py
+6210ed810b6c6b2cdbb55b18b96c81bfe9e26ab80f63c651c1aaed05e85e7e98  research/work-items/RE-011-node115-i3918-pair-b/records.json
++ python3 -B research/work-items/RE-011-node115-i3918-pair-b/verify.py
+RE-011-node115-i3918-pair-b a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone 5.0.7 rustc rustc 1.95.0 (59807616e 2026-04-14)
+two identical ThinLTO objects 2e20397a27fe54c48fcb8ef5ff394195ae59ec5ea5cfcf84f1bbf5c79a77d9dd
+0x518d140..0x518d271 272 raw, 269 fixed, 9/9 xrefs checked
+fde 0x1327ce0 45 raw, 56 equal after placement
+cie 0x103d604 28 raw, 32 equal after placement
+lsda 0x392ba0 44 raw, 44 equal after placement
+6 LSDA rows, 8 call routes, frame digest 5a276064f1efb17d
+REJECT C++ CIE FDE
+REJECT PC +1 FDE
+REJECT short range FDE
+REJECT neighbor LSDA FDE
+REJECT CFA offset FDE
+REJECT map to nested pad unique LSDA
+REJECT change action unique LSDA
+REJECT alter LSDA padding unique LSDA
+REJECT wrong personality unique personality relocation
+REJECT object DW.ref addend object personality slot
+REJECT single CGU without ThinLTO {'bytes': 1510, 'sha256': 'e57824315dc8ca2431eef5013db1615a0f8984374fd9690bc9bb60bf4545dcb2'}
+PASS records.json
++ git show HEAD:docs/PROGRESS.md
++ grep -m1 'HyperEVM execution'
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 1,049,289 | 591 |
++ git diff --exit-code --name-only HEAD -- research/byte-windows/fp-evm.json research/byte-windows/dep-rust-std.json research/work-items/RE-011-node115-evm-db-pair-clone tools/elf_index.py tools/fde_extents.py tools/unwind_compare_115.py
++ echo 'PASS selected files unchanged against HEAD'
+PASS selected files unchanged against HEAD
++ grep -m1 '^51c3190' research/work-items/RE-002-node115-unwind-comparison/results.tsv
+51c3190	equal	0a4afaf38af9e694	1	124	1231	13831
++ grep -m1 '^1231[[:space:]]' research/work-items/RE-002-node115-unwind-comparison/harnesses.tsv
+1231	research/work-items/RE-011-node115-evm-identity-batch-5/harness@16	531	477	3	3	
++ grep -m1 '^13831[[:space:]]' research/work-items/RE-002-node115-unwind-comparison/symbols.tsv
+13831	_ZN4core3ptr52drop_in_place$LT$evm_identity_batch_5..EvmTables$GT$17h24f3320088fc0111E

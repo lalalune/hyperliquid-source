@@ -1,0 +1,93 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0",
+ "records": [
+  {
+   "function": "finish_grow",
+   "start": 21290320,
+   "end": 21290454,
+   "source_offset": 0,
+   "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h#E",
+   "source_body_sha256": "a155a248b04576b23be8c4211d3d1855c1212ef25f4b09e4abb91688bee25830",
+   "target_body_sha256": "d6b4c30f817b655f055ff207f0fd6fa597a31cb20a30d4bed116252a0a97ed3e",
+   "relocations": [
+    {
+     "offset": 71,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_realloc"
+    },
+    {
+     "offset": 99,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc"
+    }
+   ],
+   "comparison": {
+    "bytes": 134,
+    "raw_equal_bytes": 126,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 126,
+    "equal_non_relocation_bytes": 126,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     71,
+     72,
+     73,
+     74,
+     99,
+     100,
+     101,
+     102
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "function": "grow_one",
+   "start": 21290224,
+   "end": 21290312,
+   "source_offset": 134,
+   "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h#E",
+   "source_body_sha256": "b4eabdf6b31bb9fa11d86fe9223b5bb7752ef1bbe6dd1a766f80cb10463f74ad",
+   "target_body_sha256": "65483bedaf93f3e560d761318a96e832d6d64e7f9358af9bbc3521a6dea3c39f",
+   "relocations": [
+    {
+     "offset": 42,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ""
+    },
+    {
+     "offset": 84,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error"
+    }
+   ],
+   "comparison": {
+    "bytes": 88,
+    "raw_equal_bytes": 83,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 80,
+    "equal_non_relocation_bytes": 80,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     42,
+     84,
+     85,
+     86,
+     87
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

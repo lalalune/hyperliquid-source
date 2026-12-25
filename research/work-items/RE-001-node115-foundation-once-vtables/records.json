@@ -1,0 +1,782 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "issue": 3906,
+ "ours_elf_sha256": "a15fa45e331c1768dc02296926e8978ad1c0496c126ffa0f40bf03a642956132",
+ "rebuilt": [
+  [
+   "Once::call_once_force",
+   "0x50f20",
+   "_RNSNvYNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtBd_4Once15call_once_forceNCNvMNtBf_9lazy_lockINtB1f_8LazyLockINtNtCslNYArtu3iFV_5alloc3vec3VecyEE5force0E0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTRNtBd_9OnceStateEE9call_once6vtableCs5aewEPCKKkI_23foundation_once_vtables",
+   "_RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once15call_once_forceNCNvMNtBa_9lazy_lockINtB1a_8LazyLockINtNtCslNYArtu3iFV_5alloc3vec3VecyEE5force0E0Cs5aewEPCKKkI_23foundation_once_vtables"
+  ],
+  [
+   "Once::call_once",
+   "0x50f60",
+   "_RNSNvYNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtBd_4Once9call_onceNCNvCs5aewEPCKKkI_23foundation_once_vtables4main0E0INtNtNtCsgEmfK2I1SDS_4core3ops8function6FnOnceTRNtBd_9OnceStateEE9call_once6vtableB17_",
+   "_RNCINvMs0_NtNtCsjrHSEGnQ3l9_3std4sync4onceNtB8_4Once9call_onceNCNvCs5aewEPCKKkI_23foundation_once_vtables4main0E0B12_"
+  ]
+ ],
+ "refused": [],
+ "vtables": [
+  {
+   "address": "0x63f8d30",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x14c3f80",
+   "shim_window": "node115-foundation-cadence-14c3f80",
+   "call_mut": "0x14c2030",
+   "call_mut_window": "node115-foundation-cadence-14c2030",
+   "shim_label": "foundation FnOnce shim (0x14c3f80)",
+   "call_mut_label": "foundation Once closure (0x14c2030)",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x14c3f80",
+    "32": "0x14c2030"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21774208
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 21766192
+    }
+   ]
+  },
+  {
+   "address": "0x63f8d70",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x14c3fc0",
+   "shim_window": "node115-rsc-14c3fc0",
+   "call_mut": "0x14c1fd0",
+   "call_mut_window": "node115-rsc-14c1fd0",
+   "shim_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "call_mut_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x14c3fc0",
+    "32": "0x14c1fd0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 21774272
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 21766096
+    }
+   ]
+  },
+  {
+   "address": "0x63fc070",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x150be10",
+   "shim_window": "node115-foundation-restart-150be10",
+   "call_mut": "0x15005d0",
+   "call_mut_window": "node115-foundation-restart-15005d0",
+   "shim_label": "foundation config Once shim (0x150be10)",
+   "call_mut_label": "foundation config Once callback (0x15005d0)",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x150be10",
+    "32": "0x15005d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22068752
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22021584
+    }
+   ]
+  },
+  {
+   "address": "0x63fdae8",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x154d100",
+   "shim_window": "node115-foundation-lock-names-154d100",
+   "call_mut": "0x1543e40",
+   "call_mut_window": "node115-foundation-lock-names-1543e40",
+   "shim_label": "foundation lock table Once shim (0x154d100)",
+   "call_mut_label": "foundation lock table Once callback (0x1543e40)",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x154d100",
+    "32": "0x1543e40"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22335744
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22298176
+    }
+   ]
+  },
+  {
+   "address": "0x63fdb10",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x154d1c0",
+   "shim_window": "node115-btree-once-w12-154d1c0",
+   "call_mut": "0x1543fb0",
+   "call_mut_window": "node115-btree-once-w12-1543fb0",
+   "shim_label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hfec2d23f55ca80bdE",
+   "call_mut_label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hfec2d23f55ca80bdE",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x154d1c0",
+    "32": "0x1543fb0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22335936
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22298544
+    }
+   ]
+  },
+  {
+   "address": "0x63fdb38",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x154d160",
+   "shim_window": "node115-rsc-154d160",
+   "call_mut": "0x1543f50",
+   "call_mut_window": "node115-rsc-1543f50",
+   "shim_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "call_mut_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x154d160",
+    "32": "0x1543f50"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22335840
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22298448
+    }
+   ]
+  },
+  {
+   "address": "0x63fdb88",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x154d100",
+   "shim_window": "node115-foundation-lock-names-154d100",
+   "call_mut": "0x1543e40",
+   "call_mut_window": "node115-foundation-lock-names-1543e40",
+   "shim_label": "foundation lock table Once shim (0x154d100)",
+   "call_mut_label": "foundation lock table Once callback (0x1543e40)",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x154d100",
+    "32": "0x1543e40"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22335744
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22298176
+    }
+   ]
+  },
+  {
+   "address": "0x63fdbb0",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x154d040",
+   "shim_window": "node115-rsc-154d040",
+   "call_mut": "0x1543dd0",
+   "call_mut_window": "node115-rsc-1543dd0",
+   "shim_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "call_mut_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x154d040",
+    "32": "0x1543dd0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22335552
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22298064
+    }
+   ]
+  },
+  {
+   "address": "0x63fe290",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x15687e0",
+   "shim_window": "node115-foundation-occurrences-15687e0",
+   "call_mut": "0x155fcc0",
+   "call_mut_window": "node115-foundation-occurrences-155fcc0",
+   "shim_label": "foundation counter table Once shim (0x15687e0)",
+   "call_mut_label": "foundation counter table Once callback (0x155fcc0)",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x15687e0",
+    "32": "0x155fcc0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22448096
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22412480
+    }
+   ]
+  },
+  {
+   "address": "0x63fe2e0",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x1568780",
+   "shim_window": "node115-rsc-1568780",
+   "call_mut": "0x155fd20",
+   "call_mut_window": "node115-rsc-155fd20",
+   "shim_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "call_mut_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1568780",
+    "32": "0x155fd20"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22448000
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22412576
+    }
+   ]
+  },
+  {
+   "address": "0x63fe308",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x1568710",
+   "shim_window": "node115-foundation-restart-1568710",
+   "call_mut": "0x155fc10",
+   "call_mut_window": "node115-foundation-restart-155fc10",
+   "shim_label": "foundation config Once shim (0x1568710)",
+   "call_mut_label": "foundation config Once callback (0x155fc10)",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1568710",
+    "32": "0x155fc10"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22447888
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22412304
+    }
+   ]
+  },
+  {
+   "address": "0x63fef78",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x1588950",
+   "shim_window": "node115-rsc-1588950",
+   "call_mut": "0x1584b90",
+   "call_mut_window": "node115-rsc-1584b90",
+   "shim_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "call_mut_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1588950",
+    "32": "0x1584b90"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22579536
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22563728
+    }
+   ]
+  },
+  {
+   "address": "0x6401200",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x15d8690",
+   "shim_window": "node115-foundation-scheduled-15d8690",
+   "call_mut": "0x15d2fb0",
+   "call_mut_window": "node115-foundation-scheduled-15d2fb0",
+   "shim_label": "foundation observer Once shim (0x15d8690)",
+   "call_mut_label": "foundation observer Once callback (0x15d2fb0)",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x15d8690",
+    "32": "0x15d2fb0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22906512
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 22884272
+    }
+   ]
+  },
+  {
+   "address": "0x6411220",
+   "component": "constants",
+   "dependency": "rust-std",
+   "shim": "0x1774c80",
+   "shim_window": "node115-fp-w4-1774c80",
+   "call_mut": "0x1774bf0",
+   "call_mut_window": "node115-fp-w4-1774bf0",
+   "shim_label": "constants LazyLock<StaticConfig> FnOnce::call_once shim (0x1774c80)",
+   "call_mut_label": "constants LazyLock<StaticConfig> Once::call_once_force (0x1774bf0)",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x1774c80",
+    "32": "0x1774bf0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 24595584
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 24595440
+    }
+   ]
+  },
+  {
+   "address": "0x644da58",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x2c80fc0",
+   "shim_window": "node115-btree-once-w12-2c80fc0",
+   "call_mut": "0x2c7bb90",
+   "call_mut_window": "node115-btree-once-w12-2c7bb90",
+   "shim_label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hbd8fb546c41225ceE",
+   "call_mut_label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hbd8fb546c41225ceE",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x2c80fc0",
+    "32": "0x2c7bb90"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 46665664
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 46644112
+    }
+   ]
+  },
+  {
+   "address": "0x6484010",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x4230b00",
+   "shim_window": "node115-btree-once-w12-4230b00",
+   "call_mut": "0x42285d0",
+   "call_mut_window": "node115-btree-once-w12-42285d0",
+   "shim_label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hbd8fb546c41225ceE",
+   "call_mut_label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hbd8fb546c41225ceE",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x4230b00",
+    "32": "0x42285d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 69405440
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 69371344
+    }
+   ]
+  },
+  {
+   "address": "0x648f290",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x452bad0",
+   "shim_window": "node115-rsc-452bad0",
+   "call_mut": "0x45299d0",
+   "call_mut_window": "node115-rsc-45299d0",
+   "shim_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "call_mut_label": "std (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) <std::sync::once::Once>::call_once_force::<<std::sy",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x452bad0",
+    "32": "0x45299d0"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 72530640
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 72522192
+    }
+   ]
+  },
+  {
+   "address": "0x6497300",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x47808a0",
+   "shim_window": "node115-btree-once-w12-47808a0",
+   "call_mut": "0x4780350",
+   "call_mut_window": "node115-btree-once-w12-4780350",
+   "shim_label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hbd8fb546c41225ceE",
+   "call_mut_label": "std (rustc-1.95.0-sysroot) _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hbd8fb546c41225ceE",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x47808a0",
+    "32": "0x4780350"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74975392
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 74974032
+    }
+   ]
+  },
+  {
+   "address": "0x64b66f8",
+   "component": "foundation",
+   "dependency": "rust-std",
+   "shim": "0x5944f60",
+   "shim_window": "node115-foundation-cache-path-5944f60",
+   "call_mut": "0x5940470",
+   "call_mut_window": "node115-foundation-cache-path-5940470",
+   "shim_label": "foundation config Once shim (0x5944f60)",
+   "call_mut_label": "foundation config Once callback (0x5940470)",
+   "node_words": [
+    0,
+    8,
+    8,
+    0,
+    0
+   ],
+   "node_dynamic_relocations": {
+    "24": "0x5944f60",
+    "32": "0x5940470"
+   },
+   "header_bytes_equal": true,
+   "source_offset": 0,
+   "node_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "ours_sha256": "392ca66ed5d372bb0056b9d26a791fc0a455afdde318b17a5f12445ae6d78133",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 93605728
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 93586544
+    }
+   ]
+  }
+ ]
+}

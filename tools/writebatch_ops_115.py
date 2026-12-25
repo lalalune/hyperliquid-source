@@ -17,16 +17,19 @@ batch rep_ string. A record is:
   [type byte][varint32 column-family id, only when cf_id != 0]
   [varint32 key length][key bytes + ts_size NUL bytes]
   [varint32 value length][value bytes]   (Put, Merge, PutEntity only)
+  [varint32 end_key length][end_key bytes + ts_size NUL bytes]   (DeleteRange only)
 
 The key bytes carry a timestamp suffix: when the column
 family's timestamp size is nonzero, the middle builds a
 zero-filled string of that size and the inner appender
-writes the key as key bytes followed by ts_size NUL bytes.
-When the timestamp size is 0, the middle calls the tail
-callee instead, which writes the same record type with the
-plain key. PutEntity never takes a timestamp: its middle
-returns InvalidArgument when the timestamp size is nonzero,
-and its inner is the plain-key path.
+writes the key as key bytes followed by ts_size NUL bytes
+(and for DeleteRange, appends the same ts_size NUL bytes to
+end_key as well, passing two 2-part SliceParts to
+0x5fc1980). When the timestamp size is 0, the middle calls
+the tail callee instead, which writes the same record type
+with the plain key(s). PutEntity never takes a timestamp: its
+middle returns InvalidArgument when the timestamp size is
+nonzero, and its inner is the plain-key path.
 
 Record types (rocksdb ValueType), default-CF / with-CF:
   Put          0x01 / 0x05    Delete       0x00 / 0x04
@@ -121,6 +124,13 @@ ENTITY_TOO_LARGE_MSG = "wide column entity is too large"
 GUARD_MSG_PREFIX = "cannot call this method on column family "
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, mask, label):
     if type(value) is not int:
         raise ValueError(label + " must be an integer")
@@ -157,7 +167,9 @@ class Status:
     def __init__(self, code=OK, subcode=0, message=None):
         if type(code) is not int or type(subcode) is not int:
             raise ValueError("status code/subcode must be exact integers")
-        if message is not None and type(message) is not str:
+        if _is_null_qword(message):
+            message = None
+        elif type(message) is not str:
             raise ValueError("status message must be an exact str or None")
         self.code = code
         self.subcode = subcode
@@ -165,7 +177,10 @@ class Status:
 
     @property
     def ok(self):
-        return _exact(_field(self, "code"), 0xFFFF, "status code") == OK
+        # All six wrappers test Status::code_ as a single byte (cmpb $0x0
+        # at 0x5e94581, 0x5e94b61, 0x5e94ddc, 0x5e952fc, 0x5e95841, 0x5e95daf)
+        # while movzwl copies the 2-byte (code_, subcode_) word on non-OK.
+        return _exact(_field(self, "code"), 0xFF, "status code") == OK
 
     def to_bytes(self, msg_ptr=0):
         """The 16-byte layout: code u16 at +0x00, subcode u32 at
@@ -281,8 +296,10 @@ class WriteBatch:
         record += put_varint32(len(record_key))
         record += record_key
         if value is not None:
-            record += put_varint32(len(value))
-            record += value
+            record_value = (value + b"\x00" * ts_size
+                            if op == "deleterange" else value)
+            record += put_varint32(len(record_value))
+            record += record_value
         self.rep += record
         self._bump_count()
         self.flags |= flag
@@ -314,7 +331,9 @@ class CfResolve:
         if type(ts_size) is not int or type(cf_id) is not int \
                 or type(code) is not int:
             raise ValueError("resolve fields must be exact integers")
-        if message is not None and type(message) is not str:
+        if _is_null_qword(message):
+            message = None
+        elif type(message) is not str:
             raise ValueError("resolve message must be an exact str or None")
         self.ts_size = ts_size
         self.cf_id = cf_id
@@ -342,7 +361,7 @@ def run_operation(op, guard_status, resolve, key, value=None,
     """
     if type(guard_status) is not Status:
         raise ValueError("guard status must be an exact Status")
-    if resolve is not None and type(resolve) is not CfResolve:
+    if not _is_null_qword(resolve) and type(resolve) is not CfResolve:
         raise ValueError("resolve must be an exact CfResolve or None")
     if type(merge_operator_present) is not bool:
         raise ValueError("merge_operator_present must be an exact bool")
@@ -350,12 +369,20 @@ def run_operation(op, guard_status, resolve, key, value=None,
         raise ValueError("dispatch must be callable or None")
     out = Status()
     if not guard_status.ok:
-        # Wrapper: copy the guard Status (message deep-copied).
+        # Wrapper: copy the guard Status; non-null message goes through
+        # 0x61cf610 (strdup: strlen@plt + __strncpy_chk), truncating at
+        # the first NUL byte.
         out.code = _exact(_field(guard_status, "code"), 0xFFFF,
                           "status code")
         out.subcode = _exact(_field(guard_status, "subcode"),
                              0xFFFFFFFF, "status subcode")
-        out.message = _field(guard_status, "message")
+        msg = _field(guard_status, "message")
+        if _is_null_qword(msg):
+            out.message = None
+        elif type(msg) is not str:
+            raise ValueError("status message must be an exact str or None")
+        else:
+            out.message = msg.split("\x00", 1)[0]
         return out, None, None, None
     if type(op) is not str or op not in OPS:
         raise ValueError("unknown WriteBatch operation %r" % (op,))
@@ -364,16 +391,25 @@ def run_operation(op, guard_status, resolve, key, value=None,
         out.code = NOT_SUPPORTED
         out.message = MERGE_OPERATOR_MSG
         return out, None, None, None
-    if op == "putentity" and resolve is None:
+    if op == "putentity" and _is_null_qword(resolve):
         out.code = INVALID_ARGUMENT
         out.message = NO_CF_HANDLE_MSG
         return out, None, None, None
-    if resolve is None:
+    if _is_null_qword(resolve):
         raise ValueError("resolve must be an exact CfResolve for %s" % op)
     if not resolve.ok:
-        out.code = _exact(_field(resolve, "code"), 0xFF,
+        # All six middles test cmpb $0x0 (+0x10) for OK, but copy the full
+        # 16-bit (code_, subcode_) word via movzwl -> mov %r8w/%r9w,(%rbx)
+        # (e.g. mid_put 0x5fbf61a/0x5fbf753, mid_putentity 0x5fc4df9/0x5fc4eae).
+        out.code = _exact(_field(resolve, "code"), 0xFFFF,
                           "resolve code")
-        out.message = _field(resolve, "message")
+        msg = _field(resolve, "message")
+        if _is_null_qword(msg):
+            out.message = None
+        elif type(msg) is not str:
+            raise ValueError("resolve message must be an exact str or None")
+        else:
+            out.message = msg
         return out, None, None, None
     # ts_size/cf_id are read by the append below; require them
     # before a batch exists. message stays unread on this arm.
@@ -401,4 +437,9 @@ def run_operation(op, guard_status, resolve, key, value=None,
     record = None
     if dispatch is not None:
         record = dispatch("db-object", batch, op)
+        # All six impls pass sret out (%rdi = %rbx) to virtual slot 0xe0
+        # (e.g. impl_put.txt 0x5e9447a..0x5e9447d), writing the DB::Write
+        # return Status directly into out.
+        if type(record) is Status:
+            out = record
     return out, batch, record, path

@@ -1,0 +1,47 @@
+RE-007-node115-i3913-pair-a #3913 fees, static only
++ git rev-parse HEAD
+c6a201f3d929ab621c6d81e0a853e1f9382fce58
++ uname -sm
+Linux x86_64
++ python3 -B -c 'import capstone,platform; print(platform.python_version(),capstone.__version__)'
+3.14.10 5.0.7
++ rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ python3 -B research/work-items/RE-007-node115-i3913-pair-a/overlap.py dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07 4777e4091375cc1917d6a0fa6e9704853f30d3d7 fb4f397ddf1f5141c760ade4036d4f99407dc2b3
+dc3762c37f1a9d3f19940c5e6920c6e19b5dfe07 root + 856 shards, no overlap
+4777e4091375cc1917d6a0fa6e9704853f30d3d7 root + 856 shards, no overlap
+fb4f397ddf1f5141c760ade4036d4f99407dc2b3 root + 860 shards, no overlap
++ python3 -B research/work-items/RE-007-node115-i3913-pair-a/verify.py
+RE-007-node115-i3913-pair-a Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+identical ET_REL x2 4a7beaf47689621caafcfb0f7530a4d3a4e43dc94f9d74d0255340b0bd6eed2b CIE and FDE instructions agree
+0x3c1dc70 0x3c1df4e 187 instructions 683 raw equal, 734 placed equal
+15 relocations, 10 FDEs checked
+rejected all 5872 one-bit changes, map/array, r/b, cast offsets [161, 162, 163, 164, 165]
++ rustc +1.95.0 --edition=2021 -Adead_code -O -Coverflow-checks=yes -Ccodegen-units=1 --test research/work-items/RE-007-node115-i3913-pair-a/tests.rs -o work/i3913-pair-a/tests
++ work/i3913-pair-a/tests --test-threads=1
+
+running 2 tests
+test layout ... ok
+test subsets_and_first_error ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B research/work-items/RE-007-node115-i3913-pair-a/overlap.py c6a201f3d929ab621c6d81e0a853e1f9382fce58
+c6a201f3d929ab621c6d81e0a853e1f9382fce58 root + 863 shards, no overlap
+$ git rev-parse HEAD
+ba795cb0008e1b81050d2b19c43dc3b44dfcd76b
+$ python3 -B research/work-items/RE-007-node115-i3913-pair-a/verify.py
+DayParent and sink model agree on every unlinked byte and all 15 fixups
+RE-007-node115-i3913-pair-a Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+identical ET_REL x2 4a7beaf47689621caafcfb0f7530a4d3a4e43dc94f9d74d0255340b0bd6eed2b CIE and FDE instructions agree
+0x3c1dc70 0x3c1df4e 187 instructions 683 raw equal, 734 placed equal
+15 relocations, 10 FDEs checked
+rejected all 5872 one-bit changes, map/array, r/b, cast offsets [161, 162, 163, 164, 165]
