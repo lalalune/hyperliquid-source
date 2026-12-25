@@ -1,0 +1,94 @@
+OK 0x59d0c90 242 B, 214 non-relocation bytes equal, 219 raw-equal, 7 relocations
+    offset=51 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=79 destination=0x5953e40 registered=node115-fp-consensus-5953e40
+    offset=144 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=192 destination=0x59539a0 registered=node115-fde-twin-59539a0
+    offset=224 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=232 destination=0x63f0a50 registered=None
+    offset=238 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+OK 0x2b7ee50 526 B, 478 non-relocation bytes equal, 478 raw-equal, 12 relocations
+    offset=91 destination=0x64df568 got=memmove registered=None
+    offset=177 destination=0x2776f90 registered=node115-paired-row-guards-2776f90
+    offset=200 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=260 destination=0x64df568 got=memmove registered=None
+    offset=360 destination=0x2776f90 registered=node115-paired-row-guards-2776f90
+    offset=401 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=445 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=453 destination=0x63f0a50 registered=None
+    offset=479 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=508 destination=0x2826700 registered=node115-iterator-tag-loops-2826700
+    offset=516 destination=0x63f0a50 registered=None
+    offset=522 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+OK 0x565bfc0 250 B, 198 non-relocation bytes equal, 205 raw-equal, 13 relocations
+    offset=27 destination=0x562ed30 registered=node115-fp-abci-state-decode-thread-562ed30
+    offset=122 destination=0x64e06b8 got=syscall registered=None
+    offset=135 destination=0x64dfe88 got=0x5bb19f0 registered=node115-unwind-5bb19f0
+    offset=148 destination=0x64dfe90 got=0x6500090 registered=None
+    offset=161 tls_offset=-1120
+    offset=169 tls_offset=-1112
+    offset=177 destination=0x92ae48 equal_data_bytes=62
+    offset=192 destination=0x57d0b70 registered=node115-cu-w18-57d0b70
+    offset=212 destination=0x5631740 registered=node115-w20-unattributed-b-5631740
+    offset=218 destination=0x64e02e8 got=0x5c9b050 registered=node115-reserve-failure-5c9b050
+    offset=232 destination=0x56266a0 registered=node115-rsc-56266a0
+    offset=240 destination=0x63f0a50 registered=None
+    offset=246 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+OK 0x565c0c0 363 B, 307 non-relocation bytes equal, 316 raw-equal, 14 relocations
+    offset=80 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=185 destination=0x64e06b8 got=syscall registered=None
+    offset=232 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=248 destination=0x64dfe88 got=0x5bb19f0 registered=node115-unwind-5bb19f0
+    offset=261 destination=0x64dfe90 got=0x6500090 registered=None
+    offset=274 tls_offset=-1120
+    offset=282 tls_offset=-1112
+    offset=290 destination=0x92ae48 equal_data_bytes=62
+    offset=305 destination=0x57d0b70 registered=node115-cu-w18-57d0b70
+    offset=325 destination=0x5631740 registered=node115-w20-unattributed-b-5631740
+    offset=331 destination=0x64e02e8 got=0x5c9b050 registered=node115-reserve-failure-5c9b050
+    offset=345 destination=0x56266a0 registered=node115-rsc-56266a0
+    offset=353 destination=0x63f0a50 registered=None
+    offset=359 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 4, "bytes": 1381, "relocations": 46}
+NEGATIVE 0x59d0c90 bit 0 at +0x0 rejected: FAIL: 0x59d0c90: non-relocation differences at [0]
+NEGATIVE 0x59d0c90 bit 3 at +0xd rejected: FAIL: 0x59d0c90: non-relocation differences at [13]
+NEGATIVE 0x59d0c90 bit 1 at +0x20 rejected: FAIL: 0x59d0c90: non-relocation differences at [32]
+NEGATIVE 0x59d0c90 bit 5 at +0x48 rejected: FAIL: 0x59d0c90: non-relocation differences at [72]
+NEGATIVE 0x59d0c90 bit 7 at +0x70 rejected: FAIL: 0x59d0c90: non-relocation differences at [112]
+NEGATIVE 0x59d0c90 bit 2 at +0x94 rejected: FAIL: 0x59d0c90: non-relocation differences at [148]
+NEGATIVE 0x59d0c90 bit 4 at +0xc4 rejected: FAIL: 0x59d0c90: non-relocation differences at [196]
+NEGATIVE 0x59d0c90 bit 6 at +0xe4 rejected: FAIL: 0x59d0c90: non-relocation differences at [228]
+NEGATIVE 0x2b7ee50 bit 0 at +0x0 rejected: FAIL: 0x2b7ee50: non-relocation differences at [0]
+NEGATIVE 0x2b7ee50 bit 3 at +0xd rejected: FAIL: 0x2b7ee50: non-relocation differences at [13]
+NEGATIVE 0x2b7ee50 bit 1 at +0x20 rejected: FAIL: 0x2b7ee50: non-relocation differences at [32]
+NEGATIVE 0x2b7ee50 bit 5 at +0x48 rejected: FAIL: 0x2b7ee50: non-relocation differences at [72]
+NEGATIVE 0x2b7ee50 bit 7 at +0x70 rejected: FAIL: 0x2b7ee50: non-relocation differences at [112]
+NEGATIVE 0x2b7ee50 bit 2 at +0x90 rejected: FAIL: 0x2b7ee50: non-relocation differences at [144]
+NEGATIVE 0x2b7ee50 bit 4 at +0xc0 rejected: FAIL: 0x2b7ee50: non-relocation differences at [192]
+NEGATIVE 0x2b7ee50 bit 6 at +0xe0 rejected: FAIL: 0x2b7ee50: non-relocation differences at [224]
+NEGATIVE 0x565bfc0 bit 0 at +0x0 rejected: FAIL: 0x565bfc0: non-relocation differences at [0]
+NEGATIVE 0x565bfc0 bit 3 at +0xd rejected: FAIL: 0x565bfc0: non-relocation differences at [13]
+NEGATIVE 0x565bfc0 bit 1 at +0x20 rejected: FAIL: 0x565bfc0: non-relocation differences at [32]
+NEGATIVE 0x565bfc0 bit 5 at +0x48 rejected: FAIL: 0x565bfc0: non-relocation differences at [72]
+NEGATIVE 0x565bfc0 bit 7 at +0x70 rejected: FAIL: 0x565bfc0: non-relocation differences at [112]
+NEGATIVE 0x565bfc0 bit 2 at +0x90 rejected: FAIL: 0x565bfc0: non-relocation differences at [144]
+NEGATIVE 0x565bfc0 bit 4 at +0xc4 rejected: FAIL: 0x565bfc0: non-relocation differences at [196]
+NEGATIVE 0x565bfc0 bit 6 at +0xe0 rejected: FAIL: 0x565bfc0: non-relocation differences at [224]
+NEGATIVE 0x565c0c0 bit 0 at +0x0 rejected: FAIL: 0x565c0c0: non-relocation differences at [0]
+NEGATIVE 0x565c0c0 bit 3 at +0xd rejected: FAIL: 0x565c0c0: non-relocation differences at [13]
+NEGATIVE 0x565c0c0 bit 1 at +0x20 rejected: FAIL: 0x565c0c0: non-relocation differences at [32]
+NEGATIVE 0x565c0c0 bit 5 at +0x48 rejected: FAIL: 0x565c0c0: non-relocation differences at [72]
+NEGATIVE 0x565c0c0 bit 7 at +0x70 rejected: FAIL: 0x565c0c0: non-relocation differences at [112]
+NEGATIVE 0x565c0c0 bit 2 at +0x90 rejected: FAIL: 0x565c0c0: non-relocation differences at [144]
+NEGATIVE 0x565c0c0 bit 4 at +0xc0 rejected: FAIL: 0x565c0c0: non-relocation differences at [192]
+NEGATIVE 0x565c0c0 bit 6 at +0xe0 rejected: FAIL: 0x565c0c0: non-relocation differences at [224]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x59d0c90: non-relocation differences at [51]
+SELF-TEST OK: 32 bit controls, 17 E8/E9 destinations at FDE starts
+ALSO EQUAL 0x59539a0 44 B, 2 relocations (not registered here)
+ALSO EQUAL 0x2776f90 252 B, 1 relocations (not registered here)
+ALSO EQUAL 0x57d0b70 142 B, 9 relocations (not registered here)
+ALSO EQUAL 0x5631740 209 B, 5 relocations (not registered here)
+NEGATIVE build control (3 codegen units) 0x59d0c90 rejected: FAIL: 0 compiled functions match 8IntoIter\w+5Block\w+4Drop4drop
+NEGATIVE build control (default inline threshold) 0x2b7ee50 rejected: FAIL: 0x2b7ee50: compiled 366 B, FDE 526 B
+NEGATIVE build control (4 codegen units) 0x565bfc0 rejected: FAIL: 0x565bfc0: compiled 238 B, FDE 250 B
+NEGATIVE build control (4 codegen units) 0x565c0c0 rejected: FAIL: 0x565c0c0: compiled 348 B, FDE 363 B
+REBUILD OK: two identical builds, 0 registry crates

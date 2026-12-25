@@ -75,8 +75,7 @@ class TestAgyActionWirePruneFold3914f90115(unittest.TestCase):
         rec = doc["records"][0]
         wid = rec["id"]
         w = by_id[wid]
-        self.assertEqual(w["component"], "action-wire")
-        self.assertNotIn("dependency", w)
+        self.assertEqual((w["component"], w["dependency"]), ("risk", "vendored-crates"))
         self.assertIsNone(w["relocations"])
         self.assertIn("prior_candidate", w)
 
