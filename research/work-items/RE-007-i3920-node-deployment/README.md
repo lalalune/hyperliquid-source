@@ -141,6 +141,25 @@ and a second halt one millisecond later hit the shared cooldown (0x7d).
 The corrected tests keep both failures and check success with `xyz`
 and at exactly 300 seconds respectively.
 
+## Delegated fee lookup
+
+The owner supplies stake and the caller pays the listing fee. The two
+addresses originally had equal available balances. Replacing the
+preflight caller lookup with the deployer lookup still passed. The new
+fixture gives only the owner enough funds, requires 0x18f with the
+registry unchanged, then gives only the delegate enough funds. The
+delegate pays 300 and retains the 80 on hold. The owner keeps its one
+unit. This tests the preflight and debit independently.
+
+The [Linux mutation run](mutations.log) records the original miss and
+the subsequent 23 cases. Each case replaces one source expression,
+builds and runs the indicated single test, then restores the file. All
+23 compiled and failed their assertions. After restoring all three
+modules and checking their hashes, the full library passed 394 tests.
+The first attempt to check restoration used two Cargo test filters and
+was rejected by Cargo. The final invocation uses no filter. Only the
+test fixture changed since [the first run](offline.log).
+
 ## Limits
 
 The tests provide the initial deployment inputs and seed a two-sided
