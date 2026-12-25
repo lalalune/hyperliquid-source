@@ -274,6 +274,14 @@ class Machine:
             if w:
                 v = self.getr(0, 4)
                 self.r[0] = (v - (1 << 32) if v >> 31 else v) & M64
+            elif p66:
+                # cbw: ax = sign-extended al, upper bits of rax preserved.
+                v = self.getr(0, 1)
+                self.setr(0, 2, v - (1 << 8) if v >> 7 else v)
+            else:
+                # cwde: eax = sign-extended ax, upper bits of rax zeroed.
+                v = self.getr(0, 2)
+                self.setr(0, 4, (v - (1 << 16) if v >> 15 else v) & 0xffffffff)
             return
         if b == 0xe8:
             d = self.imm(4)
@@ -424,6 +432,8 @@ class Machine:
         elif b == 0xdb and p66:
             self.x[reg] &= self.xread(op)
         elif b == 0xd7 and p66:
+            if op[0] != 'r':
+                raise Fail('pmovmskb from memory at %#x' % self.rip)
             self.setr(reg, 4, sum((self.x[op[1]] >> (8 * i + 7) & 1) << i for i in range(16)))
         else:
             raise Fail('0f %#x not modelled' % b)

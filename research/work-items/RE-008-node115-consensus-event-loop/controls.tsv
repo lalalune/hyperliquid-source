@@ -1,0 +1,8 @@
+control	address	old	new	first difference
+vote tick 0.125 s	0x2af7add	48b9999999999999b93f	48b9000000000000c03f	idle 125 event 4  for idle 100 event 4 
+ten-second tick 2 s	0x2af7a71	48b90000000000002440	48b90000000000000040	idle 1200 event 4 to 2000, every 100 ms for idle 1200 event 4 to 3800, every 100 ms
+the short tick gives event 5	0x2af7e0b	498d442404	498d442405	idle 100 event 5  for idle 100 event 4 
+finished arms stay masked for the next event	0x2af8912	6641c787c81a00000000	0f1f000f1f000f1f0090	idle 1100 event 3  for idle 200 event 4 to 1100, every 100 ms
+no proposal attempt at the start	0x2af7a37	e864c43100	9090909090	idle 100 event 4  for idle 0 call try_propose 
+messages of a node without stake stay	0x2317b64	0f848f000000	909090909090	block on a QC message+0x60 no 3 for block on a QC message+0x60 no 0
+a vote is judged by its block round	0x2317b50	4883c048	4883c038	tag 1 message+0x38 yes 3 for tag 1 message+0x48 yes 3

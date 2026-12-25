@@ -1,0 +1,16 @@
+$ python3 -B verify.py | cmp - observations.txt
+same
+
+$ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib deployment_tests::info
+test engine::deployment_tests::info::the_assets_at_their_cap_are_those_of_node115 ... ok
+test engine::deployment_tests::info::rows_are_written_as_node115_writes_them ... ok
+test engine::deployment_tests::info::meta_and_margin_tables_are_those_of_node115 ... ok
+test engine::deployment_tests::info::signed_blocks_change_the_replies_and_a_restart_keeps_them ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 418 filtered out; finished in 0.62s
+
+$ bash research/work-items/RE-012-i11361-deployed-dex-meta/controls.sh
+a new DEX has the table 49: rejected
+no tiers count as 1: rejected
+a Star DEX has the scale 1: rejected
+the halted assets are those of the first created DEX: rejected
+noCross is strictIsolated: rejected

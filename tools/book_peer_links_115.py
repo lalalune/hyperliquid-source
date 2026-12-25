@@ -460,6 +460,8 @@ def decode(read, va):
             return finish("pand", ("x", reg), rm, 16)
         if two == 0xD7 and opsize:
             reg, rm = modrm(True)
+            if rm[0] != "x":
+                raise EvidenceError("pmovmskb memory operand at %#x" % va)
             return finish("pmovmskb", ("r", reg), rm, 4)
         if two == 0x13 and opsize:
             reg, rm = modrm(True)
@@ -474,11 +476,7 @@ def decode(read, va):
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
         if 0x90 <= two <= 0x9F:
-            reg, rm = modrm()
-            if reg & 7:
-                # SETcc is 0F 90-9F /0: the ModRM reg field is reserved
-                # (REX.R does not extend it), so a non-zero field is not SETcc.
-                raise EvidenceError("setcc reg field at %#x" % va)
+            _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
         if two == 0xAF:
             reg, rm = modrm()

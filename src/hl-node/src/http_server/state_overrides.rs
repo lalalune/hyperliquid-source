@@ -7,58 +7,30 @@
 //! `RE-012-i11361-state-overrides`.
 
 use std::collections::BTreeMap;
-use std::fmt;
 
 use evm::db_adapter::{AccountInfo, EvmDatabase, KECCAK_EMPTY};
 use evm::{Address, B256, U256, keccak256};
 use serde::Deserialize;
-use serde::de::{self, Deserializer, SeqAccess, Visitor};
 
-use super::block_overrides::{Fixed, Quantity, Quantity64};
+use super::state_params::{Bytes, Data, Quantity};
 
-/// Hex text with an optional `0x`, or a JSON array of bytes.
-struct Code(Vec<u8>);
-
-impl<'de> Deserialize<'de> for Code {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        struct V;
-        impl<'de> Visitor<'de> for V {
-            type Value = Code;
-            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                f.write_str("bytes")
-            }
-            fn visit_str<E: de::Error>(self, text: &str) -> Result<Code, E> {
-                let bytes = evm_rpc::decode_raw_tx_hex(text.as_bytes());
-                bytes.map(Code).map_err(|_| E::custom("invalid hex text"))
-            }
-            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<Code, A::Error> {
-                let mut bytes = Vec::new();
-                while let Some(byte) = seq.next_element()? {
-                    bytes.push(byte);
-                }
-                Ok(Code(bytes))
-            }
-        }
-        deserializer.deserialize_any(V)
-    }
-}
-
-type Slots = BTreeMap<Fixed<32>, Fixed<32>>;
+type Slots = BTreeMap<Bytes<32>, Bytes<32>>;
 
 /// Fields in the order of the array form.
 #[derive(Deserialize, Default)]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
 struct AccountOverride {
-    balance: Option<Quantity>,
-    nonce: Option<Quantity64>,
-    code: Option<Code>,
+    balance: Option<Quantity<32>>,
+    nonce: Option<Quantity<8>>,
+    code: Option<Data>,
     state: Option<Slots>,
     state_diff: Option<Slots>,
-    move_precompile_to_address: Option<Fixed<20>>,
+    #[serde(alias = "MovePrecompileToAddress")]
+    move_precompile_to_address: Option<Bytes<20>>,
 }
 
 #[derive(Deserialize, Default)]
-pub(super) struct StateOverrides(BTreeMap<Fixed<20>, AccountOverride>);
+pub(super) struct StateOverrides(BTreeMap<Bytes<20>, AccountOverride>);
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum OverrideError {
@@ -87,12 +59,12 @@ impl StateOverrides {
     /// map, so only which of several errors it reports can differ.
     pub(super) fn apply(&self, db: &impl EvmDatabase) -> Result<StateOverlay, OverrideError> {
         let mut overlay = StateOverlay::default();
-        for (Fixed(address), change) in &self.0 {
+        for (Bytes(address), change) in &self.0 {
             let mut info = db.basic(address).unwrap_or_else(AccountInfo::empty);
-            if let Some(Quantity64(nonce)) = change.nonce {
-                info.nonce = nonce;
+            if let Some(nonce) = &change.nonce {
+                info.nonce = nonce.get();
             }
-            if let Some(Code(code)) = &change.code {
+            if let Some(Data(code)) = &change.code {
                 check_code(code)?;
                 info.code_hash = keccak256(code);
                 overlay.codes.insert(info.code_hash, code.clone());
@@ -115,7 +87,7 @@ impl StateOverrides {
                 (None, None) => (false, None),
             };
             let _ = &change.move_precompile_to_address;
-            let storage = slots.into_iter().flatten().map(|(Fixed(key), Fixed(value))| (*key, *value));
+            let storage = slots.into_iter().flatten().map(|(Bytes(key), Bytes(value))| (*key, *value));
             let account = OverriddenAccount { info, storage_cleared, storage: storage.collect() };
             overlay.accounts.insert(*address, account);
         }
@@ -176,7 +148,7 @@ mod tests {
                 parts.extend(value.map(|value| format!("{name}={value}")));
             };
             add("balance", row.balance.as_ref().map(|v| hex(&v.0.to_be_bytes())));
-            add("nonce", row.nonce.as_ref().map(|v| v.0.to_string()));
+            add("nonce", row.nonce.as_ref().map(|v| v.get().to_string()));
             add("code", row.code.as_ref().map(|v| hex(&v.0)));
             add("state", row.state.as_ref().map(slots));
             add("stateDiff", row.state_diff.as_ref().map(slots));

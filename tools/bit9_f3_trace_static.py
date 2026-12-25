@@ -109,6 +109,14 @@ def sections(data):
         raise ValueError("Expected ELF64 little-endian input")
     shoff = struct.unpack_from("<Q", data, 40)[0]
     entsize, count, names_index = struct.unpack_from("<HHH", data, 58)
+    if shoff and (count == 0 or names_index == 0xffff):
+        if entsize < 64 or shoff + entsize > len(data):
+            raise ValueError('Invalid or unsupported ELF section table')
+        _, _, _, _, _, _sh0_size, _sh0_link, _, _, _ = struct.unpack_from('<IIQQQQIIQQ', data, shoff)
+        if count == 0:
+            count = _sh0_size
+        if names_index == 0xffff:
+            names_index = _sh0_link
     if entsize < 64 or not count or names_index >= count \
             or shoff + entsize * count > len(data):
         raise ValueError("Invalid or unsupported ELF section table")

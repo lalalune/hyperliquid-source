@@ -1,6 +1,6 @@
 //! Callers that keep the functions out of line. Compiled only, never run.
 use base::fu::*;
-use db::{db_home::*, db_hub::{CoreHome, DbHub}, rocks_db::*};
+use db::{db_home::*, db_hub::{check_core_home, CoreHome, DbHub}, rocks_db::*};
 use std::hint::black_box as b;
 
 #[global_allocator]
@@ -23,11 +23,11 @@ fn main() {
     b(base::shell::searches(b(&p), &p));
     drop(b(base::singleton_set::Singleton::new("a", b(&p))));
     b(base::singleton_set::Singleton::new as *const ());
-    let hub: DbHub = DbHub { home: DbHome(p.clone()), dbs: b(Default::default()) };
+    let hub = DbHub { home: DbHome(p.clone()), dbs: b(Default::default()) };
     b(hub.checkpoint_evm(b(1)));
     b(hub.checkpoint_evm(b(2)));
     let dir = b(db::owned_db_home::OwnedDbDir::new(b(p.clone())));
-    b(dir.dir());
+    b(dir.path());
     drop(dir);
     b(db::owned_db_home::OwnedDbDir::new as *const ());
     check_core_home(b(&CoreHome::Default));
@@ -39,4 +39,12 @@ fn main() {
     db::evm_db::checkpoint_to(&hub, &p);
     b(RocksDbShard::Rpc).mark_checkpoint_complete(&p);
     b(b(RocksDbShard::Exchange).is_checkpoint_complete(&p));
+    b(evm_hub::hub as *const ());
+    b(evm_db::restore_latest as *const ());
+    b(evm_db::restore_row as *const ());
+    b(evm_db::heights as *const ());
+    b(evm_db::maintenance::prune as *const ());
+    b(gossip_db::checkpoint as *const ());
+    b(core_db::hub as *const ());
+    b(others(&p).is_ok());
 }

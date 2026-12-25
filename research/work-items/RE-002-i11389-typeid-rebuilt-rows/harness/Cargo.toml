@@ -1,0 +1,45 @@
+[package]
+name = "http-stack-rows"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+# Versions and features that the TypeIds of node #115 prove, where the project's machines hold the source.
+[dependencies]
+axum-core = "=0.3.4"
+bytes = { version = "=1.11.1", features = ["serde"] }
+h2 = "=0.3.26"
+hyper = { version = "=0.14.29", features = ["client", "http1", "http2", "runtime", "server", "stream", "tcp"] }
+hyper-fork = { package = "hyper", path = "z_forks/hyper-fork", features = ["full"] }
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", features = ["full"] }
+# used by no line of main.rs, only to fix versions and features
+allocator-api2 = "=0.2.18"
+futures-channel = "=0.3.31"
+futures-core = "=0.3.31"
+futures-sink = "=0.3.31"
+futures-task = "=0.3.31"
+futures-util = "=0.3.31"
+hashbrown = { version = "=0.15.2", default-features = false, features = ["allocator-api2", "inline-more"] }
+http = "=0.2.12"
+http-body = "=0.4.6"
+httparse = "=1.9.4"
+indexmap = "=2.10.0"
+itoa = "=1.0.11"
+log = { version = "=0.4.35", features = ["std", "max_level_debug", "release_max_level_off"] }
+once_cell = "=1.21.4"
+slab = "=0.4.9"
+smallvec = { version = "=1.13.2", features = ["const_new", "serde", "union"] }
+socket2 = "=0.5.7"
+tokio-util = { version = "=0.7.11", features = ["codec", "io", "rt"] }
+tracing = { version = "=0.1.41", features = ["log"] }
+tracing-core = "=0.1.34"
+want = "=0.3.1"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+strip = "symbols"

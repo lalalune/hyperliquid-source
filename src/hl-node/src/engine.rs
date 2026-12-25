@@ -589,14 +589,14 @@ fn lt_hash_from_parts(bytes: &[u8], n_elements: u64, n_bytes: u64) -> Result<LtH
     })
 }
 
+/// The hardfork version that this release runs on a chain without a signed
+/// `node_metadata.json` (`hardfork::binary_version`).
+pub const BINARY_HARDFORK_VERSION: u64 = 1;
+
 /// Deterministic offline node execution engine wiring storage (`node115-db`),
 /// ABCI BLAKE3 state-root hashing & `LtHashes` (`node115-abci` + `node115-abci-blake3`),
 /// serialization (`bincode-fork` + `net-utils` LZ4), books/TWAP/triggers, staking withdrawal queue,
 /// bridge contracts, clearinghouse liquidation, exchange lifecycle, fee solvency, and EVM KVS/CoreWriter.
-/// The hardfork version that this release runs. It starts on no state with
-/// another one (`hardfork::check_version`).
-pub const BINARY_HARDFORK_VERSION: u64 = 1;
-
 pub struct NodeEngine {
     chain: ChainName,
     db_home: DbHome,
@@ -1266,6 +1266,10 @@ impl NodeEngine {
         crate::sub_accounts::info_reply(&self.ledgers, owner, dex, self.exchange_time_ms())
     }
 
+    pub(crate) fn sub_accounts_on_empty_dex_json(&self, owner: &[u8; 20]) -> Result<String, String> {
+        crate::sub_accounts::info_reply_on_empty_dex(&self.ledgers, owner, self.exchange_time_ms())
+    }
+
     pub(crate) fn sub_accounts2_json(&self, owner: &[u8; 20]) -> Result<String, String> {
         crate::sub_accounts::info2_reply(&self.ledgers, owner, self.exchange_time_ms())
     }
@@ -1279,6 +1283,13 @@ impl NodeEngine {
         user: &[u8; 20],
     ) -> Result<Vec<info_api::response::extended::UserVaultEquityEntry>, &'static str> {
         self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
+    }
+
+    pub(crate) fn web_data_vaults(
+        &self,
+        user: &[u8; 20],
+    ) -> Result<(Vec<info_api::response::extended::LeadingVaultEntry>, f64), &'static str> {
+        self.ledgers.vaults.web_data(user, &self.ledgers.perps, &self.ledgers.spot)
     }
 
     /// Cents of `cumLedger`, or `None` if a move of this user may be missing.
