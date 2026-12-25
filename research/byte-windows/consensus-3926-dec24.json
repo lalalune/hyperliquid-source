@@ -29,7 +29,9 @@
     "research/work-items/RE-008-node115-c3926-config-constructor/records.json": "d367308ae8b63a6f6a1da5915e2cd38dacd0c8ae92841bab990380f4ede2f7aa",
     "research/work-items/RE-008-node115-c3926-config-constructor/rebuilt.hex": "eb4f62533837f88d1a60397739fa31e375314c9111383b1092d07bea973be470",
     "research/work-items/RE-008-node115-c3926-json-shortening/records.json": "489b339a820b8cafccf6fbe6b1288ce7d482a6e8864318cd3cec1ae18f7cf0e4",
-    "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex": "c7d061a80a0eaef6897464093974e877482c25b27911698823a7c383033dc1b2"
+    "research/work-items/RE-008-node115-c3926-json-shortening/rebuilt.hex": "c7d061a80a0eaef6897464093974e877482c25b27911698823a7c383033dc1b2",
+    "research/work-items/RE-008-node115-c3926-epoch-signers/records.json": "3322ce7f61d07b98f898af9e2f3bcba34a1b0502a73aa0f6386d6b032b7b77e4",
+    "research/work-items/RE-008-node115-c3926-epoch-signers/rebuilt.hex": "d3c41d7045c8e6d28b3d9549b5860498a81472cd03e93b807419c1680dfe28da"
   },
   "schema_version": 1,
   "windows": [
@@ -696,6 +698,33 @@
       "start": 93724224,
       "target": "node115",
       "target_body_sha256": "5960e8c481702f86e115f41871104c397b852820d491973fa0d6f097a913db11"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 81787746,
+      "evidence": "research/work-items/RE-008-node115-c3926-epoch-signers/records.json",
+      "id": "node115-c3926-epoch-signers-4dff980",
+      "label": "Consensus: weights and signers of one epoch for the execution state (0x4dff980)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-epoch-signers/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "d769285957828ccd832bb4f7279f1483ac52a9ca7e84c1895412bdef7d752ee9",
+        "encoding": "hex",
+        "length": 482,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-epoch-signers/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 81787264,
+      "target": "node115",
+      "target_body_sha256": "2b2be4ce18f751c37bbb8cf77d58070fb30c6d3be357787ee0a0d082530b02dc"
     }
   ]
 }
