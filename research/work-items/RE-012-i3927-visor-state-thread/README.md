@@ -47,8 +47,9 @@ reads the file: right after the block with the votes it has the scheduled height
 
 Still different:
 
-- `initial_height` is the first field of the context (`+0x10`) and is not the height of a restored checkpoint. Which code of
-  #115 sets it is not known. All chains of `hl-node` start at 0, so it writes 0.
+- `initial_height` is the first field of the context (`+0x10`), the height at which the current hardfork began. #115 sets it when
+  it starts on a frozen state ([RE-012-i3927-initial-height](../RE-012-i3927-initial-height/README.md)). `hl-node` has no
+  such step and all its chains start at 0, so it writes 0.
 - `hardfork_version` is the constant 1 of `hl-node`, not a number from #115.
 - `consensus_time` is the time of the last block with actions, because `hl-node` keeps no other.
 - If the directory of the hourly file is deleted under a running node, the process aborts instead of ending with status 1:
@@ -69,4 +70,4 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --t
 
 ## Next
 
-Find the code that writes the context field `+0x10`.
+Apply the hardfork step of #115 to a frozen state in `hl-node`.

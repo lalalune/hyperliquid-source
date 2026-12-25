@@ -30,8 +30,8 @@ fn state(engine: &NodeEngine) -> VisorAbciState {
     let consensus_time = i64::try_from(millis).ok().and_then(DateTime::from_timestamp_millis);
     VisorAbciState {
         hardfork_version: BINARY_HARDFORK_VERSION,
-        // Not the height of a restored checkpoint: the first field of the
-        // context, `+0x10`. All chains here start at 0.
+        // Where the current hardfork began (context `+0x10`). #115 moves it when
+        // it starts on a frozen state. No such step here: all chains start at 0.
         initial_height: 0,
         height: engine.latest_height(),
         scheduled_freeze_height: engine.freeze_height(),
