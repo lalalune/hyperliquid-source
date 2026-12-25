@@ -229,6 +229,29 @@ def test_unknown_key_is_rejected():
         parse_section("ImmutableCFOptions", "write_buffer_size=1\n")
 
 
+def test_dotted_key_resolves_through_its_struct_entry():
+    # 0x60ba18b..0x60ba27e: a miss retries the part before ".".
+    assert lookup("MutableCFOptions", "compression_opts.level") is \
+        ENTRIES[("MutableCFOptions", "compression_opts")]
+    assert lookup("ImmutableCFOptions", "table_factory.x") is \
+        ENTRIES[("ImmutableCFOptions", "table_factory")]
+    # Only types 19, 21 and 22 match; "." at index 0 misses.
+    assert lookup("MutableCFOptions", "write_buffer_size.x") is None
+    assert lookup("MutableCFOptions", ".compression_opts") is None
+    values, ignored = parse_section(
+        "MutableCFOptions",
+        "compression_opts.level=6\n"
+        "compaction_options_fifo.ttl=5\n"
+        "write_buffer_size=1\n")
+    assert values == {"compression_opts": {"level": 6},
+                      "write_buffer_size": 1}
+    assert ignored == ["ttl"]
+    with pytest.raises(KeyError):
+        parse_section("MutableCFOptions", "compression_opts.nope=1\n")
+    with pytest.raises(KeyError):
+        parse_section("MutableCFOptions", "[compression_opts.level]\n")
+
+
 def test_round_trip_mutable_section():
     text = (
         "compression=kSnappyCompression\n"
