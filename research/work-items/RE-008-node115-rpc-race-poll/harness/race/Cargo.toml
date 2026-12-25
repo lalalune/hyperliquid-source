@@ -1,0 +1,15 @@
+[package]
+name = "race"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[features]
+g0 = []
+r0 = []
+v1 = []
+
+[dependencies]
+futures-util = { version = "=0.3.31", default-features = false, features = ["alloc"] }
+types = { path = "../types" }
