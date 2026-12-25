@@ -1,0 +1,29 @@
+OK 0x154a8a0 343 B, 295 non-relocation bytes equal, 297 raw-equal, 12 relocations
+    offset=35 destination=0x64e1050 got=0x154abf0 registered=node115-foundation-api-secrets-aws-profile-154abf0
+    offset=80 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=87 destination=0x466e98 equal_data_bytes=3
+    offset=108 destination=0x466e9b equal_data_bytes=2
+    offset=129 destination=0x466e9d equal_data_bytes=2
+    offset=196 destination=0x15b0450 registered=node115-i3927-startup-join-15b0450
+    offset=243 destination=0x466ae3 equal_data_bytes=17
+    offset=260 destination=0x1561970 registered=node115-foundation-sleep-retry-1561970
+    offset=282 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=307 destination=0x14cca10 registered=node115-vendored-crates-storage-restore-copy-14cca10
+    offset=331 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=339 destination=0x63f0a50 registered=None
+CHECK OK: {"windows": 1, "bytes": 343, "relocations": 12}
+NEGATIVE 0x154a8a0 bit 0 at +0x0 rejected: FAIL: 0x154a8a0: non-relocation differences at [0]
+NEGATIVE 0x154a8a0 bit 3 at +0xd rejected: FAIL: 0x154a8a0: non-relocation differences at [13]
+NEGATIVE 0x154a8a0 bit 1 at +0x20 rejected: FAIL: 0x154a8a0: non-relocation differences at [32]
+NEGATIVE 0x154a8a0 bit 5 at +0x48 rejected: FAIL: 0x154a8a0: non-relocation differences at [72]
+NEGATIVE 0x154a8a0 bit 7 at +0x70 rejected: FAIL: 0x154a8a0: non-relocation differences at [112]
+NEGATIVE 0x154a8a0 bit 2 at +0xde rejected: FAIL: 0x154a8a0: non-relocation differences at [222]
+NEGATIVE 0x154a8a0 bit 4 at +0xef rejected: FAIL: 0x154a8a0: non-relocation differences at [239]
+NEGATIVE 0x154a8a0 bit 6 at +0x120 rejected: FAIL: 0x154a8a0: non-relocation differences at [288]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x154a8a0: non-relocation differences at [35]
+SELF-TEST OK: 8 bit controls, 4 E8/E9 destinations at FDE starts
+ALSO EQUAL 0x1535fd0 1614 B, 65 relocations (not registered here)
+NEGATIVE source control (the helper matches on the result instead of using ?) 0x154a8a0 rejected: FAIL: 0x154a8a0: non-relocation differences at [222, 224, 225, 226, 227, 228, 229, 232, 234, 235, 236, 237, 23
+NEGATIVE source control (the caller unwraps the result) 0x154a8a0 rejected: FAIL: 0x154a8a0: compiled 346 B, FDE 343 B
+NEGATIVE source control (the shell bound by its own statement) 0x154a8a0 rejected: FAIL: 0x154a8a0: compiled 334 B, FDE 343 B
+REBUILD OK: two identical builds, 0 registry crates

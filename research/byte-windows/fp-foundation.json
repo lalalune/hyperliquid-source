@@ -191293,26 +191293,26 @@
     },
     {
       "id": "node115-foundation-shell-s3-mv-154a8a0",
-      "label": "base shell s3 mv (aws s3 mv via shlex join and sleep_retry wait helper), unmatched same-extent candidate (0x154a8a0)",
+      "label": "base shell s3 mv through the shared wait_retry helper (0x154a8a0)",
       "component": "foundation",
       "target": "node115",
       "start": 22325408,
       "end": 22325751,
       "target_body_sha256": "d315510a81621ebc9c019db17c446665b583b11a64730ae0b4bd9f256ed05181",
       "source": {
-        "path": "research/work-items/RE-015-node115-base-s3-mv/ours.bin",
+        "path": "research/work-items/RE-015-node115-base-s3-mv-result-retry/bodies.bin",
         "encoding": "binary",
         "offset": 0,
         "length": 343,
-        "body_sha256": "ad34906c7be318707ebd1814e3ad8615ff433b203fdc5e46c1e664219dd773f0"
+        "body_sha256": "4ada8a32bf0b6806291dee613fba43407c325b78279dd3e846755ff6ccacd394"
       },
       "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE compared with a same-length rustc 1.95.0 ThinLTO harness function (343 B, base rlib plus bin, --emit-relocs): 283/343 B raw-equal, 14 non-relocation bytes differ in four reordered stores (unmatched same-extent candidate)",
-      "evidence": "research/work-items/RE-015-node115-base-s3-mv/records.json",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-015-node115-base-s3-mv-result-retry/records.json",
       "relocations": {
-        "path": "research/work-items/RE-015-node115-base-s3-mv/records.json",
+        "path": "research/work-items/RE-015-node115-base-s3-mv-result-retry/records.json",
         "pointer": [
-          "functions",
+          "records",
           0,
           "relocations"
         ]
