@@ -8,8 +8,11 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+from replaced_rows import packet_rows  # noqa: E402
 PACKET = ROOT / 'research/work-items/RE-002-i11389-pretty-vecmap-p10'
 sys.path[:0] = [str(PACKET), str(ROOT / 'tools')]
+from packet_files import packet_row  # noqa: E402
 spec = importlib.util.spec_from_file_location("json_pretty_vecmap_p10", PACKET / "rebuild.py")
 rebuild = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rebuild)
@@ -33,7 +36,12 @@ class JsonPrettyVecMap(unittest.TestCase):
             rebuild.replay(image, self.code, broken)
 
     def test_windows(self):
-        live = {w['id']: w for w in rebuild.load_registry(ROOT)['windows'] if w['id'].startswith(rebuild.PREFIX)}
+<<<<<<< HEAD
+        live = {w['id']: packet_row(w, PACKET.name) for w in rebuild.load_registry(ROOT)['windows'] if w['id'].startswith(rebuild.PREFIX)}
+=======
+        rows = [w for w in rebuild.load_registry(ROOT)['windows'] if w['id'].startswith(rebuild.PREFIX)]
+        live = {w['id']: w for w in packet_rows(ROOT, rows, PACKET.name)}
+>>>>>>> origin/main
         self.assertEqual(live, {w['id']: w for w in rebuild.windows(self.report)})
 
 

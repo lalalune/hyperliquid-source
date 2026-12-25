@@ -6,6 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 from byte_progress import load_registry  # noqa: E402
 
 PACKET = ROOT / "research/work-items/RE-011-i3921-revm-evm-drop-29f0bd0"
@@ -30,7 +31,7 @@ class EvmDropTest(unittest.TestCase):
             row = rows[0]
             self.assertEqual((row["start"], row["end"], row["component"], row["dependency"]),
                              (start, end, "evm", "vendored-crates"))
-            self.assertEqual(row["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
+            self.assertEqual(packet_row(row, PACKET.name)["evidence"], str((PACKET / "records.json").relative_to(ROOT)))
 
 
 if __name__ == "__main__":

@@ -44,10 +44,31 @@ class EvmCallTargets115Tests(unittest.TestCase):
             out = subprocess.run([sys.executable, "-B", str(PACKET / "vtables.py"), "--out", tmp],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-            self.assertIn("objects examined 287, code-pointer slots 52, distinct targets 50", out.stdout)
-            for name in ("vtable-targets.tsv", "vtable-gaps.tsv"):
-                self.assertEqual([l.split("\t")[:5] for l in (Path(tmp) / name).read_text().splitlines()],
-                                 [l.split("\t")[:5] for l in (PACKET / name).read_text().splitlines()])
+<<<<<<< HEAD
+            self.assertIn("data.rel.ro destinations 356,", out.stdout)
+            now, committed = ({name: {tuple(l.split("\t")) for l in (d / name).read_text().splitlines()[1:]}
+                               for name in ("vtable-targets.tsv", "vtable-gaps.tsv")} for d in (Path(tmp), PACKET))
+            # A new data window opens more slots and closes gaps. No listed slot -> target may change or vanish.
+            slots = [{(r[2], r[3], r[4]) for r in t["vtable-targets.tsv"]} for t in (now, committed)]
+            self.assertEqual(len(slots[1]), 60)
+            self.assertLessEqual(slots[1], slots[0])
+            gaps = [{r[0] for r in t["vtable-gaps.tsv"]} for t in (now, committed)]
+            self.assertEqual(len(gaps[1]), 106)
+            self.assertLessEqual(gaps[0], gaps[1])
+=======
+            def rows(path, columns):
+                with path.open(newline="") as f:
+                    return {tuple(r[c] for c in columns) for r in csv.DictReader(f, delimiter="\t")}
+
+            # A data window registered later can only show more slots and close gaps.
+            slot, gap = ("slot_va", "target_va", "size"), ("address", "users", "relative_slot", "slot_target", "slot_is_function")
+            old, new = (rows(d / "vtable-targets.tsv", slot) for d in (PACKET, Path(tmp)))
+            self.assertEqual(len(old), 52)
+            self.assertLessEqual(old, new)
+            old, new = (rows(d / "vtable-gaps.tsv", gap) for d in (PACKET, Path(tmp)))
+            self.assertTrue(new)
+            self.assertLessEqual(new, old)
+>>>>>>> origin/main
 
     def test_objdump_readelf_agree(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)

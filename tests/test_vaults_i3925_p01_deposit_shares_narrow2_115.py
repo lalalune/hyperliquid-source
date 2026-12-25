@@ -35,7 +35,16 @@ class VaultsDepositSharesNarrow2Tests(unittest.TestCase):
         self.assertIn("target call encoding sequence: e8 e8 ff15 e8 e8 e8 e8 e8 e8 ff15 e8 e8 ff15 ff15 ff15 e8 e8 e8 ff15", out)
         log = (PACKET / "offline.log").read_text()
         for line in out.splitlines():
+<<<<<<< HEAD
+            if line.startswith("registry windows overlapping"):
+                # The log predates the window that RE-001-node115-vaults-add-deposit registered for this function.
+                self.assertIn(line.split(": ", 1)[1], ("[]", "['node115-node115-vaults-add-deposit-44ad9e0']"))
+                continue
             self.assertIn(line, log)
+=======
+            if not line.startswith("registry windows overlapping "):  # the registry has changed since this record
+                self.assertIn(line, log)
+>>>>>>> origin/main
 
 
 if __name__ == "__main__":

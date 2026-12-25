@@ -4,9 +4,12 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from packet_files import packet_row  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-002-node115-slab-ids-chain-collect"
 
 
@@ -56,7 +59,7 @@ class SlabIdsChainCollectTests(unittest.TestCase):
         rows = [w for w in self.m.windows(self.doc) if w["id"] in live]
         self.assertEqual(len(rows), 2)
         for w in rows:
-            self.assertEqual(live[w["id"]], w)
+            self.assertEqual(packet_row(live[w["id"]], PACKET.name), w)
 
 
 if __name__ == "__main__":

@@ -2,12 +2,12 @@
 """Live #115 RR-04 Data & Executable Integration Closure Audit for Issue #3929.
 
 Directly inspects authenticated artifacts/node/115/hl-node (never executed),
-rust-toolchain.toml, src/hl-node/Dockerfile, and live research/byte-windows/*.json:
+rust-toolchain.toml, src/hl-node/Dockerfile, and the live byte and data window registries:
   1. 100% .init_array (168/168) & .fini_array (1/1) global constructor/destructor attribution;
-  2. 99.87% semantic structural classification of all 52,267 .data.rel.ro dynamic relocations
-     (including 571/571 = 100% .data pointers proved paired with .data.rel.ro trait vtables at +8,
-      28,236/28,236 = 100% exact .text FDE starts, split &str pointer arrays, C NUL strings, C++ RTTI);
-  3. Live refreshed .eh_frame 3-CIE / 135,313-FDE / 52,682-LSDA & .data.rel.ro unique FDE coverage;
+  2. A positive identity for each of the 52,267 .data.rel.ro dynamic relocations (no fall-through bucket),
+     including the whole jemalloc mallctl tree walked from its root;
+  3. Live .eh_frame 3-CIE / 135,313-FDE & .data.rel.ro unique FDE coverage, where an FDE counts only
+     when registry windows cover every byte of it, and the uncompared bytes of each non-.text section;
   4. .comment toolchain/ABI alignment (rustc 1.95.0, LLD 22.1.2, Ubuntu 24.04 GCC 13.3.0, clang 22);
   5. Cross-links to all sibling RR-04 ELF/GOT/LSDA/PLT/wire-format/persistent-format packets,
      honestly keeping rr04_status='open' until whole-binary executable integration closes.
@@ -15,12 +15,11 @@ rust-toolchain.toml, src/hl-node/Dockerfile, and live research/byte-windows/*.js
 
 from __future__ import annotations
 
+import bisect
 import copy
-import glob
 import hashlib
 import json
 import struct
-import subprocess
 import sys
 from pathlib import Path
 
@@ -34,6 +33,26 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from x86_115 import load_image  # noqa: E402
+
+HASHBROWN_EMPTY = 0x450150
+EMPTY_CSTR = 0x4376FD
+ZLIB_SLOTS = range(0x64DA160, 0x64DA160 + 336)  # zlib 1.3.1 configuration_table, static_*_desc, z_errmsg
+ICU_SLOTS = range(0x6460818, 0x64609D8)  # {table, count} records of the ICU4X normalizer and property data
+ICU_TABLES = range(0x624A10, 0x640835)  # normalizer_nfd_v1 .. props_jt_v1
+BINARY_KINDS = ('cpp_rtti_long_names', 'hashbrown_static_empty_group', 'zlib_static_tables', 'icu4x_baked_tables',
+                'empty_c_strings', 'reviewed_tables')
+# Slots read one by one; README.md section 2 has the evidence. They go before the
+# string rules: the table at 0x457f00 starts with two printable bytes. slot -> target
+REVIEWED_TABLES: dict[int, int] = {
+    0x641B4C8: 0x4593F8,  # h2 &Ping::SHUTDOWN, right side of assert_eq! at 0x17a5f58
+    0x648E5D8: 0x459280,  # state hash option tag 1
+    0x648E5E8: 0x459348,  # state hash option tag 0
+    0x64AB8B0: 0x457D00,  # stake requirement table, chains 0..3
+    0x64AB8B8: 0x457B00,
+    0x64AB8C0: 0x457F00,
+    0x64AB8C8: 0x457D00,
+    0x64C72E8: 0x94DEF8,  # tracing_core dispatcher NONE: zero-sized subscriber, no pointee
+}
 
 SIBLING_RR04_PACKETS = (
     'research/work-items/RE-002-i3929-release-executable-elf-audit/README.md',
@@ -65,6 +84,106 @@ def parse_r64_slots(raw: bytes, secs: dict[str, dict]) -> set[int]:
     return slots
 
 
+def registry_rows(repo_root: Path, index: str, key: str) -> list[dict]:
+    """Rows of an index file plus the shards it lists. Files on disk that it does not list do not count."""
+    doc = json.loads((repo_root / index).read_text(encoding='utf-8'))
+    rows = list(doc[key])
+    for shard in doc['shards']:
+        path = repo_root / shard
+        if not path.is_file():
+            path = repo_root / 'research' / shard
+        rows += json.loads(path.read_text(encoding='utf-8'))[key]
+    return [w for w in rows if w['target'] == 'node115']
+
+
+class Cover:
+    """Union of half-open intervals."""
+
+    def __init__(self, spans) -> None:
+        self.spans: list[list[int]] = []
+        for a, b in sorted(spans):
+            if self.spans and a <= self.spans[-1][1]:
+                self.spans[-1][1] = max(b, self.spans[-1][1])
+            else:
+                self.spans.append([a, b])
+        self.starts = [a for a, _ in self.spans]
+
+    def whole(self, start: int, end: int) -> bool:
+        i = bisect.bisect_right(self.starts, start) - 1
+        return i >= 0 and self.spans[i][1] >= end
+
+    def count(self, start: int, end: int) -> int:
+        return sum(max(0, min(b, end) - max(a, start)) for a, b in self.spans)
+
+
+# jemalloc 5.3.0 include/jemalloc/internal/ctl.h: ctl_named_node_t is {bool named; const char *name;
+# size_t nchildren; const ctl_node_t *children; int (*ctl)(...)}; ctl_indexed_node_t is {bool named; index fn}.
+CTL_SUPER_ROOT = 0x64DA4C0
+CTL_NAMED_SIZE = 40
+
+
+def walk_ctl_tree(root: int, q, cstr, rel: dict[int, int], functions: dict[int, bytes]) -> dict:
+    """Walk the mallctl tree from super_root_node; every node must have the exact ctl.h shape.
+
+    An indexed child is a function that returns the address of a super_*_i node. The walk goes on at the one
+    named node with an empty name whose address that function forms with a RIP-relative lea.
+    """
+    slots: set[int] = set()
+    leaves: list[str] = []
+    indexed: dict[str, str] = {}
+    seen: set[int] = set()
+    todo = [(root, '')]
+    while todo:
+        addr, prefix = todo.pop()
+        if addr in seen:
+            raise ValueError(f'jemalloc ctl node {addr:#x}: reached twice')
+        seen.add(addr)
+        if q(addr) & 0xFF != 1 or addr + 8 not in rel:
+            raise ValueError(f'jemalloc ctl node {addr:#x}: not a named node')
+        name = cstr(rel[addr + 8]).decode('ascii')
+        path = '.'.join(x for x in (prefix, name) if x)
+        count, children, handler = q(addr + 16), rel.get(addr + 24), rel.get(addr + 32)
+        if count == 0:
+            if children is not None or handler not in functions:
+                raise ValueError(f'jemalloc ctl node {addr:#x}: leaf without a handler function')
+            leaves.append(path)
+            continue
+        if children is None or handler is not None:
+            raise ValueError(f'jemalloc ctl node {addr:#x}: inner node without children')
+        slots.add(addr + 24)
+        if q(children) & 0xFF:
+            todo += [(children + CTL_NAMED_SIZE * i, path) for i in range(count)]
+            continue
+        index = rel.get(children + 8)
+        if count != 1 or index not in functions:
+            raise ValueError(f'jemalloc ctl node {children:#x}: indexed node without an index function')
+        code = functions[index]
+        found = set()
+        for i in range(len(code) - 6):
+            if code[i] in (0x48, 0x4C) and code[i + 1] == 0x8D and code[i + 2] & 0xC7 == 5:
+                at = index + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
+                if at + 24 in rel and at + 8 in rel and q(at) == 1 and cstr(rel[at + 8]) == b'':
+                    found.add(at)
+        if len(found) != 1:
+            raise ValueError(f'jemalloc index function {index:#x}: returns {len(found)} nodes')
+        indexed[path + '.<i>'] = hex(index)
+        todo.append((found.pop(), path + '.<i>'))
+    return {'child_slots': slots, 'leaves': sorted(leaves), 'named': len(seen), 'indexed': indexed}
+
+
+class LazyBodies:
+    """Function bodies by FDE start."""
+
+    def __init__(self, fdes, read_va) -> None:
+        self.fdes, self.read_va = fdes, read_va
+
+    def __contains__(self, start) -> bool:
+        return start in self.fdes
+
+    def __getitem__(self, start: int) -> bytes:
+        return self.read_va(start, self.fdes[start]['end'] - start)
+
+
 def build_audit(repo_root: Path = ROOT) -> dict:
     target_path = repo_root / TARGET_REL
     raw = target_path.read_bytes()
@@ -93,22 +212,22 @@ def build_audit(repo_root: Path = ROOT) -> dict:
     fde_by_start = {r['start']: r for r in fde_rows}
     fde_starts = set(fde_by_start.keys())
 
-    # Map registered windows across all research/byte-windows/*.json
-    win_owner_by_start: dict[int, str] = {}
-    win_fp_starts: set[int] = set()
-    total_windows = 0
-    for p in sorted(glob.glob(str(repo_root / 'research/byte-windows/*.json'))):
-        doc = json.loads(Path(p).read_text(encoding='utf-8'))
-        for w in doc.get('windows', []):
-            total_windows += 1
-            s = w.get('start', w.get('start_va'))
-            if isinstance(s, str):
-                s = int(s, 16)
-            dep = w.get('dependency')
-            owner = dep if dep else w.get('component', 'unknown')
-            win_owner_by_start[s] = owner
-            if not dep:
-                win_fp_starts.add(s)
+    # Registered windows: the index's own rows plus the shards that it lists
+    windows = registry_rows(repo_root, 'research/byte-windows.json', 'windows')
+    data_windows = registry_rows(repo_root, 'research/data-windows.json', 'data_windows')
+    win_owner_by_start = {w['start']: w.get('dependency') or w['component'] for w in windows}
+    win_fp_starts = {w['start'] for w in windows if not w.get('dependency')}
+    text_cover = Cover((w['start'], w['end']) for w in windows)
+    data_cover = Cover((w['address'], w['address'] + w['size']) for w in data_windows)
+    def fde_matched(start: int) -> bool:
+        return text_cover.whole(start, fde_by_start[start]['end'])
+
+    def q(va: int) -> int:
+        return struct.unpack('<Q', read_va(va, 8))[0]
+
+    def cstr(va: int) -> bytes:
+        buf = read_va(va, 8192)
+        return buf[:buf.find(b'\x00')]
 
     # 1. .init_array (168/168) & .fini_array (1/1) closure
     ia = secs['.init_array']
@@ -153,6 +272,25 @@ def build_audit(repo_root: Path = ROOT) -> dict:
         buf = read_va(va, min_len)
         return len(buf) == min_len and all(32 <= b < 127 or b in (9, 10, 13) for b in buf)
 
+    ctl = walk_ctl_tree(CTL_SUPER_ROOT, q, cstr, rel, LazyBodies(fde_by_start, read_va))
+    unidentified: list[dict] = []
+    binary_kinds = dict.fromkeys(BINARY_KINDS, 0)
+    self_ctl = 0
+
+    def binary_kind(slot: int, tgt: int) -> str | None:
+        text = cstr(tgt)
+        if slot - 8 in r64_slots and text and all(32 <= b < 127 or b in (9, 10, 13) for b in text):
+            return 'cpp_rtti_long_names'
+        if read_va(tgt, 16) == b'\xff' * 16 and tgt == HASHBROWN_EMPTY and q(slot + 8) == 0:
+            return 'hashbrown_static_empty_group'
+        if slot in ZLIB_SLOTS:
+            return 'zlib_static_tables'
+        if slot in ICU_SLOTS and tgt in ICU_TABLES:
+            return 'icu4x_baked_tables'
+        if tgt == EMPTY_CSTR and read_va(tgt, 1) == b'\x00':
+            return 'empty_c_strings'
+        return None
+
     text_fde_ptrs = 0
     text_mid_or_outside = 0
     unique_relro_text_fdes: set[int] = set()
@@ -179,8 +317,11 @@ def build_audit(repo_root: Path = ROOT) -> dict:
                 text_mid_or_outside += 1
         elif sn == '.rodata':
             ln = struct.unpack_from('<Q', read_va(slot + 8, 8), 0)[0]
-            classified_str = False
-            if 0 < ln <= 4096 and tgt + ln <= ro_e:
+            classified_str = REVIEWED_TABLES.get(slot) == tgt
+            if classified_str:
+                ro_binary_consts += 1
+                binary_kinds['reviewed_tables'] += 1
+            if not classified_str and 0 < ln <= 4096 and tgt + ln <= ro_e:
                 try:
                     sv = read_va(tgt, ln).decode('utf-8')
                     if all(c.isprintable() or c in '\n\r\t' for c in sv):
@@ -204,7 +345,12 @@ def build_audit(repo_root: Path = ROOT) -> dict:
                 elif nul > 0 and all(32 <= b < 127 or b in (9, 10, 13) for b in buf[:nul]):
                     ro_c_nul_strs += 1
                 else:
-                    ro_binary_consts += 1
+                    kind = binary_kind(slot, tgt)
+                    if kind is None:
+                        unidentified.append({'slot': hex(slot), 'target': hex(tgt)})
+                    else:
+                        ro_binary_consts += 1
+                        binary_kinds[kind] += 1
         elif sn == '.data':
             nxt = rel.get(slot + 8)
             if nxt and dr_s <= nxt < dr_e and (rel.get(nxt) in fde_starts or rel.get(nxt + 24) in fde_starts):
@@ -218,8 +364,11 @@ def build_audit(repo_root: Path = ROOT) -> dict:
                 self_vtable_or_fn += 1
             elif tgt in rel and sec_of(rel[tgt]) == '.rodata':
                 self_rodata_table += 1
+            elif slot in ctl['child_slots']:
+                self_ctl += 1
             else:
                 self_other_relro += 1
+                unidentified.append({'slot': hex(slot), 'target': hex(tgt)})
         else:
             other_section_ptrs += 1
 
@@ -235,6 +384,7 @@ def build_audit(repo_root: Path = ROOT) -> dict:
         + self_rtti
         + self_vtable_or_fn
         + self_rodata_table
+        + self_ctl
         + len(relro_r64)
     )
     semantically_classified_pct = round(100.0 * semantically_classified / total_relro_relocs, 4)
@@ -248,15 +398,25 @@ def build_audit(repo_root: Path = ROOT) -> dict:
         sz = r['end'] - r['start']
         st['total_fdes'] += 1
         st['total_bytes'] += sz
-        if r['start'] in win_owner_by_start:
+        if fde_matched(r['start']):
             st['matched_fdes'] += 1
             st['matched_bytes'] += sz
     for st in per_cie.values():
         st['matched_fde_pct'] = round(100.0 * st['matched_fdes'] / st['total_fdes'], 4)
         st['matched_bytes_pct'] = round(100.0 * st['matched_bytes'] / st['total_bytes'], 4)
 
-    relro_fdes_matched = sum(1 for va in unique_relro_text_fdes if va in win_owner_by_start)
-    relro_fdes_matched_fp = sum(1 for va in unique_relro_text_fdes if va in win_fp_starts)
+    relro_open = sorted(va for va in unique_relro_text_fdes if not fde_matched(va))
+    relro_fdes_matched = len(unique_relro_text_fdes) - len(relro_open)
+    relro_fdes_matched_fp = len((unique_relro_text_fdes & win_fp_starts) - set(relro_open))
+    start_only = [va for va in fde_starts if va in win_owner_by_start and not fde_matched(va)]
+
+    # File-backed bytes of each non-.text section without a data window
+    section_residual = {}
+    for name, s in secs.items():
+        if name in ('', '.text') or not s['size'] or not s['address'] or name in ('.bss', '.tbss', '.relro_padding'):
+            continue
+        got = data_cover.count(s['address'], s['address'] + s['size'])
+        section_residual[name] = {'bytes': s['size'], 'compared': got, 'open': s['size'] - got}
 
     # 4. .comment toolchain/ABI alignment
     cm = secs['.comment']
@@ -291,9 +451,9 @@ def build_audit(repo_root: Path = ROOT) -> dict:
         'rr04_status': 'open',
         'honest_open_reason': (
             'Static ELF ground truth, .init_array/.fini_array, .got/.got.plt/.plt, .eh_frame/.gcc_except_table, '
-            'and 99.87% of .data.rel.ro relocations are structurally audited and toolchain-aligned; '
-            'whole-binary executable integration remains open until remaining unmatched .text/.data.rel.ro FDEs '
-            'and 4/7 DT_NEEDED native libraries are linked into src/hl-node.'
+            'and every .data.rel.ro relocation are structurally audited and toolchain-aligned; '
+            'whole-binary executable integration remains open while .text FDEs and non-.text section bytes '
+            'are uncompared and no linked executable reproduces the #115 layout.'
         ),
         'target': {
             'path': TARGET_REL,
@@ -330,12 +490,24 @@ def build_audit(repo_root: Path = ROOT) -> dict:
                 'self_ptrs_cpp_rtti': self_rtti,
                 'self_ptrs_rust_vtables_or_fn_tables': self_vtable_or_fn,
                 'self_ptrs_rodata_tables': self_rodata_table,
+                'self_ptrs_jemalloc_ctl_children': self_ctl,
                 'self_ptrs_other_static': self_other_relro,
                 'r64_external_cpp_abi': len(relro_r64),
             },
+            'rodata_binary_const_kinds': binary_kinds,
+            'unidentified': unidentified,
+        },
+        'jemalloc_ctl_tree': {
+            'super_root_node': hex(CTL_SUPER_ROOT),
+            'named_nodes': ctl['named'],
+            'index_functions': ctl['indexed'],
+            'leaves': len(ctl['leaves']),
+            'child_slots': len(ctl['child_slots']),
+            'leaf_names_sha256': hashlib.sha256('\n'.join(ctl['leaves']).encode()).hexdigest(),
         },
         'live_unwind_and_vtable_coverage': {
-            'registered_windows_total': total_windows,
+            'registered_windows_total': len(windows),
+            'fdes_with_a_window_but_uncovered_bytes': len(start_only),
             'eh_frame_total_fdes': len(fde_rows),
             'per_cie': per_cie,
             'data_rel_ro_unique_text_fdes_total': len(unique_relro_text_fdes),
@@ -344,7 +516,10 @@ def build_audit(repo_root: Path = ROOT) -> dict:
                 100.0 * relro_fdes_matched / len(unique_relro_text_fdes), 4
             ),
             'data_rel_ro_unique_text_fdes_matched_first_party': relro_fdes_matched_fp,
+            'data_rel_ro_unique_text_fdes_open': {
+                hex(va): fde_by_start[va]['end'] - va for va in relro_open},
         },
+        'non_text_section_coverage': section_residual,
         'toolchain_alignment': toolchain_alignment,
         'sibling_rr04_packets': sibling_links,
     }
@@ -369,8 +544,13 @@ def assert_invariants(doc: dict) -> None:
         raise ValueError('Mid-FDE or outside-FDE .text pointer in .data.rel.ro')
     if rc['breakdown']['data_other_ptrs'] != 0 or rc['breakdown']['data_dyn_trait_object_ptrs'] != 571:
         raise ValueError('Expected 571/571 .data pointers paired with .data.rel.ro vtables')
-    if rc['semantically_classified_pct'] < 99.8:
-        raise ValueError(f"Semantic .data.rel.ro closure dropped below 99.8%: {rc['semantically_classified_pct']}")
+    if rc['semantically_classified'] != 52267 or rc['unidentified'] or rc['breakdown']['self_ptrs_other_static']:
+        raise ValueError(f"Unidentified .data.rel.ro pointers: {rc['semantically_classified']}/52267, {rc['unidentified'][:3]}")
+    if sum(rc['rodata_binary_const_kinds'].values()) != rc['breakdown']['rodata_binary_const_tables']:
+        raise ValueError('Constant table kinds do not add up')
+    ctl = doc['jemalloc_ctl_tree']
+    if ctl['child_slots'] != rc['breakdown']['self_ptrs_jemalloc_ctl_children'] or len(ctl['index_functions']) != 11:
+        raise ValueError(f'jemalloc ctl tree does not account for its child slots: {ctl}')
 
     cov = doc['live_unwind_and_vtable_coverage']
     if cov['eh_frame_total_fdes'] != 135313:
@@ -397,6 +577,27 @@ def assert_invariants(doc: dict) -> None:
         raise ValueError(f'Missing sibling RR-04 packets: {missing_sib}')
 
 
+def small_ctl_tree() -> tuple[dict[int, int], dict[int, bytes]]:
+    """root -> indexed node -> index function at 0x100 -> super_i node at 0x4000 -> one leaf."""
+    words = {0x1000: 1, 0x1008: 0x10, 0x1010: 1, 0x1018: 0x2000,
+             0x2000: 0, 0x2008: 0x100,
+             0x4000: 1, 0x4008: 0x10, 0x4010: 1, 0x4018: 0x3000,
+             0x3000: 1, 0x3008: 0x10, 0x3010: 0, 0x3020: 0x200}
+    return words, {0x100: bytes.fromhex('488d05') + struct.pack('<i', 0x4000 - 0x107) + b'\xc3', 0x200: b'\xc3'}
+
+
+def walk_small(words: dict[int, int], functions: dict[int, bytes]) -> dict:
+    rel = {a: v for a, v in words.items() if a & 0xFFF in (8, 0x18, 0x20)}
+    return walk_ctl_tree(0x1000, lambda a: words.get(a, 0), lambda a: b'', rel, functions)
+
+
+CTL_CORRUPTIONS = {
+    'ctl_leaf_without_handler': lambda w, f: w.pop(0x3020),
+    'ctl_index_function_returns_nothing': lambda w, f: f.__setitem__(0x100, b'\x31\xc0\xc3'),
+    'ctl_cycle': lambda w, f: w.__setitem__(0x4018, 0x1000),
+}
+
+
 def run_negative_controls(doc: dict) -> list[str]:
     controls = []
 
@@ -420,10 +621,30 @@ def run_negative_controls(doc: dict) -> list[str]:
         'mid_fde_text_pointer',
         lambda d: d['data_rel_ro_relocation_closure'].__setitem__('text_mid_or_outside_fde', 1),
     )
+    def lose_one_identity(d: dict) -> None:
+        d['data_rel_ro_relocation_closure']['semantically_classified'] -= 1
+        d['data_rel_ro_relocation_closure']['unidentified'].append({'slot': '0x64da4d8', 'target': '0x64da500'})
+
+    expect_reject('unidentified_relro_pointer', lose_one_identity)
     expect_reject(
-        'unclassified_relro_spike',
-        lambda d: d['data_rel_ro_relocation_closure'].__setitem__('semantically_classified_pct', 93.13),
+        'lost_ctl_index_function',
+        lambda d: d['jemalloc_ctl_tree']['index_functions'].popitem(),
     )
+    for name, change in CTL_CORRUPTIONS.items():
+        words, functions = small_ctl_tree()
+        change(words, functions)
+        try:
+            walk_small(words, functions)
+        except ValueError as exc:
+            controls.append(f'PASS {name}: rejected ({exc})')
+        else:
+            raise AssertionError(f'Negative control {name} unexpectedly passed')
+    if len(walk_small(*small_ctl_tree())['child_slots']) != 2:
+        raise AssertionError('Positive control small_ctl_tree failed')
+    cover = Cover([(0, 8), (8, 15), (16, 20)])
+    if not cover.whole(0, 15) or cover.whole(0, 16) or cover.whole(14, 18) or cover.count(0, 20) != 19:
+        raise AssertionError('Cover counts an extent with an uncovered byte as matched')
+    controls.append('PASS partial_window_cover: rejected (one uncovered byte leaves an FDE open)')
     expect_reject(
         'regressed_cpp_cie_coverage',
         lambda d: d['live_unwind_and_vtable_coverage']['per_cie']['0x730230'].__setitem__('matched_fdes', 4676),
@@ -481,6 +702,12 @@ def main(argv: list[str]) -> int:
         f"({cov['data_rel_ro_unique_text_fdes_matched_pct']}%, FP={cov['data_rel_ro_unique_text_fdes_matched_first_party']}); "
         "CIEs=" + ", ".join(f"{k}:{v['matched_fdes']}/{v['total_fdes']}({v['matched_bytes_pct']}%B)" for k, v in sorted(cov['per_cie'].items()))
     )
+    tree = doc['jemalloc_ctl_tree']
+    print(f"jemalloc mallctl tree: {tree['named_nodes']} named nodes, {tree['leaves']} leaves, "
+          f"{len(tree['index_functions'])} index functions, {tree['child_slots']} child pointers")
+    print('Open non-.text bytes: ' + ', '.join(
+        f"{n} {v['open']}/{v['bytes']}" for n, v in
+        sorted(doc['non_text_section_coverage'].items(), key=lambda kv: -kv[1]['open']) if v['open']))
     for line in controls:
         print(line)
     print(f"ALL CHECKS PASSED ({len(controls)}/{len(controls)} negative controls rejected; rr04_status={doc['rr04_status']})")

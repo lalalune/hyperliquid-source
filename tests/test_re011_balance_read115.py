@@ -234,7 +234,7 @@ class BalanceEvidenceTests(unittest.TestCase):
                 subject.selected_bcmp(self.image)
         class Changed:
             def __init__(self, base, address):
-                self.base, self.address, self.data = base, address, base.data
+                self.base, self.address, self.data, self.secs = base, address, base.data, base.secs
             def read(self, va, size, **kwargs):
                 raw = bytearray(self.base.read(va, size, **kwargs))
                 if va <= self.address < va + size:

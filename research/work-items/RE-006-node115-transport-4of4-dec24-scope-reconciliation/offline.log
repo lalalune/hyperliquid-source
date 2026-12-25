@@ -1,18 +1,18 @@
 $ git rev-parse --short HEAD  (working tree: HEAD plus this commit)
-10aff042f7
+b85da18a8d
 $ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-scope-reconciliation/reconcile.py --write
 $ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-scope-reconciliation/reconcile.py
- 151  105175 B  both
-  94   44741 B  counted only: registered to the component
-   2     947 B  mapped only: registered as library code
+ 152  105672 B  both
+  86   43245 B  counted only: registered to the component
+   1     450 B  mapped only: registered as library code
   39   30892 B  mapped only: registered to another component
-transport: mapped 192, counted 245; every extent is a complete FDE
+transport: mapped 192, counted 238; every extent is a complete FDE
 reconcile.tsv: agrees
 $ python3 -B research/work-items/RE-006-node115-transport-4of4-dec24-scope-reconciliation/reconcile.py --live
- 151  105175 B  both
-  94   44741 B  counted only: registered to the component
-   2     947 B  mapped only: registered as library code
+ 152  105672 B  both
+  86   43245 B  counted only: registered to the component
+   1     450 B  mapped only: registered as library code
   39   30892 B  mapped only: registered to another component
-transport: mapped 192, counted 245; every extent is a complete FDE
+transport: mapped 192, counted 238; every extent is a complete FDE
 reconcile.tsv: agrees
 live registry: 0 first-party windows not listed, 0 owners changed
