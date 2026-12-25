@@ -365,6 +365,30 @@ def main():
     check("offset gate uses UTF-8 byte length", PatternEntry("a", offset=2, sub_patterns=[(0, "")]).matches("a\u00e9"))
     _ds = StatisticsImpl(); _ds.destroy()
     check("StatisticsImpl.destroy clears options_records", _ds.options_records == [])
+    # 0x60710b9 / 0x6071be7: zero pointer qwords as null
+    from basic_stats_factory_115 import CountedPtr as _CP, _Slot as _SL
+    for z in (0, 1 << 64):
+        cp_z = _CP(z, COUNTED_IMPL_VPTR)
+        check("CountedPtr normalizes zero obj qword %r" % (z,), cp_z.obj is None)
+        cp_z.obj = z
+        cp_z.dispose()
+        check("CountedPtr.dispose skips mutated zero obj qword %r" % (z,),
+              not cp_z.disposed)
+        fe_z = FactoryEntry(PatternEntry("BasicStatistics"))
+        sl_z = _SL(z)
+        created_z = fe_z.create(sl_z)
+        check("FactoryEntry.create replaces zero old slot qword %r" % (z,),
+              type(created_z) is StatisticsImpl and sl_z.get() is created_z)
+    for fn, lbl in (
+        (lambda: _CP(False, COUNTED_IMPL_VPTR), "CountedPtr refuses bool False obj"),
+        (lambda: FactoryEntry(PatternEntry("BasicStatistics")).create(_SL(False)),
+         "FactoryEntry.create refuses bool False old occupant"),
+    ):
+        try:
+            fn()
+            check(lbl, False)
+        except ValueError:
+            check(lbl, True)
     reset_for_tests()
 
     print()
