@@ -1,8 +1,8 @@
-PASS: RR-09 (Synchronization and validation) verified (target=a6e2897cd051..., suites=8, tests_passed=41, failed=0, remote=0)
+PASS: RR-09 (Synchronization and validation) verified (target=a6e2897cd051..., suites=24, tests_passed=171, failed=0, remote=0)
   SELF-TEST corrupt_target_sha256: REJECTED (ok) -> target_sha256 mismatch
   SELF-TEST external_registry_lock: REJECTED (ok) -> src/hl-node/Cargo.lock contains external source
-  SELF-TEST missing_required_suite: REJECTED (ok) -> suite failed or missing: loopback_processes; tests_passed mismatch: sum=37 vs recorded=41
-  SELF-TEST suite_test_failure: REJECTED (ok) -> suite failed or missing: loopback_processes; tests_passed mismatch: sum=37 vs recorded=41
+  SELF-TEST missing_required_suite: REJECTED (ok) -> suite failed or missing: loopback_processes; tests_passed mismatch: sum=166 vs recorded=171
+  SELF-TEST suite_test_failure: REJECTED (ok) -> suite failed or missing: loopback_processes; tests_passed mismatch: sum=166 vs recorded=171
   SELF-TEST missing_required_capability: REJECTED (ok) -> required capability not verified: genesis_and_checkpoint_bootstrap
   SELF-TEST inflated_non_claim: REJECTED (ok) -> honest_non_claims must remain false
 SELF-TEST PASS: 6/6 negative corruption controls rejected
