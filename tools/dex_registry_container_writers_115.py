@@ -246,9 +246,14 @@ def decode(image, va):
         reg, rm, _ = modrm()
         kw.update(mn='cmov' + CC[op - 0x0f40], a=('r', reg), b=rm)
     elif not two and op in (0xe8, 0xe9):
-        kw.update(mn='call' if op == 0xe8 else 'jmp', target=va + 5 + sx(imm(4), 32))
+        # Relative target is measured from the end of the whole
+        # instruction, prefixes included (as the jcc forms above do);
+        # va + 5 was off by the prefix count for e.g. 2e e8 / 48 e9.
+        rel = sx(imm(4), 32)
+        kw.update(mn='call' if op == 0xe8 else 'jmp', target=va + i + rel)
     elif not two and op == 0xeb:
-        kw.update(mn='jmp', target=va + 2 + sx(imm(1), 8))
+        rel = sx(imm(1), 8)
+        kw.update(mn='jmp', target=va + i + rel)
     elif not two and op == 0xc3:
         kw.update(mn='ret')
     elif not two and op == 0x90:

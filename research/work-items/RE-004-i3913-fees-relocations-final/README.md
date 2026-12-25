@@ -119,7 +119,7 @@ In 33 windows #115 has content that the source of the body does not have. Those 
 | 0x3c1a250 (2) | `l1/src/qtys/mod.rs:835:1` | RE-004-node115-indexed-fee-credit |
 | 0x3c1a3f0 (1) | `l1/src/qtys/impl_ntl.rs:682:1` | RE-004-node115-indexed-fee-credit |
 | 0x3c1a510 (1) | `base/src/l1_map/entry.rs:64:17` | RE-004-node115-approve-builder-fee |
-| 0x3c1ae50 (6) | `l1/src/qtys/impl_wei.rs:6:1`, `l1/src/qtys/mod.rs:835:1` | RE-004-fees-indexed-distribution |
+| 0x3c1ae50 (6) | `l1/src/qtys/impl_wei.rs:6:1`, `l1/src/qtys/mod.rs:835:1` | RE-004-node115-fees-distribution |
 | 0x3c1ec40 (1) | `l1/src/qtys/impl_ntl.rs:682:1` | RE-004-node115-referral-total |
 | 0x44896f0 (7) | `l1/src/qtys/impl_ntl.rs:682:1`, `l1/src/qtys/mod.rs:847:1` | RE-004-node115-fees-volume-writer |
 | 0x46a6860 (3) | `l1/src/fees/compute.rs:45:42` | RE-004-node115-owned-fee-scaling |
@@ -132,6 +132,10 @@ In 33 windows #115 has content that the source of the body does not have. Those 
   value in the open fields. So 321 windows are closed by this packet and two are raw-equal over a Location their source does not have.
 - 0x1ea1a00 decodes a record with the keys `b` and `s`. #115 calls the type SubBuilder; the source calls it BuilderShare. The two
   messages (+1594, +1698) and the visitor's vtable (+1889) follow from that name.
+
+**Closed since:** `RE-004-i3913-fees-right-locations` compiles 31 of these 33 windows, 0x36ccc20 (see Limits) and three stake gates again with these Locations and field types, and
+`RE-004-i3913-fees-right-locations-relocations-final` fills them. 0x1ea1a00 and 0x3674670 stay open. `contradicted.json` still names an older source for 0x3c1ae50,
+`RE-004-fees-indexed-distribution`; the body came from `RE-004-node115-fees-distribution`.
 
 ## Two windows with callees bound by address
 

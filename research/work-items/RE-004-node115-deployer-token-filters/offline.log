@@ -1,0 +1,67 @@
+$ python3 -B research/work-items/RE-004-node115-deployer-token-filters/verify.py
+tests deployer_tokens test result: ok. 3 passed
+tests token_set test result: ok. 1 passed
+2 builds, each made twice: 20 identical objects
+0x5b8f0e0 second_tokens: 1220 bytes, raw-equal 1156, outside fields 1144/1144, 19 operands, exception table 80 bytes equal, 1144 bit flips rejected
+  +0x026 -> 0x64e4e38 GOT slot, RELATIVE 0x36c8430
+  +0x045 -> 0x51e1590 callee 850/834 bytes, different
+  +0x147 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x205 -> 0x51e1590 callee 850/834 bytes, different
+  +0x344 -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x397 -> 0x51e1590 callee 850/834 bytes, different
+  +0x3c7 -> 0x51e1590 callee 850/834 bytes, different
+  +0x3fe -> 0x64768d8 panic location, not compared
+  +0x404 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x40d -> 0x64768d8 panic location, not compared
+  +0x413 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x425 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x457 -> 0x51e1590 callee 850/834 bytes, different
+  +0x47a -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x482 -> 0x63f0a50 external callee, not compared
+  +0x488 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+  +0x4a7 -> 0x51e1590 callee 850/834 bytes, different
+  +0x4ba -> 0x63f0a50 external callee, not compared
+  +0x4c0 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+0x5b96410 first_tokens: 1220 bytes, raw-equal 1158, outside fields 1144/1144, 19 operands, exception table 80 bytes equal, 1144 bit flips rejected
+  +0x026 -> 0x64e4e38 GOT slot, RELATIVE 0x36c8430
+  +0x045 -> 0x51e1590 callee 850/834 bytes, different
+  +0x147 -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x205 -> 0x51e1590 callee 850/834 bytes, different
+  +0x344 -> 0x5963a10 callee 142/142 bytes, equal outside fields
+  +0x397 -> 0x51e1590 callee 850/834 bytes, different
+  +0x3c7 -> 0x51e1590 callee 850/834 bytes, different
+  +0x3fe -> 0x64768d8 panic location, not compared
+  +0x404 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x40d -> 0x64768d8 panic location, not compared
+  +0x413 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x425 -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x457 -> 0x51e1590 callee 850/834 bytes, different
+  +0x47a -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x482 -> 0x63f0a50 external callee, not compared
+  +0x488 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+  +0x4a7 -> 0x51e1590 callee 850/834 bytes, different
+  +0x4ba -> 0x63f0a50 external callee, not compared
+  +0x4c0 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+0x22c08f0 token_set: 1668 bytes, raw-equal 1593, outside fields 1584/1584, 21 operands, exception table 92 bytes equal, 1584 bit flips rejected
+  +0x078 -> 0x64e4e38 GOT slot, RELATIVE 0x36c8430
+  +0x095 -> 0x2444c50 callee 834/834 bytes, equal outside fields
+  +0x18c -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x265 -> 0x2444c50 callee 834/834 bytes, equal outside fields
+  +0x383 -> 0x231e050 callee 142/142 bytes, equal outside fields
+  +0x3d7 -> 0x2444c50 callee 834/834 bytes, equal outside fields
+  +0x417 -> 0x2444c50 callee 834/834 bytes, equal outside fields
+  +0x468 -> 0x243c6d0 callee 228/228 bytes, equal outside fields
+  +0x484 -> 0x64768d8 panic location, not compared
+  +0x48a -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x496 -> 0x64768d8 panic location, not compared
+  +0x49c -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x5ac -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x5bf -> 0x64e4e28 GOT slot, RELATIVE 0x36f9560
+  +0x607 -> 0x2444c50 callee 834/834 bytes, equal outside fields
+  +0x630 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x638 -> 0x63f0a50 external callee, not compared
+  +0x63e -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+  +0x667 -> 0x2444c50 callee 834/834 bytes, equal outside fields
+  +0x67a -> 0x63f0a50 external callee, not compared
+  +0x680 -> 0x64df4c0 GOT slot, RELATIVE 0x1680cab
+packet reproduced

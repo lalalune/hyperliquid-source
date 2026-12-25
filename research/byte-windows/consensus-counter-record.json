@@ -6,26 +6,18 @@
       "target": "node115",
       "component": "consensus",
       "label": "consensus counter record: format!(\"consensus/{counter}\") (ConsensusCounter Display 0x582ad40), map entry 0x4dc29d0, or_insert_with 0x4da4020, cross-crate update 0x1545900, drop the name (0x57e7100) [stand-in map, entry and value types]",
-      "source_kind": "Independent Rust 1.95.0 rebuild (source/main.rs, source/cc.rs, verify.py)",
+      "source_kind": "audited relocation-field placement from clean-room rebuild",
       "start": 92172544,
       "end": 92172717,
       "target_body_sha256": "e0b08841cbc1efc87ae158ca270341fc0d72cf15b3744239a8d3e638e41a9fe7",
-      "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-      "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
+      "boundary_basis": "Exact #115 .text FDE; 7 audited 4-byte relocation fields filled from #115 (0 non-relocation bytes modified)",
+      "evidence": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/records.json",
       "source": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-008-node115-agy-consensus-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 175618,
+        "offset": 247865,
         "length": 173,
-        "body_sha256": "015480cf061b7b14cc4e43dc3931fd4670313565fd6dc5c1f04957a1ad323ae4"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          259,
-          "relocations"
-        ]
+        "body_sha256": "e0b08841cbc1efc87ae158ca270341fc0d72cf15b3744239a8d3e638e41a9fe7"
       },
       "prior_candidate": {
         "id": "node115-consensus-counter-record-57e7100",
@@ -37,20 +29,47 @@
         "end": 92172717,
         "target_body_sha256": "e0b08841cbc1efc87ae158ca270341fc0d72cf15b3744239a8d3e638e41a9fe7",
         "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
-        "evidence": "research/work-items/RE-008-node115-counter-record-57e7100/records.json",
+        "evidence": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
         "source": {
-          "path": "research/work-items/RE-008-node115-counter-record-57e7100/rebuilt.hex",
-          "encoding": "hex",
-          "offset": 0,
-          "body_sha256": "933bf0c744e3b6ce1ae25d7526d90cc362f40e2d6c4db33052e5faf8a6ee947d"
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/placed.bin",
+          "encoding": "binary",
+          "offset": 175618,
+          "length": 173,
+          "body_sha256": "015480cf061b7b14cc4e43dc3931fd4670313565fd6dc5c1f04957a1ad323ae4"
         },
         "relocations": {
-          "path": "research/work-items/RE-008-node115-counter-record-57e7100/records.json",
+          "path": "research/work-items/RE-008-i3926-consensus-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            0,
+            259,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-consensus-counter-record-57e7100",
+          "target": "node115",
+          "component": "consensus",
+          "label": "consensus counter record: format!(\"consensus/{counter}\") (ConsensusCounter Display 0x582ad40), map entry 0x4dc29d0, or_insert_with 0x4da4020, cross-crate update 0x1545900, drop the name (0x57e7100) [stand-in map, entry and value types]",
+          "source_kind": "Independent Rust 1.95.0 rebuild (source/main.rs, source/cc.rs, verify.py)",
+          "start": 92172544,
+          "end": 92172717,
+          "target_body_sha256": "e0b08841cbc1efc87ae158ca270341fc0d72cf15b3744239a8d3e638e41a9fe7",
+          "boundary_basis": "Complete #115 .eh_frame FDE and compiled function of equal length",
+          "evidence": "research/work-items/RE-008-node115-counter-record-57e7100/records.json",
+          "source": {
+            "path": "research/work-items/RE-008-node115-counter-record-57e7100/rebuilt.hex",
+            "encoding": "hex",
+            "offset": 0,
+            "body_sha256": "933bf0c744e3b6ce1ae25d7526d90cc362f40e2d6c4db33052e5faf8a6ee947d"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-008-node115-counter-record-57e7100/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }

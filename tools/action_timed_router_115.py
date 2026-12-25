@@ -289,9 +289,9 @@ def decode(read, va):
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
     if 0x50 <= byte <= 0x57:
-        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if 0x58 <= byte <= 0x5F:
-        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if opsize and not wide else 8)
     if byte < 0x40 and byte & 7 < 4:
         name = GROUP1[byte >> 3]
         w = 1 if not byte & 1 else width
@@ -361,11 +361,11 @@ def decode(read, va):
         reg, rm = modrm()
         value = immediate(1)
         return finish("imul3", ("r", reg), rm, width, target=value)
-    if byte == 0xD3:
+    if byte in (0xD3, 0xD2):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
             raise EvidenceError("unsupported shift at %#x" % va)
-        return finish(SHIFTS[reg & 7], rm, ("r", RCX), width)
+        return finish(SHIFTS[reg & 7], rm, ("r", RCX), 1 if byte == 0xD2 else width)
     if byte in (0xD1, 0xD0):
         reg, rm = modrm()
         if reg & 7 not in SHIFTS:
@@ -831,13 +831,13 @@ class Machine:
         self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
-    def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+    def push(self, value, width=8):
+        self.regs[RSP] -= width
+        self.memory.write(self.regs[RSP], width, value)
 
-    def pop(self):
-        value = self.memory.read(self.regs[RSP], 8)
-        self.regs[RSP] += 8
+    def pop(self, width=8):
+        value = self.memory.read(self.regs[RSP], width)
+        self.regs[RSP] += width
         return value
 
     def stub(self, hook):
@@ -892,9 +892,9 @@ class Machine:
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
-            self.push(self.regs[row.a[1]])
+            self.push(self.regs[row.a[1]], width)
         elif op == "pop":
-            self.regs[row.a[1]] = self.pop()
+            self.put(row.a, width, self.pop(width))
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))

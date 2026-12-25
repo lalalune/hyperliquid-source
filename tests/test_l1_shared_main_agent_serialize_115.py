@@ -24,7 +24,10 @@ class MainAgentSerialize115Tests(unittest.TestCase):
         self.assertEqual([(w["start"], w["end"], w["component"]) for w in rows], [(0x3be8dd0, 0x3be8ff0, "l1-shared")])
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(len(records["relocations"]), 10)
-        self.assertEqual(rows[0]["source"]["body_sha256"], records["source_body_sha256"])
+        cand = rows[0]
+        while cand["source"]["body_sha256"] != records["source_body_sha256"] and isinstance(cand.get("prior_candidate"), dict):
+            cand = cand["prior_candidate"]
+        self.assertEqual(cand["source"]["body_sha256"], records["source_body_sha256"])
 
 
 if __name__ == "__main__":

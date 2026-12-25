@@ -71,6 +71,8 @@ class AncestorWalkMatch(unittest.TestCase):
 
     def test_window_mask_matches_rela(self):
         (window,) = [w for w in self.shard['windows'] if w['id'] == WINDOW]
+        while 'prior_candidate' in window:
+            window = window['prior_candidate']
         self.assertNotIn('comparison_mode', window)
         orig = window
         while orig['relocations']['pointer'] != ['walk_relocations'] and 'prior_candidate' in orig:

@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "four-vote-record-release-2933d10",
+   "component": "foundation",
+   "target": "node115",
+   "start": 43203856,
+   "end": 43204267,
+   "label": "Release of an optional vote record, layout-equivalent type (0x2933d10) [rustc flag -Cllvm-args=-import-instr-limit=50]",
+   "target_body_sha256": "d6daf5a090b9104be26aa16f9e42aa6082cefce68c00ab81d7bd4ac944fcb1a9",
+   "source": {
+    "path": "research/work-items/RE-010-node115-vote-record-release/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 411,
+    "body_sha256": "8187f59faa3d45e82c177a43b4dfe644df3554977be256871bc1662e2d764def"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe, built with the additional rustc flag -Cllvm-args=-import-instr-limit=50",
+   "boundary_basis": "Whole .eh_frame FDE; the compiled function has the same length, unwind program and exception table",
+   "evidence": "research/work-items/RE-010-node115-vote-record-release/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-010-node115-vote-record-release/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   }
+  }
+ ]
+}

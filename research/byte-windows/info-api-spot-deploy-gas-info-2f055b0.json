@@ -10,23 +10,16 @@
       "end": 49306471,
       "target_body_sha256": "13e264c9c8633c6735e193a9cc8ee93f6107f9d1b26384758a84ea6b27150661",
       "source": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 147584,
+        "offset": 345030,
         "length": 1463,
-        "body_sha256": "128dac724f6ee45d074c6d490d34b1dbe1a355a5b8ecc084b35a9395ebd32316"
+        "body_sha256": "13e264c9c8633c6735e193a9cc8ee93f6107f9d1b26384758a84ea6b27150661"
       },
-      "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+      "source_kind": "audited relocation-field placement (RE-015-node115-agy-infoapi-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          114,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-015-node115-agy-infoapi-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3921-spot-deploy-gas-info-2f055b0",
         "label": "spot-deploy gas-auction reply builder (inferred spotDeployState gasAuction): start time via GOT last_bucket_start_time, chrono timestamp clamped at 0, bucket_millis / 1000, start gas and Option end gas / POW10[decimals], current gas from the GOT price Result (inlined l1 Error drop) (layout model)",
@@ -36,22 +29,49 @@
         "end": 49306471,
         "target_body_sha256": "13e264c9c8633c6735e193a9cc8ee93f6107f9d1b26384758a84ea6b27150661",
         "source": {
-          "path": "research/work-items/RE-015-i3921-spot-deploy-gas-info-2f055b0/bodies.bin",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 147584,
           "length": 1463,
-          "body_sha256": "053bf0e3048320636def7675d3e54b10e3910180481c2cc0351353c342f7b04d"
+          "body_sha256": "128dac724f6ee45d074c6d490d34b1dbe1a355a5b8ecc084b35a9395ebd32316"
         },
         "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
         "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-        "evidence": "research/work-items/RE-015-i3921-spot-deploy-gas-info-2f055b0/records.json",
+        "evidence": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-015-i3921-spot-deploy-gas-info-2f055b0/records.json",
+          "path": "research/work-items/RE-011-i3921-info-api-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            114,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3921-spot-deploy-gas-info-2f055b0",
+          "label": "spot-deploy gas-auction reply builder (inferred spotDeployState gasAuction): start time via GOT last_bucket_start_time, chrono timestamp clamped at 0, bucket_millis / 1000, start gas and Option end gas / POW10[decimals], current gas from the GOT price Result (inlined l1 Error drop) (layout model)",
+          "component": "info-api",
+          "target": "node115",
+          "start": 49305008,
+          "end": 49306471,
+          "target_body_sha256": "13e264c9c8633c6735e193a9cc8ee93f6107f9d1b26384758a84ea6b27150661",
+          "source": {
+            "path": "research/work-items/RE-015-i3921-spot-deploy-gas-info-2f055b0/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1463,
+            "body_sha256": "053bf0e3048320636def7675d3e54b10e3910180481c2cc0351353c342f7b04d"
+          },
+          "source_kind": "first-party layout model rebuilt with rustc 1.95.0",
+          "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+          "evidence": "research/work-items/RE-015-i3921-spot-deploy-gas-info-2f055b0/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-015-i3921-spot-deploy-gas-info-2f055b0/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }
