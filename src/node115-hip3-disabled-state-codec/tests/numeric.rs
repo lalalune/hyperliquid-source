@@ -179,3 +179,30 @@ fn integer_message_uses_callback_signedness() {
     }
     assert!(Float.integer_type_message(1 << 63).is_none());
 }
+
+#[cfg(feature = "float-message")]
+#[test]
+fn numeric_display_observes_float_thresholds_and_payloads() {
+    use node115_hip3_disabled_state_codec::UnexpectedNumberKind::*;
+    for (value, text) in [
+        (-0.0_f64, "-0.0"),
+        (1e-6, "1e-6"),
+        (1e-5, "0.00001"),
+        (1e15, "1000000000000000.0"),
+        (1e16, "1e+16"),
+        (f64::from_bits(1), "5e-324"),
+        (f64::NEG_INFINITY, "-inf"),
+        (-f64::NAN, "NaN"),
+    ] {
+        assert_eq!(
+            Float.unit_type_message(value.to_bits()).to_string(),
+            format!("invalid type: floating point `{text}`, expected unit")
+        );
+    }
+    for kind in [Unsigned, Signed] {
+        assert_eq!(
+            kind.unit_type_message(u64::MAX).to_string(),
+            kind.integer_type_message(u64::MAX).unwrap().to_string()
+        );
+    }
+}
