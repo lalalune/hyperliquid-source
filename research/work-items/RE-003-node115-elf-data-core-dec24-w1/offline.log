@@ -57,8 +57,13 @@ $ rebuild.py INDEX, one process per harness, 2026-12-24. Harnesses 0 1 2 4 5 6 7
 54 research/work-items/RE-010-alt-trading-state-json-decoders/harness (-@alt_trading_json_decode/second): two equal builds, 252 objects, 15274 functions bound, 799 data ranges, 39515 bytes
 55 research/work-items/RE-002-node115-serde-family-b/harness (16@json,content): two equal builds, 134 objects, 17587 functions bound, 615 data ranges, 16159 bytes
 56 research/work-items/RE-010-alt-action-serializers/harness (4@separate-unit): two equal builds, 311 objects, 6330 functions bound, 227 data ranges, 3970 bytes
+57 research/work-items/RE-010-i3919-exchange-state-readers/harness (10@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo): two equal builds, 123 objects, 50618 functions bound, 1488 data ranges, 80773 bytes
+58 research/work-items/RE-010-i3919-exchange-state-readers/harness (16@no-default,rmp,json,book,exchange,fam_a_decode/sizes,second,walk-hi): two equal builds, 150 objects, 52097 functions bound, 1934 data ranges, 104090 bytes
+59 research/work-items/RE-008-alt-state-type-decoders/harness/state (-@json,vote-rows): two equal builds, 70 objects, 10506 functions bound, 162 data ranges, 5340 bytes
+60 research/work-items/RE-008-alt-state-type-decoders/harness/state (-@full): two equal builds, 70 objects, 52553 functions bound, 550 data ranges, 20145 bytes
+61 research/work-items/RE-008-alt-state-type-decoders/harness/state (-@json,io-drop-value): two equal builds, 70 objects, 8246 functions bound, 247 data ranges, 10897 bytes
 $ verify.py --self-test --built
-6847 records, 410208 bytes, 6758 windows equal to node #115; 0 owners changed since registration
+7283 records, 445166 bytes, 7193 windows equal to node #115; 0 owners changed since registration
 control ok: jump: intact record accepted
 control ok: jump: every byte, one bit
 control ok: jump: address moved by one
@@ -140,9 +145,14 @@ harness 47: 77 records reproduced
 harness 48: 177 records reproduced
 harness 49: 68 records reproduced
 harness 50: 88 records reproduced
-harness 51: 133 records reproduced
+harness 51: 132 records reproduced
 harness 52: 49 records reproduced
 harness 53: 3 records reproduced
 harness 54: 45 records reproduced
 harness 55: 25 records reproduced
 harness 56: 2 records reproduced
+harness 57: 187 records reproduced
+harness 58: 165 records reproduced
+harness 59: 54 records reproduced
+harness 60: 13 records reproduced
+harness 61: 18 records reproduced
