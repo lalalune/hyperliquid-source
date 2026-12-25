@@ -1,0 +1,29 @@
+two builds agree with bodies.bin and records.json
+0x1567c10..0x1568217 1543 bytes, 1475 raw-equal, 0 differences outside 68 operand bytes
+  +42 kind 2 location:base/src/fodname.rs:29:35 -> 0x63fe6c0: the node has the same panic location there
+  +61 kind 9 _ZN4base2fu4find -> 0x1501f40: NOT PROVEN: compiled callee has [39] bytes, destination 432 (base::fu find (0x1501f40))
+  +134 kind 9 _ZN4base8file_age8file_age -> 0x1505b70: NOT PROVEN: compiled callee has [110] bytes, destination 360 (foundation file age (0x1505b70))
+  +686 kind 9 _ZN4base8file_age8file_age -> 0x1505b70: NOT PROVEN: compiled callee has [110] bytes, destination 360 (foundation file age (0x1505b70))
+  +716 kind 9 _ZN4base8file_age8file_age -> 0x1505b70: NOT PROVEN: compiled callee has [110] bytes, destination 360 (foundation file age (0x1505b70))
+  +1325 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x153c970: compiled callee equals the 938-byte destination outside its operands
+  +1358 kind 9 _rjem_sdallocx -> 0x635de30: registered body node115-native-w3-tls-0320
+  +1383 kind 4 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1 -> 0x153c970: compiled callee equals the 938-byte destination outside its operands
+  +1464 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fd870: the node has the same panic location there
+  +1470 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +1479 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fd870: the node has the same panic location there
+  +1485 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +1494 kind 2 location:/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/lib -> 0x63fd638: the node has the same panic location there
+  +1500 kind 9 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed -> 0x1680c10: compiled callee equals the 25-byte destination outside its operands
+  +1521 kind 4 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$ -> 0x1542140: compiled callee equals the 196-byte destination outside its operands
+  +1529 kind 4 _Unwind_Resume -> _Unwind_Resume: same import
+  +1535 kind 9 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup -> 0x1680cab: compiled callee equals the 20-byte destination outside its operands
+rejected: calls moved one byte off an FDE start (8)
+rejected: changed bodies file (1)
+rejected: changed node (1)
+rejected: changed source digest (1)
+rejected: changed target digest (1)
+rejected: moved extent (1)
+rejected: omitted fields (17)
+rejected: one-bit code changes (1475)
+rejected: starts inside an FDE (1)
+rejected: truncated bodies (1)
