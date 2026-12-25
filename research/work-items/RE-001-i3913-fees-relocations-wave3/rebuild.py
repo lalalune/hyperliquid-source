@@ -252,6 +252,9 @@ def run_once(elf: bytes, meta: tuple, specs: dict[str, object]) -> tuple[dict[st
         require(live is not None, f"Window 0x{start:x}..0x{end:x} missing from live registry")
         replacements: list[dict] = []
         for cand in replaced_rows.chain(live):
+            if cand.get("evidence") == f"research/work-items/{PACKET_ID}/comparison.json":
+                replacements.append(cand)
+                continue
             b = read_source_bytes(cand, ln)
             if len(b) == ln:
                 buf = bytearray(b)
