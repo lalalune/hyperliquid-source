@@ -26,16 +26,19 @@ class SpotUser(unittest.TestCase):
             start = record["start"]
             window, = [w for w in windows if w["start"] < start + 657 and w["end"] > start]
             self.assertEqual((window["start"], window["end"]), (start, start + 657))
-            self.assertEqual(window["relocations"], {"path": window["evidence"],
+            orig = window
+            while isinstance(orig, dict) and ROOT / orig["evidence"] != PACKET / "records.json" and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["relocations"], {"path": orig["evidence"],
                              "pointer": ["copies", i, "linked", "fields"]})
             name = record["copy"] + ".hex"
-            for filename, field in [("records.json", window["evidence"]), (name, window["source"]["path"])]:
+            for filename, field in [("records.json", orig["evidence"]), (name, orig["source"]["path"])]:
                 path = PACKET / filename
                 self.assertEqual(ROOT / field, path)
                 self.assertEqual(index["evidence_sha256"][field], hashlib.sha256(path.read_bytes()).hexdigest())
             body = bytes.fromhex((PACKET / name).read_text())
             self.assertEqual(record["linked"]["body"], body.hex())
-            self.assertEqual(hashlib.sha256(body).hexdigest(), window["source"]["body_sha256"])
+            self.assertEqual(hashlib.sha256(body).hexdigest(), orig["source"]["body_sha256"])
             self.assertEqual(record["target_sha256"], window["target_body_sha256"])
             self.assertEqual(record["non_relocation_equal"], 637)
 

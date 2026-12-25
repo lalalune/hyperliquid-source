@@ -95,7 +95,12 @@ impl OfflineNode {
         home_node::spawn_check(&engine, self.signer, home_ip);
         let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers.clone());
         if let Some(ip) = self.loopback_listen {
-            let relay = loopback_sync::serve(ip, &engine)?;
+            let listener_gossip = self
+                .gossip_override
+                .as_ref()
+                .cloned()
+                .map(GossipStartup::Override);
+            let relay = loopback_sync::serve_with_gossip(ip, &engine, listener_gossip)?;
             // Peers dial the address of a stream back, so only a node that
             // listens can open one. An override file names the peers to dial.
             if !self.loopback_peers.is_empty() {

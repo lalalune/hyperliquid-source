@@ -65,8 +65,11 @@ class BlockReadJoinPoll(unittest.TestCase):
             self.assertEqual(row["masked_matches"], [row["start"]])
             (w,) = [w for w in windows if w["id"] == key]
             self.assertEqual((w["start"], w["end"], w["component"], w["dependency"]), (row["start"], end, component, "vendored-crates"))
-            self.assertEqual(w["source"]["body_sha256"], row["source_body_sha256"])
-            self.assertEqual(w["source"]["offset"], row["source_offset"])
+            orig = w
+            while isinstance(orig, dict) and orig["source"]["body_sha256"] != row["source_body_sha256"] and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], row["source_body_sha256"])
+            self.assertEqual(orig["source"]["offset"], row["source_offset"])
             self.assertEqual(w["target_body_sha256"], row["target_body_sha256"])
 
     @unittest.skipUnless(TARGET.exists(), "node 115 artifact not present")

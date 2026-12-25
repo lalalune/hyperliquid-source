@@ -1,7 +1,14 @@
-//! Slot 8, 0x44e7090. The five tracker headers have distinct nested
-//! visitors. A zero-child branch in four headers is preserved separately
-//! from a visited unit leaf and from a field with no visits.
-use super::{Stream, group, signature_trackers::Reader, with_unit, word_leaf};
+//! Slot 8: the bridge2 field at +0xba0 (visitor 0x44e7090).
+//! Five vote trackers share one template over distinct key and member
+//! record layouts. Tree-backed maps dispatch through `Collection`; the
+//! two uninhabited `NoVoter` member collections (`Members::Records` 0x37c6450
+//! and `Members::Units` 0x37c9b00) reject non-empty trees matching #115's
+//! unconditional `NoVoter` panic at 0x34affe0.
+use super::{
+    Stream, group,
+    signature_trackers::{Collection, Reader},
+    with_unit, word_leaf,
+};
 use node115_abci::abci_hash::{ReductionNode, ReductionRow, blake3_hash};
 use std::collections::BTreeMap;
 
@@ -10,16 +17,23 @@ type Child = Option<ReductionNode>;
 fn word(b: &[u8], at: usize) -> u64 {
     u64::from_le_bytes(b[at..at + 8].try_into().unwrap())
 }
+
 fn tag(b: &[u8], at: usize) -> u32 {
     u32::from_le_bytes(b[at..at + 4].try_into().unwrap())
 }
-fn column(rows: &[&[u8]], at: usize, n: usize) -> Child {
+
+fn unit() -> ReductionNode {
+    ReductionNode::Leaf(blake3_hash(&[]))
+}
+
+fn column(rows: &[&[u8]], at: usize, width: usize) -> Child {
     let mut out = Stream::new();
     for b in rows {
-        out.append(&b[at..at + n]);
+        out.append(&b[at..at + width]);
     }
     out.finish()
 }
+
 fn clocks(rows: &[&[u8]], at: usize) -> Child {
     let mut out = Stream::new();
     for b in rows {
@@ -27,37 +41,43 @@ fn clocks(rows: &[&[u8]], at: usize) -> Child {
     }
     out.finish()
 }
+
 fn optional_clocks(rows: &[&[u8]], at: usize) -> ReductionNode {
-    let mut out = Stream::new();
+    let mut times = Stream::new();
     let mut tags = Stream::new();
     for b in rows {
-        let present = tag(b, at) != 0;
+        let present = b[at..at + 4] != [0; 4];
         if present {
-            out.time(&b[at..at + 12]);
+            times.time(&b[at..at + 12]);
         }
         tags.word(u64::from(present));
     }
-    group([out.finish(), tags.finish()])
-}
-fn unit() -> ReductionNode {
-    ReductionNode::Leaf(blake3_hash(&[]))
+    group([times.finish(), tags.finish()])
 }
 
 fn table<'a>(
     reader: &mut Reader<'a>,
     rows: &[&[u8]],
     at: usize,
-    width: usize,
-    project: impl FnOnce(&mut Reader<'a>, &[&'a [u8]]) -> Option<(ReductionNode, ReductionNode)>,
+    layout: Collection,
+    project: impl FnOnce(
+        &mut Reader<'a>,
+        &[&'a [u8]],
+        &[&'a [u8]],
+    ) -> Option<(ReductionNode, ReductionNode)>,
 ) -> Child {
-    let mut entries = Vec::new();
+    let mut keys_vec = Vec::new();
+    let mut vals_vec = Vec::new();
     for row in rows {
-        entries.extend(reader.records(&row[at..at + 32], width)?);
+        for (k, v) in layout.rows(reader, &row[at..at + 32])? {
+            keys_vec.push(k);
+            vals_vec.push(v);
+        }
     }
-    let (keys, values) = if entries.is_empty() {
+    let (keys, values) = if keys_vec.is_empty() {
         (None, None)
     } else {
-        let (keys, values) = project(reader, &entries)?;
+        let (keys, values) = project(reader, &keys_vec, &vals_vec)?;
         (Some(keys), Some(values))
     };
     Some(group([keys, values, column(rows, at + 24, 8)]))
@@ -95,14 +115,11 @@ enum Members {
 }
 
 fn members(reader: &mut Reader<'_>, rows: &[&[u8]], at: usize, kind: Members) -> Child {
-    let width = match kind {
-        Members::Hashes => 32,
-        Members::Addresses => 20,
-        Members::KeyedRecords => 104,
-        Members::Records => 72,
+    match kind {
         Members::Units => {
-            // 0x3c6a700 decrements a remaining count. The record
-            // width is zero, so no bytes are fetched from the pointer.
+            // 0x3c6a700 decrements a remaining count. The record width is zero,
+            // so no bytes are fetched from the pointer; tree arm 0x37c9b00 panics
+            // on non-empty uninhabited `NoVoter`.
             let mut visited = false;
             for b in rows {
                 let n = word(b, at + 24);
@@ -113,35 +130,47 @@ fn members(reader: &mut Reader<'_>, rows: &[&[u8]], at: usize, kind: Members) ->
                     visited = true;
                 }
             }
-            return Some(group([
+            Some(group([
                 visited.then(unit),
                 visited.then(unit),
                 column(rows, at + 24, 8),
-            ]));
+            ]))
         }
-    };
-    table(reader, rows, at, width, |_, items| {
-        let start = if matches!(kind, Members::KeyedRecords) {
-            32
-        } else {
-            0
-        };
-        let keys = match kind {
-            Members::Records => unit(),
-            Members::Addresses => column(items, 0, 20)?,
-            _ => column(items, 0, 32)?,
-        };
-        let values = if matches!(kind, Members::KeyedRecords | Members::Records) {
-            group([
-                column(items, start, 32),
-                column(items, start + 32, 32),
-                column(items, start + 64, 1),
-            ])
-        } else {
-            unit()
-        };
-        Some((keys, values))
-    })
+        Members::Records => {
+            // Uninhabited `NoVoter` key: ring-only (tree arm 0x37c6450 panics on non-empty).
+            let mut entries = Vec::new();
+            for row in rows {
+                entries.extend(reader.records(&row[at..at + 32], 72)?);
+            }
+            let (keys, values) = if entries.is_empty() {
+                (None, None)
+            } else {
+                (
+                    Some(unit()),
+                    Some(group([
+                        column(&entries, 0, 32),
+                        column(&entries, 32, 32),
+                        column(&entries, 64, 1),
+                    ])),
+                )
+            };
+            Some(group([keys, values, column(rows, at + 24, 8)]))
+        }
+        Members::Hashes => table(reader, rows, at, Collection::Hashes, |_, keys, _| {
+            Some((column(keys, 0, 32)?, unit()))
+        }),
+        Members::Addresses => table(reader, rows, at, Collection::Addresses, |_, keys, _| {
+            Some((column(keys, 0, 20)?, unit()))
+        }),
+        Members::KeyedRecords => table(reader, rows, at, Collection::Keyed, |_, keys, vals| {
+            let values = group([
+                column(vals, 0, 32),
+                column(vals, 32, 32),
+                column(vals, 64, 1),
+            ]);
+            Some((column(keys, 0, 32)?, values))
+        }),
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -163,20 +192,20 @@ impl Tracker {
             Self::Fifth => 296,
         }
     }
-    fn layout(self) -> (usize, usize, usize, usize) {
-        // Outer stride, value offset, tag offset in value, inner map offset in value.
+    fn layout(self) -> (Collection, usize, usize) {
+        // Outer collection layout, tag offset in value, inner map offset in value.
         match self {
-            Self::First => (136, 64, 0, 40),
-            Self::Second => (104, 32, 0, 40),
-            Self::Third => (104, 32, 32, 0),
-            Self::Fourth | Self::Fifth => (48, 8, 32, 0),
+            Self::First => (Collection::BridgeTrackerFirstOuter, 0, 40),
+            Self::Second => (Collection::Keyed, 0, 40),
+            Self::Third => (Collection::Keyed, 32, 0),
+            Self::Fourth | Self::Fifth => (Collection::BridgeTrackerFourthOuter, 32, 0),
         }
     }
-    fn outer_keys(self, rows: &[&[u8]]) -> Child {
+    fn outer_keys(self, keys: &[&[u8]]) -> Child {
         match self {
-            Self::First => five_fields(rows, 0),
-            Self::Second | Self::Third => Some(address_and_word(rows, 0)),
-            Self::Fourth | Self::Fifth => column(rows, 0, 8),
+            Self::First => five_fields(keys, 0),
+            Self::Second | Self::Third => Some(address_and_word(keys, 0)),
+            Self::Fourth | Self::Fifth => column(keys, 0, 8),
         }
     }
     fn variant(self, rows: &[&[u8]], at: usize) -> Child {
@@ -207,21 +236,21 @@ impl Tracker {
         Some(group([first, tags.finish()]))
     }
     fn inner(self, reader: &mut Reader<'_>, rows: &[&[u8]], at: usize) -> Child {
-        let (offset, left, right) = match self {
-            Self::First => (32, Members::Hashes, Members::Addresses),
-            Self::Second => (32, Members::KeyedRecords, Members::Records),
-            Self::Third => (32, Members::Hashes, Members::Units),
-            Self::Fourth => (0, Members::KeyedRecords, Members::Records),
-            Self::Fifth => (0, Members::Hashes, Members::Units),
+        let (layout, left, right) = match self {
+            Self::First => (Collection::Digests, Members::Hashes, Members::Addresses),
+            Self::Second => (Collection::Digests, Members::KeyedRecords, Members::Records),
+            Self::Third => (Collection::Digests, Members::Hashes, Members::Units),
+            Self::Fourth => (Collection::Pairs, Members::KeyedRecords, Members::Records),
+            Self::Fifth => (Collection::Pairs, Members::Hashes, Members::Units),
         };
-        table(reader, rows, at, offset + 64, |r, items| {
+        table(reader, rows, at, layout, |r, keys, vals| {
             let key = match self {
-                Self::First | Self::Second => address_and_word(items, 0),
-                Self::Third => column(items, 0, 32)?,
+                Self::First | Self::Second => address_and_word(keys, 0),
+                Self::Third => column(keys, 0, 32)?,
                 Self::Fourth | Self::Fifth => unit(),
             };
-            let a = members(r, items, offset, left)?;
-            let b = members(r, items, offset + 32, right)?;
+            let a = members(r, vals, 0, left)?;
+            let b = members(r, vals, 32, right)?;
             Some((key, group([Some(a), Some(b)])))
         })
     }
@@ -241,13 +270,12 @@ impl Tracker {
         } else {
             ReductionNode::Nested(Vec::new())
         };
-        let (stride, offset, marker, inner) = self.layout();
-        let rows = table(reader, &[field], 24, stride, |r, entries| {
-            let keys = self.outer_keys(entries)?;
-            let values = entries.iter().map(|e| &e[offset..]).collect::<Vec<_>>();
-            let kind = self.variant(&values, marker)?;
-            let records = self.inner(r, &values, inner)?;
-            Some((keys, group([Some(kind), Some(records)])))
+        let (layout, marker, inner) = self.layout();
+        let rows = table(reader, &[field], 24, layout, |r, keys, values| {
+            let k = self.outer_keys(keys)?;
+            let kind = self.variant(values, marker)?;
+            let records = self.inner(r, values, inner)?;
+            Some((k, group([Some(kind), Some(records)])))
         })?;
         Some(group([text.finish(), Some(header), Some(rows)]))
     }
@@ -269,10 +297,16 @@ pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<Reduct
     let b = &image[0xba0..0xd88];
     let mut reader = Reader::new(inputs);
     let first = Tracker::First.read(&mut reader, b)?;
-    let entries = table(&mut reader, &[b], 352, 104, |_, rows| {
-        let values = group([column(rows, 84, 20), column(rows, 64, 8), clocks(rows, 72)]);
-        Some((five_fields(rows, 0)?, values))
-    })?;
+    let entries = table(
+        &mut reader,
+        &[b],
+        352,
+        Collection::BridgeEntries,
+        |_, keys, vals| {
+            let values = group([column(vals, 20, 20), column(vals, 0, 8), clocks(vals, 8)]);
+            Some((five_fields(keys, 0)?, values))
+        },
+    )?;
     let records = reader.records(&b[96..128], 80)?;
     let items = if records.is_empty() {
         None
@@ -283,17 +317,27 @@ pub(super) fn rows(image: &[u8], inputs: &BTreeMap<u64, &[u8]>) -> Option<Reduct
         ]))
     };
     let queue = group([items, Some(word_leaf(records.len() as u64))]);
-    let accounts = table(&mut reader, &[b], 384, 56, |_, rows| {
-        let values = group([
-            Some(optional_clocks(rows, 40)),
-            column(rows, 24, 8),
-            column(rows, 32, 8),
-        ]);
-        Some((column(rows, 0, 20)?, values))
-    })?;
-    let times = table(&mut reader, &[b], 416, 48, |_, rows| {
-        Some((address_and_word(rows, 0), clocks(rows, 32)?))
-    })?;
+    let accounts = table(
+        &mut reader,
+        &[b],
+        384,
+        Collection::SpotOwners,
+        |_, keys, vals| {
+            let values = group([
+                Some(optional_clocks(vals, 16)),
+                column(vals, 0, 8),
+                column(vals, 8, 8),
+            ]);
+            Some((column(keys, 0, 20)?, values))
+        },
+    )?;
+    let times = table(
+        &mut reader,
+        &[b],
+        416,
+        Collection::BridgeTimes,
+        |_, keys, vals| Some((address_and_word(keys, 0), clocks(vals, 0)?)),
+    )?;
     Some(ReductionRow {
         index: 8,
         value: group([
