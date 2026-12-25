@@ -43,10 +43,18 @@ if sha256(BIN.read_bytes()).hexdigest() != want:
     fail("binary digest mismatch")
 
 # 2. Manifest.
+seen = set()
 for line in (HERE / "MANIFEST.sha256").read_text().splitlines():
     digest, name = line.split("  ", 1)
+    if name in seen:
+        fail(f"manifest duplicate entry for {name}")
+    seen.add(name)
     if sha256((HERE / name).read_bytes()).hexdigest() != digest:
         fail(f"manifest mismatch for {name}")
+actual = {p.name for p in HERE.iterdir()
+          if p.is_file() and p.name != "MANIFEST.sha256"}
+if seen != actual:
+    fail(f"manifest file set mismatch: {sorted(seen ^ actual)}")
 
 # 3. Excerpt regeneration (header normalized to the bare binary name,
 # matching export_excerpts.py, so the check is not machine-specific).
