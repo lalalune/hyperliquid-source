@@ -36,6 +36,8 @@ class AssetsTokenDisplayName421b2e0Test(unittest.TestCase):
         self.assertEqual(self.doc["target"]["va_start"], "0x421b2e0")
         self.assertEqual(self.doc["target"]["va_end"], "0x421b42b")
         self.assertEqual(self.doc["target"]["bytes"], 331)
+        self.assertEqual(self.doc["target"]["fde_index"], 75798)
+        self.assertEqual(self.doc["target"]["cie_va"], "0xca6ed8")
         self.assertIsNone(self.doc["target"]["lsda"])
         self.assertFalse(self.doc["relocation_qualified"])
         self.assertFalse(self.doc["registered_in_byte_windows"])
