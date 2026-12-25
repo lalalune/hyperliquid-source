@@ -81,6 +81,11 @@ def read_va(data: bytes, sec: dict, va: int, size: int) -> bytes:
     return data[off:off + size]
 
 
+# The psABI kinds with a 4-byte field: PC32, GOT32, PLT32, GOTPCREL, 32, 32S,
+# TLSGD, TLSLD, DTPOFF32, GOTTPOFF, TPOFF32, GOTPCRELX and REX_GOTPCRELX.
+FOUR_BYTE_KINDS = (2, 3, 4, 9, 10, 11, 19, 20, 21, 22, 23, 41, 42)
+
+
 def parse_obj_funcs(obj_path: Path):
     data = obj_path.read_bytes()
     if len(data) < 64 or data[:4] != b"\x7fELF":
@@ -111,7 +116,7 @@ def parse_obj_funcs(obj_path: Path):
             rows = []
             for j in range(s["size"] // 24):
                 r_off, r_info, r_add = struct.unpack_from("<QQq", data, s["offset"] + j * 24)
-                rows.append({"offset": r_off, "kind": r_info & 0xFFFFFFFF, "addend": r_add, "width": 4})
+                rows.append({"offset": r_off, "kind": r_info & 0xFFFFFFFF, "addend": r_add})
             relas[s["info"]] = rows
     funcs = []
     for _, (nm, stype, shndx, val, sz) in sym_rows.items():
@@ -121,6 +126,9 @@ def parse_obj_funcs(obj_path: Path):
         if not (sec["flags"] & 4):
             continue
         body = data[sec["offset"] + val:sec["offset"] + val + sz]
+        for r in relas.get(shndx, []):
+            if val <= r["offset"] < val + sz and r["kind"] not in FOUR_BYTE_KINDS:
+                raise ValueError(f"{nm}: relocation kind {r['kind']} has no 4-byte field")
         frelas = sorted(
             [
                 {"offset": r["offset"] - val, "kind": r["kind"], "addend": r["addend"], "width": 4}
