@@ -311,14 +311,22 @@ fn settle(
     }
     match isolated {
         Some(asset) => debit_side_fee(ch, user, asset, left, diags)?,
-        None => {
-            ch.touched_users.insert(*user);
-            let account = ch.accounts.entry(*user).or_default();
-            account.cross_balance = add(account.cross_balance, -left, diags);
-        }
+        None => credit_cross(ch, user, -left, diags),
     }
     collect(ch, left);
     Ok(())
+}
+
+/// `0x4477930`: marks the account touched and makes it if it is missing, even for an amount of 0.
+pub fn credit_cross(
+    ch: &mut PerpClearinghouseState,
+    user: &Address,
+    amount: i64,
+    diags: &mut Vec<&'static str>,
+) {
+    ch.touched_users.insert(*user);
+    let account = ch.accounts.entry(*user).or_default();
+    account.cross_balance = add(account.cross_balance, amount, diags);
 }
 
 /// `0x3beb700` without a margin requirement, at the clearinghouse's own prices.
