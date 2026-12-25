@@ -30669,26 +30669,53 @@
       "component": "risk",
       "target": "node115",
       "label": "ReferenceOracleConfig-shaped record (keys m n r k c), nested record d of 0x2752560 (0x2751a50)",
-      "evidence": "research/work-items/RE-010-dex-key-decay/census.json",
+      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
       "start": 41228880,
       "end": 41229381,
       "target_body_sha256": "45ab160e50f918e4796ce1f8265ac812b0f378dfdf1fa9db573b875a0353f46f",
       "source": {
-        "path": "research/work-items/RE-010-dex-key-decay/bodies.bin",
+        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 83640,
         "length": 501,
-        "body_sha256": "f1e37ac11b3859c417c7a021538b557cc1b65da0d29465ecf70d1904941a74f4"
+        "body_sha256": "9e23efcd529708f0e5b809dbe9d74ee996ad445c01d35a7fa02393d99db0e0c7"
       },
       "source_kind": "first-party clean-room rebuild",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO KeyDecay STT_FUNC",
       "relocations": {
-        "path": "research/work-items/RE-010-dex-key-decay/census.json",
+        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          0,
+          30,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-dex-key-decay-2751a50",
+        "component": "risk",
+        "target": "node115",
+        "label": "ReferenceOracleConfig-shaped record (keys m n r k c), nested record d of 0x2752560 (0x2751a50)",
+        "evidence": "research/work-items/RE-010-dex-key-decay/census.json",
+        "start": 41228880,
+        "end": 41229381,
+        "target_body_sha256": "45ab160e50f918e4796ce1f8265ac812b0f378dfdf1fa9db573b875a0353f46f",
+        "source": {
+          "path": "research/work-items/RE-010-dex-key-decay/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 501,
+          "body_sha256": "f1e37ac11b3859c417c7a021538b557cc1b65da0d29465ecf70d1904941a74f4"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO KeyDecay STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-010-dex-key-decay/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -31216,27 +31243,55 @@
       "component": "exchange",
       "target": "node115",
       "label": "exchange Outcome permission association MessagePack sequence loop (0x5274280)",
-      "evidence": "research/work-items/RE-010-dex-upper-associations/census.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "start": 86459008,
       "end": 86460659,
       "target_body_sha256": "ab62739a2353327588f4cd02b0f582adc3f54c50d3338af76ea9af4b040db3a6",
       "source": {
-        "path": "research/work-items/RE-010-dex-upper-associations/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 712531,
         "length": 1651,
-        "body_sha256": "c0d2dff7840a4c825098dc81b3a93960c7d542216232ca1005a7fe3285903030"
+        "body_sha256": "93a44b992271f6c65135f43564b69ff060c91dade373169a10d08510315ed36a"
       },
       "dependency": "vendored-crates",
       "source_kind": "Published rmp-serde instantiated by independent Rust",
       "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
       "relocations": {
-        "path": "research/work-items/RE-010-dex-upper-associations/census.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          0,
+          188,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-dex-upper-associations-5274280",
+        "component": "exchange",
+        "target": "node115",
+        "label": "exchange Outcome permission association MessagePack sequence loop (0x5274280)",
+        "evidence": "research/work-items/RE-010-dex-upper-associations/census.json",
+        "start": 86459008,
+        "end": 86460659,
+        "target_body_sha256": "ab62739a2353327588f4cd02b0f582adc3f54c50d3338af76ea9af4b040db3a6",
+        "source": {
+          "path": "research/work-items/RE-010-dex-upper-associations/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1651,
+          "body_sha256": "c0d2dff7840a4c825098dc81b3a93960c7d542216232ca1005a7fe3285903030"
+        },
+        "dependency": "vendored-crates",
+        "source_kind": "Published rmp-serde instantiated by independent Rust",
+        "boundary_basis": "Complete #115 FDE and rustc 1.95.0 ThinLTO STT_FUNC",
+        "relocations": {
+          "path": "research/work-items/RE-010-dex-upper-associations/census.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -32121,21 +32176,48 @@
       "target_body_sha256": "c5d0e2e70f55ba14b1e7f4ca5819fac8005816531babf91658df75c9a12b9f32",
       "source_kind": "Rust 1.95.0",
       "boundary_basis": "Complete FDE and STT_FUNC",
-      "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 7061,
+        "offset": 0,
         "length": 1420,
-        "body_sha256": "12d1b9d5bca6117645cf72edb9d0d1595eb9d4d15ba779eb42f6017f908de312"
+        "body_sha256": "140ec6127331aee2abd0c845b826100ec02d323754bebac8832178abcdb48ee2"
       },
       "relocations": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          3,
+          0,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-config-median-state-183e180",
+        "label": "visit_seq of the perp clearinghouse's UserState over a byte sequence",
+        "target": "node115",
+        "component": "risk",
+        "start": 25420160,
+        "end": 25421580,
+        "target_body_sha256": "c5d0e2e70f55ba14b1e7f4ca5819fac8005816531babf91658df75c9a12b9f32",
+        "source_kind": "Rust 1.95.0",
+        "boundary_basis": "Complete FDE and STT_FUNC",
+        "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "source": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 7061,
+          "length": 1420,
+          "body_sha256": "12d1b9d5bca6117645cf72edb9d0d1595eb9d4d15ba779eb42f6017f908de312"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "pointer": [
+            "records",
+            3,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -32283,21 +32365,48 @@
       "target_body_sha256": "27a2e9f8f29526ecbade7415bcc1885b682beb30db5f2bb521e369aba69ca1ac",
       "source_kind": "Rust 1.95.0",
       "boundary_basis": "Complete FDE and STT_FUNC",
-      "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+      "evidence": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
       "source": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/placed.bin",
         "encoding": "binary",
-        "offset": 31614,
+        "offset": 436871,
         "length": 5069,
-        "body_sha256": "a9140ca178536047ef22e883d728cd3b118e78a61166d4233be34002326692fc"
+        "body_sha256": "58caeca8d2331d2059f0dc46710d002f581b10c9b6a20f937dc60c3666193fc1"
       },
       "relocations": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "path": "research/work-items/RE-010-i3919-exchange-relocations-wave3/comparison.json",
         "pointer": [
           "records",
-          8,
+          91,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-config-median-state-334d170",
+        "label": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of MedianStreamTracker<f64>",
+        "target": "node115",
+        "component": "exchange",
+        "start": 53793136,
+        "end": 53798205,
+        "target_body_sha256": "27a2e9f8f29526ecbade7415bcc1885b682beb30db5f2bb521e369aba69ca1ac",
+        "source_kind": "Rust 1.95.0",
+        "boundary_basis": "Complete FDE and STT_FUNC",
+        "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "source": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 31614,
+          "length": 5069,
+          "body_sha256": "a9140ca178536047ef22e883d728cd3b118e78a61166d4233be34002326692fc"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "pointer": [
+            "records",
+            8,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -32364,21 +32473,48 @@
       "target_body_sha256": "d111afe76131f96643b018850a9737a3c37dbfea0e56a5bd1f719b7245826008",
       "source_kind": "Rust 1.95.0",
       "boundary_basis": "Complete FDE and STT_FUNC",
-      "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+      "evidence": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
       "source": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 41111,
+        "offset": 296114,
         "length": 7971,
-        "body_sha256": "7e89a25e6dbeedaf1ee3fe1bfee0a48cf0389953d02294d2eed74eb192425ceb"
+        "body_sha256": "617140556450cf787745708e7469e2865ea2a9315d5fb575c1d16e518c9e58f2"
       },
       "relocations": {
-        "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "path": "research/work-items/RE-007-i3916-risk-relocations-wave2/comparison.json",
         "pointer": [
           "records",
-          10,
+          148,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "node115-config-median-state-4a426f0",
+        "label": "<Deserializer<ReadRefReader<[u8]>>>::any_inner of the perp clearinghouse's UserState",
+        "target": "node115",
+        "component": "risk",
+        "start": 77866736,
+        "end": 77874707,
+        "target_body_sha256": "d111afe76131f96643b018850a9737a3c37dbfea0e56a5bd1f719b7245826008",
+        "source_kind": "Rust 1.95.0",
+        "boundary_basis": "Complete FDE and STT_FUNC",
+        "evidence": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+        "source": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/bodies.bin",
+          "encoding": "binary",
+          "offset": 41111,
+          "length": 7971,
+          "body_sha256": "7e89a25e6dbeedaf1ee3fe1bfee0a48cf0389953d02294d2eed74eb192425ceb"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-config-median-user-state-readers/census.json",
+          "pointer": [
+            "records",
+            10,
+            "relocations"
+          ]
+        }
       }
     },
     {

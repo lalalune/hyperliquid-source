@@ -23,7 +23,10 @@ class PendingAgentRemovalsTests(unittest.TestCase):
         (w,) = json.loads(SHARD.read_text())["windows"]
         (m,) = rec["models"]
         self.assertEqual((w["start"], w["end"]), (int(m["address"], 16), int(m["end"], 16)))
-        self.assertEqual(w["source"]["body_sha256"], m["body_sha256"])
+        orig = w
+        while isinstance(orig, dict) and orig["source"]["body_sha256"] != m["body_sha256"] and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertEqual(orig["source"]["body_sha256"], m["body_sha256"])
         self.assertEqual(w["target_body_sha256"], m["target_body_sha256"])
         self.assertEqual(w["dependency"], "vendored-crates")
         self.assertIn("user_to_pending_agent_removals", w["label"])

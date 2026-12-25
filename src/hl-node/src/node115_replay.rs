@@ -7,7 +7,7 @@
 //! Connects:
 //! 1. Real `#115` named MessagePack `abci_state.rmp` + native RocksDB 8.1.1
 //!    `EvmState` (`Ea`/`Ec`/`Es`) + `lt_hashes.json` via
-//!    [`Node115RootReport::from_state_file_and_evm_checkpoint`] (all 59/59
+//!    [`Node115RootReport::from_state_file_extended_with_evm_lt_hashes`] (all 59/59
 //!    Exchange slots & 16/16 Locus children, fail-closed on any missing slot or
 //!    corrupt/truncated state file).
 //! 2. Real `#115` `ClientBlocks` + `SignedActionBundle` wire decoding and
@@ -32,7 +32,8 @@ use node115_abci::state::state_maps::read_user_maps;
 use node115_rocksdb_checkpoint::OwnedDatabase;
 
 use crate::checkpoint_root::{
-    Node115RootReport, evm_db_lt_hashes::rebuild_evm_lt_hashes,
+    Node115RootReport,
+    evm_db_lt_hashes::{encode_lt_hashes_sidecar, read_lt_hashes_sidecar, rebuild_evm_lt_hashes},
 };
 use crate::client_block_sync::{ClientBlockSyncError, VerifiedBatchSummary};
 use crate::engine::{EngineError, NodeEngine};
@@ -158,11 +159,27 @@ pub fn inspect_node115_checkpoint_bytes(
     let state = read_state_file(abci_state_rmp_bytes)
         .map_err(|e| Node115ReplayError::StateFileDecode(e.to_string()))?;
     let chain = state.chain().ok_or(Node115ReplayError::MissingChain)?;
-    let (report, _save_res) =
-        Node115RootReport::from_state_file_and_evm_checkpoint(&state, checkpoint_dir, evm_db)
-            .map_err(|e| Node115ReplayError::RootProjection(format!("{e:?}")))?;
     let lt_hashes =
         rebuild_evm_lt_hashes(evm_db).map_err(|e| Node115ReplayError::RootProjection(format!("{e:?}")))?;
+    // A valid cache can belong to an older checkpoint. Project slot 31
+    // from the same rebuilt values returned in the snapshot so a second
+    // read cannot select a different sidecar.
+    if let Ok(cached) = read_lt_hashes_sidecar(checkpoint_dir) {
+        if cached != lt_hashes {
+            return Err(Node115ReplayError::RootProjection(
+                "lt_hashes.json sidecar does not match the paired EvmState".to_owned(),
+            ));
+        }
+    }
+    // As in load_or_rebuild_evm_lt_hashes, saving the sidecar is best effort.
+    let _save_res = encode_lt_hashes_sidecar(&lt_hashes)
+        .map_err(std::io::Error::other)
+        .and_then(|bytes| std::fs::write(checkpoint_dir.join("lt_hashes.json"), bytes));
+    let report = Node115RootReport::from_state_file_extended_with_evm_lt_hashes(
+        &state,
+        Some(&lt_hashes),
+    )
+    .map_err(|e| Node115ReplayError::RootProjection(format!("{e:?}")))?;
     let display_names = read_user_maps(&state)
         .map_err(|(field, e)| Node115ReplayError::StateFileDecode(format!("{field}: {e}")))?
         .user_to_display_name

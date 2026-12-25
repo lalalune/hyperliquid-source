@@ -1,0 +1,7 @@
+two fresh offline builds agree; the source control differs
+0x57e22a0 741 bytes, 691 raw-equal, 15 fields: drop_in_place of a message to peers with Status inlined, seven variants
+0x2a9e0f0 570 bytes, 441 raw-equal, 36 fields: drop_in_place of an accept future { TcpStream, two connection states, four shared handles }
+0x2a9fca0 570 bytes, 440 raw-equal, 36 fields: drop_in_place of an accept future, second lock type
+0x5a8ec60 430 bytes, 370 raw-equal, 18 fields: Arc::drop_slow of a 0x6f0 B lock record with an optional named handle
+0x5a3ede0 350 bytes, 294 raw-equal, 19 fields: drop_in_place of a channel task { counted receiver, sender, buffer, sleep }
+PASS 5 FDEs, 2661 bytes, 2236 raw-equal, 0 non-relocation differences, 2165 byte flips rejected

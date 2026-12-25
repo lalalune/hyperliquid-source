@@ -127,7 +127,7 @@ def self_test(layout, windows):
     plain = next(s for s, m in made.items() if m['lsda'] is None)
     tables = [s for s, m in made.items() if m['lsda'] is not None]
     table = next((s for s in tables if made[s]['entries']), tables[0])
-    other = next(s for s in made if s != plain)
+    other = next(s for s in made if s != plain and made[s]["fde"] != made[plain]["fde"])
     def flip(blob, at):
         b = bytearray(blob); b[at] ^= 1
         return bytes(b)

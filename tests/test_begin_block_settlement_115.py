@@ -39,6 +39,31 @@ class SettlementTest(unittest.TestCase):
         log = (PKT / "settle.log").read_text()
         self.assertIn("vectors sha256 " + hashlib.sha256(settle.VECTORS.read_bytes()).hexdigest(), log)
 
+    def test_isolated_mode_is_target_written(self):
+        sys.path.insert(0, str(PKT))
+        import settle
+
+        want = {l.split(" ")[0]: l for l in settle.VECTORS.read_text().splitlines()}
+        # A and C were set isolated by the gate 0x447c7d0 before their fills.
+        rows = {a.split(":")[0]: a.split(":", 3)[3] for a in want["isolated"].split(" ")[5].split(",")}
+        for user in ("A", "C"):
+            mode, leverage = rows[settle.g.r.USERS[user].hex()].split("/")[1:3]
+            self.assertEqual(mode, "1")
+        self.assertIn("lev", repr(next(s for s in settle.specs() if s[0] == "isolated")[2]))
+
+    def test_two_dex_rerun(self):
+        sys.path.insert(0, str(PKT))
+        import settle
+
+        image = settle.x.load_image()
+        want = {l.split(" ")[0]: l for l in settle.VECTORS2.read_text().splitlines()}
+        spec = next(s for s in settle.specs_dexes() if s[0] == "two_dexes")
+        head, tail, path, _ = settle.scenario_dexes(image, spec, 2, "fifo")
+        self.assertEqual(head + " => " + tail, want["two_dexes"])
+        self.assertEqual(path["settle"], 2)
+        log = (PKT / "dexes.log").read_text()
+        self.assertIn("dex vectors sha256 " + hashlib.sha256(settle.VECTORS2.read_bytes()).hexdigest(), log)
+
 
 if __name__ == "__main__":
     unittest.main()

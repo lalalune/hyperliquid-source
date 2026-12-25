@@ -1,0 +1,9 @@
+two fresh offline builds agree; the source control differs
+0x5ba41c0 1216 bytes, 1161 raw-equal, 16 fields: Vec<(K, V)>::from_iter over a ring-or-tree map of 20-byte keys and references to 12-byte values
+0x5acb4f0 1509 bytes, 1456 raw-equal, 16 fields: Vec<V>::from_iter over the 72-byte values of a ring-or-tree map with 20-byte keys
+0x5ba1dd0 1122 bytes, 1067 raw-equal, 16 fields: Vec<K>::from_iter over the 20-byte keys of a ring-or-tree map with 8-byte values
+0x5b9ed90 662 bytes, 606 raw-equal, 16 fields: Vec<(u32, Vec<16 B>)>::from_iter over a BTreeMap
+0x5b908b0 662 bytes, 606 raw-equal, 16 fields: Vec<(u32, Vec<16 B>)>::from_iter over a BTreeMap, second copy
+0x5ba5650 783 bytes, 722 raw-equal, 17 fields: Vec<(20 B, 88 B)>::from_iter over a BTreeMap
+0x5b740b0 783 bytes, 722 raw-equal, 17 fields: Vec<(20 B, 88 B)>::from_iter over a BTreeMap, other 88-byte value
+PASS 7 FDEs, 6737 bytes, 6340 raw-equal, 0 non-relocation differences, 6281 byte flips rejected

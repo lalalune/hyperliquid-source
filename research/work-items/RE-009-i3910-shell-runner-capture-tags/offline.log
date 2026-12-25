@@ -1,0 +1,82 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-i3910-shell-runner-capture-tags/check.py
+44 instruction anchors, 5 data records, 7 slots and 2 FDEs match
+controls: 49 one-bit changes and 7 moved slots each reported once
+exit 0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml --test shell_runner_capture --test shell_runner --test file_publication --test restore --test restore_publication
+     Running tests/file_publication.rs (work/target-db/debug/deps/file_publication-3c14f810537bd68c)
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test generated_names_follow_the_native_display_shape ... ok
+test created_directories_use_mode_0777_under_the_umask ... ok
+test blocked_runner_parent_preserves_old_height_and_staged_decimal ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/restore.rs (work/target-db/debug/deps/restore-715d53ec7c93f2ea)
+test copy_status_tests_the_entire_wait_word ... ok
+test copy_runner_failures_reach_the_parent_before_publication ... ok
+test live_preflight_orders_home_before_source_in_both_modes ... ok
+test both_directory_failures_stop_before_publication ... ok
+test replay_distinguishes_fatal_copy_sites_from_ignored_publication_errors ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... ok
+test zero_mode_height_publication_reports_temp_failure_without_a_move ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test checkpoint_publication_hands_off_the_marker_before_hashes_and_height ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/restore_publication.rs (work/target-db/debug/deps/restore_publication-d58e8a48b5a7e299)
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/shell_runner.rs (work/target-db/debug/deps/shell_runner-7c34b7baf1aa0e46)
+test discard_wrapping_follows_the_three_branches ... ok
+test blank_words_are_dropped_before_the_join ... ok
+test foreign_spellings_are_refused ... ok
+test unquoted_words_join_with_one_space ... ok
+test words_shlex_would_quote_are_quoted ... ok
+test a_failing_shell_move_names_the_wrapped_command ... ok
+test a_successful_shell_move_publishes_the_file ... ok
+test quoted_words_run_through_the_shell ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/shell_runner_capture.rs (work/target-db/debug/deps/shell_runner_capture-380f2f1b44d2fd9f)
+test redirection_and_parenthesis_checks_precede_the_tag ... ok
+test template_names_the_output_twice_unquoted ... ok
+test output_parent_failure_is_returned_before_any_command ... ok
+test discard_tag_prepares_but_never_writes_the_output ... ok
+test failure_keeps_stdout_and_stderr_in_the_output ... ok
+test success_removes_the_output ... ok
+test only_tag_two_forces_build_mode_before_the_spawn ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 0
+$ # negative control: drop the && rm suffix (sed 's/ 2>&1 \&\& rm {output}"))/ 2>\&1"))/' src/node115-db/src/db_home/publish.rs)
+template_names_the_output_twice_unquoted --- FAILED
+failure_keeps_stdout_and_stderr_in_the_output --- FAILED
+success_removes_the_output --- FAILED
+only_tag_two_forces_build_mode_before_the_spawn --- FAILED
+test result: FAILED. 3 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 101
+$ # negative control: force build_mode for tag 1 too (sed 's/if tag == OutputTag::CaptureForcingBuildMode {/if tag != OutputTag::Discard {/' src/node115-db/src/db_home/publish.rs)
+only_tag_two_forces_build_mode_before_the_spawn --- FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 101
+$ # negative control: shell-quote the output path (sed 's|Ok(format!("({text}) > {output} 2>\&1 \&\& rm {output}"))|Ok(format!("({text}) > '{output}' 2>\&1 \&\& rm '{output}'"))|' src/node115-db/src/db_home/publish.rs)
+template_names_the_output_twice_unquoted --- FAILED
+failure_keeps_stdout_and_stderr_in_the_output --- FAILED
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit 101
