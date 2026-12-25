@@ -1,21 +1,24 @@
-# Copies of the participant rows of a fill (0x50a8630, 0x50a8b10)
+# Copies of the participant rows of a fill (0x50a8630, 0x50a8b10, 0x296cfa0, 0x296d3c0, 0x3876d40)
 
-- Component: action-wire; dependencies: none. Issues: #3912 #3929.
+- Component: action-wire, exchange, risk; dependencies: none. Issues: #3912 #3919 #3916 #3929.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
-- Base: `origin/main` `eb14db107f`.
+- Base: `origin/main` `aa428ed327`.
 - Claim status: observation for bytes, unwind data, constants and call destinations; inference for type names, which come from the harness.
 - Static comparison only. Nothing from the node and no harness is run. No gate is requested.
 
-**Result.** 2 complete functions of the node (2,518 bytes, 2,438 equal without masking) equal functions that rustc 1.95.0 emits for the harness in this packet. Its source is independent code; type and function names in it are descriptive. Codegen-unit counts are build devices, not claims about the node.
+**Result.** 5 complete functions of the node (5,880 bytes, 5,696 equal without masking) equal functions that rustc 1.95.0 emits for the harness in this packet. Its source is independent code; type and function names in it are descriptive. Codegen-unit counts are build devices, not claims about the node.
 
 | Node function | Bytes | Build | Compiled function |
 | --- | ---: | --- | --- |
+| `0x296cfa0` | 1,054 | main-u4-u3 | `spot participant row clone: <core::iter::adapters::map::Map<core::iter::adapters::cloned::Cloned<core::slice::iter::Iter<order_row_pairs::rows::Order<` |
+| `0x296d3c0` | 1,022 | main-u4-u3 | `perpetual participant row clone: <core::iter::adapters::map::Map<core::iter::adapters::cloned::Cloned<core::slice::iter::Iter<order_row_pairs::rows::O` |
+| `0x3876d40` | 1,286 | main-u4-u2 | `spot participant row clone: <core::iter::adapters::map::Map<core::iter::adapters::cloned::Cloned<core::slice::iter::Iter<order_row_pairs::rows::Order<` |
 | `0x50a8630` | 1,239 | main-u4 | `perpetual participant row clone: <core::iter::adapters::cloned::Cloned<core::slice::iter::Iter<order_row_pairs::rows::Order<core::option::Option<order` |
 | `0x50a8b10` | 1,279 | main-u4 | `spot participant row clone: <core::iter::adapters::cloned::Cloned<core::slice::iter::Iter<order_row_pairs::rows::Order<core::option::Option<order_row_` |
 
-Builds: `main-u4` is `harness/Cargo.toml`, 4 units.
+Builds: `main-u4` is `harness/Cargo.toml`, 4 units; `main-u4-u3` is `harness/Cargo.toml`, 3 units; `main-u4-u2` is `harness/Cargo.toml`, 2 units.
 
-What the node code shows. Both functions take a slice cursor, step it by one row without an end check and write a deep copy of the row. That is `Cloned<slice::Iter<Row>>::next_unchecked`, which the standard library uses when an array `[Row; 2]` is cloned; each caller calls it twice in a row (for example 0x593a7a0 at 0x593acad and 0x593ad2d). The rows have 288 bytes (0x50a8630) and 296 bytes (0x50a8b10). The two types differ only in the first optional field: a tag and one number, or a tag and a 16-byte pair.
+What the node code shows. The functions take a slice cursor, step it by one row without an end check and write a deep copy of the row. That is `Cloned<slice::Iter<Row>>::next_unchecked`, which the standard library uses when an array `[Row; 2]` is cloned; each caller calls it twice in a row (for example 0x593a7a0 at 0x593acad and 0x593ad2d). The rows have 288 bytes (0x50a8630, 0x296d3c0) and 296 bytes (0x50a8b10, 0x296cfa0, 0x3876d40). The five functions are the same source, built at different unit counts: 4 for 0x50a8630 and 0x50a8b10, 3 for 0x296cfa0 and 0x296d3c0, 2 for 0x3876d40. In the 3-unit build the vector copies have no overflow test on the byte length. The two types differ only in the first optional field: a tag and one number, or a tag and a 16-byte pair.
 
 Fields of the 288-byte row, in declaration order as the order of the stores shows it (the 296-byte row has every offset after the first field 8 higher):
 
@@ -36,9 +39,9 @@ What decides the body: the field order of the two records with a vector (in one 
 
 An earlier packet (RE-005-i3912-asset-neighbors) described both functions as copies of the participants of perpetual and spot fills and had bodies of another length.
 
-Owner: action-wire rests on the function inventory only. The callers are order book and exchange code (0x593a7a0, 0x593b2f0, 0x5b02270); no string or panic location in the two functions names a source file.
+Owner. 0x3876d40: risk; its only caller 0x3c0c8b0 has the panic location l1/src/spot_clearinghouse/cl_trait.rs. 0x50a8630 and 0x50a8b10: action-wire, 0x296cfa0 and 0x296d3c0: exchange (RE-010-i3919-exchange-side-clone describes them as part of the flush of an exchange); both rest on the function inventory and that packet only. No string or panic location in the functions names a source file, and other callers are order book, risk and exchange code.
 
-Build device: unit count (4; also equal at 8 and 16).
+Build device: the unit counts named above.
 
 ## What is compared
 

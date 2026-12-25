@@ -67,11 +67,19 @@ def sections(node):
         vals = struct.unpack_from("<IIQQQQIIQQ", node, off)
         hdrs.append(vals)
     strtab = hdrs[e_shstrndx]
+    str_off, str_size = strtab[4], strtab[5]
+    str_end = str_off + str_size
+    if str_off > len(node) or str_end > len(node):
+        raise ValueError(".shstrtab escapes ELF image")
     out = {}
     for vals in hdrs:
         name_off = vals[0]
-        end = node.index(b"\x00", strtab[4] + name_off)
-        name = node[strtab[4] + name_off:end].decode()
+        if name_off >= str_size:
+            raise ValueError(f"section name offset {name_off} outside .shstrtab")
+        end = node.find(b"\x00", str_off + name_off, str_end)
+        if end < 0:
+            raise ValueError("unterminated section name in .shstrtab")
+        name = node[str_off + name_off:end].decode()
         out[name] = vals
     return out
 
