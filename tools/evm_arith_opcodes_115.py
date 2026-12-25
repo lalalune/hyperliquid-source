@@ -53,12 +53,12 @@ SAVED_REGS = (3, 12, 13, 14, 15, 5)
 # ---------------------------------------------------------------- decoder / evaluator extensions
 SWAP = {0x0faf: 0x0fb7, 0x0feb: 0x0fef, 0x0fbd: 0x0fb7, 0x0fad: 0x0fa5, 0x0fac: 0x0f70, 0x0fa4: 0x0f70,
         0x0f50: 0x0fd7, 0x0fba: 0x0fc6, 0x30: 0x38, 0x04: 0x0c, 0x0f6c: 0x0f60,
-        0x0f56: 0x0f57, 0x0f54: 0x0f57, 0x0f55: 0x0f57}
+        0x0f56: 0x0f57, 0x0f54: 0x0f57, 0x0f55: 0x0f57, 0x0ff9: 0x0ffb, 0x0ffa: 0x0ffb}
 _base_decode = base.decode
 
 
 def decode(code, va):
-    """The base decoder plus imul, por, bsr/lzcnt, shrd, movmskps, bt, neg r/m8, xor r/m8, add al."""
+    """The base decoder plus imul, por, psubw/psubd, bsr/lzcnt, shrd, movmskps, bt, neg r/m8, xor r/m8, add al."""
     p = 0
     while code[p] in (0x66, 0x2e, 0xf3, 0xf2, 0x64, 0xf0):
         p += 1
@@ -73,7 +73,7 @@ def decode(code, va):
         form["reg"] |= 3
         return form
     real = code[q] if code[q] in (0x30, 0x04) else (0x0f00 | code[q + 1] if code[q] == 0x0f else None)
-    if real in (0x0f50, 0x0feb, 0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28,
+    if real in (0x0f50, 0x0feb, 0x0ff9, 0x0ffa, 0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28,
                 0x0f29, 0x0f6c, 0x0fef):
         # F2 or F3 is the mandatory prefix even with a 66 after it:
         # movmskps (none) / movmskpd (66) reject F2/F3, and por is
@@ -88,6 +88,8 @@ def decode(code, va):
             fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
         if real == 0x0feb and mandatory != 0x66:
             fail(f"por without 66 mandatory prefix at {va:#x}")
+        if real in (0x0ff9, 0x0ffa) and mandatory != 0x66:
+            fail(f"psubw/psubd without 66 mandatory prefix at {va:#x}")
         if real in (0x0f54, 0x0f55, 0x0f56, 0x0f57, 0x0f28, 0x0f29) \
                 and mandatory in (0xf2, 0xf3):
             fail(f"sse logical/movaps with F2/F3 mandatory prefix at {va:#x}")
@@ -172,6 +174,14 @@ class XMachine(base.TraceMachine):
             self.xmm[f["reg"]] = (self.xmm[f["reg"]] & M64) | (src & M64) << 64
         elif op == 0x0feb:
             self.xmm[f["reg"]] |= self.xmm_operand(f, va)
+        elif op in (0x0ff9, 0x0ffa):  # psubw / psubd: wrapping lane subtract
+            src = self.xmm_operand(f, va)
+            dst = self.xmm[f["reg"]]
+            width = 16 if op == 0x0ff9 else 32
+            lane = (1 << width) - 1
+            self.xmm[f["reg"]] = sum(
+                (((dst >> (width * i)) & lane) - ((src >> (width * i)) & lane) & lane)
+                << (width * i) for i in range(128 // width))
         elif op in (0x0f57, 0x0f28) and f["rm"][0] == "m":
             # xorps/xorpd and movaps/movapd fault on a misaligned
             # m128; the base evaluator loads it unaligned.
