@@ -1,0 +1,27 @@
+# 2026-12-25T07:37:53Z base b8ce1227b01, Linux x86-64, python 3.12.3
+# input: committed records.tsv and lsda.bin of the INPUTS packets; no build
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/register.py  # import run 1, from scratch
+b23f015b5fd8c8cecec9d039e1ce3956e77ec06c1cdc789635dfb4a32bfb5c7b  research/data-windows/elf-layout-data-w11-lsda.json
+2814b0daa0ad63f0bb07990400a42230bc7f06086276f24cc5f3c0a8de835128  research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/lsda.bin
+c66672cef65c33320bb71d7cbbc332918459c0e061cf5d2d34bda606efc2c2c6  research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/records.tsv
+de2ac3046141ebd6e99a2e8b9ad2b269a16f2a3021c0eb072c6fadca3049fc5c  research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/register.py  # import run 2, from scratch
+b23f015b5fd8c8cecec9d039e1ce3956e77ec06c1cdc789635dfb4a32bfb5c7b  research/data-windows/elf-layout-data-w11-lsda.json
+2814b0daa0ad63f0bb07990400a42230bc7f06086276f24cc5f3c0a8de835128  research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/lsda.bin
+c66672cef65c33320bb71d7cbbc332918459c0e061cf5d2d34bda606efc2c2c6  research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/records.tsv
+de2ac3046141ebd6e99a2e8b9ad2b269a16f2a3021c0eb072c6fadca3049fc5c  research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/summary.json
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/register.py --check
+135 committed tables verified against the node; files, shard and pins reproduce
+$ python3 research/work-items/RE-002-i11364-elf-layout-data-w11-lsda-catchup/register.py --self-test
+rejected: flipped byte: table differs from the node
+rejected: type entry bound to another DW.ref slot: filled fields do not reproduce the source bytes
+rejected: table placed 4 bytes later: table is not at the node FDE LSDA address
+rejected: function .text window gone: function no longer registered with this extent
+rejected: function .text window one byte longer: function no longer registered with this extent
+self-test passed: 5 corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+exit 0
+$ python3 -m unittest tests.test_elf_layout_data_w11_lsda_catchup
+Ran 2 tests in 9.327s
+
+OK

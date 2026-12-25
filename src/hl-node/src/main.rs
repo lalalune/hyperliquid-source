@@ -144,16 +144,42 @@ fn main() -> ExitCode {
                         .expect("required abci-state-fln");
                     if Path::new(path).is_file() {
                         // A #115 state file rather than a local data directory.
-                        match hl_node::abci_state_file::frame(Path::new(path)) {
-                            Ok(line) => {
-                                println!("hl-node {} check-reachability: {line}", hl_node::cli::VERSION);
+                        use hl_node::abci_state_file::ReachabilityReport;
+                        return match hl_node::abci_state_file::check_reachability(Path::new(path)) {
+                            Ok(ReachabilityReport::Complete {
+                                chain,
+                                height,
+                                round,
+                                abci_root_hex,
+                                evm_source,
+                                ..
+                            }) => {
+                                println!(
+                                    "hl-node {} check-reachability ok: chain={chain} height={height} round={round} extended_inputs=59/59 locus_inputs=16/16 evm_lt_hashes={} abci_root={abci_root_hex}",
+                                    hl_node::cli::VERSION,
+                                    evm_source.as_str(),
+                                );
+                                ExitCode::SUCCESS
+                            }
+                            Ok(ReachabilityReport::MissingEvmLtHashes { summary, .. }) => {
+                                println!("hl-node {} check-reachability: {summary}", hl_node::cli::VERSION);
+                                eprintln!(
+                                    "error: check-reachability: slot 31 (hyper_evm) requires paired lt_hashes.json or EvmState RocksDB; reachability was not checked"
+                                );
+                                ExitCode::from(4)
+                            }
+                            Ok(ReachabilityReport::Incomplete { summary }) => {
+                                println!("hl-node {} check-reachability: {summary}", hl_node::cli::VERSION);
                                 eprintln!(
                                     "error: check-reachability: the #115 Exchange value codecs are not reconstructed; reachability was not checked"
                                 );
+                                ExitCode::from(4)
                             }
-                            Err(err) => eprintln!("error: check-reachability failed: {err}"),
-                        }
-                        return ExitCode::from(4);
+                            Err(err) => {
+                                eprintln!("error: check-reachability failed: {err}");
+                                ExitCode::from(4)
+                            }
+                        };
                     }
                     if !Path::new(path).is_dir() {
                         // inspect() builds a genesis engine when no checkpoint
@@ -187,10 +213,32 @@ fn main() -> ExitCode {
                 Subcommand::TranslateAbciState => {
                     let in_fln = cmd.values.get("in-fln").expect("required in-fln");
                     let out_fln = cmd.values.get("out-fln").expect("required out-fln");
+                    if Path::new(in_fln).is_file() {
+                        // Complete canonical #115 `.rmp` state file translation;
+                        // invalid/incomplete/non-rmp files fail closed without writing output.
+                        return match hl_node::abci_state_file::translate(Path::new(in_fln)) {
+                            Ok((meta, summary)) => {
+                                if let Err(err) = std::fs::write(out_fln, summary) {
+                                    eprintln!("error: failed writing {out_fln}: {err}");
+                                    return ExitCode::from(4);
+                                }
+                                println!(
+                                    "hl-node {} translate-abci-state ok: chain={} height={} out={out_fln}",
+                                    hl_node::cli::VERSION,
+                                    meta.chain,
+                                    meta.height,
+                                );
+                                ExitCode::SUCCESS
+                            }
+                            Err(err) => {
+                                eprintln!("error: translate-abci-state failed: {err}");
+                                ExitCode::from(4)
+                            }
+                        };
+                    }
                     if !Path::new(in_fln).is_dir() {
-                        // A missing path or a state file is not a local data
-                        // directory; inspect() would silently substitute a
-                        // genesis engine and write its summary instead.
+                        // A missing path is not a local data directory;
+                        // inspect() would silently substitute a genesis engine.
                         eprintln!(
                             "error: translate-abci-state failed: {in_fln}: not a local data directory"
                         );

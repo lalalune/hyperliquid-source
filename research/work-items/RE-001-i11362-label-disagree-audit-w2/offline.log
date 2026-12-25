@@ -1,0 +1,115 @@
+=== audit_labels.py --check ===
+{
+  "packet_id": "RE-001-i11362-label-disagree-audit-w2",
+  "issue": "#11362",
+  "slice": "Slice 2 (label and component disagree binary audit)",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_commit": "345ae89ae5a2094778a60e9e8865b0023cb741dd",
+  "total_windows": 286,
+  "total_bytes": 164071,
+  "by_verdict": {
+    "confirmed-type-owner": 69,
+    "keep-component": 8,
+    "keep-fix-label": 6,
+    "keep-no-binary-type-proof": 189,
+    "keep-review-pending": 9,
+    "move-fix-label": 4,
+    "retag-drop-glue": 1
+  },
+  "by_audit_rule": {
+    "ambiguous-struct-name": 6,
+    "callee-variant-table-confirmed": 20,
+    "confirmed-unsettled-review": 6,
+    "derived-ord-eq-no-literals": 53,
+    "field-literals-confirmed-review": 3,
+    "mislabel-callee-variant-table": 10,
+    "no-binary-type-evidence": 136,
+    "prose-caller-file-and-drop": 1,
+    "prose-caller-file-false-positive": 2,
+    "rodata-field-literals": 49
+  },
+  "mislabeled_windows": [
+    {
+      "start_va": "0x241c5b0",
+      "window_id": "node115-alt-action-deserialize-241c5b0",
+      "label_type": "SignatureTrackerName",
+      "verdict": "keep-fix-label",
+      "recommended_owner": "component:action-wire",
+      "evidence": "MISLABEL: labelled SignatureTrackerName but binary decodes GovCategory (hop-2 callee 0x23c2ed0 relro table 0x642f1a0 ['accelerated', 'constitutional', 'ecosystem', 'electoral', 'e'])"
+    },
+    {
+      "start_va": "0x241ddb0",
+      "window_id": "node115-alt-action-deserialize-241ddb0",
+      "label_type": "MarginMode",
+      "verdict": "keep-fix-label",
+      "recommended_owner": "component:action-wire",
+      "evidence": "MISLABEL: labelled MarginMode but binary decodes GovVoteOption (hop-1 callee 0x1debd70 relro table 0x642f0c0 ['yes', 'no', 'abstain', 'variant index 0 <= i < 3', 'signatureChainId'])"
+    },
+    {
+      "start_va": "0x269baf0",
+      "window_id": "node115-alt-action-deserialize-269baf0",
+      "label_type": "SignatureTrackerName",
+      "verdict": "move-fix-label",
+      "recommended_owner": "component:exchange",
+      "evidence": "MISLABEL: labelled SignatureTrackerName but binary decodes BoleOperation (hop-2 callee 0x2691150 relro table 0x6437378 ['borrow', 'supply', 'repay', 'withdraw', 'a valid hex string'])"
+    },
+    {
+      "start_va": "0x3bd70a0",
+      "window_id": "node115-alt-action-deserialize-3bd70a0",
+      "label_type": "Chain",
+      "verdict": "keep-fix-label",
+      "recommended_owner": "component:action-wire",
+      "evidence": "MISLABEL: labelled Chain but binary decodes GovCategory (hop-2 callee 0x3bd7710 relro table 0x6476010 ['accelerated', 'constitutional', 'ecosystem', 'electoral', 'variant index 0 <= i < 4'])"
+    },
+    {
+      "start_va": "0x3c31740",
+      "window_id": "node115-alt-action-deserialize-3c31740",
+      "label_type": "SignatureTrackerName",
+      "verdict": "keep-fix-label",
+      "recommended_owner": "component:action-wire",
+      "evidence": "MISLABEL: labelled SignatureTrackerName but binary decodes GovCategory (hop-2 callee 0x3bd7ba0 relro table 0x6476010 ['accelerated', 'constitutional', 'ecosystem', 'electoral', 'variant index 0 <= i < 4'])"
+    },
+    {
+      "start_va": "0x3c33150",
+      "window_id": "node115-alt-action-deserialize-3c33150",
+      "label_type": "MarginMode",
+      "verdict": "keep-fix-label",
+      "recommended_owner": "component:action-wire",
+      "evidence": "MISLABEL: labelled MarginMode but binary decodes GovVoteOption (hop-1 callee 0x3f7df40 relro table 0x6475fe0 ['yes', 'no', 'abstain', 'accelerated', 'constitutional'])"
+    },
+    {
+      "start_va": "0x3d43700",
+      "window_id": "node115-alt-action-deserialize-3d43700",
+      "label_type": "Chain",
+      "verdict": "move-fix-label",
+      "recommended_owner": "component:exchange",
+      "evidence": "MISLABEL: labelled Chain but binary decodes BoleOperation (hop-2 callee 0x3d43f10 relro table 0x6479b90 ['borrow', 'supply', 'repay', 'withdraw', 'variant index 0 <= i < 4'])"
+    },
+    {
+      "start_va": "0x3d43ae0",
+      "window_id": "node115-alt-action-deserialize-3d43ae0",
+      "label_type": "Chain",
+      "verdict": "move-fix-label",
+      "recommended_owner": "component:exchange",
+      "evidence": "MISLABEL: labelled Chain but binary decodes BoleOperation (hop-2 callee 0x3d43d70 relro table 0x6479b90 ['borrow', 'supply', 'repay', 'withdraw', 'variant index 0 <= i < 4'])"
+    },
+    {
+      "start_va": "0x4d69e90",
+      "window_id": "node115-alt-action-deserialize-4d69e90",
+      "label_type": "Chain",
+      "verdict": "keep-fix-label",
+      "recommended_owner": "component:action-wire",
+      "evidence": "MISLABEL: labelled Chain but binary decodes GovCategory (hop-2 callee 0x4d6a120 relro table 0x649c1e8 ['accelerated', 'constitutional', 'ecosystem', 'electoral', 'variant index 0 <= i < 4'])"
+    },
+    {
+      "start_va": "0x57c2e00",
+      "window_id": "node115-alt-action-deserialize-57c2e00",
+      "label_type": "Chain",
+      "verdict": "move-fix-label",
+      "recommended_owner": "component:exchange",
+      "evidence": "MISLABEL: labelled Chain but binary decodes BoleOperation (hop-2 callee 0x57c35c0 relro table 0x64b0958 ['borrow', 'supply', 'repay', 'withdraw', 'hyperliquid_index'])"
+    }
+  ]
+}
+=== audit_labels.py --self-test ===
+SELF_TEST_OK: 1 positive + 4/4 negative controls passed

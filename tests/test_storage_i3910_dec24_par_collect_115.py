@@ -24,7 +24,10 @@ class StorageParCollectTests(unittest.TestCase):
                          [(0x231E880, 0x231EB8B), (0x231EB90, 0x231EF21), (0x231EF30, 0x231F23B)])
         for w, r in zip(windows, rec["records"]):
             self.assertEqual(w["dependency"], "vendored-crates")
-            self.assertEqual(w["source"]["body_sha256"], r["source_body_sha256"])
+            orig = w
+            while isinstance(orig, dict) and orig["source"]["body_sha256"] != r["source_body_sha256"] and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+            self.assertEqual(orig["source"]["body_sha256"], r["source_body_sha256"])
 
     @unittest.skipUnless(TARGET.exists(), "target binary not present")
     def test_self_test(self):

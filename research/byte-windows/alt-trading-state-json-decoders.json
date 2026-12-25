@@ -25150,22 +25150,49 @@
       "end": 67261160,
       "target_body_sha256": "07a3b4bc04d4a554b1d47d325ad85a222b7886072b7bdc41ce84a54055c80ad8",
       "source": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/placed.bin",
         "encoding": "binary",
-        "offset": 516053,
+        "offset": 107825,
         "length": 4248,
-        "body_sha256": "2d469cef95e287e461467b1e249d5796be5d7a9bd6a790810c0fbfb813f047ff"
+        "body_sha256": "fa5a266991464a9936baade02c0a701149a74c813b269304966e93930fc59f22"
       },
       "source_kind": "sysroot and published-crate rebuild",
       "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
-      "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+      "evidence": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
       "relocations": {
-        "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "path": "research/work-items/RE-010-i3914-l1-shared-relocations-wave2/comparison.json",
         "pointer": [
-          "windows",
-          755,
+          "records",
+          61,
           "relocations"
         ]
+      },
+      "prior_candidate": {
+        "id": "alt-trading-json-4024250",
+        "label": "<&mut serde_json::de::Deserializer<R> as serde_core::de::Deserializer>::deserialize_struct::h8a805d75ad043afa (0x4024250)",
+        "component": "l1-shared",
+        "target": "node115",
+        "start": 67256912,
+        "end": 67261160,
+        "target_body_sha256": "07a3b4bc04d4a554b1d47d325ad85a222b7886072b7bdc41ce84a54055c80ad8",
+        "source": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/bodies.bin",
+          "encoding": "binary",
+          "offset": 516053,
+          "length": 4248,
+          "body_sha256": "2d469cef95e287e461467b1e249d5796be5d7a9bd6a790810c0fbfb813f047ff"
+        },
+        "source_kind": "sysroot and published-crate rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length",
+        "evidence": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+        "relocations": {
+          "path": "research/work-items/RE-010-alt-trading-state-json-decoders/census.json",
+          "pointer": [
+            "windows",
+            755,
+            "relocations"
+          ]
+        }
       }
     },
     {

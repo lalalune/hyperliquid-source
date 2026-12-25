@@ -1,0 +1,80 @@
+=== resolve_upper.py --check ===
+{
+  "packet_id": "RE-001-i11362-upper-va-owners-w2",
+  "issue": "#11362",
+  "slice": "Slice 2 (upper-VA >= 0x4000000)",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_commit": "345ae89ae5a2094778a60e9e8865b0023cb741dd",
+  "upper_floor_va": "0x4000000",
+  "upper_registered_unknowns": {
+    "total": 135,
+    "bytes": 31387,
+    "by_class": {
+      "lead": 10,
+      "proved": 125
+    },
+    "by_rule": {
+      "copy-provenance": 53,
+      "dependency-identity": 38,
+      "derived-visitor-type": 10,
+      "label-crate-evidence": 24,
+      "label-serde-generic": 3,
+      "packet-symbol": 7
+    }
+  },
+  "upper_open_double_claims": {
+    "total": 43,
+    "bytes": 205276,
+    "by_class": {
+      "lead": 26,
+      "proved": 17
+    },
+    "by_rule": {
+      "alloy-evm-location": 1,
+      "got-and-callee-consensus": 1,
+      "got-and-callees-staking": 1,
+      "got-slot-callers": 4,
+      "inlined-end-block-location": 2,
+      "lock-wrapper-closure": 1,
+      "masked-twin-cross-band": 1,
+      "reconciled-callers-first-party": 2,
+      "reconciled-inlined-location": 12,
+      "registered-dependency": 1,
+      "registered-window": 14,
+      "rodata-hvs-rmp": 1,
+      "sole-caller-action-dispatch": 1,
+      "sole-caller-and-twin-context": 1
+    },
+    "unique_owner_assigned": 43
+  },
+  "upper_unregistered_unknowns": {
+    "total": 106,
+    "bytes": 199878,
+    "by_class": {
+      "lead": 38,
+      "proved": 22,
+      "unknown": 46
+    },
+    "by_rule": {
+      "got-and-callee-consensus": 1,
+      "got-and-callees-staking": 1,
+      "got-outcome-deploy-callers": 6,
+      "got-slot-callers": 14,
+      "got-slot-dominant-fp": 2,
+      "masked-twin-cross-band": 10,
+      "propagated-caller": 7,
+      "revm-workspace-locations": 5,
+      "rmp-callees-generic": 2,
+      "rodata-header-field": 1,
+      "rodata-header-fields": 1,
+      "rodata-literal": 4,
+      "rodata-outcome-template": 4,
+      "statically-indeterminate": 46,
+      "workspace-inlined-dep": 2
+    },
+    "resolved_with_owner": 60,
+    "statically_indeterminate_with_reason": 46
+  }
+}
+=== resolve_upper.py --self-test ===
+SELF_TEST_OK: 1 positive + 5/5 negative controls passed

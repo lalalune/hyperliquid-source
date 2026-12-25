@@ -328,3 +328,28 @@ states what a matched image must set, not that any image has matched.
 Next question: for one bounded function that this release's provenance record
 already binds, does a rebuild at the plan's settings reproduce its bytes, and
 which of the four unresolved inputs changes the result first?
+
+### Extended rustc `-C` codegen flags, LLD `--icf=safe`, and integrated `hl-node` link layout
+
+The [extended codegen pairs](../RE-002-i11391-extended-codegen-pairs/README.md) test
+four untested rustc `-C` codegen flags and independently confirm four additional LLVM
+optimizer knobs across two identical 11-variant build sets of the requests probe:
+`-C code-model=small` is byte-identical to base while `medium` loses 178/229 records,
+21,371 FDEs and emits 2,134 non-small-relocation functions (inferring `profile.code_model = small`);
+`-C no-vectorize-slp` loses 37/229 records and 504 FDEs (0 gained) and
+`-C no-vectorize-loops` loses 8 FDEs (0 gained, inferring default loop/SLP vectorization);
+`-C symbol-mangling-version=v0` reproduces the same 229/250 records and 28,993 vs 28,990
+whole-image FDEs, leaving `profile.symbol_mangling_version` unknowable in stripped `#115`.
+
+The [ICF-safe and section-alignment packet](../RE-002-i11391-icf-safe-and-align-provenance/README.md)
+(extending [RE-002-node115-i11391-b](../RE-002-node115-i11391-b/README.md)) shows that
+default `rustc 1.95.0` and Ubuntu `GCC 13.3.0` emit zero `.llvm_addrsig` sections, so
+`rust-lld 22.1.2 --icf=safe` without `-addrsig` is byte-identical to `--icf=none`; enabling
+`-C llvm-args=-addrsig` causes `--icf=safe` to collapse direct-call-only duplicates, which
+is excluded by `#115`'s preserved non-address-taken Rust duplicate FDE families (`link.icf`).
+Together with [RE-002-node115-i11391-a](../RE-002-node115-i11391-a/README.md) (startup arrays)
+and [RE-002-i11391-hl-node-link-layout](../RE-002-i11391-hl-node-link-layout/README.md)
+(integrated `hl-node` matching 19/22 `link_compare` fields, 12/12 TLS-aware segments,
+7/7 `DT_NEEDED`, `.gcc_except_table`-before-`.rodata`, `.shstrtab` and 4/4 `.comment` stamps),
+the remaining alignment differences (`.text` 256, `.rodata` 128, `.bss` 64) are traced to
+input-section alignments (`sha3-asm` `.align 256`, `#[repr(align(128))]`, jemalloc `CACHELINE=64`).
