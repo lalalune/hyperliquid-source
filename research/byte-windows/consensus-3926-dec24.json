@@ -21,7 +21,9 @@
     "research/work-items/RE-008-node115-c3926-peer-supervisor/records.json": "6bced75ed7c2273a310669bbe5898e3ba2d477d55fbc224fb4720c9ccd0cd90f",
     "research/work-items/RE-008-node115-c3926-peer-supervisor/rebuilt.hex": "742d169c1806933d3999af3c543354fb0a6d3e9c7694223c183f897edeb1dfdb",
     "research/work-items/RE-008-node115-c3926-expiry-entry/records.json": "2dddff96cd8cd4d9448aa69e83036d4aff2bef5b55b630178af8dbcc4c2ea3ec",
-    "research/work-items/RE-008-node115-c3926-expiry-entry/rebuilt.hex": "9e7063b07590135e5bc5050401d9a0034539366658551bc4a258d5841193afb4"
+    "research/work-items/RE-008-node115-c3926-expiry-entry/rebuilt.hex": "9e7063b07590135e5bc5050401d9a0034539366658551bc4a258d5841193afb4",
+    "research/work-items/RE-008-node115-c3926-try-vote/records.json": "4cd190842aff2a4dd7883e04966a4e43d5e1eccc84bea35f89095d35072b2be0",
+    "research/work-items/RE-008-node115-c3926-try-vote/rebuilt.hex": "801e4a1d29ac82677e542b1038d00ea4bcf20b7c9d0e3bc357542046a435e67a"
   },
   "schema_version": 1,
   "windows": [
@@ -364,6 +366,33 @@
       "start": 81425584,
       "target": "node115",
       "target_body_sha256": "3a4246937860b75e0fbda90a614709d0973d38f3c09d877df46f04e190ebe9db"
+    },
+    {
+      "boundary_basis": "Whole #115 FDE, full Rust function section, resolved relocations, equal unwind records",
+      "component": "consensus",
+      "end": 48269125,
+      "evidence": "research/work-items/RE-008-node115-c3926-try-vote/records.json",
+      "id": "node115-c3926-try-vote-2e07a00",
+      "label": "Consensus: vote on a proposal (0x2e07a00)",
+      "relocations": {
+        "path": "research/work-items/RE-008-node115-c3926-try-vote/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "b5a32c38856d91e33506fc529b172fddd209208aa09d7755dcd22d9d411de60a",
+        "encoding": "hex",
+        "length": 3397,
+        "offset": 0,
+        "path": "research/work-items/RE-008-node115-c3926-try-vote/rebuilt.hex"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "start": 48265728,
+      "target": "node115",
+      "target_body_sha256": "2f44ddc26d4361cabb292562d8d6acbb943eca3cad20c225beffdaa912c969d0"
     }
   ]
 }
