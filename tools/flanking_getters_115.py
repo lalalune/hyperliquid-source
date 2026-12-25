@@ -47,7 +47,11 @@ def _exact_int(value, name):
     # A native-width field/result is an exact integer: bool must not
     # alias 1/0, and float/str/None are refused, not masked.
     if type(value) is not int:
-        raise ValueError("%s must be an exact integer, got %r" % (name, value))
+        # Static refusal: formatting the rejected value with %r
+        # invoked its __repr__, so a lying/raising repr replaced
+        # this ValueError (or ran caller code) on the refusal
+        # path itself.
+        raise ValueError("%s must be an exact integer" % name)
     return value
 
 
