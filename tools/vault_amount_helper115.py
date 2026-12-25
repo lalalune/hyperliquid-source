@@ -285,6 +285,8 @@ def decode(read, va):
             raise EvidenceError("lea register operand at %#x" % va)
         return finish("lea", ("r", reg), rm, width)
     if byte == 0x90:
+        if rex & 1:
+            return finish("xchg", ("r", RAX), ("r", 8), width)
         return finish("nop")
     if byte == 0x6A:
         value = immediate(1)
@@ -867,6 +869,10 @@ class Machine:
             self.put(row.a, width, product)
         elif op == "nop":
             pass
+        elif op == "xchg":
+            first, second = self.get(row.a, width), self.get(row.b, width)
+            self.put(row.a, width, second)
+            self.put(row.b, width, first)
         elif op == "bswap":
             self.put(row.a, width, int.from_bytes(self.get(row.a, width).to_bytes(width, "little"), "big"))
         elif op == "bsr":
