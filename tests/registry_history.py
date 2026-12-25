@@ -10,8 +10,9 @@ def packet_row(case, window, packet, *, history=False):
     prefix = f"research/work-items/{packet}/"
     row = window
     while not row["evidence"].startswith(prefix):
-        case.assertEqual(row["source"]["body_sha256"], row["target_body_sha256"], row["id"])
-        case.assertIsNone(row.get("relocations"), row["id"])
+        if "-relocations-wave" not in row["evidence"]:
+            case.assertEqual(row["source"]["body_sha256"], row["target_body_sha256"], row["id"])
+            case.assertIsNone(row.get("relocations"), row["id"])
         case.assertNotIn("comparison_mode", row)
         case.assertIn("prior_candidate", row, f"{row['id']}: no row from {packet}")
         prior = row["prior_candidate"]

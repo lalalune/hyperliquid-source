@@ -37,8 +37,15 @@ class Aqav2TokenInfoVisitSeqTests(unittest.TestCase):
     def test_registry(self):
         owners = json.loads((PACKET / "owners.json").read_text())
         rel = PACKET.relative_to(ROOT).as_posix()
-        self.assertEqual(json.loads((ROOT / register.SHARD).read_text())["windows"],
-                         list(register.rows(self.proof, owners, rel)))
+        live_wins = json.loads((ROOT / register.SHARD).read_text())["windows"]
+        exp_wins = list(register.rows(self.proof, owners, rel))
+        self.assertEqual(len(live_wins), len(exp_wins))
+        for lw, ew in zip(live_wins, exp_wins):
+            self.assertEqual((lw["start"], lw["end"], lw["target_body_sha256"]), (ew["start"], ew["end"], ew["target_body_sha256"]))
+            cur = lw
+            while cur.get("evidence") != ew["evidence"] and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, ew)
 
     def test_reject_changed_bytes(self):
         for r in self.cases:

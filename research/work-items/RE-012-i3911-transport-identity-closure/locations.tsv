@@ -3,14 +3,14 @@ address	path	line	column	operands	packet	compiled	source_text
 0x64375a8	base/src/u.rs	531	9	18	RE-001-node115-foundation-base-src-locations	probe only	
 0x64377f0	z_forks/bincode-fork/src/lib.rs	171	22	14	RE-006-node115-transport-4of4-dec24-data-wave8	operation compiled by the packet of the window	
 0x6443cf0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs	479	25	9	RE-001-node115-foundation-dependency-locations	emitted by a transport build	
-0x6444230	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs	28	9	9	RE-001-node115-foundation-dependency-locations	probe; the library source has the panic there	assert!(e.is_entered(), "asked to exit w
+0x6444230	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs	28	9	9	RE-001-node115-foundation-dependency-locations	emitted by a transport build	assert!(e.is_entered(), "asked to exit w
 0x6446210	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs	82	9	1	RE-002-node115-lib-panic-locations	emitted by a transport build	
 0x6447128	base/src/lu.rs	35	15	6	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
 0x6447140	base/src/lu.rs	33	16	6	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
 0x6447288	base/src/lu.rs	16	16	6	RE-001-node115-foundation-base-src-locations	emitted by matched source laid out at the position of #115	
 0x6449378	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	139	74	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
 0x6449390	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	118	82	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
-0x644aaa8	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/future/ready.rs	23	35	1	RE-002-node115-lib-panic-locations	probe only	
+0x644aaa8	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/future/ready.rs	23	35	1	RE-002-node115-lib-panic-locations	emitted by a transport build	
 0x644ac38	/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs	629	15	1	RE-012-node115-transport-named-data	operation compiled by the packet of the window	
 0x644ac50	/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs	680	18	1	RE-012-node115-transport-named-data	operation compiled by the packet of the window	
 0x644ac68	/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs	682	29	1	RE-012-node115-transport-named-data	operation compiled by the packet of the window	
@@ -30,7 +30,7 @@ address	path	line	column	operands	packet	compiled	source_text
 0x644eeb0	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/sync/mpsc/unbounded.rs	167	47	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
 0x644f388	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/io/read_buf.rs	182	9	2	RE-002-i3929-elf-http-stack-locations	emitted by a transport build	self.capacity() - self.filled
 0x644f5f0	net_utils/src/channel.rs	97	47	2	RE-012-node115-m-transport-b	probe only	
-0x6496158	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs	670	9	1	RE-001-node115-alloc-src-locations	probe only	
+0x6496158	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs	670	9	1	RE-001-node115-alloc-src-locations	emitted by a transport build	
 0x6496350	/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs	621	17	3	RE-002-i11363-data-objects-harnesses-w1	operation compiled by the packet of the window	depth_count!(self.depth, visitor.visit_n
 0x6496368	/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs	569	17	3	RE-002-i11363-data-objects-harnesses-w1	operation compiled by the packet of the window	depth_count!(self.depth, {
 0x6496380	/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs	588	17	3	RE-002-i11363-data-objects-harnesses-w1	operation compiled by the packet of the window	depth_count!(self.depth, {
@@ -73,7 +73,7 @@ address	path	line	column	operands	packet	compiled	source_text
 0x64975d8	base/src/lu.rs	74	57	2	RE-001-node115-foundation-base-src-locations	probe only	
 0x64975f0	/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs	2032	9	1	RE-002-i3929-elf-json-locations	probe; the library source has the panic there	self.current_indent -= 1;
 0x6497608	/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs	2022	9	1	RE-002-i3929-elf-json-locations	probe; the library source has the panic there	self.current_indent += 1;
-0x6497640	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/ops/function.rs	250	5	1	RE-002-node115-lib-panic-locations	probe only	
+0x6497640	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/ops/function.rs	250	5	1	RE-002-node115-lib-panic-locations	emitted by a transport build	
 0x64976b8	net_utils/src/tcp/lz4_stats.rs	80	42	1	RE-012-node115-m-transport-b	probe only	
 0x64976d0	net_utils/src/tcp/lz4_stats.rs	68	18	1	RE-012-node115-m-transport-b	probe only	
 0x64976e8	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs	1020	51	2	RE-002-node115-lib-panic-locations	emitted by a transport build	
@@ -105,7 +105,7 @@ address	path	line	column	operands	packet	compiled	source_text
 0x64b9498	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	139	74	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
 0x64b94b0	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	118	82	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
 0x64b9528	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/sync/mpsc/unbounded.rs	167	47	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	{
-0x64bab40	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/future/ready.rs	23	35	1	RE-002-node115-lib-panic-locations	probe only	
+0x64bab40	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/future/ready.rs	23	35	1	RE-002-node115-lib-panic-locations	emitted by a transport build	
 0x64bac50	/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs	629	15	1	RE-012-node115-transport-named-data	operation compiled by the packet of the window	
 0x64bac68	/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs	680	18	1	RE-012-node115-transport-named-data	operation compiled by the packet of the window	
 0x64bac80	/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs	682	29	1	RE-012-node115-transport-named-data	operation compiled by the packet of the window	
@@ -129,7 +129,7 @@ address	path	line	column	operands	packet	compiled	source_text
 0x64c5840	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/io/poll_evented.rs	302	26	1	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	unwrap()
 0x64c5858	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/stream.rs	164	18	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	PollEvented::new(connected)?;
 0x64c58d0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/thread/local.rs	479	25	23	RE-001-node115-foundation-dependency-locations	emitted by a transport build	
-0x64c5bc0	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs	17	17	23	RE-001-node115-foundation-dependency-locations	probe; the library source has the panic there	assert!(
+0x64c5bc0	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/runtime_mt.rs	17	17	23	RE-001-node115-foundation-dependency-locations	emitted by a transport build	assert!(
 0x64c5c68	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/sync/batch_semaphore.rs	141	9	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	assert!(
 0x64c6380	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/scheduler/multi_thread/worker.rs	922	22	1	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	borrow().is_none() {
 0x64c6648	/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/task/coop/mod.rs	397	13	2	RE-002-i3929-elf-http-stack-locations	probe; the library source has the panic there	context::defer(cx.waker());

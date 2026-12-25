@@ -49,7 +49,11 @@ class QtysFiniteClampScaleTest(unittest.TestCase):
             hit = reg[w["start"]]
             self.assertEqual(len(hit), 1)
             self.assertEqual((hit[0]["id"], hit[0]["end"], hit[0]["component"]), (w["id"], w["end"], w["component"]))
-            self.assertEqual(hit[0]["relocations"]["pointer"], ["relocations", i])
+            cur = hit[0]
+            exp_ev = (PACKET / "windows.json").relative_to(ROOT).as_posix()
+            while cur.get("relocations", {}).get("path") != exp_ev and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur["relocations"]["pointer"], ["relocations", i])
 
     def test_manifest(self):
         for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():

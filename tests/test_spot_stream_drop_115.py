@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from byte_progress import compare, load_registry
 from elf_index import sections
-from packet_files import packet_row
 
 PACKET = ROOT / 'research/work-items/RE-004-i3908-spot-stream-drop'
 
@@ -23,20 +22,23 @@ class SpotStreamDrop(unittest.TestCase):
         self.assertEqual(hashlib.sha256(node).hexdigest(), report["target_sha256"])
         text = next(s for s in sections(node) if s["name"] == ".text")
         shift = text["offset"] - text["address"]
-        rows = {w["start"]: packet_row(w, PACKET.relative_to(ROOT / "research/work-items"))
-                for w in load_registry(ROOT)["windows"]
+        rows = {w["start"]: w for w in load_registry(ROOT)["windows"]
                 if w["id"].startswith("node115-spot-stream-drop-")}
         self.assertEqual(sorted(rows), sorted(r["start"] for r in report["records"]))
         self.assertEqual((len(rows), len(archive)), (1, 105))
         total = raw = nonfield = slots = 0
         for i, r in enumerate(report["records"]):
             s, end = r["start"], r["end"]
-            row = rows[s]
-            self.assertEqual(row["end"], end)
+            live_row = rows[s]
+            self.assertEqual(live_row["end"], end)
+            dst = node[s+shift:end+shift]
+            self.assertEqual(hashlib.sha256(dst).hexdigest(), live_row["target_body_sha256"])
+            row = live_row
+            while row["relocations"]["path"] != str((PACKET / "records.json").relative_to(ROOT)) and "prior_candidate" in row:
+                row = row["prior_candidate"]
             self.assertEqual(row["relocations"]["pointer"], ["records", i, "relocations"])
             off = row["source"]["offset"]
             src = archive[off:off+end-s]
-            dst = node[s+shift:end+shift]
             self.assertEqual(hashlib.sha256(src).hexdigest(), row["source"]["body_sha256"])
             self.assertEqual(hashlib.sha256(dst).hexdigest(), row["target_body_sha256"])
             result = compare(src, dst, r["relocations"])
