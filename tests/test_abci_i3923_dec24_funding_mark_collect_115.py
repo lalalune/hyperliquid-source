@@ -8,17 +8,10 @@ import json
 from pathlib import Path
 import unittest
 
-<<<<<<< HEAD
-PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-009-i3923-abci-dec24-funding-mark-collect"
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from packet_files import as_registered  # noqa: E402
-=======
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 from replaced_rows import packet_rows  # noqa: E402
 PACKET = ROOT / "research/work-items/RE-009-i3923-abci-dec24-funding-mark-collect"
->>>>>>> origin/main
 SPEC = importlib.util.spec_from_file_location("funding_mark_proof", PACKET / "verify.py")
 proof = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(proof)
@@ -40,11 +33,7 @@ class FundingMarkCollect115(unittest.TestCase):
         self.assertEqual(raw, (PACKET / "bodies.bin").read_bytes())
         self.assertEqual(doc, json.loads((PACKET / "records.json").read_text()))
         live = json.loads(proof.SHARD.read_text())
-<<<<<<< HEAD
-        live["windows"] = as_registered(live["windows"], PACKET.name)
-=======
         live["windows"] = packet_rows(ROOT, live["windows"], PACKET.name)
->>>>>>> origin/main
         self.assertEqual(shard, live)
 
     def test_each_copy_keeps_its_own_chain(self):
