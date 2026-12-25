@@ -11,11 +11,11 @@
 
 ## Result
 
-8,113 records in 7,942 windows, 495,296 bytes; 233,663 bytes belong to first-party functions.
+8,095 records in 7,924 windows, 494,861 bytes; 233,663 bytes belong to first-party functions.
 
 | Kind | Records | Bytes | Source of the bytes |
 |---|---:|---:|---|
-| Exception tables (`.gcc_except_table`) | 4,105 | 269,740 | as compiled |
+| Exception tables (`.gcc_except_table`) | 4,087 | 269,305 | as compiled |
 | Jump tables (`.rodata`) | 536 | 157,408 | case offsets compiled, **cells placed** |
 | Entries of mergeable sections (`.rodata`) | 307 | 4,604 | as compiled |
 | Complete data sections (`.rodata`, `.data.rel.ro`) | 3,165 | 63,544 | as compiled; 6,248 B are pointer slots recorded as relocations |
@@ -103,7 +103,7 @@
 | `RE-002-node115-rayon-bridge-jobs` | 4 | 42 | 2,705 | 15 | 735 |
 | `RE-001-i3926-str-u64-dedup-by/probe.rs` | 16 | 16 | 813 | 27 | 741 |
 | `RE-001-node115-base-l1map-from-iter/probe.rs` | 16 | 16 | 800 | 0 | 0 |
-| `RE-001-node115-p08-small-drops/probe/main.rs` | 16 | 32 | 2,015 | 15 | 279 |
+| `RE-001-node115-p08-small-drops/probe/main.rs` | 16 | 32 | 2,015 | 5 | 109 |
 | `RE-001-node115-trailing-retracement-debug/i17price.rs` | 16 | 30 | 1,228 | 20 | 262 |
 | `RE-009-node115-abci-round-outcome-map/probe/outcomes.rs` | 16 | 24 | 1,592 | 8 | 227 |
 | `RE-002-i3929-rust-core-drop-layouts/drops.rs` | 16 | 35 | 3,450 | 8 | 392 |
@@ -111,7 +111,7 @@
 | `RE-009-node115-abci-history-split-off/probe/round.rs` | 16 | 24 | 1,465 | 5 | 349 |
 | `RE-001-node115-market-quantity-debug/qty.rs` | 16 | 23 | 1,187 | 0 | 0 |
 | `RE-008-node115-staking-identity-batch-25/probe.rs` | 16 | 16 | 383 | 5 | 134 |
-| `RE-002-node115-rust-core-enum-drops/probe/main.rs` | 16 | 29 | 1,524 | 8 | 265 |
+| `RE-002-node115-rust-core-enum-drops/probe/main.rs` | 16 | 29 | 1,524 | 0 | 0 |
 | `RE-008-i3928-l1map-option-vec-row-115/probe.rs` | 16 | 16 | 340 | 6 | 254 |
 | `RE-002-i3929-sysroot-sort-vdq-census/harness/sort_key.rs` | 16 | 16 | 989 | 1 | 20 |
 | `RE-001-node115-foundation-seqmap-debug-direct/probe.rs` | 16 | 35 | 1,622 | 10 | 340 |

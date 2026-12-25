@@ -11,10 +11,10 @@
 
 ## Result
 
-2,109 FDEs in 1,584 windows, 167,236 bytes; 65,652 bytes belong to first-party functions.
-1,668 of the functions have an exception table.
+2,087 FDEs in 1,562 windows, 165,696 bytes; 65,652 bytes belong to first-party functions.
+1,650 of the functions have an exception table.
 
-**23,544 of these bytes are computed link fields, not compiled content**; 143,692 are compiled. The windows have
+**23,296 of these bytes are computed link fields, not compiled content**; 142,400 are compiled. The windows have
 `relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
 
 | Harness (index in w1) | FDEs | Bytes |
@@ -66,14 +66,13 @@
 | `RE-002-node115-alloc-p03-next-layouts 16@kv` (77) | 14 | 1,176 |
 | `RE-002-node115-rayon-bridge-jobs 4` (78) | 12 | 1,032 |
 | `RE-001-i3926-str-u64-dedup-by/probe.rs 16` (79) | 31 | 1,596 |
-| `RE-001-node115-p08-small-drops/probe/main.rs 16` (81) | 22 | 1,484 |
+| `RE-001-node115-p08-small-drops/probe/main.rs 16` (81) | 8 | 556 |
 | `RE-001-node115-trailing-retracement-debug/i17price.rs 16` (82) | 25 | 1,464 |
 | `RE-009-node115-abci-round-outcome-map/probe/outcomes.rs 16` (83) | 10 | 972 |
 | `RE-002-i3929-rust-core-drop-layouts/drops.rs 16` (84) | 10 | 772 |
 | `RE-009-node115-abci-history-split-off/probe/round.rs 16` (86) | 5 | 520 |
 | `RE-001-node115-market-quantity-debug/qty.rs 16` (87) | 4 | 224 |
 | `RE-008-node115-staking-identity-batch-25/probe.rs 16` (88) | 6 | 284 |
-| `RE-002-node115-rust-core-enum-drops/probe/main.rs 16` (89) | 8 | 612 |
 | `RE-008-i3928-l1map-option-vec-row-115/probe.rs 16` (90) | 10 | 580 |
 | `RE-001-node115-foundation-seqmap-debug-direct/probe.rs 16` (92) | 8 | 456 |
 | `RE-009-node115-abci-round-outcome-map/probe/rounds.rs 16` (93) | 7 | 616 |
