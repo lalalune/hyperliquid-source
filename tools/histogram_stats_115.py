@@ -66,6 +66,8 @@ PERCENTILES_FORMAT = ("Percentiles: P50: %.2f P75: %.2f P99: %.2f "
 DASHES = "------------------------------------------------------\n"  # 0x959b38
 BUCKET_FORMAT = "%c %7lu, %7lu ] %8lu %7.3f%% %7.3f%% "           # 0x966d98
 LENGTH_ERROR_MESSAGE = "basic_string::append"  # 0x4474d2
+REPLACE_AUX_LENGTH_ERROR_MESSAGE = "basic_string::_M_replace_aux"  # 0x606ba56
+MUTATE_LENGTH_ERROR_MESSAGE = "basic_string::_M_create"  # 0x606bb88 -> _M_mutate
 
 
 def _qword(value, name="value"):
@@ -392,10 +394,11 @@ class Histogram:
                            for i in range(BUCKET_COUNT)]
         return True
 
-    def _check_append_room(self, out_len, chunk_len):
+    def _check_append_room(self, out_len, chunk_len,
+                           message=LENGTH_ERROR_MESSAGE):
         """The renderer's __throw_length_error guard."""
         if 0x3FFFFFFFFFFFFFFF - out_len < chunk_len:
-            raise LengthError(LENGTH_ERROR_MESSAGE)
+            raise LengthError(message)
 
     def render(self):
         """0x606b6f0 (vtable slot 0x30, via entry 0x606bc90).
@@ -460,8 +463,12 @@ class Histogram:
                 bar = (int(bar_f - float(TWO63)) ^ TWO63) & MASK64
             else:
                 bar = int(bar_f) & MASK64
-            self._check_append_room(len(out), bar)
+            # 0x606ba56 calls _M_replace_aux (throws
+            # "basic_string::_M_replace_aux"), and 0x606ba5b..0x606bb88
+            # appends '\n' via _M_mutate -> _M_create rather than _M_append.
+            self._check_append_room(len(out), bar,
+                                    REPLACE_AUX_LENGTH_ERROR_MESSAGE)
             out += "#" * bar
-            self._check_append_room(len(out), 1)
+            self._check_append_room(len(out), 1, MUTATE_LENGTH_ERROR_MESSAGE)
             out += "\n"
         return out
