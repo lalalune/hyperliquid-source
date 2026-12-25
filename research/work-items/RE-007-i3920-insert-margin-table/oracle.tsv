@@ -1,0 +1,98 @@
+# user	A	1010101010101010101010101010101010101010
+# user	B	2020202020202020202020202020202020202020
+# user	Z	7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f
+# deployer of every row	Z
+# vector	rows (name,kind,disabled byte,sub-deployers,custom tables)	caller	DEX name	description lower:leverage tiers, per action	result -> per row: count and new tables ID=name|lower:leverage:deduction[:upper] tiers|word, per action
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 	0xf:0x16b empty tiers -> =
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:1	0xe -> 0 / 2 51=t|0:1:0|701 / 1
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50	0xe -> 0 / 2 51=t|0:50:0|701 / 1
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:51	0xf:0x42 -> =
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:255	0xf:0x42 -> =
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 1:50	0xf:0x16b lower bound should start at 0 -> =
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 1:51	0xf:0x16b lower bound should start at 0 -> =
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 922337203685477579:50	0xf:0x16b lower bound should start at 0 -> =
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 922337203685477580:50	0xf:0x154 -> =
+one	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 18446744073709551615:50	0xf:0x154 -> =
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,0:1	0xf:0x16b lower bound should increase for each tier -> =
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1:1	0xe -> 0 / 2 51=t|0:50:0:1,1:1:0|701 / 1
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,2:1	0xe -> 0 / 2 51=t|0:50:0:2,2:1:1|701 / 1
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,99:1	0xe -> 0 / 2 51=t|0:50:0:99,99:1:49|701 / 1
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,100:1	0xe -> 0 / 2 51=t|0:50:0:100,100:1:49|701 / 1
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,101:1	0xe -> 0 / 2 51=t|0:50:0:101,101:1:49|701 / 1
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000000000000000:1	0xe -> 0 / 2 51=t|0:50:0:1000000000000000,1000000000000000:1:490000000000000|701 / 1
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000000000000001:1	0xf:0x16b ntl bound too large -> =
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,922337203685477579:1	0xf:0x16b ntl bound too large -> =
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,922337203685477580:1	0xf:0x154 -> =
+two	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,18446744073709551615:1	0xf:0x154 -> =
+two-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000000:50	0xf:0x16b max leverage should decrease for each tier -> =
+two-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:49,1000000:50	0xf:0x16b max leverage should decrease for each tier -> =
+two-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000000:49	0xe -> 0 / 2 51=t|0:50:0:1000000,1000000:49:204|701 / 1
+two-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:2,1000000:1	0xe -> 0 / 2 51=t|0:2:0:1000000,1000000:1:250000|701 / 1
+two-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:1,1000000:1	0xf:0x16b max leverage should decrease for each tier -> =
+two-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000000:51	0xf:0x42 -> =
+two-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000000:255	0xf:0x42 -> =
+two-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:51,1000000:1	0xf:0x42 -> =
+two-both-wrong	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,0:50	0xf:0x16b max leverage should decrease for each tier -> =
+two-lower-and-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000000000000001:51	0xf:0x16b ntl bound too large -> =
+two-first-wrong	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 5:50,0:255	0xf:0x16b lower bound should start at 0 -> =
+three	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,1001:3	0xe -> 0 / 2 51=t|0:50:0:1000,1000:20:15:1001,1001:3:156|701 / 1
+three	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,1000:3	0xf:0x16b lower bound should increase for each tier -> =
+three	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,999:3	0xf:0x16b lower bound should increase for each tier -> =
+three	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,0:3	0xf:0x16b lower bound should increase for each tier -> =
+three	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,0:20,1000:3	0xf:0x16b lower bound should increase for each tier -> =
+three	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,1000000000000000:3	0xe -> 0 / 2 51=t|0:50:0:1000,1000:20:15:1000000000000000,1000000000000000:3:141666666666681|701 / 1
+three	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,1000000000000001:3	0xf:0x16b ntl bound too large -> =
+three	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,922337203685477580:3	0xf:0x154 -> =
+three-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,2000:20	0xf:0x16b max leverage should decrease for each tier -> =
+three-leverage	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,2000:51	0xf:0x42 -> =
+three-second-wrong	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:50,1000:3	0xf:0x16b max leverage should decrease for each tier -> =
+three-bound-before-order	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,0:20,1000000000000001:3	0xf:0x16b ntl bound too large -> =
+three-deduction	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,235207:49,247552:7	0xe -> 0 / 2 51=t|0:50:0:235207,235207:49:48:247552,247552:7:15204|701 / 1
+three-deduction	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:3,235207:2,352810:1	0xe -> 0 / 2 51=t|0:3:0:235207,235207:2:19600:352810,352810:1:107803|701 / 1
+three-deduction	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000000007:49,1000012352:7	0xe -> 0 / 2 51=t|0:50:0:1000000007,1000000007:49:204081:1000012352,1000012352:7:61429327|701 / 1
+three-deduction	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:3,1000000007:2,1500000010:1	0xe -> 0 / 2 51=t|0:3:0:1000000007,1000000007:2:83333334:1500000010,1500000010:1:458333337|701 / 1
+three-deduction	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000000000001:49,1000000012346:7	0xe -> 0 / 2 51=t|0:50:0:1000000000001,1000000000001:49:204081632:1000000012346,1000000012346:7:61428572184|701 / 1
+three-deduction	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:3,1000000000001:2,1500000000001:1	0xe -> 0 / 2 51=t|0:3:0:1000000000001,1000000000001:2:83333333334:1500000000001,1500000000001:1:458333333334|701 / 1
+four	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 0:50,1000:20,2000:10,3000:5	0xf:0x158 -> =
+four-first-wrong	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	t 1:50,1000:20,2000:10,3000:5	0xf:0x158 -> =
+description	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	"" 0:7	0xe -> 0 / 2 51=""|0:7:0|701 / 1
+description	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	d*1 0:7	0xe -> 0 / 2 51=d|0:7:0|701 / 1
+description	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	d*249 0:7	0xe -> 0 / 2 51=d*249|0:7:0|701 / 1
+description	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	d*250 0:7	0xe -> 0 / 2 51=d*250|0:7:0|701 / 1
+description	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	d*251 0:7	0xf:0x16c -> =
+description	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	d*300 0:7	0xf:0x16c -> =
+description-before-tiers	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	d*251 	0xf:0x16c -> =
+two-tables	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	one 0:10; two 0:20,500:10	0xe -> 0 / 2 51=one|0:10:0|701 / 1; 0xe -> 0 / 3 51=one|0:10:0|701 52=two|0:20:0:500,500:10:13|701 / 1
+refused-between	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	one 0:10; two 0:60; three 0:20	0xe -> 0 / 2 51=one|0:10:0|701 / 1; 0xf:0x42 -> =; 0xe -> 0 / 3 51=one|0:10:0|701 52=three|0:20:0|701 / 1
+same-twice	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	abc	one 0:10; one 0:10	0xe -> 0 / 2 51=one|0:10:0|701 / 1; 0xe -> 0 / 3 51=one|0:10:0|701 52=one|0:10:0|701 / 1
+second-dex	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	xyz	t 0:7	0xe -> 0 / 1 / 2 51=t|0:7:0|702
+ids	"",main,0,-,-; abc,hip3,0,-,-	Z	abc	t 0:7; u 0:8	0xf:0x16d -> =; 0xf:0x16d -> =
+ids	"",main,0,-,-; abc,hip3,0,-,49=0:10	Z	abc	t 0:7; u 0:8	0xf:0x16d -> =; 0xf:0x16d -> =
+ids	"",main,0,-,-; abc,hip3,0,-,48=0:10+49=0:10	Z	abc	t 0:7; u 0:8	0xf:0x16d -> =; 0xf:0x16d -> =
+ids	"",main,0,-,-; abc,hip3,0,-,50=0:10+60=0:10	Z	abc	t 0:7; u 0:8	0xe -> 0 / 3 61=t|0:7:0|701; 0xe -> 0 / 4 61=t|0:7:0|701 62=u|0:8:0|701
+ids	"",main,0,-,-; abc,hip3,0,-,50=0:10+4294967294=0:10	Z	abc	t 0:7; u 0:8	0xe -> 0 / 3 4294967295=t|0:7:0|701; 0xf:0x16d -> =
+ids	"",main,0,-,-; abc,hip3,0,-,50=0:10+4294967295=0:10	Z	abc	t 0:7; u 0:8	0xf:0x16d -> =; 0xf:0x16d -> =
+store-31	"",main,0,-,-; abc,hip3,0,-,50..80=0:10	Z	abc	t 0:7; u 0:8,100:4	0xe -> 0 / 32 81=t|0:7:0|701; 0xe -> 0 / 33 81=t|0:7:0|701 82=u|0:8:0:100,100:4:6|701
+store-32	"",main,0,-,-; abc,hip3,0,-,50..81=0:10	Z	abc	t 0:7; u 0:8,100:4	0xe -> 0 / 33 82=t|0:7:0|701; 0xe -> 0 / 34 82=t|0:7:0|701 83=u|0:8:0:100,100:4:6|701
+store-62	"",main,0,-,-; abc,hip3,0,-,50..111=0:10	Z	abc	t 0:7; u 0:8,100:4	0xe -> 0 / 63 112=t|0:7:0|701; 0xe -> 0 / 64 112=t|0:7:0|701 113=u|0:8:0:100,100:4:6|701
+store-63	"",main,0,-,-; abc,hip3,0,-,50..112=0:10	Z	abc	t 0:7; u 0:8,100:4	0xe -> 0 / 64 113=t|0:7:0|701; 0xe -> 0 / tree 65 113=t|0:7:0|701 114=u|0:8:0:100,100:4:6|701
+store-64	"",main,0,-,-; abc,hip3,0,-,50..113=0:10	Z	abc	t 0:7; u 0:8,100:4	0xe -> 0 / tree 65 114=t|0:7:0|701; 0xe -> 0 / tree 66 114=t|0:7:0|701 115=u|0:8:0:100,100:4:6|701
+store-97	"",main,0,-,-; abc,hip3,0,-,50..146=0:10	Z	abc	t 0:7; u 0:8,100:4	0xe -> 0 / tree 98 147=t|0:7:0|701; 0xe -> 0 / tree 99 147=t|0:7:0|701 148=u|0:8:0:100,100:4:6|701
+store-98	"",main,0,-,-; abc,hip3,0,-,50..147=0:10	Z	abc	t 0:7; u 0:8,100:4	0xe -> 0 / tree 99 148=t|0:7:0|701; 0xe -> 0 / tree 100 148=t|0:7:0|701 149=u|0:8:0:100,100:4:6|701
+store-99	"",main,0,-,-; abc,hip3,0,-,50..148=0:10	Z	abc	t 0:7; u 0:8,100:4	0xe -> 0 / tree 100 149=t|0:7:0|701; 0xf:0x17b -> =
+store-100	"",main,0,-,-; abc,hip3,0,-,50..149=0:10	Z	abc	t 0:7; u 0:8,100:4	0xf:0x17b -> =; 0xf:0x17b -> =
+store-100-wrong-table	"",main,0,-,-; abc,hip3,0,-,50..149=0:10	Z	abc	t 0:51	0xf:0x42 -> =
+main	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	""	t 0:7	0xf:0xf4 -> =
+unknown-dex	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	qqq	t 0:7	0xf:0x156 -> =
+unknown-dex-wrong-table	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	qqq	t 0:51	0xf:0x156 -> =
+name-100	"",main,0,-,-; N*100,hip3,0,-,50=0:50	Z	N*100	t 0:7	0xe -> 0 / 2 51=t|0:7:0|701
+name-101	"",main,0,-,-; N*101,hip3,0,-,50=0:50	Z	N*101	t 0:7	0xf:0x158 -> =
+name-101-unknown	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	Z	N*101	t 0:7	0xf:0x158 -> =
+star	"",main,0,-,-; abc,star,0,-,50=0:50	Z	abc	t 0:7	0xe -> 0 / 2 51=t|0:7:0|701
+stranger	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	B	abc	t 0:7	0xf:0xf4 -> =
+stranger-wrong-table	"",main,0,-,-; abc,hip3,0,-,50=0:50; xyz,hip3,0,-,50=0:50	B	abc	t 0:51	0xf:0xf4 -> =
+granted	"",main,0,-,-; abc,hip3,0,10:A,50=0:50	A	abc	t 0:7	0xe -> 0 / 2 51=t|0:7:0|701
+granted-others	"",main,0,-,-; abc,hip3,0,0:A+1:A+2:A+3:A+4:A+5:A+6:A+7:A+8:A+9:A+11:A+12:A+13:A+14:A+15:A+16:A+17:A+18:A+19:A+20:A+21:A+22:A,50=0:50	A	abc	t 0:7	0xf:0xf4 -> =
+disabled-1	"",main,0,-,-; abc,hip3,1,-,50=0:50	Z	abc	t 0:7	0xf:0x178 -> =
+disabled-2	"",main,0,-,-; abc,hip3,2,-,50=0:50	Z	abc	t 0:7	0xf:0x178 -> =
+disabled-3	"",main,0,-,-; abc,hip3,3,-,50=0:50	Z	abc	t 0:7	0xf:0x178 -> =
