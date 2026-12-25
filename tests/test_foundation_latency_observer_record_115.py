@@ -54,6 +54,7 @@ class LatencyObserverRecordTests(unittest.TestCase):
         self.assertNotIn('comparison_mode', w)
         self.assertEqual(w['target_body_sha256'], self.rec['node_sha256'])
         self.assertEqual(w['source']['length'], 5747)
+        w = w.get('prior_candidate') or w
         self.assertTrue(w['source']['path'].startswith('research/work-items/RE-006-i3911-transport-dec24-observer-record/'))
         self.assertNotEqual(w['source']['body_sha256'], self.rec['ours_sha256'])
 

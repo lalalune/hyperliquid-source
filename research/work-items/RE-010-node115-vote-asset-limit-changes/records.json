@@ -1,0 +1,132 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x38b7c70",
+   "end": "0x38b7e9f",
+   "label": "Changes a map from asset to nonzero number by a map of optional numbers (0x38b7c70)",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_6limits6limits10set_limits(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "bytes": 559,
+   "raw_equal": 526,
+   "fields": [
+    {
+     "offset": 151,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapjINtNtNtCsgEmfK2I1SDS_4core3num7nonzero7NonZeroyEE6removeCsbvzBllBIeGi_6limits",
+     "target": "0x3ce6a40"
+    },
+    {
+     "offset": 218,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapjINtNtNtCsgEmfK2I1SDS_4core3num7nonzero7NonZeroyEE6insertCsbvzBllBIeGi_6limits",
+     "target": "0x3ce0680"
+    },
+    {
+     "offset": 263,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapjINtNtNtCsgEmfK2I1SDS_4core3num7nonzero7NonZeroyEE6removeCsbvzBllBIeGi_6limits",
+     "target": "0x3ce6a40"
+    },
+    {
+     "offset": 375,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterjINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtNtB1d_3num7nonzero7NonZeroyEEE10dying_nextCsbvzBllBIeGi_6limits.llvm.7713886149985999684",
+     "target": "0x3908620"
+    },
+    {
+     "offset": 421,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapjINtNtNtCsgEmfK2I1SDS_4core3num7nonzero7NonZeroyEE6insertCsbvzBllBIeGi_6limits",
+     "target": "0x3ce0680"
+    },
+    {
+     "offset": 460,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "target": "0x635de30",
+     "slot": "0x64df4a0"
+    },
+    {
+     "offset": 503,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterjINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtNtB1d_3num7nonzero7NonZeroyEEE10dying_nextCsbvzBllBIeGi_6limits.llvm.7713886149985999684",
+     "target": "0x3908620"
+    },
+    {
+     "offset": 541,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs81PliXosSB2_4base13L1MapIntoIterjINtNtB4_6option6OptionINtNtNtB4_3num7nonzero7NonZeroyEEEECsbvzBllBIeGi_6limits",
+     "place": true,
+     "target": "0x38f10c0"
+    },
+    {
+     "offset": 549,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "target": "0x63f0a50"
+    },
+    {
+     "offset": 555,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "target": "0x1680cab",
+     "slot": "0x64df4c0"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440ea00183078c068d058e048f03860203c6010e38410e30420e28420e20420e18420e10410e08410ea001",
+   "lsda": "ff9b21011d90014e8504008002a901940400a9036e000097040aa90401a1040e00007f0000000000",
+   "augmentation": "zPLR",
+   "target_body_sha256": "e2ac3dd392e8c876b054501d43862711e7196d3804731040fc7d58ec4ba1c144",
+   "body_sha256": "0f74ac772d9badd762b82bdb78f544ec97c5cd6290edd437d0d1e95e910d6258",
+   "source_offset": 0
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs81PliXosSB2_4base13L1MapIntoIterjINtNtB4_6option6OptionINtNtNtB4_3num7nonzero7NonZeroyEEEECsbvzBllBIeGi_6limits",
+   "target": "0x38f10c0",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapjINtNtNtCsgEmfK2I1SDS_4core3num7nonzero7NonZeroyEE6insertCsbvzBllBIeGi_6limits",
+   "target": "0x3ce0680",
+   "basis": "different body: 523 bytes built, 1080 in the node"
+  },
+  {
+   "symbol": "_RNvMs1_Cs81PliXosSB2_4baseINtB5_5L1MapjINtNtNtCsgEmfK2I1SDS_4core3num7nonzero7NonZeroyEE6removeCsbvzBllBIeGi_6limits",
+   "target": "0x3ce6a40",
+   "basis": "different body: 482 bytes built, 723 in the node"
+  },
+  {
+   "symbol": "_RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterjINtNtCsgEmfK2I1SDS_4core6option6OptionINtNtNtB1d_3num7nonzero7NonZeroyEEE10dying_nextCsbvzBllBIeGi_6limits.llvm.7713886149985999684",
+   "target": "0x3908620",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "0x1680cab",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50",
+   "basis": "static or table"
+  },
+  {
+   "symbol": "_rjem_sdallocx",
+   "target": "0x635de30",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}

@@ -323,6 +323,9 @@ def decode(read, va):
     if byte == 0xA9:
         value = immediate(2 if width == 2 else 4)
         return finish("test", ("r", RAX), ("i", value), width)
+    if byte in (0x9E, 0x9F):
+        # SAHF/LAHF always move AH, with or without REX or 66.
+        return finish("sahf" if byte == 0x9E else "lahf", w=1)
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
@@ -909,6 +912,19 @@ class Machine:
                 self.put(row.a, width, self.get(row.b, width))
             else:
                 self.put(("r", RAX), width, current)
+        elif op == "lahf":
+            # AH = SF:ZF:0:AF:0:PF:1:CF; AF is not modelled in this
+            # copy and reads as 0, like the other unmodelled flag bits.
+            ah = (int(self.sf) << 7 | int(self.zf) << 6
+                  | int(self.pf) << 2 | 1 << 1 | int(self.cf))
+            self.regs[RAX] = (self.regs[RAX] & ~0xFF00) | ah << 8
+        elif op == "sahf":
+            # SF/ZF/PF/CF load from AH; OF is not affected.
+            ah = self.regs[RAX] >> 8 & 0xFF
+            self.sf = bool(ah & 0x80)
+            self.zf = bool(ah & 0x40)
+            self.pf = bool(ah & 0x04)
+            self.cf = bool(ah & 0x01)
         elif op == "xchg":
             first, second = self.get(row.a, width), self.get(row.b, width)
             self.put(row.a, width, second)
@@ -941,6 +957,16 @@ class Machine:
             self.push(self.get(row.a, 8))
         elif op == "pushi":
             self.push(row.a[1] & MASK[8])
+        elif op in ("btr", "btsr") and row.a[0] == "m" and row.b[0] == "r":
+            # A register index into memory is a signed bit offset from the base
+            # address; it is not masked to the operand width.
+            index = self.get(row.b, width)
+            signed = index - (1 << (8 * width)) if index & SIGN[width] else index
+            addr = (self.address(row.a) + (signed >> 3)) & MASK[8]
+            byte, mask = self.memory.read(addr, 1), 1 << (signed & 7)
+            self.cf = bool(byte & mask)
+            if op == "btsr":
+                self.memory.write(addr, 1, byte | mask)
         elif op == "btsr":
             bit = self.get(row.b, width) & (8 * width - 1)
             value = self.get(row.a, width)
@@ -951,16 +977,18 @@ class Machine:
         elif op == "movsx":
             value = self.get(row.b, row.cc)
             self.put(row.a, width, value - (1 << (8 * row.cc)) if value & SIGN[row.cc] else value)
-        elif op == "ror":
+        elif op in ("rol", "ror"):
             bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
+            count = self.get(row.b, 1) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
-            self.put(row.a, width, (value >> count | value << (bits - count)) & MASK[width])
-        elif op == "rol":
-            bits = 8 * width
-            count = self.get(row.b, 1) & (bits - 1)
-            value = self.get(row.a, width)
-            self.put(row.a, width, (value << count | value >> (bits - count)) & MASK[width])
+            rotate = (count if op == "ror" else -count) % bits
+            result = (value >> rotate | value << (bits - rotate)) & MASK[width] if rotate else value
+            self.put(row.a, width, result)
+            if count:
+                # CF is the last bit rotated, also for a full turn; OF is defined for count 1.
+                self.cf = bool(result & (1 if op == "rol" else SIGN[width]))
+                if count == 1:
+                    self.of = bool(result & SIGN[width]) != (self.cf if op == "rol" else bool(result >> (bits - 2) & 1))
         elif op in ("btsi", "btri", "btci"):
             bit = row.b[1] & (8 * width - 1)
             value = self.get(row.a, width)
@@ -1187,7 +1215,7 @@ class Machine:
                 self.memory.write(self.address(row.a), 8, self.xmm[row.b[1]] & MASK[8])
         elif op == "movq":
             if row.a[0] == "x":
-                self.xmm[row.a[1]] = self.get(row.b, 8)
+                self.xmm[row.a[1]] = self.low(row.b) if row.b[0] != "r" else self.get(row.b, 8)
             else:
                 self.put(row.a, 8, self.xmm[row.b[1]] & MASK[8])
         elif op in ("addsd", "subsd", "mulsd", "divsd", "minsd", "maxsd"):

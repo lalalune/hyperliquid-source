@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w29-23fea20",
-   "component": "foundation",
-   "target": "node115",
-   "label": "Drops expired entries: linked slab list, then queue and ordered map (0x23fea20)",
-   "start": 37743136,
-   "end": 37745928,
-   "target_body_sha256": "c9326eeb56d8e7f68b0d12a425745cfbfe32d3cea40a525974135ae84b9a0246",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave29/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 2792,
-    "body_sha256": "33b034a99241b298b9cb8dc84cd3638cae251aed7a3f02e2ea5b8b2a8cf6d73a"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave29/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave29/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w29-23fea20",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Drops expired entries: linked slab list, then queue and ordered map (0x23fea20)",
+      "start": 37743136,
+      "end": 37745928,
+      "target_body_sha256": "c9326eeb56d8e7f68b0d12a425745cfbfe32d3cea40a525974135ae84b9a0246",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 417209,
+        "length": 2792,
+        "body_sha256": "c9326eeb56d8e7f68b0d12a425745cfbfe32d3cea40a525974135ae84b9a0246"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w29-23fea20",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Drops expired entries: linked slab list, then queue and ordered map (0x23fea20)",
+        "start": 37743136,
+        "end": 37745928,
+        "target_body_sha256": "c9326eeb56d8e7f68b0d12a425745cfbfe32d3cea40a525974135ae84b9a0246",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave29/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2792,
+          "body_sha256": "33b034a99241b298b9cb8dc84cd3638cae251aed7a3f02e2ea5b8b2a8cf6d73a"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave29/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave29/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

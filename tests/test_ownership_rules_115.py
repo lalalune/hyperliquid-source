@@ -54,6 +54,7 @@ class OwnershipRules(unittest.TestCase):
             self.assertIn(f"0x529bdc0: {rule} changes an owner", check.check_tables([row], {}, [], []))
         peer = next(r['address'] for r in self.rows if r['scope'] == 'peer')
         self.assertIn(f'{peer}: scope is wrong', self.errors({'scope': 'five'}, peer))
+        self.assertIn('0x28a01e0: UniqueKeyState is only probable', self.errors({'strength': 'strong'}, '0x28a01e0'))
         types = [dict(t, owner='evm') if t['type'] == 'EvmContract' else t for t in self.types]
         self.assertIn('EvmContract: type-owners.tsv says component:assets (reviewed)', check.check_tables(self.rows, self.travel, types, self.ruled))
 
@@ -68,7 +69,7 @@ class OwnershipRules(unittest.TestCase):
         for change, text in (({'answer': 'no'}, 'the answer is not no'), ({'strength': 'weak'}, 'R1, weak is no answer')):
             row = dict(next(r for r in self.answers if r['address'] == '0x1811cb0'), **change)
             self.assertEqual(check.check_tables([], {}, [], [], [row]), ['0x1811cb0: ' + text])
-        row = dict(next(r for r in self.answers if r['address'] == '0x2155640'), owner_under_rules='action-wire')
+        row = dict(next(r for r in self.answers if r['address'] == '0x2155640'), answer='open')
         self.assertEqual(check.check_tables([], {}, [], [], [row]), ['0x2155640: open, but main does not stay'])
         types = [dict(t, published='no') if t['type'] == 'VoteGlobalVaultModification' else t for t in self.types]
         self.assertEqual(check.check_tables([], {}, types, self.ruled), ['VoteGlobalVaultModification: published is not no'])
@@ -79,24 +80,47 @@ class OwnershipRules(unittest.TestCase):
 
     def test_round_three(self):
         self.assertEqual(self.round_three(), [])
-        self.assertEqual(collections.Counter(r['answer'] for r in self.third), {'yes': 760, 'no': 253, 'open': 83})
+        self.assertEqual(collections.Counter(r['answer'] for r in self.third), {'yes': 802, 'no': 293, 'open': 13})
         # What contradicts itself stays on main, for every body of the type.
-        for name, count in (('OrderTypeWire', 31), ('Hip3CrossMarginTradingMode', 42), ('UsdcRouting', 3), ('SetUsdcRouting', 3)):
+        for name, count in (('ActionDelayer', 3), ('UsdcRouting', 3), ('SetUsdcRouting', 3)):
             self.assertEqual(sum(r['type'] == name and r['answer'] == 'open' for r in self.third), count, name)
-        self.assertFalse([r['address'] for r in self.third if r['type'] == 'OrderTypeWire' and r['answer'] != 'open'])
+        # One answer for every body of a type that was open or contradicted before.
+        for name, answer, count in (('OrderTypeWire', ('orderbook', 'R1'), 31), ('Hip3CrossMarginTradingMode', ('risk', 'R1'), 42),
+                                    ('DelayedAction', ('action-wire', 'R1'), 23), ('SetBole', ('action-wire', 'R1'), 13)):
+            rows = [r for r in self.third if r['type'] == name and (r['owner_under_rules'], r['rule']) == answer]
+            self.assertEqual(len(rows), count, name)
+            self.assertLessEqual({r['strength'] for r in self.third if r['type'] == name} - {'weak'}, {'strong', 'probable'})
+        self.assertEqual({r['strength'] for r in self.third if r['type'] == 'OrderTypeWire'}, {'probable'})
         # The 341-byte bodies: three serve VaultSpotMode, the other 21 do not.
         group = next(g for g in ({r['address'] for r in self.groups if r['group'] == n} for n in {r['group'] for r in self.groups}) if '0x2861470' in g)
         self.assertEqual(len(group), 24)
         self.assertEqual({a for a in group if self.by[a]['owner_under_rules'] == 'vaults'}, {'0x2861470', '0x44403d0', '0x4d61060'})
+
+    def test_ranking_and_state_carriers(self):
+        types = {t['type']: (t['owner'], t['strength']) for t in self.types}
+        # T2 before T3: a contradicting T3 makes the type probable, never strong.
+        self.assertEqual({n: types[n] for n in ('SpotMeta', 'GrowthMode', 'OrderTypeWire')},
+                         {'SpotMeta': ('assets', 'probable'), 'GrowthMode': ('assets', 'probable'), 'OrderTypeWire': ('orderbook', 'probable')})
+        # A state carrier that holds the type directly silences T3; the table row decides, or nothing does.
+        for name, owner in {'Hip3CrossMarginTradingMode': 'risk', 'UserAbstraction': 'exchange', 'TwapTracker': 'orderbook', 'LiquidationCounters': 'risk',
+                            'DelayedAction': 'action-wire', 'ActionDelayer': 'undecided', 'ErrDurGuard': 'undecided'}.items():
+            self.assertEqual(types[name][0], owner, name)
+        # T3 against a reviewed row is not settled: these keep the owner of the row.
+        self.assertEqual(types['DeployerState'][0], 'exchange')
+        guards = [r for r in self.rows if 'ErrDurGuard' in r['evidence']]
+        self.assertEqual((len(guards), {(r['rule'], r['strength'], r['change']) for r in guards}), (20, {('R7', 'weak', 'keep')}))
 
     def test_corrupted_rows_of_round_three_are_found(self):
         for address, change, text in (
                 ('0x17fbdf0', {'strength': 'weak'}, 'a weak row changes an owner'),
                 ('0x17fbdf0', {'owner_under_rules': 'vaults'}, 'ValueState belongs to l1-shared'),
                 ('0x17fbdf0', {'answer': 'no'}, 'the answer is not no'),
-                ('0x4497bc0', {'owner_under_rules': 'orderbook', 'answer': 'yes', 'change': 'move'}, 'a weak row changes an owner'),
+                ('0x4497bc0', {'strength': 'weak'}, 'a weak row changes an owner'),
+                ('0x4497bc0', {'owner_under_rules': 'action-wire', 'answer': 'no', 'change': 'keep'}, 'OrderTypeWire belongs to orderbook'),
+                ('0x4497bc0', {'strength': 'strong'}, 'OrderTypeWire is only probable'),
+                ('0x1bdd100', {'strength': 'probable'}, 'open, but main does not stay'),
                 ('0x2868a20', {'owner_under_rules': 'vaults', 'answer': 'yes', 'change': 'move'}, 'effects.tsv says something else'),
-                ('0x2155640', {'owner_under_rules': 'orderbook'}, 'answers.tsv says something else')):
+                ('0x2155640', {'strength': 'strong'}, 'answers.tsv says something else')):
             self.assertIn(f'{address}: {text}', self.round_three(address, **change))
         one = [dict(r, owner_under_rules='vaults') for r in self.groups]
         self.assertEqual(len(check.check_round_three([], [], [], [], one)), 1)

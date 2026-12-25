@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w14-150b310",
-   "component": "foundation",
-   "target": "node115",
-   "label": "base/src/crit_msg.rs: report a critical message, subject to the caller's options (0x150b310)",
-   "start": 22065936,
-   "end": 22067887,
-   "target_body_sha256": "19ca3e09da69f37a39c2ed3da2e50a02184d75157857d65c0edd955c1369c2f2",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave14/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1951,
-    "body_sha256": "a37507bba06c156be8d9bb67f02acb5d8c197d432ca786b8bd604709c009a0d8"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave14/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave14/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w14-150b310",
+      "component": "foundation",
+      "target": "node115",
+      "label": "base/src/crit_msg.rs: report a critical message, subject to the caller's options (0x150b310)",
+      "start": 22065936,
+      "end": 22067887,
+      "target_body_sha256": "19ca3e09da69f37a39c2ed3da2e50a02184d75157857d65c0edd955c1369c2f2",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 63594,
+        "length": 1951,
+        "body_sha256": "19ca3e09da69f37a39c2ed3da2e50a02184d75157857d65c0edd955c1369c2f2"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w14-150b310",
+        "component": "foundation",
+        "target": "node115",
+        "label": "base/src/crit_msg.rs: report a critical message, subject to the caller's options (0x150b310)",
+        "start": 22065936,
+        "end": 22067887,
+        "target_body_sha256": "19ca3e09da69f37a39c2ed3da2e50a02184d75157857d65c0edd955c1369c2f2",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave14/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1951,
+          "body_sha256": "a37507bba06c156be8d9bb67f02acb5d8c197d432ca786b8bd604709c009a0d8"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave14/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave14/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

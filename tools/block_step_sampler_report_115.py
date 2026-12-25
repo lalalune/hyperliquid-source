@@ -320,7 +320,7 @@ def render(result):
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
-def generate(binary=TARGET, output=PACKET):
+def generate(binary=TARGET, output=PACKET, write=True):
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -328,8 +328,9 @@ def generate(binary=TARGET, output=PACKET):
     data = binary.read_bytes()
     _, fdes, _ = fde_extents(data)
     result = bind(data, fdes)
-    output.mkdir(parents=True, exist_ok=True)
-    (output / 'evidence.json').write_bytes(render(result))
+    if write:
+        output.mkdir(parents=True, exist_ok=True)
+        (output / 'evidence.json').write_bytes(render(result))
     return result
 
 
@@ -339,8 +340,11 @@ def main(argv=None):
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args(argv)
     expected = (PACKET / 'evidence.json').read_bytes() if args.check else None
-    result = generate(output=args.out)
-    if args.check and (args.out / 'evidence.json').read_bytes() != expected:
+    # --check compares in memory, as catalogue/build_provenance do:
+    # generating into the default --out first overwrote the committed
+    # evidence.json with the drifted bytes before the comparison ran.
+    result = generate(output=args.out, write=not args.check)
+    if args.check and render(result) != expected:
         raise SystemExit('evidence.json does not match the committed packet')
     print(f"collect_callers={len(result['collect']['direct_callers'])} "
           f"btree_next_callers={len(result['collect']['btree_next_direct_callers'])}")

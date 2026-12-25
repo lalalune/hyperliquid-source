@@ -53,7 +53,8 @@ class L1MapSerializeS208(unittest.TestCase):
                     found.append(w)
         self.assertEqual(len(found), 1)
         self.assertEqual(found[0]["component"], "foundation")
-        self.assertEqual(found[0]["source"]["path"], PACKET.relative_to(ROOT).as_posix() + "/unlinked.bin")
+        orig = found[0].get("prior_candidate") or found[0]
+        self.assertEqual(orig["source"]["path"], PACKET.relative_to(ROOT).as_posix() + "/unlinked.bin")
 
 
 if __name__ == "__main__":

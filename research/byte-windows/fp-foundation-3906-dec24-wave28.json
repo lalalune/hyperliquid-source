@@ -1,32 +1,52 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i3906-dec24-w28-23fcd50",
-   "component": "foundation",
-   "target": "node115",
-   "label": "Places a waiting trigger order: limits, id, insert, two events (0x23fcd50)",
-   "start": 37735760,
-   "end": 37737598,
-   "target_body_sha256": "d6694070d21983deff6e8ef5b1019027d08d7e19ebd698bc24ca02e8a2341420",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave28/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 1838,
-    "body_sha256": "04e232a28d4e6f83ae1b11a1a0fc66b0ddcc7809c9decbf5e9d91d1c59e9a4db"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
-   "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave28/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-foundation-dec24-wave28/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3906-dec24-w28-23fcd50",
+      "component": "foundation",
+      "target": "node115",
+      "label": "Places a waiting trigger order: limits, id, insert, two events (0x23fcd50)",
+      "start": 37735760,
+      "end": 37737598,
+      "target_body_sha256": "d6694070d21983deff6e8ef5b1019027d08d7e19ebd698bc24ca02e8a2341420",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 413626,
+        "length": 1838,
+        "body_sha256": "d6694070d21983deff6e8ef5b1019027d08d7e19ebd698bc24ca02e8a2341420"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-dec24-w28-23fcd50",
+        "component": "foundation",
+        "target": "node115",
+        "label": "Places a waiting trigger order: limits, id, insert, two events (0x23fcd50)",
+        "start": 37735760,
+        "end": 37737598,
+        "target_body_sha256": "d6694070d21983deff6e8ef5b1019027d08d7e19ebd698bc24ca02e8a2341420",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave28/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1838,
+          "body_sha256": "04e232a28d4e6f83ae1b11a1a0fc66b0ddcc7809c9decbf5e9d91d1c59e9a4db"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 FDE equal to one compiler function outside its checked operands",
+        "evidence": "research/work-items/RE-001-i3906-foundation-dec24-wave28/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-foundation-dec24-wave28/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

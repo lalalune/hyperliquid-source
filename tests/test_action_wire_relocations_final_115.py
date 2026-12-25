@@ -95,6 +95,17 @@ class ActionWireRelocations(unittest.TestCase):
             packet.proof(lambda line: None, lambda start: {**real(start), "references": [], "rodata_anchors": ["CreateSubAccountAction", "code"]}
                          if start == 0x53C9970 else real(start))
 
+    def test_named_variants_name_what_node_115_names(self):
+        packet = self.load("named-variants")
+        records = packet.RECORDS
+        self.assertEqual(packet.texts(lambda line: None), sum(len(r["texts"]) for r in records))
+        first = next(r for r in records if any("VoteGlobalAction::" in t for _, t in r["texts"].values()))
+        off = next(o for o, (_, t) in first["texts"].items() if "VoteGlobalAction::" in t)
+        kind, text = first["texts"][off]
+        first["texts"][off] = [kind, text.replace("VoteGlobalAction::", "VoteGlobalAction::X")]
+        with self.assertRaisesRegex(ValueError, "%#x\\+%s: the compiled body has" % (first["start"], off)):
+            packet.texts(lambda line: None)
+
     def test_named_copies_hold_the_texts_of_node_115(self):
         packet = self.load("named-copies")
         self.assertEqual(packet.texts(lambda line: None), 24)

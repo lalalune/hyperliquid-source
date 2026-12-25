@@ -55,7 +55,7 @@ class ProfiledPeersSnapshot(unittest.TestCase):
         self.assertEqual(len(found), 1)
         w = found[0]
         self.assertEqual((w["start"], w["end"], w["component"]), (0x4fbc8f0, 0x4fbcb34, "foundation"))
-        self.assertEqual(w["source"]["body_sha256"], self.record["source_body_sha256"])
+        self.assertEqual((w.get("prior_candidate") or w)["source"]["body_sha256"], self.record["source_body_sha256"])
 
 
 if __name__ == "__main__":

@@ -10,22 +10,42 @@
       "end": 22324061,
       "target_body_sha256": "1eeb455e34d37a6eccf6a4e0241bd6ed39b4e3ebe6e82769b501bb660a3eef7b",
       "source": {
-        "path": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
+        "offset": 96314,
         "length": 1341,
-        "body_sha256": "f2b516657d1e9ed96666ff2887253f7122a7a3639eb35da21e47f1eb87416d89"
+        "body_sha256": "1eeb455e34d37a6eccf6a4e0241bd6ed39b4e3ebe6e82769b501bb660a3eef7b"
       },
-      "source_kind": "first-party clean-room rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-      "evidence": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-i3906-crit-tracker-1549e20",
+        "label": "FileModTimeTracker<T>::tracked: load or create {cham_dir}/file_mod_time_tracker/{NAME}.json (base file_mod_time_tracker.rs, inlined load_or_default), value type a layout stand-in (0x1549e20)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22322720,
+        "end": 22324061,
+        "target_body_sha256": "1eeb455e34d37a6eccf6a4e0241bd6ed39b4e3ebe6e82769b501bb660a3eef7b",
+        "source": {
+          "path": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 1341,
+          "body_sha256": "f2b516657d1e9ed96666ff2887253f7122a7a3639eb35da21e47f1eb87416d89"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+        "evidence": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {
@@ -37,23 +57,16 @@
       "end": 22325405,
       "target_body_sha256": "abf9a8f403b777a5133d99c21a66d37bf656767247f68a1e27038042bc55faba",
       "source": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 1994,
+        "offset": 97655,
         "length": 1341,
-        "body_sha256": "44063f79c87fab9a681771a7f0ea8776602c4d4b22b3c6c14c78c67514b7c6c8"
+        "body_sha256": "abf9a8f403b777a5133d99c21a66d37bf656767247f68a1e27038042bc55faba"
       },
-      "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-      "relocations": {
-        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
-        "pointer": [
-          "records",
-          19,
-          "relocations"
-        ]
-      },
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
       "prior_candidate": {
         "id": "node115-i3906-crit-tracker-154a360",
         "label": "FileModTimeTracker<T>::tracked: load or create {cham_dir}/file_mod_time_tracker/{NAME}.json (base file_mod_time_tracker.rs, inlined load_or_default), value type a layout stand-in (0x154a360)",
@@ -63,22 +76,49 @@
         "end": 22325405,
         "target_body_sha256": "abf9a8f403b777a5133d99c21a66d37bf656767247f68a1e27038042bc55faba",
         "source": {
-          "path": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/bodies.bin",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 1994,
           "length": 1341,
-          "body_sha256": "f2b516657d1e9ed96666ff2887253f7122a7a3639eb35da21e47f1eb87416d89"
+          "body_sha256": "44063f79c87fab9a681771a7f0ea8776602c4d4b22b3c6c14c78c67514b7c6c8"
         },
         "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
         "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
-        "evidence": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/records.json",
+        "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
         "relocations": {
-          "path": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/records.json",
+          "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
           "pointer": [
             "records",
-            1,
+            19,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-i3906-crit-tracker-154a360",
+          "label": "FileModTimeTracker<T>::tracked: load or create {cham_dir}/file_mod_time_tracker/{NAME}.json (base file_mod_time_tracker.rs, inlined load_or_default), value type a layout stand-in (0x154a360)",
+          "component": "foundation",
+          "target": "node115",
+          "start": 22324064,
+          "end": 22325405,
+          "target_body_sha256": "abf9a8f403b777a5133d99c21a66d37bf656767247f68a1e27038042bc55faba",
+          "source": {
+            "path": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1341,
+            "body_sha256": "f2b516657d1e9ed96666ff2887253f7122a7a3639eb35da21e47f1eb87416d89"
+          },
+          "source_kind": "first-party clean-room rebuild (reused for an additional target copy of the same compiled body)",
+          "boundary_basis": "Complete node 115 .text FDE, equal outside the compiler relocation fields; its literals agree",
+          "evidence": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/records.json",
+          "relocations": {
+            "path": "research/work-items/RE-001-node115-foundation-crit-msg-trackers/records.json",
+            "pointer": [
+              "records",
+              1,
+              "relocations"
+            ]
+          }
         }
       }
     }

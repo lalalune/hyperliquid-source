@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-foundation-3906-dec25-1565360",
-   "label": "production client monitor watch list: one File(\"/tmp/zip_and_upload_ren\") entry at 1800 s, collected in place (0x1565360, vtable 0x63fe5b8 +0x20/+0x28)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 22434656,
-   "end": 22434911,
-   "target_body_sha256": "4d244d93ba1ee48bea448e6971cb9c706a7343cf1baf6e15cfb0d50cd8705a08",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-dec25-production-watched/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 255,
-    "body_sha256": "174ed28fbec9c77f5605ee87d4e0bc66a1ab791c81094a79705641560e8f5137"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks, incremental 16-unit model rlib), unlinked; every relocation destination read from the target and checked, not placed",
-   "evidence": "research/work-items/RE-001-i3906-dec25-production-watched/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-dec25-production-watched/records.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-foundation-3906-dec25-1568840",
-   "label": "production client monitor watch list: one File(\"/tmp/zip_and_upload_ren\") entry at 1800 s, collected in place (0x1568840, vtable 0x63fe5b8 +0x18)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 22448192,
-   "end": 22448447,
-   "target_body_sha256": "2442e59fbde5a36cb83a88d54b85f00a9c76d0a03c6b7505483cfdfc6b7448dc",
-   "source": {
-    "path": "research/work-items/RE-001-i3906-dec25-production-watched/bodies.bin",
-    "encoding": "binary",
-    "offset": 255,
-    "length": 255,
-    "body_sha256": "174ed28fbec9c77f5605ee87d4e0bc66a1ab791c81094a79705641560e8f5137"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks, incremental 16-unit model rlib), unlinked; every relocation destination read from the target and checked, not placed",
-   "evidence": "research/work-items/RE-001-i3906-dec25-production-watched/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-i3906-dec25-production-watched/records.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-foundation-3906-dec25-1565360",
+      "label": "production client monitor watch list: one File(\"/tmp/zip_and_upload_ren\") entry at 1800 s, collected in place (0x1565360, vtable 0x63fe5b8 +0x20/+0x28)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22434656,
+      "end": 22434911,
+      "target_body_sha256": "4d244d93ba1ee48bea448e6971cb9c706a7343cf1baf6e15cfb0d50cd8705a08",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 129274,
+        "length": 255,
+        "body_sha256": "4d244d93ba1ee48bea448e6971cb9c706a7343cf1baf6e15cfb0d50cd8705a08"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks, incremental 16-unit model rlib), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-foundation-3906-dec25-1565360",
+        "label": "production client monitor watch list: one File(\"/tmp/zip_and_upload_ren\") entry at 1800 s, collected in place (0x1565360, vtable 0x63fe5b8 +0x20/+0x28)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22434656,
+        "end": 22434911,
+        "target_body_sha256": "4d244d93ba1ee48bea448e6971cb9c706a7343cf1baf6e15cfb0d50cd8705a08",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-dec25-production-watched/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 255,
+          "body_sha256": "174ed28fbec9c77f5605ee87d4e0bc66a1ab791c81094a79705641560e8f5137"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks, incremental 16-unit model rlib), unlinked; every relocation destination read from the target and checked, not placed",
+        "evidence": "research/work-items/RE-001-i3906-dec25-production-watched/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-dec25-production-watched/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-foundation-3906-dec25-1568840",
+      "label": "production client monitor watch list: one File(\"/tmp/zip_and_upload_ren\") entry at 1800 s, collected in place (0x1568840, vtable 0x63fe5b8 +0x18)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 22448192,
+      "end": 22448447,
+      "target_body_sha256": "2442e59fbde5a36cb83a88d54b85f00a9c76d0a03c6b7505483cfdfc6b7448dc",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 134822,
+        "length": 255,
+        "body_sha256": "2442e59fbde5a36cb83a88d54b85f00a9c76d0a03c6b7505483cfdfc6b7448dc"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks, incremental 16-unit model rlib), unlinked; every relocation destination read from the target and checked, not placed",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-foundation-3906-dec25-1568840",
+        "label": "production client monitor watch list: one File(\"/tmp/zip_and_upload_ren\") entry at 1800 s, collected in place (0x1568840, vtable 0x63fe5b8 +0x18)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 22448192,
+        "end": 22448447,
+        "target_body_sha256": "2442e59fbde5a36cb83a88d54b85f00a9c76d0a03c6b7505483cfdfc6b7448dc",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-dec25-production-watched/bodies.bin",
+          "encoding": "binary",
+          "offset": 255,
+          "length": 255,
+          "body_sha256": "174ed28fbec9c77f5605ee87d4e0bc66a1ab791c81094a79705641560e8f5137"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE rebuilt with rustc 1.95.0 (opt-level 3, ThinLTO, overflow checks, incremental 16-unit model rlib), unlinked; every relocation destination read from the target and checked, not placed",
+        "evidence": "research/work-items/RE-001-i3906-dec25-production-watched/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-dec25-production-watched/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

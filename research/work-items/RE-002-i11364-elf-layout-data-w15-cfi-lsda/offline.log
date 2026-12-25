@@ -40,3 +40,8 @@ $ python3 -m unittest tests.test_elf_layout_data_w15_cfi_lsda tests.test_elf_lay
 Ran 11 tests in 34.124s
 
 OK
+# 2026-12-25T21:28:12Z base 7eeff11b69 + w20: --check leaves out pointers later shards hold
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/register.py --check
+1653 committed rows rebuilt again and equal to the node; LSDA table predictions, windows, blobs and pins verified
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w15-cfi-lsda/register.py --self-test
+self-test passed: 5 corruptions rejected, uncorrupted control accepted (337 rows rely on the _Unwind_Resume rule, 60 on LastInSection padding)

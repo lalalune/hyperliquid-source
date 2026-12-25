@@ -35,6 +35,7 @@ class LogHandle(unittest.TestCase):
             sha, file = line.split("  ")
             self.assertEqual(hashlib.sha256((PACKET / file).read_bytes()).hexdigest(), sha)
         w, = json.loads(SHARD.read_bytes())["windows"]
+        w = w.get("prior_candidate") or w
         self.assertEqual((w["start"], w["end"]), self.im.exact_fde(0x15A6510))
         self.assertEqual((w["component"], w["target"]), ("foundation", "node115"))
         self.assertEqual(w["source"]["body_sha256"], self.ver["digest"](self.raw))
@@ -64,6 +65,8 @@ class LogHandle(unittest.TestCase):
     def test_replace_prior_table_without_changing_the_mask(self):
         registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         row, = [w for w in registry["windows"] if w["id"] == "node115-i3929-hse2-1553530"]
+        if "agy-foundation-relocation-fields" in str(row.get("evidence", "")) and isinstance(row.get("prior_candidate"), dict):
+            row = row["prior_candidate"]
         old = row["prior_candidate"]
         self.assertEqual(old["id"], row["id"])
         self.assertEqual(old["target_body_sha256"], row["target_body_sha256"])

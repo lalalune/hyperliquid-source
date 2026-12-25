@@ -1,59 +1,99 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-fa-dec24-lock-scope-4fb98f0",
-   "label": "Lock scope: named scope of the ClientBlock::hash_quorum read (0x4fb98f0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 83597552,
-   "end": 83599885,
-   "target_body_sha256": "75205710d2607936a55bb40654115ec3ea37afe891e6e6ae3bc3d2ce8d66682d",
-   "source": {
-    "path": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 2333,
-    "body_sha256": "7cff47b6f46e5a60276477c3e4f9bd0a7312abf403634f0a48b101b52ae6218a"
-   },
-   "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
-   "evidence": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/records.json",
-    "pointer": [
-     "models",
-     0,
-     "fields"
-    ]
-   }
-  },
-  {
-   "id": "node115-fa-dec24-lock-scope-4fba2f0",
-   "label": "Lock scope: named scope of the ClientBlock::compute_abci_greeting read (0x4fba2f0)",
-   "component": "foundation",
-   "target": "node115",
-   "start": 83600112,
-   "end": 83602487,
-   "target_body_sha256": "876d854c5101604445734a87f7ac115b3602323b828b9a212efaddd739068843",
-   "source": {
-    "path": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/bodies.bin",
-    "encoding": "binary",
-    "offset": 2333,
-    "length": 2375,
-    "body_sha256": "1e01b83e146e025f5100ec417c7c17ff64c011f8cc865e11cdc418ccb484ae96"
-   },
-   "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
-   "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
-   "evidence": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/records.json",
-   "relocations": {
-    "path": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/records.json",
-    "pointer": [
-     "models",
-     1,
-     "fields"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-fa-dec24-lock-scope-4fb98f0",
+      "label": "Lock scope: named scope of the ClientBlock::hash_quorum read (0x4fb98f0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 83597552,
+      "end": 83599885,
+      "target_body_sha256": "75205710d2607936a55bb40654115ec3ea37afe891e6e6ae3bc3d2ce8d66682d",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4193841,
+        "length": 2333,
+        "body_sha256": "75205710d2607936a55bb40654115ec3ea37afe891e6e6ae3bc3d2ce8d66682d"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fa-dec24-lock-scope-4fb98f0",
+        "label": "Lock scope: named scope of the ClientBlock::hash_quorum read (0x4fb98f0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 83597552,
+        "end": 83599885,
+        "target_body_sha256": "75205710d2607936a55bb40654115ec3ea37afe891e6e6ae3bc3d2ce8d66682d",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 2333,
+          "body_sha256": "7cff47b6f46e5a60276477c3e4f9bd0a7312abf403634f0a48b101b52ae6218a"
+        },
+        "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+        "evidence": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/records.json",
+          "pointer": [
+            "models",
+            0,
+            "fields"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-fa-dec24-lock-scope-4fba2f0",
+      "label": "Lock scope: named scope of the ClientBlock::compute_abci_greeting read (0x4fba2f0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 83600112,
+      "end": 83602487,
+      "target_body_sha256": "876d854c5101604445734a87f7ac115b3602323b828b9a212efaddd739068843",
+      "source": {
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 4196174,
+        "length": 2375,
+        "body_sha256": "876d854c5101604445734a87f7ac115b3602323b828b9a212efaddd739068843"
+      },
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
+      "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fa-dec24-lock-scope-4fba2f0",
+        "label": "Lock scope: named scope of the ClientBlock::compute_abci_greeting read (0x4fba2f0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 83600112,
+        "end": 83602487,
+        "target_body_sha256": "876d854c5101604445734a87f7ac115b3602323b828b9a212efaddd739068843",
+        "source": {
+          "path": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/bodies.bin",
+          "encoding": "binary",
+          "offset": 2333,
+          "length": 2375,
+          "body_sha256": "1e01b83e146e025f5100ec417c7c17ff64c011f8cc865e11cdc418ccb484ae96"
+        },
+        "source_kind": "Independent Rust 1.95.0 rebuild, ThinLTO, 16 codegen units",
+        "boundary_basis": "Complete #115 .eh_frame FDE and post-ThinLTO function of equal length",
+        "evidence": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/records.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-alt-dec24-quorum-scopes/records.json",
+          "pointer": [
+            "models",
+            1,
+            "fields"
+          ]
+        }
+      }
+    }
+  ]
 }

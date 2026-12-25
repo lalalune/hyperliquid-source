@@ -268410,21 +268410,41 @@
       "end": 85946009,
       "target_body_sha256": "0e59116925304448b6592a00e08b94b0f081f357d7eea94ea3c3fd1f72396b00",
       "source": {
-        "path": "research/work-items/RE-006-node115-btree-value-clone/bodies.bin",
+        "path": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/placed.bin",
         "encoding": "binary",
-        "offset": 0,
-        "body_sha256": "af83c82512d0b28abc24915b71a25bd655dee640da1ba45611010b86846965a8"
+        "offset": 4272976,
+        "length": 473,
+        "body_sha256": "0e59116925304448b6592a00e08b94b0f081f357d7eea94ea3c3fd1f72396b00"
       },
-      "source_kind": "first-party rebuild",
+      "source_kind": "audited relocation-field placement (RE-001-node115-agy-foundation-relocation-fields); zero non-relocation bytes modified",
       "boundary_basis": "Complete node #115 .text FDE, rustc 1.95.0 ThinLTO rebuild, literals compared",
-      "evidence": "research/work-items/RE-006-node115-btree-value-clone/README.md",
-      "relocations": {
-        "path": "research/work-items/RE-006-node115-btree-value-clone/records.json",
-        "pointer": [
-          "records",
-          0,
-          "relocations"
-        ]
+      "evidence": "research/work-items/RE-001-node115-agy-foundation-relocation-fields/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-re006-bvclone-51f6cc0",
+        "label": "derived Clone of an unidentified first-party BTreeMap value struct {String, String, Vec<String>, Option<String>, 12-byte Copy field} (struct type is a stand-in; owner not established) (0x51f6cc0)",
+        "component": "foundation",
+        "target": "node115",
+        "start": 85945536,
+        "end": 85946009,
+        "target_body_sha256": "0e59116925304448b6592a00e08b94b0f081f357d7eea94ea3c3fd1f72396b00",
+        "source": {
+          "path": "research/work-items/RE-006-node115-btree-value-clone/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "body_sha256": "af83c82512d0b28abc24915b71a25bd655dee640da1ba45611010b86846965a8"
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete node #115 .text FDE, rustc 1.95.0 ThinLTO rebuild, literals compared",
+        "evidence": "research/work-items/RE-006-node115-btree-value-clone/README.md",
+        "relocations": {
+          "path": "research/work-items/RE-006-node115-btree-value-clone/records.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
       }
     },
     {

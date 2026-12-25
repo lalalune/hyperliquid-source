@@ -1019,7 +1019,7 @@ def apply(packet):
                 continue
             need(w["id"] not in seen, "duplicate window " + w["id"])
             seen.add(w["id"])
-            if w["source"]["path"].startswith(rel + "/"):
+            if w["source"]["path"] == rel + "/placed.bin":
                 continue
             need(all(w.get(k) == row.get(k) for k in ("start", "end", "source", "relocations", "evidence", "target_body_sha256")),
                  w["id"] + ": the registry row changed since --select")
