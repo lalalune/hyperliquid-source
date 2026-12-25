@@ -1,0 +1,31 @@
+$ python3 -B research/work-items/RE-004-node115-token-balance-rows/verify.py
+tests name_rows test result: ok. 4 passed
+1 builds, each made twice: 9 identical objects
+0x2348510 name_rows: 1241 bytes, raw-equal 1139, outside fields 1137/1137, 26 operands, exception table 60 bytes equal, 1137 bit flips rejected
+  +0x063 -> 0x2388170 callee 528/528 bytes, equal outside fields
+  +0x083 -> 0x64e5050 GOT slot, RELATIVE 0x421b2e0
+  +0x090 -> 0x64e4ec8 GOT slot, RELATIVE 0x3c07600
+  +0x14f -> 0x64df498 GOT slot, RELATIVE 0x141e264
+  +0x161 -> 0x451210 constant, 16 bytes equal
+  +0x174 -> 0x450170 constant, 16 bytes equal
+  +0x18c -> 0x7cab68 constant, 2048 bytes equal
+  +0x1ad -> 0x64df480 GOT slot, RELATIVE 0x6355830
+  +0x2a2 -> 0x231e050 callee 127/142 bytes, different
+  +0x336 -> 0x2388170 callee 528/528 bytes, equal outside fields
+  +0x35e -> 0x64e5050 GOT slot, RELATIVE 0x421b2e0
+  +0x36b -> 0x64e4ec8 GOT slot, RELATIVE 0x3c07600
+  +0x382 -> 0x451210 constant, 16 bytes equal
+  +0x38a -> 0x450170 constant, 16 bytes equal
+  +0x3c4 -> 0x7cab68 constant, 2048 bytes equal
+  +0x432 -> 0x64768d8 panic location, not compared
+  +0x438 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x441 -> 0x64768d8 panic location, not compared
+  +0x447 -> 0x64df830 GOT slot, RELATIVE 0x1680c10
+  +0x468 -> 0x22f9ef0 callee 124/124 bytes, equal outside fields
+  +0x470 -> 0x63f0a50 external callee, not compared
+  +0x4a4 -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x4ae -> 0x22f9ef0 callee 124/124 bytes, equal outside fields
+  +0x4b6 -> 0x63f0a50 external callee, not compared
+  +0x4cd -> 0x64df4a0 GOT slot, RELATIVE 0x635de30
+  +0x4d5 -> 0x63f0a50 external callee, not compared
+packet reproduced
