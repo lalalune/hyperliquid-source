@@ -1,0 +1,198 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "packet": "research/work-items/RE-011-i3918-evm-tx-type-ser-5b5de10",
+  "bodies_sha256": "e546a85aae856dfcd92d9d39e57b5c29f64b1da288b7a5adbe786c9c2f864e3b",
+  "double_build_equal": true,
+  "source_negative_control": {
+    "symbol": "_ZN16deps_alloy_serde1_98_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$deps_alloy_serde..EvmTxTypeControlRenamed$GT$9serialize17h8569a73723a5aecbE",
+    "length": 467,
+    "rejected": true
+  },
+  "windows_total": 1,
+  "bytes_total": 462,
+  "raw_equal_bytes": 410,
+  "windows": [
+    {
+      "id": "node115-i3918-evm-tx-type-ser-5b5de10",
+      "component": "evm",
+      "dependency": null,
+      "target": "node115",
+      "start": 95804944,
+      "end": 95805406,
+      "length": 462,
+      "offset": 0,
+      "symbol": "_ZN16deps_alloy_serde1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$deps_alloy_serde..EvmTxType$GT$9serialize17hd0ae356ef08ce3beE",
+      "body_sha256": "e546a85aae856dfcd92d9d39e57b5c29f64b1da288b7a5adbe786c9c2f864e3b",
+      "target_body_sha256": "49b50be60a5eb2454a85215891e5c1112eab02ee0f48d7b1018deccd0860beb7",
+      "raw_equal_bytes": 410,
+      "non_relocation_bytes": 410,
+      "equal_non_relocation_bytes": 410,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 7,
+          "type": 2,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "type": 2,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "type": 2,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 142,
+          "type": 2,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 182,
+          "type": 2,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "type": 2,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 235,
+          "type": 4,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "type": 4,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 317,
+          "type": 4,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "type": 4,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 383,
+          "type": 4,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "type": 4,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "type": 4,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "jump_table_va": "0x93e1c0",
+      "jump_table_targets": [
+        "0x5b5de24",
+        "0x5b5decc",
+        "0x5b5de7c",
+        "0x5b5dea4",
+        "0x5b5de54"
+      ],
+      "rodata_strings": [
+        {
+          "offset": 54,
+          "va": "0x93e384",
+          "text": "Legacy"
+        },
+        {
+          "offset": 102,
+          "va": "0x93e3a2",
+          "text": "Eip7702"
+        },
+        {
+          "offset": 142,
+          "va": "0x93e394",
+          "text": "Eip1559"
+        },
+        {
+          "offset": 182,
+          "va": "0x93e39b",
+          "text": "Eip4844"
+        },
+        {
+          "offset": 222,
+          "va": "0x93e38d",
+          "text": "Eip2930"
+        }
+      ],
+      "callees": [
+        {
+          "offset": 235,
+          "va": "0x50a3510",
+          "role": "serde_json::ser::format_escaped_str_contents"
+        },
+        {
+          "offset": 287,
+          "va": "0x5963a10",
+          "role": "alloc::raw_vec::RawVecInner::reserve::do_reserve_and_handle"
+        },
+        {
+          "offset": 317,
+          "va": "0x5963a10",
+          "role": "alloc::raw_vec::RawVecInner::reserve::do_reserve_and_handle"
+        },
+        {
+          "offset": 350,
+          "va": "0x5963a10",
+          "role": "alloc::raw_vec::RawVecInner::reserve::do_reserve_and_handle"
+        },
+        {
+          "offset": 383,
+          "va": "0x5963a10",
+          "role": "alloc::raw_vec::RawVecInner::reserve::do_reserve_and_handle"
+        },
+        {
+          "offset": 416,
+          "va": "0x5963a10",
+          "role": "alloc::raw_vec::RawVecInner::reserve::do_reserve_and_handle"
+        },
+        {
+          "offset": 449,
+          "va": "0x5963a10",
+          "role": "alloc::raw_vec::RawVecInner::reserve::do_reserve_and_handle"
+        }
+      ]
+    }
+  ]
+}
