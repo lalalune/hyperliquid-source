@@ -437,9 +437,9 @@ def run_operation(op, guard_status, resolve, key, value=None,
     record = None
     if dispatch is not None:
         record = dispatch("db-object", batch, op)
-        # All six impls pass sret out (%rdi = %rbx) to virtual slot 0xe0
-        # (e.g. impl_put.txt 0x5e9447a..0x5e9447d), writing the DB::Write
-        # return Status directly into out.
+        # All six impls pass their sret out as %rdi to virtual slot 0xe0
+        # (%rbx in put 0x5e9447a, %rbp in putentity 0x5e94a03), so the
+        # callee's Status is the returned one.
         if type(record) is Status:
             out = record
     return out, batch, record, path

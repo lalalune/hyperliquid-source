@@ -145,9 +145,11 @@ inner node and any previous inner node is deleted.
   (RELATIVE → `0x5d3f090`); when the slot+0x18 flag byte is set it
   destroys the node (dtor + sized delete 0x48).
 - **Poll copy `0x61841a0`** (4 callers): copies the 0x10-byte
-  result from `0x6183f20` into the out record, reporting "Cannot
-  find the meta block" (`0x437514`, len 0x1a) first when the result
-  and both arg2 qwords are zero.
+  result from `0x6183f20` into the out record; when the result byte
+  and both arg2 qwords are zero it instead builds the "Cannot find
+  the meta block" (`0x437514`, len 0x1a) report directly in the out
+  record (`0x618422f`) and skips the copy (`0x6184263`, `0x618426a`
+  go to `0x61841f1`).
 - **Dtor `0x60f4900`** (84 direct call sites, re-derived by
   `census.py`; an earlier count of 82 was a miscount): delete[] the
   inner bitmap and sized-delete the inner node when +0x38 is set;

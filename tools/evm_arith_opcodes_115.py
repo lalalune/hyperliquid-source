@@ -156,6 +156,8 @@ class XMachine(base.TraceMachine):
                 res = ((a >> count) | (c << (64 - count))) & M64 if count else a
             if count:
                 self.flags_logic(res, 64)
+                self.cf = bool((a >> (64 - count if op == 0x0fa4 else count - 1)) & 1)
+                self.of = bool(((a ^ res) >> 63) & 1) if count == 1 else None
             self.put(f["rm"], 64, res, f, va)
         elif op == 0xf6 and f["reg"] & 7 == 3:
             a = self.get(f["rm"], 8, f, va)
