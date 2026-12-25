@@ -1,0 +1,48 @@
+$ python3 -B research/work-items/RE-012-i3911-transport-compiled-operands/verify.py
+4231 rows agree with #115, 108 of them thread-local offsets
+support on main	code	code, one of several copies	data	import	jemalloc	name only	no build	all
+own packet	372	229	319	114	85	329	198	1646
+placed blind	492	337	328	177	157	420	0	1911
+predicted	80	0	4	1	2	4	2	93
+read	79	172	124	49	69	120	100	713
+read, body	0	9	0	0	0	0	0	9
+read, constant	0	0	22	0	0	0	11	33
+read, constant of another release	0	0	0	0	0	0	1	1
+read, peer	0	4	10	3	6	1	10	34
+read, table	0	0	5	0	0	0	0	5
+all	1023	751	812	344	319	874	322	4445
+220 fields are read from #115 and have no compiled support; 0 of them are not in open.tsv
+control: a callee 16 bytes further: rejected
+control: a constant 8 bytes further: rejected
+control: another import: rejected
+control: a field one byte further: rejected
+control: a callee called data: rejected
+control: a thread-local offset off by eight: rejected
+control: a row twice: rejected
+PASS
+exit 0
+
+# builds on a62db8fae4: harness, seconds, functions, fields by proof
+action-factory 4 s, 4 functions, {'none': 4, 'code': 6, 'data': 5, 'import': 3, 'jemalloc': 6}
+local-semaphore 27 s, 4 functions, {'none': 5, 'jemalloc': 2, 'code': 11, 'data': 5, 'import': 1}
+named-fields 7 s, 6 functions, {'none': 8, 'data': 11, 'code': 16, 'import': 1}
+readers 21 s, 8 functions, {'data': 22, 'code': 43, 'none': 15, 'import': 1}
+savep 9 s, 17 functions, {'data': 18, 'none': 2, 'code': 61, 'jemalloc': 18, 'import': 15}
+sends 26 s, 6 functions, {'import': 8, 'code': 11, 'none': 6}
+tracker 24 s, 18 functions, {'code': 76, 'none': 33, 'data': 26, 'jemalloc': 23, 'import': 14}
+last-functions 84 s, 33 functions, {'code': 145, 'data': 44, 'none': 53, 'jemalloc': 45, 'import': 34, 'tls': 1}
+tracker-load 33 s, 18 functions, {'code': 76, 'none': 33, 'data': 26, 'jemalloc': 23, 'import': 14}
+elf-rmp-struct-readers 22 s, 8 functions, {'data': 33, 'code': 43, 'none': 4, 'import': 1}
+listener-frame-poll 12 s, 16 functions, {'data': 63, 'none': 49, 'code': 101, 'import': 15, 'tls': 2, 'jemalloc': 6}
+b-write-sampling 12 s, 5 functions, {'none': 3, 'import': 3, 'data': 3, 'jemalloc': 2, 'code': 7}
+lock-profiles 9 s, 5 functions, {'none': 8, 'data': 5, 'code': 8, 'tls': 1, 'import': 1}
+alert 8 s, 8 functions, {'data': 29, 'code': 45, 'none': 2, 'import': 1}
+lz4-poll 6 s, 7 functions, {'data': 22, 'none': 22, 'code': 17, 'jemalloc': 2, 'import': 1}
+tcp-reports 13 s, 8 functions, {'none': 10, 'code': 18, 'data': 21, 'import': 2, 'jemalloc': 3}
+client-polls 16 s, 16 functions, {'none': 54, 'data': 48, 'code': 94, 'import': 21, 'tls': 2, 'jemalloc': 6}
+two-pass 3 s, 5 functions, {'none': 6, 'jemalloc': 6, 'code': 4, 'import': 2}
+getters 17 s, 9 functions, {'none': 13, 'code': 23, 'import': 3, 'data': 21, 'jemalloc': 3}
+rw-action 4 s, 4 functions, {'none': 4, 'code': 6, 'data': 5, 'import': 3, 'jemalloc': 6}
+tcp-timed 12 s, 4 functions, {'none': 8, 'tls': 1, 'code': 6, 'data': 2, 'import': 3}
+sampler 2 s, 1 functions, {'none': 30, 'code': 4, 'data': 7, 'jemalloc': 2, 'import': 3}
+evm-decode 30 s, 8 functions, {'none': 26, 'code': 24, 'tls': 4, 'data': 13, 'import': 2, 'jemalloc': 2}

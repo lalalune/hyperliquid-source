@@ -1,0 +1,71 @@
+requests: 128
+     2 -32000 intrinsic gas too low
+     4 -32003 blob hash version mismatch
+     1 -32003 blob transaction exceeds max blobs per block; got 40
+     4 -32003 blob transaction exceeds max blobs per block; got 7
+     2 -32003 blob transaction missing blob hashes
+     2 -32003 gas uint64 overflow
+    52 -32003 insufficient funds for gas * price + value
+    15 -32003 max fee per blob gas less than block blob gas fee
+    46 success
+time limit: reads of the clock at the start of a frame, before a step, at the end of a frame
+  no code: 1 0 1
+  1 steps: 1 1 1
+  1023 steps: 1 1 1
+  1024 steps: 1 1 1
+  1025 steps: 1 2 1
+  2048 steps: 1 2 1
+  2049 steps: 1 3 1
+  5000 steps: 1 5 1
+  1,020 steps, a call to code with 0, 1 step: 2 1 2
+  1,020 steps, a call to code with 3, 1 step: 2 1 2
+  1,020 steps, a call to code with 4, 1 step: 2 2 2
+  4 steps with a CREATE without code, 1 step: 1 1 1
+time limit: elapsed time at every read, limit, reply
+  0.149999 s of 0.15 s: {"end": "success", "used": 21002, "output": "0x"}
+  0.150000 s of 0.15 s: {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  0.150001 s of 0.15 s: {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  4.999999 s of 5.0 s: {"end": "success", "used": 21002, "output": "0x"}
+  5.000000 s of 5.0 s: {"code": -32000, "message": "execution aborted (timeout = 5s)"}
+  5.000001 s of 5.0 s: {"code": -32000, "message": "execution aborted (timeout = 5s)"}
+  0.000000 s of 0.0 s: {"code": -32000, "message": "execution aborted (timeout = 0ns)"}
+  0.000001 s of 0.0 s: {"code": -32000, "message": "execution aborted (timeout = 0ns)"}
+  1.499999 s of 1.5 s: {"end": "success", "used": 21002, "output": "0x"}
+  1.500000 s of 1.5 s: {"code": -32000, "message": "execution aborted (timeout = 1.5s)"}
+  1.500001 s of 1.5 s: {"code": -32000, "message": "execution aborted (timeout = 1.5s)"}
+  0.000000 s of 1e-06 s: {"end": "success", "used": 21002, "output": "0x"}
+  0.000001 s of 1e-06 s: {"code": -32000, "message": "execution aborted (timeout = 1\u00b5s)"}
+  0.000002 s of 1e-06 s: {"code": -32000, "message": "execution aborted (timeout = 1\u00b5s)"}
+  0.002099 s of 0.0021 s: {"end": "success", "used": 21002, "output": "0x"}
+  0.002100 s of 0.0021 s: {"code": -32000, "message": "execution aborted (timeout = 2.1ms)"}
+  0.002101 s of 0.0021 s: {"code": -32000, "message": "execution aborted (timeout = 2.1ms)"}
+time limit: passed from one read on
+  success, read 0: start, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  success, read 1: start step, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  success, read 2: start step step, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  success, read 3: start step step end, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  success, read 4: start step step end, {"end": "success", "used": 22500, "output": "0x"}
+  revert, read 0: start, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  revert, read 1: start step, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  revert, read 2: start step step, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  revert, read 3: start step step end, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  revert, read 4: start step step end, {"end": "revert", "used": 22506, "output": "0x"}
+  halt, read 0: start, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  halt, read 1: start step, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  halt, read 2: start step step, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  halt, read 3: start step step end, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+  halt, read 4: start step step end, {"end": "halt", "used": 100000, "output": "0x"}
+  endless loop, each read 10 ms after the last: 16 reads, {"code": -32000, "message": "execution aborted (timeout = 150ms)"}
+time limit: where it comes from
+  eth_call: +0x18 of the permit is at 0x238 of the task
+  eth_estimateGas: +0x18 of the permit is at 0x238 of the task
+  0x175d47f f2420f10443b20: settings of selector r15 / 16 to the permit
+  0x2b2177f 488d842478080000: the permit in the closure of eth_call, 0x228 after the start 0x650
+  0x2a098df 498b8610020000f30f7e4010: eth_call reads +0x10 of it
+  0x2a071d1 e80ad12703: eth_estimateGas reads the clock once, before its runs
+changed bytes in the target: requests that end in another way, clock reads of 5,000 steps
+  the clock is read every 512 steps: 0 of 43, 10
+  the hash version is 2: 35 of 43, 5
+  the largest number of blobs is refused: 1 of 43, 5
+  65,536 gas for a blob in what the sender must own: 15 of 43, 5
+  65,536 gas for a blob in what the sender pays: 12 of 43, 5

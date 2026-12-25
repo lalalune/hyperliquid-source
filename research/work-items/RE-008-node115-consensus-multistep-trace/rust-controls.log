@@ -1,204 +1,267 @@
 == baseline: exit 0
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... ok
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 == R1 local timeout returns early when the flag is already set: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: A07: outbound queue
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R2 a QC advance keeps the previous TC: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: A11: last TC
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R3 advance leaves the timed-out flag set: exit 101
 test multistep_traces_match_node115 ... FAILED
+test restricted_admission_and_commit_reclassification ... ok
   assertion `left == right` failed: A09: flags
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R4 the FIFO evicts the newest round: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: B04: fifo order
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R5 the FIFO trims at length == limit: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: B03: fifo order
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R6 an equal-round QC replaces the highest QC: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: A03: replaced
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R7 a conflicting QC overwrites the certified hash: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: A04: certified map
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == R8 a vote is not queued: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: I11: outbound queue
   assertion `left == right` failed: D04: outbound queue
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R9 a round equal to the last voted round votes again: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D07: vote exit
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R10 a clock equal to the earliest vote time is refused: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: I15: vote exit
   assertion `left == right` failed: D07: vote exit
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R11 the last candidate of the round is taken: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D32: vote exit
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R12 every QC advance moves the earliest vote time: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D10: min vote time
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R13 the timed-out flag does not stop the vote: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: D20: vote exit
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R14 a block in the committed round is stale: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E26: register result
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R15 a duplicate hash is stored again: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E03: register result
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R16 a certified hash does not displace the pending block: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E12: register result
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R17 an uncertified block displaces the pending one: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E10: register result
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R18 the committed-round test is dropped from the same-round rule: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E32: register result
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R19 a displacement also removes the displaced block's descendants: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E12: pending map
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R20 a missing ancestor refuses the block: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: E22: register result
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R21 the two-chain rule inverted (dropping it is not visible: every QC-justified chain is consecutive): exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: R03: effects
   assertion `left == right` failed: F12: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R22 a parent at the committed round commits again: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: F13: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R23 pruning also removes the block at the committed round: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: R03: pending map
   assertion `left == right` failed: F12: pending map
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R24 the walk also commits the block at the committed round: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: F20: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R25 committed blocks are queued newest first: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: R03: effects
   assertion `left == right` failed: F12: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R26 a missing ancestor ends the walk instead of aborting the commit: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: F28: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R27 the interval histograms keep the first block time: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: F20: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R28 the two-chain rule removed: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: G12: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R29 a TC block's round is its high QC's round + 1: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: G07: pending map
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R30 a TC block's extra QC is ignored: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: G23: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R32 the (broadcaster, nonce) check removed: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: H29: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R33 the broadcaster check removed: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: H27: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R34 a candidate of exactly 5,000,000 size words is refused: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: H38: vote exit
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R35 committed hashes are not recorded: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: R03: batch state
   assertion `left == right` failed: H16: batch state
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R36 the expiry ignores batches that pending blocks carry: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: H16: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R37 the expiry bound is 60 s: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: H16: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R38 committed hashes are processed oldest block first: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: R03: batch state
   assertion `left == right` failed: H16: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R39 registration reports no unknown hash: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: H06: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 == R40 the commit does not look up committed batches: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   called `Option::unwrap()` on a `None` value
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R31 the vote's certificate round is the TC round: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: G10: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R41 add_tx does not check the first map: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: I04: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  assertion `left == right` failed: I04: effects
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 == R42 add_tx does not check the committed hashes: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: I20: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R43 add_tx also refuses a hash in the second map: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: I28: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R44 no (broadcaster, nonce) check in add_tx: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: I21: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R45 the broadcaster check has no action fast path: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: I08: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 == R46 the batch weight counts actions: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: I05: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  assertion `left == right` failed: I05: effects
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R47 a list action weighs its length without the floor of 1: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: I09: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+  assertion `left == right` failed: I09: effects
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 == R48 the arrival drops the clock's nanoseconds: exit 101
+test restricted_admission_and_commit_reclassification ... ok
 test multistep_traces_match_node115 ... FAILED
   assertion `left == right` failed: I19: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R49 0x2e210f0 keeps every second-map batch: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: R03: effects
   assertion `left == right` failed: I28: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 == R50 0x2e1f9b0 does not run after the committed-hash loop: exit 101
+test restricted_admission_and_commit_reclassification ... FAILED
 test multistep_traces_match_node115 ... FAILED
+  assertion `left == right` failed: R03: effects
   assertion `left == right` failed: H43: effects
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 OK

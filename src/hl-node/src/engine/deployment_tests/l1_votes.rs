@@ -11,7 +11,9 @@ use action_wire::user::nested::outcome::{
     StandaloneOutcome, TemplateGroup, TemplateRole, ValidatorL1Vote as Vote,
 };
 use clearinghouse::spot_clearinghouse::SpotBalance;
+use node115_assets::{Px, Side, Sz};
 use node115_base::bucket_guard::BucketGuard;
+use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
 use node115_staking::delegation::ActiveValidatorStake;
 use node115_staking::jailing::JailingTime;
 use node115_staking::validator_lifecycle::{RegisteredValidator, ValidatorProfileInput};
@@ -379,10 +381,37 @@ fn a_vote_blocks_the_growth_mode_until_the_next_one_lifts_it() {
 }
 
 #[test]
+fn a_vote_halts_a_market_of_the_main_dex() {
+    let home = Home::new("l1-halt-main");
+    let mut node = engine(&home);
+    list_btc(&mut node);
+    let dexes = market(&node);
+    assert_eq!(poll(&mut node, START + 10, &vote(Vote::D("BTC"))), [Applied, Applied, Applied]);
+    assert_eq!(node.ledgers.perps.halted, [0].into());
+    assert_eq!(market(&node), dexes);
+    let node = home.reopen(node);
+    assert_eq!(node.ledgers.perps.halted, [0].into());
+}
+
+#[test]
 fn a_block_is_refused_where_the_change_is_not_known() {
     let home = Home::new("l1-unknown");
     let mut node = engine(&home);
     list_btc(&mut node);
+    // Trigger orders do not name their market here.
+    node.ledgers.triggers.insert(TriggerOrder {
+        oid: 7,
+        user: OTHER,
+        side: Side::Bid,
+        limit_px: Px(10),
+        sz: Sz(1),
+        reduce_only: false,
+        is_position_tpsl: false,
+        trigger: TriggerCondition { is_market: false, trigger_px: Px(11), tpsl: Tpsl::Sl },
+        timestamp: 1,
+        cloid: None,
+        peer_oid: None,
+    });
     let (bytes, ms) = (vote(Vote::D("BTC")), START + 10);
     install(&mut node, ms, &bytes);
     for i in 0..2 {
