@@ -1,0 +1,18 @@
+Building locked dependencies and running two independent Rust tests
+    Finished `release` profile [optimized] target(s) in 0.50s
+     Running unittests error.rs (WORK/target/release/deps/error-0e07681f128f42c4)
+
+running 2 tests
+test tests::collector_error ... ok
+test tests::code_dispatch_and_absent_data ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Two independent compilations agree. Probe tests and unwind comparison passed.
+RE-011-i3922-log-size-error node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+0x17024e0 0x1702680 bytes 416 raw equal 383 non-relocation equal 380 relocations 9
+LSDA rows 3 bytes 21 unique match among 62 equal-length FDEs
+source 4975cf127d61c21d3630e2a7885fb6569800b01c1eda2dc08d74f6ddf17cea16 placed 6cedc47edde92f6393e4fc8c49909dfc7b1d4d89061a5d0cfa482e19416dd706
+Dispatch table 0x47e0fc ['0x170256c', '0x17025cc', '0x17025a4', '0x17025b0']
+Rejected borrowed data (411 bytes), owned message (338 bytes), short extent, wrong opcode,
+missing field, redirected serializer and incorrect jump table.

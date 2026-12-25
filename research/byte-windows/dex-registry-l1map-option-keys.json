@@ -1,0 +1,59 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-dexreg-l1map-option-keys-22b2750",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 36382544,
+   "end": 36383333,
+   "label": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (0x22b2750)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "945d7e2c878f9d1247a1b5584f169150f90506a94becf1072b9d90eb980830c2",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+   "evidence": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 789,
+    "body_sha256": "d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-dexreg-l1map-option-keys-5acab10",
+   "component": "dex-registry",
+   "target": "node115",
+   "start": 95202064,
+   "end": 95202853,
+   "label": "Vec<Option<u64>> collected as Some(key) from the keys of an L1Map<u64, 176-byte value> (rows 184 bytes): VecDeque slices inline, BTreeMap Iter::next out of line (copy) (0x5acab10)",
+   "source_kind": "first-party clean-room rebuild",
+   "target_body_sha256": "9dd4807d0ee46e93be2684889c9e2f6c2a3f46c328c70da5716c779312d43e83",
+   "boundary_basis": "Complete node #115 .eh_frame FDE extent; whole rustc 1.95.0 STT_FUNC body of <Vec<Option<u64>> as SpecFromIterNested<Option<u64>, Map<Rows<Either<Map<vec_deque::Iter<(u64, Value176)>, L1Map::iter::{closure}>, btree_map::Iter<u64, Value176>>>, keys::{closure}>>>::from_iter",
+   "evidence": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+   "source": {
+    "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/bodies.bin",
+    "encoding": "binary",
+    "offset": 789,
+    "length": 789,
+    "body_sha256": "d7a298527026d294611a665413f0ae15642a8c026fc71f938ccb5f7660641cbc"
+   },
+   "relocations": {
+    "path": "research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/records.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

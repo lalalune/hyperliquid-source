@@ -11,11 +11,14 @@ from byte_progress import digest, load_registry  # noqa: E402
 INDEX = "research/byte-windows.json"
 SHARD = "research/byte-windows/dep-rust-alloc-book-trigger-collect.json"
 PACKET = "research/work-items/" + HERE.name
+CREDITED_ELSEWHERE = {0x5B7ECE0: "node115-l1map-wrap-collect-5b7ece0", 0x5B931C0: "node115-l1map-wrap-collect-5b931c0"}
 
 
 def rows():
     out = []
     for n, rec in enumerate(json.loads((HERE / "records.json").read_text())["records"]):
+        if rec["start"] in CREDITED_ELSEWHERE:
+            continue
         out.append(dict(
             id=rec["id"], target="node115", component=rec["component"], dependency=rec["dependency"], label=rec["label"],
             start=rec["start"], end=rec["end"], target_body_sha256=rec["target_body_sha256"],

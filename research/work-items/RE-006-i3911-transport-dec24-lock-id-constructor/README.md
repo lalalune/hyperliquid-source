@@ -1,5 +1,7 @@
 # RE-006 #3911 · Named lock id constructor, 0x154c700 (1,547 B)
 
+Owner: `foundation` (#3906), not transport. `0x5649680` reaches it through GOT slot `0x64e1078`, so it is compiled outside `net_utils`; its teardown `0x15516f0` and the name reader `0x1551df0` are foundation windows ([RE-001-node115-lock-registry](../RE-001-node115-lock-registry/README.md)). Reassigned by the transport lead on 2026-12-24.
+
 Transport, Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. ELF virtual addresses, exclusive ends.
 Static comparison only. Neither the capture nor the probe is run. No gate change.

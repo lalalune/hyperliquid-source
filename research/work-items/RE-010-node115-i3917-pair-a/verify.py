@@ -29,6 +29,14 @@ md = cs.Cs(cs.CS_ARCH_X86, cs.CS_MODE_64)
 md.detail = True
 
 
+def remap_std():
+    """Keep std paths at /rustc/COMMIT/ (as in 115) when the toolchain has rust-src installed."""
+    sysroot = subprocess.check_output(['rustc', '+1.95.0', '--print', 'sysroot'], text=True).strip()
+    info = subprocess.check_output(['rustc', '+1.95.0', '-vV'], text=True)
+    commit = next(line.split()[1] for line in info.splitlines() if line.startswith('commit-hash:'))
+    return '--remap-path-prefix=%s/lib/rustlib/src/rust=/rustc/%s' % (sysroot, commit)
+
+
 def check(ok, why):
     if not ok:
         raise ValueError(why)
@@ -81,7 +89,7 @@ class Elf:
 
 def build(out, mutant=False):
     out.mkdir()
-    compiler = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3']
+    compiler = ['rustc', '+1.95.0', '--edition=2021', '-Copt-level=3', remap_std()]
     lib = out/'libsupport.rlib'
     subprocess.run(compiler + ['--crate-name=support', '--crate-type=rlib',
                    '-Cembed-bitcode=yes', SUPPORT, '-o', lib], check=True)

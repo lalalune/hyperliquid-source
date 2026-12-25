@@ -43,11 +43,14 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 735 | 705,817 |
+| Unwind record equal | 734 | 701,657 |
 | Equal except end-of-object padding | 42 | 29,703 |
 | Other differences | 0 | 0 |
 | No compared unwind record | 1 | 1,329 |
-| **All registered action-dispatch windows including dependencies** | **778** | **736,849** |
+| **All registered action-dispatch windows including dependencies** | **777** | **732,689** |
+
+Second 2026-12-24 refresh: 0x277eab0 (Action drop-glue copy, 4,160 B, equal) left action-dispatch for action-wire
+(RE-010-node115-action-dispatch-owner-corrections, fourth correction), so 777 windows remain.
 
 2026-12-24 extension (last section of offline.log): three windows registered since the last refresh are equal, from
 objects of their own packets (packets.txt): 0x25e3c50 net child groups (RE-010-node115-net-child-vault-groups census.py),

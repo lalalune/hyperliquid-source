@@ -1,0 +1,14 @@
+4 harnesses built twice, registry-free, empty CARGO_HOME: records identical
+rebuilt records equal records.json
+6 storage+evm windows, 7698 code bytes: range, CFA program, CIE, personality, LSDA, type entries and .eh_frame_hdr entry equal #115
+65 relocated direct calls and jumps: every #115 destination is an FDE start or a PLT entry
+control rejected: CFA program bit (0x1535fd0: cfa differs)
+control rejected: CIE bit (0x1535fd0: cie differs)
+control rejected: LSDA call-site bit (0x1535fd0: lsda differs)
+control rejected: LSDA header bit (0x1535fd0: lsda differs)
+control rejected: code bit (0x1535fd0: code outside relocation fields)
+control rejected: range (0x1535fd0: range)
+control rejected: personality (0x1535fd0: personality)
+control rejected: four DW_CFA_nop more (0x1535fd0: cfa differs)
+control rejected: branch field (0x1535fd0+0x115: not a direct call or jump in #115)
+control rejected: .eh_frame_hdr entry bit (0x1535fd0: .eh_frame_hdr entry)

@@ -170,3 +170,120 @@ fn convert<S: TokenStorage>(
     output[24..32].copy_from_slice(&count.to_le_bytes());
     Ok(())
 }
+
+/// Detached slice passed to the ABI encoder at 0x44e6cfd.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EncoderInput {
+    pub address: u64,
+    pub count: u64,
+}
+
+/// Build the three owning tokens from the 56-byte tuple at 0x44e6c40.
+/// The caller supplies the label and message vector headers, followed by
+/// the scalar. Only initialized fields are written. Stop at encoder entry
+/// or the first error, before any outer cleanup. Use fresh storage on error.
+pub fn encoder_input(
+    tuple: &[u8; 56],
+    messages: &[[u8; 32]],
+    storage: &mut impl TokenStorage,
+) -> Result<EncoderInput, TokenError> {
+    let base = storage.reserve(120).ok_or(TokenError::Allocation {
+        alignment: 8,
+        bytes: 120,
+    })?;
+    let mut array = [0; 40];
+    array_token(
+        tuple[24..48].try_into().unwrap(),
+        messages,
+        storage,
+        &mut array,
+    )?;
+
+    Ok(store_input(tuple, storage, base, &array))
+}
+
+/// As encoder_input, assuming the allocation error handler unwinds.
+/// Before the first reservation succeeds the tuple owns both vectors.
+/// During conversion the inner cleanup already consumes the messages.
+/// Missing snapshot bytes stop the model immediately.
+pub fn encoder_input_with_unwind(
+    tuple: &[u8; 56],
+    messages: &[[u8; 32]],
+    storage: &mut impl CleanupStorage,
+) -> Result<EncoderInput, TokenError> {
+    let word = |at| u64::from_le_bytes(tuple[at..at + 8].try_into().unwrap());
+    let release_label = |arena: &mut dyn TokenStorage| {
+        if word(0) != 0 {
+            arena.release(word(8), word(0));
+        }
+    };
+    let Some(base) = storage.reserve(120) else {
+        release_label(storage);
+        if word(24) != 0 {
+            storage.release(word(32), word(24) << 5);
+        }
+        return Err(TokenError::Allocation {
+            alignment: 8,
+            bytes: 120,
+        });
+    };
+    let mut array = [0; 40];
+    let source = tuple[24..48].try_into().unwrap();
+    if let Err(err) = array_token_with_unwind(source, messages, storage, &mut array) {
+        if err != TokenError::MissingMessages {
+            release_label(storage);
+            storage.release(base, 120);
+        }
+        return Err(err);
+    }
+    Ok(store_input(tuple, storage, base, &array))
+}
+
+fn store_input(
+    tuple: &[u8; 56],
+    storage: &mut impl TokenStorage,
+    base: u64,
+    array: &[u8; 40],
+) -> EncoderInput {
+    storage.write(base, &[6]);
+    storage.write(base.wrapping_add(8), &tuple[..24]);
+    storage.write(base.wrapping_add(40), &array[..1]);
+    storage.write(base.wrapping_add(48), &array[8..32]);
+    storage.write(base.wrapping_add(80), &[4]);
+    storage.write(base.wrapping_add(88), &tuple[48..]);
+    storage.write(base.wrapping_add(96), &[0; 24]);
+    EncoderInput {
+        address: base,
+        count: 3,
+    }
+}
+
+/// Run a detached encoder over the tag-seven slice, then release its owners
+/// in the order observed after 0x44e6cfd. The encoder borrows the tokens
+/// and must return a result independent of their storage. Only normal
+/// returns are modeled. Errors during construction stop at error entry.
+pub fn with_encoder_input<S: CleanupStorage, T>(
+    tuple: &[u8; 56],
+    messages: &[[u8; 32]],
+    storage: &mut S,
+    encoder: impl FnOnce(EncoderInput, &S) -> T,
+) -> Result<T, TokenError> {
+    let input = encoder_input(tuple, messages, storage)?;
+    let result = encoder(input, storage);
+    let word = |at| u64::from_le_bytes(tuple[at..at + 8].try_into().unwrap());
+    if word(0) != 0 {
+        storage.release(word(8), word(0));
+    }
+    let count = word(40);
+    if count != 0 {
+        // The conversion reserved exactly count slots and 32 bytes per payload.
+        let array = storage.read_pointer(input.address.wrapping_add(56));
+        for index in 0..count {
+            let payload = storage.read_pointer(array.wrapping_add(40 * index + 16));
+            storage.release(payload, 32);
+        }
+        storage.release(array, count * 40);
+    }
+    storage.release(input.address, 120);
+    Ok(result)
+}

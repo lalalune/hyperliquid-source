@@ -1,6 +1,8 @@
 """The hl-node image ships the licence notices of what its binary links (#3929, RR-05)."""
+import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -8,6 +10,23 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'src/hl-node/collect-notices.sh'
 PACKET = ROOT / 'research/work-items/RE-002-i3929-native-source-licenses'
+
+TERMS = re.compile(r'binary form must reproduce|permission is hereby granted')
+COMMENT = re.compile(r'/\*.*?\*/|(?:^[ \t]*//[^\n]*\n)+', re.S | re.M)
+
+
+def words(text):
+    return re.sub(r'[^a-z]+', ' ', re.sub(r'(?i)copyright|\(c\)|all rights reserved|present|and onwards', '', text).lower()).strip()
+
+
+def holders(text):
+    """Copyright holders of the comments that ask for their notice in copies or binaries."""
+    found = set()
+    for comment in COMMENT.findall(text):
+        plain = re.sub(r'^[ \t]*(//+|\*)', '', comment, flags=re.M)
+        if TERMS.search(re.sub(r'\s+', ' ', plain).lower()):
+            found |= {words(line) for line in plain.split('\n') if re.search(r'copyright.*\d{4}', line, re.I)}
+    return found - {''}
 
 
 class HlNodeNotices(unittest.TestCase):
@@ -53,6 +72,35 @@ class HlNodeNotices(unittest.TestCase):
         notices = ROOT / 'src/hl-node/notices/addr2line-0.25.1'
         for name in ('LICENSE-APACHE', 'LICENSE-MIT'):
             self.assertEqual((rust / 'addr2line-0.25.1' / name).read_bytes(), (notices / name).read_bytes())
+
+    def test_terms_stated_only_in_compiled_sources_are_shipped(self):
+        run = self.collect()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        out = self.tmp / 'out'
+        linked = set((out / 'PACKAGES').read_text().split())
+        compiled = json.loads((PACKET / 'compiled.json').read_text())['compiled']
+        checked = 0
+        shipped = {}
+        without_sources = {}
+        for package in linked:
+            files = [p for p in (out / Path(package).name).rglob('*') if p.is_file()]
+            read = {p: words(p.read_text(errors='replace')) for p in files}
+            shipped[package] = ' '.join(read.values())
+            without_sources[package] = ' '.join(t for p, t in read.items() if p.suffix not in ('.c', '.cc', '.h'))
+        missing = set()
+        for path in sorted({*compiled['hl-node'], *compiled['rocksdb-checkpoint']}):
+            package = re.match(r'.*/vendor/[^/]+', path)[0]
+            if package not in linked:
+                continue
+            for holder in holders((ROOT / path).read_text(errors='replace')):
+                checked += 1
+                self.assertIn(holder, shipped[package], path)
+                if holder not in without_sources[package]:
+                    missing.add(holder)
+        self.assertGreater(checked, 20)
+        # Control: without the copied sources these holders would have no notice.
+        for name in ('yann collet', 'yuta mori', 'martin gieseking'):
+            self.assertTrue([h for h in missing if name in h], name)
 
     def test_image_contains_the_notices(self):
         dockerfile = (ROOT / 'src/hl-node/Dockerfile').read_text()

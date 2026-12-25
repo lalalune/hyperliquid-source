@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-010-node115-four-decimal-texts-model/compare.py $TMPDIR/fd
+command rustc +1.95.0 --crate-type bin --edition 2021 --emit=obj -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Csave-temps --crate-name probe -Awarnings --extern tikv_jemallocator=<RE-010-node115-end-block-caller harness build> model.rs
+target 0x4493270 1699 553f71a86f78193061d5d07b8471b6753f11ae52c2b1a68607c82562d0eebb12
+model _ZN5probe7convert 1671 2065b0e5e36053604e9278a5bca39a39f5a3ecf4fa0bf2cb4f6493c0a3d0c647
+instructions target 329 model 324
+aligned equal instructions (numbers masked): 320 of 329, ratio 0.9801
+aligned equal instructions (numbers masked, registers masked): 324 of 329, ratio 0.9923
+target only +0x0b0 movups xmmword ptr [rsp + 2], xmm0
+target only +0x175 movups xmmword ptr [rsp + 2], xmm0
+target only +0x23a movups xmmword ptr [rsp + 2], xmm0
+target only +0x309 movups xmmword ptr [rsp + 2], xmm0
+target only +0x577 mov rax, qword ptr [rsp + 0x110]
+result length differs by -28

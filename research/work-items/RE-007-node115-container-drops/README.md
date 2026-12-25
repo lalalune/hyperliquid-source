@@ -1,4 +1,4 @@
-RE-007 · node #115 container drops: maps, vectors of enums, one shared value (13 functions)
+RE-007 · node #115 container drops: maps, vectors of enums, one shared value (14 functions)
 =========================================================================================
 
 - Component ID: node runtime, DEX registry, consensus and rust-core drop glue (issue 3929).
@@ -10,7 +10,7 @@ RE-007 · node #115 container drops: maps, vectors of enums, one shared value (1
   types. Partial, no gate change. Same method as
   [RE-007-node115-state-value-drops](../RE-007-node115-state-value-drops/).
 
-Registered (4,366 bytes)
+Registered (4,601 bytes)
 ------------------------
 
 | Address | Bytes | Probe type | Context |
@@ -23,6 +23,7 @@ Registered (4,366 bytes)
 | 0x59d1420 | 460 | the same | `rows`, 5 units |
 | 0x2306c20, 0x277d550, 0x2c93090 | 236 each | `(u64, Vec<E58>)` | `rows`, 4 units |
 | 0x2c91900 | 235 | `Vec<E58>` | `rows`, 4 units |
+| 0x562c2f0 | 235 | the same | `rows`, 5 units |
 | 0x562dc50, 0x59500c0, 0x5b18e20 | 236 each | the same | `rows`, 5 units |
 
 Observations
@@ -94,3 +95,9 @@ function has one caller, 0x2bf8a56, in an unregistered function before 0x2bf8ae0
 `component:dex-registry` (rule callers-first-party), so the window takes component dex-registry, dependency rust-core,
 like 0x282abb0. Logged in offline.log: 13 functions, 4,366 bytes, 3,922 raw-equal, 0 differences outside 125
 relocation fields.
+
+0x562c2f0 (235 bytes, `rust-core-p08` and lead lists) is the same `Vec<E58>` drop compiled in the `rows` context with
+5 units, as the 5-unit row drops above: its niche test of the inner String is a sign test plus a zero test, and the
+element call goes to 0x5b0c100 (stand-in `n115_22fc050`, as for 0x562dc50). owners.tsv: lead `component:dex-registry`
+(callers-first-party, two callers 0x54d5726 and 0x54db3f6). No probe change. Logged in offline.log: 14 functions,
+4,601 bytes, 4,136 raw-equal, 0 differences outside 132 relocation fields.

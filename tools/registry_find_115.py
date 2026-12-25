@@ -88,7 +88,9 @@ Behaviour, pinned from the node #115 binary
     of the value is built with +0x04 cleared and the
     matcher runs on the copy; when +0x04 is set and the kind
     +0xd0 is 0x15 or 0x16, the node is skipped unless the
-    value's +0x28 field is 2 or +0xd8 & 0x8000 is clear.
+    value's +0x28 field is 2 or +0xd8 & 0x8000 is clear;
+    any other kind with +0x04 set and 0x100 clear is skipped
+    (0x60976f5 falls through to 0x60976fb).
     Otherwise the matcher runs on the value itself. Each
     attempt builds name = prefix-string + node name and calls
     the matcher 0x60bb9a0; a matcher error returns at once
@@ -1010,6 +1012,10 @@ def worker(delegate, value, prefix_string="", out_string=None,
                 if value.field28 != 2 and (node.flags & 0x8000):
                     continue
                 attempt_value = value
+            elif value.has_value:
+                # 0x60976f5 falls through to 0x60976fb: any other
+                # kind steps to the next node, no matcher call.
+                continue
             else:
                 attempt_value = value
             value_out = [""]

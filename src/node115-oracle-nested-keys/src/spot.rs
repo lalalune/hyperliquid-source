@@ -1,5 +1,6 @@
 //! Spot event projections at #115 0x51821b0 (filtered) and 0x5182640 (live).
 use super::dispatch::Taken;
+use std::alloc::Layout;
 
 pub struct Token {
     pub size_decimals: u8,
@@ -19,6 +20,7 @@ pub struct Tables<'a> {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {
     Pair,
+    Literal(Layout),
     Token,
     Decimals,
 }
@@ -40,7 +42,11 @@ pub struct Status {
     pub flags: [u8; 3],
 }
 
-fn symbol(index: u64, side: Option<Side>) -> String {
+fn symbol(
+    index: u64,
+    side: Option<Side>,
+    allocate: impl FnOnce(Layout) -> bool,
+) -> Result<String, Error> {
     const OFFSET: u64 = 100_000_000;
     let id = match side {
         Some(side) => {
@@ -52,11 +58,20 @@ fn symbol(index: u64, side: Option<Side>) -> String {
         }
         None => index,
     };
-    match id {
-        0 => "PURR/USDC".into(),
+    Ok(match id {
+        0 => {
+            let literal = "PURR/USDC";
+            let layout = Layout::for_value(literal);
+            let mut name = String::new();
+            if !allocate(layout) || name.try_reserve_exact(literal.len()).is_err() {
+                return Err(Error::Literal(layout));
+            }
+            name.push_str(literal);
+            name
+        }
         OFFSET.. => format!("#{}", id - OFFSET),
         _ => format!("@{id}"),
-    }
+    })
 }
 
 // The complete #115 table uses successive binary64 multiplies, including
@@ -73,14 +88,26 @@ const POWERS: [f64; 256] = {
 
 impl Tables<'_> {
     /// The side lookup receives the base token before either token check.
+    // Keep the standalone builder measurable by the spot-status comparison.
+    #[inline(never)]
     pub fn build(
         &self,
         row: &Taken,
         lookup: impl FnOnce(u64) -> Option<Side>,
     ) -> Result<Status, Error> {
+        self.build_with_literal(row, lookup, |_| true)
+    }
+
+    #[inline(always)]
+    fn build_with_literal(
+        &self,
+        row: &Taken,
+        lookup: impl FnOnce(u64) -> Option<Side>,
+        allocate: impl FnOnce(Layout) -> bool,
+    ) -> Result<Status, Error> {
         let index = row.selection();
         let pair = self.pairs.get(index as usize).ok_or(Error::Pair)?;
-        let symbol = symbol(index, lookup(pair.base));
+        let symbol = symbol(index, lookup(pair.base), allocate)?;
         let token = |id: u64| self.tokens.get(id as usize).ok_or(Error::Token);
         project(
             row,
@@ -211,12 +238,27 @@ impl Tables<'_> {
         state: &mut State,
         wanted: u64,
         moment: [u8; 12],
+        append: impl FnMut(Event<Status>) -> Result<(), E>,
+    ) -> Result<(), DispatchError<E>> {
+        self.dispatch_with_literal(series, state, wanted, moment, |_| true, append)
+    }
+
+    /// Only the fixed symbol uses the direct nine-byte allocation at
+    /// 0x51825a1 or 0x5182aba. A rejection stops after take and before
+    /// token validation. Formatter allocations are outside this hook.
+    pub fn dispatch_with_literal<E>(
+        &self,
+        series: &Series,
+        state: &mut State,
+        wanted: u64,
+        moment: [u8; 12],
+        mut allocate: impl FnMut(Layout) -> bool,
         mut append: impl FnMut(Event<Status>) -> Result<(), E>,
     ) -> Result<(), DispatchError<E>> {
         try_dispatch(state, wanted, |state, address, key| {
             let row = state.take(address, key).ok_or(DispatchError::Missing)?;
             let status = self
-                .build(&row, |base| series.lookup(base))
+                .build_with_literal(&row, |base| series.lookup(base), &mut allocate)
                 .map_err(DispatchError::Build)?;
             append(Event {
                 tag: 4,
@@ -228,5 +270,31 @@ impl Tables<'_> {
             })
             .map_err(DispatchError::Append)
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fixed_symbol_before_token_check() {
+        let tables = Tables {
+            pairs: &[Pair { base: 0, quote: 1 }],
+            tokens: &[],
+        };
+        let mut words = [0; 13];
+        words[1] = 1;
+        let row = Taken::Live(words);
+        assert_eq!(
+            tables.build_with_literal(&row, |_| None, |_| false).err(),
+            Some(Error::Literal(Layout::from_size_align(9, 1).unwrap()))
+        );
+        assert_eq!(
+            tables
+                .build_with_literal(&row, |_| Some(Side::First(0)), |_| panic!())
+                .err(),
+            Some(Error::Token)
+        );
     }
 }

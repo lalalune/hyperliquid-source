@@ -280,8 +280,8 @@ def test_host():
     built = []
     trace, new_cache = m.construct_fragmented_range_tombstones(
         owner, lambda it: built.append(it) or m.TombstoneCache(), {})
-    check(trace == ["build_iterator", "build_cache", "install_cache",
-                    "destroy_iterator", "free_scratch"],
+    check(trace == ["build_iterator", "build_cache", "destroy_iterator",
+                    "free_scratch", "install_cache"],
           "host rebuild trace without an old cache")
     check(owner.cache is new_cache, "host installs the new cache")
     check(built and built[0]["+0x00"].startswith("vtable 0x64cc648"),

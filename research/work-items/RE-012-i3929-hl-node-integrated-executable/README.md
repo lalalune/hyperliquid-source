@@ -1,39 +1,54 @@
-# RE-012 · Node #115 Integrated Executable Verification (`RR-06`)
+# RE-012 · Integrated `hl-node` executable with RocksDB and OpenSSL (RR-06)
 
-Issue #3929 (Node #115 acceptance audit — Release Requirement #6: *Integrated executable* — build the actual node with pinned manifests, lockfiles, compiler and linker; exercise startup, configuration and clean shutdown).
-Target: Linux x86-64 **hl-node #115**, 105,896,032 bytes, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301` (`artifacts/node/115/hl-node`).
+- Component: `src/hl-node`; issue #3929, release requirement 6.
+- Target: Linux x86-64 node #115, SHA-256
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+- Source: commit `cb67a97b623df277f9126af5a05d02b759f52aa9`.
+- Status: delivery check of existing reconstructions. It has no new target observation and requests no gate. The captured node was not run.
 
-## Bounded question and result
+## Question
 
-Does the integrated `src/hl-node` executable compile and test completely offline from pinned manifests and lockfiles using the exact Rust 1.95.0 compiler and LLD 22.1.2 linker of node #115, and does it cleanly exercise startup, all 14 CLI subcommands, gossip configuration loading/rejection, HTTP `/health` + `/info` + `/evm` serving, persistent restart recovery, clean `POST /shutdown` (exit `0`), and fail-closed corrupt-state rejection (exit `4`)?
+The previous run (`20fc48bec2`, 385 packages) predates native RocksDB and OpenSSL in `src/hl-node`. Does the integrated node still
+build offline, pass its tests, start, restart and refuse bad input?
 
-Measured directly against the freshly built Linux x86-64 release binary (`src/hl-node`) and preserved in [acceptance.json](acceptance.json) and [runtime-acceptance.log](runtime-acceptance.log):
+## Result
 
-| Check | Observed Result | Status |
-| --- | --- | --- |
-| Offline empty-`CARGO_HOME` release build (`cargo +1.95.0 build --offline --locked --release --bin hl-node`) | Exit `0` in 33 s (`385` locked packages, `0` external sources; `8,610,248 B` ELF, `4,750,647 B` `.text`) | PASS |
-| Offline empty-`CARGO_HOME` release test suite (`cargo +1.95.0 test --offline --locked --release`) | **54** test binaries, **301 passed, 0 failed, 0 ignored** in 47 s | PASS |
-| Compiler & linker provenance (`.comment`) | Exact match: `rustc version 1.95.0 (59807616e 2026-04-14)` and `Linker: LLD 22.1.2` | PASS |
-| Loader security policy (`PIE`, `PT_INTERP`, `RELRO`, `BIND_NOW`, `NX stack`, `PLTREL=RELA`, no `DT_RELR`) | **6 / 6** policies match `artifacts/node/115/hl-node` | PASS |
-| CLI version & subcommands | `--version` matches exact `#115` stamp (`28076c144c66...`); **14 / 14** subcommands pass `--help` & `--version` (`rc=0`) | PASS |
-| Configuration & negative controls | Valid `override_gossip_config.json` + `--dry-run` pass (`rc=0`, 26 linked subsystems); **6 / 6** invalid CLI/config controls fail closed (`rc=2`/`rc=4`) | PASS |
-| Boot #1 startup, HTTP APIs & clean shutdown | `/health` 200, `/info exchangeStatus` 200, unloaded-state `meta`/`clearinghouseState` fail-closed 500, `/evm eth_chainId` `0x3e6` 200, batch 200, oversized 413, `POST /shutdown` 200 -> **exit `0`** | PASS |
-| Boot #2 restart & state persistence | Clean restart against persisted `--data-dir` matches Boot #1 height & ABCI root (`0xf336ef6d...`), clean `POST /shutdown` -> **exit `0`** | PASS |
-| Boot #3 corrupt checkpoint negative control | Corrupted `lt_hashes.json` rejected fail-closed with **exit `4`** | PASS |
+Yes. [acceptance.json](acceptance.json), [runtime-acceptance.log](runtime-acceptance.log) and [tests.log](tests.log) hold the results.
 
-## Honest limits & open gaps outside `RR-06`
+| Check | Result |
+| --- | --- |
+| Release build, `--offline --locked`, empty `CARGO_HOME` and target directory | 442 packages, 0 external sources, 451 s with 8 jobs on a shared machine |
+| Release test suite | 121 binaries, 881 passed, 0 failed, 0 ignored; 0 doc tests exist |
+| Shared libraries (`DT_NEEDED`) | the 7 of #115, in another order (3 of 7 before) |
+| `.comment` | the rustc 1.95.0 and LLD 22.1.2 stamps of #115 |
+| Loader policy | PIE, RELRO, BIND_NOW, NX stack, RELA PLT and no RELR, as in #115 |
+| Command line | `--version` is that of #115; 14 of 14 subcommands answer `--help` and `--version` |
+| Bad options and gossip files | 6 of 6 refused, with exit code 2 or 4 |
+| Start, restart and restart after SIGKILL | same state root; `/health`, `/info` and `/evm` answer; `POST /shutdown` exits 0 |
+| Corrupt `lt_hashes.json` | refused with exit code 4 |
 
-- **Whole-ELF / `.text` identity (`RR-04` / whole-ELF):** Rebuilt `hl-node` `.text` is `4,750,647 B` vs `83,719,936 B` in target `#115` (`5.67%`). This packet makes **no** binary-equivalence or whole-ELF claim.
-- **Dynamic library parity (`RR-03`):** Rebuilt `hl-node` links `3/7` target `DT_NEEDED` libraries (`libgcc_s.so.1`, `libc.so.6`, `ld-linux-x86-64.so.2`); `4/7` (`libstdc++.so.6`, `libssl.so.3`, `libcrypto.so.3`, `libm.so.6`) remain open under `RR-03`.
-- **Live public P2P networking & chain sync (`RR-08`, `RR-09`, `RR-10`):** Public Mainnet/Testnet networking remains disabled and unauthorized; live chain sync and load/production ops remain open.
+The `clang version 22.1.0-rc2` stamp is also present. It comes from the prebuilt `compiler_builtins` of Rust 1.95.0, so it says nothing
+about the compiler of the C++ code, which was GCC 13.3.0 here.
 
-## Offline replay
+## Method
 
-```bash
+[run_tests.sh](run_tests.sh) runs six test binaries at a time. Each has its own network namespace with only a loopback device, so fixed
+ports cannot clash and no test can reach a network. [record.py](record.py) runs the lifecycle and writes the evidence.
+
+```sh
+export CARGO_HOME=$(mktemp -d) CARGO_TARGET_DIR=$PWD/work/rr06; m="--offline --locked --release --manifest-path src/hl-node/Cargo.toml"
+cargo +1.95.0 build $m --bin hl-node
+cargo +1.95.0 test $m --no-run --message-format json-render-diagnostics > work/rr06.json
 p=research/work-items/RE-012-i3929-hl-node-integrated-executable
-(cd "$p" && sha256sum -c MANIFEST.sha256)
-python3 "$p/verify.py" --self-test
-python3 -m unittest -v tests/test_i3929_hl_node_integrated_executable_115.py
+$p/run_tests.sh work/rr06.json work/rr06-tests 6
+python3 $p/record.py work/rr06/release/hl-node BUILD.json     # the "offline_build" object of acceptance.json
+python3 $p/verify.py --self-test
 ```
 
-Raw replay output is preserved in [offline.log](offline.log).
+## Limits
+
+- `.text` is 16,129,554 bytes against 83,719,936 in #115. This is not a claim of binary equivalence.
+- The restarts here are at height 0. Restarts with blocks and orders are covered by the test suite (`checkpoint_kill`, `market_restart`
+  and `ledger_restart`).
+- The state root covers this engine's own encoding and cannot be compared with a root of #115. Live networking stays disabled (RR-08).
+- The version text is that of #115. It does not identify the commit of this build.

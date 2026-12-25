@@ -19,7 +19,7 @@ class IdnaRebuild(unittest.TestCase):
     def test_replay_and_registry(self):
         run = subprocess.run([sys.executable, str(PACKET / "packet.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
-        self.assertIn("5 functions, 15511 bytes, 14801 raw-equal, from 4 compiled bodies", run.stdout)
+        self.assertIn("6 functions, 16162 bytes, 15426 raw-equal, from 5 compiled bodies", run.stdout)
         self.assertIn("negative controls rejected: 4/4", run.stdout)
         plan = json.loads((PACKET / "plan.json").read_text())
         records = json.loads((PACKET / "records.json").read_text())["records"]

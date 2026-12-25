@@ -1,0 +1,35 @@
+two builds agree on unplaced symbols, RELAs, literals and unwind records
+book_a baseline differs at unplaced offsets [403, 405, 428, 429, 431, 432, 433, 434, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459]
+book_b baseline differs at unplaced offsets [403, 405, 428, 429, 431, 432, 433, 434, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459]
+two slot builds agree on code, RELAs, Location, helpers and unwind records
+RE-006-i3915-crossed node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+caller 0x58e74c0 LEA 0x58e88e3 -> 0x59404e0, collector 0x4d55040, cleanup 0x594cfe0
+0x59404e0..0x59406ca raw 432/490, placed 490/490, masks 0
+raw differences [165, 166, 167, 168, 182, 183, 184, 185, 204, 205, 206, 207, 226, 227, 228, 229, 243, 244, 245, 246, 268, 269, 270, 271, 296, 297, 298, 299, 324, 325, 326, 327, 352, 353, 354, 355, 367, 368, 369, 370, 384, 385, 386, 424, 425, 426, 441, 442, 443, 444, 472, 473, 480, 481, 482, 486, 487, 488]
+relocations [('0xa5', 4, '0x4d55040'), ('0xb6', 2, '0x50d8b50'), ('0xcc', 2, '0x4e39300'), ('0xe2', 2, '0x4d9afe0'), ('0xf3', 2, '0x4e040d0'), ('0x10c', 2, '0x4d9b0a0'), ('0x128', 2, '0x4d9b330'), ('0x144', 2, '0x57d13a0'), ('0x160', 2, '0x57d0db0'), ('0x16f', 2, '0x44bac0'), ('0x180', 9, '0x64df6f0'), ('0x1a8', 9, '0x64df4a0'), ('0x1b9', 4, '0x52448f0'), ('0x1d8', 4, '0x594cfe0'), ('0x1e0', 4, '0x63f0a50'), ('0x1e6', 9, '0x64df4c0')]
+CFI and exception table {'cie': '0x103d604', 'fde': '0x138b99c', 'lsda': '0x3d8d00', 'personality': '0x64efa28'}
+rejected 490 text mutations, short extent, 16 wrong symbols, template, CIE, FDE and LSDA
+caller 0x58e8970 LEA 0x58e9d93 -> 0x5941250, collector 0x4d54360, cleanup 0x594cfb0
+0x5941250..0x594143a raw 433/490, placed 490/490, masks 0
+raw differences [165, 166, 167, 168, 182, 183, 184, 185, 204, 205, 206, 207, 226, 227, 228, 229, 243, 244, 245, 246, 268, 269, 270, 271, 296, 297, 298, 299, 324, 326, 327, 352, 353, 354, 355, 367, 368, 369, 370, 384, 385, 386, 424, 425, 426, 441, 442, 443, 444, 472, 473, 480, 481, 482, 486, 487, 488]
+relocations [('0xa5', 4, '0x4d54360'), ('0xb6', 2, '0x50d8c90'), ('0xcc', 2, '0x4e39300'), ('0xe2', 2, '0x4d9afe0'), ('0xf3', 2, '0x4e042e0'), ('0x10c', 2, '0x53d5490'), ('0x128', 2, '0x4d9b800'), ('0x144', 2, '0x57d1470'), ('0x160', 2, '0x57d0ce0'), ('0x16f', 2, '0x44bac0'), ('0x180', 9, '0x64df6f0'), ('0x1a8', 9, '0x64df4a0'), ('0x1b9', 4, '0x52448f0'), ('0x1d8', 4, '0x594cfb0'), ('0x1e0', 4, '0x63f0a50'), ('0x1e6', 9, '0x64df4c0')]
+CFI and exception table {'cie': '0x103d604', 'fde': '0x138b9d8', 'lsda': '0x3d8d28', 'personality': '0x64efa28'}
+rejected 490 text mutations, short extent, 16 wrong symbols, template, CIE, FDE and LSDA
+slot callback /home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs 762 26
+relocations [('0x92', '0x4ef4010'), ('0x135', '0x64dfb50'), ('0x19d', '0x57f7bd0'), ('0x269', '0x57fbf50'), ('0x2a2', '0x4ef4010'), ('0x2bc', '0x649e918'), ('0x2c8', '0x64df620'), ('0x355', '0x64dfb50'), ('0x3bd', '0x57f7bd0'), ('0x489', '0x57fbf50'), ('0x4fe', '0x4ef4010'), ('0x585', '0x64dfb50'), ('0x606', '0x57f7bd0'), ('0x6d4', '0x57fbf50')]
+indexmap::map::IndexMap<K,V,S>::get_index_of 0x4ef4010 compiled 319 target 319 raw equal 287
+lookup::search_owner::search_owner 0x57f7bd0 compiled 455 target 455 raw equal 440
+lookup::search_trigger::search_trigger 0x57fbf50 compiled 310 target 308 raw equal 252
+0x58e8970 -> 0x5b5bc90 -> 0x5943160..0x594384c raw 1721/1772, placed 1772/1772, masks 0
+raw differences [146, 147, 148, 149, 309, 310, 311, 413, 414, 415, 416, 617, 618, 619, 620, 674, 675, 676, 677, 700, 701, 702, 712, 713, 714, 853, 854, 855, 957, 958, 959, 960, 1161, 1162, 1163, 1164, 1278, 1279, 1280, 1281, 1413, 1414, 1415, 1542, 1543, 1544, 1545, 1748, 1749, 1750, 1751]
+CIE 0xca6ed8 FDE 0xfb8ab8 no LSDA
+rejected 1772 text mutations, short extent, 14 wrong symbols, Location, CIE and FDE
+0x58e74c0 -> 0x5b5bde0 -> 0x5943850..0x5943f3c raw 1721/1772, placed 1772/1772, masks 0
+raw differences [146, 147, 148, 149, 309, 310, 311, 413, 414, 415, 416, 617, 618, 619, 620, 674, 675, 676, 677, 700, 701, 702, 712, 713, 714, 853, 854, 855, 957, 958, 959, 960, 1161, 1162, 1163, 1164, 1278, 1279, 1280, 1281, 1413, 1414, 1415, 1542, 1543, 1544, 1545, 1748, 1749, 1750, 1751]
+CIE 0xca6ed8 FDE 0xfb8b04 no LSDA
+rejected 1772 text mutations, short extent, 14 wrong symbols, Location, CIE and FDE
+callbacks.json 9a2f543b428c6b2ee2cb875537b7322f6b3e9d8118b38affb3a58ec8370f123f
+callbacks.bin 28ffa22862a1841fa6460210c534651da2ba08c9d70fccedb133eec31e198c3b
+records.json 47277df11d5d166a56830ecbfc3f08d51a52ec7dc58bb226a58cd8dd49d6defd
+bodies.bin 5e19d6fef4086d64099bb96bb827c2a9637888d8022e4189839c268747fd190b
+ob-crossed.json ff36ae995d4fe564cf5f166f2b95dad63968e7bc83a288597c2a1311a1501215

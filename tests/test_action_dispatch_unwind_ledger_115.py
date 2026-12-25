@@ -24,8 +24,8 @@ class ActionDispatchUnwindLedgerTest(unittest.TestCase):
 
     def test_summary(self):
         s = json.loads((PACKET / 'summary.json').read_text())
-        self.assertEqual((s['windows'], s['bytes']), (778, 736849))
-        self.assertEqual(s['by_status'], {'equal': [735, 705817], 'open': [1, 1329], 'padding': [42, 29703]})
+        self.assertEqual((s['windows'], s['bytes']), (777, 732689))
+        self.assertEqual(s['by_status'], {'equal': [734, 701657], 'open': [1, 1329], 'padding': [42, 29703]})
         self.assertEqual(s['open_by_reason'], {'no-record': [1, 1329]})
 
     def test_padding_is_compiled_side(self):

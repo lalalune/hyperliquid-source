@@ -246,7 +246,7 @@ def test_poll_copy():
     assert poll_copy(1, 0, 0) == "copy"
     assert poll_copy(0, 0x1000, 0) == "copy"
     assert poll_copy(0, 0, 5) == "copy"
-    assert poll_copy(0, 0, 0) == "report_then_copy"
+    assert poll_copy(0, 0, 0) == "report"
 
 
 def test_ctor_seeded_random_kind0():
@@ -330,8 +330,8 @@ def test_slot_release_and_poll_copy_read_native_width():
                          0x18: 1}) == "flag_delete"
     assert slot_release({0x10: 2 ** 64 + 5,
                          0x18: "bogus"}) == "chain"
-    assert poll_copy(0x100, 0, 0) == "report_then_copy"
-    assert poll_copy(0, 2 ** 64, 2 ** 64) == "report_then_copy"
+    assert poll_copy(0x100, 0, 0) == "report"
+    assert poll_copy(0, 2 ** 64, 2 ** 64) == "report"
     assert poll_copy(1, "bogus", "bogus") == "copy"
     for bad in (lambda: slot_release({0x10: True, 0x18: 0}),
                 lambda: poll_copy(True, 0, 0),

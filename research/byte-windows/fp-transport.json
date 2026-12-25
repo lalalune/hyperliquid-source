@@ -2183,7 +2183,7 @@
     {
       "id": "node115-fp-ip-154ce40",
       "label": "IP registry UTC cadence (0x154ce40)",
-      "component": "transport",
+      "component": "foundation",
       "target": "node115",
       "start": 22335040,
       "end": 22335456,
@@ -6525,6 +6525,32 @@
       "evidence": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
       "relocations": {
         "path": "research/work-items/RE-012-i3911-gossip-request-inlined/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-transport-rate-charge-59db3a0",
+      "label": "net_utils RateBuckets<IpAddr>::charge, per-key rate accounting (0x59db3a0)",
+      "component": "transport",
+      "target": "node115",
+      "start": 94221216,
+      "end": 94222068,
+      "target_body_sha256": "669c5b78a31be6b0f7a03396b8ec6f72effc257f87ed4d03027a8d9759be034e",
+      "source": {
+        "path": "research/work-items/RE-012-node115-rate-charge/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "98e58483f677f25edd81a90dbd419e1cdea738249c17c9166186a8f4a52e67e3"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete FDE equal to the compiler function outside its relocation fields",
+      "evidence": "research/work-items/RE-012-node115-rate-charge/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-012-node115-rate-charge/records.json",
         "pointer": [
           "records",
           0,

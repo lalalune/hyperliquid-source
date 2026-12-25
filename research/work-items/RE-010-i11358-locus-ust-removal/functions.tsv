@@ -1,0 +1,63 @@
+function	site	structure	effect	basis	followed_to_end
+0x15c5390	0x15c5cf5	other	-	a future; see DIRECT in check.py	yes
+0x1737fc0	0x173892b	other	-	a future; see DIRECT in check.py	no
+0x18a9570	0x18a9a63	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x1db6da0	0x1db7293	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x23ebea0	0x23ece1a	ust	read	no write to the map on the paths followed	yes
+0x23f0a80	0x23f1697	ust	read	no write to the map on the paths followed	yes
+0x269a1b0	0x269a20b	ust	read, not followed to the end	passes pointers to all fields to a parallel job (log text `computed exchange...`)	no
+0x2a1dd50	0x2a1e994	ust	read	one pointer of a structure given to 0x434daa0	yes
+0x2a8b400	0x2a8b5f1	ust	read	writes the state out: the callee names the field `ust`	yes
+0x2a8b860	0x2a8ba02	ust	read	the callee walks the 0x60-byte entries	yes
+0x2ac4810	0x2ac4d03	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x2b0cc50	0x2b0cda7	other	-	a future; see DIRECT in check.py	no
+0x2b0cc50	0x2b0d50b	other	-	a future; see DIRECT in check.py	no
+0x2bdf8f0	0x2be3ea3	ust	read	gives it to 0x3be8660 as `rdx`, which only looks keys up; the rest of the function was not followed to the end	no
+0x2bfb080	0x2bfb6e4	ust	insert	reaches the inserter 0x26f6bd0	yes
+0x2c71250	0x2c7129d	ust	read, not followed to the end	one pointer of a structure given to 0x29a6b90	no
+0x2ca7bc0	0x2ca80b3	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x2e03b20	0x2e04013	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x3031ba0	0x3032043	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x3c13960	0x3c1478e	ust	read	the callee walks the 0x60-byte entries	yes
+0x3c2e340	0x3c2e531	ust	read	writes the state out: the callee names the field `ust`	yes
+0x3d13b50	0x3d13ff3	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x3f44450	0x3f448f3	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x487d520	0x487da13	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x4de94a0	0x4dea574	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x4e34ce0	0x4e34d3b	ust	read, not followed to the end	passes pointers to all fields to a parallel job (log text `computed exchange...`)	no
+0x4fb8990	0x4fb95d4	ust	read	one pointer of a structure given to 0x434daa0	yes
+0x5480950	0x5480bb1	ust	read	the callee walks the 0x60-byte entries	yes
+0x54897e0	0x548acf8	ust	read	no write to the map on the paths followed	yes
+0x54b66b0	0x54bad55	ust	read	gives it to 0x3be8660 as `rdx`, which only looks keys up; the rest of the function was not followed to the end	no
+0x54d57b0	0x54d884e	ust	read	lookup and a call that writes nothing to it	yes
+0x55e9430	0x55e9621	ust	read	writes the state out: the callee names the field `ust`	yes
+0x55ea030	0x55ec3e5	ust	read	clones a Locus: 0x4ed2f50 copies table and entries	yes
+0x56410d0	0x56415c3	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x5901dd0	0x5902df6	ust	read, not followed to the end	no write to the map on the paths followed	no
+0x5905cf0	0x59069c6	ust	read	no write to the map on the paths followed	yes
+0x5a58ba0	0x5a59093	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x2a07040	0x2a070c1	ust	read, not followed to the end	one pointer of a structure given to 0x433dc40	no
+0x2a098b0	0x2a09943	ust	read, not followed to the end	one pointer of a structure given to 0x433dc40	no
+0x4e34320	0x4e3437b	ust	read, not followed to the end	passes pointers to all fields to a parallel job (log text `computed exchange...`)	no
+0x4fb7b60	0x4fb87a4	ust	read	one pointer of a structure given to 0x434daa0	yes
+0x5481900	0x5481b61	ust	read	the callee walks the 0x60-byte entries	yes
+0x5486720	0x5487bb8	ust	read, not followed to the end	no write to the map on the paths followed	no
+0x54a9c70	0x54ae4c9	ust	read	gives it to 0x3be8660 as `rdx`, which only looks keys up; the rest of the function was not followed to the end	no
+0x54cfa90	0x54d2ba3	ust	read	lookup and a call that writes nothing to it	yes
+0x54e21b0	0x54e26d8	ust	insert	reaches the inserter 0x4ef54c0	yes
+0x55e98c0	0x55e9ab1	ust	read	writes the state out: the callee names the field `ust`	yes
+0x563e6b0	0x563f78c	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x5909b30	0x590ab56	ust	read, not followed to the end	no write to the map on the paths followed	no
+0x590da50	0x590e726	ust	read	no write to the map on the paths followed	yes
+0x5a52a00	0x5a53ad9	ust	drop	drops a whole Locus: the callee frees the index table and the 0x60-byte entries	yes
+0x54d57b0	0x54d6e25	ust	read	lookup and a call that writes nothing to it	yes
+0x5a5e290	0x5a5e616	other	-	a future; see DIRECT in check.py	no
+0x5a5e290	0x5a5eda6	other	-	a future; see DIRECT in check.py	yes
+0x5a5e290	0x5a5f667	other	-	a future; see DIRECT in check.py	yes
+0x5a6a640	0x5a6b411	other	-	stores one pointer to +0x980 and hands out its address (0x5a6b418)	yes
+0x5a6a640	0x5a6b60c	other	-	stores one pointer to +0x980 and hands out its address (0x5a6b418)	yes
+0x5a6a640	0x5a6b6c0	other	-	stores one pointer to +0x980 and hands out its address (0x5a6b418)	yes
+0x5a6a640	0x5a6b9f8	other	-	stores one pointer to +0x980 and hands out its address (0x5a6b418)	yes
+0x5a6a640	0x5a6beb4	other	-	stores one pointer to +0x980 and hands out its address (0x5a6b418)	yes
+0x5e6bb10	0x5e6bc54	other	-	stores one word to +0x968 (0x5e6cb79)	yes
+0x54cfa90	0x54d114d	ust	read	lookup and a call that writes nothing to it	yes

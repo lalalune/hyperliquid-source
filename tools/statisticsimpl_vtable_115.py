@@ -605,8 +605,14 @@ class StatisticsImpl:
         return self.name()
 
     def is_instance_of(self, candidate):
-        """Slot 0x80 (0x5d2e770): Name() or NickName() by length
-        then memcmp; else 0."""
+        """Slot 0x80 (0x5d2e770): 0 for an empty candidate, before
+        any virtual call; then Name() or NickName() by length then
+        memcmp; else 0."""
+        # isinstanceof-5d2e770.objdump.txt 0x5d2e774..0x5d2e779:
+        # cmpq $0x0,0x8(%rsi) / je 0x5d2e810 (xor %eax,%eax; ret), so
+        # the empty NickName() can never match.
+        if len(candidate) == 0:
+            return False
         if len(candidate) != len(self.name()) and \
                 len(candidate) != len(self.nickname()):
             return False

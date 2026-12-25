@@ -357,20 +357,20 @@ def replacement_gate_passes(name):
     """The 0x5D946B0 name gate. `name` is the current factory's
     Name() string. Returns True only when the rebuild runs.
 
-    The gate compares min(len(name), 22) bytes against each literal
-    and additionally requires len(name) == 22. Either 22-char hash
-    factory name passes: "HashSkipListRepFactory" (0x432031) or
-    "HashLinkListRepFactory" (0x43a3e1).
+    0x5d94c5f calls strlen@plt on the C-string returned by vtable
+    slot 14 (stopping at the first NUL byte), requires strlen == 22
+    (0x5d94c85), and compares 22 bytes via memcmp against
+    "HashSkipListRepFactory" (0x432031) or "HashLinkListRepFactory"
+    (0x43a3e1).
     """
     if name is None:
         return False
     name = _text(name, "factory name")
-    length = len(name)
+    cstr = name.split("\x00", 1)[0]
+    length = len(cstr.encode("utf-8"))
     if length != GATE_LENGTH:
         return False
-    window = min(length, GATE_LENGTH)
-    return (name[:window] == GATE_NAME_A[:window]
-            or name[:window] == GATE_NAME_B[:window])
+    return cstr == GATE_NAME_A or cstr == GATE_NAME_B
 
 
 # --- Decimal parse (0x61D1540, via stub 0x61D1EF0) --------------------------
