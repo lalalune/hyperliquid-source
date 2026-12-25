@@ -91,9 +91,9 @@ masking linked addresses. Another 3.4 MB is not yet assigned to a module or a ma
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **76%** | 180 of 189 | 293 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **76%** | 627 of 679 | 445 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **73%** | 580 of 672 | 949 KB |
-| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **64%** | 1,147 of 1,371 | 3,443 KB |
+| [Exchange orchestration](docs/COMPONENTS.md#exchange) | **64%** | 1,150 of 1,372 | 3,443 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **55%** | 752 of 799 | 647 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **45%** | 811 of 952 | 1,281 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **45%** | 812 of 952 | 1,281 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
