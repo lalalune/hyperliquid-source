@@ -93,8 +93,8 @@ class Image:
 
     def read(self, va, n):
         _require_fields(self, "parts", "patches")
-        if type(va) is not int or type(n) is not int:
-            raise ValueError('image read requires exact int va and n')
+        if type(va) is not int or type(n) is not int or va < 0 or n < 0:
+            raise ValueError('image read requires exact int va >= 0 and exact int n >= 0')
         return bytes(self.byte(va + i) for i in range(n))
 
 
