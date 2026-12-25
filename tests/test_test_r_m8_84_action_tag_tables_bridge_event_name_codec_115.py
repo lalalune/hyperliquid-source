@@ -84,9 +84,12 @@ class TestRm8(unittest.TestCase):
         # Sign flag from bit 7 of the byte result.
         e = run_bridge(b"\x66\x84\xd0", {0: 0x80, 2: 0xFF80})
         self.assertEqual((e.zf, e.sf, e.cf, e.of), (False, True, False, False))
+        # 84 E8 without REX is test al, ch: refused, not bpl.
+        # (bpl, not spl: Machine.run resets rsp/reg 4 to its stack.)
         with self.assertRaises(BRIDGE.Reject):
-            run_bridge(b"\x84\xe0", {0: 0xFF, 4: 0xFF})
-        e = run_bridge(b"\x40\x84\xe0", {0: 0x0F, 4: 0xF0})
+            run_bridge(b"\x84\xe8", {0: 0xFF, 5: 0xFF})
+        # 40 84 E8 is test al, bpl: 0x0F & 0xF0 == 0.
+        e = run_bridge(b"\x40\x84\xe8", {0: 0x0F, 5: 0xF0})
         self.assertEqual((e.zf, e.cf, e.of), (True, False, False))
 
 
