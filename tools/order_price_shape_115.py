@@ -458,10 +458,10 @@ def decode(read, va):
             return finish("movsx", ("r", reg), rm, width, cc=1 if two == 0xBE else 2)
         if two == 0xBA:
             reg, rm = modrm()
-            if reg & 7 != 4:
+            if reg & 7 < 4:
                 raise EvidenceError("unsupported bit test at %#x" % va)
             value = immediate(1) & 0xFF
-            return finish("bt", rm, ("i", value), width)
+            return finish({4: "bt", 5: "btsi", 6: "btri", 7: "btci"}[reg & 7], rm, ("i", value), width)
         if two == 0x1F:
             modrm()
             return finish("nop")
@@ -983,6 +983,17 @@ class Machine:
                         self.of = bool(result & SIGN[width]) != self.cf
                     else:
                         self.of = bool(result & SIGN[width]) != bool(result >> (bits - 2) & 1)
+        elif op in ("btsi", "btri", "btci"):
+            bit = row.b[1] & (8 * width - 1)
+            value = self.get(row.a, width)
+            self.cf = bool(value >> bit & 1)
+            if op == "btsi":
+                value |= 1 << bit
+            elif op == "btri":
+                value &= ~(1 << bit)
+            else:
+                value ^= 1 << bit
+            self.put(row.a, width, value)
         elif op == "bt":
             self.cf = bool(self.get(row.a, width) >> (row.b[1] & (8 * width - 1)) & 1)
         elif op == "calli":
