@@ -1,40 +1,32 @@
-$ git rev-parse HEAD
-3b3940b3491b94f1429f8496e0aa57a6ef2e5deb
-[rc 0]
-$ python3 research/work-items/RE-011-i3917-bridge-function-inventory/inventory.py --write
+$ git rev-parse HEAD  (working tree: this commit plus the packet; catalogue regenerated first)
+10aff042f75a2c24e366a69ada44e4cae45e6e16
+$ python3 -B inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 371,
-   "bytes": 402971,
-   "compared": 371,
+   "functions": 370,
+   "bytes": 403816,
+   "compared": 370,
    "raw_equal": 135,
-   "compared_bytes": 402971
-  },
-  "open only-bridge-callers": {
-   "functions": 1,
-   "bytes": 6032,
-   "compared": 0,
-   "raw_equal": 0,
-   "compared_bytes": 0
+   "compared_bytes": 403816
   }
  },
  "total_function_windows": {
-  "functions": 371,
-  "bytes": 402971,
-  "compared": 371,
+  "functions": 370,
+  "bytes": 403816,
+  "compared": 370,
   "raw_equal": 135,
-  "normalized_only": 236,
-  "compared_bytes": 402971
+  "normalized_only": 235,
+  "compared_bytes": 403816
  }
 }
 [rc 0]
-$ python3 research/work-items/RE-011-i3917-bridge-function-inventory/verify.py
+$ python3 -B verify.py
 {
- "rows": 372,
+ "rows": 370,
  "counted": {
-  "functions": 371,
-  "bytes": 402971
+  "functions": 370,
+  "bytes": 403816
  },
  "failures": [],
  "failure_count": 0,
@@ -45,29 +37,27 @@ $ python3 research/work-items/RE-011-i3917-bridge-function-inventory/verify.py
  }
 }
 [rc 0]
-$ python3 research/work-items/RE-011-i3917-bridge-function-inventory/checks.py
+$ python3 -B checks.py
 E rows and their callers
 earlier mapped inventory rows by place now (functions, bytes)
-  227 180103 inventory A registered 0x14ceb60 0x154ad50 0x154d390 0x155c8d0
-  35 7431 registered action-wire 0x288ddf0 0x288dfe0 0x288e1c0 0x288e2b0
+  226 180948 inventory A registered 0x154ad50 0x154d390 0x155c8d0 0x155ca60
+  36 8499 registered action-wire 0x14ceb60 0x288ddf0 0x288dfe0 0x288e1c0
   31 37912 registered bridge:rust-alloc 0x1533700 0x1533a00 0x34c8cd0 0x34e97b0
   25 8506 registered bridge:vendored-crates 0x293d430 0x293e600 0x293e660 0x293ece0
   17 24830 registered l1-shared 0x3683980 0x3683bd0 0x36842c0 0x3685970
   5 1627 registered bridge:rust-core 0x36dc810 0x42328a0 0x44e1830 0x4544f20
+  5 6422 registered foundation 0x150b310 0x1546000 0x1546700 0x3ce0ac0
   5 6782 registered vaults 0x2862730 0x2863220 0x2863d20 0x2863eb0
-  4 4471 registered foundation 0x1546000 0x1546700 0x3ce0ac0 0x4de2560
   2 3309 registered assets 0x51fa7a0 0x51fb310
   2 559 registered evm-rpc:vendored-crates 0x29a0440 0x29a0530
   2 7269 registered exchange 0x4de1990 0x53d2ff0
+  2 7924 registered node-runtime 0x51ca4e0 0x51cf360
   1 12480 not counted, owners.tsv component:abci lead callers-first-party 0x5486720
-  1 2943 not counted, owners.tsv component:bridge lead inventory 0x36879a0
-  1 1951 not counted, owners.tsv component:foundation lead inlined-location 0x150b310
-  1 7184 not counted, owners.tsv component:node-runtime proved own-location 0x51cf360
   1 967 registered abci 0x4de1d80
   1 812 registered action-dispatch 0x283cc50
   1 842 registered action-wire:rust-core 0x44e0810
+  1 1030 registered consensus 0x4de2150
   1 324 registered foundation:vendored-crates 0x44e6af0
-  1 740 registered node-runtime 0x51ca4e0
   1 387 registered staking 0x422e0f0
 issue 3917 items
   0x5afedf0 inventory A registered
@@ -86,7 +76,7 @@ issue 3917 items
   0x41682a0 registered foundation:vendored-crates
   0x222f910 registered foundation:vendored-crates
   0x4199450 registered risk:vendored-crates
-  0x514ef40 inventory open only-bridge-callers
+  0x514ef40 not counted, owners.tsv sysroot:alloc lead library-location
   0x34f2b10 registered bridge:rust-alloc
   0x30f5f90 inventory A registered
   0x2f84690 inventory A registered

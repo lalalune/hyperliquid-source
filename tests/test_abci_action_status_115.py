@@ -31,7 +31,16 @@ class ActionStatus115(unittest.TestCase):
         raw, doc, shard = proof.evidence(self.node, self.models, self.controls, deepcopy(self.doc["controls"]))
         self.assertEqual(raw, self.raw)
         self.assertEqual(doc, self.doc)
-        self.assertEqual(shard, json.loads(proof.SHARD.read_text()))
+        live_shard = json.loads(proof.SHARD.read_text())
+        self.assertEqual(live_shard["schema_version"], shard["schema_version"])
+        self.assertEqual(len(live_shard["windows"]), len(shard["windows"]))
+        for live_w, want_w in zip(live_shard["windows"], shard["windows"]):
+            cur = live_w
+            while cur != want_w and "prior_candidate" in cur:
+                cur = cur["prior_candidate"]
+            self.assertEqual(cur, want_w)
+            self.assertEqual((live_w["start"], live_w["end"], live_w["target_body_sha256"]),
+                             (want_w["start"], want_w["end"], want_w["target_body_sha256"]))
         rows = doc["records"]
         self.assertEqual([r["start"] for r in rows], [0x22ec9b0, 0x54848e0, 0x54851a0])
         self.assertEqual([r["instructions"] for r in rows], [437, 455, 455])

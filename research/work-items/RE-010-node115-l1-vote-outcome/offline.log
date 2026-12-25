@@ -1,0 +1,36 @@
+$ python3 research/work-items/RE-010-node115-l1-vote-outcome/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+central: apply 0x2913750, arm 0x2c59960, registrations 0x2c60f60 0x2c5fa80 0x2c607e0
+timed: apply 0x50d3f40, arm 0x55cfe90, registrations 0x55de450 0x55dc2b0 0x55dcf10
+recording: apply 0x50d3530, arm 0x55d1ff0, registrations 0x55dde10 0x55db650 0x55dd690
+central: 91 callees interpreted
+timed: 91 callees interpreted
+recording: 91 callees interpreted
+454 scenarios, identical in the three copies
+4356 template comparisons
+conditional jumps: 373, killed 270, unreached 98, survived 5
+PASS
+
+$ (cd src/action-dispatch && cargo test --offline --test l1_vote_outcome_115 --test vote_key_order_115)
+test templates_are_ordered_as_by_the_interpreted_compare ... ok
+test a_decided_outcome_vote_matches_the_interpreted_arm ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test vote_key_order_matches_interpreted_pairs ... ok
+test vote_key_order_model_controls ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ (cd src/hl-node && cargo test --offline --lib l1_votes)
+test l1_votes::outcomes::tests::a_vote_on_what_is_not_kept_is_no_reply ... ok
+test l1_votes::outcomes::tests::a_keyword_map_is_kept_by_key_and_has_each_once ... ok
+test l1_votes::tests::the_prune_guard_matches_the_interpreted_begin_block ... ok
+test l1_votes::tests::a_vote_key_has_one_encoding ... ok
+test l1_votes::tests::every_vote_decodes ... ok
+test l1_votes::outcomes::tests::outcomes_have_one_encoding ... ok
+test engine::deployment_tests::l1_votes::a_block_is_refused_where_the_change_is_not_known ... ok
+test engine::deployment_tests::l1_votes::a_vote_for_new_outcome_tokens_is_counted_but_not_decided ... ok
+test engine::deployment_tests::l1_votes::old_votes_leave_in_the_first_block_of_an_hour ... ok
+test engine::deployment_tests::l1_votes::votes_restrict_a_user_and_keep_a_token_name ... ok
+test engine::deployment_tests::l1_votes::a_refused_change_is_the_reply_to_the_deciding_vote ... ok
+test engine::deployment_tests::l1_votes::the_third_validator_halts_a_market_and_disables_a_dex ... ok
+test engine::deployment_tests::l1_votes::votes_register_templates_and_describe_outcomes ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 420 filtered out

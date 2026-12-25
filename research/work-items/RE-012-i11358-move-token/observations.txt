@@ -1,0 +1,45 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+cases 251 all equal model()
+results err 10 ok 225 panic 16
+moved nonzero 98
+legs 125
+reports 16
+distinct instructions reached 712
+0x2a83ef0 instructions reached 451 of 530
+reached 0x2a840af True
+reached 0x2a84051 True
+reached 0x2a840be True
+reached 0x2a841df True
+reached 0x2a842fe True
+reached 0x2a8439a True
+reached 0x2a843be True
+reached 0x2a847c6 True
+reached 0x2a84385 True
+reached 0x2a8447d True
+reached 0x2a84500 True
+reached 0x2a8456e True
+reached 0x2a8461f True
+reached 0x2a846be True
+reached 0x2a846f6 True
+reached 0x2a847fa True
+reached 0x2a84865 True
+reached 0x2a83e70 True
+mutant 0x2a83f17=0xb8 counter offset +0xab0: detected in 9 cases
+mutant 0x2a83f6f=0x30 user counter offset +0x38: detected in 9 cases
+mutant 0x2a83f88=0x74 from == to early exit: detected in 96 cases
+mutant 0x2a840b7=0x74 ring vault found test: detected in 151 cases
+mutant 0x2a84073=0x74 tree vault equal exit: detected in 11 cases
+mutant 0x2a84145=0x84 destination limit presence: detected in 48 cases
+mutant 0x2a841ff=0x80 destination limit offset +0x488: detected in 35 cases
+mutant 0x2a8420f=0xb0 total_net_deposit offset +0x4a8: detected in 28 cases
+mutant 0x2a84196=0x50 source token offset +0x58: detected in 26 cases
+mutant 0x2a841db=0x05 withdrawable third argument: detected in 64 cases
+mutant 0x2a843b0=0x76 spot hold minus total test: detected in 93 cases
+mutant 0x2a843e0=0x03 division by 100 shift: detected in 36 cases
+mutant 0x2a843f6=0x45 limit only when present: detected in 54 cases
+mutant 0x2a84405=0x42 requested amount ceiling: detected in 72 cases
+mutant 0x2a84411=0x85 zero amount exit: detected in 201 cases
+mutant 0x2a84468=0x00 to_spot leg flag: detected in 44 cases
+mutant 0x2a84510=0x84 from_spot leg success test: detected in 77 cases
+mutant 0x2a83e55=0x84 undo source presence: detected in 5 cases
+mutant 0x2a844de=0x50 destination token offset: detected in 12 cases

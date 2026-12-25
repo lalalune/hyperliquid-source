@@ -3,12 +3,12 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use dex_registry::registry::PerpDexSlot;
+use dex_registry::registry::{PerpDexSlot, funding::FundingSetting};
 use dex_registry::schema::{DexMetadata, Hip3Limits, Hip3Schema};
 use dex_registry::sub_deployers::Hip3DeployAction as Action;
-use exchange::perp_caps::OpenInterest;
+use exchange::{annotation::Annotation, perp_caps::OpenInterest};
 use info_api::response::extended::{
-    Hip3StarSubDeployerVariant as Star, PerpDexLimitsSnapshot, PerpDexSnapshot, SubDeployerVariant as Variant,
+    AssetAnnotationSnapshot, Hip3StarSubDeployerVariant as Star, PerpDexLimitsSnapshot, PerpDexSnapshot, SubDeployerVariant as Variant,
 };
 use info_api::response::wire_amount;
 
@@ -57,9 +57,10 @@ fn row(slot: &PerpDexSlot<Market>) -> Option<PerpDexSnapshot> {
             .iter()
             .map(|(&action, users)| (variant(action), users.clone()))
             .collect(),
-        // The three maps of the funding row (+0x60, +0xa8, +0xf0) are empty in a new DEX, and
-        // this engine refuses the actions that write them.
-        ..PerpDexSnapshot::default()
+        // The three maps of the funding row (+0x60, +0xa8, +0xf0).
+        asset_to_funding_multiplier: funding(slot, FundingSetting::Multiplier),
+        asset_to_funding_interest_rate: funding(slot, FundingSetting::InterestRate),
+        asset_to_funding_clamp: funding(slot, FundingSetting::Clamp),
     })
 }
 
@@ -102,17 +103,42 @@ fn hip3(slot: &PerpDexSlot<Market>) -> Option<(&Hip3Limits, &Hip3Schema)> {
     }
 }
 
-/// The caps by coin (`0x2eeb760`, `0x2eeda60`). #115 collects them into a map with the name as
+/// The values by coin (`0x2eeb760`, `0x2eeda60`). #115 collects them into a map with the name as
 /// the key, so they have the order of the names. An asset the DEX does not have has no name.
-fn coin_caps(slot: &PerpDexSlot<Market>, schema: &Hip3Schema) -> Vec<(String, f64)> {
+fn by_coin<T>(slot: &PerpDexSlot<Market>, values: impl Iterator<Item = (u64, T)>) -> BTreeMap<String, T> {
     let records = &slot.clearinghouse.house.metadata.assets.records;
     let name = |asset: u64| {
         let same_dex = asset / ASSETS_PER_DEX == slot.pdi.0 as u64;
         let record = records.get((asset % ASSETS_PER_DEX) as usize).filter(|_| same_dex);
         record.map_or_else(String::new, |record| text(&record.name))
     };
-    let by_name: BTreeMap<_, _> = schema.asset_to_oi_cap.iter().map(|(&asset, &cap)| (name(asset), usd(cap))).collect();
-    by_name.into_iter().collect()
+    values.map(|(asset, value)| (name(asset), value)).collect()
+}
+
+fn coin_caps(slot: &PerpDexSlot<Market>, schema: &Hip3Schema) -> Vec<(String, f64)> {
+    let caps = schema.asset_to_oi_cap.iter().map(|(&asset, &cap)| (asset, usd(cap)));
+    by_coin(slot, caps).into_iter().collect()
+}
+
+fn funding(slot: &PerpDexSlot<Market>, setting: FundingSetting) -> Vec<(String, f64)> {
+    let values = slot.clearinghouse.funding.entries(setting).iter().copied();
+    by_coin(slot, values).into_iter().collect()
+}
+
+/// The annotations of all created DEXes by coin (state +0x4638, map +0x1e0 of each row). The
+/// two lists of #115 (`0x2cf9fd0`, `0x2cfa1e0`) are sorted by the coin.
+pub(super) fn annotations(deployment: Option<&Deployment>) -> BTreeMap<String, AssetAnnotationSnapshot> {
+    let snapshot = |a: &Annotation| AssetAnnotationSnapshot {
+        category: a.category.clone(),
+        description: a.description.clone(),
+        display_name: a.display_name.clone(),
+        keywords: a.keywords.clone(),
+    };
+    deployment
+        .into_iter()
+        .flat_map(Deployment::hip3_dexes)
+        .flat_map(|slot| by_coin(slot, slot.clearinghouse.annotations.iter().map(|(&asset, a)| (asset, snapshot(a)))))
+        .collect()
 }
 
 fn usd(units: u64) -> f64 {

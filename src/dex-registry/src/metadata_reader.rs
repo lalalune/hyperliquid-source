@@ -115,6 +115,13 @@ pub fn read_dex_metadata(input: &[u8]) -> Read {
     }
 }
 
+/// Reads the whole of one `df` value, the payload of [`crate::schema::DexMetadata`].
+pub(crate) fn read_fee_states(input: &[u8]) -> Option<Vec<(u64, DeployerFeeState)>> {
+    let mut rd = Reader { buf: input, pos: 0 };
+    let states = rd.fee_states().ok()?;
+    (rd.pos == input.len()).then_some(states)
+}
+
 const HIP3: &str = "struct variant MainOrHip3::Hip3";
 const MAIN: &str = "struct variant MainOrHip3::Main";
 const LIMITS: &str = "struct Hip3Limits";

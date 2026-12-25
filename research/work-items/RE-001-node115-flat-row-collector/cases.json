@@ -1,0 +1,33 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 3,
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "Collector of 112-byte rows over a flat map (0x23788c0)",
+  "issues": "#3906 #3919 #3929",
+  "notes": "0x23788c0 (1,247 bytes) is `Vec::from_iter` over `flat_map` of a `vec::IntoIter` of 8-byte items, where every item yields a vector of 112-byte rows. Its only caller is 0x2bdf8f0 (call at 0x2be472f).\n\nObserved: `FlatMap::next` 0x22b40c0 is called twice (first row, loop); output stride 0x70, alignment 8; growth through 0x231e050; the iterator's drop glue is 0x23085b0. The names, the contents of the rows,\nthe captures of the closure and the function that makes the rows are stand-ins.\n\nWhat decided the match: the node keeps the allocation-failure branch in line (`test rax,rax; jne; mov edi,8; ..; jmp <handle_error call>`). This needs `RawVecInner::try_allocate_in` to be private to the codegen unit of\n`from_iter` with `RawVecInner::with_capacity_in` as its only caller, and `with_capacity_in` to be used with several alignments there. LLVM then inlines the former into the latter while the alignment is still an\nargument, and the pointer stays a pointer; with a constant alignment it goes through an integer and the branch moves to the end.\n\nBuild devices, no claim about the node: 3 codegen units; weights (`Weight` for `vec::IntoIter`, one function in `wide`); `Glue`, a method on `Vec<Mark>` that uses the inline library items of the raw vector's module, so\nthat rustc merges that module into the unit of `alloc::vec`; collectors of three other row layouts (`others`); growth of two other layouts (`grow`); `#[inline(never)]`."
+ },
+ "bindings": {
+  "^_RNvXs1_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flattenINtB5_7FlatMapINtNtNtCs[0-9A-Za-z]+_5alloc3vec9into_iter8IntoIterjEINtB19_3VecNtNtCs[0-9A-Za-z]+_26node115_flat_row_collector4wide3RowENCNvB27_7produce0ENtNtNtB9_6traits8iterator8Iterator4nextB29_(\\.llvm\\.\\d+)?$": "0x22b40c0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_26node115_flat_row_collector(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtNtB4_4iter8adapters7flatten7FlatMapINtNtNtCs[0-9A-Za-z]+_5alloc3vec9into_iter8IntoIterjEINtB1r_3VecNtNtCs[0-9A-Za-z]+_26node115_flat_row_collector4wide3RowENCNvB2p_7produce0EEB2r_(\\.llvm\\.\\d+)?$": "0x23085b0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x23788c0",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtNtCs[0-9A-Za-z]+_26node115_flat_row_collector4wide3RowEINtB2_18SpecFromIterNestedB11_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters7flatten7FlatMapINtNtB4_9into_iter8IntoIterjEBR_NCNvB13_7produce0EE9from_iterB15_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<node115_flat_row_collector::wide::Row> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<node115_flat_row_collector::wide::Row, core::iter::adapte [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

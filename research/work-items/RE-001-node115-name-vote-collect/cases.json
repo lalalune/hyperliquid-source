@@ -1,0 +1,35 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6
+  }
+ },
+ "auto_readme": {
+  "title": "Collector of the length-checked vote names",
+  "issues": "#3906, #11390",
+  "notes": "`Vec::from_iter` (alloc of rustc 1.95.0) over the rows of a consumed hybrid map with a string key and a one-byte value.\n\nObserved in the node code\n\n- 0x237d110 takes 32-byte rows from the step 0x294c420, which is registered in RE-010-i3919-exchange-vote-fold: it accepts keys of at most 100 bytes and writes an error (tag 0x158) through the\n  pointer at +0x48 of the iterator otherwise. The first word of the step's result is (1 << 63) + 1 when the source has no more rows and 1 << 63 when a key was too long and the error was stored; both end the loop here.\n- The source iterator is 72 bytes long: first word 2 = ring with 32-byte rows, otherwise a tree walked with 0x2441910. What is left in it is released inline on the normal path and in the first\n  landing pad, and through 0x2308d40 in the pad of the loop.\n- The first vector has room for four rows (0x80 bytes) and grows through 0x231e050 with alignment 8 and row size 0x20.\n- The only caller is 0x2cfcf00, which sorts the rows and builds a hybrid map again.\n\nInferred: all names. The error type is a stand-in of 112 bytes whose cleanup may unwind.\n\nBuild devices: six codegen units; extra users of the same iterator and of `Vec` growth (`discard`, `checked_tree`, `push`, `more_words`); one filler function on the self type\n`btree_map::IntoIter`; the global allocator in a crate of its own. `more_words` grows a vector of another element size: without it the compiler folds alignment and size into the growth helper and\nthe two instructions that load them are missing. At seven units the body has 1,378 bytes. These devices say nothing about the node's own calls."
+ },
+ "bindings": {
+  "^_RINvXs0_NtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3mapINtB6_3MapNtNtCs[0-9A-Za-z]+_17name_vote_collect5names4RowsNCNvBZ_12checked_tree0ENtNtNtBa_6traits8iterator8Iterator8try_folduNCINvXB8_INtB8_12GenericShuntBN_INtNtBc_6result6ResultNtNtBc_7convert10InfallibleNtBZ_5ErrorEEB26_8try_folduNCINvNvB26_12try_for_each4callTNtNtCs[0-9A-Za-z]+_5alloc6string6StringhEINtNtNtBc_3ops12control_flow11ControlFlowB52_ENcNtB5H_5Break0E0B5H_E0IB5I_B5H_EEB11_(\\.llvm\\.\\d+)?$": "0x294c420",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_8IntoIterNtNtCs[0-9A-Za-z]+_17name_vote_collect5names4NamehE10dying_nextB1b_(\\.llvm\\.\\d+)?$": "0x2441910",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_17name_vote_collect(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtNtB4_4iter8adapters12GenericShuntINtNtBJ_3map3MapNtNtCs[0-9A-Za-z]+_17name_vote_collect5names4RowsNCNvB1A_12checked_tree0EINtNtB4_6result6ResultNtNtB4_7convert10InfallibleNtB1A_5ErrorEEEB1C_(\\.llvm\\.\\d+)?$": "0x2308d40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtBL_6string6StringhEEECs[0-9A-Za-z]+_17name_vote_collect(\\.llvm\\.\\d+)?$": "0x2312f20"
+ },
+ "cases": [
+  {
+   "address": "0x237d110",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTNtNtB6_6string6StringhEEINtB2_12SpecFromIterBU_INtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtB1J_3map3MapNtNtCs[0-9A-Za-z]+_17name_vote_collect5names4RowsNCNvB2R_12checked_tree0EINtNtB1N_6result6ResultNtNtB1N_7convert10InfallibleNtB2R_5ErrorEEE9from_iterB2T_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec::from_iter: length-checked (String, u8) rows of a hybrid map",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

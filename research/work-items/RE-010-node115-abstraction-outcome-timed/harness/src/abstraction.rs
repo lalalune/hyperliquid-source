@@ -19,7 +19,7 @@ impl Asset {
 enum Route {
     /// The action alone.
     Direct,
-    /// The collateral of another DEX is taken from the main one for the action.
+    /// The collateral of another DEX is brought there for the action: from the main DEX if its token is 0, else from the spot place.
     FromMain(usize),
     /// One balance for everything: the collateral of this token is prepared first.
     Shared(u64),

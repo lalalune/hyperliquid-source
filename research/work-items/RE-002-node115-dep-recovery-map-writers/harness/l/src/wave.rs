@@ -25,7 +25,21 @@ macro_rules! save { ($($t:ty;)*) => { $(
     #[cfg(feature = "flat")] all::<Flat<$t>>();
     #[cfg(feature = "plain")] all::<Plain<$t>>();
 )* } }
+/// Records of words with derived writers: they stay functions of their own, while the byte-sequence probe of rmp-serde is inlined.
+#[cfg(feature = "g3")] pub mod derived {
+    use super::*;
+    macro_rules! words { ($($n:ident { $($f:ident)* })*) => { $( #[derive(Ser, Clone, PartialEq, Eq, PartialOrd, Ord)] pub struct $n { $(pub $f: u64),* } )* } }
+    words! {
+        ReadInput { address input gas caller block } ReadResult { gas_used bytes status logs refund kind } FeeState { fee_scale share_a share_b updated }
+        Delayed { a b c d e f g h i j k l m n } Signed { a b c d e f g h i }
+    }
+}
 pub fn run() {
     #[cfg(feature = "g1")] save! { L1Map<ReadInput, ReadResult>; exch::SeqMap<u64, FeeState>; L1Map<u32, MarginTable>; L1Map<B20, ()>; }
     #[cfg(feature = "g2")] save! { L1Map<User, book::BookUserState<book::PerpMarket>>; L1Map<User, book::BookUserState<book::SpotMarket>>; }
+    #[cfg(feature = "g3")] save! {
+        L1Map<derived::ReadInput, derived::ReadResult>; exch::SeqMap<u64, derived::FeeState>; L1Map<u32, MarginTable>; L1Map<B20, ()>;
+        L1Map<Token, UsdcPx>; L1Map<User, usize>; L1Map<User, (usize, spot::UtaKind)>; L1Map<Time, Vec<derived::Delayed>>;
+        L1Map<u64, Vec<(Time, derived::Signed)>>; L1Map<u64, std::collections::BTreeSet<CSigner>>; L1Map<u64, std::collections::BTreeSet<B20>>;
+    }
 }

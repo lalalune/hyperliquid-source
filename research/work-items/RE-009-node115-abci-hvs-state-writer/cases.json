@@ -1,0 +1,78 @@
+{
+ "builds": {
+  "writer": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg",
+    "w1",
+    "--cfg",
+    "w2",
+    "--cfg",
+    "w3",
+    "--cfg",
+    "r1",
+    "--cfg",
+    "r2",
+    "--cfg",
+    "r3",
+    "--cfg",
+    "o1",
+    "--cfg",
+    "call",
+    "--cfg",
+    "act",
+    "--cfg",
+    "actw",
+    "--cfg",
+    "actl",
+    "--cfg",
+    "maps",
+    "--cfg",
+    "seq2",
+    "--cfg",
+    "text",
+    "--cfg",
+    "reserve",
+    "--cfg",
+    "num",
+    "--cfg",
+    "wide"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "State file writer of the record with the fields hvs, a and b",
+  "issues": "#3906, #3923",
+  "notes": "### What the function does\n\n0x50de520 (1,542 bytes) writes one value to a file, as MessagePack or as indented JSON. Callers: 0x5942c00 (start-up write of the data cache) and 0x4e4cbb0. It does nothing for the path `/dev/null`. The extension decides the format: `rmp` (compared without regard to case) calls the MessagePack writer 0x50da6c0 (1,731 bytes, still open); every other path gets JSON with two spaces of indentation, written in place. Then it prepares the parent directory (0x15020f0) and writes the bytes (0x15024a0). A MessagePack error is wrapped with the text of the `savep` helper (0x50df400), a JSON error with that of 0x50df4c0.\n\n### Observed and inferred\n\nObserved: the field names `hvs`, `a`, `b` in this order (one string in .rodata, lengths 3, 1, 1); `hvs` at +0x30, `a` at +0x00, `b` at +0x18; `hvs` is written by 0x50a44d0, the `serde_json::Value` writer (array elements are 72 bytes apart; RE-008-node115-pretty-state-writers shows map entries of 0x68 bytes, so the map keeps insertion order); `a` and `b` go to the same list writer 0x50472b0, which calls the signature writer 0x53d7610 for each row and is also used by the multi-signature action 0x4d92560. Inferred: `a` and `b` are vectors of signatures; the name of the record and the meaning of the letters are not known. The row type of the harness (two 32-byte words and a number) is a stand-in: only the call of the list writer is compared here.\n\n### What decided the match\n\n* The result of the `Value` writer is not tested in the node, the results of the list writer are. LLVM can drop that test only when the `Value` writer, which always returns success into a byte vector, is defined in the same codegen unit as this function.\n* The list writer takes (writer, &Vec), so it has a caller in another unit; without one its arguments become (writer, pointer, length).\n* The case-insensitive comparison of the extension is a call, so its copy is in another unit.\n\n### Build devices\n\n4 units. Fillers of `black_box` statements (cfg `w*`, `r*`, `o1`, `actw`) are methods of `Vec<Mark>`, `rmp_serde::encode::Error` and `OsStr`, because a method goes into the unit of its self type: they keep these three units apart from the writer. A caller of the list writer sits in the `OsStr` unit (cfg `call`). Further users (cfg `act`, `actl`, `maps`, `seq2`, `text`, `reserve`, `num`, `wide`) keep the shared helpers out of line. `fu` is a crate of the harness with stand-in bodies for 0x15020f0 and 0x15024a0. None of this is a claim about the node.\n"
+ },
+ "bindings": {
+  "^_RNvXsj_NtCs[0-9A-Za-z]+_3std4pathNtB5_10ComponentsNtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits12double_ended19DoubleEndedIterator9next_back(\\.llvm\\.\\d+)?$": "0x5cab560",
+  "^_RINvMsl_NtNtCs[0-9A-Za-z]+_3std3ffi6os_strNtB6_5OsStr20eq_ignore_ascii_caseReECs[0-9A-Za-z]+_29node115_abci_hvs_state_writer(\\.llvm\\.\\d+)?$": "0x159fca0",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_29node115_abci_hvs_state_writer6record1__NtB5_6RecordNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerQNtB28_14FallibleWriterEEB7_(\\.llvm\\.\\d+)?$": "0x50da6c0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_29node115_abci_hvs_state_writer(\\.llvm\\.\\d+)?$": "0x510d230",
+  "^_RINvXNtNtCs[0-9A-Za-z]+_10serde_json5value3serNtB5_5ValueNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtB7_3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1O_15PrettyFormatterEECs[0-9A-Za-z]+_29node115_abci_hvs_state_writer(\\.llvm\\.\\d+)?$": "0x50a44d0",
+  "^_RINvYQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB7_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer11collect_seqRIBR_NtNtCs[0-9A-Za-z]+_29node115_abci_hvs_state_writer6record3RowEEB2S_(\\.llvm\\.\\d+)?$": "0x50472b0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_29node115_abci_hvs_state_writer(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_ZN2fu13ensure_parent17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x15020f0",
+  "^_ZN2fu11write_bytes17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x15024a0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNCINvCs[0-9A-Za-z]+_2fu11write_valueINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map8BTreeMapNtNtBH_6string6StringyEEs0_0Cs[0-9A-Za-z]+_29node115_abci_hvs_state_writer(\\.llvm\\.\\d+)?$": "0x50df4c0",
+  "^_RNCINvCs[0-9A-Za-z]+_2fu11write_valueINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3map8BTreeMapNtNtBH_6string6StringyEEs_0Cs[0-9A-Za-z]+_29node115_abci_hvs_state_writer(\\.llvm\\.\\d+)?$": "0x50df400",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x50de520",
+   "build": "writer",
+   "symbol": "^_RINvCs[0-9A-Za-z]+_2fu11write_valueNtNtCs[0-9A-Za-z]+_29node115_abci_hvs_state_writer6record6RecordEBA_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "fu::write_value::<node115_abci_hvs_state_writer::record::Record> [probe names]"
+  }
+ ]
+}

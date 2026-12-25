@@ -1,0 +1,36 @@
+--- a/src/payloads.rs
++++ b/src/payloads.rs
+@@ -992,10 +992,19 @@
+ pub mod trailing_stop_order {
+     use super::*;
+ 
++    /// In the module of the action, so that one codegen unit holds both. The type of `pct` is
++    /// inferred: it is a string type of another module, and not the one of `px`.
+     #[derive(Serialize)]
+     #[serde(rename_all = "camelCase")]
++    pub enum RetracementWire {
++        Pct(DecimalString),
++        Px(Text),
++    }
++
++    #[derive(Serialize)]
++    #[serde(rename_all = "camelCase")]
+     pub struct TrailingStopOrderAction {
+-        pub asset: Asset,
++        pub asset: u32,
+         pub is_buy: bool,
+         pub sz: Text,
+         pub reduce_only: bool,
+--- a/src/types.rs
++++ b/src/types.rs
+@@ -463,10 +463,3 @@
+     pub outer_signer: Address,
+     pub action: Box<crate::Action>,
+ }
+-
+-#[derive(Serialize)]
+-#[serde(rename_all = "camelCase")]
+-pub enum RetracementWire {
+-    Pct(Text),
+-    Px(Text),
+-}
