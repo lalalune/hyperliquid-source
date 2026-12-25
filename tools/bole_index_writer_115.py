@@ -303,6 +303,16 @@ def decode(read, va):
     if byte == 0xA8:
         value = immediate(1)
         return finish("test", ("r", RAX), ("i", value), 1)
+    if byte in (0xA0, 0xA1, 0xA2, 0xA3) and not (rep or repne):
+        # MOV moffs: an 8-byte absolute address, no ModRM.  A0/A2 are
+        # the byte forms whatever 66h/REX.W say; A1/A3 follow operand
+        # size.  Flags are untouched, as for every MOV form.
+        addr = immediate(8) & MASK[8]
+        w = 1 if not byte & 1 else width
+        mem = ("m", None, None, 1, addr, False)
+        if byte & 2:
+            return finish("mov", mem, ("r", RAX), w)
+        return finish("mov", ("r", RAX), mem, w)
     if 0xB0 <= byte <= 0xB7:
         reg = (byte & 7) | ((rex & 1) << 3)
         value = immediate(1)

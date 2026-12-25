@@ -735,6 +735,14 @@ def decode(read, va):
         if two == 0xA5:
             reg, rm = modrm()
             return finish("shld", rm, ("r", reg), width)
+        if two == 0xC3 and not (opsize or rep or repne):
+            # MOVNTI m32/m64, r32/r64: a non-temporal store hint only;
+            # the stored value and flags are exactly MOV's.  There is
+            # no 16-bit or register-destination form.
+            reg, rm = modrm()
+            if rm[0] != "m":
+                raise EvidenceError("movnti register operand at %#x" % va)
+            return finish("movnti", rm, ("r", reg), width)
         if two in (0xB6, 0xB7):
             reg, rm = modrm()
             return finish("movzx", ("r", reg), rm, width, cc=1 if two == 0xB6 else 2)
@@ -984,7 +992,7 @@ class Machine:
     def step(self, row):
         op = row.op
         width = row.width
-        if op == "mov":
+        if op in ("mov", "movnti"):
             self.put(row.a, width, self.get(row.b, width))
         elif op == "jcc":
             return row.target if self.condition(row.cc) else row.next
