@@ -137,7 +137,7 @@ class PacketIdentity(unittest.TestCase):
 
 class SectionAndDigestIdentity(unittest.TestCase):
     SEC = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0x200,
-           'flags': 4}
+           'flags': 6}
 
     def test_file_offset_positive_and_aliases(self):
         self.assertEqual(subject.file_offset([self.SEC], 0x10ff, 1, True),

@@ -293,17 +293,17 @@ class ArtifactEvidence(unittest.TestCase):
 
 class ByteDecoderControls(unittest.TestCase):
     def test_nobits_is_never_a_file_mapping(self):
-        sec = {'type': 8, 'address': 0x1000, 'size': 0x100, 'offset': 0, 'flags': 4}
+        sec = {'type': 8, 'address': 0x1000, 'size': 0x100, 'offset': 0, 'flags': 6}
         with self.assertRaises(ValueError):
             subject.file_offset([sec], 0x1010, 1, True)
 
     def test_ambiguous_sections_are_rejected(self):
-        sec = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0, 'flags': 4}
+        sec = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0, 'flags': 6}
         with self.assertRaises(ValueError):
             subject.file_offset([sec, dict(sec)], 0x1010, 1, True)
 
     def test_section_boundaries(self):
-        sec = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0x200, 'flags': 4}
+        sec = {'type': 1, 'address': 0x1000, 'size': 0x100, 'offset': 0x200, 'flags': 6}
         self.assertEqual(subject.file_offset([sec], 0x10ff, 1, True), 0x2ff)
         with self.assertRaises(ValueError):
             subject.file_offset([sec], 0x10ff, 2, True)

@@ -115,7 +115,7 @@ class TargetEvidence(unittest.TestCase):
                     vote.file_offset(self.image.sections, address, size)
 
     def test_ambiguous_section_mapping_rejected(self):
-        item = {'type': 1, 'address': 100, 'size': 8, 'offset': 0, 'flags': 4}
+        item = {'type': 1, 'address': 100, 'size': 8, 'offset': 0, 'flags': 6}
         with self.assertRaisesRegex(ValueError, 'uniquely'):
             vote.file_offset([item, dict(item)], 100, 1, True)
 

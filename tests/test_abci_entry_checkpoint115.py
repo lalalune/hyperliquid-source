@@ -152,7 +152,7 @@ class EntryCheckpointEvidence(unittest.TestCase):
 
     def test_fde_overlap_and_header_mismatch_rejected(self):
         data = b'\x90\xc3\xcc\xcc'
-        secs = [{'name': '.text', 'type': 1, 'flags': 4, 'address': 0x1000,
+        secs = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000,
                  'offset': 0, 'size': len(data)}]
         fde = {'start': 0x1000, 'end': 0x1002, 'fde': 0x2000, 'cie': 0x2100, 'lsda': None}
         row = {'start': 0x1000, 'fde': 0x2000, 'index': 1}
@@ -446,7 +446,7 @@ class LsdaOrderRangeTest(unittest.TestCase):
 class ExactOffsetTest(unittest.TestCase):
     def test_file_offset_requires_exact_int_va_and_size(self):
         data = bytes(range(16))
-        sec = {'type': 1, 'flags': 4, 'address': 0x1000, 'offset': 0,
+        sec = {'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0,
                'size': len(data)}
         class Va(int):
             pass

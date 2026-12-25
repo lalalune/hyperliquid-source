@@ -84,21 +84,21 @@ class BuilderApprovalTests(unittest.TestCase):
                 research.assert_window(changed, expected)
 
     def test_non_file_backed_mapping_is_excluded(self):
-        secs = [dict(type=8, flags=4, size=16, address=100, offset=0),
-                dict(type=1, flags=4, size=16, address=100, offset=50)]
+        secs = [dict(type=8, flags=6, size=16, address=100, offset=0),
+                dict(type=1, flags=6, size=16, address=100, offset=50)]
         self.assertEqual(research.file_offset(secs, 104, 4, True), 54)
         with self.assertRaises(ValueError):
             research.file_offset(secs[:1], 104, 4)
 
     def test_out_of_range_and_crossing_section_rejected(self):
-        secs = [dict(type=1, flags=4, size=16, address=100, offset=50)]
+        secs = [dict(type=1, flags=6, size=16, address=100, offset=50)]
         for va, size in ((99, 1), (116, 1), (115, 2), (-1, 1), (1 << 64, 1)):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                 research.file_offset(secs, va, size)
 
     def test_ambiguous_mapping_rejected(self):
-        one = dict(type=1, flags=4, size=16, address=100, offset=50)
-        two = dict(type=1, flags=4, size=8, address=104, offset=80)
+        one = dict(type=1, flags=6, size=16, address=100, offset=50)
+        two = dict(type=1, flags=6, size=8, address=104, offset=80)
         with self.assertRaises(ValueError):
             research.file_offset([one, two], 105, 1)
 

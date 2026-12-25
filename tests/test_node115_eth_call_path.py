@@ -34,7 +34,7 @@ class EthCallPathTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
     def test_file_backed_mapping_rejects_nobits_ambiguity_and_overrun(self):
-        base = {'address': 0x1000, 'offset': 0, 'size': 16, 'flags': 4, 'type': 1, 'name': 'code'}
+        base = {'address': 0x1000, 'offset': 0, 'size': 16, 'flags': 6, 'type': 1, 'name': 'code'}
         self.assertEqual(m.file_offset([base], 0x100f, 1, True), 15)
         with self.assertRaises(ValueError):
             m.file_offset([{**base, 'type': 8}], 0x1000, 1)
@@ -48,7 +48,7 @@ class EthCallPathTests(unittest.TestCase):
     def test_direct_branch_target_and_corrupt_displacement(self):
         target, raw = m.decode_branch(self.data, self.sec, 0x2e377b8, b'\xe8', 0x2a05f60)
         self.assertEqual(target, 0x2a05f60)
-        fake_sec = [{'address': 0x1000, 'offset': 0, 'size': 32, 'flags': 4, 'type': 1}]
+        fake_sec = [{'address': 0x1000, 'offset': 0, 'size': 32, 'flags': 6, 'type': 1}]
         good = b'\xe8' + struct.pack('<i', 3) + bytes(27)
         self.assertEqual(m.decode_branch(good, fake_sec, 0x1000, b'\xe8', 0x1008)[0], 0x1008)
         with self.assertRaisesRegex(ValueError, 'target mismatch'):
@@ -100,7 +100,7 @@ class EthCallPathTests(unittest.TestCase):
     def test_instruction_window_rejects_one_changed_byte(self):
         name, va, size, expected = m.WINDOWS[0]
         raw = bytearray(m.read_va(self.data, self.sec, va, size, True))
-        sec = [{'address': va, 'offset': 0, 'size': size, 'flags': 4, 'type': 1}]
+        sec = [{'address': va, 'offset': 0, 'size': size, 'flags': 6, 'type': 1}]
         functions = [{'start_va': hex(va), 'end_va_exclusive': hex(va + size)}]
         with mock.patch.object(m, 'WINDOWS', ((name, va, size, expected),)):
             self.assertEqual(len(m.get_windows(raw, sec, functions)), 1)
@@ -118,7 +118,7 @@ class EthCallPathTests(unittest.TestCase):
         func = next(f for f in self.functions if f['role'] == 'field_name_from_bytes')
         end = int(func['end_va_exclusive'], 16)
         sec = [{'address': va, 'offset': 0, 'size': len(raw), 'flags': 2, 'type': 1},
-               {'address': owner, 'offset': len(raw), 'size': end - owner, 'flags': 4, 'type': 1}]
+               {'address': owner, 'offset': len(raw), 'size': end - owner, 'flags': 6, 'type': 1}]
         data = raw + bytearray(end - owner)
         with mock.patch.object(m, 'TABLES', (('test', va, count, owner),)):
             self.assertEqual(len(m.get_tables(data, sec, [func])[0]['entries']), count)
