@@ -1,13 +1,17 @@
 //! `/info` replies about the DEXes that a signed `perpDeploy` created. Evidence:
-//! `research/work-items/RE-012-i11361-deployed-dex-replies`.
+//! `research/work-items/RE-012-i11361-deployed-dex-replies` and, for `meta` and the margin tables,
+//! `research/work-items/RE-012-i11361-deployed-dex-meta`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use dex_registry::registry::PerpDexSlot;
+use dex_registry::registry::asset::AssetRecord;
 use dex_registry::schema::{DexMetadata, Hip3Limits, Hip3Schema};
 use dex_registry::sub_deployers::Hip3DeployAction as Action;
 use exchange::perp_caps::OpenInterest;
+use info_api::handler::{PerpGrowthMode, PerpMarginMode, PerpMetaEntry, PerpMetaSnapshot};
 use info_api::response::extended::{
+    MarginTableSnapshot, MarginTierEntry,
     Hip3StarSubDeployerVariant as Star, PerpDexLimitsSnapshot, PerpDexSnapshot, SubDeployerVariant as Variant,
 };
 use info_api::response::wire_amount;
@@ -15,6 +19,8 @@ use info_api::response::wire_amount;
 use crate::perp_deploy::{Deployment, Market};
 
 const ASSETS_PER_DEX: u64 = 10_000;
+/// The one custom margin table of a new DEX (`0x3c41b70`): the built-in table of the same number.
+const NEW_DEX_TABLE: u32 = 50;
 
 /// The names of the created DEXes. A disabled DEX keeps its row and its name.
 pub(super) fn names(deployment: Option<&Deployment>) -> Vec<String> {
@@ -73,6 +79,53 @@ pub(crate) fn limits(slot: &PerpDexSlot<Market>) -> Option<PerpDexLimitsSnapshot
         oi_sz_cap_per_perp: wire_amount(limits.oi_sz_cap_per_perp as f64),
         max_transfer_ntl: wire_amount(usd(limits.max_transfer_ntl2)),
         coin_to_oi_cap,
+    })
+}
+
+/// The margin table `id` of a created DEX (`0x297c430`, `0x3c43150`). This engine refuses the action
+/// that adds tables.
+pub(crate) fn margin_table(id: u32) -> Option<MarginTableSnapshot> {
+    if id > NEW_DEX_TABLE {
+        return None;
+    }
+    let tier = |id| MarginTierEntry { lower_bound: "0.0".into(), max_leverage: id };
+    let margin_tiers = (id != 0).then(|| tier(id as u8)).into_iter().collect();
+    Some(MarginTableSnapshot { description: String::new(), margin_tiers })
+}
+
+/// The payload of `meta` for a created DEX (`0x2f18a60`), or `None` for a table that #115 would not
+/// find either.
+pub(crate) fn meta(slot: &PerpDexSlot<Market>) -> Option<PerpMetaSnapshot> {
+    // The settings of single assets (row +0x3c0) come from an action that this engine refuses, so
+    // `0x449d7f0` gives one of its two defaults. A Star DEX has the word at +0x408.
+    let star = matches!(slot.metadata, DexMetadata::Hip3 { ss: Some(_), .. });
+    let (growth_mode, fee_scale) = if star { (PerpGrowthMode::Enabled, 5.0) } else { (PerpGrowthMode::Disabled, 1.0) };
+    let market = &slot.clearinghouse;
+    let entry = |(id, record): (u64, &AssetRecord)| {
+        let table = margin_table(record.key)?;
+        Some(PerpMetaEntry {
+            name: text(&record.name),
+            sz_decimals: record.decimals,
+            // A table without tiers counts as 3 (`0x2f18499`).
+            max_leverage: table.margin_tiers.first().map_or(3, |tier| tier.max_leverage),
+            margin_table_id: record.key,
+            only_isolated: record.flag != 0,
+            is_delisted: market.halted.contains(&id),
+            margin_mode: match record.flag {
+                0 => PerpMarginMode::Normal,
+                1 => PerpMarginMode::NoCross,
+                _ => PerpMarginMode::StrictIsolated,
+            },
+            growth_mode,
+            last_fee_scale_change_time: None,
+            deployer_fee_scale: Some(fee_scale),
+        })
+    };
+    let first = slot.pdi.0 as u64 * ASSETS_PER_DEX;
+    Some(PerpMetaSnapshot {
+        universe: (first..).zip(&market.house.metadata.assets.records).map(entry).collect::<Option<_>>()?,
+        margin_tables: vec![(NEW_DEX_TABLE, margin_table(NEW_DEX_TABLE)?)],
+        collateral_token: market.collateral,
     })
 }
 
