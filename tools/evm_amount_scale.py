@@ -483,11 +483,19 @@ class Machine:
         bits = self.size(ops[0]) * 8
         self.wr(ops[0], ~self.rd(ops[0]) & ((1 << bits) - 1))
 
+    def zero_count(self, dst):
+        # A masked count of 0 keeps every flag and the low 32 bits, but a
+        # 32-bit register destination is still written: bits 63:32 clear.
+        if dst[0] == 'r' and dst[2] == 4:
+            self.regs[dst[1]] &= 0xffffffff
+            self.known[dst[1]] |= MASK & ~0xffffffff
+
     def shift(self, ops, kind):
         bits = self.size(ops[0]) * 8
         mask = (1 << bits) - 1
         count = self.rd(ops[1]) & (63 if bits == 64 else 31)
         if count == 0:
+            self.zero_count(ops[0])
             return
         a = self.rd(ops[0])
         if kind == 'shl':
@@ -519,6 +527,7 @@ class Machine:
         mask = (1 << bits) - 1
         count = self.rd(ops[2]) & (63 if bits == 64 else 31)
         if count == 0:
+            self.zero_count(ops[0])
             return
         a, b = self.rd(ops[0]), self.rd(ops[1])
         wide = (a << bits | b) << count
@@ -533,6 +542,7 @@ class Machine:
         mask = (1 << bits) - 1
         count = self.rd(ops[2]) & (63 if bits == 64 else 31)
         if count == 0:
+            self.zero_count(ops[0])
             return
         a, b = self.rd(ops[0]), self.rd(ops[1])
         wide = b << bits | a
