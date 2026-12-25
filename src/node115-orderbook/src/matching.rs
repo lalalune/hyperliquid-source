@@ -1070,6 +1070,12 @@ impl Book {
         if remaining.is_zero() {
             return Err(InsertError::ZeroSize);
         }
+        // `insert_order` and `from_open_orders` both refuse a zero price;
+        // without the same guard here a zero-price order rests, becomes the
+        // best quote on its side, and crossing orders fill against it at 0.
+        if req.limit_px.raw() == 0 {
+            return Err(InsertError::ZeroPrice);
+        }
         if self.oid_to_slot.contains_key(&req.oid) {
             return Err(InsertError::DuplicateOid(req.oid));
         }
