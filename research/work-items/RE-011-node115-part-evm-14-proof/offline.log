@@ -1,0 +1,161 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 2a6ab20..2a6b79d 3197 0369779b5eedf369c6d5d7de61496fb2f9cd8ce222b6a40c02adb4dafa920074
+FDE 29837a0..298632d 11149 f8e4fccbc068867361cfff7e4b0eaf13e59849bdf1588bdf153a08eb25fa43af
+2984373 e8a8670e00 call 0x2a6ab20
+FDE 46a0eb0..46a0fa1 241 23294ab3cb1b31189735744d740be1588afe4f634aa928e0ec02d10749c69ca6
+FDE 1680ba0..1680bcf 47 1fe7757bc025aae4f05064b012c307d3e094ee687e47f83e6633d2728106c748
+R_X86_64_RELATIVE 64e1090 -> 1680ba0
+R_X86_64_RELATIVE 64e7138 -> 46a0eb0
+2a6ab20 55 push rbp
+2a6ab21 4157 push r15
+2a6ab23 4156 push r14
+2a6ab25 4155 push r13
+2a6ab27 4154 push r12
+2a6ab29 53 push rbx
+2a6ab2a 4881ec98020000 sub rsp, 0x298
+2a6ab31 4989ce mov r14, rcx
+2a6ab34 4889542408 mov qword ptr [rsp + 8], rdx
+2a6ab39 4889f5 mov rbp, rsi
+2a6ab3c 4889fb mov rbx, rdi
+2a6ab3f 4c8da990000000 lea r13, [rcx + 0x90]
+2a6ab46 8b81a0000000 mov eax, dword ptr [rcx + 0xa0]
+2a6ab4c 898424b0010000 mov dword ptr [rsp + 0x1b0], eax
+2a6ab53 f30f6f8190000000 movdqu xmm0, xmmword ptr [rcx + 0x90]
+2a6ab5b 660f7f8424a0010000 movdqa xmmword ptr [rsp + 0x1a0], xmm0
+2a6ab64 80be8800000000 cmp byte ptr [rsi + 0x88], 0
+2a6ab6b 7430 je 0x2a6ab9d
+2a6ab6d 4c89ef mov rdi, r13
+2a6ab70 ff15c2c5a703 call qword ptr [rip + 0x3a7c5c2]
+2a6ab76 4885c0 test rax, rax
+2a6ab79 7422 je 0x2a6ab9d
+2a6ab7b 4989c0 mov r8, rax
+2a6ab7e 4989d4 mov r12, rdx
+2a6ab81 4d8b6e50 mov r13, qword ptr [r14 + 0x50]
+2a6ab85 498b4e60 mov rcx, qword ptr [r14 + 0x60]
+2a6ab89 4d85ed test r13, r13
+2a6ab8c 0f844c010000 je 0x2a6acde
+2a6ab92 498b7658 mov rsi, qword ptr [r14 + 0x58]
+2a6ab96 31ed xor ebp, ebp
+2a6ab98 e9b6040000 jmp 0x2a6b053
+2a6acde 488b442408 mov rax, qword ptr [rsp + 8]
+2a6ace3 488b80b8030000 mov rax, qword ptr [rax + 0x3b8]
+2a6acea 488b5010 mov rdx, qword ptr [rax + 0x10]
+2a6acee 48beffffffffffffff7f movabs rsi, 0x7fffffffffffffff
+2a6acf8 4839f2 cmp rdx, rsi
+2a6acfb 0f83b1090000 jae 0x2a6b6b2
+2a6ad01 498b7658 mov rsi, qword ptr [r14 + 0x58]
+2a6ad05 4c8d7810 lea r15, [rax + 0x10]
+2a6ad09 488d7a01 lea rdi, [rdx + 1]
+2a6ad0d 48897810 mov qword ptr [rax + 0x10], rdi
+2a6ad11 4889cf mov rdi, rcx
+2a6ad14 4829f7 sub rdi, rsi
+2a6ad17 0f8229030000 jb 0x2a6b046
+2a6ad1d 483b4828 cmp rcx, qword ptr [rax + 0x28]
+2a6ad21 0f871f030000 ja 0x2a6b046
+2a6ad27 48037020 add rsi, qword ptr [rax + 0x20]
+2a6ad2b 31ed xor ebp, ebp
+2a6ad2d 4889f9 mov rcx, rdi
+2a6ad30 e91e030000 jmp 0x2a6b053
+2a6b046 498917 mov qword ptr [r15], rdx
+2a6b049 be01000000 mov esi, 1
+2a6b04e 40b501 mov bpl, 1
+2a6b051 31c9 xor ecx, ecx
+2a6b053 498b8680000000 mov rax, qword ptr [r14 + 0x80]
+2a6b05a 4889c2 mov rdx, rax
+2a6b05d 4c09e2 or rdx, r12
+2a6b060 48c1ea20 shr rdx, 0x20
+2a6b064 7407 je 0x2a6b06d
+2a6b066 31d2 xor edx, edx
+2a6b068 49f7f4 div r12
+2a6b06b eb05 jmp 0x2a6b072
+2a6b06d 31d2 xor edx, edx
+2a6b06f 41f7f4 div r12d
+2a6b072 488d7c2440 lea rdi, [rsp + 0x40]
+2a6b077 4889ca mov rdx, rcx
+2a6b07a 4889c1 mov rcx, rax
+2a6b07d 41ffd0 call r8
+2a6b080 488b4c2440 mov rcx, qword ptr [rsp + 0x40]
+2a6b085 0f10442448 movups xmm0, xmmword ptr [rsp + 0x48]
+2a6b08a 0f29842400010000 movaps xmmword ptr [rsp + 0x100], xmm0
+2a6b092 488b442458 mov rax, qword ptr [rsp + 0x58]
+2a6b097 4889842410010000 mov qword ptr [rsp + 0x110], rax
+2a6b09f 4885c9 test rcx, rcx
+2a6b0a2 747f je 0x2a6b123
+2a6b0a4 4c89e0 mov rax, r12
+2a6b0a7 48f7642460 mul qword ptr [rsp + 0x60]
+2a6b0ac 0f28842400010000 movaps xmm0, xmmword ptr [rsp + 0x100]
+2a6b0b4 0f298424e0000000 movaps xmmword ptr [rsp + 0xe0], xmm0
+2a6b0bc 488b942410010000 mov rdx, qword ptr [rsp + 0x110]
+2a6b0c4 48899424f0000000 mov qword ptr [rsp + 0xf0], rdx
+2a6b0cc 0f8014060000 jo 0x2a6b6e6
+2a6b0d2 4d85ed test r13, r13
+2a6b0d5 0f95c2 setne dl
+2a6b0d8 4008ea or dl, bpl
+2a6b0db 7471 je 0x2a6b14e
+2a6b0dd 498b9688000000 mov rdx, qword ptr [r14 + 0x88]
+2a6b0e4 4885c9 test rcx, rcx
+2a6b0e7 7474 je 0x2a6b15d
+2a6b123 0f28842400010000 movaps xmm0, xmmword ptr [rsp + 0x100]
+2a6b12b 0f298424e0000000 movaps xmmword ptr [rsp + 0xe0], xmm0
+2a6b133 488b842410010000 mov rax, qword ptr [rsp + 0x110]
+2a6b13b 48898424f0000000 mov qword ptr [rsp + 0xf0], rax
+2a6b143 4d85ed test r13, r13
+2a6b146 0f95c2 setne dl
+2a6b149 4008ea or dl, bpl
+2a6b14c 758f jne 0x2a6b0dd
+2a6b14e 49ff0f dec qword ptr [r15]
+2a6b151 498b9688000000 mov rdx, qword ptr [r14 + 0x88]
+2a6b158 4885c9 test rcx, rcx
+2a6b15b 758c jne 0x2a6b0e9
+2a6b6b2 488d3df7ad9d03 lea rdi, [rip + 0x39dadf7]
+2a6b6b9 ff15d159a703 call qword ptr [rip + 0x3a759d1]
+2a6b6e6 48c7c0ffffffff mov rax, 0xffffffffffffffff
+2a6b6ed 4d85ed test r13, r13
+2a6b6f0 0f95c2 setne dl
+2a6b6f3 4008ea or dl, bpl
+2a6b6f6 0f85e1f9ffff jne 0x2a6b0dd
+2a6b6fc e94dfaffff jmp 0x2a6b14e
+rejected end > len changed to end >= len
+normal, zero-word and overflow release edges checked
+buffer pointer and length from counter [16, 24]
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 test --release --offline --locked -j2 --manifest-path src/node115-evm-scaled-precompile-selector/Cargo.toml --target-dir TMP -- --test-threads=1
+test tests::every_address_byte_participates ... ok
+test tests::returned_callback_is_the_record_callback ... ok
+test tests::selects_only_the_seven_scaled_addresses ... ok
+test borrow_lifetime_on_both_callback_exits ... ok
+test conflict_precedes_invalid_range_fallback - should panic ... ok
+test fallback_and_direct_input_skip_shared_borrow ... ok
+test unsigned_division_and_saturation_boundaries ... ok
+$ rustc +1.95.0 --edition=2021 --crate-type=lib -Copt-level=3 --extern node115_evm_scaled_precompile_selector=TMP/release/deps/libnode115_evm_scaled_precompile_selector-9d27b65c4e379310.rlib --emit=obj -o TMP/call.o src/node115-evm-scaled-precompile-selector/scaled_call.rs
+_ZN11scaled_call12shared_input17h12129ca58af5030bE 84
+0 488b06 mov rax, qword ptr [rsi]
+3 49b8ffffffffffffff7f movabs r8, 0x7fffffffffffffff
+d 4c39c0 cmp rax, r8
+10 7334 jae 0x46
+12 4c8d4001 lea r8, [rax + 1]
+16 4c8906 mov qword ptr [rsi], r8
+19 4989c8 mov r8, rcx
+1c 4929d0 sub r8, rdx
+1f 7219 jb 0x3a
+21 483b4e18 cmp rcx, qword ptr [rsi + 0x18]
+25 7713 ja 0x3a
+27 48035610 add rdx, qword ptr [rsi + 0x10]
+2b 4c894708 mov qword ptr [rdi + 8], r8
+2f 48897710 mov qword ptr [rdi + 0x10], rsi
+33 488917 mov qword ptr [rdi], rdx
+36 4889f8 mov rax, rdi
+39 c3 ret
+3a 488906 mov qword ptr [rsi], rax
+3d 31d2 xor edx, edx
+3f 488917 mov qword ptr [rdi], rdx
+42 4889f8 mov rax, rdi
+45 c3 ret
+46 50 push rax
+47 488d3d00000000 lea rdi, [rip]
+4e ff1500000000 call qword ptr [rip]
+0x4a R_X86_64_PC32 .data.rel.ro..Lanon.b0e52964ab38587ccad8619b97c85714.1 -4
+0x50 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core4cell30panic_already_mutably_borrowed -4
+buffer pointer and length from counter [16, 24]
+matched borrow guard, underflow and end predicates
