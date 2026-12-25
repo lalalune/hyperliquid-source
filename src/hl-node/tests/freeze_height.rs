@@ -1,6 +1,8 @@
 #![cfg(target_os = "linux")]
 //! Validators vote on the last height of the chain (`VoteGlobalAction`, choice
 //! `G`), and nodes stop there as #115 does: RE-012-i11360-scheduled-freeze.
+//! The next start begins the next hardfork: RE-012-i3927-hardfork-version-check.
+//! The test with the next release needs `--features fault-injection`.
 //! The signatures are fixed bytes that recover to some address. No key signs an
 //! action. Takes about 30 s.
 
@@ -154,11 +156,17 @@ struct Running {
 
 impl Running {
     fn start(dir: &Dir, node: u8, peer: u8) -> Self {
+        Self::start_as(dir, "run-non-validator", node, peer, &[])
+    }
+
+    fn start_as(dir: &Dir, mode: &str, node: u8, peer: u8, env: &[(&str, &str)]) -> Self {
         let mut command = Command::new(env!("CARGO_BIN_EXE_hl-node"));
         command
             .current_dir(&dir.0)
             .env("HOME", &dir.0)
-            .args(["--chain", "Testnet", "run-non-validator", "--data-dir", "data"])
+            .env_remove("HL_NODE_HARDFORK_VERSION")
+            .envs(env.iter().copied())
+            .args(["--chain", "Testnet", mode, "--data-dir", "data"])
             .args(["--http-bind", "127.0.0.1:0"])
             .args(["--loopback-listen", &ip(node).to_string()])
             .args(["--loopback-peers", &ip(peer).to_string()])
@@ -189,6 +197,18 @@ impl Running {
                 return seen;
             }
         }
+    }
+
+    /// The node ends before it listens.
+    fn refuses(mut self, state: u64, binary: u64) -> Vec<String> {
+        assert_eq!(self.child.wait().unwrap().code(), Some(101));
+        let lines: Vec<_> = self.lines.iter().collect();
+        let error = format!(
+            "failed to validate hardfork version: unexpected state hardfork version: {state}, expected hardfork version: {binary}"
+        );
+        assert!(lines.contains(&error), "{lines:?}");
+        assert!(!lines.iter().any(|line| line.contains("serving")), "{lines:?}");
+        lines
     }
 
     /// The process ends with status 1, 20 s after the warning about its thread.
@@ -290,10 +310,164 @@ fn a_process_stops_at_the_height_that_the_validators_chose() {
     assert_eq!((engine.latest_height(), engine.freeze_height(), engine.is_frozen()), (3, Some(3), true));
     drop(engine);
 
-    // A new process does not wait. The next block ends it.
-    let node = Running::start(&dir, 61, 62);
-    let _stream = serve(&listener, &clients[3..4]);
-    node.ends("cannot apply a block of the live stream: engine execution failed: ABCI apply_block precondition failed: StateFrozen { height: 3 }");
+    // This release does not run the next hardfork, however often it is started.
+    for _ in 0..2 {
+        let lines = Running::start(&dir, 61, 62).refuses(2, 1);
+        assert_eq!(lines.iter().filter(|line| line.contains(APPLYING)).count(), 1, "{lines:?}");
+    }
+    let engine = dir.open();
+    assert_eq!((engine.hardfork_version(), engine.freeze_height()), (1, Some(3)));
+}
+
+const APPLYING: &str = " @@ applying hardfork to frozen local abci_state @@ [abci_state.height(): 3]";
+
+/// A chain that stopped at height 3, with its state.
+fn frozen_chain(label: &str) -> Dir {
+    let (dir, clients) = chain_of(label, 3);
+    let mut engine = dir.open();
+    engine.apply_verified_clients(clients[..1].to_vec(), &cluster().execution()).unwrap();
+    engine.apply_verified_clients(clients[1..2].to_vec(), &cluster().execution()).unwrap();
+    engine.apply_verified_clients(clients[2..3].to_vec(), &cluster().execution()).unwrap();
+    assert!(engine.is_frozen());
+    engine.persist_checkpoint().unwrap();
+    dir
+}
+
+/// The validators of the chain in the hardfork that begins after round 3.
+fn next_cluster() -> node_processes::qc_cluster::TestCluster {
+    let mut cluster = cluster();
+    cluster.pair = [2, 3];
+    cluster
+}
+
+/// A validator is refused as well, after the checks of its wallet.
+#[test]
+fn a_validator_of_this_release_is_refused_after_the_freeze() {
+    let dir = frozen_chain("freeze-validator");
+    let config = dir.0.join("hl/hyperliquid_data/node_config.json");
+    fs::create_dir_all(config.parent().unwrap()).unwrap();
+    // The first signer of the cluster.
+    fs::write(config, format!(r#"{{"key":"0x{}"}}"#, "11".repeat(32))).unwrap();
+    let lines = Running::start_as(&dir, "run-validator", 71, 72, &[]).refuses(2, 1);
+    let at = |text: &str| lines.iter().position(|line| line.contains(text)).expect(text);
+    // The first is on standard output. The others come in the order of #115.
+    at(APPLYING);
+    assert!(at("could not get public ip") < at("failed to validate hardfork version"), "{lines:?}");
+}
+
+/// Version, first height, height and scheduled freeze in the file for the supervisor.
+fn hardfork(dir: &Dir) -> [Option<u64>; 4] {
+    let text = fs::read(dir.0.join("data/hyperliquid_data/visor_abci_state.json")).unwrap();
+    let state: serde_json::Value = serde_json::from_slice(&text).unwrap();
+    ["hardfork_version", "initial_height", "height", "scheduled_freeze_height"].map(|key| state[key].as_u64())
+}
+
+#[test]
+fn a_hardfork_begins_at_the_frozen_state() {
+    let dir = frozen_chain("freeze-step");
+    let mut engine = dir.open();
+    let gone = [0xee; 20];
+    let kept = engine.validators().validators.values().next().unwrap().profile.signer;
+    engine.validators_mut().jailed_signers = [gone, kept].into();
+    let frozen = engine.abci_state_root();
+    let rounds = |engine: &NodeEngine| match &engine.epochs().history.rows {
+        node115_staking::snapshot::history::HistoryRows::Ring(rows) => rows.iter().map(|row| row.0).collect(),
+        node115_staking::snapshot::history::HistoryRows::Tree(rows) => rows.keys().copied().collect::<Vec<_>>(),
+    };
+    assert_eq!((rounds(&engine), engine.hardfork_pair(), engine.initial_height()), (vec![0], [1, 0], 0));
+    hl_node::hardfork::begin_after_freeze(&mut engine);
+    let after = |engine: &NodeEngine| {
+        assert_eq!((rounds(engine), engine.hardfork_pair(), engine.initial_height()), (vec![0, 3], [2, 3], 3));
+        assert_eq!((engine.latest_height(), engine.freeze_height(), engine.is_frozen()), (3, None, false));
+        // A jailed address that signs for no validator is forgotten.
+        assert_eq!(engine.validators().jailed_signers, [kept].into());
+        assert!(engine.verified_client_bounds().is_none());
+        assert_eq!(engine.committed_round(), 3);
+    };
+    after(&engine);
+    assert_ne!(engine.abci_state_root(), frozen);
+    let root = engine.abci_state_root();
+    // It is not done twice.
+    hl_node::hardfork::begin_after_freeze(&mut engine);
+    after(&engine);
+    assert_eq!(engine.abci_state_root(), root);
+    let mut engine = restart(&dir, engine);
+    after(&engine);
+    // The first certificate is for the round of the hardfork, and names no block.
+    let old = cluster();
+    let next = next_cluster();
+    let (stale, _) = old.build_qc_chain(old.genesis_qc(), vec![vec![]; 4], &[0, 1, 2]);
+    assert!(engine.apply_verified_clients(stale[3..].to_vec(), &next.execution()).is_err());
+    let (blocks, _) = next.build_qc_chain(next.genesis_qc(), vec![vec![]; 2], &[0, 1, 2]);
+    engine.apply_verified_clients(blocks, &next.execution()).unwrap();
+    assert_eq!((engine.latest_height(), engine.latest_round(), engine.committed_round()), (5, 5, 5));
+    let engine = restart(&dir, engine);
+    assert_eq!((engine.hardfork_pair(), engine.initial_height()), ([2, 3], 3));
+}
+
+/// #115 has this assertion in the same place.
+#[test]
+#[should_panic(expected = "assertion failed: freeze_height >= self.locus.context.height()")]
+fn a_state_past_its_freeze_height_is_refused() {
+    let dir = frozen_chain("freeze-passed");
+    let mut engine = dir.open();
+    engine.set_hardfork_height(Some(2));
+    hl_node::hardfork::begin_after_freeze(&mut engine);
+}
+
+/// The next release takes the state over and goes on with blocks of its hardfork.
+/// Then the old one refuses the state without another step.
+#[cfg(feature = "fault-injection")]
+#[test]
+fn the_next_release_continues_after_the_freeze() {
+    use net_utils::gossip::{GossipStatus, Hardfork};
+    use net_utils::{GossipRpcRequest, GossipRpcResponse};
+
+    let dir = frozen_chain("freeze-next");
+    let release = |version: &'static str| {
+        Running::start_as(&dir, "run-non-validator", 73, 74, &[("HL_NODE_HARDFORK_VERSION", version)])
+    };
+    let lines = release("3").refuses(2, 3);
+    assert!(lines.iter().any(|line| line.contains(APPLYING)), "{lines:?}");
+
+    let listener = TcpListener::bind((ip(74), 4001)).unwrap();
+    let node = release("2");
+    let seen = node.until("serving: bind=");
+    assert!(seen.iter().any(|line| line.contains(APPLYING)), "{seen:?}");
+    let mut stream = serve(&listener, &[]);
+    answer_dial_back(75);
+    let request = bincode_fork::encode_to_vec(GossipRpcRequest::Status, bincode_fork::standard()).unwrap();
+    let reply = exchange(&mut dial(Some(75), 73, 4002), &request).unwrap();
+    let status = GossipRpcResponse::GossipStatus(Some(GossipStatus {
+        hardfork_height: 3,
+        latest_height: 3,
+        hardfork: Hardfork { version: 2, round: 3 },
+        latest_consensus_round: Some(3),
+    }));
+    assert_eq!(reply, frame(&bincode_fork::encode_to_vec(status, bincode_fork::standard()).unwrap()));
+
+    let next = next_cluster();
+    let mut qc = next.genesis_qc();
+    let mut clients = Vec::new();
+    for _ in 0..2 {
+        let (block, last) = next.build_qc_chain(qc, vec![vec![]], &[0, 1, 2]);
+        clients.extend(block);
+        qc = last;
+    }
+    send(&mut stream, &clients);
+    node.until("synced to height=5 ");
+    assert_eq!(hardfork(&dir), [Some(2), Some(3), Some(5), None]);
+    drop((node, stream));
+
+    // Nothing is left to apply, and both releases see version 2.
+    let lines = release("1").refuses(2, 1);
+    assert!(!lines.iter().any(|line| line.contains(APPLYING)), "{lines:?}");
+    let node = release("2");
+    let seen = node.until("serving: bind=");
+    assert!(seen.last().unwrap().contains("height=5 "), "{seen:?}");
+    assert!(!seen.iter().any(|line| line.contains(APPLYING)), "{seen:?}");
+    let engine_state = hardfork(&dir);
+    assert_eq!(engine_state[..2], [Some(2), Some(3)]);
 }
 
 /// The checkpoint, and the file with the height, are written by the thread that

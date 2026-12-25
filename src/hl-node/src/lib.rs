@@ -23,6 +23,7 @@ pub mod gossip;
 pub mod http_server;
 pub mod info_request;
 pub mod global_votes;
+pub mod hardfork;
 pub mod home_node;
 pub mod l1_validators;
 pub mod l1_votes;

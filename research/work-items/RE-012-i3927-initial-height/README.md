@@ -46,8 +46,8 @@ exactly the expected version. Inference: that is how a node with the old release
 
 ## Comparison with hl-node
 
-`hl-node` writes `initial_height` 0. That agrees with #115 for a chain that starts at 0 and has not been through a hardfork.
-After a freeze it does not agree: `hl-node` loads a frozen state unchanged and stays frozen. Nothing in `hl-node` changes here.
+`hl-node` now does this step too, and stores the version and the height:
+[RE-012-i3927-hardfork-version-check](../RE-012-i3927-hardfork-version-check/README.md).
 
 ## Limits
 
@@ -57,6 +57,3 @@ After a freeze it does not agree: `hl-node` loads a frozen state unchanged and s
 - A state that comes from a peer or a file brings its own `initial_height`.
 - `verify.py` reads each block as a straight line; it refuses a branch in it. It rejects five changed copies.
 - No byte window is added, and no gate of `node-runtime` changes.
-
-Next: let `hl-node` store the version and the initial height with its checkpoint, apply this step to a frozen state, and then
-compare the version with its own.

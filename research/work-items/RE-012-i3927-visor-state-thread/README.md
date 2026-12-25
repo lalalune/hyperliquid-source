@@ -48,9 +48,9 @@ reads the file: right after the block with the votes it has the scheduled height
 Still different:
 
 - `initial_height` is the first field of the context (`+0x10`), the height at which the current hardfork began. #115 sets it when
-  it starts on a frozen state ([RE-012-i3927-initial-height](../RE-012-i3927-initial-height/README.md)). `hl-node` has no
-  such step and all its chains start at 0, so it writes 0.
-- `hardfork_version` is the constant 1 of `hl-node`, not a number from #115.
+  it starts on a frozen state ([RE-012-i3927-initial-height](../RE-012-i3927-initial-height/README.md)). `hl-node` does
+  the same ([RE-012-i3927-hardfork-version-check](../RE-012-i3927-hardfork-version-check/README.md)). All its chains start at 0.
+- `hardfork_version` starts at 1 in `hl-node`, which is not a number from #115.
 - `consensus_time` is the time of the last block with actions, because `hl-node` keeps no other.
 - If the directory of the hourly file is deleted under a running node, the process aborts instead of ending with status 1:
   the flush in the destructor panics too. The recovered `Liner` does that. It was not compared with #115 in this packet.
@@ -67,7 +67,3 @@ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --t
 ```
 
 [offline.log](offline.log) has the output.
-
-## Next
-
-Apply the hardfork step of #115 to a frozen state in `hl-node`.

@@ -801,8 +801,7 @@ fn e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2() {
         assert_eq!(eng.persistent_evm_storage_get(b"slot:2"), Some(b"val:2".as_slice()));
     }
 
-    // 5. Fail-closed hardfork compatibility guard (`validate_state_hardfork_not_newer`):
-    //    reject a snapshot whose hardfork_version exceeds BINARY_HARDFORK_VERSION.
+    // 5. The version in the metadata must be that of the state.
     fs::write(
         cp_dir.join("abci_state_meta.json"),
         format!(
@@ -813,10 +812,10 @@ fn e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2() {
     .expect("write newer hardfork meta");
     let err = NodeEngine::open_or_restore(ChainName::Mainnet, &data_dir)
         .err()
-        .expect("must reject newer state hardfork version");
+        .expect("must reject another hardfork version");
     assert!(
-        matches!(err, EngineError::StateHardforkNewer(_)),
-        "expected StateHardforkNewer, got {err:?}"
+        matches!(&err, EngineError::CheckpointLoad(e) if e.contains("hardfork version 2 differs from 1 of the state")),
+        "expected a hardfork version error, got {err:?}"
     );
 
     let _ = fs::remove_dir_all(&data_dir);

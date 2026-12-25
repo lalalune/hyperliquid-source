@@ -20,7 +20,7 @@ use node_runtime::stream_msg::{VisorAbciState, VisorStatePublisher, write_visor_
 use node115_base::supervision;
 use node115_base::time::utc_now;
 
-use crate::engine::{BINARY_HARDFORK_VERSION, NodeEngine};
+use crate::engine::NodeEngine;
 use crate::live_stream::random_word;
 
 const SAVE_THREAD: &str = "node save visor_abci_state";
@@ -29,10 +29,8 @@ fn state(engine: &NodeEngine) -> VisorAbciState {
     let millis = engine.exchange_time_ms();
     let consensus_time = i64::try_from(millis).ok().and_then(DateTime::from_timestamp_millis);
     VisorAbciState {
-        hardfork_version: BINARY_HARDFORK_VERSION,
-        // Where the current hardfork began (context `+0x10`). #115 moves it when
-        // it starts on a frozen state. No such step here: all chains start at 0.
-        initial_height: 0,
+        hardfork_version: engine.hardfork_version(),
+        initial_height: engine.initial_height(),
         height: engine.latest_height(),
         scheduled_freeze_height: engine.freeze_height(),
         consensus_time: consensus_time.map_or(NaiveDateTime::MAX, |time| time.naive_utc()),

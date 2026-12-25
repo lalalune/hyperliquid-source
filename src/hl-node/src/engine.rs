@@ -52,10 +52,7 @@ use node115_abci::checkpoint_replay_fixture::{
     DEFAULT_ROOT_CADENCE_MODULUS, ReplayInitializer, RestoredState,
 };
 use node115_abci::lt_hash::{LT_HASH_BYTES, LtHash, LtHashes};
-use node115_abci::state::{
-    AbciState, ApplyBlockPreconditionError, REQUIRED_FEATURE_VERSION, StateHardforkNewerError,
-    validate_state_hardfork_not_newer,
-};
+use node115_abci::state::{AbciState, ApplyBlockPreconditionError, REQUIRED_FEATURE_VERSION};
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Ntl, Px, Sz};
 use node115_base::bucket_guard::BucketGuard;
@@ -322,7 +319,6 @@ pub enum EngineError {
     ChainMismatch { expected: u8, got: u8 },
     StateRootMismatch { expected: String, computed: String },
     LtHashesMismatch { path: PathBuf, reason: String },
-    StateHardforkNewer(StateHardforkNewerError),
     CheckpointLoad(String),
 }
 
@@ -349,7 +345,6 @@ impl fmt::Display for EngineError {
             Self::LtHashesMismatch { path, reason } => {
                 write!(f, "lt_hashes.json verification failed at {}: {reason}", path.display())
             }
-            Self::StateHardforkNewer(e) => write!(f, "{e}"),
             Self::CheckpointLoad(msg) => write!(f, "checkpoint load error: {msg}"),
         }
     }
@@ -590,7 +585,8 @@ fn lt_hash_from_parts(bytes: &[u8], n_elements: u64, n_bytes: u64) -> Result<LtH
 /// ABCI BLAKE3 state-root hashing & `LtHashes` (`node115-abci` + `node115-abci-blake3`),
 /// serialization (`bincode-fork` + `net-utils` LZ4), books/TWAP/triggers, staking withdrawal queue,
 /// bridge contracts, clearinghouse liquidation, exchange lifecycle, fee solvency, and EVM KVS/CoreWriter.
-/// Binary hardfork version enforced on checkpoint load (`0x15a2219`/`0x15a2ae9`).
+/// The hardfork version that this release runs. It starts on no state with
+/// another one (`hardfork::check_version`).
 pub const BINARY_HARDFORK_VERSION: u64 = 1;
 
 pub struct NodeEngine {
@@ -603,7 +599,6 @@ pub struct NodeEngine {
     /// Live native RocksDB `Rpc` shard mirror (absent on detached/inspect engines).
     rpc_kv_store: Option<Box<dyn ShardKvStore>>,
     abci_state: AbciState,
-    binary_hardfork_version: u64,
     state_time: (u64, u64),
     feature_version: u8,
     blocks_digest: [u8; 32],
@@ -721,6 +716,10 @@ impl NodeEngine {
     /// that may have to be discarded. It does not write to the live EVM store.
     pub(crate) fn detached(&self) -> Result<Self, EngineError> {
         let mut next = Self::load_checkpoint(self.chain, self.db_home.clone())?;
+        // The step after a freeze is stored with the next checkpoint only.
+        if next.hardfork_version() < self.hardfork_version() {
+            next.begin_hardfork();
+        }
         if next.latest_height() == self.latest_height() && next.latest_round() == self.latest_round() {
             next.verified_clients = self.verified_clients.clone();
             next.last_verified_block_digest = self.last_verified_block_digest;
@@ -788,7 +787,6 @@ impl NodeEngine {
                     exchange_kv_store: None,
                     rpc_kv_store: None,
                     abci_state: new_abci_state(cp_root, 0, 0),
-                    binary_hardfork_version: BINARY_HARDFORK_VERSION,
                     state_time: (0, 0),
                     feature_version: REQUIRED_FEATURE_VERSION,
                     blocks_digest: blake3_hash(&[chain_to_u8(chain)]),
@@ -824,16 +822,14 @@ impl NodeEngine {
         let lt_path = cp_dir.join("lt_hashes.json");
         let meta_path = cp_dir.join("abci_state_meta.json");
 
-        let committed_round = match fs::read(&meta_path) {
+        let (stated_version, committed_round) = match fs::read(&meta_path) {
             Ok(bytes) => {
                 let meta: CheckpointMetadata = serde_json::from_slice(&bytes).map_err(|e| {
                     EngineError::CheckpointLoad(format!("{}: {e}", meta_path.display()))
                 })?;
-                validate_state_hardfork_not_newer(meta.hardfork_version, BINARY_HARDFORK_VERSION)
-                    .map_err(EngineError::StateHardforkNewer)?;
-                meta.committed_round
+                (Some(meta.hardfork_version), meta.committed_round)
             }
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => None,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => (None, None),
             Err(err) => return Err(err.into()),
         };
 
@@ -896,6 +892,13 @@ impl NodeEngine {
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ledgers::new(chain),
             Err(err) => return Err(err.into()),
         };
+        if let Some(stated) = stated_version.filter(|&stated| stated != ledgers.hardfork.version()) {
+            return Err(EngineError::CheckpointLoad(format!(
+                "{}: hardfork version {stated} differs from {} of the state",
+                meta_path.display(),
+                ledgers.hardfork.version()
+            )));
+        }
 
         let evm_blocks_path = cp_dir.join(EVM_BLOCKS_FILE);
         let evm_blocks = match fs::read(&evm_blocks_path) {
@@ -918,7 +921,9 @@ impl NodeEngine {
         }
         let last_verified_block_digest = evm_kvs
             .get(&client_block_hash_key(rec.round))
-            .and_then(|bytes| <[u8; 32]>::try_from(bytes.as_slice()).ok());
+            .and_then(|bytes| <[u8; 32]>::try_from(bytes.as_slice()).ok())
+            // No block of the current hardfork is there yet.
+            .filter(|_| ledgers.hardfork.freezes == 0 || ledgers.hardfork.height != rec.height);
 
         let verified_clients_path = cp_dir.join(VERIFIED_CLIENTS_FILE);
         let verified_clients = match fs::read(&verified_clients_path) {
@@ -1020,6 +1025,9 @@ impl NodeEngine {
 
         let mut commit_store =
             TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round);
+        if ledgers.hardfork.freezes > 0 {
+            commit_store.zero_hash_round = ledgers.epochs.history.anchor;
+        }
         if rec.height == 0 && rec.round > 0 {
             commit_store.zero_hash_round = rec.round;
         } else if rec.round > 0
@@ -1038,7 +1046,6 @@ impl NodeEngine {
             exchange_kv_store: None,
             rpc_kv_store: None,
             abci_state: new_abci_state(cp_dir, rec.height, rec.round),
-            binary_hardfork_version: BINARY_HARDFORK_VERSION,
             state_time: (rec.height, 0),
             feature_version: REQUIRED_FEATURE_VERSION,
             blocks_digest: rec.blocks_digest,
@@ -1158,6 +1165,41 @@ impl NodeEngine {
     /// How many blocks can still be applied, when a freeze is scheduled.
     pub(crate) fn blocks_before_freeze(&self) -> Option<u64> {
         self.abci_state.hardfork_height.map(|height| height.saturating_sub(self.latest_height()))
+    }
+
+    /// `hardfork_version`, context `+0x18`.
+    pub fn hardfork_version(&self) -> u64 {
+        self.ledgers.hardfork.version()
+    }
+
+    /// `initial_height`, context `+0x10`: where the current hardfork began.
+    pub fn initial_height(&self) -> u64 {
+        self.ledgers.hardfork.height
+    }
+
+    /// Version and first round of the current hardfork, as in a certificate.
+    pub fn hardfork_pair(&self) -> [u64; 2] {
+        [self.hardfork_version(), self.ledgers.epochs.history.anchor]
+    }
+
+    /// Begin the next hardfork at this height, `0x2addb7e..0x2addc04`. The fields
+    /// `+0x40c0`, `+0x3e28`, `+0x3ee0` and `+0x39b0`, which #115 also resets,
+    /// are not stored here.
+    pub(crate) fn begin_hardfork(&mut self) {
+        let (height, round) = (self.latest_height(), self.latest_round());
+        let Ledgers { hardfork, freeze, epochs, validators, delegations, .. } = &mut self.ledgers;
+        *hardfork = hardfork.next(height);
+        freeze.height = None;
+        epochs.begin_hardfork(round, delegations);
+        validators.restore_jailed_signers();
+        self.abci_state.hardfork_height = None;
+        // The first block has a certificate for this round and no block. Those
+        // of the last hardfork cannot follow it.
+        self.commit_store = TwoChainCommitStore::new(round, round);
+        self.commit_store.zero_hash_round = round;
+        self.verified_clients.clear();
+        self.last_verified_block_digest = None;
+        self.refresh_state_root();
     }
 
     /// The scheduled freeze height was reached. No block can follow.
@@ -2426,7 +2468,7 @@ impl NodeEngine {
             "height": self.latest_height(),
             "round": self.latest_round(),
             "committed_round": self.committed_round(),
-            "hardfork_version": self.binary_hardfork_version,
+            "hardfork_version": self.hardfork_version(),
             "abci_state_root": self.abci_state_root_hex(),
             "evm_kv_count": self.evm_kv_count(),
             "using_big_blocks": self.using_big_blocks(),
@@ -3217,7 +3259,7 @@ impl NodeEngine {
             "{{\"height\":{},\"round\":{},\"hardfork_version\":{},\"committed_round\":{}}}\n",
             self.latest_height(),
             self.latest_round(),
-            self.binary_hardfork_version,
+            self.hardfork_version(),
             self.commit_store.committed_round,
         );
         let ledgers = self.ledgers.encode();

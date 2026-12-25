@@ -1,0 +1,81 @@
+# RE-012 #3927, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Offline; the target is never run.
+$ python3 -B research/work-items/RE-012-i3927-hardfork-version-check/verify.py
+{
+ "cases": 133,
+ "refused": 110,
+ "futures": [
+  {
+   "future": "0x2af0660",
+   "place": "node/src/startup.rs:60:21",
+   "state_word": "+0x18"
+  },
+  {
+   "future": "0x2cbbbe0",
+   "place": "node/src/startup.rs:60:21",
+   "state_word": "+0x18"
+  }
+ ],
+ "controls": [
+  {
+   "va": "0x595b10b",
+   "what": "refuses lower versions only",
+   "rejected": "case"
+  },
+  {
+   "va": "0x595b10b",
+   "what": "refuses higher versions only",
+   "rejected": "case"
+  },
+  {
+   "va": "0x595b060",
+   "what": "an unread file",
+   "rejected": "case"
+  },
+  {
+   "va": "0x595b0fa",
+   "what": "another word of the metadata",
+   "rejected": "case"
+  },
+  {
+   "va": "0x2af353e",
+   "what": "a validator that skips the check",
+   "rejected": "join"
+  },
+  {
+   "va": "0x2cbeb8e",
+   "what": "the same in the other future",
+   "rejected": "join"
+  },
+  {
+   "va": "0x2af07c7",
+   "what": "a panic for equal versions",
+   "rejected": "test"
+  },
+  {
+   "va": "0x2af07b2",
+   "what": "initial_height in place of the version",
+   "rejected": "version word"
+  }
+ ]
+}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test freeze_height
+test a_decided_vote_does_what_the_three_dispatchers_do ... ok
+test validators_schedule_the_last_height ... ok
+test a_state_past_its_freeze_height_is_refused - should panic ... ok
+test a_validator_of_this_release_is_refused_after_the_freeze ... ok
+test a_hardfork_begins_at_the_frozen_state ... ok
+test a_process_stops_at_the_height_that_the_validators_chose ... ok
+test a_file_that_cannot_be_written_ends_the_process ... ok
+test a_requested_block_that_cannot_be_applied_ends_the_process ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --test freeze_height --features fault-injection
+test a_decided_vote_does_what_the_three_dispatchers_do ... ok
+test a_validator_of_this_release_is_refused_after_the_freeze ... ok
+test a_state_past_its_freeze_height_is_refused - should panic ... ok
+test validators_schedule_the_last_height ... ok
+test a_hardfork_begins_at_the_frozen_state ... ok
+test the_next_release_continues_after_the_freeze ... ok
+test a_process_stops_at_the_height_that_the_validators_chose ... ok
+test a_requested_block_that_cannot_be_applied_ends_the_process ... ok
+test a_file_that_cannot_be_written_ends_the_process ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

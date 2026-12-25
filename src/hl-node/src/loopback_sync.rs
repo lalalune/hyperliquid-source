@@ -48,7 +48,7 @@ use crate::client_block_sync::{
     ClientBlockSyncError, VerifiedClientBatch, verify_client_batch_with_link,
 };
 use crate::engine::{
-    BINARY_HARDFORK_VERSION, MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, format_hex_32,
+    MAX_CHECKPOINT_BYTES, NodeEngine, StrictConsensusHook, format_hex_32,
 };
 use crate::live_stream::{LiveStream, Relay, Subscription, block_on, sleep};
 use crate::nv_state;
@@ -228,6 +228,18 @@ fn blocks_in_range(
         .collect())
 }
 
+/// #115 compares a peer's answer with the same fields of its own state
+/// (`0x2add4bf..0x2add4ef`), and refuses a state from an earlier hardfork.
+fn gossip_status(engine: &NodeEngine) -> GossipStatus {
+    let [version, round] = engine.hardfork_pair();
+    GossipStatus {
+        hardfork_height: engine.initial_height(),
+        latest_height: engine.latest_height(),
+        hardfork: Hardfork { version, round },
+        latest_consensus_round: Some(engine.latest_round()),
+    }
+}
+
 fn answer_rpc(
     request: GossipRpcRequest,
     engine: &SharedEngine,
@@ -238,12 +250,7 @@ fn answer_rpc(
         let engine = engine.read().unwrap();
         match request {
             GossipRpcRequest::Peers => GossipRpcResponse::Peers(Vec::new()),
-            GossipRpcRequest::Status => GossipRpcResponse::GossipStatus(Some(GossipStatus {
-                hardfork_height: 0,
-                latest_height: engine.latest_height(),
-                hardfork: Hardfork { version: 115, round: engine.latest_round() },
-                latest_consensus_round: Some(engine.latest_round()),
-            })),
+            GossipRpcRequest::Status => GossipRpcResponse::GossipStatus(Some(gossip_status(&engine))),
             GossipRpcRequest::ClientBlocks {
                 start_height,
                 end_height,
@@ -575,7 +582,7 @@ impl Follower {
         let Some(quorum) = &self.quorum else { return };
         let (pair, round) = {
             let engine = self.engine.read().unwrap();
-            ([BINARY_HARDFORK_VERSION, engine.epochs().history.anchor], engine.latest_round())
+            (engine.hardfork_pair(), engine.latest_round())
         };
         let execution = Arc::clone(&quorum.consensus);
         self.live = Some(LiveStream::start(ip, config, pair, round, execution, watched));
@@ -979,15 +986,7 @@ fn answer_client_blocks_rpc(
         match request {
             GossipRpcRequest::Peers => peers.respond(ip, &request).map_err(|e| e.to_string())?,
             GossipRpcRequest::Status => encode_to_vec(
-                GossipRpcResponse::GossipStatus(Some(GossipStatus {
-                    hardfork_height: 0,
-                    latest_height: engine.latest_height(),
-                    hardfork: Hardfork {
-                        version: 115,
-                        round: engine.latest_round(),
-                    },
-                    latest_consensus_round: Some(engine.latest_round()),
-                })),
+                GossipRpcResponse::GossipStatus(Some(gossip_status(&engine))),
                 standard(),
             )
             .map_err(|e| e.to_string())?,

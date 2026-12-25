@@ -98,7 +98,9 @@ fn selected_unsupported_hardfork_is_an_error_not_older_state() {
             "unsupported newest metadata restored successfully at height {}",
             restored.latest_height()
         ),
-        Err(EngineError::StateHardforkNewer(_)) => {}
-        Err(other) => panic!("expected newer-hardfork error, got {other}"),
+        Err(EngineError::CheckpointLoad(error)) => {
+            assert!(error.contains("hardfork version 18446744073709551615 differs from 1 of the state"), "{error}")
+        }
+        Err(other) => panic!("expected a hardfork version error, got {other}"),
     }
 }

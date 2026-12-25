@@ -83,7 +83,7 @@ fn restart_reads_the_fields_of_formatted_checkpoint_sidecars() {
     fs::write(&lt, serde_json::to_string_pretty(&json).unwrap()).unwrap();
     fs::write(
         &meta,
-        "{ \"committed_round\"  : 0, \"hardfork_version\" : 0 }",
+        "{ \"committed_round\"  : 0, \"hardfork_version\" : 1 }",
     )
     .unwrap();
     let restored = NodeEngine::open_or_restore(ChainName::Local, &data_dir).unwrap();
@@ -107,8 +107,11 @@ fn restart_reads_the_fields_of_formatted_checkpoint_sidecars() {
         r#"{"committed_round":0}"#,
         r#"{}"#,
         r#"{"hardfork_version":null,"committed_round":0}"#,
-        r#"{"hardfork_version":0,"committed_round":null}"#,
-        r#"{"hardfork_version":0,"committed_round":"seven"}"#,
+        r#"{"hardfork_version":1,"committed_round":null}"#,
+        r#"{"hardfork_version":1,"committed_round":"seven"}"#,
+        // The state has version 1.
+        r#"{"hardfork_version":0,"committed_round":0}"#,
+        r#"{"hardfork_version":18446744073709551615}"#,
     ] {
         fs::write(&meta, invalid).unwrap();
         assert!(
@@ -119,10 +122,5 @@ fn restart_reads_the_fields_of_formatted_checkpoint_sidecars() {
             "metadata should fail restore: {invalid}"
         );
     }
-    fs::write(&meta, r#"{"hardfork_version":18446744073709551615}"#).unwrap();
-    assert!(matches!(
-        NodeEngine::open_or_restore(ChainName::Local, &data_dir),
-        Err(EngineError::StateHardforkNewer(_))
-    ));
     fs::remove_dir_all(data_dir).unwrap();
 }

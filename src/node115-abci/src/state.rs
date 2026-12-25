@@ -252,7 +252,8 @@ pub fn validate_hardfork_version(
     Ok(())
 }
 
-/// Snapshot-load hardfork compatibility error proven in `0x15a20a0..0x15a37fe`
+/// Error of `0x15a20a0..0x15a37fe`, which the time lock alerter `0x5a35f50` calls
+/// for a release on the server. #115 does not use it for its own state
 /// (`0x15a2219..0x15a221d` and `0x15a2ae9..0x15a2aed`: `cmp [r15+0x10], rax; ja`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct StateHardforkNewerError {
