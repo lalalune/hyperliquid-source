@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "boundary_basis": "Complete node #115 .text FDE and entire Rust STT_FUNC, all ELF relocation targets checked",
+      "component": "orderbook",
+      "end": 92065533,
+      "evidence": "research/work-items/RE-006-i3915-makers-priority/records.json",
+      "id": "node115-re006-maker-priority-57ccb40",
+      "label": "Perpetual execution and resting priority amount (small layout, 0x57ccb40)",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-makers-priority/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "4eb550e5eacc833355540e74fdd0c689a32457d1bcb9c85e23641ab4695107d6",
+        "encoding": "binary",
+        "length": 957,
+        "offset": 0,
+        "path": "research/work-items/RE-006-i3915-makers-priority/bodies.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 priority calculation",
+      "start": 92064576,
+      "target": "node115",
+      "target_body_sha256": "ea04f82e83c700ef069f0b2292a09fe513b9a29d62f5aabb30c775747ed8b6d7"
+    },
+    {
+      "boundary_basis": "Complete node #115 .text FDE and entire Rust STT_FUNC, all ELF relocation targets checked",
+      "component": "orderbook",
+      "end": 92066493,
+      "evidence": "research/work-items/RE-006-i3915-makers-priority/records.json",
+      "id": "node115-re006-maker-priority-57ccf00",
+      "label": "Perpetual execution and resting priority amount (large layout, 0x57ccf00)",
+      "relocations": {
+        "path": "research/work-items/RE-006-i3915-makers-priority/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "source": {
+        "body_sha256": "f3843c46dc4b84645d8a03b07a486d11f80bff315647cca1fa7dba18f0dcd755",
+        "encoding": "binary",
+        "length": 957,
+        "offset": 957,
+        "path": "research/work-items/RE-006-i3915-makers-priority/bodies.bin"
+      },
+      "source_kind": "Independent Rust 1.95.0 priority calculation",
+      "start": 92065536,
+      "target": "node115",
+      "target_body_sha256": "74a3b1c2ce5573a282ae43c1258e7ea6cbcee2c3930f6316d170d55e9ff292fe"
+    }
+  ]
+}
