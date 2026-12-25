@@ -48,15 +48,15 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 5/23 | 21.74% |
-| Target .text bytes compared | 78,599,667/83,719,936 | 93.88405% |
-| Target .text bytes raw-equal | 77,157,848/83,719,936 | 92.16186% |
-| Target .text bytes relocation-qualified | 78,551,484/83,719,936 | 93.82650% |
+| Target .text bytes compared | 78,600,368/83,719,936 | 93.88489% |
+| Target .text bytes raw-equal | 77,158,506/83,719,936 | 92.16264% |
+| Target .text bytes relocation-qualified | 78,552,185/83,719,936 | 93.82734% |
 | Non-.text file-backed bytes compared | 20,428,511/22,176,096 | 92.11951% |
 | Non-.text file-backed bytes raw-equal | 20,428,511/22,176,096 | 92.11951% |
-| Whole-ELF bytes compared | 99,028,178/105,896,032 | 93.51453% |
-| Whole-ELF bytes raw-equal | 97,586,359/105,896,032 | 92.15299% |
+| Whole-ELF bytes compared | 99,028,879/105,896,032 | 93.51519% |
+| Whole-ELF bytes raw-equal | 97,587,017/105,896,032 | 92.15361% |
 | First-party .text bytes compared | 29,915,103/83,719,936 | 35.73235% |
-| Indexed unwind starts with a comparison window at the same address | 134,213/135,313 | 99.18707% |
+| Indexed unwind starts with a comparison window at the same address | 134,214/135,313 | 99.18781% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 405/405 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 17,219/17,321 | 99.41% |
@@ -81,7 +81,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,134,788/7,134,788 (100.00%) | 12,349/12,349 (100.00%) | 12,349/12,349 (100.00%) |
-| node115 | rust-alloc | 7,315,084/7,474,347 (97.87%) | 5,928/11,102 (53.40%) | 11,099/11,102 (99.97%) |
+| node115 | rust-alloc | 7,315,742/7,475,048 (97.87%) | 5,928/11,103 (53.39%) | 11,100/11,103 (99.97%) |
 | node115 | rust-core | 7,752,835/7,938,177 (97.67%) | 11,000/21,266 (51.73%) | 21,265/21,266 (100.00%) |
 | node115 | rust-std | 516,169/534,419 (96.59%) | 602/1,260 (47.78%) | 1,260/1,260 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -123,11 +123,11 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 78,599,667/83,719,936 bytes (93.88405%). Raw-equal positions: 77,157,848/83,719,936 (92.16186%). Whole ELF reproduced: no.
+Compared .text: 78,600,368/83,719,936 bytes (93.88489%). Raw-equal positions: 77,158,506/83,719,936 (92.16264%). Whole ELF reproduced: no.
 
 Compared non-.text file-backed data: 20,428,511/22,176,096 bytes (92.11951%). Raw-equal positions: 20,428,511/22,176,096 (92.11951%).
 
-Of 135,313 node #115 unwind-index entries, 134,213 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 134,214 start at the address of a compared code window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared code windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -129140,6 +129140,7 @@ Of 135,313 node #115 unwind-index entries, 134,213 start at the address of a com
 | [FundingTracker::funding_premium [clean-room rustc 1.95.0 reconstruction]](../research/work-items/RE-007-node115-agy-risk-funding-premium/records.json) | `0x44d9060..0x44d9504` | first-party clean-room rustc 1.95.0 rebuild + audited relocation-field placement (RE-007-node115-agy-risk-funding-premium); zero non-relocation bytes modified | 1,188/1,188 (100.00%) |
 | [node/src/hl_node.rs: reachability check future poll (0x2ae6d70)](../research/work-items/RE-012-i3927-node-runtime-dec25-wave4/records.json) | `0x2ae6d70..0x2ae7fc4` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 4,093/4,692 (87.23%) |
 | [node/src/hl_node.rs: reachability check future poll (0x2cb2570)](../research/work-items/RE-012-i3927-node-runtime-dec25-wave4/records.json) | `0x2cb2570..0x2cb37c4` | Clean-room Rust 1.95.0 ThinLTO rebuild (layout stand-ins) | 4,092/4,692 (87.21%) |
+| [<Vec<wide::Elem> as SpecFromIterNested<_, Chain<Map<vec::IntoIter<(u64, String)>, _>, option::IntoIter<wide::Elem>>>>::from_iter (TrustedLen) [stand-in type arguments] (0x2345e90)](../research/work-items/RE-010-i3919-exchange-key-chain-collect-2345e90/records.json) | `0x2345e90..0x234614d` | Independent Rust 1.95.0 probe | 658/701 (93.87%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 472/472 (100.00%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-001-node115-agy-l1-shared-relocation-fields/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 517/517 (100.00%) |
