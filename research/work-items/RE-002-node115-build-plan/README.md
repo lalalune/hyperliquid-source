@@ -201,7 +201,14 @@ objects of four first-party crates from the order of their functions. `base` has
 The [dependency unit order](../RE-002-i11391-dependency-unit-order/README.md) compares the
 function order of eight dependencies with builds at 23 unit counts. All 147 tokio pairs and
 all 89 chrono pairs stand in the order of the 16-unit build; no other count fits. A wildcard
-override for dependencies is therefore excluded. The other six crates do not decide.
+override for dependencies is therefore excluded. The other six crates do not decide there,
+because all those builds set the count.
+
+The [unset codegen-units test](../RE-002-i11391-unset-codegen-units/README.md) leaves the setting
+out. rustc then still aims at 16 units but joins small ones. All eight dependencies stand in that
+order; with an explicit 16, five of them do not. `profile.codegen_units` is now inferred as not
+set. Writing 16 changes where functions of small crates lie, but hardly their code: the requests
+harness reproduces the same 229 records either way.
 The same test excludes `debug = 2` and confirms opt-level 3, overflow checks, unwinding and
 no debug assertions for tokio and chrono. The new field `profile.debuginfo` records the first.
 
