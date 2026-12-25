@@ -11,22 +11,14 @@
       "start": 95640032,
       "end": 95641462,
       "target_body_sha256": "5c7137f8382dc1934b5e72c4b87327b6c18fe77f4b6e43b2c6f4c346fbcf4a2d",
-      "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
+      "evidence": "research/work-items/RE-004-i3913-fees-library-relocations-final/comparison.json",
       "boundary_basis": "Complete ELF FDE and STT_FUNC, exception table equal, resolved callees",
       "source": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
+        "path": "research/work-items/RE-004-i3913-fees-library-relocations-final/placed.bin",
         "encoding": "binary",
-        "offset": 565792,
+        "offset": 62311,
         "length": 1430,
-        "body_sha256": "bbf1c562239077e5bfd32ed0b04aede813b7c42c4728645aa46494cce609a004"
-      },
-      "relocations": {
-        "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
-        "pointer": [
-          "records",
-          240,
-          "relocations"
-        ]
+        "body_sha256": "5c7137f8382dc1934b5e72c4b87327b6c18fe77f4b6e43b2c6f4c346fbcf4a2d"
       },
       "prior_candidate": {
         "id": "node115-abci-3923-dec24-fee-change-rows-5b359e0",
@@ -38,22 +30,50 @@
         "start": 95640032,
         "end": 95641462,
         "target_body_sha256": "5c7137f8382dc1934b5e72c4b87327b6c18fe77f4b6e43b2c6f4c346fbcf4a2d",
-        "evidence": "research/work-items/RE-009-i3923-abci-dec24-fee-change-rows/records.json",
+        "evidence": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
         "boundary_basis": "Complete ELF FDE and STT_FUNC, exception table equal, resolved callees",
         "source": {
-          "path": "research/work-items/RE-009-i3923-abci-dec24-fee-change-rows/bodies.bin",
+          "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/placed.bin",
           "encoding": "binary",
-          "offset": 0,
+          "offset": 565792,
           "length": 1430,
-          "body_sha256": "e7e326d08f8b61818c0c2515f8229a681692d314383292181793737c12ae9885"
+          "body_sha256": "bbf1c562239077e5bfd32ed0b04aede813b7c42c4728645aa46494cce609a004"
         },
         "relocations": {
-          "path": "research/work-items/RE-009-i3923-abci-dec24-fee-change-rows/records.json",
+          "path": "research/work-items/RE-001-i3913-fees-relocations-wave3/comparison.json",
           "pointer": [
             "records",
-            0,
+            240,
             "relocations"
           ]
+        },
+        "prior_candidate": {
+          "id": "node115-abci-3923-dec24-fee-change-rows-5b359e0",
+          "target": "node115",
+          "component": "fees",
+          "dependency": "vendored-crates",
+          "label": "rayon 1.10.0 bridge_producer_consumer::helper over IndexMap entries (0x60-byte buckets): users with a non-empty Vec of 0x98-byte fee changes, closure inlined",
+          "source_kind": "vendored-crate rebuild",
+          "start": 95640032,
+          "end": 95641462,
+          "target_body_sha256": "5c7137f8382dc1934b5e72c4b87327b6c18fe77f4b6e43b2c6f4c346fbcf4a2d",
+          "evidence": "research/work-items/RE-009-i3923-abci-dec24-fee-change-rows/records.json",
+          "boundary_basis": "Complete ELF FDE and STT_FUNC, exception table equal, resolved callees",
+          "source": {
+            "path": "research/work-items/RE-009-i3923-abci-dec24-fee-change-rows/bodies.bin",
+            "encoding": "binary",
+            "offset": 0,
+            "length": 1430,
+            "body_sha256": "e7e326d08f8b61818c0c2515f8229a681692d314383292181793737c12ae9885"
+          },
+          "relocations": {
+            "path": "research/work-items/RE-009-i3923-abci-dec24-fee-change-rows/records.json",
+            "pointer": [
+              "records",
+              0,
+              "relocations"
+            ]
+          }
         }
       }
     }
