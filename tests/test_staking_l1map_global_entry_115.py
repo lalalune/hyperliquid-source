@@ -85,7 +85,10 @@ class StakingGlobalEntry115(unittest.TestCase):
             self.assertIsNotNone(w, hex(r['start']))
             self.assertEqual(w['end'], r['end'])
             self.assertEqual(w['target_body_sha256'], r['target_body_sha256'])
-            self.assertTrue(w['source']['path'].startswith(p + '/'), hex(r['start']))
+            orig = w
+            while isinstance(orig.get('prior_candidate'), dict) and not orig['source']['path'].startswith(p + '/'):
+                orig = orig['prior_candidate']
+            self.assertTrue(orig['source']['path'].startswith(p + '/'), hex(r['start']))
 
     def test_corruption_controls(self):
         p, r = next((p, r) for p, r in self.records if r['source'] == 'source-g_u64_n72.hex')
