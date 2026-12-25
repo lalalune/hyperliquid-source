@@ -288,7 +288,11 @@ def decode(image, va):
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='movzx8', reg=reg, rm=rm)
     elif two and op == 0x0f95:
-        reg, rm, _ = modrm()
+        reg, rm, sub = modrm()
+        if sub != 0:
+            # SETNE is 0F 95 /0: the ModRM reg field is an opcode
+            # extension, not a register; /1-/7 are not SETNE.
+            raise Reject('unsupported setne form at 0x%x' % va)
         if not rex and rm[0] == 'reg' and 4 <= rm[1] <= 7:
             raise Reject('legacy high-byte register at 0x%x' % va)
         kw.update(op='setne', rm=rm, size=1)
@@ -308,10 +312,17 @@ def decode(image, va):
         kw.update(op={0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0xeb: 'jmp'}[op])
         kw['target'] = va + i + rel
     elif two and op in (0x0f84, 0x0f85, 0x0f82, 0x0f83, 0x0f86, 0x0f87):
+        if opsize16 and not w:
+            # 66h near Jcc takes a rel16 operand, not rel32; reading
+            # 4 bytes would misstate both length and target.
+            raise Reject('opsize16 near branch at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op={0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe', 0x0f87: 'ja'}[op])
         kw['target'] = va + i + rel
     elif not two and op in (0xe8, 0xe9):
+        if opsize16 and not w:
+            # 66h CALL/JMP near takes a rel16 operand, not rel32.
+            raise Reject('opsize16 near branch at 0x%x' % va)
         rel = sx(imm(4), 32)
         kw.update(op='call' if op == 0xe8 else 'jmp')
         kw['target'] = va + i + rel
@@ -319,11 +330,11 @@ def decode(image, va):
         reg, rm, sub = modrm()
         if sub == 0:
             kw.update(op='inc', rm=rm)
-        elif sub == 2 and rm[0] == 'mem' and rm[5]:
+        elif sub == 2 and rm[0] == 'mem' and rm[5] and not (opsize16 and not w):
             kw.update(op='call_ind', rm=rm)
-        elif sub == 2 and rm[0] == 'mem':
+        elif sub == 2 and rm[0] == 'mem' and not (opsize16 and not w):
             kw.update(op='call_mem', rm=rm)
-        elif sub == 4 and rm[0] == 'reg':
+        elif sub == 4 and rm[0] == 'reg' and not (opsize16 and not w):
             kw.update(op='jmp_reg', rm=rm)
         else:
             raise Reject('unsupported ff form at 0x%x' % va)
@@ -335,6 +346,10 @@ def decode(image, va):
         kw.update(op='pop', reg=(op - 0x58) | (rex_b << 3),
                   size=2 if opsize16 and not w else 8)
     elif not two and op == 0xc3:
+        if opsize16 and not w:
+            # 66h RET pops a 16-bit return address (REX.W overrides
+            # 66h); this model only executes the 64-bit form.
+            raise Reject('opsize16 ret at 0x%x' % va)
         kw.update(op='ret')
     else:
         raise Reject('unsupported opcode 0x%x at 0x%x' % (op, va))
