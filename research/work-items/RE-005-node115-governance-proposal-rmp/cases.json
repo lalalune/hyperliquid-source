@@ -1,0 +1,49 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "package": "trading_state_encoders",
+   "target": "trading_state_encoders_one",
+   "units": 2,
+   "cargo": [
+    "--bin",
+    "trading_state_encoders_one"
+   ],
+   "flags": [
+    "--cfg=leverage"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "action-wire, orderbook: MessagePack writers of a governance proposal and of a position's leverage",
+  "issues": "#3912 #3915",
+  "notes": "## What the functions do\n\n- `0x241d410` writes one governance proposal with rmp-serde, as a map or an array of seven fields: `title` (string at +0), `description` (string at +0x18), `end` (a time at +0x58, through `0x226cf70`), `votes` (a map at +0x30, through `0x2d57390`), `proposer` (20 bytes at +0x64, through `0x24a5850`), `quorum` and `category` (through the field writers `0x2459ba0` and `0x245a590`). Its only caller is `0x21fbc60`, the writer of a sequence.\n- `0x25d6c20` writes the leverage of a position: an enum with the arm of cross margin (one integer) and the arm of isolated margin (an integer and a signed amount). Its only caller is the position writer `0x2d1a700`. It is the second copy of `0x4209d60`, which RE-002-node115-harness-rematch-map-writers matched.\n\n## What decided the match\n\n- The proposer is the bare 20-byte type. A newtype around it, as for the voters, gives 968 bytes: its writer goes through `serialize_newtype_struct`.\n- `0x24a5850`, the writer of the 20-byte type, is a function of its own in the node, so its model here is `#[inline(never)]`.\n- `0x25d6c20` returns the pointer to its result. LLVM drops that when every call comes from the function's own codegen unit; one use of its address in `main` keeps it.\n\n## Build devices\n\n- The harness is the one of RE-002-node115-trading-state-encoders (the saved state as a library of derived writers), with the three changes above. Its other records are the users of the shared rmp-serde helpers.\n- Two codegen units for the harness package.\n\n## Names\n\nThe field names are strings of the node. The names of types and modules are descriptive."
+ },
+ "bindings": {
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode3str9write_strINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e8bf0",
+  "^_RINvXsi_NtCs[0-9A-Za-z]+_9rmp_serde6encodeQINtB6_10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_newtype_structNtNtNtCs[0-9A-Za-z]+_6chrono5naive8datetime13NaiveDateTimeECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x226cf70",
+  "^_RINvXs3_NtCs[0-9A-Za-z]+_26trading_state_encoders_one6l1_mapINtB6_5L1MapNtB8_4UserNtB8_4VoteENtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB8_(\\.llvm\\.\\d+)?$": "0x2d57390",
+  "^_RINvXsl_Cs[0-9A-Za-z]+_26trading_state_encoders_oneNtB6_4H160NtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB6_(\\.llvm\\.\\d+)?$": "0x24a5850",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1u_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtCs[0-9A-Za-z]+_26trading_state_encoders_one10VoteWeightEB3s_(\\.llvm\\.\\d+)?$": "0x2459ba0",
+  "^_RINvXsc_NtCs[0-9A-Za-z]+_9rmp_serde6encodeINtB6_8CompoundINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEINtNtB8_6config15StructMapConfigNtB1u_13DefaultConfigEENtNtCs[0-9A-Za-z]+_10serde_core3ser15SerializeStruct15serialize_fieldNtCs[0-9A-Za-z]+_26trading_state_encoders_one16ProposalCategoryEB3s_(\\.llvm\\.\\d+)?$": "0x245a590",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4uint10write_uintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e9f10",
+  "^_RINvNtNtCs[0-9A-Za-z]+_3rmp6encode4sint10write_sintINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEECs[0-9A-Za-z]+_26trading_state_encoders_one(\\.llvm\\.\\d+)?$": "0x25e8e80"
+ },
+ "cases": [
+  {
+   "address": "0x241d410",
+   "build": "main",
+   "symbol": "^_RINvXNvCs[0-9A-Za-z]+_26trading_state_encoders_onesz_1__NtB5_8ProposalNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB5_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "Governance proposal Serialize, MessagePack, owned buffer"
+  },
+  {
+   "address": "0x25d6c20",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_26trading_state_encoders_one4exchsj_1__NtB5_8LeverageNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_9rmp_serde6encode10SerializerINtNtCs[0-9A-Za-z]+_5alloc3vec3VechEEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "orderbook",
+   "label": "Leverage Serialize, MessagePack, owned buffer (second copy)"
+  }
+ ]
+}
