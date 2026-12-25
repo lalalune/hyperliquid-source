@@ -279,9 +279,10 @@ def decode(read, va):
         return Insn(va, size, op, fix(a), fix(b), width if w is None else w, cc, target, imm, rip_at)
 
     if 0x50 <= byte <= 0x57:
-        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        # 66h without REX.W is push r16: a 2-byte slot, not 8.
+        return finish("push", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if width == 2 else 8)
     if 0x58 <= byte <= 0x5F:
-        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=8)
+        return finish("pop", ("r", (byte & 7) | ((rex & 1) << 3)), w=2 if width == 2 else 8)
     if byte < 0x40 and byte & 7 < 4:
         name = GROUP1[byte >> 3]
         w = 1 if not byte & 1 else width
@@ -415,10 +416,16 @@ def decode(read, va):
                 return finish("movss", ("x", reg), rm, 4)
             return finish("movss", rm, ("x", reg), 4)
         if two in (0x10, 0x11, 0x28, 0x29, 0x6F, 0x7F):
+            # MOVAPS/MOVAPD (0F 28/29) and MOVDQA (66 0F 6F/7F) require
+            # 16-byte alignment; MOVUPS/MOVDQU (0F 10/11, F3 0F 6F/7F) do not.
+            aligned = two in (0x28, 0x29) or (two in (0x6F, 0x7F) and opsize)
+            if repne or (rep and two in (0x28, 0x29)):
+                raise EvidenceError("bad prefix on vector move at %#x" % va)
             reg, rm = modrm(True)
+            name = "movaps" if aligned else "movx"
             if two in (0x10, 0x28, 0x6F):
-                return finish("movx", ("x", reg), rm, 16)
-            return finish("movx", rm, ("x", reg), 16)
+                return finish(name, ("x", reg), rm, 16)
+            return finish(name, rm, ("x", reg), 16)
         vector = {(0x57, False): "xorps", (0x57, True): "xorps", (0xEF, True): "xorps", (0x15, True): "unpckhpd", (0x5C, True): "subpd",
                   (0x54, True): "andpd", (0x56, True): "orpd", (0x62, True): "punpckldq", (0x14, False): "punpckldq",
                   (0x55, True): "andnpd"}
@@ -465,6 +472,9 @@ def decode(read, va):
             return finish("pmovmskb", ("r", reg), rm, 4)
         if two == 0x13 and opsize:
             reg, rm = modrm(True)
+            if rm[0] != "m":
+                # MOVLPS store is memory-only; mod=3 is #UD, not a GPR write.
+                raise EvidenceError("movlps register operand at %#x" % va)
             return finish("movq", rm, ("x", reg), 8)
         if two == 0x7E and opsize and wide:
             reg, rm = modrm()
@@ -734,9 +744,20 @@ class Machine:
         elif op == "lea":
             self.put(row.a, width, self.address(row.b))
         elif op == "push":
-            self.push(self.regs[row.a[1]])
+            if width == 2:
+                value = self.regs[row.a[1]] & MASK[2]  # push sp: pre-decrement value
+                self.regs[RSP] -= 2
+                self.memory.write(self.regs[RSP], 2, value)
+            else:
+                self.push(self.regs[row.a[1]])
         elif op == "pop":
-            self.regs[row.a[1]] = self.pop()
+            if width == 2:
+                value = self.memory.read(self.regs[RSP], 2)
+                self.regs[RSP] += 2
+                # Upper 48 bits preserved (for pop sp, of the incremented rsp).
+                self.regs[row.a[1]] = (self.regs[row.a[1]] & ~MASK[2]) | value
+            else:
+                self.regs[row.a[1]] = self.pop()
         elif op in ("add", "adc", "sub", "sbb", "cmp"):
             carry = int(self.cf) if op in ("adc", "sbb") else 0
             result = self.add_sub(self.get(row.a, width), self.get(row.b, width), carry, width, op not in ("add", "adc"))
@@ -848,7 +869,11 @@ class Machine:
                     else:
                         self.of = False
             self.put(row.a, width, result)
-        elif op == "movx":
+        elif op in ("movx", "movaps"):
+            if op == "movaps":
+                mem = row.a if row.a[0] == "m" else row.b if row.b[0] == "m" else None
+                if mem is not None and self.address(mem) % 16:
+                    raise Halt("unaligned movaps/movdqa at %#x" % row.va)
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.vector(row.b)
             elif row.b[0] == "x":

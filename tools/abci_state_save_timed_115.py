@@ -284,10 +284,17 @@ class Machine(cpu.Machine):
     def step(self):
         insn = self.image.fetch(self.pc)
         key, data = insn.key, self.image.data
-        if key == 0x98 and insn.rex & 8:          # cdqe
+        if key == 0x98:          # cbw / cwde / cdqe
             self.pc = insn.va + insn.size
-            v = self.get(cpu.RAX, 32)
-            self.put(cpu.RAX, 64, None if v is None else (v - (1 << 32) if v >> 31 else v) & U64)
+            if insn.rex & 8:
+                v = self.get(cpu.RAX, 32)
+                self.put(cpu.RAX, 64, None if v is None else (v - (1 << 32) if v >> 31 else v) & U64)
+            elif insn.wide16:
+                v = self.get(cpu.RAX, 8)
+                self.put(cpu.RAX, 16, None if v is None else ((v | 0xff00) if v >> 7 else v))
+            else:
+                v = self.get(cpu.RAX, 16)
+                self.put(cpu.RAX, 32, None if v is None else ((v | 0xffff0000) if v >> 15 else v))
             return
         if isinstance(key, tuple) and key[0] == 0x0F and insn.modrm is not None and self.sse(insn, key[1], data):
             return

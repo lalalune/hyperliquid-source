@@ -105,12 +105,11 @@ class MovmskpdTest(unittest.TestCase):
 
     def test_movmsk_f2_f3_mandatory_prefix_refused(self):
         for module in (arith, stack):
-            for code in ("f30f50c0", "f20f50c0", "66f30f50c0", "66f20f50c0"):
+            for code in ("f30f50c0", "f20f50c0", "66f30f50c0", "66f20f50c0",
+                         "f3660f50c0"):
                 with self.assertRaises(module.ToolError, msg=code):
                     module.decode(bytes.fromhex(code) + b"\x90" * 8, 0x1000)
-            # F3 before 66: 66 is closest to the opcode, so this is
-            # movmskpd and still decodes.
-            form = module.decode(bytes.fromhex("f3660f50c0") + b"\x90" * 8, 0x1000)
+            form = module.decode(bytes.fromhex("660f50c0") + b"\x90" * 8, 0x1000)
             self.assertEqual(form["op"], 0x0f50)
 
 
@@ -123,12 +122,12 @@ class PorTest(unittest.TestCase):
 
     def test_por_without_66_refused(self):
         # 0f eb c1 is MMX por mm0, mm1 (64-bit), not por xmm0, xmm1;
-        # 66 f3 0f eb c1 has F3 as the mandatory prefix.
+        # F3 is the mandatory prefix on either side of 66.
         for module in (arith, stack):
-            for code in ("0febc1", "f30febc1", "66f30febc1"):
+            for code in ("0febc1", "f30febc1", "66f30febc1", "f3660febc1"):
                 with self.assertRaises(module.ToolError, msg=code):
                     module.decode(bytes.fromhex(code) + b"\x90" * 8, 0x1000)
-            form = module.decode(bytes.fromhex("f3660febc1") + b"\x90" * 8, 0x1000)
+            form = module.decode(bytes.fromhex("660febc1") + b"\x90" * 8, 0x1000)
             self.assertEqual(form["op"], 0x0feb)
 
     def test_stack_por_m128_alignment(self):

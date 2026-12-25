@@ -268,7 +268,17 @@ def parse_int(text):
     body = text[1:] if text[:1] in ("+", "-") else text
     if not body or not body.isascii() or not body.isdigit():
         raise ValueError("bad int %r" % text)
-    return _signed(int(text), "int param")
+    # Accumulate at dword width digit by digit: int(text) refused
+    # a long digit string outright (Python's int-string digit
+    # limit) even though the native int read wraps it at signed
+    # dword width, as a short spelling like 4294967297 already
+    # does here.
+    value = 0
+    for char in body:
+        value = (value * 10 + (ord(char) - ord("0"))) & 0xFFFFFFFF
+    if text[:1] == "-":
+        value = (-value) & 0xFFFFFFFF
+    return _signed(value, "int param")
 
 
 def _option_matches(entry, parts):

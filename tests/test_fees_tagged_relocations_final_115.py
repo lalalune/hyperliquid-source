@@ -65,6 +65,10 @@ class FeesTaggedRelocations(unittest.TestCase):
         open_types = {(r["start"], off) for r in self.result["records"] for off, _ in r["open"]}
         self.assertFalse(open_types & {(f[0], f[1]) for f in fields})
 
+    def test_content_table_is_reproduced(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(rebuild.content(False), load("content.json")["fields"])
+
     def test_registry_rows_reach_these_bodies(self):
         registry = byte_progress.load_registry(ROOT)
         chain = ReplacedRows(ROOT, registry)

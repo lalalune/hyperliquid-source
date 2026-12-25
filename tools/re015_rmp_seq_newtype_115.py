@@ -204,7 +204,7 @@ def decode(code, va):
     elif op in (0xc3, 0x90, 0x0f0b, 0xcc):
         pass
     elif op in (0x11, 0x13, 0x38, 0x88, 0x0f57, 0x01, 0x03, 0x08, 0x09, 0x0a, 0x0b, 0x19, 0x1b, 0x20, 0x21, 0x22, 0x23, 0x29, 0x2b, 0x31, 0x33,
-                0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd1, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
+                0x39, 0x3b, 0x63, 0x84, 0x85, 0x87, 0x89, 0x8b, 0x8d, 0xd0, 0xd1, 0xd2, 0xff, 0x0fb6, 0x0f10, 0x0f11, 0x0f28, 0x0f29,
                 0x0f1f, 0x0f1e, 0x0f6f, 0x0f7f, 0x0f74, 0x0fdb, 0x0fd7, 0x28, 0xd3, 0x0fb7, 0x0fbc, 0x0fef,
                 0x0f6e, 0x0f60, 0x0f76, 0x0ffb, 0x0fa5, 0x0fad, 0x0fbd, 0x0fa3, 0x0feb, 0x0f50, 0x0f54, 0x0f56) or 0x0f40 <= op <= 0x0f4f or 0x0f90 <= op <= 0x0f9f:
         p = modrm(p)
@@ -634,36 +634,68 @@ class Machine:
             if f["reg"] & 7:
                 fail("unsupported c7 form")
             self.put(f["rm"], size, f["imm"] & ((1 << size) - 1), f, va)
-        elif op in (0xc1, 0xd1, 0xc0):
-            if op == 0xc0:
+        elif op in (0xc1, 0xd1, 0xc0, 0xd0, 0xd2, 0xd3):
+            if op in (0xc0, 0xd0, 0xd2):
                 size = 8
-            count = (f["imm"] if op != 0xd1 else 1) & (63 if size == 64 else 31)
+            if op in (0xc0, 0xc1):
+                count = f["imm"]
+            elif op in (0xd0, 0xd1):
+                count = 1
+            else:
+                count = self.regs[1] & 0xFF
+            count &= 63 if size == 64 else 31
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:  # rol: rotate modulo the width; only CF and OF change
+            if kind in (0, 1):  # rol/ror: rotate modulo the width; only CF and OF change
                 rot = count % size
-                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                if kind == 0:
+                    res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                else:
+                    res = ((a >> rot) | (a << (size - rot))) & mask if rot else a
                 if count:
-                    self.cf = bool(res & 1)
-                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
-            elif kind in (4, 5, 7):
+                    self.cf = bool(res & 1) if kind == 0 else bool(res >> (size - 1))
+                    if count == 1:
+                        if kind == 0:
+                            self.of = bool(res >> (size - 1)) != self.cf
+                        else:
+                            self.of = bool(res >> (size - 1)) != bool(res >> (size - 2) & 1)
+                    else:
+                        self.of = None
+            elif kind in (2, 3):  # rcl/rcr: rotate through CF, period size + 1
+                period = size + 1
+                rot = count % period
+                combined = a | (int(self.cf) << size)
+                if rot:
+                    if kind == 2:
+                        combined = ((combined << rot) | (combined >> (period - rot))) & ((1 << period) - 1)
+                    else:
+                        combined = ((combined >> rot) | (combined << (period - rot))) & ((1 << period) - 1)
+                res = combined & mask
+                if count:
+                    self.cf = bool(combined >> size & 1)
+                    if count == 1:
+                        if kind == 2:
+                            self.of = bool(res >> (size - 1)) != self.cf
+                        else:
+                            self.of = bool(res >> (size - 1)) != bool(res >> (size - 2) & 1)
+                    else:
+                        self.of = None
+            elif kind in (4, 5, 6, 7):  # shl/shr/sal (shl alias)/sar
                 if kind == 7:
                     res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
                 else:
-                    res = (a << count) & mask if kind == 4 else a >> count
+                    res = (a << count) & mask if kind in (4, 6) else a >> count
                 if count:  # a zero count leaves every flag unchanged
                     self.flags_logic(res, size)
-                    if kind == 4:
+                    if kind in (4, 6):
                         self.cf = bool(a >> (size - count) & 1) if count <= size else False
                     else:
                         self.cf = bool((a - (1 << size) if kind == 7 and a >> (size - 1) else a) >> (count - 1) & 1)
                     self.of = (
-                        (bool(res >> (size - 1)) != self.cf if kind == 4
+                        (bool(res >> (size - 1)) != self.cf if kind in (4, 6)
                          else bool(a >> (size - 1)) if kind == 5 else False)
                         if count == 1 else None  # undefined above count 1
                     )
-            else:
-                fail(f"unsupported shift form at {va:#x}")
-            self.put(f["rm"], size, res, f, va)
+            self.put(f["rm"], size, res, f, va)  # also for count 0: a 32-bit register's upper half clears
         elif op == 0xf7:
             kind = f["reg"] & 7
             a = self.get(f["rm"], size, f, va)
