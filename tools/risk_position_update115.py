@@ -623,6 +623,13 @@ def decode(read, va):
         if 0x80 <= two <= 0x8F:
             rel = immediate(4)
             return finish("jcc", cc=two & 15, target=va + pos + rel)
+        if two == 0xC7:
+            # CMPXCHG8B (0F C7 /1 m64), CMPXCHG16B with REX.W; the
+            # 66 form is refused rather than guessed at.
+            reg, rm = modrm()
+            if reg & 7 != 1 or rm[0] != "m" or opsize:
+                raise EvidenceError("unsupported cmpxchg8b form at %#x" % va)
+            return finish("cmpxchg8b", rm, w=16 if wide else 8)
         if 0x90 <= two <= 0x9F:
             _, rm = modrm()
             return finish("set", rm, w=1, cc=two & 15)
@@ -1128,6 +1135,27 @@ class Machine:
             self.xmm[row.a[1]] ^= self.vector(row.b)
         elif op == "int3":
             raise Halt("int3 at %#x" % row.va)
+        elif op == "cmpxchg8b":
+            addr = self.address(row.a)
+            if width == 16:
+                current = self.memory.read(addr, 16)
+                wanted = self.regs[RDX] << 64 | self.regs[RAX]
+                self.zf = current == wanted
+                if self.zf:
+                    self.memory.write(addr, 16, self.regs[RCX] << 64 | self.regs[RBX])
+                else:
+                    self.regs[RDX] = current >> 64
+                    self.regs[RAX] = current & MASK[8]
+            else:
+                current = self.memory.read(addr, 8)
+                wanted = (self.regs[RDX] & MASK[4]) << 32 | (self.regs[RAX] & MASK[4])
+                self.zf = current == wanted
+                if self.zf:
+                    self.memory.write(addr, 8,
+                                      (self.regs[RCX] & MASK[4]) << 32 | (self.regs[RBX] & MASK[4]))
+                else:
+                    self.regs[RDX] = current >> 32
+                    self.regs[RAX] = current & MASK[4]
         elif op == "cbw":
             self.regs[RAX] = (self.regs[RAX] & ~MASK[2]) | ((((self.regs[RAX] & 0xFF) ^ 0x80) - 0x80) & MASK[2])
         elif op == "cwde":
