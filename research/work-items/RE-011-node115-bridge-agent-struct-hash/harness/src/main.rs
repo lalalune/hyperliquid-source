@@ -1,0 +1,7 @@
+//! Independent model of node #115 code: only the machine code is compared, names are descriptive.
+#[global_allocator]
+static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+fn main() {
+    wire::keep();
+}

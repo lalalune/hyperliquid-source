@@ -259,7 +259,9 @@ class OptionsVector:
         otherwise (the model keeps the heap flag)."""
         if len(self.records) == self.capacity:
             self.grow()
-        heap = len(name) > self.SSO_LIMIT
+        # 0x6099d5f: cmp $0xf,%r12 on the std::string byte length.
+        heap = len(name.encode("utf-8", "surrogateescape")) \
+            > self.SSO_LIMIT
         self.records.append({"name": name, "ptr1": ptr1, "ptr2": ptr2,
                              "heap": heap})
         return self.records[-1]
@@ -286,8 +288,10 @@ class OptionsVector:
             else:
                 moved.append(dict(record))
         self.records = moved
+        # 0x6099a02: test %r13,%r13 / je skips a null old buffer.
+        if self.capacity != 0:
+            self.buffer_freed = True
         self.capacity = new_capacity
-        self.buffer_freed = True
         return new_capacity
 
     def destroy(self):
@@ -295,8 +299,10 @@ class OptionsVector:
         record (heap strings freed), then free the buffer."""
         disposed = len(self.records)
         self.records = []
+        # 0x5fcf54e: test %rbx,%rbx / je skips a null buffer.
+        if self.capacity != 0:
+            self.buffer_freed = True
         self.capacity = 0
-        self.buffer_freed = True
         return disposed
 
 

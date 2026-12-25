@@ -59,6 +59,32 @@ class RegistryLoss(unittest.TestCase):
         self.assertEqual((rows["data"]["start"], rows["data"]["end"]), (16, 32))
         self.assertEqual((rows["shard-data"]["start"], rows["shard-data"]["end"]), (48, 64))
 
+    def test_shard_alias_spellings_are_one_shard(self):
+        shard = {"windows": [{"id": "shard-code", "target": "node115",
+                              "start": 1, "end": 2}]}
+        # The same shard listed by both indexes, under two
+        # spellings, contributes its rows once.
+        top = {"windows": [], "shards": ["shard.json"]}
+        companion = {"data_windows": [], "shards": ["./shard.json"]}
+        registries = {rl.REG: top, rl.DATA_REG: companion,
+                      "shard.json": shard}
+        with mock.patch.object(rl, "load",
+                               side_effect=lambda rev, path: registries[path]):
+            rows = rl.windows("HEAD")
+        self.assertEqual(set(rows), {"shard-code"})
+        # A respelled duplicate inside one index, and a respelled
+        # index listed as its own shard, are refused.
+        for shards in (["shard.json", "./shard.json"],
+                       ["./" + rl.REG], ["research//byte-windows.json"]):
+            bad_top = {"windows": [], "shards": shards}
+            registries = {rl.REG: bad_top, rl.DATA_REG: None,
+                          "shard.json": shard}
+            with mock.patch.object(
+                    rl, "load",
+                    side_effect=lambda rev, path: registries.get(path)):
+                with self.assertRaises(SystemExit):
+                    rl.windows("HEAD")
+
     def test_file_loss(self):
         base = {"a.py": "1", "b.py": "1", "README.md": "1"}
         ours = {"a.py": "2", "b.py": "1", "new.json": "1", "README.md": "2"}

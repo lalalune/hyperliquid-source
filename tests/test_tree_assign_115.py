@@ -385,6 +385,22 @@ def main():
     check("respelled unread dst.slot18 still assigns",
           dst.count == 1 and dst.root is not None)
 
+    # A child chain far past the recursion limit assigns
+    # iteratively instead of raising RecursionError after the
+    # destination was detached.
+    deep = None
+    for index in reversed(range(5000)):
+        deep = Node(str(index), child=deep)
+    deep_dst = Container()
+    assign(deep_dst, Container(root=deep, count=5000), [])
+    depth = 0
+    cursor = deep_dst.root
+    while cursor is not None:
+        depth += 1
+        cursor = cursor.child
+    check("deep child chain assign complete",
+          depth == 5000 and deep_dst.count == 5000)
+
     failed = [name for name, ok in _checks if not ok]
     print("%d checks pass" % (len(_checks) - len(failed)))
     if failed:

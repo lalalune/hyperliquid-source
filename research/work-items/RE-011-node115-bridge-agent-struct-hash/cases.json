@@ -1,0 +1,42 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "EIP-712 struct hash of the signed Agent wrapper (0x14ceb60)",
+  "issues": "#3917",
+  "notes": "## What the function does\n\n`0x14ceb60` computes the EIP-712 struct hash of `Agent {source, connectionId}`, the wrapper that is signed for an L1 action. Its one\ncaller is the typed digest at `0x46e1cb0`. Observed steps:\n\n1. Allocate 120 bytes: three 40-byte `ethabi::Token` values.\n2. Call the type hash `0x14cef90`. On its error, copy 24 bytes to the result, set tag 1 and free the allocation.\n3. Token 0 is `Uint` of the type hash, read as four big-endian words.\n4. Token 1 is the field encoder `0x169f9c0` applied to a clone of the string at +0x00 of the input (pointer +0x08, length +0x10).\n5. Token 2 is the same encoder applied to the 32 bytes at +0x18, copied to a new vector (`FixedBytes`).\n6. `ethabi::encode` of the three tokens, then Keccak-256 (rate 136). The result gets tag 0 and the 32 bytes before the tokens are dropped.\n\n`harness/wire` states this as `keccak256(encode(&tokens))` over `vec![..]` with ethers-core 2.0.14. The type and field names come from the\ntype hash builder. The struct is an independent definition, not recovered source.\n\n## What decided the match\n\nEarlier packets had the right length with 53 differing bytes: `RE-010-node115-action-struct-hash` (its `negative.json`) and\n`RE-010-i3912-agent-hash-cleanup`, which describes the two separate resume calls of the node (+0x3cc and +0x400) where the rebuild had one.\nTwo things about the build, not the source, make the difference:\n\n* **Default unit count for the dependencies.** The profile must not set `codegen-units`. An explicit 16 is not the default 16: only with\n  the default does rustc merge units below its minimum size. With an explicit 16 the sponge of tiny-keccak stays a unit of its own and the thin\n  `Keccak::update` and `finalize` are inlined, so the two calls through the GOT (`0x5cda910`, `0x5cdad40`) become direct calls to the sponge.\n* **Three units in the crate of `Agent`:** the hash itself, the instances of `Vec`, and those of `RawVec`. Then the drop of the token\n  vector is inlined from another unit. It brings that unit's own copy of the token drop (`0x1538a50` in the drop loop, `0x14c5020` for the\n  two temporaries), and the shared resume block does not directly follow the merged deallocation block, so LLVM duplicates it. With the\n  `RawVec` instances in the unit of the hash, or everything in one unit, the length or the order of the landing pads differs.\n\n## Build devices\n\n`harness/wire/src/lib.rs`, module `partition`: a method without effect on `Vec<Mark>` (3,000 `black_box` statements) and pushes to\nvectors of 49 row sizes. They only give the units of `Vec` and `RawVec` enough weight to stay apart at `codegen-units = 3`. They are found\nby trial and say nothing about the node's own code. In the node, `RawVec` instances (0x14ca7e0 and following) lie near this function.\n\n## Ownership\n\nThe bridge inventory lists this function, so it is registered as `bridge`. Its callees `0x14cef90`, `0x14c5020`, `0x14c5390` and `0x1538a50` are\nregistered under action-wire, and withdrawal signatures and L1 actions both use this digest.\n"
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN79_\\$LT\\$wire\\.\\.Agent\\$u20\\$as\\$u20\\$ethers_core\\.\\.types\\.\\.transaction\\.\\.eip712\\.\\.Eip712\\$GT\\$9type_hash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x14cef90",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN11ethers_core5types11transaction6eip71218encode_eip712_type17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x169f9c0",
+  "^_ZN6ethabi7encoder6encode17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x169e350",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$6update17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cda910",
+  "^_ZN67_\\$LT\\$tiny_keccak\\.\\.keccak\\.\\.Keccak\\$u20\\$as\\$u20\\$tiny_keccak\\.\\.Hasher\\$GT\\$8finalize17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5cdad40",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_ZN4core3ptr71drop_in_place\\$LT\\$alloc\\.\\.vec\\.\\.Vec\\$LT\\$ethabi\\.\\.token\\.\\.token\\.\\.Token\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x14c5390",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x14ceb60",
+   "build": "main",
+   "symbol": "^_ZN79_\\$LT\\$wire\\.\\.Agent\\$u20\\$as\\$u20\\$ethers_core\\.\\.types\\.\\.transaction\\.\\.eip712\\.\\.Eip712\\$GT\\$11struct_hash17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "bridge",
+   "label": "EIP-712 struct hash of Agent, the signed wrapper of an L1 action (Eip712::struct_hash) [names inferred]",
+   "bindings": {
+    "^_ZN4core3ptr48drop_in_place\\$LT\\$ethabi\\.\\.token\\.\\.token\\.\\.Token\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x14c5020",
+     "0x1538a50"
+    ]
+   }
+  }
+ ]
+}
