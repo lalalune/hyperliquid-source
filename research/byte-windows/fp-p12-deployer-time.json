@@ -1,57 +1,95 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-i11389-p12-deployer-time-4d7b9d0",
-   "label": "Outcome deployer record MessagePack writer (at: Time folded into collect_str, ndo: u64, vnm: String, a: bool, sd: L1Map) for rmp_serde Serializer<&mut Vec<u8>> (0x4d7b9d0)",
-   "component": "exchange",
-   "target": "node115",
-   "start": 81246672,
-   "end": 81247231,
-   "target_body_sha256": "00cadd412a0d2d9d215aaf29234016ad759dc0208ec18da9b55b71190067e744",
-   "source": {
-    "path": "research/work-items/RE-002-i11389-p12-deployer-time/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 0,
-    "body_sha256": "93e67c14efe92fb5cc6aaf1960ae9ccda8a218c31be27d2f2e569f99a9b53e2b"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node #115 559-byte FDE; direct call site 0x527b8e0 in node115-node115-rmp-direct-pairs-527b5d0; Rust 1.95.0 ThinLTO build with every relocation destination checked",
-   "evidence": "research/work-items/RE-002-i11389-p12-deployer-time/bindings.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-i11389-p12-deployer-time/bindings.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-i11389-p12-deployer-time-275b160",
-   "label": "Outcome deployer record MessagePack writer (at: Time folded into collect_str, ndo: u64, vnm: String, a: bool, sd: L1Map) for rmp_serde Serializer<&mut Vec<u8>> (0x275b160)",
-   "component": "exchange",
-   "target": "node115",
-   "start": 41267552,
-   "end": 41268111,
-   "target_body_sha256": "3058990328651b53885607e07a27aa7465bc3969d811422d04a75a41cc83744c",
-   "source": {
-    "path": "research/work-items/RE-002-i11389-p12-deployer-time/rebuilt.hex",
-    "encoding": "hex",
-    "offset": 559,
-    "body_sha256": "93e67c14efe92fb5cc6aaf1960ae9ccda8a218c31be27d2f2e569f99a9b53e2b"
-   },
-   "source_kind": "first-party clean-room rebuild",
-   "boundary_basis": "Complete node #115 559-byte FDE; direct call site 0x2241b76 in node115-i3929-rmp-map-seqs-2241880; Rust 1.95.0 ThinLTO build with every relocation destination checked",
-   "evidence": "research/work-items/RE-002-i11389-p12-deployer-time/bindings.json",
-   "relocations": {
-    "path": "research/work-items/RE-002-i11389-p12-deployer-time/bindings.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i11389-p12-deployer-time-4d7b9d0",
+      "label": "Outcome deployer record MessagePack writer (at: Time folded into collect_str, ndo: u64, vnm: String, a: bool, sd: L1Map) for rmp_serde Serializer<&mut Vec<u8>> (0x4d7b9d0)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 81246672,
+      "end": 81247231,
+      "target_body_sha256": "00cadd412a0d2d9d215aaf29234016ad759dc0208ec18da9b55b71190067e744",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 1914249,
+        "length": 559,
+        "body_sha256": "00cadd412a0d2d9d215aaf29234016ad759dc0208ec18da9b55b71190067e744"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 559-byte FDE; direct call site 0x527b8e0 in node115-node115-rmp-direct-pairs-527b5d0; Rust 1.95.0 ThinLTO build with every relocation destination checked",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i11389-p12-deployer-time-4d7b9d0",
+        "label": "Outcome deployer record MessagePack writer (at: Time folded into collect_str, ndo: u64, vnm: String, a: bool, sd: L1Map) for rmp_serde Serializer<&mut Vec<u8>> (0x4d7b9d0)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 81246672,
+        "end": 81247231,
+        "target_body_sha256": "00cadd412a0d2d9d215aaf29234016ad759dc0208ec18da9b55b71190067e744",
+        "source": {
+          "path": "research/work-items/RE-002-i11389-p12-deployer-time/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 0,
+          "body_sha256": "93e67c14efe92fb5cc6aaf1960ae9ccda8a218c31be27d2f2e569f99a9b53e2b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 559-byte FDE; direct call site 0x527b8e0 in node115-node115-rmp-direct-pairs-527b5d0; Rust 1.95.0 ThinLTO build with every relocation destination checked",
+        "evidence": "research/work-items/RE-002-i11389-p12-deployer-time/bindings.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i11389-p12-deployer-time/bindings.json",
+          "pointer": [
+            "records",
+            0,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-i11389-p12-deployer-time-275b160",
+      "label": "Outcome deployer record MessagePack writer (at: Time folded into collect_str, ndo: u64, vnm: String, a: bool, sd: L1Map) for rmp_serde Serializer<&mut Vec<u8>> (0x275b160)",
+      "component": "exchange",
+      "target": "node115",
+      "start": 41267552,
+      "end": 41268111,
+      "target_body_sha256": "3058990328651b53885607e07a27aa7465bc3969d811422d04a75a41cc83744c",
+      "source": {
+        "path": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/placed.bin",
+        "encoding": "binary",
+        "offset": 713623,
+        "length": 559,
+        "body_sha256": "3058990328651b53885607e07a27aa7465bc3969d811422d04a75a41cc83744c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete node #115 559-byte FDE; direct call site 0x2241b76 in node115-i3929-rmp-map-seqs-2241880; Rust 1.95.0 ThinLTO build with every relocation destination checked",
+      "evidence": "research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json",
+      "prior_candidate": {
+        "id": "node115-i11389-p12-deployer-time-275b160",
+        "label": "Outcome deployer record MessagePack writer (at: Time folded into collect_str, ndo: u64, vnm: String, a: bool, sd: L1Map) for rmp_serde Serializer<&mut Vec<u8>> (0x275b160)",
+        "component": "exchange",
+        "target": "node115",
+        "start": 41267552,
+        "end": 41268111,
+        "target_body_sha256": "3058990328651b53885607e07a27aa7465bc3969d811422d04a75a41cc83744c",
+        "source": {
+          "path": "research/work-items/RE-002-i11389-p12-deployer-time/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 559,
+          "body_sha256": "93e67c14efe92fb5cc6aaf1960ae9ccda8a218c31be27d2f2e569f99a9b53e2b"
+        },
+        "source_kind": "first-party clean-room rebuild",
+        "boundary_basis": "Complete node #115 559-byte FDE; direct call site 0x2241b76 in node115-i3929-rmp-map-seqs-2241880; Rust 1.95.0 ThinLTO build with every relocation destination checked",
+        "evidence": "research/work-items/RE-002-i11389-p12-deployer-time/bindings.json",
+        "relocations": {
+          "path": "research/work-items/RE-002-i11389-p12-deployer-time/bindings.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

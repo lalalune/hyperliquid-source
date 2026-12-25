@@ -84,6 +84,9 @@ class BookFlagsAbciCopyTests(unittest.TestCase):
         for w in rows.values():
             i, r = by_start[w['start']]
             self.assertEqual(w['end'], r['end'])
+            if w.get('evidence') == 'research/work-items/RE-010-node115-agy-exchange-relocation-fields/records.json':
+                self.assertEqual(w['prior_candidate']['id'], w['id'])
+                w = w['prior_candidate']
             if w['start'] == 0x3699620:
                 self.assertEqual(w['evidence'], 'research/work-items/RE-010-node115-bookflags-signed-entry/records.json')
                 self.assertEqual(w['source']['body_sha256'],
