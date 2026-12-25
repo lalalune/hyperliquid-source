@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-rust-core-p02-stage-set-debug-22f52b0",
+   "label": "Consensus: <&Option<BTreeSet<Stage>> as Debug>::fmt, Some/None tuple with the set Debug inlined [stand-in names] _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h8d679e3e5ff441d5E",
+   "component": "consensus",
+   "dependency": "rust-core",
+   "target": "node115",
+   "start": 36655792,
+   "end": 36656467,
+   "target_body_sha256": "e49c100fc43a129ef0adc545cfd66f2e821c37b34d5bd690ae5f521bbf51370f",
+   "source": {
+    "path": "research/work-items/RE-001-node115-rust-core-p02-stage-set-debug/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 675,
+    "body_sha256": "23b3156f2a3c451854dc398ce882609f542e6c9b56d48e67c895d218d355b449"
+   },
+   "source_kind": "rustc 1.95.0 ThinLTO build of a stand-in Option<BTreeSet<Stage>> Debug probe, four codegen units",
+   "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+   "evidence": "research/work-items/RE-001-node115-rust-core-p02-stage-set-debug/census.json",
+   "relocations": {
+    "path": "research/work-items/RE-001-node115-rust-core-p02-stage-set-debug/census.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}
