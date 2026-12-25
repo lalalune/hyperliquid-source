@@ -91,7 +91,7 @@ class Machine(cpu.Machine):
             for reg in cpu.CALLER_SAVED:
                 self.put(reg, 64, None)
             self.xmm = [None] * 16
-            self.flags = [None, None, None, None]
+            self.flags = [None, None, None, None, None]
             return
         return super().call(target, where)
 
