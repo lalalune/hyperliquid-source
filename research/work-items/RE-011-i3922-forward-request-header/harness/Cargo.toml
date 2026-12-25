@@ -1,0 +1,16 @@
+[package]
+name = "evm_rpc_request_fields"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[workspace]
+[dependencies]
+http = "=0.2.12"
+bytes = { version = "=1.11.1", features = ["serde"] }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
