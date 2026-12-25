@@ -179,22 +179,29 @@ pub struct BackstopAttempt {
     pub result: Result<TakeoverStep, TakeoverError>,
 }
 
+/// Exchange words `+0x38` and `+0x40`, and the clearinghouse's `+0x4b8`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BackstopWords {
+    pub next_trade: u64,
+    pub next_id: u64,
+    pub adl_shortfall_remaining: u64,
+}
+
 /// `0x2bf6d66..0x2bf73e0`, the last part of the risk step `0x2bf2ed0` but for the sales of the
 /// DEX's own account. `None` if it does nothing: on the main DEX, or if the exchange byte `+0x3850`
 /// (`hil.m`) is not 0.
 ///
 /// `candidates` are the accounts that the market liquidations before it looked at. Those below
-/// backstop margin are listed once, and each is then taken over by the DEX's own account.
-#[allow(clippy::too_many_arguments)]
-pub fn named_dex_backstop(
+/// backstop margin are listed once, and each is then taken over by the DEX's own account. `after` runs
+/// after each attempt, before the next one.
+pub fn named_dex_backstop<E: From<TakeoverStop>>(
     ch: &mut PerpClearinghouseState,
     mode: u8,
     candidates: &BTreeSet<Address>,
-    next_trade: &mut u64,
-    next_id: &mut u64,
-    adl_shortfall_remaining: &mut u64,
+    words: &mut BackstopWords,
     diags: &mut Vec<&'static str>,
-) -> Result<Option<Vec<BackstopAttempt>>, TakeoverStop> {
+    mut after: impl FnMut(&mut PerpClearinghouseState, &mut BackstopWords, &BackstopAttempt) -> Result<(), E>,
+) -> Result<Option<Vec<BackstopAttempt>>, E> {
     if ch.is_main_dex || mode != 0 {
         return Ok(None);
     }
@@ -211,14 +218,23 @@ pub fn named_dex_backstop(
             continue;
         }
         let step = takeover_step(
-            ch, next_trade, next_id, adl_shortfall_remaining, &user, isolated, &plan, diags,
+            ch,
+            &mut words.next_trade,
+            &mut words.next_id,
+            &mut words.adl_shortfall_remaining,
+            &user,
+            isolated,
+            &plan,
+            diags,
         );
         let result = match step {
             Ok(step) => Ok(step),
             Err(TakeoverStop::Refused(error)) if !matches!(error, TakeoverError::Fault(_)) => Err(error),
-            Err(stop) => return Err(stop),
+            Err(stop) => return Err(stop.into()),
         };
-        attempts.push(BackstopAttempt { user, isolated, result });
+        let attempt = BackstopAttempt { user, isolated, result };
+        after(ch, words, &attempt)?;
+        attempts.push(attempt);
     }
     Ok(Some(attempts))
 }
