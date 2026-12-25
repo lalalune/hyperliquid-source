@@ -127,6 +127,7 @@ def dynsym_name(data, index):
         raise ValueError('unterminated dynamic symbol name in string table')
     return data[start:end].decode('utf-8')
 
+
 def pin(body, rel, expected, message):
     # A str/bytearray body or expected, a bool offset, or a non-str
     # message was accepted unchecked, so the pin could match the
