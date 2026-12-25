@@ -834,7 +834,7 @@ def indirect_offset(data, secs, site, prefix):
     raw = bytes(read_va(data, secs, site, len(prefix) + 1))
     if not raw.startswith(prefix):
         raise ValueError('unexpected indirect callback instruction')
-    return raw[-1]
+    return int.from_bytes(raw[-1:], 'little', signed=True)  # disp8 is sign-extended
 
 
 def tsv(columns, rows):
@@ -984,7 +984,7 @@ def displacement(data, secs, site, opcode, width):
     raw = bytes(read_va(data, secs, site, len(opcode) + width))
     if raw[:len(opcode)] != opcode:
         raise ValueError('transport instruction mismatch')
-    return int.from_bytes(raw[len(opcode):], 'little')
+    return int.from_bytes(raw[len(opcode):], 'little', signed=True)
 
 
 def transport_record(data, secs, relocations, selected):
