@@ -111,8 +111,14 @@ mod deployment_tests;
 
 #[cfg(test)]
 mod user_role_tests;
+mod evm_l1_effects;
 pub(crate) mod read_precompiles;
 mod referrer_states;
+
+pub use evm_l1_effects::{
+    EvmBlockWithL1EffectsOutput, EvmL1EffectKind, EvmL1EffectOutcome, EvmL1EffectReport,
+    EvmL1EffectsError,
+};
 
 /// Roles a fresh node #115 lookup can establish from the local ledgers.
 pub(crate) enum UserRole {

@@ -100,16 +100,16 @@ const TAG_TOO_LONG: u16 = action_dispatch::limits::LENGTH_ERROR;
 /// display name.
 const MAX_TEXT: usize = 100;
 /// `0x55f43a0` wants this balance of a builder, in units of 10^-6 USD.
-const MIN_BUILDER_BALANCE: i64 = 100_000_000;
-const TAG_BUILDER_BALANCE: u16 = 0x138;
+pub(crate) const MIN_BUILDER_BALANCE: i64 = 100_000_000;
+pub(crate) const TAG_BUILDER_BALANCE: u16 = 0x138;
 /// `0x2c16460` and `0x2c3d2e0` refuse this amount and more.
-const STAKING_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
-const TAG_STAKING_LIMIT: u16 = 0x154;
+pub(crate) const STAKING_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+pub(crate) const TAG_STAKING_LIMIT: u16 = 0x154;
 const TAG_NO_NATIVE_TOKEN: u16 = 0x10a;
 const TAG_NOTHING_TO_WITHDRAW: u16 = 0x31;
 const TAG_NOTHING_TO_DEPOSIT: u16 = 0x30;
-const TAG_SPOT_BALANCE: u16 = 0x2d;
-const TAG_OVERFLOW: u16 = 0xc3;
+pub(crate) const TAG_SPOT_BALANCE: u16 = 0x2d;
+pub(crate) const TAG_OVERFLOW: u16 = 0xc3;
 const TAG_DUSTING_ALREADY_OFF: u16 = 0x147;
 const TAG_DUSTING_ALREADY_ON: u16 = 0x148;
 
@@ -910,19 +910,19 @@ fn in_pair<'a>(deployment: Option<&'a perp_deploy::Deployment>, books: &'a Books
     }
 }
 
-struct Staking<'a> {
-    chain: StakingChain,
-    now: JailingTime,
-    native_token: Option<usize>,
-    withdrawals: &'a mut WithdrawalQueueState,
-    delegations: &'a mut DelegationState,
-    validators: &'a mut ValidatorLifecycleState,
-    epochs: &'a EpochTracker,
-    spot: &'a mut SpotClearinghouse,
+pub(crate) struct Staking<'a> {
+    pub(crate) chain: StakingChain,
+    pub(crate) now: JailingTime,
+    pub(crate) native_token: Option<usize>,
+    pub(crate) withdrawals: &'a mut WithdrawalQueueState,
+    pub(crate) delegations: &'a mut DelegationState,
+    pub(crate) validators: &'a mut ValidatorLifecycleState,
+    pub(crate) epochs: &'a EpochTracker,
+    pub(crate) spot: &'a mut SpotClearinghouse,
 }
 
 /// The block clock in the form of the staking queue.
-fn staking_time(time_ms: u64) -> Option<JailingTime> {
+pub(crate) fn staking_time(time_ms: u64) -> Option<JailingTime> {
     let at = DateTime::from_timestamp_millis(time_ms.try_into().ok()?)?;
     Some(JailingTime::new(at.num_days_from_ce(), at.num_seconds_from_midnight(), at.nanosecond()))
 }
@@ -1018,7 +1018,7 @@ fn begin_block(
 
 impl Staking<'_> {
     /// `0x2c16460` and `0x2c697a0`. Nothing here requires a stake.
-    fn withdraw(&mut self, user: Address, wei: u64) -> Result<(), u16> {
+    pub(crate) fn withdraw(&mut self, user: Address, wei: u64) -> Result<(), u16> {
         if wei >= STAKING_LIMIT {
             return Err(TAG_STAKING_LIMIT);
         }
@@ -1043,7 +1043,7 @@ impl Staking<'_> {
     }
 
     /// `0x2c060b0` and `0x2c68bb0`
-    fn delegate(&mut self, user: Address, request: delegation::Request) -> Result<Result<(), u16>, String> {
+    pub(crate) fn delegate(&mut self, user: Address, request: delegation::Request) -> Result<Result<(), u16>, String> {
         if request.wei >= STAKING_LIMIT {
             return Ok(Err(TAG_STAKING_LIMIT));
         }
@@ -1068,7 +1068,7 @@ impl Staking<'_> {
 
     /// `0x2c17820` and `0x2c3d2e0`. Accounts have no class here, so nothing is
     /// prepared before it.
-    fn deposit(&mut self, user: Address, wei: u64) -> Result<(), u16> {
+    pub(crate) fn deposit(&mut self, user: Address, wei: u64) -> Result<(), u16> {
         // `0x245b670` asks for the token before the amount is read.
         let token = self.native_token.ok_or(TAG_NO_NATIVE_TOKEN)?;
         if wei >= STAKING_LIMIT {
