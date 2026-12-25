@@ -479,12 +479,14 @@ class Machine:
             self.x[ins.a] = self.xget(ins.b, nxt, 8) + bytes(8)
         elif op == 'movd':
             self.x[ins.a] = (self.get(ins.b, 32, nxt)).to_bytes(4, 'little') + bytes(12)
-        elif op == 'pcmpeqb':
+        elif op in ('pcmpeqb', 'pand'):
+            if ins.b[0] == 'm' and self.addr(ins.b, nxt) % 16:
+                raise Fault(f'unaligned {op} m128 at {ins.va:#x}')
             o = self.xget(ins.b, nxt)
-            self.x[ins.a] = bytes(0xff if p == q else 0 for p, q in zip(self.x[ins.a], o))
-        elif op == 'pand':
-            o = self.xget(ins.b, nxt)
-            self.x[ins.a] = bytes(p & q for p, q in zip(self.x[ins.a], o))
+            if op == 'pcmpeqb':
+                self.x[ins.a] = bytes(0xff if p == q else 0 for p, q in zip(self.x[ins.a], o))
+            else:
+                self.x[ins.a] = bytes(p & q for p, q in zip(self.x[ins.a], o))
         elif op == 'pmovmskb':
             v = self.x[ins.b[1]]
             self.r[ins.a] = sum(1 << i for i, c in enumerate(v) if c & 0x80)
