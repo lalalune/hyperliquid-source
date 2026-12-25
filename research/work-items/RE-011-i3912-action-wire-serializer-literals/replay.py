@@ -1,6 +1,6 @@
 """#3912 action-wire: complete unmerged read-only literal sections of the RE-010-alt-action-serializers builds.
 
-Method of RE-001-node115-rust-literal-rodata (its compare(), unchanged) over the five harness builds that build.sh
+Method of RE-001-node115-rust-literal-rodata (its compare(), unchanged) over the 14 harness builds that build.sh
 writes to <out>/b<key>. A compiled function must equal its registered window except zero-filled relocation fields;
 the literal must be a whole relocation-free .rodata.* input section reached by a PC32 field of that function, equal
 to node #115 without masks, unequal at a one-byte shift either way, and every one of three bit flips must be seen.
@@ -24,7 +24,8 @@ _spec.loader.exec_module(lit)
 from dispatch import INDEX, bp, digest, require, scan  # noqa: E402
 
 HARNESS = 'RE-010-alt-action-serializers/harness'
-BUILDS = {k: HARNESS for k in ('u24', 'u3', 'u3-sep-inl', 'u16-inl', 'u4-sep')}
+BUILDS = {k: HARNESS for k in ('u24', 'u3', 'u3-sep-inl', 'u16-inl', 'u4-sep', 'u15', 'u12', 'u6', 'u2',
+                                'u7-inl', 'u5-inl', 'u4-inl', 'u2-inl', 'u3-sep')}
 SUFFIX = 'aw-ser-literal'
 REPORT = (HERE / 'records.json').relative_to(ROOT).as_posix()
 SOURCE = (HERE / 'compiled.bin').relative_to(ROOT).as_posix()
