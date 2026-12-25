@@ -21,13 +21,23 @@ class VaultsFunctionInventory(unittest.TestCase):
     def test_check_passes(self):
         r = subprocess.run([sys.executable, str(PKT / 'inventory.py')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn('vaults 224 functions 342148 B', r.stdout)
+        self.assertIn('vaults 235 functions 355038 B', r.stdout)
 
     def test_counts(self):
         v = [r for r in self.rows if r['owner'] == 'vaults']
-        self.assertEqual(len(v), 224)
+        self.assertEqual(len(v), 235)
         states = [r['state'] for r in v]
-        self.assertEqual((states.count('raw-equal'), states.count('relocation-only'), states.count('extent-mismatch'), states.count('uncompared')), (185, 35, 1, 3))
+        self.assertEqual((states.count('raw-equal'), states.count('relocation-only'), states.count('extent-mismatch'), states.count('uncompared')), (187, 45, 0, 3))
+
+    def test_tag_52_selects_a_vault_even_if_the_inline_guard_is_registered_as_dex(self):
+        sites = (0x2bef4a0, 0x54cb650, 0x54cb960)
+        previous = dict(self.reg)
+        previous.update({site: 'dex-registry' for site in sites})
+        rows = inv.decide(self.fdes, self.ledger, self.decisions, previous)
+        for site in sites:
+            self.assertEqual(self.reg[site], 'vaults')
+            self.assertEqual((rows[site]['owner'], rows[site]['rule']), ('vaults', 'decision'))
+            self.assertEqual(int(rows[site]['bytes']), 777)
 
     def test_rows_are_fde_extents(self):
         for r in self.rows:
