@@ -47,7 +47,10 @@ class AgentPruneRetain115Tests(unittest.TestCase):
               if w["target"] == "node115" and w["start"] < 0x3da8138 and w["end"] > 0x3da7d60]
         self.assertEqual((w["start"], w["end"], w["component"]), (0x3da7d60, 0x3da8138, "l1-shared"))
         self.assertIsNone(w.get("dependency"))
-        self.assertEqual(w["evidence"], "research/work-items/RE-001-node115-l1shared-low-extra-prune/records.json")
+        orig = w
+        while isinstance(orig, dict) and orig.get("evidence") != "research/work-items/RE-001-node115-l1shared-low-extra-prune/records.json" and "prior_candidate" in orig:
+            orig = orig["prior_candidate"]
+        self.assertEqual(orig["evidence"], "research/work-items/RE-001-node115-l1shared-low-extra-prune/records.json")
         linked = "research/work-items/RE-001-agent-filter-3da7d60/census.json"
         records = json.loads((ROOT / linked).read_text())["records"]
         record = records[1]

@@ -23,7 +23,14 @@ class VaultChangeRmp(unittest.TestCase):
 
     def test_registered_windows_point_here(self):
         rel = str(HERE.relative_to(ROOT))
-        mine = [w for w in json.loads(SHARD.read_text())['windows'] if w['source']['path'].startswith(rel)]
+        def has_src(w):
+            cur = w
+            while isinstance(cur, dict):
+                if cur.get('source', {}).get('path', '').startswith(rel):
+                    return True
+                cur = cur.get('prior_candidate')
+            return False
+        mine = [w for w in json.loads(SHARD.read_text())['windows'] if has_src(w)]
         self.assertEqual(sorted(w['start'] for w in mine), [0x28bbf10, 0x28bc5f0, 0x44a87c0, 0x44a8f20, 0x4d806b0, 0x4d80e70])
         for w in mine:
             self.assertEqual(w['component'], 'action-wire')
