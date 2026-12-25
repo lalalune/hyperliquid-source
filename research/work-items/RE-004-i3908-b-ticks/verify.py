@@ -9,8 +9,9 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
-from fde_extents import eh_frame_records, sections
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
+import packet_files  # noqa: E402
+from fde_extents import eh_frame_records, sections  # noqa: E402
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 NODE = ROOT / "artifacts/node/115/hl-node"
@@ -198,10 +199,10 @@ def check(live=False):
     index = json.loads((ROOT / "research/byte-windows.json").read_text())
     shard = "research/byte-windows/assets-b-ticks.json"
     require(shard in index["shards"], "shard missing")
-    current = json.loads((ROOT / shard).read_text())
-    # A later packet placed the relocation fields; the row of this packet is then its prior candidate.
-    current["windows"] = [row.get("prior_candidate", row) for row in current["windows"]]
-    require(current == windows(saved), "window mismatch")
+    rows = json.loads((ROOT / shard).read_text())
+    # A later packet may have filled the relocation fields; packet_row() compares the rows below it with #115 again.
+    rows["windows"] = [packet_files.packet_row(w, HERE.name) for w in rows["windows"]]
+    require(rows == windows(saved), "window mismatch")
     for file in ("records.json", "bodies.bin"):
         path = HERE / file
         require(index["evidence_sha256"][str(path.relative_to(ROOT))] == sha(path.read_bytes()),
