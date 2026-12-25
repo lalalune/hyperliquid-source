@@ -251,3 +251,15 @@ lifecycle: target 8082 B 1517 instructions; compiled 8585 B 1620; equal 674; reg
   0x3c3f3ef ['movq 0x8(%rsp), %rdi'] -> ['movq %r14, %rdi']
   0x3c3f3f9 ['testb %bpl, %bpl', 'je', 'movq 0x40(%rsp), %rdi', 'callq', 'movq 0x8(%rsp), %rdi', 'callq'] -> []
 exit 0
+
+# 2026-12-25, with lifecycle_bodies.rs
+$ python3 -B research/work-items/RE-008-i3928-reward-lifecycle-identity-attempt/verify.py
+reward: target 5936 B 1191 instructions; compiled 6060 B 1220; equal 849; registers and stack slots blanked 1143; frame 0x248/0x258; calls 60/60
+lifecycle: target 8082 B 1517 instructions; compiled 8585 B 1620; equal 674; registers and stack slots blanked 1306; frame 0x3d8/0x398; calls 73/74
+lifecycle_bodies: target 8082 B 1517 instructions; compiled 8470 B 1593; equal 793; registers and stack slots blanked 1206; frame 0x3d8/0x3d8; calls 73/75
+exit 0
+$ python3 -B research/work-items/RE-008-i3928-reward-lifecycle-identity-attempt/verify.py --static
+static ok: reward 1191 instructions, 60 calls
+static ok: lifecycle 1517 instructions, 73 calls
+static ok: lifecycle_bodies 1517 instructions, 73 calls
+exit 0

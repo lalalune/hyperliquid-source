@@ -3059,14 +3059,14 @@ fn execute_rest_and_remainder(with_builders: bool) {
         ex.open_orders.counts.insert(maker, 4);
         let flat = place(&mut ex, taker, Side::Ask, 300, 1);
         assert_eq!(
-            flat.stored_removals
+            flat.stored
                 .iter()
-                .map(|row| (row.removed.order.oid, row.code))
+                .map(|row| (row.removal.removed.order.oid, row.removal.code))
                 .collect::<Vec<_>>(),
             [(22, 10), (21, 10)]
         );
-        assert!(flat.stored_removals[1].removed.child_oids.is_empty());
-        let events = &flat.stored_statuses;
+        assert!(flat.stored[1].removal.removed.child_oids.is_empty());
+        let events: Vec<_> = flat.stored.iter().map(|row| &row.status).collect();
         assert_eq!(
             events
                 .iter()

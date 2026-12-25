@@ -1,0 +1,62 @@
+component	start	what it does	packet that shows it
+fees	0x3c154d0	FeeTracker_active_staking_discount_and_zero_fee_sys_addrs	RE-004-node115-fees-closure
+fees	0x3c15810	FeeTracker_referrer_reward_fraction_1b_cap_and_stake_delta	RE-004-node115-fees-closure
+fees	0x3c15ba0	FeeTracker_calculate_fee_perp_spot	RE-004-node115-fees-closure
+fees	0x3c16680	FeeTracker_calculate_fee_detailed_breakdown	RE-004-node115-fees-closure
+fees	0x3c17390	FeeTracker_active_referral_discount_25m_cap	RE-004-node115-fees-closure
+fees	0x3c17590	FeeTracker_set_referrer_bucket_quota_and_errors	RE-004-node115-fees-closure
+fees	0x3c17fc0	FeeTracker_claim_rewards_1_dollar_min_threshold	RE-004-node115-fees-closure
+fees	0x3c18260	FeeTracker_user_fee_state_zero_fee_and_default_scale	RE-004-node115-fees-closure
+fees	0x3c18390	FeeTracker_start_fee_trial_90d_cooldown_14d_duration	RE-004-node115-fees-closure
+fees	0x3c18a80	FeeTracker_set_fee_schedule_tier_clone	RE-004-node115-fees-closure
+fees	0x3c193d0	FeeTracker_register_referrer_10k_vlm_100_char_cap	RE-004-node115-fees-closure
+fees	0x3c1a250	FeeTracker_credit_fee_secondary	RE-004-node115-fees-closure
+fees	0x3c1a3f0	FeeTracker_credit_fee_extra	RE-004-node115-fees-closure
+fees	0x3c1a510	FeeTracker_approve_builder_fee_10_builder_cap	RE-004-node115-fees-closure
+fees	0x3c1ae50	FeeTracker_distribute_fill_fee_ledger	RE-004-node115-fees-closure
+bridge	0x154d390	Arbitrum Usdc2/Bridge2 Mainnet/Testnet contract registry	RE-011-node115-bridge-closure
+bridge	0x4526230	8-variant BridgeRequest ABI encoder dispatcher (JT 0x7d3708)	RE-011-node115-bridge-closure
+bridge	0x457cf20	BridgeRole Locker/Finalizer formatter	RE-011-node115-bridge-closure
+bridge	0x44e82d0	Tag 0 modifyLocker/modifyFinalizer ABI encoder	RE-011-node115-bridge-closure
+bridge	0x44e6980	Tags 1..=3 (string, uint64, uint64) ABI encoder	RE-011-node115-bridge-closure
+bridge	0x44e8f00	Tag 4 updateValidatorSet ABI encoder	RE-011-node115-bridge-closure
+bridge	0x44e96a0	Tag 5 requestWithdrawal 224-byte ABI encoder	RE-011-node115-bridge-closure
+bridge	0x44ea040	Tag 6 unlock ABI encoder	RE-011-node115-bridge-closure
+bridge	0x44e6c40	Tag 7 invalidateWithdrawals ABI encoder	RE-011-node115-bridge-closure
+bridge	0x291e600	Bridge2 15-field state serializer copy 1	RE-011-node115-bridge-closure
+bridge	0x44d2370	Bridge2 15-field state serializer copy 2	RE-011-node115-bridge-closure
+bridge	0x5afb950	Bridge2 15-field state serializer copy 3	RE-011-node115-bridge-closure
+bridge	0x28618e0	Bridge2::FieldVisitor::visit_bytes copy 1	RE-011-node115-bridge-closure
+bridge	0x4442e00	Bridge2::FieldVisitor::visit_bytes copy 2	RE-011-node115-bridge-closure
+bridge	0x5ae3260	Bridge2::FieldVisitor::visit_bytes copy 3	RE-011-node115-bridge-closure
+bridge	0x28621f0	Bridge2::FieldVisitor::visit_str copy 1	RE-011-node115-bridge-closure
+bridge	0x2862490	Bridge2::FieldVisitor::visit_str copy 2	RE-011-node115-bridge-closure
+bridge	0x4443710	Bridge2::FieldVisitor::visit_str copy 3	RE-011-node115-bridge-closure
+bridge	0x44439b0	Bridge2::FieldVisitor::visit_str copy 4	RE-011-node115-bridge-closure
+bridge	0x5ae3b70	Bridge2::FieldVisitor::visit_str copy 5	RE-011-node115-bridge-closure
+bridge	0x28657c0	EthEventId::FieldVisitor::visit_str copy 1	RE-011-node115-bridge-closure
+bridge	0x28658c0	EthEventId::FieldVisitor::visit_str copy 2	RE-011-node115-bridge-closure
+bridge	0x4446940	EthEventId::FieldVisitor::visit_str copy 3	RE-011-node115-bridge-closure
+bridge	0x4446a40	EthEventId::FieldVisitor::visit_str copy 4	RE-011-node115-bridge-closure
+bridge	0x5ae4780	EthEventId::FieldVisitor::visit_str copy 5	RE-011-node115-bridge-closure
+action-wire	0x36c3180	92-variant Action method dispatcher (table 0x79b120)	RE-010-node115-action-wire-closure
+action-wire	0x2bce570	92-variant Action serde serializer dispatch	RE-010-node115-action-wire-closure
+action-wire	0x46ef710	418-tag Action error Display formatter (table 0x7d8c1c)	RE-010-node115-action-wire-closure
+action-wire	0x36c2050	92-variant signer dispatch, table 0x79a9f0	RE-010-node115-action-wire-mapped-inventory
+action-wire	0x36b3f80	92-variant serializer, table 0x79a0cc	RE-010-node115-action-wire-mapped-inventory
+action-wire	0x4d84400	92-variant serializer, table 0x914824	RE-010-node115-action-wire-mapped-inventory
+action-wire	0x4d86d80	92-variant serializer, table 0x914994	RE-010-node115-action-wire-mapped-inventory
+action-wire	0x36aadf0	signer of a directly signed L1 action	RE-010-node115-action-wire-mapped-inventory
+action-wire	0x3713300	signature recovery collector	RE-010-node115-action-wire-mapped-inventory
+transport	0x154ce40	ip_admission:ip_registry_utc_cadence	RE-012-node115-transport-mapped-inventory
+transport	0x232b860	wire_codec:abci_greeting_two_pass_encode	RE-012-node115-transport-mapped-inventory
+transport	0x26fe940	wire_codec:limited_decode_abci_greeting	RE-012-node115-transport-mapped-inventory
+transport	0x26ff210	wire_codec:limited_decode_gossip_response	RE-012-node115-transport-mapped-inventory
+transport	0x26ff830	wire_codec:limited_decode_evm_page	RE-012-node115-transport-mapped-inventory
+transport	0x2700010	wire_codec:limited_decode_tcp_greeting	RE-012-node115-transport-mapped-inventory
+transport	0x27005e0	wire_codec:limited_decode_consensus_msg	RE-012-node115-transport-mapped-inventory
+transport	0x2700cc0	wire_codec:shared_greeting_encode_wrapper	RE-012-node115-transport-mapped-inventory
+transport	0x4772530	rw_lock:profiled_rw_lock_action_factory_mm	RE-012-node115-transport-mapped-inventory
+transport	0x4783180	rate_limiter:alert_config_field_visitor	RE-012-node115-transport-mapped-inventory
+transport	0x4fc4e60	tcp_admission:server_is_node_ip_predicate	RE-012-node115-transport-mapped-inventory
+transport	0x58619b0	wire_codec:shared_write_encode_wrapper	RE-012-node115-transport-mapped-inventory

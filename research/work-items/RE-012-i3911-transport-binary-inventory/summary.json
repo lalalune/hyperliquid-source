@@ -1,0 +1,86 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "transport",
+ "issue": 3911,
+ "total_function_windows": 248,
+ "bytes": 150540,
+ "raw_equal_bodies": 241,
+ "normalized_only_bodies": 6,
+ "compare": {
+  "equal outside fields": 6,
+  "no window": 1,
+  "raw-equal": 241
+ },
+ "basis": {
+  "doubtful": 13,
+  "inside": 10,
+  "kept": 62,
+  "linked": 46,
+  "location": 31,
+  "text": 10,
+  "twin": 16,
+  "unit": 60
+ },
+ "bytes_by_basis": {
+  "location": 49586,
+  "text": 17191,
+  "unit": 31901,
+  "inside": 5086,
+  "linked": 28648,
+  "twin": 4053,
+  "kept": 12076,
+  "doubtful": 1999
+ },
+ "counted_but_not_registered_first_party_here": [
+  "0x2b698f0",
+  "0x4783530",
+  "0x480c6f0"
+ ],
+ "doubtful": [
+  "0x15041b0",
+  "0x1504280",
+  "0x1505980",
+  "0x17409d0",
+  "0x26a4020",
+  "0x26a40c0",
+  "0x26a4140",
+  "0x2a8e070",
+  "0x422eac0",
+  "0x422ecc0",
+  "0x50df4c0",
+  "0x53caf10",
+  "0x5a2f3f0"
+ ],
+ "called_or_referenced_without_a_window": {
+  "0x4783530": "0x4784130",
+  "0x4f152a0": "0x4e47900"
+ },
+ "listed": 1794,
+ "decisions": {
+  "library:rust-alloc": 126,
+  "library:rust-core": 389,
+  "library:rust-std": 45,
+  "library:socket2": 2,
+  "library:vendored-crates": 504,
+  "other:abci": 3,
+  "other:action-wire": 8,
+  "other:consensus": 37,
+  "other:evm-rpc": 5,
+  "other:foundation": 204,
+  "other:info-api": 24,
+  "other:l1": 2,
+  "other:node-runtime": 89,
+  "other:serialization": 105,
+  "other:storage": 3,
+  "transport": 248
+ },
+ "undecided": [],
+ "library_rows_registered_to_transport": {
+  "functions": 305,
+  "bytes": 71098,
+  "compare": {
+   "equal outside fields": 84,
+   "raw-equal": 221
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 6
+  }
+ },
+ "auto_readme": {
+  "title": "Distribution of a genesis amount over the holders of a token (0x3bfd3c0)",
+  "issues": "#3916",
+  "notes": "`0x3bfd3c0` (1,916 bytes) gives the holders of an existing token their shares of a new amount. Its callers `0x3bfaec0` and `0x3bfb650` are not rebuilt.\n\nObserved in the bytes. Arguments: result slot, vector of 0x20-byte rows (amount at +0x18), amount to distribute, smallest share, and an f64 factor. In order:\n\n* the rows are sorted by falling amount (stable sort: insertion sort up to 20 rows, else `0x36ed760`) and added up; an overflow of this sum counts as zero, and a zero sum gives tag 0x109 with \"total balance of token is zero\";\n* `0x3d5e540` (matched elsewhere) turns the rows into shares in place; it gets the addresses of the amount, the sum, the smallest share and a running total;\n* no row left: tag 0x109, \"no user has wei after distributing\";\n* shares below or equal to the amount in total: the difference is added to the first row; an overflow gives tag 0xc3;\n* shares above the amount: each row in turn is lowered by the smaller of the remainder and row * factor, until the remainder is zero. A factor outside 0..=1.01 lowers nothing. A remainder at the end gives tag 0x109, \"could not distribute remainder=..\";\n* the rows are added up again. Unless the sum is `Some(amount)` the result is tag 0x109 with \"BUG: distributing to existing token final_allocation_check=..\". Success has tag 0x1a2.\n\nProducts are made in f64 and turned back into u64 with a clamp to 0..=u64::MAX (0 for values that are not finite). The subtractions call `0x4524e40` and give 0 when they would go below zero.\n\nInferred: all names, and that the 24 bytes before the amount are a 20-byte address and padding (a caller collects such rows with `0x3d72aa0`); the bytes of this function are the same for three u64. The collector closure is written from the texts and constants of `0x3d5e540`, but its compiled body is not equal to that function and is not registered here.\n\nWhat the match shows: both sums use one helper, a `for` loop with `?`. With `try_fold` in the second sum the body has the right length, and only two registers of the lowering loop are swapped.\n\nBuild devices (not claims about the node): 6 codegen units in every crate (2 to 5, 7, 8, 12 and 16 give 1,670 bytes); the function is private and has one direct caller, `caller`; quantity type, lazy static and function are in three library crates; `overflow_event` and the error type are stand-ins with the right signature, size and drop glue."
+ },
+ "bindings": {
+  "^_ZN5alloc3vec16in_place_collect18from_iter_in_place17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d5e540",
+  "^_ZN4qtys14overflow_event17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN48_\\$LT\\$qtys\\.\\.Wei\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x434eaa0",
+  "^_RNvNvNtCs[0-9A-Za-z]+_5alloc3fmt6format12format_inner(\\.llvm\\.\\d+)?$": "0x141e3a0",
+  "^_ZN4base10BUILD_MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN66_\\$LT\\$core\\.\\.option\\.\\.Option\\$LT\\$T\\$GT\\$\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Debug\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d19370",
+  "^_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4370dc0",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_ZN4core5slice4sort6stable14driftsort_main17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x36ed760",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN4core3ptr36drop_in_place\\$LT\\$spot\\.\\.RiskError\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3d57b80",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x3bfd3c0",
+   "build": "main",
+   "symbol": "^_ZN4spot10distribute17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "risk",
+   "label": "spot::distribute [probe names]"
+  }
+ ]
+}

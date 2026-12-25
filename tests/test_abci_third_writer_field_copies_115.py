@@ -53,8 +53,11 @@ class AbciThirdWriterFieldCopies115(unittest.TestCase):
             self.assertEqual(rec["rip_data_refs"], "key only")
             self.assertFalse(rec["source"]["path"].endswith("placed.bin"))
             self.assertEqual(len(rec["tier2_cross_check"]), sum(1 for p in rec["callee_pairs"] if p[2].startswith("tier-2")))
-            own = windows["node115-fp-abci-third-writer-copy-%x" % rec["start"]]
-            self.assertEqual((own["start"], own["end"], own["relocations"]["pointer"]), (rec["start"], rec["end"], ["records", i, "relocations"]))
+            live_own = windows["node115-fp-abci-third-writer-copy-%x" % rec["start"]]
+            own = live_own
+            while own["source"]["path"].endswith("placed.bin") and "prior_candidate" in own:
+                own = own["prior_candidate"]
+            self.assertEqual((live_own["start"], live_own["end"], own["relocations"]["pointer"]), (rec["start"], rec["end"], ["records", i, "relocations"]))
         self.assertEqual(len(data["rejected"]), 69)
         self.assertEqual(data["roots"], ["0x3c13960", "0x422ed40", "0x5480950", "0x5481900"])
 

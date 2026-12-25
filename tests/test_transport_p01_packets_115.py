@@ -8,6 +8,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ITEMS = ROOT / 'research/work-items'
+sys.path.insert(0, str(ROOT / 'tests'))
+from replaced_rows import ReplacedRows  # noqa: E402
 # packet: (functions compared, bytes), (windows registered, bytes)
 PACKETS = {'RE-012-node115-state-encoders': ((35, 20305), (21, 14067)),
            'RE-012-node115-file-mod-time-tracker': ((10, 8180), (5, 3802)),
@@ -27,6 +29,7 @@ class TransportP01Packets(unittest.TestCase):
 
     def test_manifest_and_windows(self):
         shard = json.loads((ROOT / 'research/byte-windows/transport-p01.json').read_text())['windows']
+        chain = ReplacedRows(ROOT, json.loads((ROOT / 'research/byte-windows.json').read_text()))
         for name, (_, registered) in PACKETS.items():
             with self.subTest(name):
                 packet = ITEMS / name
@@ -35,7 +38,8 @@ class TransportP01Packets(unittest.TestCase):
                 self.assertEqual(set(listed), present - {'MANIFEST.sha256'})
                 for path, expected in listed.items():
                     self.assertEqual(hashlib.sha256((packet / path).read_bytes()).hexdigest(), expected, path)
-                rows = [w for w in shard if w['source']['path'].startswith(f'research/work-items/{name}/')]
+                ours = lambda w: w['source']['path'].startswith(f'research/work-items/{name}/')
+                rows = [chain.pinned(w, ours) for w in shard if any(map(ours, chain.chain(w)))]
                 self.assertEqual((len(rows), sum(w['end'] - w['start'] for w in rows)), registered)
 
 

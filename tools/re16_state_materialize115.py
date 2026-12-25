@@ -883,11 +883,16 @@ class Machine:
             if not f["p66"]:
                 fail(f"unsupported 0f6e form at {va:#x}")
             self.xmm[f["reg"]] = self.get(f["rm"], 64 if f["rex"] & 8 else 32, f, va)
-        elif op == 0x0faf:  # imul r, r/m: low half only; its flags are not modelled
+        elif op == 0x0faf:  # imul r, r/m: CF=OF set iff the signed product overflows the width
             if f["p66"] or f["rep"]:
                 fail(f"unsupported 0faf form at {va:#x}")
-            self.set_reg(f["reg"], size, self.reg(f["reg"], size, f) * self.get(f["rm"], size, f, va), f)
-            self.of = self.cf = None
+            a, b = self.reg(f["reg"], size, f), self.get(f["rm"], size, f, va)
+            sa = a - (1 << size) if a >> (size - 1) else a
+            sb = b - (1 << size) if b >> (size - 1) else b
+            prod = sa * sb
+            res = prod & ((1 << size) - 1)
+            self.set_reg(f["reg"], size, res, f)
+            self.cf = self.of = prod != (res - (1 << size) if res >> (size - 1) else res)
         elif op == 0x0f6c:  # punpcklqdq
             if not f["p66"] or f["rm"][0] != "r":
                 fail(f"unsupported 0f6c form at {va:#x}")

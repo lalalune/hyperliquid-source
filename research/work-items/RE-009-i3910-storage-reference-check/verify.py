@@ -16,6 +16,8 @@ import refs  # noqa: E402
 from refs import HERE, ROOT, SAME, require  # noqa: E402
 
 RECORDS, TABLE = HERE / 'records.json', HERE / 'differences.tsv'
+# Records of later harnesses stay in their packets; a window takes the record with the most equal fields.
+LATER = [HERE / 'later.json', HERE.parent / 'RE-009-i3910-storage-checkpoint-group/records.json']
 ERROR, BODY = 0x16940b0, HERE / 'error-display.bin'
 
 
@@ -34,6 +36,14 @@ def check(target, record):
         require((imported or hex(to)) == f['to'], f"{start:#x}+{f['offset']:#x}: destination")
         have = refs.judge(target, start, f)
         require(have == f['class'], f"{start:#x}+{f['offset']:#x}: {f['class']} recorded, {have} found")
+
+
+def current():
+    """One record per window of records.json: from there or from a later harness."""
+    rows = json.loads(RECORDS.read_text())
+    require(len({r['start'] for r in rows}) == len(rows), 'window recorded twice')
+    wanted = {r['start'] for r in rows}
+    return refs.best(rows + [r for path in LATER for r in json.loads(path.read_text()) if r['start'] in wanted])
 
 
 def labels():
@@ -133,8 +143,7 @@ def main(args):
             if body and int(row['start'], 16) == ERROR and all(f['class'] in SAME for f in row['fields']):
                 BODY.write_bytes(bytes.fromhex(body))
         RECORDS.write_text('[\n' + ',\n'.join(json.dumps(r, separators=(',', ':')) for r in refs.best(rows)) + '\n]\n')
-    records = json.loads(RECORDS.read_text())
-    require(len({r['start'] for r in records}) == len(records), 'window recorded twice')
+    records = current()
     for record in records:
         check(target, record)
     error = next(r for r in records if int(r['start'], 16) == ERROR)
