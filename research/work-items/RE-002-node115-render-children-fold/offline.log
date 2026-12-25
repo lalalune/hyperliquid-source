@@ -1,0 +1,21 @@
+$ bash research/work-items/RE-002-node115-render-children-fold/build.sh work/render-children-fold
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 research/work-items/RE-002-node115-render-children-fold/census.py --write work/render-children-fold/a work/render-children-fold/b
+2 identical builds
+verified {"fdes": 2, "bytes": 1942, "raw_equal_bytes": 1894}
+$ python3 research/work-items/RE-002-node115-render-children-fold/census.py --reached
+0x58636e0 [105772160, 'memcpy', 93232672, 'memcpy', 105772184, 105772192, 105772192, '_Unwind_Resume']
+0x58662a0 [105772160, 'memcpy', 93235408, 'memcpy', 105772184, 105772192, 105772192, '_Unwind_Resume']
+$ python3 research/work-items/RE-002-node115-render-children-fold/census.py
+verified {"fdes": 2, "bytes": 1942, "raw_equal_bytes": 1894}
+$ bash research/work-items/RE-002-node115-render-children-fold/controls.sh work/render-children-fold-controls
+committed: fold sizes 971 971 | both folds match
+entry-time-first: fold sizes 971 971 | no match: no match for 0x58636e0
+legs-u8-32: fold sizes 933 933 | no match: no match for 0x58636e0
+trigger-legs-first: fold sizes 981 981 | no match: no match for 0x58636e0
