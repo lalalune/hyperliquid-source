@@ -264,6 +264,30 @@ def test_tree_destroy():
           "tree_destroy frees 0x28 each")
 
 
+def test_tree_destroy_deep_child_chain():
+    # A child chain deeper than the interpreter recursion
+    # limit: the recursive _check_tree/tree_destroy died with
+    # RecursionError part-way, leaving the tree half-freed.
+    # The iterative walk frees deepest-first, every node once.
+    depth = 5000
+    mem = m.Memory()
+    nodes = [mem.alloc(0x28) for _ in range(depth)]
+    for parent, child in zip(nodes, nodes[1:]):
+        mem.write_qword(parent + 0x18, child)
+        mem.write_qword(parent + 0x10, 0)
+    mem.write_qword(nodes[-1] + 0x18, 0)
+    mem.write_qword(nodes[-1] + 0x10, 0)
+    check(m._check_tree(mem, nodes[0]) == set(nodes),
+          "deep child chain checks whole")
+    trace = {"freed": [], "tree_frees": []}
+    m.tree_destroy(mem, nodes[0], trace)
+    check(trace["tree_frees"] == nodes[::-1],
+          "deep child chain frees deepest first")
+    check(len(trace["freed"]) == depth
+          and all(size == 0x28 for _a, size in trace["freed"]),
+          "deep child chain frees every node once")
+
+
 def _build_control(mem, state):
     control = mem.alloc(m.BIG_CONTROL_SIZE)
     mem.write_qword(control, m.BIG_CONTROL_VTABLE)
@@ -957,6 +981,7 @@ def main():
     test_unique_pairs()
     test_cleanable()
     test_tree_destroy()
+    test_tree_destroy_deep_child_chain()
     test_big_dispose_null_state()
     test_big_dispose_flag_clear()
     test_big_dispose_flag_set()
