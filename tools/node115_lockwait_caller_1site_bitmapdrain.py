@@ -335,6 +335,8 @@ def parse_eh_frame(data):
         else:
             cie_rec = rec + 4 - cie_id
             enc = cies.get(cie_rec, 0x1B)
+            if enc & 0x80:
+                raise ValueError(f"unsupported indirect DW_EH_PE FDE encoding: {enc:#x}")
             assert (enc & 0x70) == 0x10 and (enc & 0x0F) == 0x0B
             field_off = p + 8
             field_va = base_va + (field_off - base_off)
