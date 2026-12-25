@@ -1,0 +1,143 @@
+{
+  "work_item": "RE-009-i11359-real-format-replay-w1",
+  "issue": 11359,
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "commits": {
+    "increment_1_signed_action_bundle_and_verified_clients": "a4ff1a4f44",
+    "increment_2_real_format_replay_driver": "pending_push"
+  },
+  "reconstructed_modules": [
+    "src/hl-node/src/node115_replay.rs",
+    "src/hl-node/src/client_block_sync.rs",
+    "src/hl-node/src/block_actions.rs",
+    "src/hl-node/src/engine.rs",
+    "src/node-runtime/src/peer_sync/mempool/record.rs"
+  ],
+  "integration_suites": {
+    "node115_real_format_replay_11359": {
+      "passed": 2,
+      "failed": 0
+    },
+    "client_blocks_qc_sync": {
+      "passed": 15,
+      "failed": 0
+    },
+    "checkpoint_evm_rocksdb_root_115": {
+      "passed": 3,
+      "failed": 0
+    },
+    "checkpoint_state_file_inputs": {
+      "passed": 2,
+      "failed": 0
+    }
+  },
+  "replay_coverage": {
+    "exchange_slots_verified": 59,
+    "exchange_slots_total": 59,
+    "locus_children_verified": 16,
+    "locus_children_total": 16,
+    "native_rocksdb_evm_lt_hashes": true,
+    "signed_action_bundle_without_local_prefix": true,
+    "historical_voter_quorum_checked_pre_execution": true,
+    "persisted_restart_and_loopback_relay": true,
+    "mutated_slots_observed": [
+      {
+        "index": 0,
+        "field": "locus"
+      },
+      {
+        "index": 19,
+        "field": "user_to_display_name"
+      },
+      {
+        "index": 31,
+        "field": "hyper_evm"
+      }
+    ]
+  },
+  "negative_controls": [
+    {
+      "id": "1a",
+      "kind": "wrong_qc_signature_v29",
+      "rejection_point": "ClientBlockSync(BatchVerification)",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "1b",
+      "kind": "wrong_broadcaster_signature_v29",
+      "rejection_point": "decode_signed_action_bundle->None",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "2a",
+      "kind": "unlisted_rogue_voter",
+      "rejection_point": "ClientBlockSync(BatchVerification)",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "2b",
+      "kind": "below_quorum_2_of_4_voters",
+      "rejection_point": "ClientBlockSync(BatchVerification)",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "3a",
+      "kind": "changed_tx_attachment_byte",
+      "rejection_point": "ClientBlockSync(BatchVerification)",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "3b",
+      "kind": "changed_tx_payload_59_slot_root",
+      "rejection_point": "RootMismatch(slot=19:user_to_display_name)",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "4",
+      "kind": "skipped_height_non_contiguous_round",
+      "rejection_point": "ClientBlockSync(ParentDigestMismatch|BatchVerification)",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "5a",
+      "kind": "truncated_abci_state_rmp",
+      "rejection_point": "StateFileDecode",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "5b",
+      "kind": "trailing_garbage_abci_state_rmp",
+      "rejection_point": "RootProjection(TrailingBytes)",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "5c",
+      "kind": "truncated_verified_clients_bin",
+      "rejection_point": "Engine(restore_checkpoint)",
+      "last_durable_height": 1,
+      "mutated": false
+    },
+    {
+      "id": "5d",
+      "kind": "corrupt_lt_hashes_json_sidecar",
+      "rejection_point": "rebuilt_from_native_rocksdb_evm_state",
+      "last_durable_height": 1,
+      "mutated": false
+    }
+  ],
+  "honest_limits": {
+    "captured_binary_executed": false,
+    "live_mainnet_or_testnet_capture_root_compared": false,
+    "reason": "Executing captured #115 binaries and live network/dataset sync require explicit maintainer authorization per AGENTS.md; all 59/59 Exchange & 16/16 Locus projections are verified offline against #115 compact-image visitors and populated real-format fixtures."
+  }
+}
