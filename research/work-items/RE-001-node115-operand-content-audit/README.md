@@ -86,26 +86,25 @@ The table counts these rows by their repaired source, so the class is empty now.
 
 ### Only another path, line or column: 1,743 fields at 109 addresses
 
-For every one of these addresses a data window on main was compiled with the path, line and column of #115, and its 24 bytes equal #115
-([locations.tsv](locations.tsv), checked by [locations.py](locations.py)):
+A data window on main reproduces the 24 bytes of each of these Locations, but most of those windows are probes that call `Location::caller()` at a path, line and column
+read from #115. That says nothing about the source. [locations.py](locations.py) therefore asks what stands at the place; [locations.tsv](locations.tsv) has one
+row per address with the text of the source line:
 
-| Packet | fields | addresses |
-| --- | ---: | ---: |
-| [RE-001-node115-foundation-dependency-locations](../RE-001-node115-foundation-dependency-locations/README.md) | 1,503 | 34 |
-| [RE-001-node115-foundation-base-src-locations](../RE-001-node115-foundation-base-src-locations/README.md) | 85 | 18 |
-| [RE-012-node115-m-transport-b](../RE-012-node115-m-transport-b/README.md) | 56 | 23 |
-| [RE-004-node115-m-assets-b](../RE-004-node115-m-assets-b/README.md) | 33 | 8 |
-| [RE-002-i3929-elf-json-locations](../RE-002-i3929-elf-json-locations/README.md) | 27 | 11 |
-| [RE-006-node115-transport-4of4-dec24-data-wave8](../RE-006-node115-transport-4of4-dec24-data-wave8/README.md) | 11 | 1 |
-| [RE-005-i3907-serialization-diagnostic-objects](../RE-005-i3907-serialization-diagnostic-objects/README.md) | 11 | 1 |
-| [RE-012-node115-transport-named-data](../RE-012-node115-transport-named-data/README.md) | 6 | 6 |
-| [RE-004-i3913-fees-data-objects](../RE-004-i3913-fees-data-objects/README.md) | 4 | 2 |
-| [RE-002-i3929-elf-http-stack-locations](../RE-002-i3929-elf-http-stack-locations/README.md) | 4 | 4 |
-| [RE-006-i3915-orderbook-foreign-locations](../RE-006-i3915-orderbook-foreign-locations/README.md) | 3 | 1 |
+| State | transport | bridge | fees | action-wire |
+| --- | ---: | ---: | ---: | ---: |
+| the harness compiled this library source: same file, line and column | 38 | 0 | 27 | 1,341 |
+| probe only: open | 138 | 2 | 38 | 0 |
+| the unmodified library source has the panic there | 1 | 12 | 36 | 82 |
+| compiled from bincode 2.0.1 with one line split to reach line 171: open | 22 | 0 | 0 | 0 |
+| compiled by a data packet from lz4_flex; its full rebuild is not confirmed: open | 6 | 0 | 0 | 0 |
 
-So the constant is reproduced in each case, but by a probe that calls `Location::caller()` at that place, not by the harness of the function. The
-harness keeps its own path, or another release of the dependency. That stays a limit of the row: it does not
-show that the function's source stands at this line. In 6 fields (`lz4_flex`) the packet kept only the length of the path, not its text.
+- *The harness compiled this library source*: `rmp-serde` 1.3.0, `serde_core` 1.0.229 and `tokio` 1.53.1. File, line and column agree; only the folder of the vendored
+  copy differs. Settled.
+- *The unmodified library source has the panic there*: the harness used another release (`serde_json` 1.0.140 and others), and `serde_json` 1.0.152 or
+  `indexmap` 2.10.0 in this repository have the panicking operation at the line and column of #115. The Location is explained; the row still cites a build
+  with the other release.
+- *Open*: every first-party place (`base/src`, `l1/src`, `net_utils/src`), `bincode-fork` and `lz4_flex`. For these no source of the function stands at the line of #115.
+  Most fees fields here are the overflow Locations of `l1/src/qtys` and `scaled_vlm.rs`, which the harnesses do not have.
 
 ### Bodies used for more than one window: 1,328 rows
 

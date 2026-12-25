@@ -118,7 +118,6 @@ def collect():
     out.sort(key=lambda r: (r['window'], r['field']))
     own = collections.Counter(r['window'] for r in out if informative(nd, r))
     table_text = HEAD + ''.join(map(line, out))
-    (lib.ROOT / 'work/four/content-capture/findings.tsv').write_text(table_text)
     pack = HERE if HERE.name.startswith('RE-') else HERE / 'packet'
     (pack / 'findings.tsv.xz').write_bytes(lzma.compress(table_text.encode(), preset=9))
     (pack / 'notable.tsv').write_text(HEAD + ''.join(line(r) for r in out if r['cls'] in (N.DIFFERS, N.PLACE, N.PATHLINE)))
