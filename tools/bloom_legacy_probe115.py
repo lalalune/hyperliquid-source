@@ -113,8 +113,10 @@ class Machine(base.Machine):
         return res
 
     def cond(self, code, va):
-        if code == 10 or code == 11:
-            fail(f"parity condition at {va:#x}")
+        if code in (10, 11):
+            if getattr(self, "pf", None) is None:
+                fail(f"parity flag read without a defining instruction at {va:#x}")
+            return self.pf if code == 10 else not self.pf
         if code >= 12:
             lt = self.sf != self.of
             return {12: lt, 13: not lt, 14: lt or self.zf, 15: not (lt or self.zf)}[code]
