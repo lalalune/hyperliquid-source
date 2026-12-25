@@ -1292,8 +1292,36 @@ impl NodeEngine {
     }
 
     /// The `multi_sig_tracker` row of `user`, as `userToMultiSigSigners` reads it.
-    pub(crate) fn multi_sig_signers(&self, user: &[u8; 20]) -> Option<&crate::multi_sig_users::Signers> {
+    pub fn multi_sig_signers(&self, user: &[u8; 20]) -> Option<&crate::multi_sig_users::Signers> {
         self.ledgers.multi_sig.get(user)
+    }
+
+    /// Load decoded #115 `multi_sig_tracker` rows (`state_maps::read_multi_sig_users`).
+    pub fn load_multi_sig_users(&mut self, users: crate::multi_sig_users::MultiSigUsers) {
+        self.ledgers.multi_sig = users;
+        self.refresh_state_root();
+    }
+
+    /// Load decoded #115 Locus field 4 `ust` rows (`state_ust::read_locus_ust`).
+    pub fn load_locus_ust(&mut self, ust: &node115_abci::state::state_ust::Ust) {
+        self.ledgers.replay.load_ust(ust);
+        self.refresh_state_root();
+    }
+
+    /// Whether `user` currently has a Locus `ust` (`+0x968`) membership row.
+    pub fn has_ust_row(&self, user: &[u8; 20]) -> bool {
+        self.ledgers.replay.has_ust_row(user)
+    }
+
+    /// Usage weight charged to `user` in Locus `ust` (`+0x08`).
+    pub fn charged_weight(&self, user: &[u8; 20]) -> u64 {
+        self.ledgers.replay.charged(user)
+    }
+
+    /// Mark `user` in the exchange `restricted` set (`[exchange+0xb78]`).
+    pub fn restrict_user(&mut self, user: [u8; 20]) {
+        self.ledgers.restricted.insert(user);
+        self.refresh_state_root();
     }
 
     /// The `subAccounts` reply of `owner`. See `sub_accounts::info_reply`.
