@@ -208,6 +208,32 @@ OPEN_EDGES = [
 ]
 
 
+def _fde_range(line):
+    """(start, end) for a whole readelf FDE row, else None.
+
+    Searching the line for a pc= range with an unanchored regex also
+    accepts rows whose offset/length/id/cie fields are garbage and
+    non-FDE text carrying a pc= range, so a malformed frame line
+    could be retained/recorded as native evidence.
+    """
+    parts = line.split()
+    if len(parts) != 6 or parts[3] != "FDE":
+        return None
+    if not parts[4].startswith("cie=") or len(parts[4]) == 4:
+        return None
+    if not parts[5].startswith("pc="):
+        return None
+    bounds = parts[5][3:].split("..")
+    if len(bounds) != 2:
+        return None
+    hexdigits = "0123456789abcdef"
+    fields = parts[:3] + [parts[4][4:]] + bounds
+    if not all(field and all(c in hexdigits for c in field)
+               for field in fields):
+        return None
+    return int(bounds[0], 16), int(bounds[1], 16)
+
+
 def check(condition, message):
     # A truthy spelling (1, "false") passed as the checked fact,
     # and a non-str message rode into the error unchecked.
@@ -280,9 +306,9 @@ def fde_table():
         capture_output=True, text=True, check=True).stdout
     table = []
     for line in text.splitlines():
-        m = re.search(r'pc=([0-9a-f]+)\.\.([0-9a-f]+)', line)
-        if m:
-            table.append((int(m.group(1), 16), int(m.group(2), 16)))
+        rng = _fde_range(line)
+        if rng:
+            table.append(rng)
     table.sort()
     return table
 
@@ -508,8 +534,8 @@ def frame_lines():
     keep = []
     wanted = {hex(va)[2:].zfill(16) for va in BODIES.values()}
     for line in text.splitlines():
-        m = re.search(r'pc=([0-9a-f]+)\.\.', line)
-        if m and m.group(1) in wanted:
+        rng = _fde_range(line)
+        if rng and '%016x' % rng[0] in wanted:
             keep.append(line + '\n')
     return keep
 
