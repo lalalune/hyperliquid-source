@@ -42,6 +42,37 @@ class QueryOrderTests(unittest.TestCase):
         self.assertEqual(out['result'], 56)
         self.assertEqual(out['bufsize'], 56)
 
+    def test_bufsize_fields_reload_after_queries(self):
+        # 0x5f0e3f3 and 0x5f0e403 call the two virtuals; only then do
+        # 0x5f0e406/0x5f0e40d load +0xc98/+0xc88.
+        aggregate_total = load_module()['aggregate_total']
+        for writer in ('a50', 'a58'):
+            shared = host(c88=1, c98=1)
+
+            def store():
+                shared.update(c88=10, c98=20)
+                return 0
+
+            queries = {'a50': lambda: 0, 'a58': lambda: 0, writer: store}
+            with self.subTest(writer=writer):
+                out = aggregate_total(shared, [0], queries['a50'],
+                                      queries['a58'])
+                self.assertEqual(out['bufsize'], 8 * (10 + 4 * 20 + 7))
+                self.assertEqual(out['result'], 8 * (10 + 4 * 20 + 7))
+
+    def test_value0_fields_load_before_queries(self):
+        # 0x5f0e34f..0x5f0e3f0 finish value0 before the first call.
+        aggregate_total = load_module()['aggregate_total']
+        shared = host(f960=8, f9e0=100)
+        before = aggregate_total(dict(shared), [0], lambda: 0, lambda: 0)
+
+        def store():
+            shared['f9e0'] = 5000
+            return 0
+
+        out = aggregate_total(shared, [0], store, lambda: 0)
+        self.assertEqual(out['value0'], before['value0'])
+
 
 if __name__ == '__main__':
     unittest.main()

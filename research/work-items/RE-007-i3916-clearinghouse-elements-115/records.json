@@ -1,0 +1,140 @@
+{
+  "callee_bytes": 238655,
+  "callees": 207,
+  "callees_sha256": "786fc8769f8c273ad69863cd622e54491a8a0a702e56fc51aea613462d1fc112",
+  "depends": {
+    "RE-007-i3916-clearinghouse-defaults-115": "62411c859e654da4ae82c7bf8bfabcb106348e0b5412b4dabc3a9aad34712d34",
+    "RE-007-i3916-perp-user-state-daily-volumes-115": "615bf8ab297f6ea7b7a01e6950b5e1951b79c0e88605f67d15dbcb703b7fe38a",
+    "RE-007-i3916-perp-user-state-positions-115": "7acd03e8b4ffde1c0bcbc2ab625568b1f77feb0db185fd85591fee2327864fb0",
+    "RE-007-i3916-perp-user-state-rmp-115": "0069700ed256a6cbe837e62b6c1510b1a8a7bb3f32decc8909b20c3986b0f251",
+    "RE-007-i3916-user-row-round-trip-115": "033ec1fe0a4511dc00bbf74ef84fc404ccf17e4dd83bc95950efabf11e357cfa",
+    "RE-007-i3916-user-states-round-trip-115": "37613287e5f9bf774c62392855a34ac2da3ac52696433c9864e848a0a233db6c",
+    "RE-007-i3916-user-states-struct-115": "cb84867be814c743bb9a33a3570fe63b129ff8b745550f6f7e06bb10996e8915",
+    "RE-010-i3919-margin-index-rows-115": "c4874e2af5c4e6d07f5bddbdc70dc41716c6214db179283ad475a73c183cebb7",
+    "RE-010-i3919-open-order-tracker-field-115": "cf030f37012d0fd52546979768ba9445b1cabb5b60e9d85989f6c24f6ac0f8da",
+    "RE-010-i3919-open-order-tracker-row-order-115": "c3f9444468221d7663f8a298ebe0c4694e7e8980170eb47fc59e7bdcd4562fdf",
+    "RE-010-node115-exchange-perp-match-entry": "1945e74b0586813249da0009fe398a6ae5bb171ba6d4f22f2f08f1e4fa42ea78",
+    "RE-010-node115-exchange-perp-order-ids": "298e3b3cd639f2dd3861698e381a80834dae3de0a18eaef7ef9d4f8d3250533f",
+    "RE-010-node115-exchange-perp-orders": "08cad396daa4b27b1543a0677c767b84aa8601ef17c6f4e34d4b4a302b749a73",
+    "RE-010-node115-exchange-perp-pretrade": "8002d8f1569caccc14a51d47853b89631d552bc3c2949d64a672e9d881c2ef8a",
+    "RE-010-node115-exchange-perp-rest-risk": "f34ebab2a5de3fbc160c67e5123997813816f674d5341d7574a2c8f8ec1a4477"
+  },
+  "inputs": 257,
+  "mutations": [
+    {
+      "at": "0x38b8237",
+      "changed": [
+        "entry oracle/pxs2: every field",
+        "price u given as the default",
+        "price px for p",
+        "price without names: u, p, d",
+        "price u given"
+      ],
+      "found_with": "price u given",
+      "instruction": "writer 0x38b81c0: `test bpl,bpl; jne` after comparing the time with 0xf6401a, 0, 0: leave `u` out",
+      "original": 117,
+      "replacement": 116,
+      "then": "read"
+    },
+    {
+      "at": "0x1a02739",
+      "changed": [
+        "entry oracle/pxs2: every field",
+        "price u given as the default",
+        "price px for p",
+        "price u given"
+      ],
+      "found_with": "price p and px",
+      "instruction": "reader 0x1a02170: `cmp byte [rdi],0x70; jne`: a one-byte name is `p`",
+      "original": 133,
+      "replacement": 132,
+      "then": "duplicate field `p`"
+    },
+    {
+      "at": "0x1a02acb",
+      "changed": [
+        "price without names: u, p, d",
+        "price without names: u, p"
+      ],
+      "found_with": "price without names: u, p",
+      "instruction": "reader 0x1a02170: `cmp ebp,2; je`: two elements without names",
+      "original": 132,
+      "replacement": 133,
+      "then": "stopped: call of a function outside the listed ones"
+    },
+    {
+      "at": "0x1a5ff08",
+      "changed": [
+        "entry meta/universe: every field",
+        "without meta/universe: szDecimals"
+      ],
+      "found_with": "without meta/universe: szDecimals",
+      "instruction": "reader 0x1a5f040: the jump that parts the run without `szDecimals`",
+      "original": 132,
+      "replacement": 133,
+      "then": "read"
+    },
+    {
+      "at": "0x1b7219f",
+      "changed": [
+        "entry moh: every field",
+        "without moh: Hip3/limits/daily_px_range"
+      ],
+      "found_with": "without moh: Hip3/limits/daily_px_range",
+      "instruction": "reader 0x1b71080: the jump that parts the run without `daily_px_range`",
+      "original": 132,
+      "replacement": 133,
+      "then": "error kind 0"
+    },
+    {
+      "at": "0x18cf821",
+      "changed": [
+        "entry oracle/ror/ktm: every field",
+        "without oracle/ror/ktm: 1/b"
+      ],
+      "found_with": "without oracle/ror/ktm: 1/b",
+      "instruction": "reader 0x18cee20: the jump that parts the run without `b`",
+      "original": 133,
+      "replacement": 132,
+      "then": "read"
+    }
+  ],
+  "outcomes": {
+    "count": {
+      "read": 3,
+      "refused": 28
+    },
+    "entry": {
+      "read": 52,
+      "refused": 0
+    },
+    "hidden": {
+      "read": 23,
+      "refused": 7
+    },
+    "nil": {
+      "read": 0,
+      "refused": 25
+    },
+    "price": {
+      "read": 6,
+      "refused": 3
+    },
+    "twice": {
+      "read": 0,
+      "refused": 55
+    },
+    "without": {
+      "read": 18,
+      "refused": 37
+    }
+  },
+  "reader": [
+    "0x1beb080",
+    "0x1bf03eb"
+  ],
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "steps": 14004490,
+  "vectors_sha256": "a190966086100cebc1089a771ca878cf0731bd42713c99e2849f29a7233fb03c",
+  "writer": "0x4481380"
+}

@@ -1,0 +1,41 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "flags": [
+    "--cfg=w"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "split_off of the withdrawal queue of the staking state",
+  "issues": "#3928",
+  "notes": "`0x3cec4e0` cuts the withdrawal queue at a time: rows whose time is below the argument stay, the others are returned. Its only caller is the queue drain\n`0x3c3b790`. It is the generic `L1Map::split_off` for a 12-byte time and a list of 32-byte withdrawals (rows of 40 bytes). A ring is cut with `partition_point` and\n`VecDeque::split_off`, a tree with `BTreeMap::split_off`. Then each half that is a tree of fewer than 32 rows becomes a ring, first the part that stays, then the part\nthat is returned. The same generic over 40-byte history rows is in [RE-009-node115-abci-history-split-off](../RE-009-node115-abci-history-split-off/).\n\n**What made it match.** The key is compared as a signed word and two unsigned words. With a flat struct of these three fields the length and the calls differ: the search over\none slice (`0x3d5c5d0`) is then inlined into `VecDeque::partition_point`, which stays a call. With `chrono`'s nesting (date-time of a date and a time of day) and two newtypes\naround it, the search has 71 LLVM instructions before the link instead of 69. ThinLTO imports a callee of an imported function only up to 70, so the search stays a call and\n`VecDeque::partition_point` is inlined, as in the node.\n\n**Build devices.** 16 units. `--cfg=w` adds a method on another `L1Map` type whose statements give the unit of `L1Map` weight, so that rustc does not merge small library units into\nit. Type and function names are descriptive."
+ },
+ "bindings": {
+  "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree5splitINtNtB[0-9A-Za-z]*_4node7NodeRefNtNtB[0-9A-Za-z]*_6marker5OwnedNtCs[0-9A-Za-z]+_34node115_withdrawal_queue_split_off4TimeINtNtB[0-9A-Za-z]*_3vec3VecNtB[0-9A-Za-z]*_10WithdrawalENtB[0-9A-Za-z]*_14LeafOrInternalE9split_offB[0-9A-Za-z]*_NtNtB[0-9A-Za-z]*_5alloc6GlobalEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x3536100",
+  "^_RNvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree5splitINtNtB[0-9A-Za-z]*_4node7NodeRefNtNtB[0-9A-Za-z]*_6marker5OwnedNtCs[0-9A-Za-z]+_34node115_withdrawal_queue_split_off4TimeINtNtB[0-9A-Za-z]*_3vec3VecNtB[0-9A-Za-z]*_10WithdrawalENtB[0-9A-Za-z]*_14LeafOrInternalE17calc_split_lengthB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x35356c0",
+  "^_RINvMNtCs[0-9A-Za-z]+_4core5sliceSTNtCs[0-9A-Za-z]+_34node115_withdrawal_queue_split_off4TimeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB[0-9A-Za-z]*_10WithdrawalEE15partition_pointNCNvMs_NtB[0-9A-Za-z]*_6l1_mapINtB[0-9A-Za-z]*_5L1MapB[0-9A-Za-z]*_B[0-9A-Za-z]*_E9split_off0EB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x3d5c5d0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB[0-9A-Za-z]*_3VecTNtCs[0-9A-Za-z]+_34node115_withdrawal_queue_split_off4TimeIB[0-9A-Za-z]*_NtB[0-9A-Za-z]*_10WithdrawalEEEINtB[0-9A-Za-z]*_12SpecFromIterB[0-9A-Za-z]*_INtNtNtNtB[0-9A-Za-z]*_11collections5btree3map8IntoIterB[0-9A-Za-z]*_B[0-9A-Za-z]*_EE9from_iterB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x3dc1f20",
+  "^_RNvMsz_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB[0-9A-Za-z]*_8IntoIterNtCs[0-9A-Za-z]+_34node115_withdrawal_queue_split_off4TimeINtNtB[0-9A-Za-z]*_3vec3VecNtB[0-9A-Za-z]*_10WithdrawalEE10dying_nextB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x390ae50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_34node115_withdrawal_queue_split_off6l1_map5L1MapNtB[0-9A-Za-z]*_4TimeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB[0-9A-Za-z]*_10WithdrawalEEEB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$": "0x3cf4400",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x3cec4e0",
+   "build": "main",
+   "symbol": "^_RNvMs_NtCs[0-9A-Za-z]+_34node115_withdrawal_queue_split_off6l1_mapINtB[0-9A-Za-z]*_5L1MapNtB[0-9A-Za-z]*_4TimeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecNtB[0-9A-Za-z]*_10WithdrawalEE9split_offB[0-9A-Za-z]*_(\\.llvm\\.\\d+)?$",
+   "component": "staking",
+   "label": "L1Map::split_off over the withdrawal queue (time to list of withdrawals), called by the queue drain"
+  }
+ ]
+}

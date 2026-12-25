@@ -222,6 +222,26 @@ def test_pipeline_success():
           "timestamped put record bytes")
     check(len(seen) == 1, "timestamped put still dispatches")
 
+    # Virtual slot 0xe0 writes its Status directly into sret out (%rbx)
+    # across all six impls (impl_put.txt 0x5e9447a..0x5e9447d et al.).
+    def failing_dispatch(db_object, batch, op):
+        return Status(code=5, subcode=2, message="io failure on " + op)
+
+    for op, value in (("put", b"v"), ("delete", None),
+                      ("singledelete", None), ("merge", b"v"),
+                      ("deleterange", b"end"), ("putentity", b"v")):
+        status, batch, rec, path = run_operation(
+            op, Status(), CfResolve(ts_size=0, cf_id=0),
+            b"key", value, dispatch=failing_dispatch)
+        check(not status.ok and status.code == 5 and status.subcode == 2
+              and status.message == "io failure on " + op,
+              "%s propagates non-OK Status returned by slot 0xe0 dispatch" % op)
+        check(status is rec, "%s returned status is dispatch status" % op)
+        check(batch is not None and batch.count == 1,
+              "%s failing dispatch still carries built batch" % op)
+        check(path == ("inner" if op == "putentity" else "tail"),
+              "%s failing dispatch keeps append path" % op)
+
 
 def test_pipeline_errors():
     # Guard non-OK: copied, no batch, no dispatch.
@@ -477,6 +497,8 @@ def main():
     test_native_width_fields()
     test_deleted_modelled_fields_refused()
     test_respelled_modelled_fields_refused()
+    test_guard_strdup_nul_and_resolve_u16_code()
+    test_zero_pointer_qwords()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
@@ -564,6 +586,75 @@ def test_respelled_modelled_fields_refused():
     out, batch, _rec, _path = run_operation("put", g, r, b"k", b"v")
     check(out.ok and batch.count == 1,
           "respelled messages stay unread")
+
+
+def test_guard_strdup_nul_and_resolve_u16_code():
+    # All six wrappers deep-copy non-null guard_status.message via 0x61cf610
+    # (strlen@plt + __strncpy_chk), truncating at the first NUL byte.
+    for op in ("put", "delete", "singledelete", "deleterange", "merge", "putentity"):
+        val = b"v" if op in ("put", "merge", "putentity", "deleterange") else None
+        out, batch, rec, path = run_operation(
+            op, Status(INVALID_ARGUMENT, 7, "guard err\x00hidden"),
+            CfResolve(), b"k", val)
+        check(out.code == INVALID_ARGUMENT and out.subcode == 7
+              and out.message == "guard err" and batch is None
+              and rec is None and path is None,
+              "%s wrapper 0x61cf610 truncates guard message at NUL" % op)
+    # All six middles load 16-bit (code_, subcode_) via movzwl and store
+    # mov %r8w/%r9w,(%rbx) on non-OK resolve status.
+    for op in ("put", "delete", "singledelete", "deleterange", "merge", "putentity"):
+        val = b"v" if op in ("put", "merge", "putentity", "deleterange") else None
+        out, batch, rec, path = run_operation(
+            op, Status(), CfResolve(code=0x0304, message="cf err"), b"k", val)
+        check(out.code == 0x0304 and out.message == "cf err"
+              and batch is None and rec is None and path is None,
+              "%s middle preserves full 16-bit resolve code word" % op)
+
+
+def test_zero_pointer_qwords():
+    for z in (0, 1 << 64):
+        # 0x5fc4dd5: null CF handle qword -> InvalidArgument for putentity
+        out, batch, rec, path = run_operation("putentity", Status(), z, b"k", b"v")
+        check(out.code == INVALID_ARGUMENT and out.message == NO_CF_HANDLE_MSG
+              and batch is None and rec is None and path is None,
+              "putentity treats zero resolve qword %r as null" % (z,))
+        # Other ops reject null resolve with the null-resolve ValueError
+        try:
+            run_operation("put", Status(), z, b"k", b"v")
+        except ValueError as exc:
+            check("resolve must be an exact CfResolve for put" in str(exc),
+                  "put refuses zero resolve qword %r" % (z,))
+        else:
+            check(False, "put refuses zero resolve qword %r" % (z,))
+        # Wrapper null Status::state_ message qword skips strdup
+        gs = Status(INVALID_ARGUMENT, 0, z)
+        check(gs.message is None, "Status normalizes zero message qword %r" % (z,))
+        gs.message = z
+        out2, _, _, _ = run_operation("put", gs, CfResolve(), b"k", b"v")
+        check(out2.code == INVALID_ARGUMENT and out2.message is None,
+              "wrapper treats mutated zero guard message qword %r as null" % (z,))
+        # Non-OK CfResolve null message qword
+        cf = CfResolve(code=INVALID_ARGUMENT, message=z)
+        check(cf.message is None, "CfResolve normalizes zero message qword %r" % (z,))
+        cf.message = z
+        out3, _, _, _ = run_operation("put", Status(), cf, b"k", b"v")
+        check(out3.code == INVALID_ARGUMENT and out3.message is None,
+              "middle treats mutated zero resolve message qword %r as null" % (z,))
+    # bool False must not alias null pointer qwords
+    for fn, lbl in (
+        (lambda: run_operation("putentity", Status(), False, b"k", b"v"),
+         "putentity refuses bool False resolve"),
+        (lambda: Status(INVALID_ARGUMENT, 0, False),
+         "Status refuses bool False message"),
+        (lambda: CfResolve(code=INVALID_ARGUMENT, message=False),
+         "CfResolve refuses bool False message"),
+    ):
+        try:
+            fn()
+        except ValueError:
+            check(True, lbl)
+        else:
+            check(False, lbl)
 
 
 if __name__ == "__main__":

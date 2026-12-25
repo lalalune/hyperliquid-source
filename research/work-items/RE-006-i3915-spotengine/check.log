@@ -1,0 +1,23 @@
+RE-006 #3915 spot matching engine, Linux node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ld (GNU Binutils for Ubuntu) 2.42
+compact 0x5905cf0 FDE 15921 vs rustc 12439 bytes twice, unequal, no byte claim
+same offsets before linking 904 after separate placement 798
+pairs 86 calls 300 operations 355 fills 94 events 1607 allocator operations 3477 argument records 1968
+steps 2449983 target, 2402763 source
+reached 1885 target instructions, 219 target branch edges, 53 direct helper roles
+controls 26 inverted target branches, 10 Rust changes detected
+wide 0x590da50 FDE 15921 vs rustc 12439 bytes twice, unequal, no byte claim
+same offsets before linking 904 after separate placement 798
+pairs 86 calls 300 operations 355 fills 94 events 1607 allocator operations 3477 argument records 1968
+steps 2449983 target, 2402763 source
+reached 1885 target instructions, 219 target branch edges, 53 direct helper roles
+controls 26 inverted target branches, 10 Rust changes detected
+both layouts agree, output SHA-256 dd0fabf250e8bab2374e57805261ab8fcffabdc76dbc2fc2e1268267730e7a16

@@ -1,0 +1,180 @@
+# RE-003 #3929 · Unwind records of registered functions, from offline builds
+
+- **Component**: whole-ELF data coverage (`.eh_frame`). Every window has the owner of its function's `.text` window
+- **Target**: Linux x86-64 `hl-node` #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+- **Question**: which `.eh_frame` records of registered functions, not yet covered by the
+  [unwind data windows](../RE-002-node115-unwind-data-windows/README.md) of #11364, do the builds of
+  [packet w1](../RE-003-node115-elf-data-core-dec24-w1/README.md) give?
+- **Toolchain**: rustc/cargo 1.95.0 (59807616e 2026-04-14), `--target x86_64-unknown-linux-gnu`; profile of each harness
+- **Static only**: the node is parsed. Harness crates are compiled, never linked or run.
+- **Claim status**: observation. No `.text` credit and no acceptance gate is requested.
+
+## Result
+
+2,087 FDEs in 1,562 windows, 165,696 bytes; 65,652 bytes belong to first-party functions.
+1,650 of the functions have an exception table.
+
+**23,296 of these bytes are computed link fields, not compiled content**; 142,400 are compiled. The windows have
+`relocations: null`, so the catalogue counts both as raw-equal, as it does for the #11364 windows (same `source_kind`).
+
+| Harness (index in w1) | FDEs | Bytes |
+|---|---:|---:|
+| `RE-010-alt-action-serializers/harness` (3) | 17 | 1,296 |
+| `RE-008-alt-token-info-decoders/harness` (5) | 103 | 7,248 |
+| `RE-001-node115-bytes-visit-seq-perpmeta/harness` (13) | 14 | 1,044 |
+| `RE-008-alt-state-type-decoders/harness/state` (17) | 1 | 80 |
+| `RE-001-node115-state-rmp-readers/harness` (20) | 13 | 980 |
+| `RE-010-alt-action-deserializers/harness` (22) | 1 | 320 |
+| `RE-008-alt-userdata-reader-p02/harness` (25) | 6 | 444 |
+| `RE-008-node115-p02-px-level-pairs/harness` (27) | 11 | 732 |
+| `RE-008-node115-container-instances/harness` (28) | 10 | 736 |
+| `RE-001-node115-l1map-hinted-rows/harness` (29) | 37 | 3,108 |
+| `RE-002-node115-contract-address-overlay-reader/harness` (30) | 1 | 84 |
+| `RE-001-i3928-heartbeat-jailing-config-decode/harness` (31) | 3 | 172 |
+| `RE-008-node115-serde-json-newtype-variant/harness` (35) | 2 | 184 |
+| `RE-015-node115-info-api-identity-batch-11/harness` (45) | 10 | 596 |
+| `RE-002-node115-serde-family-b/harness 16@second,content` (46) | 480 | 37,616 |
+| `RE-010-alt-action-serializers/harness 3@separate-unit,inline-maps` (47) | 51 | 8,824 |
+| `RE-002-node115-serde-family-b/harness 16@rmp,content` (48) | 70 | 5,528 |
+| `RE-010-alt-action-serializers/harness 7@inline-maps` (49) | 88 | 8,784 |
+| `RE-002-node115-elf-json-struct-readers -@second` (50) | 23 | 1,932 |
+| `RE-002-node115-deps-wave-alloy-serde 8@pack-slice,pack-read,json-str,json-slice,json-value,encode,wrapped` (51) | 24 | 1,680 |
+| `RE-002-node115-deps-wave-tasks 1@blocks` (52) | 48 | 2,852 |
+| `RE-010-alt-action-serializers/harness 4@inline-maps` (53) | 45 | 3,416 |
+| `RE-010-alt-trading-state-json-decoders/harness -@alt_trading_json_decode/second` (54) | 8 | 672 |
+| `RE-002-node115-serde-family-b/harness 16@json,content` (55) | 12 | 976 |
+| `RE-010-alt-action-serializers/harness 4@separate-unit` (56) | 21 | 1,488 |
+| `RE-010-i3919-exchange-state-readers/harness 10@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo` (57) | 91 | 7,524 |
+| `RE-010-i3919-exchange-state-readers/harness 16@no-default,rmp,json,book,exchange,fam_a_decode/sizes,second,walk-hi` (58) | 82 | 6,564 |
+| `RE-008-alt-state-type-decoders/harness/state -@json,vote-rows` (59) | 20 | 1,588 |
+| `RE-008-alt-state-type-decoders/harness/state -@full` (60) | 8 | 672 |
+| `RE-008-alt-state-type-decoders/harness/state -@json,io-drop-value` (61) | 7 | 616 |
+| `RE-002-node115-deps-wave-tasks 1@tokio=2` (62) | 141 | 10,476 |
+| `RE-010-i3919-exchange-state-readers/harness 3@no-default,rmp,book,exchange,fam_a_decode/sizes,walk-hi,plain` (63) | 70 | 5,476 |
+| `RE-001-node115-foundation-small-map-json-wave4 4@drop_by_reference` (64) | 37 | 2,812 |
+| `RE-002-node115-deps-wave-tasks 1@blocks,tokio=16` (65) | 34 | 3,032 |
+| `RE-010-node115-signature-tracker-json/harness -@second` (66) | 30 | 2,392 |
+| `RE-010-alt-action-deserializers/harness 4` (67) | 31 | 2,220 |
+| `RE-010-i3919-exchange-state-readers/harness 6@no-default,rmp,json,book,exchange,fam_a_decode/sizes,walk-lo,plain` (68) | 36 | 2,728 |
+| `RE-002-node115-vendored-p16-json-readers -@second` (69) | 9 | 692 |
+| `RE-010-alt-action-serializers/harness 6` (71) | 5 | 384 |
+| `RE-010-alt-action-deserializers/harness 5` (72) | 16 | 1,240 |
+| `RE-001-node115-foundation-p07-seqmap-rmp-readers/harness -@value-drops` (73) | 8 | 672 |
+| `RE-002-node115-alloc-p03-unit-splits 2` (74) | 10 | 820 |
+| `RE-002-node115-trading-state-encoders/harness 24` (75) | 32 | 2,596 |
+| `RE-002-node115-trading-state-encoders/harness 10` (76) | 24 | 1,880 |
+| `RE-002-node115-alloc-p03-next-layouts 16@kv` (77) | 14 | 1,176 |
+| `RE-002-node115-rayon-bridge-jobs 4` (78) | 12 | 1,032 |
+| `RE-001-i3926-str-u64-dedup-by/probe.rs 16` (79) | 31 | 1,596 |
+| `RE-001-node115-p08-small-drops/probe/main.rs 16` (81) | 8 | 556 |
+| `RE-001-node115-trailing-retracement-debug/i17price.rs 16` (82) | 25 | 1,464 |
+| `RE-009-node115-abci-round-outcome-map/probe/outcomes.rs 16` (83) | 10 | 972 |
+| `RE-002-i3929-rust-core-drop-layouts/drops.rs 16` (84) | 10 | 772 |
+| `RE-009-node115-abci-history-split-off/probe/round.rs 16` (86) | 5 | 520 |
+| `RE-001-node115-market-quantity-debug/qty.rs 16` (87) | 4 | 224 |
+| `RE-008-node115-staking-identity-batch-25/probe.rs 16` (88) | 6 | 284 |
+| `RE-008-i3928-l1map-option-vec-row-115/probe.rs 16` (90) | 10 | 580 |
+| `RE-001-node115-foundation-seqmap-debug-direct/probe.rs 16` (92) | 8 | 456 |
+| `RE-009-node115-abci-round-outcome-map/probe/rounds.rs 16` (93) | 7 | 616 |
+| `RE-002-node115-core-debug-partials/probe/main.rs 16` (95) | 1 | 68 |
+| `RE-008-staking-row208-3bcbc80/probe.rs 16` (97) | 6 | 312 |
+| `RE-008-i3928-l1map-dedup-by-115/probe.rs 16` (98) | 1 | 76 |
+| `RE-001-tier-clone-3921d90/lib.rs 16` (99) | 3 | 252 |
+| `RE-001-vector-drains-393bb00/state.rs 16` (100) | 4 | 304 |
+| `RE-008-node115-l1map-vote-dedup/probe.rs 16` (101) | 4 | 264 |
+| `RE-001-nested-clone-3924260/state.rs 16` (102) | 2 | 168 |
+| `RE-001-node115-foundation-vecdeque-insert-variants/harness/probe.rs 16` (103) | 4 | 256 |
+| `RE-001-node115-first-party-debug-wave1-census/main.rs 16` (104) | 5 | 348 |
+| `RE-010-i3919-perp-row-iter/option.rs 16` (105) | 2 | 192 |
+| `RE-009-node115-abci-outcome-map-insert/probe/first.rs 16` (106) | 2 | 180 |
+| `RE-008-i3928-try-process-collect-115/probe.rs 16` (108) | 3 | 228 |
+| `RE-010-i3912-user-outcome-match/outcome.rs 16` (109) | 2 | 320 |
+| `RE-010-node115-venue-name-handlers/main.rs 16` (110) | 3 | 252 |
+| `RE-007-node115-margin-comparison/probe.rs 16` (111) | 3 | 252 |
+| `RE-010-node115-pair-clone-handlers/main.rs 16` (112) | 3 | 252 |
+| `RE-010-node115-result-wrap-handlers/main.rs 16` (113) | 6 | 288 |
+| `RE-010-i3919-perp-map-unwind/probe.rs 16` (114) | 4 | 240 |
+| `RE-010-i3912-vecdeque-debug/main.rs 16` (115) | 4 | 288 |
+| `RE-009-node115-abci-outcome-map-conversions/probe/slots.rs 16` (116) | 2 | 208 |
+| `RE-010-node115-perp-notional-fold/probe.rs 16` (117) | 2 | 168 |
+| `RE-001-i3929-owned-map-row88/probe.rs 16` (118) | 2 | 200 |
+| `RE-001-foundation-range-2dbda10/probe.rs 16` (119) | 4 | 256 |
+| `RE-006-node115-orderbook-fde-rebuild/lib_jem.rs 16` (120) | 6 | 192 |
+| `RE-001-i3929-pair104-second72/probe.rs 1` (122) | 2 | 184 |
+| `RE-012-node115-alloc-p02-vec-drops/probe/main.rs 16` (123) | 3 | 156 |
+| `RE-001-i3929-row-stride-registers/probe.rs 16` (124) | 2 | 168 |
+| `RE-010-node115-gossip-bid-validate/main.rs 16` (125) | 3 | 240 |
+| `RE-001-i3906-cache-iterator24/probe.rs 16` (126) | 2 | 164 |
+| `RE-002-i11390-sort48-quicksort-drift/src/lib.rs 16` (127) | 3 | 236 |
+| `RE-010-i3919-cursor-payload/probe.rs 16` (128) | 3 | 180 |
+| `RE-008-i3928-staking-user-state-115/enc.rs 16` (129) | 3 | 228 |
+| `RE-001-i3929-vector-count-offsets/probe.rs 16` (130) | 2 | 160 |
+| `RE-010-i3919-perp-row-iter/probe.rs 16` (131) | 3 | 224 |
+| `RE-009-node115-abci-outcome-map-insert/probe/second.rs 16` (132) | 1 | 84 |
+| `RE-001-node115-vote-reset-2db0900/probe.rs 16` (133) | 2 | 136 |
+| `RE-001-node115-alloc-vecdeque-insert-offset-variants/harness/probe.rs 16` (134) | 1 | 64 |
+| `RE-001-i3929-pair-clone-precondition/probe.rs 16` (135) | 2 | 160 |
+| `RE-010-node115-l1map-row224-collect/probe.rs 16` (136) | 2 | 104 |
+| `RE-008-node115-l1map-from-iter-batch-26/probe.rs 16` (137) | 2 | 108 |
+| `RE-008-node115-block-msg-drop-2df91e0/source/main.rs 1` (138) | 1 | 152 |
+| `RE-010-node115-l1map-dedup-row104/probe.rs 16` (140) | 4 | 192 |
+| `RE-004-node115-i3908-pair-a/side.rs 16` (144) | 2 | 128 |
+| `RE-004-i3908-perp-quantity-fmt/probe.rs 16` (145) | 3 | 168 |
+| `RE-004-i3908-assets-token-info-serializers-wave1/token_info_serializers.rs 16` (146) | 3 | 168 |
+| `RE-001-node115-residual-map-debug/mapfmt.rs 1` (147) | 3 | 120 |
+| `RE-011-i3918-precompile-routing/provider.rs 16` (148) | 2 | 104 |
+| `RE-001-i3906-deque-fold-width/probe.rs 16` (149) | 2 | 156 |
+| `RE-001-node115-foundation-io-diagnostics/formatters.rs 16` (150) | 3 | 156 |
+| `RE-002-node115-rust-core-l1map-struct-drops/probe/main.rs 16` (151) | 1 | 108 |
+| `RE-001-ring-clones-38dd950/optional.rs 16` (152) | 2 | 152 |
+| `RE-001-i3906-erased-rows/probe.rs 16` (153) | 2 | 120 |
+| `RE-001-node115-result-debug-lists/i17res.rs 16` (155) | 2 | 136 |
+| `RE-008-node115-agy-consensus-b2/source/config_clone/main.rs 16` (156) | 1 | 84 |
+| `RE-008-i3926-action-wire-try-collect-l1map/probe.rs 16` (157) | 1 | 64 |
+| `RE-001-node115-snapshot-slice-2315b70/main.rs 16` (158) | 1 | 104 |
+
+A record that several harnesses give is counted once, for the first. [summary.json](summary.json) has the bytes per owner.
+
+## Method
+
+[frames.py](frames.py) reads the objects that w1's `rebuild.py` keeps after two equal clean builds with an empty
+`CARGO_HOME`; their digests must be those in w1's `builds.tsv`. No `Cargo.lock` has a `registry+` entry.
+
+A compiled function is bound to a registered window by its code only: same extent, equal bytes outside relocation
+fields (at least eight), only psABI relaxations, and every direct `E8`/`E9` field of the node reaching an FDE start, the
+PLT or the function itself. Its record is used if the whole unwind record equals the node's: range, frame program with
+padding, CIE, personality, and exception table with its type entries. Records that differ, also in padding only, are left out.
+
+The FDE keeps its compiled bytes. Three PC-relative fields, zero in the object, are computed for the place P of the field:
+
+| Field | Value | Address used |
+|---|---|---|
+| CIE pointer (+4) | P - C | the only node CIE with the content and personality of the compiled CIE |
+| pc_begin (+8) | S - P | start of the registered `.text` window |
+| LSDA pointer (+17) | L - P | exception table in the node's FDE |
+
+The FDE's own place and L are read from the node, so the LSDA pointer only repeats the node. It is used only if the
+compiled table equals the table at L.
+
+[elf-layout-data w3](../RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/README.md) registers the records of every harness in its
+default build. Records that it or another shard has are dropped here, so most of these come from builds with other features or
+codegen units.
+
+## Limits
+
+- Several functions can have the same code and record. The bytes are right for each, but the binding does not tell which
+  source instance the node had.
+- The order of the FDEs in `.eh_frame` is taken from the node, not predicted from a link.
+- Records of first-party storage and transport functions are left to the packets of those components.
+
+## Reproduce
+
+```sh
+p=research/work-items/RE-003-node115-elf-data-core-dec24-w2
+python3 -B $p/verify.py --self-test            # no compiler needed
+python3 -B $p/verify.py --self-test --rebuild  # builds every harness twice
+python3 -m unittest tests.test_elf_data_core_dec24_w2_115 -v
+```
+
+[offline.log](offline.log) has the output of `frames.py` and of `verify.py --self-test --built`, which compares every record
+with those results without compiling again.

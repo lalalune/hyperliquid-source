@@ -1,0 +1,59 @@
+{
+ "builds": {
+  "main-u2": {
+   "manifest": "harness/Cargo.toml",
+   "units": 2
+  }
+ },
+ "auto_readme": {
+  "title": "Spot deploy actions are refused for tokens with a class: the three copies of the token class check",
+  "issues": "#3908 #3929",
+  "notes": "**What the function does.** `fn(out, state: &State, action: &SpotDeployAction) -> Result<(), L1Error>`. The spot deploy handlers 0x2948700, 0x5439240 and\n0x5439d70 each call their own copy (0x2c57b00, 0x55cd180, 0x55cd510) after the owner check (0x2c58950 in the first handler). It collects the tokens\nthat the action names and refuses the action when one of them has a nonzero class.\n\nThe action is the enum of sixteen variants of RE-004-node115-spot-deployer-check, whose tag lies in the capacity niche of variant 8:\n\n1. 0, 1 and 10 name no token here: success.\n2. 4 names two tokens at +8 and +0x10. They are collected through 0x2358cb0 (0x5b71b80 for the other two copies), which stops at the first number past\n   the token rows with error 0xfa.\n3. 5 names a pair at +0x48: error 0x154 from 0xccccccccccccccc (`usize::MAX / 20`) up, error 0x66 above 9,999 or past the pairs (rows of 0x20 bytes,\n   pointer at state +0x98, length at +0xa0), both with the number. Both tokens of the pair are taken (0x22b3000, 0x5aca420). The owner check looks at the first only.\n4. All others name one token at +8, +0x20, +0x50 or +0x60; at or past the token count (state +0xb8) it is error 0xfa.\n5. For every token 0x3c07600 is called on state +0xd8. A nonzero result gives error 0x191 with the text \"action not allowed for outcome deploy\" (0x25 bytes).\n\n**Observed**: offsets, sizes, constants, error numbers, the text, call targets. **Inferred**: all type and field names. That a nonzero class marks a\ntoken of an outcome market follows only from the error text.\n\n**What the source shape shows.** The loop consumes the vector (`for token in tokens`). With a loop over a reference the vector stays in memory and the\ntwo exits share one release. In the token arm the number is read after the allocation, so the arm binds the field by reference; the owner check\nbinds it by value. The closure of the pair collector captures the state, not the metadata inside it. The error type has 16-byte alignment (a 128-bit field): with\n8-byte alignment the frame offsets move by 8 and the copy of the error uses unaligned moves.\n\n**Build devices**: `#[inline(never)]` on the check and on a second user of the two collectors (`other_pairs`), a crate `classes` with a stand-in for 0x3c07600\n(its body is not a model of the node's function), stand-in types with the observed offsets. The body is equal at 2, 4 and 16 codegen units; at 1 unit it is not.\nOne compiled function stands for the three node copies: they differ only in relocation fields."
+ },
+ "bindings": {
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_ZN7classes7Classes8class_of17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x3c07600",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2c57b00",
+   "build": "main-u2",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_30node115_spot_token_class_check6deploy5check(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Spot deploy token class check, copy called by the handler 0x2948700: every token that the action names must have class 0 (0x2c57b00)",
+   "bindings": {
+    "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecjEINtB4_18SpecFromIterNestedjINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtNtB1F_5slice4iter4IterjEEE9from_iterCs[0-9A-Za-z]+_30node115_spot_token_class_check(\\.llvm\\.\\d+)?$": "0x22b3000",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecjEINtB2_12SpecFromIterjINtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtB1k_3map3MapINtNtNtB1o_5slice4iter4IterjENCNvNtCs[0-9A-Za-z]+_30node115_spot_token_class_check6deploy5check0EINtNtB1o_6result6ResultNtNtB1o_7convert10InfallibleNtNtB2Z_3err7L1ErrorEEE9from_iterB2Z_(\\.llvm\\.\\d+)?$": "0x2358cb0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtB4_7convert10InfallibleNtNtCs[0-9A-Za-z]+_30node115_spot_token_class_check3err7L1ErrorEEB1x_(\\.llvm\\.\\d+)?$": "0x277e390"
+   }
+  },
+  {
+   "address": "0x55cd180",
+   "build": "main-u2",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_30node115_spot_token_class_check6deploy5check(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Spot deploy token class check, copy called by the handler 0x5439240: every token that the action names must have class 0 (0x55cd180)",
+   "bindings": {
+    "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecjEINtB4_18SpecFromIterNestedjINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtNtB1F_5slice4iter4IterjEEE9from_iterCs[0-9A-Za-z]+_30node115_spot_token_class_check(\\.llvm\\.\\d+)?$": "0x5aca420",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecjEINtB2_12SpecFromIterjINtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtB1k_3map3MapINtNtNtB1o_5slice4iter4IterjENCNvNtCs[0-9A-Za-z]+_30node115_spot_token_class_check6deploy5check0EINtNtB1o_6result6ResultNtNtB1o_7convert10InfallibleNtNtB2Z_3err7L1ErrorEEE9from_iterB2Z_(\\.llvm\\.\\d+)?$": "0x5b71b80",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtB4_7convert10InfallibleNtNtCs[0-9A-Za-z]+_30node115_spot_token_class_check3err7L1ErrorEEB1x_(\\.llvm\\.\\d+)?$": "0x50f0280"
+   }
+  },
+  {
+   "address": "0x55cd510",
+   "build": "main-u2",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_30node115_spot_token_class_check6deploy5check(\\.llvm\\.\\d+)?$",
+   "component": "assets",
+   "label": "Spot deploy token class check, copy called by the handler 0x5439d70: every token that the action names must have class 0 (0x55cd510)",
+   "bindings": {
+    "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc3vec21spec_from_iter_nestedINtB6_3VecjEINtB4_18SpecFromIterNestedjINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters6copied6CopiedINtNtNtB1F_5slice4iter4IterjEEE9from_iterCs[0-9A-Za-z]+_30node115_spot_token_class_check(\\.llvm\\.\\d+)?$": "0x5aca420",
+    "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecjEINtB2_12SpecFromIterjINtNtNtCs[0-9A-Za-z]+_4core4iter8adapters12GenericShuntINtNtB1k_3map3MapINtNtNtB1o_5slice4iter4IterjENCNvNtCs[0-9A-Za-z]+_30node115_spot_token_class_check6deploy5check0EINtNtB1o_6result6ResultNtNtB1o_7convert10InfallibleNtNtB2Z_3err7L1ErrorEEE9from_iterB2Z_(\\.llvm\\.\\d+)?$": "0x5b71b80",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultNtNtB4_7convert10InfallibleNtNtCs[0-9A-Za-z]+_30node115_spot_token_class_check3err7L1ErrorEEB1x_(\\.llvm\\.\\d+)?$": "0x50f0280"
+   }
+  }
+ ]
+}

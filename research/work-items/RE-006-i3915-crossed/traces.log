@@ -1,0 +1,73 @@
+RE-006-i3915-crossed a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+parent 0x58e74c0+5288 driver 0x5b5bde0 closure 0x5943850+1772
+parent 0x58e8970+5288 driver 0x5b5bc90 closure 0x5943160+1772
+parent 0x23d4790+12076 driver 0x29f9b70 closure 0x24261d0+2012
+parent 0x23d76c0+12076 driver 0x29fa7c0 closure 0x24269b0+2012
+empty best=0/0 return
+plain best=49999/0 index=100/0 #100 +500 @100 +500 ~100 return
+owner-absent best=49999/0 index=100/0 o1:202 user o1:300 user o1:201 user o1:202 user #100 +500 @100 +500 ~100 return
+owner-empty best=49999/0 index=100/0 o1:202 user trigger o1:300 user trigger o1:201 user trigger o1:202 user trigger #100 +500 @100 +500 ~100 return
+singleton best=49999/0 index=100/0 o1:100 o1:201 user trigger o1:100 o1:301 user trigger o1:200 user trigger o1:999 user trigger t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger #100 +500 @100 +500 ~100 return
+slot-oob best=49999/0 index=100/1 t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger #100 +500 @100 +500 ~100 return
+tombstone best=49999/0 index=100/0 t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger return
+no-index best=49999/0 t1:100 user trigger t1:200 user trigger t1:301 user trigger t1:201 user trigger #100 +500 @100 +500 ~100 return
+triggers-only best=0/0 t1:202 user trigger t1:100 user trigger t1:100 user trigger t1:200 user trigger t1:202 user trigger t1:100 user trigger t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 user trigger t2:301 user trigger t2:200 user trigger return
+mixed-0 best=49999/0 index=100/0 o1:100 o1:201 user trigger o1:100 o1:301 user trigger o1:200 user trigger o1:999 user trigger t1:202 user trigger t1:100 t1:100 t1:200 user trigger t1:202 user trigger t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 t2:301 user trigger t2:200 user trigger #100 +500 @100 +500 ~100 return
+mixed-1 best=49999/0 index=100/0 o1:100 o1:201 user trigger o1:100 o1:301 user trigger o1:200 user trigger o1:999 user trigger t1:202 user trigger t1:100 t1:100 t1:200 user trigger t1:202 user trigger t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 t2:301 user trigger t2:200 user trigger #100 +500 @100 +500 ~100 return
+mixed-2 best=49999/0 index=100/0 o1:100 o1:201 user trigger o1:100 o1:301 user trigger o1:200 user trigger o1:999 user trigger t1:202 user trigger t1:100 t1:100 t1:200 user trigger t1:202 user trigger t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 t2:301 user trigger t2:200 user trigger #100 +500 @100 +500 ~100 return
+mixed-3 best=49999/0 index=100/0 o1:100 o1:201 user trigger o1:100 o1:301 user trigger o1:200 user trigger o1:999 user trigger t1:202 user trigger t1:100 t1:100 t1:200 user trigger t1:202 user trigger t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 t2:301 user trigger t2:200 user trigger #100 +500 @100 +500 ~100 return
+locked best=49999/49999 cross
+disabled return
+inverted best=49999/49998 cross
+zero-ask best=49999/0 index=100/0 index=101/1 #100 +500 #101 +1100 @100 +500 @101 +600 ~100 ~101 return
+zero-bid best=0/50000 index=100/0 index=101/1 #100 +500 #101 +1100 @100 +500 @101 +600 ~100 ~101 return
+mixed-index best=49999/50000 index=100/0 o1:100 o1:201 user trigger o1:100 o1:301 user trigger o1:200 user trigger o1:999 user trigger index=101/1 o2:101 o2:301 user trigger o2:100 o2:200 user trigger o2:301 user trigger t1:202 user trigger t1:100 t1:100 t1:200 user trigger t1:202 user trigger t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 t2:301 user trigger t2:200 user trigger #100 +500 #101 +1100 @100 +500 @101 +600 ~100 ~101 return
+remapped best=49999/50000 index=100/0 o1:100 o1:201 user trigger o1:100 o1:301 user trigger o1:200 user trigger o1:999 user trigger index=101/0 o1:100 o1:201 user trigger o1:100 o1:301 user trigger o1:200 user trigger o1:999 user trigger t1:202 user trigger t1:100 t1:100 t1:200 user trigger t1:202 user trigger t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 t2:301 user trigger t2:200 user trigger #100 +500 #101 +1100 @100 +500 @101 +600 ~100 ~101 return
+wrong-owner best=49999/0 index=100/0 o1:100 o1:201 user o1:100 o1:301 user o1:200 user o1:999 user t2:100 t2:301 user trigger t2:200 user trigger #100 +500 @100 +500 ~100 return
+ties best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 index=104/4 index=105/5 index=106/6 index=107/7 #100 +500 #101 +1100 #102 +1800 #103 +2600 #104 +3500 #105 +4500 #106 +5600 #107 +6800 @100 +500 @102 +1200 @104 +2100 @106 +1100 @101 +600 @103 +1400 @105 +2400 @107 +1200 ~100 ~102 ~104 ~106 ~101 ~103 ~105 ~107 return
+negative-bid best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 #100 +500 #101 +1100 #102 +1800 #103 +2600 @100 +500 @102 negative
+negative-ask best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 #100 +500 #101 +1100 #102 +1800 #103 +2600 @100 +500 @102 +1200 @101 +600 @103 negative
+signed-max best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 #100 +500 #101 +1100 #102 +1800 #103 +2600 @100 +500 @102 +1200 @101 +600 @103 +1400 ~100 ~102 ~101 ~103 return
+exact-max best=49999/50000 index=100/0 index=101/1 #100 +18446744073709551015 #101 +18446744073709551615 @100 +18446744073709551015 @101 +600 ~100 ~101 return
+sum-only best=49999/50000 index=100/0 index=101/1 #100 +18446744073709551016 #101 slab-overflow +18446744073709551615 @100 +18446744073709551016 @101 +600 ~100 ~101 return
+bid-overflow best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 index=104/4 index=105/5 #100 +18446744073709551615 #101 slab-overflow +18446744073709551615 #102 slab-overflow +18446744073709551615 #103 slab-overflow +18446744073709551615 #104 slab-overflow +18446744073709551615 #105 slab-overflow +18446744073709551615 @100 +18446744073709551615 @102 level-overflow +18446744073709551615 @104 level-overflow +18446744073709551615 @101 +600 @103 +1400 @105 +2400 ~100 ~102 ~104 ~101 ~103 ~105 return
+ask-overflow best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 index=104/4 index=105/5 #100 +500 #101 +18446744073709551316 #102 slab-overflow +18446744073709551615 #103 slab-overflow +18446744073709551615 #104 slab-overflow +18446744073709551615 #105 slab-overflow +18446744073709551615 @100 +500 @102 +1200 @104 +2100 @101 +18446744073709550816 @103 level-overflow +18446744073709551615 @105 level-overflow +18446744073709551615 ~100 ~102 ~104 ~101 ~103 ~105 return
+invalid-next best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 index=104/4 index=105/5 #100 +500 #101 +1100 #102 +1800 #103 +2600 #104 +3500 #105 +4500 @100 +500 @101 +600 @103 +1400 @105 +2400 ~100 ~101 ~103 ~105 return
+invalid-level-head best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 index=104/4 index=105/5 #100 +500 #101 +1100 #102 +1800 #103 +2600 #104 +3500 #105 +4500 @100 +500 @102 +1200 @104 +2100 ~100 ~102 ~104 ~101 cursor-negative
+late-cursor best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 index=104/4 index=105/5 #100 +500 #101 +1100 #102 +1800 #103 +2600 #104 +3500 #105 +4500 @100 +500 @102 +1200 @104 +2100 @101 +600 @103 +1400 @105 +2400 ~104 ~101 ~103 ~105 return
+cursor-only best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 index=104/4 index=105/5 #100 +500 #101 +1100 #102 +1800 #103 +2600 #104 +3500 #105 +4500 @100 +500 @101 +600 @103 +1400 @105 +2400 ~104 cursor-negative
+vacant-next best=49999/50000 index=100/0 index=101/1 index=102/2 index=103/3 index=104/4 index=105/5 #100 +500 #101 +1100 #103 +1900 #104 +2800 #105 +3800 @100 +500 @101 +600 @103 +1400 @105 +2400 ~100 ~101 ~103 ~105 return
+duplicate-child best=49999/50000 index=100/0 o1:200 user trigger o1:200 user trigger o1:100 o1:200 user trigger index=101/1 t1:202 user trigger t1:100 t1:100 t1:200 user trigger t1:202 user trigger #100 +500 #101 +1100 @100 +500 @101 +600 ~100 ~101 return
+zero-in-vector best=49999/0 index=100/0 o1:0 user trigger o1:18446744073709551615 user trigger t1:0 user trigger #100 +500 @100 +500 ~100 return
+opposite-owner best=49999/50000 index=100/0 o1:101 o1:201 user trigger o1:100 o1:101 index=101/1 o2:101 o2:100 o2:100 t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger #100 +500 #101 +1100 @100 +500 @101 +600 ~100 ~101 return
+unindexed-owner best=49999/50000 t1:202 user trigger t1:100 user trigger t1:100 user trigger t1:200 user trigger t1:202 user trigger t1:100 user trigger t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 user trigger t2:301 user trigger t2:200 user trigger #100 +500 #101 +1100 @100 +500 @101 +600 ~100 ~101 return
+mixed-many best=49999/50000 index=100/0 o1:100 o1:201 user trigger o1:100 o1:301 user trigger o1:200 user trigger o1:999 user trigger index=101/1 index=102/2 index=103/3 index=104/4 index=105/5 index=106/6 index=107/7 t1:202 user trigger t1:100 t1:100 t1:200 user trigger t1:202 user trigger t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 t2:301 user trigger t2:200 user trigger #100 +500 #101 +1100 #102 +1800 #103 +2600 #104 +3500 #105 +4500 #106 +5600 #107 +6800 @100 +500 @102 +1200 @104 +2100 @106 +1100 @101 +600 @103 +1400 @105 +2400 @107 +1200 ~100 ~102 ~104 ~106 ~101 ~103 ~105 ~107 return
+all-links best=49999/50000 index=100/0 o1:202 user trigger o1:201 user trigger o1:203 user trigger o1:100 index=101/1 t1:202 user trigger t1:100 t1:100 t1:200 user trigger t1:202 user trigger t1:100 t1:200 user trigger t1:301 user trigger t1:201 user trigger t2:100 t2:301 user trigger t2:200 user trigger #100 +500 #101 +1100 @100 +500 @101 +600 ~100 ~101 return
+40 traces x 4 target invocations agree with Rust
+{'level entries': 112, 'driver calls': 148, 'closure calls': 400} link observation sites 36
+inner ring probes verified 456
+rejected 0x58e74c0 0x59438b4 85->84 event 2 o1:202 -> o1:201
+rejected 0x58e74c0 0x58e78b4 85->84 event 13 t1:202 -> t1:100
+rejected 0x58e74c0 0x58e7feb 74->75 event 41 #100 -> @100
+rejected 0x58e74c0 0x58e823e 88->89 event 46 +500 -> negative
+rejected 0x58e74c0 0x518f7c8 78->79 event 50 ~101 -> cursor-negative
+rejected 0x58e74c0 0x58e7527 84->85 event 1 index=100/0 -> cross
+rejected 0x58e8970 0x59431c4 85->84 event 2 o1:202 -> o1:201
+rejected 0x58e8970 0x58e8d64 85->84 event 13 t1:202 -> t1:100
+rejected 0x58e8970 0x58e949b 74->75 event 41 #100 -> @100
+rejected 0x58e8970 0x58e96ee 88->89 event 46 +500 -> negative
+rejected 0x58e8970 0x518f7c8 78->79 event 50 ~101 -> cursor-negative
+rejected 0x58e8970 0x58e89d7 84->85 event 1 index=100/0 -> cross
+rejected 0x23d4790 0x2426235 85->84 event 2 o1:202 -> o1:201
+rejected 0x23d4790 0x23d503d 85->84 event 13 t1:202 -> t1:100
+rejected 0x23d4790 0x23d5abb 74->75 event 41 #100 -> @100
+rejected 0x23d4790 0x23d5e2d 88->89 event 46 +500 -> negative
+rejected 0x23d4790 0x23d6b5d 88->89 event 50 ~101 -> cursor-negative
+rejected 0x23d4790 0x23d4800 84->85 event 1 index=100/0 -> cross
+rejected 0x23d76c0 0x2426a15 85->84 event 2 o1:202 -> o1:201
+rejected 0x23d76c0 0x23d7f6d 85->84 event 13 t1:202 -> t1:100
+rejected 0x23d76c0 0x23d89eb 74->75 event 41 #100 -> @100
+rejected 0x23d76c0 0x23d8d5d 88->89 event 46 +500 -> negative
+rejected 0x23d76c0 0x23d9a8d 88->89 event 50 ~101 -> cursor-negative
+rejected 0x23d76c0 0x23d7730 84->85 event 1 index=100/0 -> cross
+24 private condition flips rejected and restored

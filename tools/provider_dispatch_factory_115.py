@@ -210,9 +210,9 @@ class Holder:
     """The holder whose cipher shared_ptr lives at +0x20/+0x28."""
 
     def __init__(self, cipher=None):
-        if cipher is not None and type(cipher) is not SharedPtr:
+        if not _is_null_pointer(cipher) and type(cipher) is not SharedPtr:
             raise ValueError("cipher must be an exact SharedPtr")
-        self.cipher = cipher if cipher is not None else SharedPtr()
+        self.cipher = SharedPtr() if _is_null_pointer(cipher) else cipher
 
     def store_cipher(self, new):
         # Exact holder/cipher shapes, validated before the swap:
@@ -254,7 +254,8 @@ def dispatch(name, block_size, holder):
         raise ValueError("name must be an exact string")
     block_size = _qword(block_size, "block_size")
     # 0x5ffac83: call strcmp@plt against "ROT13" stops at the first NUL byte.
-    if name.split("\x00", 1)[0] == "ROT13":
+    cstr = name.split("\x00", 1)[0]
+    if cstr == "ROT13":
         cipher = ROT13BlockCipher(block_size)
         cipher.register_group(GROUP_NAME, MAP_BLOCK)
         control = ControlBlock(use_count=1, weak_count=1)
@@ -262,7 +263,9 @@ def dispatch(name, block_size, holder):
         wrapped = SharedPtr(cipher, control)
         holder.store_cipher(wrapped)
         return (Status(K_OK), ("rot13", cipher, control))
-    return (Status(K_OK), ("delegate", name, block_size))
+    # 0x5ffad7c: call 0x5ff0300 copies the name through strlen@plt, so the
+    # dispatcher receives only the bytes before the first NUL.
+    return (Status(K_OK), ("delegate", cstr, block_size))
 
 
 class ConfigOptions:

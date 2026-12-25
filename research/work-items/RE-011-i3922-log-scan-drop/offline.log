@@ -1,0 +1,15 @@
+    Finished `release` profile [optimized] target(s) in 0.50s
+
+running 2 tests
+test tests::cancelling_archive_read_releases_owned_permit_only_if_taken ... ok
+test tests::initial_and_waiting_for_permit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Two independent compilations agree. Probe tests and unwind comparison passed.
+RE-011-i3922-log-scan-drop node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+0x29e8830 0x29e8b71 bytes 833 raw equal 747 non-relocation equal 737 relocations 24
+LSDA rows 15 bytes 97 unique match among 28 equal-length FDEs
+source 3a8ffab6212056c82259aaf9b17ebd11360306e50aec142f5a998310fdec06b8 placed 1bdbc580e780815f094488107bc045ae5313d3e82c821547ae6dab40d55a091b
+Rejected 128-byte bloom at offsets [200, 265, 682]
+Rejected short extent, wrong opcode, missing field and redirected call.

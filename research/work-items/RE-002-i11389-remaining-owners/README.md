@@ -65,9 +65,27 @@ the others are on other lists. The lead-list rows identified this way: 0xf1 CALL
 0x2993ff0/0x2993bd0, 0x40 BLOCKHASH 0x2995350, 0x0a EXP 0x546a690 (third table). Which host type each table uses is not
 recovered here.
 
+**Users of each table (hosts.py, hosts.tsv).** Observation: each table is loaded by exactly one RIP-relative lea.
+
+| Table | Loaded in | Direct callers of that function | SLOAD handler calls (GOT slot -> target) |
+| --- | --- | --- | --- |
+| 0x6441210 | 0x2962aa0 (19,117 B, revm lead) | 0x2a05ac0, 0x2a07040, 0x2a098b0 | 0x64e6d90 -> 0x4e33680 |
+| 0x6441f00 | 0x29a1290 (19,770 B, revm lead) | 0x29a9e60, 0x29aa110 | 0x64e6d98 -> 0x433bcf0 |
+| 0x649eea0 | 0x4f00f10 (991 B) | 0x547e630 | 0x64e6d98 -> 0x433bcf0 |
+
+So the revm leads 0x2962aa0 and 0x29a1290 are interpreter run loops with the instruction table inlined, one per table.
+Tables 2 and 3 reach the same SLOAD journal function (0x433bcf0), so they share a context and database type and differ in the
+interpreter instantiation (no handler in common). Table 1 reaches another one (0x4e33680). Inference from the callee trees in
+offline.log: 0x4e33680 first probes a foldhash/hashbrown map (a cache layer) before the database path through 0x3d48970, and
+0x433bcf0 goes to the database path directly (RocksDB reads, rmp-serde decoding, base64). Wrong owners in owners.tsv.gz (leads,
+no window): 0x2a07040 and 0x2a098b0 are labelled sysroot:alloc from one alloc Location, but they call the table-1 run loop and
+reference revm-bytecode's eip7702.rs message `Eip7702 is not 23 bytes long`, so they hold inlined revm code. The part lists put
+them next to evm-rpc handlers (evm_rpc.rs:454), which makes table 1 the RPC-side EVM. That last step is a lead, not proof.
+
 ## Reproduce
 
     python3 -B owners.py --check
     python3 -B review_registered.py   (registry-dependent; output at f100f1d419 is in offline.log)
     python3 -B optables.py --check
+    python3 -B hosts.py --check
     sha256sum -c MANIFEST.sha256

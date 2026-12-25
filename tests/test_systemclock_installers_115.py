@@ -265,6 +265,36 @@ emu4 = EmulatedClock.ctor_c1(wrapped2, 0, fake_slot24)
 code, value = emu4.get_current_time(0)
 eq((code, value), (0, 1000), "unfrozen recurses to the wrapped clock")
 
+# The ctor stores only the low mode byte, twice (0x60293ee..0x602940f),
+# and slot-24 tests that byte (0x6025ee9 movzbl / 0x6025eed test %al,%al).
+emu5 = EmulatedClock.ctor_c1(wrapped2, 0x100, fake_slot24)
+eq((emu5.mode, emu5.mode_dup), (0, 0), "mode 0x100 stores byte 0")
+eq(emu5.get_current_time(0), (0, 1000), "mode 0x100 is not frozen")
+emu6 = EmulatedClock.ctor_c1(wrapped2, 0x1FF, fake_slot24)
+eq((emu6.mode, emu6.mode_dup), (0xFF, 0xFF), "mode 0x1ff stores 0xff")
+eq(emu6.get_current_time(0), (0, 0x4FB647D0), "mode 0x1ff is frozen")
+emu5.mode = 0x100
+eq(emu5.get_current_time(0), (0, 1000), "slot-24 reads one flag byte")
+
+# 0x6025fae add %rdx,(%r12) is a 64-bit add on both paths, and
+# 0x6025f9c/0x6025fa0 multiply +0x40 as a signed qword.
+emu6.seeded = 2 ** 63 - 1
+emu6.offset40 = 2000000
+eq(emu6.get_current_time(0), (0, -2 ** 63 + 1), "frozen sum wraps")
+
+
+class MaxWrapped:
+    def get_current_time(self, value_out):
+        return (0, 2 ** 63 - 1)
+
+
+emu7 = EmulatedClock.ctor_c1(
+    SharedPtr(MaxWrapped(), ControlBlock(use=1, weak=1)), 0, fake_slot24)
+emu7.offset40 = 2000000
+eq(emu7.get_current_time(0), (0, -2 ** 63 + 1), "unfrozen sum wraps")
+eq(scaled_add(2 ** 64 - 2000000), scaled_add(-2000000),
+   "+0x40 is a signed qword")
+
 # --- thunk manager ------------------------------------------------------------
 
 fn = ThunkFunction(0x5FCC5D0, 0x5FCD5B0)
@@ -410,5 +440,23 @@ for bad_op in (True, 2.0, "2", 99, -1, None):
     else:
         raise AssertionError("manager_dispatch accepted op %r" % (bad_op,))
 eq(dest_bad.storage, 0, "refused manager op stores nothing")
+
+# Zero pointer qwords (0 and 1<<64) match 64-bit test %reg,%reg null guards.
+for _np in (0, 1 << 64):
+    _sp = SharedPtr("clk", _np)
+    check(_sp.copy().control == _np, "SharedPtr.copy skips zero qword control")
+    eq(_sp.release(), [], "SharedPtr.release skips zero qword control")
+    _w = Wrapper.ctor_c1(_np)
+    check(_w.wrapped is None, "Wrapper.ctor_c1 treats zero qword wrapped as null")
+    _w.wrapped = _np
+    _w.dtor_d2()
+    _e = EmulatedClock.ctor_c1(_np, 0, lambda v: (0, 0))
+    check(_e.wrapped is None, "EmulatedClock.ctor_c1 treats zero qword wrapped as null")
+    _e.wrapped = _np
+    eq(_e.get_current_time(99), (0, 99), "EmulatedClock.get_current_time skips zero qword wrapped")
+    _rn = RegistryNode(_np, _np)
+    eq(_rn.dtor_d2(), [], "RegistryNode.dtor_d2 skips zero qword function/entry (0x5fcc731)")
+    _cell = [_np]
+    eq(invoker_swap(_cell, _w), _np, "invoker_swap skips dtor_d0 on zero qword old clock")
 
 print("ALL CHECKS PASSED (%d checks)" % CHECKS)

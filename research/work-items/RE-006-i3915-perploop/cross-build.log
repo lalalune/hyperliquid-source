@@ -1,0 +1,238 @@
+Original build without rust-src
+
+Compiler before remapping
+Sweep ELF SHA-256 70fdf1feab83bde67cbb4c3c27b58753d409dcd87b7e597ca15fc7badba3130c
+.text 4025 d4d6e08e0460270ec00228a7f6f243e086bdb9d38795721b25a96d69406f58b6
+.rodata 96 506045adf9f6d305ac4eec3071eaaac41b9e6a0b3ba6e5d186169022e6b5e286
+Panic file /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs
+.eh_frame 636 a72114cc0af8e29e660acc5216b50c3d1058be8b2905d87736729f1315c3709d
+.gcc_except_table 120 1ca7db37ffdbafd2d2fc3d56a6d0be2110f9f3f7b9f6ee6bf42c7ab7c1bcc313
+.data.rel.ro 56 9b6c4ee3d587c10c39d122751406ad4d1ccdf6a556811e76d2ab5e36fc2365f2
+.strtab 1386 11447e6ba29dcfd76cbe0f14dea0dc15e5189efb643ed93acf30d019e2e2a0c1
+drops.bin 1275 f56cbdee4fa191e16422751b29e2b0c77b9292ded38e58e7cbf252bf04bb7a16 frozen bytes equal True
+drops.json 49987 1e017756a285893dda66d5cad04f8336d662437de627734327cf87b5e36438ca frozen bytes equal True
+dying_next symbol example _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h97203c25efc131c5E.llvm.827021097659898741
+
+Original build with rust-src
+
+Compiler before remapping
+Sweep ELF SHA-256 022beeeb8b7b9f64ef347c159d6aa6afbcf39e6a93687baf2ada087de84b4d9a
+.text 4025 d4d6e08e0460270ec00228a7f6f243e086bdb9d38795721b25a96d69406f58b6
+.rodata 130 8c3d573b51b0ee65c6811837556fcb7ded94b99b8d4b6275b65085a5491761cf
+Panic file /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/navigate.rs
+.eh_frame 636 36587c2528d205470580d8605ede70cbabfb6937916b00fcc07c5aff24a2b9d4
+.gcc_except_table 120 1ca7db37ffdbafd2d2fc3d56a6d0be2110f9f3f7b9f6ee6bf42c7ab7c1bcc313
+.data.rel.ro 56 f4825ef58402cdd542e8c8fe90615c93ec2f0aa7e67020044755ab4e6bd1733b
+.strtab 1396 916713c84afd3550d1711b16eaf19be225e5c99c21d3745689da26b0884ab6f8
+drops.bin 1275 f56cbdee4fa191e16422751b29e2b0c77b9292ded38e58e7cbf252bf04bb7a16 frozen bytes equal True
+drops.json 50021 d4deab27af4cbfc38d6f140b163cdfda905e760b617f4ff086f4c74729d2dff6 frozen bytes equal False
+dying_next symbol example _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h97203c25efc131c5E.llvm.10708420031039720341
+
+Comparison of drops.json before the fix
+
+Differing JSON leaves 18
+/bodies/0x5949730/build/defined/0x8200000 LLVM suffix
+/bodies/0x5949730/build/defined/0x82003b0 LLVM suffix
+/bodies/0x5949730/build/linked linked Sweep probe SHA-256
+/bodies/0x5949730/build/rela/0/3 LLVM suffix
+/bodies/0x5949730/build/rela/1/3 LLVM suffix
+/bodies/0x5949730/build/rela/8/3 LLVM suffix
+/bodies/0x5949730/build/rela/10/3 LLVM suffix
+/bodies/0x5949730/comparison/nested/0x51dc470/relocations/4/3 LLVM suffix
+/bodies/0x5949730/comparison/nested/0x51dc470/relocations/6/3 LLVM suffix
+/bodies/0x5949730/comparison/nested/0x51dcf80/relocations/4/3 LLVM suffix
+/bodies/0x5949730/comparison/nested/0x51dcf80/relocations/6/3 LLVM suffix
+/bodies/0x5949730/comparison/nested/0x5242510/relocations/0/3 LLVM suffix
+/bodies/0x5949730/comparison/nested/0x5948b60/relocations/2/3 LLVM suffix
+/bodies/0x5949730/comparison/nested/0x5948b60/relocations/4/3 LLVM suffix
+/bodies/0x5949730/comparison/relocations/0/3 LLVM suffix
+/bodies/0x5949730/comparison/relocations/1/3 LLVM suffix
+/bodies/0x5949730/comparison/relocations/8/3 LLVM suffix
+/bodies/0x5949730/comparison/relocations/10/3 LLVM suffix
+
+Isolated replay in rust-src-absent
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ed9741888de08119cdf2b6b2f723b78c68123e407b2943c0ae7f0445ac7f64a4  research/work-items/RE-006-i3915-perploop/engine.rs
+5e771a7142ce9b61f97fbb0bad40de63e683123ff69c67764be97782144409fd  research/work-items/RE-006-i3915-perploop/drop.rs
+f49a33e8f621b338e76061a2b7fe91233e861e6c1836716b5dd8f44c772b8ff0  research/work-items/RE-006-i3915-perploop/drops.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.33
+rust-src absent
+
+running 2 tests
+test tests::quote_arms ... ok
+test tests::sweep_arms ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -Bu research/work-items/RE-006-i3915-perploop/drops.py
+0x5948250 195 vs 195 bytes 35 cases 47 frees 2 capacity controls placed 10 placement controls
+0x5949730 1080 vs 1080 bytes 16 cases 924 frees 2 capacity controls placed 26 placement controls
+   0x51dc470 938 scratch-mismatch 0 placement controls 795 unresolved bytes
+   0x51dcf80 938 scratch-mismatch 0 placement controls 799 unresolved bytes
+   0x5242510 139 placed 5 placement controls 0 unresolved bytes
+   0x5948b60 504 placed 10 placement controls 0 unresolved bytes
+   0x59480c0 194 placed 10 placement controls 0 unresolved bytes
+   0x5b118c0 185 placed 8 placement controls 0 unresolved bytes
+python3 -Bu research/work-items/RE-006-i3915-perploop/flow.py
+layout 0 both bodies, unmodified and poisoned, 3 fills each
+layout 1 both bodies, unmodified and poisoned, 3 fills each
+python3 -Bu research/work-items/RE-006-i3915-perploop/compare.py
+build 0 13193 331e635e0755304c54c95c493b8a3298c3f341b200263d45eee60ebd211c5e7a extent-mismatch
+control 0 release_order builder_clone memory_ops []
+control 0 tick_price overflow vectors ['0x58fcdce']
+control 0 priority phase_flags vectors ['0x58fcdce']
+control 0 retry retry3 direct []
+control 0 retry no_retry3 direct []
+control 0 saturate saturate vectors []
+control 0 prior_close ioc_prior_900 direct []
+control 0 prior_links reserve_0 direct []
+control 0 prior_links reserve_820000 direct []
+control 0 reduce_cancel stale_0 vectors ['0x58fcdce']
+control 0 self_cancel self_trade vectors ['0x58fcdce']
+control 0 trigger_filter queue_flip vectors ['0x58fcdce']
+control 0 activated_remainder limit_sell_cross records ['0x58f3542']
+control 0 settlement_asset asset10001 vectors ['0x58fcdce']
+control 0 close_code tie0_0 vectors ['0x58f4ff2']
+control 0 close_code tie0_1 vectors ['0x58f4ff2']
+control 0 close_code tie1_0 vectors ['0x58f57d2']
+control 0 close_code tie1_1 vectors ['0x58f57d2']
+suite 0 extra {"cases":59,"engines":296,"lines":10239,"operations":458,"sha256":"14a4199d9011e56506cec86102b581524bd7bdaf020815e565ce43f6a6cc203b"}
+suite 0 activation {"cases":38,"engines":280,"lines":7492,"operations":526,"sha256":"a0e230f7a9726cc5962b6427face6430b0f00585a134a0ff174e0b886930a5e3"}
+suite 0 trailing {"cases":46,"engines":295,"lines":9420,"operations":623,"sha256":"eae3b7b7603d118e8b4b8ce3ab4d0044b1ca81310c2a5f3a28152047fc735c0c"}
+suite 0 trigger {"cases":35,"engines":171,"lines":5834,"operations":530,"sha256":"91c4df32c7bbc95154533d3c0469725e541140c14f5b10836178dde6df3f1f37"}
+suite 0 modify {"cases":38,"engines":322,"lines":5662,"operations":537,"sha256":"fae4316e890d079a558b256ea21be74b3a58043e4e1b857fb8c6ce2f480e9923"}
+suite 0 standard {"cases":85,"engines":647,"lines":10447,"operations":790,"sha256":"9b82eafb9b44dae4f9194d7efc56f07fa0491974d12223ae867b370246dd74c8"}
+build 1 13193 5aa24e97e142e30cdde13c088525533040b46a7a8aa37e1b8f1d853f0ac80b05 extent-mismatch
+control 1 release_order builder_clone memory_ops []
+control 1 tick_price overflow vectors ['0x59006ce']
+control 1 priority phase_flags vectors ['0x59006ce']
+control 1 retry retry3 direct []
+control 1 retry no_retry3 direct []
+control 1 saturate saturate vectors []
+control 1 prior_close ioc_prior_900 direct []
+control 1 prior_links reserve_0 direct []
+control 1 prior_links reserve_820000 direct []
+control 1 reduce_cancel stale_0 vectors ['0x59006ce']
+control 1 self_cancel self_trade vectors ['0x59006ce']
+control 1 trigger_filter queue_flip vectors ['0x59006ce']
+control 1 activated_remainder limit_sell_cross records ['0x58f1072']
+control 1 settlement_asset asset10001 vectors ['0x59006ce']
+control 1 close_code tie0_0 vectors ['0x58f53e2']
+control 1 close_code tie0_1 vectors ['0x58f53e2']
+control 1 close_code tie1_0 vectors ['0x58f5bc2']
+control 1 close_code tie1_1 vectors ['0x58f5bc2']
+suite 1 extra {"cases":59,"engines":296,"lines":10239,"operations":458,"sha256":"14a4199d9011e56506cec86102b581524bd7bdaf020815e565ce43f6a6cc203b"}
+suite 1 activation {"cases":38,"engines":280,"lines":7492,"operations":526,"sha256":"a0e230f7a9726cc5962b6427face6430b0f00585a134a0ff174e0b886930a5e3"}
+suite 1 trailing {"cases":46,"engines":295,"lines":9420,"operations":623,"sha256":"eae3b7b7603d118e8b4b8ce3ab4d0044b1ca81310c2a5f3a28152047fc735c0c"}
+suite 1 trigger {"cases":35,"engines":171,"lines":5834,"operations":530,"sha256":"91c4df32c7bbc95154533d3c0469725e541140c14f5b10836178dde6df3f1f37"}
+suite 1 modify {"cases":38,"engines":322,"lines":5662,"operations":537,"sha256":"fae4316e890d079a558b256ea21be74b3a58043e4e1b857fb8c6ce2f480e9923"}
+suite 1 standard {"cases":85,"engines":647,"lines":10447,"operations":790,"sha256":"9b82eafb9b44dae4f9194d7efc56f07fa0491974d12223ae867b370246dd74c8"}
+verified 602 scenario comparisons and 118 additional traces
+1e017756a285893dda66d5cad04f8336d662437de627734327cf87b5e36438ca  research/work-items/RE-006-i3915-perploop/drops.json
+f56cbdee4fa191e16422751b29e2b0c77b9292ded38e58e7cbf252bf04bb7a16  research/work-items/RE-006-i3915-perploop/drops.bin
+5d3909cfd359a034900e2b4c5a8c2998f4a37fb56c9e9a8fcd589037766ad4bd  research/work-items/RE-006-i3915-perploop/flow.json
+f16f691328292e818da7cccd2031100c79a4b81901ec39038e3273be56b6b8e8  research/work-items/RE-006-i3915-perploop/records.json
+486391f1654a2178d84f917cadb83333e4f846a249271bbe0504b247607c110f  research/work-items/RE-006-i3915-perploop/bodies.bin
+2454fe0d41e9bcdaf50e96a21160ef4126b15a9e07e14cfcc36901c7610d0b40  research/byte-windows/ob-perploop.json
+Nine generated files and the separate shard equal the frozen evidence.
+Isolated replay in rust-src-present
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ed9741888de08119cdf2b6b2f723b78c68123e407b2943c0ae7f0445ac7f64a4  research/work-items/RE-006-i3915-perploop/engine.rs
+5e771a7142ce9b61f97fbb0bad40de63e683123ff69c67764be97782144409fd  research/work-items/RE-006-i3915-perploop/drop.rs
+f49a33e8f621b338e76061a2b7fe91233e861e6c1836716b5dd8f44c772b8ff0  research/work-items/RE-006-i3915-perploop/drops.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+rust-src present
+
+running 2 tests
+test tests::quote_arms ... ok
+test tests::sweep_arms ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -Bu research/work-items/RE-006-i3915-perploop/drops.py
+0x5948250 195 vs 195 bytes 35 cases 47 frees 2 capacity controls placed 10 placement controls
+0x5949730 1080 vs 1080 bytes 16 cases 924 frees 2 capacity controls placed 26 placement controls
+   0x51dc470 938 scratch-mismatch 0 placement controls 795 unresolved bytes
+   0x51dcf80 938 scratch-mismatch 0 placement controls 799 unresolved bytes
+   0x5242510 139 placed 5 placement controls 0 unresolved bytes
+   0x5948b60 504 placed 10 placement controls 0 unresolved bytes
+   0x59480c0 194 placed 10 placement controls 0 unresolved bytes
+   0x5b118c0 185 placed 8 placement controls 0 unresolved bytes
+python3 -Bu research/work-items/RE-006-i3915-perploop/flow.py
+layout 0 both bodies, unmodified and poisoned, 3 fills each
+layout 1 both bodies, unmodified and poisoned, 3 fills each
+python3 -Bu research/work-items/RE-006-i3915-perploop/compare.py
+build 0 13193 331e635e0755304c54c95c493b8a3298c3f341b200263d45eee60ebd211c5e7a extent-mismatch
+control 0 release_order builder_clone memory_ops []
+control 0 tick_price overflow vectors ['0x58fcdce']
+control 0 priority phase_flags vectors ['0x58fcdce']
+control 0 retry retry3 direct []
+control 0 retry no_retry3 direct []
+control 0 saturate saturate vectors []
+control 0 prior_close ioc_prior_900 direct []
+control 0 prior_links reserve_0 direct []
+control 0 prior_links reserve_820000 direct []
+control 0 reduce_cancel stale_0 vectors ['0x58fcdce']
+control 0 self_cancel self_trade vectors ['0x58fcdce']
+control 0 trigger_filter queue_flip vectors ['0x58fcdce']
+control 0 activated_remainder limit_sell_cross records ['0x58f3542']
+control 0 settlement_asset asset10001 vectors ['0x58fcdce']
+control 0 close_code tie0_0 vectors ['0x58f4ff2']
+control 0 close_code tie0_1 vectors ['0x58f4ff2']
+control 0 close_code tie1_0 vectors ['0x58f57d2']
+control 0 close_code tie1_1 vectors ['0x58f57d2']
+suite 0 extra {"cases":59,"engines":296,"lines":10239,"operations":458,"sha256":"14a4199d9011e56506cec86102b581524bd7bdaf020815e565ce43f6a6cc203b"}
+suite 0 activation {"cases":38,"engines":280,"lines":7492,"operations":526,"sha256":"a0e230f7a9726cc5962b6427face6430b0f00585a134a0ff174e0b886930a5e3"}
+suite 0 trailing {"cases":46,"engines":295,"lines":9420,"operations":623,"sha256":"eae3b7b7603d118e8b4b8ce3ab4d0044b1ca81310c2a5f3a28152047fc735c0c"}
+suite 0 trigger {"cases":35,"engines":171,"lines":5834,"operations":530,"sha256":"91c4df32c7bbc95154533d3c0469725e541140c14f5b10836178dde6df3f1f37"}
+suite 0 modify {"cases":38,"engines":322,"lines":5662,"operations":537,"sha256":"fae4316e890d079a558b256ea21be74b3a58043e4e1b857fb8c6ce2f480e9923"}
+suite 0 standard {"cases":85,"engines":647,"lines":10447,"operations":790,"sha256":"9b82eafb9b44dae4f9194d7efc56f07fa0491974d12223ae867b370246dd74c8"}
+build 1 13193 5aa24e97e142e30cdde13c088525533040b46a7a8aa37e1b8f1d853f0ac80b05 extent-mismatch
+control 1 release_order builder_clone memory_ops []
+control 1 tick_price overflow vectors ['0x59006ce']
+control 1 priority phase_flags vectors ['0x59006ce']
+control 1 retry retry3 direct []
+control 1 retry no_retry3 direct []
+control 1 saturate saturate vectors []
+control 1 prior_close ioc_prior_900 direct []
+control 1 prior_links reserve_0 direct []
+control 1 prior_links reserve_820000 direct []
+control 1 reduce_cancel stale_0 vectors ['0x59006ce']
+control 1 self_cancel self_trade vectors ['0x59006ce']
+control 1 trigger_filter queue_flip vectors ['0x59006ce']
+control 1 activated_remainder limit_sell_cross records ['0x58f1072']
+control 1 settlement_asset asset10001 vectors ['0x59006ce']
+control 1 close_code tie0_0 vectors ['0x58f53e2']
+control 1 close_code tie0_1 vectors ['0x58f53e2']
+control 1 close_code tie1_0 vectors ['0x58f5bc2']
+control 1 close_code tie1_1 vectors ['0x58f5bc2']
+suite 1 extra {"cases":59,"engines":296,"lines":10239,"operations":458,"sha256":"14a4199d9011e56506cec86102b581524bd7bdaf020815e565ce43f6a6cc203b"}
+suite 1 activation {"cases":38,"engines":280,"lines":7492,"operations":526,"sha256":"a0e230f7a9726cc5962b6427face6430b0f00585a134a0ff174e0b886930a5e3"}
+suite 1 trailing {"cases":46,"engines":295,"lines":9420,"operations":623,"sha256":"eae3b7b7603d118e8b4b8ce3ab4d0044b1ca81310c2a5f3a28152047fc735c0c"}
+suite 1 trigger {"cases":35,"engines":171,"lines":5834,"operations":530,"sha256":"91c4df32c7bbc95154533d3c0469725e541140c14f5b10836178dde6df3f1f37"}
+suite 1 modify {"cases":38,"engines":322,"lines":5662,"operations":537,"sha256":"fae4316e890d079a558b256ea21be74b3a58043e4e1b857fb8c6ce2f480e9923"}
+suite 1 standard {"cases":85,"engines":647,"lines":10447,"operations":790,"sha256":"9b82eafb9b44dae4f9194d7efc56f07fa0491974d12223ae867b370246dd74c8"}
+verified 602 scenario comparisons and 118 additional traces
+1e017756a285893dda66d5cad04f8336d662437de627734327cf87b5e36438ca  research/work-items/RE-006-i3915-perploop/drops.json
+f56cbdee4fa191e16422751b29e2b0c77b9292ded38e58e7cbf252bf04bb7a16  research/work-items/RE-006-i3915-perploop/drops.bin
+5d3909cfd359a034900e2b4c5a8c2998f4a37fb56c9e9a8fcd589037766ad4bd  research/work-items/RE-006-i3915-perploop/flow.json
+f16f691328292e818da7cccd2031100c79a4b81901ec39038e3273be56b6b8e8  research/work-items/RE-006-i3915-perploop/records.json
+486391f1654a2178d84f917cadb83333e4f846a249271bbe0504b247607c110f  research/work-items/RE-006-i3915-perploop/bodies.bin
+2454fe0d41e9bcdaf50e96a21160ef4126b15a9e07e14cfcc36901c7610d0b40  research/byte-windows/ob-perploop.json
+Nine generated files and the separate shard equal the frozen evidence.

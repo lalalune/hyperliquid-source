@@ -1,0 +1,183 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-i3908-spot-fee-quote",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": "fa2abf9dbf6ede761d804afb61e6c2e77b917b526f4e28d12b221602382c6f04",
+ "windows": [
+  {
+   "id": "node115-i3908-spot-fee-quote-2bbfd50",
+   "label": "Fee of a spot trade in units of a token: checked notional below i64::MAX, quote token of the pair, conversion at the stored or reference price, times rate/1e8 (at most 1.01) (0x2bbfd50)",
+   "component": "assets",
+   "target": "node115",
+   "start": 45874512,
+   "end": 45875268,
+   "target_body_sha256": "31b430334d15b18d413d817611d790d25d396752b1ed44c3f0af2ea98568174a",
+   "source": {
+    "path": "research/work-items/RE-004-i3908-spot-fee-quote/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 756,
+    "body_sha256": "fa2abf9dbf6ede761d804afb61e6c2e77b917b526f4e28d12b221602382c6f04"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Complete #115 .eh_frame FDE vs whole STT_FUNC of the rebuild (rustc 1.95.0, thin LTO), equal lengths",
+   "evidence": "research/work-items/RE-004-i3908-spot-fee-quote/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-004-i3908-spot-fee-quote/windows.json",
+    "pointer": [
+     "relocations",
+     0
+    ]
+   }
+  }
+ ],
+ "relocations": [
+  [
+   {
+    "offset": 85,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr37drop_in_place$LT$main..err..L1Err$GT$17h468e39b25d4d7da1E"
+   },
+   {
+    "offset": 279,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4main3map6search17hfd39a4eb4ad8ae88E"
+   },
+   {
+    "offset": 347,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base9reference17he63075d9a84eb9c4E"
+   },
+   {
+    "offset": 420,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr37drop_in_place$LT$main..err..L1Err$GT$17h468e39b25d4d7da1E"
+   },
+   {
+    "offset": 437,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4core3ptr37drop_in_place$LT$main..err..L1Err$GT$17h468e39b25d4d7da1E"
+   },
+   {
+    "offset": 491,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_ZN4base3wei17h87f5f513e79a147cE"
+   },
+   {
+    "offset": 513,
+    "kind": 4,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".text._ZN4main3leg17h6fe3100c1e0f4a3fE"
+   },
+   {
+    "offset": 542,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI9_0",
+    "constant": "0000000084d79741"
+   },
+   {
+    "offset": 550,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI9_1",
+    "constant": "295c8fc2f528f03f"
+   },
+   {
+    "offset": 573,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI9_2",
+    "constant": "00003043000030450000000000000000"
+   },
+   {
+    "offset": 581,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI9_3",
+    "constant": "00000000000030430000000000003045"
+   },
+   {
+    "offset": 603,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "round"
+   },
+   {
+    "offset": 615,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI9_4",
+    "constant": "000000000000f07f"
+   },
+   {
+    "offset": 629,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI9_5",
+    "constant": "000000000000f043"
+   },
+   {
+    "offset": 643,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI9_5",
+    "constant": "000000000000f043"
+   },
+   {
+    "offset": 663,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI9_6",
+    "constant": "000000000000e043"
+   },
+   {
+    "offset": 696,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".LCPI9_7",
+    "constant": "ffffffffffffef43"
+   },
+   {
+    "offset": 746,
+    "kind": 2,
+    "addend": -4,
+    "width": 4,
+    "symbol": ".data.rel.ro..Lanon.ef8c4675c4f672a85f0dd0a44d18d381.2"
+   },
+   {
+    "offset": 752,
+    "kind": 9,
+    "addend": -4,
+    "width": 4,
+    "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+   }
+  ]
+ ],
+ "raw_equal_bytes": [
+  683
+ ]
+}

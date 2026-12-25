@@ -1,0 +1,116 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0x3bf2be0 0x1242450 6222 instructions 1133
+peer 0x3bf3418 lea 0x6476648
+FDE 0x3bf61d0 0xe4f88c 836 instructions 217
+peer 0x3bf64ce lea 0x6476678
+FDE 0x3bfa910 0xe4fac8 761 instructions 189
+peer 0x3bfa944 call 0x4717440
+peer 0x3bfa987 call 0x3ee69c0
+peer 0x3bfa9e7 call 0x3ccabb0
+peer 0x3bfa9ef call 0x3f16820
+FDE 0x3bf5120 0x12425dc 3731 instructions 812
+peer 0x3bf548e call 0x3d08df0
+node115-std-1680cbf 61 / 61 227002bf18fe9ea4b27d659dabdfb57c2955b49007936198510e40007033c84d
+node115-l1map-entry-internal-3ccabb0 955 / 985 fdc1871017dd92d9840d7f3a1f288f86e97217733eedd56cf6613c4ab5b6cf97
+node115-fp-action-dispatch-error-drop-copy-error_drop-c3d08df0-3d08df0 788 / 842 c28adef5bcca72c59454a27e693d942fc962955ac9719ec2b4e8443118ee89e7
+node115-fp-w5-foundation-3f16820 245 / 252 e8f81cdb1398c4847c52f5897fd55ff06c9a83a7d791276f1c216e3ac48a5072
+node115-dep-action-dispatch-hash-address-4717440 363 / 363 3f621caba6f50fd5cacd184a1748efb0c12582e595915a58cc28bf793a074ec3
+node115-w20-vendored-deps-3ee69c0 300 / 300 dcac672855f5932d46570da45e12f18a53a84c3cbd06ee07915637a61ae5b6d7
+FDE 0x3ee69c0 0xe6ef5c 300 instructions 76
+0x3ee6a4b imul rdi, rdi, 0x70
+0x3ee6a4f movdqu xmm3, xmmword ptr [r9]
+0x3ee6a54 movdqu xmm4, xmmword ptr [rdx + rdi + 0x58]
+0x3ee6a5a pcmpeqb xmm4, xmm3
+0x3ee6a5e movd xmm3, dword ptr [r9 + 0x10]
+0x3ee6a64 movd xmm5, dword ptr [rdx + rdi + 0x68]
+0x3ee6a6a pcmpeqb xmm5, xmm3
+0x3ee6a6e pand xmm5, xmm4
+0x3ee6a72 pmovmskb edi, xmm5
+0x3ee6a76 cmp edi, 0xffff
+0x3ee6a7c jne 0x3ee6a10
+0x3ee6a7e jmp 0x3ee6aac
+assets lock absent equivalent 7d70bce18582aea798c22795b8ca283552daa4fda16d00c4090377767ab1c432
+identical after excluding /// lines ee4af226007a9d1a38da014e43aeaad0b5f5414ddaf2fbf6290005bfe11f2f48
+rustc 1.95.0 (59807616e 2026-04-14)
+reserve lock 560f2851736a6f53e0fe60aa25e3599c895cc89f4a2b511d53683454186e29b4
+src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3 [] e7ef6daa56f849a07bb27bdb5ad7c9634bc9899976dd4e5a6d93ef859e5759d3 7d70bce18582aea798c22795b8ca283552daa4fda16d00c4090377767ab1c432
+src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2 [] 04ca9c21392dc5171b18af0630cae19af1a6896f9d2f61a9ab788a0511ebd63d 88334b30ce84e9efd572e9de11502d54fc79487d7686e216b0d9dfd666f05664
+src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1 ['default', 'std'] 2dba4b513a9a1f5d6964282df79dbabbf55bdedfac4ec770c5cdf963199ee6bf 4d276bf3d13f8bab78aed247ece1f62dac8fdd7b4ead3c1c9e0a8b654bf3068f
+node115-risk-spot-try-add-hold-3bf4b00 270 / 293 e088c2ec0534a89103f8fad07b0cd7bccc062d1b8bd20032a00fa2a5e7a1f8cd
+FDE 0x3bf4b00 0xe4f744 293 instructions 81
+node115-risk-spot-try-add-hold-3bf4b00 270 / 293 e088c2ec0534a89103f8fad07b0cd7bccc062d1b8bd20032a00fa2a5e7a1f8cd
+equal 270
+0x3bf4b00 object 29c211e08161b8faf68312c74e759a5655cc64064fc63b5a0a4edfc76e4e192d 4157415641554154534881ec90000000483b57380f83cd000000b0014885c90f84d50000004889d34989cd488b87a8030000488b8fb00300004989fc4889c74989f64889ce4c89f2e800000000418b4e10894c2410410f10060f2904244d8bb424780300004d8bbc24800300004889e148894c24204c897424284c897c24304981c488030000488d5424204c89e74889c6e8000000004885c0745d488b78f84c39ff7371486bc7704901c64c8d7c24204c89ff4c89f64889dae8000000004c89ffe8000000004889c1488b50084901d54c3b280f96c04939d5723084c0b00174174c896908eb1366c7442420fa00488d7c2420e80000000031c04881c4900000005b415c415d415e415fc331c084c0b00175ceebe3488d15000000004c89feff1500000000
+raw differences [73, 74, 75, 146, 147, 148, 186, 187, 188, 194, 195, 196, 244, 245, 246, 280, 281, 282, 283, 289, 290, 291, 292]
+RELA 0x49 4 -4 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash observed 0x4717440 0x0
+helper lengths 403 363
+predicted 0x4717440 f328b200
+RELA 0x92 4 -4 .text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find observed 0x3ee69c0 0x0
+helper lengths 300 300
+predicted 0x3ee69c0 2a1e2f00
+RELA 0xba 4 -4 .text._ZN9connected6l1_map18L1Map$LT$K$C$V$GT$5entry observed 0x3ccabb0 0x0
+predicted 0x3ccabb0 f25f0d00
+RELA 0xc2 4 -4 .text._ZN9connected6l1_map18Entry$LT$K$C$V$GT$10or_default observed 0x3f16820 0x0
+predicted 0x3f16820 5a1c3200
+RELA 0xf4 4 -4 .text._ZN9connected7discard observed 0x3d08df0 0x0
+predicted 0x3d08df0 f8411100
+RELA 0x118 2 -4 data observed 0x6476660 0x44b746
+source (b'indexmap/src/map/core/entry.rs', 195, 26) target (b'indexmap/src/map/core/entry.rs', 195, 26)
+predicted 0x6476660 441a8802
+rejected corrupt ET_REL column 26 -> 27
+rejected duplicate 0x648bdb8
+RELA 0x121 9 -4 _RNvNt4core9panicking18panic_bounds_check observed 0x64df620 0x1680cbf
+predicted 0x64df620 fba98e02
+node115-w20-vendored-deps-3ee69c0 300 / 300 dcac672855f5932d46570da45e12f18a53a84c3cbd06ee07915637a61ae5b6d7
+equal 268
+0x3ee69c0 object ad6e44e1e8c702a99634e94df76fa7fd7d906a0c9af82deb21b9ea18a6c772ea 554156534889f048c1e839488b0f4c8b4708660f6ec0660f60c0f20f70c000660f70c044488b42104c8b0a488b52084531d2660f76c94c21c6f30f6f1431660f6fda660f74d8660fd7eb660f1f4400004189eb6685ed7468f3410fbcdb4801f30f829c0000004c21c3488d3cdd000000004989ce4929fe498b7ef84839c70f838b000000418d6bff4421dd486bff70f3410f6f19f30f6f643a58660f74e366410f6e5910660f6e6c3a68660f74eb660fdbec660fd7fd81ffffff00007592eb2c660f74d1660fd7fa85ff75204983faf0744d4983c2104c01d60f8357ffffff488d3d00000000ff150000000048c1e3034829d931c0664585db480f45c15b415e5dc3488d3d00000000ff1500000000488d15000000004889c6ff1500000000488d3d00000000ff1500000000
+raw differences [226, 227, 228, 229, 232, 233, 234, 235, 261, 262, 263, 264, 267, 268, 269, 270, 274, 275, 276, 277, 283, 284, 285, 286, 290, 291, 292, 293, 296, 297, 298, 299]
+RELA 0xe2 2 -4 data observed 0x647a958 0x43b901
+source (b'hashbrown-0.15.2/src/raw/mod.rs', 89, 9) target (b'hashbrown-0.15.2/src/raw/mod.rs', 89, 9)
+RELA 0xe8 9 -4 _RNvNtNt4core9panicking11panic_const24panic_const_add_overflow observed 0x64df520 0x1681da0
+RELA 0x105 2 -4 data observed 0x647a970 0x43b901
+source (b'hashbrown-0.15.2/src/raw/mod.rs', 1886, 29) target (b'hashbrown-0.15.2/src/raw/mod.rs', 1886, 29)
+RELA 0x10b 9 -4 _RNvNtNt4core9panicking11panic_const24panic_const_add_overflow observed 0x64df520 0x1681da0
+RELA 0x112 2 -4 data observed 0x647a850 0x4336b3
+source (b'indexmap/src/map/core.rs', 59, 35) target (b'indexmap/src/map/core.rs', 59, 35)
+RELA 0x11b 9 -4 _RNvNt4core9panicking18panic_bounds_check observed 0x64df620 0x1680cbf
+RELA 0x122 2 -4 data observed 0x647a940 0x43b901
+source (b'hashbrown-0.15.2/src/raw/mod.rs', 88, 9) target (b'hashbrown-0.15.2/src/raw/mod.rs', 88, 9)
+RELA 0x128 9 -4 _RNvNtNt4core9panicking11panic_const24panic_const_add_overflow observed 0x64df520 0x1681da0
+release lock c684219963f3643a657cc5ae2b8336bf39f7d705edd5cd5d960e5417c1f9a71a
+src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2 [] 92fcf6d8b32d99f40a5053b9026e417c958d6f5f19581c632d675211b7eeb9f9 1dd84363f561b30b1da713486c6b583900353e62c569d7ba1dd84eb2c04f1a14
+src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4 [] 80ac792fa0ecb536fab4f54298c1fa8c7441ca75f8cc1d7e0e543ec91b10942e a4ba7b15d4cfc524432877f3ad27e323d67f15706bb113052f77ff541718c0a6
+src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0 ['default', 'std'] b573d8f957c22b9b1684bea94ccc44c685741766c599a355b89ba0549cd99f0b 8bce0a9f7e2bf1098283189c3ab9ef9e8d99a89457d1ce2306bd5429b5cea73e
+node115-risk-spot-hold-release-3c0daf0 286 / 317 70b8aae6a3c38ba14bcfa96c76bdf7bb6350c30aa916143f357d0aa963930b84
+FDE 0x3c0daf0 0xe50cb0 317 instructions 83
+node115-risk-spot-hold-release-3c0daf0 286 / 317 70b8aae6a3c38ba14bcfa96c76bdf7bb6350c30aa916143f357d0aa963930b84
+equal 286
+0x3c0daf0 object cbd4129b5fc74563c358fd564554db6985165779912fbc7be09ef90de9d82bf7 554157415641554154534883ec684889f34989fe488d771080f1010fb6c9488d7c2420ff1500000000837c2428010f85fa0000004c8b7c2420488b6c2430498bbea8030000498bb6b00300004889dae8000000004989c48b4310894424100f10030f290424410f1086780300004889e048894424500f114424584d8dae88030000488d5424504c89ef4c89e6e8000000004885c0740f4c896c24384c896424404531edeb16488d4424388b4c24108948100f2804240f11004c89e04c896c2420498d8e7003000048894c24284889442430488d7c2420e8000000004c8d6424204c89e74889c64c89fae8000000004c89e7e8000000004989c44981c6900500004c89f74889de4c89fae800000000498b5c24084829eb7311488d350000000031db31ffff150000000049895c24084883c4685b415c415d415e415f5dc3
+raw differences [37, 38, 39, 40, 80, 81, 82, 141, 142, 143, 215, 216, 217, 234, 235, 236, 242, 243, 244, 266, 267, 268, 269, 283, 284, 285, 286, 293, 294, 295, 296]
+RELA 0x25 9 -4 _ZN3ext14spot_token_wei observed 0x64e4ef8 0x3c479c0
+RELA 0x50 4 -4 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash observed 0x4717440 0x0
+helper lengths 403 363
+RELA 0x8d 4 -4 .text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find observed 0x3ee69c0 0x0
+helper lengths 300 300
+RELA 0xd7 4 -4 .text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default observed 0x4717fb0 0x0
+RELA 0xea 4 -4 .text._ZN12spot_release13balance_entry observed 0x3ccabb0 0x0
+RELA 0xf2 4 -4 .text._ZN12spot_release12BalanceEntry10or_default observed 0x3f16820 0x0
+RELA 0x10a 4 -4 .text._ZN12spot_release7Tracker5touch observed 0x3c003c0 0x0
+RELA 0x11b 2 -4 data observed 0x6487478 0x43f393
+RELA 0x125 9 -4 _ZN3ext6report observed 0x64e4ea8 0x4524e40
+node115-w20-vendored-deps-3ee69c0 300 / 300 dcac672855f5932d46570da45e12f18a53a84c3cbd06ee07915637a61ae5b6d7
+equal 268
+0x3ee69c0 object ad6e44e1e8c702a99634e94df76fa7fd7d906a0c9af82deb21b9ea18a6c772ea 554156534889f048c1e839488b0f4c8b4708660f6ec0660f60c0f20f70c000660f70c044488b42104c8b0a488b52084531d2660f76c94c21c6f30f6f1431660f6fda660f74d8660fd7eb660f1f4400004189eb6685ed7468f3410fbcdb4801f30f829c0000004c21c3488d3cdd000000004989ce4929fe498b7ef84839c70f838b000000418d6bff4421dd486bff70f3410f6f19f30f6f643a58660f74e366410f6e5910660f6e6c3a68660f74eb660fdbec660fd7fd81ffffff00007592eb2c660f74d1660fd7fa85ff75204983faf0744d4983c2104c01d60f8357ffffff488d3d00000000ff150000000048c1e3034829d931c0664585db480f45c15b415e5dc3488d3d00000000ff1500000000488d15000000004889c6ff1500000000488d3d00000000ff1500000000
+raw differences [226, 227, 228, 229, 232, 233, 234, 235, 261, 262, 263, 264, 267, 268, 269, 270, 274, 275, 276, 277, 283, 284, 285, 286, 290, 291, 292, 293, 296, 297, 298, 299]
+RELA 0xe2 2 -4 data observed 0x647a958 0x43b901
+source (b'hashbrown-0.15.4/src/raw/mod.rs', 91, 9) target (b'hashbrown-0.15.2/src/raw/mod.rs', 89, 9)
+RELA 0xe8 9 -4 _RNvNtNt4core9panicking11panic_const24panic_const_add_overflow observed 0x64df520 0x1681da0
+RELA 0x105 2 -4 data observed 0x647a970 0x43b901
+source (b'hashbrown-0.15.4/src/raw/mod.rs', 1919, 29) target (b'hashbrown-0.15.2/src/raw/mod.rs', 1886, 29)
+RELA 0x10b 9 -4 _RNvNtNt4core9panicking11panic_const24panic_const_add_overflow observed 0x64df520 0x1681da0
+RELA 0x112 2 -4 data observed 0x647a850 0x4336b3
+source (b'indexmap/src/map/core.rs', 59, 35) target (b'indexmap/src/map/core.rs', 59, 35)
+RELA 0x11b 9 -4 _RNvNt4core9panicking18panic_bounds_check observed 0x64df620 0x1680cbf
+RELA 0x122 2 -4 data observed 0x647a940 0x43b901
+source (b'hashbrown-0.15.4/src/raw/mod.rs', 90, 9) target (b'hashbrown-0.15.2/src/raw/mod.rs', 88, 9)
+RELA 0x128 9 -4 _RNvNtNt4core9panicking11panic_const24panic_const_add_overflow observed 0x64df520 0x1681da0

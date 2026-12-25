@@ -45,6 +45,21 @@ class StartupEndHeight(unittest.TestCase):
         self.assertEqual([(r['target_bytes'], r['model_bytes'], r['byte_match']) for r in document['records']],
                          [(882, 866, False), (1818, 1807, False)])
 
+    def test_scan_models_hold_no_window(self):
+        # Neither scan model equals #115, so no window may rest on one. Later packets matched both functions.
+        rows = {w['start']: w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'}
+        own = SCAN.relative_to(ROOT).as_posix() + '/'
+        for record in read(SCAN, 'records.json')['records']:
+            row = rows.get(record['start'])
+            if row:
+                self.assertEqual((row['end'], row['target_body_sha256']), (record['end'], record['target_body_sha256']))
+            while row:
+                source = row.get('source', {})
+                self.assertNotEqual(source.get('body_sha256'), record['model_body_sha256'], row.get('id'))
+                for path in (row.get('evidence') or '', source.get('path') or ''):
+                    self.assertFalse(path.startswith(own), path)
+                row = row.get('prior_candidate')
+
 
 class Helpers(unittest.TestCase):
     @classmethod
@@ -84,8 +99,6 @@ class Helpers(unittest.TestCase):
             self.assertEqual(row['end'], record['end'])
             if record['start'] not in LISTING:
                 self.assertEqual(row['dependency'], record['dependency'])
-        for record in read(SCAN, 'records.json')['records']:
-            self.assertNotIn(record['start'], rows)
 
 
 if __name__ == '__main__':

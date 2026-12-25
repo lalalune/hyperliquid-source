@@ -1,0 +1,18 @@
+error[E0599]: no method named `vault_amount_from_positions` found for struct `MarginBook<'a>` in the current scope
+  --> tests/vault_positions.rs:17:6
+   |
+13 | /     MarginBook {
+14 | |         accounts: &[],
+15 | |         prices: &[],
+16 | |     }
+17 | |     .vault_amount_from_positions(
+   | |_____-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `vault_amount_from_books` with a similar name
+   |
+17 -     .vault_amount_from_positions(
+17 +     .vault_amount_from_books(
+   |
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `evm` (test "vault_positions") due to 1 previous error

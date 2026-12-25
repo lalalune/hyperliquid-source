@@ -1,0 +1,48 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4,
+   "flags": [
+    "--cfg=d3",
+    "--cfg=d5",
+    "--cfg=d6"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Ring-to-vector collectors for 136-byte and 120-byte map rows",
+  "issues": "#11390, #3906",
+  "notes": "Both functions are `Vec<(K, V)>::from_iter` over a `vec_deque::IntoIter`: the first step of turning the ring form of the node's ordered map into a tree\n(`BTreeMap::from_iter` collects the rows into a vector, sorts it and builds the tree). Each has one caller, a `BTreeMap::from_iter`.\n\n| Function | Row | Caller | Row in the harness |\n| --- | ---: | --- | --- |\n| `0x2381ef0` | 136 bytes | `0x23b4e80` | `String` key, value of 112 bytes that owns one buffer |\n| `0x237e3b0` | 120 bytes | `0x23b39d0` | 32-byte key without drop glue, value of a map (32 bytes) and 56 plain bytes |\n\nThe registered relatives `0x2351290` (136 bytes) and `0x235d330` (120 bytes) have the same instructions up to the cleanup code. The cleanup differs with the\ndrop glue of the row: `0x2381ef0` has one call of `panic_in_cleanup`, `0x237e3b0` has three. Of the tried rows only those in the table give the node's\ncleanup: for 136 bytes a value with a string, not one with a map; for 120 bytes a value with a map, not two strings.\n\nObserved: row sizes, the calls, the two drop functions of each cleanup, and the order of the blocks. Inferred: the names; the plain bytes of a row could be\nany fields without drop glue.\n\nBuild devices: four codegen units; `insert`, a second user of the promotion for each row type; `other_tree` and `other_words`, two other vector collects. With\nthem the branch for a failed allocation stays next to its test as in the node. They say nothing about the node's own code.\n"
+ },
+ "bindings": {
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTNtCs[0-9A-Za-z]+_18deque_collect_rows9UserNonceINtB17_4TailINtB17_3MapyyEKj7_EEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB17_(\\.llvm\\.\\d+)?$": "0x24fb270",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtCs[0-9A-Za-z]+_18deque_collect_rows9UserNonceINtB1g_4TailINtB1g_3MapyyEKj7_EEEEB1g_(\\.llvm\\.\\d+)?$": "0x2303cb0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTNtNtB8_6string6StringINtCs[0-9A-Za-z]+_18deque_collect_rows4TailB15_Kjb_EEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB1t_(\\.llvm\\.\\d+)?$": "0x24ff480",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtCs[0-9A-Za-z]+_5alloc3vec3VecTNtNtBL_6string6StringINtCs[0-9A-Za-z]+_18deque_collect_rows4TailB1e_Kjb_EEEEB1C_(\\.llvm\\.\\d+)?$": "0x23009a0"
+ },
+ "cases": [
+  {
+   "address": "0x237e3b0",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTNtCs[0-9A-Za-z]+_18deque_collect_rows9UserNonceINtBX_4TailINtBX_3MapyyEKj7_EEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterBX_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(deque_collect_rows::UserNonce, deque_collect_rows::Tail<deque_collect_rows::Map<u64, u64>, 7>)> as alloc::vec::spec_from_iter::SpecFromIter<(deque_colle [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  },
+  {
+   "address": "0x2381ef0",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecTNtNtB6_6string6StringINtCs[0-9A-Za-z]+_18deque_collect_rows4TailBV_Kjb_EEEINtB2_12SpecFromIterBU_INtNtNtNtB6_11collections9vec_deque9into_iter8IntoIterBU_EE9from_iterB1j_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::Vec<(alloc::string::String, deque_collect_rows::Tail<alloc::string::String, 11>)> as alloc::vec::spec_from_iter::SpecFromIter<(alloc::string::String, deque_c [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

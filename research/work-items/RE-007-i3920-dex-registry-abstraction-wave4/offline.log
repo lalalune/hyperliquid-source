@@ -1,0 +1,17 @@
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+vendored_crates: tikv-jemallocator =0.6.0
+deterministic_double_build: True
+rust_unit_tests: 8 passed (tests::drop_payload_and_prefix_sizes_match_node115, tests::drop_payload_and_prefix_sizes_match_node115, tests::inlined_depth_and_drop_arg_layout_match_node115, tests::inlined_depth_and_drop_arg_layout_match_node115, tests::recording_state_layout_matches_node115_offsets, tests::recording_state_layout_matches_node115_offsets, tests::timed_state_layout_matches_node115_offsets, tests::timed_state_layout_matches_node115_offsets)
+total_windows: 4
+total_bytes: 8224
+total_raw_equal_bytes: 7747
+total_relocations: 148
+bodies_sha256: 91fa87f9afb6fcb041f7ef689a99a62e6c836d2a15156c204882f9b83010bd09
+  OK node115-dex-registry-abs-w4-rl-rec-5591630 0x5591630..0x5591cd3 (1699 B, raw_eq=1581, relocs=37, diffs=0)
+  OK node115-dex-registry-abs-w4-rl-timed-5593810 0x5593810..0x5593eb3 (1699 B, raw_eq=1581, relocs=37, diffs=0)
+  OK node115-dex-registry-abs-w4-rl-inlined-rec-558bb80 0x558bb80..0x558c4ed (2413 B, raw_eq=2292, relocs=37, diffs=0)
+  OK node115-dex-registry-abs-w4-rl-inlined-timed-5591ce0 0x5591ce0..0x559264d (2413 B, raw_eq=2293, relocs=37, diffs=0)
+  NEG_CTL_REJECTED rl_rec_dex_abs_offset_shift (node115-dex-registry-abs-w4-rl-rec-5591630): 2 non-reloc byte diffs
+  NEG_CTL_REJECTED rl_timed_perp_dexs_offset_shift (node115-dex-registry-abs-w4-rl-timed-5593810): 9 non-reloc byte diffs
+  NEG_CTL_REJECTED rl_inlined_rec_depth_offset_shift (node115-dex-registry-abs-w4-rl-inlined-rec-558bb80): 29 non-reloc byte diffs

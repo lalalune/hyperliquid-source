@@ -1,0 +1,29 @@
+$ python3 check.py --build $TMPDIR/b2   (fresh build directory; cargo +1.95.0 rustc --release --offline --locked, ThinLTO, 16 units)
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1576a40 657 bytes, 585 raw equal, 581 outside fields, all equal; 19 fields; CFI, CIE, personality, LSDA equal
+Location 0x63ff278 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 678 42
+callees 10 compiled here 7 equal outside their fields 4
+  equal 0x141e264 21 here 21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  equal 0x14cac50 142 here 142 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h63e8086dc7eb96dcE
+  equal 0x159cbe0 552 here 552 _ZN10serde_json3ser27format_escaped_str_contents17he75973afd3068b28E
+  equal 0x1680e60 18 here 18 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+  not compared 0x159b010 287 here 285 _ZN10serde_core3ser10Serializer11collect_seq17h7e211f26a1a472b8E
+  not compared 0x159c360 398 here 395 _ZN10serde_core3ser12SerializeMap15serialize_entry17h6c940ce5c4c75899E
+  not compared 0x15b4300 278 here 414 _ZN73_$LT$serde_json..number..Number$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h2e7a5a031
+called at 0x1585e0e 0x15867c2 0x1587192 0x1587b8e 0x158dd62 ; value type serde_json::Value
+bytes 657 controls rejected 17
+
+$ python3 check.py   (replay of records.json and body.bin)
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1576a40 657 bytes, 585 raw equal, 581 outside fields, all equal; 19 fields; CFI, CIE, personality, LSDA equal
+Location 0x63ff278 /home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs 678 42
+callees 10 compiled here 7 equal outside their fields 4
+  equal 0x141e264 21 here 21 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  equal 0x14cac50 142 here 142 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h63e8086dc7eb96dcE
+  equal 0x159cbe0 552 here 552 _ZN10serde_json3ser27format_escaped_str_contents17he75973afd3068b28E
+  equal 0x1680e60 18 here 18 _RNvNtCsgEmfK2I1SDS_4core9panicking5panic
+  not compared 0x159b010 287 here 285 _ZN10serde_core3ser10Serializer11collect_seq17h7e211f26a1a472b8E
+  not compared 0x159c360 398 here 395 _ZN10serde_core3ser12SerializeMap15serialize_entry17h6c940ce5c4c75899E
+  not compared 0x15b4300 278 here 414 _ZN73_$LT$serde_json..number..Number$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h2e7a5a031
+called at 0x1585e0e 0x15867c2 0x1587192 0x1587b8e 0x158dd62 ; value type serde_json::Value
+bytes 657 controls rejected 17

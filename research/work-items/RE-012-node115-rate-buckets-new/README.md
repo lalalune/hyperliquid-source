@@ -72,6 +72,16 @@ pairwise equal instructions outside relocation fields: 284 of 294 (1505 of 1559 
 +0x30e rebuilt div rcx                                      | #115 mov qword ptr fs:[r13], rdx
 ```
 
+## IR localization (2026-12-24)
+
+[trials/ir.py](trials/ir.py) lowers the IR rustc emits for this probe with the toolchain llc
+(LLVM 22.1.2). As emitted it gives the same 284 of 294. Moving only the last std `KEYS`
+increment (its `add` and `store`) after the window `udiv` in that IR gives 293 of 294; the one
+left is the TLS slot, which is unrelocated in an object file ([trials/offline.log](trials/offline.log)).
+So the whole remaining difference is where the window computation sits: in the node it is at the
+start of the block after the fourth `RandomState::new` lazy-init test, in the probe after that
+increment. Which source shape gives the node placement is open.
+
 ## Unknowns and next step
 
 - +0x0c0 is the thread-pointer offset of std `KEYS`, fixed by the TLS layout of

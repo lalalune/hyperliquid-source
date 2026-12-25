@@ -1,19 +1,19 @@
 {
  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
- "counted_functions": 804,
- "distinct_targets": 1658,
+ "counted_functions": 803,
+ "distinct_targets": 1667,
  "by_class": {
   "counted": {
-   "targets": 377,
-   "bytes": 250256
+   "targets": 374,
+   "bytes": 251734
   },
   "registered": {
-   "targets": 1247,
-   "bytes": 607397
+   "targets": 1263,
+   "bytes": 615656
   },
   "unregistered": {
-   "targets": 34,
-   "bytes": 51445
+   "targets": 30,
+   "bytes": 45591
   }
  },
  "registered_by_component": {
@@ -58,8 +58,8 @@
    "bytes": 24722
   },
   "consensus/rust-core": {
-   "targets": 16,
-   "bytes": 6031
+   "targets": 17,
+   "bytes": 6434
   },
   "consensus/vendored-crates": {
    "targets": 15,
@@ -78,16 +78,16 @@
    "bytes": 634
   },
   "foundation": {
-   "targets": 121,
-   "bytes": 134850
+   "targets": 125,
+   "bytes": 138288
   },
   "foundation/rust-alloc": {
-   "targets": 187,
-   "bytes": 99867
+   "targets": 193,
+   "bytes": 102282
   },
   "foundation/rust-core": {
-   "targets": 210,
-   "bytes": 55058
+   "targets": 213,
+   "bytes": 55822
   },
   "foundation/rust-std": {
    "targets": 8,
@@ -114,8 +114,8 @@
    "bytes": 425
   },
   "node-runtime": {
-   "targets": 18,
-   "bytes": 3846
+   "targets": 17,
+   "bytes": 3714
   },
   "node-runtime/rust-core": {
    "targets": 3,
@@ -146,8 +146,8 @@
    "bytes": 572
   },
   "transport": {
-   "targets": 24,
-   "bytes": 25115
+   "targets": 27,
+   "bytes": 26486
   },
   "transport/rust-alloc": {
    "targets": 1,
@@ -171,13 +171,13 @@
    "targets": 10,
    "bytes": 14641
   },
-  "component:foundation (lead)": {
-   "targets": 10,
-   "bytes": 12913
-  },
   "sysroot:alloc (lead)": {
    "targets": 4,
    "bytes": 10997
+  },
+  "component:foundation (lead)": {
+   "targets": 6,
+   "bytes": 7059
   },
   "component:node-runtime (lead)": {
    "targets": 2,
@@ -218,24 +218,24 @@
    "bytes": 19876
   },
   "not-counted base-instance": {
-   "targets": 5,
-   "bytes": 5667
+   "targets": 3,
+   "bytes": 4117
   },
   "not-counted caller-only": {
    "targets": 1,
    "bytes": 834
   },
   "not-counted lead": {
-   "targets": 3,
-   "bytes": 4423
+   "targets": 2,
+   "bytes": 3513
   },
   "not-counted lead-library": {
    "targets": 1,
    "bytes": 1236
   },
   "not-counted library-instance": {
-   "targets": 10,
-   "bytes": 17111
+   "targets": 9,
+   "bytes": 13717
   },
   "not-counted linked-elsewhere": {
    "targets": 1,
@@ -243,8 +243,8 @@
   }
  },
  "unregistered_called_from_a_compared_window": {
-  "targets": 16,
-  "bytes": 23322
+  "targets": 17,
+  "bytes": 26539
  },
  "unregistered_largest": [
   [
@@ -261,11 +261,6 @@
    "0x2cc02d0",
    3659,
    "component:node-runtime"
-  ],
-  [
-   "0x2e08b90",
-   3394,
-   "component:foundation"
   ],
   [
    "0x2af6580",
@@ -321,6 +316,11 @@
    "0x4ec7b10",
    1236,
    ""
+  ],
+  [
+   "0x5347470",
+   994,
+   "sysroot:alloc"
   ]
  ]
 }

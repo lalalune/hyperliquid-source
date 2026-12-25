@@ -278,7 +278,9 @@ def is_instance_of(cls, candidate):
     (0x5fd6240): "CompositeEnv" returns 1, anything else tail-jumps
     to the canonical. An empty candidate returns 0 before either
     name is read (0x5d2e774 cmpq $0x0,0x8(%rsi) / je), so "" names
-    never match.
+    never match. Any other candidate calls slot 0x70 first (0x5d2e792);
+    on SystemClockWrapper that slot is __cxa_pure_virtual (relocation
+    at 0x64cddf8), which does not return, so this raises.
     """
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x80 for %s" % cls)
@@ -288,7 +290,9 @@ def is_instance_of(cls, candidate):
     if candidate == "":
         return 0
     n = name(cls)
-    if n is not None and len(candidate) == len(n) and candidate == n:
+    if n is None:
+        raise ValueError("slot 0x70 is pure virtual for %s" % cls)
+    if len(candidate) == len(n) and candidate == n:
         return 1
     nick = nickname(cls)
     if len(candidate) == len(nick) and candidate == nick:
@@ -331,7 +335,10 @@ def wrapped_object(cls, fields):
     # never read fields at all.
     for key in fields:
         if type(key) is int and key == off:
-            return fields[key]
+            # The three readers are 64-bit loads (0x5fcc3f4,
+            # 0x5fd4e74, 0x606fa34): 1 << 64 is a null pointer.
+            value = fields[key]
+            return value & MASK64 if type(value) is int else value
     return 0
 
 
@@ -395,7 +402,8 @@ def get_option_id(option_name, delegate_name):
     return None
 
 
-def configure_option(value_flags, delegate, this_name, delegate_name):
+def configure_option(value_flags, delegate, this_name, delegate_name,
+                     this=None):
     if type(value_flags) is not int or type(this_name) is not str or type(delegate_name) is not str:
         raise ValueError('configure_option requires exact int value_flags and str names')
     """ConfigureOption / AreEquivalent (slot 0x18, 0x609dc40) guards, in order.
@@ -403,9 +411,12 @@ def configure_option(value_flags, delegate, this_name, delegate_name):
     value_flags is the value struct's +0x2c byte; delegate is the
     delegate object (None or 64-bit zero when null); this_name and
     delegate_name are the two names compared through slot 0x78.
+    this is the object the slot is called on (rdi); None means the
+    caller does not say, and it is taken to differ from delegate.
     Returns (action, code, new_name):
-      ("return", 1, None) -- value_flags <= 1, or the names match
-          with value_flags <= 2;
+      ("return", 1, None) -- value_flags <= 1, or delegate is this
+          (0x609dc72 cmp %rdx,%rdi / je 0x609dd12), or the names
+          match with value_flags <= 2;
       ("return", 0, None) -- the delegate is null (0x609dc7b);
       ("return", 0, "id") -- the names mismatch (0x609dd01 je 0x609ddcd):
           the mismatch name is overwritten with "id" and 0 is returned;
@@ -417,6 +428,15 @@ def configure_option(value_flags, delegate, this_name, delegate_name):
     value_flags &= 0xFF
     if value_flags <= 1:
         return ("return", 1, None)
+    # cmp %rdx,%rdi / je: a pointer compare, ahead of the null test
+    # and of both slot-0x78 calls, so it wins over the > 2 forward.
+    if this is not None:
+        if type(this) is int and type(delegate) is int:
+            same = (this & MASK64) == (delegate & MASK64)
+        else:
+            same = this is delegate
+        if same:
+            return ("return", 1, None)
     if delegate is None or (type(delegate) is int and (delegate & MASK64) == 0):
         return ("return", 0, None)
     if this_name != delegate_name:

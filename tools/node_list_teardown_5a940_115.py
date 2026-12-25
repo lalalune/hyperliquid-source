@@ -67,11 +67,14 @@ def destroy_holder(nodes, begin, count):
     "inline" (begin == holder+0x30, no buffer free) or "heap"
     (buffer freed). count: the element count at holder+0x08.
     """
+    # count is the qword at holder+0x08, read at native width.
+    count = _qword("count", count)
+    # 0x5d5a940 holder+0x00 begin pointer: a 64-bit zero qword aliases null.
+    if type(begin) is int and _qword("begin", begin) == 0:
+        begin = None
     if begin is not None and (type(begin) is not str
                               or begin not in ("inline", "heap")):
         raise ValueError("begin must be None, \"inline\" or \"heap\"")
-    # count is the qword at holder+0x08, read at native width.
-    count = _qword("count", count)
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
     if type(nodes) is not list:

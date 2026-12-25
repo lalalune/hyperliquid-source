@@ -1,0 +1,9 @@
+RE-002 #11364 w5 .eh_frame_hdr catch-up verification log (2026-12-25)
+Host: hl115-pr-2 (Ubuntu 24.04, Python 3.12.3 -O -B)
+Target: artifacts/node/115/hl-node (a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301)
+
+Entries registered: 1,763 across 1,314 windows (+14,104 B raw-equal, 0 overlaps)
+Double-import determinism: PASS
+register.py --check: 1763 committed entries verified against the node; files, shard and pins reproduce
+register.py --self-test: self-test passed: 7 corruptions rejected, uncorrupted control accepted
+tools/byte_window_overlaps.py: 0 overlaps

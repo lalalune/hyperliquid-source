@@ -1,0 +1,13 @@
+[package]
+name = "driver"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[features]
+control_u64_key = ["iter-probe/control_u64_key"]
+
+[dependencies]
+iter-probe = { path = "../iter_probe" }
+tikv-jemallocator = "=0.6.0"

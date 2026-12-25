@@ -1,0 +1,13 @@
+RE-007 #3920 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exhausted +0xa9 -> target +0xb4 (extra lea), candidate +0xb0 -> [0,8,0] -> +0x2e3
+0x22b2120 target=379cd18ad9a969309806e6299de60ff4a11c1c429cc0d8a1095913b81d20daa3 candidate=a6c7822b5b4898f376367bcd0c41c4d00d465fda88c4ea9dc4f8cf79666e1de5
+equal=727/813 relocation_fields=28B residual=61 first_residual=+0x82
+exhausted +0xa9 -> target +0xb4 (extra lea), candidate +0xb0 -> [0,8,0] -> +0x2e3
+0x5aca0f0 target=d60c8d628fb128f79413a56054d4770405efa19090f4c8499224c3581efe61a5 candidate=a6c7822b5b4898f376367bcd0c41c4d00d465fda88c4ea9dc4f8cf79666e1de5
+equal=728/813 relocation_fields=28B residual=61 first_residual=+0x82
+0x2a84e60 0x2a84e92:4983f801 cmp r8, 1 jne 0x2a84ed4 singleton(r9) | 0x2a84fd7->0x22b2120 rsp+0x280,rsp+0x550 join=0x2a84fdc
+0x5582180 0x55821b4:4983f801 cmp r8, 1 jne 0x55821f6 singleton(r9) | 0x55822f9->0x5aca0f0 rsp+0x228,rsp+0x490 join=0x55822fe
+0x5585290 0x55852c4:4983f801 cmp r8, 1 jne 0x5585306 singleton(r9) | 0x5585409->0x5aca0f0 rsp+0x228,rsp+0x490 join=0x558540e
+selector immediate 1->0 rejected at all three sites
+rustc 1.95.0 x86_64 select_keys STT_FUNC=103B cmp rdx,1 -> filtered_keys | +0x18 singleton(rcx) -> +0x4c
+native Rust: 3 passed (singleton bypass, tree, wrapped ring)

@@ -1,0 +1,74 @@
+{
+ "auto_readme": {
+  "title": "RE-002 #11389 #3929: functions of node #115 from the i11389-revm-inspect-log harness at other codegen-unit counts",
+  "issues": "#11389, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "hl_node115_revm_w18_bin-committed": {
+   "manifest": "../RE-002-i11389-revm-inspect-log/harness/Cargo.toml",
+   "package": "hl_node115_revm_w18_bin",
+   "target": "hl_node115_revm_w18_bin",
+   "cargo": [
+    "--bin",
+    "hl_node115_revm_w18_bin"
+   ],
+   "own_units": 0
+  }
+ },
+ "bindings": {
+  "^_ZN16revm_interpreter11interpreter13shared_memory18resize_memory_cold17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x45244c0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^memset(\\.llvm\\.\\d+)?$": "memset",
+  "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bde820",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6option13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c10",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking9panic_fmt(\\.llvm\\.\\d+)?$": "0x1680e80",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x432db20",
+   "build": "hl_node115_revm_w18_bin-committed",
+   "symbol": "^_ZN16revm_interpreter12instructions4host11extcodecopy17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm_interpreter::instructions::host::extcodecopy",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions4host12load_account17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x432edd0",
+    "^anon\\.[0-9a-f]+\\.121(\\.llvm\\.\\d+)?$": "0x648c7d0",
+    "^_RNvXsZ_NtNtCs[0-9A-Za-z]+_4core3fmt3numjNtB7_5Debug3fmt(\\.llvm\\.\\d+)?$": "0x43cd0e0",
+    "^_ZN4core3ptr77drop_in_place\\$LT\\$revm_context_interface\\.\\.journaled_state\\.\\.AccountInfoLoad\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4357560"
+   }
+  },
+  {
+   "address": "0x432e040",
+   "build": "hl_node115_revm_w18_bin-committed",
+   "symbol": "^_ZN16revm_interpreter12instructions4host11extcodecopy17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm_interpreter::instructions::host::extcodecopy",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions4host12load_account17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x432ef50",
+    "^anon\\.[0-9a-f]+\\.121(\\.llvm\\.\\d+)?$": "0x648c7d0",
+    "^_RNvXsZ_NtNtCs[0-9A-Za-z]+_4core3fmt3numjNtB7_5Debug3fmt(\\.llvm\\.\\d+)?$": "0x43cd0e0",
+    "^_ZN4core3ptr77drop_in_place\\$LT\\$revm_context_interface\\.\\.journaled_state\\.\\.AccountInfoLoad\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4357560"
+   }
+  },
+  {
+   "address": "0x4f01dc0",
+   "build": "hl_node115_revm_w18_bin-committed",
+   "symbol": "^_ZN16revm_interpreter12instructions4host11extcodecopy17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm_interpreter::instructions::host::extcodecopy",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions4host12load_account17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4f02780",
+    "^anon\\.[0-9a-f]+\\.121(\\.llvm\\.\\d+)?$": "0x649d630",
+    "^_RNvXsZ_NtNtCs[0-9A-Za-z]+_4core3fmt3numjNtB7_5Debug3fmt(\\.llvm\\.\\d+)?$": "0x4e18660",
+    "^_ZN4core3ptr77drop_in_place\\$LT\\$revm_context_interface\\.\\.journaled_state\\.\\.AccountInfoLoad\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4f34f40"
+   }
+  }
+ ]
+}

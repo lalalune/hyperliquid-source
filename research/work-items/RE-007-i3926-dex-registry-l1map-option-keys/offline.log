@@ -1,0 +1,36 @@
+$ python3 research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/verify.py 
+RE-007-i3926-dex-registry-l1map-option-keys: 2/2 complete FDEs relocation-qualified (0 raw-equal), 1578 target bytes, 1522 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/verify.py --report
+node115-dexreg-l1map-option-keys-22b2750 0x22b2750..0x22b2a65 status=relocation-qualified built=789 target=789
+  reloc +0x0060 kind=4  addend=-4  built=00000000 target=3c830d00 -> 0x238aaf0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCs2vxkNlOuP1q_24dex_registry_option_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_
+  reloc +0x00ea kind=9  addend=-4  built=00000000 target=5acc2204 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x00fb kind=9  addend=-4  built=00000000 target=31cc2204 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x01e4 kind=4  addend=-4  built=00000000 target=b8810d00 -> 0x238aaf0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCs2vxkNlOuP1q_24dex_registry_option_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_
+  reloc +0x0276 kind=4  addend=-4  built=00000000 target=86b60600 -> 0x231e050 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs2vxkNlOuP1q_24dex_registry_option_
+  reloc +0x02eb kind=9  addend=-4  built=00000000 target=59ca2204 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x0309 kind=9  addend=-4  built=00000000 target=43ca2204 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0311 kind=4  addend=-4  built=00000000 target=ebdf1304 -> 0x63f0a50 _Unwind_Resume
+  bytes=789 raw_equal=760 relocation_field=32 non_relocation_differences=[]
+node115-dexreg-l1map-option-keys-5acab10 0x5acab10..0x5acae25 status=relocation-qualified built=789 target=789
+  reloc +0x0060 kind=4  addend=-4  built=00000000 target=2cd566ff -> 0x51380a0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCs2vxkNlOuP1q_24dex_registry_option_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_
+  reloc +0x00ea kind=9  addend=-4  built=00000000 target=9a48a100 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x00fb kind=9  addend=-4  built=00000000 target=7148a100 -> 0x64df480 _rjem_malloc -> 0x6355830
+  reloc +0x01e4 kind=4  addend=-4  built=00000000 target=a8d366ff -> 0x51380a0 _RNvXsk_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_4IteryNtNtCs2vxkNlOuP1q_24dex_registry_option_keys4keys8Value176ENtNtNtNtCsgEmfK2I1SDS_
+  reloc +0x0276 kind=4  addend=-4  built=00000000 target=868ce9ff -> 0x5963a10 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs2vxkNlOuP1q_24dex_registry_option_
+  reloc +0x02eb kind=9  addend=-4  built=00000000 target=9946a100 -> 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error -> 0x141e264
+  reloc +0x0309 kind=9  addend=-4  built=00000000 target=8346a100 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  reloc +0x0311 kind=4  addend=-4  built=00000000 target=2b5c9200 -> 0x63f0a50 _Unwind_Resume
+  bytes=789 raw_equal=762 relocation_field=32 non_relocation_differences=[]
+RE-007-i3926-dex-registry-l1map-option-keys: 2/2 complete FDEs relocation-qualified (0 raw-equal), 1578 target bytes, 1522 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 6 negative controls rejected
+
+$ python3 research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/verify.py --rebuild
+RE-007-i3926-dex-registry-l1map-option-keys: 2/2 complete FDEs relocation-qualified (0 raw-equal), 1578 target bytes, 1522 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 6 negative controls rejected, rebuild identical
+
+$ python3 research/work-items/RE-007-i3926-dex-registry-l1map-option-keys/register.py
+registered 2 windows, 1578 bytes, from research/work-items/RE-007-i3926-dex-registry-l1map-option-keys
+
+$ python3 -m unittest tests.test_dex_registry_l1map_option_keys_115
+Ran 3 tests in 28.459s
+
+OK

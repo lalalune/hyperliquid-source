@@ -193,6 +193,28 @@ mod tests {
     }
 
     #[test]
+    fn order_builder_without_sub_builder_shares_decodes() {
+        // The signed builder body omits `s` when shares are empty
+        // (action-wire Builder), so the JSON form with only `b`/`f`
+        // must decode the same as an explicit empty `s`.
+        let user = format!("0x{}", "11".repeat(20));
+        for builder in [
+            format!(r#"{{"b":"{user}","f":10}}"#),
+            format!(r#"{{"b":"{user}","f":10,"s":[]}}"#),
+        ] {
+            let text = format!(
+                r#"{{"type":"order","orders":[{{"a":1,"b":true,"p":"2.5","s":"1","r":true,"t":{{"trigger":{{"isMarket":true,"triggerPx":"2.4","tpsl":"sl"}}}}}}],"grouping":"normalTpsl","builder":{builder}}}"#
+            );
+            let Ok(Action::Order(action)) = read(&text) else {
+                panic!("{text}")
+            };
+            let info = action.builder.expect("builder present");
+            assert_eq!(info.f.0, 10);
+            assert!(info.s.is_empty());
+        }
+    }
+
+    #[test]
     fn votes_use_their_wire_letters() {
         let vote = |body: &str| match read(&format!(r#"{{"type":"VoteGlobalAction",{body}}}"#)) {
             Ok(Action::VoteGlobal(vote)) => vote,
@@ -257,6 +279,25 @@ mod tests {
         );
         assert!(serde_json::from_str::<U256>(&text(66)).is_err());
         assert!(serde_json::from_str::<U256>("\"0x\"").is_err());
+    }
+
+    #[test]
+    fn perp_deploy_null_cap_and_null_cancel_all_assets_decode() {
+        // A null cap removes the cap and null cancelAll assets cancel every
+        // asset (action-wire PerpDeploy/SetOpenInterestCaps and ProxyAction).
+        assert!(read(
+            r#"{"type":"perpDeploy","setOpenInterestCaps":[["xyz:ABC",null],["xyz:DEF",5]]}"#
+        )
+        .is_ok());
+        let user = format!("0x{}", "01".repeat(20));
+        assert!(read(&format!(
+            r#"{{"type":"perpDeploy","star":{{"dex":"xyz","operation":{{"proxy":["{user}",{{"cancelAll":{{"assets":null}}}}]}}}}}}"#
+        ))
+        .is_ok());
+        assert!(read(&format!(
+            r#"{{"type":"perpDeploy","star":{{"dex":"xyz","operation":{{"proxy":["{user}",{{"cancelAll":{{"assets":[7]}}}}]}}}}}}"#
+        ))
+        .is_ok());
     }
 
     #[test]

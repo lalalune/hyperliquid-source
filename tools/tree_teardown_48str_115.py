@@ -119,6 +119,11 @@ class Node:
         self.next = next_
 
 
+def _is_null_qword(value):
+    # 0x5d4d8a3 / 0x5d4d8ba / 0x5d4d8cc..0x5d4d8f3: test %reg,%reg treats 64-bit zero pointers as null.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def destroy_chain(head):
     """Destroy the sibling chain starting at ``head``.
 
@@ -145,7 +150,7 @@ def destroy_chain(head):
                                   "node").dispose_size()))
             events.append(("node", name, _DELETED_SIZE))
             continue
-        if node is None:
+        if _is_null_qword(node):
             continue
         # The chain holds modelled nodes: a fake object
         # spelling name/string/child/next walked the teardown

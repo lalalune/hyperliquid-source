@@ -317,6 +317,10 @@ def test_get_deleter_tag_only():
     assert reg.get_deleter("St19_Sp_make_shared_tag") is reg
     assert reg.get_deleter("St23_Sp_counted_ptr_inplaceIN7rocksdb13ObjectLibraryESaIvELN9__gnu_cxx12_Lock_policyE2EE") is None
     assert reg.get_deleter("*St19_Sp_make_shared_tag") is None
+    # 0x5feff97 compares via strcmp@plt, stopping at the first NUL byte.
+    assert reg.get_deleter("St19_Sp_make_shared_tag\x00extra") is reg
+    assert reg.get_deleter("St19_Sp_make_shared_ta\x00g") is None
+    assert reg.get_deleter("\x00St19_Sp_make_shared_tag") is None
 
 
 def test_pinned_constants():
@@ -401,6 +405,56 @@ def test_respelled_registry_fields_refused():
             "respelled registry %s accepted" % name)
     # name is never read by count.
     assert respell(_fresh_registry(), "name").count() == (0, 0)
+
+
+def test_pattern_match_utf8_byte_lengths():
+    # 0x61f8430 / 0x61f8280 operate on std::string UTF-8 byte lengths/offsets.
+    entry = PatternEntry("café")
+    assert entry.pattern_len == 5  # b"caf\xc3\xa9"
+    # Empty element in mode 0 advances pos by 1 byte (0x61f82af lea 0x1(%rsi));
+    # on 3-byte UTF-8 "aé" (b"a\xc3\xa9"), pos=1 -> 2 != qlen(3), so mode-2 tail fails.
+    e2 = PatternEntry("a")
+    e2.elements = [SubPattern("", 0), SubPattern("", 2)]
+    assert e2.matches("ab") is True
+    assert e2.matches("aé") is False
+    # Byte offset gate (0x61f8465..0x61f846f): offset + plen <= qlen in UTF-8 bytes.
+    e3 = PatternEntry("é")
+    e3.offset = 2
+    e3.elements = [SubPattern("!", 2)]
+    assert e3.matches("é!") is False  # qlen=3 < 2+2=4
+    e3.offset = 1
+    assert e3.matches("é!") is True   # qlen=3 >= 1+2=3
+
+
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x5fd1cbe / 0x5fd1dfb / 0x5ff785b / 0x5fcc731 / 0x61f8726:
+    # 64-bit zero pointer qwords (0 and 1<<64) terminate bucket walks and skip entry destroy.
+    for null_ptr in (0, 1 << 64):
+        m = UnorderedMap()
+        m.buckets = [null_ptr] * m.bucket_count
+        assert m.find("missing") is None
+        vals = m.find_or_insert("Environment")
+        assert len(vals) == 0
+        # Zero-qword node tail and zero-qword value entry are skipped by rehash, count, and destroy.
+        n = m.buckets[0]
+        for head in m.buckets:
+            if head is not None and head != null_ptr:
+                n = head
+                break
+        n.next = null_ptr
+        n.values.append(null_ptr)
+        lib = ObjectLibrary()
+        lib.map = m
+        assert lib.count() == (1, 1)
+        m._rehash(7)
+        assert m.find("Environment") is vals
+        m.destroy()
+        assert m.destroyed is True
+
+        from objectlibrary_registry_115 import FactoryEntry
+        fe = FactoryEntry("Env", null_ptr, None)
+        fe.destroy()
+        assert fe.destroyed is True
 
 
 if __name__ == "__main__":

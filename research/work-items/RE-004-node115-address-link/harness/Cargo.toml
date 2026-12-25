@@ -1,0 +1,18 @@
+[package]
+name = "node115_address_link"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+address_link = { path = "model" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[workspace]

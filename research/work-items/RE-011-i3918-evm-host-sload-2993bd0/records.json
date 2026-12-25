@@ -1,0 +1,128 @@
+{
+  "packet": "RE-011-i3918-evm-host-sload-2993bd0",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e)",
+  "profile": "release (opt-level=3, overflow-checks=true, lto=thin, -Zshare-generics=yes on up+bin)",
+  "bodies_sha256": "5d9b9da1bcfad22f1a7999074ed7897c0822eb70456f08cc7855b50a373e964c",
+  "windows_total": 2,
+  "bytes_total": 2084,
+  "raw_equal_bytes_total": 2052,
+  "source_negative_control": {
+    "feature": "control_default_local",
+    "length": 1042,
+    "rejected_against_all_targets": true
+  },
+  "windows": [
+    {
+      "id": "node115-i3918-evm-host-sload-2993bd0",
+      "target": "node115",
+      "component": "evm",
+      "dependency": null,
+      "label": "revm_interpreter::instructions::host::sload<EthInterpreter, Context<Db1>> (0x2993bd0)",
+      "start": 43596752,
+      "end": 43597794,
+      "length": 1042,
+      "symbol": "_RINvNtNtCs7FtMf4087j0_16revm_interpreter12instructions4host5sloadNtNtB6_11interpreter14EthInterpreterINtNtCslADORLteia0_12revm_context7context7ContextNtNtB1G_5block8BlockEnvNtNtB1G_2tx5TxEnvNtNtB1G_3cfg6CfgEnvINtNtCsjk7Z8nYS4xw_23revm_database_interface8empty_db12EmptyDBTypedNtNtCsgEmfK2I1SDS_4core7convert10InfallibleEINtNtB1G_7journal7JournalB3l_EuNtCs7T2UNjKblem_27re11_evm_host_sload_2993bd09LazyLocalEEB5F_",
+      "table_slot": "0x64421a0",
+      "sload_got": "0x64e6d98",
+      "sload_callee": "0x433bcf0",
+      "target_body_sha256": "b06f3fdd173ca87426f4afc4c6a5a25fb7bf4c6c7456209afd39f9fe9184209c",
+      "raw_equal_bytes": 1026,
+      "relocation_bytes": 16,
+      "non_relocation_differences": 0,
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1042,
+        "body_sha256": "d16832a4938b0fc54f881e8453e6b30b377af55b4afde62af9b8b484c9ed71fa"
+      },
+      "relocations": [
+        {
+          "offset": 150,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 451,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 784,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 886,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3918-evm-host-sload-2993ff0",
+      "target": "node115",
+      "component": "evm",
+      "dependency": null,
+      "label": "revm_interpreter::instructions::host::sload<EthInterpreter, Context<Db2>> (0x2993ff0)",
+      "start": 43597808,
+      "end": 43598850,
+      "length": 1042,
+      "symbol": "_RINvNtNtCs7FtMf4087j0_16revm_interpreter12instructions4host5sloadNtNtB6_11interpreter14EthInterpreterINtNtCslADORLteia0_12revm_context7context7ContextNtNtB1G_5block8BlockEnvNtNtB1G_2tx5TxEnvNtNtB1G_3cfg6CfgEnvINtNtCsjk7Z8nYS4xw_23revm_database_interface8empty_db12EmptyDBTypedNtCs7AmUCOJxBG3_2up5NeverEINtNtB1G_7journal7JournalB3l_EuNtCs7T2UNjKblem_27re11_evm_host_sload_2993bd09LazyLocalEEB5n_",
+      "table_slot": "0x64414b0",
+      "sload_got": "0x64e6d90",
+      "sload_callee": "0x4e33680",
+      "target_body_sha256": "b6505eaffe7f6542f2c5c9e76a67140911e66177b8e3c48a13058c68bc75762d",
+      "raw_equal_bytes": 1026,
+      "relocation_bytes": 16,
+      "non_relocation_differences": 0,
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-host-sload-2993bd0/bodies.bin",
+        "encoding": "binary",
+        "offset": 1042,
+        "length": 1042,
+        "body_sha256": "d16832a4938b0fc54f881e8453e6b30b377af55b4afde62af9b8b484c9ed71fa"
+      },
+      "relocations": [
+        {
+          "offset": 150,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 451,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 784,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 886,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

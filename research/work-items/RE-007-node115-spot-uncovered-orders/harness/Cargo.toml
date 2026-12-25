@@ -1,0 +1,19 @@
+[package]
+name = "node115_spot_uncovered_orders"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+meta = { path = "meta" }
+l1err = { path = "l1err" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16
+
+[workspace]

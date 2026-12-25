@@ -147,7 +147,7 @@ fn main() {
             &ex.outcome.affected,
             &s.allowed_liquidators,
             &s.upper_d,
-            &s.upper_z,
+            &s.disabled_validators,
         ] {
             print!(" {}", set.len());
             for user in set {

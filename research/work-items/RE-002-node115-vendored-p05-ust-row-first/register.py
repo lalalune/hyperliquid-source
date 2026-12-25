@@ -17,6 +17,11 @@ LABEL = {
 }
 
 
+# 0x1e7f640 is registered as a matched body by RE-010-node115-user-state-json
+# (research/byte-windows/re-010-node115-user-state-json.json); a window may be registered once.
+SUPERSEDED = (0x1e7f640,)
+
+
 def windows():
     proof = json.loads((HERE / "records.json").read_bytes())
     bodies = (HERE / "bodies.bin").read_bytes()
@@ -26,6 +31,8 @@ def windows():
         at += len(m["body"]) // 2
     out = []
     for r in proof["records"]:
+        if r["start"] in SUPERSEDED:
+            continue
         off, size = offsets[r["model"]], r["end"] - r["start"]
         body = bodies[off:off + size]
         out.append({

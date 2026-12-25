@@ -24,7 +24,7 @@ class ContainerDrops(unittest.TestCase):
     def test_records(self):
         data = json.loads((PACKET / "records.json").read_text())
         self.assertEqual((data["target_sha256"], data["captured_binary_executed"]), (TARGET, False))
-        self.assertEqual((len(data["records"]), sum(r["end"] - r["start"] for r in data["records"])), (13, 4366))
+        self.assertEqual((len(data["records"]), sum(r["end"] - r["start"] for r in data["records"])), (14, 4601))
         for record in data["records"]:
             self.assertLessEqual({f["outcome"] for f in record["resolution"]}, {"equal", "stand-in", "registered"})
 
@@ -32,7 +32,7 @@ class ContainerDrops(unittest.TestCase):
         run = subprocess.run([sys.executable, "-B", str(PACKET / "tools/packet.py"), str(PACKET), "--check"],
                              capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertIn("13 functions, 4366 bytes", run.stdout)
+        self.assertIn("14 functions, 4601 bytes", run.stdout)
         self.assertIn("0 differences outside", run.stdout)
 
 

@@ -475,7 +475,9 @@ fn refusal(tag: u16) -> StakeCheckOutcome {
     }
 }
 
-fn pre_deploy_refusal(
+/// Run the link and volume guards at 0x2c59480 before reading the
+/// caller's quote-token and validator state for a new deployment.
+pub fn pre_deploy_refusal(
     blocked: bool,
     volumes: impl Iterator<Item = u64>,
 ) -> Option<StakeCheckOutcome> {

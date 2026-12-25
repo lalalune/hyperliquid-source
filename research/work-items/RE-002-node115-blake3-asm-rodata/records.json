@@ -1,0 +1,49 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "crate_sha256": "b17679a8d69b6d7fd9cd9801a536cec9fa5e5970b69f9d4747f70b39b031f5e7",
+ "assembler": "GNU as via gcc -c (binutils 2.42 on the reviewing box)",
+ "pool_bin_sha256": "2025c9c7002793f1694b1a54281bf56c0919ea0f61e05847f256422ac740cc9b",
+ "blake3_rodata_targets": 46,
+ "units": [
+  {
+   "unit": "sse2",
+   "va": 12180736,
+   "size": 208,
+   "align": 64,
+   "sha256": "ecd5f9ae62d674032e9f81daf6bf686895b26a905fc13f28bd24b196782b0313",
+   "source_sha256": "94baa998f4114bf57b99e1791a21e9f0bcdc4bd5803864eb30a2477440b7380c",
+   "referenced_targets": 13,
+   "offset": 0
+  },
+  {
+   "unit": "sse41",
+   "va": 12180992,
+   "size": 176,
+   "align": 64,
+   "sha256": "f5fa9c7bcb9c92c46d8e6bd73f58a7a95124dcc2d0177c920a14d72a992fb2ff",
+   "source_sha256": "135048e4a81a6f9e86960b115141874a55954dbfd2cd1e8e9818837b46b498ad",
+   "referenced_targets": 11,
+   "offset": 208
+  },
+  {
+   "unit": "avx2",
+   "va": 12181184,
+   "size": 304,
+   "align": 64,
+   "sha256": "9638080b36d3d1c9b151cc0c62e06ebe5826210735f0fb5e2491e857e7dc5eaa",
+   "source_sha256": "a2d95519fd9845cf80252110e21a93124e81c03da836eaac0bca0537be4f8324",
+   "referenced_targets": 11,
+   "offset": 384
+  },
+  {
+   "unit": "avx512",
+   "va": 12181504,
+   "size": 272,
+   "align": 64,
+   "sha256": "da6a6ec1115bef2ef771ed977948bac2f5c2b62af725a626a27beb629208f1cb",
+   "source_sha256": "c641987dd82fabed59d527f1a3413c4a2ff3df919af6d13ff2788c95e4035c0d",
+   "referenced_targets": 11,
+   "offset": 688
+  }
+ ]
+}

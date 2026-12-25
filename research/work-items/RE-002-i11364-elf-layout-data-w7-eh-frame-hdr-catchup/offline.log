@@ -1,0 +1,175 @@
+# 2026-12-25T06:37:20Z base a699144d80b, Linux x86-64, python 3.12.3
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/register.py  # import run 1
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "section": ".eh_frame_hdr",
+ "section_bytes": 1082516,
+ "table_entries": 135313,
+ "input_fdes": 780,
+ "entries": 780,
+ "windows": 571,
+ "bytes": 6240,
+ "left_out": {},
+ "inputs": {
+  "research/data-windows/elf-data-core-dec24-w2.json": 780
+ },
+ "owners": {
+  "foundation/vendored-crates": 256,
+  "foundation/-": 122,
+  "foundation/rust-core": 115,
+  "foundation/rust-alloc": 50,
+  "assets/-": 28,
+  "orderbook/-": 26,
+  "action-wire/-": 25,
+  "abci/rust-core": 16,
+  "staking/-": 16,
+  "action-dispatch/-": 15,
+  "exchange/-": 9,
+  "exchange/rust-core": 9,
+  "risk/-": 9,
+  "abci/rust-alloc": 8,
+  "action-wire/vendored-crates": 8,
+  "consensus/-": 8,
+  "fees/-": 8,
+  "consensus/vendored-crates": 7,
+  "exchange/rust-alloc": 5,
+  "l1-shared/vendored-crates": 5,
+  "risk/rust-core": 4,
+  "orderbook/rust-std": 4,
+  "assets/rust-core": 3,
+  "node-runtime/vendored-crates": 3,
+  "consensus/rust-alloc": 2,
+  "action-dispatch/rust-core": 2,
+  "abci/-": 2,
+  "node-runtime/rust-core": 2,
+  "evm/-": 2,
+  "risk/rust-alloc": 2,
+  "l1-shared/-": 2,
+  "action-wire/rust-core": 1,
+  "bridge/-": 1,
+  "storage/vendored-crates": 1,
+  "consensus/rust-core": 1,
+  "dex-registry/rust-core": 1,
+  "assets/rust-alloc": 1,
+  "staking/rust-alloc": 1
+ }
+}
+a9f14300b3860d6288ada1558bad3d64bf0ae1398d9ec9422180cc0383624989  research/data-windows/elf-layout-data-w7-eh-frame-hdr.json
+70b214c804133cab6000c2fc837f0ac52fb67d6b7a2086e1bcaf78d6476a9ede  research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/hdr.bin
+488ae2aff4bdb8dd2c043744a333d7d9eea4d8858975764cf3c11a8e70ec01c3  research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/entries.tsv
+c64966813d380d2108bb736172af4df714fbcbb9190bd274709106661c45ddbb  research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/register.py  # import run 2, from the same committed state
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "section": ".eh_frame_hdr",
+ "section_bytes": 1082516,
+ "table_entries": 135313,
+ "input_fdes": 780,
+ "entries": 780,
+ "windows": 571,
+ "bytes": 6240,
+ "left_out": {},
+ "inputs": {
+  "research/data-windows/elf-data-core-dec24-w2.json": 780
+ },
+ "owners": {
+  "foundation/vendored-crates": 256,
+  "foundation/-": 122,
+  "foundation/rust-core": 115,
+  "foundation/rust-alloc": 50,
+  "assets/-": 28,
+  "orderbook/-": 26,
+  "action-wire/-": 25,
+  "abci/rust-core": 16,
+  "staking/-": 16,
+  "action-dispatch/-": 15,
+  "exchange/-": 9,
+  "exchange/rust-core": 9,
+  "risk/-": 9,
+  "abci/rust-alloc": 8,
+  "action-wire/vendored-crates": 8,
+  "consensus/-": 8,
+  "fees/-": 8,
+  "consensus/vendored-crates": 7,
+  "exchange/rust-alloc": 5,
+  "l1-shared/vendored-crates": 5,
+  "risk/rust-core": 4,
+  "orderbook/rust-std": 4,
+  "assets/rust-core": 3,
+  "node-runtime/vendored-crates": 3,
+  "consensus/rust-alloc": 2,
+  "action-dispatch/rust-core": 2,
+  "abci/-": 2,
+  "node-runtime/rust-core": 2,
+  "evm/-": 2,
+  "risk/rust-alloc": 2,
+  "l1-shared/-": 2,
+  "action-wire/rust-core": 1,
+  "bridge/-": 1,
+  "storage/vendored-crates": 1,
+  "consensus/rust-core": 1,
+  "dex-registry/rust-core": 1,
+  "assets/rust-alloc": 1,
+  "staking/rust-alloc": 1
+ }
+}
+a9f14300b3860d6288ada1558bad3d64bf0ae1398d9ec9422180cc0383624989  research/data-windows/elf-layout-data-w7-eh-frame-hdr.json
+70b214c804133cab6000c2fc837f0ac52fb67d6b7a2086e1bcaf78d6476a9ede  research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/hdr.bin
+488ae2aff4bdb8dd2c043744a333d7d9eea4d8858975764cf3c11a8e70ec01c3  research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/entries.tsv
+c64966813d380d2108bb736172af4df714fbcbb9190bd274709106661c45ddbb  research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/summary.json
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/register.py --check
+780 committed entries verified against the node; files, shard and pins reproduce
+$ python3 -O -B research/work-items/RE-002-i11364-elf-layout-data-w7-eh-frame-hdr-catchup/register.py --self-test
+rejected: pc_begin byte flipped in the rebuilt FDE: initial location is not a registered .text window start
+rejected: pc_begin flipped, window raw-equal check kept: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE window not registered: FDE not inside a registered raw-equal .eh_frame window
+rejected: FDE placed 4 bytes later: window bytes are not this FDE
+rejected: FDE size one byte longer: window bytes are not this FDE
+rejected: function .text window gone: initial location is not a registered .text window start
+rejected: entry placed in the next slot: entry differs from the node
+self-test passed: 7 corruptions rejected, uncorrupted control accepted
+$ python3 tools/byte_window_overlaps.py
+node115-dobj3-47dcec@research/data-windows/dep-vendored-crates-foundation-data-objects-recipes.json [0x47dcec,0x47dd44) overlaps node115-elf-layout-w5-jt-47dcec@research/data-windows/elf-layout-data-w5-jump-tables.json [0x47dcec,0x47dd44)
+node115-dobj3-47de30@research/data-windows/fp-evm-rpc-data-objects-recipes.json [0x47de30,0x47dec4) overlaps node115-elf-layout-w5-jt-47de30@research/data-windows/elf-layout-data-w5-jump-tables.json [0x47de30,0x47dec4)
+node115-dobj3-47e33c@research/data-windows/dep-vendored-crates-foundation-data-objects-recipes.json [0x47e33c,0x47e35c) overlaps node115-elf-layout-w5-jt-47e33c@research/data-windows/elf-layout-data-w5-jump-tables.json [0x47e33c,0x47e35c)
+node115-dobj3-5dbefc@research/data-windows/fp-action-wire-data-objects-recipes.json [0x5dbefc,0x5dbf38) overlaps node115-elf-layout-w5-jt-5dbefc@research/data-windows/elf-layout-data-w5-jump-tables.json [0x5dbefc,0x5dbf38)
+node115-dobj3-5dc580@research/data-windows/fp-action-wire-data-objects-recipes.json [0x5dc580,0x5dc5bc) overlaps node115-elf-layout-w5-jt-5dc580@research/data-windows/elf-layout-data-w5-jump-tables.json [0x5dc580,0x5dc5bc)
+node115-dobj3-5dda0c@research/data-windows/fp-action-wire-data-objects-recipes.json [0x5dda0c,0x5dda78) overlaps node115-elf-layout-w5-jt-5dda0c@research/data-windows/elf-layout-data-w5-jump-tables.json [0x5dda0c,0x5dda78)
+node115-dobj3-5de354@research/data-windows/fp-action-wire-data-objects-recipes.json [0x5de354,0x5de3c0) overlaps node115-elf-layout-w5-jt-5de354@research/data-windows/elf-layout-data-w5-jump-tables.json [0x5de354,0x5de3c0)
+node115-dobj3-5dfa14@research/data-windows/fp-orderbook-data-objects-recipes.json [0x5dfa14,0x5dfa50) overlaps node115-elf-layout-w5-jt-5dfa14@research/data-windows/elf-layout-data-w5-jump-tables.json [0x5dfa14,0x5dfa50)
+node115-dobj3-5e0930@research/data-windows/fp-action-wire-data-objects-recipes.json [0x5e0930,0x5e096c) overlaps node115-elf-layout-w5-jt-5e0930@research/data-windows/elf-layout-data-w5-jump-tables.json [0x5e0930,0x5e096c)
+node115-dobj3-5e965c@research/data-windows/fp-evm-data-objects-recipes.json [0x5e965c,0x5e9678) overlaps node115-elf-layout-w5-jt-5e965c@research/data-windows/elf-layout-data-w5-jump-tables.json [0x5e965c,0x5e9678)
+node115-dobj3-79c1bc@research/data-windows/fp-abci-data-objects-recipes.json [0x79c1bc,0x79c32c) overlaps node115-elf-layout-w5-jt-79c1bc@research/data-windows/elf-layout-data-w5-jump-tables.json [0x79c1bc,0x79c32c)
+node115-dobj3-79c370@research/data-windows/fp-abci-data-objects-recipes.json [0x79c370,0x79c3b8) overlaps node115-elf-layout-w5-jt-79c370@research/data-windows/elf-layout-data-w5-jump-tables.json [0x79c370,0x79c3b8)
+node115-dobj3-79c3f0@research/data-windows/fp-abci-data-objects-recipes.json [0x79c3f0,0x79c40c) overlaps node115-elf-layout-w5-jt-79c3f0@research/data-windows/elf-layout-data-w5-jump-tables.json [0x79c3f0,0x79c40c)
+node115-dobj3-7a6234@research/data-windows/fp-action-wire-data-objects-recipes.json [0x7a6234,0x7a6270) overlaps node115-elf-layout-w5-jt-7a6234@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7a6234,0x7a6270)
+node115-dobj3-7a8240@research/data-windows/fp-action-wire-data-objects-recipes.json [0x7a8240,0x7a82ac) overlaps node115-elf-layout-w5-jt-7a8240@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7a8240,0x7a82ac)
+node115-dobj3-7a917c@research/data-windows/dep-vendored-crates-action-wire-data-objects-recipes.json [0x7a917c,0x7a91e8) overlaps node115-elf-layout-w5-jt-7a917c@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7a917c,0x7a91e8)
+node115-dobj3-7aa120@research/data-windows/fp-action-wire-data-objects-recipes.json [0x7aa120,0x7aa15c) overlaps node115-elf-layout-w5-jt-7aa120@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7aa120,0x7aa15c)
+node115-dobj3-7ae628@research/data-windows/fp-abci-data-objects-recipes.json [0x7ae628,0x7ae668) overlaps node115-elf-layout-w5-jt-7ae628@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7ae628,0x7ae668)
+node115-dobj3-7ae668@research/data-windows/fp-abci-data-objects-recipes.json [0x7ae668,0x7ae678) overlaps node115-elf-layout-w5-jt-7ae668@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7ae668,0x7ae678)
+node115-dobj3-7b1ea8@research/data-windows/fp-abci-data-objects-recipes.json [0x7b1ea8,0x7b1ebc) overlaps node115-elf-layout-w5-jt-7b1ea8@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7b1ea8,0x7b1ebc)
+node115-dobj3-7b96f4@research/data-windows/fp-abci-data-objects-recipes.json [0x7b96f4,0x7b9704) overlaps node115-elf-layout-w5-jt-7b96f4@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7b96f4,0x7b9704)
+node115-dobj3-7bd284@research/data-windows/fp-abci-data-objects-recipes.json [0x7bd284,0x7bd294) overlaps node115-elf-layout-w5-jt-7bd284@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7bd284,0x7bd294)
+node115-dobj3-7c7dd8@research/data-windows/fp-abci-data-objects-recipes.json [0x7c7dd8,0x7c7de8) overlaps node115-elf-layout-w5-jt-7c7dd8@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7c7dd8,0x7c7de8)
+node115-dobj3-7cbb80@research/data-windows/fp-abci-data-objects-recipes.json [0x7cbb80,0x7cbbb4) overlaps node115-elf-layout-w5-jt-7cbb80@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7cbb80,0x7cbbb4)
+node115-dobj3-7d0178@research/data-windows/fp-abci-data-objects-recipes.json [0x7d0178,0x7d018c) overlaps node115-elf-layout-w5-jt-7d0178@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d0178,0x7d018c)
+node115-dobj3-7d018c@research/data-windows/fp-abci-data-objects-recipes.json [0x7d018c,0x7d01a4) overlaps node115-elf-layout-w5-jt-7d018c@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d018c,0x7d01a4)
+node115-dobj3-7d01a4@research/data-windows/fp-abci-data-objects-recipes.json [0x7d01a4,0x7d01b4) overlaps node115-elf-layout-w5-jt-7d01a4@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d01a4,0x7d01b4)
+node115-dobj3-7d01b4@research/data-windows/fp-abci-data-objects-recipes.json [0x7d01b4,0x7d01e0) overlaps node115-elf-layout-w5-jt-7d01b4@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d01b4,0x7d01e0)
+node115-dobj3-7d01e0@research/data-windows/fp-abci-data-objects-recipes.json [0x7d01e0,0x7d0200) overlaps node115-elf-layout-w5-jt-7d01e0@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d01e0,0x7d0200)
+node115-dobj3-7d0268@research/data-windows/fp-abci-data-objects-recipes.json [0x7d0268,0x7d02a8) overlaps node115-elf-layout-w5-jt-7d0268@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d0268,0x7d02a8)
+node115-dobj3-7d040c@research/data-windows/fp-abci-data-objects-recipes.json [0x7d040c,0x7d0428) overlaps node115-elf-layout-w5-jt-7d040c@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d040c,0x7d0428)
+node115-dobj3-7d3ec0@research/data-windows/fp-abci-data-objects-recipes.json [0x7d3ec0,0x7d3edc) overlaps node115-elf-layout-w5-jt-7d3ec0@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d3ec0,0x7d3edc)
+node115-dobj3-7d92e4@research/data-windows/fp-abci-data-objects-recipes.json [0x7d92e4,0x7d932c) overlaps node115-elf-layout-w5-jt-7d92e4@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d92e4,0x7d932c)
+node115-dobj3-7d971c@research/data-windows/fp-abci-data-objects-recipes.json [0x7d971c,0x7d972c) overlaps node115-elf-layout-w5-jt-7d971c@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d971c,0x7d972c)
+node115-dobj3-7d972c@research/data-windows/fp-abci-data-objects-recipes.json [0x7d972c,0x7d98f4) overlaps node115-elf-layout-w5-jt-7d972c@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d972c,0x7d98f4)
+node115-dobj3-7d98f4@research/data-windows/fp-abci-data-objects-recipes.json [0x7d98f4,0x7d990c) overlaps node115-elf-layout-w5-jt-7d98f4@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d98f4,0x7d990c)
+node115-dobj3-7d990c@research/data-windows/fp-abci-data-objects-recipes.json [0x7d990c,0x7d991c) overlaps node115-elf-layout-w5-jt-7d990c@research/data-windows/elf-layout-data-w5-jump-tables.json [0x7d990c,0x7d991c)
+node115-dobj3-92d854@research/data-windows/fp-action-wire-data-objects-recipes.json [0x92d854,0x92d890) overlaps node115-elf-layout-w5-jt-92d854@research/data-windows/elf-layout-data-w5-jump-tables.json [0x92d854,0x92d890)
+node115-dobj3-92dbf4@research/data-windows/fp-action-wire-data-objects-recipes.json [0x92dbf4,0x92dc60) overlaps node115-elf-layout-w5-jt-92dbf4@research/data-windows/elf-layout-data-w5-jump-tables.json [0x92dbf4,0x92dc60)
+node115-dobj3-92e270@research/data-windows/fp-action-wire-data-objects-recipes.json [0x92e270,0x92e2ac) overlaps node115-elf-layout-w5-jt-92e270@research/data-windows/elf-layout-data-w5-jump-tables.json [0x92e270,0x92e2ac)
+node115-dobj3-92eae4@research/data-windows/dep-vendored-crates-action-wire-data-objects-recipes.json [0x92eae4,0x92eb20) overlaps node115-elf-layout-w5-jt-92eae4@research/data-windows/elf-layout-data-w5-jump-tables.json [0x92eae4,0x92eb20)
+exit 1
+$ python3 tools/byte_window_overlaps.py  # after the w5 merge-race fix
+exit 0

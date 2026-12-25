@@ -1,0 +1,18 @@
+[package]
+name = "connected-position-readers"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+indexmap = "=2.10.0"
+
+[patch.crates-io]
+indexmap = { path = "../../node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../../node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../../node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
+
+[profile.release]
+overflow-checks = true
+codegen-units = 16

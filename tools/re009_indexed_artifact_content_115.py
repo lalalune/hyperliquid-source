@@ -890,9 +890,12 @@ class Machine:
                     self.put(dst, r, size)
             elif op == 'shl':
                 a = self.get(ins.rm, size)
-                n = ins.imm & 0x1f
+                n = ins.imm & (0x3f if size == 8 else 0x1f)
                 r = (a << n) & m
-                self.setflags(r, size, bool(n and (a >> (8 * size - n)) & 1))
+                if n:
+                    cf = bool((a >> (8 * size - n)) & 1) if n <= 8 * size else False
+                    of = bool((r >> (8 * size - 1)) & 1) != cf if n == 1 else False
+                    self.setflags(r, size, cf, of)
                 self.put(ins.rm, r, size)
             elif op == 'mov':
                 if ins.ext == 'imm':
@@ -954,9 +957,12 @@ class Machine:
                 bit = self.regs[ins.reg] & (8 * size - 1)
                 self.cf = bool((self.get(ins.rm, size) >> bit) & 1)
             elif op in ('inc', 'dec'):
-                r = (self.get(ins.rm, size) + (1 if op == 'inc' else -1)) & m
+                a = self.get(ins.rm, size)
+                r = (a + (1 if op == 'inc' else -1)) & m
                 self.zf = r == 0
                 self.sf = bool(r >> (8 * size - 1))
+                top = 1 << (8 * size - 1)
+                self.of = a == (top - 1 if op == 'inc' else top)
                 self.put(ins.rm, r, size)
             elif op in ('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg'):
                 le = self.zf or (self.sf != self.of)

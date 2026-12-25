@@ -1,4 +1,4 @@
-"""Run the standard overlap check, then move only this rust-alloc delta to the dependency shard."""
+"""Run the standard overlap check, then move only this rust-core drop-glue delta to the dependency shard."""
 import json
 import sys
 
@@ -15,7 +15,7 @@ registry = json.loads(index.read_bytes())
 assert str(shard.relative_to(ROOT)) in registry["shards"]
 rows = [r for r in registry["windows"] if r["id"].startswith(WINDOW_PREFIX)]
 assert [r["start"] for r in rows] == list(CASES)
-assert all(r["component"] == "foundation" and r["dependency"] == "rust-alloc" for r in rows)
+assert all(r["component"] == "foundation" and r["dependency"] == "rust-core" for r in rows)
 doc = json.loads(shard.read_bytes())
 doc["windows"].extend(rows)
 registry["windows"] = [r for r in registry["windows"] if not r["id"].startswith(WINDOW_PREFIX)]

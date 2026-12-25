@@ -129,7 +129,7 @@ def validate_acceptance(doc: dict, live_target: dict) -> list[str]:
         errs.append("offline build must use empty CARGO_HOME")
     if ob.get("remote_sources") != 0:
         errs.append("offline build has non-zero remote_sources")
-    if ob.get("locked_packages", 0) < 350:
+    if ob.get("locked_packages", 0) < 440:
         errs.append("unexpectedly low locked_packages count")
     if ob.get("tests_failed") != 0 or ob.get("tests_ignored") != 0 or ob.get("tests_passed", 0) < 250:
         errs.append("release test suite did not pass cleanly")
@@ -140,6 +140,8 @@ def validate_acceptance(doc: dict, live_target: dict) -> list[str]:
     for field in ("sha256", "size_bytes", "text_bytes", "dt_needed"):
         if tgt.get(field) != live_target[field]:
             errs.append(f"target ELF {field} mismatch against live artifact")
+    if sorted(reb.get("dt_needed", [])) != sorted(live_target["dt_needed"]):
+        errs.append("rebuilt ELF does not need the same shared libraries as the target")
     comments = reb.get("comments", [])
     if not any("rustc version 1.95.0 (59807616e 2026-04-14)" in c for c in comments):
         errs.append("rebuilt ELF missing exact rustc 1.95.0 (59807616e 2026-04-14) stamp")
@@ -162,7 +164,7 @@ def validate_acceptance(doc: dict, live_target: dict) -> list[str]:
             errs.append(f"CLI negative control did not fail closed: {k}")
 
     rt = doc.get("runtime_lifecycle", {})
-    for bkey in ("boot_1_initial", "boot_2_restart"):
+    for bkey in ("boot_1_initial", "boot_2_restart", "boot_4_after_sigkill"):
         b = rt.get(bkey, {})
         if b.get("health_status") != 200 or b.get("exchange_status") != 200:
             errs.append(f"{bkey}: /health or /info exchangeStatus not 200")
@@ -173,12 +175,16 @@ def validate_acceptance(doc: dict, live_target: dict) -> list[str]:
         if b.get("shutdown_http_status") != 200 or b.get("exit_code") != 0:
             errs.append(f"{bkey}: clean POST /shutdown did not exit 0")
     if not rt.get("restart_state_identical"):
-        errs.append("Boot #2 restart state line did not match Boot #1")
-    if rt.get("boot_3_corrupt_lt_hashes_exit_code") != 4:
-        errs.append("Boot #3 corrupt lt_hashes.json did not fail closed with exit 4")
+        errs.append("a restart did not give the state of Boot #1")
+    if rt.get("boot_3_sigkill_exit") != -9:
+        errs.append("Boot #3 was not ended by SIGKILL")
+    if not rt.get("native_rocksdb_store"):
+        errs.append("no native RocksDB store in the data directory")
+    if rt.get("corrupt_lt_hashes_exit_code") != 4:
+        errs.append("corrupt lt_hashes.json did not fail closed with exit 4")
 
     nc = doc.get("honest_non_claims", {})
-    if nc.get("whole_elf_equivalence") is not False or nc.get("dt_needed_parity_closed") is not False or nc.get("live_public_network_sync") is not False:
+    if nc.get("whole_elf_equivalence") is not False or nc.get("live_public_network_sync") is not False:
         errs.append("honest_non_claims must remain false")
     return errs
 
@@ -216,9 +222,27 @@ def run_self_test(doc: dict, live_target: dict, lock_text: str) -> list[tuple[st
 
     # 6. Corrupt lt_hashes.json not failing closed with exit 4
     d6 = copy.deepcopy(doc)
-    d6["runtime_lifecycle"]["boot_3_corrupt_lt_hashes_exit_code"] = 0
+    d6["runtime_lifecycle"]["corrupt_lt_hashes_exit_code"] = 0
     e6 = validate_acceptance(d6, live_target)
     cases.append(("corrupt_state_not_fail_closed", bool(e6), "; ".join(e6)))
+
+    # 7. Statically linked or missing OpenSSL
+    d7 = copy.deepcopy(doc)
+    d7["elf_provenance"]["rebuilt"]["dt_needed"].remove("libssl.so.3")
+    e7 = validate_acceptance(d7, live_target)
+    cases.append(("missing_openssl_library", bool(e7), "; ".join(e7)))
+
+    # 8. State lost by SIGKILL
+    d8 = copy.deepcopy(doc)
+    d8["runtime_lifecycle"]["restart_state_identical"] = False
+    e8 = validate_acceptance(d8, live_target)
+    cases.append(("state_lost_by_restart", bool(e8), "; ".join(e8)))
+
+    # 9. Failing test in the release suite
+    d9 = copy.deepcopy(doc)
+    d9["offline_build"]["tests_failed"] = 1
+    e9 = validate_acceptance(d9, live_target)
+    cases.append(("failing_release_test", bool(e9), "; ".join(e9)))
 
     return cases
 
@@ -242,7 +266,9 @@ def main() -> int:
         "CLI subcommands verified: 14/14",
         "BOOT_1_INITIAL:",
         "BOOT_2_RESTART:",
-        "BOOT_3_CORRUPT_STATE_NEG_CONTROL: exit_code=4",
+        "BOOT_3_SIGKILL: exit=-9",
+        "BOOT_4_AFTER_SIGKILL:",
+        "BOOT_5_CORRUPT_STATE_NEG_CONTROL: exit_code=4",
     ):
         if needle not in log_text:
             errs.append(f"runtime-acceptance.log missing required marker: {needle}")
@@ -255,7 +281,7 @@ def main() -> int:
         f"PASS: RR-06 integrated executable verified (target={TARGET_SHA256[:12]}..., "
         f"locked_pkgs={doc['offline_build']['locked_packages']}, remote=0, "
         f"tests={doc['offline_build']['tests_passed']}/{doc['offline_build']['test_binaries']}bin, "
-        f"subcommands=14/14, neg_cli=6/6, boot1+boot2_clean_shutdown=0, corrupt_boot3=4)"
+        f"subcommands=14/14, neg_cli=6/6, clean_shutdowns=3, sigkill_restart=ok, corrupt_state=4, dt_needed=7/7)"
     )
 
     if args.self_test:

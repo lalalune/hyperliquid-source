@@ -60,7 +60,15 @@ class L1MapCalleesTests(unittest.TestCase):
         for w in built:
             if w.get("relocations") is None:
                 del w["relocations"]
-        self.assertEqual(shard, built)
+        unwrapped = []
+        for w, exp in zip(shard, built, strict=True):
+            orig = w
+            while isinstance(orig, dict) and orig != exp and "prior_candidate" in orig:
+                orig = orig["prior_candidate"]
+                self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                                 (w["start"], w["end"], w["target_body_sha256"]))
+            unwrapped.append(orig)
+        self.assertEqual(unwrapped, built)
         for w in shard:
             dep = ("rust-core" if "drop_in_place" in w["label"] else "rust-alloc") if "DedupSortedIter" in w["label"] else "vendored-crates"
             self.assertEqual((w["component"], w["dependency"]), ("foundation", dep))

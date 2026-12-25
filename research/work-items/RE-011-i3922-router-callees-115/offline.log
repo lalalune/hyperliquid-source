@@ -1,0 +1,124 @@
+RE-011 #3922. Static comparison on two independent Boat hosts.
+Build logs excerpted to tool versions, warnings and completion. Comparison output complete.
+$ d=research/work-items/RE-011-i3922-router-callees-115
+$ bash "$d/build.sh" ../first
+$ python3 -B "$d/verify.py" --build ../first
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling libc v0.2.191
+warning: unexpected `cfg` condition value: `bench`
+warning: `chrono` (lib) generated 1 warning
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition value: `tcp-reports`
+warning: `ip-semaphore-constructor` (bin "ip-semaphore-constructor") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 5m 19s
+    Finished `release` profile [optimized] target(s) in 2m 04s
+Python 3.12.3
+pyelftools 0.32
+RE-011-i3922-router-callees-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1d782c0..0x1d78410 raw 309/336, 7 fields, fixed 308/308, LSDA sites 3, caller 0x2e38876
+0x29f5f00..0x29f6229 raw 725/809, 21 fields, fixed 725/725, LSDA sites 8, caller 0x2e38b89
+0x2502450..0x2502740 raw 652/752, 25 fields, fixed 652/652, LSDA sites 9, caller 0x2e37674
+Rejected 1897 one-bit changes, all single field omissions and all extent/shift controls
+0x1d782c0..0x1d78410 raw 309/336, 7 fields, fixed 308/308, LSDA sites 3, caller 0x2e38876
+0x29f5f00..0x29f6229 raw 725/809, 21 fields, fixed 725/725, LSDA sites 8, caller 0x2e38b89
+0x2502450..0x2502740 raw 652/752, 25 fields, fixed 652/652, LSDA sites 9, caller 0x2e37674
+Rejected 1897 one-bit changes, all single field omissions and all extent/shift controls
+Compiler bytes and field bindings reproduced. Fresh record SHA-256 d07e937ce211049c0ca6ecabce09b3215ad91babe48bdd570078efa1b18d961e
+d07e937ce211049c0ca6ecabce09b3215ad91babe48bdd570078efa1b18d961e records.json
+d8903eecf2b0cb51d62e25adf6f30d5e8e8f2c343d573335d17f27c8bede1921 bodies.bin
+b717026de1a0b90f2426944bf3fffe3ba30fa70faade90125d1d2c9bba55cd77 evm-rpc-router-callees.json
+
+On the second host the initial offline attempt lacked http 1.3.1.
+$ cargo +1.95.0 fetch --locked --target x86_64-unknown-linux-gnu
+  Downloaded http v1.3.1
+Fresh output directory after caching the locked dependencies.
+$ bash "$d/build.sh" ../third
+$ python3 -B "$d/verify.py" --build ../third
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+   Compiling libc v0.2.191
+warning: unexpected `cfg` condition value: `bench`
+warning: `chrono` (lib) generated 1 warning
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: hiding a lifetime that's elided elsewhere is confusing
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: unexpected `cfg` condition value: `tcp-reports`
+warning: `ip-semaphore-constructor` (bin "ip-semaphore-constructor") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1m 26s
+    Finished `release` profile [optimized] target(s) in 1m 15s
+Python 3.12.3
+pyelftools 0.32
+RE-011-i3922-router-callees-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1d782c0..0x1d78410 raw 309/336, 7 fields, fixed 308/308, LSDA sites 3, caller 0x2e38876
+0x29f5f00..0x29f6229 raw 725/809, 21 fields, fixed 725/725, LSDA sites 8, caller 0x2e38b89
+0x2502450..0x2502740 raw 652/752, 25 fields, fixed 652/652, LSDA sites 9, caller 0x2e37674
+Rejected 1897 one-bit changes, all single field omissions and all extent/shift controls
+0x1d782c0..0x1d78410 raw 309/336, 7 fields, fixed 308/308, LSDA sites 3, caller 0x2e38876
+0x29f5f00..0x29f6229 raw 725/809, 21 fields, fixed 725/725, LSDA sites 8, caller 0x2e38b89
+0x2502450..0x2502740 raw 652/752, 25 fields, fixed 652/652, LSDA sites 9, caller 0x2e37674
+Rejected 1897 one-bit changes, all single field omissions and all extent/shift controls
+Compiler bytes and field bindings reproduced. Fresh record SHA-256 aa85993fd3a7ab71f9b92a2654871107bb1b14dc6a682c1d1405c13fb83bedd9
+d07e937ce211049c0ca6ecabce09b3215ad91babe48bdd570078efa1b18d961e records.json
+d8903eecf2b0cb51d62e25adf6f30d5e8e8f2c343d573335d17f27c8bede1921 bodies.bin
+b717026de1a0b90f2426944bf3fffe3ba30fa70faade90125d1d2c9bba55cd77 evm-rpc-router-callees.json
+
+$ cargo +1.95.0 test --release --locked --offline
+    Finished `release` profile [optimized] target(s) in 0.25s
+     Running unittests src/main.rs (<work>/third/router/release/deps/router_probe-9aaaea24703d14a2)
+
+running 2 tests
+test tests::invalid_request_probe ... ok
+test tests::request_address_extension ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -B "$d/verify.py"
+RE-011-i3922-router-callees-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1d782c0..0x1d78410 raw 309/336, 7 fields, fixed 308/308, LSDA sites 3, caller 0x2e38876
+0x29f5f00..0x29f6229 raw 725/809, 21 fields, fixed 725/725, LSDA sites 8, caller 0x2e38b89
+0x2502450..0x2502740 raw 652/752, 25 fields, fixed 652/652, LSDA sites 9, caller 0x2e37674
+Rejected 1897 one-bit changes, all single field omissions and all extent/shift controls
+d07e937ce211049c0ca6ecabce09b3215ad91babe48bdd570078efa1b18d961e records.json
+d8903eecf2b0cb51d62e25adf6f30d5e8e8f2c343d573335d17f27c8bede1921 bodies.bin
+b717026de1a0b90f2426944bf3fffe3ba30fa70faade90125d1d2c9bba55cd77 evm-rpc-router-callees.json
+
+Static replay after preserving existing registrations and updating the caller checks.
+$ python3 -B research/work-items/RE-011-i3922-router-callees-115/verify.py
+RE-011-i3922-router-callees-115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x1d782c0..0x1d78410 raw 309/336, 7 fields, fixed 308/308, LSDA sites 3, caller 0x2e38876
+0x29f5f00..0x29f6229 raw 725/809, 21 fields, fixed 725/725, LSDA sites 8, caller 0x2e38b89
+0x2502450..0x2502740 raw 652/752, 25 fields, fixed 652/652, LSDA sites 9, caller 0x2e37674
+Rejected 1897 one-bit changes, all single field omissions and all extent/shift controls
+d07e937ce211049c0ca6ecabce09b3215ad91babe48bdd570078efa1b18d961e records.json
+d8903eecf2b0cb51d62e25adf6f30d5e8e8f2c343d573335d17f27c8bede1921 bodies.bin
+a748eb1fca110c3b5a49cb40eca57efc6671b799143eec1ad3ebaacef976fa7b evm-rpc-router-callees.json

@@ -149,7 +149,7 @@ l1_actions! {
     DeployerSendToEvmForFrozenUser(58) { frozen_user: Address => "frozenUser", token: u64 => "token", }
     SystemUsdClassTransfer(59) { ntl: u64 => "ntl", to_perp: bool => "toPerp", }
     ReassessFees(64) {}
-    EvmUserModify(65) { using_big_blocks: bool => "usingBigBlocks", }
+    EvmUserModify(65) { using_big_blocks: Option<bool> => "usingBigBlocks", }
     ReserveRequestWeight(66) {
         weight: u64 => "weight",
         ; omit destination: Address => "destination"
@@ -167,7 +167,7 @@ l1_actions! {
     Bole(74) {
         operation: BorrowLendOperation => "operation",
         token: u64 => "token",
-        amount: &'a str => "amount",
+        amount: Option<&'a str> => "amount",
     }
     AgentSetAbstraction(78) { abstraction: AbstractionKind => "abstraction", }
     GossipPriorityBid(80) { slot_id: u64 => "slotId", ip: &'a str => "ip", max_gas: Option<u64> => "maxGas", }

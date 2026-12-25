@@ -1,0 +1,355 @@
+RE-009 #3923 named checkpoint core on 094b568c5bef2108e9023ec4404817bcd19fcde1
+Cargo.lock matches the upstream shlex lock e640d27065b6e198c0e5ab925b3a8ab660f7132f
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustfmt 1.9.0-stable (59807616e1 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 CARGO_NET_OFFLINE=true
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+a3cf07dd96326a70b2b6d0e95438f1ed42f1b37db9d8ff9a616f937bdefb9f50  src/node115-abci/Cargo.toml
+aadb7298021b8bd68e804e10dbe60b2a4c8a56adeb8c66d556705132f2e747c3  src/node115-abci/src/state.rs
+a51cd4f65d21f5d7a01b82eeaede95ace125f6ed5175d1749d76c1df361a8e7e  src/node115-abci/src/state/named_checkpoint_typed.rs
+4ce13bca880bdcce7bcdfff9d3a60db81fe13c05844dbb3cadd542a6ac6cf816  src/node115-abci/tests/named_checkpoint_typed.rs
+a444bb56ad265313a84d8cc4ab31609d86d672c5bd5d282809d4eeaea1e9b157  src/node115-abci/src/state/named_checkpoint_typed/exchange.rs
+da51ba3f794d2497cf87fb5d2000fd38753ca51df1d9c9127e3b7c8d78f7f95f  src/node115-abci/src/state/named_checkpoint_typed/locus.rs
+4d29755346a1600788e6f9ed30b33b89a5d9ffcf52a5c94b4fe90eca74cd0a74  src/node115-abci/src/state/named_checkpoint_typed/wire.rs
+c86cb53eeeeee220b49429e6b73c2472528e106b1a6b07ef67ff1b1f353bfca7  src/node115-assets/src/exchange_misc.rs
+7d6c0163cb05082bc5858cbe8f8eac64439334321bcd225d2a456fe6de8f419e  src/node115-context-encoder/src/lib.rs
+6d707d7d52f624747024162b6c11bf5e072ed86f7161e8bbeb3093aba0058329  research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+python3 -B research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+populated 7302 f41eb2c00d06139cb7782659acbae900164c407e19c97ed2812afb2a0e2cc3ef typed 54 typed bytes 6122 changed 38
+alternate 3318 1368845352b62993ce930285304cbf62174fa3dfd4e9351a61e43434c69ec48e typed 54 typed bytes 2138 changed 27
+five Exchange slots, additional boundary cases {'ok': 35, 'error': 45, 'invariant': 5}
+54 typed fields, 20 explicit stand-ins, two named writers, 108 wrong-type controls
+f41eb2c00d06139cb7782659acbae900164c407e19c97ed2812afb2a0e2cc3ef  research/work-items/RE-009-node115-abci-typed-checkpoint/populated.rmp
+1368845352b62993ce930285304cbf62174fa3dfd4e9351a61e43434c69ec48e  research/work-items/RE-009-node115-abci-typed-checkpoint/alternate.rmp
+0a2b0842e80e3f6fd4e6993debff8aab49d52947598ae5b3701f6e9bde9593d7  research/work-items/RE-009-node115-abci-typed-checkpoint/operands.tsv
+5863bae5db73493b45fa7534b8597439fd1f54b707557fc9a5fc2acc9fc56d6a  research/work-items/RE-009-node115-abci-typed-checkpoint/boundaries.tsv
+017171c238e0fcc9deec655c01f90357b3aaeb7774d5e30cbc265d93f72f12ed  research/work-items/RE-009-node115-abci-typed-checkpoint/replay.tsv
+rustfmt +1.95.0 --edition 2024 --config skip_children=true --check src/node115-abci/{src/state/named_checkpoint_typed,tests/named_checkpoint_typed}.rs src/node115-abci/src/state/named_checkpoint_typed/*.rs
+cargo +1.95.0 test --offline --locked --quiet --manifest-path src/node115-abci/Cargo.toml --lib --test named_checkpoint_typed --test named_checkpoint --test state_scalars --test state_times --test state_guards --test state_gas_auctions --test state_records --test state_maps --test state_trackers --test state_file --test state_file_forms --test state_file_excess --test state_file_inputs --test state_multi_sig_tracker --test state_locus_ust --test state_vaults -- --show-output
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+
+running 11 tests
+...........
+successes:
+
+---- state::read::tests::unwind_drops_the_diagnostic_once stdout ----
+
+thread 'state::read::tests::unwind_drops_the_diagnostic_once' (746653) panicked at src/state/read.rs:51:61:
+called `Result::unwrap()` on an `Err` value: Diagnostic(Cell { value: 0 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+successes:
+    engine::archive_marker::tests::marker_errors_do_not_skip_later_members_or_normalize_the_path
+    engine::block_depth::tests::each_operation_saturates_independently
+    state::diagnostic::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion
+    state::diagnostic::limited_display::tests::propagates_output_and_suffix_write_errors
+    state::expected::tests::distinguishes_nested_hash_names
+    state::expected::tests::propagates_writer_failure
+    state::named_checkpoint_typed::wire::tests::named_header_matches_both_map16_headers_in_the_replayed_envelope
+    state::named_checkpoint_typed::wire::tests::sparse_header_counts_only_present_members_on_the_fixmap_boundary
+    state::read::tests::forwards_the_owned_pointer
+    state::read::tests::unwind_drops_the_diagnostic_once
+    state::state_vaults::write::tests::array_header_matches_57ceba0
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+successes:
+
+successes:
+    both_layouts_have_the_same_named_envelope
+    compact_bad_tags_and_earlier_child_errors
+    compact_values_are_independent_across_packed_bytes
+    stops_at_the_first_failing_child_even_after_partial_output
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 12 tests
+............
+successes:
+
+successes:
+    all_known_groups_reencoded_after_replacement
+    every_truncation_and_corrupt_nested_values_fail
+    insertion_order_sparse_agent_records_and_nested_sets
+    interpreted_field_values_wrong_types_and_normalized_inputs
+    invalid_updated_maps_heaps_and_ordered_sets_fail_closed
+    mutable_values_obey_type_and_duration_constraints
+    nested_exchange_boundaries_match_both_writers_and_stay_scoped
+    nested_rate_stream_and_the_other_misc_record
+    strict_frame_order_aliases_aux_and_no_trailing_bytes
+    twap_heap_order_and_all_four_combinations_of_sparse_flags
+    values_keep_clock_width_nan_payload_set_order_and_sparse_defaults
+    writer_frames_and_explicit_boundary
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+
+running 13 tests
+.............
+successes:
+
+successes:
+    absent_field_tables_match_the_115_site_counts
+    aliases_unknown_keys_and_defaulted_fields
+    array_records_and_their_lengths
+    chain_and_values_of_any_shape_are_framed
+    depth_budget_is_the_decoder_budget
+    duplicates_are_rejected_including_through_an_alias
+    each_absent_exchange_field_is_rejected_or_defaulted
+    each_absent_locus_field_is_rejected_or_defaulted
+    fixture_splits_into_every_child_and_ignores_aux
+    reader_names_match_writer_order
+    root_errors_come_from_the_root_visitor
+    the_first_rejected_field_in_field_order_is_reported
+    truncation_and_corruption_never_pass
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 3 tests
+...
+successes:
+
+successes:
+    bytes_outside_an_exact_root_are_not_excess_array_elements
+    child_errors_precede_the_outer_length_check
+    excess_reports_consumed_fields_without_reading_another_marker
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+successes:
+
+successes:
+    bin_records_are_byte_sequences
+    mutated_rows_are_refused
+    values_that_are_not_records_fail_as_in_115
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+successes:
+
+successes:
+    corrupt_values_stop_projection
+    named_subtrees_match_the_independent_serialized_oracle
+    projection_requires_one_object_and_map_records
+    signed_zero_context_and_restored_address_order
+    unknown_is_not_nil_and_nil_is_not_zero
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 4 tests
+....
+successes:
+
+successes:
+    a_changed_record_is_caught
+    a_whole_state_file_yields_its_gas_auctions
+    every_record_matches_the_interpreted_reader
+    focused_cases
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 4 tests
+....
+successes:
+
+successes:
+    a_changed_record_is_caught
+    a_whole_state_file_yields_its_guards
+    bucket_millis_is_non_zero_and_extra_bin_bytes_are_ignored
+    every_record_matches_the_interpreted_reader
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+.
+successes:
+
+successes:
+    every_record_matches_the_interpreted_reader
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+successes:
+
+successes:
+    a_changed_record_is_caught
+    a_whole_state_file_yields_its_maps
+    earlier_fields_share_the_corrected_refusals
+    every_record_matches_the_interpreted_reader
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 2 tests
+..
+successes:
+
+successes:
+    a_changed_record_is_caught
+    every_record_matches_the_interpreted_reader
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+.....
+successes:
+
+successes:
+    a_changed_record_is_caught
+    a_refused_or_partly_read_value_names_its_field
+    a_str_that_is_not_utf8_is_refused_as_such_by_the_earlier_records_too
+    a_whole_state_file_yields_its_records
+    every_record_matches_the_interpreted_reader
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 4 tests
+....
+successes:
+
+successes:
+    a_changed_record_is_caught
+    a_whole_state_file_yields_its_scalars
+    codecs_differ_where_the_records_say
+    every_record_matches_the_interpreted_reader
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+.....
+successes:
+
+successes:
+    a_changed_record_is_caught
+    a_whole_state_file_yields_its_times
+    every_record_matches_the_interpreted_reader
+    range_checks_happen_while_scanning
+    the_checkpoint_clock_parser_agrees_on_every_text
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+...
+successes:
+
+successes:
+    a_changed_record_is_caught
+    a_whole_state_file_yields_its_trackers
+    every_record_matches_the_interpreted_reader
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+
+running 2 tests
+..
+successes:
+
+successes:
+    field_matches_map_and_sequence_readers
+    writer_preserves_bits_before_reader_validation
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

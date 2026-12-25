@@ -319,7 +319,7 @@ mod tests {
             operation: Hip3StarOperation::Proxy(
                 User(Address(H160([1; 20]))),
                 Hip3StarProxyOperation::CancelAll {
-                    assets: UnvalidatedVec(UnvalidatedCollection(vec![AssetWire(7)])),
+                    assets: Some(UnvalidatedVec(UnvalidatedCollection(vec![AssetWire(7)]))),
                 },
             ),
         });
@@ -355,6 +355,32 @@ mod tests {
             r#"{"type":"spotDeploy","genesis":{"token":3,"maxSupply":"100"}}"#
         );
         assert!(genesis(true).ends_with(r#""noHyperliquidity":true}}"#));
+        // A null cap removes the cap and null cancelAll assets cancel every
+        // asset (action-wire PerpDeploy/SetOpenInterestCaps and ProxyAction).
+        let caps = Action::Hip3Deploy(Hip3DeployAction::SetOpenInterestCaps(UnvalidatedVec(
+            UnvalidatedCollection(vec![
+                (Unvalidated(crate::vote_global::PerpCoin("xyz:ABC".into())), None),
+                (Unvalidated(crate::vote_global::PerpCoin("xyz:DEF".into())), Some(5)),
+            ]),
+        )));
+        assert_eq!(
+            json(&caps),
+            r#"{"type":"perpDeploy","setOpenInterestCaps":[["xyz:ABC",null],["xyz:DEF",5]]}"#
+        );
+        let cancel_all = Action::Hip3Deploy(Hip3DeployAction::Star {
+            dex: string("xyz"),
+            operation: Hip3StarOperation::Proxy(
+                User(Address(H160([1; 20]))),
+                Hip3StarProxyOperation::CancelAll { assets: None },
+            ),
+        });
+        assert_eq!(
+            json(&cancel_all),
+            format!(
+                r#"{{"type":"perpDeploy","star":{{"dex":"xyz","operation":{{"proxy":["0x{}",{{"cancelAll":{{"assets":null}}}}]}}}}}}"#,
+                "01".repeat(20)
+            )
+        );
     }
 
     #[test]

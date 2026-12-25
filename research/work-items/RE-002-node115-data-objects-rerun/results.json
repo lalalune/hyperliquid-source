@@ -1,0 +1,1362 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": 967,
+  "bytes": 25721,
+  "pointer_slots": 597,
+  "rejected": {
+    "no registered code reaches it": 48,
+    "already registered, whole or in part": 29417,
+    "only pointer slots": 111,
+    "inside a larger kept object": 1
+  },
+  "kinds": {
+    ".rodata jump table": {
+      "bytes": 4420868,
+      "before": 3332892,
+      "with the rust-alloc builds": 3333416,
+      "with all builds of this packet": 3807412,
+      "registered before": 4058512,
+      "registered after": 4093900
+    },
+    ".rodata binary data, referenced": {
+      "bytes": 2562571,
+      "before": 2378570,
+      "with the rust-alloc builds": 2380202,
+      "with all builds of this packet": 2381315,
+      "registered before": 2515263,
+      "registered after": 2515424
+    },
+    ".rodata text, referenced": {
+      "bytes": 483039,
+      "before": 119310,
+      "with the rust-alloc builds": 124250,
+      "with all builds of this packet": 140771,
+      "registered before": 322486,
+      "registered after": 328300
+    },
+    ".data.rel.ro Rust vtable": {
+      "bytes": 438720,
+      "before": 233192,
+      "with the rust-alloc builds": 233192,
+      "with all builds of this packet": 264696,
+      "registered before": 375752,
+      "registered after": 376456
+    },
+    ".rodata text, length from a slice": {
+      "bytes": 220825,
+      "before": 134151,
+      "with the rust-alloc builds": 134336,
+      "with all builds of this packet": 146131,
+      "registered before": 139784,
+      "registered after": 148707
+    },
+    ".data.rel.ro panic location": {
+      "bytes": 203400,
+      "before": 65040,
+      "with the rust-alloc builds": 66264,
+      "with all builds of this packet": 72264,
+      "registered before": 143520,
+      "registered after": 147672
+    },
+    ".data.rel.ro string slices": {
+      "bytes": 114272,
+      "before": 77184,
+      "with the rust-alloc builds": 77184,
+      "with all builds of this packet": 88080,
+      "registered before": 92400,
+      "registered after": 98560
+    },
+    ".data.rel.ro tracing metadata": {
+      "bytes": 68520,
+      "before": 29040,
+      "with the rust-alloc builds": 29040,
+      "with all builds of this packet": 29040,
+      "registered before": 68160,
+      "registered after": 68160
+    },
+    ".data.rel.ro C++ vtable": {
+      "bytes": 48032,
+      "before": 0,
+      "with the rust-alloc builds": 0,
+      "with all builds of this packet": 0,
+      "registered before": 40496,
+      "registered after": 40496
+    },
+    ".data struct with pointers, type undecided": {
+      "bytes": 41696,
+      "before": 34824,
+      "with the rust-alloc builds": 34824,
+      "with all builds of this packet": 34824,
+      "registered before": 41504,
+      "registered after": 41504
+    },
+    ".rodata constant loaded by code": {
+      "bytes": 35698,
+      "before": 9995,
+      "with the rust-alloc builds": 10197,
+      "with all builds of this packet": 11980,
+      "registered before": 20284,
+      "registered after": 21020
+    },
+    ".data.rel.ro function pointer table": {
+      "bytes": 25376,
+      "before": 2632,
+      "with the rust-alloc builds": 2720,
+      "with all builds of this packet": 2760,
+      "registered before": 10064,
+      "registered after": 10064
+    },
+    ".data.rel.ro struct with pointers, type undecided": {
+      "bytes": 22808,
+      "before": 552,
+      "with the rust-alloc builds": 1344,
+      "with all builds of this packet": 1528,
+      "registered before": 20664,
+      "registered after": 20664
+    },
+    ".rodata alignment zeros": {
+      "bytes": 22342,
+      "before": 466,
+      "with the rust-alloc builds": 695,
+      "with all builds of this packet": 705,
+      "registered before": 15599,
+      "registered after": 15664
+    },
+    ".rodata binary data, not referenced": {
+      "bytes": 19178,
+      "before": 56,
+      "with the rust-alloc builds": 87,
+      "with all builds of this packet": 105,
+      "registered before": 307,
+      "registered after": 310
+    },
+    ".data.rel.ro C++ type info": {
+      "bytes": 15208,
+      "before": 0,
+      "with the rust-alloc builds": 0,
+      "with all builds of this packet": 0,
+      "registered before": 0,
+      "registered after": 0
+    },
+    ".rodata binary data behind text": {
+      "bytes": 12753,
+      "before": 1324,
+      "with the rust-alloc builds": 1324,
+      "with all builds of this packet": 1355,
+      "registered before": 1707,
+      "registered after": 1720
+    },
+    ".data.rel.ro tokio task table": {
+      "bytes": 12240,
+      "before": 320,
+      "with the rust-alloc builds": 320,
+      "with all builds of this packet": 480,
+      "registered before": 960,
+      "registered after": 1120
+    },
+    ".data zero words, referenced": {
+      "bytes": 10536,
+      "before": 2520,
+      "with the rust-alloc builds": 2528,
+      "with all builds of this packet": 2536,
+      "registered before": 9144,
+      "registered after": 9160
+    },
+    ".data.rel.ro string pointer table": {
+      "bytes": 10328,
+      "before": 6136,
+      "with the rust-alloc builds": 6136,
+      "with all builds of this packet": 6216,
+      "registered before": 2200,
+      "registered after": 2216
+    },
+    ".data plain words, type undecided": {
+      "bytes": 8624,
+      "before": 1529,
+      "with the rust-alloc builds": 1712,
+      "with all builds of this packet": 1800,
+      "registered before": 5233,
+      "registered after": 5504
+    },
+    ".rodata powers of ten, f64": {
+      "bytes": 4656,
+      "before": 2656,
+      "with the rust-alloc builds": 2656,
+      "with all builds of this packet": 2656,
+      "registered before": 2656,
+      "registered after": 2656
+    },
+    ".data zero words after a record": {
+      "bytes": 4616,
+      "before": 1344,
+      "with the rust-alloc builds": 1344,
+      "with all builds of this packet": 1344,
+      "registered before": 3560,
+      "registered after": 3560
+    },
+    ".rodata relative string table": {
+      "bytes": 4192,
+      "before": 8,
+      "with the rust-alloc builds": 8,
+      "with all builds of this packet": 8,
+      "registered before": 240,
+      "registered after": 240
+    },
+    ".rodata text, not referenced": {
+      "bytes": 3985,
+      "before": 3200,
+      "with the rust-alloc builds": 3338,
+      "with all builds of this packet": 3386,
+      "registered before": 3358,
+      "registered after": 3436
+    },
+    ".data.rel.ro zero words after a record": {
+      "bytes": 2344,
+      "before": 160,
+      "with the rust-alloc builds": 176,
+      "with all builds of this packet": 248,
+      "registered before": 736,
+      "registered after": 752
+    },
+    ".data.rel.ro zero words, referenced": {
+      "bytes": 1736,
+      "before": 256,
+      "with the rust-alloc builds": 256,
+      "with all builds of this packet": 320,
+      "registered before": 360,
+      "registered after": 392
+    },
+    ".data.rel.ro plain words, type undecided": {
+      "bytes": 1152,
+      "before": 320,
+      "with the rust-alloc builds": 320,
+      "with all builds of this packet": 384,
+      "registered before": 632,
+      "registered after": 632
+    },
+    ".rodata zero bytes, referenced": {
+      "bytes": 879,
+      "before": 89,
+      "with the rust-alloc builds": 113,
+      "with all builds of this packet": 113,
+      "registered before": 785,
+      "registered after": 785
+    },
+    ".rodata NUL-separated text": {
+      "bytes": 614,
+      "before": 0,
+      "with the rust-alloc builds": 0,
+      "with all builds of this packet": 0,
+      "registered before": 598,
+      "registered after": 598
+    },
+    ".data function pointer table": {
+      "bytes": 504,
+      "before": 48,
+      "with the rust-alloc builds": 104,
+      "with all builds of this packet": 112,
+      "registered before": 56,
+      "registered after": 64
+    },
+    ".data string pointer table": {
+      "bytes": 392,
+      "before": 16,
+      "with the rust-alloc builds": 152,
+      "with all builds of this packet": 152,
+      "registered before": 16,
+      "registered after": 16
+    },
+    ".rodata powers of ten, u64": {
+      "bytes": 280,
+      "before": 128,
+      "with the rust-alloc builds": 128,
+      "with all builds of this packet": 128,
+      "registered before": 128,
+      "registered after": 128
+    },
+    ".rodata powers of ten, u32": {
+      "bytes": 240,
+      "before": 80,
+      "with the rust-alloc builds": 80,
+      "with all builds of this packet": 80,
+      "registered before": 80,
+      "registered after": 80
+    },
+    ".data bytes smaller than a word": {
+      "bytes": 152,
+      "before": 50,
+      "with the rust-alloc builds": 83,
+      "with all builds of this packet": 83,
+      "registered before": 50,
+      "registered after": 83
+    },
+    ".rodata zero bytes, not referenced": {
+      "bytes": 72,
+      "before": 72,
+      "with the rust-alloc builds": 72,
+      "with all builds of this packet": 72,
+      "registered before": 72,
+      "registered after": 72
+    },
+    ".data string slices": {
+      "bytes": 16,
+      "before": 0,
+      "with the rust-alloc builds": 0,
+      "with all builds of this packet": 0,
+      "registered before": 0,
+      "registered after": 0
+    }
+  },
+  "rust_alloc_references": {
+    "objects": 948,
+    "bytes": 27981,
+    "before": 10177,
+    "with the rust-alloc builds": 13014,
+    "with all builds of this packet": 14664,
+    "registered before": 18232,
+    "registered after": 19091
+  },
+  "exclusive_owners": {
+    "vendored-crates": {
+      "bytes": 3519890,
+      "before": 2629662,
+      "with the rust-alloc builds": 2629662,
+      "with all builds of this packet": 2916231,
+      "registered before": 3205448,
+      "registered after": 3236518
+    },
+    "native-libraries": {
+      "bytes": 2521229,
+      "before": 2216437,
+      "with the rust-alloc builds": 2222695,
+      "with all builds of this packet": 2222695,
+      "registered before": 2487939,
+      "registered after": 2488544
+    },
+    "action-wire": {
+      "bytes": 505223,
+      "before": 368471,
+      "with the rust-alloc builds": 368471,
+      "with all builds of this packet": 386413,
+      "registered before": 427843,
+      "registered after": 431344
+    },
+    "exchange": {
+      "bytes": 211019,
+      "before": 128325,
+      "with the rust-alloc builds": 128325,
+      "with all builds of this packet": 153604,
+      "registered before": 170380,
+      "registered after": 171640
+    },
+    "orderbook": {
+      "bytes": 193792,
+      "before": 78365,
+      "with the rust-alloc builds": 78365,
+      "with all builds of this packet": 174482,
+      "registered before": 178764,
+      "registered after": 181788
+    },
+    "foundation": {
+      "bytes": 183268,
+      "before": 129009,
+      "with the rust-alloc builds": 129009,
+      "with all builds of this packet": 138245,
+      "registered before": 158176,
+      "registered after": 161583
+    },
+    "(uncompared function)": {
+      "bytes": 157621,
+      "before": 0,
+      "with the rust-alloc builds": 0,
+      "with all builds of this packet": 0,
+      "registered before": 18192,
+      "registered after": 18192
+    },
+    "staking": {
+      "bytes": 140542,
+      "before": 117425,
+      "with the rust-alloc builds": 117425,
+      "with all builds of this packet": 124654,
+      "registered before": 134247,
+      "registered after": 134424
+    },
+    "rust-core": {
+      "bytes": 136750,
+      "before": 84887,
+      "with the rust-alloc builds": 85384,
+      "with all builds of this packet": 94866,
+      "registered before": 103417,
+      "registered after": 105083
+    },
+    "evm": {
+      "bytes": 136000,
+      "before": 77600,
+      "with the rust-alloc builds": 77600,
+      "with all builds of this packet": 94306,
+      "registered before": 115139,
+      "registered after": 115248
+    },
+    "assets": {
+      "bytes": 133573,
+      "before": 91736,
+      "with the rust-alloc builds": 91736,
+      "with all builds of this packet": 109448,
+      "registered before": 119885,
+      "registered after": 120402
+    },
+    "abci": {
+      "bytes": 96753,
+      "before": 11128,
+      "with the rust-alloc builds": 11128,
+      "with all builds of this packet": 22667,
+      "registered before": 90115,
+      "registered after": 90368
+    },
+    "dex-registry": {
+      "bytes": 91638,
+      "before": 49088,
+      "with the rust-alloc builds": 49088,
+      "with all builds of this packet": 61136,
+      "registered before": 80334,
+      "registered after": 83306
+    },
+    "l1-shared": {
+      "bytes": 86137,
+      "before": 65640,
+      "with the rust-alloc builds": 65640,
+      "with all builds of this packet": 69519,
+      "registered before": 83513,
+      "registered after": 83704
+    },
+    "risk": {
+      "bytes": 80028,
+      "before": 57910,
+      "with the rust-alloc builds": 57910,
+      "with all builds of this packet": 61824,
+      "registered before": 76548,
+      "registered after": 76852
+    },
+    "fees": {
+      "bytes": 61356,
+      "before": 55789,
+      "with the rust-alloc builds": 55789,
+      "with all builds of this packet": 57113,
+      "registered before": 58809,
+      "registered after": 59478
+    },
+    "node-runtime": {
+      "bytes": 58355,
+      "before": 31934,
+      "with the rust-alloc builds": 31934,
+      "with all builds of this packet": 36188,
+      "registered before": 41499,
+      "registered after": 41615
+    },
+    "rust-std": {
+      "bytes": 51726,
+      "before": 42334,
+      "with the rust-alloc builds": 42765,
+      "with all builds of this packet": 43061,
+      "registered before": 45005,
+      "registered after": 45093
+    },
+    "vaults": {
+      "bytes": 40475,
+      "before": 29030,
+      "with the rust-alloc builds": 29030,
+      "with all builds of this packet": 30164,
+      "registered before": 34556,
+      "registered after": 34826
+    },
+    "bridge": {
+      "bytes": 32705,
+      "before": 22409,
+      "with the rust-alloc builds": 22409,
+      "with all builds of this packet": 22548,
+      "registered before": 28124,
+      "registered after": 28241
+    },
+    "consensus": {
+      "bytes": 29372,
+      "before": 11777,
+      "with the rust-alloc builds": 11777,
+      "with all builds of this packet": 15968,
+      "registered before": 19654,
+      "registered after": 19654
+    },
+    "rust-alloc": {
+      "bytes": 22857,
+      "before": 6456,
+      "with the rust-alloc builds": 8771,
+      "with all builds of this packet": 10197,
+      "registered before": 12973,
+      "registered after": 13807
+    },
+    "info-api": {
+      "bytes": 21847,
+      "before": 4904,
+      "with the rust-alloc builds": 4904,
+      "with all builds of this packet": 6343,
+      "registered before": 4817,
+      "registered after": 6838
+    },
+    "transport": {
+      "bytes": 10493,
+      "before": 1960,
+      "with the rust-alloc builds": 1960,
+      "with all builds of this packet": 2076,
+      "registered before": 9124,
+      "registered after": 9132
+    },
+    "evm-rpc": {
+      "bytes": 8964,
+      "before": 106,
+      "with the rust-alloc builds": 106,
+      "with all builds of this packet": 451,
+      "registered before": 2898,
+      "registered after": 2946
+    },
+    "action-dispatch": {
+      "bytes": 8630,
+      "before": 0,
+      "with the rust-alloc builds": 0,
+      "with all builds of this packet": 0,
+      "registered before": 2208,
+      "registered after": 2208
+    },
+    "constants": {
+      "bytes": 7268,
+      "before": 5677,
+      "with the rust-alloc builds": 5677,
+      "with all builds of this packet": 7146,
+      "registered before": 3438,
+      "registered after": 7146
+    },
+    "storage": {
+      "bytes": 6398,
+      "before": 47,
+      "with the rust-alloc builds": 47,
+      "with all builds of this packet": 2322,
+      "registered before": 5234,
+      "registered after": 5357
+    },
+    "serialization": {
+      "bytes": 2912,
+      "before": 0,
+      "with the rust-alloc builds": 0,
+      "with all builds of this packet": 0,
+      "registered before": 2904,
+      "registered after": 2904
+    },
+    "(code without unwind entry)": {
+      "bytes": 908,
+      "before": 0,
+      "with the rust-alloc builds": 0,
+      "with all builds of this packet": 0,
+      "registered before": 908,
+      "registered after": 908
+    },
+    "compiler-builtins": {
+      "bytes": 56,
+      "before": 56,
+      "with the rust-alloc builds": 56,
+      "with all builds of this packet": 56,
+      "registered before": 48,
+      "registered after": 48
+    }
+  },
+  "builds": [
+    {
+      "tag": "node115-alloc-p03-deque-search",
+      "node_functions": 3600,
+      "equal_ranges": 1016,
+      "equal_bytes": 36240,
+      "registered_objects": 80
+    },
+    {
+      "tag": "node115-alloc-p03-drop-layouts",
+      "node_functions": 5423,
+      "equal_ranges": 1123,
+      "equal_bytes": 39856,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alloc-p03-entry-layouts",
+      "node_functions": 3535,
+      "equal_ranges": 1028,
+      "equal_bytes": 36597,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alloc-p03-iter-drops",
+      "node_functions": 3462,
+      "equal_ranges": 1013,
+      "equal_bytes": 36168,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alloc-p03-next-layouts",
+      "node_functions": 4401,
+      "equal_ranges": 1039,
+      "equal_bytes": 36840,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alloc-p03-unit-splits",
+      "node_functions": 11166,
+      "equal_ranges": 1156,
+      "equal_bytes": 40167,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-btree-search-keys",
+      "node_functions": 4086,
+      "equal_ranges": 1136,
+      "equal_bytes": 40447,
+      "registered_objects": 8
+    },
+    {
+      "tag": "ring-rows-3884c80",
+      "node_functions": 2838,
+      "equal_ranges": 721,
+      "equal_bytes": 29970,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alloc-ring-row-units",
+      "node_functions": 2740,
+      "equal_ranges": 32,
+      "equal_bytes": 988,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alloc-p03-row-layouts",
+      "node_functions": 7816,
+      "equal_ranges": 825,
+      "equal_bytes": 33028,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alloc-p04-btree-values",
+      "node_functions": 5673,
+      "equal_ranges": 1097,
+      "equal_bytes": 38858,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alloc-std-glue",
+      "node_functions": 3791,
+      "equal_ranges": 1023,
+      "equal_bytes": 36967,
+      "registered_objects": 4
+    },
+    {
+      "tag": "node115-deps-wave-content",
+      "node_functions": 25727,
+      "equal_ranges": 4907,
+      "equal_bytes": 374137,
+      "registered_objects": 19
+    },
+    {
+      "tag": "node115-deps-wave-operations",
+      "node_functions": 31927,
+      "equal_ranges": 7650,
+      "equal_bytes": 492671,
+      "registered_objects": 1
+    },
+    {
+      "tag": "node115-deps-wave-requests",
+      "node_functions": 33513,
+      "equal_ranges": 8899,
+      "equal_bytes": 381710,
+      "registered_objects": 59
+    },
+    {
+      "tag": "node115-elf-json-small-map",
+      "node_functions": 6829,
+      "equal_ranges": 1214,
+      "equal_bytes": 79857,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-elf-rmp-action-readers",
+      "node_functions": 33891,
+      "equal_ranges": 6186,
+      "equal_bytes": 761335,
+      "registered_objects": 35
+    },
+    {
+      "tag": "node115-elf-rmp-message-readers",
+      "node_functions": 34556,
+      "equal_ranges": 6822,
+      "equal_bytes": 929486,
+      "registered_objects": 92
+    },
+    {
+      "tag": "node115-elf-rmp-struct-readers",
+      "node_functions": 32567,
+      "equal_ranges": 5181,
+      "equal_bytes": 646090,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-rmp-serde-any-num-census-harness",
+      "node_functions": 28723,
+      "equal_ranges": 3759,
+      "equal_bytes": 250572,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-dex-registry-identity-batch-9-harness",
+      "node_functions": 42190,
+      "equal_ranges": 8535,
+      "equal_bytes": 1727951,
+      "registered_objects": 24
+    },
+    {
+      "tag": "alt-exchange-book-records-harness",
+      "node_functions": 49519,
+      "equal_ranges": 12919,
+      "equal_bytes": 2697633,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-exchange-book-rmp-harness",
+      "node_functions": 49519,
+      "equal_ranges": 12919,
+      "equal_bytes": 2697633,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-global-votes-harness",
+      "node_functions": 46901,
+      "equal_ranges": 11084,
+      "equal_bytes": 2165579,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-oracle-hip3-template-harness",
+      "node_functions": 51728,
+      "equal_ranges": 13905,
+      "equal_bytes": 2945695,
+      "registered_objects": 6
+    },
+    {
+      "tag": "alt-spot-evm-outcome-harness",
+      "node_functions": 52782,
+      "equal_ranges": 14352,
+      "equal_bytes": 3027925,
+      "registered_objects": 4
+    },
+    {
+      "tag": "alt-staking-decoders-harness",
+      "node_functions": 36312,
+      "equal_ranges": 6292,
+      "equal_bytes": 1152070,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-top-state-trackers-harness",
+      "node_functions": 50432,
+      "equal_ranges": 13316,
+      "equal_bytes": 2791217,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-vault-oracle-meta-harness",
+      "node_functions": 50842,
+      "equal_ranges": 13538,
+      "equal_bytes": 2847470,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-vote-trackers-harness",
+      "node_functions": 40452,
+      "equal_ranges": 7458,
+      "equal_bytes": 1455570,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-action-deserializers-harness",
+      "node_functions": 45623,
+      "equal_ranges": 15509,
+      "equal_bytes": 1746726,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-action-serializers-harness",
+      "node_functions": 6549,
+      "equal_ranges": 3252,
+      "equal_bytes": 94174,
+      "registered_objects": 65
+    },
+    {
+      "tag": "alt-trading-state-json-decoders-harness",
+      "node_functions": 15697,
+      "equal_ranges": 3667,
+      "equal_bytes": 141615,
+      "registered_objects": 42
+    },
+    {
+      "tag": "alt-evm-decoders-harness",
+      "node_functions": 42175,
+      "equal_ranges": 8322,
+      "equal_bytes": 1628225,
+      "registered_objects": 4
+    },
+    {
+      "tag": "node115-vendored-p02-decoders-harness",
+      "node_functions": 54176,
+      "equal_ranges": 14745,
+      "equal_bytes": 3120756,
+      "registered_objects": 18
+    },
+    {
+      "tag": "alt-pair-contexts-harness",
+      "node_functions": 53095,
+      "equal_ranges": 14546,
+      "equal_bytes": 3126470,
+      "registered_objects": 16
+    },
+    {
+      "tag": "node115-elf-json-struct-readers",
+      "node_functions": 5030,
+      "equal_ranges": 1465,
+      "equal_bytes": 73600,
+      "registered_objects": 2
+    },
+    {
+      "tag": "node115-vendor-census-gcc-rocksdb0210",
+      "node_functions": 807,
+      "equal_ranges": 4,
+      "equal_bytes": 153,
+      "registered_objects": 1
+    },
+    {
+      "tag": "alt-user-state-rows-harness",
+      "node_functions": 53768,
+      "equal_ranges": 14579,
+      "equal_bytes": 3132815,
+      "registered_objects": 2
+    },
+    {
+      "tag": "i3929-p01-api-secrets-readers-harness",
+      "node_functions": 22753,
+      "equal_ranges": 3328,
+      "equal_bytes": 382629,
+      "registered_objects": 205
+    },
+    {
+      "tag": "alt-state-type-decoders-harness-artifacts",
+      "node_functions": 3930,
+      "equal_ranges": 1396,
+      "equal_bytes": 70376,
+      "registered_objects": 16
+    },
+    {
+      "tag": "alt-state-type-decoders-harness-evm",
+      "node_functions": 42828,
+      "equal_ranges": 8529,
+      "equal_bytes": 1658678,
+      "registered_objects": 10
+    },
+    {
+      "tag": "alt-state-type-decoders-harness-misc",
+      "node_functions": 2419,
+      "equal_ranges": 668,
+      "equal_bytes": 28633,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-state-type-decoders-harness-state",
+      "node_functions": 38999,
+      "equal_ranges": 7976,
+      "equal_bytes": 1487889,
+      "registered_objects": 24
+    },
+    {
+      "tag": "node115-deps-wave-deployments",
+      "node_functions": 33649,
+      "equal_ranges": 8859,
+      "equal_bytes": 551217,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alt-serde-json-seq-tuples-w2-harness",
+      "node_functions": 6271,
+      "equal_ranges": 1085,
+      "equal_bytes": 63647,
+      "registered_objects": 1
+    },
+    {
+      "tag": "node115-serde-family-b-harness",
+      "node_functions": 3015,
+      "equal_ranges": 863,
+      "equal_bytes": 53905,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-token-info-decoders-harness",
+      "node_functions": 53797,
+      "equal_ranges": 14616,
+      "equal_bytes": 3138958,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alt-vote-ordering",
+      "node_functions": 2481,
+      "equal_ranges": 641,
+      "equal_bytes": 30183,
+      "registered_objects": 0
+    },
+    {
+      "tag": "alt-userdata-reader-p02-harness",
+      "node_functions": 49531,
+      "equal_ranges": 12934,
+      "equal_bytes": 2709423,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-foundation-small-map-json-wave4",
+      "node_functions": 6203,
+      "equal_ranges": 1052,
+      "equal_bytes": 64321,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-p02-px-level-pairs-harness",
+      "node_functions": 55966,
+      "equal_ranges": 15359,
+      "equal_bytes": 3114637,
+      "registered_objects": 4
+    },
+    {
+      "tag": "alt-book-user-state-decoders-harness",
+      "node_functions": 53620,
+      "equal_ranges": 14520,
+      "equal_bytes": 3111917,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-state-rmp-readers-harness",
+      "node_functions": 53668,
+      "equal_ranges": 14591,
+      "equal_bytes": 3066062,
+      "registered_objects": 6
+    },
+    {
+      "tag": "node115-bytes-visit-seq-perpmeta-harness",
+      "node_functions": 52838,
+      "equal_ranges": 14386,
+      "equal_bytes": 3035034,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-container-instances-harness",
+      "node_functions": 46757,
+      "equal_ranges": 11101,
+      "equal_bytes": 2023015,
+      "registered_objects": 21
+    },
+    {
+      "tag": "node115-deps-wave-alloy-serde",
+      "node_functions": 2338,
+      "equal_ranges": 702,
+      "equal_bytes": 29505,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-alt-vote-clones",
+      "node_functions": 4132,
+      "equal_ranges": 873,
+      "equal_bytes": 43556,
+      "registered_objects": 0
+    },
+    {
+      "tag": "i3929-dep-coverage-wave1-harness",
+      "node_functions": 32508,
+      "equal_ranges": 3912,
+      "equal_bytes": 526114,
+      "registered_objects": 7
+    },
+    {
+      "tag": "node115-p02-nonce-set-provider-harness",
+      "node_functions": 15867,
+      "equal_ranges": 1002,
+      "equal_bytes": 43541,
+      "registered_objects": 7
+    },
+    {
+      "tag": "alt-evm-user-state-rows-harness",
+      "node_functions": 53644,
+      "equal_ranges": 14514,
+      "equal_bytes": 3121058,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-l1map-hinted-rows-harness",
+      "node_functions": 52595,
+      "equal_ranges": 14361,
+      "equal_bytes": 3036721,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-json-numeric-link-probe",
+      "node_functions": 1105,
+      "equal_ranges": 106,
+      "equal_bytes": 7234,
+      "registered_objects": 2
+    },
+    {
+      "tag": "fam-a-order-decoders-state",
+      "node_functions": 46783,
+      "equal_ranges": 11097,
+      "equal_bytes": 2016815,
+      "registered_objects": 0
+    },
+    {
+      "tag": "fam-a-order-decoders-wires",
+      "node_functions": 25891,
+      "equal_ranges": 5148,
+      "equal_bytes": 384931,
+      "registered_objects": 54
+    },
+    {
+      "tag": "alt-trading-state-json-trackers-and-value-harness",
+      "node_functions": 16608,
+      "equal_ranges": 3981,
+      "equal_bytes": 152337,
+      "registered_objects": 4
+    },
+    {
+      "tag": "i3917-bridge2-third-reader-harness",
+      "node_functions": 41687,
+      "equal_ranges": 8182,
+      "equal_bytes": 1668976,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-perp-meta-rmp-decoders-harness",
+      "node_functions": 50466,
+      "equal_ranges": 13393,
+      "equal_bytes": 2802419,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-first-party-serde-thinlto-census-harness",
+      "node_functions": 16946,
+      "equal_ranges": 5368,
+      "equal_bytes": 209314,
+      "registered_objects": 38
+    },
+    {
+      "tag": "node115-info-api-identity-batch-11-harness",
+      "node_functions": 2643,
+      "equal_ranges": 715,
+      "equal_bytes": 31129,
+      "registered_objects": 5
+    },
+    {
+      "tag": "node115-rmp-serde-opaque-containers-census-harness",
+      "node_functions": 29392,
+      "equal_ranges": 3054,
+      "equal_bytes": 350944,
+      "registered_objects": 9
+    },
+    {
+      "tag": "node115-part-vendored-crates-14-question-harness",
+      "node_functions": 54089,
+      "equal_ranges": 14670,
+      "equal_bytes": 3105765,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-deps-wave-tasks",
+      "node_functions": 4164,
+      "equal_ranges": 1328,
+      "equal_bytes": 55128,
+      "registered_objects": 19
+    },
+    {
+      "tag": "p15-priv-qty-any-num-harness",
+      "node_functions": 36395,
+      "equal_ranges": 6348,
+      "equal_bytes": 1176875,
+      "registered_objects": 15
+    },
+    {
+      "tag": "node115-dex-registry-identity-batch-10-harness",
+      "node_functions": 42844,
+      "equal_ranges": 8924,
+      "equal_bytes": 1774340,
+      "registered_objects": 34
+    },
+    {
+      "tag": "node115-rand-link-probe",
+      "node_functions": 2365,
+      "equal_ranges": 737,
+      "equal_bytes": 31213,
+      "registered_objects": 4
+    },
+    {
+      "tag": "i3909-cgu-reloc-placements-harness",
+      "node_functions": 3305,
+      "equal_ranges": 1355,
+      "equal_bytes": 71750,
+      "registered_objects": 16
+    },
+    {
+      "tag": "alt-epoch-records-harness",
+      "node_functions": 40915,
+      "equal_ranges": 7825,
+      "equal_bytes": 1575176,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-foundation-small-map-json-wave2",
+      "node_functions": 7214,
+      "equal_ranges": 1247,
+      "equal_bytes": 81382,
+      "registered_objects": 6
+    },
+    {
+      "tag": "node115-deps-wave-join",
+      "node_functions": 3524,
+      "equal_ranges": 1058,
+      "equal_bytes": 41513,
+      "registered_objects": 37
+    },
+    {
+      "tag": "node115-vendored-p16-json-readers",
+      "node_functions": 6128,
+      "equal_ranges": 1718,
+      "equal_bytes": 81419,
+      "registered_objects": 0
+    },
+    {
+      "tag": "i3929-dep-coverage-wave2-harness",
+      "node_functions": 4167,
+      "equal_ranges": 1239,
+      "equal_bytes": 47680,
+      "registered_objects": 7
+    },
+    {
+      "tag": "node115-wave20-serde-core-census-harness",
+      "node_functions": 31260,
+      "equal_ranges": 4978,
+      "equal_bytes": 483544,
+      "registered_objects": 3
+    },
+    {
+      "tag": "node115-vendored-p05-content-rows",
+      "node_functions": 33650,
+      "equal_ranges": 8555,
+      "equal_bytes": 534675,
+      "registered_objects": 29
+    },
+    {
+      "tag": "node115-serde-field-visitors-2-harness",
+      "node_functions": 32,
+      "equal_ranges": 27,
+      "equal_bytes": 2532,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-rust-vendor-wave7-census-w7e_btree_sort_grid2",
+      "node_functions": 4619,
+      "equal_ranges": 800,
+      "equal_bytes": 32826,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-rmp-serde-json-monomorph-census-harness",
+      "node_functions": 32428,
+      "equal_ranges": 4874,
+      "equal_bytes": 515136,
+      "registered_objects": 2
+    },
+    {
+      "tag": "node115-constants-lazy-selectors-names-probe",
+      "node_functions": 2212,
+      "equal_ranges": 749,
+      "equal_bytes": 29666,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-constants-lazy-selectors-probe",
+      "node_functions": 2620,
+      "equal_ranges": 886,
+      "equal_bytes": 35758,
+      "registered_objects": 1
+    },
+    {
+      "tag": "node115-io-error-pointer-drops",
+      "node_functions": 26444,
+      "equal_ranges": 3377,
+      "equal_bytes": 195348,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-dex-registry-identity-batch-4-harness",
+      "node_functions": 3437,
+      "equal_ranges": 1041,
+      "equal_bytes": 54995,
+      "registered_objects": 92
+    },
+    {
+      "tag": "i3912-direct-action-serializers-harness",
+      "node_functions": 7710,
+      "equal_ranges": 3441,
+      "equal_bytes": 104428,
+      "registered_objects": 61
+    },
+    {
+      "tag": "node115-state-json-readers-harness",
+      "node_functions": 18191,
+      "equal_ranges": 4375,
+      "equal_bytes": 164550,
+      "registered_objects": 9
+    },
+    {
+      "tag": "node115-deps-wave-newtypes",
+      "node_functions": 27296,
+      "equal_ranges": 1359,
+      "equal_bytes": 69872,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-vendored-p05-json-access-harness",
+      "node_functions": 18474,
+      "equal_ranges": 4362,
+      "equal_bytes": 163296,
+      "registered_objects": 30
+    },
+    {
+      "tag": "i3924-perp-deploy-variant-visitor-crate",
+      "node_functions": 12115,
+      "equal_ranges": 1400,
+      "equal_bytes": 51262,
+      "registered_objects": 12
+    },
+    {
+      "tag": "node115-dex-registry-identity-batch-11-harness",
+      "node_functions": 42856,
+      "equal_ranges": 8922,
+      "equal_bytes": 1774284,
+      "registered_objects": 31
+    },
+    {
+      "tag": "i3912-action-clone-harness",
+      "node_functions": 6301,
+      "equal_ranges": 910,
+      "equal_bytes": 36669,
+      "registered_objects": 36
+    },
+    {
+      "tag": "node115-dex-registry-identity-batch-12-harness",
+      "node_functions": 42943,
+      "equal_ranges": 9412,
+      "equal_bytes": 1789931,
+      "registered_objects": 2
+    },
+    {
+      "tag": "node115-serde-field-visitors-harness",
+      "node_functions": 44,
+      "equal_ranges": 82,
+      "equal_bytes": 4396,
+      "registered_objects": 9
+    },
+    {
+      "tag": "i3908-assets-json-struct-readers-wave2a",
+      "node_functions": 3346,
+      "equal_ranges": 1040,
+      "equal_bytes": 61595,
+      "registered_objects": 10
+    },
+    {
+      "tag": "node115-tcp-write-polls-cleanup-tail",
+      "node_functions": 3229,
+      "equal_ranges": 1091,
+      "equal_bytes": 42315,
+      "registered_objects": 22
+    },
+    {
+      "tag": "node115-funding-tracker-json-reader-harness",
+      "node_functions": 18251,
+      "equal_ranges": 4383,
+      "equal_bytes": 164794,
+      "registered_objects": 1
+    },
+    {
+      "tag": "node115-first-party-serde-wave2-census-harness",
+      "node_functions": 16946,
+      "equal_ranges": 5368,
+      "equal_bytes": 209314,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-deps-wave-codec",
+      "node_functions": 33782,
+      "equal_ranges": 4058,
+      "equal_bytes": 159348,
+      "registered_objects": 0
+    },
+    {
+      "tag": "i3908-assets-json-struct-readers-wave2c",
+      "node_functions": 4003,
+      "equal_ranges": 1062,
+      "equal_bytes": 62120,
+      "registered_objects": 13
+    },
+    {
+      "tag": "node115-std-formatters-link-probe",
+      "node_functions": 2316,
+      "equal_ranges": 725,
+      "equal_bytes": 30416,
+      "registered_objects": 9
+    },
+    {
+      "tag": "node115-foundation-btree-rows",
+      "node_functions": 3350,
+      "equal_ranges": 796,
+      "equal_bytes": 32641,
+      "registered_objects": 1
+    },
+    {
+      "tag": "i3911-b-blocking-recv",
+      "node_functions": 2893,
+      "equal_ranges": 962,
+      "equal_bytes": 38361,
+      "registered_objects": 0
+    },
+    {
+      "tag": "i3908-p02g-order-core-pretty-harness",
+      "node_functions": 7555,
+      "equal_ranges": 2427,
+      "equal_bytes": 76087,
+      "registered_objects": 282
+    },
+    {
+      "tag": "i3923-abci-rmp-serde-wave12-abci_rmp_harness",
+      "node_functions": 2430,
+      "equal_ranges": 598,
+      "equal_bytes": 24074,
+      "registered_objects": 8
+    },
+    {
+      "tag": "node115-foundation-p07-seqmap-rmp-readers-harness",
+      "node_functions": 53241,
+      "equal_ranges": 14414,
+      "equal_bytes": 3029589,
+      "registered_objects": 0
+    },
+    {
+      "tag": "node115-wave20-rmp-serde-a-census-harness",
+      "node_functions": 33083,
+      "equal_ranges": 4718,
+      "equal_bytes": 515275,
+      "registered_objects": 0
+    }
+  ]
+}

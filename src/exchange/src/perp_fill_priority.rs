@@ -124,6 +124,7 @@ impl Exchange {
                         let oid = ex.store_perp_trigger(
                             request.user,
                             request.order,
+                            request.builder,
                             pretrade.context.now,
                         )?;
                         return Ok(Placement {

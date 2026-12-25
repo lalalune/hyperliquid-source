@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -160,6 +161,21 @@ class ShardByteWindows(unittest.TestCase):
         with self.assertRaises(ValueError):
             sbw.shard_registry(self.root)
         self.assertEqual(outside.read_text(), "ORIGINAL")
+
+    def test_hardlinked_shard_target_refused_and_index_untouched(self):
+        # A hardlink is not a symlink: writing the shard would
+        # truncate the index's inode, then the index payload
+        # would overwrite the shard, leaving the index listing a
+        # shard that holds the index instead of its windows.
+        self.write_registry([window("a")])
+        shard_dir = self.root / "research/byte-windows"
+        shard_dir.mkdir(parents=True)
+        index = self.root / "research/byte-windows.json"
+        os.link(index, shard_dir / "fp-core.json")
+        before = index.read_bytes()
+        with self.assertRaisesRegex(ValueError, "hardlinked"):
+            sbw.shard_registry(self.root)
+        self.assertEqual(index.read_bytes(), before)
 
     def test_directory_shard_target_refused_unchanged(self):
         self.write_registry([window("a")])

@@ -1,0 +1,21 @@
+vcpkg-0.2.15/Cargo.toml 033f71986b9ec8b8d1fcef7fa8c2c02abafb5655e10b1bbe405b9465e80108b4
+vcpkg-0.2.15/src/lib.rs e328540870c53574108da063a67e5ff10256b50a5b36063f0ae2f0bab51a9bc9
+libz-sys-1.1.33/Cargo.toml 73444b73ef59a62cdd205c8047f9e305782f737e0d68b1d0dfc324986527e40f
+libz-sys-1.1.33/build.rs 7526233222d96150a0e594fa9e7cc36a07716330bbd4f1461fedf7c87d866c48
+libz-sys-1.1.33/src/lib.rs 8f9f42e8c80e134fa6f5724c677a341689e2e16cbe93a15495a1b4d8bfa90c49
+librocksdb-sys-0.11.0+8.1.1/rocksdb/util/compression.h c0f49950161c93c0ba7ffa937812ff0520629fdfbf3818eed9acd478fb2b4184
+libz-sys build.rs TARGET=x86_64-unknown-linux-gnu windows guard=false
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+inflateSetDictionary 0x6307ce0 258 source d7da150efe72d95c53f548b7180a489e15000f18d317dbae59c325e44c4586b8 target d7da150efe72d95c53f548b7180a489e15000f18d317dbae59c325e44c4586b8 diff []
+LZ4_setStreamDecode 0x62ed7f0 45 source 9d66599a86d7d91e19d5007a70108e2a3f5f172fda9090745b5680433ba96cb2 target 9d66599a86d7d91e19d5007a70108e2a3f5f172fda9090745b5680433ba96cb2 diff []
+0x5db119b 488d05feef7400488b50384885d27409488b7030e83cc65300 lea rax, 0x65001a0 | mov rdx, qword ptr [rax + 0x38] | test rdx, rdx | je 0x5db11b4 | mov rsi, qword ptr [rax + 0x30] | call 0x62ed7f0
+rejected 0x5db119e fe->f6
+0x5db13a4 488dbd50ffffffb90e00000031c0bef2ffffff4989fa4889bdc0feffff488d15682b68faf348abb9700000004c89d7e83844550085c00f85e7feffff488d05b9ed7400488b50384885d27418488b7030488bbdc0feffffe8e068550085c00f85bffeffff lea rdi, [rbp - 0xb0] | mov ecx, 0xe | xor eax, eax | mov esi, 0xfffffff2 | mov r10, rdi | mov qword ptr [rbp - 0x140], rdi | lea rdx, 0x433f30 | rep stosq qword ptr [rdi], rax | mov ecx, 0x70 | mov rdi, r10 | call 0x6305810 | test eax, eax | jne 0x5db12c7 | lea rax, 0x65001a0 | mov rdx, qword ptr [rax + 0x38] | test rdx, rdx | je 0x5db1408 | mov rsi, qword ptr [rax + 0x30] | mov rdi, qword ptr [rbp - 0x140] | call 0x6307ce0 | test eax, eax | jne 0x5db12c7
+rejected 0x5db13ea 38->30
+0x616c5fc 488dbd30ffffff31c0b90e000000bef2ffffff4989fa4889bdf0feffff488d1510792cfaf348abb9700000004c89d7e8e091190085c00f85e7fdffff498b4508488b50384885d20f8537020000 lea rdi, [rbp - 0xd0] | xor eax, eax | mov ecx, 0xe | mov esi, 0xfffffff2 | mov r10, rdi | mov qword ptr [rbp - 0x110], rdi | lea rdx, 0x433f30 | rep stosq qword ptr [rdi], rax | mov ecx, 0x70 | mov rdi, r10 | call 0x6305810 | test eax, eax | jne 0x616c41f | mov rax, qword ptr [r13 + 8] | mov rdx, qword ptr [rax + 0x38] | test rdx, rdx | jne 0x616c880
+rejected 0x616c644 85->84
+0x616c880 488b7030488bbdf0feffffe850b4190085c00f84b1fdffffe982fbffff mov rsi, qword ptr [rax + 0x30] | mov rdi, qword ptr [rbp - 0x110] | call 0x6307ce0 | test eax, eax | je 0x616c649 | jmp 0x616c41f
+rejected 0x616c88c 50->51
+0x6307d24 89d5 mov ebp, edx
+rejected 0x6307d25 d5->dd
+PASS 2 zlib sites, 1 LZ4 cross-check, 5 corruptions rejected

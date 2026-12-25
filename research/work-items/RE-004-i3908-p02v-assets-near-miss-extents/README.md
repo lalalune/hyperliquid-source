@@ -1,11 +1,12 @@
-RE-004 (#3908) assets-p02: nine rebuilds: one match, two same-extent near misses, six extent mismatches
+RE-004 (#3908) assets-p02: eleven rebuilds: one match, two same-extent near misses, eight extent mismatches
 
-Status: partial (updated 2026-12-24).
+Status: partial (updated 2026-12-24). All eleven bodies were rebuilt on 2026-12-24: for the nine earlier windows only rip
+displacements changed (they depend on the build directory and toolchain paths, see Reproduce); their normalized diffs are unchanged.
 - 0x46dfe20 matches: 259/259 B, all 235 bytes outside its six call fields equal. The six call destinations are the
   registered IndexMap::hash, IndexMapCore::insert_full and BTreeMap::remove. It is not raw-equal: call fields are unplaced.
 - 0x54ef2c0 and 0x54ef7b0 now have the target's extent but do NOT match: 12 of 1,140 non-relocation bytes differ
   (offsets 0xa2..0xad). They are registered as unmatched same-extent candidates.
-- The other six are in `comparison_mode: extent-mismatch`, which records both complete extents and no aligned-byte
+- The other eight are in `comparison_mode: extent-mismatch`, which records both complete extents and no aligned-byte
   credit (tools/byte_progress.py).
 
 | #115 extent | bytes | rebuild | normalized diff lines | harness |
@@ -19,6 +20,8 @@ Status: partial (updated 2026-12-24).
 | 0x46afc60..0x46b0339 | 1753 | 1751 | 44 | rareq (component action-wire) |
 | 0x54ef2c0..0x54ef7ac | 1260 | 1260 | 4 | close |
 | 0x54ef7b0..0x54efc9c | 1260 | 1260 (own body) | 4 | close |
+| 0x54e46c0..0x54e50ad | 2541 | 2566 | 262 | fee |
+| 0x54e50b0..0x54e5a9d | 2541 | 2566 (own body) | 262 | fee |
 
 0x46afc60 is since matched in `RE-005-i3912-register-asset2-content`, which replaces its window. The rebuild here is kept as
 the record of the near miss; its order of the `MarginMode` variants was wrong.
@@ -70,6 +73,22 @@ Observations (from #115 disassembly):
   IndexMap hash 0x4ef4560 / find 0x4eff000 / or_default 0x582c250, overflow alert 0x4524e40 at impl_ntl.rs:683:1.
   The harness extends the b6 harness (same State layout, stand-in call boundaries; their bodies are not claimed).
 
+- 0x54e46c0 and 0x54e50b0 (owners.tsv: lead component:assets) are twins that differ in the clearinghouse table they scan
+  (state +0x7c8/+0x7d0 against +0x1338/+0x1340); RE-001-node115-l1-quote-keys lists them with 0x2bfc4e0 as the three
+  callers of the quote-key collector 0x3d71740. Observed: fee == 0 returns Ok (payer tag 0, flag at +0x28). Tokens: the sent
+  token alone when quote_token_to_status (L1Map at state +0x378) gives it status 0, else 0x3d71740 (all status-0 keys in key
+  order). fee > u64::MAX / 10,000 is tested once before the loop (unswitched copy: first token only, then error 0x154).
+  Per token: status lookup (B-tree search inline, deque arm 0x4556d70); not status 0 gives 0x10a when the restricted Option at
+  state +0x80 is None, else 0x176 if it names this token, else 0xfa; then 0x3c49360 (SpotMeta at +0x90) and 0x4217e60(fee *
+  100, token, wei, 0, meta), 0x154 on None; for the sent token units + extra (0x154 on overflow; the error is built first and
+  dropped through 0x5630000); 0x3bf4fa0(state +0x80, user copy, token, need) true gives Spot (tag 1: size byte fee >= 1e6,
+  token, units). Else each clearinghouse row (stride 0x510) with mode word i64::MIN at +0x378 and row +0x58 == token and
+  0x446bdd0(row, user copy) >= units.div_ceil(100) gives Dex (tag 2: size byte, row +0x50, that amount, units). Else push
+  (token, units) (grow_one 0x43bbbf0). After the loop: 0x105 with the name of the single token tried ("USDC" for token 0,
+  else token row +0x38/+0x40, spot_meta.rs:119:33) or "quote token (e.g., 1 USDC or USDT)", and the tried vector.
+  The harness models the callees as stand-in boundaries (their bodies are not claimed) and the action error as the
+  0x1a2-variant stand-in of RE-001-i3925-vaults-error-drop.
+
 Known residuals (inferences from the diffs, not proved):
 - owner: corrected 2026-12-24. The token range check (0xfa) belongs to the direct-token arm only (0x55cee90); the pair arm goes
   straight to the row lookup, and the pair test is `p < u64::MAX/20` outermost. The earlier source checked both arms in the loop.
@@ -101,8 +120,17 @@ Known residuals (inferences from the diffs, not proved):
   of the iterator were tried; `mem::take` of the ring map gives the select but swaps rcx/rdx. 0x55c2510 and 0x55c2db0 have
   the same residual.
 
+- fee: build devices, not source claims: the fee and the size byte live in a struct passed by reference (a by-value
+  struct is split by MIR and the compare is then sunk into each exit, which also lets jump threading duplicate the join
+  block); the per-token conversion is a closure over the ledger reference (a &self method is simplified with
+  dereferenceable and loads the restricted payload speculatively: cmov instead of node #115 branches); the state holds a
+  Cell (no noalias, so the map tag is reloaded after each call as in node #115); the harness copy of L1Map::iter is
+  inline(always). Residual (262 lines, 8 extra instructions): register assignment (node #115 iterates the tokens with r13,
+  keeps the output pointer in r14 and spills the state; the rebuild spills the output pointer), one tail-duplicated tag test,
+  and the in-loop status test (node #115 cmp 1/je, rebuild cmp 0/jne).
+
 Reproduce: `python3 census.py --rebuild` (cargo +1.95.0, offline; vendored jemalloc/libc/cc from src/*/vendor through
-relative [patch] paths). `python3 census.py` verifies the committed bodies only.
+relative [patch] paths; std paths remapped to /rustc/<commit> when rust-src is installed). `python3 census.py` verifies the committed bodies only.
 Two rebuilds from clean target directories with an empty CARGO_HOME gave identical bodies.bin and records.json. The linked
 displacements depend on the build directory path (TMPDIR), so another path changes those bytes and the digests, not the code.
 Unknowns: the real source module and names of these functions (RegisterAssetRequest2 and its field names are #115 strings); the codegen-unit layout that keeps the callees above

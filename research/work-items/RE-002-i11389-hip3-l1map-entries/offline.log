@@ -1,0 +1,50 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ sh research/work-items/RE-002-i11389-hip3-l1map-entries/build.sh $TMPDIR/hb1 && sh research/work-items/RE-002-i11389-hip3-l1map-entries/build.sh $TMPDIR/hb2   (two fresh target directories)
+   Compiling hip3maps v0.1.0 (/home/user/w/vendored-crates-p17/research/work-items/RE-002-i11389-hip3-l1map-entries/harness)
+    Finished `release` profile [optimized] target(s) in 37.78s
+$ python3 research/work-items/RE-002-i11389-hip3-l1map-entries/census.py --survey $TMPDIR/hb1/x86_64-unknown-linux-gnu/release/deps
+41b2d80 636 bytes: qualified True, raw-equal 614, closest body length 636
+41b37b0 642 bytes: qualified True, raw-equal 620, closest body length 642
+41b3b50 636 bytes: qualified True, raw-equal 614, closest body length 636
+41b7600 642 bytes: qualified True, raw-equal 622, closest body length 642
+$ python3 research/work-items/RE-002-i11389-hip3-l1map-entries/census.py --generate $TMPDIR/hb1/x86_64-unknown-linux-gnu/release/deps $TMPDIR/hb2/x86_64-unknown-linux-gnu/release/deps
+one #115 address for 2 instances of _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq
+one #115 address for 2 instances of _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq
+41b3b50 differing-callee copy: 1 of 5 relocation symbols resolve to more than one address in this window
+41b7600 differing-callee copy: 1 of 5 relocation symbols resolve to more than one address in this window
+4 windows, 2556 bytes, 2470 raw-equal, 2 compiled bodies, 7 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 research/work-items/RE-002-i11389-hip3-l1map-entries/census.py --rebuild $TMPDIR/hb2/x86_64-unknown-linux-gnu/release/deps
+one #115 address for 2 instances of _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq
+one #115 address for 2 instances of _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq
+41b3b50 differing-callee copy: 1 of 5 relocation symbols resolve to more than one address in this window
+41b7600 differing-callee copy: 1 of 5 relocation symbols resolve to more than one address in this window
+fresh build contains all 2 bodies
+4 windows, 2556 bytes, 2470 raw-equal, 2 compiled bodies, 7 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+$ python3 research/work-items/RE-002-i11389-hip3-l1map-entries/census.py
+one #115 address for 2 instances of _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq
+one #115 address for 2 instances of _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq
+41b3b50 differing-callee copy: 1 of 5 relocation symbols resolve to more than one address in this window
+41b7600 differing-callee copy: 1 of 5 relocation symbols resolve to more than one address in this window
+4 windows, 2556 bytes, 2470 raw-equal, 2 compiled bodies, 7 relocation symbols consistent (0 of them resolve to per-copy addresses), 0 same-name same-length bodies rejected
+
+Exploratory sweep before this packet (not reproduced by census.py): normalized-instruction difflib ratio of the closest
+serialize_entry body against #115, size in bytes. Unmodified src/node115-alt-trading-action-serialize (UnvalidatedVec payloads),
+RE-010 harness, all bins, 0x41b2d80 636 B:
+  units-24: 0.564 648 B; units-6: 0.564 648 B; inline-maps 16: 0.385 381 B; inline-maps 4: 0.385 381 B
+Copy of the crate with SetDeployerFees / SetOpenInterestCaps as UnvalidatedMap, RE-010 harness, all bins (target size in brackets):
+== u12 41b2d80 636 0.758 620 wide-a3044a2741823b65.wide.2bd
+== u12 41b37b0 642 0.758 626 wide-a3044a2741823b65.wide.2bd
+== u15 41b2d80 636 0.758 620 wide-ca800bec58aa56a6.wide.9ff
+== u15 41b37b0 642 0.758 626 wide-ca800bec58aa56a6.wide.9ff
+== u16inline-maps 41b2d80 636 0.356 503 shared-6c42f55dfc7b69dc.shared
+== u16inline-maps 41b37b0 642 0.356 503 shared-6c42f55dfc7b69dc.shared
+== u2 41b2d80 636 1.0 636 owned-fadc628be9cef215.owned.5
+== u2 41b37b0 642 1.0 642 owned-fadc628be9cef215.owned.5
+== u24 41b2d80 636 0.758 620 wide-a3905b4d35b47cf0.wide.d55
+== u24 41b37b0 642 0.674 620 wide-a3905b4d35b47cf0.wide.d55
+== u3 41b2d80 636 0.966 588 shared-954afe4481f8b8be.shared
+== u3 41b37b0 642 0.966 594 shared-954afe4481f8b8be.shared
+== u3separate-unit 41b2d80 636 1.0 636 wide-edaf6b5b259dba6a.wide.262

@@ -252,5 +252,38 @@ class HxExactGuardTests(unittest.TestCase):
         self.assertEqual(mod.hx(0), '0x0')
         self.assertEqual(mod.hx((1 << 64) - 1), '0xffffffffffffffff')
 
+
+class OutputAliasTests(unittest.TestCase):
+    def test_report_name_aliased_to_binary_refuses(self):
+        # A report name hardlinked/symlinked to the pinned
+        # binary (or the binary filed under a report name)
+        # would be truncated by the report write. Refusal
+        # lands before identity reading or any output write,
+        # and the binary bytes stay untouched.
+        import importlib
+        import os
+        subject = importlib.import_module('book_order_unlink_static')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            binary = root / 'hl-node'
+            binary.write_bytes(b'pinned-binary')
+            for kind in ('hardlink', 'symlink'):
+                output = root / ('out-' + kind)
+                output.mkdir()
+                if kind == 'hardlink':
+                    os.link(binary, output / 'records.json')
+                else:
+                    os.symlink(binary, output / 'records.json')
+                with self.assertRaisesRegex(
+                        ValueError, 'overwrite the pinned binary'):
+                    subject.generate(binary, output)
+                self.assertEqual(binary.read_bytes(),
+                                 b'pinned-binary')
+            plain = root / 'plain'
+            subject._refuse_output_alias(
+                binary, plain, ('records.json',))
+            self.assertFalse(plain.exists())
+
+
 if __name__ == '__main__':
     unittest.main()

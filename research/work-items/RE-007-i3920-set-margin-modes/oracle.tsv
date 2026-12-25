@@ -1,0 +1,62 @@
+# user	A	1010101010101010101010101010101010101010
+# user	B	2020202020202020202020202020202020202020
+# user	Z	7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f
+# deployer of every row	Z
+# vector	rows (name,kind,disabled byte,coin:mode records,sub-deployers)	caller	coin=mode entries	map	hip3_no_cross	result	modes after, per row
+n-to-0-flag-0	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:N=0	ring	0	0xe	0,0 0,1,2,0 1,0
+n-to-0-flag-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:N=0	ring	1	0xf:0xf0 cross margin not supported	0,0 0,1,2,0 1,0
+n-to-1-flag-0	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:N=1	ring	0	0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode	0,0 0,1,2,0 1,0
+n-to-1-flag-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:N=1	ring	1	0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode	0,0 0,1,2,0 1,0
+n-to-2-flag-0	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:N=2	ring	0	0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode	0,0 0,1,2,0 1,0
+n-to-2-flag-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:N=2	ring	1	0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode	0,0 0,1,2,0 1,0
+c-to-0-flag-0	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=0	ring	0	0xe	0,0 0,0,2,0 1,0
+c-to-0-flag-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=0	ring	1	0xf:0xf0 cross margin not supported	0,0 0,1,2,0 1,0
+c-to-1-flag-0	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=1	ring	0	0xe	0,0 0,1,2,0 1,0
+c-to-1-flag-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=1	ring	1	0xe	0,0 0,1,2,0 1,0
+c-to-2-flag-0	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2	ring	0	0xe	0,0 0,2,2,0 1,0
+c-to-2-flag-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2	ring	1	0xe	0,0 0,2,2,0 1,0
+s-to-0-flag-0	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:S=0	ring	0	0xe	0,0 0,1,0,0 1,0
+s-to-0-flag-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:S=0	ring	1	0xf:0xf0 cross margin not supported	0,0 0,1,2,0 1,0
+s-to-1-flag-0	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:S=1	ring	0	0xe	0,0 0,1,1,0 1,0
+s-to-1-flag-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:S=1	ring	1	0xe	0,0 0,1,1,0 1,0
+s-to-2-flag-0	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:S=2	ring	0	0xe	0,0 0,1,2,0 1,0
+s-to-2-flag-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:S=2	ring	1	0xe	0,0 0,1,2,0 1,0
+two	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 abc:S=1	ring	0	0xe	0,0 0,2,1,0 1,0
+all	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=0 abc:M=0 abc:N=0 abc:S=0	ring	0	0xe	0,0 0,0,0,0 1,0
+first-refused	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 abc:M=1 abc:S=1	ring	0	0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode	0,0 0,1,2,0 1,0
+last-refused	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 abc:S=1 abc:N=1	ring	0	0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode	0,0 0,1,2,0 1,0
+cross-before-change	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=0 abc:N=1	ring	1	0xf:0xf0 cross margin not supported	0,0 0,1,2,0 1,0
+change-before-cross	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:N=1 abc:S=0	ring	1	0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode	0,0 0,1,2,0 1,0
+no-entries	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	-	ring	0	0xf:0xf8	0,0 0,1,2,0 1,0
+two-dexes	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 xyz:C=2	ring	0	0xf:0xf8	0,0 0,1,2,0 1,0
+main-then-dex	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	BTC=0 abc:C=2	ring	0	0xf:0xf8	0,0 0,1,2,0 1,0
+second-dex	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	xyz:C=2	ring	0	0xe	0,0 0,1,2,0 2,0
+main	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	BTC=0	ring	0	0xf:0xf4	0,0 0,1,2,0 1,0
+main-stranger	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	B	BTC=0	ring	0	0xf:0xf4	0,0 0,1,2,0 1,0
+unknown-dex	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	qqq:C=2	ring	0	0xf:0x156	0,0 0,1,2,0 1,0
+unknown-coin	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:Q=2	ring	0	0xf:0x68	0,0 0,1,2,0 1,0
+unknown-coin-stranger	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	B	abc:Q=2	ring	0	0xf:0x68	0,0 0,1,2,0 1,0
+unknown-second-coin	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 abc:Q=2	ring	0	0xf:0x68	0,0 0,1,2,0 1,0
+other-dex-before-unknown	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 xyz:C=1 xyz:Q=2	ring	0	0xf:0xf8	0,0 0,1,2,0 1,0
+unknown-before-other-dex	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 abc:Q=2 xyz:C=1	ring	0	0xf:0x68	0,0 0,1,2,0 1,0
+coin-100	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:Y*96=2	ring	0	0xf:0x68	0,0 0,1,2,0 1,0
+coin-101	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:Y*97=2	ring	0	0xf:0x158	0,0 0,1,2,0 1,0
+coin-100-known	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:Y*96:1,-	Z	abc:Y*96=2	ring	0	0xe	0,0 2
+coin-101-known	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:Y*97:1,-	Z	abc:Y*97=2	ring	0	0xf:0x158	0,0 1
+stranger	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	B	abc:C=2	ring	0	0xf:0xf4	0,0 0,1,2,0 1,0
+stranger-refused-mode	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	B	abc:N=2	ring	0	0xf:0xf4	0,0 0,1,2,0 1,0
+granted-16	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:C:1,16:A	A	abc:C=2	ring	0	0xe	0,0 2
+granted-others	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:C:1,13:A+14:A+15:A+17:A	A	abc:C=2	ring	0	0xf:0xf4	0,0 1
+granted-other-dex	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:C:1,-; xyz,hip3,0,xyz:C:1,16:A	A	abc:C=2	ring	0	0xf:0xf4	0,0 1 1
+disabled-1	"",main,0,BTC:0+ETH:0,-; abc,hip3,1,abc:C:1,-	Z	abc:C=2	ring	0	0xf:0x178	0,0 1
+disabled-2	"",main,0,BTC:0+ETH:0,-; abc,hip3,2,abc:C:1,-	Z	abc:C=2	ring	0	0xf:0x178	0,0 1
+disabled-3	"",main,0,BTC:0+ETH:0,-; abc,hip3,3,abc:C:1,-	Z	abc:C=2	ring	0	0xf:0x178	0,0 1
+disabled-stranger	"",main,0,BTC:0+ETH:0,-; abc,hip3,1,abc:C:1,-	B	abc:C=2	ring	0	0xf:0x178	0,0 1
+other-dex-disabled	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:C:1,-; xyz,hip3,1,xyz:C:1,-	Z	abc:C=2	ring	0	0xe	0,0 2 1
+reverse-records	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:C:1+abc:B:1+abc:A:1,-	Z	abc:A=2 abc:B=2 abc:C=2	ring	0	0xe	0,0 2,2,2
+tree-two	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 abc:S=1	tree	0	0xe	0,0 0,2,1,0 1,0
+tree-refused	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 abc:M=1	tree	0	0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode	0,0 0,1,2,0 1,0
+tree-group	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	abc:C=2 xyz:C=1	tree	0	0xf:0xf8	0,0 0,1,2,0 1,0
+tree-none	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:N:0+abc:C:1+abc:S:2+abc:M:0,-; xyz,hip3,0,xyz:C:1+xyz:N:0,-	Z	-	tree	0	0xf:0xf8	0,0 0,1,2,0 1,0
+entries-64	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:0000:1+abc:0001:1+abc:0002:1+abc:0003:1+abc:0004:1+abc:0005:1+abc:0006:1+abc:0007:1+abc:0008:1+abc:0009:1+abc:0010:1+abc:0011:1+abc:0012:1+abc:0013:1+abc:0014:1+abc:0015:1+abc:0016:1+abc:0017:1+abc:0018:1+abc:0019:1+abc:0020:1+abc:0021:1+abc:0022:1+abc:0023:1+abc:0024:1+abc:0025:1+abc:0026:1+abc:0027:1+abc:0028:1+abc:0029:1+abc:0030:1+abc:0031:1+abc:0032:1+abc:0033:1+abc:0034:1+abc:0035:1+abc:0036:1+abc:0037:1+abc:0038:1+abc:0039:1+abc:0040:1+abc:0041:1+abc:0042:1+abc:0043:1+abc:0044:1+abc:0045:1+abc:0046:1+abc:0047:1+abc:0048:1+abc:0049:1+abc:0050:1+abc:0051:1+abc:0052:1+abc:0053:1+abc:0054:1+abc:0055:1+abc:0056:1+abc:0057:1+abc:0058:1+abc:0059:1+abc:0060:1+abc:0061:1+abc:0062:1+abc:0063:1+abc:0064:1+abc:0065:1,-	Z	abc:0000=2 abc:0001=2 abc:0002=2 abc:0003=2 abc:0004=2 abc:0005=2 abc:0006=2 abc:0007=2 abc:0008=2 abc:0009=2 abc:0010=2 abc:0011=2 abc:0012=2 abc:0013=2 abc:0014=2 abc:0015=2 abc:0016=2 abc:0017=2 abc:0018=2 abc:0019=2 abc:0020=2 abc:0021=2 abc:0022=2 abc:0023=2 abc:0024=2 abc:0025=2 abc:0026=2 abc:0027=2 abc:0028=2 abc:0029=2 abc:0030=2 abc:0031=2 abc:0032=2 abc:0033=2 abc:0034=2 abc:0035=2 abc:0036=2 abc:0037=2 abc:0038=2 abc:0039=2 abc:0040=2 abc:0041=2 abc:0042=2 abc:0043=2 abc:0044=2 abc:0045=2 abc:0046=2 abc:0047=2 abc:0048=2 abc:0049=2 abc:0050=2 abc:0051=2 abc:0052=2 abc:0053=2 abc:0054=2 abc:0055=2 abc:0056=2 abc:0057=2 abc:0058=2 abc:0059=2 abc:0060=2 abc:0061=2 abc:0062=2 abc:0063=2	ring	0	0xe	0,0 2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1
+entries-64-last-refused	"",main,0,BTC:0+ETH:0,-; abc,hip3,0,abc:0000:1+abc:0001:1+abc:0002:1+abc:0003:1+abc:0004:1+abc:0005:1+abc:0006:1+abc:0007:1+abc:0008:1+abc:0009:1+abc:0010:1+abc:0011:1+abc:0012:1+abc:0013:1+abc:0014:1+abc:0015:1+abc:0016:1+abc:0017:1+abc:0018:1+abc:0019:1+abc:0020:1+abc:0021:1+abc:0022:1+abc:0023:1+abc:0024:1+abc:0025:1+abc:0026:1+abc:0027:1+abc:0028:1+abc:0029:1+abc:0030:1+abc:0031:1+abc:0032:1+abc:0033:1+abc:0034:1+abc:0035:1+abc:0036:1+abc:0037:1+abc:0038:1+abc:0039:1+abc:0040:1+abc:0041:1+abc:0042:1+abc:0043:1+abc:0044:1+abc:0045:1+abc:0046:1+abc:0047:1+abc:0048:1+abc:0049:1+abc:0050:1+abc:0051:1+abc:0052:1+abc:0053:1+abc:0054:1+abc:0055:1+abc:0056:1+abc:0057:1+abc:0058:1+abc:0059:1+abc:0060:1+abc:0061:1+abc:0062:1+abc:0063:0,-	Z	abc:0000=2 abc:0001=2 abc:0002=2 abc:0003=2 abc:0004=2 abc:0005=2 abc:0006=2 abc:0007=2 abc:0008=2 abc:0009=2 abc:0010=2 abc:0011=2 abc:0012=2 abc:0013=2 abc:0014=2 abc:0015=2 abc:0016=2 abc:0017=2 abc:0018=2 abc:0019=2 abc:0020=2 abc:0021=2 abc:0022=2 abc:0023=2 abc:0024=2 abc:0025=2 abc:0026=2 abc:0027=2 abc:0028=2 abc:0029=2 abc:0030=2 abc:0031=2 abc:0032=2 abc:0033=2 abc:0034=2 abc:0035=2 abc:0036=2 abc:0037=2 abc:0038=2 abc:0039=2 abc:0040=2 abc:0041=2 abc:0042=2 abc:0043=2 abc:0044=2 abc:0045=2 abc:0046=2 abc:0047=2 abc:0048=2 abc:0049=2 abc:0050=2 abc:0051=2 abc:0052=2 abc:0053=2 abc:0054=2 abc:0055=2 abc:0056=2 abc:0057=2 abc:0058=2 abc:0059=2 abc:0060=2 abc:0061=2 abc:0062=2 abc:0063=2	ring	0	0xf:0xf0 Cannot change normal margin mode to strict isolated or no cross margin mode	0,0 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0

@@ -1,0 +1,65 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+[exit 0]
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-stage-set-debug/build.sh work/p02-ssd-a
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling stage_set_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-stage-set-debug)
+    Finished `release` profile [optimized] target(s) in 9.84s
+   Compiling stage_set_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-stage-set-debug)
+    Finished `release` profile [optimized] target(s) in 11.58s
+[exit 0]
++ bash research/work-items/RE-001-node115-rust-core-p02-stage-set-debug/build.sh work/p02-ssd-b
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling stage_set_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-stage-set-debug)
+    Finished `release` profile [optimized] target(s) in 13.15s
+   Compiling stage_set_debug_probe v0.0.0 (/home/user/w/rust-core-p02/research/work-items/RE-001-node115-rust-core-p02-stage-set-debug)
+    Finished `release` profile [optimized] target(s) in 6.29s
+[exit 0]
++ python3 research/work-items/RE-001-node115-rust-core-p02-stage-set-debug/census.py --write work/p02-ssd-a work/p02-ssd-b
+2 identical builds
+verified {"fdes": 1, "bytes": 675, "raw_equal_bytes": 621}
+[exit 0]
++ for n in 4 16; do echo cgu$n; nm -S --size-sort -C work/p02-ssd-a/cgu$n/release/stage_set_debug_probe | grep -E "<&T as core::fmt::Debug>::fmt|DebugSet::entries"; done
+cgu4
+0000000000021c10 00000000000002a3 t <&T as core::fmt::Debug>::fmt
+0000000000021820 000000000000035f t core::fmt::builders::DebugSet::entries
+cgu16
+00000000000216e0 000000000000002f t <&T as core::fmt::Debug>::fmt
+0000000000021c40 00000000000000b5 t <&T as core::fmt::Debug>::fmt
+0000000000022010 000000000000015b t <&T as core::fmt::Debug>::fmt
+0000000000021d00 00000000000002f0 t core::fmt::builders::DebugSet::entries
+[exit 0]
++ objdump -d --no-show-raw-insn -M intel --start-address=0x25ffd10 --stop-address=0x25ffd51 artifacts/node/115/hl-node | grep -E "lea|call" | cut -c1-90
+ 25ffd27:	lea    rax,[rip+0xffffffffffcf5582]        # 22f52b0 <_ZNKSt5ctypeIcE8do_widenEc
+ 25ffd33:	lea    rsi,[rip+0x3e33b4e]        # 6433888 <__register_atfork@plt+0x41cf8>
+ 25ffd3a:	lea    rdx,[rip+0xfffffffffde3bb16]        # 43b857 <_ZNKSt5ctypeIcE8do_widenEc@
+ 25ffd41:	lea    rdi,[rsp+0x8]
+ 25ffd46:	lea    rcx,[rsp+0x18]
+ 25ffd4b:	call   QWORD PTR [rip+0x3edf99f]        # 64df6f0 <__register_atfork@plt+0xedb60
+[exit 0]
++ objdump -d --no-show-raw-insn -M intel --start-address=0x22f52b0 --stop-address=0x22f5553 artifacts/node/115/hl-node | grep -cE "call +25f8d80"
+2
+[exit 0]
++ rm -rf work/p02-ssd-a work/p02-ssd-b
+[exit 0]

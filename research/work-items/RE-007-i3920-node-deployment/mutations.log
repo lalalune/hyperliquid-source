@@ -1,0 +1,198 @@
+# Linux x86-64. Independent offline tests. One replacement per clean source file.
+# Initial run, case 20 (22 other cases failed as expected).
+c2de0d45388ff463759401a6d0bb29d564b5f315168e57a0fbdc1eb350c1be66  src/hl-node/src/engine/deployment_tests.rs
+#20 perp_deploy.rs c3ab86e6e11f7cc40bd3c39cf3e83bd80069f751408bbaa3e2d1752a5688062e '.get(&registration.caller)' -> '.get(&registration.deployer)'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib engine::deployment_tests::delegate_requires
+running 1 test
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.16s
+
+
+NOT DETECTED OR BUILD FAILED 20
+# Invalid two-filter command after restoration, superseded by the full run below.
+error: unexpected argument 'spot_deployment::tests' found
+
+Usage: cargo test [OPTIONS] [TESTNAME] [-- [ARGS]...]
+
+For more information, try '--help'.
+
+# Distinct owner and caller funds. Each filter selects one test.
+# Excerpts retain the source change, command, assertion location and test outcome.
+# Original output SHA-256 8bd4a449496486d0ba3359688fae146832c36e594f06ffb2e3a6f7f0872c1ecd
+4be55c784908626dee2085848a1295d9b0c0604aa4087c4a942910e8e3c29936  src/hl-node/src/engine/deployment_tests.rs
+a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d  src/hl-node/src/spot_deployment.rs
+c3ab86e6e11f7cc40bd3c39cf3e83bd80069f751408bbaa3e2d1752a5688062e  src/hl-node/src/perp_deploy.rs
+23091d63417d420e91047ac34aaf6ab068ac53b89b339b8adfb6d0ae20de7776  src/hl-node/src/perp_deploy/checkpoint.rs
+
+#1 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'classes: [(signer, class)].into()' -> 'classes: [(signer, 0)].into()'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::authority_precedes_class
+running 1 test
+test spot_deployment::tests::authority_precedes_class_then_outcome_then_stake ... FAILED
+thread 'spot_deployment::tests::authority_precedes_class_then_outcome_then_stake' (660904) panicked at src/spot_deployment.rs:743:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#2 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'validator: validators.is_active_validator(&signer).is_ok()' -> 'validator: false'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::authority_precedes_class
+running 1 test
+test spot_deployment::tests::authority_precedes_class_then_outcome_then_stake ... FAILED
+thread 'spot_deployment::tests::authority_precedes_class_then_outcome_then_stake' (662719) panicked at src/spot_deployment.rs:754:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#3 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'stake(additional, &rows)' -> 'stake(None, &rows)'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::enable_registers_a_native_pair
+running 1 test
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... FAILED
+thread 'spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor' (663265) panicked at src/spot_deployment.rs:764:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#4 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'enable_arm(token, &input, false, check' -> 'enable_arm(token, &input, true, check'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::enable_registers_a_native_pair
+running 1 test
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... FAILED
+thread 'spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor' (663697) panicked at src/spot_deployment.rs:791:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#5 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'status != 0' -> 'status == 0'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::enable_registers_a_native_pair
+running 1 test
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... FAILED
+thread 'spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor' (665941) panicked at src/spot_deployment.rs:786:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#6 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'if has_twaps {' -> 'if false && has_twaps {'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::unsupported_cancellation
+running 1 test
+test spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update ... FAILED
+thread 'spot_deployment::tests::unsupported_cancellation_and_missing_inputs_never_publish_a_partial_update' (666622) panicked at src/spot_deployment.rs:977:27:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#7 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'self.reserves.remove(&(index as u64))' -> 'self.reserves.remove(&(index as u64 + 1))'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::stake_selection_and_disable
+running 1 test
+test spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys ... FAILED
+thread 'spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys' (668276) panicked at src/spot_deployment.rs:910:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#8 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d '*live = cleared;' -> 'drop(cleared);'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::stake_selection_and_disable
+running 1 test
+test spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys ... FAILED
+thread 'spot_deployment::tests::stake_selection_and_disable_use_distinct_quote_and_pair_keys' (669530) panicked at src/spot_deployment.rs:907:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#9 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'Moment::new(day.num_days_from_ce(), seconds, nanos)' -> 'Moment::new(day.num_days_from_ce(), seconds, nanos / 1_000_000 * 1_000_000)'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::enable_registers_a_native_pair
+running 1 test
+test spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor ... FAILED
+thread 'spot_deployment::tests::enable_registers_a_native_pair_and_disable_preserves_its_cooldown_anchor' (670129) panicked at src/spot_deployment.rs:773:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#10 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d '(base as u64, quote as u64)' -> '(quote as u64, base as u64)'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::first_pair_requires_its_deployer
+running 1 test
+test spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks ... FAILED
+thread 'spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks' (671133) panicked at src/spot_deployment.rs:807:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#11 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'Register(base, quote) => [base, quote]' -> 'Register(base, quote) => [base, base]'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::first_pair_requires_its_deployer
+running 1 test
+test spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks ... FAILED
+thread 'spot_deployment::tests::first_pair_requires_its_deployer_after_class_and_both_token_checks' (672271) panicked at src/spot_deployment.rs:812:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#12 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d '                spot,' -> '                &mut spot.clone(),'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::another_listing_charges_the_auction
+running 1 test
+test spot_deployment::tests::another_listing_charges_the_auction_once_without_seeding_a_reserve ... FAILED
+thread 'spot_deployment::tests::another_listing_charges_the_auction_once_without_seeding_a_reserve' (673134) panicked at src/spot_deployment.rs:860:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#13 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'token <= 195' -> 'token < 195'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::share_bounds
+running 1 test
+test spot_deployment::tests::share_bounds_and_legacy_mainnet_cutoff_use_the_previous_value ... FAILED
+thread 'spot_deployment::tests::share_bounds_and_legacy_mainnet_cutoff_use_the_previous_value' (677226) panicked at src/spot_deployment.rs:713:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#14 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'share < old' -> 'share <= old'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::share_bounds
+running 1 test
+test spot_deployment::tests::share_bounds_and_legacy_mainnet_cutoff_use_the_previous_value ... FAILED
+thread 'spot_deployment::tests::share_bounds_and_legacy_mainnet_cutoff_use_the_previous_value' (678387) panicked at src/spot_deployment.rs:720:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#15 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d 'share > 100_000' -> 'share >= 100_000'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::share_bounds
+running 1 test
+test spot_deployment::tests::share_bounds_and_legacy_mainnet_cutoff_use_the_previous_value ... FAILED
+thread 'spot_deployment::tests::share_bounds_and_legacy_mainnet_cutoff_use_the_previous_value' (682471) panicked at src/spot_deployment.rs:714:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#16 spot_deployment.rs a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d '!legacy || share != 0' -> 'true'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib spot_deployment::tests::share_bounds
+running 1 test
+test spot_deployment::tests::share_bounds_and_legacy_mainnet_cutoff_use_the_previous_value ... FAILED
+thread 'spot_deployment::tests::share_bounds_and_legacy_mainnet_cutoff_use_the_previous_value' (687831) panicked at src/spot_deployment.rs:725:13:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.00s
+
+#17 perp_deploy.rs c3ab86e6e11f7cc40bd3c39cf3e83bd80069f751408bbaa3e2d1752a5688062e 'caps.len() > 10_000' -> 'caps.len() >= 10_000'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib engine::deployment_tests::caps_count_is_checked
+running 1 test
+test engine::deployment_tests::caps_count_is_checked_before_key_lookup ... FAILED
+thread 'engine::deployment_tests::caps_count_is_checked_before_key_lookup' (690798) panicked at src/engine/deployment_tests.rs:206:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.15s
+
+#18 perp_deploy.rs c3ab86e6e11f7cc40bd3c39cf3e83bd80069f751408bbaa3e2d1752a5688062e 'prior != pdi' -> 'prior == pdi'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib engine::deployment_tests::signed_caps_group
+running 1 test
+test engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing ... FAILED
+thread 'engine::deployment_tests::signed_caps_group_before_authorization_and_resolve_before_writing' (692079) panicked at src/engine/deployment_tests.rs:206:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.03s
+
+#19 perp_deploy.rs c3ab86e6e11f7cc40bd3c39cf3e83bd80069f751408bbaa3e2d1752a5688062e 'registration.deployer, additional' -> 'registration.caller, additional'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib engine::deployment_tests::delegate_requires
+running 1 test
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... FAILED
+thread 'engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry' (697150) panicked at src/engine/deployment_tests.rs:206:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.03s
+
+#20 perp_deploy.rs c3ab86e6e11f7cc40bd3c39cf3e83bd80069f751408bbaa3e2d1752a5688062e '.get(&registration.caller)' -> '.get(&registration.deployer)'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib engine::deployment_tests::delegate_requires
+running 1 test
+test engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry ... FAILED
+thread 'engine::deployment_tests::delegate_requires_the_owners_stake_but_pays_from_its_own_spot_entry' (698726) panicked at src/engine/deployment_tests.rs:591:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.06s
+
+#21 perp_deploy.rs c3ab86e6e11f7cc40bd3c39cf3e83bd80069f751408bbaa3e2d1752a5688062e 'schema.as_ref().ok_or(TAG_UNKNOWN_DEX)?.star' -> 'false'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib engine::deployment_tests::signed_star_resolves
+running 1 test
+test engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override ... FAILED
+thread 'engine::deployment_tests::signed_star_resolves_the_main_suffix_and_rebuilds_the_override' (699710) panicked at src/engine/deployment_tests.rs:206:5:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.05s
+
+#22 perp_deploy/checkpoint.rs 23091d63417d420e91047ac34aaf6ab068ac53b89b339b8adfb6d0ae20de7776 'asset / 10_000 != pdi.0 as u64' -> 'false'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib engine::deployment_tests::checkpoint_rejects_caps
+running 1 test
+test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... FAILED
+thread 'engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range' (700776) panicked at src/engine/deployment_tests.rs:1648:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.02s
+
+#23 perp_deploy/checkpoint.rs 23091d63417d420e91047ac34aaf6ab068ac53b89b339b8adfb6d0ae20de7776 'asset % 10_000 >= entries.len() as u64' -> 'asset % 10_000 > entries.len() as u64'
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib engine::deployment_tests::checkpoint_rejects_caps
+running 1 test
+test engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range ... FAILED
+thread 'engine::deployment_tests::checkpoint_rejects_caps_outside_the_row_or_admissible_range' (702807) panicked at src/engine/deployment_tests.rs:1648:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 393 filtered out; finished in 0.03s
+
+restored
+4be55c784908626dee2085848a1295d9b0c0604aa4087c4a942910e8e3c29936  src/hl-node/src/engine/deployment_tests.rs
+a8c18ba4d343de2cc4de68e0c105044fe68326e07b603ffd25b63bbfd79bcb6d  src/hl-node/src/spot_deployment.rs
+c3ab86e6e11f7cc40bd3c39cf3e83bd80069f751408bbaa3e2d1752a5688062e  src/hl-node/src/perp_deploy.rs
+23091d63417d420e91047ac34aaf6ab068ac53b89b339b8adfb6d0ae20de7776  src/hl-node/src/perp_deploy/checkpoint.rs
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 394 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.45s
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib
+test result: ok. 394 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.45s

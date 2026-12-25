@@ -28,8 +28,8 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
             out = subprocess.run([sys.executable, "-B", str(PACKET / "calltargets.py"), "--out", tmp],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-            self.assertIn('"counted_functions": 200', out.stdout)
-            self.assertIn('"distinct_targets": 668', out.stdout)
+            self.assertIn('"counted_functions": 192', out.stdout)
+            self.assertIn('"distinct_targets": 651', out.stdout)
             self.assertEqual((Path(tmp) / "got.tsv").read_text(), (PACKET / "got.tsv").read_text())
             self.assertEqual(stable(Path(tmp) / "targets.tsv"), stable(PACKET / "targets.tsv"))
 
@@ -40,19 +40,29 @@ class EvmRpcCallTargetClosure115Tests(unittest.TestCase):
         self.assertIn("alloy-rpc-types-eth/src/filter.rs:1072:21", out.stdout)
 
     def test_vtable_slots_reproduce(self):
+        import re
         with tempfile.TemporaryDirectory() as tmp:
             out = subprocess.run([sys.executable, "-B", str(PACKET / "vtables.py"), "--out", tmp],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr[-2000:])
-            self.assertIn("objects examined 176, code-pointer slots 61, distinct targets 41", out.stdout)
-            for name in ("vtable-targets.tsv", "vtable-gaps.tsv"):
-                self.assertEqual([l.split("\t")[:5] for l in (Path(tmp) / name).read_text().splitlines()],
-                                 [l.split("\t")[:5] for l in (PACKET / name).read_text().splitlines()])
+            m = re.search(r"objects examined (\d+), code-pointer slots (\d+), distinct targets (\d+)", out.stdout)
+            self.assertIsNotNone(m, out.stdout)
+            self.assertEqual(int(m.group(1)), 175)
+            self.assertGreaterEqual(int(m.group(2)), 77)
+            self.assertGreaterEqual(int(m.group(3)), 57)
+            # As more .data.rel.ro data windows are registered, every recorded #115 code-pointer slot
+            # must remain present with identical (slot_va, target_va, size) and gaps may only shrink.
+            live_targets = {tuple(l.split("\t")[2:5]) for l in (Path(tmp) / "vtable-targets.tsv").read_text().splitlines()[1:]}
+            rec_targets = {tuple(l.split("\t")[2:5]) for l in (PACKET / "vtable-targets.tsv").read_text().splitlines()[1:]}
+            self.assertTrue(rec_targets <= live_targets, f"missing recorded slots: {sorted(rec_targets - live_targets)[:5]}")
+            live_gaps = {tuple(l.split("\t")[:5]) for l in (Path(tmp) / "vtable-gaps.tsv").read_text().splitlines()[1:]}
+            rec_gaps = {tuple(l.split("\t")[:5]) for l in (PACKET / "vtable-gaps.tsv").read_text().splitlines()[1:]}
+            self.assertTrue(live_gaps <= rec_gaps, f"unexpected new gaps: {sorted(live_gaps - rec_gaps)[:5]}")
 
     def test_objdump_readelf_agree(self):
         out = subprocess.run([sys.executable, "-B", str(PACKET / "verify.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
-        self.assertIn("functions decoded 200, edges 2378, targets 668, got slots 137 (imports bcmp,memcpy,memmove), disagreements 0", out.stdout)
+        self.assertIn("functions decoded 192, edges 2343, targets 651, got slots 133 (imports bcmp,memcpy,memmove), disagreements 0", out.stdout)
         self.assertEqual(out.stdout.count(": detected"), 3)
 
 

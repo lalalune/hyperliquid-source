@@ -1,0 +1,44 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+reader 0x1beb080..0x1bf03eb, writer 0x4481380, 16 more functions entered (10564 bytes)
+80 inputs, each as the model says
+order: 40 read, 0 refused
+twice: 8 read, 32 refused
+48 written results read again: 48 give the same bytes with names and without
+map (16), comes back by key; a key given twice is refused with `duplicate key`:
+  meta/marginTableIdToMarginTable
+  oracle/ror/ktm
+  oracle/ror/utl
+  oracle/ror/roc/kto
+  oracle/msoe/e
+  oracle/lmpe
+  oracle/psro
+  oracle/pmpo
+  oracle/pmep
+  oracle/mpcg
+  daily_exchange_scaled_and_raw_vlms
+  override_max_signed_distances_from_oracle
+  isolated_external
+  isolated_oracle
+  moh/Main/asset_to_recent_oi
+  moh/Main/override_max_oi_per_second
+set (2), comes back by key; a key given twice is kept once:
+  halted_assets
+  moh/Main/assets_at_open_interest_cap
+list (2), comes back as given; an entry given twice is kept twice:
+  meta/universe
+  oracle/pxs2
+the oracle key comes back in this order:
+  81a173aa75736474557364635078  {"s": "usdtUsdcPx"}
+  81a173a86e61746976655078  {"s": "nativePx"}
+  81a1709200a453706f74  {"p": [0, "Spot"]}
+  81a1709200a44d61726b  {"p": [0, "Mark"]}
+  81a1709200ac45787465726e616c50657270  {"p": [0, "ExternalPerp"]}
+  81a1709201a453706f74  {"p": [1, "Spot"]}
+  81a1709201a44d61726b  {"p": [1, "Mark"]}
+control: other hasher keys, same bytes; other fill of record words +0 and +8, same bytes
+mutation 0x2da0d22 0x2da0cd0: `cmp edx,[rcx+0x48]; jne`: two neighbours have the same table id (the test is in margin-table-snapshot-load); `twice meta/marginTableIdToMarginTable: next to itself` then gives: read; changed: twice meta/marginTableIdToMarginTable: with another between; twice meta/marginTableIdToMarginTable: next to itself
+mutation 0x2d9b4f6 0x2d9b480: `cmp edx,0xffff; jne` after `pcmpeqb` on 16 and 4 bytes: two neighbours are the same address; `twice oracle/ror/utl: next to itself` then gives: read; changed: twice oracle/ror/utl: with another between; twice oracle/ror/utl: next to itself
+mutation 0x2da60b2 0x2da6060: `cmp edx,[rcx+0x18]; jne`: two neighbours have the same date word; `twice daily_exchange_scaled_and_raw_vlms: next to itself` then gives: read; changed: twice daily_exchange_scaled_and_raw_vlms: with another between; twice daily_exchange_scaled_and_raw_vlms: next to itself
+mutation 0x2d9edd4 0x2d9ed80: `cmp rdx,[rcx]; jne`: two neighbours have the same asset; `twice moh/Main/asset_to_recent_oi: next to itself` then gives: read; changed: twice moh/Main/asset_to_recent_oi: with another between; twice moh/Main/asset_to_recent_oi: next to itself
+mutation 0x2da3bc4 0x2da3b70: `cmp rdx,[rcx]; jne`: two neighbours have the same asset; `twice oracle/psro: next to itself` then gives: read; changed: twice oracle/psro: with another between; twice oracle/psro: next to itself
+ok

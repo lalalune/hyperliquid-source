@@ -77,3 +77,10 @@ Registry 1243 shards plus inline 132174 rows, bridge aligned 349 373819
 153f76d715f41bfd283725a1f906b1842fc33dbb
 + du -sh work/i3917-step2-a
 5.3M	work/i3917-step2-a
+
+Rerun 2026-12-24T23:58Z (bridge-lead, checkout e047971a36): the box toolchain 1.95.0 now has rust-src, so std
+panic Locations held the local sysroot path (check Location failed). verify.py now passes
+--remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit> to rustc (remap_std). records.json unchanged.
+$ python3 verify.py
+records.json f82f8843023f81f9e03655f2d02125f6b7e8ee7fb756aa05702a6c71297fe611
+exit 0

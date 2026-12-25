@@ -45,7 +45,8 @@ EXPECTED_NAMES = {
     "zero_realloc": 0x440bf4,
 }
 STRICT_RE = re.compile(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]")
-SKIP_KEYS = ("census", "cited", "survey", "callers", "largest_caller_fde")
+SKIP_KEYS = ("census", "cited", "cited_only_not_claimed", "survey",
+             "callers", "largest_caller_fde")
 
 passes = 0
 failures = []
@@ -76,31 +77,41 @@ def num(x):
     raise ValueError("range bound requires exact int or hex str")
 
 
-def collect_ranges(obj, out):
+def collect_ranges(obj, out, _in_exhibits=False, _top=True):
     """Range-only collector: string ranges, [start,end] lists (hex or int),
     start/end pairs inside exhibits/windows lists or dicts. Never collects
-    enclosing-fde annotation fields or census/cited-only metadata subtrees."""
+    enclosing-fde annotation fields or census/cited-only metadata subtrees.
+
+    Exhibit context propagates into nested exhibits/windows and nested
+    dicts inside an exhibit item (the shapes sibling collectors handle),
+    and a top-level list record is an exhibit list. Cited-only ranges
+    under "cited_only_not_claimed" are metadata, not prior claims."""
     if isinstance(obj, dict):
+        if _in_exhibits and "range" not in obj \
+                and "start" in obj and "end" in obj:
+            out.append((num(obj["start"]), num(obj["end"])))
         for k, v in obj.items():
             if k in SKIP_KEYS or k == "fde":
                 continue
             if k in ("exhibits", "windows"):
                 items = v if isinstance(v, list) else v.values() if isinstance(v, dict) else []
                 for e in items:
-                    if isinstance(e, dict):
-                        if "range" in e:
-                            r = e["range"]
-                            if isinstance(r, list):
-                                out.append((num(r[0]), num(r[1])))
-                            else:
-                                out.append(tuple(int(x, 16) for x in r.split("..")))
-                        elif "start" in e and "end" in e:
-                            out.append((num(e["start"]), num(e["end"])))
+                    collect_ranges(e, out, _in_exhibits=True, _top=False)
+            elif k == "range" and (_in_exhibits or "name" in obj):
+                if isinstance(v, list):
+                    out.append((num(v[0]), num(v[1])))
+                elif isinstance(v, str):
+                    out.append(tuple(int(x, 16) for x in v.split("..")))
+                else:
+                    raise ValueError("range requires [start, end] or "
+                                     "'start..end' string")
             else:
-                collect_ranges(v, out)
+                collect_ranges(v, out, _in_exhibits=_in_exhibits,
+                               _top=False)
     elif isinstance(obj, list):
         for v in obj:
-            collect_ranges(v, out)
+            collect_ranges(v, out, _in_exhibits=_in_exhibits or _top,
+                           _top=False)
 
 
 def main():

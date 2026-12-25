@@ -206,6 +206,17 @@ def main():
           destroy(Node58("a", next=Node58("b"))) ==
           [("delete", "a", 0x58), ("delete", "b", 0x58)])
 
+    # A child chain far past the recursion limit still destroys
+    # deepest-first instead of raising RecursionError.
+    deep = None
+    for index in reversed(range(5000)):
+        deep = Node58(str(index), child=deep)
+    deep_events = destroy(deep)
+    check("deep child chain destroys deepest-first",
+          len(deep_events) == 5000
+          and deep_events[0] == ("delete", "4999", 0x58)
+          and deep_events[-1] == ("delete", "0", 0x58))
+
     print("%d checks pass" % len(CHECKS))
 
 

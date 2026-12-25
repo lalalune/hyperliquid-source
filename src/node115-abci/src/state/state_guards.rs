@@ -89,6 +89,9 @@ pub enum GuardError {
     SliceLength,
     /// `duplicate key` (0x79dce8): an address given twice in a map.
     DuplicateKey,
+    /// #115 does not return an error here: it panics with `nonce invariant`
+    /// (0x4227e57) on nonces that are not strictly increasing.
+    NonceInvariant,
     /// Not an error of #115: it accepts the value but leaves this many of
     /// its bytes unread, so what follows in the file is misread.
     Desync(usize),
@@ -125,6 +128,7 @@ impl fmt::Display for GuardError {
             Self::HexLength => f.write_str("custom:Invalid string length"),
             Self::SliceLength => f.write_str("custom:could not convert slice to array"),
             Self::DuplicateKey => f.write_str("custom:duplicate key"),
+            Self::NonceInvariant => f.write_str("panic:nonce invariant"),
             Self::Desync(n) => write!(f, "desync:{n}"),
         }
     }

@@ -1,0 +1,189 @@
+{
+ "work_item": "RE-002-i3920-p01-half-row-fold-plain",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "compiler": "rustc 1.95.0",
+ "totals": {
+  "functions": 1,
+  "windows": 2,
+  "bytes": 1198,
+  "relocation_fields": 10
+ },
+ "kinds": {
+  "fold": {
+   "windows": 2,
+   "bytes": 1198
+  }
+ },
+ "functions": [
+  {
+   "symbol": "_RINvXs0_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters3mapINtB6_3MapINtNtNtBc_5slice4iter4IterNt14half_row_plain3RowENCNvB1p_2cl0ENtNtNtBa_6traits8iterator8Iterator4folduNCINvNvB2b_8for_each4callB1n_NCINvMsj_NtCslNYArtu3iFV_5alloc3vecINtB3r_3VecB1n_E14extend_trustedBN_E0E0EB1p_",
+   "kind": "fold",
+   "length": 599,
+   "source_offset": 0,
+   "exception_table": "ffff0117bf0110aa0400cf01580000a7020faa0400b602a102000000",
+   "relocations": [
+    {
+     "offset": 123,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 203,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs6_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtBb_5slice4iter4IterNt14half_row_plain8WideHalfEENtNtNtB9_6traits18unchecked_iterator17UncheckedIterator14next_uncheckedB1u_"
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXs6_NtNtNtCsgEmfK2I1SDS_4core4iter8adapters6clonedINtB5_6ClonedINtNtNtBb_5slice4iter4IterNt14half_row_plain8WideHalfEENtNtNtB9_6traits18unchecked_iterator17UncheckedIterator14next_uncheckedB1u_"
+    },
+    {
+     "offset": 569,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtB4_5array5GuardNt14half_row_plain8WideHalfEEB12_"
+    },
+    {
+     "offset": 595,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ]
+  }
+ ],
+ "records": [
+  {
+   "start": 43300464,
+   "end": 43301063,
+   "function": 0,
+   "source_offset": 0,
+   "target_body_sha256": "398befb705867db07e4b5bdbe2ccd8932de147892e335c22e72a79b5ff975309",
+   "source_body_sha256": "44bb4a6f8cb65a91982fce80c5228d4f6e2e27804d68e909087f66d49f9e9bd0",
+   "relocations": [
+    {
+     "offset": 123,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 203,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 569,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 595,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 123,
+     "slot": "0x64df508",
+     "imported": "memcpy"
+    },
+    {
+     "offset": 203,
+     "destination": "0x296cfa0"
+    },
+    {
+     "offset": 306,
+     "destination": "0x296cfa0"
+    },
+    {
+     "offset": 569,
+     "destination": "0x29e5650"
+    },
+    {
+     "offset": 595,
+     "destination": "0x63f0a50",
+     "imported": "_Unwind_Resume"
+    }
+   ]
+  },
+  {
+   "start": 83681856,
+   "end": 83682455,
+   "function": 0,
+   "source_offset": 0,
+   "target_body_sha256": "23eddd106f15da42d4a79fe70d78caab6f2a8b1183f2f448760f11e384bfb0fa",
+   "source_body_sha256": "44bb4a6f8cb65a91982fce80c5228d4f6e2e27804d68e909087f66d49f9e9bd0",
+   "relocations": [
+    {
+     "offset": 123,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 203,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 569,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 595,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "operands": [
+    {
+     "offset": 123,
+     "slot": "0x64df508",
+     "imported": "memcpy"
+    },
+    {
+     "offset": 203,
+     "destination": "0x50a8b10"
+    },
+    {
+     "offset": 306,
+     "destination": "0x50a8b10"
+    },
+    {
+     "offset": 569,
+     "destination": "0x50ef0b0"
+    },
+    {
+     "offset": 595,
+     "destination": "0x63f0a50",
+     "imported": "_Unwind_Resume"
+    }
+   ]
+  }
+ ]
+}

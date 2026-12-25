@@ -39,6 +39,11 @@ STD_GENERICS = {a: ('foundation', 'rust-alloc') for a in (
     0x5345600, 0x5346320, 0x5346940, 0x5346ee0, 0x5347370, 0x5347860, 0x5347ce0, 0x53482d0)}
 STD_GENERICS[0x53e8770] = ('foundation', 'rust-core')
 
+# Fourth kind: copies of drop glue whose type belongs to another component. Value: the owner. Evidence: the copy reuses
+# the compiled body of a window registered for that owner (the twin named in its label), and every registered direct
+# callee (the nested drop glue it calls) is registered for that owner as well.
+DROP_COPIES = {0x277eab0: 'action-wire'}
+
 
 deps = {}
 
@@ -210,7 +215,43 @@ def derive():
             'first_party_locations': first_party_locations(image, fdes, start, locations),
             'callees': [{'start': hex(c), 'registered': current_of(reg, fdes, c)} for c in direct_callees(image, fdes, start)],
             'owner': [component, dependency], 'registered': list(deps[start])})
+    out['drop_copies'] = []
+    for start, owner in DROP_COPIES.items():
+        end, current, wid, path, label = reg[start]
+        if fdes.get(start) != end:
+            raise ValueError(f'{start:#x}: window extent differs from its unwind range')
+        twin = int(label.split('(0x', 1)[1].split(')', 1)[0], 16)
+        out['drop_copies'].append({
+            'start': hex(start), 'end': hex(end), 'bytes': end - start, 'window': wid, 'label': label,
+            'twin': {'start': hex(twin), 'bytes': reg[twin][0] - twin, 'window': reg[twin][2], 'label': reg[twin][4],
+                     'registered': current_of(reg, fdes, twin)},
+            'callees': [{'start': hex(c), 'registered': current_of(reg, fdes, c), 'label': reg[c][4][:120] if c in reg else None}
+                        for c in direct_callees(image, fdes, start)],
+            'callers': [{'start': hex(c), 'registered': current_of(reg, fdes, c)} for c in direct_callers(image, fdes, start)],
+            'owner': owner, 'registered': current})
     return out
+
+
+def check_drops(found, records):
+    a = {c['start']: c for c in found['drop_copies']}
+    b = {c['start']: c for c in records['drop_copies']}
+    if set(a) != set(b):
+        raise ValueError('drop copy list differs')
+    for k in a:
+        c = a[k]
+        if c['registered'] != c['owner']:
+            raise ValueError(f'{k}: registered for {c["registered"]}, not {c["owner"]}')
+        if c['twin']['registered'] != c['owner'] or c['twin']['bytes'] != c['bytes']:
+            raise ValueError(f'{k}: twin is not a same-size {c["owner"]} window')
+        if 'drop_in_place' not in c['twin']['label']:
+            raise ValueError(f'{k}: twin is not drop glue')
+        owners = {x['registered'] for x in c['callees'] if x['registered'] and not x['registered'].startswith('dep:')}
+        if owners - {c['owner']}:
+            raise ValueError(f'{k}: first-party callees registered for {sorted(owners - {c["owner"]})}')
+        if [x['start'] for x in c['callees']] != [x['start'] for x in b[k]['callees']]:
+            raise ValueError(f'{k}: callees differ from the target')
+        if c['end'] != b[k]['end'] or c['owner'] != b[k]['owner']:
+            raise ValueError(f'{k}: extent or owner differs from the target')
 
 
 def current_of(reg, fdes, start):
@@ -285,6 +326,10 @@ def main():
     for c in found['std_generics']:
         callees = ', '.join(f"{x['start']} ({x['registered']})" for x in c['callees'])
         print(f"{c['start']} {c['bytes']} B {c['label'][:60]}; first-party Locations: {len(c['first_party_locations'])}; callees: {callees}")
+    for c in found['drop_copies']:
+        callees = ', '.join(f"{x['start']} ({x['registered']})" for x in c['callees'])
+        callers = ', '.join(f"{x['start']} ({x['registered']})" for x in c['callers'])
+        print(f"{c['start']} {c['bytes']} B drop copy; twin {c['twin']['start']} {c['twin']['bytes']} B ({c['twin']['registered']}); callees: {callees}; callers: {callers}")
     path = PACKET / 'records.json'
     if args.write:
         path.write_text(json.dumps(found, indent=1) + '\n')
@@ -293,6 +338,7 @@ def main():
         check(found, json.loads(path.read_text()))
         check_setters(found, json.loads(path.read_text()))
         check_std(found, json.loads(path.read_text()))
+        check_drops(found, json.loads(path.read_text()))
         print('records.json matches the target')
 
 

@@ -131,6 +131,23 @@ pub(crate) fn parse_url(url: &str) -> Result<(bool, ParsedHttpsUrl), TlsClientEr
     ))
 }
 
+/// `Host` header value for a parsed URL: an IPv6 literal host (stored without
+/// brackets by [`parse_url`]) must be bracketed again, or the port is
+/// indistinguishable from the address (`::1:8443`). Mirrors
+/// `http_client::authority`.
+pub(crate) fn host_header(host: &str, port: u16) -> String {
+    let host = if host.contains(':') {
+        format!("[{host}]")
+    } else {
+        host.to_string()
+    };
+    if port == 443 {
+        host
+    } else {
+        format!("{host}:{port}")
+    }
+}
+
 /// Configuration for an outgoing OpenSSL-backed TLS connector.
 #[derive(Debug, Clone)]
 pub struct HttpsConnectorConfig {
@@ -206,11 +223,7 @@ mod linux_imp {
         ) -> Result<Vec<u8>, TlsClientError> {
             let parsed = parse_https_url(url)?;
             let mut tls = self.connect(&parsed.host, stream).await?;
-            let host_header = if parsed.port == 443 {
-                parsed.host.clone()
-            } else {
-                format!("{}:{}", parsed.host, parsed.port)
-            };
+            let host_header = super::host_header(&parsed.host, parsed.port);
             let request = format!(
                 "GET {} HTTP/1.1\r\nHost: {}\r\nConnection: close\r\n\r\n",
                 parsed.path_and_query, host_header
@@ -233,3 +246,21 @@ mod linux_imp {
 
 #[cfg(target_os = "linux")]
 pub use linux_imp::{OutgoingTlsConnector, init_default_connector};
+
+#[cfg(test)]
+mod tests {
+    use super::{host_header, parse_https_url};
+
+    #[test]
+    fn host_header_brackets_ipv6_literals() {
+        // parse_url stores the IPv6 host without brackets; the Host header
+        // must put them back or the port merges into the address.
+        let parsed = parse_https_url("https://[::1]:8443/info").unwrap();
+        assert_eq!(host_header(&parsed.host, parsed.port), "[::1]:8443");
+        let parsed = parse_https_url("https://[2001:db8::1]/info").unwrap();
+        assert_eq!(host_header(&parsed.host, parsed.port), "[2001:db8::1]");
+        assert_eq!(host_header("api.hyperliquid.xyz", 443), "api.hyperliquid.xyz");
+        assert_eq!(host_header("api.hyperliquid.xyz", 8443), "api.hyperliquid.xyz:8443");
+        assert_eq!(host_header("127.0.0.1", 8443), "127.0.0.1:8443");
+    }
+}

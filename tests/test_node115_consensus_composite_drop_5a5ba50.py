@@ -84,8 +84,13 @@ class CompositeDrop5A5BA50(unittest.TestCase):
                     captures.append(path)
                     self.assertEqual((window["start"], window["end"]), (START, END))
                     proof = "research/work-items/RE-012-i3911-forward-capture/"
-                    self.assertEqual(window["evidence"], proof + "records.json")
-                    source = window["source"]
+                    orig = window
+                    while isinstance(orig, dict) and orig.get("evidence") != proof + "records.json" and "prior_candidate" in orig:
+                        orig = orig["prior_candidate"]
+                        self.assertEqual((orig["start"], orig["end"], orig["target_body_sha256"]),
+                                         (window["start"], window["end"], window["target_body_sha256"]))
+                    self.assertEqual(orig["evidence"], proof + "records.json")
+                    source = orig["source"]
                     self.assertEqual(source["path"], proof + "rebuilt.bin")
                     at = source["offset"]
                     body = (ROOT / source["path"]).read_bytes()[at:at + END - START]

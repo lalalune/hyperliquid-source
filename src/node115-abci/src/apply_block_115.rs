@@ -188,6 +188,77 @@ impl HistoryMapRepr {
         }
     }
 
+    /// Publish across ring and tree representations. A ring starts with
+    /// empty leaf counts, as does a root leaf or empty tree. For deeper
+    /// trees supply counts as in publish_tree_row. Decline loads above 77 leaves
+    /// without changing either input.
+    pub fn publish_history_row(
+        &mut self,
+        key: u64,
+        digest: Digest,
+        leaves: &mut Vec<u8>,
+    ) -> Option<(Option<Digest>, Option<u64>)> {
+        match self {
+            Self::BTree {
+                has_root,
+                height,
+                entries,
+            } if entries.len() < 32 => {
+                // Both writers collect before search, even on a hit.
+                // A root leaf has no external occupancy vector.
+                match *height {
+                    0 if entries.len() <= 11
+                        && (*has_root || entries.is_empty())
+                        && leaves.is_empty() => {}
+                    1 => {
+                        self.tree_position(key, leaves)?;
+                    }
+                    _ => return None,
+                }
+                let Self::BTree { entries, .. } = self else {
+                    unreachable!()
+                };
+                *self = Self::packed(std::mem::take(entries).into_iter().collect());
+                leaves.clear();
+            }
+            Self::BTree { .. } => return self.publish_tree_row(key, digest, leaves),
+            Self::VecDeque { .. } if !leaves.is_empty() => return None,
+            Self::VecDeque { .. } => {}
+        }
+        self.publish_ring(key, digest, Some(leaves))
+    }
+
+    fn promote_and_publish(
+        &mut self,
+        key: u64,
+        digest: Digest,
+        leaves: &mut Vec<u8>,
+    ) -> Option<(Option<Digest>, Option<u64>)> {
+        let Self::VecDeque { entries, .. } = self else {
+            unreachable!()
+        };
+        let n = entries.len();
+        if n >= 12 * 77 {
+            return None;
+        }
+        // 0x4cc3a15 fills eleven slots and promotes the next key.
+        // Right-edge repair at 0x4cc3d33 borrows exactly the deficit.
+        let mut counts = vec![11; n / 12];
+        let last = n % 12;
+        let deficit = 5usize.saturating_sub(last);
+        *counts.last_mut().unwrap() -= deficit as u8;
+        counts.push((last + deficit) as u8);
+        let mut tree = Self::BTree {
+            has_root: true,
+            height: if counts.len() <= 12 { 1 } else { 2 },
+            entries: entries.iter().copied().collect(),
+        };
+        let result = tree.publish_tree_row(key, digest, &mut counts)?;
+        *self = tree;
+        *leaves = counts;
+        Some(result)
+    }
+
     /// Publish a valid sorted ring row, then keep the newest fifty keys.
     /// A missing key at length >=64 needs the promotion path. Leave the
     /// descriptor unchanged on that path or on invalid input.
@@ -195,6 +266,15 @@ impl HistoryMapRepr {
         &mut self,
         key: u64,
         digest: Digest,
+    ) -> Option<(Option<Digest>, Option<u64>)> {
+        self.publish_ring(key, digest, None)
+    }
+
+    fn publish_ring(
+        &mut self,
+        key: u64,
+        digest: Digest,
+        leaves: Option<&mut Vec<u8>>,
     ) -> Option<(Option<Digest>, Option<u64>)> {
         let Self::VecDeque { cap, head, entries } = self else {
             return None;
@@ -209,7 +289,7 @@ impl HistoryMapRepr {
         }
         let previous = match entries.binary_search_by_key(&key, |row| row.0) {
             Ok(at) => Some(std::mem::replace(&mut entries[at].1, digest)),
-            Err(_) if len >= 64 => return None,
+            Err(_) if len >= 64 => return self.promote_and_publish(key, digest, leaves?),
             Err(at) => {
                 if len == *cap {
                     // 0x57fdec0 relocates the high span on a tie.
@@ -575,6 +655,148 @@ pub struct ApplyBlockReturn115 {
     pub post_apply_out: [u8; 128],
     /// `[out + 0xf8]`: whether `self.freeze_height` changed between entry and exit.
     pub freeze_changed: bool,
+}
+
+/// Trailing 32 bytes of the inner save result at 0x4e35f72 / 0x4e364a2.
+/// The first helper's 24 bytes are opaque. Its backing storage, if any,
+/// must remain live in the host. The final word is the pre-save height.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SnapshotTail115 {
+    pub auxiliary: [u8; 24],
+    pub height: u64,
+}
+
+impl ApplyBlockEngine115 {
+    /// Writer portion of SnapshotPublisher::write for 0x4e35e90 / 0x4e363c0.
+    /// The host binds the auxiliary helper to state +0x1108 / +0x1c78.
+    /// Child codecs and the file sink see the same state and periodic path
+    /// used by the publisher. Failures propagate here instead of unwinding.
+    pub fn write_named_snapshot<E>(
+        &self,
+        periodic: &str,
+        auxiliary: impl FnOnce(u64) -> [u8; 24],
+        encode: impl FnMut(
+            crate::state::named_checkpoint::CheckpointField,
+            &mut Vec<u8>,
+        ) -> Result<(), E>,
+        write: impl FnOnce(&[u8], &str) -> Result<(), E>,
+    ) -> Result<(Vec<u8>, SnapshotTail115), E> {
+        let height = self.state_height;
+        let auxiliary = auxiliary(height);
+        let bytes = crate::state::named_checkpoint::encode_named_checkpoint(encode)?;
+        write(&bytes, periodic)?;
+        Ok((bytes, SnapshotTail115 { auxiliary, height }))
+    }
+}
+
+/// Present checkpoint returned by 0x5a07ec0 and 0x5a08720. The first
+/// 56 bytes are opaque serializer output, including native descriptors.
+/// Copying this record does not transfer ownership of any backing storage.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PostApplyCheckpoint115 {
+    pub descriptors: [u8; 56],
+    pub height: u64,
+    pub linked_digest: Digest,
+    pub state_digest: Digest,
+}
+
+impl PostApplyCheckpoint115 {
+    const ABSENT: [u8; 8] = (1u64 << 63).to_le_bytes();
+
+    /// Decode the post-apply portion at apply output +0x78. Replay writes
+    /// only the niche word. No other byte has meaning on an absent return.
+    pub fn decode(bytes: &[u8; 128]) -> Option<Self> {
+        if bytes[..8] == Self::ABSENT {
+            return None;
+        }
+        Some(Self {
+            descriptors: bytes[..56].try_into().unwrap(),
+            height: u64::from_le_bytes(bytes[56..64].try_into().unwrap()),
+            linked_digest: bytes[64..96].try_into().unwrap(),
+            state_digest: bytes[96..].try_into().unwrap(),
+        })
+    }
+
+    /// Write only defined bytes. Reject a descriptor colliding with the
+    /// absence niche before modifying the output.
+    pub fn write(checkpoint: Option<&Self>, out: &mut [u8; 128]) -> Option<()> {
+        let Some(row) = checkpoint else {
+            out[..8].copy_from_slice(&Self::ABSENT);
+            return Some(());
+        };
+        if row.descriptors[..8] == Self::ABSENT {
+            return None;
+        }
+        out[..56].copy_from_slice(&row.descriptors);
+        out[56..64].copy_from_slice(&row.height.to_le_bytes());
+        out[64..96].copy_from_slice(&row.linked_digest);
+        out[96..].copy_from_slice(&row.state_digest);
+        Some(())
+    }
+}
+
+impl ApplyBlockReturn115 {
+    pub fn checkpoint(&self) -> Option<PostApplyCheckpoint115> {
+        PostApplyCheckpoint115::decode(&self.post_apply_out)
+    }
+}
+
+/// Failures of the bounded history projection. The native writers assume
+/// valid descriptors. A later failure does not roll back the first write.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PostApplyError115 {
+    Plan(crate::engine::RootPlanError),
+    DigestHistory,
+    RawHistory,
+    ReservedDescriptor,
+}
+
+impl ApplyBlockEngine115 {
+    /// History and return portion of 0x5a07ec0 / 0x5a08720 for use in
+    /// post_apply_block. Supply current leaf counts after quorum pruning.
+    /// The second callback covers serialization through visor publication.
+    /// Clocks, maintenance and storage ownership remain with the caller.
+    pub fn post_apply_history(
+        &mut self,
+        cadence: u64,
+        digest_leaves: &mut Vec<u8>,
+        raw_leaves: &mut Vec<u8>,
+        compute: impl FnOnce(&Self) -> Digest,
+        checkpoint: impl FnOnce(&Self, crate::engine::CheckpointKind, &Digest) -> ([u8; 56], Digest),
+    ) -> Result<[u8; 128], PostApplyError115> {
+        use crate::engine::RootPlan;
+        let height = self.state_height;
+        let plan = RootPlan::select(
+            height,
+            self.freeze_height,
+            self.raw_hash_mode.is_replay(),
+            cadence,
+        )
+        .map_err(PostApplyError115::Plan)?;
+        let mut out = [0; 128];
+        let mut result = None;
+        if plan != RootPlan::Skip {
+            let state_digest = compute(self);
+            self.digest_history
+                .publish_history_row(height, state_digest, digest_leaves)
+                .ok_or(PostApplyError115::DigestHistory)?;
+            if let RootPlan::Checkpoint(kind) = plan {
+                let (descriptors, linked_digest) = checkpoint(self, kind, &state_digest);
+                self.raw_history
+                    .publish_history_row(height, linked_digest, raw_leaves)
+                    .ok_or(PostApplyError115::RawHistory)?;
+                result = Some(PostApplyCheckpoint115 {
+                    descriptors,
+                    height,
+                    linked_digest,
+                    state_digest,
+                });
+            }
+        }
+        PostApplyCheckpoint115::write(result.as_ref(), &mut out)
+            .ok_or(PostApplyError115::ReservedDescriptor)?;
+        Ok(out)
+    }
 }
 
 /// Diverging panic or allocation error triggered inside `0x5a04e40`.

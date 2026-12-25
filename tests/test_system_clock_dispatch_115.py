@@ -278,6 +278,48 @@ class TestDisassemblyDivergences(unittest.TestCase):
         self.assertEqual(status, Status(
             K_INVALID_ARGUMENT, "Could not load SystemClock: " + self.NAME))
 
+    def test_factory_null_destroys_record_and_leftover_raw_slot(self):
+        # 0x5fd43f0/0x5fd4424 jump back to 0x5fd414b so manager op 3 runs at
+        # 0x5fd4153..0x5fd4168 and the epilogue destroys any unique_ptr object
+        # remaining in 0x28(%rsp) at 0x5fd41fa..0x5fd4207.
+        from unittest import mock
+
+        destroyed_records = []
+        orig_destroy = FactoryRecord.destroy
+
+        def spy_destroy(rec):
+            destroyed_records.append(rec)
+            return orig_destroy(rec)
+
+        class LeftoverClock:
+            def __init__(self):
+                self.destroyed = False
+
+            def destroy(self):
+                self.destroyed = True
+
+        leftover = LeftoverClock()
+        observed_slot = []
+
+        def failing_with_leftover(record, name, raw_slot, message_slot):
+            raw_slot[0] = leftover
+            observed_slot.append(raw_slot)
+            message_slot[0] = "partial init failed"
+            return None
+
+        slot = SharedSlot()
+        with mock.patch.object(FactoryRecord, "destroy", spy_destroy):
+            status, _ = dispatch(
+                registry_with_clock(), self.NAME, slot,
+                {FIXTURE_INVOKER: failing_with_leftover})
+        self.assertEqual(
+            status,
+            Status(K_INVALID_ARGUMENT, "partial init failed: " + self.NAME))
+        self.assertEqual(len(destroyed_records), 1)
+        self.assertTrue(leftover.destroyed)
+        self.assertIsNone(observed_slot[0][0])
+        self.assertIsNone(slot.object)
+
     def test_null_manager_record_moves_to_next_library(self):
         # 0x5fd3e80..0x5fd3e9a: a matched record with a null manager
         # ends this library's scan and the walk continues.
@@ -365,6 +407,38 @@ class BufferSubclassTests(unittest.TestCase):
         self.assertEqual(
             FactoryRecord(1, 2, functor=bytearray(16)).functor,
             b"\x00" * 16)
+
+
+    def test_zero_pointer_qwords_treated_as_null(self):
+        # 0x5fd3eb3 / 0x5fd3e57 / 0x5fd412a / 0x5fd417a / 0x5fd41cd / 0x5fd41ff:
+        # 64-bit zero pointer qwords (0 and 1<<64) behave as null pointers.
+        for null_ptr in (0, 1 << 64):
+            reg = ObjectRegistry(parent=null_ptr)
+            self.assertIsNone(lookup(reg, "TimeEmulatedSystemClock"))
+
+            slot = SharedSlot()
+            slot.store(null_ptr, null_ptr)
+            st_ok, _ = dispatch(registry_with_clock(), "TimeEmulatedSystemClock",
+                                slot, DEFAULT_INVOKERS)
+            self.assertEqual(st_ok.code, K_OK)
+
+            def zero_raw_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return _np
+
+            st_err, _ = dispatch(registry_with_clock(), "TimeEmulatedSystemClock",
+                                 SharedSlot(), {FIXTURE_INVOKER: zero_raw_creator})
+            self.assertEqual(st_err.code, K_INVALID_ARGUMENT)
+            self.assertIn("Could not load SystemClock", st_err.message)
+
+            def zero_slot_creator(record, name, raw_slot, message_slot, _np=null_ptr):
+                raw_slot[0] = _np
+                return ("OrphanClock", name)
+
+            st_ung, _ = dispatch(registry_with_clock(), "TimeEmulatedSystemClock",
+                                 SharedSlot(), {FIXTURE_INVOKER: zero_slot_creator})
+            self.assertEqual(st_ung.code, K_INVALID_ARGUMENT)
+            self.assertIn("Cannot make a shared SystemClock from unguarded one ", st_ung.message)
 
 
 if __name__ == "__main__":

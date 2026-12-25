@@ -1,0 +1,15 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+test limited::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited::tests::propagates_output_and_suffix_write_errors ... ok
+test split_code_point ... ok
+write_fmt 4889d14889f2488d3500000000ff2500000000 PC32 +9 table -4, GOTPCREL +15 _RNvNtCsgEmfK2I1SDS_4core3fmt5write -4
+table 000000000000000010000000000000000800000000000000000000000000000000000000000000000000000000000000 R_X86_64_64 +24/+32/+40 str/char/fmt
+object sizes str/char/fmt 77 247 19
+0x175d2f6 tracker 62:13 -> sink 0x150b310 callback 0x16e4190
+0x175d479 tracker 62:13 -> sink 0x150b310 callback 0x16e4190
+table 0x640afa8 methods 0x14cd3b0 0x16d9690 0x16d97d0 write GOT 0x64df6f0
+target 4889d14889f2488d35cb17d304ff250d5fe004 raw 11/19 differences [9, 10, 11, 12, 15, 16, 17, 18]
+11 fixed + 8 predicted field bytes agree, complete 19/19
+same write_str tables 0x63fa498 0x640afa8 0x6433888 0x6482698 0x6496410 0x64b0ec0
+rejected 5 sibling substitutions and 19 individual byte corruptions

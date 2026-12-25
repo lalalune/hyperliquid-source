@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p18-pending-agent-removals-46591c0",
+   "component": "exchange",
+   "target": "node115",
+   "start": 73765312,
+   "end": 73768763,
+   "label": "<serde_json::ser::Compound<&mut Vec<u8>, PrettyFormatter> as SerializeMap>::serialize_entry::<str, map of user to BTreeSet<(Address, chrono::NaiveDateTime)>> (AgentTrackerCompact field user_to_pending_agent_removals, 0x46591c0) [stand-in type arguments]",
+   "target_body_sha256": "be7af8ec7e01683779d43de33bebce22194a2d36dd59bcae53d8666074708f63",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p18-pending-agent-removals/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 3451,
+    "body_sha256": "6fea7a1e500a70048b992595075b2a3484bf8175e842d331e77369fe07e97eeb"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11389-p18-pending-agent-removals/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p18-pending-agent-removals/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}

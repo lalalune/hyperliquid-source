@@ -1,0 +1,32 @@
+{
+ "auto_readme": {
+  "title": "RE-004 #3929: functions of node #115 from the i3913-a-trial-rates harness at other codegen-unit counts",
+  "issues": "#3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "lib-u1": {
+   "manifest": "../RE-004-i3913-a-trial-rates/Cargo.toml",
+   "package": "trial_rates",
+   "target": "trial_rates",
+   "cargo": [
+    "--lib"
+   ],
+   "units": 1
+  }
+ },
+ "bindings": {
+  "^_ZN11fee_decimal13parse_decimal17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x43099f0",
+  "^_ZN80_\\$LT\\$rust_decimal\\.\\.decimal\\.\\.Decimal\\$u20\\$as\\$u20\\$num_traits\\.\\.cast\\.\\.ToPrimitive\\$GT\\$6to_f6417h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c44b40",
+  "^_ZN4core3ptr39drop_in_place\\$LT\\$fee_decimal\\.\\.Error\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x42320d0"
+ },
+ "cases": [
+  {
+   "address": "0x421e4e0",
+   "build": "lib-u1",
+   "symbol": "^_ZN11fee_decimal4rate17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "fee_decimal::rate [probe names]"
+  }
+ ]
+}

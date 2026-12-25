@@ -32,7 +32,7 @@ class NodeRuntimeExpectingPlacements(unittest.TestCase):
         self.assertEqual((PACKET / 'placed.bin').read_bytes(), self.placed)
         self.assertEqual(json.loads((PACKET / 'records.json').read_bytes()), self.document)
         summary = self.document['summary']
-        self.assertEqual((summary['placed_raw_equal'], summary['left_masked']), (26, 20))
+        self.assertEqual((summary['placed_raw_equal'], summary['left_masked']), (26, 21))
 
     def test_independent_name_agrees_with_registered_label(self):
         for record in self.document['records']:

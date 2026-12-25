@@ -220,15 +220,23 @@ def decode(code, va):
         p += 1
     elif op == 0x69:
         p = modrm(p)
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op == 0x6b:
         p = modrm(p)
         form["imm"] = struct.unpack_from("<b", code, p)[0]
         p += 1
     elif op in (0x3d, 0x05, 0xa9):
-        form["imm"] = struct.unpack_from("<i", code, p)[0]
-        p += 4
+        if opsize == 16:
+            form["imm"] = struct.unpack_from("<h", code, p)[0]
+            p += 2
+        else:
+            form["imm"] = struct.unpack_from("<i", code, p)[0]
+            p += 4
     elif op in (0x0c, 0x1c, 0x3c, 0x24, 0x34):
         form["imm"] = code[p]
         p += 1
@@ -261,14 +269,18 @@ def decode(code, va):
     elif op == 0xf7:
         p = modrm(p)
         if form["reg"] & 7 in (0, 1):
-            form["imm"] = struct.unpack_from("<i", code, p)[0]
-            p += 4
+            if opsize == 16:
+                form["imm"] = struct.unpack_from("<h", code, p)[0]
+                p += 2
+            else:
+                form["imm"] = struct.unpack_from("<i", code, p)[0]
+                p += 4
     elif op == 0xa8:
         form["imm"] = code[p]
         p += 1
     elif 0xb8 <= op <= 0xbf:
         form["r"] = (op & 7) | ((rex & 1) << 3)
-        n = 8 if rex & 8 else 4
+        n = 8 if rex & 8 else 2 if opsize == 16 else 4
         form["imm"] = int.from_bytes(code[p:p + n], "little")
         p += n
     elif 0x70 <= op <= 0x7f or op == 0xeb:
@@ -405,6 +417,31 @@ class Machine:
     def flags_logic(self, res, size):
         res &= (1 << size) - 1
         self.zf, self.sf, self.cf, self.of = res == 0, bool(res >> (size - 1)), False, None
+        return res
+
+    def flags_shift(self, kind, a, count, size):
+        """shl/shr/sar result + flags: CF is the last bit shifted out, OF is
+        defined only for count 1, count 0 changes no flag (x86-64)."""
+        mask = (1 << size) - 1
+        a &= mask
+        if not count:
+            return a
+        if kind == 4:  # shl
+            res = (a << count) & mask
+            cf = bool(a >> (size - count) & 1) if count <= size else False
+        elif kind == 5:  # shr
+            res = a >> count
+            cf = bool(a >> (count - 1) & 1) if count <= size else False
+        else:  # sar (kind 7)
+            res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
+            cf = bool(a >> (count - 1) & 1) if count < size else bool(a >> (size - 1))
+        self.flags_logic(res, size)  # ZF/SF(/PF); CF/OF overridden below
+        self.cf = cf
+        if count == 1:
+            self.of = (bool(res >> (size - 1)) != cf if kind == 4 else
+                       bool(a >> (size - 1)) if kind == 5 else False)
+        else:
+            self.of = None
         return res
 
     def flags_add(self, a, b, size):
@@ -616,17 +653,14 @@ class Machine:
                 size = 8
             count = (f["imm"] if op != 0xd1 else 1) & (63 if size == 64 else 31)
             a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 0:
-                res = ((a << count) | (a >> (size - count))) & mask if count else a
-            elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-                self.flags_logic(res, size)
-            elif kind == 4:
-                res = (a << count) & mask
-                self.flags_logic(res, size)
-            elif kind == 5:
-                res = a >> count
-                self.flags_logic(res, size)
+            if kind == 0:  # rol: CF is the last bit rotated; OF is defined for count 1
+                rot = count % size
+                res = ((a << rot) | (a >> (size - rot))) & mask if rot else a
+                if count:
+                    self.cf = bool(res & 1)
+                    self.of = bool(res >> (size - 1)) != self.cf if count == 1 else None
+            elif kind in (4, 5, 7):
+                res = self.flags_shift(kind, a, count, size)
             else:
                 fail(f"unsupported shift form at {va:#x}")
             self.put(f["rm"], size, res, f, va)
@@ -798,17 +832,10 @@ class Machine:
             self.put(f["rm"], 8, self.flags_sub(a, b, 8), f, va)
         elif op == 0xd3:
             count = self.regs[1] & (63 if size == 64 else 31)
-            a, kind, mask = self.get(f["rm"], size, f, va), f["reg"] & 7, (1 << size) - 1
-            if kind == 4:
-                res = (a << count) & mask
-            elif kind == 5:
-                res = a >> count
-            elif kind == 7:
-                res = (a - (1 << size) if a >> (size - 1) else a) >> count & mask
-            else:
+            a, kind = self.get(f["rm"], size, f, va), f["reg"] & 7
+            if kind not in (4, 5, 7):
                 fail(f"unsupported d3 form at {va:#x}")
-            if count:
-                self.flags_logic(res, size)
+            res = self.flags_shift(kind, a, count, size)
             self.put(f["rm"], size, res, f, va)
         elif op == 0x0fb7:
             self.set_reg(f["reg"], size, self.get(f["rm"], 16, f, va), f)

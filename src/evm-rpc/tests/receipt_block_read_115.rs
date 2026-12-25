@@ -109,3 +109,31 @@ fn the_block_is_read_by_height_alone() {
     let unknown = reply(InMemoryEvmRpcBackend::new(ChainName::Mainnet));
     assert_eq!(unknown, r#"{"jsonrpc":"2.0","id":1,"result":null}"#);
 }
+
+#[test]
+fn position_and_both_rows_must_exist() {
+    const NULL: &str = r#"{"jsonrpc":"2.0","id":1,"result":null}"#;
+    let store = backend(12, Some((12, [0xcc; 32])));
+    for index in [1, u64::MAX] {
+        let mut out_of_range = store.clone();
+        out_of_range.transactions.get_mut(&HASH).unwrap().tx_index = index;
+        assert_eq!(reply(out_of_range), NULL);
+    }
+    let mut missing_position = store.clone();
+    missing_position.transactions.remove(&HASH);
+    assert_eq!(reply(missing_position), NULL);
+
+    let mut missing_row = store;
+    missing_row.receipts.remove(&HASH);
+    assert_eq!(reply(missing_row), NULL);
+
+    // A known position triggers the block read before either index check.
+    let mut missing_block = backend(12, None);
+    missing_block.transactions.get_mut(&HASH).unwrap().tx_index = u64::MAX;
+    missing_block.receipts.clear();
+    let error = invalid_block_height(12);
+    assert_eq!(
+        reply(missing_block),
+        format!(r#"{{"jsonrpc":"2.0","id":1,"error":{{"code":{},"message":"{}"}}}}"#, error.code, error.message)
+    );
+}

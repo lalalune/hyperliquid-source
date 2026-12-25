@@ -153,7 +153,32 @@ def test_is_instance_of_empty_name():
     assert m.is_instance_of("CompositeEnv", "") == 0
     assert m.is_instance_of("SystemClockWrapper", "") == 0
     assert m.is_instance_of("MockEnv", "") == 0
-    assert m.is_instance_of("SystemClockWrapper", "x") == 0
+
+
+def test_is_instance_of_pure_virtual_name_raises():
+    # 0x5d2e792 calls slot 0x70 for every non-empty candidate, before
+    # NickName() is reached; on SystemClockWrapper (0x64cdd88 + 0x70)
+    # the slot is __cxa_pure_virtual, so no result is ever returned.
+    slot = [v for v in RECORDS["vtables"]
+            if v["vtable"] == "0x64cdd88"][0]["slots"]["0x70"]
+    assert slot["kind"] == "pure-virtual"
+    for candidate in ("x", "SystemClockWrapper"):
+        try:
+            m.is_instance_of("SystemClockWrapper", candidate)
+        except ValueError as exc:
+            assert "pure virtual" in str(exc)
+        else:
+            raise AssertionError("SCW is_instance_of should raise")
+
+
+def test_wrapped_object_is_a_qword():
+    # mov 0x20/0x48/0x28(%rdi),%rax at 0x5fcc3f4 / 0x5fd4e74 /
+    # 0x606fa34 load 64 bits: 1 << 64 is the null pointer.
+    for cls, off in (("SystemClockWrapper", 0x20), ("MockEnv", 0x48),
+                     ("StatisticsImpl", 0x28)):
+        assert m.wrapped_object(cls, {off: 1 << 64}) == 0
+        assert m.wrapped_object(cls, {off: (1 << 64) + 0x5555}) == 0x5555
+        assert m.wrapped_object(cls, {off: 0x5555}) == 0x5555
 
 
 def test_is_instance_of_canonical():

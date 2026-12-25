@@ -402,6 +402,7 @@ impl Exchange {
                         let oid = ex.store_perp_trigger(
                             req.user,
                             req.order,
+                            req.builder,
                             context.pretrade.context.now,
                         )?;
                         return Ok(Placement {

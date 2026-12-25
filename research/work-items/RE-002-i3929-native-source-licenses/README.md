@@ -31,6 +31,9 @@ sources.
   `range_tree/lib/util/dbt.cc`. They are in the source tree, so a source release redistributes them under those terms. `lz4` keeps the
   GPL text in `programs/COPYING` and `tests/COPYING`.
 - `src/hl-node` compiles only `secp256k1-sys`. RocksDB, its compression libraries and jemalloc are in nested or standalone crates.
+  Update of 2026-12-24: `src/hl-node` now links the RocksDB crate, so it also compiles RocksDB, snappy, bzip2, zlib, lz4 and zstd. The image
+  ships 63 packages' notices and four source files whose notice no licence file repeats
+  ([packet](../RE-012-i3929-hl-node-docker-delivery/README.md)).
 
 ## Notices in the runtime image
 

@@ -319,7 +319,7 @@ def decode(read, va):
         return finish("mov", ("r", reg), ("i", value & MASK[width]), width)
     if byte == 0x69:
         reg, rm = modrm()
-        value = immediate(4)
+        value = immediate(2 if width == 2 else 4)
         return finish("imul3", ("r", reg), rm, width, target=value)
     if byte == 0x6B:
         reg, rm = modrm()
@@ -362,7 +362,7 @@ def decode(read, va):
         w = 1 if byte == 0xF6 else width
         kind = reg & 7
         if kind == 0:
-            value = immediate(1 if w == 1 else 4)
+            value = immediate(1 if w == 1 else 2 if w == 2 else 4)
             return finish("test", rm, ("i", value), w)
         if kind in (2, 3, 4, 5, 6):
             return finish({2: "not", 3: "neg", 4: "mul", 5: "imul1", 6: "div"}[kind], rm, w=w)
@@ -634,6 +634,7 @@ class Machine:
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
 
     def add_sub(self, left, right, carry, width, subtract):
         mask = MASK[width]
@@ -648,6 +649,7 @@ class Machine:
             self.of = bool(~(left ^ right) & (left ^ result) & SIGN[width])
         self.zf = result == 0
         self.sf = bool(result & SIGN[width])
+        self.pf = bin(result & 0xFF).count("1") % 2 == 0
         return result
 
     def push(self, value):
@@ -806,12 +808,18 @@ class Machine:
                 self.put(("r", RDX), width, product >> (8 * width))
                 self.cf = self.of = product >> (8 * width) != 0
         elif op == "imul3":
-            self.put(row.a, width, self.get(row.b, width) * row.target)
+            bits = 8 * width
+            left = self.get(row.b, width)
+            left -= (left >> (bits - 1)) << bits
+            product = left * row.target
+            self.cf = self.of = not -(1 << (bits - 1)) <= product < 1 << (bits - 1)
+            self.put(row.a, width, product)
         elif op in ("shl", "shr", "sar", "rol"):
             count = (self.regs[RCX] if row.b[0] == "r" else row.b[1]) & (63 if width == 8 else 31)
             value = self.get(row.a, width)
             if op == "rol":
-                result = (value << count | value >> (8 * width - count)) & MASK[width]
+                rotate = count % (8 * width)
+                result = (value << rotate | value >> (8 * width - rotate)) & MASK[width] if rotate else value
             elif op == "shl":
                 result = value << count
             elif op == "shr":
@@ -819,7 +827,26 @@ class Machine:
             else:
                 result = (value - (1 << (8 * width)) if value & SIGN[width] else value) >> count
             if count:
-                self.set_logic(result, width)
+                bits = 8 * width
+                if op == "rol":
+                    self.cf = bool(result & 1)
+                    if count == 1:
+                        self.of = bool(result & SIGN[width]) != self.cf
+                else:
+                    self.set_logic(result, width)
+                    if op == "shl":
+                        self.cf = bool(value >> (bits - count) & 1) if count <= bits else False
+                    elif count <= bits:
+                        self.cf = bool(value >> (count - 1) & 1)
+                    else:
+                        self.cf = op == "sar" and bool(value & SIGN[width])
+                    if count == 1:
+                        if op == "shl":
+                            self.of = bool(result & SIGN[width]) != self.cf
+                        elif op == "shr":
+                            self.of = bool(value & SIGN[width])
+                        else:
+                            self.of = False
             self.put(row.a, width, result)
         elif op == "movx":
             if row.a[0] == "x":

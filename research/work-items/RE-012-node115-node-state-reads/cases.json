@@ -1,0 +1,45 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml"
+  }
+ },
+ "auto_readme": {
+  "title": "RE-012 #3927 #3926: Two profiled read closures of the consensus server",
+  "issues": "#3926, #3927",
+  "notes": "Each function is the closure that the profiled reader-writer lock runs inside its outer lock scope. RDI points to the closure environment.\n\nObserved in the node code\n\n| Function | Environment | Protected data | Reader | Result |\n|---|---|---|---|---|\n| 0x2a59160 | &lock, &20-byte key, &call site | 0x68 bytes (enabling byte at lock+0x718) | copies the key, looks it up in the map at lock+0x6b0 | tag byte in the low byte of RAX, four value bytes in bits 8 to 39 |\n| 0x4fc2970 | &lock, shared frame, &call site | 0x38 bytes (enabling byte at lock+0x6e8) | 0x57e7b00(&data, frame) | none |\n\n- The map at lock+0x6b0 is a sorted ring of 24-byte rows (key 0, value 0x14) searched by 0x57f8e00, or a B-tree (word 0 is i64::MIN) searched by\n  0x4d38140 with the values at leaf+0xe4. The value has size four and alignment one: tag and value are packed into five bytes. The harness uses\n  `Ipv4Addr`, which has this layout; the caller of 0x2a59160 names its lock use `server_listen_get_node_ip`.\n- 0x2a59160 is reached from 0x2af8be0 (node/src/consensus/server.rs:530), 0x4fc2970 from 0x5a7dce0 (server.rs:193) and 0x5a7f3a0 (server.rs), each through one outer lock scope.\n- 0x4fc2970 owns the frame: 0x57e7b00 takes it, and the unwind paths release it through 0x5a8e7c0, after the read guard.\n- 0x4fc1c60 has the same code as 0x2a59160; its window belongs to RE-012-node115-agy-runtime-batch4.\n- The lock sequence around the reader is the one described in RE-012-node115-dex-named-reads.\n\nWhat the source shape had to say for equal bytes\n\n- The lookup returns the copied value (`hosts.get(&address).copied()` in a function of its own). With the copy in the closure the block order differs.\n- In 0x4fc2970 the closure environment has a stack slot because the release of the frame takes its address. The node uses the values from\n  registers behind the acquisition and, on the unwind paths, behind the release of the guard. LLVM forwards them only while these two atomic\n  operations are still calls. So the harness puts the raw lock into a codegen unit of its own: the acquisition without an inline hint, and a\n  call in the release that compiles to nothing but keeps cold releases above the inline limit until ThinLTO. What in the node has this effect is\n  not known. The lookup is equal with and without it.\n\nInferred: all names. `broadcast` is a placeholder; its body 0x57e7b00 is open, as is the caller 0x2af8be0.\n\nBuild devices: `#[inline(never)]` on the outer scope and on the placeholders; the raw lock in another unit (above); `lookup::bulk`, `other::others` and\n`other::find`, which keep the two searches functions of their own; the crate `sampler` for everything outside the reading crate, which also contains\nthe instance of `Arc::drop_slow`; the lazy report value in another module. Equal at 3 to 16 codegen units."
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_RINvMs_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6searchINtNtB7_4node7NodeRefNtNtBY_6marker5ImmutAhj14_NtNtNtCs[0-9A-Za-z]+_4core3net7ip_addr8Ipv4AddrNtB1i_14LeafOrInternalE11search_treeB1A_ECs[0-9A-Za-z]+_16node_state_reads(\\.llvm\\.\\d+)?$": "0x4d38140",
+  "^_RINvMs3_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_NtNtNtCs[0-9A-Za-z]+_4core3net7ip_addr8Ipv4AddrEE16binary_search_byNCNvMNtCs[0-9A-Za-z]+_16node_state_reads5modelINtB2m_5L1MapB17_B1d_E3get0EB2o_(\\.llvm\\.\\d+)?$": "0x57f8e00",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_16node_state_reads5model6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_16node_state_reads5model9broadcast(\\.llvm\\.\\d+)?$": "0x57e7b00",
+  "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a8e7c0"
+ },
+ "cases": [
+  {
+   "address": "0x2a59160",
+   "build": "main",
+   "symbol": "^_RNCINvMNtCs[0-9A-Za-z]+_16node_state_reads4lockINtB5_4LockNtNtB7_5model5IndexE12compute_readINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtNtB1w_3net7ip_addr8Ipv4AddrENCNvNtB7_5reads9r_2a591600E0B7_(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "profiled read closure: IPv4 address of a 20-byte key, consensus server"
+  },
+  {
+   "address": "0x4fc2970",
+   "build": "main",
+   "symbol": "^_RNCINvMNtCs[0-9A-Za-z]+_16node_state_reads4lockINtB5_4LockNtNtB7_5model5LinksE12compute_readuNCNvNtB7_5reads9r_4fc29700E0B7_(\\.llvm\\.\\d+)?$",
+   "component": "consensus",
+   "label": "profiled read closure: hand one shared frame to all links (0x57e7b00)"
+  }
+ ]
+}

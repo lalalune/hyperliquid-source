@@ -30,8 +30,9 @@ class DepositCreditApply(unittest.TestCase):
             v.check(self.frames, rows)
 
     def test_all_functions(self):
-        self.assertEqual([(r["start"], r["end"]) for r in self.records], [(0x54ee070, 0x54ee685)])
-        self.assertEqual(len(self.records[0]["relocations"]), 39)
+        self.assertEqual([(r["start"], r["end"], r["copy"]) for r in self.records],
+                         [(0x54ee070, 0x54ee685, "timed"), (0x54ee690, 0x54eecac, "recording")])
+        self.assertEqual([len(r["relocations"]) for r in self.records], [39, 38])
 
     def test_every_body_byte_matters(self):
         names, stubs = v.base.imports(self.frames.image)

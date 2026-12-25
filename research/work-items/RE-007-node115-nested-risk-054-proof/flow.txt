@@ -1,0 +1,138 @@
+# Group scan and twenty-byte key
+2c61b41 mov rbx, rdx
+2c61b44 mov qword ptr [rsp + 0x58], rsi
+2c61b49 mov r13, rdi
+2c61b4c mov rax, qword ptr [rdi + 0x1340]
+2c61b53 test rax, rax
+2c61b56 je 0x2c61c99
+2c61b66 mov r14, qword ptr [r13 + 0x1338]
+2c61b6d imul r13, rax, 0x510
+2c61b74 xor ebp, ebp
+2c61b76 lea r12, [rsp + 0x30]
+2c61b7b jmp 0x2c61b97
+2c61b80 mov rbp, rax
+2c61b83 add r14, 0x510
+2c61b8a add r13, -0x510
+2c61b91 je 0x2c61c71
+2c61b97 cmp qword ptr [r14 + 0x58], rbx
+2c61b9b jne 0x2c61b83
+2c61b9d mov rcx, qword ptr [rsp + 0x58]
+2c61ba2 mov eax, dword ptr [rcx + 0x10]
+2c61ba5 mov dword ptr [rsp + 0x40], eax
+2c61ba9 movupd xmm0, xmmword ptr [rcx]
+2c61bad movapd xmmword ptr [rsp + 0x30], xmm0
+2c61bb3 lea rdi, [r14 + 0x60]
+2c61bb7 mov rsi, r12
+2c61bba call 0x4716be0
+2c61bc7 jne 0x2c61c2b
+2c61bc9 test rax, rax
+2c61bd3 cmove rax, rcx
+2c61bd7 lea r9, [r14 + 0x148]
+2c61bde mov qword ptr [rsp], r14
+2c61be2 mov rdi, r12
+2c61be5 mov rsi, rax
+2c61be8 xor edx, edx
+2c61c60 mov r15, rax
+2c61c69 mov rax, r15
+2c61c6c jmp 0x2c61bc9
+# Cross-only filter, mark and returned requirement
+3beb991 mov r15d, edx
+3beb99d mov qword ptr [rsp + 0x20], rdi
+3beba6d movzx ecx, cl
+3beba70 mov dword ptr [rsp + 0x1c], ecx
+3beba7c xor ebp, ebp
+3beba87 mov dword ptr [rsp + 0x14], r15d
+3bebb13 test r15b, r15b
+3bebb16 jne 0x3bebb21
+3bebb18 cmp dword ptr [rdx], 0
+3bebb1b jne 0x3beba90
+3bebb89 mov rdx, qword ptr [rcx + rax + 0x20]
+3bebb8e lea rdi, [rsp + 0x80]
+3bebb96 lea rsi, [rsp + 0xb0]
+3bebb9e mov ecx, dword ptr [rsp + 0x1c]
+3bebba7 mov r9, qword ptr [rsp + 0x130]
+448b827 mov rbx, rdi
+448b834 movzx eax, cl
+448b83e movsxd rdx, dword ptr [rcx + rax*4]
+448b842 add rdx, rcx
+448b845 jmp rdx
+448b89b mov rsi, r9
+448b8a7 mov rsi, r15
+448b8b0 cmp dword ptr [r12], 1
+448b8b5 jne 0x448b906
+448b906 xor ecx, ecx
+448b90c mov qword ptr [rbx + 0x10], rax
+3bebbdf mov rbx, qword ptr [rsp + 0x90]
+3bebbfb mov r12, rbx
+3bebbfe add r12, rbp
+3bebc01 jb 0x3bebc76
+3bebc85 add rbx, rbp
+3bebc88 mov rax, 0xffffffffffffffff
+3bebc8f cmovb rbx, rax
+3bebc93 mov r12, rbx
+3bebc25 mov r15d, dword ptr [rsp + 0x14]
+3bebc2a jmp 0x3beba96
+3beba9e mov rbp, r12
+3bebd04 mov rax, qword ptr [rsp + 0x20]
+3bebd10 mov qword ptr [rax + 8], rbp
+# Outer reduction and checked scale
+2c61bf5 mov r15, qword ptr [rsp + 0x38]
+2c61bfa mov rax, r15
+2c61bfd add rax, rbp
+2c61c00 jae 0x2c61b80
+2c61c06 xor edi, edi
+2c61c15 add r15, rbp
+2c61c18 mov rax, 0xffffffffffffffff
+2c61c1f cmovb r15, rax
+2c61c23 mov rax, r15
+2c61c26 jmp 0x2c61b80
+2c61c71 mov ecx, 0x64
+2c61c76 mov rax, rbp
+2c61c79 mul rcx
+2c61c7c seto cl
+2c61c89 xorpd xmm0, xmm0
+2c61c8d test cl, 1
+2c61c90 je 0x2c61ca6
+2c61c92 xor eax, eax
+2c61c94 jmp 0x2c622b9
+2c61c99 xor eax, eax
+2c61c9b xor ecx, ecx
+2c61ca4 jne 0x2c61c92
+2c61cb9 mov qword ptr [rsp + 0x18], rax
+# Ratio tail, normal paths
+2c62151 call 0x2c622f0
+2c62156 mov r15, r12
+2c62159 mov rcx, qword ptr [rsp + 0x18]
+2c6215e add r15, rcx
+2c62161 mov r13, r15
+2c62164 jb 0x2c621a4
+2c62166 mov rbx, r13
+2c62169 add rbx, r14
+2c6216c jb 0x2c621d7
+2c6216e je 0x2c62196
+2c62179 mov r14, r15
+2c6217c add r14, rdx
+2c6217f jb 0x2c6223a
+2c62185 test r12, r12
+2c62188 je 0x2c62263
+2c6218e mov rcx, r14
+2c62191 jmp 0x2c6226b
+2c62196 mov eax, 1
+2c6219b xorpd xmm0, xmm0
+2c6219f jmp 0x2c622b9
+2c62263 mov rcx, r14
+2c62266 add rcx, rbp
+2c62269 jb 0x2c622c8
+2c6226b xor eax, eax
+2c6226d test rcx, rcx
+2c62270 setne al
+2c62273 movq xmm3, rbx
+2c62280 punpckldq xmm3, xmm1
+2c6228c subpd xmm3, xmm2
+2c62298 addsd xmm0, xmm3
+2c6229c movq xmm3, rcx
+2c622a1 punpckldq xmm3, xmm1
+2c622a5 subpd xmm3, xmm2
+2c622b1 addsd xmm1, xmm3
+2c622b5 divsd xmm0, xmm1
+2c622c7 ret

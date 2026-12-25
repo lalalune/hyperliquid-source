@@ -1,39 +1,39 @@
 $ git rev-parse --short HEAD
-f0f08db722
+485be98fc5
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 704,
-   "bytes": 703209,
-   "compared": 703,
+   "functions": 711,
+   "bytes": 705873,
+   "compared": 710,
    "raw_equal": 37,
-   "compared_bytes": 701880
+   "compared_bytes": 704544
   },
   "C private-callee": {
-   "functions": 37,
-   "bytes": 37969,
+   "functions": 22,
+   "bytes": 26774,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "M owner-inventory": {
-   "functions": 37,
-   "bytes": 99255,
+   "functions": 34,
+   "bytes": 94043,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-action-dispatch-callers": {
-   "functions": 2,
-   "bytes": 1544,
+   "functions": 1,
+   "bytes": 1168,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "open only-action-dispatch-callers": {
-   "functions": 16,
-   "bytes": 38223,
+   "functions": 15,
+   "bytes": 36143,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -47,21 +47,21 @@ $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/
   }
  },
  "total_function_windows": {
-  "functions": 778,
-  "bytes": 840433,
-  "compared": 703,
+  "functions": 767,
+  "bytes": 826690,
+  "compared": 710,
   "raw_equal": 37,
-  "normalized_only": 666,
+  "normalized_only": 673,
   "differs_outside_relocations": 0,
-  "compared_bytes": 701880
+  "compared_bytes": 704544
  }
 }
 $ python3 research/work-items/RE-010-node115-action-dispatch-function-inventory/verify.py
 {
- "rows": 798,
+ "rows": 785,
  "counted": {
-  "functions": 778,
-  "bytes": 840433
+  "functions": 767,
+  "bytes": 826690
  },
  "failures": [],
  "failure_count": 0,
@@ -103,8 +103,8 @@ issue 3924 items
   0x55f52d0 A registered | registered action-dispatch
   0x55f56a0 A registered | registered action-dispatch
   0x2bfb830 M owner-inventory | unregistered
-  0x54e2920 M owner-inventory | unregistered
-  0x54e3030 M owner-inventory | unregistered
+  0x54e2920 not in inventory | registered assets
+  0x54e3030 not in inventory | registered assets
   0x273f660 M owner-inventory | unregistered
   0x534a630 M owner-inventory | unregistered
   0x5349ff0 M owner-inventory | unregistered
@@ -139,9 +139,9 @@ issue 3924 items
   0x2962aa0 not in inventory | unregistered
   0x296e2b0 not in inventory | unregistered
   0x2a2ffe0 not in inventory | unregistered
-A windows whose owners.tsv owner is not action-dispatch 56 36708
-  14 12031 ('unknown', '')
+A windows whose owners.tsv owner is not action-dispatch 56 34105
   14 5292 ('lead', 'component:abci')
+  13 7871 ('unknown', '')
   10 6321 ('lead', 'component:exchange')
   5 3628 ('lead', 'component:assets')
   3 1303 ('lead', 'component:action-wire')
@@ -150,11 +150,14 @@ A windows whose owners.tsv owner is not action-dispatch 56 36708
   2 686 ('lead', 'component:orderbook')
   1 249 ('lead', 'component:node-runtime')
   1 823 ('lead', 'component:foundation')
+  1 1557 ('lead', 'component:dex-registry')
   1 1455 ('proved', 'sysroot:alloc')
-router-entry functions registered under another owner 23 21148
+router-entry functions registered under another owner 26 26360
   9 8727 action-wire
   5 8069 exchange
   4 2154 foundation:rust-alloc
+  2 3596 assets
+  1 1616 bridge
   1 377 staking
   1 363 action-dispatch:rust-std
   1 290 foundation:vendored-crates

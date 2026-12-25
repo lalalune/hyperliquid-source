@@ -23,6 +23,8 @@ const JSONRPC_TRANSACTION_REJECTED: i32 = -32003;
 pub(super) enum RpcError {
     MissingParams,
     InvalidParams,
+    /// Parameters that a decoder refuses, with its text, which #115 sends as `data`.
+    RefusedParams(String),
     /// State overrides that #115 reads and then refuses to apply, with its text.
     InvalidOverride(String),
     /// An `eth_getLogs` admission error with the code and message of #115.
@@ -45,6 +47,10 @@ impl RpcError {
         let (code, data) = match self {
             Self::MissingParams => (JSONRPC_INVALID_PARAMS, r#","data":"No more params""#.to_string()),
             Self::InvalidParams | Self::InvalidOverride(_) => (JSONRPC_INVALID_PARAMS, String::new()),
+            Self::RefusedParams(text) => {
+                let text = serde_json::to_string(text).expect("string serializes to JSON");
+                (JSONRPC_INVALID_PARAMS, format!(r#","data":{text}"#))
+            }
             Self::Log(error) => (
                 error.code,
                 error
@@ -76,7 +82,7 @@ impl RpcError {
 impl fmt::Display for RpcError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::MissingParams | Self::InvalidParams => f.write_str("Invalid params"),
+            Self::MissingParams | Self::InvalidParams | Self::RefusedParams(_) => f.write_str("Invalid params"),
             Self::Log(error) => f.write_str(&error.message),
             Self::Forward(error) => f.write_str(error.message()),
             Self::InvalidOverride(message)
@@ -191,9 +197,32 @@ pub(super) fn log_admission_with_hash_lookup(
     head: u64,
     block_by_hash: impl Fn(&[u8; 32]) -> Option<u64>,
 ) -> Result<(evm_rpc::JsonVal, LogAdmission), RpcError> {
-    let filter = first_param(raw, "filter")?;
-    let text = serde_json::to_string(&filter).map_err(|_| RpcError::InvalidParams)?;
-    let filter = evm_rpc::parse_json(&text).map_err(|_| RpcError::InvalidParams)?;
+    // Validate the positional/named shape as before, but take the filter
+    // from a duplicate-preserving parse of the raw params: round-tripping
+    // through `serde_json::Value` collapses repeated filter members
+    // last-wins, so `{"fromBlock":"0x0","fromBlock":"0x5"}` was admitted
+    // here while the evm-rpc handler rejects it (#18988, the #115 filter
+    // visitor's duplicate-field error). `admit_log_filter` below applies
+    // that check once the duplicates survive.
+    let _ = first_param(raw, "filter")?;
+    let text = std::str::from_utf8(raw.unwrap_or_default())
+        .map_err(|_| RpcError::InvalidParams)?;
+    let params = evm_rpc::parse_json(text).map_err(|_| RpcError::InvalidParams)?;
+    let filter = match params {
+        evm_rpc::JsonVal::Array(items) => {
+            items.into_iter().next().ok_or(RpcError::MissingParams)?
+        }
+        evm_rpc::JsonVal::Object(fields) => {
+            let mut found = None;
+            for (name, value) in fields {
+                if name == "filter" && found.replace(value).is_some() {
+                    return Err(RpcError::InvalidParams);
+                }
+            }
+            found.ok_or(RpcError::InvalidParams)?
+        }
+        _ => return Err(RpcError::InvalidParams),
+    };
     let query = evm_rpc::admit_log_filter(&filter, head, block_by_hash).map_err(RpcError::Log)?;
     Ok((filter, query))
 }
@@ -311,6 +340,28 @@ mod tests {
         assert_eq!(
             admit(&format!(r#"{{"blockHash":"{hash}"}}"#), 9),
             err(-32001, &format!("block not found: hash {hash}"))
+        );
+        // A repeated filter member is the #115 visitor's duplicate-field
+        // error, as in the evm-rpc handler; it must not collapse last-wins
+        // on the way through this wrapper (range and topics alike).
+        for filter in [
+            r#"{"fromBlock":"0x0","fromBlock":"0x5","toBlock":"0x5"}"#,
+            r#"{"topics":[null],"topics":[[null]]}"#,
+            r#"{"address":null,"address":null}"#,
+        ] {
+            assert_eq!(
+                admit(filter, 50),
+                err(JSONRPC_INVALID_PARAMS, "Invalid params"),
+                "{filter}"
+            );
+        }
+        // The named form keeps the same check inside its filter.
+        assert_eq!(
+            log_admission(
+                Some(br#"{"filter":{"fromBlock":"0x0","fromBlock":"0x5"}}"#),
+                50
+            ),
+            err(JSONRPC_INVALID_PARAMS, "Invalid params")
         );
     }
 }

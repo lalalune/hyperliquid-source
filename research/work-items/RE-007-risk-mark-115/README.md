@@ -101,10 +101,10 @@ target references independently of the masks. It does not establish callee,
 allocator, source-path, panic-data, scheduler or whole-ELF identity. No captured
 execution, emulation, live safety assertion or acceptance-gate change.
 
-The same four-unit probe emits a 558-byte bridge and a 1,586-byte join. Their
-full #115 extents are 808 and 1,618 bytes. These unmatched bodies receive no
-aligned-byte credit. The next question is how the worker dispatch and the
-second-half unwind exits acquire their observed inlining boundaries.
+The same four-unit probe emits a 558-byte bridge and a 1,586-byte join.
+Those negative results are preserved. [Separate dispatch builds](join/README.md)
+match the complete 808-byte bridge and 1,618-byte join under the stated
+relocation and TLS checks. Run `python3 "$P/join/replay.py"` for those builds.
 
 ### Cross-checkout replay
 

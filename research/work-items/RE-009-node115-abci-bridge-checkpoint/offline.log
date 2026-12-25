@@ -1,0 +1,282 @@
+RE-009 #3923 Exchange slot 8 bridge2, offline read and writer replay
+Linux x86_64
+Fri Dec 25 12:05:32 AM UTC 2026
+Base plus typed core, supplemental test, bridge.rs and bridge packet
+3ec973d625a1aced38545d4d46000651ed099323
+CARGO_BUILD_JOBS=1 RUST_TEST_THREADS=1 CARGO_NET_OFFLINE=true
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4eacd45b0eb53ed3060b59a29e630be049d960e2f9413aacaf9c2321df14d91c  src/node115-abci/Cargo.lock
+c468a52a99e4ec9ed1ef774a3a3b937a51ceee86de116708da3f25bd2773838f  research/work-items/RE-009-node115-abci-typed-checkpoint/verify.py
+f67dd0a40b2b8849c4f3d41899b358f386961e3eacf3f9dad19b933fa6bb4d90  src/node115-abci/src/state/named_checkpoint_typed.rs
+3ec6155eabc95be8624d333e5eb45519534111d256cb0d21a3678efc636d2dab  src/node115-abci/src/state/named_checkpoint_typed/bridge.rs
+a444bb56ad265313a84d8cc4ab31609d86d672c5bd5d282809d4eeaea1e9b157  src/node115-abci/src/state/named_checkpoint_typed/exchange.rs
+143b438acfa5717f95ea6f9a1a7c19e0af825736254f2acb957a8bd7edaedf0d  src/node115-abci/src/state/named_checkpoint_typed/locus.rs
+4d29755346a1600788e6f9ed30b33b89a5d9ffcf52a5c94b4fe90eca74cd0a74  src/node115-abci/src/state/named_checkpoint_typed/wire.rs
+37528ca383ae3076ebc58326c84efbcf1034e5e98419eed3c9656e0a698730de  src/node115-abci/tests/named_checkpoint_typed.rs
+python3 -B research/work-items/RE-009-node115-abci-bridge-checkpoint/verify.py
+RE-009-node115-abci-bridge-checkpoint Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE [0x2fd7260,0x2fe66a2)
+FDE [0x30f5f90,0x30fab79)
+FDE [0x5480950,0x548168c)
+FDE [0x5481900,0x548263c)
+FDE [0x56782b0,0x567830c)
+FDE [0x5afb950,0x5afbd84)
+populated input 1223 both writers 1953 711e6a272d4bd52b7d9725ad09c18c7e83a85ba00ee8f1cb2d1e43bdf8148fa0
+alternate input 153 both writers 497 2d0e5ad517a393cadad62e8036f7e099dbcd286a107a90bcff9c305405c79376
+events input 1872 both writers 2581 fe3848b65f6614bb8d0b6b70972c7071fe74b31f3d1b1fcc82451054fd21989c
+votes input 1051 both writers 2017 1db0c7e4b022529e62b47f3bf298d7cc36aa0a11e935587ca9586d82b9080bba
+limits input 784 both writers 1453 510985e48c137e1c27add2befdb64740a3f4a8292ff920a45fc278f67da19886
+5 inputs, 5 rereads, 38 writer runs, 23 named refusals, 1 wrong-type refusal, 9 rewrites
+rustfmt +1.95.0 --edition 2024 --check src/node115-abci/src/state/named_checkpoint_typed/bridge.rs
+cargo +1.95.0 test --manifest-path src/node115-abci/Cargo.toml --offline --locked --lib --test named_checkpoint_typed
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.39s
+     Running unittests src/lib.rs (../target/debug/deps/node115_abci-5285c020f90712b4)
+
+running 16 tests
+test engine::archive_marker::tests::marker_errors_do_not_skip_later_members_or_normalize_the_path ... ok
+test engine::block_depth::tests::each_operation_saturates_independently ... ok
+test state::diagnostic::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test state::diagnostic::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test state::expected::tests::distinguishes_nested_hash_names ... ok
+test state::expected::tests::propagates_writer_failure ... ok
+test state::named_checkpoint_typed::bridge::tests::binary64_widths_sparse_stats_and_signature_bounds ... ok
+test state::named_checkpoint_typed::bridge::tests::populated_vote_maps_include_each_distinct_payload ... ok
+test state::named_checkpoint_typed::bridge::tests::refuse_malformed_or_noncanonical_named_edits ... ok
+test state::named_checkpoint_typed::bridge::tests::sorted_maps_and_queue_order_are_independent ... ok
+test state::named_checkpoint_typed::bridge::tests::typed_edits_change_only_the_selected_values ... ok
+test state::named_checkpoint_typed::wire::tests::named_header_matches_both_map16_headers_in_the_replayed_envelope ... ok
+test state::named_checkpoint_typed::wire::tests::sparse_header_counts_only_present_members_on_the_fixmap_boundary ... ok
+test state::read::tests::forwards_the_owned_pointer ... ok
+test state::read::tests::unwind_drops_the_diagnostic_once ... ok
+test state::state_vaults::write::tests::array_header_matches_57ceba0 ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/named_checkpoint_typed.rs (../target/debug/deps/named_checkpoint_typed-b6cce249629341cb)
+
+running 12 tests
+test all_known_groups_reencoded_after_replacement ... ok
+test every_truncation_and_corrupt_nested_values_fail ... ok
+test insertion_order_sparse_agent_records_and_nested_sets ... ok
+test interpreted_field_values_wrong_types_and_normalized_inputs ... ok
+test invalid_updated_maps_heaps_and_ordered_sets_fail_closed ... ok
+test mutable_values_obey_type_and_duration_constraints ... ok
+test nested_exchange_boundaries_match_both_writers_and_stay_scoped ... ok
+test nested_rate_stream_and_the_other_misc_record ... ok
+test strict_frame_order_aliases_aux_and_no_trailing_bytes ... ok
+test twap_heap_order_and_all_four_combinations_of_sparse_flags ... ok
+test values_keep_clock_width_nan_payload_set_order_and_sparse_defaults ... ok
+test writer_frames_and_explicit_boundary ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+cargo +1.95.0 test --manifest-path src/node115-abci/Cargo.toml --offline --locked --release --lib named_checkpoint_typed::bridge
+warning: unexpected `cfg` condition name: `manual_codegen_check`
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:353:12
+    |
+353 | #[cfg_attr(manual_codegen_check, inline(never))]
+    |            ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: expected names are: `docsrs`, `feature`, and `test` and 31 more
+    = help: consider using a Cargo feature instead
+    = help: or consider adding in `Cargo.toml` the `check-cfg` lint config for the lint:
+             [lints.rust]
+             unexpected_cfgs = { level = "warn", check-cfg = ['cfg(manual_codegen_check)'] }
+    = help: or consider adding `println!("cargo::rustc-check-cfg=cfg(manual_codegen_check)");` to the top of the `build.rs`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:228:22
+    |
+228 | pub fn quote(in_str: &str) -> Cow<str> {
+    |                      ^^^^     ^^^^^^^^ the same lifetime is hidden here
+    |                      |
+    |                      the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+228 | pub fn quote(in_str: &str) -> Cow<'_, str> {
+    |                                   +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/lib.rs:241:26
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<str>, QuoteError> {
+    |                          ^^^^            ^^^^^^^^ the same lifetime is hidden here
+    |                          |
+    |                          the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+241 | pub fn try_quote(in_str: &str) -> Result<Cow<'_, str>, QuoteError> {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:484:24
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<[u8]> {
+    |                        ^^^^^     ^^^^^^^^^ the same lifetime is hidden here
+    |                        |
+    |                        the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+484 | pub fn quote(in_bytes: &[u8]) -> Cow<'_, [u8]> {
+    |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-db/vendor/shlex-1.3.0/src/bytes.rs:497:28
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<[u8]>, QuoteError> {
+    |                            ^^^^^            ^^^^^^^^^ the same lifetime is hidden here
+    |                            |
+    |                            the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+497 | pub fn try_quote(in_bytes: &[u8]) -> Result<Cow<'_, [u8]>, QuoteError> {
+    |                                                 +++
+
+warning: `shlex` (lib) generated 5 warnings (run `cargo fix --lib -p shlex` to apply 4 suggestions)
+    Finished `release` profile [optimized] target(s) in 20.82s
+     Running unittests src/lib.rs (../target/release/deps/node115_abci-eb5b1e6bd8067642)
+
+running 5 tests
+test state::named_checkpoint_typed::bridge::tests::binary64_widths_sparse_stats_and_signature_bounds ... ok
+test state::named_checkpoint_typed::bridge::tests::populated_vote_maps_include_each_distinct_payload ... ok
+test state::named_checkpoint_typed::bridge::tests::refuse_malformed_or_noncanonical_named_edits ... ok
+test state::named_checkpoint_typed::bridge::tests::sorted_maps_and_queue_order_are_independent ... ok
+test state::named_checkpoint_typed::bridge::tests::typed_edits_change_only_the_selected_values ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.01s
+
+cargo +1.95.0 clippy --manifest-path src/node115-abci/Cargo.toml --offline --locked --lib --test named_checkpoint_typed --no-deps -- -D warnings
+Strict clippy exit 101, error summaries follow
+error: this `if` statement can be collapsed
+   --> src/apply_block_115.rs:132:9
+--
+error: this `if` statement can be collapsed
+   --> src/state/restore.rs:779:9
+--
+error: this `if` statement can be collapsed
+   --> src/state/restore.rs:966:9
+--
+error: this `if` statement can be collapsed
+   --> src/state/restore.rs:967:13
+--
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+   --> src/state/restore.rs:985:29
+--
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+  --> src/state/save_link.rs:43:23
+--
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+  --> src/state/save_link.rs:48:51
+--
+error: writing `&String` instead of `&str` involves a new object where a slice will do
+  --> src/state/save_link.rs:48:65
+--
+error: the loop variable `index` is used to index `absent`
+   --> src/state/state_file.rs:534:30
+--
+error: type parameter `T` goes unused in function definition
+  --> src/state/state_records.rs:50:26
+--
+error: could not compile `node115-abci` (lib) due to 10 previous errors
+cargo +1.95.0 clippy --manifest-path src/node115-abci/Cargo.toml --offline --locked --lib --test named_checkpoint_typed --no-deps
+50 - pub(super) fn refuse_byte<T>(byte: Option<u8>) -> Result<(), GuardError> {
+50 + pub(super) fn refuse_byte(byte: Option<u8>) -> Result<(), GuardError> {
+   |
+
+warning: `node115-abci` (lib) generated 10 warnings (run `cargo clippy --fix --lib -p node115-abci -- --no-deps` to apply 5 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.57s
+No bridge.rs Clippy diagnostics

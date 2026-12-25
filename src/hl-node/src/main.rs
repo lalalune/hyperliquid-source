@@ -40,16 +40,18 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(CliAction::Command(cmd)) => {
+            let mut wallet = None;
             if cmd.subcommand == Subcommand::RunValidator {
                 // The validator-only block of the #115 startup pollers runs
                 // before the startup future loads the gossip configuration
                 // (hl_node.rs:444..453, RE-012-i3927-poller-mode-partition).
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
-                hl_node::validator_config::validator_startup(
+                let (address, _) = hl_node::validator_config::validator_startup(
                     cmd.chain,
                     hl_node::validator_config::WriteFlags::from_settings(settings),
                     &global_constants::STATIC_CONFIG.cham_dir,
                 );
+                wallet = Some(address);
             }
             let health = workspace_health(cmd.chain);
             if cmd.subcommand.uses_common_run_options() && cmd.flags.contains("dry-run") {
@@ -102,7 +104,7 @@ fn main() -> ExitCode {
             if cmd.subcommand.uses_common_run_options()
                 && let Some(bind) = cmd.values.get("http-bind")
             {
-                return run_offline(&cmd, bind);
+                return run_offline(&cmd, bind, wallet);
             }
             match cmd.subcommand {
                 Subcommand::RunNonValidator | Subcommand::RunValidator => {
@@ -446,7 +448,7 @@ fn load_gossip(cmd: &ParsedCommand) -> Result<Option<GossipConfigReloader>, Exit
 }
 
 #[cfg(unix)]
-fn run_offline(cmd: &ParsedCommand, bind: &str) -> ExitCode {
+fn run_offline(cmd: &ParsedCommand, bind: &str, signer: Option<[u8; 20]>) -> ExitCode {
     let bind_addr = match bind.parse() {
         Ok(addr) => addr,
         Err(error) => {
@@ -474,6 +476,7 @@ fn run_offline(cmd: &ParsedCommand, bind: &str) -> ExitCode {
     let node = OfflineNode {
         chain: cmd.chain,
         subcommand: cmd.subcommand.as_str(),
+        signer,
         data_dir: cmd.values.get("data-dir").map_or("hl/data", String::as_str).into(),
         bind_addr,
         serve_info: settings.serve_info,

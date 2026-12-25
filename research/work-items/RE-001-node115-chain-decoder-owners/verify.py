@@ -28,15 +28,16 @@ CASES = (
     {
         "start": 0x23C1930,
         "window_id": "node115-alt-action-deserialize-23c1930",
-        "type": "GovCategory",
+        "type": "ProposalCategory",  # target text, tied to this name list in RE-001-node115-unit-enum-type-ties
+        "harness_type": "GovCategory",
         "variant_seed": 0x1FA6A00,
         "visit_str": 0x23C2FB0,
         "visit_bytes": 0x23C2A40,
         "variants": ["accelerated", "constitutional", "ecosystem", "electoral"],
         "old_component": "action-wire",
-        "new_component": "action-wire",
-        "new_label": "Deserialize for GovCategory",
-        "verdict": "kept",
+        "new_component": "staking",
+        "new_label": "staking <ProposalCategory as Deserialize>::deserialize::__Visitor::visit_enum, serde owned Content (0x23c1930)",
+        "verdict": "moved",
     },
     {
         "start": 0x268FE60,
@@ -147,7 +148,7 @@ def build() -> dict:
 
         visitor_record = records_by_start[visit_str]
         visitor_source = comparison["sources"][visitor_record["source"]]
-        assert f"types..{case['type']}$GT$" in visitor_source["symbol"]
+        assert f"types..{case.get('harness_type', case['type'])}$GT$" in visitor_source["symbol"]
         string_sites = [
             (relocation, reference)
             for relocation, reference in zip(visitor_source["relocations"], visitor_source["refers"])

@@ -1,0 +1,114 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "models": [
+  {
+   "address": "0x27881a0",
+   "end": "0x278837c",
+   "label": "alloc (rustc 1.95.0) <vec::IntoIter<T> as Clone>::clone, T = 0x48-byte order, with the capacity check (stand-in type argument) (0x27881a0)",
+   "symbol": "^_RNvXsd_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterINtNtCs[0-9A-Za-z]+_16order_iter_clone5types10AssetOrderjEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB11_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "bytes": 476,
+   "raw_equal": 460,
+   "fields": [
+    {
+     "offset": 47,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    },
+    {
+     "offset": 75,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 100,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_mallocx",
+     "target": "0x63577f0",
+     "slot": "0x64df590"
+    },
+    {
+     "offset": 472,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860203b3010e38410e30420e28420e20420e18420e10410e08410e8001",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "d4ae397bbb41ffcace2bcde6d0420a86ed2e61a116088bbced3fefc4e720a0d2",
+   "body_sha256": "b2e3402468666ebed1e69b9d66997f5b21f3c9c0b2d4c82d016ed157662e5c36",
+   "dependency": "rust-alloc",
+   "source_offset": 0
+  },
+  {
+   "address": "0x5968b60",
+   "end": "0x5968d1a",
+   "label": "alloc (rustc 1.95.0) <vec::IntoIter<T> as Clone>::clone, T = 0x48-byte order, without a capacity check (stand-in type argument) (0x5968b60)",
+   "symbol": "^_RNvXsd_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterINtNtCs[0-9A-Za-z]+_16order_iter_clone5types10AssetOrderjEENtNtCs[0-9A-Za-z]+_4core5clone5Clone5cloneB11_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "bytes": 442,
+   "raw_equal": 433,
+   "fields": [
+    {
+     "offset": 75,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "target": "0x6355830",
+     "slot": "0x64df480"
+    },
+    {
+     "offset": 98,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_mallocx",
+     "target": "0x63577f0",
+     "slot": "0x64df590"
+    },
+    {
+     "offset": 438,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "target": "0x141e264",
+     "slot": "0x64df498"
+    }
+   ],
+   "cfi": "410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020393010e38410e30420e28420e20420e18420e10410e08410e8001",
+   "lsda": "",
+   "augmentation": "zR",
+   "target_body_sha256": "328541f666b11a22ec28f4f96003ec209c03a185221235142e80ba719f213f15",
+   "body_sha256": "66bd26fa86ee100f7885f4bbd5642bfeeada65e7ac598fff84a0d4aab8ce9a54",
+   "dependency": "rust-alloc",
+   "source_offset": 476
+  }
+ ],
+ "referents": [
+  {
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+   "target": "0x141e264",
+   "basis": "equal body"
+  },
+  {
+   "symbol": "_rjem_malloc",
+   "target": "0x6355830",
+   "basis": "not compiled by this harness"
+  },
+  {
+   "symbol": "_rjem_mallocx",
+   "target": "0x63577f0",
+   "basis": "not compiled by this harness"
+  }
+ ]
+}

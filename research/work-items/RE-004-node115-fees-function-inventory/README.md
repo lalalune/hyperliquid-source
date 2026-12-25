@@ -33,14 +33,15 @@ type names, not fees source paths, and would otherwise not be counted.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 420 | 446,576 | 416 (77 raw-equal), 435,432 B |
+| A registered | 420 | 446,576 | 419 (77 raw-equal), 445,256 B |
 | B own-location | 0 | 0 | 0 |
 | M owner-inventory | 0 | 0 | 0 |
-| **Counted** | **420** | **446,576** | **416** |
+| **Counted** | **420** | **446,576** | **419** |
 | library, only fees callers | 1 | 1,429 | not counted |
 
-`total_function_windows` for fees is 420 (77 raw-equal, 339 equal only outside relocations, 4 not compared: 0x3c15ba0,
-0x3c16680, 0x3c193d0, 0x3c1ae50). Run 23 (2026-12-24, main 4db30b8bc9): 0x24a5b60 (227 B, xcopy of
+`total_function_windows` for fees is 420 (77 raw-equal, 342 equal only outside relocations, 1 not compared:
+0x3c1ae50). Run 23b (2026-12-24 23:55Z): 0x3c15ba0, 0x3c16680 and 0x3c193d0 are now compared, matched by
+RE-004-node115-fees-perp-quote-exact, -spot-quote-exact and -register-referrer-exact. Run 23 (2026-12-24, main 4db30b8bc9): 0x24a5b60 (227 B, xcopy of
 node115-info-amount-chain-2edf980) is now component info-api and left set A; accepted (its source window is info-api). Run 22 (2026-12-23 ~14:50Z, main a928db3458): the three B rows 0x2beafb0, 0x54c2af0 and
 0x54c4510 (per-user fee updates, 6,680 B each) are now A rows, registered and compared by 28ac0c6cc2
 (RE-004-fees-update-triplets). +1 A row 0x4daa060 (233 B, FeeTracker code_to_referrer writer), moved abci->fees by 6158f85f70

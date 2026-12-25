@@ -3,7 +3,7 @@
 
 Never executes target code and never fetches missing artifacts. Authenticates
 packet files, enforces frozen not-run/authorization state, and checks pinned
-repository evidence and registry non-overlap when a repo root is available.
+repository evidence and registry overlaps when a repo root is available.
 """
 from __future__ import annotations
 
@@ -218,20 +218,33 @@ def progress_counts(text: str) -> dict:
     }
 
 
-# The gap the packet relies on: no progress row names the FDE or its routes. These stay
-# checked against the live docs/PROGRESS.md; the other counts describe the snapshot.
+# The historical census remains frozen. The only permitted live overlap is
+# the separately reviewed, relocation-qualified writer and its generated row.
+SUCCESSOR = "research/byte-windows/abci-exchange-writer.json"
+SUCCESSOR_WINDOW = "6dcec9321f9905197b5be173786a20e60e8c1a2135953c358cd53b85d21e9ff1"
+SUCCESSOR_EVIDENCE = "6969d0c03cbe5001a97cda4c1c51b5a0549f568d72ade979e345bbb842acc5e5"
+SUCCESSOR_ROW = (
+    "| [Compact ABCI Exchange writer with 59 fields and nested records]"
+    "(../research/work-items/RE-009-node115-abci-exchange-writer/records.json) | "
+    "`0x3c13960..0x3c154c1` | rustc 1.95.0 unplaced compiler section | 6,239/7,009 (89.01%) |"
+)
 LIVE_ZERO_COUNTS = ("re009_rows_0x3c13960", "all_rows_0x3c13960",
                     "re009_rows_exchange_state", "re009_rows_state_export")
 
 
-def verify_progress(repo_root: Path, census: dict, snapshot: bytes | None) -> None:
+def verify_progress(repo_root: Path, census: dict, snapshot: bytes | None,
+                    successor: bool = False) -> None:
     progress = census["progress_census"]
     if snapshot is not None:
         actual = progress_counts(snapshot.decode("utf-8", errors="replace"))
         for key, value in actual.items():
             require(progress.get(key) == value,
                     f"progress census mismatch for {key}: {progress.get(key)} != {value}")
-    live = progress_counts((repo_root / "docs/PROGRESS.md").read_text(encoding="utf-8", errors="replace"))
+    lines = (repo_root / "docs/PROGRESS.md").read_text(encoding="utf-8", errors="replace").splitlines()
+    if successor:
+        require(lines.count(SUCCESSOR_ROW) == 1, "expected one generated Exchange writer row")
+        lines.remove(SUCCESSOR_ROW)
+    live = progress_counts("\n".join(lines))
     for key in LIVE_ZERO_COUNTS:
         require(progress.get(key) == 0 and live[key] == 0,
                 f"docs/PROGRESS.md now has {live[key]} rows for {key}; the boundary gap no longer holds")
@@ -302,13 +315,19 @@ def verify_repo_evidence(repo_root: Path, census: dict) -> dict:
                 f"repo evidence byte size mismatch for {item['path']}")
         live_checked += 1
     require(snapshots == len(SNAPSHOT_EVIDENCE_PATHS), "census must pin both regenerated files as snapshots")
-    verify_progress(repo_root, census, progress_snapshot)
     verify_extent_and_residual_evidence(repo_root)
+    registry = verify_windows(repo_root)
+    verify_progress(repo_root, census, progress_snapshot, bool(registry["verified_successors"]))
+    return {"evidence_files_checked": live_checked, "snapshot_evidence_files": snapshots,
+            "snapshot_evidence_verified": snapshots_verified, **registry}
+
+
+def verify_windows(repo_root: Path) -> dict:
     registry_files = [repo_root / "research/byte-windows.json"]
     shard_dir = repo_root / "research/byte-windows"
     if shard_dir.is_dir():
         registry_files.extend(sorted(shard_dir.glob("*.json")))
-    overlaps = 0
+    overlaps = successors = 0
     for path in registry_files:
         require(path.is_file(), f"registered byte-window file missing: {path}")
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -316,10 +335,17 @@ def verify_repo_evidence(repo_root: Path, census: dict) -> dict:
         for window in windows:
             if window.get("start", -1) < FDE_END and FDE_START < window.get("end", -1):
                 overlaps += 1
-    require(overlaps == 0, f"overlap detected: {overlaps} registered byte windows overlap 0x3c13960..0x3c154c1")
-    return {"evidence_files_checked": live_checked, "snapshot_evidence_files": snapshots,
-            "snapshot_evidence_verified": snapshots_verified,
-            "byte_window_files_checked": len(registry_files), "registry_overlaps": overlaps}
+                canonical = json.dumps(window, sort_keys=True, separators=(",", ":")).encode()
+                if path == repo_root / SUCCESSOR and hashlib.sha256(canonical).hexdigest() == SUCCESSOR_WINDOW:
+                    source = window["source"]
+                    require(sha256_file(repo_root / source["path"]) == source["body_sha256"]
+                            and sha256_file(repo_root / window["evidence"]) == SUCCESSOR_EVIDENCE,
+                            "Exchange writer evidence digest mismatch")
+                    successors += 1
+    require(overlaps == successors <= 1,
+            f"overlap detected: {overlaps} registered byte windows overlap 0x3c13960..0x3c154c1")
+    return {"byte_window_files_checked": len(registry_files), "registry_overlaps": overlaps,
+            "verified_successors": successors}
 
 
 def verify_packet(packet_dir: Path, repo_root: Path | None = None) -> dict:

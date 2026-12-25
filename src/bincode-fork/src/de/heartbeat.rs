@@ -6,9 +6,9 @@ use super::{decode_option, BTreeSet, Decode, DecodeError, DecoderImpl, Reader};
 mod rows;
 pub use rows::{Row, Validator, ValidatorMap};
 
-const SNAPSHOT: &str = "core::option::Option<node::consensus::heartbeat::HeartbeatSnapshot>";
-const STAKES: &str = "core::option::Option<node::consensus::validator_stakes::ValidatorStakes>";
-const SET: &str = "core::option::Option<alloc::collections::btree::set::BTreeSet<node::consensus::validator::Validator>>";
+pub(crate) const SNAPSHOT: &str = "core::option::Option<node::consensus::heartbeat::HeartbeatSnapshot>";
+pub(crate) const STAKES: &str = "core::option::Option<node::consensus::validator_stakes::ValidatorStakes>";
+pub(crate) const SET: &str = "core::option::Option<alloc::collections::btree::set::BTreeSet<node::consensus::validator::Validator>>";
 
 const _: () = assert!(size_of::<Row>() == 32);
 

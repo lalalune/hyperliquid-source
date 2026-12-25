@@ -295,17 +295,23 @@ class Registry:
 
     def add_library(self, owner, name, library):
         """AddLibrary 0x61f8dc0: return early when name is empty
-        (0x61f8dd2..0x61f8de9) before locking +0x98; otherwise lock +0x98
-        and append name + library."""
+        (0x61f8dd2..0x61f8de9) before locking +0x98; otherwise append
+        the name, then lock +0x98 and append only the library."""
         _exact_str(owner, "lock owner")
         _exact_str(name, "library name")
         _exact_str(library, "library")
         # 0x61f8dd2: mov 0x8(%rsi),%rbx; test %rbx,%rbx; je 0x61f90c8
         if not name:
             return
+        # The +0x18 names push completes before the lock: in place at
+        # 0x61f8e44 (addq $0x20,0x20(%rbp)) or via the grow call at
+        # 0x61f904a; pthread_mutex_lock is only called at 0x61f8f09.
+        self.names.append(name)
+        self.mem.ops.append(("names-append", self.addr, name))
         self.library_mutex.lock(owner)
         try:
-            self._locked_libraries_append(owner, name, library)
+            self._locked_libraries_append(owner, name, library,
+                                          record_name=False)
         finally:
             self.library_mutex.unlock(owner)
 

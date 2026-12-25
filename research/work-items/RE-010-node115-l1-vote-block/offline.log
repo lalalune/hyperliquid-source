@@ -1,0 +1,49 @@
+$ python3 -B research/work-items/RE-010-node115-l1-vote-block/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+exact FDEs: 0x3cea030:413 0x4550620:2239 0x3877970:993 0x35b90c0:946 0x422dbb0:1039
+0x2c54f1c: the registration gets the state + 0x90
+0x3c48e2f: it looks the reserved name up at its +0x2a8, the state + 0x338
+0x3c49000: and removes the name there
+0x2913950: vote C writes the state + 0x338
+grace 0x459ac0: 86400.0 s; weight of arm 21: 1
+prune.tsv: 176 rows match
+guard.tsv: 60 rows match
+mutants.tsv: 88 rows match
+inverted jumps: 83 change rows, 0 change none, 5 not reached
+
+$ (cd src/action-dispatch && cargo +1.95.0 test --offline -j 4)
+69 test binaries, 0 failed
+     Running tests/l1_vote_prune_115.rs
+
+running 2 tests
+test prune_matches_the_interpreted_retain ... ok
+test controls_are_detected ... ok
+
+
+$ (cd src/hl-node && cargo +1.95.0 test --offline -j 4 --lib)
+test engine::deployment_tests::l1_votes::a_block_is_refused_where_the_change_is_not_known ... ok
+test engine::deployment_tests::l1_votes::a_refused_change_is_the_reply_to_the_deciding_vote ... ok
+test engine::deployment_tests::l1_votes::old_votes_leave_in_the_first_block_of_an_hour ... ok
+test engine::deployment_tests::l1_votes::the_third_validator_halts_a_market_and_disables_a_dex ... ok
+test engine::deployment_tests::l1_votes::votes_restrict_a_user_and_keep_a_token_name ... ok
+test l1_votes::tests::a_vote_key_has_one_encoding ... ok
+test l1_votes::tests::every_vote_but_an_outcome_vote_decodes ... ok
+test l1_votes::tests::the_prune_guard_matches_the_interpreted_begin_block ... ok
+test result: ok. 428 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.79s
+
+$ (cd src/hl-node && cargo +1.95.0 test --offline -j 4 --test block_actions --test action_json)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.72s
+
+$ make verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+make: *** [Makefile:17: verify] Error 1
+artifacts: Git LFS pointer, not the artifact: artifacts/visor/captured/hl-visor; run git lfs pull
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:37: catalogue-check] Error 1

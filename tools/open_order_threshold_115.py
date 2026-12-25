@@ -321,7 +321,7 @@ def decode_one(code, i, va):
         return done('movsxd', (gpr(reg | rr << 3, width), rm))
     if b in (0x69, 0x6b):
         reg, rm = modrm(width)
-        v = imm(4 if b == 0x69 else 1)
+        v = imm((2 if width == 16 else 4) if b == 0x69 else 1)
         return done('imul', (gpr(reg | rr << 3, width), rm, v))
     if 0x70 <= b <= 0x7f:
         rel = imm(1)[1]
@@ -397,7 +397,7 @@ def decode_one(code, i, va):
     if b == 0xf7:
         reg, rm = modrm(width)
         if reg == 0:
-            return done('test', (rm, imm(4)))
+            return done('test', (rm, imm(2 if width == 16 else 4)))
         if reg not in (2, 3, 4, 5):
             raise EvidenceError(f'{va:#x}: unlisted f7 /{reg}')
         return done({2: 'not', 3: 'neg', 4: 'mul', 5: 'imul1'}[reg], (rm,))
@@ -879,13 +879,27 @@ class Machine:
                 self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op in ('shl', 'shr', 'sar'):
-                n = ops[1][1] & 63
+                n = ops[1][1] & (63 if ins.width == 64 else 31)
                 a = self.rd(ops[0])
                 if op == 'sar':
                     res = (signed(a, ins.width) >> n) & ((1 << ins.width) - 1)
                 else:
                     res = (a << n if op == 'shl' else a >> n) & ((1 << ins.width) - 1)
-                self.nz(res, ins.width)
+                if n:
+                    if op == 'shl':
+                        self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
+                    elif op == 'shr':
+                        self.cf = bool(a >> (n - 1) & 1) if n <= ins.width else False
+                    else:
+                        self.cf = bool(a >> (n - 1) & 1) if n < ins.width else bool(a >> (ins.width - 1) & 1)
+                    if n == 1:
+                        if op == 'shl':
+                            self.of = bool(res >> (ins.width - 1) & 1) != self.cf
+                        elif op == 'shr':
+                            self.of = bool(a >> (ins.width - 1) & 1)
+                        else:
+                            self.of = False
+                    self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'call':
                 self.call(ins)

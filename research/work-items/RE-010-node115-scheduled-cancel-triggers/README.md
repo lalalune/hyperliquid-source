@@ -55,8 +55,9 @@ Three faults in the Rust source each fail the test (`offline.log`).
 ## Limits
 
 - One perpetual market and no spot market. The spot sweep `0x23e3680` ran on no book.
-- Linked orders were not run. `hl-node` still refuses a block in which a user with linked resting orders or
-  spot orders comes due, so #18472 stays open for the spot part.
+- Linked orders were not run here.
+  [`RE-010-i3919-scheduled-cancel-spot-linked`](../RE-010-i3919-scheduled-cancel-spot-linked/README.md) runs them
+  together with spot orders.
 - `hl-node` cannot place trigger orders in a block yet. They come from a stored state.
 - The contents of the events are not compared, only their number. No gate changes.
 

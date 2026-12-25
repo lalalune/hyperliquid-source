@@ -1,0 +1,17 @@
+calibration shlex::QuoteError equal=True
+calibration rustc_hex::FromHexError equal=True
+calibration getrandom::error::Error equal=True
+http::method::InvalidMethod metadata=635df6f9d13670e4 typeid=b7f6499b1f3520090d9c851d1c271073 type_id_functions=1 first=0x2e4fc10 equal=True
+http::status::InvalidStatusCode metadata=635df6f9d13670e4 typeid=ab5c275cb390245b1c626aada8162a44 type_id_functions=1 first=0x2e4fc60 equal=True
+http::header::name::InvalidHeaderName metadata=635df6f9d13670e4 typeid=76a96a8570351c2a113bc2c92bdc4063 type_id_functions=1 first=0x2e4fc50 equal=True
+http::header::value::InvalidHeaderValue metadata=635df6f9d13670e4 typeid=afdae76f1a5051d6d7df053dbcce30f6 type_id_functions=1 first=0x2e4fc40 equal=True
+http::header::map::MaxSizeReached metadata=635df6f9d13670e4 typeid=817bbae41ded345b7ec51a17e6a4b962 type_id_functions=1 first=0x2e4fc30 equal=True
+http::uri::InvalidUri metadata=635df6f9d13670e4 typeid=c790506b6e5b4b12f9a0a142510000c4 type_id_functions=1 first=0x2e4fc00 equal=True
+http::uri::InvalidUriParts metadata=635df6f9d13670e4 typeid=a98070720e93356889478f3578d26691 type_id_functions=1 first=0x2e4fc20 equal=True
+http::error::Error metadata=635df6f9d13670e4 typeid=7449f49e72812dd51f5c35e12b2825b7 type_id_functions=2 first=0x16cff20 equal=True
+tokio::runtime::task::error::JoinError metadata=5ee94ad16a6ba172 typeid=c7ff6decdfe2cc78d15d3b43ab008231 type_id_functions=1 first=0x2e85720 equal=True
+tokio::time::error::Elapsed metadata=5ee94ad16a6ba172 typeid=92bbc225838699a014f1fc8f88b4b2d9 type_id_functions=1 first=0x14c5930 equal=True
+tracing_core::callsite::DefaultCallsite metadata=af32733853156f17 typeid=ebf4b2e9725e7cdd7fbf57da0630677f type_id_functions=38 first=0x1454c20 equal=True
+version control: 40 units changed one at a time, wrong outcomes=0, units without a constant=0
+partial rows: 12 rows, 10 with a pair that a type_id function returns, record equal=True
+PASS

@@ -330,6 +330,7 @@ fn kind_tag(kind: OutboundMessageKind, labels: &BTreeMap<[u8; 32], String>) -> S
         OutboundMessageKind::LocalTimeout => "2".to_string(),
         OutboundMessageKind::LastTimeoutCertificate => "3".to_string(),
         OutboundMessageKind::CommittedBlock(hash) => format!("0={}", labels[&hash]),
+        OutboundMessageKind::BlockRequest { .. } => unreachable!("only the event handler asks"),
     }
 }
 
@@ -374,7 +375,8 @@ fn commit_effects(
     match &report.outcome {
         CommitOutcome::ZeroHighestQc
         | CommitOutcome::GenesisParent
-        | CommitOutcome::NotConsecutive => {}
+        | CommitOutcome::NotConsecutive
+        | CommitOutcome::SkipsCommittedRound => {}
         CommitOutcome::MissingCertifiedBlock(hash) | CommitOutcome::MissingParent(hash) => {
             out.push(format!("request:0:{}", labels[hash]));
         }

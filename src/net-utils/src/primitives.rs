@@ -75,11 +75,11 @@ impl<T> BoundedChannel<T> {
             return Err((ChannelError::Closed, item));
         }
         if st.queue.len() >= st.capacity {
-            st.dropped_full += 1;
+            st.dropped_full = st.dropped_full.saturating_add(1);
             return Err((ChannelError::Full, item));
         }
         st.queue.push_back(item);
-        st.sent += 1;
+        st.sent = st.sent.saturating_add(1);
         cvar.notify_one();
         Ok(())
     }
@@ -88,7 +88,7 @@ impl<T> BoundedChannel<T> {
         let (lock, _) = &*self.state;
         let mut st = lock.lock().unwrap();
         if let Some(item) = st.queue.pop_front() {
-            st.received += 1;
+            st.received = st.received.saturating_add(1);
             return Ok(item);
         }
         if st.closed {
@@ -106,7 +106,7 @@ impl<T> BoundedChannel<T> {
             let deadline = Instant::now().checked_add(timeout);
         loop {
             if let Some(item) = st.queue.pop_front() {
-                st.received += 1;
+                st.received = st.received.saturating_add(1);
                 return Ok(item);
             }
             if st.closed {
@@ -359,6 +359,23 @@ mod tests {
         assert_eq!(channel.try_send(2), Err((ChannelError::Full, 2)));
         assert_eq!(channel.try_recv(), Ok(1));
         assert_eq!(channel.try_recv(), Err(ChannelError::Empty));
+    }
+
+    #[test]
+    fn channel_counters_saturate_instead_of_panicking_on_overflow() {
+        let channel = BoundedChannel::new("saturate", 1);
+        {
+            let mut st = channel.state.0.lock().unwrap();
+            st.sent = u64::MAX;
+            st.received = u64::MAX;
+            st.dropped_full = u64::MAX;
+        }
+        assert_eq!(channel.try_send(1), Ok(()));
+        assert_eq!(channel.try_send(2), Err((ChannelError::Full, 2)));
+        assert_eq!(channel.try_recv(), Ok(1));
+        assert_eq!(channel.try_send(3), Ok(()));
+        assert_eq!(channel.recv_timeout(Duration::ZERO), Ok(3));
+        assert_eq!(channel.stats(), (u64::MAX, u64::MAX, u64::MAX));
     }
 
     #[test]

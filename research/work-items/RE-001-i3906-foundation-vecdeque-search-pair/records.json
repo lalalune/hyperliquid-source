@@ -1,0 +1,77 @@
+{
+  "packet_id": "RE-001-i3906-foundation-vecdeque-search-pair",
+  "issue": "#3906",
+  "component": "foundation",
+  "target_release": "hl-node-115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (opt-level=3, lto=thin, codegen-units=16, overflow-checks=true, #![forbid(unsafe_code)], 0 external crates)",
+  "summary": {
+    "window_count": 2,
+    "unique_compiled_body_bytes": 684,
+    "total_bytes": 1368,
+    "raw_equal_bytes": 1368,
+    "raw_equal_windows": 2,
+    "non_reloc_diff_bytes": 0,
+    "relocation_count": 0,
+    "bodies_bin_sha256": "cdf72cf2767a1fbb8e8983e2e0dcd4cad86eb25d20e8dc6c58a0099da46c8f81"
+  },
+  "negative_controls": {
+    "source_ctl_wrong_order": {
+      "status": "detected",
+      "compiled_length": 708,
+      "target_length": 684,
+      "length_diff": true,
+      "byte_diffs": 584
+    },
+    "single_byte_bitflip": {
+      "status": "detected"
+    },
+    "truncation": {
+      "status": "detected"
+    },
+    "va_plus_1_shift": {
+      "status": "detected"
+    },
+    "wrong_target_va": {
+      "status": "detected"
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fp-foundation-vecdeque-search-24c8c30",
+      "label": "VecDeque<Elem32>::binary_search_by descending DerivedOptSide key (copy 1)",
+      "component": "foundation",
+      "start": 38571056,
+      "end": 38571740,
+      "target_start": "0x24c8c30",
+      "target_end": "0x24c8edc",
+      "length": 684,
+      "source_offset": 0,
+      "source_body_sha256": "cdf72cf2767a1fbb8e8983e2e0dcd4cad86eb25d20e8dc6c58a0099da46c8f81",
+      "target_body_sha256": "cdf72cf2767a1fbb8e8983e2e0dcd4cad86eb25d20e8dc6c58a0099da46c8f81",
+      "raw_equal_bytes": 684,
+      "non_reloc_diff_bytes": 0,
+      "relocation_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-foundation-vecdeque-search-57f57e0",
+      "label": "VecDeque<Elem32>::binary_search_by descending DerivedOptSide key (copy 2)",
+      "component": "foundation",
+      "start": 92231648,
+      "end": 92232332,
+      "target_start": "0x57f57e0",
+      "target_end": "0x57f5a8c",
+      "length": 684,
+      "source_offset": 0,
+      "source_body_sha256": "cdf72cf2767a1fbb8e8983e2e0dcd4cad86eb25d20e8dc6c58a0099da46c8f81",
+      "target_body_sha256": "cdf72cf2767a1fbb8e8983e2e0dcd4cad86eb25d20e8dc6c58a0099da46c8f81",
+      "raw_equal_bytes": 684,
+      "non_reloc_diff_bytes": 0,
+      "relocation_count": 0,
+      "is_raw_equal": true,
+      "relocations": []
+    }
+  ]
+}

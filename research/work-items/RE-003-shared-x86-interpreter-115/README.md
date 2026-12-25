@@ -57,4 +57,8 @@ The original 53 tests and ten added refusal/preservation tests pass. An independ
 
 [review-guards.json](review-guards.json) binds these checks to the reviewed module and test hashes and links the primary ISA references. These guards cover identified unsupported behavior; they do not turn the bounded five-workload comparison into a hardware ISA proof or a whole-node result. Future workloads still need their own instruction and helper-contract validation.
 
+## Update 2026-12-24: modeled rotates and narrow multiply/divide
+
+The module now supplies CF for every nonzero rotate and OF for a count of one, and executes one-operand `mul`/`div` at 8, 16 and 32 bits. This replaces the two matching refusals above; OF after a rotate count above one, `shld`/`shrd` flags and `imul` below 64 bits are still refused. The new expected values in the test file were read back from an x86-64 CPU. A full rerun of the comparison keeps the 11,642 case digests, the five-tool equivalence table and the control results (58 detected, one equivalent) byte for byte. The survey tables differ only because the decoder had grown on main since they were made, so they stay tied to their original baseline.
+
 Next question: add the segment-prefix accesses that stop 782 of the sampled functions, then rebind one further family (the twap or bole tools) to `x86_115` and re-run this comparison with the larger set.

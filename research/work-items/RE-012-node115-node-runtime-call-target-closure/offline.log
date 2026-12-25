@@ -1,27 +1,24 @@
 $ git rev-parse HEAD
-a70b19ba3841add13e0acf55ae72b709fafb8cb0
+ad09483ebf257d462224e00d1cf76c1eee5067f3
 $ python3 research/work-items/RE-012-node115-node-runtime-call-target-closure/calltargets.py
-{"counted_functions": 890, "distinct_targets": 2360, "by_class": {"counted": {"targets": 431, "bytes": 470987}, "registered": {"targets": 1861, "bytes": 826446}, "unregistered": {"targets": 68, "bytes": 126352}}, "unregistered_by_inventory_set": {"library": {"targets": 3, "bytes": 3080}, "not listed": {"targets": 48, "bytes": 64377}, "open": {"targets": 17, "bytes": 58895}}, "unregistered_called_from_a_compared_window": {"targets": 17, "bytes": 18782}}
+{"counted_functions": 866, "distinct_targets": 2343, "by_class": {"counted": {"targets": 406, "bytes": 463463}, "registered": {"targets": 1891, "bytes": 852526}, "unregistered": {"targets": 46, "bytes": 104045}}, "unregistered_by_inventory_set": {"not listed": {"targets": 40, "bytes": 57625}, "open": {"targets": 6, "bytes": 46420}}, "unregistered_called_from_a_compared_window": {"targets": 14, "bytes": 16330}}
 $ python3 research/work-items/RE-012-node115-node-runtime-call-target-closure/verify.py
-functions decoded 890, call/jump/lea sites 8317, targets 2360, disagreements 0, class drift since written 0
+functions decoded 866, call/jump/lea sites 8192, targets 2343, disagreements 0, class drift since written 0
 control drop caller of 0x14994f0: detected
 control move 0x141c980 by 1: detected
 $ python3 -c "import csv; r=[x for x in csv.DictReader(open('research/work-items/RE-012-node115-node-runtime-call-target-closure/targets.tsv'),delimiter='\t') if x['class']=='unregistered' and int(x['compared_callers'])>0]; r.sort(key=lambda x:-int(x['size'])); print(len(r), sum(int(x['size']) for x in r)); [print(x['target_va'],x['size'],x['how'],x['inventory_set'] or '-',x['owners_owner'] or '-',x['owners_class'] or '-',x['counted_callers']) for x in r[:30]]"
-17 18782
+14 16330
 0x4dfe6d0 4777 call - component:consensus proved 1
 0x2c85400 1504 call - - unknown 2
-0x595a6b0 1397 call library crate:chrono lead 2
 0x2aa59f0 1206 call,jmp - - unknown 3
 0x2aa7750 1206 call,jmp - - unknown 3
 0x2aa1640 1113 call,jmp - - unknown 2
 0x2aa3920 1113 call,jmp - - unknown 2
 0x2aa1170 1042 call - - unknown 2
 0x2c8d400 1042 call - - unknown 2
-0x52e56d0 892 call library crate:rmp_serde lead 1
 0x230bc90 775 call - - unknown 1
+0x531bff0 616 call - - unknown 1
 0x5a3ae50 596 call,jmp - - unknown 2
 0x5a5ae00 531 call,jmp - - unknown 3
-0x2ca4090 493 call,jmp - - unknown 3
-0x5a59630 451 jmp - - unknown 1
-0x4d9a8d0 328 call open sysroot:core lead 1
+0x2ca4090 493 call - - unknown 2
 0x2aa1c40 316 call,jmp - - unknown 5

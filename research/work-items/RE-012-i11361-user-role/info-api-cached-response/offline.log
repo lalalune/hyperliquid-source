@@ -1,0 +1,182 @@
+RE-012 #3921 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+python3 -B research/work-items/RE-012-i11361-user-role/info-api-cached-response/replay.py
+rustc 1.95.0 (59807616e 2026-04-14)
+research/work-items/RE-015-i3921-info-reply-bytes-115/verify.py acd707ad6e2c179b0a096050027a96a336fa2e7a6e474afcc082b157a9d8df3b
+src/info-api/src/cached_role.rs e2a392cf73a001df4e5cffdb9b2382fa691616c40fecbfcd2f9e82ce3198aa83
+src/info-api/Cargo.lock 73f1a76806fe08f045fc0e8159ad157420b582410ead18823cd5e626b25491e5
+fresh selector replay a3bcde82e1a3853d27fabedd3a6b2e1a026799f47068a3f1aafba2ed4d641cd7
+FDE 0x2969e50 0x296a38d 7fc945dd58707d66c88b4f301d77949b7b959ae8fefcfec6bc2ec7ee2aa3d838
+0x2969f1a 80bc24fc00000005 cmp byte ptr [rsp + 0xfc], 5
+0x2969f22 0f85c2010000 jne 0x296a0ea
+0x296a0c1 488b44246d mov rax, qword ptr [rsp + 0x6d]
+0x296a0c6 4989460d mov qword ptr [r14 + 0xd], rax
+0x296a0ca 0f28442460 movaps xmm0, xmmword ptr [rsp + 0x60]
+0x296a0cf 410f1106 movups xmmword ptr [r14], xmm0
+0x296a0d3 b001 mov al, 1
+0x296a0d5 88436c mov byte ptr [rbx + 0x6c], al
+0x296a0d8 4881c418010000 add rsp, 0x118
+0x296a0df 5b pop rbx
+0x296a0e0 415c pop r12
+0x296a0e2 415d pop r13
+0x296a0e4 415e pop r14
+0x296a0e6 415f pop r15
+0x296a0e8 5d pop rbp
+0x296a0e9 c3 ret
+0x296a0ea 488d8424fc000000 lea rax, [rsp + 0xfc]
+0x296a0f2 488b480d mov rcx, qword ptr [rax + 0xd]
+0x296a0f6 48894c246d mov qword ptr [rsp + 0x6d], rcx
+0x296a0fb 0f1000 movups xmm0, xmmword ptr [rax]
+0x296a0fe 0f29442460 movaps xmmword ptr [rsp + 0x60], xmm0
+0x296a103 8b8424f0000000 mov eax, dword ptr [rsp + 0xf0]
+0x296a10a 8944245c mov dword ptr [rsp + 0x5c], eax
+0x296a146 ba78000000 mov edx, 0x78
+0x296a14b 4c89e7 mov rdi, r12
+0x296a14e 31c9 xor ecx, ecx
+0x296a21b 488d4b60 lea rcx, [rbx + 0x60]
+0x296a21f 8b09 mov ecx, dword ptr [rcx]
+0x296a221 41390c24 cmp dword ptr [r12], ecx
+0x296a225 400f9fc6 setg sil
+0x296a229 7520 jne 0x296a24b
+0x296a22b 8b12 mov edx, dword ptr [rdx]
+0x296a22d 3b5364 cmp edx, dword ptr [rbx + 0x64]
+0x296a230 400f97c6 seta sil
+0x296a234 7515 jne 0x296a24b
+0x296a236 48837c24483d cmp qword ptr [rsp + 0x48], 0x3d
+0x296a23c 721e jb 0x296a25c
+0x296a23e 8b5368 mov edx, dword ptr [rbx + 0x68]
+0x296a241 3910 cmp dword ptr [rax], edx
+0x296a243 0f8778feffff ja 0x296a0c1
+0x296a249 eb11 jmp 0x296a25c
+0x296a24b 48837c24483d cmp qword ptr [rsp + 0x48], 0x3d
+0x296a251 7209 jb 0x296a25c
+0x296a253 4084f6 test sil, sil
+0x296a256 0f8565feffff jne 0x296a0c1
+FDE 0x29738e0 0x2977559 32b39d0c78b33e1a45c828cf3d8f8eda7a6ac8d17972f8bdbda0da6f6807b505
+0x297578e e95f040000 jmp 0x2975bf2
+0x2975bf2 410fb6c7 movzx eax, r15b
+0x2975bf6 4c09e0 or rax, r12
+0x2975bf9 660f6ff8 movdqa xmm7, xmm0
+0x2975bfd 660f6fc1 movdqa xmm0, xmm1
+0x2975c01 660f6fca movdqa xmm1, xmm2
+0x2975c05 0f28d3 movaps xmm2, xmm3
+0x2975c08 660f6fde movdqa xmm3, xmm6
+0x2975c0c 4d892e mov qword ptr [r14], r13
+0x2975c0f 49894608 mov qword ptr [r14 + 8], rax
+0x2975c13 66410f7f7e10 movdqa xmmword ptr [r14 + 0x10], xmm7
+0x29765a6 e8a538ffff call 0x2969e50
+0x29765ab 807c247005 cmp byte ptr [rsp + 0x70], 5
+0x29765b0 750e jne 0x29765c0
+0x29765b2 49c7063a000000 mov qword ptr [r14], 0x3a
+0x29765b9 b020 mov al, 0x20
+0x29765bb e998f6ffff jmp 0x2975c58
+0x29765c0 4c8b7c2470 mov r15, qword ptr [rsp + 0x70]
+0x29765c5 660f6f442470 movdqa xmm0, xmmword ptr [rsp + 0x70]
+0x29765cb 660f7f0424 movdqa xmmword ptr [rsp], xmm0
+0x29765d0 8bac2480000000 mov ebp, dword ptr [rsp + 0x80]
+0x29765d7 448bac2484000000 mov r13d, dword ptr [rsp + 0x84]
+0x29765df 4c89e7 mov rdi, r12
+0x29765e2 e899350700 call 0x29e9b80
+0x29765e7 49c1e520 shl r13, 0x20
+0x29765eb 4909ed or r13, rbp
+0x29765ee 660f700c24ee pshufd xmm1, xmmword ptr [rsp], 0xee
+0x29765f4 4d89fc mov r12, r15
+0x29765f7 4981e400ffffff and r12, 0xffffffffffffff00
+0x29765fe 48b8ffffffffff000000 movabs rax, 0xffffffffff
+0x2976608 4c21e8 and rax, r13
+0x297660b 66480f6ec0 movq xmm0, rax
+0x2976610 660f6cc8 punpcklqdq xmm1, xmm0
+0x2976614 660f6fc1 movdqa xmm0, xmm1
+0x2976618 41bd21000000 mov r13d, 0x21
+0x297661e e96bf1ffff jmp 0x297578e
+FDE 0x2f00c30 0x2f018b9 12ff896519c1c5be5f942afe26894f27357083b967747dc403204fe4283ffdc4
+0x2f00c30 4157 push r15
+0x2f00c32 4156 push r14
+0x2f00c34 53 push rbx
+0x2f00c35 4881ec20010000 sub rsp, 0x120
+0x2f00c3c 4989f6 mov r14, rsi
+0x2f00c3f 488b06 mov rax, qword ptr [rsi]
+0x2f00c42 4883e802 sub rax, 2
+0x2f00c46 b915000000 mov ecx, 0x15
+0x2f00c4b 480f43c8 cmovae rcx, rax
+0x2f00c4f 4889fb mov rbx, rdi
+0x2f00c52 488d053f1974fd lea rax, [rip - 0x28be6c1]
+0x2f00c59 48630c88 movsxd rcx, dword ptr [rax + rcx*4]
+0x2f00c5d 4801c1 add rcx, rax
+0x2f010fa 498b4615 mov rax, qword ptr [r14 + 0x15]
+0x2f010fe 488944240d mov qword ptr [rsp + 0xd], rax
+0x2f01103 410f104608 movups xmm0, xmmword ptr [r14 + 8]
+0x2f01108 0f290424 movaps xmmword ptr [rsp], xmm0
+0x2f0110c 4889e6 mov rsi, rsp
+0x2f0110f 4889df mov rdi, rbx
+0x2f01112 e8d9ccffff call 0x2efddf0
+0x2f01117 e979040000 jmp 0x2f01595
+0x2f0111c 4983c608 add r14, 8
+0x2f01120 4889df mov rdi, rbx
+FDE 0x2efddf0 0x2efe19b 64981707b5f8a99a9f8f840f80b1252e8d3ea1214a7d7e2deed6cebd2e14bae0
+0x2efde3e 4889df mov rdi, rbx
+0x2efde41 e86a49feff call 0x2ee27b0
+FDE 0x2ee27b0 0x2ee2b1f 66c3de0bc600a25262b83f77e5d87f39c90f59252001919f2ab4cf8c5649b64e
+0x2ee27b0 4157 push r15
+0x2ee27b2 4156 push r14
+0x2ee27b4 53 push rbx
+0x2ee27b5 4883ec30 sub rsp, 0x30
+0x2ee27b9 0fb607 movzx eax, byte ptr [rdi]
+0x2ee27bc 488d0d49fb75fd lea rcx, [rip - 0x28a04b7]
+0x2ee27c3 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x2ee27c7 4801c8 add rax, rcx
+0x2ee27ca ffe0 jmp rax
+0x2ee2881 e8cab0fdff call 0x2ebd950
+0x2ee290b e83000feff call 0x2ec2940
+reply table 0x642598 31 62eb8b02 0x2f010fa
+0 ready 0 200 {"role":"missing"}
+0 119 0 200 {"role":"missing"}
+0 120 0 200 {"role":"missing"}
+1 ready 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+1 119 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+1 120 0 200 {"role":"missing"}
+2 ready 3 200 {"role":"vault"}
+2 119 3 200 {"role":"vault"}
+2 120 0 200 {"role":"missing"}
+3 ready 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+3 119 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+3 120 0 200 {"role":"missing"}
+4 ready 4 200 {"role":"subAccount","data":{"master":"0x636465666768696a6b6c6d6e6f70717273747576"}}
+4 119 4 200 {"role":"subAccount","data":{"master":"0x636465666768696a6b6c6d6e6f70717273747576"}}
+4 120 0 200 {"role":"missing"}
+5 ready 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+5 119 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+5 120 0 200 {"role":"missing"}
+6 ready 3 200 {"role":"vault"}
+6 119 3 200 {"role":"vault"}
+6 120 0 200 {"role":"missing"}
+7 ready 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+7 119 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+7 120 0 200 {"role":"missing"}
+8 ready 1 200 {"role":"user"}
+8 119 1 200 {"role":"user"}
+8 120 0 200 {"role":"missing"}
+9 ready 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+9 119 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+9 120 0 200 {"role":"missing"}
+10 ready 3 200 {"role":"vault"}
+10 119 3 200 {"role":"vault"}
+10 120 0 200 {"role":"missing"}
+11 ready 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+11 119 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+11 120 0 200 {"role":"missing"}
+12 ready 4 200 {"role":"subAccount","data":{"master":"0x636465666768696a6b6c6d6e6f70717273747576"}}
+12 119 4 200 {"role":"subAccount","data":{"master":"0x636465666768696a6b6c6d6e6f70717273747576"}}
+12 120 0 200 {"role":"missing"}
+13 ready 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+13 119 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+13 120 0 200 {"role":"missing"}
+14 ready 3 200 {"role":"vault"}
+14 119 3 200 {"role":"vault"}
+14 120 0 200 {"role":"missing"}
+15 ready 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+15 119 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"}}
+15 120 0 200 {"role":"missing"}
+detected 0x2ee2b90 2 200 {"role":"agent","data":{"user":"0xf0efeeedecebeae9e8e7e6e5e4e3e2e1e0dfdedd"|}
+detected 0x2ee2c70 4 200 {"role":"subAccount","data":{"master":"0x636465666768696a6b6c6d6e6f70717273747576"|}
+debug 48 exact status and body matches, tag 5 miss and two invalid tags checked
+release 48 exact status and body matches, tag 5 miss and two invalid tags checked

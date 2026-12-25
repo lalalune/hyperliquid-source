@@ -1,0 +1,55 @@
+RE-011 #3922 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+offline locked dependencies ce0216d292863f600bcdc2037234269140e5fd797f1dfe2f323263838c15a455 "optional_eip3607", "optional_block_gas_limit", "optional_no_base_fee"
+rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes TxEnv cgu=16 thin LTO, Environment cgu=1 rlib, authorization cgu=1+5 thin LTO
+two independent probe builds agree
+new 0x2a00be0 probe::tx_clone
+bytes 1207 raw 1163 outside 1163 frame padding LSDA sites 7
+unplaced 6207473776f84beb4ee021037325e70494275661a113faf40cfebb80695a4c0e target 9b0b66b54dafe4ae642e82782735ef4010d2c925634b643a143177ac9ab34f74
+ + 0xe0 4 <alloc::vec::Vec<T,A> as core::clone::Clone>::clone 0x23229b0 0x23229b0
+ + 0x15f 9 _rjem_malloc 0x64df480 0x6355830
+ + 0x17c 9 memcpy 0x64df508 memcpy
+ + 0x1da 9 _rjem_malloc 0x64df480 0x6355830
+ + 0x1f4 9 memcpy 0x64df508 memcpy
+ + 0x43e 9 alloc::raw_vec::handle_error 0x64df498 0x141e264
+ + 0x44e 9 alloc::raw_vec::handle_error 0x64df498 0x141e264
+ + 0x46b 9 _rjem_sdallocx 0x64df4a0 0x635de30
+ + 0x47d 4 core::ptr::drop_in_place<alloy_eip2930::AccessList> 0x29ed080 0x29ed080
+ + 0x4ad 4 _Unwind_Resume 0x63f0a50 0x63f0a50
+ + 0x4b3 9 core::panicking::panic_in_cleanup 0x64df4c0 0x1680cab
+new 0x2a18f20 clone::env_clone
+bytes 433 raw 429 outside 429 frame equal LSDA sites 0
+unplaced 5d7bed8ab1d9e264822126f9dc08566763ec13291c3a8bc2a34f139cba28d1a6 target e5aba0a2f0106dfa4e57e7d9d5ad1d9fc92060d627f5ff8f7fd7d497429924c4
+ + 0x188 9 memcpy 0x64df508 memcpy
+prior 0x22b1f80 <alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_iter
+bytes 416 raw 392 outside 392 frame padding LSDA sites 2
+unplaced b6cef85ada34d415a96d627e112207d89254f6d332299c29f7d0ef9c872709e6 target fcdca79e083b1f33a04bb538e0d80b32d72a1728e9c976d3e1839c1fb5e1e8df
+ + 0x4a 9 alloc::raw_vec::handle_error 0x64df498 0x141e264
+ + 0x60 9 _rjem_malloc 0x64df480 0x6355830
+ + 0xc0 9 memcpy 0x64df508 memcpy
+ + 0x129 9 _rjem_sdallocx 0x64df4a0 0x635de30
+ + 0x194 9 _rjem_sdallocx 0x64df4a0 0x635de30
+ + 0x19c 4 _Unwind_Resume 0x63f0a50 0x63f0a50
+prior 0x29ed080 core::ptr::drop_in_place<alloy_eip2930::AccessList>
+bytes 128 raw 120 outside 120 frame equal LSDA sites 0
+unplaced 3251da797407b8d9c5a6a6f75ac7e7362fb4b8638f9d9e1e7df80fa394ce1bdd target 77d9703079e64ec9ae45c296482e725e0cf93b0da98767eb33a6e931f76c4615
+ + 0x20 9 _rjem_sdallocx 0x64df4a0 0x635de30
+ + 0x72 9 _rjem_sdallocx 0x64df4a0 0x635de30
+gaps 0x23229b0 compiled 472 5d13acafe6e57d04dfaf2b66783bc9060e8469c5b7ca36ef1b0b052d7205fdee target 368
+controls 0x2a00be0 compiled 1348 5ec848ab28ca7eb1c74ff24535222227bea03a5a930f29e4222e5a7e05a2e7d5 target 1207
+controls 0x2a18f20 compiled 446 3ba18ad368e25efdcc7ad346622ff364ba59e17fb86ff2f7bc1b204a9fcae728 target 433
+0x2a07040 calls 0x2a00be0 at 0x2a078e0 0x2a07d81 0x2a08234 0x2a08ab6
+0x2a07040 calls 0x2a18f20 at 0x2a08254
+0x2a07040 calls 0x2a04660 at 0x2a073de
+0x2a098b0 calls 0x2a04660 at 0x2a0a3a9
+0x2a04660 calls 0x22b1f80 at 0x2a054b7
+0x2a00be0 calls 0x23229b0 at 0x2a00cbf
+0x2a00be0 calls 0x29ed080 at 0x2a0105c
+rejected short frames, changed LSDA, opcodes, dispatches, missing and redirected fields
+verified 2 new dependency windows, 1640 bytes

@@ -640,3 +640,401 @@ $ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --lis
 0x561f860 259 240 open ring48 <&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMa 
     0x52133e0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137
 
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --build --match --verify   (2026-12-25, adds harness/src/bin/lsn.rs and tokio 1.53.1 from src/net-utils/vendor: 0x2a9e0f0 and its twin 0x2a9fca0)
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+{
+ "windows": 20,
+ "bytes": 11160,
+ "raw_equal_bytes": 9600,
+ "every_reference_equal": {
+  "windows": 0,
+  "bytes": 0
+ },
+ "some_callee_not_reproduced": {
+  "windows": 20,
+  "bytes": 11160
+ },
+ "rejected_addresses": {
+  "every_candidate_contradicted": 0,
+  "callee_not_reproduced_outside_allocation": 0
+ }
+}
+windows 20 bytes 11160 raw-equal 9600 corrupted copies rejected 20
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --trim
+{
+ "windows": 20,
+ "bytes": 11160,
+ "raw_equal_bytes": 9600,
+ "every_reference_equal": {
+  "windows": 0,
+  "bytes": 0
+ },
+ "some_callee_not_reproduced": {
+  "windows": 20,
+  "bytes": 11160
+ },
+ "rejected_addresses": {
+  "every_candidate_contradicted": 0,
+  "callee_not_reproduced_outside_allocation": 0
+ }
+}
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --register
+registered 20
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --verify
+windows 20 bytes 11160 raw-equal 9600 corrupted copies rejected 20
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --list
+0x29deff0 259 235 open ring48 <&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMa 
+    0x24668a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137
+0x29df330 273 250 open ring48 <&mut F as FnMut>::call_mut, the second clone_try_fold closure of the same <VecDeque<Row> as Clone>::clone, 0x48-byte row (layout stand-in in harness/src/bin/ri 
+    0x24668a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137
+0x29e5e80 88 78 open result core::ptr::drop_in_place<core::Result<core::Result<(alloc::vec::Vec<u8>,alloc::vec::Vec<[u8; 16]>),Error>,Error>> 
+    0x29ec3c0 callee core::ptr::drop_in_place<Error>: length 488 vs 565
+0x2a95520 1604 1404 open a95 drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout stand-ins):  
+    0x230bc90 callee core::ptr::drop_in_place<E178>: length 775 vs 297 
+    0x2445350 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x2448aa0 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x247d7d0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798 
+    0x24ae4a0 callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941 
+    0x2a93fd0 callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297 
+    0x2a96f10 callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1160 vs 297 
+    0x2aac880 callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297 
+    0x2ab4880 callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297 
+    0x2ab8580 callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297 
+    0x2abb930 callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297 
+    0x2abc3f0 callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297 
+    0x2abdc20 callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297 
+    0x2ac76f0 callee release: length 127 vs 42 
+    0x64e6f40 callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ 
+    0x64e7210 callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60 
+    0x64e7218 callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57
+0x2a97d80 693 596 open cons drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harne 
+    0x2447f90 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855 
+    0x24726c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 845 vs 753 
+    0x2a93d90 callee core::ptr::drop_in_place<Out<3_usize,1_usize>>: length 137 vs 297 
+    0x2a93f30 callee core::ptr::drop_in_place<Out<2_usize,7_usize>>: length 158 vs 297 
+    0x2a96b10 callee core::ptr::drop_in_place<Out<5_usize,1_usize>>: length 137 vs 297 
+    0x2abb930 callee core::ptr::drop_in_place<Big<1_usize,16_usize>>: length 354 vs 296 
+    0x2ac6260 callee core::ptr::drop_in_place<Out<4_usize,1_usize>>: length 137 vs 297 
+    0x64e6f20 callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 57 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 61 
+    0x64e7250 callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 60
+0x2a9e0f0 570 441 open lsn drop_in_place of the boxed connection-listener future of node/src/connections.rs (Box<dyn Future> vtable drop slot; poll 0x2ad5980, panic location node/src/conn 
+    0x26eace0 callee <tokio::io::poll_evented::PollEvented<E> as core::ops::drop::Drop>::drop: length 149 vs 345 
+    0x2a9dcd0 callee core::ptr::drop_in_place<Acc>: length 313 vs 297 
+    0x2ab1370 callee core::ptr::drop_in_place<X>: length 156 vs 310 
+    0x2ac7770 callee core::ptr::drop_in_place<Hd<5_usize>>: length 210 vs 524 
+    0x64e7208 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 44 
+    0x64e7270 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 57 
+    0x64e7278 callee alloc::sync::Arc<T,A>::drop_slow: length 251 vs 60 
+    0x64e7280 callee alloc::sync::Arc<T,A>::drop_slow: length 233 vs 61
+0x2a9fca0 570 440 open lsn drop_in_place of the boxed connection-listener future of node/src/connections.rs (Box<dyn Future> vtable drop slot; poll 0x2ad6560, panic location node/src/conn 
+    0x26eace0 callee <tokio::io::poll_evented::PollEvented<E> as core::ops::drop::Drop>::drop: length 149 vs 345 
+    0x2a94d30 callee core::ptr::drop_in_place<Hd<5_usize>>: length 210 vs 524 
+    0x2a9dcd0 callee core::ptr::drop_in_place<Acc>: length 313 vs 297 
+    0x2ab1370 callee core::ptr::drop_in_place<X>: length 156 vs 310 
+    0x64e7200 callee alloc::sync::Arc<T,A>::drop_slow: length 430 vs 57 
+    0x64e7208 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 44 
+    0x64e7278 callee alloc::sync::Arc<T,A>::drop_slow: length 251 vs 60 
+    0x64e7280 callee alloc::sync::Arc<T,A>::drop_slow: length 233 vs 61
+0x2aa2510 373 311 open eng drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in 
+    0x2a931a0 callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297 
+    0x2ab4880 callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297 
+    0x64e1088 callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11 
+    0x64e5be0 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 57
+0x2aa5eb0 345 288 open eng drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in 
+    0x2a931a0 callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297 
+    0x2ab4880 callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297 
+    0x64e1088 callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11
+0x2abfeb0 375 345 open kv drop_in_place of an async fn future of node/src/evm_kvs.rs owning Option<Vec<(Box<[u8]>, Box<[u8]>)>> and a String, awaiting a two-level nested future (layout s 
+    0x2ac5520 callee core::ptr::drop_in_place<Leaf<11_usize,91_usize>>: length 160 vs 293
+0x2ac4d80 145 123 open fut drop_in_place of a three-level nested async fn future (one caller, 0x2adcda1; harness/src/bin/fut.rs) 
+    0x2a991a0 callee core::ptr::drop_in_place<await_y::{{closure}}>: length 124 vs 393 
+    0x2ac0500 callee core::ptr::drop_in_place<Unw<1_usize,155_usize>>: length 515 vs 293 
+    0x2ac6e40 callee core::ptr::drop_in_place<Leaf<3_usize,4_usize>>: length 280 vs 293
+0x2ac4e20 455 387 open tables drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs 
+    0x2aab8c0 callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293 
+    0x2ab04c0 callee core::ptr::drop_in_place<RI>: length 193 vs 297 
+    0x64e20f0 callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44
+0x2c83b40 1604 1406 open a95 drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout stand-ins):  
+    0x230bc90 callee core::ptr::drop_in_place<E178>: length 775 vs 297 
+    0x2445350 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x2448aa0 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x247d7d0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798 
+    0x24ae4a0 callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941 
+    0x2c82b50 callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297 
+    0x2c84ed0 callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1320 vs 297 
+    0x2c94300 callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297 
+    0x2c9a120 callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297 
+    0x2c9a960 callee release: length 127 vs 42 
+    0x2c9c8e0 callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297 
+    0x2c9f120 callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297 
+    0x2ca03a0 callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297 
+    0x2ca1990 callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297 
+    0x64e6f40 callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ 
+    0x64e7210 callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60 
+    0x64e7218 callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57
+0x2c86020 693 594 open cons drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harne 
+    0x2447f90 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855 
+    0x24726c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 845 vs 753 
+    0x2c82910 callee core::ptr::drop_in_place<Out<3_usize,1_usize>>: length 137 vs 297 
+    0x2c82ab0 callee core::ptr::drop_in_place<Out<2_usize,7_usize>>: length 158 vs 297 
+    0x2c84ac0 callee core::ptr::drop_in_place<Out<5_usize,1_usize>>: length 137 vs 297 
+    0x2c9f120 callee core::ptr::drop_in_place<Big<1_usize,16_usize>>: length 354 vs 296 
+    0x2ca8ca0 callee core::ptr::drop_in_place<Out<4_usize,1_usize>>: length 137 vs 297 
+    0x64e6f20 callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 57 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 61 
+    0x64e7250 callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 60
+0x2c8e280 373 312 open eng drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in 
+    0x2c820f0 callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297 
+    0x2c9a120 callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297 
+    0x64e1088 callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11 
+    0x64e5be0 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 57
+0x2c90c60 345 288 open eng drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in 
+    0x2c820f0 callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297 
+    0x2c9a120 callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297 
+    0x64e1088 callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11
+0x2c9d810 77 71 open small core::ptr::drop_in_place<E> 
+    0x2ca6e30 callee core::ptr::drop_in_place<alloc::boxed::Box<Big>>: length 3464 vs 317
+0x2ca8240 455 387 open tables drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs 
+    0x2c939d0 callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293 
+    0x2c96a50 callee core::ptr::drop_in_place<RI>: length 193 vs 297 
+    0x64e20f0 callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44
+0x2dd8f00 1604 1404 open a95 drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout stand-ins):  
+    0x230bc90 callee core::ptr::drop_in_place<E178>: length 775 vs 297 
+    0x2445350 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x2448aa0 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x247d7d0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798 
+    0x24ae4a0 callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941 
+    0x2dd84b0 callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297 
+    0x2dd9aa0 callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1160 vs 297 
+    0x2df2fd0 callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297 
+    0x2df9c40 callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 163 vs 297 
+    0x2dfa500 callee release: length 127 vs 42 
+    0x2dfbd90 callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297 
+    0x2dfe240 callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297 
+    0x2dfe850 callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297 
+    0x2dff5c0 callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297 
+    0x64e6f40 callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ 
+    0x64e7210 callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60 
+    0x64e7218 callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57
+0x561f860 259 240 open ring48 <&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMa 
+    0x52133e0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --build --match --verify   (2026-12-25, adds harness/src/bin/grt.rs on the repository net-utils crate: 0x2aa1c40)
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+{
+ "windows": 21,
+ "bytes": 11476,
+ "raw_equal_bytes": 9876,
+ "every_reference_equal": {
+  "windows": 0,
+  "bytes": 0
+ },
+ "some_callee_not_reproduced": {
+  "windows": 21,
+  "bytes": 11476
+ },
+ "rejected_addresses": {
+  "every_candidate_contradicted": 0,
+  "callee_not_reproduced_outside_allocation": 0
+ }
+}
+windows 21 bytes 11476 raw-equal 9876 corrupted copies rejected 21
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --trim
+{
+ "windows": 21,
+ "bytes": 11476,
+ "raw_equal_bytes": 9876,
+ "every_reference_equal": {
+  "windows": 0,
+  "bytes": 0
+ },
+ "some_callee_not_reproduced": {
+  "windows": 21,
+  "bytes": 11476
+ },
+ "rejected_addresses": {
+  "every_candidate_contradicted": 0,
+  "callee_not_reproduced_outside_allocation": 0
+ }
+}
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --register
+registered 21
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --verify
+windows 21 bytes 11476 raw-equal 9876 corrupted copies rejected 21
+
+$ python3 research/work-items/RE-002-node115-rust-core-p04-drops/packet.py --list
+0x29deff0 259 235 open ring48 <&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMa 
+    0x24668a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137
+0x29df330 273 250 open ring48 <&mut F as FnMut>::call_mut, the second clone_try_fold closure of the same <VecDeque<Row> as Clone>::clone, 0x48-byte row (layout stand-in in harness/src/bin/ri 
+    0x24668a0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137
+0x29e5e80 88 78 open result core::ptr::drop_in_place<core::Result<core::Result<(alloc::vec::Vec<u8>,alloc::vec::Vec<[u8; 16]>),Error>,Error>> 
+    0x29ec3c0 callee core::ptr::drop_in_place<Error>: length 488 vs 565
+0x2a95520 1604 1404 open a95 drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout stand-ins):  
+    0x230bc90 callee core::ptr::drop_in_place<E178>: length 775 vs 297 
+    0x2445350 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x2448aa0 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x247d7d0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798 
+    0x24ae4a0 callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941 
+    0x2a93fd0 callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297 
+    0x2a96f10 callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1160 vs 297 
+    0x2aac880 callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297 
+    0x2ab4880 callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297 
+    0x2ab8580 callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297 
+    0x2abb930 callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297 
+    0x2abc3f0 callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297 
+    0x2abdc20 callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297 
+    0x2ac76f0 callee release: length 127 vs 42 
+    0x64e6f40 callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ 
+    0x64e7210 callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60 
+    0x64e7218 callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57
+0x2a97d80 693 596 open cons drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harne 
+    0x2447f90 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855 
+    0x24726c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 845 vs 753 
+    0x2a93d90 callee core::ptr::drop_in_place<Out<3_usize,1_usize>>: length 137 vs 297 
+    0x2a93f30 callee core::ptr::drop_in_place<Out<2_usize,7_usize>>: length 158 vs 297 
+    0x2a96b10 callee core::ptr::drop_in_place<Out<5_usize,1_usize>>: length 137 vs 297 
+    0x2abb930 callee core::ptr::drop_in_place<Big<1_usize,16_usize>>: length 354 vs 296 
+    0x2ac6260 callee core::ptr::drop_in_place<Out<4_usize,1_usize>>: length 137 vs 297 
+    0x64e6f20 callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 57 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 61 
+    0x64e7250 callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 60
+0x2a9e0f0 570 441 open lsn drop_in_place of the boxed connection-listener future of node/src/connections.rs (Box<dyn Future> vtable drop slot; poll 0x2ad5980, panic location node/src/conn 
+    0x26eace0 callee <tokio::io::poll_evented::PollEvented<E> as core::ops::drop::Drop>::drop: length 149 vs 345 
+    0x2a9dcd0 callee core::ptr::drop_in_place<Acc>: length 313 vs 297 
+    0x2ab1370 callee core::ptr::drop_in_place<X>: length 156 vs 310 
+    0x2ac7770 callee core::ptr::drop_in_place<Hd<5_usize>>: length 210 vs 524 
+    0x64e7208 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 44 
+    0x64e7270 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 57 
+    0x64e7278 callee alloc::sync::Arc<T,A>::drop_slow: length 251 vs 60 
+    0x64e7280 callee alloc::sync::Arc<T,A>::drop_slow: length 233 vs 61
+0x2a9fca0 570 440 open lsn drop_in_place of the boxed connection-listener future of node/src/connections.rs (Box<dyn Future> vtable drop slot; poll 0x2ad6560, panic location node/src/conn 
+    0x26eace0 callee <tokio::io::poll_evented::PollEvented<E> as core::ops::drop::Drop>::drop: length 149 vs 345 
+    0x2a94d30 callee core::ptr::drop_in_place<Hd<5_usize>>: length 210 vs 524 
+    0x2a9dcd0 callee core::ptr::drop_in_place<Acc>: length 313 vs 297 
+    0x2ab1370 callee core::ptr::drop_in_place<X>: length 156 vs 310 
+    0x64e7200 callee alloc::sync::Arc<T,A>::drop_slow: length 430 vs 57 
+    0x64e7208 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 44 
+    0x64e7278 callee alloc::sync::Arc<T,A>::drop_slow: length 251 vs 60 
+    0x64e7280 callee alloc::sync::Arc<T,A>::drop_slow: length 233 vs 61
+0x2aa1c40 316 276 open grt drop_in_place of the greeting-read future of the node/src/connections.rs:224 stream handlers (polled inline by 0x2accee0 / 0x2ad0db0): an async fn taking a net- 
+    0x2ac07c0 callee <Op as core::ops::drop::Drop>::drop: length 239 vs 65
+0x2aa2510 373 311 open eng drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in 
+    0x2a931a0 callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297 
+    0x2ab4880 callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297 
+    0x64e1088 callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11 
+    0x64e5be0 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 57
+0x2aa5eb0 345 288 open eng drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in 
+    0x2a931a0 callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297 
+    0x2ab4880 callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297 
+    0x64e1088 callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11
+0x2abfeb0 375 345 open kv drop_in_place of an async fn future of node/src/evm_kvs.rs owning Option<Vec<(Box<[u8]>, Box<[u8]>)>> and a String, awaiting a two-level nested future (layout s 
+    0x2ac5520 callee core::ptr::drop_in_place<Leaf<11_usize,91_usize>>: length 160 vs 293
+0x2ac4d80 145 123 open fut drop_in_place of a three-level nested async fn future (one caller, 0x2adcda1; harness/src/bin/fut.rs) 
+    0x2a991a0 callee core::ptr::drop_in_place<await_y::{{closure}}>: length 124 vs 393 
+    0x2ac0500 callee core::ptr::drop_in_place<Unw<1_usize,155_usize>>: length 515 vs 293 
+    0x2ac6e40 callee core::ptr::drop_in_place<Leaf<3_usize,4_usize>>: length 280 vs 293
+0x2ac4e20 455 387 open tables drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs 
+    0x2aab8c0 callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293 
+    0x2ab04c0 callee core::ptr::drop_in_place<RI>: length 193 vs 297 
+    0x64e20f0 callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44
+0x2c83b40 1604 1406 open a95 drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout stand-ins):  
+    0x230bc90 callee core::ptr::drop_in_place<E178>: length 775 vs 297 
+    0x2445350 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x2448aa0 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x247d7d0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798 
+    0x24ae4a0 callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941 
+    0x2c82b50 callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297 
+    0x2c84ed0 callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1320 vs 297 
+    0x2c94300 callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297 
+    0x2c9a120 callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 161 vs 297 
+    0x2c9a960 callee release: length 127 vs 42 
+    0x2c9c8e0 callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297 
+    0x2c9f120 callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297 
+    0x2ca03a0 callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297 
+    0x2ca1990 callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297 
+    0x64e6f40 callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ 
+    0x64e7210 callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60 
+    0x64e7218 callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57
+0x2c86020 693 594 open cons drop_in_place of a 0x2b0-byte state struct (layout stand-ins): a k256 SigningKey, three BTreeSets of 20-byte keys, three Arcs and five out-of-line fields (harne 
+    0x2447f90 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 855 
+    0x24726c0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 845 vs 753 
+    0x2c82910 callee core::ptr::drop_in_place<Out<3_usize,1_usize>>: length 137 vs 297 
+    0x2c82ab0 callee core::ptr::drop_in_place<Out<2_usize,7_usize>>: length 158 vs 297 
+    0x2c84ac0 callee core::ptr::drop_in_place<Out<5_usize,1_usize>>: length 137 vs 297 
+    0x2c9f120 callee core::ptr::drop_in_place<Big<1_usize,16_usize>>: length 354 vs 296 
+    0x2ca8ca0 callee core::ptr::drop_in_place<Out<4_usize,1_usize>>: length 137 vs 297 
+    0x64e6f20 callee alloc::sync::Arc<T,A>::drop_slow: length 847 vs 57 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 61 
+    0x64e7250 callee alloc::sync::Arc<T,A>::drop_slow: length 395 vs 60
+0x2c8e280 373 312 open eng drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in 
+    0x2c820f0 callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297 
+    0x2c9a120 callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297 
+    0x64e1088 callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11 
+    0x64e5be0 callee alloc::sync::Arc<T,A>::drop_slow: length 100 vs 57
+0x2c90c60 345 288 open eng drop_in_place of a node startup struct (callers in node startup futures 0x2af0660 / 0x2cbbbe0): a tail value behind 8 bytes of cell state (std Mutex<P> stand-in 
+    0x2c820f0 callee core::ptr::drop_in_place<Out<2_usize,82_usize>>: length 201 vs 297 
+    0x2c9a120 callee core::ptr::drop_in_place<Opq<1_usize,18_usize>>: length 161 vs 297 
+    0x64e1088 callee <up::Lk as core::ops::drop::Drop>::drop: length 1790 vs 11
+0x2c9d810 77 71 open small core::ptr::drop_in_place<E> 
+    0x2ca6e30 callee core::ptr::drop_in_place<alloc::boxed::Box<Big>>: length 3464 vs 317
+0x2ca8240 455 387 open tables drop_in_place of an async fn future owning Option<[db_router::Table; 3]>, an Option<axum RouterInner>, a Vec<[u8; 16]> and an Arc<()> (harness/src/bin/tables.rs 
+    0x2c939d0 callee core::ptr::drop_in_place<Leaf<3_usize,449_usize>>: length 192 vs 293 
+    0x2c96a50 callee core::ptr::drop_in_place<RI>: length 193 vs 297 
+    0x64e20f0 callee alloc::sync::Arc<T,A>::drop_slow: length 409 vs 44
+0x2dd8f00 1604 1404 open a95 drop_in_place of a 0xb70-byte consensus state struct (callers in node/src/consensus/state.rs 0x2af77f0 / 0x2e1b6b0 and node startup futures; layout stand-ins):  
+    0x230bc90 callee core::ptr::drop_in_place<E178>: length 775 vs 297 
+    0x2445350 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x2448aa0 callee alloc::collections::btree::map::IntoIter<K,V,A>::dying_next: length 938 vs 922 
+    0x247d7d0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop: length 1065 vs 1798 
+    0x24ae4a0 callee core::ptr::drop_in_place<[([u64; 3],L1Map<[u8; 32],()>)]>: length 308 vs 941 
+    0x2dd84b0 callee core::ptr::drop_in_place<St<N63,11_usize,7_usize>>: length 203 vs 297 
+    0x2dd9aa0 callee core::ptr::drop_in_place<St<T3,1_usize,94_usize>>: length 1160 vs 297 
+    0x2df2fd0 callee core::ptr::drop_in_place<St<T1,2_usize,12_usize>>: length 334 vs 297 
+    0x2df9c40 callee core::ptr::drop_in_place<St<N63,7_usize,19_usize>>: length 163 vs 297 
+    0x2dfa500 callee release: length 127 vs 42 
+    0x2dfbd90 callee core::ptr::drop_in_place<St<core::option::Option<N63>,6_usize,21_usize>>: length 294 vs 297 
+    0x2dfe240 callee core::ptr::drop_in_place<St<core::option::Option<N63>,5_usize,15_usize>>: length 354 vs 297 
+    0x2dfe850 callee core::ptr::drop_in_place<St<N63,8_usize,19_usize>>: length 945 vs 297 
+    0x2dff5c0 callee core::ptr::drop_in_place<St<N63,10_usize,48_usize>>: length 483 vs 297 
+    0x64e6f40 callee alloc::sync::Arc<T,A>::drop_slow: 1 bytes differ 
+    0x64e7210 callee alloc::sync::Arc<T,A>::drop_slow: length 178 vs 60 
+    0x64e7218 callee alloc::sync::Arc<T,A>::drop_slow: length 272 vs 61 
+    0x64e7220 callee alloc::sync::Arc<T,A>::drop_slow: length 381 vs 57
+0x561f860 259 240 open ring48 <&mut clone_try_fold closure as FnMut>::call_mut, the take path of <VecDeque<Row> as Clone>::clone for a 0x48-byte row (16 bytes, an enum of VecDeque or BTreeMa 
+    0x52133e0 callee <alloc::collections::btree::map::BTreeMap<K,V,A> as core::clone::Clone>::clone::clone_subt: length 1145 vs 1137

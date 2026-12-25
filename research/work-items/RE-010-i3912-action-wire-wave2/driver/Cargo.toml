@@ -1,0 +1,9 @@
+[package]
+name = "driver"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+wire = { path = "../wire" }
+sig = { path = "../sig" }
+tiny-keccak = { version = "2.0.2", features = ["keccak"] }

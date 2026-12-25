@@ -177,10 +177,14 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     # like the distinct-key walk's cycle check; the binary faults or
     # loops on such state. Valid lists detach and reinsert exactly
     # as before, including the count-0 div fault after the detach.
+    def _is_null_qword(value):
+        # 0x5f0e57e / 0x5f0e59c / 0x5f0e5d7: test %rsi,%rsi treats 64-bit zero pointers as null.
+        return value is None or (type(value) is int and (value & MASK64) == 0)
+
     nodes = []
     seen = set()
     cur = table.head
-    while cur is not None:
+    while not _is_null_qword(cur):
         if type(cur) is not Node:
             # Exact Node only, like the exact Table above: a duck
             # or subclass node can spell hash_code/next through

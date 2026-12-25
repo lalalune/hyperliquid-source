@@ -1,0 +1,103 @@
+node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xcac894 0x14b7aa0+798
+FDE 0xcb3f8c 0x1529cc0+25
+FDE 0xda7990 0x2f48380+718
+FDE 0xda8904 0x2f7fe90+93
+FDE 0x11d1da4 0x30b07c0+10396
+FDE 0x11d52e0 0x3171450+20480
+FDE 0x11d6328 0x31aa0a0+2315
+FDE 0x11da5ac 0x3296500+2315
+FDE 0x11df75c 0x33af520+8071
+FDE 0xe50208 0x3c04a00+17
+FDE 0xe50348 0x3c05340+17
+FDE 0xe50b30 0x3c0bf40+17
+0x31722ce call 0x3c0bf40
+0x3c0bf40 lea rdx, [rip - 0x37b289f]
+Question 0x4596a8
+0x3c0bf4c jmp 0x2f48380
+0x30b2038 call 0x3c04a00
+0x3c04a00 lea rdx, [rip - 0x3449837]
+Outcome 0x7bb1d0
+0x3c04a0c jmp 0x2f48380
+0x33b0a96 call 0x3c05340
+0x3c05340 lea rdx, [rip - 0x344a170]
+SettledOutcome 0x7bb1d7
+0x3c0534c jmp 0x2f48380
+0x2f48388 cmp rcx, 0xa
+0x2f4838c jne 0x2f483ab
+0x2f483e0 js 0x2f48439
+0x2f48439 mov cl, 0xe0
+0x2f4843d ja 0x2f4848d
+0x2f48493 mov rdi, rsp
+0x2f48496 call qword ptr [rip + 0x3597a14]
+0x2f484a5 cmp cl, 9
+0x2f484aa mov qword ptr [rbx + 8], rax
+0x2f4838c jne 0x2f483ab
+RELATIVE 0x64dfeb0 -> 0x14b7aa0
+0x14b7ab5 lea r8, [rip - 0x1054c08]
+marker 0xe0 cell 0x462f34 -> 0x14b7b9e
+marker 0xcf cell 0x462ef0 -> 0x14b7cc0
+marker 0xd3 cell 0x462f00 -> 0x14b7c8d
+0x14b7b9e test cl, cl
+0x14b7ba0 js 0x14b7d45
+0x14b7d45 movsx rax, cl
+0x14b7d49 jmp 0x14b7d55
+0x14b7d55 mov qword ptr [rsp + 0x40], rax
+0x14b7d5a mov byte ptr [rsp + 0x38], 2
+0x14b7cc8 cmp rcx, 8
+0x14b7ccc jae 0x14b7cf4
+0x14b7cdd mov byte ptr [rdi], 1
+0x14b7cff bswap rdx
+0x14b7d0a mov qword ptr [rdi + 8], rdx
+0x14b7d0e mov byte ptr [rdi], 9
+0x14b7cb4 jns 0x14b7d0a
+0x14b7d69 lea rax, [rip + 0x4f40758]
+Expected RELATIVE 0x63f84e0 -> 0x1529cc0
+0x1529ccb lea rsi, [rip - 0xbe4b43]
+0x1529cd2 mov edx, 5
+0x94518f b'usize'
+prior 0x31aa0a0 raw differences 150 / 2315 field bytes 156
+prior 0x3296500 raw differences 150 / 2315 field bytes 156
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 rustc --manifest-path src/node115-risk-newtype-de/Cargo.toml --target-dir work/r40/pairs-build --offline --locked --release -j2 --bin risk_pairs -q -- -C save-temps
+0x31aa6fc call qword ptr [rip + 0x33357ae]
+0x31aa725 call 0x3c0bf40
+0x31aa8f4 call 0x2f7fe90
+0x31aa70c cmp al, 9
+0x31aa713 je 0x31aa8de
+0x31aa719 lea r15d, [r14 - 2]
+0x31aa72f cmp al, 9
+0x31aa737 mov rax, qword ptr [rsp + 0x30]
+0x31aa784 test r15d, r15d
+0x31aa792 mov byte ptr [rsp + 0x48], 4
+0x31aa797 mov dword ptr [rsp + 0x4c], r14d
+0x31aa79e mov qword ptr [rsp + 0x50], r13
+0x31aa7a3 mov qword ptr [rsp + 0x58], rax
+Question object +0x66c..0x73c 0fb64424284c8b6c24303c0975344585ff0f84c5010000458d7efe488d7c24284889dee8000000000fb64424283c090f85a0000000488b4424304c89e74889deeb400f104424384c89e74889de8b4c24298b54242c8954240c894c2409884424084c896c24100f114424180fb64424083c090f85980000004c8b6c2410488b4424184585ff74154529fe0f82a5010000c644244804448974244ceb0f4c896c24504889442458c6442448090fb746226683f8ff0f846d010000ffc0668946220f104424480f104c24580f114f100f1107
++0x690 R_X86_64_PLT32 Question::deserialize -4 (preceding +0x668 PLT32 any_num -4)
+target 0x31aa702..0x31aa7d2 0fb64424284c8b6c24303c0975344585ff0f84c5010000458d7efe488d7c24284889dee81618a6000fb64424283c090f85a0000000488b4424304c89e74889deeb400f104424384c89e74889de8b4c24298b54242c8954240c894c2409884424084c896c24100f114424180fb64424083c090f85980000004c8b6c2410488b4424184585ff74154529fe0f82a5010000c644244804448974244ceb0f4c896c24504889442458c6442448090fb746226683f8ff0f846d010000ffc0668946220f104424480f104c24580f114f100f1107
+raw differences 3 predicted 208/208, swapped Outcome rejected
+0x3296b5c call qword ptr [rip + 0x324934e]
+0x3296b85 call 0x3c04a00
+0x3296d54 call 0x2f7fe90
+0x3296b6c cmp al, 9
+0x3296b73 je 0x3296d3e
+0x3296b79 lea r15d, [r14 - 2]
+0x3296b8f cmp al, 9
+0x3296b97 mov rax, qword ptr [rsp + 0x30]
+0x3296be4 test r15d, r15d
+0x3296bf2 mov byte ptr [rsp + 0x48], 4
+0x3296bf7 mov dword ptr [rsp + 0x4c], r14d
+0x3296bfe mov qword ptr [rsp + 0x50], r13
+0x3296c03 mov qword ptr [rsp + 0x58], rax
+Outcome object +0x66c..0x73c 0fb64424284c8b6c24303c0975344585ff0f84c5010000458d7efe488d7c24284889dee8000000000fb64424283c090f85a0000000488b4424304c89e74889deeb400f104424384c89e74889de8b4c24298b54242c8954240c894c2409884424084c896c24100f114424180fb64424083c090f85980000004c8b6c2410488b4424184585ff74154529fe0f82a5010000c644244804448974244ceb0f4c896c24504889442458c6442448090fb746226683f8ff0f846d010000ffc0668946220f104424480f104c24580f114f100f1107
++0x690 R_X86_64_PLT32 Outcome::deserialize -4 (preceding +0x668 PLT32 any_num -4)
+target 0x3296b62..0x3296c32 0fb64424284c8b6c24303c0975344585ff0f84c5010000458d7efe488d7c24284889dee876de96000fb64424283c090f85a0000000488b4424304c89e74889deeb400f104424384c89e74889de8b4c24298b54242c8954240c894c2409884424084c896c24100f114424180fb64424083c090f85980000004c8b6c2410488b4424184585ff74154529fe0f82a5010000c644244804448974244ceb0f4c896c24504889442458c6442448090fb746226683f8ff0f846d010000ffc0668946220f104424480f104c24580f114f100f1107
+raw differences 3 predicted 208/208, swapped Question rejected
+Expected::fmt 488b3e488b4608488b4018488d3500000000ba05000000ffe0 +0xe R_X86_64_PC32 usize -4
+cargo +1.95.0 test --manifest-path src/node115-risk-newtype-de/Cargo.toml --target-dir work/r40/pairs-build --offline --locked --release -j2 --bin risk_pairs --test adversarial_115
+test risk_newtype_de_binary_exits_cleanly ... ok
+test rmp_newtype_u64_boundary_and_malformed_inputs ... ok
+test tests::expected_type_distinguishes_equal_width_visitors ... ok
+test tests::pair_order_and_length ... ok
+PASS

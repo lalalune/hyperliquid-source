@@ -1,0 +1,83 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 probe 1ab0c6b08d535bad1333d71605e0569bd9f9381ff288908406d990d3ae2e80c2
+target instructions 225 reachable 225 states 306
+11 4989fd mov r13, rdi r13 ('O', 0)
+14 488b4640 mov rax, qword ptr [rsi + 0x40] R C[64,72)
+30 48894640 mov qword ptr [rsi + 0x40], rax W C[64,72)
+34 833e01 cmp dword ptr [rsi], 1 R C[0,4)
+43 488b7e08 mov rdi, qword ptr [rsi + 8] R C[8,16)
+56 488b4610 mov rax, qword ptr [rsi + 0x10] R C[16,24)
+60 4c8b7618 mov r14, qword ptr [rsi + 0x18] R C[24,32)
+169 488b16 mov rdx, qword ptr [rsi] R C[0,8)
+172 488b4e08 mov rcx, qword ptr [rsi + 8] R C[8,16)
+176 4c8b7610 mov r14, qword ptr [rsi + 0x10] R C[16,24)
+180 488b4618 mov rax, qword ptr [rsi + 0x18] R C[24,32)
+184 48c70600000000 mov qword ptr [rsi], 0 W C[0,8)
+261 ffd3 call rbx call [('r13', ('O', 0))]
+296 ff15923c0904 call qword ptr [rip + 0x4093c92] call [('r13', ('O', 0))]
+302 49c7450000000000 mov qword ptr [r13], 0 W O[0,8)
+315 488d4610 lea rax, [rsi + 0x10] rax ('C', 16)
+319 488b7e10 mov rdi, qword ptr [rsi + 0x10] R C[16,24)
+323 488b4e18 mov rcx, qword ptr [rsi + 0x18] R C[24,32)
+446 48c70601000000 mov qword ptr [rsi], 1 W C[0,8)
+453 48897e08 mov qword ptr [rsi + 8], rdi W C[8,16)
+460 0f1100 movups xmmword ptr [rax], xmm0 W C[16,32)
+484 4c892c24 mov qword ptr [rsp], r13 spill ('O', 0)
+488 4989f5 mov r13, rsi r13 ('C', 0)
+550 ffd3 call rbx call [('r13', ('C', 0)), ('slot', ('O', 0))]
+568 4c89ee mov rsi, r13 rsi ('C', 0)
+571 4c8b2c24 mov r13, qword ptr [rsp] r13 ('O', 0)
+571 4c8b2c24 mov r13, qword ptr [rsp] spill ('O', 0)
+673 4d897d00 mov qword ptr [r13], r15 W O[0,8)
+677 4d896508 mov qword ptr [r13 + 8], r12 W O[8,16)
+681 4d897510 mov qword ptr [r13 + 0x10], r14 W O[16,24)
+685 48894608 mov qword ptr [rsi + 8], rax W C[8,16)
+689 48c7461000000000 mov qword ptr [rsi + 0x10], 0 W C[16,24)
+697 48895618 mov qword ptr [rsi + 0x18], rdx W C[24,32)
+902 ff15343a0904 call qword ptr [rip + 0x4093a34] call [('r13', ('C', 0)), ('slot', ('O', 0))]
+915 ff15b73d0904 call qword ptr [rip + 0x4093db7] call [('r13', ('C', 0)), ('slot', ('O', 0))]
+930 ff15a83d0904 call qword ptr [rip + 0x4093da8] call [('r13', ('O', 0)), ('rsi', ('C', 0))]
+sites 23 [('C', 'R', 0, 4), ('C', 'R', 0, 8), ('C', 'R', 8, 16), ('C', 'R', 8, 16), ('C', 'R', 16, 24), ('C', 'R', 16, 24), ('C', 'R', 16, 24), ('C', 'R', 24, 32), ('C', 'R', 24, 32), ('C', 'R', 24, 32), ('C', 'R', 64, 72), ('C', 'W', 0, 8), ('C', 'W', 0, 8), ('C', 'W', 8, 16), ('C', 'W', 8, 16), ('C', 'W', 16, 24), ('C', 'W', 16, 32), ('C', 'W', 24, 32), ('C', 'W', 64, 72), ('O', 'W', 0, 8), ('O', 'W', 0, 8), ('O', 'W', 8, 16), ('O', 'W', 16, 24)]
+rejected 14 0x40 0x20
+rejected 315 0x10 0x18
+rejected 571 0x24 0x2c
+placed instructions 224 reachable 224 states 318
+11 4989fd mov r13, rdi r13 ('O', 0)
+14 488b4640 mov rax, qword ptr [rsi + 0x40] R C[64,72)
+30 48894640 mov qword ptr [rsi + 0x40], rax W C[64,72)
+34 833e01 cmp dword ptr [rsi], 1 R C[0,4)
+43 488b7e08 mov rdi, qword ptr [rsi + 8] R C[8,16)
+56 488d4610 lea rax, [rsi + 0x10] rax ('C', 16)
+60 488b7e10 mov rdi, qword ptr [rsi + 0x10] R C[16,24)
+64 488b4e18 mov rcx, qword ptr [rsi + 0x18] R C[24,32)
+190 48c70601000000 mov qword ptr [rsi], 1 W C[0,8)
+197 48897e08 mov qword ptr [rsi + 8], rdi W C[8,16)
+204 0f1100 movups xmmword ptr [rax], xmm0 W C[16,32)
+207 488b4610 mov rax, qword ptr [rsi + 0x10] R C[16,24)
+211 4c8b7618 mov r14, qword ptr [rsi + 0x18] R C[24,32)
+329 488b16 mov rdx, qword ptr [rsi] R C[0,8)
+332 488b7e08 mov rdi, qword ptr [rsi + 8] R C[8,16)
+336 488b4610 mov rax, qword ptr [rsi + 0x10] R C[16,24)
+340 488b4e18 mov rcx, qword ptr [rsi + 0x18] R C[24,32)
+344 48c70600000000 mov qword ptr [rsi], 0 W C[0,8)
+421 ffd3 call rbx call [('r13', ('O', 0))]
+439 4c892c24 mov qword ptr [rsp], r13 spill ('O', 0)
+443 4989f5 mov r13, rsi r13 ('C', 0)
+502 ffd3 call rbx call [('r13', ('C', 0)), ('slot', ('O', 0))]
+520 4c89ee mov rsi, r13 rsi ('C', 0)
+523 4c8b2c24 mov r13, qword ptr [rsp] r13 ('O', 0)
+523 4c8b2c24 mov r13, qword ptr [rsp] spill ('O', 0)
+625 4d897d00 mov qword ptr [r13], r15 W O[0,8)
+629 4d896508 mov qword ptr [r13 + 8], r12 W O[8,16)
+633 4d897510 mov qword ptr [r13 + 0x10], r14 W O[16,24)
+637 48894608 mov qword ptr [rsi + 8], rax W C[8,16)
+641 48c7461000000000 mov qword ptr [rsi + 0x10], 0 W C[16,24)
+649 48895618 mov qword ptr [rsi + 0x18], rdx W C[24,32)
+854 ff15643a0904 call qword ptr [rip + 0x4093a64] call [('r13', ('O', 0))]
+860 49c7450000000000 mov qword ptr [r13], 0 W O[0,8)
+902 ff15343a0904 call qword ptr [rip + 0x4093a34] call [('r13', ('C', 0)), ('slot', ('O', 0))]
+915 ff15b73d0904 call qword ptr [rip + 0x4093db7] call [('r13', ('C', 0)), ('slot', ('O', 0))]
+930 ff15a83d0904 call qword ptr [rip + 0x4093da8] call [('r13', ('O', 0)), ('rsi', ('C', 0))]
+sites 23 [('C', 'R', 0, 4), ('C', 'R', 0, 8), ('C', 'R', 8, 16), ('C', 'R', 8, 16), ('C', 'R', 16, 24), ('C', 'R', 16, 24), ('C', 'R', 16, 24), ('C', 'R', 24, 32), ('C', 'R', 24, 32), ('C', 'R', 24, 32), ('C', 'R', 64, 72), ('C', 'W', 0, 8), ('C', 'W', 0, 8), ('C', 'W', 8, 16), ('C', 'W', 8, 16), ('C', 'W', 16, 24), ('C', 'W', 16, 32), ('C', 'W', 24, 32), ('C', 'W', 64, 72), ('O', 'W', 0, 8), ('O', 'W', 0, 8), ('O', 'W', 8, 16), ('O', 'W', 16, 24)]
+rejected 14 0x40 0x20
+rejected 56 0x10 0x18
+rejected 523 0x24 0x2c

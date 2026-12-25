@@ -348,5 +348,16 @@ _, hist_flag, text_flag = rebuild_and_report(
 check("host report_flag=0x100 has low byte 0 (0x605ffa7/0x606005b)",
       hist_flag.count == 0 and text_flag == "" and logger_flag.emitted == [])
 
+# 0x605ff9b (head), 0x60600e1/0x606011e (next), 0x6060065 (logger): zero qwords are null
+from chain_histogram_snapshot_115 import _is_null_qword as _is_nq
+for _z in (0, 1 << 64):
+    _n = ChainNode(7, nxt=_z)
+    _rep = HashLinkListRep([_z, _n], object(), _z, 1, lambda: 4096)
+    _it, _h, _txt = rebuild_and_report(
+        _rep, lambda n: n, ThreadSeed(b"\x01" * 8), lambda a, b: (a > b) - (a < b))
+    check("zero head/next/logger qword %r treated as null" % (_z,),
+          _it["index"].chains[0] == [7] and _h.count == 2 and _txt == "")
+check("bool False is not a null pointer qword", not _is_nq(False))
+
 print("PASSED %d, FAILED %d" % (PASSED, FAILED))
 sys.exit(1 if FAILED else 0)

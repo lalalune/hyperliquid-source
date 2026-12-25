@@ -1,0 +1,13 @@
+$ verify.py --write --extract (seven harness builds)
+extracted again and equal: 43 windows
+windows 43 bytes 240727 fields placed 885 {'allocator': 293, 'body': 269, 'constant': 239, 'stub': 84}
+fields left masked 3053 of 3938
+raw-equal bytes 226019 -> 229551
+blinded l1-shared fields 15381
+controls {'moved_destinations_rejected': 885, 'flipped_bits_rejected': 43, 'changed_content_rejected': 11}
+$ verify.py
+windows 43 bytes 240727 fields placed 885 {'allocator': 293, 'body': 269, 'constant': 239, 'stub': 84}
+fields left masked 3053 of 3938
+raw-equal bytes 226019 -> 229551
+blinded l1-shared fields 15381
+controls {'moved_destinations_rejected': 885, 'flipped_bits_rejected': 43, 'changed_content_rejected': 11}

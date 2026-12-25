@@ -1,0 +1,22 @@
+Initial fresh-directory replay, before accounting for promoted ThinLTO local names
+   |                                                     ^ help: if this is intentional, prefix it with an underscore: `_s`
+
+warning: `rpc` (lib) generated 2 warnings (run `cargo fix --lib -p rpc` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 1m 08s
+0x17019e0..0x17023a5 2501 B, 2256 raw equal, 2217/2217 outside 71 relocations, 41 symbol bindings, LSDA 176 B equal, 1/6 same-size FDEs
+0x22d7a70..0x22d84d4 2660 B, 2385 raw equal, 2364/2364 outside 74 relocations, 42 symbol bindings, LSDA 164 B equal, 1/2 same-size FDEs
+Traceback (most recent call last):
+  File "<scratch>/research/work-items/RE-011-i3922-method-response/replay.py", line 236, in <module>
+    main()
+  File "<scratch>/research/work-items/RE-011-i3922-method-response/replay.py", line 227, in main
+    check(blob == original and doc == old, "committed compiler evidence differs")
+  File "<scratch>/research/work-items/RE-011-i3922-method-response/response_build.py", line 20, in check
+    raise ValueError(message)
+ValueError: committed compiler evidence differs
+
+Comparison of original records and a new --rebuild --export directory
+True
+hash ['symbols', 'bindings']
+27 _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hfd76d1e97217ce10E.llvm.8924009535851942878 _ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hfd76d1e97217ce10E.llvm.8240247807043270799
+fees []
+The first boolean compares SHA-256 of bodies.bin. Subsequent rows are changed top-level keys by instance and differing symbols by index.

@@ -1,0 +1,41 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "1.95.0",
+ "flags": [
+  "--edition=2024",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16"
+ ],
+ "records": [
+  {
+   "start": 95604848,
+   "end": 95605191,
+   "symbol": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h4d4060648f002ea8E",
+   "source_offset": 0,
+   "source_body_sha256": "e38d2d0eb073b17444722d7a3ca06ed31eb69fb44953df7f0385135ee80aa9c2",
+   "target_body_sha256": "15cee3b6a822cc95742218bff68cc655d4fc928b1a4742a2ff4a1cdd3c104221",
+   "relocations": [
+    {
+     "offset": 133,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "destination": "0x64df9f8",
+     "slot_value": null
+    },
+    {
+     "offset": 282,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "bcmp",
+     "destination": "0x64df9f8",
+     "slot_value": null
+    }
+   ]
+  }
+ ]
+}

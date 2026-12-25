@@ -1,0 +1,63 @@
+RE-011 #3922 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes --crate-type=rlib --emit=obj -Ccodegen-units=1 -Cllvm-args=-inline-threshold=400
+offline locked journal manifest with simulation features ce0216d292863f600bcdc2037234269140e5fd797f1dfe2f323263838c15a455
+two independent probe builds agree
+witness 0x29ec970 core::ptr::drop_in_place<revm_state::Account>
+222 raw 182 outside 182 unwind equal LSDA sites 5
+9a80fce3e231c8a38b953fcdac008999738db44d5787a623bee0676b3a4971bc 4a5f8892b98147409e0fe241dde744b69eb2cb9e361aea215f0b51b166a17b97
++ 0x1c 9 0x64e4fa8 alloc::sync::Arc<T,A>::drop_slow
++ 0x52 9 0x64df4a0 _rjem_sdallocx
++ 0x77 9 0x64e4fa8 alloc::sync::Arc<T,A>::drop_slow
++ 0x8e 9 0x64df4a0 _rjem_sdallocx
++ 0xa9 9 0x64df4a0 _rjem_sdallocx
++ 0xb1 4 0x63f0a50 _Unwind_Resume
++ 0xc0 4 0x29e7250 core::ptr::drop_in_place<std::collections::hash::map::HashMap<ruint::Uint<256_usize,4_usize>,revm_state::EvmStorageSlot,alloy_primitives::map::fixed::FbBuildHasher<32_usize>>>
++ 0xcc 4 0x29e19a0 core::ptr::drop_in_place<core::option::Option<alloc::boxed::Box<revm_state::account_info::AccountInfo>>>
++ 0xd4 4 0x63f0a50 _Unwind_Resume
++ 0xda 9 0x64df4c0 core::panicking::panic_in_cleanup
+witness 0x29f0d70 core::ptr::drop_in_place<alloc::vec::Vec<alloy_primitives::log::Log>>
+239 raw 215 outside 215 unwind equal LSDA sites 4
+36b8514f1fc76f190c1456e58a1863213a0d9609fec233bf7479bcc614db2ef5 b3d628c200465a20991530ee87c5bee821ad17dea14a1c41780fb9f991922486
++ 0x1c 9 0x64df4a0 _rjem_sdallocx
++ 0x8c 9 0x64df4a0 _rjem_sdallocx
++ 0xbd 4 0x2309a30 core::ptr::drop_in_place<alloy_primitives::log::Log>
++ 0xdd 9 0x64df4a0 _rjem_sdallocx
++ 0xe5 4 0x63f0a50 _Unwind_Resume
++ 0xeb 9 0x64df4c0 core::panicking::panic_in_cleanup
+witness 0x2309a30 core::ptr::drop_in_place<alloy_primitives::log::Log>
+57 raw 53 outside 53 unwind equal LSDA sites 0
+c070cc228f0e38266896002db7444e67e6f219142a7d79aeb71525ea1188b213 66c435f8e8aa94b8e04cf3ccb471c6e029fd46dcd42cb2a236cbd45f333e09e2
++ 0x1b 9 0x64df4a0 _rjem_sdallocx
+witness 0x29e7050 core::ptr::drop_in_place<std::collections::hash::map::HashMap<alloy_primitives::bits::address::Address,revm_state::Account,alloy_primitives::map::fixed::FbBuildHasher<20_usize>>>
+224 raw 218 outside 216 unwind equal LSDA sites 0
+4cebf7c7a906fd8b449abb41cf60a1174a300b4dafcedcd754f1f8de80f3c42b 1c78d31c739548a2267077e7f6624a696b80ae77a56052b6707d6a4e3f929db2
++ 0x5f 4 0x29ec970 core::ptr::drop_in_place<revm_state::Account>
++ 0xcd 9 0x64df4a0 _rjem_sdallocx
+witness 0x29e7250 core::ptr::drop_in_place<std::collections::hash::map::HashMap<ruint::Uint<256_usize,4_usize>,revm_state::EvmStorageSlot,alloy_primitives::map::fixed::FbBuildHasher<32_usize>>>
+48 raw 44 outside 44 unwind equal LSDA sites 0
+7420ab6aefb007047b24e74b1f80de09c1b32a314fe5a22e01de387b3d2dae17 31dfd2307b24a1a4ac5090999d1d7395c74749fdfea1226deff2e0ab2b48fcf9
++ 0x2b 9 0x64df4a0 _rjem_sdallocx
+witness 0x29e19a0 core::ptr::drop_in_place<core::option::Option<alloc::boxed::Box<revm_state::account_info::AccountInfo>>>
+95 raw 79 outside 79 unwind equal LSDA sites 2
+e28c8f8f4fbeb243fc9b1513a7bac79ef9b241e600f85c49218a977aec5147d5 f70651e5fd58ff7ed8ff0fcb8d11150348b0e1d6eebecb9ab9e047bb87676808
++ 0x21 9 0x64e4fa8 alloc::sync::Arc<T,A>::drop_slow
++ 0x38 9 0x64df4a0 _rjem_sdallocx
++ 0x53 9 0x64df4a0 _rjem_sdallocx
++ 0x5b 4 0x63f0a50 _Unwind_Resume
+0x2a07040 calls 0x2a05ac0 0x2a07eba 0x2a0807a
+0x2a07040 calls 0x29ec970 0x2a08779 0x2a08fc9 0x2a092f9
+0x2a07040 calls 0x29f0d70 0x2a0884f 0x2a0926a 0x2a0971d 0x2a09729
+table 0x603028 (17, 19, 18, 20, 21, 17)
+unmatched 0x2a05ac0 1137 1174 65c09419f628df4b8ad6538d39f38f9fe14a3e65544fdd69659deebfab97a49e
+unmatched 0x29f0370 862 797 0c573918c8ff47a19783adaa9f1752fc04a2dd2991b5337c62e2a857d5335bdd
+controls {'system_allocator': {'0x29ec970': {'size': 221, 'sha256': 'fb061385bfc5514ffdcd58d68d8f7b031d55e9344839b070a4aebf7de88400b7'}, '0x29f0d70': {'size': 242, 'sha256': '627ba56d05db79021ab18d63b0d8f4dabb035d3c02aee2303752d458a0206930'}}, 'swapped_tags': '110000000000000012000000000000001300000000000000140000000000000015000000000000001100000000000000'}
+passed frame, opcode, LSDA, omitted field and masked redirect checks
+verified 22 retry references, six gas tags and six cleanup witnesses
+no new registered windows

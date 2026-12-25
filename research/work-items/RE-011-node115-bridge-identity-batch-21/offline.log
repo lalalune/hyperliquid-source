@@ -1,0 +1,32 @@
+RE-011-node115-bridge-identity-batch-21 offline log (bridge-lead, 2026-12-25T00:21Z, checkout bd295b1163).
+The packet had no committed log. verify.py failed on main because the box toolchain 1.95.0 now has rust-src and std
+panic Locations held the local sysroot path; it now passes --remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit>
+(remap_std). bodies.bin and records.json reproduce unchanged.
+
+$ python3 research/work-items/RE-011-node115-bridge-identity-batch-21/verify.py
+warning: unused import: `read_aws_name_fallback`
+ --> /home/user/w/bridge-lead/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+0x4557cc0 find a vote row by key 719/719 outside RELA, 719/739 raw, 5 omissions and 30 flips rejected
+0x37127f0 remove a signature row from the tree 310/310 outside RELA, 310/350 raw, 10 omissions and 28 flips rejected
+0x3712690 remove a vote row from the tree 310/310 outside RELA, 310/350 raw, 10 omissions and 28 flips rejected
+0x35ad220 remove a signature row from a leaf 3229/3229 outside RELA, 3229/3353 raw, 31 omissions and 30 flips rejected
+0x35adf40 remove a vote row from a leaf 3229/3229 outside RELA, 3229/3353 raw, 31 omissions and 30 flips rejected
+0x3dbbcd0 collect signature rows 601/601 outside RELA, 603/653 raw, 13 omissions and 29 flips rejected
+0x3db4bb0 collect vote rows 601/601 outside RELA, 602/653 raw, 13 omissions and 29 flips rejected
+0x393b810 release remaining signature rows 303/303 outside RELA, 306/339 raw, 9 omissions and 30 flips rejected
+0x393ed40 release remaining vote rows 306/306 outside RELA, 307/342 raw, 9 omissions and 30 flips rejected
+0x38f61e0 unwind guard of 0x393b810 292/292 outside RELA, 296/320 raw, 7 omissions and 30 flips rejected
+0x38f5cc0 unwind guard of 0x393ed40 295/295 outside RELA, 299/323 raw, 7 omissions and 28 flips rejected
+0x36d85a0 release a signature row 184/184 outside RELA, 186/204 raw, 5 omissions and 29 flips rejected
+0x36d6610 release a vote row 184/184 outside RELA, 186/204 raw, 5 omissions and 29 flips rejected
+0x34a76d0 release a signature row, second copy 184/184 outside RELA, 185/204 raw, 5 omissions and 29 flips rejected
+0x34a6ad0 release a vote row, second copy 184/184 outside RELA, 185/204 raw, 5 omissions and 29 flips rejected
+total 165 relocations, 438 flips, 11591 bytes
+exit 0

@@ -282,3 +282,17 @@ def test_respelled_or_class_spelled_holder_fields_refused():
     # Exact stored fields still destruct as before.
     trace = destruct(Holder(sub_buf_begin=0x1088), inline_base=0x1000)
     assert trace[0] == ("call", MEMBER_CALL, "+0x110")
+
+
+def test_zero_qword_member_pointers_treated_as_null():
+    baseline = destruct(Holder(), inline_base=0x1000)
+    for null_ptr in (0, 1 << 64):
+        h = Holder(member_160=null_ptr, member_d0=null_ptr,
+                   member_c0=null_ptr, member_b0=null_ptr)
+        assert destruct(h, inline_base=0x1000) == baseline
+    try:
+        destruct(Holder(member_160=False), inline_base=0x1000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool member_160 accepted")

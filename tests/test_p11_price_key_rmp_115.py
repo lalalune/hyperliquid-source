@@ -26,7 +26,7 @@ class P11PriceKeyRmp(unittest.TestCase):
         records = json.loads((HERE / 'comparison.json').read_text())['records']
         self.assertEqual(sorted(w['start'] for w in mine), [r['start'] for r in records])
         for w in mine:
-            self.assertEqual(w['component'], 'constants')
+            self.assertEqual(w['component'], 'risk')
 
     def test_pins(self):
         reg = json.loads((ROOT / 'research/byte-windows.json').read_text())

@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Destructor of a vec::IntoIter over rows with a bounded channel sender",
+  "issues": "#11390, #3929",
+  "notes": "0x59d0ad0 (448 bytes) drops the rest of a `vec::IntoIter` and its buffer. A row has 40 bytes: 24 plain bytes, a Tokio `mpsc::Sender` at +0x18 (its sender count is at +0x1f0 of the shared block, that of a bounded channel) and 8 plain bytes. The release of the sender is inline in the loop; the unwinding path calls the row destructor 0x5947d90.\n\nObserved are the row size, the place of the sender and the callees. The other fields and the message type are stand-ins. Build devices: 16 codegen units, an upstream crate `up` that releases the same channels (so `Arc::drop_slow` is called through a slot), and further rows in `main` that the packet does not compare. The parts behind `#[cfg(..)]` were search options and are off in the registered build. The larger row `Client` models 0x51c3c40, which is not equal yet (347 of 470 bytes) and is not claimed."
+ },
+ "bindings": {
+  "^_RNvMNtNtNtCs[0-9A-Za-z]+_5tokio4sync4mpsc4listINtB2_2TxNtCs[0-9A-Za-z]+_2up5ReplyE5closeCs[0-9A-Za-z]+_11sender_rows(\\.llvm\\.\\d+)?$": "0x581b8c0",
+  "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5a8bd00",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_11sender_rows3RowEBI_(\\.llvm\\.\\d+)?$": "0x5947d90",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab"
+ },
+ "cases": [
+  {
+   "address": "0x59d0ad0",
+   "build": "main",
+   "symbol": "^_RNvXse_NtNtCs[0-9A-Za-z]+_5alloc3vec9into_iterINtB5_8IntoIterNtCs[0-9A-Za-z]+_11sender_rows3RowENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropBY_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::vec::into_iter::IntoIter<sender_rows::Row> as core::ops::drop::Drop>::drop [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

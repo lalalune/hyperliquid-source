@@ -147,6 +147,7 @@ fn child_writer() {
 fn killed_writer_always_reopens_and_never_loses_a_height() {
     let dir = Dir::new("sigkill");
     let mut last = 0;
+    let mut base_us = 15_000u64;
     for attempt in 0..40u64 {
         let mut child = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "child_writer"])
@@ -155,7 +156,8 @@ fn killed_writer_always_reopens_and_never_loses_a_height() {
             .stderr(Stdio::null())
             .spawn()
             .unwrap();
-        thread::sleep(Duration::from_micros(15_000 + attempt * 1_337));
+        let delay_us = base_us + (attempt % 10) * 1_337;
+        thread::sleep(Duration::from_micros(delay_us));
         child.kill().unwrap();
         child.wait().unwrap();
         let engine = NodeEngine::open_or_restore(ChainName::Local, &dir.0)
@@ -167,6 +169,15 @@ fn killed_writer_always_reopens_and_never_loses_a_height() {
                 engine.persistent_evm_storage_get(b"latest"),
                 Some(&height.to_le_bytes()[..])
             );
+            assert!(
+                engine.persistent_exchange_storage_get(b"exchange/head").is_some(),
+                "attempt {attempt}: missing native Exchange head at height {height}"
+            );
+        }
+        if height == last {
+            base_us = (base_us * 3 / 2).min(600_000);
+        } else if height > last + 2 {
+            base_us = (base_us * 3 / 4).max(15_000);
         }
         last = height;
     }

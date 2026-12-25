@@ -1,0 +1,103 @@
+$ python3 research/work-items/RE-005-node115-p08-hip3-deploy-clone/build.py --build --compare
+package:   /home/user/tmp/rust-core-p08/p08-hip3-deploy-clone/harness/action_traits_crate/Cargo.toml
+workspace: /home/user/tmp/rust-core-p08/p08-hip3-deploy-clone/harness/Cargo.toml
+package:   /home/user/tmp/rust-core-p08/p08-hip3-deploy-clone/harness/action_traits_crate/Cargo.toml
+workspace: /home/user/tmp/rust-core-p08/p08-hip3-deploy-clone/harness/Cargo.toml
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+48 |     target_arch = "mipsel",
+57 |     target_arch = "powerpc64le",
+    Finished `release` profile [optimized] target(s) in 2m 01s
+instance 0 6296 bytes
+instance 1 6372 bytes
+body 0 6296 6377684efbc66b3474b3926f096584b6e9883b6b35e57c40abb58136f5c2e6fc
+target 1331 instructions 6304 B; build 1330 instructions 6296 B; equal 1244 hunks 80
+  replace build ['lea rcx, [rip]'] node ['lea rcx, [rip - N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['lea rcx, [rip]'] node ['lea rcx, [rip - N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['lea rdi, [rip]', 'call qword ptr [rip]', 'lea rdi, [rip]', 'call qword ptr [rip]'] node ['lea rdi, [rip + N]', 'call qword ptr [rip + N]', 'lea rdi, [rip + N]', 'call qword ptr [rip + N]']
+  replace build ['lea rdi, [rip]', 'call qword ptr [rip]'] node ['lea rdi, [rip + N]', 'call qword ptr [rip + N]']
+  replace build ['lea rdi, [rip]', 'call qword ptr [rip]'] node ['lea rdi, [rip + N]', 'call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['test r15, r15', 'jle N'] node ['lea rax, [r15*N]', 'test rax, rax', 'je N']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+  replace build ['call qword ptr [rip]'] node ['call qword ptr [rip + N]']
+$ python3 research/work-items/RE-005-node115-p08-hip3-deploy-clone/build.py --compare
+target 1331 instructions 6304 B; build 1330 instructions 6296 B; equal 1328 hunks 1
+  replace build ['test r15, r15', 'jle N'] node ['lea rax, [r15*N]', 'test rax, rax', 'je N']
+$ python3 research/work-items/RE-005-node115-p08-hip3-deploy-clone/build.py --register
+target 1331 instructions 6304 B; build 1330 instructions 6296 B; equal 1328 hunks 1
+  replace build ['test r15, r15', 'jle N'] node ['lea rax, [r15*N]', 'test rax, rax', 'je N']
+registered node115-p08-hip3-deploy-clone-5201f30
+$ python3 ~/bin/overlaps.py (box helper; prints overlapping node115 windows)
+261488 windows 0 overlaps

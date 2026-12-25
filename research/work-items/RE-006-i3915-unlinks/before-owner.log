@@ -1,0 +1,67 @@
+Earlier 269-case replay with the outer_miss_right input still containing its owner.
+$ python3 -B "$p/target.py" --controls
+Single-visit branch inversions {'unobserved': 6, 'rejected': 108, 'different': 134, 'unchanged': 207}
+Finalizers 269 cases 918271 instructions 150 helper entries 159 distinct callsites
+Observed instructions {'0x23ce3e0': 1581, '0x23d0600': 1555, '0x23d4140': 351, '0x23d3af0': 351}
+
+Compared the original and corrected 269-case vector files.
+--- original/vectors.txt
++++ corrected/vectors.txt
+@@ -2405,24 +2405,24 @@
+ end
+ case outer_miss_right 0 100 A 2 - 16138266 25 0 0
+ B 0 0 500 1 1
+ I 100 0
+ R - - 100 A 500 500 0 2 - 500 933 934 932 0 8 - 50000 25000 0 - 0
+ L 0 -50000 0 0 0 500 1 - -
+ W
+-U A 0 - 0
+-expected
+-result 1
+-count A 0 0
++U B 0 - 0
++expected
++result 1
+ release A 0 0 50000 500
+ E 2 3 50000 0 100 A 0
+ E 3 9223372036854775808 16138266 25 0 A 2 -
+ D 414243 4e2f41 4c696d6974 4617315517961601024 4617315517961601024 100 25000 0 4617315517961601024 0 0 0 0 - 2 0
+ B 0 0 0 0 0
+ V 1
++U B 0 - 0
+ U A - - 0
+ end
+ case trigger_missing_parent 0 100 A 2 - 16138266 25 0 0
+ B 0 0 500 1 1
+ I 100 0
+ R - - 100 A 500 500 0 2 - 500 333 - - 0 8 - 50000 25000 0 - 0
+ L 0 -50000 0 0 0 500 1 - -
+@@ -5197,24 +5197,24 @@
+ end
+ case outer_miss_right 1 100 A 2 - 16138266 25 0 0
+ B 0 0 40000 1 1
+ I 100 0
+ R - - 100 A 40000 40000 0 2 - 40000 933 934 932 0 8 - 50000 25000 0 - 0
+ L 0 -50000 0 0 0 40000 1 - -
+ W
+-U A 0 - 0
+-expected
+-result 1
+-count A 0 0
++U B 0 - 0
++expected
++result 1
+ release A 0 0 50000 40000
+ E 2 3 50000 0 100 A 0
+ E 3 9223372036854775808 16138266 25 0 A 2 -
+ D 505552522f55534443 4e2f41 4c696d6974 4587366580439587226 4645744490609377280 100 25000 0 4645744490609377280 0 0 0 0 - 2 0
+ B 0 0 0 0 0
+ V 1
++U B 0 - 0
+ U A - - 0
+ end
+ case trigger_missing_parent 1 100 A 2 - 16138266 25 0 0
+ B 0 0 40000 1 1
+ I 100 0
+ R - - 100 A 40000 40000 0 2 - 40000 333 - - 0 8 - 50000 25000 0 - 0
+ L 0 -50000 0 0 0 40000 1 - -

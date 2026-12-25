@@ -1,0 +1,45 @@
+$ python3 research/work-items/RE-008-node115-consensus-peer-row-drop/verify.py
+0x5b22940 drop (u64, Value) row 311 bytes, 268 raw, 14 edges
+0x57e35b0 drop (u64, Value) row 311 bytes, 269 raw, 14 edges
+PASS #115 consensus row drop, 2 FDEs, 622 bytes, 622 corruption controls, two builds
+warning: fields `rx`, `tx`, and `name` are never read
+  --> channels.rs:48:5
+   |
+47 | pub struct Ends<T> {
+   |            ---- fields in this struct
+48 |     rx: Receiver<T>,
+   |     ^^
+49 |     tx: Sender<T>,
+   |     ^^
+50 |     name: String,
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+warning: fields `rx`, `tx`, and `name` are never read
+  --> channels.rs:48:5
+   |
+47 | pub struct Ends<T> {
+   |            ---- fields in this struct
+48 |     rx: Receiver<T>,
+   |     ^^
+49 |     tx: Sender<T>,
+   |     ^^
+50 |     name: String,
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+exit=0
+
+Negative results: observations from scratch probes during the search (same rustc 1.95.0 and vendor set; the probe variants are not committed and these sizes are not reproduced by verify.py):
+- one-crate cargo build (Row as plain struct, cgu 1..32): 441-475 B, Hv drop inlined into the row drop
+- two crates, Row users in the cdylib, Hv without Drop impl: 175/169/361 B (channels units 1/2-4/8)
+- two crates, Row users in the rlib: 64-271 B (Outputs drop called)
+- Hv with Drop impl defined in the rlib: 294 B at channels units 8/16 (Hv::drop reached through the GOT)
+- Hv and the row in the cdylib, row a plain struct: 292 B (units 3,4,8,16), register allocation differs
+- row as (u64, Value) tuple: 285 B at units 2, 311 B at units 3,4,8,16 (units 4 used)

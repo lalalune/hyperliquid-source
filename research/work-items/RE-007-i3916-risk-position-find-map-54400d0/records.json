@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-i3916-risk-position-find-map-54400d0",
+  "issue": "#3916",
+  "component": "risk",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "edition": "2021",
+    "profile": "release (opt-level=3, lto=thin, codegen-units=16, overflow-checks=true)",
+    "external_crates": 0
+  },
+  "window": {
+    "id": "node115-fp-risk-position-find-map-54400d0",
+    "start": 88342736,
+    "end": 88343108,
+    "size": 372,
+    "compiled_symbol": "_ZN4core4iter6traits8iterator8Iterator8find_map17h352fe8712cfd8180E",
+    "source_body_sha256": "b0d15f31354b170942d0559a3522a3658f1cf9aa1af37c8db9cebb2a726ca13c",
+    "placed_body_sha256": "4fc80e1891e262aca6447e5ded3c8fdc67c07a5b7c577956dec65ba854313d60",
+    "target_body_sha256": "4fc80e1891e262aca6447e5ded3c8fdc67c07a5b7c577956dec65ba854313d60",
+    "unplaced_raw_equal_bytes": 360,
+    "placed_raw_equal_bytes": 372,
+    "non_reloc_diffs": 0,
+    "relocations_total": 3,
+    "relocations_placed": 3,
+    "relocations_unplaced": 0,
+    "fde_offset": 16249288,
+    "lsda_va": null,
+    "relocations": [
+      {
+        "offset": 112,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "role": "position_row",
+        "symbol": "_ZN30node115_risk_position_find_map12position_row17hb64bd85a2103e97aE",
+        "placed": true,
+        "placed_target": "0x514d080",
+        "resolution": "registered window node115-info-api-i3921-514d080 (0x514d080)"
+      },
+      {
+        "offset": 212,
+        "kind": 4,
+        "width": 4,
+        "addend": -4,
+        "role": "btree_map::Iter::next",
+        "symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hc9aac4a8ce220dd6E",
+        "placed": true,
+        "placed_target": "0x513ffe0",
+        "resolution": "registered window node115-w20-sysroot-mono-513ffe0 (0x513ffe0)"
+      },
+      {
+        "offset": 344,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "memcpy@GLOB_DAT",
+        "symbol": "memcpy",
+        "placed": true,
+        "placed_target": "0x64df508",
+        "resolution": "unique .rela.dyn GLOB_DAT slot (0x64df508)"
+      }
+    ],
+    "surviving_relocations": []
+  },
+  "caller": {
+    "caller_fde_start": "0x5b87d90",
+    "caller_fde_end": "0x5b88156",
+    "sites": [
+      {
+        "site": "0x5b87db3",
+        "call_hex": "e818838bff",
+        "callee": "0x54400d0"
+      },
+      {
+        "site": "0x5b88003",
+        "call_hex": "e8c8808bff",
+        "callee": "0x54400d0"
+      }
+    ]
+  },
+  "negative_controls": {
+    "source_control": "ctl_include_zero_szi rejected: len=360 B vs 372 B, placed byte diffs=112",
+    "mutation_controls_rejected": 12,
+    "details": [
+      "flip_opcode_byte: unplaced body failed relocation_qualified",
+      "flip_placed_reloc_byte: placed body is not 100% raw-equal: {'bytes': 372, 'raw_equal_bytes': 371, 'relocation_bytes': 0, 'non_relocation_bytes': 372, 'equal_non_relocation_bytes': 371, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [112], 'non_relocation_difference_offsets': [112]}",
+      "flip_target_byte: unplaced body failed relocation_qualified",
+      "truncate_body: length mismatch: 371 vs 372",
+      "pad_body: length mismatch: 373 vs 372",
+      "missing_relocation: unplaced body failed relocation_qualified",
+      "shifted_relocation: unplaced body failed relocation_qualified",
+      "wrong_callee_va: placed body is not 100% raw-equal: {'bytes': 372, 'raw_equal_bytes': 371, 'relocation_bytes': 0, 'non_relocation_bytes': 372, 'equal_non_relocation_bytes': 371, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [112], 'non_relocation_difference_offsets': [112]}",
+      "wrong_memcpy_got: placed body is not 100% raw-equal: {'bytes': 372, 'raw_equal_bytes': 371, 'relocation_bytes': 0, 'non_relocation_bytes': 372, 'equal_non_relocation_bytes': 371, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [344], 'non_relocation_difference_offsets': [344]}",
+      "dirty_unplaced_slot: non-zero unplaced field at +0x70",
+      "wrong_reloc_symbol: unexpected relocation: {'offset': 344, 'kind': 9, 'width': 4, 'addend': -4, 'role': 'memcpy@GLOB_DAT', 'symbol': 'memmove', 'placed': True, 'placed_target': '0x64df508', 'resolution': 'unique .rela.dyn GLOB_DAT slot (0x64df508)'}",
+      "corrupt_caller_site: call at 0x5b87db3 targets 0x54400d1, expected 0x54400d0"
+    ]
+  }
+}

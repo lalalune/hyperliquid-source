@@ -1,0 +1,18 @@
+[package]
+name = "srvdrv"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+[features]
+p1 = ["srv/p1"]
+p2 = ["srv/p2"]
+p3 = ["srv/p3"]
+[dependencies]
+srv = { path = "srv" }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+[workspace]

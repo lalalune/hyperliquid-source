@@ -1,0 +1,46 @@
+{
+ "v0": {
+  "what": "committed shape (no change)",
+  "edits": []
+ },
+ "v1": {
+  "what": "codegen-units 16 instead of 7 (insertion sort keeps offset and comparator arguments)",
+  "edits": [
+   {
+    "file": "harness/Cargo.toml",
+    "old": "codegen-units = 7",
+    "new": "codegen-units = 16"
+   }
+  ]
+ },
+ "v2": {
+  "what": "vstate built without shared generics (driftsort_main compiled locally, direct call)",
+  "edits": [
+   {
+    "file": "build.sh",
+    "old": "RUSTC_WRAPPER=$HERE/share-generics.sh ",
+    "new": ""
+   }
+  ]
+ },
+ "v3": {
+  "what": "no address-taken use of the reader (sret pointer not returned in rax)",
+  "edits": [
+   {
+    "file": "harness/src/main.rs",
+    "old": "let read: fn(&Chain) -> Vec<VoteOut> = std::hint::black_box(validator_votes);",
+    "new": "let read = validator_votes;"
+   }
+  ]
+ },
+ "v4": {
+  "what": "sort_by_key written in the reader instead of the vstate helper",
+  "edits": [
+   {
+    "file": "harness/src/main.rs",
+    "old": "vstate::sort_rows(&mut rows);",
+    "new": "rows.sort_by_key(|r| r.expire_time);"
+   }
+  ]
+ }
+}

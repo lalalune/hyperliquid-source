@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ export CARGO_TARGET_DIR=$TMPDIR/p7r RUSTFLAGS="-C save-temps"
+$ cargo +1.95.0 build --locked --offline --release --target x86_64-unknown-linux-gnu --manifest-path research/work-items/RE-002-node115-p07-l1map-addr-rmp/harness/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 40.48s
+$ python3 research/work-items/RE-002-node115-p07-l1map-addr-rmp/census.py --generate $TMPDIR/p7r/x86_64-unknown-linux-gnu/release/deps
+1 windows, 1647 bytes, 1565 raw-equal, 92 relocation-field bytes, 1 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 6}
+refused: []
+$ python3 research/work-items/RE-002-node115-p07-l1map-addr-rmp/census.py --register
+1 windows, 1647 bytes, 1565 raw-equal, 92 relocation-field bytes, 1 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 6}
+registered 1
+$ python3 research/work-items/RE-002-node115-p07-l1map-addr-rmp/census.py --rebuild $TMPDIR/p7r/x86_64-unknown-linux-gnu/release/deps
+rebuild reproduces all 1 bodies
+$ python3 research/work-items/RE-002-node115-p07-l1map-addr-rmp/census.py --verify
+1 windows, 1647 bytes, 1565 raw-equal, 92 relocation-field bytes, 1 distinct bodies, 0 other differences
+named callees against registered labels: {'same': 6}

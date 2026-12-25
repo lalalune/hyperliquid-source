@@ -1,0 +1,18 @@
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+SHA-256 OK: artifacts/node/115/hl-node
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: ../../../src/exchange/src/perp_trade_limits.rs
+make: *** [Makefile:14: verify] Error 1
+test tests::boundaries ... ok
+test tests::word_and_charge ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test admission_stage_gas_boundary_rejects_before_output_charge ... ok
+test exact_2000_byte_cap_accepts_and_2001_or_larger_always_oog ... ok
+test input_bytes_content_is_ignored_while_length_drives_exact_gas_formula ... ok
+test zero_and_max_block_numbers_encode_as_big_endian_u256 ... ok
+test static_callback_pointer_matches_direct_method_and_ignores_preceding_words ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,65 @@
+{
+ "auto_readme": {
+  "title": "RE-001 #11390 #3929: functions of node #115 from the i3917-bridge-selection-sets harness at other codegen-unit counts",
+  "issues": "#11390, #3929"
+ },
+ "source_kind": "Rust 1.95.0 rebuild of a committed harness at another codegen-unit count",
+ "builds": {
+  "addrs-u6": {
+   "manifest": "../RE-001-i3917-bridge-selection-sets/probe/Cargo.toml",
+   "package": "addrs",
+   "target": "addrs",
+   "cargo": [
+    "--bin",
+    "addrs",
+    "--config",
+    "profile.release.package.acopy.codegen-units=6",
+    "--config",
+    "profile.release.package.addrs.codegen-units=6",
+    "--config",
+    "profile.release.package.addrs2.codegen-units=6",
+    "--config",
+    "profile.release.package.fx.codegen-units=6",
+    "--config",
+    "profile.release.package.keys.codegen-units=6",
+    "--config",
+    "profile.release.package.nrefs.codegen-units=6",
+    "--config",
+    "profile.release.package.oids.codegen-units=6",
+    "--config",
+    "profile.release.package.pairb.codegen-units=6",
+    "--config",
+    "profile.release.package.pairl.codegen-units=6",
+    "--config",
+    "profile.release.package.quads.codegen-units=6",
+    "--config",
+    "profile.release.package.refs.codegen-units=6",
+    "--config",
+    "profile.release.package.sets.codegen-units=6",
+    "--config",
+    "profile.release.package.support.codegen-units=6"
+   ],
+   "own_units": 6
+  }
+ },
+ "bindings": {
+  "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecAhj14_EINtB2_12SpecFromIterBU_INtCs[0-9A-Za-z]+_4keys2ItBU_NtNtCs[0-9A-Za-z]+_5addrs4sets3A80Kja_EE9from_iterB1U_(\\.llvm\\.\\d+)?$": "0x5b8df90",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvMNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedAhj14_NtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B1E_INtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB4Z_8BTreeSetB1y_E16from_sorted_iterB4e_E0EENtNtB9_5alloc6GlobalECs[0-9A-Za-z]+_5addrs(\\.llvm\\.\\d+)?$": "0x4cacd70",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RINvNtNtNtNtCs[0-9A-Za-z]+_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftAhj14_NvYB1m_NtNtBa_3cmp10PartialOrd2ltECs[0-9A-Za-z]+_5addrs(\\.llvm\\.\\d+)?$": "0x53e5830",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_ZN4core5slice4sort6stable14driftsort_main17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x152dac0",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x5348950",
+   "build": "addrs-u6",
+   "symbol": "^_RINvXsd_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3setINtB6_8BTreeSetAhj14_EINtNtNtNtCs[0-9A-Za-z]+_4core4iter6traits7collect12FromIteratorB18_E9from_iterINtCs[0-9A-Za-z]+_4keys2ItB18_NtNtCs[0-9A-Za-z]+_5addrs4sets3A80Kja_EEB31_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<alloc::collections::btree::set::BTreeSet<[u8; 20]> as core::iter::traits::collect::FromIterator<[u8; 20] [stand-in type arguments]",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

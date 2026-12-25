@@ -295,6 +295,17 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual(st_nul.code, K_OK)
         self.assertEqual(out_nul[0], "rot13")
 
+    def test_delegate_name_stops_at_first_nul(self):
+        # 0x5ffad7c: call 0x5ff0300 (strlen@plt at 0x5ff0333) builds the
+        # string passed to 0x5ffa710 from the C-string name.
+        for name, want in (("CTR\x00ignored", "CTR"), ("\x00ROT13", ""),
+                           ("ROT13x\x00", "ROT13x"), ("CTR", "CTR")):
+            holder = Holder()
+            status, outcome = dispatch(name, 32, holder)
+            self.assertEqual(status.code, K_OK)
+            self.assertEqual(outcome, ("delegate", want, 32))
+            self.assertTrue(holder.cipher.is_null())
+
     def test_vtable_slot_21_is_the_factory(self):
         self.assertEqual(CTR_VTABLE_SLOTS[21], FACTORY)
         self.assertEqual(CTR_VTABLE_SLOTS[1], 0x5FF30B0)
@@ -429,6 +440,14 @@ class TestControlBlockRelease5d350c0(unittest.TestCase):
         self.assertTrue(cb.release())
         self.assertEqual(cb.weak_count, 0)
         self.assertTrue(cb.destroyed)
+
+
+    def test_holder_init_zero_qword_cipher_as_null(self):
+        for np in (0, 1 << 64):
+            h = Holder(np)
+            self.assertIsNone(h.cipher.control)
+        with self.assertRaises(ValueError):
+            Holder(False)
 
 
 if __name__ == "__main__":

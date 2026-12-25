@@ -1,7 +1,7 @@
-# RE-007 #3920 · Outcome-deployment windows registered as `dex-registry`: 85 move to their owners
+# RE-007 #3920 · Outcome-deployment windows registered as `dex-registry`: 86 move to their owners
 
 Component `dex-registry` (lead), Linux x86-64 node #115, SHA-256
-`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `2aea4c2465` (rule R rows: `4d6d4d4bf8`).
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Pinned against main `2aea4c2465` (rule R rows: `4d6d4d4bf8`; `0x5274280`: `2ab9d1e646`).
 Static reads of the ELF only (sections, `R_X86_64_RELATIVE` relocations, capstone). No execution.
 `python3 verify.py` re-derives every row; its output is [offline.log](offline.log) (`RESULT PASS`);
 the rows are in [decisions.json](decisions.json).
@@ -56,7 +56,7 @@ when exactly one name results, and its owner is that table's owner. Labels lose 
 string (`Bole...`). `UnvalidatedTemplateInstance` has basis `split` in the table (expecting windows `exchange`,
 decoders `action-wire`); the table's owner is `exchange`, and this packet uses it.
 
-## Observations: decided by callers (38 moved, 17,485 B; 1 kept)
+## Observations: decided by callers (39 moved, 19,136 B)
 
 | Start | Bytes | Owner | Rule | Label before | Callers (C: registered component at pin) |
 | --- | ---: | --- | --- | --- | --- |
@@ -98,14 +98,18 @@ decoders `action-wire`); the table's owner is `exchange`, and this packet uses i
 | `0x50b98d0` | 540 | action-wire | G | dex-registry enum visit_bytes [standaloneOutcome, question, ques | walk 2 levels: action-wire |
 | `0x50b9af0` | 162 | action-wire | G | l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x50 | walk 3 levels: action-wire |
 | `0x50bc720` | 156 | action-wire | G | MessagePack encoder of a two-string tuple struct in outcome spec | walk 2 levels: action-wire |
-| `0x5274280` | 1,651 | dex-registry | - | Outcome permission association MessagePack sequence loop (0x5274 | 0x53638e0:dex-registry |
+| `0x5274280` | 1,651 | exchange | C | Outcome permission association MessagePack sequence loop (0x5274 | 0x53638e0:exchange |
+
+`0x5274280` was kept at first, because its only caller `0x53638e0` was a `dex-registry` window then. That caller has been in
+`exchange` since `2b60f1443a`: its one call site `0x4d7bba1` lies in the outcome deployer writer `0x4d7b9d0`, right after the key
+`sd` (`0x4d7bb78`). The loop writes its keys through `0x4d7ca30`, the `OutcomeSubDeployerActionVariant` serializer in `exchange`.
 
 `0x2272770`'s only caller `0x29090a0` is itself an open row here and is decided `action-wire` by its caller
 `0x2901c80`. The three-variant enum `[standaloneOutcome, question, questionOutcome]` (no name near its slice) is
 reached from `action-wire` decoders through generic serde code, as RE-001 lists the `UnvalidatedTemplateRole`
 decoders under `action-wire`. The `info-api` rows are serialize-only (no `FIELDS` slice).
 
-In all: action-wire 54 (42,555 B), exchange 20 (12,272 B), info-api 9 (3,493 B) by rules V/F/C/G, plus 2 (958 B) by rule R below: info-api 11 (4,451 B). 2 of the moved windows (2,332 B) keep their `vendored-crates` dependency tag
+In all: action-wire 54 (42,555 B), exchange 21 (13,923 B), info-api 9 (3,493 B) by rules V/F/C/G, plus 2 (958 B) by rule R below: info-api 11 (4,451 B). 3 of the moved windows (3,983 B) keep their `vendored-crates` dependency tag
 and were not first-party credit before or after. Ids, extents, sources and evidence are unchanged; only `component`
 and `label` change. No window is newly registered or newly matched. `verify.py --apply` made the shard edits, and
 every move is appended to RE-001 `moved-windows.tsv` so packets built before it replay the old owners.

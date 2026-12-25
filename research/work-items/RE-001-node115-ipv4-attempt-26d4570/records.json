@@ -1,0 +1,164 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "out": [
+   [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "-q",
+    "--release",
+    "--offline"
+   ]
+  ]
+ },
+ "source_sha256": {
+  "Cargo.toml": "997a9f60ad4dfecf5c00bca7c2efaabba32fcb902921a182f1ad9bbc7ace14ee",
+  "dep/Cargo.toml": "4eead403947349527e07503769ec85696bda957cd04a8d9da1b6a6a9b546198c",
+  "dep/src/lib.rs": "78206822df98fa0a2d6d44c67bfe840dfbe2bfd8bbb54b8722458bc5be6beaaf",
+  "src/main.rs": "aae070e834aa3ef2b6cdfd7418a0c485bcf412456656e767746c50adbbdb650d"
+ },
+ "got": {
+  "0x64e0b48": "0x1562670",
+  "0x64df4a0": "0x635de30"
+ },
+ "direct_callers": [
+  "0x26a1f94",
+  "0x26a2092"
+ ],
+ "control": {
+  "edit": [
+   "src/main.rs",
+   "let (_, b) = dep::pair();",
+   "let (b, _) = dep::pair();"
+  ],
+  "mutated_size": 233,
+  "target_size": 233
+ },
+ "records": [
+  {
+   "start": 40715632,
+   "end": 40715865,
+   "role": "base Ipv4Addr attempt: let (_, s) = <(String, String) producer>(); Ok(s.parse::<Ipv4Addr>()?) as anyhow::Result<Ipv4Addr>",
+   "symbol": "_ZN2ip7attempt",
+   "source_body_sha256": "8f57e974dc881aba36fbcc1ed8e25ba9cd416f88a15455257f0ea17a3eeca7d9",
+   "target_body_sha256": "380520f129bc591d6795e01bf49886bbd1b0e93c599eed74c0acab26a51bad28",
+   "prediction_sha256": "380520f129bc591d6795e01bf49886bbd1b0e93c599eed74c0acab26a51bad28",
+   "comparison": {
+    "bytes": 233,
+    "raw_equal_bytes": 206,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 205,
+    "equal_non_relocation_bytes": 205,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     21,
+     22,
+     23,
+     24,
+     59,
+     60,
+     61,
+     62,
+     87,
+     88,
+     89,
+     90,
+     160,
+     161,
+     162,
+     199,
+     200,
+     201,
+     202,
+     221,
+     222,
+     223,
+     224,
+     229,
+     230,
+     231,
+     232
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "relocations": [
+    {
+     "offset": 21,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 59,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 87,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 160,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 199,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 221,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 229,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "sites": [
+    {
+     "role": "dep4pair",
+     "destination": 105777992
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "read_ipv4_addr",
+     "destination": 23579824
+    },
+    {
+     "role": "anyhow..Error$GT$4from",
+     "destination": 44049936
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_rjem_sdallocx",
+     "destination": 105772192
+    },
+    {
+     "role": "_Unwind_Resume",
+     "destination": 104794704
+    }
+   ],
+   "source_offset": 0,
+   "build": "out"
+  }
+ ]
+}

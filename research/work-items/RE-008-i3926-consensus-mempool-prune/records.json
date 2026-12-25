@@ -1,0 +1,106 @@
+{
+ "work_item": "RE-008-i3926-consensus-mempool-prune",
+ "task": "RE-008",
+ "component": "consensus",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-consensus-mempool-prune",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--offline",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0",
+   "-A",
+   "warnings"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": 4
+  },
+  "locked": {
+   "serde": "1.0.229",
+   "serde_core": "1.0.229",
+   "serde_json": "1.0.154",
+   "rmp": "0.8.14",
+   "rmp-serde": "1.3.0",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 274,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 266,
+  "relocation_bytes": 8,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-consensus-mempool-prune-28abdd0",
+   "function": "consensus_mempool_prune::prune::prune",
+   "component": "consensus",
+   "role": "consensus mempool check: if the L1Map<u64, 88-byte value> 24 bytes into the argument holds more than 1100 rows (len.checked_mul(2).is_none_or(|d| d > 2200)), collect the first ten keys into a Vec<u64> (Take<Map<L1Map rows>> collect 0x234ab40) and drop it",
+   "attribution": "One direct caller, 0x2e0ffd7 in 0x2e098e0 (30816 bytes, consensus part lists; the string node/src/consensus/mempool.rs is at 0x44f69a). The value type, the owner structure and the purpose of the dropped Vec are not recovered.",
+   "dependency": null,
+   "start": 42646992,
+   "end": 42647266,
+   "start_hex": "0x28abdd0",
+   "end_hex": "0x28abee2",
+   "target_fde_bytes": 274,
+   "built_bytes": 274,
+   "source_offset": 0,
+   "source_body_sha256": "9562003b6bc8a425e89a7be5e2120124162bc5013ebcb8bc47efd423c9fc6529",
+   "target_body_sha256": "a43d2725f3622296d23bd98b4106b98030e1c0f764482dbfdaf364a19e009520",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecyEINtB2_18SpecFromIterNestedyINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters4take4TakeINtNtB1z_3map3MapINtNtCs7IXP8tri76B_23consensus_mempool_prune5l1map4RowsINtB2E_6EitherIB2l_INtNtNtNtB6_11collections9vec_deque4iter4IterTyNtNtB2G_5prune7Value88EENCNvMs0_B2E_INtB2E_5L1MapyB4y_E4iter0EINtNtNtB3U_5btree3map4IteryB4y_EEENCNvB4A_5prunes_0EEE9from_iterB2G_",
+     "data": null,
+     "resolved": "0x234ab40"
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "data": null,
+     "resolved": "0x64df4a0",
+     "function": "0x635de30"
+    }
+   ],
+   "bytes": 274,
+   "raw_equal_bytes": 266,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 266,
+   "equal_non_relocation_bytes": 266,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

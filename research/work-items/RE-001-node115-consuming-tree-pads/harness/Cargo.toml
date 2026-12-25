@@ -1,0 +1,20 @@
+[package]
+name = "consuming-tree-pads"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+alloc-sel = { path = "alloc_sel" }
+
+[lints.rust]
+unexpected_cfgs = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+panic = "unwind"
+
+[workspace]

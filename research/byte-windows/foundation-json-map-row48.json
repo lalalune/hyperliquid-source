@@ -1,1 +1,89 @@
-{"schema_version":1,"windows":[{"id":"node115-json-map-row48-2de9ee0","target":"node115","component":"foundation","dependency":"rust-core","label":"JSON Result cleanup: 0x2d84360","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":48144096,"end":48144398,"target_body_sha256":"3c51d121b29a7564c00ff6fc27fd4e075ace940960ae310f8070f598c0dd2d1f","evidence":"research/work-items/RE-001-i3929-json-map-row48/records.json","boundary_basis":"Complete FDE and compiler function, checked caller and decoder","source":{"path":"research/work-items/RE-001-i3929-json-map-row48/bodies.bin","encoding":"binary","offset":0,"length":302,"body_sha256":"d22088fba4139d6f1043875b436b13bffa32bacd315a942f7f451f1e2d742457"},"relocations":{"path":"research/work-items/RE-001-i3929-json-map-row48/records.json","pointer":["records",0,"relocations"]}},{"id":"node115-json-map-row48-2dee930","target":"node115","component":"foundation","dependency":"rust-core","label":"JSON Result cleanup: 0x2d96820","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":48163120,"end":48163422,"target_body_sha256":"15e74e6426112d2bf3c1f684b4322346ac1af3352b64b73002b5adf5f9f3a6bd","evidence":"research/work-items/RE-001-i3929-json-map-row48/records.json","boundary_basis":"Complete FDE and compiler function, checked caller and decoder","source":{"path":"research/work-items/RE-001-i3929-json-map-row48/bodies.bin","encoding":"binary","offset":302,"length":302,"body_sha256":"d22088fba4139d6f1043875b436b13bffa32bacd315a942f7f451f1e2d742457"},"relocations":{"path":"research/work-items/RE-001-i3929-json-map-row48/records.json","pointer":["records",1,"relocations"]}}]}
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-json-map-row48-2de9ee0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "label": "JSON Result cleanup: 0x2d84360",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 48144096,
+      "end": 48144398,
+      "target_body_sha256": "3c51d121b29a7564c00ff6fc27fd4e075ace940960ae310f8070f598c0dd2d1f",
+      "evidence": "research/work-items/RE-001-i3929-json-map-row48/records.json",
+      "boundary_basis": "Complete FDE and compiler function, checked caller and decoder",
+      "source": {
+        "path": "research/work-items/RE-001-i3929-json-map-row48/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 302,
+        "body_sha256": "d22088fba4139d6f1043875b436b13bffa32bacd315a942f7f451f1e2d742457"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3929-json-map-row48/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-json-map-row48-2dee930",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-core",
+      "label": "JSON Result cleanup: 0x2d96820",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 48163120,
+      "end": 48163422,
+      "target_body_sha256": "15e74e6426112d2bf3c1f684b4322346ac1af3352b64b73002b5adf5f9f3a6bd",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "boundary_basis": "Complete FDE and compiler function, checked caller and decoder",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 333601,
+        "length": 302,
+        "body_sha256": "8500c663ab3d9dcef878fc4893fafdd3b5e859986c38c0ad1ddb90b89e9f3513"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          637,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-json-map-row48-2dee930",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-core",
+        "label": "JSON Result cleanup: 0x2d96820",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 48163120,
+        "end": 48163422,
+        "target_body_sha256": "15e74e6426112d2bf3c1f684b4322346ac1af3352b64b73002b5adf5f9f3a6bd",
+        "evidence": "research/work-items/RE-001-i3929-json-map-row48/records.json",
+        "boundary_basis": "Complete FDE and compiler function, checked caller and decoder",
+        "source": {
+          "path": "research/work-items/RE-001-i3929-json-map-row48/bodies.bin",
+          "encoding": "binary",
+          "offset": 302,
+          "length": 302,
+          "body_sha256": "d22088fba4139d6f1043875b436b13bffa32bacd315a942f7f451f1e2d742457"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-i3929-json-map-row48/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Python 3.12.3 pyelftools 0.32 Capstone 5.0.7
+FDE 121e96c 38d2ce0..38d2ee5 insns=105 LSDA=2d0738
+FDE 121e9b0 38d2ef0..38d30f5 insns=105 LSDA=2d076c
+FDE 12bcdf0 46dba10..46dbb9f insns=105 LSDA=348410
+FDE ef8164 46eebb0..46eebe1 insns=17 LSDA=0
+FDE fe5558 5cda380..5cda902 insns=354 LSDA=0
+FDE fe55a4 5cda910..5cdad3a insns=269 LSDA=0
+FDE fe55f0 5cdad40..5cdb03d insns=171 LSDA=0
+peer=38d2de6 GLOB_DAT memcpy=64df508 GOTPCREL +264 A=-4 predicted=0cc5c002 observed=0cc5c002
+raw=510/517 diff [61, 62, 63, 264, 265, 266, 267] accounted=514/517 residual PLT32 +61 00000000 3f1d9000
+CFI 5cda91b r14=CFA-32 r15=CFA-24 (saved locations)
+permutation xref 5cda9d3 -> 64ecb70 -> 5cda380
+CFI 5cdad51 r14=CFA-32 r15=CFA-24 (saved locations)
+permutation xref 5cdae14 -> 64ecb70 -> 5cda380
+inner ff9b2d01272f12d30300e3010ee70300f1011b00008c0211e70300910328bb0300be030dcd0301cb033a0000 outer ffff011b00dc010000dc010ffa0200eb01610000cc020edc0200da02350000
+call 38d2f2c [38d2f1f,38d2f31) pad=38d30c3 action=0
+call 38d2fdb [38d2fd3,38d2fe1) pad=38d30d7 action=0
+call 38d2ff6 [38d2fe1,38d2ffc) pad=0 action=0
+call 38d3007 [38d2ffc,38d300d) pad=38d30d7 action=0
+call 46dbaf6 [46dbaec,46dbafb) pad=46dbb8a action=0
+38d2f4c 4c8b7424204c8b7c2428488b542430
+38d2fd3 488d7c24204c89feff1567d1c0024c8da42408010000488d742420bae00000004c89e7ff150cc5c0024889e6ba200000004c89e7ff1543d1c002
+38d30d7 4889c34d85f6740e4c89ff4c89f631d2ff15b3c3c0024889dfe85bd9b102
+46dbaec 488d7c2478488d742410e8f5731fff
+46dbb8a 4889c3488d7c2410e8193001004889dfe8b14ed101
+46eebb0 534889fb488b77284885f6740c488b7b3031d2ff15d708df01488b73404885f6740d488b7b4831d25bff25c108df015bc3
+release 64df4a0 -> 635de30; resume 63f0a50 -> _Unwind_Resume
+PASS corrupt update LSDA rejected: 38d2fdb expected 38d30d7 got 38d30c3

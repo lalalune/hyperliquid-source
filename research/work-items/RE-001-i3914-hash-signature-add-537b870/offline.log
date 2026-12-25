@@ -1,0 +1,63 @@
+$ CARGO_HOME=<empty> python3 -B check.py --rebuild work/hsa/c2   # work/hsa/c3 gave the same output
+control 0x368acd0 3316 B from the same source: equal outside fields
+control 0x368d380 3933 B from the same source: equal outside fields
+control 0x368e2e0 3020 B from the same source: equal outside fields
+0x37141b0 function, compiled 592 B, target 474 B: DIFFERS 0x537b870 _RNvMs9_Cs6cNsyd9pV3h_4baseNtB5_6Stakes5knows
+0x57f7210 function, compiled 311 B, target 311 B: equal outside fields 0x537b870 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtCshHfrLq9VRK5_20signature_pair_probe6RecordN
+0x57f93d0 function, compiled 509 B, target 509 B: equal outside fields 0x537b870 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCs6cNsyd9pV3h_4base6DigestINtCshHfrLq9VRK5_20s
+0x64a7f08 constant, 24 B: DIFFERS 0x537b870 .data.rel.ro..Lanon.a257e26b3168d5baf9d930ee13ee2082.1+0x0
+0x4e40990 function, compiled 2836 B, target 2932 B: DIFFERS 0x537b870 _RNvYINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtCs6cNsyd9pV3h_4base4IteryINtCshHfrLq9VRK5_20signature_pair_pro
+0x4dc8170 function, compiled 1094 B, target 1094 B: equal outside fields 0x537b870 _RNvMs_Cs6cNsyd9pV3h_4baseINtB4_5L1MapyINtCshHfrLq9VRK5_20signature_pair_probe6RecordNtB4_6DigestB1k_NtB4_7AddressNtBD_9
+0x4da61f0 function, compiled 415 B, target 405 B: DIFFERS 0x537b870 _RNvMs2_Cs6cNsyd9pV3h_4baseINtB5_5EntryyINtCshHfrLq9VRK5_20signature_pair_probe6RecordNtB5_6DigestB1l_NtB5_7AddressNtBE_
+0x4dcd300 function, compiled 1050 B, target 1050 B: equal outside fields 0x537b870 _RNvMs_Cs6cNsyd9pV3h_4baseINtB4_5L1MapNtB4_6DigestINtCshHfrLq9VRK5_20signature_pair_probe5VotesBz_NtB4_7AddressNtBO_9Sig
+0x4da5bc0 function, compiled 425 B, target 407 B: DIFFERS 0x537b870 _RNvMs2_Cs6cNsyd9pV3h_4baseINtB5_5EntryNtB5_6DigestINtCshHfrLq9VRK5_20signature_pair_probe5VotesBA_NtB5_7AddressNtBP_9Si
+0x5373810 function, compiled 572 B, target 670 B: DIFFERS 0x537b870 _RINvMs0_CshHfrLq9VRK5_20signature_pair_probeINtB6_5VotesNtCs6cNsyd9pV3h_4base6DigestNtBU_7AddressNtB6_9SignatureE6quoru
+0x4dd4f80 function, compiled 1498 B, target 1495 B: DIFFERS 0x537b870 _RNvMs_Cs6cNsyd9pV3h_4baseINtB4_5L1MapNtB4_7AddressNtCshHfrLq9VRK5_20signature_pair_probe9SignatureE6insertBO_
+0x4dd26f0 function, compiled 1460 B, target 1449 B: DIFFERS 0x537b870 _RNvMs_Cs6cNsyd9pV3h_4baseINtB4_5L1MapNtB4_6DigestNtCshHfrLq9VRK5_20signature_pair_probe9SignatureE6insertBN_
+0x52396c0 function, compiled 1299 B, target 1299 B: equal outside fields 0x537b870 _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK2I1SDS_4core5clone5Clone5clone
+0x583a870 function, compiled 881 B, target 881 B: equal outside fields 0x537b870 _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs6cNsyd9pV3h_4base6DigestNtCshHfrLq9VRK5_20signat
+0x521b8a0 function, compiled 1302 B, target 1302 B: equal outside fields 0x537b870 _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK2I1SDS_4core5clone5Clone5clone
+0x5856030 function, compiled 923 B, target 923 B: equal outside fields 0x537b870 _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs6cNsyd9pV3h_4base7AddressNtCshHfrLq9VRK5_20signa
+0x53da5e0 function, compiled 362 B, target 362 B: equal outside fields 0x537b870 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCshHfrLq9VRK5_20signature_pair_probe6AgreedNtCs6cNsyd9pV3h_4base6DigestN
+0x5b8a780 function, compiled 1250 B, target 834 B: DIFFERS 0x537b870 _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecRyEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8a
+0x635de30 function, compiled 29 B, target 165 B: DIFFERS 0x537b870 _RNvCs6cNsyd9pV3h_4base11je_sdallocx
+0x64a3eb8 constant, 24 B: equal outside pointers 0x537b870 anon.e24a318456c009a81e466195935359ba.8.llvm.1820748191534566261
+0x1680c10 function, compiled 25 B, target 25 B: equal outside fields 0x537b870 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x53d8250 function, compiled 155 B, target 155 B: equal outside fields 0x537b870 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs6cNsyd9pV3h_4base5L1MapNtBJ_6DigestNtCshHfrLq9VRK5_20signature_pair_pr
+0x1680cab function, compiled 20 B, target 20 B: equal outside fields 0x537b870 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x37141b0 function, compiled 592 B, target 474 B: DIFFERS 0x537aa60 _RNvMs9_Cs6cNsyd9pV3h_4baseNtB5_6Stakes5knows
+0x57f7210 function, compiled 311 B, target 311 B: equal outside fields 0x537aa60 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTyINtCshHfrLq9VRK5_20signature_pair_probe6RecordN
+0x57f93d0 function, compiled 509 B, target 509 B: equal outside fields 0x537aa60 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTNtCs6cNsyd9pV3h_4base6DigestINtCshHfrLq9VRK5_20s
+0x64a7f08 constant, 24 B: DIFFERS 0x537aa60 .data.rel.ro..Lanon.a257e26b3168d5baf9d930ee13ee2082.1+0x0
+0x4e40990 function, compiled 2836 B, target 2932 B: DIFFERS 0x537aa60 _RNvYINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtCs6cNsyd9pV3h_4base4IteryINtCshHfrLq9VRK5_20signature_pair_pro
+0x4dc4c70 function, compiled 1094 B, target 1094 B: equal outside fields 0x537aa60 _RNvMs_Cs6cNsyd9pV3h_4baseINtB4_5L1MapyINtCshHfrLq9VRK5_20signature_pair_probe6RecordNtB4_6DigestB1k_NtB4_7AddressNtBD_9
+0x4da4b90 function, compiled 415 B, target 405 B: DIFFERS 0x537aa60 _RNvMs2_Cs6cNsyd9pV3h_4baseINtB5_5EntryyINtCshHfrLq9VRK5_20signature_pair_probe6RecordNtB5_6DigestB1l_NtB5_7AddressNtBE_
+0x4dc1c20 function, compiled 1050 B, target 1050 B: equal outside fields 0x537aa60 _RNvMs_Cs6cNsyd9pV3h_4baseINtB4_5L1MapNtB4_6DigestINtCshHfrLq9VRK5_20signature_pair_probe5VotesBz_NtB4_7AddressNtBO_9Sig
+0x4da7c80 function, compiled 425 B, target 407 B: DIFFERS 0x537aa60 _RNvMs2_Cs6cNsyd9pV3h_4baseINtB5_5EntryNtB5_6DigestINtCshHfrLq9VRK5_20signature_pair_probe5VotesBA_NtB5_7AddressNtBP_9Si
+0x5373810 function, compiled 572 B, target 670 B: DIFFERS 0x537aa60 _RINvMs0_CshHfrLq9VRK5_20signature_pair_probeINtB6_5VotesNtCs6cNsyd9pV3h_4base6DigestNtBU_7AddressNtB6_9SignatureE6quoru
+0x4dd4f80 function, compiled 1498 B, target 1495 B: DIFFERS 0x537aa60 _RNvMs_Cs6cNsyd9pV3h_4baseINtB4_5L1MapNtB4_7AddressNtCshHfrLq9VRK5_20signature_pair_probe9SignatureE6insertBO_
+0x4dd26f0 function, compiled 1460 B, target 1449 B: DIFFERS 0x537aa60 _RNvMs_Cs6cNsyd9pV3h_4baseINtB4_5L1MapNtB4_6DigestNtCshHfrLq9VRK5_20signature_pair_probe9SignatureE6insertBN_
+0x52396c0 function, compiled 1299 B, target 1299 B: equal outside fields 0x537aa60 _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK2I1SDS_4core5clone5Clone5clone
+0x583a870 function, compiled 881 B, target 881 B: equal outside fields 0x537aa60 _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs6cNsyd9pV3h_4base6DigestNtCshHfrLq9VRK5_20signat
+0x521b8a0 function, compiled 1302 B, target 1302 B: equal outside fields 0x537aa60 _RINvNvXs0_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB8_8BTreeMappppENtNtCsgEmfK2I1SDS_4core5clone5Clone5clone
+0x5856030 function, compiled 923 B, target 923 B: equal outside fields 0x537aa60 _RNvXNtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB2_8VecDequeTNtCs6cNsyd9pV3h_4base7AddressNtCshHfrLq9VRK5_20signa
+0x53da5e0 function, compiled 362 B, target 362 B: equal outside fields 0x537aa60 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCshHfrLq9VRK5_20signature_pair_probe6AgreedNtCs6cNsyd9pV3h_4base6DigestN
+0x5b97f30 function, compiled 1250 B, target 834 B: DIFFERS 0x537aa60 _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecRyEINtB2_12SpecFromIterBU_INtNtNtNtCsgEmfK2I1SDS_4core4iter8a
+0x635de30 function, compiled 29 B, target 165 B: DIFFERS 0x537aa60 _RNvCs6cNsyd9pV3h_4base11je_sdallocx
+0x64a3eb8 constant, 24 B: equal outside pointers 0x537aa60 anon.e24a318456c009a81e466195935359ba.8.llvm.1820748191534566261
+0x1680c10 function, compiled 25 B, target 25 B: equal outside fields 0x537aa60 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+0x53d8250 function, compiled 155 B, target 155 B: equal outside fields 0x537aa60 _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtCs6cNsyd9pV3h_4base5L1MapNtBJ_6DigestNtCshHfrLq9VRK5_20signature_pair_pr
+0x1680cab function, compiled 20 B, target 20 B: equal outside fields 0x537aa60 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+0x537b870 3591 B raw-equal 3468 relocated 132 fields 33 all destinations resolved
+0x537aa60 3591 B raw-equal 3468 relocated 132 fields 33 all destinations resolved
+exit 0
+
+$ python3 -B -m unittest test_packet.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 2.122s
+
+OK
+0x537b870 3591 B raw-equal 3468 relocated 132 fields 33 all destinations resolved
+0x537aa60 3591 B raw-equal 3468 relocated 132 fields 33 all destinations resolved
+exit 0

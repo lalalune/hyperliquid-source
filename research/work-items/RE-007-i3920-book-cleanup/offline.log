@@ -1,0 +1,174 @@
+RE-007-i3920-book-cleanup | Linux x86-64 node #115 | static comparison
+Linux 7.0.0-44-generic x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3f26e4951e12cfd9e4d8d18aa2f6ad89e546cbea6d7b5c813456e51a46d7c342  research/work-items/RE-007-i3920-book-cleanup/build.sh
+e9080e40586114d2138b27771967f01ddd73716332c8b34ffe4e3da06c574700  research/work-items/RE-007-i3920-book-cleanup/model.rs
+5098edacd2bd5f4f005946fddfbc3b2ca1958eca03a57a3f7b60f5862c6b043e  research/work-items/RE-007-i3920-book-cleanup/caller.rs
+13ef48e7278299b5a702f6f1c879210a3aeb678f6a27bfb0cc1b43e255d1bbda  research/work-items/RE-007-i3920-book-cleanup/entries.rs
+3fef9a7b614e919dfca7b4798813af2214e49c41e3a3171a3a5709b7181421d5  research/work-items/RE-007-i3920-book-cleanup/jem.rs
+49fd8a7bb440595004509d7fca868752327758acc523a378d2c377f53324bf62  research/work-items/RE-007-i3920-book-cleanup/verify.py
++ taskset -c 13 bash research/work-items/RE-007-i3920-book-cleanup/build.sh work/book-clean1 controls
++ set +x
++ taskset -c 13 bash research/work-items/RE-007-i3920-book-cleanup/build.sh work/book-clean2
++ taskset -c 13 python3 -B research/work-items/RE-007-i3920-book-cleanup/verify.py --write work/book-clean1 work/book-clean2
+RE-007-i3920-book-cleanup Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Profile perp
+0x38cca40 raw 437/477 non-field 434/434 RELA 10 frames equal rejected flips 954 redirects 9
+0x3f11000 raw 79/83 non-field 79/79 RELA 1 frames equal rejected flips 166 redirects 0
+0x38eea60 raw 152/180 non-field 152/152 RELA 7 frames equal rejected flips 360 redirects 2
+0x38ed080 raw 66/78 non-field 62/62 RELA 4 frames equal rejected flips 156 redirects 4
+0x38f0490 raw 397/439 non-field 391/391 RELA 12 frames equal rejected flips 878 redirects 1
+0x458ba10 raw 529/581 non-field 529/529 RELA 13 frames equal rejected flips 1162 redirects 0
+0x3904420 raw 906/938 non-field 906/906 RELA 8 frames equal rejected flips 1876 redirects 0
+0x392f260 raw 826/849 non-field 825/825 RELA 6 frames equal rejected flips 1698 redirects 0
+0x38f4f90 raw 189/208 non-field 184/184 RELA 6 frames equal rejected flips 416 redirects 0
+0x452da10 raw 108/128 non-field 108/108 RELA 5 frames equal rejected flips 256 redirects 0
+0x45330d0 raw 188/212 non-field 188/188 RELA 6 frames equal rejected flips 424 redirects 0
+Profile spot
+0x23e6390 raw 438/477 non-field 434/434 RELA 10 frames equal rejected flips 954 redirects 9
+0x26a0430 raw 79/83 non-field 79/79 RELA 1 frames equal rejected flips 166 redirects 0
+0x242cc40 raw 152/180 non-field 152/152 RELA 7 frames equal rejected flips 360 redirects 2
+0x242d670 raw 392/428 non-field 388/388 RELA 10 frames equal rejected flips 856 redirects 6
+0x24fa0d0 raw 261/297 non-field 261/261 RELA 9 frames equal rejected flips 594 redirects 0
+0x24296d0 raw 190/208 non-field 188/188 RELA 5 frames equal rejected flips 416 redirects 2
+0x24b2630 raw 87/103 non-field 87/87 RELA 4 frames equal rejected flips 206 redirects 0
+0x2480ed0 rejected helper 1257/1030 bytes
+0x24ac1a0 rejected helper 210/243 bytes
+Profile trees
+0x2480ed0 raw 1006/1030 non-field 1006/1006 RELA 6 frames equal rejected flips 2060 redirects 2
+0x24ac1a0 raw 223/243 non-field 223/223 RELA 5 frames equal rejected flips 486 redirects 1
+0x244a820 raw 906/938 non-field 906/906 RELA 8 frames equal rejected flips 1876 redirects 0
+0x2447830 raw 906/938 non-field 906/906 RELA 8 frames padding rejected flips 1876 redirects 0
+Profile append
+0x3f10940 raw 92/114 non-field 90/90 RELA 6 frames padding rejected flips 228 redirects 1
+0x38cca40 (repeat) raw 437/477 non-field 434/434 RELA 10 frames equal rejected flips 954 redirects 9
+0x43bce50 raw 94/100 non-field 92/92 RELA 2 frames equal rejected flips 200 redirects 0
+0x3f45b50 raw 715/837 non-field 713/713 RELA 31 frames equal rejected flips 1674 redirects 8
+0x3f11000 (repeat) raw 79/83 non-field 79/79 RELA 1 frames equal rejected flips 166 redirects 0
+0x38eea60 (repeat) raw 152/180 non-field 152/152 RELA 7 frames equal rejected flips 360 redirects 2
+0x43bd550 raw 217/233 non-field 217/217 RELA 4 frames equal rejected flips 466 redirects 4
+0x3f20150 raw 217/254 non-field 214/214 RELA 10 frames equal rejected flips 508 redirects 4
+0x3d823c0 raw 282/345 non-field 281/281 RELA 16 frames equal rejected flips 690 redirects 4
+0x458e360 raw 226/262 non-field 226/226 RELA 9 frames equal rejected flips 524 redirects 0
+0x3f267f0 raw 152/180 non-field 152/152 RELA 7 frames equal rejected flips 360 redirects 2
+0x3f236d0 raw 171/195 non-field 171/171 RELA 6 frames equal rejected flips 390 redirects 0
+0x3f1dab0 raw 261/307 non-field 259/259 RELA 12 frames equal rejected flips 614 redirects 2
+0x3f1df70 raw 159/167 non-field 159/159 RELA 2 frames equal rejected flips 334 redirects 0
+0x3f25f60 raw 84/102 non-field 82/82 RELA 5 frames equal rejected flips 204 redirects 0
+0x392cf70 raw 290/320 non-field 288/288 RELA 8 frames equal rejected flips 640 redirects 0
+0x458ba10 (repeat) raw 529/581 non-field 529/529 RELA 13 frames padding rejected flips 1162 redirects 0
+0x3f45ea0 raw 97/116 non-field 96/96 RELA 5 frames equal rejected flips 232 redirects 1
+0x3d958e0 raw 144/172 non-field 144/144 RELA 7 frames equal rejected flips 344 redirects 2
+0x4531e40 raw 84/100 non-field 84/84 RELA 4 frames equal rejected flips 200 redirects 0
+0x38f4f90 (repeat) raw 189/208 non-field 184/184 RELA 6 frames equal rejected flips 416 redirects 0
+0x452da10 (repeat) raw 108/128 non-field 108/108 RELA 5 frames equal rejected flips 256 redirects 0
+0x45330d0 (repeat) raw 188/212 non-field 188/188 RELA 6 frames equal rejected flips 424 redirects 0
+0x38ed080 rejected helper 254/78 bytes
+0x392feb0 rejected helper 311/203 bytes
+0x452c1b0 rejected helper 174/176 bytes
+0x3904420 rejected helper 958/938 bytes
+0x392f260 rejected helper 849/849 bytes, 14 non-field differences
+short_queue constructor matched, rejected 0x38f0490 447/439
+default_inlining constructor matched, rejected 0x242d670 78/428
+Distinct FDEs across four profiles {"addend_errors": 285, "bit_flips": 25804, "bytes": 12902, "complete_tables": 33, "equal_non_relocation_bytes": 11756, "extent_or_shift": 114, "frame_mutations": 109, "non_relocation_bytes": 11756, "raw_equal": 0, "raw_equal_bytes": 11802, "redirects": 66, "register_calls": 29, "rela_fields": 285, "relocation_bytes": 1146, "relocation_qualified": 38, "windows": 38}
+records.json 3bca204279eff4a4d7fa39ce58c7fb7a299354a13b4288c778f69e699adb43c8
++ taskset -c 13 python3 -B research/work-items/RE-007-i3920-book-cleanup/verify.py work/book-clean1 work/book-clean2
+RE-007-i3920-book-cleanup Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Profile perp
+0x38cca40 raw 437/477 non-field 434/434 RELA 10 frames equal rejected flips 954 redirects 9
+0x3f11000 raw 79/83 non-field 79/79 RELA 1 frames equal rejected flips 166 redirects 0
+0x38eea60 raw 152/180 non-field 152/152 RELA 7 frames equal rejected flips 360 redirects 2
+0x38ed080 raw 66/78 non-field 62/62 RELA 4 frames equal rejected flips 156 redirects 4
+0x38f0490 raw 397/439 non-field 391/391 RELA 12 frames equal rejected flips 878 redirects 1
+0x458ba10 raw 529/581 non-field 529/529 RELA 13 frames equal rejected flips 1162 redirects 0
+0x3904420 raw 906/938 non-field 906/906 RELA 8 frames equal rejected flips 1876 redirects 0
+0x392f260 raw 826/849 non-field 825/825 RELA 6 frames equal rejected flips 1698 redirects 0
+0x38f4f90 raw 189/208 non-field 184/184 RELA 6 frames equal rejected flips 416 redirects 0
+0x452da10 raw 108/128 non-field 108/108 RELA 5 frames equal rejected flips 256 redirects 0
+0x45330d0 raw 188/212 non-field 188/188 RELA 6 frames equal rejected flips 424 redirects 0
+Profile spot
+0x23e6390 raw 438/477 non-field 434/434 RELA 10 frames equal rejected flips 954 redirects 9
+0x26a0430 raw 79/83 non-field 79/79 RELA 1 frames equal rejected flips 166 redirects 0
+0x242cc40 raw 152/180 non-field 152/152 RELA 7 frames equal rejected flips 360 redirects 2
+0x242d670 raw 392/428 non-field 388/388 RELA 10 frames equal rejected flips 856 redirects 6
+0x24fa0d0 raw 261/297 non-field 261/261 RELA 9 frames equal rejected flips 594 redirects 0
+0x24296d0 raw 190/208 non-field 188/188 RELA 5 frames equal rejected flips 416 redirects 2
+0x24b2630 raw 87/103 non-field 87/87 RELA 4 frames equal rejected flips 206 redirects 0
+0x2480ed0 rejected helper 1257/1030 bytes
+0x24ac1a0 rejected helper 210/243 bytes
+Profile trees
+0x2480ed0 raw 1006/1030 non-field 1006/1006 RELA 6 frames equal rejected flips 2060 redirects 2
+0x24ac1a0 raw 223/243 non-field 223/223 RELA 5 frames equal rejected flips 486 redirects 1
+0x244a820 raw 906/938 non-field 906/906 RELA 8 frames equal rejected flips 1876 redirects 0
+0x2447830 raw 906/938 non-field 906/906 RELA 8 frames padding rejected flips 1876 redirects 0
+Profile append
+0x3f10940 raw 92/114 non-field 90/90 RELA 6 frames padding rejected flips 228 redirects 1
+0x38cca40 (repeat) raw 437/477 non-field 434/434 RELA 10 frames equal rejected flips 954 redirects 9
+0x43bce50 raw 94/100 non-field 92/92 RELA 2 frames equal rejected flips 200 redirects 0
+0x3f45b50 raw 715/837 non-field 713/713 RELA 31 frames equal rejected flips 1674 redirects 8
+0x3f11000 (repeat) raw 79/83 non-field 79/79 RELA 1 frames equal rejected flips 166 redirects 0
+0x38eea60 (repeat) raw 152/180 non-field 152/152 RELA 7 frames equal rejected flips 360 redirects 2
+0x43bd550 raw 217/233 non-field 217/217 RELA 4 frames equal rejected flips 466 redirects 4
+0x3f20150 raw 217/254 non-field 214/214 RELA 10 frames equal rejected flips 508 redirects 4
+0x3d823c0 raw 282/345 non-field 281/281 RELA 16 frames equal rejected flips 690 redirects 4
+0x458e360 raw 226/262 non-field 226/226 RELA 9 frames equal rejected flips 524 redirects 0
+0x3f267f0 raw 152/180 non-field 152/152 RELA 7 frames equal rejected flips 360 redirects 2
+0x3f236d0 raw 171/195 non-field 171/171 RELA 6 frames equal rejected flips 390 redirects 0
+0x3f1dab0 raw 261/307 non-field 259/259 RELA 12 frames equal rejected flips 614 redirects 2
+0x3f1df70 raw 159/167 non-field 159/159 RELA 2 frames equal rejected flips 334 redirects 0
+0x3f25f60 raw 84/102 non-field 82/82 RELA 5 frames equal rejected flips 204 redirects 0
+0x392cf70 raw 290/320 non-field 288/288 RELA 8 frames equal rejected flips 640 redirects 0
+0x458ba10 (repeat) raw 529/581 non-field 529/529 RELA 13 frames padding rejected flips 1162 redirects 0
+0x3f45ea0 raw 97/116 non-field 96/96 RELA 5 frames equal rejected flips 232 redirects 1
+0x3d958e0 raw 144/172 non-field 144/144 RELA 7 frames equal rejected flips 344 redirects 2
+0x4531e40 raw 84/100 non-field 84/84 RELA 4 frames equal rejected flips 200 redirects 0
+0x38f4f90 (repeat) raw 189/208 non-field 184/184 RELA 6 frames equal rejected flips 416 redirects 0
+0x452da10 (repeat) raw 108/128 non-field 108/108 RELA 5 frames equal rejected flips 256 redirects 0
+0x45330d0 (repeat) raw 188/212 non-field 188/188 RELA 6 frames equal rejected flips 424 redirects 0
+0x38ed080 rejected helper 254/78 bytes
+0x392feb0 rejected helper 311/203 bytes
+0x452c1b0 rejected helper 174/176 bytes
+0x3904420 rejected helper 958/938 bytes
+0x392f260 rejected helper 849/849 bytes, 14 non-field differences
+short_queue constructor matched, rejected 0x38f0490 447/439
+default_inlining constructor matched, rejected 0x242d670 78/428
+Distinct FDEs across four profiles {"addend_errors": 285, "bit_flips": 25804, "bytes": 12902, "complete_tables": 33, "equal_non_relocation_bytes": 11756, "extent_or_shift": 114, "frame_mutations": 109, "non_relocation_bytes": 11756, "raw_equal": 0, "raw_equal_bytes": 11802, "redirects": 66, "register_calls": 29, "rela_fields": 285, "relocation_bytes": 1146, "relocation_qualified": 38, "windows": 38}
+records.json 3bca204279eff4a4d7fa39ce58c7fb7a299354a13b4288c778f69e699adb43c8
++ set +x
++ taskset -c 13 python3 -B research/work-items/RE-007-i3920-book-cleanup/test_records.py
+test_constructor_landing_pads (__main__.Cleanup.test_constructor_landing_pads) ... ok
+test_failed_growth_drops_complete_book (__main__.Cleanup.test_failed_growth_drops_complete_book) ... ok
+test_remaining_side_after_unwind (__main__.Cleanup.test_remaining_side_after_unwind) ... ok
+test_snapshot (__main__.Cleanup.test_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.094s
+
+OK
++ set +x
++ taskset -c 13 bash research/work-items/RE-007-i3920-book-cleanup/features.sh work/feature-clean1
++ set +x
++ taskset -c 13 bash research/work-items/RE-007-i3920-book-cleanup/features.sh work/feature-clean2
++ taskset -c 13 python3 -B research/work-items/RE-007-i3920-book-cleanup/features.py --write work/feature-clean1 work/feature-clean2
+original index 154 pair 254
+allocator index 154 pair 254
+inline index 179 pair 254
+both index 180 pair 254
+Both-feature index matches both 180-byte targets. Every 254-byte array matches the unplaced code and relocation shape of the full-book cleanup only.
+features.json 3c21fb8cd1be97ae6bf7b713960fd82167df469f84c3e8903b7c3cdef653e25b
++ taskset -c 13 python3 -B research/work-items/RE-007-i3920-book-cleanup/features.py work/feature-clean1 work/feature-clean2
+original index 154 pair 254
+allocator index 154 pair 254
+inline index 179 pair 254
+both index 180 pair 254
+Both-feature index matches both 180-byte targets. Every 254-byte array matches the unplaced code and relocation shape of the full-book cleanup only.
+features.json 3c21fb8cd1be97ae6bf7b713960fd82167df469f84c3e8903b7c3cdef653e25b
++ set +x

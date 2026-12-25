@@ -497,6 +497,11 @@ def main():
     test_exact_type_controls()
     test_native_widths_u64_conversions_and_comisd_nan()
     test_pinned_constants_2215()
+    # Regression: level_label formats signed 32-bit %edx (0x5ef6941..0x5ef6a02).
+    assert m.level_label(-1) == "L-1"
+    assert m.level_label(-(1 << 31)) == "L-2147483648"
+    assert m.level_label((1 << 32) + 7) == "L7"
+    assert m.level_label((1 << 31) - 1) == "L2147483647"
     print("ALL TESTS PASSED")
 
 

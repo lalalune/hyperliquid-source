@@ -137,7 +137,14 @@ INNERS = MappingProxyType({"put": 0x5FBF0B0, "delete": 0x5FBFF40,
           "merge": 0x5FC3B00})
 
 
-def _exact(value, name, mask=(1 << 64) - 1):
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
+def _exact(value, name, mask=MASK64):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
     if type(value) is not int:
@@ -210,7 +217,7 @@ class Status:
     def __init__(self, code=OK, subcode=0, message=None):
         self.code = _exact(code, "status code", 0xFFFF)
         self.subcode = _exact(subcode, "status subcode", 0xFFFFFFFF)
-        self.message = (None if message is None
+        self.message = (None if _is_null_qword(message)
                         else _text(message, "status message"))
 
     def ok(self):
@@ -218,10 +225,13 @@ class Status:
         return (_exact(self.code, "status code", 0xFFFF) & 0xFF) == OK
 
     def copy(self):
-        # The wrappers deep-copy a failure message (strdup helper).
+        # The wrappers deep-copy a failure message through the strdup
+        # helper 0x61cf610, which sizes the copy with strlen
+        # (0x61cf621): bytes from the first NUL on are not copied.
         return Status(self.code, self.subcode,
-                      None if self.message is None
-                      else _text(self.message, "status message"))
+                      None if _is_null_qword(self.message)
+                      else _text(self.message,
+                                 "status message").split("\x00", 1)[0])
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, message=%r)" % (
@@ -332,7 +342,7 @@ class CfObj:
 
 def gate(factory, ts_slice, flag):
     """The gate 0x5e882b0(out, factory, ts_slice, flag)."""
-    if factory is None:
+    if _is_null_qword(factory):
         return invalid_argument(NO_CF_HANDLE_MSG)
     if type(factory) is not Factory:
         raise ValueError("gate needs a Factory and a timestamp Slice")
@@ -374,7 +384,7 @@ def gate(factory, ts_slice, flag):
 
 def resolve(cf_obj, ts_slice):
     """The resolver 0x5fb6910(out, cf_obj, ts_slice)."""
-    if cf_obj is None:
+    if _is_null_qword(cf_obj):
         return invalid_argument(NO_CF_HANDLE_MSG)
     if not isinstance(cf_obj, CfObj):
         raise ValueError("resolver needs a CfObj and a timestamp Slice")
@@ -557,7 +567,10 @@ class DbStub:
         self.dispatches.append(
             (op, bytes(batch._rep()), _ts_size(batch.ts_size)))
         if self.write_status is not None:
-            return self.write_status.copy()
+            # Slot 0xe0 writes sret out itself: no strdup on this path.
+            return Status(self.write_status.code,
+                          self.write_status.subcode,
+                          self.write_status.message)
         return Status()
 
 

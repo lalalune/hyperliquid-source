@@ -1,0 +1,200 @@
+{
+ "builds": {
+  "shared": {
+   "manifest": "harness/Cargo.toml",
+   "package": "opcode_app",
+   "cargo": [
+    "--config",
+    "profile.release.package.opcode_cb.codegen-units=8",
+    "--config",
+    "profile.release.package.opcode_cd.codegen-units=1",
+    "--config",
+    "profile.release.package.opcode_ce.codegen-units=12",
+    "--config",
+    "profile.release.package.opcode_ca.codegen-units=5",
+    "--features",
+    "cb-tab0,cb-plain0,cb-plain1,cd-tab0,cd-commit0,cd-plain0,ce-tab0,ce-plain0,ce-inspect0,ca-tab0,ca-tab1,ca-commit0,ca-commit1,ca-plain0,ca-plain1,ca-inspect0,ca-inspect1"
+   ],
+   "flags": []
+  },
+  "validate": {
+   "manifest": "harness/Cargo.toml",
+   "package": "opcode_app",
+   "cargo": [
+    "--config",
+    "profile.release.package.opcode_cb.codegen-units=6",
+    "--config",
+    "profile.release.package.opcode_cd.codegen-units=16",
+    "--config",
+    "profile.release.package.opcode_ce.codegen-units=4",
+    "--config",
+    "profile.release.package.opcode_ca.codegen-units=5",
+    "--features",
+    "cb-commit0,cb-inspect0,cb-inspect1,ce-plain0,ce-inspect0,ca-commit1,ca-inspect1"
+   ],
+   "flags": []
+  },
+  "precompile": {
+   "manifest": "harness/Cargo.toml",
+   "package": "opcode_app",
+   "cargo": [
+    "--config",
+    "profile.release.package.opcode_cb.codegen-units=6",
+    "--config",
+    "profile.release.package.opcode_cd.codegen-units=16",
+    "--config",
+    "profile.release.package.opcode_ce.codegen-units=16",
+    "--config",
+    "profile.release.package.opcode_ca.codegen-units=16",
+    "--features",
+    "cb-plain0,cb-plain1"
+   ],
+   "flags": []
+  }
+ },
+ "auto_readme": {
+  "title": "revm 41.0.0 CALL, CALLCODE, DELEGATECALL and STATICCALL handlers whose gas helper lives in another crate",
+  "issues": "#11389 #3918",
+  "notes": "## What the node code shows\n\n- The node has five EVM opcode tables of 256 function pointers: 0x6441210, 0x6441f00, 0x6485ef8, 0x6486c60 and 0x649eea0. The eight handlers registered here are the\n  entries 0xf1, 0xf2, 0xf4 and 0xfa of the first two (the table base is the slot address minus eight times the opcode).\n- All eight call `call_helpers::load_acc_and_calc_gas` through a relocated slot, and the callee lies in the text region of another crate: 0x4335cf0 for the table\n  0x6441f00, 0x546c330 for the table 0x6441210. After the call they load the interpreter pointer again from the stack copy of the context (`mov r12, [rsp+0x10]`), so\n  the compiler knew nothing about the callee. The handlers of the tables 0x6485ef8 and 0x649eea0 call the same instance 0x4335cf0.\n- `load_acc_and_calc_gas` and `resize_memory_cold` (0x45244c0, one instance for all five tables) are the generic functions of these handlers that revm marks\n  `#[inline(never)]`. `call` itself is not marked and exists once per crate. This is the default rule of rustc 1.95.0: an `#[inline(never)]` generic that an upstream\n  crate already compiled is linked, not compiled again. No `-Zshare-generics` is needed.\n\n## The harness\n\nSeven small crates around the unmodified crates.io sources of revm 41.0.0. `hosts` names three host types that differ only in the error type of an in-memory database.\n`base` grows the interpreter memory, `cb` uses the hosts E1 and E2, `cd` E1, `ce` E3 and `ca` E1 and E3, in the order in which the node's crates depend on each\nother. Each crate names the crates below it with `extern crate`; without that line rustc does not load them and compiles private copies of the helpers, and the handlers\ncome out 24 bytes shorter.\n\nBuild devices, which say nothing about the node's own calls: the cargo features (which crate runs transactions with commit, without commit or under an inspector, and\nwhich holds a plain opcode table) and the unit count of each crate were found by a search (`shared`, `validate` and `precompile` in cases.json). The database types\nare stand-ins: the node's are its own. The handlers of the table 0x6441210 are compared with the same compiled instances as those of 0x6441f00; only the bound helper differs.\nruint is 1.21.1 and alloy-primitives 1.5.2 here; the node's panic locations fit ruint 1.20.0 and alloy-primitives 1.6.0 to 1.8.1.\n\n## Open\n\nCREATE and CREATE2 (0x299bea0, 0x299b760, 0x4338c10, 0x4339270, 0x4f07ae0, 0x4f07460) come out with the node's length, but test the SHANGHAI fork with `cmp 0xa; jb` where the node\nhas `cmp 9; jbe`, and two cold blocks are swapped. The optimized IR has the same compare in both forms; instruction selection inverts it when the block of the taken side\nfollows directly, so the block order inside the node's function differs."
+ },
+ "bindings": {
+  "^_ZN16revm_interpreter12instructions8contract12call_helpers31get_memory_input_and_out_ranges17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x29998f0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_ZN4core3ptr107drop_in_place\\$LT\\$alloc\\.\\.boxed\\.\\.Box\\$LT\\$revm_interpreter\\.\\.interpreter_action\\.\\.call_inputs\\.\\.CallInputs\\$GT\\$\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x29e15d0",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_ZN4core3ptr82drop_in_place\\$LT\\$revm_interpreter\\.\\.interpreter_action\\.\\.call_inputs\\.\\.CallInputs\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x29f2c40",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN15revm_precompile11Precompiles3get17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2a6c360",
+  "^_RNvNtCs[0-9A-Za-z]+_4core3fmt5write(\\.llvm\\.\\d+)?$": "0x1680500",
+  "^_ZN5alloc4sync16Arc\\$LT\\$T\\$C\\$A\\$GT\\$9drop_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x457c350",
+  "^_ZN5alloc7raw_vec20RawVecInner\\$LT\\$A\\$GT\\$7reserve21do_reserve_and_handle17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x231e050",
+  "^_ZN12revm_handler19precompile_provider39precompile_output_to_interpreter_result17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5be6a80",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core4cell30panic_already_mutably_borrowed(\\.llvm\\.\\d+)?$": "0x1680ba0",
+  "^_ZN4core3ptr65drop_in_place\\$LT\\$revm_precompile\\.\\.interface\\.\\.PrecompileOutput\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2abbaa0",
+  "^_ZN4core3ptr64drop_in_place\\$LT\\$revm_precompile\\.\\.interface\\.\\.PrecompileError\\$GT\\$17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x2abb590"
+ },
+ "cases": [
+  {
+   "address": "0x2999b00",
+   "build": "shared",
+   "symbol": "^_ZN16revm_interpreter12instructions8contract4call17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::call: DELEGATECALL, opcode 0xf4 of table 0x6441f00 [stand-in host database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4335cf0"
+   }
+  },
+  {
+   "address": "0x2999e70",
+   "build": "shared",
+   "symbol": "^_ZN16revm_interpreter12instructions8contract4call17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::call: STATICCALL, opcode 0xfa of table 0x6441f00 [stand-in host database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4335cf0"
+   }
+  },
+  {
+   "address": "0x299a1d0",
+   "build": "shared",
+   "symbol": "^_ZN16revm_interpreter12instructions8contract4call17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::call: CALLCODE, opcode 0xf2 of table 0x6441f00 [stand-in host database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4335cf0"
+   }
+  },
+  {
+   "address": "0x299a580",
+   "build": "shared",
+   "symbol": "^_ZN16revm_interpreter12instructions8contract4call17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::call: DELEGATECALL, opcode 0xf4 of table 0x6441210 [stand-in host database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x546c330"
+   }
+  },
+  {
+   "address": "0x299a8f0",
+   "build": "shared",
+   "symbol": "^_ZN16revm_interpreter12instructions8contract4call17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::call: CALL, opcode 0xf1 of table 0x6441210 [stand-in host database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x546c330"
+   }
+  },
+  {
+   "address": "0x299aca0",
+   "build": "shared",
+   "symbol": "^_ZN16revm_interpreter12instructions8contract4call17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::call: CALLCODE, opcode 0xf2 of table 0x6441210 [stand-in host database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x546c330"
+   }
+  },
+  {
+   "address": "0x299b050",
+   "build": "shared",
+   "symbol": "^_ZN16revm_interpreter12instructions8contract4call17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::call: CALL, opcode 0xf1 of table 0x6441f00 [stand-in host database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4335cf0"
+   }
+  },
+  {
+   "address": "0x299b400",
+   "build": "shared",
+   "symbol": "^_ZN16revm_interpreter12instructions8contract4call17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-interpreter 41.0.0 instructions::contract::call: STATICCALL, opcode 0xfa of table 0x6441210 [stand-in host database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN16revm_interpreter12instructions8contract12call_helpers21load_acc_and_calc_gas17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x546c330"
+   }
+  },
+  {
+   "address": "0x2a6bc40",
+   "build": "precompile",
+   "symbol": "^_ZN134_\\$LT\\$revm_handler\\.\\.precompile_provider\\.\\.EthPrecompiles\\$u20\\$as\\$u20\\$revm_handler\\.\\.precompile_provider\\.\\.PrecompileProvider\\$LT\\$CTX\\$GT\\$\\$GT\\$3run17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-handler 41.0.0 <EthPrecompiles as PrecompileProvider<CTX>>::run [stand-in host database]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_ZN44_\\$LT\\$\\$RF\\$T\\$u20\\$as\\$u20\\$core\\.\\.fmt\\.\\.Display\\$GT\\$3fmt17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": [
+     "0x5c15260",
+     "0x5c30300"
+    ]
+   }
+  },
+  {
+   "address": "0x2b92c10",
+   "build": "validate",
+   "symbol": "^_ZN12revm_handler10validation12validate_env17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-handler 41.0.0 validation::validate_env [stand-in host database]",
+   "dependency": "vendored-crates"
+  },
+  {
+   "address": "0x443c1c0",
+   "build": "validate",
+   "symbol": "^_ZN12revm_handler10validation12validate_env17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "revm-handler 41.0.0 validation::validate_env [stand-in host database]",
+   "dependency": "vendored-crates"
+  }
+ ]
+}

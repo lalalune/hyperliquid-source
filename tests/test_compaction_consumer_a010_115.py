@@ -484,6 +484,21 @@ def test_native_widths_level_skip_tag_index_and_name_builder():
     assert tag_index(-1, 0) == 0xE
 
 
+def test_div_double_signed_zero_and_nan():
+    from compaction_consumer_a010_115 import div_double
+    # x86 IEEE-754 DIVSD computes sign(a / +-0.0) = sign(a) XOR sign(b)
+    # and preserves an input NaN dividend's sign bit.
+    assert div_double(1.0, 0.0) == float("inf")
+    assert div_double(1.0, -0.0) == float("-inf")
+    assert div_double(-1.0, -0.0) == float("inf")
+    assert div_double(-1.0, 0.0) == float("-inf")
+    pos_nan = math.copysign(float("nan"), 1.0)
+    res_nan = div_double(pos_nan, 0.0)
+    assert math.isnan(res_nan) and math.copysign(1.0, res_nan) > 0
+    zero_div = div_double(0.0, 0.0)
+    assert math.isnan(zero_div) and math.copysign(1.0, zero_div) < 0
+
+
 def main():
     tests = [test_div100, test_digit_count, test_to_decimal,
              test_digit_table_shape, test_u64_to_double,
@@ -494,7 +509,8 @@ def main():
              test_label_for, test_emit_compaction_stats,
              test_tag_index_and_names, test_final_summary,
              test_build_map, test_insert_or_assign, test_exact_operands,
-             test_native_widths_level_skip_tag_index_and_name_builder]
+             test_native_widths_level_skip_tag_index_and_name_builder,
+             test_div_double_signed_zero_and_nan]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)

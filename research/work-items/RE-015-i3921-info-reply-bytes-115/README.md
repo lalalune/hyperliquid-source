@@ -15,12 +15,13 @@
 - The `outcomeMeta`, `userStarState`, `leadingVaults` and `extraAgents` extension uses `b46ee89f9b3721e3a8367bbc5e477b2ced093480` as its base.
 - The `meta`, `allPerpMetas`, `spotMeta`, `perpConciseAnnotations` and `tokenConciseAnnotations` extension uses `894bac0ac4e597c3db623e52230d71c2e98ede13` as its base.
 - The `clearinghouseState`, `spotClearinghouseState`, `activeAssetData`, `vaultSummaries`, `subAccounts`, `subAccounts2` and `userFees` extension uses `0c92fbccbc3249b3ec854ad328a8f7c95b223d0a` as its base.
+- The `webData2` and `webData3` extension uses `d4e3d21dbb00c2d0a2b336334554e5c5c5a98b4a` as its base.
 - Claim status: observation for the interpreted replies and the instruction facts cited below;
   inference for reply names (from the selector packet's jump-table order); unresolved items listed
   at the end.
-- Scope included: the selector `0x2f00c30` for 53 of its 55 arms, the template collector
-  `0x2ee5920` and the Rust writers for 279 replies.
-- Scope excluded: the other 2 arms (`webData2`, `webData3`), the request handler and the state
+- Scope included: the selector `0x2f00c30` for all 55 arms, the template collector
+  `0x2ee5920` and the Rust writers for 293 replies.
+- Scope excluded: the request handler and the state
   queries that build a reply, every progress gate. No byte window is registered.
 
 ## Why
@@ -36,7 +37,7 @@ From the repository root, Python 3 and the 1.95.0 toolchain:
 
 ```sh
 packet=research/work-items/RE-015-i3921-info-reply-bytes-115
-python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 128 controls
+python3 "$packet/verify.py" --check       # re-interprets #115, compares replies.tsv, runs 142 controls
 (cd "$packet" && sha256sum -c MANIFEST.sha256)
 cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml --test reply_bytes_115 --test extended_variants_and_router --test handler_and_variants --test outcome_fees --test behavior_emulation_115 --test perp_annotation_115 --test token_annotation_115 --test token_concise_annotations_115 --test active_asset_data_115 --test asset_positions_115 --test clearinghouse_positions --test spot_state --test sub_accounts_115 --test user_fees_115 --test vault_summaries
 ```
@@ -68,6 +69,8 @@ Checks made on every run:
 
 | index | reply (inferred name) | constructor | payload layout used |
 | ---: | --- | --- | --- |
+| 1 | webData2 | `0x2efce50` | Box of `0x248` B: `agentValidUntil` Option<u64> +0x000, `spotState` (arm 9 layout, `0xa8` B) +0x010, `clearinghouseState` (arm 8 layout, `0x70` B) +0x0b8, `leadingVaults` Vec +0x128, `openOrders` Vec of `0xa8`-B rows (arm 12 row) +0x140, `meta` `0x40` B +0x158, `assetCtxs` Vec of `0x78`-B rows +0x198, `spotAssetCtxs` Vec of `0x58`-B rows +0x1b0, `twapStates` L1Map<u64, TwapState> +0x1c8 (tree leaf `0x590` B or ring stride `0x80`), `totalVaultEquity` +0x1e8, `cumLedger` +0x1f0, `serverTime` +0x1f8, `perpsAtOpenInterestCap` BTreeSet<String> +0x200, `user` +0x218, `agentAddress` Option<[u8; 20]> +0x22c, `isVault` +0x241, `optOutOfSpotDusting` +0x242 (writer `0x2f13180`, drop `0x2f03390`) |
+| 2 | webData3 | `0x2ef58e0` | `0x68` B inline: `userState` `0x50` B +0x00 (`agentValidUntil` +0x00, `cumLedger` +0x10, `serverTime` +0x18, `user` +0x20, `agentAddress` +0x34, `isVault` +0x49, `optOutOfSpotDusting` +0x4a, `dexAbstractionEnabled` Option<bool> +0x4b, `abstraction` u8 +0x4c), `perpDexStates` Vec of `0x38`-B rows +0x50 (`leadingVaults` +0x00, `totalVaultEquity` +0x18, `perpsAtOpenInterestCap` +0x20) (writer `0x2f134b0`, drop `0x2f02990`) |
 | 6 | outcomeMeta | `0x2efecb0` | `Arc<OutcomeMeta>` (`ArcInner` `0x60` B: `strong=1` +0, `weak=1` +8, `OutcomeMeta` `0x50` B at +0x10: `outcomes` Vec of `0xa0`-B rows +0x00, `questions` Vec of `0x70`-B rows +0x18, `deployers` Vec of `0x50`-B rows +0x30, `f64` `feeScale` +0x48 skipped iff bits == `+0.0`; writer `0x2f16a00`, `Arc::drop_slow` `0x2ee4040` via GOT `0x64e5f88`) |
 | 7 | outcomeDeployerLimits | `0x2efd690` | u64, u64 |
 | 8 | clearinghouseState | `0x2efa180` | `0x70` B: `assetPositions` Vec of `0x90`-B `AssetPosition` rows +0x00 (`entryPx` Option<f64> +0x00, `liquidationPx` Option<f64> +0x10, `coin` String +0x20, `leverage` 16 B +0x38, `szi`/`positionValue`/`unrealizedPnl`/`returnOnEquity`/`marginUsed` 5 f64 +0x48, `cumFunding` 3 f64 +0x70, `maxLeverage` u8 +0x88; writer `0x2ec8ab0` -> `0x2f06b30` emits every row verbatim including `szi == 0.0`), `marginSummary` 4 f64 +0x18, `crossMarginSummary` 4 f64 +0x38, `crossMaintenanceMarginUsed` f64 +0x58, `withdrawable` f64 +0x60, `time` u64 +0x68 (writer `0x2f13fb0`, drop `0x2f038b0`) |
@@ -121,7 +124,9 @@ Checks made on every run:
 | 36 | perpDexLimits | `0x2ef6430` | Option (None = `0x8000000000000001` at +0, `0x2ef648b`); coinToOiCap pairs +0 (32 B, below); f64 totalOiCap +0x20, oiSzCapPerPerp +0x28, maxTransferNtl +0x30 (writer `0x2f15410`) |
 
 `replies.tsv` records the kind, input (f64 as bit patterns, strings as hex), arm, status,
-header key, Content-Type and body for 279 replies. Its SHA-256 is
+header key, Content-Type and body for 293 replies. Its SHA-256 is
+`b1ee5c98c5a8f2e1babc66527aacdf3e01ac6a10757e86cacabf826aa165f828`.
+The header and first 279 rows retain their original SHA-256 of
 `e22c51d46d380983c2a378fa742df0e401fe526dc8d3ced7bd34256e8d805f23`.
 The header and first 242 rows retain their original SHA-256 of
 `2f47451cf2691d88d3bc72d5768f7f0929de93c66924cebbacd7e37513457528`.
@@ -1193,9 +1198,52 @@ via `memcpy`, calls constructor `0x2ef9110..0x2ef94bb` at `0x2f011c3`, and drops
 These are synthetic writer inputs; the live exchange queries that populate these seven replies
 remain out of scope here.
 
+### Arm 1, webData2
+
+The arm passes the Box pointer to constructor `0x2efce50` at `0x2f010de`. Writer `0x2f13180`
+(809 B) emits thirteen keys always and four conditionally; drop `0x2f03390` frees the `0x248`-B box.
+
+- **Order.** `clearinghouseState`, `leadingVaults`, `totalVaultEquity`, `openOrders`,
+  `agentAddress`, `agentValidUntil`, `cumLedger`, `meta`, `assetCtxs`, `serverTime`, `isVault`,
+  `user`, `twapStates`, then `spotState`, `spotAssetCtxs`, `optOutOfSpotDusting`,
+  `perpsAtOpenInterestCap` when present. Absent agent fields are written as `null`.
+- **`spotState` presence (`0x2f133a7..0x2f133b1`).** Written only if `balances` or `evmEscrows` is
+  non-empty. A set ratio, token map or portfolio-margin flag alone does not produce the key.
+  `spotAssetCtxs` and `perpsAtOpenInterestCap` need a non-empty collection,
+  `optOutOfSpotDusting` needs `true`.
+- **`openOrders`** uses the `frontendOpenOrders` row (`0x2ebdc50` -> `0x2f15790`), not the short one.
+- **`assetCtxs`** (`0x2f15fc0` -> `0x2eca1c0` -> `0x2ed7ce0`, `0x78` B): Options `premium` +0x00,
+  `markPx` +0x10, `midPx` +0x20 and `impactPxs` +0x30 (pair writer `0x2f01e20`); f64 `funding` +0x48,
+  `openInterest` +0x50, `prevDayPx` +0x58, `dayNtlVlm` +0x60, `oraclePx` +0x68, `dayBaseVlm` +0x70.
+- **`spotAssetCtxs`** (`0x2f16040` -> `0x2ebb420` -> `0x2ed7f30`, `0x58` B): `midPx` Option +0x00,
+  `coin` +0x10, then f64 `prevDayPx` +0x28, `dayNtlVlm` +0x30, `markPx` +0x38,
+  `circulatingSupply` +0x40, `totalSupply` +0x48, `dayBaseVlm` +0x50.
+- **`twapStates`** (`0x2f15e00` -> `0x2ebe9d0` -> `0x2eb29b0` -> `0x2ed8740`, `0x78` B): pairs of
+  u64 id and state. The trigger tag at +0x30 is 0/1 for the `above` bool and 2 for `null`
+  (`0x2ec33e0` -> `0x2ed89f0`).
+- [Lines 281–288](replies.tsv#L281-L288) cover the smallest body, a fully populated one, the
+  `spotState` presence rule and both `twapStates` containers.
+
+### Arm 2, webData3
+
+Constructor `0x2ef58e0` calls writer `0x2f134b0` (284 B), which writes `userState` (`0x2f12e00`) and
+`perpDexStates` (row writer `0x2f13010`, row drop `0x2ee8150`).
+
+- **`userState`.** `optOutOfSpotDusting` is skipped if false. `dexAbstractionEnabled` is skipped only
+  for tag 2 (None), so `Some(false)` is written (`0x2f12f5a`). `abstraction` is skipped at 0
+  (`0x2f12f75`) and otherwise uses the arm 20 names (`0x2f15ec0` -> `0x2ede720`).
+- **DEX row.** `totalVaultEquity` comes first and is always written. `perpsAtOpenInterestCap` and
+  then `leadingVaults` are each skipped if empty.
+- [Lines 289–294](replies.tsv#L289-L294) cover empty and populated states, each optional field
+  and rows with either, both or neither optional collection.
+
+**Rust (`src/info-api/src/response/web_data.rs`).** The base had no writer for either reply. The new
+`WebData2Reply` and `WebData3Reply` reproduce all fourteen bodies. The hl-node server still answers
+both requests with the unsupported-state error: nothing here loads their backing state.
+
 ## Implementation and comparison
 
-`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 279 inputs, writes it with the crate's
+`src/info-api/tests/reply_bytes_115.rs` rebuilds each of the 293 inputs, writes it with the crate's
 writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimitSnapshot`,
 `DelegatorSummary`, `MarginTableSnapshot`, `deploy_auction_status_json`, `votes_json`, `multisig_signers_json`, `delegations_json`,
 `user_vault_equities_json`, `perp_dex_limits_json`, `validator_l1_votes_json`, `UserRoleReply`,
@@ -1207,7 +1255,8 @@ writer (`PerpDexStatusSnapshot`, `OutcomeDeployerLimitsSnapshot`, `UserRateLimit
 `perp_concise_annotations_json`, `token_concise_annotations_json`, `clearinghouse_state_wire_json`,
 `clearinghouse_state_json`, `spot_clearinghouse_state_wire_json`, `SpotStateReply::to_json`,
 `ActiveAssetDataSnapshot::to_json`, `write_vault_summaries`, `sub_accounts_json`,
-`sub_accounts2_json`, `UserFeesSnapshot::to_json`, and the handler for
+`sub_accounts2_json`, `UserFeesSnapshot::to_json`, `WebData2Reply::to_json`, `WebData3Reply::to_json`,
+and the handler for
 `spotDeployState`, `outcomeTemplates`, `aqav2InterestHistory`, `gossipPriorityAuctionStatus`,
 `settledOutcome`, `settledQuestion`, `borrowLendUserState`, `allBorrowLendReserveStates` (tree
 cases), `openOrders`, `frontendOpenOrders`, `exchangeStatus`, `perpDexs`, `outcomeMeta`,
@@ -1229,8 +1278,14 @@ pin the backspace/form-feed escape, `settledOutcome`/`settledQuestion` boundary 
 
 Controls:
 
-- `verify.py --check` rejects 128 mutations over 279 cases. The 28 new arm-8, arm-9, arm-13,
-  arm-15, arm-19, arm-20 and arm-21 controls are:
+- `verify.py --check` rejects 142 mutations over 293 cases. The 14 arm-1 and arm-2 controls change
+  field offsets, presence tests, a None tag, a tree value slot and a key byte in the writers above;
+  offline.log lists each with the number of replies it changes.
+- Rust controls for arms 1 and 2: five source faults in `web_data.rs` (unconditional `spotState`,
+  `spotState` tied to balances only, absent `dexAbstractionEnabled` written, an empty DEX-row
+  `leadingVaults` written, absent TWAP trigger left out) each fail the reply test (offline.log).
+- The 28 arm-8, arm-9, arm-13, arm-15, arm-19, arm-20 and arm-21 controls, with counts from the
+  279-reply run, are:
   - arm 8 `marginSummary` key length `13 -> 12` at `0x2f13ff8` (11/279);
   - arm 8 `crossMaintenanceMarginUsed` key length `26 -> 25` at `0x2f14054` (11/279);
   - arm 8 `AssetPosition` `szi` key length `3 -> 2` at `0x2f06ba6` (8/279);
@@ -1461,16 +1516,17 @@ Controls:
 
 ## Results and limitations
 
-- All 279 reply bodies across 53 of 55 selector arms match the Rust test, including
-  the five new `clearinghouseState`, six new `spotClearinghouseState`, five new `activeAssetData`,
-  five new `vaultSummaries`, five new `subAccounts`, six new `subAccounts2` and five new `userFees`
+- All 293 reply bodies across all 55 selector arms match the Rust test, including eight
+  `webData2` and six `webData3` cases, and
+  the five `clearinghouseState`, six `spotClearinghouseState`, five `activeAssetData`,
+  five `vaultSummaries`, five `subAccounts`, six `subAccounts2` and five `userFees`
   cases. This comparison uses exact bytes without masks.
-- Not covered: the remaining 2 arms (`1` `webData2` and `2` `webData3`), the request
+- Not covered: the request
   handler `0x2e3ed10`, the service body `0x29738e0` and the state queries that produce a reply, so
   the server's own choice of values (for example the empty margin-table description) is not tested
   here. Reply names are those of the selector packet and are inferred.
 - No gate change requested; `behavior` stays as recorded, `identity` false.
 
-Next question: the final two selector arms `1` (`webData2`) and `2` (`webData3`), plus the `O`
-(outcome deploy) action of `validatorL1Votes` (dataful entry 5 of `0x64233c`, calling `0x2f10d70`
-at `0x2ee3588`).
+Next question: the state queries that fill `webData2` and `webData3`. The `O` action of
+`validatorL1Votes` is covered by
+[RE-015-i3921-validator-l1-vote-outcome-115](../RE-015-i3921-validator-l1-vote-outcome-115/).

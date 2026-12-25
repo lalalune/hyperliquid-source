@@ -434,6 +434,23 @@ def test_refusals_do_not_repr_rejected_inputs():
     assert rehash(table, 4)["bucket_count"] == 4
 
 
+def test_zero_qword_head_and_next_treated_as_null():
+    for null_ptr in (0, 1 << 64):
+        t_empty = Table([None] * 4, 4, null_ptr)
+        res = rehash(t_empty, 2)
+        assert res["bucket_count"] == 2 and t_empty.head is None
+        n = Node(7, nxt=null_ptr)
+        t_one = Table([None] * 4, 4, n)
+        rehash(t_one, 3)
+        assert t_one.head is n and n.next is None
+    try:
+        rehash(Table([None] * 4, 4, False), 2)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool head accepted")
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]

@@ -58,9 +58,11 @@ def test_get_deleter_star_names_return_none():
     assert cb.get_deleter("*") is None
 
 
-def test_get_deleter_matching_typeinfo_returns_object():
+def test_get_deleter_control_block_typeinfo_returns_none():
+    # 0x61f8180 compares only against GOT 0x64ecdc8 / 0x96c770 ("St19_Sp_make_shared_tag"),
+    # never against the control block's own typeinfo.
     cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE)
-    assert cb.get_deleter(m.CONTROL_BLOCK_TYPEINFO) is cb
+    assert cb.get_deleter(m.CONTROL_BLOCK_TYPEINFO) is None
 
 
 def test_get_deleter_other_typeinfo_returns_none():
@@ -414,6 +416,57 @@ def test_non_callable_creator_refused_before_registering():
     else:
         raise AssertionError("non-callable registrar creator accepted")
     assert seen == []
+
+
+def test_get_deleter_strcmp_nul_truncation():
+    # 0x61f81a2..0x61f81b3 tests byte 0 against '*' then calls strcmp@plt
+    # against "St19_Sp_make_shared_tag", which stops at the first NUL byte.
+    cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE)
+    assert cb.get_deleter(m.MAKE_SHARED_TAG + "\x00trailing") is cb
+    assert cb.get_deleter("*" + m.MAKE_SHARED_TAG + "\x00trailing") is None
+    assert cb.get_deleter("St19_Sp_make_shared\x00_tag") is None
+
+
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x61f8773 / 0x61f87ba / 0x61f87d0 / 0x61f8827 / 0x61f88cb / 0x61f8def / 0x61f8f6c:
+    # 64-bit zero pointer qwords (0 and 1<<64) behave as null pointers.
+    for null_ptr in (0, 1 << 64):
+        sp = m.SharedPtr("obj", null_ptr)
+        assert sp.copy().cb == null_ptr
+        assert sp.release() is False
+        wp = m.WeakPtr("obj", null_ptr)
+        assert wp.release() is None
+
+        vec = m.SharedPtrVector()
+        vec.append(m.SharedPtr("obj", null_ptr))
+        assert len(vec.items) == 1
+
+        node = m.MapNode("k", null_ptr)
+        node.left = null_ptr
+        node.right = null_ptr
+        ev = []
+        node.destroy(ev)
+        assert ev == ["destroy key k", "delete node k"]
+
+        rmap = m.RegistryMap()
+        rmap.root = null_ptr
+        rmap.destroy([])
+        rmap.root = null_ptr
+        rmap.insert("b", null_ptr)
+        rmap.root.left = null_ptr
+        rmap.root.right = null_ptr
+        rmap.insert("a", null_ptr)
+        rmap.insert("c", null_ptr)
+        assert rmap.count == 3
+
+        reg = m.ObjectRegistry()
+        reg.parent = null_ptr
+        assert reg.add_library("lib", null_ptr) == -1
+        reg.dispose()
+        assert "release parent" not in reg.events
+
+        built = m.construct(m.ObjectLibrary("default"), [("skip", null_ptr)])
+        assert built.names == []
 
 
 if __name__ == '__main__':

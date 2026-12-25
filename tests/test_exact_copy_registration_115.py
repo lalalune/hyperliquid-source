@@ -28,6 +28,15 @@ class ExactCopyRegistration115(unittest.TestCase):
             self.assertGreater(records, 0)
             self.assertGreaterEqual(controls, records)
 
+    def test_a_rerun_moves_no_record(self):
+        old = [dict(start=s, run=1) for s in (10, 20, 30)]
+        rows = search.settled(old, [dict(start=s, run=2) for s in (40, 30, 10)], kept={10: None})
+        self.assertEqual([(r['start'], r['run'], 'replaced' in r) for r in rows],
+                         [(10, 1, False), (20, 1, True), (30, 2, False), (40, 2, False)])
+        self.assertEqual([r['start'] for r in search.live(rows)], [10, 30, 40])
+        # A function that no other packet covers any more takes its index back.
+        self.assertEqual(search.settled(rows, [dict(start=20, run=3)])[1], dict(start=20, run=3))
+
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
         sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
@@ -64,12 +73,19 @@ class ExactCopyRegistration115(unittest.TestCase):
             rel = path.relative_to(ROOT).as_posix()
             self.assertEqual(registry['evidence_sha256'][rel], hashlib.sha256(path.read_bytes()).hexdigest())
             records = json.loads(path.read_text())['records']
-            expected = {search.PREFIX[group] + format(r['start'], 'x') for r in records}
-            self.assertEqual(len(expected), len(records))
+            expected = {search.PREFIX[group] + format(r['start'], 'x') for r in search.live(records)}
+            self.assertEqual(len(expected), len(search.live(records)))
             mine = {i for i in by_id if i.startswith(search.PREFIX[group]) and i in search.own_ids()}
             self.assertEqual(mine, expected - archived.keys())
             for i, r in enumerate(records):
                 ident = search.PREFIX[group] + format(r['start'], 'x')
+                if r.get('replaced'):
+                    # Another packet has the function; the record keeps its index for the row that packet archived.
+                    self.assertNotIn(ident, search.own_ids())
+                    ref = archived.get(ident, {}).get('relocations')
+                    if isinstance(ref, dict) and ref['path'] == rel:
+                        self.assertEqual(ref['pointer'], ['records', i, 'relocations'], ident)
+                    continue
                 w = by_id[ident] if ident in by_id else archived[ident]
                 now = current.get(ident)
                 if ident in by_id and now is not None and now['component'] == r['component'] \

@@ -382,6 +382,23 @@ class TestInexactShapesRefuse(unittest.TestCase):
                         make_element(key=9, ref=0), 0)
         self.assertEqual(other["key"], 0)
 
+    def test_append_reference_count_is_a_dword(self):
+        # addl $0x1,0xb0(%rbx) at 0x5f78098 (store path) and
+        # 0x5f780b2 (grow path): the count is one dword, so it
+        # wraps at 32 bits and never carries into +0xb4.
+        for cap in (2, 0):
+            for ref, expected in ((0xFFFFFFFF, 0), (0xFFFFFFFE, 0xFFFFFFFF),
+                                  ((1 << 32) + 5, 6), (-1, 0)):
+                with self.subTest(cap=cap, ref=ref):
+                    element = make_element(key=9)
+                    element["ref"] = ref
+                    outcome = slot_lookup(
+                        [make_slot()],
+                        make_accumulator([make_group(cap=cap)]), element, 0)
+                    self.assertEqual(outcome, "append")
+                    self.assertEqual(element["ref"], expected)
+        self.assertEqual(make_element(ref=(1 << 32) + 5)["ref"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

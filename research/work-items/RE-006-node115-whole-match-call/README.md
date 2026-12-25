@@ -142,10 +142,11 @@ decoder's checks on all 790 operations (each check is a `require`):
 
 Lines: `event fill j`, `event side j k mark`, `event end`, `event open f`.
 The Rust test prints them after the sweep's removals and before `order`
-(`end` and `open` after it), the mark from `oracle_prices`, and `f` = 1
-when a closed status has code 9 (self-trade). That rule is an inference:
-it holds for all 398 records (32 with `f` = 1), but which field sets the
-word is not established, and inverting `0x5911f37` breaks the correlation.
+(`end` and `open` after it), the mark from `oracle_prices`, and `f` = the
+length of the map of cancelled makers at result `+0x18`, cloned at
+`0x58fe013`. Here only self-trades cancel makers (32 of 398 records). The
+earlier reading as a self-trade flag was wrong, see
+[`RE-006-i3915-builder-orders`](../RE-006-i3915-builder-orders/README.md).
 
 ## Result
 

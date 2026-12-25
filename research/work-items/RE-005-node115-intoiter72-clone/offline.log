@@ -1,0 +1,98 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-005-node115-intoiter72-clone/build.sh $TMPDIR/b72
+$TMPDIR/b72/release/intoiter72
+$ python3 research/work-items/RE-005-node115-intoiter72-clone/compare.py --generate $TMPDIR/b72/release/intoiter72
+{"target": "node115", "start": "0x27881a0", "end": "0x278837c", "node_size": 476, "ours_size": 441, "node_sha256": "d4ae397bbb41ffcace2bcde6d0420a86ed2e61a116088bbced3fefc4e720a0d2", "ours_sha256": "04a8f86fb9657630a3f8a77e2b5d66f1778952f3a4362140b866bb8bd57bb582", "node_instructions": 115, "ours_instructions": 109, "mnemonic_lcs": 106, "operand_exact_lcs": 75, "mnemonic_ratio": 0.946, "full_ratio": 0.67, "raw_equal_prefix_bytes": 47, "matched": false, "symbol": "_RNvXsd_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterINtCs8FU4C2hg4Im_10intoiter721TyEENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneBZ_"}
+$ python3 research/work-items/RE-005-node115-intoiter72-clone/compare.py --check
+records reproduce: {"target": "node115", "start": "0x27881a0", "end": "0x278837c", "node_size": 476, "ours_size": 441, "node_sha256": "d4ae397bbb41ffcace2bcde6d0420a86ed2e61a116088bbced3fefc4e720a0d2", "ours_sha256": "04a8f86fb9657630a3f8a77e2b5d66f1778952f3a4362140b866bb8bd57bb582", "node_instructions": 115, "ours_instructions": 109, "mnemonic_lcs": 106, "operand_exact_lcs": 75, "mnemonic_ratio": 0.946, "full_ratio": 0.67, "raw_equal_prefix_bytes": 47, "matched": false, "symbol": "_RNvXsd_NtNtCslNYArtu3iFV_5alloc3vec9into_iterINtB5_8IntoIterINtCs8FU4C2hg4Im_10intoiter721TyEENtNtCsgEmfK2I1SDS_4core5clone5Clone5cloneBZ_"}
+$ python3 research/work-items/RE-005-node115-intoiter72-clone/compare.py --diff
+--- node115
++++ rebuilt
+@@ -14 +14 @@
+-jbe X
++jbe 0x33
+@@ -18 +18 @@
+-je X
++je 0x51
+@@ -23 +23 @@
+-jbe X
++jbe 0x5d
+@@ -25 +25 @@
+-jmp X
++jmp 0x68
+@@ -28 +28 @@
+-jmp X
++jmp 0x185
+@@ -32 +32 @@
+-je X
++je 0x1a9
+@@ -40 +40 @@
+-jmp X
++jmp 0x13e
+@@ -44 +44 @@
+-mov r11b, 1
++mov r10b, 1
+@@ -46,5 +46,7 @@
+-movzx ebp, byte ptr [r14 + rdx + 0x30]
+-movups xmm0, xmmword ptr [r14 + rdx + 0x20]
+-mov r12, qword ptr [r14 + rdx]
+-mov r13, qword ptr [r14 + rdx + 8]
+-movzx ecx, byte ptr [r14 + rdx + 0x31]
++mov r11, qword ptr [r9 + 0x10]
++movzx ebp, byte ptr [r9 + 0x18]
++mov r12, qword ptr [r9]
++mov r13, qword ptr [r9 + 8]
++movups xmm0, xmmword ptr [r9 + 0x20]
++movzx ecx, byte ptr [r9 + 0x30]
++movzx r9d, byte ptr [r9 + 0x31]
+@@ -59,2 +61,2 @@
+-mov qword ptr [rax + rdx + 0x10], r10
+-mov byte ptr [rax + rdx + 0x18], r9b
++mov qword ptr [rax + rdx + 0x10], r11
++mov byte ptr [rax + rdx + 0x18], bpl
+@@ -67,3 +69,3 @@
+-mov byte ptr [rax + rdx + 0x30], bpl
+-mov byte ptr [rax + rdx + 0x31], cl
+-mov byte ptr [rax + rdx + 0x32], r11b
++mov byte ptr [rax + rdx + 0x30], cl
++mov byte ptr [rax + rdx + 0x31], r9b
++mov byte ptr [rax + rdx + 0x32], r10b
+@@ -74,5 +76,5 @@
+-je X
+-lea r11, [r14 + rdx]
+-cmp r11, r15
+-je X
+-movzx r8d, byte ptr [r14 + rdx + 0x19]
++je 0x17b
++lea r9, [r14 + rdx]
++cmp r9, r15
++je 0x17b
++movzx r8d, byte ptr [r9 + 0x19]
+@@ -80,17 +82,9 @@
+-jne X
+-mov r10, qword ptr [r14 + rdx + 0x10]
+-movzx r9d, byte ptr [r14 + rdx + 0x18]
+-movzx ebp, word ptr [r14 + rdx + 0x1e]
+-mov word ptr [rsp + 0xc], bp
+-mov ebp, dword ptr [r14 + rdx + 0x1a]
+-mov dword ptr [rsp + 8], ebp
+-cmp byte ptr [r11 + 0x32], 1
+-je X
+-jmp X
+-nop dword ptr [rax + rax]
+-movzx r9d, byte ptr [r14 + rdx + 0x18]
+-mov r10, qword ptr [r14 + rdx + 0x10]
+-cmp byte ptr [r11 + 0x32], 1
+-je X
+-xor r11d, r11d
+-jmp X
++jne 0x168
++movzx r10d, word ptr [r14 + rdx + 0x1e]
++mov word ptr [rsp + 0xc], r10w
++mov r10d, dword ptr [r14 + rdx + 0x1a]
++mov dword ptr [rsp + 8], r10d
++cmp byte ptr [r9 + 0x32], 1
++je 0xa0
++xor r10d, r10d
++jmp 0xae

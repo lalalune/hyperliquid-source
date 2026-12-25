@@ -115,6 +115,19 @@ class VerifyImportsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify_imports.verify(self.root)
 
+    def test_hardlinked_duplicate_import_rejected(self):
+        # A hardlink alias resolves to a different path, so the
+        # path duplicate check missed one file pinned twice.
+        import os
+        os.link(self.root / 'pinned.txt', self.root / 'pinned-alias.txt')
+        entry = {'size': 6,
+                 'sha256': hashlib.sha256(b'pinned').hexdigest()}
+        (self.root / 'provenance/imports.json').write_text(json.dumps(
+            {'files': [{'path': 'pinned.txt', **entry},
+                       {'path': 'pinned-alias.txt', **entry}]}))
+        with self.assertRaisesRegex(ValueError, 'Duplicate path'):
+            verify_imports.verify(self.root)
+
     def test_duplicate_key_in_sources_rejected(self):
         self.sources.write_text(
             '{"repositories": [{"path": "refs/sub", '

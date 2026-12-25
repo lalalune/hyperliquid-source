@@ -33,6 +33,9 @@ impl Average {
     #[inline(never)]
     fn update(&mut self, now: Time, px: u64, asset: u64, meta: &PerpMeta) {
         black_box(&now);
+        if black_box(px) == u64::MAX {
+            panic!();
+        }
         black_box((self as *mut Average as usize, px, asset, meta as *const PerpMeta as usize));
     }
 }
@@ -67,6 +70,9 @@ impl L1Map {
     #[inline(never)]
     fn entry(&mut self, key: u64) -> Entry<'_> {
         let w = black_box([key; 4]);
+        if w[0] == u64::MAX {
+            panic!();
+        }
         Entry { map: self, key, w }
     }
 }

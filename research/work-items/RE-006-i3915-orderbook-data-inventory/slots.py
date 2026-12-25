@@ -9,22 +9,23 @@ import collections
 import csv
 import hashlib
 import io
-import json
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
 COLUMNS = ["vtable", "slot", "target", "owner"]
 
 
 def registry():
     owners = {}
-    for path in sorted((ROOT / "research/byte-windows").glob("*.json")):
-        doc = json.loads(path.read_text())
-        for w in doc["windows"] if isinstance(doc, dict) else doc:
-            if w.get("target") == "node115" and w.get("comparison_mode") != "extent-mismatch":
-                owners[int(w["start"])] = ("library:" if w.get("dependency") else "") + w["component"]
+    # Six Debug methods live in the root document, outside the shard directory.
+    for w in byte_progress.load_registry(ROOT)["windows"]:
+        if w.get("target") == "node115" and w.get("comparison_mode") != "extent-mismatch":
+            owners[int(w["start"])] = ("library:" if w.get("dependency") else "") + w["component"]
     return owners
 
 

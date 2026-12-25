@@ -25,6 +25,11 @@ uses object identity, as the window compares pointers.
 MASK = (1 << 64) - 1
 
 
+def _is_null_qword(value):
+    # 0x5f134dc / 0x5f13503 / 0x5f1353c / 0x5f13550: test %reg,%reg; je.
+    return value is None or (type(value) is int and (value & MASK) == 0)
+
+
 def _qword(value, label):
     # Exact int only: an int subclass masks through its own
     # __and__, so its face value is not the qword in the object,
@@ -126,7 +131,7 @@ def match_linear(node, query):
     + 0x08 field equals the node's key record."""
     _need(query, LinearQuery, "linear query")
     entry = _attr(query, "head", "linear query")
-    while entry is not None:
+    while not _is_null_qword(entry):
         _need(entry, ChainEntry, "chain entry")
         if _attr(entry, "key", "chain entry") is node:
             return True
@@ -158,19 +163,19 @@ def match_hash(node, query):
     if bucket >= len(buckets):
         raise ValueError("bucket index outside the modelled array")
     slot = buckets[bucket]
-    if slot is None:
+    if _is_null_qword(slot):
         return False
     _need(slot, HashBucket, "bucket")
     cur = _attr(slot, "head", "bucket")
-    if cur is None:
+    if _is_null_qword(cur):
         raise ValueError(
             "bucket wrapper with null head would fault reading its key")
     _need(cur, ChainEntry, "chain entry")
     if _attr(cur, "key", "chain entry") is node:
-        return _attr(slot, "head", "bucket") is not None
+        return not _is_null_qword(_attr(slot, "head", "bucket"))
     while True:
         nxt = _attr(cur, "nxt", "chain entry")
-        if nxt is None:
+        if _is_null_qword(nxt):
             return False
         _need(nxt, ChainEntry, "chain entry")
         nxt_key = _need(_attr(nxt, "key", "chain entry"), KeyRecord, "chain entry key")
@@ -190,7 +195,7 @@ def scan(nodes, query):
     best = 0
     for node in nodes:
         _need(node, KeyRecord, "node")
-        if query is None:
+        if _is_null_qword(query):
             matched = False
         elif type(query) is LinearQuery:
             matched = match_linear(node, query)

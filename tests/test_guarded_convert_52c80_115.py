@@ -167,6 +167,36 @@ def test_conversion_unwind_releases_original_member_once():
                           ("release", "mutex-token")], events
 
 
+
+def test_conversion_base_exception_unwind_releases_member_once():
+    # The 0x5d52cdc pad releases on every unwind: a conversion
+    # raising KeyboardInterrupt/SystemExit must not leave the
+    # acquire unmatched (except Exception skipped the pad).
+    from unittest.mock import patch
+    import guarded_convert_52c80_115 as model
+
+    for failure in (KeyboardInterrupt(), SystemExit(3)):
+        for first, memory in ((0x1000, {0x1000 - 0x18: 0x8000}),
+                              (0x2000, {0x3000 - 8: 0x5000,
+                                        0x51e8: 0x8000})):
+            events = []
+            owner = make_owner(first, 0x2000, 0x3000)
+
+            def convert(mem, element, failure=failure, owner=owner):
+                owner["mutex_0x9c8"] = "replacement"
+                raise failure
+
+            with patch.object(model, "predicate_value", convert):
+                try:
+                    guarded_convert(owner, memory, events)
+                except BaseException as exc:
+                    assert exc is failure
+                else:
+                    raise AssertionError("expected the original exception")
+            assert events == [("acquire", "mutex-token"),
+                              ("release", "mutex-token")], events
+
+
 def test_owner_load_order_before_selection():
     reads = []
 
@@ -393,6 +423,7 @@ if __name__ == "__main__":
         test_unmapped_selection_raises,
         test_unmapped_reads_stop_without_simulating_unwind,
         test_conversion_unwind_releases_original_member_once,
+        test_conversion_base_exception_unwind_releases_member_once,
         test_owner_load_order_before_selection,
         test_converter_exception_ranges_in_node_115,
         test_release_is_last_even_when_flag_clear,

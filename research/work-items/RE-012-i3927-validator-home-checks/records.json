@@ -1,0 +1,90 @@
+{
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "function": [
+  "0x24b7920",
+  "0x24b8a7f"
+ ],
+ "cases": 480,
+ "outcomes": {
+  "29": 138,
+  "45": 36,
+  "61": 7,
+  "accepted": 246,
+  "accepted after a warning": 53
+ },
+ "carried": 78,
+ "controls": [
+  {
+   "va": "0x24b7a74",
+   "what": "signer of a ring row",
+   "old": 84,
+   "new": 80,
+   "changed": 41,
+   "of": 120
+  },
+  {
+   "va": "0x24b7ae1",
+   "what": "IP of a ring row",
+   "old": 80,
+   "new": 84,
+   "changed": 41,
+   "of": 120
+  },
+  {
+   "va": "0x24b7b91",
+   "what": "signer of a tree row",
+   "old": 60,
+   "new": 56,
+   "changed": 39,
+   "of": 120
+  },
+  {
+   "va": "0x24b7be6",
+   "what": "je for a wallet without a validator",
+   "old": 132,
+   "new": 133,
+   "changed": 120,
+   "of": 120
+  },
+  {
+   "va": "0x24b7f41",
+   "what": "je past the exemption of the IP check",
+   "old": 132,
+   "new": 133,
+   "changed": 18,
+   "of": 120
+  },
+  {
+   "va": "0x24b7f49",
+   "what": "jne past the IP panic",
+   "old": 133,
+   "new": 132,
+   "changed": 37,
+   "of": 120
+  },
+  {
+   "va": "0x24b812b",
+   "what": "jne past node_ips",
+   "old": 133,
+   "new": 132,
+   "changed": 3,
+   "of": 120
+  },
+  {
+   "va": "0x24b81b7",
+   "what": "jae of the ring lookup",
+   "old": 131,
+   "new": 130,
+   "changed": 10,
+   "of": 120
+  },
+  {
+   "va": "0x24b818a",
+   "what": "je of the tree lookup",
+   "old": 116,
+   "new": 117,
+   "changed": 21,
+   "of": 120
+  }
+ ]
+}

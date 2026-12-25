@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-evm-rpc-response-22d7a70",
+      "target": "node115",
+      "component": "evm-rpc",
+      "dependency": "vendored-crates",
+      "start": 36534896,
+      "end": 36537556,
+      "label": "jsonrpsee-core 0.26.1 MethodResponse::response::<FeeHistory>",
+      "source_kind": "Rust 1.95.0 locked ThinLTO harness, post-LTO ET_REL",
+      "boundary_basis": "Full FDE and STT_FUNC, matching LSDA and 8-way switch, same-size FDE census",
+      "target_body_sha256": "95e6f342635a9e8f75d2944b290448454af0f7d535579012bfd25661e7bd67e4",
+      "evidence": "research/work-items/RE-011-i3922-method-response/records.json",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-method-response/bodies.bin",
+        "encoding": "binary",
+        "offset": 2501,
+        "length": 2660,
+        "body_sha256": "46af6db23d8afc9434925a1a195cf34e97804b1c414c7ba5e6d6d58768e6be7a"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-method-response/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    }
+  ]
+}

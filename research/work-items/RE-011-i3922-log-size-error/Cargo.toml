@@ -1,0 +1,21 @@
+[package]
+name = "log_size_error"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "error"
+path = "error.rs"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+jsonrpsee-types = "=0.26.2"
+serde_json = { version = "=1.0.152", features = ["raw_value", "unbounded_depth"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+overflow-checks = true

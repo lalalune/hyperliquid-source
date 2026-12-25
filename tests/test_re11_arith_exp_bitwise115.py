@@ -759,3 +759,50 @@ class DeletedImageFieldTests(_ut.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShiftRotateCarry115(unittest.TestCase):
+    """Intel shift/rotate flag semantics in the concrete evaluator (no binary needed)."""
+
+    def run_insn(self, code, regs=None, cf=False, zf=False, sf=False):
+        class Img:
+            def code(self, va, n):
+                return code.ljust(n, b"\x90")[:n]
+
+        m = t.Machine.__new__(t.Machine)
+        m.image, m.override, m.cache = Img(), {}, {}
+        m.regs, m.xmm = [0] * 16, [0] * 16
+        m.zf, m.sf, m.cf, m.of = zf, sf, cf, None
+        m.regions, m.stubs, m.words, m.steps, m.writes, m.stops = [], {}, {}, 0, set(), {}
+        m.add_region(t.STACK_TOP - 0x10000, 0x10000)
+        m.regs[4] = t.STACK_TOP - 0x100
+        for r, v in (regs or {}).items():
+            m.regs[r] = v
+        m.step(0x1000)
+        return m
+
+    def test_shift_carry_is_last_bit_out(self):
+        m = self.run_insn(bytes.fromhex("c1e001"), {0: 0x80000000})  # shl eax, 1
+        self.assertEqual((m.regs[0], m.cf, m.zf), (0, True, True))
+        m = self.run_insn(bytes.fromhex("c1e801"), {0: 1})  # shr eax, 1
+        self.assertEqual((m.regs[0], m.cf, m.zf), (0, True, True))
+        m = self.run_insn(bytes.fromhex("c1f801"), {0: 0xFFFFFFFF})  # sar eax, 1
+        self.assertEqual((m.regs[0], m.cf, m.sf), (0xFFFFFFFF, True, True))
+        m = self.run_insn(bytes.fromhex("d3e0"), {0: 0x80000000, 1: 1})  # shl eax, cl
+        self.assertEqual((m.regs[0], m.cf), (0, True))
+        m = self.run_insn(bytes.fromhex("480fa4d801"), {0: 1 << 63, 3: 0})  # shld rax, rbx, 1
+        self.assertEqual((m.regs[0], m.cf), (0, True))
+        m = self.run_insn(bytes.fromhex("480facd801"), {0: 1, 3: 0})  # shrd rax, rbx, 1
+        self.assertEqual((m.regs[0], m.cf), (0, True))
+
+    def test_zero_count_leaves_flags_unchanged(self):
+        m = self.run_insn(bytes.fromhex("c1e000"), {0: 5}, cf=True, zf=True, sf=True)  # shl eax, 0
+        self.assertEqual((m.regs[0], m.cf, m.zf, m.sf), (5, True, True, True))
+
+    def test_rol_carry_and_count_modulo_size(self):
+        m = self.run_insn(bytes.fromhex("c1c001"), {0: 0x80000000})  # rol eax, 1
+        self.assertEqual((m.regs[0], m.cf), (1, True))
+        m = self.run_insn(bytes.fromhex("66c1c014"), {0: 0x8001})  # rol ax, 20 == rol ax, 4
+        self.assertEqual((m.regs[0] & 0xFFFF, m.cf), (0x0018, False))
+        m = self.run_insn(bytes.fromhex("66c1c010"), {0: 0x8001}, cf=False)  # rol ax, 16: full turn
+        self.assertEqual((m.regs[0] & 0xFFFF, m.cf), (0x8001, True))  # value unchanged, CF = LSB

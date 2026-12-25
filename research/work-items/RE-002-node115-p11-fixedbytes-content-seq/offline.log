@@ -1,0 +1,103 @@
+$ python3 -B research/work-items/RE-002-node115-p11-fixedbytes-content-seq/verify.py --write
+RE-002-node115-p11-fixedbytes-content-seq a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+clean RUSTFLAGS='-Csymbol-mangling-version=v0 -Clink-arg=-Wl,--emit-relocs' cargo +1.95.0 build --release --offline --locked --quiet
+rejected opcode +0 - difference outside relocation fields at [0]
+rejected target +100 - difference outside relocation fields at [100]
+rejected target +3 - difference outside relocation fields at [3]
+rejected short - extent
+rejected body against the caller prefix - difference outside relocation fields at [0, 1, 2, 3]
+rejected missing relocations - difference outside relocation fields at [168, 169, 170, 365]
+rejected wrong addend - relocation kind at +168
+0x2695800 2569 B: 2390 raw equal, 2361/2361 outside 52 relocation fields equal
+   +168 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +365 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +570 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +771 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +976 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +1086 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1124 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1165 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1206 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1247 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1288 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1329 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1370 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1411 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1452 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1493 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1534 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1575 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1616 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1659 type 4 <serde::private::de::content::SeqDeserializer<serde_json::error::Error> as serde_core::de::SeqAccess>::next_element_seed -> 0x21eb950
+   +1739 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +1861 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +2119 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x26ae520
+   +2135 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +2311 type 4 .text+7921152 -> 0x2697370
+   +2323 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +2329 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +2338 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +2344 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +2353 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +2359 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +2368 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +2374 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +2383 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +2389 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +2398 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +2404 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +2425 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +2433 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +2446 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +2454 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +2467 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +2475 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +2488 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +2496 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +2509 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +2517 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +2530 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +2538 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +2551 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +2559 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +2565 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+0x2696210 711 B: 640 raw equal, 635/635 outside 19 relocation fields equal
+   +69 type 9 memset -> GOT 0x64df750 -> import memset
+   +245 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +439 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +490 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +518 type 4 <<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<131072> as ser -> 0x2697810
+   +529 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x26ae520
+   +545 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +570 type 9 memcpy -> GOT 0x64df508 -> import memcpy
+   +609 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +615 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +624 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +630 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +651 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +659 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +672 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +680 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +693 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +701 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +707 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+0x26936d0 704 B: 641 raw equal, 636/636 outside 17 relocation fields equal
+   +228 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +419 type 4 <serde::private::de::content::ContentDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserializ -> 0x21df970
+   +470 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +498 type 4 <<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<48> as serde_c -> 0x2697180
+   +509 type 4 core::ptr::drop_in_place::<std::io::error::Error> -> 0x26ae520
+   +525 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +602 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +608 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +617 type 2 anon.efc8eaf47cd9ad404d68d346fa942b8e.419.llvm.14133654845790624942 -> 0x642c1c8 (.data.rel.ro)
+   +623 type 9 core::panicking::panic_const::panic_const_add_overflow -> GOT 0x64df520 -> 0x1681da0
+   +644 type 9 _rjem_sdallocx -> GOT 0x64df4a0 -> 0x635de30
+   +652 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +665 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +673 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+   +686 type 4 core::ptr::drop_in_place::<serde_core::private::content::Content> -> 0x21d8eb0
+   +694 type 4 _Unwind_Resume -> 0x63f0a50 (.plt)
+   +700 type 9 core::panicking::panic_in_cleanup -> GOT 0x64df4c0 -> 0x1680cab
+ok 3 windows 3984 bytes

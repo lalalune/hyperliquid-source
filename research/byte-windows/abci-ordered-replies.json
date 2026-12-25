@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-abci-ordered-replies-5b785d0",
+   "target": "node115",
+   "component": "abci",
+   "dependency": "rust-alloc",
+   "label": "ABCI ordered reply groups via Vec::from_iter",
+   "start": 95913424,
+   "end": 95915580,
+   "target_body_sha256": "2b6a1186313eedc37a8f029b516e6246274feed8d43ff13943aeba547f6a9434",
+   "source": {
+    "path": "research/work-items/RE-009-node115-abci-ordered-replies/collector.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 2156,
+    "body_sha256": "fdadfd1af2de105df4bb084f7167ae63e5dd0f2aed0b3aacfa42376a77439927"
+   },
+   "source_kind": "Rust 1.95.0 alloc specialization on the independent ordered reply layout",
+   "boundary_basis": "Whole #115 FDE and ThinLTO STT_FUNC, matching CFI and LSDA, two ABCI callers",
+   "evidence": "research/work-items/RE-009-node115-abci-ordered-replies/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-009-node115-abci-ordered-replies/records.json",
+    "pointer": [
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

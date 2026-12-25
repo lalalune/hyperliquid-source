@@ -16,6 +16,8 @@ serde_json = "1.0.140"
 [features]
 # Lets LLVM inline the map serializer into its callers, as some of the target's crates did.
 inline-maps = []
+# The Hip3 open-interest caps and deployer fees as maps, which is how #115 serializes them.
+hip3-maps = []
 
 [profile.release]
 opt-level = 3

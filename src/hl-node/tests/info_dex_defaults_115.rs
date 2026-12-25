@@ -5,7 +5,7 @@ use global_constants::ChainName;
 use hl_node::info_request::{InfoRequest, Rejection, read};
 use info_api::handler::{InfoApiServer, InfoStateSnapshot};
 use info_api::request::ALL_INFO_REQUEST_KINDS;
-use info_api::router::{InfoHttpRouter, InfoRequestRateLimiter, request_weight};
+use info_api::router::InfoHttpRouter;
 use serde_json::{Value, json};
 
 const DEFAULTED: [usize; 7] = [3, 7, 9, 11, 18, 31, 34];
@@ -27,23 +27,17 @@ fn check(slot: usize, field: &str, dex: Option<Value>) -> Result<InfoRequest, Re
     let request = read(Some("application/json"), &body);
     let mut snapshot = InfoStateSnapshot::new(ChainName::Mainnet, 0, 0);
     snapshot.perp_dexs = vec![String::new(), "xyz".into()];
-    let mut router = InfoHttpRouter::new(
-        InfoApiServer::new(snapshot),
-        InfoRequestRateLimiter::new(10_000, 60_000),
-    );
+    let mut router = InfoHttpRouter::new(InfoApiServer::new(snapshot));
     let peer = "192.0.2.14".parse().unwrap();
-    let response = router.route("POST", "/info", peer, &body, 10, 0.0);
-    let charge = router.rate_limiter.used_weight(peer, 10);
+    let response = router.route("POST", "/info", peer, &body, 0.0);
     if request.is_ok() {
         assert_ne!(response.status, 422, "{value}");
-        assert_eq!(charge, request_weight(kind), "{value}");
     } else {
         assert_eq!(response.status, 422, "{value}");
         assert_eq!(
             response.body,
             "Failed to deserialize the JSON body into the target type"
         );
-        assert_eq!(charge, 0, "{value}");
     }
     request
 }

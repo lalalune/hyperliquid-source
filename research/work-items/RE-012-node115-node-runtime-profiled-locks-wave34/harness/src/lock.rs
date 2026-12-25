@@ -3,7 +3,7 @@ use parking_lot::{Mutex, RwLock, RwLockReadGuard, RwLockWriteGuard};
 pub use sampler::CodeLocation as Site;
 use std::{hint::black_box, num::NonZeroUsize, sync::LazyLock, sync::atomic::Ordering, time::Instant};
 
-static REPORT: LazyLock<[u64; 3]> = LazyLock::new(|| black_box([0; 3]));
+pub(crate) static REPORT: LazyLock<[u64; 3]> = LazyLock::new(|| black_box([0; 3]));
 
 #[repr(C)]
 pub struct Tracking {
@@ -139,6 +139,41 @@ impl<S> Lock<S> {
         if allow && self.sample_writes {
             let _ = sampler::sample_one_in(NonZeroUsize::new(50).unwrap());
         }
+        flush(&self.tracking);
+        report_slow(wait + held);
+        r
+    }
+}
+
+impl<S> Lock<S> {
+    #[inline(always)]
+    fn finish_write<X>(&self, allow: bool, timed: X) -> X {
+        if allow && self.sample_writes {
+            let _ = sampler::sample_one_in(NonZeroUsize::new(50).unwrap());
+        }
+        timed
+    }
+    /// Writer form that passes the timed result through the sampling step (0x4fcb590).
+    #[inline(always)]
+    pub fn compute_write_sampled<R>(&self, write: impl FnOnce(&mut S) -> R, _site: &Site) -> R {
+        let allow = self.enabled;
+        let (r, wait, held) = self.finish_write(allow, {
+            let write = write;
+            let start = Instant::now();
+            let guard = if let Some(t) = &self.tracking {
+                t.writer.swap(nanos(t).max(1), Ordering::SeqCst);
+                let guard = self.inner.write();
+                t.writer.swap(0, Ordering::SeqCst);
+                guard
+            } else {
+                self.inner.write()
+            };
+            let acquired = Instant::now();
+            let wait = elapsed(start, acquired);
+            let r = sampler::with_guard(guard, write);
+            let held = elapsed(acquired, Instant::now());
+            (r, wait, held)
+        });
         flush(&self.tracking);
         report_slow(wait + held);
         r

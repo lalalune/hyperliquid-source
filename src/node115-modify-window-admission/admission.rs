@@ -66,6 +66,28 @@ impl Admission<'_> {
     }
 }
 
+/// First branch of 0x55806e0 and 0x5580d10. The lookup returns the
+/// selected row's +0x38 counter, after the global attempt is charged.
+/// True means the native result is complete. False leaves the output
+/// untouched for the subsequent account checks.
+pub fn begin_transfer<'a>(
+    attempts: &mut u64,
+    lookup: impl FnOnce() -> &'a mut u64,
+    source: [u64; 2],
+    destination: [u64; 2],
+    result: &mut [u8; 16],
+) -> bool {
+    *attempts = attempts.saturating_add(1);
+    let user_attempts = lookup();
+    *user_attempts = user_attempts.saturating_add(1);
+    if source[0] != destination[0] || (source[0] != 0 && source[1] != destination[1]) {
+        return false;
+    }
+    result[8..].fill(0);
+    result[..2].copy_from_slice(&0x1a2_u16.to_le_bytes());
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -104,5 +126,36 @@ mod tests {
         assert_eq!(admission.apply(now, [1, 2], [0, 1]), Ok(false));
         assert_eq!(windows.map(|w| w.count), [2, 2]);
         assert_eq!((entry, state), (u64::MAX, 8));
+    }
+
+    #[test]
+    fn zero_tag_ignores_payload_and_preserves_result_padding() {
+        let (mut state, mut row) = (u64::MAX, 9);
+        let mut out = [0xa5; 16];
+        assert!(begin_transfer(
+            &mut state,
+            || &mut row,
+            [0, 7],
+            [0, 8],
+            &mut out,
+        ));
+        assert_eq!((state, row), (u64::MAX, 10));
+        assert_eq!(&out[..2], &[0xa2, 1]);
+        assert_eq!(&out[2..8], &[0xa5; 6]);
+        assert_eq!(&out[8..], &[0; 8]);
+    }
+
+    #[test]
+    fn distinct_payload_continues_after_charges() {
+        let (mut state, mut row) = (0, u64::MAX);
+        let mut out = [0x77; 16];
+        assert!(!begin_transfer(
+            &mut state,
+            || &mut row,
+            [1, 0],
+            [1, 1 << 32],
+            &mut out,
+        ));
+        assert_eq!((state, row, out), (1, u64::MAX, [0x77; 16]));
     }
 }

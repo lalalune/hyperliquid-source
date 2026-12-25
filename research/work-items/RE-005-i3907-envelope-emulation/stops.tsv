@@ -1,0 +1,9 @@
+case	entry	setup	reason	detail
+0	0x5823750	refuse	handle_error	1,23
+1	0x58230c0	refuse	handle_error	1,9
+2	0x5822f70	refuse	handle_error	1,2
+3	0x5822c50	refuse	handle_error	1,118
+4	0x58230c0	payload length 2^63-10	handle_error	0,9223372036854775808
+5	0x58230c0	payload length 2^63-9	handle_error	0,9223372036854775809
+6	0x58230c0	payload length 2^64-10	add_overflow	z_forks/bincode-fork/src/enc/write.rs:78:9
+7	0x58230c0	payload length 2^64-9	add_overflow	z_forks/bincode-fork/src/enc/write.rs:78:9

@@ -1,0 +1,567 @@
+{
+  "anchors": {
+    "0x2a00be0": {
+      "0x2a00c1d": "mov rbp, qword ptr [rsi + 0xd8]",
+      "0x2a00c7a": "call qword ptr [rax]",
+      "0x2a00df0": "mov edx, 0x88",
+      "0x2a00e31": "add r14, 0x90",
+      "0x2a01086": "call qword ptr [rax + 0x20]"
+    },
+    "0x2a04660": {
+      "0x2a0547c": "shl rax, 7",
+      "0x2a05480": "lea rax, [rax + rdi*8]",
+      "0x2a05487": "mov qword ptr [rsp + 0x520], rcx",
+      "0x2a0549f": "mov qword ptr [rsp + 0x538], rax",
+      "0x2a054af": "lea rsi, [rsp + 0x520]"
+    },
+    "0x2a07040": {
+      "0x2a07257": "lea rdi, [rsp + 0x360]",
+      "0x2a0726e": "mov edx, 0x150",
+      "0x2a072ba": "mov word ptr [rsp + 0x4a3], 0x101",
+      "0x2a0735e": "mov rax, qword ptr [rsp + 0x3f0]",
+      "0x2a07366": "mov rcx, qword ptr [rsp + 0x488]",
+      "0x2a07375": "cmp byte ptr [rsp + 0x480], 0",
+      "0x2a078e5": "mov qword ptr [rsp + 0x808], 0x5208",
+      "0x2a08224": "lea rdi, [rsp + 0x730]",
+      "0x2a0822c": "lea rsi, [rsp + 0xa00]",
+      "0x2a08239": "mov qword ptr [rsp + 0x808], r12",
+      "0x2a08241": "lea rbx, [rsp + 0xe0]",
+      "0x2a08249": "lea rsi, [rsp + 0x360]",
+      "0x2a08251": "mov rdi, rbx",
+      "0x2a08269": "mov edx, 0x120"
+    }
+  },
+  "calls": [
+    [
+      44068928,
+      44043232,
+      [
+        44071136,
+        44072321,
+        44073524,
+        44075702
+      ]
+    ],
+    [
+      44068928,
+      44142368,
+      [
+        44073556
+      ]
+    ],
+    [
+      44068928,
+      44058208,
+      [
+        44069854
+      ]
+    ],
+    [
+      44079280,
+      44058208,
+      [
+        44082089
+      ]
+    ],
+    [
+      44058208,
+      36380544,
+      [
+        44061879
+      ]
+    ],
+    [
+      44043232,
+      36841904,
+      [
+        44043455
+      ]
+    ],
+    [
+      44043232,
+      43962496,
+      [
+        44044380
+      ]
+    ]
+  ],
+  "controls": [
+    {
+      "sha256": "5ec848ab28ca7eb1c74ff24535222227bea03a5a930f29e4222e5a7e05a2e7d5",
+      "size": 1348,
+      "start": 44043232,
+      "symbol": "probe::tx_clone",
+      "target_sha256": "9b0b66b54dafe4ae642e82782735ef4010d2c925634b643a143177ac9ab34f74",
+      "target_size": 1207
+    },
+    {
+      "sha256": "3ba18ad368e25efdcc7ad346622ff364ba59e17fb86ff2f7bc1b204a9fcae728",
+      "size": 446,
+      "start": 44142368,
+      "symbol": "clone::env_clone",
+      "target_sha256": "e5aba0a2f0106dfa4e57e7d9d5ad1d9fc92060d627f5ff8f7fd7d497429924c4",
+      "target_size": 433
+    }
+  ],
+  "gaps": [
+    {
+      "sha256": "5d13acafe6e57d04dfaf2b66783bc9060e8469c5b7ca36ef1b0b052d7205fdee",
+      "size": 472,
+      "start": 36841904,
+      "symbol": "<alloc::vec::Vec<T,A> as core::clone::Clone>::clone",
+      "target_sha256": "9d5310b4a0baa845ae0b7eab228df4cfb4370583c5027fa692ad997dccf7eab9",
+      "target_size": 368
+    }
+  ],
+  "lock_sha256": "ce0216d292863f600bcdc2037234269140e5fd797f1dfe2f323263838c15a455",
+  "manifest_sha256": "afd1962a2bd4504d449a00ba6351fa2cd76e779cd2a2fd21ddc5e86558a13e33",
+  "records": [
+    {
+      "bytes": 1207,
+      "cie": 17028612,
+      "compiled_frame": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00383078c068d058e048f0386020318040e38410e30420e28420e20420e18420e10410e08410ef003000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "filters": {
+          "1": [
+            -1
+          ]
+        },
+        "lsda": "ff9b2d012800d7010000d7010d830900e401d0060000b4080ef10800c4080ed40800a60903b10901a9090e00007f000000",
+        "personality": "rust_eh_personality",
+        "range": 1207,
+        "sites": [
+          [
+            0,
+            215,
+            0,
+            0
+          ],
+          [
+            215,
+            13,
+            1155,
+            0
+          ],
+          [
+            228,
+            848,
+            0,
+            0
+          ],
+          [
+            1076,
+            14,
+            1137,
+            0
+          ],
+          [
+            1092,
+            14,
+            1108,
+            0
+          ],
+          [
+            1190,
+            3,
+            1201,
+            1
+          ],
+          [
+            1193,
+            14,
+            0,
+            0
+          ]
+        ],
+        "start": null,
+        "types": []
+      },
+      "end": 44044439,
+      "equal_non_relocation_bytes": 1163,
+      "fde": 18254460,
+      "frame_result": "padding",
+      "lsda": 2417368,
+      "non_relocation_bytes": 1163,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        224,
+        225,
+        226,
+        227,
+        351,
+        352,
+        353,
+        354,
+        380,
+        381,
+        382,
+        383,
+        474,
+        475,
+        476,
+        477,
+        500,
+        501,
+        502,
+        503,
+        1086,
+        1087,
+        1088,
+        1089,
+        1102,
+        1103,
+        1104,
+        1105,
+        1131,
+        1132,
+        1133,
+        1134,
+        1149,
+        1150,
+        1151,
+        1152,
+        1197,
+        1198,
+        1199,
+        1200,
+        1203,
+        1204,
+        1205,
+        1206
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 1163,
+      "relocation_bytes": 44,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 36841904,
+          "kind": 4,
+          "offset": 224,
+          "reference": 36841904,
+          "symbol": "<alloc::vec::Vec<T,A> as core::clone::Clone>::clone"
+        },
+        {
+          "addend": -4,
+          "destination": 104159280,
+          "kind": 9,
+          "offset": 351,
+          "reference": 105772160,
+          "symbol": "_rjem_malloc"
+        },
+        {
+          "addend": -4,
+          "destination": "memcpy",
+          "kind": 9,
+          "offset": 380,
+          "reference": 105772296,
+          "symbol": "memcpy"
+        },
+        {
+          "addend": -4,
+          "destination": 104159280,
+          "kind": 9,
+          "offset": 474,
+          "reference": 105772160,
+          "symbol": "_rjem_malloc"
+        },
+        {
+          "addend": -4,
+          "destination": "memcpy",
+          "kind": 9,
+          "offset": 500,
+          "reference": 105772296,
+          "symbol": "memcpy"
+        },
+        {
+          "addend": -4,
+          "destination": 21095012,
+          "kind": 9,
+          "offset": 1086,
+          "reference": 105772184,
+          "symbol": "alloc::raw_vec::handle_error"
+        },
+        {
+          "addend": -4,
+          "destination": 21095012,
+          "kind": 9,
+          "offset": 1102,
+          "reference": 105772184,
+          "symbol": "alloc::raw_vec::handle_error"
+        },
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 1131,
+          "reference": 105772192,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": 43962496,
+          "kind": 4,
+          "offset": 1149,
+          "reference": 43962496,
+          "symbol": "core::ptr::drop_in_place<alloy_eip2930::AccessList>"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 1197,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "destination": 23596203,
+          "kind": 9,
+          "offset": 1203,
+          "reference": 105772224,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "source_body_sha256": "6207473776f84beb4ee021037325e70494275661a113faf40cfebb80695a4c0e",
+      "source_offset": 0,
+      "start": 44043232,
+      "symbol": "probe::tx_clone",
+      "target_body_sha256": "9b0b66b54dafe4ae642e82782735ef4010d2c925634b643a143177ac9ab34f74"
+    },
+    {
+      "bytes": 433,
+      "cie": 13266648,
+      "compiled_frame": {
+        "cfa": "005a0e10420e18410e20470eb00183048e038f020385010e20410e18420e10420e0841c3cecf0000",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "filters": null,
+        "lsda": null,
+        "personality": null,
+        "range": 433,
+        "sites": null,
+        "start": null,
+        "types": null
+      },
+      "end": 44142801,
+      "equal_non_relocation_bytes": 429,
+      "fde": 14127688,
+      "frame_result": "equal",
+      "lsda": null,
+      "non_relocation_bytes": 429,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        392,
+        393,
+        394,
+        395
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 429,
+      "relocation_bytes": 4,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": "memcpy",
+          "kind": 9,
+          "offset": 392,
+          "reference": 105772296,
+          "symbol": "memcpy"
+        }
+      ],
+      "source_body_sha256": "5d7bed8ab1d9e264822126f9dc08566763ec13291c3a8bc2a34f139cba28d1a6",
+      "source_offset": 1207,
+      "start": 44142368,
+      "symbol": "clone::env_clone",
+      "target_body_sha256": "e5aba0a2f0106dfa4e57e7d9d5ad1d9fc92060d627f5ff8f7fd7d497429924c4"
+    },
+    {
+      "bytes": 416,
+      "cie": 17028612,
+      "compiled_frame": {
+        "cfa": "0400000000410e10420e18420e20420e28420e30410e38470ef00183078c068d058e048f038602033d010e38410e30420e28420e20420e18420e10410e08410ef001000000000000",
+        "cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "filters": {},
+        "lsda": "ffff010a4806f402004ed2020000",
+        "personality": "rust_eh_personality",
+        "range": 416,
+        "sites": [
+          [
+            72,
+            6,
+            372,
+            0
+          ],
+          [
+            78,
+            338,
+            0,
+            0
+          ]
+        ],
+        "start": null,
+        "types": []
+      },
+      "end": 36380960,
+      "equal_non_relocation_bytes": 392,
+      "fde": 17739020,
+      "frame_result": "padding",
+      "lsda": 2133760,
+      "non_relocation_bytes": 392,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        74,
+        75,
+        76,
+        77,
+        96,
+        97,
+        98,
+        99,
+        192,
+        193,
+        194,
+        195,
+        297,
+        298,
+        299,
+        300,
+        404,
+        405,
+        406,
+        407,
+        412,
+        413,
+        414,
+        415
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 392,
+      "relocation_bytes": 24,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 21095012,
+          "kind": 9,
+          "offset": 74,
+          "reference": 105772184,
+          "symbol": "alloc::raw_vec::handle_error"
+        },
+        {
+          "addend": -4,
+          "destination": 104159280,
+          "kind": 9,
+          "offset": 96,
+          "reference": 105772160,
+          "symbol": "_rjem_malloc"
+        },
+        {
+          "addend": -4,
+          "destination": "memcpy",
+          "kind": 9,
+          "offset": 192,
+          "reference": 105772296,
+          "symbol": "memcpy"
+        },
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 297,
+          "reference": 105772192,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 404,
+          "reference": 105772192,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": 104794704,
+          "kind": 4,
+          "offset": 412,
+          "reference": 104794704,
+          "symbol": "_Unwind_Resume"
+        }
+      ],
+      "source_body_sha256": "b6cef85ada34d415a96d627e112207d89254f6d332299c29f7d0ef9c872709e6",
+      "source_offset": 1640,
+      "start": 36380544,
+      "symbol": "<alloc::vec::Vec<T> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<T,I>>::from_iter",
+      "target_body_sha256": "fcdca79e083b1f33a04bb538e0d80b32d72a1728e9c976d3e1839c1fb5e1e8df"
+    },
+    {
+      "bytes": 128,
+      "cie": 13266648,
+      "compiled_frame": {
+        "cfa": "00420e10420e18420e20420e28410e3083068c058d048e038f02025f0e28420e20420e18420e10420e08460e30410e28420e20420e18420e10420e08",
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "filters": null,
+        "lsda": null,
+        "personality": null,
+        "range": 128,
+        "sites": null,
+        "start": null,
+        "types": null
+      },
+      "end": 43962624,
+      "equal_non_relocation_bytes": 120,
+      "fde": 14118840,
+      "frame_result": "equal",
+      "lsda": null,
+      "non_relocation_bytes": 120,
+      "non_relocation_difference_offsets": [],
+      "raw_difference_offsets": [
+        32,
+        33,
+        34,
+        35,
+        114,
+        115,
+        116,
+        117
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 120,
+      "relocation_bytes": 8,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 32,
+          "reference": 105772192,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "addend": -4,
+          "destination": 104193584,
+          "kind": 9,
+          "offset": 114,
+          "reference": 105772192,
+          "symbol": "_rjem_sdallocx"
+        }
+      ],
+      "source_body_sha256": "3251da797407b8d9c5a6a6f75ac7e7362fb4b8638f9d9e1e7df80fa394ce1bdd",
+      "source_offset": 2056,
+      "start": 43962496,
+      "symbol": "core::ptr::drop_in_place<alloy_eip2930::AccessList>",
+      "target_body_sha256": "77d9703079e64ec9ae45c296482e725e0cf93b0da98767eb33a6e931f76c4615"
+    }
+  ],
+  "sources": {
+    "authorize.rs": "ba8323558a55dc8a9678f238c007bd4bb71cd360f0c4fc29e4ef400be12dbb24",
+    "environment.rs": "0100332b578f49a574f6b17c0ceeb6f05d788fea43d1fa5ea6c127602b14674d",
+    "retain.rs": "c58ee6d0d3d9c6c47572586c58198235d42b439de7f43d4b770b6feb955b2b1c",
+    "transaction.rs": "f4063429a8e7050c13a6207ead365542c1fb15d66edbc73108a2be8f2a1397e4"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

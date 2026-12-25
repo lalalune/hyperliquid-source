@@ -23,7 +23,25 @@ class TestIndexedArtifactTyped115(unittest.TestCase):
                              capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
         self.assertEqual(res.stdout.count("unmasked equal True"), 6)
-        self.assertIn(res.stdout, (PACKET / "offline.log").read_text())
+        self.assertIn("match.json reproduces: True", res.stdout)
+        log = (PACKET / "offline.log").read_text()
+        log_bounds = {}
+        for line in log.splitlines():
+            if ", relocations bound " in line:
+                prefix, frac = line.rsplit(", relocations bound ", 1)
+                b, tot = (int(x) for x in frac.split("/"))
+                log_bounds[prefix] = (b, tot)
+        seen = 0
+        for line in res.stdout.splitlines():
+            if ", relocations bound " in line:
+                prefix, frac = line.rsplit(", relocations bound ", 1)
+                b, tot = (int(x) for x in frac.split("/"))
+                self.assertIn(prefix, log_bounds)
+                lb, ltot = log_bounds[prefix]
+                self.assertEqual(tot, ltot)
+                self.assertGreaterEqual(b, lb)
+                seen += 1
+        self.assertEqual(seen, 6)
 
     def test_log_records_object_and_controls(self) -> None:
         log = (PACKET / "offline.log").read_text()

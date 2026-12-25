@@ -641,3 +641,19 @@ def test_deleted_module_fields_refused():
                 call()
         finally:
             setattr(packet, field, saved)
+
+
+def test_zero_pointer_qwords_in_insert():
+    # 0x605fa19 / 0x605fa97 / 0x605fac1 / 0x605fbb0 / 0x5fceff8 test 64-bit pointers against 0.
+    for zero_ptr in (0, 1 << 64):
+        hll = HashLinkListRep(4, convert_threshold=3, log_threshold=1, terminal=identity_transform, log_sink=zero_ptr)
+        hll.buckets = [zero_ptr] * 4
+        r1 = Record(b"alpha")
+        kind1, b = hll.insert(r1)
+        assert kind1 == "empty-bucket"
+        r1.next = zero_ptr
+        r2 = Record(b"beta")
+        # Force same bucket to exercise bare-head wrap + chain splice with zero_ptr terminator.
+        hll.buckets[hll._bucket_index(r2.key)[0]] = r1
+        kind2, _ = hll.insert(r2)
+        assert kind2 == "linked"

@@ -1,0 +1,49 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 1,
+   "cargo": [
+    "--config",
+    "build.rustflags=[\"-Csymbol-mangling-version=v0\"]"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Credit after a decided bridge deposit vote, direct state layout (0x2c00e90)",
+  "issues": "#3924 #3927",
+  "notes": "`0x2c00e90` (1,256 bytes) is the third copy of the function whose timed and recording copies\n(`0x54ee070`, `0x54ee690`) are rebuilt in [RE-010-node115-deposit-credit-apply](../RE-010-node115-deposit-credit-apply/README.md);\n`harness/deposit` and `harness/events` are adapted from that packet. Callers: `0x283ce52`, `0x285ee20`, `0x2beee5b`.\n\n**Observed in the node.** The function calls the bridge's finish step (`0x44d6680`, bridge at state `+0xba0`) and returns when it\ngives false. It looks the user up in the user table of every DEX (rows of 0x510 bytes at `+0x7c8`, table at row `+0x60`) and then in\nthe table at `+0x3f0`. If no table has the user, it sets the byte at `+0x3e` of the user's row in the map at `+0x968` and calls\n`0x2c01570`. It adds the amount to DEX 0 through `0x4472ea0` and, checked, to the total at row `+0x4a8`, and passes an event with the amount\ndivided by 1e6 to the log function `0x3fbb2a0`. The state offsets are those of the timed copy. The one difference in the source is the end:\nthe timed copy updates the user totals inline, this copy calls `0x2a8a8e0(state, user, amount, 0)`.\n\n**Inferred.** All type, field and function names; the variant list of the event (only its size, niche and drop code are known).\n`release_pending`, `credit`, `accrue` and `finish_deposit` are stand-ins for the callees and say nothing about their bodies.\n\n**Build devices.** The function stands in its own library crate with 2 codegen units (6 give the same body); the allocator is in the driver crate.\nSymbols use the v0 scheme, so that the hash instances of the three maps have different names.\n`company_a` to `company_f` are extra users: of the map helpers (a to d), of `accrue` with a fourth argument that is not zero (e; otherwise the\nargument is folded away), and of a zero-size `Box` (f; without it the `handle_alloc_error` block comes after the overflow block).\n\nThe node hashes the user for both user tables with one function (`0x4717440`) and for the map at `+0x968` with a second one of the same length (`0x2b6e540`).\nIn the build all three instances are merged into one body with three names; the binding of each name follows the call site.\n\nStand-in types: `Error`, `EthEvent`, `Dex`, `State`, `Mark`."
+ },
+ "bindings": {
+  "^finish_deposit(\\.llvm\\.\\d+)?$": "0x44d6680",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_NtCs[0-9A-Za-z]+_7deposit7UserRowE4hashBO_EBW_(\\.llvm\\.\\d+)?$": "0x4717440",
+  "^_RINvMs6_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB6_8RawTablejE4findNCINvNtNtCs[0-9A-Za-z]+_8indexmap3map4core10equivalentAhj14_NtCs[0-9A-Za-z]+_7deposit7UserRowB1N_E0EB1V_(\\.llvm\\.\\d+)?$": "0x3ee6740",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapAhj14_NtCs[0-9A-Za-z]+_7deposit7SpotRowE4hashBO_EBW_(\\.llvm\\.\\d+)?$": "0x4717440",
+  "^_RINvMs6_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB6_8RawTablejE4findNCINvNtNtCs[0-9A-Za-z]+_8indexmap3map4core10equivalentAhj14_NtCs[0-9A-Za-z]+_7deposit7SpotRowB1N_E0EB1V_(\\.llvm\\.\\d+)?$": "0x3ee69c0",
+  "^_RINvMs3_NtCs[0-9A-Za-z]+_8indexmap3mapINtB6_8IndexMapNtCs[0-9A-Za-z]+_7deposit4AddrNtBQ_4MarkE4hashBO_EBQ_(\\.llvm\\.\\d+)?$": "0x2b6e540",
+  "^_RINvMs6_NtCs[0-9A-Za-z]+_9hashbrown3rawINtB6_8RawTablejE4findNCINvNtNtCs[0-9A-Za-z]+_8indexmap3map4core10equivalentNtCs[0-9A-Za-z]+_7deposit4AddrNtB1P_4MarkB1N_E0EB1P_(\\.llvm\\.\\d+)?$": "0x26fe6d0",
+  "^_RNvMs_NtNtNtCs[0-9A-Za-z]+_8indexmap3map4core5entryINtB4_5EntryNtCs[0-9A-Za-z]+_7deposit4AddrNtB10_4MarkE10or_defaultB10_(\\.llvm\\.\\d+)?$": "0x26f6bd0",
+  "^_RNvCs[0-9A-Za-z]+_7deposit15release_pending(\\.llvm\\.\\d+)?$": "0x2c01570",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_7deposit5ErrorEBI_(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvCs[0-9A-Za-z]+_7deposit6credit(\\.llvm\\.\\d+)?$": "0x4472ea0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvCs[0-9A-Za-z]+_6events6record(\\.llvm\\.\\d+)?$": "0x3fbb2a0",
+  "^_RNvMs0_Cs[0-9A-Za-z]+_7depositNtB5_5State6accrue(\\.llvm\\.\\d+)?$": "0x2a8a8e0",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc5alloc18handle_alloc_error(\\.llvm\\.\\d+)?$": "0x141e251",
+  "^overflow_event(\\.llvm\\.\\d+)?$": "0x4524e40",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtCs[0-9A-Za-z]+_6events5EventECs[0-9A-Za-z]+_7deposit(\\.llvm\\.\\d+)?$": "0x2c97170",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2c00e90",
+   "build": "main",
+   "symbol": "^_RNvCs[0-9A-Za-z]+_7deposit14credit_deposit(\\.llvm\\.\\d+)?$",
+   "component": "action-dispatch",
+   "label": "Credit after a decided bridge deposit vote, direct state layout (0x2c00e90)"
+  }
+ ]
+}

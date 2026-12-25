@@ -149,7 +149,7 @@ def rebuild(packet, objects):
 def check(packet, cfg):
     node = Node(); need(sha(node.d) == TARGET, "target digest")
     doc = json.loads((packet / "records.json").read_text()); blob = (packet / "bodies.bin").read_bytes()
-    rel = packet.relative_to(ROOT).as_posix(); reg = load_registry(ROOT); win = {w["id"]: w for w in reg["windows"]}
+    rel = packet.relative_to(ROOT).as_posix(); reg = load_registry(ROOT); win = {w["id"]: w for w in reg["windows"]}; by_start = {w["start"]: w for w in reg["windows"]}
     total = raw = fields = flips = replaced_n = prior_bad = 0; kinds = collections.Counter(); groups = collections.Counter(); bytes_ = collections.Counter()
     for f in ("bodies.bin", "records.json"):
         need(reg["evidence_sha256"][rel + "/" + f] == sha((packet / f).read_bytes()), "pin of " + f)
@@ -173,7 +173,7 @@ def check(packet, cfg):
             if y["outcome"] == "stand-in":
                 need((real == y["named"]) == ("that address" in y["detail"]), "stand-in " + r["id"])
             if y["outcome"] == "registered":
-                need(win[y["window"]]["start"] == real, "registered callee " + r["id"])
+                need((win[y["window"]]["start"] == real) if y["window"] in win else (real in by_start), "registered callee " + r["id"])
             if y["detail"].startswith("import "):
                 need(node.imp.get(dest) == y["detail"][7:], "import " + r["id"])
             kinds[y["outcome"]] += 1; fields += 1

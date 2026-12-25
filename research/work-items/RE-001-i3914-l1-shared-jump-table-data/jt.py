@@ -8,6 +8,7 @@ count, every case offset and the lea offset are equal. The cells this gives at t
 
   python3 jt.py OBJDIR             compare and check records.json against the recomputation
   python3 jt.py OBJDIR --write     rewrite records.json, placed.bin and the data-window shard
+  python3 jt.py OBJDIR --only A,B  rebuild-compare only consumers A,B; the others keep their recorded rows
   python3 jt.py                    no objects: recompute placed.bin from the recorded case offsets and check it
                                    against the #115 bytes, records.json and the shard (what the test runs)
 The capture is read as data and never run; the objects are read as data too.
@@ -104,11 +105,26 @@ def find_object(objdir, c):
     return found[0]
 
 
-def compare(objdir):
+def compare(objdir, only=None):
+    """With only (a set of consumer starts), consumers outside it keep their recorded rows (checked against #115)."""
     node = Node()
     rows, blob = [], b""
+    recorded = json.loads((HERE / "records.json").read_text())["tables"] if only is not None else []
     for c in CONSUMERS:
         start = int(c["start"], 16)
+        if only is not None and c["start"] not in only:
+            kept = [dict(r) for r in recorded if r["consumer"] == c["start"]]
+            if not kept:
+                raise ValueError("%s: no recorded rows to keep" % c["start"])
+            for r in kept:
+                table = int(r["table"], 16)
+                placed = struct.pack("<%di" % r["cells"], *[start + a - table for a in r["case_offsets"]])
+                if placed != node.read(table, 4 * r["cells"]):
+                    raise ValueError("recorded table %s differs from #115" % r["table"])
+                r["source_offset"] = len(blob)
+                rows.append(r)
+                blob += placed
+            continue
         path, (name, body, fields, tables) = find_object(objdir, c)
         target = node.read(start, c["size"])
         mask = set()
@@ -131,7 +147,8 @@ def compare(objdir):
                              object=path.name, consumer_size=c["size"], consumer_bytes_differing_outside_relocations=outside,
                              lea_offset=lea, table=hex(table), inner_leas=[dict(lea_offset=o, cell_byte=at) for o, at in inner], cells=len(arms), case_offsets=arms,
                              equal=node_arms == arms and placed == raw and inner_ok, target_sha256=sha(raw),
-                             source_offset=len(blob), source_sha256=sha(placed)))
+                             source_offset=len(blob), source_sha256=sha(placed),
+                             **({"dependency": c["dependency"]} if "dependency" in c else {})))
             blob += placed
     return rows, blob
 
@@ -148,7 +165,8 @@ def shard(rows):
                                     body_sha256=r["source_sha256"]),
                         source_kind="rustc 1.95.0 object jump table (PC32 cells against the consumer), placed at #115 VAs",
                         boundary_basis="Complete relocatable .rodata input section of the compiled consumer",
-                        evidence=REL + "/records.json", relocations=None))
+                        evidence=REL + "/records.json", relocations=None,
+                        **({"dependency": r["dependency"]} if "dependency" in r else {})))
     return dict(schema_version=1, windows=[], data_windows=out)
 
 
@@ -174,10 +192,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("objdir", type=Path, nargs="?")
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--only", help="comma-separated consumer starts to rebuild; the others keep their recorded rows")
     args = parser.parse_args()
     if args.objdir is None:
         return check_recorded()
-    rows, blob = compare(args.objdir.resolve())
+    only = set(args.only.split(",")) if args.only else None
+    rows, blob = compare(args.objdir.resolve(), only)
     records = json.dumps(dict(target_sha256=SHA, issue=3914, tables=rows), indent=1) + "\n"
     doc = json.dumps(shard(rows), indent=1) + "\n"
     if args.write:

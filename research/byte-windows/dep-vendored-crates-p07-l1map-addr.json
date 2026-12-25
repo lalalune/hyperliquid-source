@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p07-l1map-addr-52cf100",
+   "component": "action-wire",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "label": "rmp-serde 1.3.0 generic over stand-in types: <&mut rmp_serde::encode::Serializer<W,C> as serde_core::ser::Serializer>::collect_seq, LiquidateAction.liquidator_to_assets L1Map<Address, UnvalidatedCollection(BTreeSet<Asset>)>, caller 0x5271730 (0x52cf100)",
+   "start": 86831360,
+   "end": 86833007,
+   "target_body_sha256": "e1f033059fb6e564530194970911891200907eacf27e59df5df4726fe310adaa",
+   "source": {
+    "path": "research/work-items/RE-002-node115-p07-l1map-addr-rmp/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1647,
+    "body_sha256": "1b77540f8a9444aac1808916c6d2e6abebd6951ab9d2064c3bf5eb4e64935893"
+   },
+   "source_kind": "published-crate rebuild over harness stand-in types",
+   "boundary_basis": "Complete .eh_frame .text FDE and whole rustc 1.95.0 STT_FUNC after ThinLTO",
+   "evidence": "research/work-items/RE-002-node115-p07-l1map-addr-rmp/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-p07-l1map-addr-rmp/records.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  }
+ ]
+}

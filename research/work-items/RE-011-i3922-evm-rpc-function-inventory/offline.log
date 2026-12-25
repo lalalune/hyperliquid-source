@@ -1,14 +1,14 @@
 $ git rev-parse origin/main  (working tree: origin/main plus this commit)
-f0f08db722a3d1e7a58b11395990709079a0231d
+ad09483ebf257d462224e00d1cf76c1eee5067f3
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 169,
-   "bytes": 192319,
-   "compared": 169,
+   "functions": 180,
+   "bytes": 223509,
+   "compared": 178,
    "raw_equal": 13,
-   "compared_bytes": 192319
+   "compared_bytes": 219126
   },
   "B closure-body": {
    "functions": 2,
@@ -18,15 +18,15 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "B own-location": {
-   "functions": 15,
-   "bytes": 82642,
+   "functions": 7,
+   "bytes": 53978,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 12,
-   "bytes": 12223,
+   "functions": 1,
+   "bytes": 1174,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -39,8 +39,8 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "library only-evm-rpc-callers": {
-   "functions": 11,
-   "bytes": 40611,
+   "functions": 5,
+   "bytes": 30720,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -54,20 +54,20 @@ $ python3 inventory.py --write
   }
  },
  "total_function_windows": {
-  "functions": 200,
-  "bytes": 306337,
-  "compared": 169,
+  "functions": 192,
+  "bytes": 297814,
+  "compared": 178,
   "raw_equal": 13,
-  "normalized_only": 156,
-  "compared_bytes": 192319
+  "normalized_only": 165,
+  "compared_bytes": 219126
  }
 }
 $ python3 verify.py
 {
- "rows": 212,
+ "rows": 198,
  "counted": {
-  "functions": 200,
-  "bytes": 306337
+  "functions": 192,
+  "bytes": 297814
  },
  "failures": [],
  "failure_count": 0,
@@ -81,23 +81,22 @@ $ python3 verify.py
  }
 }
 $ python3 checks.py
-closure FDEs 48 {'A': 33, 'B': 15}
+closure FDEs 48 {'A': 41, 'B': 7}
 reachability classes against this inventory
-  31 ('evm_rpc-referrers-only', 'A')
-  7 ('evm_rpc-referrers-only', 'C')
-  104 ('evm_rpc-referrers-only', 'not listed')
+  33 ('evm_rpc-referrers-only', 'A')
+  109 ('evm_rpc-referrers-only', 'not listed')
   1 ('evm_rpc-referrers-only', 'open')
-  33 ('evm_rpc-source', 'A')
-  15 ('evm_rpc-source', 'B')
+  41 ('evm_rpc-source', 'A')
+  7 ('evm_rpc-source', 'B')
   1 ('method-registration', 'A')
   16 ('names-other-source', 'A')
-  11 ('names-other-source', 'library')
-  738 ('names-other-source', 'not listed')
+  5 ('names-other-source', 'library')
+  744 ('names-other-source', 'not listed')
   21 ('params-object-visitor', 'A')
-  63 ('unattributed', 'A')
+  64 ('unattributed', 'A')
   2 ('unattributed', 'B')
-  7 ('unattributed', 'C')
-  2858 ('unattributed', 'not listed')
+  3 ('unattributed', 'C')
+  2861 ('unattributed', 'not listed')
 counted rows not reached only through evm_rpc roots 4 2058
 A windows whose owners.tsv proved owner is not evm-rpc 16 2506
   16 2506 ('sysroot:core', 'drop-slot')

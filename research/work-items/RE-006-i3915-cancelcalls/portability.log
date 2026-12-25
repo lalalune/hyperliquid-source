@@ -1,0 +1,115 @@
+RE-006-i3915-cancelcalls a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 base 7f21f18d2f99514a8d8d5c84635931ecb883bada
+python 3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+RUSTFLAGS=--remap-path-prefix=$PWD=/workspace CARGO_TARGET_DIR=<temporary>
+cargo +1.95.0 test --offline --locked --quiet --lib --manifest-path research/work-items/RE-006-i3915-cancelcalls/Cargo.toml --jobs 2 -- --test-threads=1 --format=pretty
+running 3 tests
+test tests::cloned_children_in_postorder_ignore_failed_recursion ... ok
+test tests::layout ... ok
+test tests::miss_only_falls_back_when_index_has_no_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 rustc --release --offline --locked --quiet --lib --manifest-path research/work-items/RE-006-i3915-cancelcalls/Cargo.toml --jobs 2 -- -Crelocation-model=pie -Csave-temps
+0x23cdb30..0x23cdf69 raw 1030/1081 RELA 14 placed 1081/1081 CIE/FDE/LSDA 32/84/24 rejected 1120 d561d741b6f2c7f7caa935533925b623e36571e7ab4978d764e298755e4bf299
+0x23cdf70..0x23ce3d6 raw 1075/1126 RELA 14 placed 1126/1126 CIE/FDE/LSDA 32/84/24 rejected 1165 d7135add3c2487fadd51dc4e71f66d10a465d6258cd6a7443fcaa10842049f0b
+rustc +1.95.0 --edition=2021 sweep.rs --test -o tests && ./tests --test-threads=1
+running 3 tests
+test tests::both_modes_capture_ids_before_removal ... ok
+test tests::empty_selection_still_removes_user_when_requested ... ok
+test tests::layout ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rustc +1.95.0 --edition=2021 sweep.rs --crate-type=rlib -Ccodegen-units=8 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Csave-temps -Cllvm-args=-inline-threshold=250
+0x23e3680..0x23e3b31 raw 1160/1201 RELA 12 placed 1201/1201 CIE/FDE/LSDA 32/84/40 rejected 1236 b7e226543ac6c3ee81709c4f8c9a556e9d8a9a57b1f075975d8a3a8cd269df62
+rustc +1.95.0 --edition=2024 mid.rs --test -o tests && ./tests --test-threads=1
+running 3 tests
+test tests::clock_and_offsets ... ok
+test tests::metadata_before_pair - should panic ... ok
+test tests::target_limits_and_missing_pairs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+rustc +1.95.0 --edition=2024 mid.rs --crate-type=rlib -Ccodegen-units=256 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Csave-temps -Cllvm-args=-inline-threshold=250
+0x23e3b40..0x23e3f33 raw 931/1011 RELA 21 placed 1011/1011 CIE/FDE/LSDA 32/84/36 rejected 1064 31a2d3ae36b0ffa05796754092fd5f10116e49cb4040a3928616b074b25eece4
+rustc +1.95.0 --edition=2024 --cfg wide mid.rs --test -o tests && ./tests --test-threads=1
+running 3 tests
+test tests::clock_and_offsets ... ok
+test tests::metadata_before_pair - should panic ... ok
+test tests::target_limits_and_missing_pairs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+rustc +1.95.0 --edition=2024 --cfg wide mid.rs --crate-type=rlib -Ccodegen-units=256 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Csave-temps -Cllvm-args=-inline-threshold=250
+0x23e3f40..0x23e4333 raw 931/1011 RELA 21 placed 1011/1011 CIE/FDE/LSDA 32/84/36 rejected 1064 c02f09f2fef7d8a601a722e16ae1df9274898be4ac0bcd7b8d8de2f233fd3366
+registry predates the two recursive registrations
+checked 6 registered peers, 19 helper targets, 22 additional calls or arguments and all indexed windows for overlap
+new shard 3 windows 3223 bytes, plus 2 existing-ID candidates outside the shard
+replayed symbol _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hffd2297eb33f208fE.llvm.12670007727883968798
+matched report with 1 distinct compiler symbol spellings changed
+rejected 8 additional report mutations
+totals 5 windows 5430 placed bytes 5127 equal unplaced 5102 ordinary bytes 82 RELAs 24 incoming calls 5649 controls
+RE-006-i3915-cancelcalls a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 base 7f21f18d2f99514a8d8d5c84635931ecb883bada
+python 3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+RUSTFLAGS=--remap-path-prefix=$PWD=/workspace CARGO_TARGET_DIR=<temporary>
+cargo +1.95.0 test --offline --locked --quiet --lib --manifest-path research/work-items/RE-006-i3915-cancelcalls/Cargo.toml --jobs 2 -- --test-threads=1 --format=pretty
+running 3 tests
+test tests::cloned_children_in_postorder_ignore_failed_recursion ... ok
+test tests::layout ... ok
+test tests::miss_only_falls_back_when_index_has_no_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 rustc --release --offline --locked --quiet --lib --manifest-path research/work-items/RE-006-i3915-cancelcalls/Cargo.toml --jobs 2 -- -Crelocation-model=pie -Csave-temps
+0x23cdb30..0x23cdf69 raw 1030/1081 RELA 14 placed 1081/1081 CIE/FDE/LSDA 32/84/24 rejected 1120 d561d741b6f2c7f7caa935533925b623e36571e7ab4978d764e298755e4bf299
+0x23cdf70..0x23ce3d6 raw 1075/1126 RELA 14 placed 1126/1126 CIE/FDE/LSDA 32/84/24 rejected 1165 d7135add3c2487fadd51dc4e71f66d10a465d6258cd6a7443fcaa10842049f0b
+rustc +1.95.0 --edition=2021 sweep.rs --test -o tests && ./tests --test-threads=1
+running 3 tests
+test tests::both_modes_capture_ids_before_removal ... ok
+test tests::empty_selection_still_removes_user_when_requested ... ok
+test tests::layout ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rustc +1.95.0 --edition=2021 sweep.rs --crate-type=rlib -Ccodegen-units=8 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Csave-temps -Cllvm-args=-inline-threshold=250
+0x23e3680..0x23e3b31 raw 1160/1201 RELA 12 placed 1201/1201 CIE/FDE/LSDA 32/84/40 rejected 1236 b7e226543ac6c3ee81709c4f8c9a556e9d8a9a57b1f075975d8a3a8cd269df62
+rustc +1.95.0 --edition=2024 mid.rs --test -o tests && ./tests --test-threads=1
+running 3 tests
+test tests::clock_and_offsets ... ok
+test tests::metadata_before_pair - should panic ... ok
+test tests::target_limits_and_missing_pairs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+rustc +1.95.0 --edition=2024 mid.rs --crate-type=rlib -Ccodegen-units=256 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Csave-temps -Cllvm-args=-inline-threshold=250
+0x23e3b40..0x23e3f33 raw 931/1011 RELA 21 placed 1011/1011 CIE/FDE/LSDA 32/84/36 rejected 1064 31a2d3ae36b0ffa05796754092fd5f10116e49cb4040a3928616b074b25eece4
+rustc +1.95.0 --edition=2024 --cfg wide mid.rs --test -o tests && ./tests --test-threads=1
+running 3 tests
+test tests::clock_and_offsets ... ok
+test tests::metadata_before_pair - should panic ... ok
+test tests::target_limits_and_missing_pairs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+rustc +1.95.0 --edition=2024 --cfg wide mid.rs --crate-type=rlib -Ccodegen-units=256 -Copt-level=3 -Coverflow-checks=yes -Crelocation-model=pie -Csave-temps -Cllvm-args=-inline-threshold=250
+0x23e3f40..0x23e4333 raw 931/1011 RELA 21 placed 1011/1011 CIE/FDE/LSDA 32/84/36 rejected 1064 c02f09f2fef7d8a601a722e16ae1df9274898be4ac0bcd7b8d8de2f233fd3366
+checked the prior recursive owners, 2207 compiler bytes, 28 bindings, CFI and LSDA
+checked 6 registered peers, 19 helper targets, 22 additional calls or arguments and all indexed windows for overlap
+new shard 3 windows 3223 bytes, plus 2 existing-ID candidates outside the shard
+replayed symbol _ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hfd8693171aef8191E
+replayed symbol .text._ZN16book_cancel_tree11binary_user17haa19e2cab35b6641E
+replayed symbol .text._ZN16book_cancel_tree10unlink_ref17h34d2366bdf573832E
+replayed symbol anon.a60a9c6b2a497b4bcb682d2459627458.1.llvm.7123632722299184429
+replayed symbol .text._ZN16book_cancel_tree12unlink_value17hec330bc6d3821546E
+replayed symbol _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hffd2297eb33f208fE.llvm.12670007727883968798
+matched report with 6 distinct compiler symbol spellings changed
+rejected 8 additional report mutations
+totals 5 windows 5430 placed bytes 5127 equal unplaced 5102 ordinary bytes 82 RELAs 24 incoming calls 5649 controls

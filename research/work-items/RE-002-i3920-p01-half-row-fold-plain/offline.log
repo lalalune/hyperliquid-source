@@ -1,0 +1,21 @@
+research/work-items/RE-002-i3920-p01-half-row-fold-plain offline log (2026-12-24); commands run from the repository root, TMPDIR is scratch
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+(exit 0)
+$ python3 -B research/work-items/RE-002-i3920-p01-half-row-fold-plain/rebuild.py
+{"functions": 1, "windows": 2, "bytes": 1198, "relocation_fields": 10, "fold": {"windows": 2, "bytes": 1198}}
+(exit 0)
+$ python3 -B research/work-items/RE-002-i3920-p01-half-row-fold-plain/rebuild.py --build $TMPDIR/hrp-fresh 2>&1 | tail -1
+{"functions": 1, "windows": 2, "bytes": 1198, "relocation_fields": 10, "fold": {"windows": 2, "bytes": 1198}}
+(exit 0)
+$ python3 -B research/work-items/RE-002-i3920-p01-half-row-fold-plain/register.py
+windows 2 shard ok
+(exit 0)
+$ python3 research/work-items/RE-002-i3920-p01-half-row-fold-plain/raw_equal.py
+0x294b670 599 B raw-equal 582 outside-relocation diffs 0
+0x4fce240 599 B raw-equal 582 outside-relocation diffs 0
+total 1198 raw-equal 1164
+(exit 0)
+$ overlaps.py | tail -1
+262043 windows 0 overlaps
+(exit 0)

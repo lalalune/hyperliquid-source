@@ -7,35 +7,32 @@
     "path": "artifacts/node/115/hl-node",
     "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
   },
-  "total_function_windows_for_identity": 727,
+  "total_function_windows_for_identity": 736,
   "source_counts": {
     "closure_location_fdes": 129,
-    "registered_info_api_windows": 664,
-    "registered_info_api_bytes": 383213,
+    "registered_info_api_windows": 680,
+    "registered_info_api_bytes": 388043,
     "registered_extent_mismatches": 0,
     "dispatcher_map_fdes": 79,
     "query_chain_fdes": 184,
     "state_reader_fdes": 21,
     "response_wrapper_fdes": 53,
     "response_serializer_fdes": 53,
-    "src_cited_fdes": 137,
+    "src_cited_fdes": 139,
     "src_cited_unreached_fdes": 5,
     "src_cited_unreached": [
       "0x22b45c0",
       "0x22b5990",
       "0x24a5e80",
-      "0x2504af0",
-      "0x2a88650"
+      "0x2a88650",
+      "0x2b7cdb0"
     ],
     "bracketed_residual_fdes": 7,
-    "bracketed_unreached_fdes": 9,
+    "bracketed_unreached_fdes": 6,
     "bracketed_unreached": [
-      "0x260fa80",
-      "0x29e8830",
       "0x2a39b80",
       "0x2a45950",
       "0x2a4dc20",
-      "0x2a4fc50",
       "0x2a54c40",
       "0x2a59160",
       "0x2f01d50"
@@ -46,19 +43,19 @@
       "0x2aeaef0": "node-runtime",
       "0x2cb6500": "node-runtime"
     },
-    "unified_owned_fdes": 712,
-    "unified_owned_bytes": 484682,
-    "owned_nonpanic_fdes": 583,
-    "callee_only_fdes": 15,
-    "callee_only_bytes": 14255,
+    "unified_owned_fdes": 726,
+    "unified_owned_bytes": 489281,
+    "owned_nonpanic_fdes": 597,
+    "callee_only_fdes": 10,
+    "callee_only_bytes": 12387,
     "callee_only_by_owner_lead": {
-      "component:info-api": 13,
+      "component:info-api": 8,
       "unknown": 2
     },
-    "identity_scope_fdes": 727,
+    "identity_scope_fdes": 736,
     "vtable_slot_fdes": 0,
     "vtable_slot_bytes": 0,
-    "identity_scope_bytes": 498937,
+    "identity_scope_bytes": 501668,
     "registered_elsewhere_fdes": 86,
     "registered_elsewhere_bytes": 123522,
     "registered_elsewhere_by_component": {
@@ -70,7 +67,7 @@
       "risk": 3,
       "staking": 1
     },
-    "total_inventory_rows": 813
+    "total_inventory_rows": 822
   },
   "implementation_paths_checked": [
     "src/info-api",
@@ -205,27 +202,27 @@
   },
   "info_response_dispatch_entries": 55,
   "call_graph": {
-    "internal_e8_edges": 320,
+    "internal_e8_edges": 326,
     "outbound_to_registered_components": {
       "abci": 12,
       "action-dispatch": 6,
-      "action-wire": 14,
+      "action-wire": 16,
       "assets": 17,
       "consensus": 1,
       "dex-registry": 12,
       "evm": 23,
       "evm-rpc": 7,
-      "exchange": 12,
+      "exchange": 6,
       "fees": 7,
-      "foundation": 1344,
-      "node-runtime": 5,
-      "orderbook": 16,
+      "foundation": 1348,
+      "node-runtime": 6,
+      "orderbook": 17,
       "risk": 10,
       "staking": 1,
-      "storage": 23,
+      "storage": 29,
       "transport": 4,
       "vaults": 1
     },
-    "distinct_uncompared_outbound_callees": 37
+    "distinct_uncompared_outbound_callees": 32
   }
 }

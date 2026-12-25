@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-i3922-router-callees-1d782c0",
+      "label": "serde_json::from_str::<jsonrpsee_types::InvalidRequest> (0x1d782c0)",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 30900928,
+      "end": 30901264,
+      "target_body_sha256": "3885b414faa25769de1f1cafac02d1b4e0094985aece3d07fd6543b81781757f",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-router-callees-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 336,
+        "body_sha256": "3071fbf4e04cd2ab9c2c52571b850411be861db67665ed0e443c2e54b2357575"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete #115 FDE and equal-size Rust STT_FUNC with matching CFI and LSDA. Only original ET_REL fields excluded. See verify.py for their bindings.",
+      "evidence": "research/work-items/RE-011-i3922-router-callees-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-router-callees-115/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:serde_json"
+    },
+    {
+      "id": "node115-i3922-router-callees-29f5f00",
+      "label": "http::Extensions::insert::<std::net::IpAddr> (0x29f5f00)",
+      "component": "evm-rpc",
+      "target": "node115",
+      "start": 43998976,
+      "end": 43999785,
+      "target_body_sha256": "13793108a2da3fc6f6094f17cd656dc81b585527dc4561f6797e094b7968351a",
+      "source": {
+        "path": "research/work-items/RE-011-i3922-router-callees-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 336,
+        "length": 809,
+        "body_sha256": "e8c97b6ed9f686811045c63eb469029488391cedd77e187a825c26e6043a5e13"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Complete #115 FDE and equal-size Rust STT_FUNC with matching CFI and LSDA. Only original ET_REL fields excluded. See verify.py for their bindings.",
+      "evidence": "research/work-items/RE-011-i3922-router-callees-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-011-i3922-router-callees-115/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:http"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 4
+  }
+ },
+ "auto_readme": {
+  "title": "RE-012 #3927: A counted profiled write on a rayon pool and a map collection under the read lock (0x4fcac10, 0x4fc6ad0)",
+  "issues": "#3927",
+  "notes": "Both functions were registered as unequal candidates of RE-012-node115-node-runtime-profiled-locks-wave34, which describes their data and callers. The models of\nthe lock, the map, the job and its result come from that packet. New here are the source shape of the writer and the unit count of the collection.\n\n0x4fcac10, write closure of the lock with a call counter\n\n- Inside the outer lock scope 0x4f152a0. With tracking the time at which the writer began to wait is published at +0x118 while it waits for the raw lock at\n  +0x6a8. The job runs through 0x59ec200 on the pool of the owner. Then: release, sample one in 50 (flag at +0x3f8), drain the overlap samples through\n  0x47718a0 under their mutex, count the call through 0x4770c90, return the result.\n- The candidate differed in the place of one `panic_in_cleanup` block. The writer is equal when the acquisition and the work are two closures handed to the\n  measurement, when everything stands in the scope closure, and when the drain of the samples stands there too. With the drain in a function of its own, in\n  either crate, one more terminate block remains (1,289 or 1,290 bytes). No out-pointer is needed: the closure returns its result.\n\n0x4fc6ad0, collection under the read lock\n\n- Builds the iterator of the map at lock+0x6b0 (sorted ring or B-tree, 24-byte rows) and hands it to 0x5accc80, which collects a vector of 24-byte elements.\n- The source is that of the wave34 packet. At 16 codegen units one cleanup path copies the vector pointer after the capacity test, at 4 units before it, as in\n  the node.\n\nInferred: all names, and the types of job, result, key and row; only sizes, offsets, alignment and ownership are modeled.\n\nBuild devices: 4 codegen units; `#[inline(never)]` on the outer scope and on the placeholders; the readers of 0x4fc4e60 and 0x4fc62e0, already matched in the\nwave34 packet, as further users of the map; the crate `sampler` for everything outside the reading crate. 0x4fcac10 is equal at 2, 4, 8 and 16 units,\n0x4fc6ad0 at 4 units, but not at 2, 8 and 16.\n\nOpen: the body behind 0x59ec200, the collector 0x5accc80 and the callers of the scopes."
+ },
+ "bindings": {
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec3now(\\.llvm\\.\\d+)?$": "0x5c842e0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock16lock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb1a60",
+  "^_RNvMNtNtNtNtCs[0-9A-Za-z]+_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec(\\.llvm\\.\\d+)?$": "0x5c84210",
+  "^_RINvNtCs[0-9A-Za-z]+_13counted_write7l1reads6gatherINtNtNtNtCs[0-9A-Za-z]+_4core4iter8adapters3map3MapINtNtB4_5l1map9L1MapIterAmj5_mENCNCNvB2_9r_4fc6ad000EEB4_(\\.llvm\\.\\d+)?$": "0x5accc80",
+  "^_ZN7sampler13sample_one_in17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x1562120",
+  "^_ZN7sampler6record17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4771f70",
+  "^_ZN7sampler4MODE17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x64f06c0",
+  "^_RNvNtCs[0-9A-Za-z]+_13counted_write4lock6REPORT(\\.llvm\\.\\d+)?$": "0x64f01c0",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock18unlock_shared_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2110",
+  "^_RNvMs0_NtNtNtNtCs[0-9A-Za-z]+_3std3sys4sync4once5futexNtB5_4Once4call(\\.llvm\\.\\d+)?$": "0x5c87d50",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock19lock_exclusive_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb2440",
+  "^_RINvNtCs[0-9A-Za-z]+_13counted_write7counted7installINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB2_3OutENCNCNvB2_9w_4fcac1000EB4_(\\.llvm\\.\\d+)?$": "0x59ec200",
+  "^_ZN7sampler5drain17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x47718a0",
+  "^_ZN7sampler6finish17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x4770c90",
+  "^_ZN11parking_lot10raw_rwlock9RawRwLock21unlock_exclusive_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb35f0",
+  "^_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb59d0",
+  "^_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5bb5650",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6option6OptionNtNtCs[0-9A-Za-z]+_13counted_write7counted3OutEEB16_(\\.llvm\\.\\d+)?$": "0x4f35b00",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNCNCINvMNtCs[0-9A-Za-z]+_13counted_write7countedINtBO_5CLockAyj8e_E13compute_writeINtNtB4_6option6OptionNtBO_3OutENCNvBO_9w_4fcac100E0s_0EBQ_(\\.llvm\\.\\d+)?$": "0x4f34390"
+ },
+ "cases": [
+  {
+   "address": "0x4fc6ad0",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_13counted_write7l1reads9r_4fc6ad0(\\.llvm\\.\\d+)?$",
+   "component": "node-runtime",
+   "label": "profiled read: collect the 24-byte rows of a ring-or-tree map into a vector"
+  },
+  {
+   "address": "0x4fcac10",
+   "build": "main",
+   "symbol": "^_RNCINvMNtCs[0-9A-Za-z]+_13counted_write7countedINtB5_5CLockAyj8e_E13compute_writeINtNtCs[0-9A-Za-z]+_4core6option6OptionNtB5_3OutENCNvB5_9w_4fcac100E0B7_(\\.llvm\\.\\d+)?$",
+   "component": "node-runtime",
+   "label": "counted profiled write closure: runs a job on the rayon pool of the owner under the write lock"
+  }
+ ]
+}

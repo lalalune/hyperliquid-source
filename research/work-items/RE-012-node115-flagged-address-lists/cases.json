@@ -1,0 +1,43 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16,
+   "flags": [
+    "--cfg=f0",
+    "--cfg=f1"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "Address list of flagged map rows (0x5b91e90) and the program's main future (0x2cd8370)",
+  "issues": "#3927 #11390",
+  "notes": "**`0x5b91e90` (774 bytes)** is `Vec::<Ipv4Addr>::from_iter`, called only by the matched `BTreeSet<Ipv4Addr>::from_iter` `0x5349480`. Observed: the iterator walks a map that\nis either a ring of 40-byte rows (tag 2) or a B-tree (step function `0x513d8d0`), keeps the rows whose byte at value `+0x18` is not zero and copies the four-byte key.\nIt differs from `0x5acbae0` (packet RE-012-i3927-node-runtime-dec24-wave14, whose source this harness adapts) only in the value size: 32 bytes here, 16 there.\nThe contents of the first 24 value bytes are not known (`at: [u64; 3]` is a stand-in), and so are all names.\n\n**`0x2cd8370` (63 bytes)** is passed by `main` (`0x2cef8f0`) as a function pointer. Observed: it reserves 0x2c48 bytes, sets one byte at `+0x21a` of a buffer to zero and passes the buffer\nto `0x2ae1690`, which refers to the Tokio runtime context and the thread parker. Inferred: this is the program's `main` with an async body that is not started yet: a future of up to 0x2c40 bytes whose state byte\nis at `+0x21a`, passed to a runtime's `block_on`. `harness/src/entry.rs` has an async block of that size; the locals and the two awaited parts are stand-ins, chosen only for size and state offset. The body of `0x2ae1690`\nis not rebuilt.\n\n**Build devices.** 16 codegen units with two filler functions (`--cfg=f0`: 1,200 `black_box` statements in the crate root, `--cfg=f1`: 2,000 in a module of their own); without them the B-tree step is\ninlined into `from_iter`. `users.rs` has further loops over the same B-trees. The allocator is a shim with the call shape of tikv-jemallocator."
+ },
+ "bindings": {
+  "^_RINvNtCs[0-9A-Za-z]+_29node115_flagged_address_lists5entry8block_onNCNvB2_4body0EB4_(\\.llvm\\.\\d+)?$": "0x2ae1690",
+  "^_RNvXsk_NtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB5_4IterNtNtNtCs[0-9A-Za-z]+_4core3net7ip_addr8Ipv4AddrNtNtCs[0-9A-Za-z]+_29node115_flagged_address_lists5lists4SeenENtNtNtNtB19_4iter6traits8iterator8Iterator4nextB1R_(\\.llvm\\.\\d+)?$": "0x513d8d0",
+  "^_rjem_malloc(\\.llvm\\.\\d+)?$": "0x6355830",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_29node115_flagged_address_lists(\\.llvm\\.\\d+)?$": "0x5963a10",
+  "^_RNvNtCs[0-9A-Za-z]+_5alloc7raw_vec12handle_error(\\.llvm\\.\\d+)?$": "0x141e264",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2cd8370",
+   "build": "main",
+   "symbol": "^_RNvNtCs[0-9A-Za-z]+_29node115_flagged_address_lists5entry9node_main(\\.llvm\\.\\d+)?$",
+   "component": "node-runtime",
+   "label": "program main: pass the async main body to the runtime (0x2cd8370)"
+  },
+  {
+   "address": "0x5b91e90",
+   "build": "main",
+   "symbol": "^_RNvXNtNtCs[0-9A-Za-z]+_5alloc3vec14spec_from_iterINtB4_3VecNtNtNtCs[0-9A-Za-z]+_4core3net7ip_addr8Ipv4AddrEINtB2_12SpecFromIterBU_INtNtNtNtB10_4iter8adapters3map3MapINtNtB27_6filter6FilterINtNtCs[0-9A-Za-z]+_29node115_flagged_address_lists6l1_map4IterBU_NtNtB33_5lists4SeenENCNvB43_6active0ENCB4n_s_0EE9from_iterB33_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "Vec<Ipv4Addr>::from_iter: keys of the flagged rows (32-byte values) of a small-or-large map (0x5b91e90)",
+   "dependency": "rust-alloc"
+  }
+ ]
+}

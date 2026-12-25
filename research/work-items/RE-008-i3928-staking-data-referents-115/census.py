@@ -46,9 +46,14 @@ def code_components():
     return out
 
 
-def build():
-    inv = [r for r in csv.DictReader((INV / 'inventory.tsv').open(), delimiter='\t') if r['set'] in COUNTED]
-    mine = {int(r['start_va'], 16) for r in inv}
+def build(starts_set=None):
+    if starts_set is None:
+        with (INV / 'inventory.tsv').open() as f:
+            inv = [r for r in csv.DictReader(f, delimiter='\t') if r['set'] in COUNTED]
+        mine = {int(r['start_va'], 16) for r in inv}
+    else:
+        mine = set(starts_set)
+    build.inventory_starts = sorted(hex(x) for x in mine)
     img = decode.Image()
     F = Features(img, decode.load())
     secs = sorted((base, base + length, name) for name, (base, _, length, _) in img.sections.items() if base)
@@ -124,7 +129,10 @@ def summarize(rows):
         key = 'referenced_by_staking' if r['staking_users'] else ('referenced_by_others_only' if r['other_users'] else 'no_rip_relative_reference')
         rev[key] += 1
         rev[key + '_bytes'] += r['size']
-    return {'by_section': {k: dict(v) for k, v in sorted(s.items())}, 'total': dict(tot), 'staking_data_windows': dict(rev)}
+    out = {'by_section': {k: dict(v) for k, v in sorted(s.items())}, 'total': dict(tot), 'staking_data_windows': dict(rev)}
+    if hasattr(build, 'inventory_starts'):
+        out['inventory_starts'] = build.inventory_starts
+    return out
 
 
 def main():

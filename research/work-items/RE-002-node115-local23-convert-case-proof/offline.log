@@ -1,0 +1,42 @@
+independent lock alloy-primitives 1.7.3 -> derive_more 2.1.1 -> derive_more-impl 2.1.1 -> convert_case 0.10.0
+display/from_str -> proc-macro host dependency
+convert_case-0.10.0/src/lib.rs d26a1e749310f8951a2d56388ad2a8947f6679854ad309b8f79f7c272d39f659
+derive_more-impl-2.1.1/src/utils.rs 4801ae8348907fa512f73283995d231bcafff1638729ff1de231f07ad18ace3f
+derive_more-impl-2.1.1/src/fmt/display.rs d89038991be0df38f51d280f8fc3f0ed0a21beba1b3fd3330b9a395c87bf9781
+derive_more-impl-2.1.1/src/from_str.rs d717624c6bc684dd427980f03dd4df63dce609a0be6fbf52c4e73030a73f1f33
+alloy-primitives-1.7.3/src/bits/address.rs 1ff5e22e0825f5fd0c034ded8dd522ac8f92827539ff9e0a22d9e3affec6a472
+alloy-primitives-1.7.3/src/bits/macros.rs e3a43f639670db44a77035200fbec5aa2197016296a10fdd9267d21439e986f3
+alloy-primitives-1.7.3/src/bits/fixed.rs 1cc8cd2d51b86abd61c36dd576303b4f485476a1fb8b37aad1d8b7dda5e0a969
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde=0xcc2ba4 va=0x167d950 size=390 sha256=31186c955933babc770b727c75061c5e270efac7fd0a308eb4520e1ae5033569
+fde=0xcc3700 va=0x1687260 size=16 sha256=73a266c7c8ee86fa2addcc6aa746ed789ec1220b78c9de8360c56c6bd74aabbe
+field GOT 0x64dfad0 -> 0x167d950 -> [0x6407988+24] -> 0x1687260 -> pair.vtable[+24]
+fde=0xd8741c va=0x2c7c090 size=580 sha256=fc240358b9ef611563d827e6419214104b18a3fe9190edde5f6943041f72c52f
+0x2c7c1bc 0x60c196 caller +0x78 vt=0x644b1f0 20/1 -> 0x1450870
+0x2c7c1d4 0x60c19c scheme +0x0 vt=0x644b210 40/8 -> 0x2cd7300
+0x2c7c1ec 0x60c1a2 value +0x48 vt=0x644b230 32/8 -> 0x29fc8c0
+0x2c7c204 0x60c1a7 init_code +0x28 vt=0x644b250 32/8 -> 0x1450260
+0x2c7c21e 0x60c1b0 gas_limit +0x68 vt=0x644b270 8/8 -> 0x2b7ba80
+0x2c7c238 0x60c1b9 reservoir +0x70 vt=0x644b270 8/8 -> 0x2b7ba80
+0x2c7c252 0x60c1c2 cached_address +0x8c vt=0x644b290 21/1 -> 0x2a027f0
+0x2c7c26f 0x60c1d0 cached_init_code_hash +0xa1 vt=0x644b2b0 8/8 -> 0x29afef0
+init_code drop slot=0x644b250 -> 0x2c9aa90
+fde=0xd78cf0 va=0x2a027f0 size=522 sha256=7d906fa4c25e8b613a119bdb4f331aabaa65fa155bbf36be1ae430362c936b57
+OnceCell tag=1 payload=+0x8d calls=0x2a02855,0x2a0291c GOT=0x64dfba8
+control 0x2c7c0d6 caller -> cached_address rejected by layout and method
+fde=0xe5480c va=0x3c4c820 size=580 sha256=384e725494d3c816b188cabecaac543ca30df8aa10863e8d41b4d557ecaca669
+0x3c4c94c 0x7b9748 caller +0x78 vt=0x6474098 20/1 -> 0x1450870
+0x3c4c964 0x7b974e scheme +0x0 vt=0x64740b8 40/8 -> 0x3d1e920
+0x3c4c97c 0x7b9754 value +0x48 vt=0x64740d8 32/8 -> 0x43be0a0
+0x3c4c994 0x7b9759 init_code +0x28 vt=0x64740f8 32/8 -> 0x1450260
+0x3c4c9ae 0x7b9762 gas_limit +0x68 vt=0x6474118 8/8 -> 0x3b82b00
+0x3c4c9c8 0x7b976b reservoir +0x70 vt=0x6474118 8/8 -> 0x3b82b00
+0x3c4c9e2 0x7b9774 cached_address +0x8c vt=0x6474138 21/1 -> 0x43c6410
+0x3c4c9ff 0x7b9782 cached_init_code_hash +0xa1 vt=0x6474158 8/8 -> 0x4350e00
+init_code drop slot=0x64740f8 -> 0x3d0d260
+fde=0xea5be4 va=0x43c6410 size=522 sha256=42c44be4b230aedeff95dd0d04d04b91abede52a0791aef30eb48d7638cb0003
+OnceCell tag=1 payload=+0x8d calls=0x43c6475,0x43c653c GOT=0x64dfba8
+control 0x3c4c866 caller -> cached_address rejected by layout and method
+fde=0xcaa2d8 va=0x1450870 size=10 sha256=beb59ed35f740cb922ab055073f8c7f159aeae2439c134cc4286d1594d4fcd71
+fde=0xcaa160 va=0x144fb50 size=730 sha256=99cd62851e6076020dc90cadf83985dcd161ed220ab65585b4336b7ad816956c
+edx=1 -> 0x144fb50 prefix=0x alphabet=0x455d40 0123456789abcdef

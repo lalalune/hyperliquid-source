@@ -1,0 +1,29 @@
+$ python3 research/work-items/RE-008-i3926-action-wire-try-collect-l1map/verify.py 
+rebuilt twice with identical bodies: 1 distinct functions
+packet: RE-008-i3926-action-wire-try-collect-l1map
+functions: 1
+bytes: 315
+relocation_fields: 6
+compared_bytes: 291
+fields_reaching_a_function: 5
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 0
+rebuilt_callee_differs: 3
+rejected_byte_flips: 291
+rejected_shifts: 1
+PASS
+
+$ python3 research/work-items/RE-008-i3926-action-wire-try-collect-l1map/verify.py --static
+packet: RE-008-i3926-action-wire-try-collect-l1map
+functions: 1
+bytes: 315
+relocation_fields: 6
+compared_bytes: 291
+fields_reaching_a_function: 5
+destinations_inside_packet: 0
+rebuilt_callee_equals_destination: 0
+rebuilt_callee_differs: 3
+rejected_byte_flips: 291
+rejected_shifts: 1
+PASS
+

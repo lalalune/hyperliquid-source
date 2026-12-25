@@ -26,6 +26,12 @@ or count inputs are still refused.
 
 RECORD_BYTES = 16
 UINT32_MAX = 2 ** 32 - 1
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5d5040b / 0x5d50421: test %rdx,%rdx; je tests 64-bit selector/control against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
 
 
 def _exact_dict(value, name):
@@ -79,9 +85,9 @@ def _count(value):
 def _copy(source):
     _exact_dict(source, "source")
     selector = source["selector"]
-    if selector is not None:
+    if not _is_null_qword(selector):
         _exact_dict(selector, "selector")
-    if selector is not None and _byte(selector["byte_68"]) != 0:
+    if not _is_null_qword(selector) and _byte(selector["byte_68"]) != 0:
         dest = _check_record("alt", source["alt"])
         kind = "alt"
     else:
@@ -111,7 +117,7 @@ def _increment(ops, control, flag_nonzero):
 def copy_shared(source, control, flag_nonzero):
     """Trace the copy with an already resolved control and flag condition."""
     dest, ops = _copy(source)
-    if control is not None:
+    if not _is_null_qword(control):
         _increment(ops, control, flag_nonzero)
     return dest, ops
 

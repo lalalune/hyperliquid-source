@@ -1,0 +1,25 @@
+$ bash research/work-items/RE-005-i3912-json-vote-register/deps.sh work/base
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s)
+$ bash research/work-items/RE-005-i3912-json-vote-register/build.sh work/candidate work/base candidate
+exit 0
+$ bash research/work-items/RE-005-i3912-json-outcome-root-captures/diag.sh work/candidate work/diag
+unit vote_json.vote_json.8ad1ff801f0b3f4f-cgu.09
+target 0x44bd910 1926 bytes 375 instructions memcpy 4 (calls via GOT 0x64df508)
+build 2005 bytes 391 instructions structural 0.491 memcpy 5
+diag-control 2001 bytes 389 instructions structural 0.487 memcpy 5
+diag-captures 1922 bytes 373 instructions structural 0.997 memcpy 4
+after-pm define drop UnvalidatedNamedOutcomeTemplateInstance 17h198b64554a8ef96bE.llvm.12472271870628942317 captures(none)=True
+after-pm define drop RegisterTemplateArgs 17hf1f7cc0a9710c276E.llvm.12472271870628942317 captures(none)=True
+after-pm define drop OutcomeDeployOperation 17h9232887a21eaadc8E captures(none)=False
+after-pm declare drop UnvalidatedNamedOutcomeTemplateInstance 17h198b64554a8ef96bE.llvm.12211113273035130689 captures(none)=False
+after-pm declare drop RegisterTemplateArgs 17hf1f7cc0a9710c276E.llvm.12211113273035130689 captures(none)=False
+exit 0
+$ bash research/work-items/RE-005-i3912-json-outcome-root-captures/mono.sh work/base work/mono
+root deserialize @@ vote_json.8ad1ff801f0b3f4f-cgu.09[External]
+<std::vec::Vec<node115_alt_trading_action_deserialize::outcome::RegisterTemplateArgs> drop @@ vote_json.8ad1ff801f0b3f4f-cgu.14[External]
+<alloc::raw_vec::RawVec<node115_alt_trading_action_deserialize::outcome::RegisterTemplateArgs> drop @@ vote_json.8ad1ff801f0b3f4f-cgu.11[External]
+<std::vec::Vec<node115_alt_trading_action_deserialize::outcome::UnvalidatedNamedOutcomeTemplateInstance> drop @@ vote_json.8ad1ff801f0b3f4f-cgu.14[External]
+<alloc::raw_vec::RawVec<node115_alt_trading_action_deserialize::outcome::UnvalidatedNamedOutcomeTemplateInstance> drop @@ vote_json.8ad1ff801f0b3f4f-cgu.11[External]
+exit 0

@@ -1,0 +1,16 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-i11389-p18-oid-to-key/verify.py --rebuild --controls   (build pretty-u8: --no-default-features, harness codegen-units 8)
+rebuilt 1 bodies equal to bodies.bin
+0x4669a80 1707 bytes 1600 raw equal 27 fields 0 lsda
+verified 1 functions 1707 bytes
+controls rejected: 7 not applicable: 2
+$ python3 -B research/work-items/RE-002-i11389-p18-oid-to-key/verify.py   (replay without build)
+0x4669a80 1707 bytes 1600 raw equal 27 fields 0 lsda
+verified 1 functions 1707 bytes
+$ NEGATIVE CONTROL: same harness and case, harness codegen-units 4 (cases.json edited for this run only, then restored)
+REJECT 0x4669a80 binding _RNvXs1_NtCslbY7B7kkWXF_10serde_json3serQINtB5_10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs14HyO0N3rJE_10serde_core3ser10Serializer13serialize_u64Cse13OPaqgbHA_15json_oid_to_key.llvm.3678727158774616037 ['0x4504e20'] 0x37be790
+$ NEGATIVE CONTROL: same harness and case, harness codegen-units 6 (cases.json edited for this run only, then restored)
+REJECT 0x4669a80 binding _RNvXs1_NtCslbY7B7kkWXF_10serde_json3serQINtB5_10SerializerQINtNtCslNYArtu3iFV_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs14HyO0N3rJE_10serde_core3ser10Serializer13serialize_u64Cse13OPaqgbHA_15json_oid_to_key.llvm.17399345480950269248 ['0x4504e20'] 0x37be790

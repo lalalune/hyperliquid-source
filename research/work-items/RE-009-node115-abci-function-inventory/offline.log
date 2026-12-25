@@ -1,16 +1,16 @@
 $ git rev-parse HEAD
-d1535e8c4076787a51f6d88097400d6b79087775
+ff11645bf7c6935b696135ae4fbc7125e3cd263a
 $ git log -1 --format=%H -- research/catalogue/byte-coverage.json
-508e2dabb7e8190c5c2538756fe4d58f09a85695
+ff11645bf7c6935b696135ae4fbc7125e3cd263a
 $ python3 inventory.py --write
 {
  "by_rule": {
   "A registered": {
-   "functions": 2367,
-   "bytes": 1044901,
-   "compared": 2366,
+   "functions": 2373,
+   "bytes": 1051243,
+   "compared": 2372,
    "raw_equal": 532,
-   "compared_bytes": 1043868
+   "compared_bytes": 1050210
   },
   "B lead-decision": {
    "functions": 1,
@@ -34,15 +34,15 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "C private-callee": {
-   "functions": 16,
-   "bytes": 35476,
+   "functions": 14,
+   "bytes": 31740,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   },
   "library only-abci-callers": {
-   "functions": 19,
-   "bytes": 41600,
+   "functions": 15,
+   "bytes": 31008,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
@@ -55,29 +55,29 @@ $ python3 inventory.py --write
    "compared_bytes": 0
   },
   "open only-abci-callers": {
-   "functions": 14,
-   "bytes": 40426,
+   "functions": 10,
+   "bytes": 26974,
    "compared": 0,
    "raw_equal": 0,
    "compared_bytes": 0
   }
  },
  "total_function_windows": {
-  "functions": 2388,
-  "bytes": 1113428,
-  "compared": 2366,
+  "functions": 2392,
+  "bytes": 1116034,
+  "compared": 2372,
   "raw_equal": 532,
-  "normalized_only": 1834,
-  "compared_bytes": 1043868
+  "normalized_only": 1840,
+  "compared_bytes": 1050210
  }
 }
 exit 0
 $ python3 verify.py
 {
- "rows": 2423,
+ "rows": 2419,
  "counted": {
-  "functions": 2388,
-  "bytes": 1113428
+  "functions": 2392,
+  "bytes": 1116034
  },
  "failures": [],
  "failure_count": 0,
@@ -91,11 +91,11 @@ exit 0
 $ python3 checks.py
 inventory v2 rows 2639 by (basis, registered, set here)
   192 149715 ('owner', 'elsewhere', 'absent')
-  117 142413 ('owner', 'none', 'A')
+  123 148755 ('owner', 'none', 'A')
   4 24952 ('owner', 'none', 'B')
-  7 21221 ('owner', 'none', 'C')
-  139 200371 ('owner', 'none', 'absent')
-  6 22322 ('owner', 'none', 'open')
+  5 17485 ('owner', 'none', 'C')
+  137 204491 ('owner', 'none', 'absent')
+  4 15596 ('owner', 'none', 'open')
   1985 694270 ('owner+registry', 'abci', 'A')
   71 20109 ('owner+registry', 'abci', 'absent')
   102 97096 ('registry', 'abci', 'A')

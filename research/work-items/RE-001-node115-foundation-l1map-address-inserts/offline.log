@@ -1,0 +1,116 @@
+RE-001 #3906 offline log. Linux x86-64 node #115, static comparison only; no captured binary is run.
+Only the Rust unit tests of rows.rs execute.
+
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-address-inserts/select.py $OUT
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs 73896d2e9e9dea1c32ff705dc5561f94e0d0db31182f5adbf2c12f25f8c0b07c
+research/work-items/RE-001-node115-l1map-composite-rows/driver.rs 2b11da0cda69aaf75f4aee195e3c15ea588e172928e7fc4584b8f6e6528e1dd0
+research/work-items/RE-001-node115-foundation-l1map-insert-inlined/src/l1_map/mod.rs c5139333d05ff5ee3105bee69a43a206484865da4c20404fa52b491a76431054
+research/work-items/RE-001-node115-foundation-l1map-insert-inlined/src/l1_map/entry.rs 9cbaf349426732ddef27bf509ea0e2e6d8d40179c84490e41f1c54f24631bc23
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/w9/first -Csymbol-mangling-version=v0 --cfg w9 --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/w9/first -Csymbol-mangling-version=v0 --cfg w9 --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=$OUT/w9/first/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/w9/second -Csymbol-mangling-version=v0 --cfg w9 --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/w9/second -Csymbol-mangling-version=v0 --cfg w9 --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=$OUT/w9/second/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+w9 0x4dd4f80 0x4dd5557 length 1495 fields 14 raw equal 1446 outside fields 1439 / 1439 operands {'constant': 1, 'function': 7, 'got-external': 1, 'got-function': 2, 'plt-or-data': 2, 'relocated-data': 1}
+   +0xcf type 4 -> 0x5ba6390 _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_Ayj9_EEINtB2_12SpecFromIterBU_INtNtNtNtB6_11
+   +0x157 type 4 -> 0x51dda90 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_Ayj9_E10dying_nextCs2XOwHsUy2gh_
+   +0x199 type 4 -> 0x57f4490 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_Ayj9_EE16binary_search_byNCNvMNt
+   +0x1fb type 4 -> 0x516f510 _RINvXs1o_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB7_8BTreeMapAhj14_Ayj9_EINtNtNtNtCsgEmfK2I1SDS_4
+   +0x2c7 type 4 -> 0x57ec2b0 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTAhj14_Ayj9_EE10insert_mutCs2XOwHsUy2gh_
+   +0x2e8 type 9 -> 0x64df4a0 _rjem_sdallocx
+   +0x357 type 4 -> 0x51dda90 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_Ayj9_E10dying_nextCs2XOwHsUy2gh_
+   +0x3a8 type 9 -> 0x64dfb50 memcmp
+   +0x539 type 4 -> 0x51ee180 _RNvMs6_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_11VacantEntryAhj14_Ayj9_E12insert_entry
+   +0x57e type 2 -> 0x9171a2 section
+   +0x585 type 2 -> 0x649cc08 section
+   +0x590 type 9 -> 0x64df770 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
+   +0x5b4 type 4 -> 0x63f0a50 _Unwind_Resume
+   +0x5d3 type 4 -> 0x63f0a50 _Unwind_Resume
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/pow/first -Csymbol-mangling-version=v0 --cfg pow --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/pow/first -Csymbol-mangling-version=v0 --cfg pow --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=$OUT/pow/first/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/pow/second -Csymbol-mangling-version=v0 --cfg pow --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/pow/second -Csymbol-mangling-version=v0 --cfg pow --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=$OUT/pow/second/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+pow 0x4dda030 0x4dda626 length 1526 fields 14 raw equal 1477 outside fields 1470 / 1470 operands {'constant': 1, 'function': 7, 'got-external': 1, 'got-function': 2, 'plt-or-data': 2, 'relocated-data': 1}
+   +0xce type 4 -> 0x5b850a0 _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_INtCs2XOwHsUy2gh_4rows4PairINtNtCsgEmfK2I1SD
+   +0x157 type 4 -> 0x51e0a80 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtCs2XOwHsUy2gh_4rows4PairINtNt
+   +0x199 type 4 -> 0x57f8090 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtCs2XOwHsUy2gh_4rows4PairINtNt
+   +0x1fb type 4 -> 0x51637e0 _RINvXs1o_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB7_8BTreeMapAhj14_INtCs2XOwHsUy2gh_4rows4PairINt
+   +0x2de type 4 -> 0x57eef80 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTAhj14_INtCs2XOwHsUy2gh_4rows4PairINtNtC
+   +0x300 type 9 -> 0x64df4a0 _rjem_sdallocx
+   +0x367 type 4 -> 0x51e0a80 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtCs2XOwHsUy2gh_4rows4PairINtNt
+   +0x3b5 type 9 -> 0x64dfb50 memcmp
+   +0x55f type 4 -> 0x51f25b0 _RNvMs6_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_11VacantEntryAhj14_INtCs2XOwHsUy2gh_4ro
+   +0x59d type 2 -> 0x9171a2 section
+   +0x5a4 type 2 -> 0x649cc08 section
+   +0x5af type 9 -> 0x64df770 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
+   +0x5d3 type 4 -> 0x63f0a50 _Unwind_Resume
+   +0x5f2 type 4 -> 0x63f0a50 _Unwind_Resume
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/onz/first -Csymbol-mangling-version=v0 --cfg onz --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/onz/first -Csymbol-mangling-version=v0 --cfg onz --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=$OUT/onz/first/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/onz/second -Csymbol-mangling-version=v0 --cfg onz --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/onz/second -Csymbol-mangling-version=v0 --cfg onz --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=$OUT/onz/second/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+onz 0x4ddab60 0x4ddb02e length 1230 fields 14 raw equal 1181 outside fields 1174 / 1174 operands {'constant': 1, 'function': 7, 'got-external': 1, 'got-function': 2, 'plt-or-data': 2, 'relocated-data': 1}
+   +0xb9 type 4 -> 0x5b85bb0 _RNvXNtNtCslNYArtu3iFV_5alloc3vec14spec_from_iterINtB4_3VecTAhj14_INtNtCsgEmfK2I1SDS_4core6option6OptionINtNtN
+   +0x137 type 4 -> 0x51dcbd0 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtCsgEmfK2I1SDS_4core6option6
+   +0x174 type 4 -> 0x57fb310 _RINvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB6_8VecDequeTAhj14_INtNtCsgEmfK2I1SDS_4core6option6
+   +0x1cf type 4 -> 0x516c2c0 _RINvXs1o_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB7_8BTreeMapAhj14_INtNtCsgEmfK2I1SDS_4core6optio
+   +0x26e type 4 -> 0x57eab90 _RNvMs3_NtNtCslNYArtu3iFV_5alloc11collections9vec_dequeINtB5_8VecDequeTAhj14_INtNtCsgEmfK2I1SDS_4core6option6O
+   +0x28e type 9 -> 0x64df4a0 _rjem_sdallocx
+   +0x307 type 4 -> 0x51dcbd0 _RNvMsz_NtNtNtCslNYArtu3iFV_5alloc11collections5btree3mapINtB5_8IntoIterAhj14_INtNtCsgEmfK2I1SDS_4core6option6
+   +0x34f type 9 -> 0x64dfb50 memcmp
+   +0x447 type 4 -> 0x51ecfd0 _RNvMs6_NtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map5entryINtB5_11VacantEntryAhj14_INtNtCsgEmfK2I1SDS_4
+   +0x47a type 2 -> 0x9171a2 section
+   +0x481 type 2 -> 0x649cc08 section
+   +0x48c type 9 -> 0x64df770 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed
+   +0x4af type 4 -> 0x63f0a50 _Unwind_Resume
+   +0x4ca type 4 -> 0x63f0a50 _Unwind_Resume
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/s36/control -Csymbol-mangling-version=v0 --cfg s36 --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=lib -Clinker-plugin-lto research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs
+$ rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Ccodegen-units=16 --out-dir $OUT/s36/control -Csymbol-mangling-version=v0 --cfg s36 --remap-path-prefix research/work-items/RE-001-node115-foundation-l1map-insert-inlined=base --crate-type=cdylib -Clto=thin -Csave-temps --extern rows=$OUT/s36/control/librows.rlib research/work-items/RE-001-node115-l1map-composite-rows/driver.rs
+control s36 0x4dd8960: rows.rs with the 36-byte witness gives 1347 bytes against 1361
+census.json ff38dcaceca1cc4fa7a9ba13cc2c4f1088698fcb8540e0e554cdb32ec052b405
+bodies.bin 1540261e48d45fe7d5950e0722b89d0cc455c98facf042584a40315ef01d03ca
+windows 3 bytes 4251 raw equal 4104
+
+$ python3 -B research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-001-node115-foundation-l1map-address-inserts --register
+registered {'research/byte-windows/fp-foundation.json': 3}
+$ python3 -B research/work-items/RE-008-alt-state-decoders/census.py --packet research/work-items/RE-001-node115-foundation-l1map-address-inserts --verify
+verified 3 windows 4251 bytes 4104 raw-equal
+$ overlaps.py
+275574 windows 0 overlaps
+
+== Rust unit tests of the layout witnesses
+$ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=on --cfg pow --test research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs -o $OUT/rows-pow && $OUT/rows-pow --test-threads=1
+test tests::demote_below_32 ... ok
+test tests::ordered_insert_into_wrapped_ring ... ok
+test tests::replace_at_limit_then_promote ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=on --cfg w9 --test research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs -o $OUT/rows-w9 && $OUT/rows-w9 --test-threads=1
+test tests::demote_below_32 ... ok
+test tests::ordered_insert_into_wrapped_ring ... ok
+test tests::replace_at_limit_then_promote ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=on --cfg onz --test research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs -o $OUT/rows-onz && $OUT/rows-onz --test-threads=1
+test tests::demote_below_32 ... ok
+test tests::ordered_insert_into_wrapped_ring ... ok
+test tests::replace_at_limit_then_promote ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=on --cfg s36 --test research/work-items/RE-001-node115-foundation-l1map-address-inserts/rows.rs -o $OUT/rows-s36 && $OUT/rows-s36 --test-threads=1
+test tests::demote_below_32 ... ok
+test tests::ordered_insert_into_wrapped_ring ... ok
+test tests::replace_at_limit_then_promote ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== Exploration before this packet (scratch harnesses, transcribed; not rerun by select.py)
+RE-001-node115-foundation-l1map-insert-wave4 module, L1Map::insert_direct, one form per build (16 units):
+  0x4dd8960 1361/1361, 0x4dda030 1526/1526, 0x4dd4f80 1495/1495, 0x4ddab60 1230/1230 bytes, but each differs at
+  20-29 bytes outside relocations: the 20-byte key copy into the ring row before VecDeque::insert_mut
+  (#115 copies +0, +8, +16 in order through rcx/rax; the probe interleaves the loads and stores through rsi).
+  The same module with insert: 1342/1510/1479/1252 bytes; with insert_in_place: 1386/1551/1520/1255 bytes.
+  A non-Copy key struct gave the same 20-29 byte difference; [u32; 5] and (u32, [u8; 16]) keys change the length.
+RE-001-node115-foundation-l1map-insert-inlined module (this packet): pow, w9, onz equal; s36 1347 bytes at
+  codegen units 8, 12, 16, 24, 32, 64 (3644 at 2, 2596 at 4). Other 36-byte witnesses with the bool at +12, all
+  1347 bytes: a Rust-layout struct, (Pair<[u32; 3], bool>, [u8; 20]), ([u32; 3], bool, [u8; 3], [u32; 5]) repr(C),
+  (u32, u32, u32, bool, [u8; 20]), ([u32; 3], bool, [u32; 5]). Replacing the occupied arm with
+  mem::replace(entry.into_mut(), value): 1347 bytes. 0x4dd8960 stays open.

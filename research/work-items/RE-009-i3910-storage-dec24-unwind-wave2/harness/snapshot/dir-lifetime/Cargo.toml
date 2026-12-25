@@ -1,0 +1,13 @@
+[package]
+name = "dir-lifetime"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "../../../../../../research/work-items/RE-009-node115-owned-dir-lifetime/registry.rs"
+
+[dependencies]
+parking_lot = "=0.12.3"
+tikv-jemallocator = "=0.6.0"

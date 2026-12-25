@@ -126,6 +126,27 @@ def main():
               events == ["produce called (vtable slot 0xe8)",
                          disposal])
 
+    # 6b. BaseException unwinds take the same landing pad: an
+    # emit raising KeyboardInterrupt/SystemExit still disposes
+    # the heap temp before unwinding resumes.
+    for failure in (KeyboardInterrupt(), SystemExit(3)):
+        def emit_base(level, field_addr, fmt, file, temp_ptr,
+                      failure=failure):
+            raise failure
+
+        events = []
+        try:
+            stats_emit({"ptr_0x548": "field-obj",
+                        "field_0x360": "sink"},
+                       produce, emit_base, events)
+            check("base-exception emit propagates", False)
+        except BaseException as caught:
+            check("base-exception emit propagates",
+                  caught is failure)
+        check("base-exception emit disposes the temp",
+              events == ["produce called (vtable slot 0xe8)",
+                         "delete temp pointer size 8"])
+
     # 7. Capacity is a qword: wide values wrap, capacity -1 frees
     # size 0, and an inline temp's capacity is never read.
     def produce_wide(slot, field):

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-006-i3915-decision-drop-242cd80",
+  "issue": "#3915",
+  "component": "orderbook",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "edition": "2021",
+    "profile": "release (opt-level=3, lto=thin, codegen-units=16, overflow-checks=true)",
+    "allocator": "tikv-jemallocator =0.6.0"
+  },
+  "window": {
+    "id": "node115-fp-orderbook-decision-drop-242cd80",
+    "start": 37932416,
+    "end": 37932648,
+    "size": 232,
+    "compiled_symbol": "_ZN4core3ptr62drop_in_place$LT$node115_orderbook_decision_drop..Decision$GT$17h22948805c8742d4bE",
+    "source_body_sha256": "fba78b220d5d24464e14329d0c8eb079c0faebe5f8bc583aba110ee1e52083f2",
+    "placed_body_sha256": "b4242de573e89835cb846933f59bfd37c171d34a0a02b6d8ff86c3cbbc2dd457",
+    "target_body_sha256": "b4242de573e89835cb846933f59bfd37c171d34a0a02b6d8ff86c3cbbc2dd457",
+    "unplaced_raw_equal_bytes": 212,
+    "placed_raw_equal_bytes": 232,
+    "non_reloc_diffs": 0,
+    "relocations_total": 5,
+    "relocations_placed": 5,
+    "relocations_unplaced": 0,
+    "fde_offset": 13686876,
+    "lsda_va": null,
+    "relocations": [
+      {
+        "offset": 51,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "symbol": "_rjem_sdallocx",
+        "placed": true,
+        "placed_target": "0x64df4a0",
+        "resolution": "unique .got slot -> node115-native-w3-tls-0320 (0x635de30)"
+      },
+      {
+        "offset": 96,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "symbol": "_rjem_sdallocx",
+        "placed": true,
+        "placed_target": "0x64df4a0",
+        "resolution": "unique .got slot -> node115-native-w3-tls-0320 (0x635de30)"
+      },
+      {
+        "offset": 132,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "symbol": "_rjem_sdallocx",
+        "placed": true,
+        "placed_target": "0x64df4a0",
+        "resolution": "unique .got slot -> node115-native-w3-tls-0320 (0x635de30)"
+      },
+      {
+        "offset": 168,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "symbol": "_rjem_sdallocx",
+        "placed": true,
+        "placed_target": "0x64df4a0",
+        "resolution": "unique .got slot -> node115-native-w3-tls-0320 (0x635de30)"
+      },
+      {
+        "offset": 220,
+        "kind": 9,
+        "width": 4,
+        "addend": -4,
+        "role": "_rjem_sdallocx",
+        "symbol": "_rjem_sdallocx",
+        "placed": true,
+        "placed_target": "0x64df4a0",
+        "resolution": "unique .got slot -> node115-native-w3-tls-0320 (0x635de30)"
+      }
+    ],
+    "surviving_relocations": []
+  },
+  "caller": {
+    "caller_fde_start": "0x23f0a80",
+    "caller_fde_end": "0x23f5453",
+    "call_site": "0x23f51d8",
+    "lea_hex": "488dbc2440090000",
+    "call_hex": "e8a37b0300",
+    "callee": "0x242cd80"
+  },
+  "negative_controls": {
+    "source_control": "ctl_narrow_leg rejected: len=232 B vs 232 B, placed byte diffs=12",
+    "mutation_controls_rejected": 11,
+    "details": [
+      "flip_opcode_byte: unplaced body failed relocation_qualified",
+      "flip_placed_reloc_byte: placed body is not 100% raw-equal: {'bytes': 232, 'raw_equal_bytes': 231, 'relocation_bytes': 0, 'non_relocation_bytes': 232, 'equal_non_relocation_bytes': 231, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [51], 'non_relocation_difference_offsets': [51]}",
+      "flip_target_byte: unplaced body failed relocation_qualified",
+      "truncate_body: length mismatch: 231 vs 232",
+      "pad_body: length mismatch: 233 vs 232",
+      "missing_relocation: unplaced body failed relocation_qualified",
+      "shifted_relocation: unplaced body failed relocation_qualified",
+      "wrong_got_slot: placed body is not 100% raw-equal: {'bytes': 232, 'raw_equal_bytes': 227, 'relocation_bytes': 0, 'non_relocation_bytes': 232, 'equal_non_relocation_bytes': 227, 'raw_equal': False, 'relocation_qualified': False, 'raw_difference_offsets': [51, 96, 132, 168, 220], 'non_relocation_difference_offsets': [51, 96, 132, 168, 220]}",
+      "dirty_unplaced_slot: non-zero unplaced field at +0x33",
+      "wrong_reloc_symbol: unexpected reloc symbol '_rjem_malloc'",
+      "corrupt_caller_site: call at 0x23f51d8 targets 0x242cd7f, expected 0x242cd80"
+    ]
+  }
+}

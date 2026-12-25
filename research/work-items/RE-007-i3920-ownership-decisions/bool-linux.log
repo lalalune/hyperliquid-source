@@ -1,0 +1,16 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+rustc +1.95.0 --crate-type staticlib -C opt-level=3 -C overflow-checks=yes --edition=2021 --target x86_64-unknown-linux-gnu -C lto=thin -C codegen-units=1 boolean.rs
+archive member boolean.boolean.aa38421a828c3eda-cgu.0.rcgu.o
+object dd89d47b7361bfc7fccbf294702aac4160bce46a7a424a93eaaa7b65a6ee33cc function _RNvXsa_NtNtCsgEmfK2I1SDS_4core3str5errorNtB5_14ParseBoolErrorNtNtB9_3fmt5Debug3fmt bytes 25 relocation {'kind': 2, 'offset': 14, 'width': 4, 'addend': -4, 'literal': 'ParseBoolError'}
+object dd89d47b7361bfc7fccbf294702aac4160bce46a7a424a93eaaa7b65a6ee33cc function _RNvXsa_NtNtCsgEmfK2I1SDS_4core3str5errorNtB5_14ParseBoolErrorNtNtB9_3fmt5Debug3fmt bytes 25 relocation {'kind': 2, 'offset': 14, 'width': 4, 'addend': -4, 'literal': 'ParseBoolError'}
+source 488b3e488b4608488b4018488d3500000000ba0e000000ffe0 target 488b3e488b4608488b4018488d35fec64efbba0e000000ffe0
+literal 0x928c00 counts {'bytes': 25, 'raw_equal_bytes': 21, 'relocation_bytes': 4, 'non_relocation_bytes': 21, 'equal_non_relocation_bytes': 21, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [14, 15, 16, 17], 'non_relocation_difference_offsets': []} placed 25/25
+rejected 25 single-byte flips, 7 relocation/literal changes and missing field
+ParseBoolError::Debug::fmt 0x543c4f0..0x543c509 verified

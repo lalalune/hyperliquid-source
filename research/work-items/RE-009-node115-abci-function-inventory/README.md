@@ -36,19 +36,21 @@ the right owner in 78 of 195 checked cases, so it is not used as a seed.
 
 | Set | Functions | Bytes | Compared (catalogue) |
 | --- | ---: | ---: | ---: |
-| A registered | 2,367 | 1,044,901 | 2,366 (532 raw-equal), 1,043,868 B |
+| A registered | 2,373 | 1,051,243 | 2,372 (532 raw-equal), 1,050,210 B |
 | B own-location | 1 | 4,350 | 0 |
 | B own-location-majority | 3 | 20,602 | 0 |
 | B lead-decision | 1 | 8,099 | 0 |
 | M owners-proved | 0 | 0 | 0 |
-| C private callee | 16 | 35,476 | 0 |
-| **Counted** | **2,388** | **1,113,428** | **2,366** |
-| library, only abci callers | 19 | 41,600 | not counted |
-| open, only abci callers | 14 | 40,426 | not counted |
+| C private callee | 14 | 31,740 | 0 |
+| **Counted** | **2,392** | **1,116,034** | **2,372** |
+| library, only abci callers | 15 | 31,008 | not counted |
+| open, only abci callers | 10 | 26,974 | not counted |
 | open, abci Location minority | 2 | 21,799 | not counted |
 
-`total_function_windows` for abci is 2,388 (in `research/progress.json`), rerun on main HEAD d1535e8c40 (offline.log).
-The only change from the a8b56be278 run (2,387 functions, 1,105,329 B) is the lead decision for `0x2d25620` (8,099 B,
+`total_function_windows` for abci is 2,392 (in `research/progress.json`), rerun on main HEAD ff11645bf7 (offline.log).
+Since the d1535e8c40 run (2,388): the history records `0x5a03fa0`, `0x5a046f0` moved from C to A
+(RE-009-node115-abci-end-block-history), 4 open only-abci-caller rows are now registered abci windows (A, +4), and 4 library
+rows were registered with a dependency tag. The change from the a8b56be278 run (2,387 functions, 1,105,329 B) is the lead decision for `0x2d25620` (8,099 B,
 B lead-decision, see below); every other set is unchanged. The run before that counted 2,423 functions (1,062,945 B: A 2,376, B 9, C 38). Net changes between those two runs: B 9 -> 4 and C 38 -> 16
 (rows now registered, so in A, or no longer called only from counted rows), library 57 -> 19 (rows registered with a
 dependency tag leave the set), and abci-lead moved 59 windows whose type or sole caller belongs to another component out of
@@ -67,7 +69,7 @@ seed control now falls back to an A row: no B or M row is the only caller of a C
   RE-009-node115-abci-owner-evidence, section "Catch-up end-of-block step".
 - Open, location minority: `0x2ae41e0`, `0x2cde430` (owner decided node-runtime in cecf34482b, correctly not counted). The end-block root pair `0x5a07ec0`, `0x5a08720` was listed here in the
   previous run; it is now a registered abci window (abci-end-root.json), so it counts in A.
-- The 19 library rows (57 in the previous run, 99 in the first) are serde, rmp_serde and serde_json generic instantiations for abci types; the registry convention
+- The 15 library rows (19 and 57 in earlier runs, 99 in the first) are serde, rmp_serde and serde_json generic instantiations for abci types; the registry convention
   tags them as dependency code, so they are not counted as first-party functions.
 
 ## Checks

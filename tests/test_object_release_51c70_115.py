@@ -216,6 +216,31 @@ def main():
         expect_raises(lambda: release_object(mutated),
                       "str-subclass %s key raises" % field)
 
+    # Zero 64-bit pointer qwords (0 and 1<<64) are null per 0x5d51c7f/ca3/cbc/cd5.
+    for zero in (0, 1 << 64):
+        zobj = ReleaseObject("z", head=zero, single=zero,
+                             elements=[zero, "e0", zero],
+                             buffer="buf", capacity_slots=3)
+        check(release_object(zobj) == [
+            ("release", 0x08, "e0"),
+            ("delete_buffer", "buf", 24),
+        ], "zero qwords skipped in ReleaseObject")
+        empty_z = ReleaseObject("ez", head=zero, single=zero,
+                                elements=[], buffer=zero, capacity_slots=0)
+        check(release_object(empty_z) == [], "zero buffer qword skips delete")
+        mut_z = ReleaseObject("mz", head="h", single="s",
+                              elements=["a"], buffer="b", capacity_slots=1)
+        mut_z.head = zero
+        mut_z.single = zero
+        mut_z.elements = [zero]
+        check(release_object(mut_z) == [("delete_buffer", "b", 8)],
+              "post-construction zero qwords skipped")
+    for bad in (False, 1):
+        expect_raises(lambda b=bad: ReleaseObject("b", head=b),
+                      "non-zero/bool head qword refused")
+        expect_raises(lambda b=bad: ReleaseObject("b", buffer=b),
+                      "non-zero/bool buffer qword refused")
+
     print("%d checks pass" % CHECKS[0])
 
 

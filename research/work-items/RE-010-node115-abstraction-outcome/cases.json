@@ -1,0 +1,45 @@
+{
+ "builds": {
+  "main-u16": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "Exchange::with_abstraction, the account wrapper of an outcome split (0x2c39080)",
+  "issues": "#3919, #3929",
+  "notes": "The function is a sibling of 0x2c39ab0 (packet RE-010-node115-abstraction-wrappers, contained here as a control that stays equal) and of 0x2c3a010 (RE-010-node115-abstraction-perp-order): it runs an action of an account and, depending on the account class, brings collateral to the right DEX before the action and takes the rest back afterwards. Here the action is not a function of its own, it is inlined at four places.\n\nWhat the node code shows of the action:\n\n1. The counter at +0x58 of the state is incremented before and decremented after it, both saturating.\n2. `0x3c00da0(ret, state+0xd8, &copy of the 20-byte user, id, amount, state+0x80)` returns 24 bytes or a status byte. A status becomes the error with tag 0x193.\n3. `0x3c025e0(ret, state+0xd8, &24 bytes)` returns a plan of 0xe0 bytes; first word 3 means no plan, 4 means a refusal with a status byte.\n4. A plan is applied by 0x2c25160. The step is 0x28fbb90, called at the two places behind the DEX transfer and inlined at the other two. The result has tag 0x1a2 and the status byte, 0x25 for success.\n\nInferred: all names, and the reading of the three steps as request, plan and settlement.\n\nWhat decided the match:\n\n- `?` on the first result with a `From` conversion. Its one temporary of 24 bytes lives across the call and keeps the argument copy out of the large stack slot; `map_err` gives two such temporaries, a `match` none.\n- The registry at +0xd8 has a cell in the model (the same at +0x80 has the same effect). The node reloads the counter after a refused request, so the compiler could not exclude that the call changes it.\n- The rate check, the token and the place are computed before the dispatch over the three routes.\n- The first copy of the user is written as 16 and then 4 bytes, an ordinary copy as 4 and then 16. The model writes it through `map(|byte| byte)`. This only stands for a source form that is not known.\n\nBuild devices: 16 codegen units, modules with weight so that they stay units of their own, `#[inline(never)]` stand-ins for the callees (only their signatures are modelled), extra calls with varied arguments, a base crate for the error, the DEX list and the outcome registry. The harness is compiled, never run."
+ },
+ "bindings": {
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus3row(\\.llvm\\.\\d+)?$": "0x2a8a770",
+  "^_RNvNtCs[0-9A-Za-z]+_11abstraction6limits10check_rate(\\.llvm\\.\\d+)?$": "0x239e390",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrEBK_(\\.llvm\\.\\d+)?$": "0x44e0810",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus7prepare(\\.llvm\\.\\d+)?$": "0x2a88af0",
+  "^_RNvMs2_Cs[0-9A-Za-z]+_7base_l1NtB5_8Outcomes7request(\\.llvm\\.\\d+)?$": "0x3c00da0",
+  "^_RNvMs2_Cs[0-9A-Za-z]+_7base_l1NtB5_8Outcomes10split_plan(\\.llvm\\.\\d+)?$": "0x3c025e0",
+  "^memcpy(\\.llvm\\.\\d+)?$": "memcpy",
+  "^_RNvNtCs[0-9A-Za-z]+_11abstraction11abstraction5apply(\\.llvm\\.\\d+)?$": "0x2c25160",
+  "^_RNvMs0_Cs[0-9A-Za-z]+_7base_l1NtB5_4Dexs2at(\\.llvm\\.\\d+)?$": "0x446b370",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus6update(\\.llvm\\.\\d+)?$": "0x2a83ef0",
+  "^_RNvMs_NtCs[0-9A-Za-z]+_11abstraction5locusNtB4_5Locus7refresh(\\.llvm\\.\\d+)?$": "0x2a88380",
+  "^_RNvNtCs[0-9A-Za-z]+_11abstraction7outcome6settle(\\.llvm\\.\\d+)?$": "0x28fbb90",
+  "^_RNvNtCs[0-9A-Za-z]+_4core6result13unwrap_failed(\\.llvm\\.\\d+)?$": "0x1680c30",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50"
+ },
+ "cases": [
+  {
+   "address": "0x2c39080",
+   "build": "main-u16",
+   "symbol": "^_RINvMNtCs[0-9A-Za-z]+_11abstraction11abstractionNtNtB5_5state8Exchange16with_abstractionINtNtCs[0-9A-Za-z]+_4core6result6ResultuNtCs[0-9A-Za-z]+_7base_l16StatusENCNvB2_13split_outcome0EB5_(\\.llvm\\.\\d+)?$",
+   "component": "exchange",
+   "label": "Exchange::with_abstraction for an outcome split: account class, flag gates, rate check, DEX collateral moves around request 0x3c00da0, plan 0x3c025e0 and settle 0x28fbb90",
+   "bindings": {
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_7base_l13err5L1ErrECs[0-9A-Za-z]+_11abstraction(\\.llvm\\.\\d+)?$": [
+     "0x2aae850",
+     "0x2c94f00"
+    ]
+   }
+  }
+ ]
+}

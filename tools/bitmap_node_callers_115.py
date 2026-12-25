@@ -31,6 +31,10 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
 
+def _is_null_qword(value):
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -291,8 +295,8 @@ def dtor_actions(node):
     Returns a list of ("delete_array", ptr) / ("delete_sized", ptr, size)
     / ("vtable_call", slot, obj) actions."""
     actions = []
-    if node.inner is not None:
-        if node.inner.bitmap is not None:
+    if not _is_null_qword(node.inner):
+        if not _is_null_qword(node.inner.bitmap):
             actions.append(("delete_array", "inner+0x08"))
         actions.append(("delete_sized", "inner", INNER_SIZE))
     if _qword(node.arg18, "arg18") != 0:
@@ -367,13 +371,16 @@ def reset_helper(old_ptr, new_node):
 
 def poll_copy(result_byte, arg2_0, arg2_8):
     """The poll-copy 0x61841a0 decision: 'copy' when the result byte or
-    either arg2 qword is non-zero, else 'report_then_copy' (the
-    'Cannot find the meta block' report first)."""
+    either arg2 qword is non-zero, else 'report' (the 'Cannot find the
+    meta block' report). The report is built directly in the result
+    slot (mov %rbx,%rdi, 0x618422f; call 0x6184256), and both exits
+    (0x6184263, 0x618426a) rejoin at 0x61841f1, past the copy at
+    0x61841da..0x61841ed: the poll result is never copied there."""
     if _byte(result_byte, "result byte") != 0 \
             or _qword(arg2_0, "arg2 +0x00") != 0 \
             or _qword(arg2_8, "arg2 +0x08") != 0:
         return "copy"
-    return "report_then_copy"
+    return "report"
 
 
 def reset_helper_args(helper, arg1, arg3):

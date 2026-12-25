@@ -174,9 +174,12 @@ def guarded_convert(owner, memory, events=None):
         result, target = predicate_value(memory, element_pointer)
     except _UnmappedAddress:
         raise
-    except Exception:
+    except BaseException:
         # Landing pad 0x5d52cdc -> cleanup 0x5d52c70: release
-        # the same +0x9c8 member, then resume unwinding.
+        # the same +0x9c8 member, then resume unwinding. The pad
+        # runs on every unwind, not only Exception subclasses: a
+        # KeyboardInterrupt/SystemExit from the conversion left
+        # the acquire with no matching release.
         if events is not None:
             events.append(("release", mutex))
         raise

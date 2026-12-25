@@ -1,0 +1,45 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 16
+  }
+ },
+ "auto_readme": {
+  "title": "action-wire: indented JSON writer of the borrow and lending settings, second copy in the node",
+  "issues": "#3912",
+  "notes": "## What the function does\n\n`0x28e4b90` writes one setting of the borrow and lending pool (an enum with 18 arms, tag at +0) as indented JSON. Its callers are the tagged writer `0x2628780` and the variant writer `0x2832880` of a vote. RE-005-i3912-set-bole-pretty matched the first copy, `0x53abbf0`. The two differ in one place: for the arm `f`, a text, the first copy passes pointer and length to the variant writer, this one passes a reference to the string (`add rbx, 8`, call of `0x2837720`).\n\n## What decided the match\n\n- LLVM turns a reference argument into the values behind it only for a function that is local to its codegen unit. The variant writer is `#[inline]` in serde_json, so each unit has a local copy. If link-time optimization imports a small caller of that copy into another unit, the copy has to be exported, and the argument stays a reference. In the node `0x2837720` has two more callers, the vote writer `0x28f20d0` and the retracement writer `0x2915860`. In the harness the function `title` plays that part. With it `0x28e4b90` is equal at 5, 7, 10, 12, 14 and 16 units; at 6 and 8 units nothing is imported and the build gives the first copy, `0x53abbf0`, instead.\n- The four optional limits of the arm `rl` (`pmdl`, `pmln`, `ubgln`, `ubuln`) go through `0x2945700`, the five optional numbers of the arms `r` and `btp` through `0x2945480`. The code of both is the same, so the two groups have different types. The harness gives the limits a newtype.\n\n## Build devices\n\n- `title` in `bole.rs` and `titled` in `main.rs`: the imported caller described above.\n- `Additional` and the roots in `main.rs` are more users of the shared number, text and field writers. They come from RE-005-i3912-set-bole-pretty and RE-002-i3929-p12-vote-action-pretty-json.\n- Sixteen codegen units, the default. The fillers `weigh` are optional (`--cfg`) and off.\n\n## Names\n\nKeys are strings of the node; the names of types and of the arms are descriptive."
+ },
+ "bindings": {
+  "^_RNvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB5_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer24serialize_struct_variantCs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x2831e60",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeNtNtCs[0-9A-Za-z]+_36node115_alt_trading_action_serialize5types5IndexECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x258e550",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant15serialize_fieldNtNtCs[0-9A-Za-z]+_36node115_alt_trading_action_serialize5types5UnitsECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x2945ce0",
+  "^_RINvYINtNtCs[0-9A-Za-z]+_10serde_json3ser8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap15serialize_entryeINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_16vote_action_json4bole5LimitEEB3s_(\\.llvm\\.\\d+)?$": "0x259c4e0",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_16vote_action_json4bole5LimitEEB3H_(\\.llvm\\.\\d+)?$": "0x2945700",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionINtNtNtB36_3num7nonzero7NonZeroyEEECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x2946180",
+  "^_RINvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB6_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer25serialize_newtype_variantINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_36node115_alt_trading_action_serialize5types13DecimalStringEECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x2837e90",
+  "^_RINvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB6_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer25serialize_newtype_variantNtNtCs[0-9A-Za-z]+_36node115_alt_trading_action_serialize5types5IndexECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x283a5d0",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_36node115_alt_trading_action_serialize5types13DecimalStringEECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x29454f0",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionyEECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x2945480",
+  "^_RINvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB6_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer25serialize_newtype_variantNtNtCs[0-9A-Za-z]+_36node115_alt_trading_action_serialize5types4TextECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x2837720",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant15serialize_fieldINtNtCs[0-9A-Za-z]+_4core6option6OptionNtNtCs[0-9A-Za-z]+_16vote_action_json4bole9RateCurveEEB3H_(\\.llvm\\.\\d+)?$": "0x2945330",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant15serialize_fieldbECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x2946150",
+  "^_RINvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB6_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer25serialize_newtype_variantNtNtCs[0-9A-Za-z]+_16vote_action_json11vote_action5ValueEB37_(\\.llvm\\.\\d+)?$": "0x2834a20",
+  "^_RINvXs1_NtCs[0-9A-Za-z]+_10serde_json3serQINtB6_10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser10Serializer25serialize_newtype_variantbECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x2835ce0",
+  "^_RINvXs6_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser12SerializeMap13serialize_keyeECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x26077c0",
+  "^_RINvNtCs[0-9A-Za-z]+_16vote_action_json4bole9write_hexQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtBT_15PrettyFormatterEEB4_(\\.llvm\\.\\d+)?$": "0x2630fd0",
+  "^_RINvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB6_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB6_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant15serialize_fieldNtNtCs[0-9A-Za-z]+_16vote_action_json4bole10BoleAmountEB35_(\\.llvm\\.\\d+)?$": "0x2945c10",
+  "^_RNvXs8_NtCs[0-9A-Za-z]+_10serde_json3serINtB5_8CompoundQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB5_15PrettyFormatterENtNtCs[0-9A-Za-z]+_10serde_core3ser22SerializeStructVariant3endCs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x29464b0",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking5panic(\\.llvm\\.\\d+)?$": "0x1680e60",
+  "^_RINvNvMs2_NtCs[0-9A-Za-z]+_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs[0-9A-Za-z]+_16vote_action_json(\\.llvm\\.\\d+)?$": "0x231e050"
+ },
+ "cases": [
+  {
+   "address": "0x28e4b90",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_16vote_action_json4boles1_1__NtB5_7SetBoleNtNtCs[0-9A-Za-z]+_10serde_core3ser9Serialize9serializeQINtNtCs[0-9A-Za-z]+_10serde_json3ser10SerializerQINtNtCs[0-9A-Za-z]+_5alloc3vec3VechENtB1X_15PrettyFormatterEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "action-wire",
+   "label": "SetBole pretty JSON Serialize, second copy (texts passed by reference)"
+  }
+ ]
+}

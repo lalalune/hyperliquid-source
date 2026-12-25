@@ -94,7 +94,15 @@ def analyze(data):
     _, fs, _ = fde_extents(data)
     frames = {(f['start'], f['end']): f for f in fs}
     relsec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
-    rels = {a: (i, v) for a, i, v in struct.iter_unpack('<QQq', data[relsec['offset']:relsec['offset']+relsec['size']])}
+    rels = {}
+    for a, i, v in struct.iter_unpack('<QQq', data[relsec['offset']:relsec['offset']+relsec['size']]):
+        # A second record for one slot silently shadowed the
+        # first in the dict comprehension: a conflicting earlier
+        # record beside the genuine later one still certified
+        # the slot's binding as unique.
+        if a in rels:
+            raise ValueError('priority duplicate relocation record')
+        rels[a] = (i, v)
     owners = []
     text = b'struct PriorityRateDelayParams with 6 elements'
     for start, end, slot in OWNERS:

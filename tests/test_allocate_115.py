@@ -152,6 +152,37 @@ def test_allocate_refill_direct_and_grow():
     assert alloc.shards[0].remaining == 284
 
 
+def test_refill_post_direct_refreshes_snapshots():
+    # Both direct arms call 0x5f07200 (0x5f12083), whose body
+    # 0x5f07204..0x5f07227 copies +0x930/+0x940/+0x918 into
+    # +0x958/+0x960/+0x968.
+    def build(cur_remaining):
+        alloc = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 10)])
+        alloc.snap_remaining = 100
+        alloc.cur_end = 0x2000
+        alloc.cur_remaining = cur_remaining
+        alloc.member_940 = 22
+        alloc.member_counter = 33
+        return alloc
+
+    alloc = build(40)
+    assert alloc.allocate(32, cpuid=0) == 0x1FE0
+    assert alloc.calls == [("post_direct",)]
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (8, 22, 33)
+    # The refreshed +0x958 (8) no longer covers 32, so 0x5f11eda
+    # takes the grow arm on the next refill.
+    assert alloc.allocate(32, cpuid=0) == 0x10000
+    assert alloc.calls == [("post_direct",), ("arena", 400)]
+
+    # Short current block: 0x605d6c0, then the same callee.
+    alloc = build(5)
+    assert alloc.allocate(16, cpuid=0) == 0x10000
+    assert alloc.calls == [("slow", 16), ("arena", 16), ("post_direct",)]
+    assert (alloc.snap_remaining, alloc.snap_940,
+            alloc.snap_counter) == (5, 22, 33)
+
+
 def test_allocate_refill_grow_wrap():
     alloc = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 4)])
     alloc.snap_remaining = 0  # 0 < F/2 -> grow = F = 400
@@ -223,7 +254,9 @@ def test_native_width_exactness():
                       shards=[Shard(cursor=0x1000, remaining=0)])
     alloc.gate888 = True
     try:
-        alloc.allocate(8)
+        # cpuid 0 with shard-0 remaining 0 never reads the gates
+        # (0x5f11cbc -> 0x5f11fe8), so reach the refill arm via cpuid 1.
+        alloc.allocate(8, cpuid=1)
     except ValueError:
         pass
     else:
@@ -291,6 +324,59 @@ def test_refill_grow_smaller_than_size_wraps():
     assert alloc2.shards[0].cursor == 0x60000
     assert alloc2.shards[0].remaining == expected_rem
     assert res_unaligned == (0x60000 + expected_rem) & ((1 << 64) - 1)
+
+
+def _fallback_alloc(remaining):
+    alloc = Allocator(field40=400, shift=2,
+                      shards=[Shard(0x1000, remaining), Shard(0x3000, 0),
+                              Shard(0x4000, 0), Shard(0x5000, 0)])
+    alloc.cur_end = 0x2000
+    alloc.cur_remaining = 100
+    alloc.member_940 = 22
+    alloc.member_counter = 33
+    return alloc
+
+
+def test_cpuid_zero_empty_shard0_takes_global_path():
+    # 0x5f11cb0..0x5f11cbc -> 0x5f11fe8 -> 0x5f120aa -> 0x5f11d8c:
+    # top carve plus snapshot refresh; no arena call, shard untouched.
+    for size, want in ((16, 0x1FF0), (7, 0x1FF9), (0, 0x2000)):
+        alloc = _fallback_alloc(0)
+        assert alloc.allocate(size, cpuid=0) == want
+        assert alloc.calls == []
+        assert (alloc.cur_end, alloc.cur_remaining) == (want, 100 - size)
+        assert (alloc.snap_remaining, alloc.snap_940,
+                alloc.snap_counter) == (100 - size, 22, 33)
+        assert (alloc.shards[0].cursor, alloc.shards[0].remaining) == (0x1000, 0)
+        assert alloc.global_locked is False
+
+
+def test_cpuid_zero_empty_shard0_global_slow_arm():
+    # Short current block: 0x5f11d9b -> 0x5f11e30 (0x605d6c0), with no
+    # post-direct callee even when the refill gates would all pass.
+    alloc = _fallback_alloc(0)
+    alloc.cur_remaining = 5
+    alloc.snap_remaining = 100
+    assert alloc.allocate(16, cpuid=0) == 0x10000
+    assert alloc.calls == [("slow", 16), ("arena", 16)]
+    assert alloc.snap_remaining == 5
+    assert (alloc.shards[0].cursor, alloc.shards[0].remaining) == (0x1000, 0)
+
+
+def test_fallback_needs_both_cpuid_zero_and_empty_shard0():
+    # Short but nonzero shard-0 remaining falls through at 0x5f11cbc.
+    alloc = _fallback_alloc(4)
+    assert alloc.allocate(16, cpuid=0) == 0x10000
+    assert alloc.calls == [("arena", 400)]
+    assert (alloc.shards[0].cursor, alloc.shards[0].remaining) == (0x10010, 384)
+    # Nonzero cpuid skips the check (0x5f11cb3), even when it masks to
+    # shard 0 (cpuid 4, shift 2).
+    for cpuid, index in ((1, 1), (4, 0)):
+        alloc = _fallback_alloc(0)
+        assert alloc.allocate(16, cpuid=cpuid) == 0x10000
+        assert alloc.calls == [("arena", 400)]
+        assert alloc.shards[index].remaining == 384
+        assert (alloc.cur_end, alloc.cur_remaining) == (0x2000, 100)
 
 
 TESTS = [v for k, v in sorted(globals().items())

@@ -1,0 +1,449 @@
+{
+  "packet": "RE-011-i3918-evm-instruction-table-closure",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e)",
+  "profile": "release (opt-level=3, overflow-checks=true, lto=thin, -Zshare-generics=yes on up+bin, up_sd codegen-units=1)",
+  "bodies_sha256": "acdfb62f6049c7baebe8eea49abca860f81f469cba2a9f262925a591faad0eed",
+  "windows_total": 3,
+  "bytes_total": 6075,
+  "raw_equal_bytes_total": 5879,
+  "source_negative_controls": [
+    {
+      "control": "selfdestruct_default_local",
+      "length": 3343,
+      "rejected_against_all_targets": true
+    },
+    {
+      "control": "blockhash_owned_cachedb",
+      "length": 896,
+      "rejected_against_all_targets": true
+    }
+  ],
+  "windows": [
+    {
+      "id": "node115-i3918-evm-host-selfdestruct-2991290",
+      "target": "node115",
+      "component": "evm",
+      "dependency": "vendored-crates",
+      "label": "revm_interpreter::instructions::host::selfdestruct<EthInterpreter, Context<Db2>> (0x2991290)",
+      "start": 43586192,
+      "end": 43588795,
+      "length": 2603,
+      "symbol": "_RINvNtNtCswwBgDc6HHp_16revm_interpreter12instructions4host12selfdestructNtNtB6_11interpreter14EthInterpreterINtNtCsgHUyzO4DDo4_12revm_context7context7ContextNtNtB1N_5block8BlockEnvNtNtB1N_2tx5TxEnvNtNtB1N_3cfg6CfgEnvINtNtCs845fu9QsIIS_23revm_database_interface8empty_db12EmptyDBTypedNtNtCsgEmfK2I1SDS_4core7convert10InfallibleEINtNtB1N_7journal7JournalB3s_EuNtCselrDp9YikKu_29re11_evm_selfdestruct_29912909LazyLocalEEB5M_",
+      "table_slot": "0x6441a08",
+      "opcode": "0xff (SELFDESTRUCT, Table 2)",
+      "target_body_sha256": "42fd58f83d2ce7dd73132697a4438376cdbaf5e322edb579a8a8f119303180c4",
+      "source_body_sha256": "8265ed5c5f58e829cc76941b6d581a8fbbd09ba4b2c54b506598704ee31acbf5",
+      "raw_equal_bytes": 2511,
+      "relocation_bytes": 92,
+      "non_relocation_differences": 0,
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-instruction-table-closure/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 2603,
+        "body_sha256": "8265ed5c5f58e829cc76941b6d581a8fbbd09ba4b2c54b506598704ee31acbf5"
+      },
+      "relocations": [
+        {
+          "offset": 247,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 533,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1059,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1203,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1505,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1511,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1518,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1524,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1613,
+          "kind": 4,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1757,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1763,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1807,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1950,
+          "kind": 4,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1972,
+          "kind": 4,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2080,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2567,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2573,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2580,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2586,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2593,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2599,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3918-evm-host-selfdestruct-2991cc0",
+      "target": "node115",
+      "component": "evm",
+      "dependency": "vendored-crates",
+      "label": "revm_interpreter::instructions::host::selfdestruct<EthInterpreter, Context<Db1>> (0x2991cc0)",
+      "start": 43588800,
+      "end": 43591403,
+      "length": 2603,
+      "symbol": "_RINvNtNtCswwBgDc6HHp_16revm_interpreter12instructions4host12selfdestructNtNtB6_11interpreter14EthInterpreterINtNtCsgHUyzO4DDo4_12revm_context7context7ContextNtNtB1N_5block8BlockEnvNtNtB1N_2tx5TxEnvNtNtB1N_3cfg6CfgEnvINtNtCs845fu9QsIIS_23revm_database_interface8empty_db12EmptyDBTypedNtCsc5PqOzl8ahA_5up_sd5NeverEINtNtB1N_7journal7JournalB3s_EuNtCselrDp9YikKu_29re11_evm_selfdestruct_29912909LazyLocalEEB5x_",
+      "table_slot": "0x64426f8",
+      "opcode": "0xff (SELFDESTRUCT, Table 1)",
+      "target_body_sha256": "75e94c51480129432bbf65be44afb84d82be45ebd217800470f107f7b23ad4ac",
+      "source_body_sha256": "8265ed5c5f58e829cc76941b6d581a8fbbd09ba4b2c54b506598704ee31acbf5",
+      "raw_equal_bytes": 2511,
+      "relocation_bytes": 92,
+      "non_relocation_differences": 0,
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-instruction-table-closure/bodies.bin",
+        "encoding": "binary",
+        "offset": 2603,
+        "length": 2603,
+        "body_sha256": "8265ed5c5f58e829cc76941b6d581a8fbbd09ba4b2c54b506598704ee31acbf5"
+      },
+      "relocations": [
+        {
+          "offset": 247,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 533,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1059,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1203,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1505,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1511,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1518,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1524,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1613,
+          "kind": 4,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1757,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1763,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1807,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1950,
+          "kind": 4,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1972,
+          "kind": 4,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2080,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2567,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2573,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2580,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2586,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2593,
+          "kind": 2,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2599,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3918-evm-host-blockhash-2995350",
+      "target": "node115",
+      "component": "evm",
+      "dependency": "vendored-crates",
+      "label": "revm_interpreter::instructions::host::blockhash<EthInterpreter, Context<&mut CacheDB<&Store>>> (0x2995350)",
+      "start": 43602768,
+      "end": 43603637,
+      "length": 869,
+      "symbol": "_RINvNtNtCsbRU2ZzAPqwS_16revm_interpreter12instructions4host9blockhashNtNtB6_11interpreter14EthInterpreterINtNtCsfGKhABFIl9C_12revm_context7context7ContextNtNtB1K_5block8BlockEnvNtNtB1K_2tx5TxEnvNtNtB1K_3cfg6CfgEnvQINtNtCseQXOsZmPxYo_13revm_database12in_memory_db7CacheDBRNtCschZ5Yb0DYWQ_5up_bh5StoreEINtNtB1K_7journal7JournalB3p_EuNtCs7URkxQYQ7CF_26re11_evm_blockhash_29953509LazyLocalEEB5l_",
+      "table_slot": "0x6441410",
+      "opcode": "0x40 (BLOCKHASH, Table 2)",
+      "target_body_sha256": "9019e8360f79da126663ae6fbdb9659824ca113d8245737a7bfc3c212d425423",
+      "source_body_sha256": "d23fa56eb48c9b1f958c66aaf31540234a9eddc7474297db325d7998a0d082ba",
+      "raw_equal_bytes": 857,
+      "relocation_bytes": 12,
+      "non_relocation_differences": 0,
+      "source": {
+        "path": "research/work-items/RE-011-i3918-evm-instruction-table-closure/bodies.bin",
+        "encoding": "binary",
+        "offset": 5206,
+        "length": 869,
+        "body_sha256": "d23fa56eb48c9b1f958c66aaf31540234a9eddc7474297db325d7998a0d082ba"
+      },
+      "relocations": [
+        {
+          "offset": 286,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 558,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 839,
+          "kind": 9,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

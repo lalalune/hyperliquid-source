@@ -3,7 +3,7 @@
  "windows": [
   {
    "id": "node115-p14-idna-2e9ef80",
-   "label": "idna 1.0.3 idna::uts46::Uts46::process_innermost (smallvec 1.13.2 with union) [callee size differs at +0xb41] (0x2e9ef80)",
+   "label": "idna 1.0.3 idna::uts46::Uts46::process_innermost (smallvec 1.13.2 with union) (0x2e9ef80)",
    "component": "foundation",
    "dependency": "vendored-crates",
    "target": "node115",
@@ -132,6 +132,33 @@
     "pointer": [
      "records",
      4,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-p14-idna-2ea8650",
+   "label": "icu_normalizer 1.5.0 icu_normalizer::Decomposition<I>::delegate_next_no_pending, instance used by idna 1.0.3 (0x2ea8650)",
+   "component": "foundation",
+   "dependency": "vendored-crates",
+   "target": "node115",
+   "start": 48924240,
+   "end": 48924891,
+   "target_body_sha256": "1bb01f204ea8405dd12169a2e2923097e6d5c992963f05a09dce1db410c0d967",
+   "source": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-idna/bodies.bin",
+    "encoding": "binary",
+    "offset": 14886,
+    "body_sha256": "f16d7caf69426f6e3bdf35bfcfa3559d31b66c912f8572d31967df28a9a399cd"
+   },
+   "source_kind": "published-crate rebuild",
+   "boundary_basis": "Complete #115 .text FDE; its constants and jump tables agree",
+   "evidence": "research/work-items/RE-002-node115-part-vendored-crates-14-idna/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-node115-part-vendored-crates-14-idna/records.json",
+    "pointer": [
+     "records",
+     5,
      "relocations"
     ]
    }

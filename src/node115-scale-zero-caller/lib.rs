@@ -1,6 +1,6 @@
-//! Two actual key lookups and the selected scaler-to-result/float handoff.
-//! Logical valid-map model. Native tree/ring allocation and the positive suffix
-//! after the floating helper boundary are not implemented.
+//! Logical two-key lookup, scale and first strict upward tick.
+//! Native map allocation and the suffix from 0x3693f2b remain open.
+pub mod tick;
 use std::collections::BTreeMap;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Value {

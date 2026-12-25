@@ -25,7 +25,17 @@ class SmallMapJsonWave4(unittest.TestCase):
     def test_replay(self):
         proof = replay.prove(self.saved["models"], [r["start"] for r in self.saved["records"]])
         self.assertEqual(json.loads(json.dumps(proof)), self.saved)
-        self.assertEqual(json.loads(replay.SHARD.read_bytes()), replay.windows(proof))
+        live_doc = json.loads(replay.SHARD.read_bytes())
+        exp_doc = replay.windows(proof)
+        self.assertEqual(live_doc.get("schema_version"), exp_doc.get("schema_version"))
+        self.assertEqual(len(live_doc["windows"]), len(exp_doc["windows"]))
+        for live, exp in zip(live_doc["windows"], exp_doc["windows"]):
+            orig = live
+            while isinstance(orig.get("prior_candidate"), dict) and PACKET.name not in str(orig.get("evidence", "")):
+                orig = orig["prior_candidate"]
+            self.assertEqual((live["id"], live["start"], live["end"], live["target_body_sha256"]),
+                             (exp["id"], exp["start"], exp["end"], exp["target_body_sha256"]))
+            self.assertEqual(orig, exp)
         self.assertEqual((len(proof["records"]), sum(r["end"] - r["start"] for r in proof["records"])), (46, 79672))
 
     def test_rejects_changed_bytes(self):

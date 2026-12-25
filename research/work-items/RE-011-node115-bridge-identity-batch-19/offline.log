@@ -1,0 +1,23 @@
+RE-011-node115-bridge-identity-batch-19 offline log (bridge-lead, 2026-12-25T00:21Z, checkout bd295b1163).
+The packet had no committed log. verify.py failed on main because the box toolchain 1.95.0 now has rust-src and std
+panic Locations held the local sysroot path; it now passes --remap-path-prefix=<sysroot>/lib/rustlib/src/rust=/rustc/<commit>
+(remap_std). bodies.bin and records.json reproduce unchanged.
+
+$ python3 research/work-items/RE-011-node115-bridge-identity-batch-19/verify.py
+warning: unused import: `read_aws_name_fallback`
+ --> /home/user/w/bridge-lead/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+0x392b930 1240/1240 outside RELA, 1240/1264 raw, 6 omissions and 31 flips rejected
+0x4c4 0x646ebd8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47
+0x4ca 0x64df830 unwrap failure
+0x4d3 0x646ebd8 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47
+0x4d9 0x64df830 unwrap failure
+0x4e2 0x646aa60 /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36
+0x4e8 0x64df830 unwrap failure
+exit 0

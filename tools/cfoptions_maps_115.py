@@ -349,9 +349,24 @@ def map_entries(map_name):
 
 
 def lookup(map_name, key):
-    """Map lookup by key (mirrors 0x60ba0b0); None on a miss."""
+    """Map lookup by key (mirrors 0x60ba0b0); None on a miss.
+
+    A key that misses is retried on the part before its first "."
+    (0x60ba18b..0x60ba258); that entry matches only when its type
+    is 19, 21 or 22 (0x60ba26d..0x60ba27e). A "." at index 0 is a
+    miss (0x60ba1a4..0x60ba1ac).
+    """
     _pinned_tables()
-    return ENTRIES.get((map_name, key))
+    entry = ENTRIES.get((map_name, key))
+    if entry is not None or type(key) is not str:
+        return entry
+    dot = key.find(".")
+    if dot <= 0:
+        return None
+    entry = ENTRIES.get((map_name, key[:dot]))
+    if entry is None or entry["type"] not in (19, 21, 22):
+        return None
+    return entry
 
 
 def ignored_entries(map_name):
@@ -434,7 +449,7 @@ def _parse_lines(map_name, lines, i, values, ignored):
             continue
         if line.startswith("[") and line.endswith("]"):
             section = line[1:-1].strip()
-            nested = lookup(map_name, section)
+            nested = ENTRIES.get((map_name, section))
             if nested is None or "sub_map" not in nested:
                 return i
             values.setdefault(section, {})
@@ -450,6 +465,18 @@ def _parse_lines(map_name, lines, i, values, ignored):
             return i
         if entry["verification"] == VERIFICATION_IGNORED:
             ignored.append(key)
+        elif "sub_map" in entry and (map_name, key) not in ENTRIES:
+            # "struct.elem": the lookup hands elem on (0x60ba2d3) and
+            # 0x60c1d50 looks it up in the sub-map (0x60c21a7).
+            name, elem = key.split(".", 1)
+            sub = lookup(entry["sub_map"], elem)
+            if sub is None:
+                return i
+            if sub["verification"] == VERIFICATION_IGNORED:
+                ignored.append(elem)
+            else:
+                value = _coerce(sub, raw)
+                values.setdefault(name, {})[elem] = value
         else:
             values[key] = _coerce(entry, raw)
         i += 1

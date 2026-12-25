@@ -397,7 +397,7 @@ def decode_one(code, i, va):
         return done('push' if b < 0x58 else 'pop', (gpr(b & 7 | rb << 3, 64),), 64)
     if b in (0x69, 0x6b):
         reg, rm = modrm(width)
-        v = imm(4 if b == 0x69 else 1)
+        v = imm((2 if width == 16 else 4) if b == 0x69 else 1)
         return done('imul', (gpr(reg | rr << 3, width), rm, v))
     if 0x70 <= b <= 0x7f:
         rel = imm(1)[1]
@@ -405,7 +405,7 @@ def decode_one(code, i, va):
     if b in (0x80, 0x81, 0x83):
         bits = 8 if b == 0x80 else width
         reg, rm = modrm(bits)
-        v = imm(4 if b == 0x81 else 1)
+        v = imm((2 if width == 16 else 4) if b == 0x81 else 1)
         return done(ALU[reg], (rm, v), bits)
     if b in (0x84, 0x85):
         bits = 8 if b == 0x84 else width
@@ -430,8 +430,8 @@ def decode_one(code, i, va):
     if b == 0x98 and w:
         return done('cdqe', ())
     if 0xb8 <= b <= 0xbf:
-        v = imm(8 if w else 4)
-        val = v[1] & (U64 if w else 0xffffffff)
+        v = imm(8 if w else 2 if width == 16 else 4)
+        val = v[1] & (U64 if w else 0xffff if width == 16 else 0xffffffff)
         return done('mov', (gpr(b & 7 | rb << 3, width), ('i', val)))
     if b == 0xc1:
         reg, rm = modrm(width)
@@ -460,7 +460,7 @@ def decode_one(code, i, va):
         reg, rm = modrm(width)
         if reg:
             raise EvidenceError(f'{va:#x}: unlisted c7 /{reg}')
-        return done('mov', (rm, imm(4)))
+        return done('mov', (rm, imm(2 if width == 16 else 4)))
     if b in (0xe8, 0xe9):
         rel = imm(4)[1]
         return done('call' if b == 0xe8 else 'jmp', (('t', va + (i - start) + rel),))
@@ -857,9 +857,12 @@ class Machine:
             elif op == 'mul':
                 bits = ins.width
                 full = self.rd(ops[0]) * (self.regs[0] & ((1 << bits) - 1))
-                self.regs[0] = full & U64
-                self.regs[2] = full >> 64
-                self.cf = self.of = self.regs[2] != 0
+                # The product splits at the operand width (DX:AX, EDX:EAX,
+                # RDX:RAX); wr zero-extends 32-bit halves and preserves the
+                # upper bits above a 16-bit half.
+                self.wr(('r', 0, bits), full)
+                self.wr(('r', 2, bits), full >> bits)
+                self.cf = self.of = (full >> bits) != 0
             elif op == 'imul':
                 if len(ops) == 2:
                     v = signed(self.rd(ops[0]), ins.width) * signed(self.rd(ops[1]), ins.width)
@@ -903,9 +906,14 @@ class Machine:
                 n = self.rd(ops[1]) & (63 if ins.width == 64 else 31)
                 a = self.rd(ops[0])
                 if op == 'rol':
-                    n %= ins.width
-                    res = (a << n | a >> (ins.width - n)) & ((1 << ins.width) - 1)
-                    self.cf = bool(res & 1) if n else self.cf
+                    rotate = n % ins.width
+                    res = (a << rotate | a >> (ins.width - rotate)) & ((1 << ins.width) - 1) if rotate else a
+                    if n:
+                        # CF is the last bit rotated (a full turn still sets
+                        # it); OF is defined for count 1. SF/ZF/PF untouched.
+                        self.cf = bool(res & 1)
+                        if n == 1:
+                            self.of = bool(res >> (ins.width - 1) & 1) != self.cf
                     self.wr(ops[0], res)
                     rip = nxt
                     continue
@@ -914,7 +922,21 @@ class Machine:
                 else:
                     res = a << n if op == 'shl' else a >> n
                 res &= (1 << ins.width) - 1
-                self.nz(res, ins.width)
+                if n:
+                    if op == 'shl':
+                        self.cf = bool(a >> (ins.width - n) & 1) if n <= ins.width else False
+                    elif n <= ins.width:
+                        self.cf = bool(a >> (n - 1) & 1)
+                    else:
+                        self.cf = op == 'sar' and bool(a >> (ins.width - 1) & 1)
+                    if n == 1:
+                        if op == 'shl':
+                            self.of = bool(res >> (ins.width - 1) & 1) != self.cf
+                        elif op == 'shr':
+                            self.of = bool(a >> (ins.width - 1) & 1)
+                        else:
+                            self.of = False
+                    self.nz(res, ins.width)
                 self.wr(ops[0], res)
             elif op == 'call':
                 self.call(ins)

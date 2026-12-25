@@ -890,28 +890,32 @@ fn signing_map(
     scratch: &mut [u8],
     allow_multi: bool,
 ) -> Option<Vec<u8>> {
+    rewrite(bytes, ContainerMode::Map, data, scratch, allow_multi)
+}
+
+/// Read a supported body in either container mode and write it in `mode`, with
+/// binary data. A MultiSig is only written as a map.
+pub(super) fn rewrite(
+    bytes: &[u8],
+    mode: ContainerMode,
+    data: DataMode,
+    scratch: &mut [u8],
+    allow_multi: bool,
+) -> Option<Vec<u8>> {
     let mut r = Reader::body(bytes, (data == DataMode::Hex).then_some(scratch));
     let (variant, _) = r.header()?;
     match variant.index {
-        20 => GlobalVote::decode(bytes)?.encode(ContainerMode::Map).ok(),
-        52 if allow_multi => DecodedMultiSig::decode(bytes)?.signing_body(data, scratch),
-        8 => r
-            .evm(bytes)?
-            .encode(ContainerMode::Map, DataMode::Binary)
-            .ok(),
-        i if super::is_user_signed(i) => r
-            .user(i, bytes)?
-            .encode(ContainerMode::Map, DataMode::Binary)
-            .ok(),
+        20 => GlobalVote::decode(bytes)?.encode(mode).ok(),
+        52 if allow_multi && mode == ContainerMode::Map => {
+            DecodedMultiSig::decode(bytes)?.signing_body(data, scratch)
+        }
+        8 => r.evm(bytes)?.encode(mode, DataMode::Binary).ok(),
+        i if super::is_user_signed(i) => r.user(i, bytes)?.encode(mode, DataMode::Binary).ok(),
         i if NestedAction::supports(i) => NestedAction::read(i, &mut r, bytes, true)?
-            .encode(ContainerMode::Map)
+            .encode(mode)
             .ok(),
-        i if OrderAction::supports(i) => OrderAction::read(i, &mut r, bytes)?
-            .encode(ContainerMode::Map)
-            .ok(),
-        i => L1Action::read(i, &mut r, bytes)?
-            .encode(ContainerMode::Map)
-            .ok(),
+        i if OrderAction::supports(i) => OrderAction::read(i, &mut r, bytes)?.encode(mode).ok(),
+        i => L1Action::read(i, &mut r, bytes)?.encode(mode).ok(),
     }
 }
 

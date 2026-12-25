@@ -1,0 +1,4154 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "builds": {
+  "RE-008-i3928-active-signer-filter-115": "b101/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-current-stakes-115": "b102/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-batch-gate-115": "b103/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-owner-lookup-115": "b104/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-profile-signer-115": "b105/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-proposal": "b106/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-rmp-low": "b107/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-rows-rmp": "b108/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-signer-lookup-115": "b109/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-user-state-115": "b110/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-user-times": "b111/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-validator-owned-115": "b112/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-validator-rmp": "b113/x86_64-unknown-linux-gnu/release/deps",
+  "RE-001-i3928-core-logic-wave1": "b114/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-12": "b116/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-14": "b117/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-15": "b118/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-16": "b119/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-18": "b120/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-19": "b121/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-20": "b122/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-21": "b123/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-22": "b124/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-23": "b125/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-24": "b126/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-25": "b127/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-token-delegate": "b128/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-current-collector-3daca10": "b129/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-drain-collect-3d70460": "b130/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-expiry-collector-3d6e9d0": "b131/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-guard-3c377b0": "b132/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-jail-weights-3d6f520": "b133/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-jailed-history-420bba0": "b134/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-owner-minima-3d70a50": "b135/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-restore-3c374e0": "b136/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-restore-collect-3d6eee0": "b137/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-restore-filter-4230920": "b138/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-signer-rows-3dbfff0": "b139/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-unit-expiry-37c0a80": "b140/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-vote-expiry-4230410": "b141/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-profile-signers-3dc9ec0": "b142/x86_64-unknown-linux-gnu/release/deps",
+  "RE-001-node115-residual-staking-proposal": "b146/x86_64-unknown-linux-gnu/release/deps",
+  "RE-001-node115-staking-epoch-default": "b147/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-cstaking-bytes": "b148/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-cstaking-drop": "b149/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-delegations-bytes": "b150/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-epoch-bytes": "b151/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-retired-json-3c39420": "b152/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-state-json-3c38550": "b153/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-proposal-bin-480c840": "b154/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-staking-vote-map-bytes": "b155/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-epoch-local": "b156/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-delegator-summary-115": "b159/x86_64-unknown-linux-gnu/release/deps",
+  "RE-001-node115-action-tracker-writers": "b160/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-node115-staking-identity-batch-21 take-may-unwind": "b161/x86_64-unknown-linux-gnu/release/deps",
+  "RE-002-i3929-p12-trading-state-rematch codegen-units 4": "b162/x86_64-unknown-linux-gnu/release/deps",
+  "RE-002-i3929-p12-trading-state-rematch codegen-units 12": "b163/x86_64-unknown-linux-gnu/release/deps",
+  "RE-002-i3929-p12-trading-state-rematch codegen-units 32": "b164/x86_64-unknown-linux-gnu/release/deps",
+  "RE-009-i3923-staking-epoch-vote-fallible-rmp-115": "b165/x86_64-unknown-linux-gnu/release/deps",
+  "RE-004-p15-validator-state-writer": "b166/x86_64-unknown-linux-gnu/release/deps",
+  "RE-004-i3908-p02g-order-core-pretty": "b167/x86_64-unknown-linux-gnu/release/deps",
+  "RE-008-i3928-staking-proposal-writers-115": "b168/x86_64-unknown-linux-gnu/release/deps"
+ },
+ "metrics": {
+  "bytes": 3056,
+  "sections": 119,
+  "slots": 150,
+  "consumers": 113,
+  "components": {
+   "action-wire": 2,
+   "assets": 12,
+   "consensus": 3,
+   "dex-registry": 8,
+   "evm": 8,
+   "exchange": 14,
+   "foundation": 51,
+   "node-runtime": 2,
+   "staking": 10,
+   "vaults": 9
+  },
+  "dependencies": {
+   "-": 65,
+   "rust-alloc": 5,
+   "rust-std": 3,
+   "vendored-crates": 46
+  }
+ },
+ "sections": [
+  {
+   "va": "0x63fbd60",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x14fda70",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.142.llvm.712822711311113927",
+   "instruction": "0x14fda94",
+   "raw": "488d05c5e2ef04",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 22022688,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3sb_1__NtBG_6OracleNtB4_11Deserialize11deserialize9___VisitorNtB4_8Expected3fmtBI_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 22022688
+    }
+   ]
+  },
+  {
+   "va": "0x641cf10",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x17fd2a0",
+   "component": "dex-registry",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.335",
+   "instruction": "0x17fd2c9",
+   "raw": "488d1540fcc104",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6064427,
+     "kind": "string",
+     "name": "struct Hip3Schema with 7 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6064427
+    }
+   ]
+  },
+  {
+   "va": "0x641cf40",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1c49f40",
+   "component": "evm",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.1017",
+   "instruction": "0x1c4b43a",
+   "raw": "488d15ff1a7d04",
+   "field": 5373,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6064493,
+     "kind": "string",
+     "name": "struct ReceiptWire with 4 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6064493
+    }
+   ]
+  },
+  {
+   "va": "0x641d010",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x1801a30",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.369",
+   "instruction": "0x1801a59",
+   "raw": "488d15b0b5c104",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6065289,
+     "kind": "string",
+     "name": "struct Staking with 6 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6065289
+    }
+   ]
+  },
+  {
+   "va": "0x641d030",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x1802580",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.339",
+   "instruction": "0x1802597",
+   "raw": "488d1592aac104",
+   "field": 26,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6065367,
+     "kind": "string",
+     "name": "struct Hip3DeployerFee with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6065367
+    }
+   ]
+  },
+  {
+   "va": "0x641d070",
+   "size": 16,
+   "build": "RE-008-staking-epoch-bytes",
+   "consumer": "0x1802e30",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.7171b12ecb7f4ba7acab2f4ef5ae5786.21",
+   "instruction": "0x1802e56",
+   "raw": "488d1513a2c104",
+   "field": 41,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6065527,
+     "kind": "string",
+     "name": "struct EpochState with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6065527
+    }
+   ]
+  },
+  {
+   "va": "0x641d130",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x1807e20",
+   "component": "dex-registry",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.343",
+   "instruction": "0x1807e44",
+   "raw": "488d15e552c104",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6066507,
+     "kind": "string",
+     "name": "struct Hip3DeployerFeeState with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6066507
+    }
+   ]
+  },
+  {
+   "va": "0x641d1f0",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1a072f0",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.1028",
+   "instruction": "0x1a09108",
+   "raw": "488d15e140a104",
+   "field": 7707,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6067256,
+     "kind": "string",
+     "name": "struct Aqav2TokenInfo with 8 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6067256
+    }
+   ]
+  },
+  {
+   "va": "0x641d390",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1812cb0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.1013",
+   "instruction": "0x1812cd6",
+   "raw": "488d15b3a6c004",
+   "field": 41,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6068587,
+     "kind": "string",
+     "name": "struct LogData with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6068587
+    }
+   ]
+  },
+  {
+   "va": "0x641ede0",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1a4cce0",
+   "component": "consensus",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.764",
+   "instruction": "0x1a4e4d4",
+   "raw": "488d1505099d04",
+   "field": 6135,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6070549,
+     "kind": "string",
+     "name": "struct ValidatorConfig with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6070549
+    }
+   ]
+  },
+  {
+   "va": "0x641efb0",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1b486b0",
+   "component": "action-wire",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.910",
+   "instruction": "0x1b49df0",
+   "raw": "488d15b9518d04",
+   "field": 5955,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6072376,
+     "kind": "string",
+     "name": "struct SettleOutcomeArgs with 5 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6072376
+    }
+   ]
+  },
+  {
+   "va": "0x641f000",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1841970",
+   "component": "evm",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.1030",
+   "instruction": "0x1841999",
+   "raw": "488d1560d6bd04",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6072829,
+     "kind": "string",
+     "name": "struct SendToEvmData with 5 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6072829
+    }
+   ]
+  },
+  {
+   "va": "0x641f260",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1864030",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.654",
+   "instruction": "0x186404d",
+   "raw": "488d150cb2bb04",
+   "field": 32,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6075987,
+     "kind": "string",
+     "name": "struct ValidatorL1StreamTracker with 1 element"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6075987
+    }
+   ]
+  },
+  {
+   "va": "0x641f290",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1bc40c0",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.703",
+   "instruction": "0x1bc4f35",
+   "raw": "488d1554a38504",
+   "field": 3704,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6076128,
+     "kind": "string",
+     "name": "struct Template with 4 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6076128
+    }
+   ]
+  },
+  {
+   "va": "0x641f2d0",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x18650d0",
+   "component": "dex-registry",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.378",
+   "instruction": "0x18650f9",
+   "raw": "488d15d0a1bb04",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6076450,
+     "kind": "string",
+     "name": "struct variant MainOrHip3::Main with 4 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6076450
+    }
+   ]
+  },
+  {
+   "va": "0x641f2f0",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-drop",
+   "consumer": "0x18661b0",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.6480189ec672caa5f178189fb245382e.856",
+   "instruction": "0x18661d9",
+   "raw": "488d151091bb04",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6076544,
+     "kind": "string",
+     "name": "struct QuestionSpec with 5 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6076544
+    }
+   ]
+  },
+  {
+   "va": "0x641f310",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1ace980",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.650",
+   "instruction": "0x1acf4c0",
+   "raw": "488d1549fe9404",
+   "field": 2883,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6076662,
+     "kind": "string",
+     "name": "struct OracleUpdates with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6076662
+    }
+   ]
+  },
+  {
+   "va": "0x641f330",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1867ba0",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.707",
+   "instruction": "0x1867bba",
+   "raw": "488d156f77bb04",
+   "field": 29,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6076739,
+     "kind": "string",
+     "name": "struct TemplateTracker with 1 element"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6076739
+    }
+   ]
+  },
+  {
+   "va": "0x641f390",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x1869b60",
+   "component": "consensus",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.256",
+   "instruction": "0x1869b89",
+   "raw": "488d150058bb04",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6077151,
+     "kind": "string",
+     "name": "struct HashHardQuorum with 3 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6077151
+    }
+   ]
+  },
+  {
+   "va": "0x641f460",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1c0c170",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.656",
+   "instruction": "0x1c0d4f2",
+   "raw": "488d15671f8104",
+   "field": 4997,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6077836,
+     "kind": "string",
+     "name": "struct ReferenceOracleConfigs with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6077836
+    }
+   ]
+  },
+  {
+   "va": "0x641f800",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-drop",
+   "consumer": "0x18742e0",
+   "component": "foundation",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.6480189ec672caa5f178189fb245382e.660",
+   "instruction": "0x1874309",
+   "raw": "488d15f0b4ba04",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6081806,
+     "kind": "string",
+     "name": "struct MidToSpotOracleEmaTracker with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6081806
+    }
+   ]
+  },
+  {
+   "va": "0x641f8c0",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x1bcc7d0",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.349",
+   "instruction": "0x1bccdc1",
+   "raw": "488d15f82a8504",
+   "field": 1524,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6082611,
+     "kind": "string",
+     "name": "tuple variant ReferenceOracleKey::Perp with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6082611
+    }
+   ]
+  },
+  {
+   "va": "0x6431cd8",
+   "size": 48,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 4",
+   "consumer": "0x25f7d40",
+   "component": "foundation",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro.anon.d21cd768a7d11fedf358f45784ab0770.7.llvm.16941724287171506766",
+   "instruction": "0x25f7d46",
+   "raw": "488d358b9fe303",
+   "field": 9,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 39820224,
+     "kind": "function",
+     "name": "_ZN4core3ptr222drop_in_place$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$$RF$mut$u20$alloc..vec..Vec$LT$u8$GT$$C$serde_json..ser..PrettyFormatter$GT$$GT$17hb4160d2ddffe50d2E.llvm.16941724287171506766"
+    },
+    {
+     "offset": 24,
+     "addend": 39645008,
+     "kind": "function",
+     "name": "_ZN171_$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$W$C$F$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17h14a17095c35aae4cE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 32,
+     "addend": 39811824,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write10write_char17h9b79a9d5b00cabdaE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 40,
+     "addend": 39812416,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write9write_fmt17h3bcfe7ff300e75b1E.llvm.16941724287171506766"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 39820224
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 39645008
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 39811824
+    },
+    {
+     "offset": 40,
+     "width": 8,
+     "kind": 8,
+     "addend": 39812416
+    }
+   ]
+  },
+  {
+   "va": "0x6431d20",
+   "size": 48,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 4",
+   "consumer": "0x25f7d80",
+   "component": "foundation",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro.anon.d21cd768a7d11fedf358f45784ab0770.7.llvm.16941724287171506766",
+   "instruction": "0x25f7d86",
+   "raw": "488d35939fe303",
+   "field": 9,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 39820224,
+     "kind": "function",
+     "name": "_ZN4core3ptr222drop_in_place$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$$RF$mut$u20$alloc..vec..Vec$LT$u8$GT$$C$serde_json..ser..PrettyFormatter$GT$$GT$17hb4160d2ddffe50d2E.llvm.16941724287171506766"
+    },
+    {
+     "offset": 24,
+     "addend": 39645008,
+     "kind": "function",
+     "name": "_ZN171_$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$W$C$F$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17h14a17095c35aae4cE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 32,
+     "addend": 39811824,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write10write_char17h9b79a9d5b00cabdaE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 40,
+     "addend": 39812480,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write9write_fmt17h3bcfe7ff300e75b1E.llvm.16941724287171506766"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 39820224
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 39645008
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 39811824
+    },
+    {
+     "offset": 40,
+     "width": 8,
+     "kind": 8,
+     "addend": 39812480
+    }
+   ]
+  },
+  {
+   "va": "0x6431e30",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x251b0e0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.171.llvm.712822711311113927",
+   "instruction": "0x251b101",
+   "raw": "488d05286df103",
+   "field": 36,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 39762400,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXs0_NvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s0_1__NtBM_18ReferenceOracleKeyNtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 39762400
+    }
+   ]
+  },
+  {
+   "va": "0x6433f10",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x264d490",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.222.llvm.11185020072452284258",
+   "instruction": "0x264d4b0",
+   "raw": "488d05596ade03",
+   "field": 35,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 40507920,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj14_ENtB4_8Expected3fmtBJ_.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 40507920
+    }
+   ]
+  },
+  {
+   "va": "0x6433f70",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x264b290",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.223.llvm.11185020072452284258",
+   "instruction": "0x264b2b4",
+   "raw": "488d05b58cde03",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 40507456,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj20_ENtB4_8Expected3fmtBJ_"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 40507456
+    }
+   ]
+  },
+  {
+   "va": "0x643ca18",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x28410e0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.171.llvm.712822711311113927",
+   "instruction": "0x2841101",
+   "raw": "488d0510b9bf03",
+   "field": 36,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 43176432,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXs0_NvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s0_1__NtBM_18ReferenceOracleKeyNtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 43176432
+    }
+   ]
+  },
+  {
+   "va": "0x64406d0",
+   "size": 40,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 12",
+   "consumer": "0x28bb8a0",
+   "component": "vaults",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.bb51d0b2cba9f3c160a32627de771c28.133",
+   "instruction": "0x28bb9f5",
+   "raw": "488d0dd44cb803",
+   "field": 344,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6285532,
+     "kind": "string",
+     "name": "VaultRelationship"
+    },
+    {
+     "offset": 16,
+     "addend": 6285549,
+     "kind": "string",
+     "name": "normal"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6285532
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 6285549
+    }
+   ]
+  },
+  {
+   "va": "0x64406f8",
+   "size": 40,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 12",
+   "consumer": "0x28bb8a0",
+   "component": "vaults",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.bb51d0b2cba9f3c160a32627de771c28.135",
+   "instruction": "0x28bb90e",
+   "raw": "488d0de34db803",
+   "field": 113,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6285532,
+     "kind": "string",
+     "name": "VaultRelationship"
+    },
+    {
+     "offset": 16,
+     "addend": 6285555,
+     "kind": "string",
+     "name": "child"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6285532
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 6285555
+    }
+   ]
+  },
+  {
+   "va": "0x6440720",
+   "size": 40,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 12",
+   "consumer": "0x28bb8a0",
+   "component": "vaults",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.bb51d0b2cba9f3c160a32627de771c28.136",
+   "instruction": "0x28bbadf",
+   "raw": "488d0d3a4cb803",
+   "field": 578,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 6285532,
+     "kind": "string",
+     "name": "VaultRelationship"
+    },
+    {
+     "offset": 16,
+     "addend": 6285560,
+     "kind": "string",
+     "name": "parent"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 6285532
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 6285560
+    }
+   ]
+  },
+  {
+   "va": "0x6440f68",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x295f7d0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.191.llvm.11185020072452284258",
+   "instruction": "0x295f7f5",
+   "raw": "488d056c17ae03",
+   "field": 40,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 43714000,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode8spot_evms0_1__INtBH_24LogUnflattenDeserializerpENtB4_11Deserialize11deserialize9___VisitorNtBH_7LogDataENtB4_8Expected3fmtBJ_.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 43714000
+    }
+   ]
+  },
+  {
+   "va": "0x6445e70",
+   "size": 32,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x2a5f7b0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.fa2d1974cf1801f89946b9bcc799b12e.105.llvm.6388753300008090954",
+   "instruction": "0x2a5f7d5",
+   "raw": "488d0594669e03",
+   "field": 40,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 44621936,
+     "kind": "function",
+     "name": "_RNvXs_NtCs6i3aZpHU5EL_10serde_core2deNtNvXs0_NvXNvNtCs3P5xKfryoo0_16alt_state_decode3dexsb_1__NtBM_10MainOrHip3NtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.6388753300008090954"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 44621936
+    }
+   ]
+  },
+  {
+   "va": "0x644bbd8",
+   "size": 32,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x2b87750",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.fa2d1974cf1801f89946b9bcc799b12e.105.llvm.6388753300008090954",
+   "instruction": "0x2b87775",
+   "raw": "488d055c448c03",
+   "field": 40,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 46648384,
+     "kind": "function",
+     "name": "_RNvXs_NtCs6i3aZpHU5EL_10serde_core2deNtNvXs0_NvXNvNtCs3P5xKfryoo0_16alt_state_decode3dexsb_1__NtBM_10MainOrHip3NtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.6388753300008090954"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 46648384
+    }
+   ]
+  },
+  {
+   "va": "0x644bf98",
+   "size": 32,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x2b88800",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.fa2d1974cf1801f89946b9bcc799b12e.105.llvm.6388753300008090954",
+   "instruction": "0x2b88825",
+   "raw": "488d056c378c03",
+   "field": 40,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 46649520,
+     "kind": "function",
+     "name": "_RNvXs_NtCs6i3aZpHU5EL_10serde_core2deNtNvXs0_NvXNvNtCs3P5xKfryoo0_16alt_state_decode3dexsb_1__NtBM_10MainOrHip3NtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.6388753300008090954"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 46649520
+    }
+   ]
+  },
+  {
+   "va": "0x644d9f0",
+   "size": 40,
+   "build": "RE-001-i3928-core-logic-wave1",
+   "consumer": "0x2c68e80",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": "rust-std",
+   "section": ".data.rel.ro..Lanon.e8260982b69413d144fe130b8cf4732e.0",
+   "instruction": "0x2c6900d",
+   "raw": "488d0ddc497e03",
+   "field": 400,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 46665664,
+     "kind": "function",
+     "name": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$E"
+    },
+    {
+     "offset": 32,
+     "addend": 46644112,
+     "kind": "function",
+     "name": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$E"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 46665664
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 46644112
+    }
+   ]
+  },
+  {
+   "va": "0x644f9d8",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2d21c00",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.119.llvm.712822711311113927",
+   "instruction": "0x2d21c24",
+   "raw": "488d05addd7203",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 47489632,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s5_1__INtBH_19MedianStreamTrackerpENtB4_11Deserialize11deserialize9___VisitorNtBJ_2PxENtB4_8Expected3fmtBJ_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 47489632
+    }
+   ]
+  },
+  {
+   "va": "0x644fa78",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2d21b70",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.118.llvm.712822711311113927",
+   "instruction": "0x2d21b94",
+   "raw": "488d05ddde7203",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 47489632,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s5_1__INtBH_19MedianStreamTrackerpENtB4_11Deserialize11deserialize9___VisitorNtBJ_2PxENtB4_8Expected3fmtBJ_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 47489632
+    }
+   ]
+  },
+  {
+   "va": "0x6462570",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x2f815f0",
+   "component": "dex-registry",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.335",
+   "instruction": "0x2f81619",
+   "raw": "488d15500f4e03",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7942851,
+     "kind": "string",
+     "name": "struct Hip3Schema with 7 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7942851
+    }
+   ]
+  },
+  {
+   "va": "0x64626a0",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x2f85ea0",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.369",
+   "instruction": "0x2f85ec9",
+   "raw": "488d15d0c74d03",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7943646,
+     "kind": "string",
+     "name": "struct Staking with 6 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7943646
+    }
+   ]
+  },
+  {
+   "va": "0x64626c0",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x2f86b60",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.339",
+   "instruction": "0x2f86b77",
+   "raw": "488d1542bb4d03",
+   "field": 26,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7943724,
+     "kind": "string",
+     "name": "struct Hip3DeployerFee with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7943724
+    }
+   ]
+  },
+  {
+   "va": "0x6462700",
+   "size": 16,
+   "build": "RE-008-staking-epoch-bytes",
+   "consumer": "0x2f87300",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.7171b12ecb7f4ba7acab2f4ef5ae5786.21",
+   "instruction": "0x2f87326",
+   "raw": "488d15d3b34d03",
+   "field": 41,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7943884,
+     "kind": "string",
+     "name": "struct EpochState with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7943884
+    }
+   ]
+  },
+  {
+   "va": "0x6462720",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2f87e00",
+   "component": "evm",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.745",
+   "instruction": "0x2f87e56",
+   "raw": "488d15c3a84d03",
+   "field": 89,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7943992,
+     "kind": "string",
+     "name": "struct LtHashes with 3 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7943992
+    }
+   ]
+  },
+  {
+   "va": "0x64627d0",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x2f8c6b0",
+   "component": "dex-registry",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.343",
+   "instruction": "0x2f8c6d4",
+   "raw": "488d15f5604d03",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7944934,
+     "kind": "string",
+     "name": "struct Hip3DeployerFeeState with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7944934
+    }
+   ]
+  },
+  {
+   "va": "0x6462890",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2f8fb40",
+   "component": "evm",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.743",
+   "instruction": "0x2f8fb6f",
+   "raw": "488d151a2d4d03",
+   "field": 50,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7945682,
+     "kind": "string",
+     "name": "struct LtHash with 3 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7945682
+    }
+   ]
+  },
+  {
+   "va": "0x64628a0",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x314e930",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.1028",
+   "instruction": "0x3150748",
+   "raw": "488d1551213103",
+   "field": 7707,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7945729,
+     "kind": "string",
+     "name": "struct Aqav2TokenInfo with 8 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7945729
+    }
+   ]
+  },
+  {
+   "va": "0x6464360",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x31fe860",
+   "component": "action-wire",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.739",
+   "instruction": "0x31febf1",
+   "raw": "488d1568572603",
+   "field": 916,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7948471,
+     "kind": "string",
+     "name": "struct MultiSigVecData with 5 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7948471
+    }
+   ]
+  },
+  {
+   "va": "0x64645b0",
+   "size": 16,
+   "build": "RE-008-staking-vote-map-bytes",
+   "consumer": "0x2fc6fe0",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.9131383cf2b8dc21793ac5dcfe15ba81.12",
+   "instruction": "0x2fc7009",
+   "raw": "488d15a0d54903",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7950744,
+     "kind": "string",
+     "name": "struct L1VoteStakes with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7950744
+    }
+   ]
+  },
+  {
+   "va": "0x64645e0",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2fc83f0",
+   "component": "evm",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.1030",
+   "instruction": "0x2fc8419",
+   "raw": "488d15c0c14903",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7951049,
+     "kind": "string",
+     "name": "struct SendToEvmData with 5 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7951049
+    }
+   ]
+  },
+  {
+   "va": "0x6464840",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2feb3b0",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.654",
+   "instruction": "0x2feb3cd",
+   "raw": "488d156c944703",
+   "field": 32,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7954207,
+     "kind": "string",
+     "name": "struct ValidatorL1StreamTracker with 1 element"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7954207
+    }
+   ]
+  },
+  {
+   "va": "0x6464870",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x3252490",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.703",
+   "instruction": "0x3253305",
+   "raw": "488d1564152103",
+   "field": 3704,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7954348,
+     "kind": "string",
+     "name": "struct Template with 4 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7954348
+    }
+   ]
+  },
+  {
+   "va": "0x64648f0",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2fef050",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.650",
+   "instruction": "0x2fef083",
+   "raw": "488d1566584703",
+   "field": 54,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7954882,
+     "kind": "string",
+     "name": "struct OracleUpdates with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7954882
+    }
+   ]
+  },
+  {
+   "va": "0x6464910",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2fef600",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.707",
+   "instruction": "0x2fef61a",
+   "raw": "488d15ef524703",
+   "field": 29,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7954959,
+     "kind": "string",
+     "name": "struct TemplateTracker with 1 element"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7954959
+    }
+   ]
+  },
+  {
+   "va": "0x6464a30",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x3319ce0",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.656",
+   "instruction": "0x331b062",
+   "raw": "488d15c7991403",
+   "field": 4997,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7956009,
+     "kind": "string",
+     "name": "struct ReferenceOracleConfigs with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7956009
+    }
+   ]
+  },
+  {
+   "va": "0x6464d30",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2ffa6d0",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.705",
+   "instruction": "0x2ffa703",
+   "raw": "488d1526a64603",
+   "field": 54,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7959185,
+     "kind": "string",
+     "name": "struct SettledOutcomeHistory with 5 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7959185
+    }
+   ]
+  },
+  {
+   "va": "0x6464db0",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x3373a10",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.660",
+   "instruction": "0x337458d",
+   "raw": "488d151c080f03",
+   "field": 2944,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7959883,
+     "kind": "string",
+     "name": "struct MidToSpotOracleEmaTracker with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7959883
+    }
+   ]
+  },
+  {
+   "va": "0x6464e70",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x2fff280",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.349",
+   "instruction": "0x2fff29c",
+   "raw": "488d15cd5b4603",
+   "field": 31,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 7960688,
+     "kind": "string",
+     "name": "tuple variant ReferenceOracleKey::Perp with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 7960688
+    }
+   ]
+  },
+  {
+   "va": "0x6465e80",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x35fdda0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.119.llvm.712822711311113927",
+   "instruction": "0x35fddc4",
+   "raw": "488d05b580e602",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 57463440,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s5_1__INtBH_19MedianStreamTrackerpENtB4_11Deserialize11deserialize9___VisitorNtBJ_2PxENtB4_8Expected3fmtBJ_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 57463440
+    }
+   ]
+  },
+  {
+   "va": "0x6466060",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x35d1830",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.171.llvm.712822711311113927",
+   "instruction": "0x35d184c",
+   "raw": "488d050d48e902",
+   "field": 31,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 57463536,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXs0_NvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s0_1__NtBM_18ReferenceOracleKeyNtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 57463536
+    }
+   ]
+  },
+  {
+   "va": "0x64663a0",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x35fde20",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.118.llvm.712822711311113927",
+   "instruction": "0x35fde44",
+   "raw": "488d055585e602",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 57463440,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s5_1__INtBH_19MedianStreamTrackerpENtB4_11Deserialize11deserialize9___VisitorNtBJ_2PxENtB4_8Expected3fmtBJ_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 57463440
+    }
+   ]
+  },
+  {
+   "va": "0x64676c0",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x36c6080",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.236.llvm.11185020072452284258",
+   "instruction": "0x36c60a4",
+   "raw": "488d051516da02",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 57463408,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode3fams5_1__NtBG_7RawHashNtB4_11Deserialize11deserialize9___VisitorNtB4_8Expected3fmtBI_.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 57463408
+    }
+   ]
+  },
+  {
+   "va": "0x6479928",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x3d3cc00",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.222.llvm.11185020072452284258",
+   "instruction": "0x3d3cc20",
+   "raw": "488d0501cd7302",
+   "field": 35,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 64300864,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj14_ENtB4_8Expected3fmtBJ_.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 64300864
+    }
+   ]
+  },
+  {
+   "va": "0x6479948",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x3d3cd00",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.223.llvm.11185020072452284258",
+   "instruction": "0x3d3cd24",
+   "raw": "488d051dcc7302",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 64301040,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj20_ENtB4_8Expected3fmtBJ_"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 64301040
+    }
+   ]
+  },
+  {
+   "va": "0x6479968",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x3d3cc80",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.222.llvm.11185020072452284258",
+   "instruction": "0x3d3cca0",
+   "raw": "488d05c1cc7302",
+   "field": 35,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 64301152,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj14_ENtB4_8Expected3fmtBJ_.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 64301152
+    }
+   ]
+  },
+  {
+   "va": "0x64799a8",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x3d3cd80",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.223.llvm.11185020072452284258",
+   "instruction": "0x3d3cda4",
+   "raw": "488d05fdcb7302",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 64301232,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj20_ENtB4_8Expected3fmtBJ_"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 64301232
+    }
+   ]
+  },
+  {
+   "va": "0x6479a28",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x3d4e340",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.117.llvm.712822711311113927",
+   "instruction": "0x3d4e364",
+   "raw": "488d05bdb67202",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 64301008,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s1_1__INtBH_13OracleKindMappENtB4_11Deserialize11deserialize9___VisitorINtNtCslNYArtu3iFV_5alloc3vec3VecTNtNtBJ_4exch4PerpNtBJ_2PxEEENtB4_8Expected3fmtBJ_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 64301008
+    }
+   ]
+  },
+  {
+   "va": "0x647af80",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x3fbb690",
+   "component": "evm",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.187.llvm.11185020072452284258",
+   "instruction": "0x3fbb6cf",
+   "raw": "488d0daaf84b02",
+   "field": 66,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 66143984,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNtCsi1x91gmdm35_11serde_bytes9bytearray16ByteArrayVisitorKj800_ENtB4_8Expected3fmtCs5SzMmuNhxIc_16alt_state_decode.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 66143984
+    }
+   ]
+  },
+  {
+   "va": "0x64887e0",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x43dc510",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.171.llvm.712822711311113927",
+   "instruction": "0x43dc52c",
+   "raw": "488d05adc20a02",
+   "field": 31,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 72205872,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXs0_NvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s0_1__NtBM_18ReferenceOracleKeyNtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 72205872
+    }
+   ]
+  },
+  {
+   "va": "0x6489100",
+   "size": 32,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x43de6b0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.fa2d1974cf1801f89946b9bcc799b12e.105.llvm.6388753300008090954",
+   "instruction": "0x43de6d0",
+   "raw": "488d0529aa0a02",
+   "field": 35,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 72207408,
+     "kind": "function",
+     "name": "_RNvXs_NtCs6i3aZpHU5EL_10serde_core2deNtNvXs0_NvXNvNtCs3P5xKfryoo0_16alt_state_decode3dexsb_1__NtBM_10MainOrHip3NtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.6388753300008090954"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 72207408
+    }
+   ]
+  },
+  {
+   "va": "0x64894a0",
+   "size": 32,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x43df430",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.fa2d1974cf1801f89946b9bcc799b12e.105.llvm.6388753300008090954",
+   "instruction": "0x43df450",
+   "raw": "488d0549a00a02",
+   "field": 35,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 72205104,
+     "kind": "function",
+     "name": "_RNvXs_NtCs6i3aZpHU5EL_10serde_core2deNtNvXs0_NvXNvNtCs3P5xKfryoo0_16alt_state_decode3dexsb_1__NtBM_10MainOrHip3NtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.6388753300008090954"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 72205104
+    }
+   ]
+  },
+  {
+   "va": "0x648c098",
+   "size": 40,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 12",
+   "consumer": "0x44a8150",
+   "component": "vaults",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.bb51d0b2cba9f3c160a32627de771c28.133",
+   "instruction": "0x44a82a5",
+   "raw": "488d0dec3dfe01",
+   "field": 344,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 8194772,
+     "kind": "string",
+     "name": "VaultRelationship"
+    },
+    {
+     "offset": 16,
+     "addend": 8194789,
+     "kind": "string",
+     "name": "normal"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 8194772
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 8194789
+    }
+   ]
+  },
+  {
+   "va": "0x648c0c0",
+   "size": 40,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 12",
+   "consumer": "0x44a8150",
+   "component": "vaults",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.bb51d0b2cba9f3c160a32627de771c28.135",
+   "instruction": "0x44a81be",
+   "raw": "488d0dfb3efe01",
+   "field": 113,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 8194772,
+     "kind": "string",
+     "name": "VaultRelationship"
+    },
+    {
+     "offset": 16,
+     "addend": 8194795,
+     "kind": "string",
+     "name": "child"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 8194772
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 8194795
+    }
+   ]
+  },
+  {
+   "va": "0x648c0e8",
+   "size": 40,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 12",
+   "consumer": "0x44a8150",
+   "component": "vaults",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.bb51d0b2cba9f3c160a32627de771c28.136",
+   "instruction": "0x44a838f",
+   "raw": "488d0d523dfe01",
+   "field": 578,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 8194772,
+     "kind": "string",
+     "name": "VaultRelationship"
+    },
+    {
+     "offset": 16,
+     "addend": 8194800,
+     "kind": "string",
+     "name": "parent"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 8194772
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 8194800
+    }
+   ]
+  },
+  {
+   "va": "0x6493680",
+   "size": 40,
+   "build": "RE-008-node115-staking-identity-batch-15",
+   "consumer": "0x3c35a10",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": "rust-std",
+   "section": ".data.rel.ro.anon.0f127950bad5f5f9f37cded7691177b2.0.llvm.4516455248490494123",
+   "instruction": "0x3c35a91",
+   "raw": "488d0de8db8502",
+   "field": 132,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 74350128,
+     "kind": "function",
+     "name": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$17h9e3429be07bad630E.llvm.4516455248490494123"
+    },
+    {
+     "offset": 32,
+     "addend": 74302672,
+     "kind": "function",
+     "name": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17h69ca9a7391486f05E.llvm.4516455248490494123"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74350128
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 74302672
+    }
+   ]
+  },
+  {
+   "va": "0x6496c30",
+   "size": 48,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 4",
+   "consumer": "0x4779220",
+   "component": "foundation",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro.anon.d21cd768a7d11fedf358f45784ab0770.7.llvm.16941724287171506766",
+   "instruction": "0x4779226",
+   "raw": "488d3503dad101",
+   "field": 9,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 74945088,
+     "kind": "function",
+     "name": "_ZN4core3ptr222drop_in_place$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$$RF$mut$u20$alloc..vec..Vec$LT$u8$GT$$C$serde_json..ser..PrettyFormatter$GT$$GT$17hb4160d2ddffe50d2E.llvm.16941724287171506766"
+    },
+    {
+     "offset": 24,
+     "addend": 74941776,
+     "kind": "function",
+     "name": "_ZN171_$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$W$C$F$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17h14a17095c35aae4cE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 32,
+     "addend": 74944880,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write10write_char17h9b79a9d5b00cabdaE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 40,
+     "addend": 74945056,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write9write_fmt17h3bcfe7ff300e75b1E.llvm.16941724287171506766"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 74945088
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 74941776
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 74944880
+    },
+    {
+     "offset": 40,
+     "width": 8,
+     "kind": 8,
+     "addend": 74945056
+    }
+   ]
+  },
+  {
+   "va": "0x6497978",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x47d4480",
+   "component": "dex-registry",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.335",
+   "instruction": "0x47d44a9",
+   "raw": "488d15c834cc01",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9495931,
+     "kind": "string",
+     "name": "struct Hip3Schema with 7 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9495931
+    }
+   ]
+  },
+  {
+   "va": "0x6497a68",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x47d8ce0",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.369",
+   "instruction": "0x47d8d09",
+   "raw": "488d1558edcb01",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9496726,
+     "kind": "string",
+     "name": "struct Staking with 6 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9496726
+    }
+   ]
+  },
+  {
+   "va": "0x6497a88",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x47d99a0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.339",
+   "instruction": "0x47d99b7",
+   "raw": "488d15cae0cb01",
+   "field": 26,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9496804,
+     "kind": "string",
+     "name": "struct Hip3DeployerFee with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9496804
+    }
+   ]
+  },
+  {
+   "va": "0x6497ac8",
+   "size": 16,
+   "build": "RE-008-staking-epoch-bytes",
+   "consumer": "0x47da140",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.7171b12ecb7f4ba7acab2f4ef5ae5786.21",
+   "instruction": "0x47da166",
+   "raw": "488d155bd9cb01",
+   "field": 41,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9496964,
+     "kind": "string",
+     "name": "struct EpochState with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9496964
+    }
+   ]
+  },
+  {
+   "va": "0x6497b88",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x47df3f0",
+   "component": "dex-registry",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.343",
+   "instruction": "0x47df414",
+   "raw": "488d156d87cb01",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9497949,
+     "kind": "string",
+     "name": "struct Hip3DeployerFeeState with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9497949
+    }
+   ]
+  },
+  {
+   "va": "0x6497c48",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4a6d7c0",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.1028",
+   "instruction": "0x4a6f5d8",
+   "raw": "488d156986a201",
+   "field": 7707,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9498698,
+     "kind": "string",
+     "name": "struct Aqav2TokenInfo with 8 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9498698
+    }
+   ]
+  },
+  {
+   "va": "0x6499738",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4803f00",
+   "component": "node-runtime",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.737",
+   "instruction": "0x4803f29",
+   "raw": "488d150858c901",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9501091,
+     "kind": "string",
+     "name": "struct GossipConfigInner with 6 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9501091
+    }
+   ]
+  },
+  {
+   "va": "0x6499808",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4951b60",
+   "component": "consensus",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.764",
+   "instruction": "0x4953354",
+   "raw": "488d15ad64b401",
+   "field": 6135,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9502155,
+     "kind": "string",
+     "name": "struct ValidatorConfig with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9502155
+    }
+   ]
+  },
+  {
+   "va": "0x64999f8",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x492a500",
+   "component": "evm",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.1030",
+   "instruction": "0x492b8a9",
+   "raw": "488d1548e1b601",
+   "field": 5036,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9504249,
+     "kind": "string",
+     "name": "struct SendToEvmData with 5 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9504249
+    }
+   ]
+  },
+  {
+   "va": "0x6499a58",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x481ba30",
+   "component": "node-runtime",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.741",
+   "instruction": "0x481bb79",
+   "raw": "488d15d8dec701",
+   "field": 332,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9504528,
+     "kind": "string",
+     "name": "struct SignedIndexedUpload with 3 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9504528
+    }
+   ]
+  },
+  {
+   "va": "0x6499c68",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x48381b0",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.654",
+   "instruction": "0x48381cd",
+   "raw": "488d15941ac601",
+   "field": 32,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9507429,
+     "kind": "string",
+     "name": "struct ValidatorL1StreamTracker with 1 element"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9507429
+    }
+   ]
+  },
+  {
+   "va": "0x6499c98",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4ae5210",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.703",
+   "instruction": "0x4ae6085",
+   "raw": "488d150c3c9b01",
+   "field": 3704,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9507570,
+     "kind": "string",
+     "name": "struct Template with 4 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9507570
+    }
+   ]
+  },
+  {
+   "va": "0x6499cd8",
+   "size": 16,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x483a150",
+   "component": "dex-registry",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.a26a63e39452a912e902089867ae11da.378",
+   "instruction": "0x483a179",
+   "raw": "488d1558fbc501",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9507925,
+     "kind": "string",
+     "name": "struct variant MainOrHip3::Main with 4 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9507925
+    }
+   ]
+  },
+  {
+   "va": "0x6499cf8",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-drop",
+   "consumer": "0x4b727c0",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.6480189ec672caa5f178189fb245382e.856",
+   "instruction": "0x4b729bc",
+   "raw": "488d1535739201",
+   "field": 511,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9508019,
+     "kind": "string",
+     "name": "struct QuestionSpec with 5 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9508019
+    }
+   ]
+  },
+  {
+   "va": "0x6499d18",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x483c0a0",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.650",
+   "instruction": "0x483c0d3",
+   "raw": "488d153edcc501",
+   "field": 54,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9508137,
+     "kind": "string",
+     "name": "struct OracleUpdates with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9508137
+    }
+   ]
+  },
+  {
+   "va": "0x6499d38",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x483c7d0",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.707",
+   "instruction": "0x483c7ea",
+   "raw": "488d1547d5c501",
+   "field": 29,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9508214,
+     "kind": "string",
+     "name": "struct TemplateTracker with 1 element"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9508214
+    }
+   ]
+  },
+  {
+   "va": "0x6499e58",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4841d00",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.656",
+   "instruction": "0x4841d29",
+   "raw": "488d152881c501",
+   "field": 44,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9509261,
+     "kind": "string",
+     "name": "struct ReferenceOracleConfigs with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9509261
+    }
+   ]
+  },
+  {
+   "va": "0x649a158",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-drop",
+   "consumer": "0x4ac7170",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.6480189ec672caa5f178189fb245382e.858",
+   "instruction": "0x4ac7c44",
+   "raw": "488d150d259d01",
+   "field": 2775,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9512428,
+     "kind": "string",
+     "name": "struct SettledQuestionSpec with 4 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9512428
+    }
+   ]
+  },
+  {
+   "va": "0x649a168",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4847690",
+   "component": "exchange",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.705",
+   "instruction": "0x48476c3",
+   "raw": "488d159e2ac501",
+   "field": 54,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9512473,
+     "kind": "string",
+     "name": "struct SettledOutcomeHistory with 5 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9512473
+    }
+   ]
+  },
+  {
+   "va": "0x649a1f8",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-drop",
+   "consumer": "0x4b561b0",
+   "component": "foundation",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.6480189ec672caa5f178189fb245382e.660",
+   "instruction": "0x4b56d6e",
+   "raw": "488d1583349401",
+   "field": 3009,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9513259,
+     "kind": "string",
+     "name": "struct MidToSpotOracleEmaTracker with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9513259
+    }
+   ]
+  },
+  {
+   "va": "0x649a2b8",
+   "size": 16,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x484c6a0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro..Lanon.dcc369f8b46b0ff610488065802251b6.349",
+   "instruction": "0x484c6bc",
+   "raw": "488d15f5dbc401",
+   "field": 31,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9514064,
+     "kind": "string",
+     "name": "tuple variant ReferenceOracleKey::Perp with 2 elements"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9514064
+    }
+   ]
+  },
+  {
+   "va": "0x649b658",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x47f68f0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.351f6a945d4516f88ee271e49c2a1298.187.llvm.256213469803032508",
+   "instruction": "0x47f696c",
+   "raw": "488d05e54cca01",
+   "field": 127,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 81380400,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode8trackerssf_1__NtBG_9TokenNameNtB4_11Deserialize11deserialize9___VisitorNtB4_8Expected3fmtBI_.llvm.256213469803032508"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 81380400
+    }
+   ]
+  },
+  {
+   "va": "0x649b678",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4814520",
+   "component": "assets",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro.anon.351f6a945d4516f88ee271e49c2a1298.186.llvm.256213469803032508",
+   "instruction": "0x48145fb",
+   "raw": "488d057670c801",
+   "field": 222,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 81381344,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode8trackersse_1__NtBG_8PerpCoinNtB4_11Deserialize11deserialize9___VisitorNtB4_8Expected3fmtBI_.llvm.256213469803032508"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 81381344
+    }
+   ]
+  },
+  {
+   "va": "0x649c480",
+   "size": 40,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 12",
+   "consumer": "0x4d800c0",
+   "component": "vaults",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.bb51d0b2cba9f3c160a32627de771c28.133",
+   "instruction": "0x4d80215",
+   "raw": "488d0d64c27101",
+   "field": 344,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9527592,
+     "kind": "string",
+     "name": "VaultRelationship"
+    },
+    {
+     "offset": 16,
+     "addend": 9527609,
+     "kind": "string",
+     "name": "normal"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9527592
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 9527609
+    }
+   ]
+  },
+  {
+   "va": "0x649c4a8",
+   "size": 40,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 12",
+   "consumer": "0x4d800c0",
+   "component": "vaults",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.bb51d0b2cba9f3c160a32627de771c28.135",
+   "instruction": "0x4d8012e",
+   "raw": "488d0d73c37101",
+   "field": 113,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9527592,
+     "kind": "string",
+     "name": "VaultRelationship"
+    },
+    {
+     "offset": 16,
+     "addend": 9527615,
+     "kind": "string",
+     "name": "child"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9527592
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 9527615
+    }
+   ]
+  },
+  {
+   "va": "0x649c4d0",
+   "size": 40,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 12",
+   "consumer": "0x4d800c0",
+   "component": "vaults",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro..Lanon.bb51d0b2cba9f3c160a32627de771c28.136",
+   "instruction": "0x4d802ff",
+   "raw": "488d0dcac17101",
+   "field": 578,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9527592,
+     "kind": "string",
+     "name": "VaultRelationship"
+    },
+    {
+     "offset": 16,
+     "addend": 9527620,
+     "kind": "string",
+     "name": "parent"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9527592
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 9527620
+    }
+   ]
+  },
+  {
+   "va": "0x649d020",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4e20250",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.222.llvm.11185020072452284258",
+   "instruction": "0x4e20270",
+   "raw": "488d05a9cd6701",
+   "field": 35,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 82024432,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj14_ENtB4_8Expected3fmtBJ_.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 82024432
+    }
+   ]
+  },
+  {
+   "va": "0x649d060",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4e20150",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.223.llvm.11185020072452284258",
+   "instruction": "0x4e20174",
+   "raw": "488d05e5ce6701",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 82024144,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj20_ENtB4_8Expected3fmtBJ_"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 82024144
+    }
+   ]
+  },
+  {
+   "va": "0x649d0a0",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4e1ffd0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.222.llvm.11185020072452284258",
+   "instruction": "0x4e1fff0",
+   "raw": "488d05a9d06701",
+   "field": 35,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 82024288,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj14_ENtB4_8Expected3fmtBJ_.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 82024288
+    }
+   ]
+  },
+  {
+   "va": "0x649d0e0",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4e20350",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.223.llvm.11185020072452284258",
+   "instruction": "0x4e20374",
+   "raw": "488d0565cd6701",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 82023936,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXs_NtCs5SzMmuNhxIc_16alt_state_decode8spot_evmINtBH_15AlloyFixedBytesKpENtB4_11Deserialize11deserialize12FixedVisitorKj20_ENtB4_8Expected3fmtBJ_"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 82023936
+    }
+   ]
+  },
+  {
+   "va": "0x649d200",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4e1d4a0",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.225.llvm.11185020072452284258",
+   "instruction": "0x4e1d4c5",
+   "raw": "488d0534fd6701",
+   "field": 40,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 82023904,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXNtNtCs3P0prvaEn7d_10serde_json5value2deNtBG_5ValueNtB4_11Deserialize11deserialize12ValueVisitorNtB4_8Expected3fmtCs5SzMmuNhxIc_16alt_state_decode.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 82023904
+    }
+   ]
+  },
+  {
+   "va": "0x649ff88",
+   "size": 48,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 4",
+   "consumer": "0x50ed220",
+   "component": "foundation",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro.anon.d21cd768a7d11fedf358f45784ab0770.7.llvm.16941724287171506766",
+   "instruction": "0x50ed226",
+   "raw": "488d355b2d3b01",
+   "field": 9,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 84868768,
+     "kind": "function",
+     "name": "_ZN4core3ptr222drop_in_place$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$$RF$mut$u20$alloc..vec..Vec$LT$u8$GT$$C$serde_json..ser..PrettyFormatter$GT$$GT$17hb4160d2ddffe50d2E.llvm.16941724287171506766"
+    },
+    {
+     "offset": 24,
+     "addend": 84631488,
+     "kind": "function",
+     "name": "_ZN171_$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$W$C$F$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17h14a17095c35aae4cE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 32,
+     "addend": 84857072,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write10write_char17h9b79a9d5b00cabdaE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 40,
+     "addend": 84857376,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write9write_fmt17h3bcfe7ff300e75b1E.llvm.16941724287171506766"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 84868768
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 84631488
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 84857072
+    },
+    {
+     "offset": 40,
+     "width": 8,
+     "kind": 8,
+     "addend": 84857376
+    }
+   ]
+  },
+  {
+   "va": "0x649ffd0",
+   "size": 48,
+   "build": "RE-002-i3929-p12-trading-state-rematch codegen-units 4",
+   "consumer": "0x50ed1c0",
+   "component": "foundation",
+   "consumer_dependency": "rust-alloc",
+   "dependency": "rust-alloc",
+   "section": ".data.rel.ro.anon.d21cd768a7d11fedf358f45784ab0770.7.llvm.16941724287171506766",
+   "instruction": "0x50ed1c6",
+   "raw": "488d35032e3b01",
+   "field": 9,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 84868768,
+     "kind": "function",
+     "name": "_ZN4core3ptr222drop_in_place$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$$RF$mut$u20$alloc..vec..Vec$LT$u8$GT$$C$serde_json..ser..PrettyFormatter$GT$$GT$17hb4160d2ddffe50d2E.llvm.16941724287171506766"
+    },
+    {
+     "offset": 24,
+     "addend": 84631488,
+     "kind": "function",
+     "name": "_ZN171_$LT$$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$..collect_str..Adapter$LT$W$C$F$GT$$u20$as$u20$core..fmt..Write$GT$9write_str17h14a17095c35aae4cE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 32,
+     "addend": 84857072,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write10write_char17h9b79a9d5b00cabdaE.llvm.16941724287171506766"
+    },
+    {
+     "offset": 40,
+     "addend": 84857280,
+     "kind": "function",
+     "name": "_ZN4core3fmt5Write9write_fmt17h3bcfe7ff300e75b1E.llvm.16941724287171506766"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 84868768
+    },
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 84631488
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 84857072
+    },
+    {
+     "offset": 40,
+     "width": 8,
+     "kind": 8,
+     "addend": 84857280
+    }
+   ]
+  },
+  {
+   "va": "0x64a0060",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4ff2a00",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.191.llvm.11185020072452284258",
+   "instruction": "0x4ff2a20",
+   "raw": "488d0539d64a01",
+   "field": 35,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 84775840,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode8spot_evms0_1__INtBH_24LogUnflattenDeserializerpENtB4_11Deserialize11deserialize9___VisitorNtBH_7LogDataENtB4_8Expected3fmtBJ_.llvm.11185020072452284258"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 84775840
+    }
+   ]
+  },
+  {
+   "va": "0x64a04a0",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x4ff3e10",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.171.llvm.712822711311113927",
+   "instruction": "0x4ff3e31",
+   "raw": "488d0568c64a01",
+   "field": 36,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 84774288,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXs0_NvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s0_1__NtBM_18ReferenceOracleKeyNtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 84774288
+    }
+   ]
+  },
+  {
+   "va": "0x64a5ea0",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x5361c30",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.117.llvm.712822711311113927",
+   "instruction": "0x5361c54",
+   "raw": "488d0545421401",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 87908112,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s1_1__INtBH_13OracleKindMappENtB4_11Deserialize11deserialize9___VisitorINtNtCslNYArtu3iFV_5alloc3vec3VecTNtNtBJ_4exch4PerpNtBJ_2PxEEENtB4_8Expected3fmtBJ_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 87908112
+    }
+   ]
+  },
+  {
+   "va": "0x64a7f68",
+   "size": 40,
+   "build": "RE-001-i3928-core-logic-wave1",
+   "consumer": "0x4d907c0",
+   "component": "staking",
+   "consumer_dependency": null,
+   "dependency": "rust-std",
+   "section": ".data.rel.ro..Lanon.df5b120db7f2c7934d6897028d5a8c46.0",
+   "instruction": "0x4d90980",
+   "raw": "488d0de1757101",
+   "field": 451,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 87915776,
+     "kind": "function",
+     "name": "_ZN4core3ops8function6FnOnce40call_once$u7b$$u7b$vtable.shim$u7d$$u7d$E"
+    },
+    {
+     "offset": 32,
+     "addend": 87903056,
+     "kind": "function",
+     "name": "_ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$E"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 87915776
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 87903056
+    }
+   ]
+  },
+  {
+   "va": "0x64a8c58",
+   "size": 32,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x5454870",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.fa2d1974cf1801f89946b9bcc799b12e.105.llvm.6388753300008090954",
+   "instruction": "0x5454895",
+   "raw": "488d05bc430501",
+   "field": 40,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 90271152,
+     "kind": "function",
+     "name": "_RNvXs_NtCs6i3aZpHU5EL_10serde_core2deNtNvXs0_NvXNvNtCs3P5xKfryoo0_16alt_state_decode3dexsb_1__NtBM_10MainOrHip3NtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.6388753300008090954"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 90271152
+    }
+   ]
+  },
+  {
+   "va": "0x64a8d38",
+   "size": 32,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x5454c10",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.fa2d1974cf1801f89946b9bcc799b12e.105.llvm.6388753300008090954",
+   "instruction": "0x5454c35",
+   "raw": "488d05fc400501",
+   "field": 40,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 90269872,
+     "kind": "function",
+     "name": "_RNvXs_NtCs6i3aZpHU5EL_10serde_core2deNtNvXs0_NvXNvNtCs3P5xKfryoo0_16alt_state_decode3dexsb_1__NtBM_10MainOrHip3NtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.6388753300008090954"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 90269872
+    }
+   ]
+  },
+  {
+   "va": "0x64b70d8",
+   "size": 32,
+   "build": "RE-001-node115-staking-epoch-default",
+   "consumer": "0x59ef810",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.fa2d1974cf1801f89946b9bcc799b12e.105.llvm.6388753300008090954",
+   "instruction": "0x59ef830",
+   "raw": "488d05a178ac00",
+   "field": 35,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 94565360,
+     "kind": "function",
+     "name": "_RNvXs_NtCs6i3aZpHU5EL_10serde_core2deNtNvXs0_NvXNvNtCs3P5xKfryoo0_16alt_state_decode3dexsb_1__NtBM_10MainOrHip3NtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.6388753300008090954"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 94565360
+    }
+   ]
+  },
+  {
+   "va": "0x64b7158",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x5a03f10",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.118.llvm.712822711311113927",
+   "instruction": "0x5a03f34",
+   "raw": "488d051d32ab00",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 94564912,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s5_1__INtBH_19MedianStreamTrackerpENtB4_11Deserialize11deserialize9___VisitorNtBJ_2PxENtB4_8Expected3fmtBJ_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 94564912
+    }
+   ]
+  },
+  {
+   "va": "0x64b7298",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x5a03e90",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.119.llvm.712822711311113927",
+   "instruction": "0x5a03eb4",
+   "raw": "488d05dd33ab00",
+   "field": 39,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 94564912,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deINtNvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s5_1__INtBH_19MedianStreamTrackerpENtB4_11Deserialize11deserialize9___VisitorNtBJ_2PxENtB4_8Expected3fmtBJ_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 94564912
+    }
+   ]
+  },
+  {
+   "va": "0x64bb8e8",
+   "size": 32,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x5abd340",
+   "component": "foundation",
+   "consumer_dependency": "vendored-crates",
+   "dependency": "vendored-crates",
+   "section": ".data.rel.ro.anon.3e8d955dc65a47cadd82d92e2ff1d040.171.llvm.712822711311113927",
+   "instruction": "0x5abd361",
+   "raw": "488d0580e59f00",
+   "field": 36,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 24,
+     "addend": 95459504,
+     "kind": "function",
+     "name": "_RNvXs_NtCsbgh5bJiLG78_10serde_core2deNtNvXs0_NvXNvNtCs5SzMmuNhxIc_16alt_state_decode11oracle_hip3s0_1__NtBM_18ReferenceOracleKeyNtB4_11Deserialize11deserializeNtBH_9___VisitorNtB4_7Visitor10visit_enum9___VisitorNtB4_8Expected3fmtBO_.llvm.712822711311113927"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 8,
+     "kind": 8,
+     "addend": 95459504
+    }
+   ]
+  },
+  {
+   "va": "0x64bc630",
+   "size": 80,
+   "build": "RE-008-staking-cstaking-bytes",
+   "consumer": "0x5ae3e10",
+   "component": "evm",
+   "consumer_dependency": null,
+   "dependency": null,
+   "section": ".data.rel.ro.anon.a6c293b9838360c1f93ba6d827847e4c.113.llvm.11185020072452284258",
+   "instruction": "0x5ae3f41",
+   "raw": "488d0de8869d00",
+   "field": 308,
+   "symbol_offset": 0,
+   "addend": -4,
+   "slots": [
+    {
+     "offset": 0,
+     "addend": 9692036,
+     "kind": "string",
+     "name": "Legacy"
+    },
+    {
+     "offset": 16,
+     "addend": 9692045,
+     "kind": "string",
+     "name": "Eip2930"
+    },
+    {
+     "offset": 32,
+     "addend": 9692052,
+     "kind": "string",
+     "name": "Eip1559"
+    },
+    {
+     "offset": 48,
+     "addend": 9692059,
+     "kind": "string",
+     "name": "Eip4844"
+    },
+    {
+     "offset": 64,
+     "addend": 9692066,
+     "kind": "string",
+     "name": "Eip7702"
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 0,
+     "width": 8,
+     "kind": 8,
+     "addend": 9692036
+    },
+    {
+     "offset": 16,
+     "width": 8,
+     "kind": 8,
+     "addend": 9692045
+    },
+    {
+     "offset": 32,
+     "width": 8,
+     "kind": 8,
+     "addend": 9692052
+    },
+    {
+     "offset": 48,
+     "width": 8,
+     "kind": 8,
+     "addend": 9692059
+    },
+    {
+     "offset": 64,
+     "width": 8,
+     "kind": 8,
+     "addend": 9692066
+    }
+   ]
+  }
+ ]
+}

@@ -35,7 +35,10 @@ impl Exchange {
             DexMetadata::Main { .. } => None,
             DexMetadata::Hip3 { .. } => Some(match &slot.clearinghouse.fee_scales {
                 None => (5., 0),
-                Some(rows) => rows.get(&asset).copied().unwrap_or((1., 1)),
+                Some(rows) => {
+                    let scale = rows.get(&asset).copied().unwrap_or_default();
+                    (scale.value, scale.mode)
+                }
             }),
         })
     }

@@ -409,8 +409,9 @@ impl StoredEvmBlock {
             base_fee_per_gas: Some(self.base_fee_per_gas),
             gas_used: self.gas_used,
             gas_limit: self.gas_limit,
-            blob_gas_used: None,
-            excess_blob_gas: None,
+            // Every sealed header has both, with the value zero (0x29a8d15..0x29a9288).
+            blob_gas_used: Some(0),
+            excess_blob_gas: Some(0),
         }
     }
 
@@ -432,8 +433,8 @@ impl StoredEvmBlock {
             gas_limit: self.gas_limit,
             gas_used: self.gas_used,
             base_fee_per_gas: self.base_fee_per_gas,
-            blob_gas_used: None,
-            excess_blob_gas: None,
+            blob_gas_used: Some(0),
+            excess_blob_gas: Some(0),
             tx_hashes: self.transactions.iter().map(|tx| tx.hash).collect(),
             system_transactions: self
                 .system_transactions
@@ -667,6 +668,12 @@ impl EvmBlockStore {
             .rev()
             .find(|block| block.is_big_block == is_big_block)
             .map(StoredEvmBlock::parent_gas)
+    }
+
+    pub(crate) fn encode_single_block(b: &StoredEvmBlock) -> Vec<u8> {
+        let mut store = Self::new();
+        let _ = store.insert_block(b.clone());
+        store.encode()
     }
 
     pub(crate) fn encode(&self) -> Vec<u8> {

@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "windows": [
+  {
+   "id": "node115-p18-oid-to-key-4669a80",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 73833088,
+   "end": 73834795,
+   "label": "<serde_json::ser::Compound<&mut Vec<u8>, PrettyFormatter> as SerializeMap>::serialize_entry::<str, u64-pair map> (order book field oid_to_key, 0x4669a80) [stand-in type arguments]",
+   "target_body_sha256": "feb78f3177b1f088574c4be2f80e8e4de4063dc585bf0d1f3dccbaa98c5c14e4",
+   "source": {
+    "path": "research/work-items/RE-002-i11389-p18-oid-to-key/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 1707,
+    "body_sha256": "7b7848557726de544ed33a3a749f2b30170bd3ef920ca186cf412568f050ebdb"
+   },
+   "source_kind": "Independent Rust 1.95.0 probe",
+   "boundary_basis": "Complete #115 FDE, equal unwind program and exception table, every relocation field bound",
+   "evidence": "research/work-items/RE-002-i11389-p18-oid-to-key/records.json",
+   "relocations": {
+    "path": "research/work-items/RE-002-i11389-p18-oid-to-key/records.json",
+    "pointer": [
+     "models",
+     0,
+     "fields"
+    ]
+   },
+   "dependency": "vendored-crates"
+  }
+ ]
+}

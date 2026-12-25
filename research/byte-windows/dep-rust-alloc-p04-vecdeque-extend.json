@@ -1,61 +1,89 @@
 {
- "schema_version": 1,
- "windows": [
-  {
-   "id": "node115-p04-vecdeque-extend-248b4b0",
-   "component": "foundation",
-   "target": "node115",
-   "start": 38319280,
-   "end": 38319855,
-   "label": "alloc (rustc-1.95.0-sysroot; the element type is a layout-equivalent 192-byte representative holding an Option<Bytes>) <VecDeque<T> as SpecExtend<T, vec::IntoIter<T>>>::spec_extend, called from 0x29a6c8d (0x248b4b0)",
-   "source_kind": "rustc 1.95.0 ThinLTO build over a packet stand-in element type (codegen-units 8)",
-   "target_body_sha256": "a043f4cf07238f9702c838e77ff4fd7025e8aafa606eba66c62242093ad542d1",
-   "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
-   "evidence": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.json",
-   "source": {
-    "path": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 575,
-    "body_sha256": "a50a5e50a3671e5aa293f8eebfeb0cd97ed4cb4bc17296a69d350e778b19f753"
-   },
-   "dependency": "rust-alloc",
-   "relocations": {
-    "path": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.json",
-    "pointer": [
-     "records",
-     0,
-     "relocations"
-    ]
-   }
-  },
-  {
-   "id": "node115-p04-vecdeque-extend-57c3090",
-   "component": "foundation",
-   "target": "node115",
-   "start": 92024976,
-   "end": 92025551,
-   "label": "alloc (rustc-1.95.0-sysroot; the element type is a layout-equivalent 192-byte representative holding an Option<Bytes>) <VecDeque<T> as SpecExtend<T, vec::IntoIter<T>>>::spec_extend, called from 0x560200d, 0x560609d (0x57c3090)",
-   "source_kind": "rustc 1.95.0 ThinLTO build over a packet stand-in element type (codegen-units 8)",
-   "target_body_sha256": "eca5e3e7177038b5dfcc162d3e4ad60d4a18ee8257593987900842f967f7add5",
-   "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
-   "evidence": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.json",
-   "source": {
-    "path": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/bodies.bin",
-    "encoding": "binary",
-    "offset": 0,
-    "length": 575,
-    "body_sha256": "a50a5e50a3671e5aa293f8eebfeb0cd97ed4cb4bc17296a69d350e778b19f753"
-   },
-   "dependency": "rust-alloc",
-   "relocations": {
-    "path": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.json",
-    "pointer": [
-     "records",
-     1,
-     "relocations"
-    ]
-   }
-  }
- ]
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-p04-vecdeque-extend-248b4b0",
+      "component": "foundation",
+      "target": "node115",
+      "start": 38319280,
+      "end": 38319855,
+      "label": "alloc (rustc-1.95.0-sysroot; the element type is a layout-equivalent 192-byte representative holding an Option<Bytes>) <VecDeque<T> as SpecExtend<T, vec::IntoIter<T>>>::spec_extend, called from 0x29a6c8d (0x248b4b0)",
+      "source_kind": "rustc 1.95.0 ThinLTO build over a packet stand-in element type (codegen-units 8)",
+      "target_body_sha256": "a043f4cf07238f9702c838e77ff4fd7025e8aafa606eba66c62242093ad542d1",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+      "evidence": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.json",
+      "source": {
+        "path": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 575,
+        "body_sha256": "a50a5e50a3671e5aa293f8eebfeb0cd97ed4cb4bc17296a69d350e778b19f753"
+      },
+      "dependency": "rust-alloc",
+      "relocations": {
+        "path": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-p04-vecdeque-extend-57c3090",
+      "component": "foundation",
+      "target": "node115",
+      "start": 92024976,
+      "end": 92025551,
+      "label": "alloc (rustc-1.95.0-sysroot; the element type is a layout-equivalent 192-byte representative holding an Option<Bytes>) <VecDeque<T> as SpecExtend<T, vec::IntoIter<T>>>::spec_extend, called from 0x560200d, 0x560609d (0x57c3090)",
+      "source_kind": "rustc 1.95.0 ThinLTO build over a packet stand-in element type (codegen-units 8)",
+      "target_body_sha256": "eca5e3e7177038b5dfcc162d3e4ad60d4a18ee8257593987900842f967f7add5",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/placed.bin",
+        "encoding": "binary",
+        "offset": 2334408,
+        "length": 575,
+        "body_sha256": "0fcc18cdcfc6ee56d12bfeb37889d1488550786356f8e62319b4117b81cbb2ca"
+      },
+      "dependency": "rust-alloc",
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave5/comparison.json",
+        "pointer": [
+          "records",
+          6210,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-p04-vecdeque-extend-57c3090",
+        "component": "foundation",
+        "target": "node115",
+        "start": 92024976,
+        "end": 92025551,
+        "label": "alloc (rustc-1.95.0-sysroot; the element type is a layout-equivalent 192-byte representative holding an Option<Bytes>) <VecDeque<T> as SpecExtend<T, vec::IntoIter<T>>>::spec_extend, called from 0x560200d, 0x560609d (0x57c3090)",
+        "source_kind": "rustc 1.95.0 ThinLTO build over a packet stand-in element type (codegen-units 8)",
+        "target_body_sha256": "eca5e3e7177038b5dfcc162d3e4ad60d4a18ee8257593987900842f967f7add5",
+        "boundary_basis": "Complete node #115 .eh_frame .text FDE with the extent of one rustc 1.95.0 object function",
+        "evidence": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.json",
+        "source": {
+          "path": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/bodies.bin",
+          "encoding": "binary",
+          "offset": 0,
+          "length": 575,
+          "body_sha256": "a50a5e50a3671e5aa293f8eebfeb0cd97ed4cb4bc17296a69d350e778b19f753"
+        },
+        "dependency": "rust-alloc",
+        "relocations": {
+          "path": "research/work-items/RE-002-p04-vecdeque-extend-intoiter/census.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
 }

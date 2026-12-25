@@ -380,3 +380,61 @@ $ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/verify
   "drop_P_callees_breaks_P": true
  }
 }
+
+$ git rev-parse --short=10 HEAD~1   (2026-12-24 rerun base: origin/main, below the local relro commit)
+89b2ef0d75
+$ (cd research/work-items/RE-008-i3928-staking-function-inventory-115 && python3 inventory.py --write) | tail (total)
+ "total_function_windows": {
+  "functions": 709,
+  "bytes": 1106714,
+  "compared": 691,
+  "raw_equal": 252,
+  "normalized_only": 439,
+  "compared_bytes": 960647
+ }
+}
+$ diff of inventory.tsv rows against the previous commit (start_va size set rule note)
+added 9
+0x275d1c0	561	A	registered	node115-fp-ser3-abci-275d1c0
+0x3691250	561	A	registered	node115-fp-ser3-abci-3691250
+0x36cab90	1564	A	registered	node115-i3928-staking-snapshot-step-36cab90
+0x46a0530	972	A	registered	node115-p18-staking-link-46a0530
+0x46a0900	614	A	registered	node115-p18-staking-link-46a0900
+0x518c690	561	A	registered	node115-fp-ser3-abci-518c690
+0x5364340	614	A	registered	node115-p18-staking-link-5364340
+0x53645b0	972	A	registered	node115-p18-staking-link-53645b0
+0x5b06d30	390	A	registered	node115-node115-json-state-records-5b06d30
+removed 1
+0x50830b0	358	library	only-staking-callers;call	serde_json
+set changed: 0x3c36ba0 M -> A
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/owner_review.py
+11 keep caller graph closes at staking own-type roots
+8 keep copy rule: registered under the owner of its own callers
+56 keep derive-generated serde impl/visitor of a first-party type
+6 keep drop glue of a first-party type
+2 keep every caller is a registered staking window
+46 keep first-party function rebuild per label
+5 open owners table names another component by type or claim
+$ grep -v keep owner-review.tsv | cut -f1,2,3,4,5
+start_va	size	owners_owner	owners_rule	registry_component
+0x274cc00	573	component:consensus	registered-claim	staking
+0x275d1c0	561	component:abci	registered-claim	staking
+0x3691250	561	component:abci	registered-claim	staking
+0x4050b60	6117	component:action-wire	type-unsettled	staking
+0x518c690	561	component:abci	registered-claim	staking
+$ python3 research/work-items/RE-008-i3928-staking-function-inventory-115/verify.py
+{
+ "rows": 713,
+ "counted": {
+  "functions": 709,
+  "bytes": 1106714
+ },
+ "failures": [],
+ "failure_count": 0,
+ "negative_controls": {
+  "drop_one_B_seed_breaks_C": true,
+  "shift_C_start_rejected": true,
+  "wrong_T_twin_rejected": "not applicable: no T rows",
+  "drop_P_callees_breaks_P": true
+ }
+}

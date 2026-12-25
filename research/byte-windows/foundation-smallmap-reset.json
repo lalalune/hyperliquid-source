@@ -1,1 +1,89 @@
-{"schema_version":1,"windows":[{"id":"node115-smallmap-reset-2db0a10","target":"node115","component":"foundation","dependency":"rust-alloc","label":"small map reset model, original type unknown (second)","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":47909392,"end":47909490,"target_body_sha256":"2b75928df264327af175beb6a2be682008d27f76a6d07f24c6cf90571d9cc6ac","evidence":"research/work-items/RE-001-i3906-smallmap-reset/records.json","boundary_basis":"Complete FDE and compiler function, checked callee and destinations","source":{"path":"research/work-items/RE-001-i3906-smallmap-reset/bodies.bin","encoding":"binary","offset":0,"length":98,"body_sha256":"be9c6191d6f71e68ad6bf7858f60cc17ab1713b72642264edfdf49a78a2ca696"},"relocations":{"path":"research/work-items/RE-001-i3906-smallmap-reset/records.json","pointer":["records",0,"relocations"]}},{"id":"node115-smallmap-reset-4dc08e0","target":"node115","component":"foundation","dependency":"rust-alloc","label":"small map reset model, original type unknown (second)","source_kind":"rustc 1.95.0 ThinLTO unplaced compiler section","start":81529056,"end":81529154,"target_body_sha256":"c45a83c4ec60d1f77a7d352fe83a83b3b6a82101226be93bde210f2490f2269f","evidence":"research/work-items/RE-001-i3906-smallmap-reset/records.json","boundary_basis":"Complete FDE and compiler function, checked callee and destinations","source":{"path":"research/work-items/RE-001-i3906-smallmap-reset/bodies.bin","encoding":"binary","offset":98,"length":98,"body_sha256":"be9c6191d6f71e68ad6bf7858f60cc17ab1713b72642264edfdf49a78a2ca696"},"relocations":{"path":"research/work-items/RE-001-i3906-smallmap-reset/records.json","pointer":["records",1,"relocations"]}}]}
+{
+  "schema_version": 1,
+  "windows": [
+    {
+      "id": "node115-smallmap-reset-2db0a10",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "small map reset model, original type unknown (second)",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 47909392,
+      "end": 47909490,
+      "target_body_sha256": "2b75928df264327af175beb6a2be682008d27f76a6d07f24c6cf90571d9cc6ac",
+      "evidence": "research/work-items/RE-001-i3906-smallmap-reset/records.json",
+      "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-smallmap-reset/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 98,
+        "body_sha256": "be9c6191d6f71e68ad6bf7858f60cc17ab1713b72642264edfdf49a78a2ca696"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-smallmap-reset/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-smallmap-reset-4dc08e0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "label": "small map reset model, original type unknown (second)",
+      "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+      "start": 81529056,
+      "end": 81529154,
+      "target_body_sha256": "c45a83c4ec60d1f77a7d352fe83a83b3b6a82101226be93bde210f2490f2269f",
+      "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+      "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+      "source": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/placed.bin",
+        "encoding": "binary",
+        "offset": 1224946,
+        "length": 98,
+        "body_sha256": "6ec6c903616ac2feb67775185a6731153025e3ed6770ac7eaaa63c53b094fe47"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-001-i3906-foundation-relocations-wave4/comparison.json",
+        "pointer": [
+          "records",
+          1982,
+          "relocations"
+        ]
+      },
+      "prior_candidate": {
+        "id": "node115-smallmap-reset-4dc08e0",
+        "target": "node115",
+        "component": "foundation",
+        "dependency": "rust-alloc",
+        "label": "small map reset model, original type unknown (second)",
+        "source_kind": "rustc 1.95.0 ThinLTO unplaced compiler section",
+        "start": 81529056,
+        "end": 81529154,
+        "target_body_sha256": "c45a83c4ec60d1f77a7d352fe83a83b3b6a82101226be93bde210f2490f2269f",
+        "evidence": "research/work-items/RE-001-i3906-smallmap-reset/records.json",
+        "boundary_basis": "Complete FDE and compiler function, checked callee and destinations",
+        "source": {
+          "path": "research/work-items/RE-001-i3906-smallmap-reset/bodies.bin",
+          "encoding": "binary",
+          "offset": 98,
+          "length": 98,
+          "body_sha256": "be9c6191d6f71e68ad6bf7858f60cc17ab1713b72642264edfdf49a78a2ca696"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-001-i3906-smallmap-reset/records.json",
+          "pointer": [
+            "records",
+            1,
+            "relocations"
+          ]
+        }
+      }
+    }
+  ]
+}

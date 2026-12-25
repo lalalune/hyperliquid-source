@@ -385,13 +385,12 @@ class FragmentedRangeTombstoneIterator:
         self.seq_idx = 0
 
     def seek_to_last(self):
-        frags = self.frag_list.fragments
-        if len(frags) == 0:
-            self._set_end(len(self.frag_list.seqnums))
-            return
         # 0x5f2ee78..0x5f2ee8a: movdqu 0x18(%rax),%xmm0; movlpd 0x8(%rax),%xmm0;
         # paddq [-0x30, -0x08],%xmm0 sets (frag_end - 1, seq_end - 1).
-        self.frag = len(frags) - 1
+        # The 34-byte body has no branch: on an empty list the position
+        # is one entry before the array (index -1), not the list end, so
+        # Valid() (0x5f2e903: +0x88 != frag_end) reports true.
+        self.frag = len(self.frag_list.fragments) - 1
         self.seq_idx = len(self.frag_list.seqnums) - 1
 
     def seek_to_covering_tombstone(self, key):
@@ -497,8 +496,12 @@ class FragmentedRangeTombstoneIterator:
         self.scan_forward_to_visible_tombstone()
 
     def top_prev(self):
+        # 0x5f32740: `cmp (%rdi),%rax; je` tests only frag == frag_begin.
+        # There is no frag_end check, so the end position steps back to
+        # the last fragment (0x5f32751: lea -0x30(%rax),%r9); on an empty
+        # list the end is frag_begin and takes the je.
         if self.frag is None:
-            return
+            self.frag = len(self.frag_list.fragments)
         if self.frag == 0:
             # 0x5f327e8..0x5f32800: movdqu 0x18(%rdi),%xmm0;
             # movlpd 0x8(%rdi),%xmm0 -> (frag_end, seq_end) stored to
@@ -567,12 +570,15 @@ class FragmentedRangeTombstoneIterator:
 
     def next_and_get_result(self):
         """NextAndGetResult: Next, then Valid, then key() into the
-        result (key Slice at +0x0/+0x8, a u16 0 at +0x10)."""
+        result (key Slice at +0x0/+0x8, a u16 0 at +0x10). When Valid
+        is false the je at 0x5df7d01 skips all three stores, so the
+        result is left unwritten (None here)."""
         self.next()
         valid = self.valid()
-        result = {"key": None, "extra_u16": 0, "valid": valid}
+        result = {"key": None, "extra_u16": None, "valid": valid}
         if valid:
             result["key"] = self.key()
+            result["extra_u16"] = 0
         return result
 
     def max_covering_tombstone_seqnum(self, key):

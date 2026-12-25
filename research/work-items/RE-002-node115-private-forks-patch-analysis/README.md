@@ -27,9 +27,15 @@
 - **Verified `[profile.release]` flags**:
   - `opt-level = 3`
   - `overflow-checks = true` (proven by 50,151 `overflow_panic::*` call/jmp sites across 17,453 FDEs in `RE-002-node115-private-forks-provenance`, and validated by 92 first-party byte-census matches under `rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes`)
-  - `codegen-units = 16` (inferred for four first-party crates in the RE-002 build plan; not checked for the forks)
+  - `codegen-units` not set, so rustc's default of 16 with small units joined (inferred in the RE-002 build plan from four first-party crates and eight dependencies; not checked for the forks). An explicit `codegen-units = 16` is not equivalent
   - `lto = false` as originally recorded; **corrected to `lto = "thin"`** by [RE-002-i11391-lto-mode-pair](../RE-002-i11391-lto-mode-pair/README.md): only the LTO mode changed, thin reproduces 229/250 harness FDEs, `false` 7, off 2, fat 0
-  - `panic = "unwind"`
+  - `panic = "unwind"` (pair-verified by [RE-002-i11391-profile-flag-pairs](../RE-002-i11391-profile-flag-pairs/README.md))
+  - `debug-assertions = false` (pair-verified by [RE-002-i11391-profile-flag-pairs](../RE-002-i11391-profile-flag-pairs/README.md))
+  - `debug` not `2` (`0`, `line-tables-only`, and `1` indistinguishable in stripped binary; [RE-002-i11391-dependency-unit-order](../RE-002-i11391-dependency-unit-order/README.md))
+  - `strip = "symbols"` by linker ([RE-002-i11391-link-layout](../RE-002-i11391-link-layout/README.md), [RE-002-i11391-hl-node-link-layout](../RE-002-i11391-hl-node-link-layout/README.md))
+  - `force-frame-pointers = false` ([RE-002-node115-frame-pointer-control](../RE-002-node115-frame-pointer-control/README.md)), `target-cpu = x86-64` baseline ([RE-002-i11391-cpu-feature-census](../RE-002-i11391-cpu-feature-census/README.md)), `code-model = small`, default loop/SLP vectorization ([RE-002-i11391-extended-codegen-pairs](../RE-002-i11391-extended-codegen-pairs/README.md)), default LLVM inliner/optimizer options ([RE-002-i11391-llvm-knob-pairs](../RE-002-i11391-llvm-knob-pairs/README.md)), and default LLD ICF (`--icf=none`; `--icf=all` and `addrsig+--icf=safe` excluded, [RE-002-node115-i11391-b](../RE-002-node115-i11391-b/README.md) & [RE-002-i11391-icf-safe-and-align-provenance](../RE-002-i11391-icf-safe-and-align-provenance/README.md))
+  - Native C/C++ flags: Ubuntu 24.04 GCC 13.3.0 `cc-rs` release defaults (`-O3 -fPIC -fomit-frame-pointer -fcf-protection=full -fstack-protector-strong -D_FORTIFY_SOURCE=3`, C++ `-fexceptions -frtti -DNDEBUG=1`; [RE-002-i11391-native-cc-flag-pairs](../RE-002-i11391-native-cc-flag-pairs/README.md))
+  - Scope note: each inferred flag holds for the crates compiled by its controlled harness; per-package overrides on untested crates and `symbol-mangling-version` (`legacy` vs `v0`) remain unresolved/indistinguishable from stripped bytes.
 - **Offline source workspace & container delivery**:
   - `src/hl-node/Cargo.toml` + `src/hl-node/Cargo.lock` (offline, zero external deps, `[profile.release] overflow-checks = true`)
   - `src/hl-node/Dockerfile` (pinned Linux/amd64 `rust:1.95.0-bookworm` -> `ubuntu:24.04` unprivileged `hluser`)

@@ -1,0 +1,50 @@
+OK 0x15444d0 1211 B, 1079 non-relocation bytes equal, 1084 raw-equal, 33 relocations
+    offset=80 destination=0x64df508 got=memcpy registered=None
+    offset=126 destination=0x15ebba0 unchecked_data=True
+    offset=143 destination=0x64e0f30 got=0x1778c60 registered=node115-fp-w4-1778c60
+    offset=160 destination=0x15433a0 unchecked_data=True
+    offset=182 destination=0x43566f equal_data_bytes=24
+    offset=198 destination=0x64df6e8 got=0x141e3a0 registered=node115-thinlto-141e3a0
+    offset=218 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=275 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=334 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=397 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=417 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=444 destination=0x64df508 got=memcpy registered=None
+    offset=453 destination=0x64df480 got=0x6355830 registered=node115-native-w3-tls-0315
+    offset=543 destination=0x456a60 equal_data_bytes=16
+    offset=551 destination=0x454290 equal_data_bytes=16
+    offset=675 destination=0x456360 equal_data_bytes=16
+    offset=683 destination=0x453360 equal_data_bytes=16
+    offset=908 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=939 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=981 destination=0x64e01f8 got=0x5bb59d0 registered=node115-timed-acquire-5bb59d0
+    offset=1009 destination=0x465b3f equal_data_bytes=61
+    offset=1016 destination=0x63fc1e8 unchecked_data=True
+    offset=1027 destination=0x64df730 got=0x1680e60 registered=node115-std-1680e60
+    offset=1040 destination=0x64e0f38 got=0x5bb5650 registered=node115-thinlto-5bb5650
+    offset=1066 destination=0x64df498 got=0x141e264 registered=node115-std-141e264
+    offset=1079 destination=0x154f890 registered=node115-w20-unattributed-a-154f890
+    offset=1087 destination=0x63f0a50 registered=None
+    offset=1109 destination=0x154f890 registered=node115-w20-unattributed-a-154f890
+    offset=1139 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1165 destination=0x64df4a0 got=0x635de30 registered=node115-native-w3-tls-0320
+    offset=1188 destination=0x63f0a50 registered=None
+    offset=1199 destination=0x64e0f38 got=0x5bb5650 registered=node115-thinlto-5bb5650
+    offset=1207 destination=0x64df4c0 got=0x1680cab registered=node115-std-1680cab
+CHECK OK: {"windows": 1, "bytes": 1211, "relocations": 33}
+NEGATIVE 0x15444d0 bit 0 at +0x0 rejected: FAIL: 0x15444d0: non-relocation differences at [0]
+NEGATIVE 0x15444d0 bit 3 at +0xd rejected: FAIL: 0x15444d0: non-relocation differences at [13]
+NEGATIVE 0x15444d0 bit 1 at +0x20 rejected: FAIL: 0x15444d0: non-relocation differences at [32]
+NEGATIVE 0x15444d0 bit 5 at +0x48 rejected: FAIL: 0x15444d0: non-relocation differences at [72]
+NEGATIVE 0x15444d0 bit 7 at +0x70 rejected: FAIL: 0x15444d0: non-relocation differences at [112]
+NEGATIVE 0x15444d0 bit 2 at +0x93 rejected: FAIL: 0x15444d0: non-relocation differences at [147]
+NEGATIVE 0x15444d0 bit 4 at +0xc0 rejected: FAIL: 0x15444d0: non-relocation differences at [192]
+NEGATIVE 0x15444d0 bit 6 at +0xf0 rejected: FAIL: 0x15444d0: non-relocation differences at [240]
+NEGATIVE relocation shifted by one byte rejected: FAIL: 0x15444d0: non-relocation differences at [80]
+SELF-TEST OK: 8 bit controls, 4 E8/E9 destinations at FDE starts
+NEGATIVE source control (lock slow paths not cold) 0x15444d0 rejected: FAIL: 0x15444d0: compiled 1204 B, FDE 1211 B
+NEGATIVE source control (mutex value before the lock byte) 0x15444d0 rejected: FAIL: 0x15444d0: compiled 1227 B, FDE 1211 B
+NEGATIVE source control (Option<String> drop glue not address-taken in the unit) 0x15444d0 rejected: FAIL: 0x15444d0: compiled 1240 B, FDE 1211 B
+NEGATIVE source control (assertion after the role tag) 0x15444d0 rejected: FAIL: 0x15444d0: compiled 1191 B, FDE 1211 B
+REBUILD OK: two identical builds, 0 registry crates

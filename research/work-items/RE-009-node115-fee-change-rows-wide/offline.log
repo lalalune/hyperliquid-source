@@ -1,0 +1,21 @@
+$ python3 research/work-items/RE-009-node115-fee-change-rows-wide/verify.py --rebuild --write --self-test
+two offline builds with empty CARGO_HOME are identical
+0x5b3cdf0..0x5b3d386 1361/1430 raw, 1346/1346 outside 21 relocations
+rejected: one code bit
+rejected: one bit of the bucket stride
+rejected: one bit of the change size
+rejected: one relocated bit
+rejected: one exception table bit
+rejected: library Location line
+rejected: one panic text bit
+rejected: wrong allocator symbol
+rejected: two cleanups exchanged
+rejected: unknown callee
+rejected: short body
+rejected: shifted start
+rejected: body at another helper
+rejected: first copy of the helper
+ok
+
+$ python3 <scratch>/mc.py 5b3cdf0 1430 5b359e0 1430  (scratch masked mnemonic compare: instructions A, B, equal)
+314 314 314

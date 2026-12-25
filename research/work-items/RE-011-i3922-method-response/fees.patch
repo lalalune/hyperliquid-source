@@ -1,0 +1,16 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -7 +7 @@
+-pub struct State { pub balance: U256, pub code: Bytes, pub block: Block, pub receipts: Vec<TransactionReceipt>, pub transactions: Vec<Transaction>, pub logs: Vec<Log>, pub fees: FeeHistory }
++pub struct State { pub balance: U256, pub code: Bytes, pub block: Block, pub receipts: Vec<TransactionReceipt>, pub transactions: Vec<Transaction>, pub logs: Vec<Log> }
+@@ -23 +23 @@
+-    m.register_async_method("eth_feeHistory", |p, s, _| async move { let h: U64 = p.one()?; RpcResult::Ok({ let mut f = s.fees.clone(); f.oldest_block = h.to(); f }) }).unwrap();
++    m.register_async_method("eth_feeHistory", |p, s, _| async move { let h: U64 = p.one()?; RpcResult::Ok({ let mut f = FeeHistory::default(); f.oldest_block = h.to(); f }) }).unwrap();
+@@ -47 +47 @@
+-        m.register_async_method("evm_feeHistory", |p, s, _| async move { let h: U64 = p.one()?; RpcResult::Ok({ let mut f = s.fees.clone(); f.oldest_block = h.to(); f }) }).unwrap();
++        m.register_async_method("evm_feeHistory", |p, s, _| async move { let h: U64 = p.one()?; RpcResult::Ok({ let mut f = FeeHistory::default(); f.oldest_block = h.to(); f }) }).unwrap();
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -5 +5 @@
+-    let m = rpc::module(rpc::State { balance: Default::default(), code: Default::default(), block: Default::default(), receipts: vec![], transactions: vec![], logs: vec![], fees: Default::default() });
++    let m = rpc::module(rpc::State { balance: Default::default(), code: Default::default(), block: Default::default(), receipts: vec![], transactions: vec![], logs: vec![] });

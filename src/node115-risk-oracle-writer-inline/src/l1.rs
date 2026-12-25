@@ -42,6 +42,13 @@ impl<'a, K, V> ExactSizeIterator for L1MapIter<'a, K, V> {
 }
 
 impl<K, V> L1Map<K, V> {
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Self::Large(m) => m.is_empty(),
+            Self::Small(d) => d.is_empty(),
+        }
+    }
+
     #[inline]
     pub fn iter(&self) -> L1MapIter<'_, K, V> {
         let inner = match self {

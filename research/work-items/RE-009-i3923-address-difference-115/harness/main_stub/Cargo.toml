@@ -1,0 +1,12 @@
+[package]
+name = "main_stub"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+copy = []
+
+[dependencies]
+base_stub = { path = "../base_stub" }
+tikv-jemallocator = "=0.6.0"
+l1 = { path = "../l1" }

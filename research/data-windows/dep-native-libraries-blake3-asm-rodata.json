@@ -1,0 +1,90 @@
+{
+ "schema_version": 1,
+ "windows": [],
+ "data_windows": [
+  {
+   "id": "node115-blake3-asm-rodata-b9dd00",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": "blake3 1.7.0 blake3_sse2_x86-64_unix.S .rodata (208 B, 13 referenced addresses)",
+   "section": ".rodata",
+   "address": 12180736,
+   "size": 208,
+   "target_body_sha256": "ecd5f9ae62d674032e9f81daf6bf686895b26a905fc13f28bd24b196782b0313",
+   "source": {
+    "path": "research/work-items/RE-002-node115-blake3-asm-rodata/pool.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 208,
+    "body_sha256": "ecd5f9ae62d674032e9f81daf6bf686895b26a905fc13f28bd24b196782b0313"
+   },
+   "source_kind": "GNU as assembly of blake3-1.7.0 c/blake3_sse2_x86-64_unix.S: its single .rodata section (no relocations)",
+   "boundary_basis": "Whole .rodata input section of one assembly unit; the bytes occur exactly once in #115 .rodata at a 64-aligned address; bytes compared",
+   "evidence": "research/work-items/RE-002-node115-blake3-asm-rodata/records.json"
+  },
+  {
+   "id": "node115-blake3-asm-rodata-b9de00",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": "blake3 1.7.0 blake3_sse41_x86-64_unix.S .rodata (176 B, 11 referenced addresses)",
+   "section": ".rodata",
+   "address": 12180992,
+   "size": 176,
+   "target_body_sha256": "f5fa9c7bcb9c92c46d8e6bd73f58a7a95124dcc2d0177c920a14d72a992fb2ff",
+   "source": {
+    "path": "research/work-items/RE-002-node115-blake3-asm-rodata/pool.bin",
+    "encoding": "binary",
+    "offset": 208,
+    "length": 176,
+    "body_sha256": "f5fa9c7bcb9c92c46d8e6bd73f58a7a95124dcc2d0177c920a14d72a992fb2ff"
+   },
+   "source_kind": "GNU as assembly of blake3-1.7.0 c/blake3_sse41_x86-64_unix.S: its single .rodata section (no relocations)",
+   "boundary_basis": "Whole .rodata input section of one assembly unit; the bytes occur exactly once in #115 .rodata at a 64-aligned address; bytes compared",
+   "evidence": "research/work-items/RE-002-node115-blake3-asm-rodata/records.json"
+  },
+  {
+   "id": "node115-blake3-asm-rodata-b9dec0",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": "blake3 1.7.0 blake3_avx2_x86-64_unix.S .rodata (304 B, 11 referenced addresses)",
+   "section": ".rodata",
+   "address": 12181184,
+   "size": 304,
+   "target_body_sha256": "9638080b36d3d1c9b151cc0c62e06ebe5826210735f0fb5e2491e857e7dc5eaa",
+   "source": {
+    "path": "research/work-items/RE-002-node115-blake3-asm-rodata/pool.bin",
+    "encoding": "binary",
+    "offset": 384,
+    "length": 304,
+    "body_sha256": "9638080b36d3d1c9b151cc0c62e06ebe5826210735f0fb5e2491e857e7dc5eaa"
+   },
+   "source_kind": "GNU as assembly of blake3-1.7.0 c/blake3_avx2_x86-64_unix.S: its single .rodata section (no relocations)",
+   "boundary_basis": "Whole .rodata input section of one assembly unit; the bytes occur exactly once in #115 .rodata at a 64-aligned address; bytes compared",
+   "evidence": "research/work-items/RE-002-node115-blake3-asm-rodata/records.json"
+  },
+  {
+   "id": "node115-blake3-asm-rodata-b9e000",
+   "target": "node115",
+   "component": "foundation",
+   "dependency": "native-libraries",
+   "label": "blake3 1.7.0 blake3_avx512_x86-64_unix.S .rodata (272 B, 11 referenced addresses)",
+   "section": ".rodata",
+   "address": 12181504,
+   "size": 272,
+   "target_body_sha256": "da6a6ec1115bef2ef771ed977948bac2f5c2b62af725a626a27beb629208f1cb",
+   "source": {
+    "path": "research/work-items/RE-002-node115-blake3-asm-rodata/pool.bin",
+    "encoding": "binary",
+    "offset": 688,
+    "length": 272,
+    "body_sha256": "da6a6ec1115bef2ef771ed977948bac2f5c2b62af725a626a27beb629208f1cb"
+   },
+   "source_kind": "GNU as assembly of blake3-1.7.0 c/blake3_avx512_x86-64_unix.S: its single .rodata section (no relocations)",
+   "boundary_basis": "Whole .rodata input section of one assembly unit; the bytes occur exactly once in #115 .rodata at a 64-aligned address; bytes compared",
+   "evidence": "research/work-items/RE-002-node115-blake3-asm-rodata/records.json"
+  }
+ ]
+}

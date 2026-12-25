@@ -25,16 +25,16 @@ places it is possible, not that one was done.
 
 | Scope | Objects | Bytes | Equal to a build | Open | Open, every user compared | Open, some user uncompared |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| exclusive | 1,817 | 83,808 | 38,105 | 45,703 | 17,200 | 28,503 |
-| shared | 552 | 12,133 | 5,095 | 7,038 | 1,195 | 5,843 |
+| exclusive | 1,816 | 83,724 | 38,105 | 45,619 | 18,042 | 27,577 |
+| shared | 553 | 12,115 | 5,095 | 7,020 | 1,409 | 5,611 |
 
-Open exclusive bytes by kind (largest first): text, referenced 12,990; panic location 10,584; jump table 10,076; binary data, referenced 5,958; Rust vtable 3,504; string slices 1,264; constant loaded by code 1,040. Against the 857 inventory open jump tables were 6,368 B: the 12 functions added to the inventory carry their own tables.
+Open exclusive bytes by kind (largest first): text, referenced 13,061; panic location 10,560; jump table 9,896; binary data, referenced 6,047; Rust vtable 3,504; string slices 1,264; constant loaded by code 1,024. Against the 857 inventory open jump tables were 6,368 B: the 12 functions added to the inventory carry their own tables.
 
-Open exclusive text objects: 382 (6,340 B) occur verbatim in `src/`; 207 (6,717 B) do not. This refresh follows the 890-function inventory (17 fewer exclusive objects, 310 B, than the 891 refresh: data used by windows that moved to other components became shared or left).
+Open exclusive text objects: 385 (6,402 B) occur verbatim in `src/`; 207 (6,726 B) do not. This refresh follows the 866-function inventory (one exclusive object and 84 B fewer than the 890 refresh).
 
 ## Observations, inferences, unknowns
 
-- Observation: jump tables (47,284 B exclusive, 37,208 B equal) and panic locations (10,584 B exclusive, none equal)
+- Observation: jump tables (47,104 B exclusive, 37,208 B equal) and panic locations (10,560 B exclusive, none equal)
   are the largest open kinds besides text.
 - Inference: a jump table whose user is a raw-equal window is fixed by that window's layout and the compiled table
   relocations; RE-012-node115-node-runtime-jump-tables does this for the RE-008 decoders and, in

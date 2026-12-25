@@ -1,0 +1,24 @@
+$ python3 -B research/work-items/RE-012-i3927-visor-state-thread/verify.py
+2 launches, 4 other writers, loop 0x5648400 0x5942870 0x50de010 0x4e3fe00 seconds 5
+5 of 5 byte patches refused
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml   (visor tests)
+test stream_msg::visor::read::tests::saturated_count_only_resets_after_the_bucket_advances ... ok
+test reconnect_requeries_from_last_publication ... ok
+test publication::the_expanded_publication_matches_the_received_or_disposed_message ... ok
+test exhaustion_and_both_denials_skip_publication ... ok
+test rolling_snapshot_precedes_independent_hourly_publication ... ok
+test failed_post_write_step_removes_staging_temp_file ... ok
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml   (visor_state_file, freeze_height, live_stream_processes)
+test the_supervisor_gets_the_state_and_a_failed_write_ends_the_node ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.43s
+test a_decided_vote_does_what_the_three_dispatchers_do ... ok
+test validators_schedule_the_last_height ... ok
+test a_file_that_cannot_be_written_ends_the_process ... ok
+test a_requested_block_that_cannot_be_applied_ends_the_process ... ok
+test a_process_stops_at_the_height_that_the_validators_chose ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.02s
+test a_node_that_does_not_listen_opens_no_stream ... ok
+test a_split_stream_brings_transactions_first_and_is_passed_on ... ok
+test two_nodes_follow_each_other ... ok
+test a_failed_peer_is_dialed_again_and_then_another_one ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.56s

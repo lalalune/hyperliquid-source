@@ -1,0 +1,56 @@
+$ python3 -B research/work-items/RE-007-risk-mark-115/join/replay.py --write
+RE-007 #3916 RE-007-risk-mark-115 bridge and join, Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 7f21f18d2f99514a8d8d5c84635931ecb883bada rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 Capstone 5.0.6 pyelftools 0.32
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_NET_OFFLINE=true RAYON_NUM_THREADS=1 RUSTFLAGS= -Csave-temps -Csymbol-mangling-version=v0 --remap-path-prefix=$ROOT=/src
+Baseline 565/808 and 1218/1618, no aligned credit
+$ cargo +1.95.0 rustc --release --offline --locked -- -Ccodegen-units=3 in $TMP/probe 0x2951bf0
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+Build 1 0x2951bf0 SHA-256 7a2c4978dc369729789efee9922dfd5ca4352cc4f25fd99c464112e5bbe34062
+$ cargo +1.95.0 rustc --release --offline --locked -- -Ccodegen-units=5 in $TMP/probe 0x29f9d30
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+Build 1 0x29f9d30 SHA-256 9913e48d717a0ad8bf97790592413e952f98b1494b3de345f1d22466a1d6ad65
+$ cargo +1.95.0 rustc --release --offline --locked -- -Ccodegen-units=3 in $TMP/probe 0x2951bf0
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+Build 2 0x2951bf0 SHA-256 7a2c4978dc369729789efee9922dfd5ca4352cc4f25fd99c464112e5bbe34062
+$ cargo +1.95.0 rustc --release --offline --locked -- -Ccodegen-units=5 in $TMP/probe 0x29f9d30
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+Build 2 0x29f9d30 SHA-256 9913e48d717a0ad8bf97790592413e952f98b1494b3de345f1d22466a1d6ad65
+$ cargo +1.95.0 test --release --offline --locked -- --test-threads=1 in $TMP/probe 0x2951bf0
+warning: creating a shared reference to mutable static
+warning: creating a mutable reference to mutable static
+warning: `rayon-core` (lib) generated 2 warnings
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+running 5 tests
+test tests::dispatch_from_fresh_thread_and_current_worker ... ok
+test tests::full_id_membership_local_lookup_and_payload_bits ... ok
+test tests::left_and_right_unwind_await_sibling_before_resuming ... ok
+test tests::ordered_split_reduction_and_growth ... ok
+test tests::reject_bad_rows_after_skip_in_book_then_oracle_order ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+PASS 0x29f9d30..0x29fa058 192 instructions 754/808 raw, 753/753 outside 13 checked fields, LSDA 0 bytes
+PASS controls {'target_referents': 13, 'instructions': 4, 'extent_mask_start': 3, 'tls': 1, 'lsda': 0}
+PASS 0x2951bf0..0x2952242 360 instructions 1479/1618 raw, 1470/1470 outside 37 checked fields, LSDA 129 bytes
+PASS controls {'target_referents': 37, 'instructions': 4, 'extent_mask_start': 3, 'tls': 1, 'lsda': 2}
+PASS two clean builds, both complete FDEs, 50 operands, 14 GOT slots and 19 join LSDA rows

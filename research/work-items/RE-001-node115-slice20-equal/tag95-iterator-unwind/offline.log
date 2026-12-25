@@ -1,0 +1,219 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+0e48831a8059b650feb3bb3c361f43b3bb91a964bbc6af4a6d8b6ec856d04050  src/node115-slice20-equal/tag95_native.rs
+dd5199d4d95a2ce52ab4a5431e5cee02e002ce8c06cf1759df26318b9110d94e  research/work-items/RE-001-node115-slice20-equal/tag95-iterator-unwind/../tag95-order-cursors/order.rs
+a3caf2d6a92090ddb21a294cc580dea154b9275f3f0f7f4c7211caf9a76e518c  probe.rs
+cdb8866f3be156ca36842aff4f9075544212422f0102f0e451c10c7a890047ce  a.o
+cdb8866f3be156ca36842aff4f9075544212422f0102f0e451c10c7a890047ce  b.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+0000000000000020 R_X86_64_PC32     .text._ZN5probe5equal17h57921b86121dd615E
+0000000000000044 R_X86_64_PC32     .text._ZN5probe7compare17h5ddec45e70a002feE
+000000000000006b R_X86_64_PC32     DW.ref.rust_eh_personality
+0000000000000080 R_X86_64_PC32     .text._ZN5probe4same17hc47afb2ceda7d9ffE
+0000000000000089 R_X86_64_PC32     .gcc_except_table._ZN5probe4same17hc47afb2ceda7d9ffE
+00000000000000d0 R_X86_64_PC32     .text._ZN5probe5order17h5087c157de4886e7E
+00000000000000d9 R_X86_64_PC32     .gcc_except_table._ZN5probe5order17h5087c157de4886e7E
+4same 0x4e07b61 e88ae40400
+cie 0x103d604 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 fde 0x1305b1c 4c0000001c852c00cc04b503a306000004c78e07ff410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f03860203a7050e38410e30420e28420e20420e18420e10410e08410e50
+cie 0x58 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 fde 0x78 4c0000002400000000000000530600000400000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f0386020357050e38410e30420e28420e20420e18420e10410e08410e50
+lsda 0x37e9f4 .text._ZN5probe4same17hc47afb2ceda7d9ffE
+0000000004e55ff0 rsp+8    u     u     u     u     u     u     c-8
+0000000004e55ff1 rsp+16   u     u     u     u     u     u     c-8
+0000000004e55ff3 rsp+24   u     u     u     u     u     u     c-8
+0000000004e55ff5 rsp+32   u     u     u     u     u     u     c-8
+0000000004e55ff7 rsp+40   u     u     u     u     u     u     c-8
+0000000004e55ff9 rsp+48   u     u     u     u     u     u     c-8
+0000000004e55ffa rsp+56   u     u     u     u     u     u     c-8
+0000000004e55ffe rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e565a5 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e565a6 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e565a8 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e565aa rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e565ac rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e565ae rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e565af rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e565b0 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8
+000000000000000a rsp+56   u     u     u     u     u     u     c-8
+000000000000000e rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000000000565 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000000000566 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000000000568 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+000000000000056a rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+000000000000056c rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+000000000000056e rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+000000000000056f rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000000000570 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+frame PC deltas [0, 0, 0, 0, 0, 0, 0, 0, 80, 80, 80, 80, 80, 80, 80, 80]
+0x4e565a1 4883c418 add rsp, 0x18
+0x4e565a5 5b pop rbx
+0x4e565a6 415c pop r12
+0x4e565a8 415d pop r13
+0x4e565aa 415e pop r14
+0x4e565ac 415f pop r15
+0x4e565ae 5d pop rbp
+0x4e565af c3 ret
+0x4e565b0 b001 mov al, 1
+0x4e565b2 ebed jmp 0x4e565a1
+0x4e565b4 4885c9 test rcx, rcx
+0x4e565b7 742e je 0x4e565e7
+0x4e565b9 4889c8 mov rax, rcx
+0x4e565bc 4883e007 and rax, 7
+0x4e565c0 742f je 0x4e565f1
+0x4e565c2 31d2 xor edx, edx
+0x4e565c4 4c89df mov rdi, r11
+0x4e565c7 660f1f840000000000 nop word ptr [rax + rax]
+0x4e565d0 488bbf40010000 mov rdi, qword ptr [rdi + 0x140]
+0x561 4883c418 add rsp, 0x18
+0x565 5b pop rbx
+0x566 415c pop r12
+0x568 415d pop r13
+0x56a 415e pop r14
+0x56c 415f pop r15
+0x56e 5d pop rbp
+0x56f c3 ret
+0x570 b001 mov al, 1
+0x572 ebed jmp 0x561
+0x574 4885c9 test rcx, rcx
+0x577 742e je 0x5a7
+0x579 4889c8 mov rax, rcx
+0x57c 4883e007 and rax, 7
+0x580 742f je 0x5b1
+0x582 31f6 xor esi, esi
+0x584 4c89da mov rdx, r11
+0x587 660f1f840000000000 nop word ptr [rax + rax]
+0x590 488b9240010000 mov rdx, qword ptr [rdx + 0x140]
+call 0x4e5665a ff15d0916801 qword ptr [rip + 0x16891d0] ['rsp+80', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x4e56669 ff15c1916801 qword ptr [rip + 0x16891c1] ['rsp+80', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x4e56678 ff15b2916801 qword ptr [rip + 0x16891b2] ['rsp+80', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x4e56685 ff15a5916801 qword ptr [rip + 0x16891a5] ['rsp+80', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+body 1699 22bbb159f83751638fdffe756ad0c9d73332c5ea6106f2024f88fee08bc4db2f 554157415641554154534883ec18 488d3dbed06401ff15d0916801eb29488d3dafd06401ff15c1916801eb1a488d3df0b96401ff15b2916801488d3d93d06401ff15a59168010f0b0f0b0f0b0f0b lsda ffff0117e30c0da10d00f20c0d9f0d00ff0c0f00008e0d0d9d0d00
+range 0x4e56653 0x4e56660 landing 0x4e56691
+range 0x4e56662 0x4e5666f landing 0x4e5668f
+range 0x4e5666f 0x4e5667e landing None
+range 0x4e5667e 0x4e5668b landing 0x4e5668d
+call 0x61a ff1500000000 qword ptr [rip] ['rsp+80', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x629 ff1500000000 qword ptr [rip] ['rsp+80', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x638 ff1500000000 qword ptr [rip] ['rsp+80', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x645 ff1500000000 qword ptr [rip] ['rsp+80', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+body 1619 8fe307527be67911968e236fed6e4b1ed20aaad2ddb3cddd0a08e5e66082960c 554157415641554154534883ec18 488d3d00000000ff1500000000eb29488d3d00000000ff1500000000eb1a488d3d00000000ff1500000000488d3d00000000ff15000000000f0b0f0b0f0b0f0b lsda ffff0117930c0dd10c00a20c0dcf0c00af0c0f0000be0c0dcd0c00
+range 0x613 0x620 landing 0x651
+range 0x622 0x62f landing 0x64f
+range 0x62f 0x63e landing None
+range 0x63e 0x64b landing 0x64d
+raw equal 16 of 27 end-relative ([(-64, 13, -2, 0), (-49, 13, -4, 0), (-36, 15, None, 0), (-21, 13, -6, 0)], 4)
+16 decoded field changes detected
+5order 0x4e02e2d e86e970500
+cie 0x103d604 1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000 fde 0x1305fd0 50000000d0892c00c865b503f406000004b78b07ff410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020301060e38410e30420e28420e20420e18420e10410e08410e80010000
+cie 0x58 1c00000000000000017a504c5200017810079b000000001b1b0c070890010000 fde 0xc8 540000007400000000000000a30600000400000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860203af050e38410e30420e28420e20420e18420e10410e08410e8001000000000000
+lsda 0x37eb98 .text._ZN5probe5order17h5087c157de4886e7E
+0000000004e5c5a0 rsp+8    u     u     u     u     u     u     c-8
+0000000004e5c5a1 rsp+16   u     u     u     u     u     u     c-8
+0000000004e5c5a3 rsp+24   u     u     u     u     u     u     c-8
+0000000004e5c5a5 rsp+32   u     u     u     u     u     u     c-8
+0000000004e5c5a7 rsp+40   u     u     u     u     u     u     c-8
+0000000004e5c5a9 rsp+48   u     u     u     u     u     u     c-8
+0000000004e5c5aa rsp+56   u     u     u     u     u     u     c-8
+0000000004e5c5ae rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e5cbaf rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e5cbb0 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e5cbb2 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e5cbb4 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e5cbb6 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e5cbb8 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e5cbb9 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000004e5cbba rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8
+000000000000000a rsp+56   u     u     u     u     u     u     c-8
+000000000000000e rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8
+00000000000005bd rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+00000000000005be rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+00000000000005c0 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+00000000000005c2 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+00000000000005c4 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+00000000000005c6 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8
+00000000000005c7 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8
+00000000000005c8 rsp+128  c-56  c-16  c-48  c-40  c-32  c-24  c-8
+frame PC deltas [0, 0, 0, 0, 0, 0, 0, 0, 82, 82, 82, 82, 82, 82, 82, 82]
+0x4e5cbab 4883c448 add rsp, 0x48
+0x4e5cbaf 5b pop rbx
+0x4e5cbb0 415c pop r12
+0x4e5cbb2 415d pop r13
+0x4e5cbb4 415e pop r14
+0x4e5cbb6 415f pop r15
+0x4e5cbb8 5d pop rbp
+0x4e5cbb9 c3 ret
+0x4e5cbba 4d85ff test r15, r15
+0x4e5cbbd 7429 je 0x4e5cbe8
+0x4e5cbbf 4c89f8 mov rax, r15
+0x4e5cbc2 4883e007 and rax, 7
+0x4e5cbc6 742b je 0x4e5cbf3
+0x4e5cbc8 31c9 xor ecx, ecx
+0x4e5cbca 4d89f4 mov r12, r14
+0x4e5cbcd 0f1f00 nop dword ptr [rax]
+0x4e5cbd0 4d8ba42440010000 mov r12, qword ptr [r12 + 0x140]
+0x4e5cbd8 48ffc1 inc rcx
+0x4e5cbdb 4839c8 cmp rax, rcx
+0x4e5cbde 75f0 jne 0x4e5cbd0
+0x4e5cbe0 4c89f8 mov rax, r15
+0x5b9 4883c448 add rsp, 0x48
+0x5bd 5b pop rbx
+0x5be 415c pop r12
+0x5c0 415d pop r13
+0x5c2 415e pop r14
+0x5c4 415f pop r15
+0x5c6 5d pop rbp
+0x5c7 c3 ret
+0x5c8 4d85e4 test r12, r12
+0x5cb 742a je 0x5f7
+0x5cd 4c89e0 mov rax, r12
+0x5d0 4883e007 and rax, 7
+0x5d4 742c je 0x602
+0x5d6 31c9 xor ecx, ecx
+0x5d8 4d89f7 mov r15, r14
+0x5db 0f1f440000 nop dword ptr [rax + rax]
+0x5e0 4d8bbf40010000 mov r15, qword ptr [r15 + 0x140]
+0x5e7 48ffc1 inc rcx
+0x5ea 4839c8 cmp rax, rcx
+0x5ed 75f1 jne 0x5e0
+call 0x4e5cad0 ff157a306801 qword ptr [rip + 0x168307a] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x4e5cc5b ff15cf2b6801 qword ptr [rip + 0x1682bcf] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x4e5cc6a ff15c02b6801 qword ptr [rip + 0x1682bc0] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x4e5cc79 ff15b12b6801 qword ptr [rip + 0x1682bb1] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x4e5cc86 ff15a42b6801 qword ptr [rip + 0x1682ba4] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+body 1780 92ecedfc49156deb16e88cda0f696e024ea11704084b7d97477e4d478b56b34b 554157415641554154534883ec48 488d3dbd6a6401ff15cf2b6801eb29488d3dae6a6401ff15c02b6801eb1a488d3def536401ff15b12b6801488d3d926a6401ff15a42b68010f0b0f0b0f0b0f0b lsda ffff0117b40d0df20d00c30d0df00d00d00d0f0000df0d0dee0d00
+range 0x4e5cc54 0x4e5cc61 landing 0x4e5cc92
+range 0x4e5cc63 0x4e5cc70 landing 0x4e5cc90
+range 0x4e5cc70 0x4e5cc7f landing None
+range 0x4e5cc7f 0x4e5cc8c landing 0x4e5cc8e
+call 0x500 ff1500000000 qword ptr [rip] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x66a ff1500000000 qword ptr [rip] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x679 ff1500000000 qword ptr [rip] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x688 ff1500000000 qword ptr [rip] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+call 0x695 ff1500000000 qword ptr [rip] ['rsp+128', 'c-56', 'c-16', 'c-48', 'c-40', 'c-32', 'c-24', 'c-8']
+body 1699 8c1c881d567795efe5ffd37c820d999a9d6c6845bd3b6ef4ca0802d78b293bf6 554157415641554154534883ec48 488d3d00000000ff1500000000eb29488d3d00000000ff1500000000eb1a488d3d00000000ff1500000000488d3d00000000ff15000000000f0b0f0b0f0b0f0b lsda ffff0117e30c0da10d00f20c0d9f0d00ff0c0f00008e0d0d9d0d00
+range 0x663 0x670 landing 0x6a1
+range 0x672 0x67f landing 0x69f
+range 0x67f 0x68e landing None
+range 0x68e 0x69b landing 0x69d
+raw equal 17 of 27 end-relative ([(-64, 13, -2, 0), (-49, 13, -4, 0), (-36, 15, None, 0), (-21, 13, -6, 0)], 5)
+16 decoded field changes detected
+cross-pair LSDA collision, distinct FDE call counts and CFA rules

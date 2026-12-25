@@ -1,0 +1,96 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5ce83b8 ff1592488000 call 0x64ecc50
+0x5ce848a ff15c0478000 call 0x64ecc50
+00000000064ecc50  0000000000000008 R_X86_64_RELATIVE                         5ce8660
+00000000064dfe58  0000000000000008 R_X86_64_RELATIVE                         5c98b40
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064e20d8  0000003b00000006 R_X86_64_GLOB_DAT      0000000000000000 free@GLIBC_2.2.5 + 0
+0072c208 0000000000000038 00395ae0 FDE cie=0039672c pc=0000000005ce8660..0000000005ce86cf
+node115-rsc-5ce8660 fea36aaf5fa44c33bc5d56acb20324576efb31b12739faa9281508a19a9395a7
+0x5ce8660 4156 push r14
+0x5ce8662 53 push rbx
+0x5ce8663 50 push rax
+0x5ce8664 488b1f mov rbx, qword ptr [rdi]
+0x5ce8667 488b4310 mov rax, qword ptr [rbx + 0x10]
+0x5ce866b f048ff08 lock dec qword ptr [rax]
+0x5ce866f 750a jne 0x5ce867b
+0x5ce8671 488d7b10 lea rdi, [rbx + 0x10]
+0x5ce8675 ff15dd777f00 call qword ptr [rip + 0x7f77dd]
+0x5ce867b 4883fbff cmp rbx, -1
+0x5ce867f 741e je 0x5ce869f
+0x5ce8681 f048ff4b08 lock dec qword ptr [rbx + 8]
+0x5ce8686 7517 jne 0x5ce869f
+0x5ce8688 be28000000 mov esi, 0x28
+0x5ce868d 4889df mov rdi, rbx
+0x5ce8690 31d2 xor edx, edx
+0x5ce8692 4883c408 add rsp, 8
+0x5ce8696 5b pop rbx
+0x5ce8697 415e pop r14
+0x5ce8699 ff25016e7f00 jmp qword ptr [rip + 0x7f6e01]
+0x5ce869f 4883c408 add rsp, 8
+0x5ce86a3 5b pop rbx
+0x5ce86a4 415e pop r14
+0x5ce86a6 c3 ret
+0x5ce86a7 4989c6 mov r14, rax
+0x5ce86aa 4883fbff cmp rbx, -1
+0x5ce86ae 7417 je 0x5ce86c7
+0x5ce86b0 f048ff4b08 lock dec qword ptr [rbx + 8]
+0x5ce86b5 7510 jne 0x5ce86c7
+0x5ce86b7 be28000000 mov esi, 0x28
+0x5ce86bc 4889df mov rdi, rbx
+0x5ce86bf 31d2 xor edx, edx
+0x5ce86c1 ff15d96d7f00 call qword ptr [rip + 0x7f6dd9]
+0x5ce86c7 4c89f7 mov rdi, r14
+0x5ce86ca e881837000 call 0x63f0a50
+0033b538 0000000000000024 0033b53c FDE cie=00000000 pc=0000000005c98b40..0000000005c98b89
+node115-thinlto-5c98b40 7ca6f244918e5003e12f248d655375601a436ae72776897c6aad46457a258c15
+0x5c98b40 55 push rbp
+0x5c98b41 4889e5 mov rbp, rsp
+0x5c98b44 53 push rbx
+0x5c98b45 50 push rax
+0x5c98b46 488b1f mov rbx, qword ptr [rdi]
+0x5c98b49 488b7b18 mov rdi, qword ptr [rbx + 0x18]
+0x5c98b4d 4885ff test rdi, rdi
+0x5c98b50 7414 je 0x5c98b66
+0x5c98b52 488b7320 mov rsi, qword ptr [rbx + 0x20]
+0x5c98b56 c60700 mov byte ptr [rdi], 0
+0x5c98b59 4885f6 test rsi, rsi
+0x5c98b5c 7408 je 0x5c98b66
+0x5c98b5e 31d2 xor edx, edx
+0x5c98b60 ff153a698400 call qword ptr [rip + 0x84693a]
+0x5c98b66 4883fbff cmp rbx, -1
+0x5c98b6a 7416 je 0x5c98b82
+0x5c98b6c f048ff4b08 lock dec qword ptr [rbx + 8]
+0x5c98b71 750f jne 0x5c98b82
+0x5c98b73 4889df mov rdi, rbx
+0x5c98b76 4883c408 add rsp, 8
+0x5c98b7a 5b pop rbx
+0x5c98b7b 5d pop rbp
+0x5c98b7c ff2556958400 jmp qword ptr [rip + 0x849556]
+0x5c98b82 4883c408 add rsp, 8
+0x5c98b86 5b pop rbx
+0x5c98b87 5d pop rbp
+0x5c98b88 c3 ret
+108 synthetic release paths passed
+['rustc', '--edition=2021', '--crate-type=cdylib', '-O', '--emit=obj', '-Cforce-frame-pointers=no', 'scope.rs'] two builds 7d623f1bfb832611ea80e54d09499a35fd1bd51faa85323e4a394a1e2d8735f1
+scope_end 41565350488b1f488b4310f048ff08750a488d7b10ff15000000004883fbff741ef048ff4b087517be280000004889df31d24883c4085b415eff25000000004883c4085b415ec34989c64883fbff7417f048ff4b087510be280000004889df31d2ff15000000004c89f7e800000000 41565350488b1f488b4310f048ff08750a488d7b10ff15dd777f004883fbff741ef048ff4b087517be280000004889df31d24883c4085b415eff25016e7f004883c4085b415ec34989c64883fbff7417f048ff4b087510be280000004889df31d2ff15d96d7f004c89f7e881837000
+23 9 finish_thread -4 0x64dfe58
+0x5ce8675 ff15dd777f00 call 0x64dfe58
+59 9 release -4 0x64df4a0
+0x5ce8699 ff25016e7f00 jmp 0x64df4a0
+99 9 release -4 0x64df4a0
+0x5ce86c1 ff15d96d7f00 call 0x64df4a0
+107 4 _Unwind_Resume -4 0x63f0a50
+0x5ce86ca e881837000 call 0x63f0a50
+111 one-bit controls
+raw 99 placed 111 masks 0
+LSDA 0x40346c ffff0108150647001b540000
+12 one-bit controls
+['rustc', '--edition=2021', '--crate-type=cdylib', '-O', '--emit=obj', '-Cforce-frame-pointers=yes', 'scope.rs'] two builds 8dc10cc1fdc1421c03012325c5657f4c81caa8264eb110e62d0c19731ea1b46d
+thread_end 554889e55350488b1f488b7b184885ff7414488b7320c607004885f6740831d2ff15000000004883fbff7416f048ff4b08750f4889df4883c4085b5dff25000000004883c4085b5dc3 554889e55350488b1f488b7b184885ff7414488b7320c607004885f6740831d2ff153a6984004883fbff7416f048ff4b08750f4889df4883c4085b5dff25569584004883c4085b5dc3
+34 9 release -4 0x64df4a0
+0x5c98b60 ff153a698400 call 0x64df4a0
+62 9 free -4 0x64e20d8
+0x5c98b7c ff2556958400 jmp 0x64e20d8
+73 one-bit controls
+raw 67 placed 73 masks 0

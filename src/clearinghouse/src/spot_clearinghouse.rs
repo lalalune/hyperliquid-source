@@ -44,6 +44,10 @@ pub const MIN_GENESIS_MAX_SUPPLY_LOTS: u64 = 100_000_000;
 /// Maximum number of blacklist users per `TokenGenesis` update (`0x3e8 = 1000` at `0x3bfa429`).
 pub const MAX_GENESIS_BLACKLIST_UPDATE_LEN: usize = 1000;
 
+/// Most users and existing tokens a staged genesis may name (`0x3bf9a59`, `0x3bf9b74`).
+pub const MAX_GENESIS_USERS: usize = 10_000;
+pub const MAX_GENESIS_TOKENS: usize = 2;
+
 /// Existing-token dust threshold multiplier (`1e-6_f64` at `.rodata 0x459130`, `0x3bfba80`).
 pub const EXISTING_TOKEN_DUST_FRACTION: f64 = 1e-6;
 
@@ -130,11 +134,10 @@ impl SpotTokenSpec {
             .ok_or(SpotClearinghouseError::ArithmeticOverflow)
     }
 
-    /// Minimum genesis max supply in wei: `100_000_000 * 10^(wei_decimals - sz_decimals)`.
+    /// Minimum genesis max supply in wei: `100_000_000 * 10^(wei_decimals - sz_decimals)`,
+    /// `u64::MAX` if that overflows (`0x3bf5190`).
     pub fn min_genesis_max_supply_wei(&self) -> Result<u64, SpotClearinghouseError> {
-        self.wei_per_lot()?
-            .checked_mul(MIN_GENESIS_MAX_SUPPLY_LOTS)
-            .ok_or(SpotClearinghouseError::ArithmeticOverflow)
+        Ok(self.wei_per_lot()?.saturating_mul(MIN_GENESIS_MAX_SUPPLY_LOTS))
     }
 }
 
@@ -538,9 +541,55 @@ impl SpotClearinghouse {
         }
     }
 
-    /// Reconstructs `#66488` (`0x3bf5120..0x3bf5fb3`): validates genesis max supply (`>= 100M lots`),
-    /// staged genesis existence, Hyperliquidity rules (`[0xff; 20]` == 0 if `no_hyperliquidity`,
-    /// else `>= max_supply / 100` unless token name is `"HYPE"`), and exact total supply equality.
+    /// `0x3bf9590`: whether the staged genesis of `token` still has at most 10,000 users, without the
+    /// Hyperliquidity address, and 2 existing tokens once these are added. A request over a limit by
+    /// itself fails first; then an unknown token is an error.
+    pub fn genesis_fits_limits(
+        &self,
+        token: usize,
+        users: impl ExactSizeIterator<Item = Address>,
+        existing: impl ExactSizeIterator<Item = usize>,
+    ) -> Result<bool, SpotClearinghouseError> {
+        if users.len() > MAX_GENESIS_USERS || existing.len() > MAX_GENESIS_TOKENS {
+            return Ok(false);
+        }
+        let staged = self.token_to_genesis.get(&token);
+        let mut all: BTreeSet<Address> = staged.into_iter().flat_map(|g| g.user_balances.keys().copied()).collect();
+        all.extend(users);
+        all.remove(&HYPERLIQUIDITY_ADDRESS);
+        if all.len() > MAX_GENESIS_USERS {
+            return Ok(false);
+        }
+        let mut tokens: BTreeSet<usize> =
+            staged.into_iter().flat_map(|g| g.existing_token_balances.keys().copied()).collect();
+        for existing in existing {
+            if existing >= self.tokens.len() {
+                return Err(SpotClearinghouseError::InvalidToken(existing));
+            }
+            tokens.insert(existing);
+        }
+        Ok(tokens.len() <= MAX_GENESIS_TOKENS)
+    }
+
+    /// `0x3bfc380`: a user put on the blacklist loses its staged balance; one taken off it does not
+    /// get it back. The genesis is created even for an empty list.
+    pub fn stage_genesis_blacklist(&mut self, token: usize, updates: &[(Address, bool)]) {
+        let genesis = self.token_to_genesis.entry(token).or_default();
+        for (user, blocked) in updates {
+            if *blocked {
+                genesis.user_balances.remove(user);
+                genesis.blacklist_users.insert(*user);
+            } else {
+                genesis.blacklist_users.remove(user);
+            }
+        }
+    }
+
+    /// The checks of `0x3bf5120..0x3bf5fb3`, in its order: max supply of at least 100M lots, a staged
+    /// genesis, its total equal to a nonzero max supply, then the Hyperliquidity balance
+    /// (`[0xff; 20]`): zero if `no_hyperliquidity`, else 1% of the max supply if
+    /// `enforce_hyperliquidity_min`, unless the token is named `"HYPE"`.
+    /// Evidence: `research/work-items/RE-004-i3908-spot-genesis`.
     pub fn validate_genesis_supply_and_hyperliquidity(
         &self,
         token: usize,
@@ -548,60 +597,76 @@ impl SpotClearinghouse {
         no_hyperliquidity: bool,
         enforce_hyperliquidity_min: bool,
     ) -> Result<(), SpotClearinghouseError> {
-        let spec = self
-            .tokens
-            .get(token)
-            .ok_or(SpotClearinghouseError::InvalidToken(token))?;
-        let min_supply = spec.min_genesis_max_supply_wei()?;
-        if max_supply_wei < min_supply {
-            return Err(SpotClearinghouseError::GenesisFailed(
-                ERR_MAX_SUPPLY_MIN_100M_LOTS,
-            ));
+        let failed = |text| Err(SpotClearinghouseError::GenesisFailed(text));
+        let spec = self.tokens.get(token).ok_or(SpotClearinghouseError::InvalidToken(token))?;
+        if max_supply_wei < spec.min_genesis_max_supply_wei()? {
+            return failed(ERR_MAX_SUPPLY_MIN_100M_LOTS);
+        }
+        let Some(genesis) = self.token_to_genesis.get(&token) else {
+            return failed(ERR_MISSING_TOKEN_GENESIS_INFO);
+        };
+
+        let mut staged = genesis.user_balances.values().chain(genesis.existing_token_balances.values());
+        let Some(total) = staged.try_fold(0u64, |sum, &wei| sum.checked_add(wei)) else {
+            return failed(ERR_GENESIS_SUPPLY);
+        };
+        if max_supply_wei == 0 || total != max_supply_wei {
+            return failed(ERR_GENESIS_MAX_SUPPLY_INCORRECT);
         }
 
-        let genesis = self.token_to_genesis.get(&token).ok_or(
-            SpotClearinghouseError::GenesisFailed(ERR_MISSING_TOKEN_GENESIS_INFO),
-        )?;
-
-        let hl_balance = genesis
-            .user_balances
-            .get(&HYPERLIQUIDITY_ADDRESS)
-            .copied()
-            .unwrap_or(0);
-
+        let hl_balance = genesis.user_balances.get(&HYPERLIQUIDITY_ADDRESS).copied().unwrap_or(0);
         if no_hyperliquidity {
             if hl_balance != 0 {
-                return Err(SpotClearinghouseError::GenesisFailed(
-                    ERR_HYPERLIQUIDITY_NONZERO_WHEN_DISABLED,
-                ));
+                return failed(ERR_HYPERLIQUIDITY_NONZERO_WHEN_DISABLED);
             }
-        } else if enforce_hyperliquidity_min {
-            let min_hl = max_supply_wei / 100;
-            if hl_balance < min_hl && spec.name != "HYPE" {
-                return Err(SpotClearinghouseError::GenesisFailed(
-                    ERR_HYPERLIQUIDITY_MIN_1PCT,
-                ));
-            }
+        } else if enforce_hyperliquidity_min
+            && hl_balance < max_supply_wei / 100
+            && spec.name != "HYPE"
+        {
+            return failed(ERR_HYPERLIQUIDITY_MIN_1PCT);
         }
-
-        let mut total = 0u64;
-        for &wei in genesis.user_balances.values() {
-            total = total.checked_add(wei).ok_or(
-                SpotClearinghouseError::GenesisFailed(ERR_GENESIS_SUPPLY),
-            )?;
-        }
-        for &wei in genesis.existing_token_balances.values() {
-            total = total.checked_add(wei).ok_or(
-                SpotClearinghouseError::GenesisFailed(ERR_GENESIS_SUPPLY),
-            )?;
-        }
-        if total != max_supply_wei {
-            return Err(SpotClearinghouseError::GenesisFailed(
-                ERR_GENESIS_MAX_SUPPLY_INCORRECT,
-            ));
-        }
-
         Ok(())
+    }
+
+    /// What the staged genesis of `token` pays each user (`0x3bf56f5..0x3bf5c1d`): the staged balances
+    /// of users who are not blacklisted, though the total above counts the others too, and the
+    /// shares of the existing tokens' holders, of at least one lot each. A holder of `native`
+    /// (`SpotClearinghouse + 0`) is weighted by `delegated`, its stake with validators, not by its
+    /// balance (`0x38db06b`).
+    pub fn genesis_payout(
+        &self,
+        token: usize,
+        native: Option<usize>,
+        delegated: impl Fn(&Address) -> u64,
+    ) -> Result<BTreeMap<Address, u64>, SpotClearinghouseError> {
+        let genesis = self
+            .token_to_genesis
+            .get(&token)
+            .ok_or(SpotClearinghouseError::GenesisFailed(ERR_MISSING_TOKEN_GENESIS_INFO))?;
+        let mut paid = genesis.user_balances.clone();
+        paid.retain(|user, _| !genesis.blacklist_users.contains(user));
+        for (&existing, &wei) in &genesis.existing_token_balances {
+            for (user, share) in self.genesis_shares(token, existing, wei, native, &delegated)? {
+                let sum = paid.entry(user).or_default();
+                *sum = sum.checked_add(share).ok_or(SpotClearinghouseError::ArithmeticOverflow)?;
+            }
+        }
+        Ok(paid)
+    }
+
+    /// The shares of `wei` of `token` that the holders of `existing` get (`0x3bfb650`).
+    pub fn genesis_shares(
+        &self,
+        token: usize,
+        existing: usize,
+        wei: u64,
+        native: Option<usize>,
+        delegated: impl Fn(&Address) -> u64,
+    ) -> Result<Vec<(Address, u64)>, SpotClearinghouseError> {
+        let lot = self.tokens.get(token).ok_or(SpotClearinghouseError::InvalidToken(token))?.wei_per_lot()?;
+        self.distribute_to_weighted_holders(token, existing, wei, lot, |user, balance| {
+            if native == Some(existing) { delegated(user) } else { balance }
+        })
     }
 
     /// Reconstructs `#66504` (`0x3bfb650..0x3bfbeee`) + `#66512` (`0x3bfd3c0`) + `#69259` (`0x3d5e540`):
@@ -614,6 +679,25 @@ impl SpotClearinghouse {
         existing_token: usize,
         target_wei_to_distribute: u64,
         min_alloc_wei: u64,
+    ) -> Result<Vec<(Address, u64)>, SpotClearinghouseError> {
+        self.distribute_to_weighted_holders(
+            new_token,
+            existing_token,
+            target_wei_to_distribute,
+            min_alloc_wei,
+            |_, balance| balance,
+        )
+    }
+
+    /// The same with the wei each user counts for: `weight(user, balance)` for every user with a
+    /// spot row, the balance zero if it has none of the token.
+    fn distribute_to_weighted_holders(
+        &self,
+        new_token: usize,
+        existing_token: usize,
+        target_wei_to_distribute: u64,
+        min_alloc_wei: u64,
+        weight: impl Fn(&Address, u64) -> u64,
     ) -> Result<Vec<(Address, u64)>, SpotClearinghouseError> {
         let existing_max_supply = *self.token_to_max_supply.get(&existing_token).ok_or(
             SpotClearinghouseError::GenesisFailed(ERR_EXISTING_TOKEN_MISSING_MAX_SUPPLY),
@@ -631,11 +715,10 @@ impl SpotClearinghouse {
             if user == HYPERLIQUIDITY_ADDRESS || blacklist.is_some_and(|bl| bl.contains(&user)) {
                 continue;
             }
-            if let Some(bal) = balances.get(&existing_token) {
-                // #115 0x38db1a0..0x38db1eb emits the difference only on unsigned >.
-                if bal.total > dust_wei {
-                    eligible.push((user, bal.total - dust_wei));
-                }
+            let wei = weight(&user, balances.get(&existing_token).map_or(0, |b| b.total));
+            // #115 0x38db1a0..0x38db1eb emits the difference only on unsigned >.
+            if wei > dust_wei {
+                eligible.push((user, wei - dust_wei));
             }
         }
 

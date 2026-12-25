@@ -1,0 +1,80 @@
+$ python3 research/work-items/RE-010-node115-vote-tracker-add-5378220/entry.py
+chain setup: a (First) and b (Second) payloads 5378254..5378320
+  5378254 movzx esi, byte ptr [rcx]
+  5378257 movzx edx, byte ptr [rcx + 0x21]
+  537825b mov qword ptr [rsp + 0x640], 0x86
+  5378267 mov al, 2
+  5378269 mov r15b, 2
+  537826c cmp sil, 1
+  5378270 jne 0x537828d
+  5378272 movups xmm0, xmmword ptr [rcx + 1]
+  5378276 movups xmm1, xmmword ptr [rcx + 0x11]
+  537827a movaps xmmword ptr [rsp + 0x2c0], xmm1
+  5378282 movaps xmmword ptr [rsp + 0x2b0], xmm0
+  537828a xor r15d, r15d
+  537828d movaps xmm0, xmmword ptr [rsp + 0x2b0]
+  5378295 movaps xmm1, xmmword ptr [rsp + 0x2c0]
+  537829d movaps xmmword ptr [rsp + 0x520], xmm1
+  53782a5 movaps xmmword ptr [rsp + 0x510], xmm0
+  53782ad cmp dl, 1
+  53782b0 jne 0x53782cd
+  53782b2 add rcx, 0x22
+  53782b6 mov eax, dword ptr [rcx + 0x10]
+  53782b9 mov dword ptr [rsp + 0x2c0], eax
+  53782c0 movups xmm0, xmmword ptr [rcx]
+  53782c3 movaps xmmword ptr [rsp + 0x2b0], xmm0
+  53782cb mov al, 1
+  53782cd movabs r13, 0x8000000000000000
+  53782d7 movaps xmm0, xmmword ptr [rsp + 0x510]
+  53782df movdqa xmm1, xmmword ptr [rsp + 0x520]
+  53782e8 movdqa xmmword ptr [rsp + 0x240], xmm1
+  53782f1 movaps xmmword ptr [rsp + 0x230], xmm0
+  53782f9 mov ecx, dword ptr [rsp + 0x2c0]
+  5378300 mov dword ptr [rsp + 0x200], ecx
+  5378307 movdqa xmm0, xmmword ptr [rsp + 0x2b0]
+  5378310 movdqa xmmword ptr [rsp + 0x1f0], xmm0
+  5378319 mov byte ptr [rsp + 7], al
+  537831d lea rax, [r12 + 0x18]
+b path of Chain::next and the voter copy 5378360..53783f7
+  5378360 cmp r15b, 3
+  5378364 je 0x5378370
+  5378366 cmp r15b, 2
+  537836a jne 0x537860a
+  5378370 movzx eax, byte ptr [rsp + 7]
+  5378375 lea rcx, [rsp + 6]
+  537837a cmp al, 3
+  537837c je 0x53783a7
+  537837e mov byte ptr [rsp + 6], al
+  5378382 movdqa xmm0, xmmword ptr [rsp + 0x1f0]
+  537838b movdqa xmmword ptr [rsp + 0x150], xmm0
+  5378394 mov eax, dword ptr [rsp + 0x200]
+  537839b mov dword ptr [rsp + 0x160], eax
+  53783a2 lea rcx, [rsp + 7]
+  53783a7 mov byte ptr [rcx], 2
+  53783aa movzx r15d, byte ptr [rsp + 6]
+  53783b0 mov al, 3
+  53783b2 cmp r15b, 2
+  53783b6 je 0x537a827
+  53783bc mov byte ptr [rsp + 0x1cf], r15b
+  53783c4 mov ebx, eax
+  53783c6 mov eax, dword ptr [rsp + 0x160]
+  53783cd lea rcx, [rsp + 0x1d0]
+  53783d5 mov dword ptr [rcx + 0x10], eax
+  53783d8 movdqa xmm0, xmmword ptr [rsp + 0x150]
+  53783e1 movdqu xmmword ptr [rcx], xmm0
+  53783e5 mov eax, dword ptr [rsp + 0x148]
+  53783ec mov dword ptr [rcx + 0x1c], eax
+  53783ef mov rax, qword ptr [rsp + 0x140]
+a path of Chain::next 537860a..5378650
+  537860a mov byte ptr [rsp + 6], r15b
+  537860f movdqa xmm0, xmmword ptr [rsp + 0x230]
+  5378618 movdqa xmmword ptr [rsp + 0x150], xmm0
+  5378621 mov eax, dword ptr [rsp + 0x240]
+  5378628 mov dword ptr [rsp + 0x160], eax
+  537862f lea rcx, [rsp + 0x244]
+  5378637 mov rax, qword ptr [rcx]
+  537863a mov qword ptr [rsp + 0x140], rax
+  5378642 mov eax, dword ptr [rcx + 8]
+  5378645 mov dword ptr [rsp + 0x148], eax
+  537864c mov al, 2
+  537864e jmp 0x53783bc

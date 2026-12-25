@@ -231,7 +231,7 @@ fn every_writer_of_the_unserved_stores_is_refused() {
                 nonce: NOW,
             }),
         ),
-        ("borrowLend", l1(L1Action::Bole { operation: BorrowLendOperation::Supply, token: 0, amount: "1" })),
+        ("borrowLend", l1(L1Action::Bole { operation: BorrowLendOperation::Supply, token: 0, amount: Some("1") })),
         ("VoteGlobalAction", vote(GlobalVote::DD_dp(true))),
         ("VoteGlobalAction", vote(GlobalVote::DD_du(true))),
         ("validatorL1Vote", nested(NestedAction::ValidatorL1Vote(ValidatorL1Vote::D("BTC")))),

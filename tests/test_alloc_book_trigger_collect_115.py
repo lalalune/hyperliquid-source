@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research" / "work-items" / "RE-001-node115-alloc-book-trigger-collect"
 sys.path.insert(0, str(ROOT / "tools"))
 import x86_115 as X  # noqa: E402
+from byte_progress import load_registry  # noqa: E402
 
 
 class BookTriggerCollectTest(unittest.TestCase):
@@ -61,7 +62,13 @@ class BookTriggerCollectTest(unittest.TestCase):
     def test_registered_once(self):
         shard = json.loads((ROOT / "research" / "byte-windows" / "dep-rust-alloc-book-trigger-collect.json").read_text())["windows"]
         ids = {w["id"]: w for w in shard}
+        live = {w["id"] for w in load_registry(ROOT)["windows"]}
         for rec in self.recs:
+            if rec["start"] in (0x5B7ECE0, 0x5B931C0):
+                self.assertNotIn(rec["id"], ids)
+                self.assertIn("node115-l1map-wrap-collect-%x" % rec["start"], live)
+                continue
+            self.assertIn(rec["id"], live)
             w = ids[rec["id"]]
             self.assertEqual((w["start"], w["end"], w["component"], w.get("dependency")), (rec["start"], rec["end"], rec["component"], rec.get("dependency")))
             self.assertEqual(w["source"]["body_sha256"], rec["source_body_sha256"])

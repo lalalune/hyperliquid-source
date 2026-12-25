@@ -198,6 +198,9 @@ def as_recorded(rec: dict, saved: dict) -> dict:
     Labels come from the live registry, and a later packet may register a referent. A recorded name must stay.
     """
     rec = json.loads(json.dumps(rec))
+    for key in ('function', 'sibling'):
+        if saved[key].get('registered') is False and rec[key].get('registered') is True:
+            rec[key]['registered'] = False
     for now, then in ((rec, saved), (rec['sibling'], saved['sibling'])):
         for r, s in zip(now['refs'], then['refs']):
             if s.get('label') == '' and 'label' in r:

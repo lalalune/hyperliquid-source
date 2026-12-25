@@ -29,6 +29,14 @@ SCALAR2C_DEFAULT = 0xFF
 SCALAR30_DEFAULT = 0x80000
 SIZE_BYTES = 0x50
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x60d28db / 0x5ffad3f / 0x5ffada2 / 0x60bb85a test 64-bit pointers against 0.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact(value, name, mask=(1 << 64) - 1):
     # A native field read exactly: bool/float spellings never
     # alias, wide values wrap to the field width.
@@ -133,7 +141,7 @@ class SharedPtr:
         """
         # A null control block returns without reading the
         # selector byte at all (unread on that arm).
-        if self.cb is None:
+        if _is_null_qword(self.cb):
             trace.append("release: null control block, return")
             return
         # Selector is one byte (bool is its 0/1 spelling); counts
@@ -316,11 +324,15 @@ class ConfigOptions:
         delimiter = _field(self, "delimiter")
         if type(delimiter) is not str:
             raise ValueError("delimiter must be exact text")
+        try:
+            delimiter_bytes = delimiter.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("delimiter must be UTF-8 encodable") from None
         registry = _field(self, "registry")
         if type(registry) is not SharedPtr:
             raise ValueError("registry must be an exact SharedPtr")
         cb = _field(registry, "cb")
-        if cb is not None:
+        if not _is_null_qword(cb):
             if type(cb) is not ControlBlock:
                 raise ValueError("registry control block must be "
                                  "an exact ControlBlock")
@@ -328,7 +340,9 @@ class ConfigOptions:
             _dword(_field(cb, "weak_count"), "weak count")
         self._destroyed = True
         registry.release(trace)
-        if len(delimiter) > 15:
+        # 0x5e33fc6..0x5e33fdc: libstdc++ std::string SSO local buffer holds
+        # at most 15 UTF-8 bytes (+ NUL); >15 bytes allocates on the heap.
+        if len(delimiter_bytes) > 15:
             trace.append("dispose delimiter: heap buffer freed")
         else:
             trace.append("dispose delimiter: SSO, no free")
@@ -362,12 +376,14 @@ class ConfigOptions:
             raise ValueError("env must be an Env pointer token")
         ptr = _field(registry, "ptr")
         cb = _field(registry, "cb")
-        if cb is None:
+        if _is_null_qword(cb):
             # 0x60d28db: test %rax,%rax; je 0x60d28f4 skips use-count bump
-            # when copying a null shared_ptr control block.
-            if ptr is not None and not isinstance(ptr, ObjectRegistry):
+            # when copying a null shared_ptr control block (None, 0, 2**64).
+            if not _is_null_qword(ptr) and not isinstance(ptr, ObjectRegistry):
                 raise ValueError("registry ptr must be a registry token")
             use_count = None
+            cb_copy = None if cb is None else 0
+            ptr_copy = None if ptr is None else (0 if _is_null_qword(ptr) else ptr)
         else:
             if not isinstance(ptr, ObjectRegistry):
                 raise ValueError("registry ptr must be a registry token")
@@ -375,6 +391,8 @@ class ConfigOptions:
                 raise ValueError("registry control block must be "
                                  "an exact ControlBlock")
             use_count = _dword(_field(cb, "use_count"), "use count")
+            cb_copy = cb
+            ptr_copy = ptr
         other = ConfigOptions.__new__(ConfigOptions)
         other.flag0, other.flag1, other.flag2, other.flag3, other.flag4 = \
             flags
@@ -384,9 +402,9 @@ class ConfigOptions:
         other.scalar2c = scalar2c
         other.scalar30 = scalar30
         other.env = env
-        other.registry = SharedPtr(ptr, cb)
+        other.registry = SharedPtr(ptr_copy, cb_copy)
         other._destroyed = False
-        if cb is not None:
+        if not _is_null_qword(cb):
             cb.use_count = (use_count + 1) & 0xFFFFFFFF
             trace.append("copy registry: use-count bump")
         return other

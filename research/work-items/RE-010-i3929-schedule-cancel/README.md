@@ -37,7 +37,8 @@ it in `hl-node`, which refused a block with this action until now.
 - The block is refused if the state has no volumes (the terms of trades,
   [`RE-010-i3929-perp-fills`](../RE-010-i3929-perp-fills/README.md)) or no begin-block period. Only
   tests set the terms, so a node started from the command line still refuses the action.
-- The block in which a time comes is refused if the user has spot orders or linked orders.
+- Spot orders and linked orders are canceled too since
+  [`RE-010-i3919-scheduled-cancel-spot-linked`](../RE-010-i3919-scheduled-cancel-spot-linked/README.md).
 - `0x2c06530` makes the checks that #115 has in front of many actions (`0x2c202b0`, `0x2c206b0`
   and the one behind tag `0x154`). `hl-node` has them for no action yet.
 - Volume is a total, as in the packet about fills.

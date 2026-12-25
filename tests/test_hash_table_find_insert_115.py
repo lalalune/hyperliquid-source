@@ -504,5 +504,29 @@ def test_post_policy_reloads_buckets_marker_and_size():
             raise AssertionError("corrupted buckets did not raise ValueError")
 
 
+def test_zero_qword_bucket_head_and_next_treated_as_null():
+    no_rehash = lambda b, n, ins: (False, 0)
+    for null_ptr in (0, 1 << 64):
+        t = Table(4)
+        t.buckets = [null_ptr] * 4
+        t.head = null_ptr
+        n1, inserted = find_or_insert(t, b"k1", 5, no_rehash)
+        assert inserted and n1.next is None and t.size == 1
+        n1.next = null_ptr
+        hit, ins2 = find_or_insert(t, b"k1", 5, no_rehash)
+        assert not ins2 and hit is n1
+        n2, ins3 = find_or_insert(t, b"k2", 5, no_rehash)
+        assert ins3 and t.size == 2
+        assert [x.key for x in t.nodes_in_order()] == [b"k2", b"k1"]
+    t_bool = Table(4)
+    t_bool.buckets[1] = False
+    try:
+        find_or_insert(t_bool, b"k", 5, no_rehash)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool bucket slot accepted")
+
+
 if __name__ == "__main__":
     _run_all()

@@ -298,12 +298,12 @@ def classify(sym: str) -> tuple[str, str | None, str]:
         else:
             lbl = "SmallMap helper"
         return "foundation", None, lbl
+    if "rmp_serde" in sym or "3rmp" in sym:
+        return "foundation", "vendored-crates", "rmp_serde Result drop_in_place"
     if "VecDeque" in sym or "alloc.." in sym or "5alloc" in sym:
         return "foundation", "rust-alloc", "VecDeque::shrink_to::Guard::drop"
     if "serde_json" in sym:
         return "foundation", "vendored-crates", "serde_json reader helper"
-    if "rmp_serde" in sym or "3rmp" in sym:
-        return "foundation", "vendored-crates", "rmp_serde Result drop_in_place"
     if "serde" in sym:
         return "foundation", "vendored-crates", "serde_core Expected::fmt"
     return "foundation", "rust-core", "core helper"

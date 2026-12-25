@@ -1,0 +1,379 @@
+//! Canonical extension of the local ledger, not the native outer state file.
+//! Persist each HIP-3 row using the named #115 format. The three oracle lanes,
+//! empty books, margin seed and per-PDI IDs are derived only for markets made
+//! by this registration path. No trades or subsequent price updates are accepted.
+
+use super::*;
+use crate::ledgers::{put, take};
+use dex_registry::registry::{PerpAssetEntry, oracle::OracleLane};
+use dex_registry::reload::decode_exact;
+
+type Price = (u64, [u8; 12]);
+type Asset = ((Vec<u8>, u32), (u8, u8, bool), Price);
+/// The bits of each funding value, in the order of the native map.
+type FundingRow = [Vec<(u64, u64)>; 3];
+type SlotRow = (Vec<u8>, u64, (Vec<Asset>, FundingRow));
+type AuctionRow = (u32, [u64; 2], [u64; 4]);
+
+impl DeployInputs {
+    fn write(&self, out: &mut Vec<u8>) {
+        let l = self.limits;
+        put(
+            out,
+            [
+                l.total_oi_cap2,
+                l.oi_sz_cap_per_perp,
+                l.max_transfer_ntl2,
+                l.max_under_initial_margin_transfer_ntl2,
+                l.daily_px_range.get(),
+                l.max_n_users_with_positions,
+            ],
+        );
+        put(
+            out,
+            self.auction.map(|a| {
+                (
+                    a.context.tag,
+                    [a.context.price, a.context.token],
+                    [a.bucket_millis, a.bucket_id, a.start_price, a.floor],
+                )
+            }),
+        );
+        put(
+            out,
+            (
+                self.require_isolated,
+                self.class_4_open,
+                self.other_classes_open,
+            ),
+        );
+        put(out, &self.classes);
+        put(out, &self.deployment_classes);
+        put(out, (&self.aqav2_roles, &self.active_outcome_deployers));
+        put(out, (&self.names_68, &self.names_38));
+    }
+
+    fn read(input: &mut &[u8]) -> Result<Self, String> {
+        let [
+            total_oi_cap2,
+            oi_sz_cap_per_perp,
+            max_transfer_ntl2,
+            max_under_initial_margin_transfer_ntl2,
+            range,
+            max_n_users_with_positions,
+        ] = take(input)?;
+        let limits = Hip3Limits {
+            total_oi_cap2,
+            oi_sz_cap_per_perp,
+            max_transfer_ntl2,
+            max_under_initial_margin_transfer_ntl2,
+            daily_px_range: std::num::NonZeroU64::new(range).ok_or("zero daily_px_range")?,
+            max_n_users_with_positions,
+        };
+        let auction = take::<Option<AuctionRow>>(input)?.map(
+            |(tag, [price, token], [bucket_millis, bucket_id, start_price, floor])| Auction {
+                context: RegistrationContext { tag, price, token },
+                bucket_millis,
+                bucket_id,
+                start_price,
+                floor,
+            },
+        );
+        let (require_isolated, class_4_open, other_classes_open) = take(input)?;
+        let classes = take(input)?;
+        let deployment_classes = take(input)?;
+        let (aqav2_roles, active_outcome_deployers) = take(input)?;
+        let (names_68, names_38) = take(input)?;
+        Ok(Self {
+            limits,
+            auction,
+            require_isolated,
+            class_4_open,
+            other_classes_open,
+            classes,
+            deployment_classes,
+            aqav2_roles,
+            active_outcome_deployers,
+            names_68,
+            names_38,
+        })
+    }
+}
+
+fn slot_row(slot: &PerpDexSlot<Market>) -> SlotRow {
+    let mut metadata = Vec::new();
+    slot.metadata.encode_msgpack(WireMode::Map, &mut metadata);
+    let market = &slot.clearinghouse;
+    let assets = market
+        .house
+        .metadata
+        .assets
+        .records
+        .iter()
+        .enumerate()
+        .map(|(index, record)| {
+            let entry = &slot.asset_entries[index];
+            let halted = market.halted.contains(&entry.word_110);
+            (
+                (record.name.clone(), record.key),
+                (record.flag, record.decimals, halted),
+                (entry.word_108, market.house.oracle[index][0].stamp),
+            )
+        })
+        .collect();
+    let funding = FundingSetting::ALL.map(|setting| {
+        let entries = market.funding.entries(setting).iter();
+        entries
+            .map(|&(asset, value)| (asset, value.to_bits()))
+            .collect()
+    });
+    (metadata, market.collateral, (assets, funding))
+}
+
+impl Deployment {
+    pub(crate) fn encode(state: Option<&Self>) -> Vec<u8> {
+        let Some(state) = state else {
+            return vec![0];
+        };
+        let mut out = vec![1];
+        state.inputs.write(&mut out);
+        put(&mut out, state.spot_market.is_some());
+        if let Some(market) = &state.spot_market {
+            out.extend(market.encode());
+        }
+        put(&mut out, state.spot_tokens.is_some());
+        if let Some(tokens) = &state.spot_tokens {
+            out.extend(tokens.encode());
+        }
+        put(&mut out, state.registry.len() - 1);
+        for row in state.hip3_dexes() {
+            put(&mut out, slot_row(row));
+        }
+        out
+    }
+
+    /// The last section of the ledgers: the freeze sets of the spot tokens. Absent (0) without any,
+    /// as in checkpoints written before they were stored.
+    pub(crate) fn encode_tokens(state: Option<&Self>) -> Vec<u8> {
+        let market = state.and_then(|state| state.spot_market.as_ref());
+        let Some(market) = market.filter(|market| !market.frozen.is_empty()) else {
+            return vec![0];
+        };
+        let mut out = vec![1];
+        put(&mut out, &market.frozen);
+        out
+    }
+
+    pub(crate) fn decode_tokens(
+        state: Option<&mut Self>,
+        input: &mut &[u8],
+        spot: &SpotClearinghouse,
+    ) -> Result<(), String> {
+        if !take::<bool>(input)? {
+            return Ok(());
+        }
+        let market = state.and_then(|state| state.spot_market.as_mut());
+        let market = market.ok_or("freeze sets without a spot market")?;
+        market.frozen = take(input)?;
+        market.check_rows(spot)
+    }
+
+    pub(crate) fn decode(
+        input: &mut &[u8],
+        chain: ChainName,
+        main: &PerpLedger,
+        spot: &SpotClearinghouse,
+    ) -> Result<Option<Self>, String> {
+        if !take::<bool>(input)? {
+            return Ok(None);
+        }
+        let inputs = DeployInputs::read(input)?;
+        let market = take::<bool>(input)?
+            .then(|| SpotMarketInputs::decode(input))
+            .transpose()?;
+        if let Some(market) = &market {
+            market.check_rows(spot)?;
+        }
+        let mut out = Self::new(inputs, market);
+        out.spot_tokens = take::<bool>(input)?
+            .then(|| SpotTokenInputs::decode(input))
+            .transpose()?;
+        if let Some(tokens) = &out.spot_tokens
+            && tokens
+                .registrations
+                .keys()
+                .any(|&index| index >= spot.tokens.len())
+        {
+            return Err("spot registration missing a token".into());
+        }
+        let count = take::<usize>(input)?;
+        if count >= 2000 {
+            return Err("too many HIP-3 DEXes".into());
+        }
+        for _ in 0..count {
+            let row = take::<SlotRow>(input)?;
+            out.restore(row, chain, main, spot)?;
+        }
+        Ok(Some(out))
+    }
+
+    fn restore(
+        &mut self,
+        (bytes, collateral, (assets, funding_row)): SlotRow,
+        chain: ChainName,
+        main: &PerpLedger,
+        spot: &SpotClearinghouse,
+    ) -> Result<(), String> {
+        let metadata = decode_exact(&bytes).map_err(|e| format!("DEX metadata: {e:?}"))?;
+        let DexMetadata::Hip3 {
+            schema, ss, state, ..
+        } = &metadata
+        else {
+            return Err("Main in HIP-3 checkpoint".into());
+        };
+        if registry::check_dex_short_name(&schema.name) != registry::DexNameStatus::Accepted
+            || schema.name == "spot"
+            || !(1..=50).contains(&schema.full_name.len())
+            || collateral >= spot.tokens.len() as u64
+            || assets.is_empty()
+            || (ss.is_some() && (chain == ChainName::Mainnet || collateral != 0))
+        {
+            return Err("inconsistent HIP-3 checkpoint".into());
+        }
+        // A new deployment scans for an existing owner unless that older
+        // row is in the M state (0x446b170). The name index is checked first.
+        if self.registry.pdi_by_name(&schema.name).is_some() {
+            return Err(format!(
+                "DEX index: {:?}",
+                RegistryError::DuplicateDexName(schema.name.clone())
+            ));
+        }
+        if self.hip3_dexes().any(|row| {
+            matches!(
+                &row.metadata,
+                DexMetadata::Hip3 { schema: old, state: status, .. }
+                    if old.deployer == schema.deployer && status.disabled_state != DisabledState::M
+            )
+        }) {
+            return Err("duplicate HIP-3 deployer".into());
+        }
+        let pdi = Pdi(self.registry.len());
+        let mut house = Clearinghouse::for_creation(CreationInputs {
+            perp_count: pdi.0,
+            full_name: &schema.full_name,
+            collateral,
+            asset_count: spot.tokens.len() as u64,
+            flag_4d: ss.is_some().into(),
+            exchange_b9a: network(chain) as u8,
+            supported_collateral: &[collateral],
+        });
+        let mut halted = BTreeSet::new();
+        let mut entries = Vec::new();
+        let names = &mut self
+            .registry
+            .get_mut(Pdi::MAIN)
+            .expect("has Main")
+            .clearinghouse
+            .house;
+        if ss.is_some() && names.metadata.assets.records.is_empty() {
+            index_main(names, main);
+        }
+        for ((name, key), (flag, decimals, is_halted), (value, stamp)) in assets {
+            let rules = Admission {
+                prefix: &schema.name,
+                kind: network(chain) as u8,
+                // +0x42ae limits registration and mode changes. An asset can
+                // have normal margin from before it was set.
+                require_flag: false,
+            };
+            let checked = house
+                .check_asset(names, rules, &name, flag, 0)
+                .map_err(|e| format!("DEX asset: {e:?}"))?;
+            let records = &mut house.metadata.assets.records;
+            let words = stamp.as_chunks::<4>().0;
+            if flag > 2
+                || decimals > 6
+                || key > 50
+                || !(1..=0x7fff_ffff_ffff_fffe).contains(&value)
+                || records.iter().any(|r| r.name == name)
+                || ExchangeTime::from_words(std::array::from_fn(|i| u32::from_le_bytes(words[i])))
+                    .is_none()
+            {
+                return Err("invalid DEX registration record".into());
+            }
+            let id = (pdi.0 * 10_000 + records.len()) as u64;
+            records.push(AssetRecord {
+                name,
+                key,
+                flag,
+                decimals,
+            });
+            let live = OracleLane {
+                values: [value; 2],
+                stamp,
+            };
+            let initial = OracleLane {
+                stamp: super::stamp(exchange_time(0).unwrap()),
+                ..live
+            };
+            house.oracle.push([live, live, initial]);
+            house.tracked.as_mut().expect("new HIP-3").insert(id);
+            if let Some(overrides) = &mut house.overrides {
+                overrides.insert(id, checked[1]);
+            }
+            if is_halted {
+                halted.insert(id);
+            }
+            entries.push(PerpAssetEntry {
+                word_108: value,
+                word_110: id,
+                word_118: 0,
+            });
+        }
+        // This local ledger can only acquire caps through 0x2c4efa0.
+        // The key must name an asset of this row and the value must have
+        // passed the unsigned bounds of the conversion.
+        if schema.asset_to_oi_cap.iter().any(|(&asset, &cap)| {
+            asset / 10_000 != pdi.0 as u64
+                || asset % 10_000 >= entries.len() as u64
+                || !(registry::OI_CAP_MIN..registry::OI_CAP_LIMIT).contains(&cap)
+        }) {
+            return Err("invalid HIP-3 open interest cap".into());
+        }
+        let mut funding = FundingValues::default();
+        for (setting, row) in FundingSetting::ALL.into_iter().zip(funding_row) {
+            for (asset, bits) in row {
+                let value = f64::from_bits(bits);
+                let known = funding
+                    .entries(setting)
+                    .iter()
+                    .any(|&(key, _)| key == asset);
+                if asset / 10_000 != pdi.0 as u64
+                    || asset % 10_000 >= entries.len() as u64
+                    || known
+                    || !setting.allows(value)
+                {
+                    return Err("invalid HIP-3 funding value".into());
+                }
+                funding.insert(setting, asset, value);
+            }
+        }
+        if state.disabled_state == DisabledState::UserDisabled && halted.len() != entries.len() {
+            return Err("user-disabled DEX has a live asset".into());
+        }
+        let market = Market {
+            house,
+            halted,
+            collateral,
+            funding,
+        };
+        self.registry
+            .register_hip3(metadata, market)
+            .map_err(|e| format!("DEX index: {e:?}"))?;
+        self.registry
+            .get_mut(pdi)
+            .expect("just registered")
+            .asset_entries = entries;
+        Ok(())
+    }
+}

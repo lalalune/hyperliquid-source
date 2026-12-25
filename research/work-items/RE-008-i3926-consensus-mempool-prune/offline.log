@@ -1,0 +1,20 @@
+$ python3 research/work-items/RE-008-i3926-consensus-mempool-prune/verify.py 
+RE-008-i3926-consensus-mempool-prune: 1/1 complete FDEs relocation-qualified (0 raw-equal), 274 target bytes, 266 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 3 negative controls rejected
+
+$ python3 research/work-items/RE-008-i3926-consensus-mempool-prune/verify.py --report
+node115-consensus-mempool-prune-28abdd0 0x28abdd0..0x28abee2 status=relocation-qualified built=274 target=274
+  reloc +0x00ee kind=4  addend=-4  built=00000000 target=7eeca9ff -> 0x234ab40 _RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecyEINtB2_18SpecFromIterNestedyINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters4take4TakeINt
+  reloc +0x0109 kind=9  addend=-4  built=00000000 target=c335c303 -> 0x64df4a0 _rjem_sdallocx -> 0x635de30
+  bytes=274 raw_equal=266 relocation_field=8 non_relocation_differences=[]
+RE-008-i3926-consensus-mempool-prune: 1/1 complete FDEs relocation-qualified (0 raw-equal), 274 target bytes, 266 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 3 negative controls rejected
+
+$ python3 research/work-items/RE-008-i3926-consensus-mempool-prune/verify.py --rebuild
+RE-008-i3926-consensus-mempool-prune: 1/1 complete FDEs relocation-qualified (0 raw-equal), 274 target bytes, 266 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 0 data fields equal, 3 negative controls rejected, rebuild identical
+
+$ python3 research/work-items/RE-008-i3926-consensus-mempool-prune/register.py
+registered 1 windows, 274 bytes, from research/work-items/RE-008-i3926-consensus-mempool-prune
+
+$ python3 -m unittest tests.test_consensus_mempool_prune_115
+Ran 3 tests in 39.157s
+
+OK

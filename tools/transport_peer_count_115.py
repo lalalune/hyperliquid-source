@@ -365,7 +365,7 @@ class Machine:
     def fresh(self):
         self.regs = [0] * 16
         self.xmm = [0] * 16
-        self.f = dict(c=0, z=0, s=0, o=0)
+        self.f = dict(c=0, z=0, s=0, o=0, p=0)
         self.mem = Memory()
         self.mem.map(STACK_TOP - STACK_SIZE, STACK_SIZE)
         self.regs[4] = STACK_TOP - 64
@@ -422,12 +422,14 @@ class Machine:
             r = {"and": a & b, "or": a | b, "xor": a ^ b, "test": a & b}[op] & m
             self.f["c"] = self.f["o"] = 0
         self.f["z"], self.f["s"] = int(r == 0), int(bool(r & s))
+        self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
         return r
 
     def cond(self, cc):
         f = self.f
         return {"o": f["o"], "no": not f["o"], "b": f["c"], "ae": not f["c"], "e": f["z"], "ne": not f["z"],
                 "be": f["c"] or f["z"], "a": not (f["c"] or f["z"]), "s": f["s"], "ns": not f["s"],
+                "p": f["p"], "np": not f["p"],
                 "l": f["s"] != f["o"], "ge": f["s"] == f["o"], "le": f["z"] or f["s"] != f["o"],
                 "g": not f["z"] and f["s"] == f["o"]}[cc]
 
@@ -506,6 +508,7 @@ class Machine:
             r = (v << n if op == "shl" else v >> n) & MASK[w]
             if n:
                 self.f["z"], self.f["s"] = int(r == 0), int(bool(r & SIGN[w]))
+                self.f["p"] = 1 - bin(r & 0xFF).count("1") % 2
             self.put(i.a, r, w, i)
         elif op == "neg":
             v = self.get(i.a, w, i)

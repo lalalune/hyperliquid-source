@@ -1,0 +1,78 @@
+# RE-012 #3927, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301. Offline; the target is never run.
+$ python3 research/work-items/RE-012-i3927-initial-height/verify.py
+{
+ "blocks": {
+  "0x3c12800": {
+   "0x10": "r15",
+   "0x18": "state+0x18 + 1, saturating",
+   "0x20": "state+0x30",
+   "0xdf0": "state+0x30",
+   "0xef8": "state+0x30",
+   "0x10e8": 0,
+   "0x39b0": 2,
+   "0x3e28": 0,
+   "0x3ee0": 0
+  },
+  "0x2adce40": {
+   "0x10": "state+0x28",
+   "0x18": "state+0x18 + 1, saturating",
+   "0x20": "state+0x30",
+   "0xdf0": "state+0x30",
+   "0xef8": "state+0x30",
+   "0x10e8": 0,
+   "0x39b0": 2,
+   "0x3e28": 0,
+   "0x3ee0": 0
+  },
+  "0x2cc1120": {
+   "0x10": "state+0x28",
+   "0x18": "state+0x18 + 1, saturating",
+   "0x20": "state+0x30",
+   "0xdf0": "state+0x30",
+   "0xef8": "state+0x30",
+   "0x10e8": 0,
+   "0x39b0": 2,
+   "0x3e28": 0,
+   "0x3ee0": 0
+  }
+ },
+ "callers": {
+  "0x3c12800": [
+   "0x2b41f2d"
+  ],
+  "0x2adce40": [
+   "0x2af4797",
+   "0x2b41c63"
+  ],
+  "0x2cc1120": [
+   "0x2cbc4b4"
+  ]
+ },
+ "controls": [
+  {
+   "va": "0x2addb82",
+   "what": "the round in place of the height",
+   "rejected": "block of"
+  },
+  {
+   "va": "0x2cc1c75",
+   "what": "a lower version",
+   "rejected": "block of"
+  },
+  {
+   "va": "0x2adda17",
+   "what": "every other height",
+   "rejected": "condition 0x2adda17"
+  },
+  {
+   "va": "0x2cc1aa6",
+   "what": "a state without a freeze height",
+   "rejected": "condition 0x2cc1aa6"
+  },
+  {
+   "va": "0x3c128d4",
+   "what": "another comparison",
+   "rejected": "instruction 0x3c128d4"
+  }
+ ]
+}

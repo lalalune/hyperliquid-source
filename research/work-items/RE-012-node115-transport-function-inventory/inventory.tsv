@@ -2,8 +2,6 @@ start_va	end_va	bytes	state	window_id	basis
 0x15041b0	0x1504276	198	compared-relocation	node115-xcopy-15041b0	registered window
 0x1504280	0x1504323	163	compared-relocation	node115-xcopy-1504280	registered window
 0x1505980	0x1505a46	198	compared-relocation	node115-xcopy-1505980	registered window
-0x154ce40	0x154cfe0	416	compared-raw	node115-fp-ip-154ce40	registered window
-0x154f790	0x154f846	182	compared-relocation	node115-dcopy-154f790	registered window
 0x16e5e20	0x16e5e83	99	compared-relocation	node115-xcopy-16e5e20	registered window
 0x16eee50	0x16eef3f	239	compared-relocation	node115-xcopy-16eee50	registered window
 0x17409d0	0x1740a96	198	compared-relocation	node115-xcopy-17409d0	registered window
@@ -44,12 +42,14 @@ start_va	end_va	bytes	state	window_id	basis
 0x2775670	0x277577e	270	compared-relocation	node115-fp-channel-sender-drop-twin-2775670	registered window
 0x2a8e070	0x2a8e089	25	compared-raw	node115-fp-w3-exp-085-struct-nodegossippriorityconfig-2a8e070	registered window
 0x2a94a40	0x2a94b4e	270	compared-relocation	node115-fp-channel-sender-drop-twin-2a94a40	registered window
+0x2a9dcd0	0x2a9de09	313	compared-relocation	node115-bytes-1111-b-2a9dcd0	registered window
+0x2aaece0	0x2aaee00	288	compared-relocation	node115-fp-transport-exchange-2aaece0	registered window
 0x2afce10	0x2afcf35	293	compared-relocation	node115-fp-w4-2afce10	registered window
 0x2b40880	0x2b4097d	253	compared-raw	node115-fp-w8-transport-2b40880	registered window
 0x2b415d0	0x2b41603	51	compared-raw	node115-fp-gossip-greeting-2b415d0	registered window
 0x2b780d0	0x2b782d5	517	compared-raw	node115-fp-tcp-2b780d0	registered window
 0x2b782e0	0x2b788de	1534	compared-relocation	node115-fp-i3911-stream-connect-2b782e0	registered window
-0x2b788e0	0x2b79e2e	5454	extent-mismatch	node115-fp-frame-read-2b788e0	registered window; rebuild has the wrong size
+0x2b788e0	0x2b79e2e	5454	compared-relocation	node115-i3911-transport-dec24-2b788e0	registered window
 0x2b79e30	0x2b7a0a3	627	compared-raw	node115-fp-async-greeting-2b79e30	registered window
 0x2b7a0b0	0x2b7a140	144	compared-raw	node115-fp-async-greeting-2b7a0b0	registered window
 0x2b7a140	0x2b7a28e	334	compared-raw	node115-fp-greeting-write-2b7a140	registered window
@@ -66,10 +66,10 @@ start_va	end_va	bytes	state	window_id	basis
 0x2ced620	0x2ced6b0	144	compared-relocation	node115-i3911-async-greeting-2ced620	registered window
 0x2ced6b0	0x2ced915	613	compared-raw	node115-fp-channels-2ced6b0	registered window
 0x2ced920	0x2ceda34	276	compared-relocation	node115-fp-channel-forwarder-2ced920	registered window
-0x2ceda40	0x2cedc4d	525	uncompared-lead		inventory: only this inventory lists it
-0x2cedc50	0x2ceddf8	424	uncompared-lead		inventory: only this inventory lists it
+0x2ceda40	0x2cedc4d	525	compared-relocation	node115-i3911-dec24-metered-send-2ceda40	registered window
+0x2cedc50	0x2ceddf8	424	compared-relocation	node115-i3911-dec24-metered-send-2cedc50	registered window
 0x2cede00	0x2cedf53	339	compared-relocation	node115-transport-a-frame-send-2cede00	registered window
-0x2cedf60	0x2cee106	422	uncompared-lead		inventory: only this inventory lists it
+0x2cedf60	0x2cee106	422	compared-relocation	node115-i3911-dec24-metered-send-2cedf60	registered window
 0x2cee110	0x2cee23e	302	compared-relocation	node115-fp-channel-forwarder-2cee110	registered window
 0x2cee240	0x2cee442	514	compared-relocation	node115-residual-stream-channels-2cee240	registered window
 0x2cee450	0x2cee652	514	compared-relocation	node115-residual-stream-channels-2cee450	registered window
@@ -114,7 +114,7 @@ start_va	end_va	bytes	state	window_id	basis
 0x4771dc0	0x4771f65	421	compared-relocation	node115-fp-rw-tracking-4771dc0	registered window
 0x4771f70	0x47721e9	633	compared-raw	node115-fp-i3911-rwlock-record-delay-4771f70	registered window
 0x47721f0	0x4772528	824	compared-relocation	node115-fp-rw-observers-47721f0	registered window
-0x4772530	0x47729e3	1203	extent-mismatch	node115-fp-rw-observers-4772530	registered window; rebuild has the wrong size
+0x4772530	0x47729e3	1203	compared-relocation	node115-fp-transport-3911-dec24-rw-action-factory-4772530	registered window
 0x47735e0	0x477390a	810	compared-relocation	node115-fp-ip-config-reader-47735e0	registered window
 0x4773910	0x47739b3	163	compared-relocation	node115-fp-ip-config-reader-4773910	registered window
 0x47739c0	0x4773a86	198	compared-relocation	node115-fp-ip-config-reader-47739c0	registered window
@@ -209,6 +209,7 @@ start_va	end_va	bytes	state	window_id	basis
 0x5861cb0	0x5861e2f	383	compared-relocation	node115-i3911-tcp-write-encode-5861cb0	registered window
 0x5942610	0x5942629	25	compared-raw	node115-fp-w4-5942610	registered window
 0x5958200	0x595836d	365	compared-relocation	node115-fp-transport-exchange-5958200	registered window
+0x59db3a0	0x59db6f4	852	registered-not-in-catalogue	node115-fp-transport-rate-charge-59db3a0	registered after the committed catalogue was generated
 0x59db700	0x59db98d	653	compared-raw	node115-fp-rate-59db700	registered window
 0x59db990	0x59dbc1d	653	compared-raw	node115-fp-rate-59db990	registered window
 0x59fc2a0	0x59fc34a	170	compared-raw	node115-fp-dbg-w2-transport-59fc2a0	registered window
@@ -231,12 +232,13 @@ start_va	end_va	bytes	state	window_id	basis
 0x5ab20d0	0x5ab24f6	1062	compared-relocation	node115-fp-transport-profiled-mutex-site-5ab20d0	registered window
 0x5ab2500	0x5ab25ef	239	compared-relocation	node115-fp-ip-twin-5ab2500	registered window
 0x5ab25f0	0x5ab2680	144	compared-raw	node115-fp-async-greeting-5ab25f0	registered window
-0x5ab2680	0x5ab2e59	2009	extent-mismatch	node115-fp-tcp-client-5ab2680	registered window; rebuild has the wrong size
-0x5ab2e60	0x5ab3a4d	3053	extent-mismatch	node115-fp-tcp-client-5ab2e60	registered window; rebuild has the wrong size
+0x5ab2680	0x5ab2e59	2009	compared-relocation	node115-i3911-transport-dec24-5ab2680	registered window
+0x5ab2e60	0x5ab3a4d	3053	compared-relocation	node115-i3911-transport-dec24-5ab2e60	registered window
 0x5ab3a50	0x5ab3b81	305	compared-raw	node115-fp-tcp-5ab3a50	registered window
 0x5ab3b90	0x5ab4386	2038	compared-raw	node115-fp-tcp-client-5ab3b90	registered window
-0x5ab4390	0x5ab5b4d	6077	extent-mismatch	node115-fp-frame-read-5ab4390	registered window; rebuild has the wrong size
+0x5ab4390	0x5ab5b4d	6077	compared-relocation	node115-i3911-transport-dec24-5ab4390	registered window
 0x5ab5b50	0x5ab5be0	144	compared-relocation	node115-upper-twin-5ab5b50	registered window
 0x5ab5be0	0x5ab6cdc	4348	compared-raw	node115-fp-chunk-write-5ab5be0	registered window
 0x5ab6ce0	0x5ab6deb	267	compared-raw	node115-fp-chunk-write-5ab6ce0	registered window
 0x5ab6df0	0x5ab72b5	1221	compared-relocation	node115-transport-b-blocking-recv-5ab6df0	registered window
+0x5b270c0	0x5b271bf	255	compared-relocation	node115-bytes-1111-b-5b270c0	registered window

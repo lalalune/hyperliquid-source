@@ -1,0 +1,63 @@
+[package]
+name = "dep_units"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+# The harness of RE-002-i11391-dependency-unit-order with a feature switch per question and
+# more crates. Versions: RE-002-i11387-crate-version-table; a row that is a range is
+# represented by a release of the range that the repository or the box holds.
+[features]
+default = ["raw_value", "preserve_order", "inline_more"]
+arbitrary_precision = ["serde_json/arbitrary_precision"]
+decimal_serde = ["rust_decimal/serde"]
+decimal_std = ["rust_decimal/std"]
+float_roundtrip = ["serde_json/float_roundtrip"]
+inline_more = ["dep:hashbrown", "hashbrown/inline-more"]
+preserve_order = ["serde_json/preserve_order"]
+raw_value = ["serde_json/raw_value"]
+unbounded_depth = ["serde_json/unbounded_depth"]
+
+[dependencies]
+bytes = "=1.11.1"
+chrono = "=0.4.38"
+hashbrown = { version = "=0.15.2", default-features = false, optional = true }
+http = "=0.2.12"
+memchr = "=2.8.2"
+parking_lot = "=0.12.3"
+rand_chacha = "=0.3.1"
+rayon-core = "=1.12.1"
+rust_decimal = { version = "=1.36.0", default-features = false }
+serde = "=1.0.228"
+serde_json = "=1.0.152"
+sha2 = "=0.10.9"
+tokio = { version = "=1.53.1", features = ["full"] }
+url = "=2.5.4"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[patch.crates-io]
+arrayvec = { path = "../../RE-009-i3923-abci-dec24-lthash-tables/vendor/arrayvec-0.7.8" }
+bytes = { path = "../../../../src/node115-l1-block-number-precompile/vendor/bytes-1.11.1" }
+chrono = { path = "../../RE-002-i11391-dependency-unit-order/harness/chrono" }
+crossbeam-deque = { path = "../../RE-002-node115-rayon-bridge-jobs/vendor/crossbeam-deque-0.8.5" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+iana-time-zone = { path = "../../RE-002-i11391-dependency-unit-order/harness/iana-time-zone" }
+indexmap = { path = "../../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+itoa = { path = "../../../../src/node115-risk-question-entry/vendor/itoa-1.0.11" }
+memchr = { path = "../../../../src/global-constants/vendor/memchr-2.8.2" }
+mio = { path = "../../../../src/net-utils/vendor/mio-1.2.5" }
+parking_lot = { path = "../../../../src/net-utils/vendor/parking_lot-0.12.3" }
+rand_chacha = { path = "../../../../src/net-utils/vendor/rand_chacha-0.3.1" }
+rayon-core = { path = "../../../../src/net-utils/vendor/rayon-core-1.12.1" }
+rust_decimal = { path = "../../RE-002-i11391-dependency-unit-order/harness/rust_decimal" }
+serde_json = { path = "../../../../src/global-constants/vendor/serde_json-1.0.152" }
+sha2 = { path = "../../../../src/node115-db/vendor/sha2-0.10.9" }
+tokio = { path = "../../../../src/net-utils/vendor/tokio-1.53.1" }

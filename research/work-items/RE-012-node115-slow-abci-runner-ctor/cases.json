@@ -1,0 +1,53 @@
+{
+ "bindings": {
+  "boundary17build_worker_pool": "0x1563a60",
+  "^memcpy$": "memcpy",
+  "^_rjem_malloc$": "0x6355830",
+  "^_rjem_sdallocx$": "0x635de30",
+  "7raw_vec12handle_error$": "0x141e264",
+  "boundary9PROFILING": "0x64fdc1c",
+  "boundary6LockId3new": "0x154c700",
+  "boundary..LockId.*Drop.*4drop": "0x15516f0",
+  "boundary7profile17": "0x47721f0",
+  "6option13unwrap_failed$": "0x1680c10",
+  "panicking16panic_in_cleanup$": "0x1680cab",
+  "^_Unwind_Resume$": "0x63f0a50",
+  "BTreeMapRedE6insert": "0x51d4530",
+  "BTreeMapReNtCs[A-Za-z0-9]+_8boundary4SecsE6insert": "0x51d4df0",
+  "5L1MapRedEINtNtNtNtCs[A-Za-z0-9]+_4core4iter6traits7collect12FromIterator": "0x4d56560",
+  "5L1MapReNtB3_4SecsEINtNtNtNtCs[A-Za-z0-9]+_4core4iter6traits7collect12FromIterator": "0x4d54eb0",
+  "clone13clone_subtreeRedNt": "0x521f010",
+  "clone13clone_subtreeReNtCs[A-Za-z0-9]+_8boundary4Secs": "0x521cde0",
+  "9vec_dequeINtB2_8VecDequeTRedEENtNtCs[A-Za-z0-9]+_4core5clone": "0x5841410",
+  "9vec_dequeINtB2_8VecDequeTReNtCs[A-Za-z0-9]+_8boundary4SecsEENtNtCs[A-Za-z0-9]+_4core5clone": "0x5852ff0",
+  "8boundaryINtB5_7ProfileReENtNtNtCs[A-Za-z0-9]+_4core3ops4drop4Drop4drop": "0x5620af0",
+  "8BTreeMapRedENtNtNtCs[A-Za-z0-9]+_4core3ops4drop4Drop4drop": "0x52421a0",
+  "8BTreeMapReNtCs[A-Za-z0-9]+_8boundary4SecsENtNtNtCs[A-Za-z0-9]+_4core3ops4drop4Drop4drop": "0x52421a0",
+  "drop_in_placeINtNtB4_6option6OptionINtCs[A-Za-z0-9]+_8boundary5L1MapRedEEE": "0x5624390",
+  "drop_in_placeINtNtB4_6option6OptionINtCs[A-Za-z0-9]+_8boundary5L1MapReNtB15_4SecsEEE": "0x5643d10",
+  "4slowNtB2_6EngineNtNtNtCs[A-Za-z0-9]+_4core3ops4drop4Drop4drop": "0x56419c0",
+  "drop_in_placeNtNtCs[A-Za-z0-9]+_10rayon_core11thread_pool10ThreadPool": "0x56385a0",
+  "^anon\\.[0-9a-f]+\\.9\\.llvm": "0x64a3eb8",
+  "^\\.data\\.rel\\.ro\\.\\.Lanon\\.[0-9a-f]+\\.3$": "0x64ab898"
+ },
+ "stand_ins": {
+  "boundary17build_worker_pool": "build_worker_pool 0x1563a60 (GOT 0x64e1210); body not compared",
+  "boundary6LockId3new": "lock registration constructor 0x154c700 (GOT 0x64e1078), track_caller; body not compared",
+  "boundary..LockId.*Drop": "lock registration drop 0x15516f0 (GOT 0x64e1088)",
+  "boundary7profile17": "0x2a8-byte profile constructor 0x47721f0 (GOT 0x64e5c00); body not compared",
+  "boundary9PROFILING": "enable byte 0x64fdc1c (GOT 0x64e5bf8)",
+  "FromIterator": "L1Map::from_iter instances 0x4d56560 / 0x4d54eb0 (body compared in RE-001-i3919-l1map-from-iter-more)",
+  "Engine.*Drop": "drop of the 0x470-byte engine 0x56419c0",
+  "Profile.*Drop": "profile drop glue 0x5620af0",
+  "data.rel.ro 3": "core::panic::Location of the LockId::new call (node: net_utils/src/rw_lock.rs:110:14 at 0x64ab898; the model points at its own file)"
+ },
+ "cases": [
+  {
+   "address": "0x5649680",
+   "end": "0x5649deb",
+   "symbol": "Runner3new",
+   "component": "transport",
+   "label": "node_slow_abci_engine runner constructor (ProfiledRwLock::with_thresholds inlined, net_utils/src/rw_lock.rs:110) partial: 1896 of 1899 bytes"
+  }
+ ]
+}

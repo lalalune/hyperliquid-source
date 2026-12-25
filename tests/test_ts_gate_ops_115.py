@@ -262,6 +262,31 @@ def test_pipeline_errors():
           "pipeline: gate mismatch surfaces the mismatch message")
 
 
+def test_gate_failure_copy_stops_at_nul():
+    # The gate streams the name with its explicit length (0x5e88a1d /
+    # 0x5e88a27), so its own Status keeps an embedded NUL. The wrapper
+    # copies that message with 0x61cf610, whose strlen (0x61cf621)
+    # stops at the first NUL.
+    factory = Factory(Resolved(0), name="a\x00b")
+    ts = Slice(b"\x00" * 8)
+    raw = gate(factory, ts, 0)
+    check(raw.message == NO_TIMESTAMP_PREFIX + "a\x00b" +
+          NO_TIMESTAMP_SUFFIX, "gate message keeps the embedded NUL")
+    for op in OPS:
+        out, batch, db = run_operation(
+            op, factory, CfObj(0), ts, Slice(b"k"), Slice(b"v"))
+        check(out.code == INVALID_ARGUMENT and batch is None
+              and db.dispatches == [], "%s: gate failure returned" % op)
+        check(out.message == NO_TIMESTAMP_PREFIX + "a",
+              "%s: wrapper copy stops at the first NUL" % op)
+    # The slot 0xe0 Status is written straight into out, not strdup'd.
+    out, _batch, _db = run_operation(
+        "put", Factory(Resolved(8), name="cf"), CfObj(8), ts,
+        Slice(b"k"), Slice(b"v"),
+        db=DbStub(write_status=Status(INVALID_ARGUMENT, 0, "x\x00y")))
+    check(out.message == "x\x00y", "dispatch status is not strdup'd")
+
+
 def test_exactness_hardening():
     factory = Factory(Resolved(8), name="cf")
     for make in (lambda: Status(code=True),
@@ -484,6 +509,38 @@ def test_exact_shapes_0845():
         else:
             check(False, "subclass spelling refused 0845")
 
+def test_zero_pointer_qwords():
+    ts = Slice(b"\x01" * 8)
+    for z in (0, 1 << 64):
+        # 0x5e882d7: null factory pointer qword -> InvalidArgument
+        st = gate(z, ts, 0)
+        check(st.code == INVALID_ARGUMENT and st.message == NO_CF_HANDLE_MSG,
+              "gate treats zero factory qword %r as null" % (z,))
+        # 0x5fb6929: null cf_obj pointer qword -> InvalidArgument
+        st2 = resolve(z, ts)
+        check(st2.code == INVALID_ARGUMENT and st2.message == NO_CF_HANDLE_MSG,
+              "resolve treats zero cf_obj qword %r as null" % (z,))
+        # Status +0x08 message pointer qword in __init__ and copy()
+        s = Status(INVALID_ARGUMENT, 0, z)
+        check(s.message is None, "Status normalizes zero message qword %r" % (z,))
+        s.message = z
+        cp = s.copy()
+        check(cp.code == INVALID_ARGUMENT and cp.message is None,
+              "Status.copy treats mutated zero message qword %r as null" % (z,))
+    # bool False must not alias null pointer qwords
+    for fn, label in (
+        (lambda: gate(False, ts, 0), "gate refuses bool False factory"),
+        (lambda: resolve(False, ts), "resolve refuses bool False cf_obj"),
+        (lambda: Status(INVALID_ARGUMENT, 0, False), "Status refuses bool False message"),
+    ):
+        try:
+            fn()
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, label)
+
+
 def main():
     test_status_layout()
     test_nibble_and_hex()
@@ -494,6 +551,7 @@ def main():
     test_tables_match_packet()
     test_pipeline_success()
     test_pipeline_errors()
+    test_gate_failure_copy_stops_at_nul()
     test_exactness_hardening()
     test_exact_op_slice_and_parts()
     test_flag_visible_before_slot_18()
@@ -502,6 +560,7 @@ def main():
     test_timestamp_size_uses_qword()
     test_destroyed_batch_refuses_reuse()
     test_exact_shapes_0845()
+    test_zero_pointer_qwords()
     # A multi-dimensional (or 0-d) C-contiguous memoryview must
     # refuse: cast("B") would flatten it into a byte string
     # nobody supplied flat.

@@ -288,11 +288,34 @@ def test_serialize_options():
     wrap = m.SystemClockWrapper(target=m.PosixClock())
     status, out = wrap.call_slot(12, {}, "cfg")
     assert status.ok and out == "cfg"
-    # A wrapped clock that is not the default clock contributes its id.
+    # A wrapped clock that is not the default clock contributes its id,
+    # even when it wraps a PosixClock (0x5d2e770 does not delegate to target).
     outer = m.SystemClockWrapper(target=m.EmulatedSystemClock(target=None))
     status, out = outer.call_slot(12, {}, "cfg")
     assert status.ok
     assert out == "cfg/TimeEmulatedSystemClock"
+    outer_wrapped = m.SystemClockWrapper(
+        target=m.EmulatedSystemClock(target=m.PosixClock())
+    )
+    status, out = outer_wrapped.call_slot(12, {}, "cfg")
+    assert status.ok
+    assert out == "cfg/TimeEmulatedSystemClock"
+
+
+def test_is_instance_of_0x5d2e770():
+    # 0x5d2e770 (Customizable::IsInstanceOf): rejects "", matches slot 14
+    # (Name) and slot 18 (NickName), never matches "SystemClockWrapper"
+    # or delegates to self.target.
+    leaf = m.PosixClock()
+    emu = m.EmulatedSystemClock(target=leaf)
+    assert emu.call_slot(16, "TimeEmulatedSystemClock") is True
+    assert emu.call_slot(16, "SystemClockWrapper") is False
+    assert emu.call_slot(16, "DefaultClock") is False
+    assert emu.call_slot(16, "PosixClock") is False
+    assert emu.call_slot(16, "") is False
+    assert leaf.call_slot(16, "DefaultClock") is True
+    assert leaf.call_slot(16, "PosixClock") is True
+    assert leaf.call_slot(16, "") is False
 
 
 def test_chain_canonicals():
@@ -343,3 +366,53 @@ def test_vtable_slot_exact_stored_keys():
         target=m.PosixClock()), "slot_fn").call_slot(15) == "DefaultClock"
     assert respell(m.SystemClockWrapper(
         target=m.PosixClock()), "vtable").slot_ptr(15) == 0x5D32A30
+
+
+def test_get_option_virtual_slot15_are_equivalent_order_and_cstr_nul():
+    # 0x609d7c0: GetOption("id") dispatches virtually through slot 15 (*0x78).
+    wrap = m.SystemClockWrapper(target=m.PosixClock())
+    wrap.vtable[15] = lambda: "CustomId"
+    val, st = wrap.call_slot(2, "id")
+    assert st.ok and val == "CustomId"
+
+    # 0x609dc98 / 0x609dca7: AreEquivalent calls other->GetId() before this->GetId().
+    order = []
+    a = m.SystemClockWrapper(target=m.PosixClock())
+    b = m.SystemClockWrapper(target=m.PosixClock())
+    a.config_flag = 2
+    a.vtable[15] = lambda: (order.append("this"), "Same")[1]
+    b.vtable[15] = lambda: (order.append("other"), "Same")[1]
+    eq, mis = a.call_slot(3, b)
+    assert eq == 1 and mis == "" and order == ["other", "this"]
+
+    # 0x5d2e770 & 0x5d32a30->0x5d32940: const char* Name()/NickName() stop at NUL.
+    leaf = m.PosixClock()
+    leaf.name = "DefaultClock\x00tail"
+    leaf.secondary_name = "PosixClock\x00tail"
+    assert leaf.call_slot(15) == "DefaultClock"
+    assert leaf.call_slot(16, "DefaultClock") is True
+    assert leaf.call_slot(16, "DefaultClock\x00tail") is False
+    assert leaf.call_slot(16, "PosixClock") is True
+    assert leaf.call_slot(16, "PosixClock\x00tail") is False
+
+    emu = m.EmulatedSystemClock(target=m.PosixClock())
+    emu.name = "TimeEmulatedSystemClock\x00tail"
+    assert emu.call_slot(15) == "TimeEmulatedSystemClock"
+    assert emu.call_slot(16, "TimeEmulatedSystemClock") is True
+    assert emu.call_slot(16, "TimeEmulatedSystemClock\x00tail") is False
+
+
+def test_zero_pointer_qwords_treated_as_null():
+    # 0x609dc7b (AreEquivalent other), 0x5fcf5ad (PrepareOptions target),
+    # 0x5fcdb5a (SerializeOptions target), 0x5d2e770 (IsInstanceOf).
+    for null_ptr in (0, 1 << 64):
+        w = m.SystemClockWrapper(target=null_ptr)
+        w.config_flag = 2
+        w.name = null_ptr
+        assert w._are_equivalent(null_ptr) == (0, "")  # AreEquivalent(other=0) -> False
+        assert w._get_id() == ""                       # GetId with null name and target
+        st, out = w._serialize_options(None, "p:")     # SerializeOptions with null target
+        assert st.ok and out == "p:"
+        assert len(w._chain(20)) == 1
+        assert w._prepare_options(None).ok             # PrepareOptions replaces null target
+        assert isinstance(w.target, m.PosixClock)

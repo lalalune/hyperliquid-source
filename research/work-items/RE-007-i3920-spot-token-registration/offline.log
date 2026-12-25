@@ -1,0 +1,50 @@
+Linux x86-64 hl-node library, Cargo test profile, Rust 1.95.0.
+Historical node integration based on 6809e8dd17ab1d30fe1e281a802d21f17c193950.
+Historical module SHA-256 02aa62f608a55e4b4e9845b8b63fb12a22609d0b58be2fb2d9512fa50779fc9a
+Excerpts retain the test outcomes. Vendor warnings and unrelated tests omitted.
+The target directory is redacted. The wrapper logs are identified by SHA-256.
+
+node7.log  9af01f492db4bb5644937a5f9ce06b6a26bb7ea51137d7e6c7ef4b7a71c80140
+b1fb0dc02124f50c0246976602c41a05dac4a12e6995b3dcd484a0b5bb59234b  src/hl-node/src/block_actions.rs
+640f16cac9086fcfdbeff3f9ccc350b9c977b9c6cdc0c92122760182e12f0dec  src/hl-node/src/perp_deploy.rs
+95b0e8dff9655dc6ffbf7de7f8d9aec31d4dbc3cf44d755fd2f0cc0f49442bbe  src/hl-node/src/spot_deployment.rs
+    Finished `test` profile [unoptimized] target(s) in 19.95s
+     Running unittests src/lib.rs (<target-dir>/debug/deps/hl_node-bb34e36dbccd0e9e)
+running 28 tests
+test spot_token_deployment::tests::auction_price_cap_balance_then_registration ... ok
+test spot_token_deployment::tests::both_wire_forms_and_only_registration_arms ... ok
+test spot_token_deployment::tests::checkpoint_preserves_metadata_and_rejects_bad_time ... ok
+test spot_token_deployment::tests::main_asset_duplicate_name_and_imported_id_are_independent ... ok
+test spot_token_deployment::tests::payment_follows_index_owner_and_row_commit ... ok
+test spot_token_deployment::tests::switch_class_and_outer_spec_precede_auction ... ok
+test spot_token_deployment::tests::validator_still_pays_and_zero_sender_uses_native_fallback ... ok
+test spot_token_deployment::tests::zero_price_late_invalid_token_keeps_registration ... ok
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 255 filtered out; finished in 2.74s
+
+nodelib.log  d00b87318066af2b00e2849698fdfc4b6a6b190904788a243b481c8be2582fd4
+    Finished `test` profile [unoptimized] target(s) in 0.43s
+     Running unittests src/lib.rs (<target-dir>/debug/deps/hl_node-bb34e36dbccd0e9e)
+running 283 tests
+test spot_token_deployment::tests::auction_price_cap_balance_then_registration ... ok
+test spot_token_deployment::tests::both_wire_forms_and_only_registration_arms ... ok
+test spot_token_deployment::tests::checkpoint_preserves_metadata_and_rejects_bad_time ... ok
+test spot_token_deployment::tests::main_asset_duplicate_name_and_imported_id_are_independent ... ok
+test spot_token_deployment::tests::payment_follows_index_owner_and_row_commit ... ok
+test spot_token_deployment::tests::switch_class_and_outer_spec_precede_auction ... ok
+test spot_token_deployment::tests::validator_still_pays_and_zero_sender_uses_native_fallback ... ok
+test spot_token_deployment::tests::zero_price_late_invalid_token_keeps_registration ... ok
+test result: ok. 283 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.30s
+
+Current module after two test fixture fields added
+643000d3535e95bf432329c5947aa6152815bc6e7fab05934fada7705c6c658b  src/hl-node/src/spot_token_deployment.rs
+Historical and current module SHA-256 before the cfg(test) line
+5e02124a4989c27ccad72c939baacb5b3b1ce639903b7ae2bd9604b3eea8a9f7  -
+5e02124a4989c27ccad72c939baacb5b3b1ce639903b7ae2bd9604b3eea8a9f7  -
+
+Local offline check on current module
+Python 3.12.14
+Capstone 5.0.7
+$ python3 -B research/work-items/RE-007-i3920-spot-token-registration/verify.py
+PASS #115 static spot registration
+15 FDEs, 367 instructions checked, 11 RELATIVE slots, 4 tables
+8 ordered paths, 4 exit checks, 30 corruptions rejected

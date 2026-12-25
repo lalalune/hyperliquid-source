@@ -1,0 +1,49 @@
+$ bash research/work-items/RE-012-node115-alloc-p02-vec-drops/build.sh OUT
+$ python3 -B research/work-items/RE-012-node115-alloc-p02-vec-drops/tools/relmatch.py OUT/objects/*.o --min 10
+objects 9 functions 54; free FDEs 2140; hits 0 / 0 B ; no contradicted reference 0 / 0 B ; every reference equal 0 / 0 B
+$ python3 -B research/work-items/RE-012-node115-alloc-p02-vec-drops/tools/packet.py research/work-items/RE-012-node115-alloc-p02-vec-drops --rebuild --objects OUT/objects
+rebuild: all 1 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-012-node115-alloc-p02-vec-drops/tools/packet.py research/work-items/RE-012-node115-alloc-p02-vec-drops --check
+    1 functions    359 bytes  a 0xe0-byte element: a 0xc0-byte owner at +0x20 dropped first by 0x23114c0, then an Option<BTreeSet<[u8; 20]>> at +0 (232-byte leaves); layout stand-ins
+check: 1 functions, 359 bytes, 333 raw-equal, 0 differences outside 7 relocation fields
+operands: {'stand-in': 1, 'registered': 1, 'equal': 5} ; controls: 20 one-bit changes and 1 one-byte shifts rejected
+$ bash research/work-items/RE-012-node115-alloc-p02-vec-drops/negative.sh OUT
+flags: default
+1 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+21 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+25 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+28 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+29 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+66 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+116 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+190 core::ptr::drop_in_place<app::m::E2324ec0>
+345 core::ptr::drop_in_place<app::m::E2327610>
+938 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+938 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+969 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+flags: -C llvm-args=-inline-threshold=100
+1 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+21 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+25 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+28 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+29 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+66 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+84 core::ptr::drop_in_place<app::m::E2324ec0>
+116 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+119 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+132 core::ptr::drop_in_place<app::m::E2327610>
+591 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+591 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+flags: -C llvm-args=-import-instr-limit=50
+1 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+21 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+25 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+28 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+29 <alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+66 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+116 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+190 core::ptr::drop_in_place<app::m::E2324ec0>
+345 core::ptr::drop_in_place<app::m::E2327610>
+359 <alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+671 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next
+671 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next

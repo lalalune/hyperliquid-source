@@ -849,7 +849,7 @@ class ArenaGrow:
             hooks = _slot(self, "hooks")
             _hook(hooks, "munmap")
             aux = _field(self, "finish_cur") \
-                == _field(self, "finish_last") - DESCRIPTOR_BYTES
+                == _u64(_field(self, "finish_last") - DESCRIPTOR_BYTES)
             aux_throw = aux and self._aux_throws()
             self._iterator_chunks(aux_throw)
             self._live_descriptors(aux_throw)
@@ -873,8 +873,10 @@ class ArenaGrow:
                 if _field(tracker, "head_first") != 0 \
                         or _field(tracker, "head_late") != 0:
                     _hook(hooks, "wake")
-            if _field(self, "finish_cur") \
-                    != _field(self, "finish_last") - DESCRIPTOR_BYTES:
+            # 0x605d04d: sub $0x10,%rax wraps when finish.last is 0
+            # (a node ending exactly at 2**64).
+            if _field(self, "finish_cur") != _u64(
+                    _field(self, "finish_last") - DESCRIPTOR_BYTES):
                 offset = _field(self, "finish_cur") \
                     - _field(self, "finish_first")
                 slot = self._install(_field(self, "finish_first"),

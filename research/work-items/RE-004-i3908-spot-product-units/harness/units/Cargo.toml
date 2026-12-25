@@ -1,0 +1,9 @@
+[package]
+name = "units"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+rust_decimal = { path = "../../../../../src/hl-node/vendor/rust_decimal-1.36.0", default-features = false }

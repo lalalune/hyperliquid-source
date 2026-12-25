@@ -1,0 +1,25 @@
+# Manifest for the unchanged rust_decimal 1.36.0 sources in src/hl-node/vendor. It leaves out
+# the optional database and serialization dependencies, which are not on the box.
+[package]
+name = "rust_decimal"
+version = "1.36.0"
+edition = "2021"
+license = "MIT"
+publish = false
+build = "build.rs"
+
+[lib]
+path = "../../../../../src/hl-node/vendor/rust_decimal-1.36.0/src/lib.rs"
+
+[dependencies]
+arrayvec = { version = "0.7", default-features = false }
+num-traits = { version = "0.2", default-features = false, features = ["i128"] }
+serde = { version = "1.0", default-features = false, optional = true }
+
+[features]
+default = ["serde", "std"]
+serde = ["dep:serde"]
+std = ["arrayvec/std", "serde?/std"]
+
+[lints.rust]
+unexpected_cfgs = "allow"

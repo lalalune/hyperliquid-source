@@ -259,16 +259,62 @@ pub const fn hyperevm_scaled_divisor(address: &Address) -> Option<u64> {
     }
 }
 
+/// Ordinary identity result after the node's precompile result conversion.
+/// These discriminants are the status byte at +0x58, not callback tags.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum IdentityStatus {
+    Return = 0x02,
+    OutOfGas = 0x23,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct IdentityFrame {
+    pub status: IdentityStatus,
+    pub bytes: Vec<u8>,
+    pub gas_remaining: u64,
+    pub reservoir: u64,
+}
+
+impl Precompiles {
+    /// Run only the ordinary identity route. None leaves other addresses
+    /// to their own handlers. The reservoir is separate from spendable gas.
+    pub fn run_identity_frame(
+        &self,
+        address: &Address,
+        input: &[u8],
+        gas_limit: u64,
+        reservoir: u64,
+    ) -> Option<IdentityFrame> {
+        if self.get(address)?.id != PrecompileId::Identity {
+            return None;
+        }
+        Some(match identity_output(input, gas_limit) {
+            Some(output) => IdentityFrame {
+                status: IdentityStatus::Return,
+                bytes: output.bytes,
+                gas_remaining: gas_limit - output.gas_used,
+                reservoir,
+            },
+            None => IdentityFrame {
+                status: IdentityStatus::OutOfGas,
+                bytes: Vec::new(),
+                gas_remaining: 0,
+                reservoir,
+            },
+        })
+    }
+}
+
 /// Identity precompile (`0x04`): linear gas `15 + 3 * ceil(len / 32)`.
 pub fn identity_run(input: &[u8], gas_limit: u64) -> PrecompileResult {
+    identity_output(input, gas_limit).ok_or(PrecompileError::OutOfGas)
+}
+
+fn identity_output(input: &[u8], gas_limit: u64) -> Option<PrecompileOutput> {
     let words = (input.len() as u64).div_ceil(32);
-    let gas_used = 15u64
-        .checked_add(words.checked_mul(3).ok_or(PrecompileError::OutOfGas)?)
-        .ok_or(PrecompileError::OutOfGas)?;
-    if gas_used > gas_limit {
-        return Err(PrecompileError::OutOfGas);
-    }
-    Ok(PrecompileOutput::new(gas_used, input.to_vec()))
+    let gas_used = 15u64.checked_add(words.checked_mul(3)?)?;
+    (gas_used <= gas_limit).then(|| PrecompileOutput::new(gas_used, input.to_vec()))
 }
 
 /// EIP-2537 BLS12-381 MSM gas multiplier (`1000`).
@@ -342,6 +388,28 @@ mod tests {
         let mut non_zero_prefix = u16_to_address(0x01);
         non_zero_prefix[0] = 1;
         assert_eq!(hyperevm_scaled_divisor(&non_zero_prefix), None);
+    }
+
+    #[test]
+    fn identity_frame_keeps_reservoir_on_both_sides_of_the_word_boundary() {
+        let registry = Precompiles::new(PrecompileSpecId::Homestead);
+        let address = PrecompileId::Identity.address();
+        let run = |addr, len| registry.run_identity_frame(&addr, &vec![7; len], 19, u64::MAX);
+        assert_eq!(run(address, 32), Some(IdentityFrame {
+            status: IdentityStatus::Return,
+            bytes: vec![7; 32],
+            gas_remaining: 1,
+            reservoir: u64::MAX,
+        }));
+        assert_eq!(run(address, 33), Some(IdentityFrame {
+            status: IdentityStatus::OutOfGas,
+            bytes: Vec::new(),
+            gas_remaining: 0,
+            reservoir: u64::MAX,
+        }));
+        assert_eq!(run(PrecompileId::Sha256.address(), 32), None);
+        assert_eq!(run(u16_to_address(0x104), 32), None);
+        assert_eq!(Precompiles::default().run_identity_frame(&address, &[], 15, 0), None);
     }
 
     #[test]

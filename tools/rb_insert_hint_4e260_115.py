@@ -76,7 +76,7 @@ class Tree:
         if node is None:
             return self.header
         seen = set()
-        while node.left is not None:
+        while not _is_null_qword(node.left):
             if id(node) in seen:
                 raise ValueError("left links cycle")
             seen.add(id(node))
@@ -89,7 +89,7 @@ class Tree:
         if node is None:
             return self.header
         seen = set()
-        while node.right is not None:
+        while not _is_null_qword(node.right):
             if id(node) in seen:
                 raise ValueError("right links cycle")
             seen.add(id(node))
@@ -97,16 +97,24 @@ class Tree:
         return node
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # 0x5d4991c / 0x5d4993e / 0x5d4e31b / 0x5d4e33e: test %reg,%reg; jne.
+    return value is None or (type(value) is int and (value & MASK64) == 0)
+
+
 def _exact_node(node, name, allow_none=False, allow_header=False):
-    # Tree links hold exact Node objects (or None for a null
+    # Tree links hold exact Node objects (or None / 64-bit zero qword for a null
     # link): a namespace/dict spelling with key/left/right
     # attributes is not a node in this tree. The header sentinel
     # (marked is_header exactly True) is likewise not a real
     # node: it must never appear as root or in a tree link, and
     # a lying marker spelling (1, "yes", ...) is not a node
     # either.
-    if node is None and allow_none:
-        return node
+    if _is_null_qword(node) and allow_none:
+        return None
     if type(node) is not Node:
         raise ValueError("%s must be an exact Node" % name)
     marker = getattr(node, "is_header", False)
@@ -143,13 +151,17 @@ def _tree_nodes(tree):
     # on them forever.
     nodes = []
     seen = set()
-    stack = [(tree.root, None)] if tree.root is not None else []
+    stack = [(tree.root, None)] if not _is_null_qword(tree.root) else []
     while stack:
         node, parent = stack.pop()
         _exact_node(node, "tree link")
         if node is tree.header:
             raise ValueError("header must not sit in the tree")
-        if getattr(node, "parent", _MISSING) is not parent:
+        actual_parent = getattr(node, "parent", _MISSING)
+        if parent is None:
+            if not _is_null_qword(actual_parent):
+                raise ValueError("parent link does not match tree")
+        elif actual_parent is not parent:
             raise ValueError("parent link does not match tree")
         if id(node) in seen:
             raise ValueError("tree links cycle")
@@ -157,7 +169,7 @@ def _tree_nodes(tree):
         nodes.append(node)
         for link in (getattr(node, "left", _MISSING),
                      getattr(node, "right", _MISSING)):
-            if link is not None:
+            if not _is_null_qword(link):
                 stack.append((link, node))
     return nodes
 
@@ -165,10 +177,10 @@ def _tree_nodes(tree):
 def increment(node):
     """In-order successor of a real node (never the header here)."""
     _exact_node(node, "node")
-    if node.right is not None:
+    if not _is_null_qword(node.right):
         node = _exact_node(node.right, "right link")
         seen = set()
-        while node.left is not None:
+        while not _is_null_qword(node.left):
             if id(node) in seen:
                 raise ValueError("left links cycle")
             seen.add(id(node))
@@ -176,14 +188,14 @@ def increment(node):
         return node
     parent = _exact_node(node.parent, "parent link", allow_none=True)
     seen = set()
-    while parent is not None and node is parent.right:
+    while not _is_null_qword(parent) and node is parent.right:
         if id(parent) in seen:
             raise ValueError("parent links cycle")
         seen.add(id(parent))
         node = parent
         parent = _exact_node(parent.parent, "parent link",
                              allow_none=True)
-    if parent is None:
+    if _is_null_qword(parent):
         raise ValueError("successor of the rightmost node is end")
     return parent
 
@@ -191,10 +203,10 @@ def increment(node):
 def decrement(node):
     """In-order predecessor of a real node (never the header here)."""
     _exact_node(node, "node")
-    if node.left is not None:
+    if not _is_null_qword(node.left):
         node = _exact_node(node.left, "left link")
         seen = set()
-        while node.right is not None:
+        while not _is_null_qword(node.right):
             if id(node) in seen:
                 raise ValueError("right links cycle")
             seen.add(id(node))
@@ -202,14 +214,14 @@ def decrement(node):
         return node
     parent = _exact_node(node.parent, "parent link", allow_none=True)
     seen = set()
-    while parent is not None and node is parent.left:
+    while not _is_null_qword(parent) and node is parent.left:
         if id(parent) in seen:
             raise ValueError("parent links cycle")
         seen.add(id(parent))
         node = parent
         parent = _exact_node(parent.parent, "parent link",
                              allow_none=True)
-    if parent is None:
+    if _is_null_qword(parent):
         raise ValueError("predecessor of the leftmost node is end")
     return parent
 
@@ -233,7 +245,7 @@ def get_insert_unique_pos(tree, key):
     y = tree.header
     comp = True  # went-left on the last step; True before any step
     seen = set()
-    while x is not None:
+    while not _is_null_qword(x):
         _exact_node(x, "tree link")
         if id(x) in seen:
             raise ValueError("tree links cycle")
@@ -278,7 +290,7 @@ def get_insert_hint_unique_pos(tree, hint, key):
             return (hint, hint)
         before = decrement(hint)
         if _node_key(before) < key:
-            if before.right is None:
+            if _is_null_qword(before.right):
                 return (None, before)
             return (hint, hint)
         return get_insert_unique_pos(tree, key)
@@ -287,7 +299,7 @@ def get_insert_hint_unique_pos(tree, hint, key):
             return (None, tree.rightmost)
         after = increment(hint)
         if key < _node_key(after):
-            if hint.right is None:
+            if _is_null_qword(hint.right):
                 return (None, hint)
             return (after, after)
         return get_insert_unique_pos(tree, key)

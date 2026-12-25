@@ -1,0 +1,27 @@
+tools: Python 3.12.3, capstone 5.0.7, rustc 1.95.0 (59807616e 2026-04-14); base origin/main d40ce4420b
+$ python3 -B research/work-items/RE-005-i3907-codec-execution-census/verify.py
+codec, coder not traced      2 functions    491 B; never executed:   0,     0 B
+decoder                    120 functions  69748 B; never executed:   0,     0 B
+drop glue                    9 functions   1050 B; never executed:   8,   986 B
+encoder                    148 functions  66691 B; never executed:   0,     0 B
+entry                       28 functions  23412 B; never executed:   5,  8939 B
+fork error formatting       19 functions   7575 B; never executed:  15,  5045 B
+varint                      11 functions   3648 B; never executed:   0,     0 B
+OK: 337 functions, 32097 of 41408 instructions executed by 42 verifiers; 29 verifiers not counted
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-codec-execution-census/verify.py --trace research/work-items/RE-005-i3907-gossip-response-decode-emulation/verify.py
+OK: 4157 inputs; outcomes {'ok': 965, 'UnexpectedVariant': 23, 'InvalidIntegerType': 184, 'InvalidBooleanValue': 6, 'InvalidBytesLength': 14, 'OtherString': 10, 'UnexpectedEnd': 977, 'LimitExceeded': 1954, 'noreturn': 24}; 3320 of 3644 instructions of 25 codec functions; 250 of 250 inverted branches detected
+OK: research/work-items/RE-005-i3907-gossip-response-decode-emulation/verify.py executes the 118 recorded functions as recorded
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-codec-execution-census/verify.py --trace research/work-items/RE-005-i3907-page-request-codec-emulation/verify.py
+OK: 3016 inputs; outcomes {'ok': 692, 'UnexpectedEnd': 514, 'LimitExceeded': 1102, 'InvalidBytesLength': 41, 'UnexpectedVariant': 34, 'InvalidIntegerType': 56, 'overflow': 554, 'noreturn': 23}; 1442 of 1744 instructions of 19 codec functions; 127 of 129 inverted branches detected
+OK: research/work-items/RE-005-i3907-page-request-codec-emulation/verify.py executes the 69 recorded functions as recorded
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-codec-execution-census/verify.py --trace research/work-items/RE-005-i3907-message-decode-emulation/verify.py
+OK: 5993 inputs; outcomes {'UnexpectedEnd': 1547, 'ok': 1296, 'UnexpectedVariant': 16, 'InvalidIntegerType': 233, 'OtherString': 1, 'InvalidBytesLength': 12, 'LimitExceeded': 2871, 'noreturn': 17}; 2218 of 2330 instructions of 12 codec functions; 97 of 99 inverted branches detected
+OK: research/work-items/RE-005-i3907-message-decode-emulation/verify.py executes the 90 recorded functions as recorded
+exit 0
+$ python3 -B research/work-items/RE-005-i3907-codec-execution-census/verify.py --trace research/work-items/RE-005-i3907-scalar-encoder-emulation/verify.py
+OK: 676 rows from #115 0x5822850 0x5822b90 0x58220e0 0x5822910; 7 target mutants detected
+OK: research/work-items/RE-005-i3907-scalar-encoder-emulation/verify.py executes the 4 recorded functions as recorded
+exit 0

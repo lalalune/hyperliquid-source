@@ -1,0 +1,152 @@
+{
+ "builds": {
+  "main": {
+   "manifest": "harness/Cargo.toml",
+   "units": 5,
+   "flags": [
+    "--cfg=d0",
+    "--cfg=d3",
+    "--cfg=d6",
+    "--cfg=d8",
+    "--cfg=d16",
+    "--cfg=d19",
+    "--cfg=f3",
+    "--cfg=v2",
+    "--cfg=w0"
+   ]
+  },
+  "enum8": {
+   "manifest": "harness/Cargo.toml",
+   "units": 8,
+   "flags": [
+    "--cfg=d0",
+    "--cfg=d1",
+    "--cfg=d2",
+    "--cfg=d3",
+    "--cfg=d4",
+    "--cfg=d5",
+    "--cfg=d6",
+    "--cfg=d7",
+    "--cfg=d8",
+    "--cfg=d9",
+    "--cfg=d10",
+    "--cfg=d11",
+    "--cfg=d12",
+    "--cfg=d13",
+    "--cfg=d14",
+    "--cfg=d15",
+    "--cfg=d16",
+    "--cfg=d17",
+    "--cfg=d18",
+    "--cfg=d19",
+    "--cfg=f0",
+    "--cfg=f1",
+    "--cfg=f2",
+    "--cfg=f3",
+    "--cfg=f4",
+    "--cfg=f5",
+    "--cfg=f6",
+    "--cfg=f7",
+    "--cfg=v0",
+    "--cfg=v1",
+    "--cfg=v2",
+    "--cfg=w0"
+   ]
+  }
+ },
+ "auto_readme": {
+  "title": "JSON readers of three L1Map values and of one enum key",
+  "issues": "#3906, #11389",
+  "notes": "`0x2d1ce30`, `0x2d22e00` and `0x4d9d3b0` read one `L1Map` (the node's ordered map: a ring of pairs while it is small, a tree when it is large) from JSON text.\nEach is `L1Map::deserialize` with `serde_json`'s `Deserializer::deserialize_any` inlined: skip white space, then look at the first byte. `[` goes to\n`visit_seq` and `end_seq`, `{` to `visit_map` and `end_map`; every other value ends in `Error::invalid_type`.\n\n| Function | Frame | Row of the ring | Called by |\n| --- | ---: | ---: | --- |\n| `0x2d1ce30` | 0xd0 | 32 bytes, with drop glue | `0x1ecec00`, reader of a deployer record, at two places |\n| `0x2d22e00` | 0xb0 | 80 bytes, no drop glue | `0x1d70840` and `0x1d7f620`, readers of the exchange state |\n| `0x4d9d3b0` | 0xd0 | 40 bytes, with drop glue | `0x52581f0`, reader of the peer firewall list |\n\n`0x2cec1a0` is `Deserializer::deserialize_enum` for the key of the fourth map of this family (`0x2d1c6e0`, which is **not** equal yet and is not registered here):\n15 variants without data and one variant around an enum of 8 variants, which `0x2bc6c60` reads.\n\nObserved: bytes, offsets, call targets, row sizes, the number of variants, and the panic locations `serde_json/src/read.rs:570:9`, `de.rs:1434:17`,\n`de.rs:1445:17` and `de.rs:1882:17`. Inferred: all type and field names. The variant names are used only in called functions, so these bodies do not check them.\n`0x4d9d3b0` calls its own copies of the `serde_json` helpers (`0x5259050`, `0x525a7b0`, `0x525a6f0` ..); the other three call the copies near `0x1d75420`.\n\nThe map type comes unchanged from the crate `m` of RE-001-node115-foundation-l1-map-serde-visitors, serde and serde_json from the vendored sources.\n\nBuild devices, found by a random search over optional code and unit counts: 5 codegen units with the optional parts `d0 d3 d6 d8 d16 d19 v2 w0` (extra users\nof drop glue and readers) and the filler module `f3`; for `0x2cec1a0` 8 units with all optional parts. They only move the boundaries of the codegen units and say\nnothing about calls or units in the node.\n"
+ },
+ "bindings": {
+  "^_RINvXse_NtCs[0-9A-Za-z]+_10serde_json2deINtB6_17UnitVariantAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de10EnumAccess12variant_seedINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDataNtNvXNvNtCs[0-9A-Za-z]+_18l1map_json_readers5typess2_1__NtB37_10Hip3ActionNtB1n_11Deserialize11deserialize7___FieldEEB39_(\\.llvm\\.\\d+)?$": "0x1e238b0",
+  "^_RINvXsb_NtCs[0-9A-Za-z]+_10serde_json2deINtB6_13VariantAccessNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de10EnumAccess12variant_seedINtNtCs[0-9A-Za-z]+_4core6marker11PhantomDataNtNvXNvNtCs[0-9A-Za-z]+_18l1map_json_readers5typess2_1__NtB33_10Hip3ActionNtB1j_11Deserialize11deserialize7___FieldEEB35_(\\.llvm\\.\\d+)?$": "0x1dec2e0",
+  "^_RNvXsc_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_13VariantAccessNtNtB7_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de13VariantAccess12unit_variantCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1e3e7c0",
+  "^_RINvXNvNtCs[0-9A-Za-z]+_18l1map_json_readers5typess1_1__NtB5_10StarActionNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB2b_4read7StrReadEEB7_(\\.llvm\\.\\d+)?$": "0x2bc6c60",
+  "^_ZN66_\\$LT\\$serde_json\\.\\.error\\.\\.Error\\$u20\\$as\\$u20\\$serde_core\\.\\.de\\.\\.Error\\$GT\\$12invalid_type17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c54bd0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_add_overflow(\\.llvm\\.\\d+)?$": "0x1681da0",
+  "^_RNvNtNtCs[0-9A-Za-z]+_4core9panicking11panic_const24panic_const_sub_overflow(\\.llvm\\.\\d+)?$": "0x1681e40",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorECs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x2c97880",
+  "^_Unwind_Resume(\\.llvm\\.\\d+)?$": "0x63f0a50",
+  "^_RNvNtCs[0-9A-Za-z]+_4core9panicking16panic_in_cleanup(\\.llvm\\.\\d+)?$": "0x1680cab",
+  "^_RINvXNvXNtCs[0-9A-Za-z]+_9state_map4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13OutcomeActionINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetNtB26_4UserEENtBY_7Visitor9visit_seqINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB4F_4read7StrReadEEB28_(\\.llvm\\.\\d+)?$": "0x27f4250",
+  "^_RINvXNvXNtCs[0-9A-Za-z]+_9state_map4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13OutcomeActionINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetNtB26_4UserEENtBY_7Visitor9visit_mapINtNtCs[0-9A-Za-z]+_10serde_json2de9MapAccessNtNtB4F_4read7StrReadEEB28_(\\.llvm\\.\\d+)?$": "0x27c3310",
+  "^_rjem_sdallocx(\\.llvm\\.\\d+)?$": "0x635de30",
+  "^_ZN68_\\$LT\\$serde_json\\.\\.read\\.\\.StrRead\\$u20\\$as\\$u20\\$serde_json\\.\\.read\\.\\.Read\\$GT\\$9parse_str17h[0-9a-f]{16}E(\\.llvm\\.\\d+)?$": "0x5c56b60",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13OutcomeActionINtNtNtB6_5btree3set8BTreeSetNtB17_4UserEEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB19_(\\.llvm\\.\\d+)?$": "0x24fffc0",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13OutcomeActionINtNtB4_3set8BTreeSetNtB16_4UserEENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB18_(\\.llvm\\.\\d+)?$": "0x2474250",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtCs[0-9A-Za-z]+_9state_map3map5L1MapNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13OutcomeActionINtNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3set8BTreeSetNtB1H_4UserEENtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEEB1J_(\\.llvm\\.\\d+)?$": "0x2df0a10",
+  "^_RINvXNvXNtCs[0-9A-Za-z]+_9state_map4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types4SpotNtB26_18ReserveAccumulatorENtBY_7Visitor9visit_seqINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB3K_4read7StrReadEEB28_(\\.llvm\\.\\d+)?$": "0x27fb120",
+  "^_RINvXNvXNtCs[0-9A-Za-z]+_9state_map4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types4SpotNtB26_18ReserveAccumulatorENtBY_7Visitor9visit_mapINtNtCs[0-9A-Za-z]+_10serde_json2de9MapAccessNtNtB3K_4read7StrReadEEB28_(\\.llvm\\.\\d+)?$": "0x278e1c0",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types4SpotNtB16_18ReserveAccumulatorENtNtNtCs[0-9A-Za-z]+_4core3ops4drop4Drop4dropB18_(\\.llvm\\.\\d+)?$": "0x2479f10",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtCs[0-9A-Za-z]+_9state_map3map5L1MapNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types4SpotNtB1H_18ReserveAccumulatorENtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEEB1J_(\\.llvm\\.\\d+)?$": "0x2de7c30",
+  "^_RINvXNvXNtCs[0-9A-Za-z]+_9state_map4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtNtCs[0-9A-Za-z]+_4core3net7ip_addr8Ipv4AddrNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13FirewallEntryENtBY_7Visitor9visit_seqINtNtCs[0-9A-Za-z]+_10serde_json2de9SeqAccessNtNtB4e_4read7StrReadEEB2S_(\\.llvm\\.\\d+)?$": "0x59adf80",
+  "^_RINvXNvXNtCs[0-9A-Za-z]+_9state_map4readINtNtB8_3map5L1MapppENtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeINtB3_4RowsNtNtNtCs[0-9A-Za-z]+_4core3net7ip_addr8Ipv4AddrNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13FirewallEntryENtBY_7Visitor9visit_mapINtNtCs[0-9A-Za-z]+_10serde_json2de9MapAccessNtNtB4e_4read7StrReadEEB2S_(\\.llvm\\.\\d+)?$": "0x596ceb0",
+  "^_RNvXs_NtNtCs[0-9A-Za-z]+_5alloc11collections9vec_dequeINtB4_8VecDequeTNtNtNtCs[0-9A-Za-z]+_4core3net7ip_addr8Ipv4AddrNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13FirewallEntryEENtNtNtB1b_3ops4drop4Drop4dropB1T_(\\.llvm\\.\\d+)?$": "0x585ad90",
+  "^_RNvXNtNtNtCs[0-9A-Za-z]+_5alloc11collections5btree3mapINtB2_8BTreeMapNtNtNtCs[0-9A-Za-z]+_4core3net7ip_addr8Ipv4AddrNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13FirewallEntryENtNtNtB1a_3ops4drop4Drop4dropB1S_(\\.llvm\\.\\d+)?$": "0x524d9e0",
+  "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeINtNtB4_6result6ResultINtNtCs[0-9A-Za-z]+_9state_map3map5L1MapNtNtNtB4_3net7ip_addr8Ipv4AddrNtNtCs[0-9A-Za-z]+_18l1map_json_readers5types13FirewallEntryENtNtCs[0-9A-Za-z]+_10serde_json5error5ErrorEEB2d_(\\.llvm\\.\\d+)?$": "0x4df1840"
+ },
+ "cases": [
+  {
+   "address": "0x2cec1a0",
+   "build": "enum8",
+   "symbol": "^_RINvXs5_NtCs[0-9A-Za-z]+_10serde_json2deQINtB6_12DeserializerNtNtB8_4read7StrReadENtNtCs[0-9A-Za-z]+_10serde_core2de12Deserializer16deserialize_enumNtNvXNvNtCs[0-9A-Za-z]+_18l1map_json_readers5typess2_1__NtB2r_10Hip3ActionNtB1j_11Deserialize11deserialize9___VisitorEB2t_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_enum::<<l1map_json_readers::types::Hip3Action as serde_core::d [stand-in type arguments]",
+   "dependency": "vendored-crates",
+   "bindings": {
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d75420",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d77b20"
+   }
+  },
+  {
+   "address": "0x2d1ce30",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_18l1map_json_readers5typess4_1__NtB5_11OutcomeSetsNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB2c_4read7StrReadEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<l1map_json_readers::types::OutcomeSets as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> [probe names]",
+   "bindings": {
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d75420",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d77b20",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d77cf0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_3std2io5error5ErrorECs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x2df7230",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE13parse_integerCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d76380",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_mapCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d77b70",
+    "^_RINvMs0_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x2cf8390"
+   }
+  },
+  {
+   "address": "0x2d22e00",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_18l1map_json_readers5typess7_1__NtB5_8ReservesNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB28_4read7StrReadEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<l1map_json_readers::types::Reserves as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> [probe names]",
+   "bindings": {
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d75420",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d77b20",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d77cf0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_3std2io5error5ErrorECs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x2df7230",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE13parse_integerCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d76380",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_mapCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x1d77b70",
+    "^_RINvMs0_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x2cf8390"
+   }
+  },
+  {
+   "address": "0x4d9d3b0",
+   "build": "main",
+   "symbol": "^_RINvXNvNtCs[0-9A-Za-z]+_18l1map_json_readers5typessd_1__NtB5_11FirewallIpsNtNtCs[0-9A-Za-z]+_10serde_core2de11Deserialize11deserializeQINtNtCs[0-9A-Za-z]+_10serde_json2de12DeserializerNtNtB2c_4read7StrReadEEB7_(\\.llvm\\.\\d+)?$",
+   "component": "foundation",
+   "label": "<l1map_json_readers::types::FirewallIps as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> [probe names]",
+   "bindings": {
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE10peek_errorCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x5259050",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE5errorCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x525a6a0",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_seqCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x525a7b0",
+    "^_RINvNtCs[0-9A-Za-z]+_4core3ptr13drop_in_placeNtNtNtCs[0-9A-Za-z]+_3std2io5error5ErrorECs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x4df4820",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE13parse_integerCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x5259a00",
+    "^_RNvMs3_NtCs[0-9A-Za-z]+_10serde_json2deINtB5_12DeserializerNtNtB7_4read7StrReadE7end_mapCs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x525a6f0",
+    "^_RINvMs0_NtCs[0-9A-Za-z]+_10serde_json5errorNtB6_5Error12fix_positionNCNvMs3_NtB8_2deINtB1b_12DeserializerNtNtB8_4read7StrReadE12fix_position0ECs[0-9A-Za-z]+_18l1map_json_readers(\\.llvm\\.\\d+)?$": "0x4effb80"
+   }
+  }
+ ]
+}

@@ -1,18 +1,18 @@
 $ python3 packet.py --rebuild DIR
-1053 functions compiled, 5 of 5 targets matched, missing: []
+1053 functions compiled, 6 of 6 targets matched, missing: []
 rebuilt bodies equal the stored ones
-5 functions, 15511 bytes, 14801 raw-equal, from 4 compiled bodies
-operands: 12 constants and jump tables equal, 183 recorded only
-callee sizes: 39 equal, 1 different
+6 functions, 16162 bytes, 15426 raw-equal, from 5 compiled bodies
+operands: 12 constants and jump tables equal, 190 recorded only
+callee sizes: 41 equal, 0 different
 negative controls rejected: 4/4
 $ python3 packet.py --rebuild DIR --plain   (control: smallvec 1.13.2 without the union feature)
-1053 functions compiled, 0 of 5 targets matched, missing: ['0x2e9ef80', '0x2ea1990', '0x2ea6720', '0x2ea69a0', '0x2ea84f0']
+1053 functions compiled, 0 of 6 targets matched, missing: ['0x2e9ef80', '0x2ea1990', '0x2ea6720', '0x2ea69a0', '0x2ea84f0', '0x2ea8650']
 compiled sizes, process_innermost: [11036]
 compiled sizes, after_punycode_decode: [3273]
 compiled sizes, normalize_iter_private: [643]
-compiled sizes, delegate_next_no_pending: [336, 647]
+compiled sizes, delegate_next_no_pending: [336, 648]
 $ python3 packet.py
-5 functions, 15511 bytes, 14801 raw-equal, from 4 compiled bodies
-operands: 12 constants and jump tables equal, 183 recorded only
-callee sizes: 39 equal, 1 different
+6 functions, 16162 bytes, 15426 raw-equal, from 5 compiled bodies
+operands: 12 constants and jump tables equal, 190 recorded only
+callee sizes: 41 equal, 0 different
 negative controls rejected: 4/4

@@ -43,11 +43,26 @@ it reports registry windows added or removed since, without failing.
 
 | Status | Windows | Text bytes |
 | --- | ---: | ---: |
-| Unwind record equal | 735 | 705,817 |
-| Equal except end-of-object padding | 42 | 29,703 |
+| Unwind record equal | 744 | 708,504 |
+| Equal except end-of-object padding | 46 | 34,772 |
 | Other differences | 0 | 0 |
-| No compared unwind record | 1 | 1,329 |
-| **All registered action-dispatch windows including dependencies** | **778** | **736,849** |
+| No compared unwind record | 2 | 1,805 |
+| **All registered action-dispatch windows including dependencies** | **792** | **745,081** |
+
+Third 2026-12-24 refresh (last section of offline.log): 15 windows registered since. Eight packet lines added to
+packets.txt; fixed-work.sh runs verifiers that compile into a fixed directory (send-asset-prepare, venue-deactivate,
+kind-lists-l1map-extend, bs58 decode_with) and copies their objects out. Equal: 0x231aec0, 0x231d1c0 (RE-027),
+0x231cae0 (RE-028), 0x2c36330 / 0x557cfa0 / 0x557d3e0 (send-asset-prepare), 0x2c5f650 (venue-deactivate),
+0x2cf9c20 / 0x4d52900 (kind-lists), 0x3d9e6a0 (bs58, vendored-crates tag). Compiled-side padding only (padding.py):
+0x23659e0 / 0x5b89cf0 (l1map-values-collect) and 0x54ee070 / 0x54ee690 (deposit-credit-apply). Open: 0x27881a0
+(registered after this collection) and 0x4210fa0. Two reproducibility notes from the collection logs, both outside
+this packet: RE-027 / RE-028 verify.py --build fails its committed bodies.bin check here (26 differing bytes, all in
+rel32 call fields of the linked build, plus symbol hashes), and RE-010-node115-deposit-credit-apply --rebuild fails
+'records.json differs'; their default checks pass, and their objects still bind and give the records above.
+The committed catalogue lagged the registry, so make catalogue was run locally before collect.py (not committed).
+
+Second 2026-12-24 refresh: 0x277eab0 (Action drop-glue copy, 4,160 B, equal) left action-dispatch for action-wire
+(RE-010-node115-action-dispatch-owner-corrections, fourth correction), so 777 windows remain.
 
 2026-12-24 extension (last section of offline.log): three windows registered since the last refresh are equal, from
 objects of their own packets (packets.txt): 0x25e3c50 net child groups (RE-010-node115-net-child-vault-groups census.py),

@@ -63,6 +63,20 @@
    "build": "close-b",
    "component": "assets",
    "label": "unmatched same-extent candidate: spot balances close-out, removes the user's L1Map<token, amount> from the balances L1Map at state +0x5d0 (remove 0x4ddf7e0), forces the build_mode LazyLock 0x64f01c0, then for each (token, amount): token price 0x3bf61d0, ledger record 0x3bfa910 (kind 0, price pointer), token value (token 0: amount/100; else 0x434f790, capped at 1e16 unless token 1 or HYPE; spot_meta.rs:119:33, qtys/mod.rs:847:1), IndexMap entry or_default 0x582c250 row +0x10 += value/10000 (impl_ntl.rs:683:1 alert 0x4524e40); books state +0x4648, rows IndexMap state +0x14d8 (0x54ef7b0) [owners.tsv: lead component:assets]"
+  },
+  {
+   "start": "0x54e46c0",
+   "end": "0x54e50ad",
+   "build": "fee-a",
+   "component": "assets",
+   "label": "unmatched extent-mismatch candidate: quote fee payer choice (status-0 quote tokens, units via 0x4217e60, hold check 0x3bf4fa0, perp clearinghouse fallback, error 0x105 with the token name) on the first state layout (0x54e46c0)"
+  },
+  {
+   "start": "0x54e50b0",
+   "end": "0x54e5a9d",
+   "build": "fee-b",
+   "component": "assets",
+   "label": "unmatched extent-mismatch candidate: quote fee payer choice, twin of 0x54e46c0 on the second state layout (clearinghouses at +0x1330) (0x54e50b0)"
   }
  ]
 }

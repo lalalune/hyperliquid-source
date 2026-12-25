@@ -189,3 +189,76 @@ amount: report::add_amount (non-generic, other crate)           size 845 lines 2
 amount: match checked_add, store in both arms                   size 845 lines 203 difflines 10
 amount: u128 sum .min(u64::MAX)                                 size 854 lines 205 difflines 34
 amount: if row.amount > MAX - amount {MAX} else {sum}           size 870 lines 206 difflines 33
+
+2026-12-24: amount update as overflowing_add + saturating_add + select (src/main.rs), linked with --emit-relocs
+rustc 1.95.0 (59807616e 2026-04-14)
++ bash research/work-items/RE-012-node115-rate-charge/build.sh <scratch>/rcA
+rebuilt 852 bytes 205 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 205
+no differing lines
++ bash research/work-items/RE-012-node115-rate-charge/build.sh <scratch>/rcB
+rebuilt 852 bytes 205 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 205
+no differing lines
++ python3 research/work-items/RE-012-node115-rate-charge/rebuild.py <scratch>/rcA <scratch>/rcB --write
+0x59db3a0 852 raw 805 fields 14 outside 796 / 796 CFI equal, no LSDA
+Location target {'file_len': 33, 'line': 62, 'column': 13} probe {'file_len': 59, 'line': 168, 'column': 24}
++ python3 research/work-items/RE-012-node115-rate-charge/rebuild.py
+replay RE-012-node115-rate-charge
+0x59db3a0 852 raw 805 fields 14 outside 796 / 796 CFI equal, no LSDA
+Location target {'file_len': 33, 'line': 62, 'column': 13} probe {'file_len': 59, 'line': 168, 'column': 24}
+single-bit, short, long and shifted copies rejected
++ python3 research/work-items/RE-012-node115-rate-charge/trials/ir.py <scratch>
+LLVM version 22.1.2-rust-1.95.0-stable
+== as emitted: uadd.sat
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+cmovb r12, rbp
+mov qword ptr [r13 - 16], r12
+cmp dword ptr [r14], 1
+jne .LBB4_9
+== add, icmp ult, select(o, -1, s)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+cmovb r12, rbp
+mov qword ptr [r13 - 16], r12
+cmp dword ptr [r14], 1
+jne .LBB4_9
+== uadd.with.overflow, select(o, -1, s)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+cmovb r12, rbp
+mov qword ptr [r13 - 16], r12
+cmp dword ptr [r14], 1
+jne .LBB4_9
+== uadd.with.overflow, t = select(o, -1, s), select(!o, s, t)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+mov rax, r12
+cmovb rax, rbp
+cmovae rax, r12
+mov qword ptr [r13 - 16], rax
+== uadd.with.overflow, select(o, uadd.sat, s)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+mov rax, r12
+cmovb rax, rbp
+cmovae rax, r12
+mov qword ptr [r13 - 16], rax
+== add, icmp ult, select(o, uadd.sat, s)
+add r12, qword ptr [r13 - 16]
+mov rbp, -1
+mov rax, r12
+cmovb rax, rbp
+cmovae rax, r12
+mov qword ptr [r13 - 16], rax
+target 0x59db4c3: add r12,[r13-0x10]; mov rbp,-1; mov rax,r12; cmovb rax,rbp; cmovae rax,r12; mov [r13-0x10],rax
++ trial forms y1 and y6 in the probe (sweep, same edit as src/main.rs for y1)
+== y1
+rebuilt 852 bytes 205 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 205
+no differing lines
+== y6
+rebuilt 852 bytes 205 instructions; target 852 bytes 205 instructions
+equal instructions after masking: 205
+no differing lines

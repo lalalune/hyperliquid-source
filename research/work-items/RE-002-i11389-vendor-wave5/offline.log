@@ -1,0 +1,21 @@
+target_sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc: rustc 1.95.0 (59807616e 2026-04-14)
+total_fdes: 5
+total_bytes: 5321
+total_raw_equal_bytes: 4896
+total_relocations: 107
+deterministic_double_build: true
+live_registry_overlaps: 0
+  0x24a5e80..0x24a619c (796 B) raw_eq=742 relocs=14 diffs=0 node115-i11389-w5-lru-capturing-put-24a5e80
+  0x26f6360..0x26f67f0 (1168 B) raw_eq=1068 relocs=25 diffs=0 node115-i11389-w5-indexmap-or-default-va162-26f6360
+  0x26f67f0..0x26f6bc5 (981 B) raw_eq=893 relocs=22 diffs=0 node115-i11389-w5-indexmap-or-default-v64-26f67f0
+  0x26f6ff0..0x26f7476 (1158 B) raw_eq=1066 relocs=23 diffs=0 node115-i11389-w5-indexmap-or-default-v232-26f6ff0
+  0x26f7480..0x26f7942 (1218 B) raw_eq=1127 relocs=23 diffs=0 node115-i11389-w5-indexmap-or-default-vs2-26f7480
+  neg_control lru_tag_variants_5_to_4: rejected=True (1 non-reloc byte diffs)
+  neg_control indexmap_v64_size_32_to_40: rejected=True (symbol extent changed (no same-length match))
+  neg_control indexmap_v232_default_const_f6401a_to_f6401b: rejected=True (2 non-reloc byte diffs)
+  neg_control indexmap_vs2_extra_16_to_24: rejected=True (symbol extent changed (no same-length match))
+  neg_control indexmap_va162_l1_align_8_to_1: rejected=True (1 non-reloc byte diffs)
+  rust_test l_idx: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  rust_test l_idx: test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  rust_test b_lru: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

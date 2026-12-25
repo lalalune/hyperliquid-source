@@ -1,0 +1,16 @@
+[package]
+name = "funding-record-flatten-probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[workspace]

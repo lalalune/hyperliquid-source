@@ -631,32 +631,16 @@ impl InfoApiServer {
         body: &[u8],
         elapsed_secs: f64,
     ) -> InfoHttpResponse {
-        self.handle_read_post(peer_ip, read_info_body(body), elapsed_secs)
-    }
-
-    /// The router has already read the request to determine its weight.
-    pub(crate) fn handle_read_post(
-        &mut self,
-        peer_ip: IpAddr,
-        request: Result<(InfoRequestKind, &[u8]), InfoHttpResponse>,
-        elapsed_secs: f64,
-    ) -> InfoHttpResponse {
         self.total_requests = self.total_requests.saturating_add(1);
-        let (kind, body) = match request {
+        let (kind, body) = match read_info_body(body) {
             Ok(request) => request,
             Err(response) => return response,
         };
 
-        // These variants can return before reading any state. Decode them
-        // before the localhost gate or the missing-state reply, just as the
-        // router does before charging the peer.
-        if matches!(
-            kind,
-            InfoRequestKind::FileSnapshot | InfoRequestKind::WebData2 | InfoRequestKind::WebData3
-        ) {
-            if let Err(resp) = validate_request_fields(kind, body) {
-                return resp;
-            }
+        // #115 decodes the whole request before its handler runs, so a bad field is
+        // refused before the localhost gate and the missing-state replies.
+        if let Err(resp) = validate_request_fields(kind, body) {
+            return resp;
         }
 
         // Only a local client gets a file. Others get the reply of a written one (`0x2976aaf`).
@@ -1097,6 +1081,14 @@ impl InfoApiServer {
                     Ok(c) => c,
                     Err(resp) => return resp,
                 };
+                // #115 arm 12 resolves the coin like `perpAnnotation`
+                // (`0x2b7ca30`, coin lookup `0x421a8b0`): an unknown,
+                // unregistered-DEX, or over-long coin reaches the service
+                // error join (500 `null`), not a default 200 reply echoing
+                // a coin that does not exist.
+                if perp_coin_refused(&self.snapshot, &coin) {
+                    return InfoHttpResponse::service_error();
+                }
                 let data = self
                     .snapshot
                     .active_asset_data
@@ -1370,14 +1362,22 @@ impl InfoApiServer {
                 let Some(token) = extract_top_level_u64_field(body, "token") else {
                     return invalid_deserialize_request();
                 };
-                InfoHttpResponse {
-                    status: HTTP_STATUS_OK,
-                    body: borrow_lend_reserve_state_json(
-                        self.snapshot
-                            .borrow_lend_reserve_states
-                            .get(&token)
-                            .and_then(Option::as_ref),
-                    ),
+                // #115 closure 0x2a40cc0 errors for a token without a
+                // reserve (0xf1 subtype 0, or 0xfa at/above the token
+                // count); the service error join answers 500 `null`
+                // (RE-012-i11361-empty-reserve-replies). Only a stored
+                // reserve is a 200 reply.
+                match self
+                    .snapshot
+                    .borrow_lend_reserve_states
+                    .get(&token)
+                    .and_then(Option::as_ref)
+                {
+                    Some(reserve) => InfoHttpResponse {
+                        status: HTTP_STATUS_OK,
+                        body: borrow_lend_reserve_state_json(Some(reserve)),
+                    },
+                    None => InfoHttpResponse::service_error(),
                 }
             }
             InfoRequestKind::AllBorrowLendReserveStates => InfoHttpResponse {
@@ -1602,7 +1602,7 @@ fn perp_meta_with_tables_json(
 
 /// #115 reads one JSON value (0x2e45d58). The HTTP reply carries
 /// only the rejection text, never the scanner's local diagnostics.
-pub(crate) fn read_info_body(body: &[u8]) -> Result<(InfoRequestKind, &[u8]), InfoHttpResponse> {
+fn read_info_body(body: &[u8]) -> Result<(InfoRequestKind, &[u8]), InfoHttpResponse> {
     if let Ok(kind) = parse_info_request_kind(body) {
         return Ok((kind, body));
     }
@@ -1653,14 +1653,9 @@ where
 
 /// Validate every declared payload field of `kind` the way
 /// deserialization would, without answering the request. Dispatch
-/// re-checks the same fields arm by arm; this is the pre-handler
-/// pass the router needs so a body the node refuses at
-/// deserialization is not charged to the rate limiter first (the
-/// limiter sits inside the handler, which a deserialize failure
-/// never reaches -- the same reason a syntax error or an unknown
-/// `type` is not charged). Keep the arms in dispatch order so the
-/// first failure is the one dispatch would report.
-pub(crate) fn validate_request_fields(
+/// re-checks the same fields arm by arm. Keep the arms in dispatch
+/// order so the first failure is the one dispatch would report.
+fn validate_request_fields(
     kind: InfoRequestKind,
     body: &[u8],
 ) -> Result<(), InfoHttpResponse> {
@@ -1760,6 +1755,16 @@ pub(crate) fn validate_request_fields(
 /// #115 visitors 0x1fb58f0 and 0x1fba100 require a height flag and
 /// both L4 selection flags. Only the L4 details flag defaults to false.
 fn validate_file_snapshot_fields(body: &[u8]) -> Result<(), InfoHttpResponse> {
+    // A repeated top-level `request` field is a serde duplicate-field
+    // failure, not a first-value-wins dispatch on the first nested
+    // enum -- the same rule every other declared payload field
+    // (`outPath`, `includeHeightInOutput`, and the nested `type`/flags
+    // below) already applies. Without this,
+    // `{"type":"fileSnapshot","request":{"type":"referrerStates"},
+    // "request":{"type":"bogus"},...}` validated as well-formed.
+    if duplicate_object_key(body, "request") {
+        return Err(invalid_deserialize_request());
+    }
     let request = top_level_value(body, "request")
         .filter(|value| value.first() == Some(&b'{'))
         .ok_or_else(invalid_deserialize_request)?;
@@ -1883,6 +1888,15 @@ fn extract_optional_address_field(
 /// `token`; defaulting to `""` would silently answer a query for the
 /// empty coin/venue with a 200 instead.
 fn extract_required_string_field(body: &[u8], field: &str) -> Result<String, InfoHttpResponse> {
+    // A repeated declared string field (`coin`, `venue`, `dex`,
+    // `outPath`) is a serde duplicate-field failure, not a
+    // first-value-wins query -- the same rule the numeric, address,
+    // and bool extractors already apply. Without this,
+    // `{"type":"perpDexLimits","dex":"abc","dex":"xyz"}` answered
+    // 200 for the first dex.
+    if duplicate_object_key(body, field) {
+        return Err(invalid_deserialize_request());
+    }
     extract_top_level_string_field(body, field).ok_or_else(invalid_deserialize_request)
 }
 
@@ -2367,6 +2381,10 @@ mod file_snapshot_field_tests {
             br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":false,"type":"l4Snapshots"},"outPath":"x"}"#,
             br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeTriggerOrders":false,"includeUsers":true,"includeUsers":false},"outPath":"x"}"#,
             br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"l4Snapshots","includeUsers":true,"includeTriggerOrders":true,"includeTriggerOrders":true},"outPath":"x"}"#,
+            // The top-level `request` field itself, repeated (also
+            // under an escaped spelling), is a duplicate field.
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"request":{"type":"bogus"},"outPath":"x"}"#,
+            br#"{"type":"fileSnapshot","includeHeightInOutput":false,"request":{"type":"referrerStates"},"requ\u0065st":{"type":"referrerStates"},"outPath":"x"}"#,
         ] {
             let err = validate_file_snapshot_fields(body).unwrap_err();
             assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
@@ -2530,6 +2548,37 @@ mod duplicate_bool_field_tests {
             (InfoRequestKind::SettledOutcome, &br#"{"type":"settledOutcome","outcome":1,"only_use_db":true}"#[..]),
             (InfoRequestKind::SettledOutcome, br#"{"type":"settledOutcome","outcome":1,"note":{"only_use_db":true,"only_use_db":false}}"#),
             (InfoRequestKind::SpotMeta, br#"{"type":"spotMeta","note":"includeDebugDetails"}"#),
+        ] {
+            assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
+        }
+    }
+}
+
+#[cfg(test)]
+mod duplicate_string_field_tests {
+    use super::*;
+
+    #[test]
+    fn duplicate_string_field_is_a_deserialize_error() {
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits","dex":"abc","dex":"xyz"}"#[..]),
+            (InfoRequestKind::PerpDexStatus, br#"{"type":"perpDexStatus","dex":"","d\u0065x":"abc"}"#),
+            (InfoRequestKind::Meta, br#"{"type":"meta","dex":"abc","dex":"xyz"}"#),
+            (InfoRequestKind::PerpAnnotation, br#"{"type":"perpAnnotation","coin":"BTC","coin":"ETH"}"#),
+            (InfoRequestKind::OutcomeDeployerLimits, br#"{"type":"outcomeDeployerLimits","venue":"a","venue":"b"}"#),
+        ] {
+            let err = validate_request_fields(kind, body).unwrap_err();
+            assert_eq!(err.status, 422, "{}", String::from_utf8_lossy(body));
+            assert_eq!(
+                err.body,
+                "Failed to deserialize the JSON body into the target type"
+            );
+        }
+        // Single field, nested repeat, and key-like string value still validate.
+        for (kind, body) in [
+            (InfoRequestKind::PerpDexLimits, &br#"{"type":"perpDexLimits","dex":"abc"}"#[..]),
+            (InfoRequestKind::PerpAnnotation, br#"{"type":"perpAnnotation","coin":"BTC","note":{"coin":"ETH"}}"#),
+            (InfoRequestKind::Meta, br#"{"type":"meta","note":"dex"}"#),
         ] {
             assert!(validate_request_fields(kind, body).is_ok(), "{}", String::from_utf8_lossy(body));
         }

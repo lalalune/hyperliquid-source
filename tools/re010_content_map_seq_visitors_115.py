@@ -655,10 +655,25 @@ class Machine:
             r = self.setf(w, a + 1, a, 1, 'add') if op == 'inc' else self.setf(w, a - 1, a, 1, 'sub')
             self.flags['c'] = c  # inc/dec leave CF unchanged
             self.put(ins.a, w, r, nxt)
-        elif op == 'shl':
-            v, n = self.get(ins.a, w, nxt), ins.b % w
-            self.put(ins.a, w, v << n, nxt)
-            self.flags['c'] = self.flags['o'] = None  # shift flags are never read here
+        elif op in ('shl', 'rol'):
+            v = self.get(ins.a, w, nxt)
+            n = ins.b & (63 if w == 64 else 31)  # hardware count mask
+            if n == 0:
+                pass  # masked count 0: value and flags unchanged
+            elif op == 'rol':
+                k = n % w
+                r = ((v << k) | (v >> (w - k))) & ((1 << w) - 1) if k else v
+                self.put(ins.a, w, r, nxt)
+                self.flags['c'] = r & 1
+                # OF is defined only for a one-bit rotate; ZF/SF are untouched
+                self.flags['o'] = ((r >> (w - 1)) & 1) ^ (r & 1) if n == 1 else None
+            else:
+                r = (v << n) & ((1 << w) - 1)
+                self.put(ins.a, w, r, nxt)
+                self.flags['z'] = int(r == 0)
+                self.flags['s'] = r >> (w - 1) & 1
+                self.flags['c'] = int((v >> (w - n)) & 1) if n <= w else 0
+                self.flags['o'] = ((r >> (w - 1)) & 1) ^ self.flags['c'] if n == 1 else None
         elif op == 'mov':
             self.put(ins.a, w, self.get(ins.b, w, nxt), nxt)
         elif op == 'lea':

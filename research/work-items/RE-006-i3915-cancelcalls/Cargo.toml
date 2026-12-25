@@ -1,0 +1,22 @@
+[package]
+name = "book-cancel-tree"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+path = "cancel.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+indexmap = { path = "../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+
+[patch.crates-io]
+equivalent = { path = "../../../src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3" }
+hashbrown = { path = "../../../src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2" }
+
+[profile.release]
+overflow-checks = true
+codegen-units = 256
+lto = "thin"

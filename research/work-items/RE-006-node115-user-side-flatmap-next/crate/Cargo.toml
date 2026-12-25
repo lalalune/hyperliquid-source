@@ -1,0 +1,26 @@
+[package]
+name = "user-side-flatmap"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+name = "user_side_flatmap"
+path = "src/lib.rs"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 2
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+hl_i3908_b11_one = {path="../../RE-004-i3908-b11-spendable-freeze-and-collect/harness/one"}
+[patch.crates-io]
+indexmap = { path = "../../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+hashbrown = { path = "../../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+equivalent = { path = "../../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
+[profile.release.package.hl_i3908_b11_one]
+codegen-units = 1
+[workspace]

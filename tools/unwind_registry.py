@@ -33,6 +33,31 @@ BV_RESULTS = "research/work-items/RE-002-i11364-build-variants/results.tsv"
 NATIVE7_RESULTS = "research/work-items/RE-002-i11364-lsda-section-audit/native7.tsv"
 CALLSITE_RECORDS = "research/work-items/RE-002-i11364-callsite-windows/records.json"
 STAKING_RESULTS = "research/work-items/RE-002-i11364-staking-unwind-115/results.tsv"
+CALLSITE_W2_RESULTS = "research/work-items/RE-002-i11364-callsite-settlements-w2/results.tsv"
+BV_OFFLINE_LOG = "research/work-items/RE-002-i11364-build-variants/offline.log"
+COMPONENT_TSV_LEDGERS = (
+    ("research/work-items/RE-004-node115-fees-unwind/results.tsv", "start", "result", None),
+    ("research/work-items/RE-005-node115-serialization-unwind-records/results.tsv", "start", "result", None),
+    ("research/work-items/RE-006-node115-transport-4of4-dec24-unwind-wave2/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-006-node115-transport-4of4-dec24-unwind-wave3/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-006-node115-transport-4of4-dec24-unwind-wave4/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-006-node115-transport-unwind-closure-dec24/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-008-node115-consensus-unwind-join/supplement.tsv", "start", "unwind", "compiled_record"),
+    ("research/work-items/RE-009-i3910-storage-dec24-unwind/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-009-node115-storage-4of4-dec24-unwind-wave2/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-009-node115-storage-4of4-dec24-unwind-wave3/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-009-node115-storage-unwind-closure-dec24/results.tsv", "start", "result", "record"),
+    ("research/work-items/RE-010-node115-action-dispatch-unwind-ledger/objects.tsv", "start", "result", "record"),
+)
+UNWIND_DATA_WINDOW_LEDGERS = (
+    "research/work-items/RE-002-i11364-elf-layout-data-w3-unwind-rebuilds/records.tsv",
+    "research/work-items/RE-002-i11364-elf-layout-data-w4-workspace-unwinds/records.tsv",
+    "research/work-items/RE-002-i11364-elf-layout-data-w6-buildsh-unwinds/records.tsv",
+    "research/work-items/RE-002-i11364-sweep-unwind-data-windows/records.tsv",
+    "research/work-items/RE-007-i3920-dex-registry-unwind-data-windows/records.tsv",
+    "research/work-items/RE-011-i3918-evm-unwind-data-windows/records.tsv",
+    "research/work-items/RE-011-i3922-evm-rpc-unwind-data-windows/records.tsv",
+)
 
 
 def require(ok, message):
@@ -96,6 +121,17 @@ def import_ledgers(target, root=ROOT, exclude=()):
 
     exclude: repo-relative sweep results.tsv paths to leave out (a sweep computing its own prior)."""
     root = Path(root)
+    # exclude names files, not spellings: a sweep excluding its
+    # own results.tsv by a ./, ../, absolute or symlinked spelling
+    # must still be left out, or it imports its own prior as
+    # evidence. Judge every entry by where it resolves, relative
+    # to root when it is not absolute.
+    excluded = set()
+    for entry in exclude:
+        candidate = Path(entry)
+        if not candidate.is_absolute():
+            candidate = root / candidate
+        excluded.add(candidate.resolve())
     merged = {}
 
     def put(va, rec):
@@ -168,7 +204,7 @@ def import_ledgers(target, root=ROOT, exclude=()):
     # 6. Any sweep supplement packets (e.g. RE-002-i11364-unwind-sweep-w1/results.tsv)
     for sweep in sorted((root / "research/work-items").glob("RE-002-i11364-unwind-sweep-*/results.tsv")):
         rel = str(sweep.relative_to(root))
-        if rel in exclude:
+        if sweep.resolve() in excluded:
             continue
         lines = sweep.read_text().splitlines()
         if len(lines) < 2:
@@ -185,6 +221,99 @@ def import_ledgers(target, root=ROOT, exclude=()):
             fde_b, lsda_b = frame_sizes(target.frame(va))
             put(va, {"result": parts[idx_res], "record": parts[idx_rec], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
                      "evidence": rel})
+
+    # 7. Call-site settlements wave 2 (0x18de720, 0x3f303b0, 0x5a4e770 -> equal)
+    csw2_path = root / CALLSITE_W2_RESULTS
+    if csw2_path.is_file() and csw2_path.resolve() not in excluded:
+        lines = csw2_path.read_text().splitlines()
+        if len(lines) >= 2:
+            hdr = lines[0].split("\t")
+            i_st, i_res, i_rec = hdr.index("start"), hdr.index("result"), hdr.index("record")
+            for line in lines[1:]:
+                parts = line.split("\t")
+                va = int(parts[i_st], 16)
+                if va not in target.fdes:
+                    continue
+                fde_b, lsda_b = frame_sizes(target.frame(va))
+                put(va, {"result": parts[i_res], "record": parts[i_rec], "fde_bytes": fde_b, "lsda_bytes": lsda_b,
+                         "evidence": CALLSITE_W2_RESULTS})
+
+    # 8. Build-variants unix-millis-other-crate settled windows (0x1826cd0, 0x2fab5b0, 0x47fea80 -> equal)
+    bv_log_path = root / BV_OFFLINE_LOG
+    if bv_log_path.is_file() and bv_log_path.resolve() not in excluded:
+        for line in bv_log_path.read_text().splitlines():
+            prefix = "windows whose verdict changes when unix_millis is in another crate: "
+            if line.startswith(prefix):
+                changed = json.loads(line[len(prefix):])
+                for hex_va, pair in changed.items():
+                    if isinstance(pair, list) and len(pair) == 2 and pair[1] == "equal":
+                        va = int(hex_va, 16)
+                        if va in target.fdes:
+                            fr = target.frame(va)
+                            fde_b, lsda_b = frame_sizes(fr)
+                            put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b,
+                                     "lsda_bytes": lsda_b, "evidence": BV_OFFLINE_LOG})
+                break
+
+    # 9. Verified component unwind TSV ledgers
+    for rel, col_start, col_res, col_rec in COMPONENT_TSV_LEDGERS:
+        p = root / rel
+        if not p.is_file() or p.resolve() in excluded:
+            continue
+        lines = p.read_text().splitlines()
+        if len(lines) < 2:
+            continue
+        hdr = lines[0].split("\t")
+        i_st, i_res = hdr.index(col_start), hdr.index(col_res)
+        i_rec = hdr.index(col_rec) if col_rec else None
+        for line in lines[1:]:
+            parts = line.split("\t")
+            if len(parts) <= max(i_st, i_res, i_rec or 0):
+                continue
+            res = parts[i_res]
+            if res not in VALID_RESULTS:
+                continue
+            va = int(parts[i_st], 16)
+            if va not in target.fdes:
+                continue
+            fr = target.frame(va)
+            fde_b, lsda_b = frame_sizes(fr)
+            if i_rec is not None:
+                rec = parts[i_rec]
+                if not HEX16.match(rec):
+                    continue
+            else:
+                # Ledgers without an explicit digest column only contribute verified equal rows
+                if res != "equal":
+                    continue
+                rec = frame_digest(fr)
+            put(va, {"result": res, "record": rec, "fde_bytes": fde_b, "lsda_bytes": lsda_b, "evidence": rel})
+
+    # 10. Verified unwind data-window rebuild packets (each .eh_frame row is gated on
+    #     full FDE+CIE+personality+LSDA equality via unwind.cause == 'equal' and
+    #     compare.digest(target.frame(start)) in its extract.py)
+    for rel in UNWIND_DATA_WINDOW_LEDGERS:
+        p = root / rel
+        if not p.is_file() or p.resolve() in excluded:
+            continue
+        lines = p.read_text().splitlines()
+        if len(lines) < 2:
+            continue
+        hdr = lines[0].split("\t")
+        i_sec, i_bytes, i_fn = hdr.index("section"), hdr.index("bytes"), hdr.index("function")
+        for line in lines[1:]:
+            parts = line.split("\t")
+            if len(parts) <= max(i_sec, i_bytes, i_fn) or parts[i_sec] != ".eh_frame":
+                continue
+            va = int(parts[i_fn], 16)
+            if va not in target.fdes:
+                continue
+            fr = target.frame(va)
+            fde_b, lsda_b = frame_sizes(fr)
+            if int(parts[i_bytes]) != fde_b:
+                continue
+            put(va, {"result": "equal", "record": frame_digest(fr), "fde_bytes": fde_b,
+                     "lsda_bytes": lsda_b, "evidence": rel})
 
     return merged
 

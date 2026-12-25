@@ -1,0 +1,18 @@
+RE-011-i3922-request-store-115 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+running 2 tests
+test tests::lookup_releases_only_the_temporary_snapshot ... ok
+test tests::three_independent_prefixes_and_shared_handles ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+two fresh compilations agree 5d03a0150fe3f3acdccec778e02bc3d19056649aad380eba16b4a5b771ae9867
+new 0x232ae70 0x232b06b 507 bytes 455 raw equal 455 equal outside 13 fields equal unwind, 1 of 51
+prior 0x2a06530 0x2a06707 471 bytes 443 raw equal 443 equal outside 7 fields padding unwind, 1 of 91
+prior 0x29e4c10 0x29e4cce 190 bytes 152 raw equal 150 equal outside 10 fields equal unwind, 5 of 114
+prior 0x22fc9b0 0x22fc9e2 50 bytes 42 raw equal 42 equal outside 2 fields equal unwind, 8 of 127
+prior 0x29f5570 0x29f55a2 50 bytes 42 raw equal 42 equal outside 2 fields equal unwind, 8 of 127
+verified 13 callers, context to snapshot, SIMD constant, local cleanups, GOT and PLT
+rejected shortened extent, opcode, each omitted field, each shifted binding and 507 byte swapped-table build

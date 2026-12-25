@@ -1,0 +1,48 @@
+$ bash research/work-items/RE-001-node115-foundation-p07-l1votes-reader/build.sh $TMPDIR/vr
+3db2bf10236abc58b18de7fd11e1668ca2e8e49287c09e53289b4304a0650a5e  objs/vr_probe-cgu.0.o
+9af784ef8e0e0f084d27fcf6b4753dfad1da518471f4e76875702855f282a28f  objs/vr_probe-cgu.1.o
+26e886879223793719d5265f4e292233d1d2f3e54827fedaf4321381f1093438  objs/vr_probe-cgu.2.o
+af619d6006a7442f5a67f6aa803ee87c78b291a9661b97e48f7ff96a4f15ac4e  objs/vr_probe-cgu.3.o
+bd532b44edbc005cc6106b4864708ae4f3150365e5e31a7ce7f51ae093d4cfac  objs/vr_probe-cgu.4.o
+39349719be32b36a4209778651b8c79876e9749893d38c08be4651635c619e9d  objs/vr_probe-cgu.5.o
+c5cb80cace7cc1d12317f859c466f8e14640a0597dd17ca32d0491f310f6b160  objs/vr_probe-cgu.6.o
+
+$ python3 research/work-items/RE-001-node115-foundation-p07-l1votes-reader/pack.py $TMPDIR/vr
+windows 1 bytes 341 raw-equal 319 bodies 1 rejected 0
+
+$ python3 -c (comparison summary from windows.json)
+{'bytes': 341, 'raw_equal_bytes': 319, 'relocation_bytes': 24, 'non_relocation_bytes': 317, 'equal_non_relocation_bytes': 317, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [232, 233, 234, 235, 295, 296, 297, 308, 309, 310, 311, 323, 324, 325, 331, 332, 333, 334, 337, 338, 339, 340], 'non_relocation_difference_offsets': []}
+232 differs 0x2360db0  callee _RNvXNtNtCslNYArtu3iFV_5alloc3vec21spec_from_iter_nestedINtB4_3VecNtCs2opNyIzfdD4_6vstate7: length 1776
+295 equal 0x26d1ec0  callee _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared9smallsort25insertion_sort_shift_leftNtC
+308 unverified 0x64e5fc0 0x4f3fc50 undefined _RINvNtNtNtCsgEmfK2I1SDS_4core5slice4sort6stable14driftsort_mainNtCs2opNyIzfdD4_6vstate7Vo
+323 equal 0x26a8010  callee _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtCslNYArtu3iFV_5alloc3vec3VecNtCs2opNyIzf
+331 equal 0x63f0a50  plt _Unwind_Resume
+337 unverified 0x64df4c0 0x1680cab undefined _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+
+$ python3 research/work-items/RE-001-node115-foundation-p07-l1votes-reader/evidence.py
+direct call rel32 sites to 0x2666fe0 : ['0x2a59932', '0x2a59a4e']
+direct call rel32 sites to 0x2360db0 : ['0x26670c7']
+direct call rel32 sites to 0x26d1ec0 : ['0x2667106']
+slots holding 0x2666fe0: []
+call [rip] at 0x2667112 reads slot 0x64e5fc0 R_X86_64_RELATIVE -> 0x4f3fc50
+
+$ python3 tools/run_tests.py --only tests/test_foundation_p07_l1votes_reader_115.py
+
+[1/1] test_foundation_p07_l1votes_reader_115.py
+test_no_overlap (test_foundation_p07_l1votes_reader_115.P07L1VotesReader.test_no_overlap) ... ok
+test_pins (test_foundation_p07_l1votes_reader_115.P07L1VotesReader.test_pins) ... ok
+test_windows_compare_with_destinations_and_controls (test_foundation_p07_l1votes_reader_115.P07L1VotesReader.test_windows_compare_with_destinations_and_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.466s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ python3 research/work-items/RE-001-node115-foundation-p07-l1votes-reader/variants/run.py   (negative controls; diff = differing instruction lines vs #115 0x2666fe0..0x2667135, call/branch operands ignored)
+v0 lines 86 target 86 diff 0 sub    rsp,0x70 | committed shape (no change)
+v1 lines 88 target 86 diff 18 sub    rsp,0x70 | codegen-units 16 instead of 7 (insertion sort keeps offset and comparator arguments)
+v2 lines 86 target 86 diff 0 sub    rsp,0x70 | vstate built without shared generics (driftsort_main compiled locally, direct call)
+v3 lines 85 target 86 diff 1 sub    rsp,0x70 | no address-taken use of the reader (sret pointer not returned in rax)
+v4 lines 352 target 86 diff 428 sub    rsp,0x158 | sort_by_key written in the reader instead of the vstate helper

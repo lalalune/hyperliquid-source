@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-002-node115-blake3-asm-rodata/verify.py ~/.cargo/registry/cache/*/blake3-1.7.0.crate
+2025c9c7002793f1694b1a54281bf56c0919ea0f61e05847f256422ac740cc9b research/work-items/RE-002-node115-blake3-asm-rodata/pool.bin
+6c65d308de26b27f8a532d07c294fac916726cecd3e4f57c7be1ae8c2e64f502 research/work-items/RE-002-node115-blake3-asm-rodata/records.json
+2d5385ee42166264fc98db74fb4c9a567935e654a6c9c95da6f8de778eba61f5 research/data-windows/dep-native-libraries-blake3-asm-rodata.json
+offline {'windows': 4, 'bytes': 960, 'blake3_rodata_targets': 46}
+OK
+
+$ python3 research/work-items/RE-002-node115-blake3-asm-rodata/verify.py
+offline {'windows': 4, 'bytes': 960, 'blake3_rodata_targets': 46}
+
+$ as --version | head -1
+GNU assembler (GNU Binutils for Ubuntu) 2.42
+
+Before this packet (scratch census, capstone rip-relative scan over the blake3 windows): blake3 .rodata 46 targets, 0 in data windows.
+
+$ overlaps.py
+261962 windows 0 overlaps
+$ python3 ~/bin/regcheck.py
+regcheck: 4 windows checked, 0 problems

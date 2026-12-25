@@ -1,0 +1,30 @@
+RE-011-i3922-fee-receipt-copy-115 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 0.04s
+
+running 3 tests
+test tests::all_subranges_preserve_scalars_and_copy_owners ... ok
+test tests::an_unwind_releases_the_completed_prefix ... ok
+test tests::bytes_remain_live_after_either_drop_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+two fresh compilations per profile agree 07501dbadb5804912beba8f81d0a4688a98fa048b67334ef55d089a811f85f28
+new 0x234ae90 0x234aff2 3 CGU 354 bytes 322 raw equal 322 equal outside 8 fields equal unwind, 1 of 124
+prior 0x23217f0 0x2321a27 1 CGU 567 bytes 531 raw equal 531 equal outside 9 fields equal unwind, 1 of 35
+prior 0x2315060 0x2315120 3 CGU 192 bytes 168 raw equal 168 equal outside 6 fields equal unwind, 19 of 298
+prior 0x2310540 0x231062f 3 CGU 239 bytes 215 raw equal 215 equal outside 6 fields equal unwind, 23 of 119
+prior 0x2309a30 0x2309a69 3 CGU 57 bytes 53 raw equal 53 equal outside 1 fields equal unwind, 15 of 97
+rejected short extent, opcode, each omitted field and each shifted reference
+alternate body lengths rejected {'0x23217f0': 661, '0x234ae90': 335}
+
+Static replay after preserving existing registrations and updating the caller checks.
+$ python3 -B research/work-items/RE-011-i3922-fee-receipt-copy-115/rebuild.py
+RE-011-i3922-fee-receipt-copy-115 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+new 0x234ae90 0x234aff2 3 CGU 354 bytes 322 raw equal 322 equal outside 8 fields equal unwind, 1 of 124
+prior 0x23217f0 0x2321a27 1 CGU 567 bytes 531 raw equal 531 equal outside 9 fields equal unwind, 1 of 35
+prior 0x2315060 0x2315120 3 CGU 192 bytes 168 raw equal 168 equal outside 6 fields equal unwind, 19 of 298
+prior 0x2310540 0x231062f 3 CGU 239 bytes 215 raw equal 215 equal outside 6 fields equal unwind, 23 of 119
+prior 0x2309a30 0x2309a69 3 CGU 57 bytes 53 raw equal 53 equal outside 1 fields equal unwind, 15 of 97
+rejected short extent, opcode, each omitted field and each shifted reference
+alternate body lengths rejected {'0x23217f0': 661, '0x234ae90': 335}

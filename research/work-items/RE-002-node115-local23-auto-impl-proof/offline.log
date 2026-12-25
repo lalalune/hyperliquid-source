@@ -1,0 +1,31 @@
+auto_impl-1.4.0/Cargo.toml 783acdaf375c9d595d46705a59bbd3c2b6f7857c9db762e662a26562d669afdc
+auto_impl-1.4.0/src/gen.rs 9194a6fab96004d138641912e1ad5c03cb0a984bb84896ce39fd612b977a81f9
+alloy-eips-2.1.1/src/eip2718.rs 345a60b230a29605b307d07a77f7fad9a5202366ee9c87adf3f9f527d7a9a6a9
+alloy-consensus-2.1.1/src/transaction/rlp.rs 6b193aa81fdaea572e91515db24f1ba4e3f9665a8cb2e1df067f5cad191dbc97
+alloy-consensus-2.1.1/src/transaction/envelope.rs 32cfd4013731c8354c48cdb780dd1bc5aedc2ffe6730cd6e33ab19f0f8f40268
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde=ccc52c entry=1756750 size=1085
+fde=107af34 entry=1720370 size=4625
+object d6eaf92f32ebb61f7751690d285090486b782677a8d9303d02de9f9ea79745f8 target body 0ab11806d61097cc1dc08f6a82c47f390f0373e4cc8423f178bd24de990e62d9 raw differences 71 outside fields 0
+1720440 4889dfe8086303004801c50f82640d00004881c3500100004981c4b0feffff75df
+1756750 534889fb488b074883c710488d0d7ea5d2fe486304814801c8ffe0
+table=480ce0 8b5a2d01045d2d01c85b2d01e65c2d01aa5a2d01
+fde=ca82cc entry=1432a30 size=407
+fde=ca80c0 entry=14301f0 size=704
+fde=ca7ee8 entry=142dc20 size=784
+fde=cc98b4 entry=17171a0 size=338
+fde=ca7cf0 entry=142b800 size=989
+fde=ca7b08 entry=1428d10 size=931
+alloy-consensus-2.1.1/src/transaction/legacy.rs 7d526b166ae813c374762ceb2b822d8312860d2e5e4d1f8f81c14a5745d6a829
+0 Legacy arm=175676b call=1756772 via=0x64df978 dest=1432a30 leaf=1432a30 jb=1432b26 location_lea=1432bad line=132:30 sig=+a0
+alloy-consensus-2.1.1/src/transaction/eip2930.rs 87ae91c8eb0b706cc037cb0ab6c65e467c73c83dca892794f036ef0a8238453d
+1 Eip2930 arm=17569e4 call=17569e4 via=0x64df938 dest=14301f0 leaf=14301f0 jb=143036c location_lea=143047c line=84:9 sig=+b0
+alloy-consensus-2.1.1/src/transaction/eip1559.rs c96d9c909954ce8b65444d95182e16789558ff873a65c9a7274178c68a7cbed8
+2 Eip1559 arm=17568a8 call=17568a8 via=0x64df920 dest=142dc20 leaf=142dc20 jb=142dddc location_lea=142defc line=99:9 sig=+c0
+alloy-consensus-2.1.1/src/transaction/eip4844.rs d2811a6dc508b87ac676f8f58aa1a38c4bd3b781f40f3c2385a66ef6609ce814
+3 Eip4844 arm=17569c6 call=17569cd via=direct dest=17171a0 leaf=142b800 jb=142bab2 location_lea=142bbc3 line=859:9 sig=+e0
+alloy-consensus-2.1.1/src/transaction/eip7702.rs fd33d58a36c3112bc15fff6a344216aa3e815214b01ee52b7406d5cf15ec87b7
+4 Eip7702 arm=175678a call=175678a via=0x64df8b8 dest=1428d10 leaf=1428d10 jb=1428ec6 location_lea=142907f line=100:9 sig=+d0
+nested call=17171a4 slot=64df900 dest=142b800
+rejected swap 1/2 tag 1 expects Eip2930, reached alloy-consensus/src/transaction/eip1559.rs
+rejected redirect nested tag 3 expects Eip4844, reached alloy-consensus/src/transaction/eip7702.rs

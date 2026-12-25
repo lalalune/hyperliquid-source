@@ -399,6 +399,12 @@ MessagePack reader becomes 11,654 B (ratio 0.7324).
     reader and `Vec::drop` in one unit, is worse: 1,457 B, ratio 0.8576
     ([`levelkey-nz6.log`](lane-a/levelkey-nz6.log)).
 
+  - [`rows.edit`](lane-a/rows.edit) adds to that key `#[inline(never)]` on
+    `L1Map::from_unique_rows`, and the duplicate test of
+    RE-001-node115-alt-l1map-bulk. #115 calls the constructor out of line from
+    both reader shapes. The result is the same: 1,272 B, ratio 0.9261
+    ([`levelkey-rows.log`](lane-a/levelkey-rows.log)).
+
   So the keys of a book half's level map are probably signed nonzero 64-bit
   integers in #115, not the unsigned `Px`. That is an inference from the key
   reader and the sort; the harness is not changed. Which code owns the sign
@@ -408,7 +414,9 @@ MessagePack reader becomes 11,654 B (ratio 0.7324).
   builds rows with an out-of-line `from_unique_rows` (0x4dafed0, 0x4dbada0)
   and drops a tree in its rows. The closest rebuilt reader is
   `Rows<User, BTreeSet<Token>>::visit_map` at 1,230 B, ratio 0.3815 in all
-  three builds, so the value type is not identified.
+  four builds. The value readers 0x4c04870 and 0x4a879e0 call the `BTreeSet`
+  sequence visitor, so the value is a set. Its element type is not identified,
+  and the #115 frame is 0x30 bytes larger (0x158 against 0x128).
 - `TrailingStopOrder` writer 0x2d38310 (1,231 B, shape with 6 copies:
   0x2d38310, 0x2d38fb0, 0x38cc0a0, 0x38cc570, 0x5a1f670, 0x5a20360). The writer
   harness of RE-004-node115-order-record-writers rebuilds it at 1,231 B, with
@@ -460,6 +468,7 @@ python3 -B "$p/lane-a/units.py" work/cgu-base.json 16 2 3 4 5 6 7 8 10 12 16 24 
 "$p/lane-a/levelkey.sh" px none
 "$p/lane-a/levelkey.sh" nz "$p/lane-a/levelkey.edit"
 "$p/lane-a/levelkey.sh" nz6 "$p/lane-a/levelkey.edit" 6
+"$p/lane-a/levelkey.sh" rows "$p/lane-a/rows.edit"
 "$p/lane-a/tsw.sh" v0 pass
 "$p/lane-a/tsw.sh" v1 "$(cat "$p/lane-a/v1.edit")"
 "$p/lane-a/variants.sh"

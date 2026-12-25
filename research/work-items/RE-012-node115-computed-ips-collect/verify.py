@@ -28,6 +28,7 @@ TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 GOT = 9
 RECORDS = dict(
     computed_ips_collect_5b95f50=dict(start=0x5B95F50, size=420, symbol="9from_iter", callers=[0x5B2AEA6]),
+    computed_ips_next_5ab7c60=dict(start=0x5AB7C60, size=512, symbol="4next", callers=[0x5B95F6C, 0x5B96044]),
 )
 TABLE = json.loads((HERE / "operands.json").read_text()) if (HERE / "operands.json").exists() else {}
 
@@ -90,7 +91,7 @@ def dynamic_symbols(image):
 def destinations(start, operands, linked, image):
     rows = []
     for off, kind, addend, symbol in operands:
-        require(addend == -4, "relocation")
+        require(kind in (2, 4, GOT) and -0x80 <= addend <= 0x80, "relocation")
         dest = start + off + 4 + struct.unpack_from("<i", linked, off)[0]
         value = image.relative().get(dest) if kind == GOT else dest
         if kind == GOT and value is None:
@@ -107,7 +108,7 @@ def bind(name, body, operands, linked, image, registry):
     require([op[0] for op in operands] == [row["offset"] for row in expected], "relocation offsets")
     rows = destinations(start, operands, linked, image)
     bindings, masks, seen = [], [], {}
-    for (off, kind, symbol, dest, value), want in zip(rows, expected):
+    for (off, kind, symbol, dest, value), want, op in zip(rows, expected, operands):
         require(kind == want["kind"], "relocation")
         require(dest == want["address"] and value == want["value"], "linked operand")
         if "key" in want:
@@ -115,7 +116,8 @@ def bind(name, body, operands, linked, image, registry):
             require(read(image, int(dest, 16), len(key)) == key, "linked operand")
         require(norm(symbol) == want["symbol"], "source symbol")
         if norm(symbol) != "anon":
-            require(seen.setdefault(symbol, value) == value, "symbol destination")
+            base = value if kind == GOT else hex(int(dest, 16) - op[2] - 4)
+            require(seen.setdefault(symbol, base) == base, "symbol destination")
         row = {"offset": off, "kind": kind, "symbol": norm(symbol), "address": dest}
         if kind == GOT:
             row["slot_value"] = value
@@ -125,7 +127,7 @@ def bind(name, body, operands, linked, image, registry):
         if window is not None:
             row["callee_window"] = window
         bindings.append(row)
-        masks.append({"offset": off, "kind": kind, "addend": -4, "width": 4})
+        masks.append({"offset": off, "kind": kind, "addend": op[2], "width": 4})
     require(len(set(seen.values())) == len(seen), "symbol destination")
     metrics = compare(body, linked, masks)
     require(metrics["relocation_qualified"], "instruction mismatch")
@@ -191,10 +193,10 @@ def main():
         linked = read(image, start, spec["size"])
         if args.discover:
             rows = destinations(start, operands, linked, image)
-            table = {name: [dict(offset=o, kind=k, symbol=norm(s), address=d, value=v) for o, k, s, d, v in rows]}
-            (HERE / "operands.json").write_text(json.dumps(table, indent=2) + "\n")
-            print("wrote operands.json with", len(rows), "rows")
-            return
+            TABLE[name] = [dict(offset=o, kind=k, symbol=norm(s), address=d, value=v) for o, k, s, d, v in rows]
+            (HERE / "operands.json").write_text(json.dumps(TABLE, indent=2) + chr(10))
+            print("wrote operands.json:", name, len(rows), "rows")
+            continue
         bindings, masks, metrics = bind(name, body, operands, linked, image, registry)
         found = direct_callers(image, start)
         require(found == spec["callers"], "direct callers")
@@ -214,6 +216,8 @@ def main():
                         "comparison": metrics, "corruptions_rejected": counts,
                         "direct_callers": [hex(c) for c in found], "caller_windows": owners})
         code += body
+    if args.discover:
+        return
     print("two builds agree;", len(records), "records,", sum(r["end"] - r["start"] for r in records), "bytes")
     proof = {"target_sha256": TARGET, "rustc": "1.95.0", "records": records}
     for name, data in (("bindings.json", json.dumps(proof, indent=2)), ("rebuilt.hex", code.hex())):

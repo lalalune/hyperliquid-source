@@ -186,13 +186,17 @@ impl TrafficRecorder {
     pub fn record(&mut self, dir: Direction, peer: IpAddr, bytes: usize) {
         let n = bytes as u64;
         match dir {
+            // Byte counters wrap like the LZ4 counters above; a plain
+            // `+=` panics on overflow in debug builds.
             Direction::In => {
-                *self.in_bytes_by_ip.entry(peer).or_insert(0) += n;
-                self.total_in_bytes += n;
+                let peer_bytes = self.in_bytes_by_ip.entry(peer).or_insert(0);
+                *peer_bytes = peer_bytes.wrapping_add(n);
+                self.total_in_bytes = self.total_in_bytes.wrapping_add(n);
             }
             Direction::Out => {
-                *self.out_bytes_by_ip.entry(peer).or_insert(0) += n;
-                self.total_out_bytes += n;
+                let peer_bytes = self.out_bytes_by_ip.entry(peer).or_insert(0);
+                *peer_bytes = peer_bytes.wrapping_add(n);
+                self.total_out_bytes = self.total_out_bytes.wrapping_add(n);
             }
         }
     }
@@ -795,6 +799,21 @@ impl TcpListener {
 #[cfg(test)]
 mod context_tests {
     use super::*;
+
+    #[test]
+    fn traffic_counters_wrap_like_the_lz4_counters() {
+        let peer: IpAddr = [192, 0, 2, 1].into();
+        let mut rec = TrafficRecorder::new();
+        rec.in_bytes_by_ip.insert(peer, u64::MAX - 2);
+        rec.out_bytes_by_ip.insert(peer, u64::MAX - 2);
+        rec.total_in_bytes = u64::MAX - 2;
+        rec.total_out_bytes = u64::MAX - 2;
+        rec.record(Direction::In, peer, 5);
+        rec.record(Direction::Out, peer, 5);
+        assert_eq!(rec.in_bytes_by_ip[&peer], 2);
+        assert_eq!(rec.out_bytes_by_ip[&peer], 2);
+        assert_eq!((rec.total_in_bytes, rec.total_out_bytes), (2, 2));
+    }
 
     #[test]
     fn accept_retains_requested_port_and_dial_uses_destination_port() {

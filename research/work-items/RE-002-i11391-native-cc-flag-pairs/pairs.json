@@ -1,0 +1,1248 @@
+{
+  "schema": "re002-i11391-native-cc-flag-pairs/v1",
+  "task": "RE-002",
+  "issue": 11391,
+  "component": "foundation",
+  "target": {
+    "release": "node #115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "base_commit": "45bdeafe4ff102700e1fd6186ba8396f6b380345",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "two_build_determinism": {
+    "roots": [
+      "work/i11391-native-cc-1",
+      "work/i11391-native-cc-2"
+    ],
+    "variants_per_root": 45,
+    "byte_identical": true,
+    "results_json_sha256": "240c34d4543e1e74e00089cb92660f97ef38c1a8d043fa451f7cc572a1a0e4ed"
+  },
+  "whole_image_native_audit": {
+    "endbr64_fdes_total": 9094,
+    "endbr64_fdes_in_native_libraries": 9094,
+    "endbr64_fdes_uncompared": 0,
+    "native_span_va": [
+      "0x5d0ed60",
+      "0x63f0a00"
+    ],
+    "native_span_fdes_total": 12347,
+    "native_span_fdes_uncompared": 0,
+    "native_libraries_registered_windows": 12353,
+    "dynamic_openssl_import_count": 57,
+    "dynamic_openssl_import_sample": [
+      "BIO_clear_flags",
+      "BIO_get_data",
+      "BIO_meth_free",
+      "BIO_meth_new",
+      "BIO_meth_set_create",
+      "BIO_meth_set_ctrl",
+      "BIO_meth_set_destroy",
+      "BIO_meth_set_puts",
+      "BIO_meth_set_read",
+      "BIO_meth_set_write",
+      "BIO_new",
+      "BIO_set_data"
+    ],
+    "dynamic_glibc_allocator_imports": [
+      "calloc",
+      "free",
+      "malloc",
+      "posix_memalign",
+      "realloc"
+    ],
+    "dynamic_hardening_imports": [
+      "__fprintf_chk",
+      "__memcpy_chk",
+      "__memset_chk",
+      "__realpath_chk",
+      "__snprintf_chk",
+      "__stack_chk_fail",
+      "__strncpy_chk",
+      "__vsnprintf_chk"
+    ]
+  },
+  "witnesses": [
+    {
+      "start": "0x5d3f210",
+      "end": "0x5d3f4ad",
+      "length": 669,
+      "sha256": "40dae75e738a4241baa9ad1e03967d614247bf313a15ad93f56e08c7b1d16bbb",
+      "has_endbr64": true,
+      "symbol": "rocksdb::ShardedCacheBase::GetPrintableOptions",
+      "role": "distinguishes _FORTIFY_SOURCE=3 from =2 and =0"
+    },
+    {
+      "start": "0x5f01f10",
+      "end": "0x5f0294c",
+      "length": 2620,
+      "sha256": "009ce2af0e8375e661091444cf3ee95acaadc5b8a4333ec6f588682a21c52ba4",
+      "has_endbr64": true,
+      "symbol": "rocksdb::log::Reader::ReadRecord",
+      "role": "distinguishes _FORTIFY_SOURCE=3 from =2 and =0, and compression defines"
+    },
+    {
+      "start": "0x5d3f1c0",
+      "end": "0x5d3f1d5",
+      "length": 21,
+      "sha256": "fa187d6b9769b571b1ac5535040a20e7d9f2ce241ad2b078ffc325818a5f0f8c",
+      "has_endbr64": true,
+      "symbol": "rocksdb::ShardedCacheBase::GetNumShardBits",
+      "role": "calls __popcountdi2; distinguishes baseline x86-64 from -mpopcnt/-march=x86-64-v2"
+    },
+    {
+      "start": "0x6349be0",
+      "end": "0x634eb7c",
+      "length": 20380,
+      "sha256": "8550e52a8621fa3b2c62a02edfa7d03b5f50fcd42758072c398edc870cb417db",
+      "has_endbr64": false,
+      "symbol": "jemalloc malloc_conf_init_helper",
+      "role": "distinguishes _FORTIFY_SOURCE=3 vs =2/=0, background_threads_runtime_support ON, background_threads OFF"
+    },
+    {
+      "start": "0x635c6d0",
+      "end": "0x635de25",
+      "length": 5973,
+      "sha256": "5d417e56a30e62ec1e62caaa776b38dc3cd830dcfc6aa2e9990a467c20d144cf",
+      "has_endbr64": true,
+      "symbol": "jemalloc _rjem_je_sdallocx_default",
+      "role": "distinguishes _FORTIFY_SOURCE=3 vs =2/=0"
+    },
+    {
+      "start": "0x63577f0",
+      "end": "0x635a786",
+      "length": 12182,
+      "sha256": "8d5095266cd5f4c816c4d98169550b6a710d1be77505495626e92147c7f90509",
+      "has_endbr64": true,
+      "symbol": "jemalloc _rjem_mallocx",
+      "role": "distinguishes _FORTIFY_SOURCE=3 vs =0, GOTTPOFF initial-exec TLS"
+    },
+    {
+      "start": "0x63ba680",
+      "end": "0x63bb32f",
+      "length": 3247,
+      "sha256": "6d632424e888d3b6b8d4c78ac0e05b2c54c5fe7f5795ffd0a9f5fc8ea3b517d3",
+      "has_endbr64": true,
+      "symbol": "jemalloc _rjem_je_hpdata_reserve_alloc",
+      "role": "calls __popcountdi2 18 times; distinguishes baseline x86-64 from -mpopcnt"
+    }
+  ],
+  "suite_a": {
+    "base": {
+      "description": "Ubuntu 24.04 GCC 13.3.0 + cc-rs release defaults",
+      "matched_fdes": 1283,
+      "matched_fde_bytes": 428783,
+      "compiled_funcs_ge_min": 662,
+      "matched_compiled_funcs": 543,
+      "lost_vs_base": 0,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1161,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "7f056811fb591c808876b8d1b739381abe89d7c74a4f6b03a82e4da9bbd2ea07",
+      "lost_sample": [],
+      "gained_sample": []
+    },
+    "O2": {
+      "description": "-O2 instead of -O3",
+      "matched_fdes": 904,
+      "matched_fde_bytes": 98018,
+      "compiled_funcs_ge_min": 694,
+      "matched_compiled_funcs": 337,
+      "lost_vs_base": 398,
+      "gained_vs_base": 19,
+      "by_lib": {
+        "rocksdb": 846,
+        "snappy": 11,
+        "bzip2": 8,
+        "secp256k1": 39
+      },
+      "code_sha256": "4912b7e928cde00061afee74ecbb84ffe29b06d8426f60e85489b3f4516cc4d8",
+      "lost_sample": [
+        "0x5d35c30",
+        "0x5d36110",
+        "0x5d3f140",
+        "0x5d49b10",
+        "0x5d4ad20",
+        "0x5d4ad80",
+        "0x5d4b060",
+        "0x5d4b0b0"
+      ],
+      "gained_sample": [
+        "0x5d3461b",
+        "0x5d4ac64",
+        "0x5d4aca0",
+        "0x5d5b4c0",
+        "0x5d89c84",
+        "0x5d89cc0",
+        "0x5dd8db0",
+        "0x5dd91f0"
+      ]
+    },
+    "O1": {
+      "description": "-O1 instead of -O3",
+      "matched_fdes": 6,
+      "matched_fde_bytes": 188,
+      "compiled_funcs_ge_min": 661,
+      "matched_compiled_funcs": 8,
+      "lost_vs_base": 1278,
+      "gained_vs_base": 1,
+      "by_lib": {
+        "rocksdb": 6
+      },
+      "code_sha256": "9eb8f0810ff842952f3a923740b32f2ffb6f6d30c38426e2b64fbadd37cf884d",
+      "lost_sample": [
+        "0x5d2cf00",
+        "0x5d2da90",
+        "0x5d2dac0",
+        "0x5d2daf0",
+        "0x5d2e090",
+        "0x5d2e540",
+        "0x5d2e770",
+        "0x5d32560"
+      ],
+      "gained_sample": [
+        "0x5dd91f0"
+      ]
+    },
+    "Os": {
+      "description": "-Os instead of -O3",
+      "matched_fdes": 34,
+      "matched_fde_bytes": 2440,
+      "compiled_funcs_ge_min": 712,
+      "matched_compiled_funcs": 19,
+      "lost_vs_base": 1255,
+      "gained_vs_base": 6,
+      "by_lib": {
+        "rocksdb": 28,
+        "secp256k1": 6
+      },
+      "code_sha256": "4fce112e454675ba09588b9da5e2b626cd4745b3cfcb354ba51ec77941af50ed",
+      "lost_sample": [
+        "0x5d2cf00",
+        "0x5d2da90",
+        "0x5d2dac0",
+        "0x5d2daf0",
+        "0x5d2e090",
+        "0x5d2e540",
+        "0x5d2e770",
+        "0x5d32560"
+      ],
+      "gained_sample": [
+        "0x5d32a30",
+        "0x5d5b4c0",
+        "0x5dd8db0",
+        "0x5dda6e0",
+        "0x5e4c4f0",
+        "0x61f8ad0"
+      ]
+    },
+    "no-cet": {
+      "description": "-fcf-protection=none (drops endbr64)",
+      "matched_fdes": 329,
+      "matched_fde_bytes": 144672,
+      "compiled_funcs_ge_min": 639,
+      "matched_compiled_funcs": 159,
+      "lost_vs_base": 954,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 245,
+        "snappy": 3,
+        "bzip2": 5,
+        "secp256k1": 76
+      },
+      "code_sha256": "e24f4d8367175d06924ec9339230a0a2c27287b2f94d5f1500aa56487c018c01",
+      "lost_sample": [
+        "0x5d2cf00",
+        "0x5d2da90",
+        "0x5d2dac0",
+        "0x5d2daf0",
+        "0x5d2e090",
+        "0x5d2e770",
+        "0x5d32560",
+        "0x5d35070"
+      ],
+      "gained_sample": []
+    },
+    "no-ssp": {
+      "description": "-fno-stack-protector",
+      "matched_fdes": 856,
+      "matched_fde_bytes": 139746,
+      "compiled_funcs_ge_min": 629,
+      "matched_compiled_funcs": 248,
+      "lost_vs_base": 428,
+      "gained_vs_base": 1,
+      "by_lib": {
+        "rocksdb": 792,
+        "snappy": 6,
+        "bzip2": 11,
+        "secp256k1": 47
+      },
+      "code_sha256": "07fac4fafabcbe4579cfe15db9edaf932a036a2d45e815226c44b50a49f7731a",
+      "lost_sample": [
+        "0x5d2cf00",
+        "0x5d2e540",
+        "0x5d32940",
+        "0x5d3f1d6",
+        "0x5d3f210",
+        "0x5d451e0",
+        "0x5d489f8",
+        "0x5d4a6a0"
+      ],
+      "gained_sample": [
+        "0x602abc8"
+      ]
+    },
+    "ssp-basic": {
+      "description": "-fstack-protector (basic instead of strong)",
+      "matched_fdes": 1009,
+      "matched_fde_bytes": 206672,
+      "compiled_funcs_ge_min": 654,
+      "matched_compiled_funcs": 362,
+      "lost_vs_base": 274,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 942,
+        "snappy": 6,
+        "bzip2": 12,
+        "secp256k1": 49
+      },
+      "code_sha256": "2453d12cf2f80d78aac35d09de9121689ea13b360eaddb9e20f25dab1cde16b0",
+      "lost_sample": [
+        "0x5d2cf00",
+        "0x5d2e540",
+        "0x5d32940",
+        "0x5d451e0",
+        "0x5d4a6a0",
+        "0x5d4ab80",
+        "0x5d4b100",
+        "0x5d54c02"
+      ],
+      "gained_sample": []
+    },
+    "ssp-all": {
+      "description": "-fstack-protector-all",
+      "matched_fdes": 430,
+      "matched_fde_bytes": 242365,
+      "compiled_funcs_ge_min": 810,
+      "matched_compiled_funcs": 289,
+      "lost_vs_base": 873,
+      "gained_vs_base": 20,
+      "by_lib": {
+        "rocksdb": 389,
+        "snappy": 10,
+        "bzip2": 5,
+        "secp256k1": 26
+      },
+      "code_sha256": "b36e632623fd10d305d1628faf451b5fa3c10e44b36c7ca92a054005e32b518f",
+      "lost_sample": [
+        "0x5d2da90",
+        "0x5d2dac0",
+        "0x5d2daf0",
+        "0x5d2e090",
+        "0x5d2e770",
+        "0x5d32560",
+        "0x5d35070",
+        "0x5d350c0"
+      ],
+      "gained_sample": [
+        "0x5d73e60",
+        "0x5d743dc",
+        "0x5dac9e8",
+        "0x5e59fd4",
+        "0x5f03a64",
+        "0x5f65e7a",
+        "0x5f763fe",
+        "0x5fa2b96"
+      ]
+    },
+    "fortify0": {
+      "description": "-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0",
+      "matched_fdes": 1257,
+      "matched_fde_bytes": 393953,
+      "compiled_funcs_ge_min": 661,
+      "matched_compiled_funcs": 518,
+      "lost_vs_base": 27,
+      "gained_vs_base": 1,
+      "by_lib": {
+        "rocksdb": 1137,
+        "snappy": 14,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "ce72818e320f4ab16bc97aee60a38803db840c10d2be8db9c09737e1ffc626d6",
+      "lost_sample": [
+        "0x5d3f210",
+        "0x5e5f760",
+        "0x5f01f10",
+        "0x5f02f20",
+        "0x5ffde12",
+        "0x5ffde50",
+        "0x5ffe464",
+        "0x5ffe4d0"
+      ],
+      "gained_sample": [
+        "0x61f0bc0"
+      ]
+    },
+    "fortify2": {
+      "description": "-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2",
+      "matched_fdes": 1262,
+      "matched_fde_bytes": 401800,
+      "compiled_funcs_ge_min": 661,
+      "matched_compiled_funcs": 523,
+      "lost_vs_base": 22,
+      "gained_vs_base": 1,
+      "by_lib": {
+        "rocksdb": 1141,
+        "snappy": 15,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "43756e100b45bbb93318808fe5a7f443c33f7ec5177defdb5db13015a1ac597f",
+      "lost_sample": [
+        "0x5d3f210",
+        "0x5e5f760",
+        "0x5f01f10",
+        "0x5f02f20",
+        "0x5ffde12",
+        "0x5ffde50",
+        "0x5ffe464",
+        "0x5ffe4d0"
+      ],
+      "gained_sample": [
+        "0x61f0bc0"
+      ]
+    },
+    "fno-omit-fp": {
+      "description": "-fno-omit-frame-pointer",
+      "matched_fdes": 457,
+      "matched_fde_bytes": 23969,
+      "compiled_funcs_ge_min": 661,
+      "matched_compiled_funcs": 89,
+      "lost_vs_base": 836,
+      "gained_vs_base": 10,
+      "by_lib": {
+        "rocksdb": 438,
+        "snappy": 3,
+        "bzip2": 3,
+        "secp256k1": 13
+      },
+      "code_sha256": "d94743416a88460a2479e3fa408498040f001cc25c36bf9c14a75cabc43d0ec1",
+      "lost_sample": [
+        "0x5d2cf00",
+        "0x5d2e090",
+        "0x5d2e540",
+        "0x5d2e770",
+        "0x5d32940",
+        "0x5d35070",
+        "0x5d350c0",
+        "0x5d35c30"
+      ],
+      "gained_sample": [
+        "0x5d9db30",
+        "0x5e26a04",
+        "0x5e585be",
+        "0x5e6250a",
+        "0x5e8a4aa",
+        "0x5f75524",
+        "0x5faa09a",
+        "0x607e536"
+      ]
+    },
+    "fpie": {
+      "description": "-fPIE instead of -fPIC",
+      "matched_fdes": 915,
+      "matched_fde_bytes": 243566,
+      "compiled_funcs_ge_min": 669,
+      "matched_compiled_funcs": 368,
+      "lost_vs_base": 379,
+      "gained_vs_base": 11,
+      "by_lib": {
+        "rocksdb": 809,
+        "snappy": 10,
+        "bzip2": 11,
+        "secp256k1": 85
+      },
+      "code_sha256": "c60f1165193aff99e7e5c13129a7dbf962b68f67e32d58cee377d1ca6c7eb524",
+      "lost_sample": [
+        "0x5d35070",
+        "0x5d350c0",
+        "0x5d3ade0",
+        "0x5d3ae30",
+        "0x5d3f020",
+        "0x5d3f090",
+        "0x5d3f210",
+        "0x5d3f4c0"
+      ],
+      "gained_sample": [
+        "0x5d343e4",
+        "0x5d34936",
+        "0x5dd47d8",
+        "0x5e18cf2",
+        "0x5f65976",
+        "0x5fcdfe0",
+        "0x5fe595a",
+        "0x6170986"
+      ]
+    },
+    "no-pic": {
+      "description": "-fno-PIC instead of -fPIC",
+      "matched_fdes": 389,
+      "matched_fde_bytes": 88814,
+      "compiled_funcs_ge_min": 669,
+      "matched_compiled_funcs": 176,
+      "lost_vs_base": 905,
+      "gained_vs_base": 11,
+      "by_lib": {
+        "rocksdb": 333,
+        "snappy": 7,
+        "bzip2": 7,
+        "secp256k1": 42
+      },
+      "code_sha256": "11029ab88681af1ae9f46a602587d29f60db05be4bb958e46959200d8612c204",
+      "lost_sample": [
+        "0x5d2e540",
+        "0x5d32940",
+        "0x5d35070",
+        "0x5d350c0",
+        "0x5d36910",
+        "0x5d3a9a0",
+        "0x5d3aa20",
+        "0x5d3ac60"
+      ],
+      "gained_sample": [
+        "0x5d343e4",
+        "0x5d34936",
+        "0x5dd47d8",
+        "0x5df9d3d",
+        "0x5e18cf2",
+        "0x5f65976",
+        "0x5fcdfe0",
+        "0x5fe595a"
+      ]
+    },
+    "mpopcnt": {
+      "description": "-mpopcnt",
+      "matched_fdes": 1277,
+      "matched_fde_bytes": 418905,
+      "compiled_funcs_ge_min": 661,
+      "matched_compiled_funcs": 537,
+      "lost_vs_base": 6,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1155,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "7f24a837af2ef3883dad5ce4bd2803ff0160c45175e187108280f131f356b67f",
+      "lost_sample": [
+        "0x5d3f1c0",
+        "0x612db10",
+        "0x612ef20",
+        "0x612f820",
+        "0x61397fc",
+        "0x61398b0"
+      ],
+      "gained_sample": []
+    },
+    "march-v2": {
+      "description": "-march=x86-64-v2",
+      "matched_fdes": 1230,
+      "matched_fde_bytes": 325367,
+      "compiled_funcs_ge_min": 661,
+      "matched_compiled_funcs": 501,
+      "lost_vs_base": 53,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1123,
+        "snappy": 13,
+        "bzip2": 11,
+        "secp256k1": 83
+      },
+      "code_sha256": "1046157b6bbc9cdeb28645f93846747e590c04cda2ceabd93e134d5355c98fca",
+      "lost_sample": [
+        "0x5d3f1c0",
+        "0x5d5fc20",
+        "0x5de2cd0",
+        "0x5e4dad0",
+        "0x5f19cf0",
+        "0x5f38fc0",
+        "0x5f806a0",
+        "0x5ffc3f0"
+      ],
+      "gained_sample": []
+    },
+    "march-v3": {
+      "description": "-march=x86-64-v3",
+      "matched_fdes": 800,
+      "matched_fde_bytes": 102358,
+      "compiled_funcs_ge_min": 660,
+      "matched_compiled_funcs": 253,
+      "lost_vs_base": 484,
+      "gained_vs_base": 1,
+      "by_lib": {
+        "rocksdb": 761,
+        "snappy": 6,
+        "bzip2": 7,
+        "secp256k1": 26
+      },
+      "code_sha256": "973653ca95b7e27ddc0e94ae33eada596d6902ebb9993e684f76ad238c35b910",
+      "lost_sample": [
+        "0x5d3f1c0",
+        "0x5d3f1d6",
+        "0x5d3f210",
+        "0x5d3f550",
+        "0x5d483b0",
+        "0x5d489f8",
+        "0x5d51d54",
+        "0x5d51e6e"
+      ],
+      "gained_sample": [
+        "0x61f0bc0"
+      ]
+    },
+    "rocksdb-sse42": {
+      "description": "RocksDB -msse4.2 -DHAVE_SSE42=1",
+      "matched_fdes": 1245,
+      "matched_fde_bytes": 388313,
+      "compiled_funcs_ge_min": 661,
+      "matched_compiled_funcs": 513,
+      "lost_vs_base": 38,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1123,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "eb99f355c6404685f07d1c8022e26fc6ea5f370ec98c875ad3ff042d1c605eeb",
+      "lost_sample": [
+        "0x5d3f1c0",
+        "0x5d5fc20",
+        "0x5de2cd0",
+        "0x5e4dad0",
+        "0x5f19cf0",
+        "0x5f38fc0",
+        "0x5f806a0",
+        "0x5ffc3f0"
+      ],
+      "gained_sample": []
+    },
+    "no-exceptions": {
+      "description": "-fno-exceptions (C++ units)",
+      "matched_fdes": 890,
+      "matched_fde_bytes": 258257,
+      "compiled_funcs_ge_min": 519,
+      "matched_compiled_funcs": 280,
+      "lost_vs_base": 395,
+      "gained_vs_base": 2,
+      "by_lib": {
+        "rocksdb": 775,
+        "snappy": 9,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "0f6fe1d168d0f53107519e3dc5dc30088479210873b79dbb1078605a41bf403c",
+      "lost_sample": [
+        "0x5d2e540",
+        "0x5d32940",
+        "0x5d35c30",
+        "0x5d3f1d6",
+        "0x5d3f210",
+        "0x5d3f550",
+        "0x5d489f8",
+        "0x5d4a6a0"
+      ],
+      "gained_sample": [
+        "0x61c9c60",
+        "0x61f0bc0"
+      ]
+    },
+    "no-rtti": {
+      "description": "-fno-rtti (C++ units)",
+      "matched_fdes": 1083,
+      "matched_fde_bytes": 413404,
+      "compiled_funcs_ge_min": 660,
+      "matched_compiled_funcs": 518,
+      "lost_vs_base": 201,
+      "gained_vs_base": 1,
+      "by_lib": {
+        "rocksdb": 961,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "40f577c72ea3cdd524e8d5472f940eadfdcfaa7100e0f6bb74463a6b20b3bbf9",
+      "lost_sample": [
+        "0x5d3a9a0",
+        "0x5d3aa20",
+        "0x5d3ac60",
+        "0x5d3ade0",
+        "0x5d3ae30",
+        "0x5d423f0",
+        "0x5d485c0",
+        "0x5d48630"
+      ],
+      "gained_sample": [
+        "0x61f0bc0"
+      ]
+    },
+    "use-rtti": {
+      "description": "RocksDB -DUSE_RTTI=1 feature",
+      "matched_fdes": 1283,
+      "matched_fde_bytes": 428783,
+      "compiled_funcs_ge_min": 662,
+      "matched_compiled_funcs": 543,
+      "lost_vs_base": 0,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1161,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "7f056811fb591c808876b8d1b739381abe89d7c74a4f6b03a82e4da9bbd2ea07",
+      "lost_sample": [],
+      "gained_sample": []
+    },
+    "no-ndebug": {
+      "description": "omit -DNDEBUG=1 (RocksDB/Snappy assertions on)",
+      "matched_fdes": 1204,
+      "matched_fde_bytes": 351504,
+      "compiled_funcs_ge_min": 671,
+      "matched_compiled_funcs": 456,
+      "lost_vs_base": 92,
+      "gained_vs_base": 13,
+      "by_lib": {
+        "rocksdb": 1089,
+        "snappy": 9,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "ac16e4166bd02c7ec39b3a5159b9834f96da14992e3ef37f7ee0d82779ccae11",
+      "lost_sample": [
+        "0x5d451e0",
+        "0x5d918c6",
+        "0x5e9b142",
+        "0x5f018d0",
+        "0x5f01a30",
+        "0x5f01e80",
+        "0x5f01f10",
+        "0x5f02980"
+      ],
+      "gained_sample": [
+        "0x5dd4968",
+        "0x5e14592",
+        "0x5e3157d",
+        "0x5e5872c",
+        "0x5ebc7b2",
+        "0x5ecaf9e",
+        "0x6026676",
+        "0x6026868"
+      ]
+    },
+    "cxx20": {
+      "description": "RocksDB -std=c++20 instead of -std=c++17",
+      "matched_fdes": 918,
+      "matched_fde_bytes": 268157,
+      "compiled_funcs_ge_min": 670,
+      "matched_compiled_funcs": 375,
+      "lost_vs_base": 376,
+      "gained_vs_base": 11,
+      "by_lib": {
+        "rocksdb": 796,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "02ae3af36c813c0cbf6b4c743d4d1c022acd1e0f798ce45d0f1f1fc3af8ce2ad",
+      "lost_sample": [
+        "0x5d2e540",
+        "0x5d32940",
+        "0x5d36910",
+        "0x5d3f1d6",
+        "0x5d3f210",
+        "0x5d483b0",
+        "0x5d4a6a0",
+        "0x5d4ab80"
+      ],
+      "gained_sample": [
+        "0x5d4c160",
+        "0x5df9d3d",
+        "0x5e7b940",
+        "0x5e85fe0",
+        "0x5f05950",
+        "0x5f61f40",
+        "0x5fd4080",
+        "0x5fefe30"
+      ]
+    },
+    "snappy-cxx17": {
+      "description": "Snappy -std=c++17 instead of -std=c++11",
+      "matched_fdes": 1343,
+      "matched_fde_bytes": 452186,
+      "compiled_funcs_ge_min": 662,
+      "matched_compiled_funcs": 547,
+      "lost_vs_base": 0,
+      "gained_vs_base": 60,
+      "by_lib": {
+        "rocksdb": 1161,
+        "snappy": 76,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "3755912eedaeedefadf0b6d74f6c6928628a019a0e56176c2fa7d154a56bbb3f",
+      "lost_sample": [],
+      "gained_sample": [
+        "0x5d361e0",
+        "0x5d36370",
+        "0x5d36aa0",
+        "0x5d3df40",
+        "0x5d44320",
+        "0x5d444b0",
+        "0x5d67c10",
+        "0x5d6d030"
+      ]
+    },
+    "no-func-sections": {
+      "description": "omit -ffunction-sections -fdata-sections",
+      "matched_fdes": 1204,
+      "matched_fde_bytes": 327782,
+      "compiled_funcs_ge_min": 662,
+      "matched_compiled_funcs": 484,
+      "lost_vs_base": 79,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1125,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 47
+      },
+      "code_sha256": "d07830b135c71b8a2b37ff38385c581be4640d2a1f161cd2f739d96f5ae63f5e",
+      "lost_sample": [
+        "0x5d3f4e0",
+        "0x5e5f760",
+        "0x5f02980",
+        "0x5fec430",
+        "0x5ffc330",
+        "0x5fff388",
+        "0x5fff8e4",
+        "0x5fffd3e"
+      ],
+      "gained_sample": []
+    },
+    "rocksdb-no-comp": {
+      "description": "RocksDB without SNAPPY/LZ4/ZSTD/ZLIB/BZIP2 defines",
+      "matched_fdes": 1278,
+      "matched_fde_bytes": 423601,
+      "compiled_funcs_ge_min": 660,
+      "matched_compiled_funcs": 538,
+      "lost_vs_base": 5,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1156,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 90
+      },
+      "code_sha256": "86261553972cec27880cb9efaad96bc403ddd8b9893b503bde05a8f2e8688d70",
+      "lost_sample": [
+        "0x5f014f0",
+        "0x5f01520",
+        "0x5f01f10",
+        "0x5f02f20",
+        "0x5f03500"
+      ],
+      "gained_sample": []
+    },
+    "secp-no-recovery": {
+      "description": "secp256k1 without ENABLE_MODULE_RECOVERY=1",
+      "matched_fdes": 1269,
+      "matched_fde_bytes": 414651,
+      "compiled_funcs_ge_min": 652,
+      "matched_compiled_funcs": 534,
+      "lost_vs_base": 14,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1161,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 76
+      },
+      "code_sha256": "df153d94f7f1701aeb4118c428e50a01e56566a9e0a1db49264fd8c631dcb7be",
+      "lost_sample": [
+        "0x63217a0",
+        "0x6322cb0",
+        "0x6325170",
+        "0x6325830",
+        "0x6329c10",
+        "0x6329ef0",
+        "0x632ae70",
+        "0x632b660"
+      ],
+      "gained_sample": []
+    },
+    "secp-lowmemory": {
+      "description": "secp256k1 lowmemory feature (window=4, prec=2)",
+      "matched_fdes": 1278,
+      "matched_fde_bytes": 424740,
+      "compiled_funcs_ge_min": 662,
+      "matched_compiled_funcs": 538,
+      "lost_vs_base": 5,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1161,
+        "snappy": 16,
+        "bzip2": 16,
+        "secp256k1": 85
+      },
+      "code_sha256": "0a4cf1baeaaf7c17f13bbc3b6f86aee57e53e5c9f00497844a8556cc87021695",
+      "lost_sample": [
+        "0x6321510",
+        "0x63234f0",
+        "0x6325530",
+        "0x6325740",
+        "0x6329ef0"
+      ],
+      "gained_sample": []
+    },
+    "bzip2-with-stdio": {
+      "description": "bzip2 without -DBZ_NO_STDIO",
+      "matched_fdes": 1277,
+      "matched_fde_bytes": 367436,
+      "compiled_funcs_ge_min": 677,
+      "matched_compiled_funcs": 537,
+      "lost_vs_base": 6,
+      "gained_vs_base": 0,
+      "by_lib": {
+        "rocksdb": 1161,
+        "snappy": 16,
+        "bzip2": 10,
+        "secp256k1": 90
+      },
+      "code_sha256": "80150e12d36804d3262a0c4a26158d8a89a05733aa47ac8eef77818da10887d8",
+      "lost_sample": [
+        "0x630d1f0",
+        "0x630e460",
+        "0x63152c0",
+        "0x6315ee0",
+        "0x6317e10",
+        "0x6318940"
+      ],
+      "gained_sample": []
+    }
+  },
+  "suite_b": {
+    "base": {
+      "description": "tikv-jemalloc-sys 0.6.1 [stats, profiling, bg-runtime, _rjem_, IE-TLS]",
+      "matched_fdes": 543,
+      "matched_fde_bytes": 419529,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 537,
+      "lost_vs_base": 0,
+      "gained_vs_base": 0,
+      "code_sha256": "09d18ff29153c82fbd65cdc6eec270144c7896ad791f9be2b3a178581bf29364",
+      "lost_sample": [],
+      "gained_sample": []
+    },
+    "no-stats": {
+      "description": "--disable-stats",
+      "matched_fdes": 225,
+      "matched_fde_bytes": 87899,
+      "compiled_funcs_ge_min": 310,
+      "matched_compiled_funcs": 218,
+      "lost_vs_base": 320,
+      "gained_vs_base": 2,
+      "code_sha256": "8def9f4808ea74e5f4796598268848830b578c27579947a6d1a145ccdf0c9f30",
+      "lost_sample": [
+        "0x6349be0",
+        "0x634ebb0",
+        "0x634f0b0",
+        "0x6350210",
+        "0x6352fc0",
+        "0x6353a70",
+        "0x6355830",
+        "0x6355900"
+      ],
+      "gained_sample": [
+        "0x63c89c0",
+        "0x63d481a"
+      ]
+    },
+    "no-prof": {
+      "description": "omit --enable-prof",
+      "matched_fdes": 482,
+      "matched_fde_bytes": 296445,
+      "compiled_funcs_ge_min": 493,
+      "matched_compiled_funcs": 456,
+      "lost_vs_base": 61,
+      "gained_vs_base": 0,
+      "code_sha256": "40ce7eff4aa73f926816244044063997b32e856ad1b839a453f0a0561cd69b85",
+      "lost_sample": [
+        "0x63493c0",
+        "0x6349510",
+        "0x6349560",
+        "0x63495b0",
+        "0x6349780",
+        "0x6349be0",
+        "0x634ece0",
+        "0x634f0b0"
+      ],
+      "gained_sample": []
+    },
+    "unprefixed": {
+      "description": "omit --with-jemalloc-prefix=_rjem_",
+      "matched_fdes": 543,
+      "matched_fde_bytes": 419529,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 537,
+      "lost_vs_base": 0,
+      "gained_vs_base": 0,
+      "code_sha256": "ccfb65800287fc590d3381f3820bb0f3d9fdc6570b34f388742e607509944d11",
+      "lost_sample": [],
+      "gained_sample": []
+    },
+    "disable-ie-tls": {
+      "description": "--disable-initial-exec-tls",
+      "matched_fdes": 514,
+      "matched_fde_bytes": 302094,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 508,
+      "lost_vs_base": 29,
+      "gained_vs_base": 0,
+      "code_sha256": "ecfaf6deda26974b4ea3704ce4677a5f498fefe60e8970c5aa54ddd3009a2fec",
+      "lost_sample": [
+        "0x634f0b0",
+        "0x634f910",
+        "0x634fd90",
+        "0x634ffd0",
+        "0x6350210",
+        "0x6353a70",
+        "0x6355830",
+        "0x6355900"
+      ],
+      "gained_sample": []
+    },
+    "bg-false": {
+      "description": "--with-malloc-conf=background_thread:false",
+      "matched_fdes": 542,
+      "matched_fde_bytes": 399149,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 536,
+      "lost_vs_base": 1,
+      "gained_vs_base": 0,
+      "code_sha256": "42a70f36bbace8c0e915dbb286cdab8a2bb73c60ca37681996c902d4e63878e9",
+      "lost_sample": [
+        "0x6349be0"
+      ],
+      "gained_sample": []
+    },
+    "bg-true": {
+      "description": "--with-malloc-conf=background_thread:true",
+      "matched_fdes": 542,
+      "matched_fde_bytes": 399149,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 536,
+      "lost_vs_base": 1,
+      "gained_vs_base": 0,
+      "code_sha256": "42a70f36bbace8c0e915dbb286cdab8a2bb73c60ca37681996c902d4e63878e9",
+      "lost_sample": [
+        "0x6349be0"
+      ],
+      "gained_sample": []
+    },
+    "enable-debug": {
+      "description": "--enable-debug",
+      "matched_fdes": 39,
+      "matched_fde_bytes": 2592,
+      "compiled_funcs_ge_min": 622,
+      "matched_compiled_funcs": 36,
+      "lost_vs_base": 504,
+      "gained_vs_base": 0,
+      "code_sha256": "0298cd0c2b6fe2375ee7d5a8a0a9904699441486fd8d8751cf2e6bfdb294e8b2",
+      "lost_sample": [
+        "0x6349400",
+        "0x6349510",
+        "0x63495b0",
+        "0x6349780",
+        "0x6349be0",
+        "0x634ebb0",
+        "0x634ece0",
+        "0x634f0b0"
+      ],
+      "gained_sample": []
+    },
+    "disable-cache-oblivious": {
+      "description": "--disable-cache-oblivious",
+      "matched_fdes": 543,
+      "matched_fde_bytes": 419529,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 537,
+      "lost_vs_base": 0,
+      "gained_vs_base": 0,
+      "code_sha256": "afd03332a0587c7f5f3e6026688ed8fb8ae3eb1f4397fdc0ebcd5d477684e258",
+      "lost_sample": [],
+      "gained_sample": []
+    },
+    "O2": {
+      "description": "jemalloc -O2 instead of -O3",
+      "matched_fdes": 386,
+      "matched_fde_bytes": 191434,
+      "compiled_funcs_ge_min": 569,
+      "matched_compiled_funcs": 379,
+      "lost_vs_base": 159,
+      "gained_vs_base": 2,
+      "code_sha256": "e08b3e9bb547a5b8a4378f1e6804a0152c61e0d557751d573decff6ec687cd85",
+      "lost_sample": [
+        "0x6349510",
+        "0x6349560",
+        "0x63495b0",
+        "0x6349780",
+        "0x6349be0",
+        "0x634ebb0",
+        "0x634ece0",
+        "0x634f0b0"
+      ],
+      "gained_sample": [
+        "0x63c89c0",
+        "0x63d54c0"
+      ]
+    },
+    "no-cet": {
+      "description": "jemalloc -fcf-protection=none",
+      "matched_fdes": 54,
+      "matched_fde_bytes": 102817,
+      "compiled_funcs_ge_min": 556,
+      "matched_compiled_funcs": 50,
+      "lost_vs_base": 489,
+      "gained_vs_base": 0,
+      "code_sha256": "263e3bdc9547153d37a130c8e22bbb8c14d1d3382ef89f4bf7a3a17cb8933ebf",
+      "lost_sample": [
+        "0x634ebb0",
+        "0x634f910",
+        "0x634fd90",
+        "0x634ffd0",
+        "0x6352f60",
+        "0x6352fc0",
+        "0x63539d0",
+        "0x6353a20"
+      ],
+      "gained_sample": []
+    },
+    "no-ssp": {
+      "description": "jemalloc -fno-stack-protector",
+      "matched_fdes": 137,
+      "matched_fde_bytes": 46063,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 131,
+      "lost_vs_base": 406,
+      "gained_vs_base": 0,
+      "code_sha256": "aa4b68cc87c5aab328fb2881039086e82a10fd0c31526b7de1df69bd55feeb16",
+      "lost_sample": [
+        "0x6349400",
+        "0x6349780",
+        "0x6349be0",
+        "0x634ece0",
+        "0x634f0b0",
+        "0x6350210",
+        "0x6352fc0",
+        "0x6353a70"
+      ],
+      "gained_sample": []
+    },
+    "ssp-all": {
+      "description": "jemalloc -fstack-protector-all",
+      "matched_fdes": 132,
+      "matched_fde_bytes": 178431,
+      "compiled_funcs_ge_min": 588,
+      "matched_compiled_funcs": 132,
+      "lost_vs_base": 411,
+      "gained_vs_base": 0,
+      "code_sha256": "57156f54e456a08be26242654808df6998bd574cc2aab27a68b2a7acda631100",
+      "lost_sample": [
+        "0x63493c0",
+        "0x6349510",
+        "0x6349560",
+        "0x63495b0",
+        "0x634ebb0",
+        "0x634f8e0",
+        "0x634f910",
+        "0x634fd90"
+      ],
+      "gained_sample": []
+    },
+    "fortify0": {
+      "description": "jemalloc -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0",
+      "matched_fdes": 540,
+      "matched_fde_bytes": 380994,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 534,
+      "lost_vs_base": 3,
+      "gained_vs_base": 0,
+      "code_sha256": "eafb8721ef2f24c229f839cbb34df678fd3efc904074ffe21d22f19a9d17b8c4",
+      "lost_sample": [
+        "0x6349be0",
+        "0x63577f0",
+        "0x635c6d0"
+      ],
+      "gained_sample": []
+    },
+    "fortify2": {
+      "description": "jemalloc -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2",
+      "matched_fdes": 541,
+      "matched_fde_bytes": 393176,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 535,
+      "lost_vs_base": 2,
+      "gained_vs_base": 0,
+      "code_sha256": "6b8876d3c12e39cd39056f1f2bbd773767e5e73799b5bd86f3a6efff934396eb",
+      "lost_sample": [
+        "0x6349be0",
+        "0x635c6d0"
+      ],
+      "gained_sample": []
+    },
+    "fno-omit-fp": {
+      "description": "jemalloc -fno-omit-frame-pointer",
+      "matched_fdes": 33,
+      "matched_fde_bytes": 10774,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 31,
+      "lost_vs_base": 510,
+      "gained_vs_base": 0,
+      "code_sha256": "1d2d93e041500eb5c88590bdfa2a61b28c6c1d801b915f0f82ccd03414015ece",
+      "lost_sample": [
+        "0x63493c0",
+        "0x6349400",
+        "0x6349560",
+        "0x63495b0",
+        "0x6349780",
+        "0x6349be0",
+        "0x634ebb0",
+        "0x634ece0"
+      ],
+      "gained_sample": []
+    },
+    "mpopcnt": {
+      "description": "jemalloc -mpopcnt",
+      "matched_fdes": 542,
+      "matched_fde_bytes": 416282,
+      "compiled_funcs_ge_min": 559,
+      "matched_compiled_funcs": 536,
+      "lost_vs_base": 1,
+      "gained_vs_base": 0,
+      "code_sha256": "0d9fd372ae1c48c3797dbdf0905f88eb69073f7f934a9985499aba979e41a6be",
+      "lost_sample": [
+        "0x63ba680"
+      ],
+      "gained_sample": []
+    }
+  }
+}
