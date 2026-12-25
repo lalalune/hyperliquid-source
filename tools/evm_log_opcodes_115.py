@@ -98,10 +98,31 @@ class Image:
     def import_name(self, slot):
         _require_fields(self, "data", "secs", "imports")
         dynsym = next(s for s in self.secs if s["name"] == ".dynsym")
-        dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
-        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * self.imports[slot])[0]
-        end = self.data.index(b"\0", dynstr["offset"] + name_off)
-        return self.data[dynstr["offset"] + name_off:end].decode("ascii")
+        if len(self.data) >= 64 and bytes(self.data[:4]) == b"\x7fELF":
+            _ds_idx = next((_i for _i, _s in enumerate(self.secs) if _s is dynsym), None)
+            if _ds_idx is None:
+                raise ValueError("missing .dynsym section index")
+            _shoff = struct.unpack_from("<Q", self.data, 40)[0]
+            _entsize = struct.unpack_from("<H", self.data, 58)[0]
+            if _entsize < 64 or _shoff + (_ds_idx + 1) * _entsize > len(self.data):
+                raise ValueError("invalid ELF section header table")
+            _sh_link = struct.unpack_from("<I", self.data, _shoff + _ds_idx * _entsize + 40)[0]
+            if _sh_link >= len(self.secs) or self.secs[_sh_link]["type"] != 3:
+                raise ValueError(f"invalid .dynsym sh_link {_sh_link}")
+            dynstr = self.secs[_sh_link]
+        else:
+            dynstr = next(s for s in self.secs if s["name"] == ".dynstr")
+        idx = self.imports[slot]
+        if idx < 0 or (idx + 1) * 24 > dynsym["size"]:
+            raise ValueError("dynamic symbol index outside .dynsym")
+        name_off = struct.unpack_from("<I", self.data, dynsym["offset"] + 24 * idx)[0]
+        if name_off >= dynstr["size"]:
+            raise ValueError("dynamic symbol name outside string table")
+        start = dynstr["offset"] + name_off
+        end = self.data.find(b"\0", start, dynstr["offset"] + dynstr["size"])
+        if end < 0:
+            raise ValueError("unterminated dynamic symbol name")
+        return self.data[start:end].decode("ascii")
 
     def section_of(self, va):
         _require_fields(self, "mapped")
