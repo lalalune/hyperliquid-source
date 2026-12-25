@@ -37,6 +37,13 @@ def read(data, va, n):
     # Corruption controls edit the image as a bytearray.
     if type(data) not in (bytes, bytearray) or type(va) is not int or type(n) is not int:
         raise ValueError('read requires exact bytes data and int va/n')
+    # A negative length passed the containment check below
+    # (va + n only shrinks), and the slice end off + n then
+    # wraps from the end of the image, returning bytes the
+    # caller never asked for instead of refusing. A negative
+    # address is likewise outside the unsigned domain.
+    if va < 0 or n < 0:
+        raise ValueError('read va/n must be non-negative')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
