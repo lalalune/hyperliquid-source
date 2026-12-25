@@ -432,11 +432,14 @@ class Machine:
         else:
             self.store(self.ea(rm), value, size)
 
-    def setflags(self, result, size, cf=False):
+    def setflags(self, result, size, cf=False, of=False):
         m = (1 << (8 * size)) - 1
         self.zf = (result & m) == 0
         self.cf = cf
-        self.of = None  # only `neg` defines OF in this model; `jno` elsewhere is rejected
+        # OF is defined for add/sub/cmp/sbb (computed by the caller)
+        # and cleared by logic/test; `jno` reads it. Callers whose OF
+        # is undefined (byte SHL count > 1) pass of=None.
+        self.of = of
 
     def run(self, entry, limit=2000):
         self.regs[4] = STACK_TOP
@@ -458,17 +461,17 @@ class Machine:
                     a, b, dst = self.get(ins.rm, size), self.regs[ins.reg] & m, ins.rm
                 if op == 'add':
                     r = a + b
-                    self.setflags(r, size, r > m)
+                    self.setflags(r, size, r > m, bool(~(a ^ b) & (a ^ r) & (1 << (8 * size - 1))))
                     self.put(dst, r, size)
                 elif op in ('sub', 'cmp'):
                     r = (a - b) & m
-                    self.setflags(r, size, a < b)
+                    self.setflags(r, size, a < b, bool((a ^ b) & (a ^ r) & (1 << (8 * size - 1))))
                     if op == 'sub':
                         self.put(dst, r, size)
                 elif op == 'sbb':
                     c = int(self.cf)
                     r = (a - b - c) & m
-                    self.setflags(r, size, a < b + c)
+                    self.setflags(r, size, a < b + c, bool((a ^ b) & (a ^ r) & (1 << (8 * size - 1))))
                     self.put(dst, r, size)
                 elif op == 'test':
                     self.setflags(a & b, size)
@@ -524,7 +527,11 @@ class Machine:
                 r = (a << count) & 0xff
                 if count:
                     cf = bool((a >> (8 - count)) & 1) if count <= 8 else False
-                    self.setflags(r, 1, cf)
+                    self.setflags(r, 1, cf, None)
+                    if count == 1:
+                        # SHL OF is defined for a count of 1:
+                        # MSB(result) xor CF (jno reads it).
+                        self.of = bool(r >> 7) != cf
                 self.put(ins.rm, r, 1)
             elif op == 'setne':
                 self.put(ins.rm, 0 if self.zf else 1, 1)

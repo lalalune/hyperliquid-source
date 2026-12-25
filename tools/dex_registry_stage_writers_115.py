@@ -224,6 +224,11 @@ def decode(image, va):
         kw.update(mn={3: 'neg', 4: 'mul'}[sub], a=rm)
     elif not two and op == 0xff:
         _, rm, sub = modrm()
+        if sub in (2, 4) and p66 and not w:
+            # 66h FF /2 and /4 are CALL/JMP r/m16: the target is the
+            # zero-extended word operand (and CALL pushes a 2-byte
+            # return address), not the r/m64 form modelled here.
+            raise Reject('66h indirect call/jmp form not modelled at 0x%x' % va)
         if sub in (0, 1):
             kw.update(mn=('inc', 'dec')[sub], a=rm)
         elif sub == 2 and rm[0] == 'm':
@@ -259,6 +264,10 @@ def decode(image, va):
         rel = sx(imm(1), 8)
         kw.update(mn='jmp', target=va + i + rel)
     elif not two and op == 0xc3:
+        if p66 and not w:
+            # 66h C3 is RETW: it pops a 2-byte return address, not
+            # the 8-byte slot the ret semantics below consume.
+            raise Reject('66h ret form not modelled at 0x%x' % va)
         kw.update(mn='ret')
     elif not two and op == 0x90:
         if rb:
