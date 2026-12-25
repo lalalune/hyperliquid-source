@@ -18,7 +18,7 @@ Memory accesses round the touched range up to words and call the expansion body 
 exceeds +0x170; this tool stubs that call (success up to 300 words, otherwise a fixed failure
 code) because the body itself belongs to the LOG packet.  Panics are recorded by their message
 pointer.  The tool evaluates the real machine code with the evaluator of
-tools/re11_transient_storage115.py (extended here with bt, por, movmskps and sbb-immediate) and compares
+tools/re11_transient_storage115.py (extended here with bt, por, movmskps, pmuludq and sbb-immediate) and compares
 every case with one pure-Python reconstruction.  Negative controls show that wrong
 reconstructions, corrupted code bytes and wrong handler addresses are detected.
 """
@@ -81,7 +81,7 @@ MSG_C = {"pc": 0x64a9d28, "mload_range": 0x64af380}
 
 # ---------------------------------------------------------------- evaluator extensions
 _decode = base.decode
-_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7}  # same modrm shape as the stand-in
+_EXTRA = {0x0fa3: 0x0fb6, 0x0feb: 0x0fef, 0x0f50: 0x0fd7, 0x0ff4: 0x0fef}  # same modrm shape as the stand-in
 
 
 def decode(code, va):
@@ -103,7 +103,7 @@ def decode(code, va):
             fail(f"xorps/movaps with F2/F3 mandatory prefix at {va:#x}")
     if code[p] == 0x0f and (0x0f00 | code[p + 1]) in _EXTRA:
         real = 0x0f00 | code[p + 1]
-        if real in (0x0f50, 0x0feb):
+        if real in (0x0f50, 0x0feb, 0x0ff4):
             # F2 or F3 is the mandatory prefix even with a 66 after it:
             # movmskps (none) / movmskpd (66) reject F2/F3, and por
             # is only the 128-bit SSE2 form with 66 (plain 0F EB is
@@ -113,6 +113,10 @@ def decode(code, va):
                 fail(f"movmskps/pd with F2/F3 mandatory prefix at {va:#x}")
             if real == 0x0feb and mandatory != 0x66:
                 fail(f"por without 66 mandatory prefix at {va:#x}")
+            if real == 0x0ff4 and mandatory != 0x66:
+                # Plain 0F F4 is the 64-bit MMX pmuludq form, not
+                # the 128-bit SSE2 form modelled here.
+                fail(f"pmuludq without 66 mandatory prefix at {va:#x}")
         alt = bytearray(code)
         alt[p + 1] = _EXTRA[real] & 0xff
         form = _decode(bytes(alt), va)
@@ -187,6 +191,22 @@ class Machine(base.Machine):
             else:  # movmskps: sign bits of the four floats
                 bits = sum(((v >> (32 * i + 31)) & 1) << i for i in range(4))
             self.set_reg(f["reg"], 32, bits, f)
+            return nxt
+        if op == 0x0ff4:
+            # pmuludq: each qword lane multiplies the unsigned low
+            # dwords of destination and source into a full 64-bit
+            # product; high dwords are ignored, flags untouched.
+            rm = f["rm"]
+            if rm[0] == "r":
+                other = self.xmm[rm[1]]
+            else:
+                at = self.ea(rm, f, va)
+                if at % 16:
+                    fail(f"unaligned pmuludq m128 operand {at:#x} at {va:#x}")
+                other = self.load(at, 16)
+            dest = self.xmm[f["reg"]]
+            self.xmm[f["reg"]] = ((dest & 0xFFFFFFFF) * (other & 0xFFFFFFFF)
+                                  | ((dest >> 64) & 0xFFFFFFFF) * ((other >> 64) & 0xFFFFFFFF) << 64)
             return nxt
         return super().step(va)
 
